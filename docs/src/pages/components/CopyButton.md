@@ -152,3 +152,13 @@ The "Copied!" feedback tooltip is rendered in a floating portal by default, so i
 Because the feedback tooltip is portalled by default, it is not clipped inside a [Modal](/components/Modal). Set `portalTooltip` to `false` to use the inline caret.
 
 <FileSource src="/framed/CopyButton/CopyButtonInModal" />
+
+## Copy from any element
+
+Use the `copy` action on an element you already have, such as a cell or a link in a menu. It writes to the clipboard as `CopyButton` does, with the same fallback, and a double click copies once. Pass `getText` for text that isn't known until the click, such as a token from an API.
+
+The node has `data-copy-state` set to `"pending"`, `"copied"` or `"error"`, and `aria-busy` while the text loads. The action shows and announces nothing, so say what happened in `onCopy` and `onError`. [`announce`](/components/Announcer) reads it to a screen reader.
+
+To copy from your own code, such as after a request, call `copyText`.
+
+<FileSource src="/framed/CopyButton/CopyButtonAction" />
