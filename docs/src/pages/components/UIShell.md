@@ -282,6 +282,12 @@ The handle is also focusable: <DocKbd label="ArrowLeft" />/<DocKbd label="ArrowR
 
 <FileSource src="/framed/UIShell/SideNavResizable" />
 
+### Persisted rail and menu state
+
+Bind `rail` and the `expanded` of a `SideNavMenu` to [LocalStorage](/components/LocalStorage), with one key for each, so a pinned nav and an open menu are still there after a reload. Leave out `isOpen`, or the nav covers a phone's page on load.
+
+<FileSource src="/framed/UIShell/HeaderNavRailPersisted" />
+
 ### Persisted hamburger
 
 Create a header with a persistent hamburger menu state.
