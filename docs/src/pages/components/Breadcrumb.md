@@ -188,6 +188,12 @@ Build a full breadcrumb trail with multiple items and a current page indicator.
 
 <FileSource src="/framed/Breadcrumbs/Breadcrumbs" />
 
+### With SideNav
+
+Derive `isCurrentPage` and the `isSelected` of a [SideNav](/components/UIShell#side-navigation) item from one array, so the trail and the nav always name the same page.
+
+<FileSource src="/framed/UIShell/SideNavBreadcrumbSync" />
+
 ## Accessibility
 
 Preserve ARIA semantics when rendering custom link elements or renaming the nav's accessible label.
