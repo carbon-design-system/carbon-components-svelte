@@ -17,6 +17,40 @@ By default, only one node is selected at a time. For multiple selection, see Mul
 
 Need columns, or controls such as links and menus in each row? Use [TreeViewGrid](/components/TreeViewGrid).
 
+The tree is one tab stop: the selected node, or the first one while none is selected or it is inside a collapsed parent. Arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
+
+| Key | Behavior |
+| --- | -------- |
+| <DocKbd label="Up" /> / <DocKbd label="Down" /> | Moves focus to the previous or next row. Selection does not change. |
+| <DocKbd label="Right" /> | On a collapsed parent, expands it (fires `on:toggle`). On an expanded parent, moves focus to its first child. |
+| <DocKbd label="Left" /> | On an expanded parent, collapses it. Otherwise moves focus to the parent row. |
+| <DocKbd label="Home" /> / <DocKbd label="End" /> | Moves focus to the first or last row. |
+| <DocKbd label="Enter" /> | Selects the row; on a parent, also expands or collapses it. In `selectionMode="checkbox"`, checks or unchecks the row instead. On a [link node](#links), follows the link. |
+| <DocKbd label="Space" /> | Selects the row without expanding or collapsing it. In checkbox mode, checks or unchecks the row. |
+| <DocKbd label="F2" /> | With `editable`, starts [renaming](#inline-editing) the focused row. |
+| <DocKbd label="Enter" /> or <DocKbd label="Tab" />, in the name field | Saves the name. The focus goes to its row. |
+| <DocKbd label="Escape" />, in the name field | Drops the change. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="X" /> | With `movable`, cuts the focused row to [move](#moving-nodes) it. <DocKbd label="Escape" /> forgets it. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="V" /> | Moves the row that was cut into the focused branch, or next to the focused row. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Z" /> | With `movable`, takes back the last move. |
+| <DocKbd label="Alt" /> + <DocKbd label="Up" /> / <DocKbd label="Down" /> | With `movable` and `ordered`, moves the focused row up or down in its branch. |
+| <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
+| <DocKbd label="F8" /> | Moves focus to the next node with a failed or caution [status](#status); on a closed branch, to the first one in the state it shows. <DocKbd label="Shift" /> + <DocKbd label="F8" /> goes back. |
+| <DocKbd label="F3" />, or <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="G" /> | During a [search](#search), goes to the next match. With <DocKbd label="Shift" />, goes to the previous one. |
+| Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
+
+In a right-to-left layout, <DocKbd label="Left" /> and <DocKbd label="Right" /> swap, and a collapsed caret points left, toward where its children indent. See [LayoutDirection](/components/LayoutDirection#treeview).
+
+With `multiselect`, these keys also change the selection. A row's unit depends on `multiselectMode`; see [Multi-select](#multi-select).
+
+| Key | Behavior |
+| --- | -------- |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Space" /> | Toggles the focused row's unit, as <DocKbd label="Ctrl" /> + click does. |
+| <DocKbd label="Shift" /> + <DocKbd label="Space" /> | Selects the range from the anchor to the focused row, as <DocKbd label="Shift" /> + click does. |
+| <DocKbd label="Shift" /> + <DocKbd label="Up" /> / <DocKbd label="Down" /> | Moves focus to the previous or next row and toggles that row's unit. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Shift" /> + <DocKbd label="Home" /> / <DocKbd label="End" /> | Adds every row from the focused row to the first or last row. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="A" /> | Adds every visible, non-disabled row. |
+
 ## Compact
 
 Use the compact variant by setting `size` to `"compact"`.
@@ -270,42 +304,6 @@ Going into a level doesn't add to the browser history. For a back gesture that g
   on:level={({ detail }) => history.pushState({ levelId: detail.id }, "")}
 />
 ```
-
-## Keyboard
-
-The tree is one tab stop: the selected node, or the first one while none is selected or it is inside a collapsed parent. Arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
-
-| Key | Behavior |
-| --- | -------- |
-| <DocKbd label="Up" /> / <DocKbd label="Down" /> | Moves focus to the previous or next row. Selection does not change. |
-| <DocKbd label="Right" /> | On a collapsed parent, expands it (fires `on:toggle`). On an expanded parent, moves focus to its first child. |
-| <DocKbd label="Left" /> | On an expanded parent, collapses it. Otherwise moves focus to the parent row. |
-| <DocKbd label="Home" /> / <DocKbd label="End" /> | Moves focus to the first or last row. |
-| <DocKbd label="Enter" /> | Selects the row; on a parent, also expands or collapses it. In `selectionMode="checkbox"`, checks or unchecks the row instead. On a [link node](#links), follows the link. |
-| <DocKbd label="Space" /> | Selects the row without expanding or collapsing it. In checkbox mode, checks or unchecks the row. |
-| <DocKbd label="F2" /> | With `editable`, starts [renaming](#inline-editing) the focused row. |
-| <DocKbd label="Enter" /> or <DocKbd label="Tab" />, in the name field | Saves the name. The focus goes to its row. |
-| <DocKbd label="Escape" />, in the name field | Drops the change. |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="X" /> | With `movable`, cuts the focused row to [move](#moving-nodes) it. <DocKbd label="Escape" /> forgets it. |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="V" /> | Moves the row that was cut into the focused branch, or next to the focused row. |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Z" /> | With `movable`, takes back the last move. |
-| <DocKbd label="Alt" /> + <DocKbd label="Up" /> / <DocKbd label="Down" /> | With `movable` and `ordered`, moves the focused row up or down in its branch. |
-| <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
-| <DocKbd label="F8" /> | Moves focus to the next node with a failed or caution [status](#status); on a closed branch, to the first one in the state it shows. <DocKbd label="Shift" /> + <DocKbd label="F8" /> goes back. |
-| <DocKbd label="F3" />, or <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="G" /> | During a [search](#search), goes to the next match. With <DocKbd label="Shift" />, goes to the previous one. |
-| Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
-
-In a right-to-left layout, <DocKbd label="Left" /> and <DocKbd label="Right" /> swap, and a collapsed caret points left, toward where its children indent. See [LayoutDirection](/components/LayoutDirection#treeview).
-
-With `multiselect`, these keys also change the selection. A row's unit depends on `multiselectMode`; see [Multi-select](#multi-select).
-
-| Key | Behavior |
-| --- | -------- |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Space" /> | Toggles the focused row's unit, as <DocKbd label="Ctrl" /> + click does. |
-| <DocKbd label="Shift" /> + <DocKbd label="Space" /> | Selects the range from the anchor to the focused row, as <DocKbd label="Shift" /> + click does. |
-| <DocKbd label="Shift" /> + <DocKbd label="Up" /> / <DocKbd label="Down" /> | Moves focus to the previous or next row and toggles that row's unit. |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Shift" /> + <DocKbd label="Home" /> / <DocKbd label="End" /> | Adds every row from the focused row to the first or last row. |
-| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="A" /> | Adds every visible, non-disabled row. |
 
 ## Multi-select
 
