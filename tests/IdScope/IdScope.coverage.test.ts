@@ -25,6 +25,7 @@ const EXEMPT: Record<string, string> = {
   "InputGroup/InputGroup": "ambient",
   "Layer/Layer": "ambient",
   "Modal/Modal": "ambient",
+  "ShortcutProvider/ShortcutProvider": "ambient",
   "SidePanel/SidePanel": "ambient",
   // Groups that only render inside a parent that starts the scope.
   "ActionBar/ActionBarGroup": "inside ActionBar",

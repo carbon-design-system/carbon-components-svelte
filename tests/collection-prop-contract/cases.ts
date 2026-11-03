@@ -826,6 +826,7 @@ export const exempt: Exemptions = {
   "MessageSequence.messages": NO_REFERENCE_CHECK,
   "MessageSequence.participants": NO_REFERENCE_CHECK,
   "MessageSequence.work": NO_REFERENCE_CHECK,
+  "ShortcutProvider.shortcuts": NO_REFERENCE_CHECK,
   "SpanWaterfall.collapsed": NO_REFERENCE_CHECK,
   "SpanWaterfall.columns": NO_REFERENCE_CHECK,
   "SpanWaterfall.data": NO_REFERENCE_CHECK,

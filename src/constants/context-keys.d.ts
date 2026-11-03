@@ -82,3 +82,9 @@ export const ICON_CONTEXT_KEY: "carbon:icons";
  * without a title of its own, for its name.
  */
 export const FIGURE_CONTEXT_KEY: "carbon:Figure";
+
+/**
+ * Set by `ShortcutProvider` to its scope; read by nested providers, which
+ * join the same registry, and by `ShortcutHelp`, which lists it.
+ */
+export const SHORTCUT_CONTEXT_KEY: "carbon:Shortcut";

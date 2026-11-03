@@ -18,6 +18,8 @@ export type {
   matchWords,
   preserveFocusSelection,
   rovingFocus,
+  shortcut,
+  ShortcutProvider as BarrelShortcutProvider,
   sticky,
   themeScript,
   ThemeZone as BarrelThemeZone,
@@ -66,6 +68,8 @@ export type { default as LayoutDirection } from "carbon-components-svelte/src/La
 import type { LayoutDirectionProps } from "carbon-components-svelte/src/LayoutDirection/LayoutDirection.svelte";
 
 export type { default as MultiSelectSkeleton } from "carbon-components-svelte/src/MultiSelect/MultiSelectSkeleton.svelte";
+export type { default as ShortcutProvider } from "carbon-components-svelte/src/ShortcutProvider/ShortcutProvider.svelte";
+export type { ShortcutSpec } from "carbon-components-svelte/src/ShortcutProvider/shortcut-registry.js";
 export type {
   CarbonTheme,
   ThemeProps,
