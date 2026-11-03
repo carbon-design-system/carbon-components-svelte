@@ -105,6 +105,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "ProposedChange",
       "Figure",
       "Flag",
+      "ShortcutProvider",
       "Tag",
       "TagSet",
       "Swatch",

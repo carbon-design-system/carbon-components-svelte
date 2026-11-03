@@ -177,6 +177,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ShapeIndicator: "0.110.0",
   ShareOfTotal: "0.115.0",
   ShellBanner: "0.115.0",
+  ShortcutProvider: "0.115.0",
   SidePanel: "0.114.0",
   SkeletonIcon: "0.104.0",
   SkeletonPlaceholder: "0.2.0",
