@@ -32,6 +32,8 @@ import type {
   setIconContext,
   setTranslateContext,
 } from "carbon-components-svelte";
+
+export type { ErrorBoundary } from "carbon-components-svelte/boundary";
 import { type FlagData, JP } from "carbon-components-svelte/flags";
 import { flags, getFlag } from "carbon-components-svelte/flags/all";
 import {
