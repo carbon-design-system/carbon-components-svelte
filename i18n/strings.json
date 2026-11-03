@@ -1829,6 +1829,27 @@
       "defaultKind": "text"
     },
     {
+      "component": "ErrorBoundary",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ErrorBoundary",
+      "prop": "subtitleText",
+      "type": "string",
+      "default": "Try again. If the problem continues, reload the page.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ErrorBoundary",
+      "prop": "titleText",
+      "type": "string",
+      "default": "Something went wrong",
+      "defaultKind": "text"
+    },
+    {
       "component": "ExpandableTile",
       "prop": "tileCollapsedIconText",
       "type": "string",
