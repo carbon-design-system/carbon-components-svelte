@@ -1,5 +1,5 @@
 // @ts-check
-import { readable } from "svelte/store";
+import { get, readable, writable } from "svelte/store";
 import { isImeComposition } from "./ime-composition.js";
 import { isModalDialog } from "./modal-dialog.js";
 import { noop } from "./noop.js";
@@ -377,7 +377,7 @@ export function ariaKeyShortcuts(shortcut, options = {}) {
  * @param {EventTarget | null} target
  * @returns {boolean}
  */
-function isEditable(target) {
+export function isEditableTarget(target) {
   if (!(target instanceof HTMLElement)) return false;
   return (
     target.isContentEditable ||
@@ -413,6 +413,29 @@ export const applePlatform = /* @__PURE__ */ readable(false, (set) => {
   if (typeof window === "undefined") return;
   queueMicrotask(() => set(isApplePlatform()));
 });
+
+/**
+ * Whether shortcuts of one character run on the page. A user can turn them
+ * off, since speech input and stray key presses fire them (WCAG 2.1.4).
+ * Only written in the browser.
+ * @type {import("svelte/store").Writable<boolean>}
+ */
+export const singleKeyShortcuts = /* @__PURE__ */ writable(true);
+
+/**
+ * Whether a shortcut is one character, such as `"/"` or `"shift+a"`.
+ * @param {string} shortcut
+ * @returns {boolean}
+ */
+export function isSingleKey(shortcut) {
+  const parsed = parseShortcut(shortcut);
+  return (
+    parsed !== null &&
+    parsed.key.length === 1 &&
+    parsed.key !== " " &&
+    !(parsed.mod || parsed.meta || parsed.ctrl || parsed.alt)
+  );
+}
 
 /**
  * @typedef {{
@@ -456,7 +479,7 @@ function listen(set, binding) {
  * @param {Element} node
  * @returns {boolean}
  */
-function isShown(node) {
+export function isShown(node) {
   if (typeof node.checkVisibility === "function") {
     return node.checkVisibility({ visibilityProperty: true });
   }
@@ -469,7 +492,7 @@ function isShown(node) {
  * @param {HTMLElement} node
  * @returns {boolean}
  */
-function isAvailable(node) {
+export function isShortcutTarget(node) {
   return (
     node.isConnected &&
     !node.matches(":disabled") &&
@@ -481,14 +504,22 @@ function isAvailable(node) {
 
 /**
  * The open modal dialog in front, if any: the last one shown. A modal
- * `<dialog>` counts too, though it sets no `aria-modal`.
+ * `<dialog>` counts too, though it sets no `aria-modal`. `except` skips
+ * the dialogs inside one element, such as a help sheet that lists the
+ * shortcuts under it.
+ * @param {null | Element} [except]
  * @returns {null | Element}
  */
-function frontModal() {
+export function frontModal(except) {
   const modals = document.querySelectorAll('[aria-modal="true"], dialog[open]');
   for (let i = modals.length - 1; i >= 0; i--) {
     const modal = modals[i];
-    if (isModalDialog(modal) && !modal.closest("[inert]") && isShown(modal)) {
+    if (
+      !except?.contains(modal) &&
+      isModalDialog(modal) &&
+      !modal.closest("[inert]") &&
+      isShown(modal)
+    ) {
       return modal;
     }
   }
@@ -503,12 +534,14 @@ function handleKeydown(event) {
   }
   const apple = isApplePlatform();
   const target = event.composedPath?.()[0] ?? event.target;
-  const editable = isEditable(target);
+  const editable = isEditableTarget(target);
   /** @param {Binding} binding */
   const matches = (binding) =>
-    matchesShortcut(event, editable ? binding.commands : binding.list, {
-      apple,
-    });
+    (editable ? binding.commands : binding.list).some(
+      (entry) =>
+        matchesShortcut(event, entry, { apple }) &&
+        (get(singleKeyShortcuts) || !isSingleKey(entry)),
+    );
 
   // The app's own bindings first: a component never takes a shortcut the
   // app handles itself.
@@ -527,7 +560,7 @@ function handleKeydown(event) {
   let modal;
   for (const binding of bound) {
     const node = /** @type {HTMLElement} */ (binding.node);
-    if (!matches(binding) || !isAvailable(node)) continue;
+    if (!matches(binding) || !isShortcutTarget(node)) continue;
     if (modal === undefined) modal = frontModal();
     if (modal && !modal.contains(node)) continue;
     winner = binding;
