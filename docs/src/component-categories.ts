@@ -152,6 +152,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "TextInput",
       "InputGroup",
       "TimePicker",
+      "TimeRangePicker",
       "TimezonePicker",
       "LanguagePicker",
       "CountryPicker",

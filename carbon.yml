@@ -2537,6 +2537,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/TimePicker
+  time-range-picker:
+    name: Time range picker
+    description: The window of time of a dashboard, a log view or a report, with quick ranges, stepping and refresh.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/time-range-picker.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TimeRangePicker
   timeline:
     name: Timeline
     status: stable
