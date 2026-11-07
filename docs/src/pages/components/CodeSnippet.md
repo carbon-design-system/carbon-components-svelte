@@ -53,7 +53,7 @@ Toggle the example below to grow the content past the threshold and reveal the e
 
 ### Collapsed row count
 
-Set `maxCollapsedNumberOfRows` to shorten the collapsed preview. Each row is 1rem tall, the code's line height, so the row counts hold at any text size; the default is `15`. Use `minCollapsedNumberOfRows`, `minExpandedNumberOfRows`, and `maxExpandedNumberOfRows` for the matching minimum and expanded limits.
+Set `maxCollapsedNumberOfRows` to shorten the collapsed preview. Each row is 1rem tall, the code's line height (1.25rem with [line features](#lines)), so the row counts hold at any text size; the default is `15`. Use `minCollapsedNumberOfRows`, `minExpandedNumberOfRows`, and `maxExpandedNumberOfRows` for the matching minimum and expanded limits.
 
 <FileSource src="/framed/CodeSnippet/CodeSnippetRowCounts" />
 
@@ -99,6 +99,51 @@ Use `code` instead of the default slot for dynamically updated code.
 A multi-line snippet that mounts inside a hidden container (for example, `display: none` or an inactive tab) measures its height again when the container becomes visible. The "Show more" button appears once the content is shown. You do not need to re-render the component.
 
 <FileSource src="/framed/CodeSnippet/HiddenCodeSnippet" />
+
+## Lines
+
+Line numbers, highlighted lines, and diffs work on a `type="multi"` snippet with `code` or `files`. They are off when the default slot is used. The numbers and markers are never selected, copied, or read as part of the code. The code is a step larger than in a plain snippet, on 1.25rem rows, and the row-count props and the "Show more" button still count lines of code.
+
+| Do | Why |
+| --- | --- |
+| Pass the source to `code` | The lines come from `code`. Slot content renders as before, without line features |
+| Number the lines of an excerpt with `lineNumberStart` | The numbers, `highlightLines`, and the spoken description all match the file |
+| Describe the change in the surrounding text as well | Highlights and diffs mark lines for sighted readers; assistive tech hears a summary, not the lines' colors |
+| Don't rely on color alone to tell lines apart | In forced colors the tints are dropped; a highlighted line gets a border, and the diff markers stay |
+
+### Line numbers
+
+Set `lineNumbers` to number the lines. Set `lineNumberStart` for a snippet that starts partway through a file. A long line scrolls under its number, and a wrapped line continues at its own indent.
+
+<FileSource src="/framed/CodeSnippet/CodeSnippetLineNumbers" />
+
+### Highlighted lines
+
+Set `highlightLines` to a list of line numbers and ranges, such as `"44,46-47"`. They count from `lineNumberStart`, so they are the numbers a reader sees. A line outside the code is ignored. A highlighted line has a tint and a bold number, and the snippet's accessible description says which lines are highlighted ("Lines 44, 46 to 47 highlighted."), joined with any `aria-describedby` you pass. Set `linesDescription` to translate it.
+
+With `files`, give a file its own `highlightLines` and `lineNumberStart`. A file without them takes the snippet's.
+
+<FileSource src="/framed/CodeSnippet/CodeSnippetHighlightLines" />
+
+### Diff
+
+Set `diff` to read the first column of each line of `code` as a marker: `+` adds, `-` removes, and anything else, usually a space, is context. The marker is drawn in the gutter and is not part of the line's text. The words that differ between a removed line and the added line in its place get a stronger tint. Pass the lines of a hunk, without the `---`, `+++`, and `@@` lines. The snippet's accessible description lists the added and removed lines.
+
+Removed lines have the numbers of the file before the change, and the others the numbers after it. Set both starts from the hunk's header: for `@@ -38,5 +41,5 @@`, `previousLineNumberStart={38}` and `lineNumberStart={41}`.
+
+<FileSource src="/framed/CodeSnippet/CodeSnippetDiff" />
+
+### Copying a diff
+
+By default the copy button copies `code` as written, markers included, so the text is a diff you can apply. Set `diffCopy` to `"result"` to copy the text after the change: removed lines dropped and the marker column taken off. Selecting the code and copying it also leaves out the markers, but keeps removed lines, even with `diffCopy="result"`.
+
+<FileSource src="/framed/CodeSnippet/CodeSnippetDiffCopy" />
+
+### With syntax highlighting
+
+`highlightCode` from [`carbon-components-svelte/syntax`](#syntax-subpackage) colors the code as it is in the DOM, so it works with every line feature. Because a diff's markers are not in the text, give it the code's own language, such as `"ts"`, and not `"diff"`.
+
+<FileSource src="/framed/CodeSnippet/CodeSnippetLinesSyntax" />
 
 ## Copy behavior
 
@@ -235,7 +280,7 @@ Set `title` to show a file name above the code. It also names the code, unless y
 
 ### Files
 
-Set `files`, an array of `{ id?, title, code }`, to show one file at a time. Each file is a tab; the code is the tab panel, named by its tab. The copy button copies the selected file. Arrow keys, <DocKbd label="Home" />, and <DocKbd label="End" /> move between the tabs and select one, and only the selected tab is in the tab order, so <DocKbd label="Tab" /> moves on to the code. Bind `selectedId` to read or set the selected file by its `id`, or by its `title` when it has no `id`; it stays on the same file when `files` is reordered, and an unset or unknown `selectedId` selects the first file. Listen for `change`, which gives `{ id, item }`. `files` takes the place of `code`. Set `filesDescription` to translate the tab list's accessible name.
+Set `files`, an array of `{ id?, title, code, highlightLines?, lineNumberStart? }`, to show one file at a time. Each file is a tab; the code is the tab panel, named by its tab. The copy button copies the selected file. Arrow keys, <DocKbd label="Home" />, and <DocKbd label="End" /> move between the tabs and select one, and only the selected tab is in the tab order, so <DocKbd label="Tab" /> moves on to the code. Bind `selectedId` to read or set the selected file by its `id`, or by its `title` when it has no `id`; it stays on the same file when `files` is reordered, and an unset or unknown `selectedId` selects the first file. Listen for `change`, which gives `{ id, item }`. `files` takes the place of `code`. Set `filesDescription` to translate the tab list's accessible name.
 
 <FileSource src="/framed/CodeSnippet/CodeSnippetFiles" />
 
