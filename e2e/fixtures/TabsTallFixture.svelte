@@ -1,5 +1,5 @@
 <script>
-  import { Tab, Tabs } from "carbon-components-svelte";
+  import { Tab, Tabs, TabsVertical } from "carbon-components-svelte";
 </script>
 
 <!-- Sized container tabs where one tab has a secondary label. -->
@@ -12,3 +12,9 @@
     </Tabs>
   </div>
 {/each}
+<div data-testid="vertical" style="margin: 1rem; height: 16rem;">
+  <TabsVertical>
+    <Tab label="Overview" />
+    <Tab label="Alerts" secondaryLabel="12" />
+  </TabsVertical>
+</div>
