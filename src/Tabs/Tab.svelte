@@ -260,6 +260,8 @@
     class:bx--tabs__nav-link--icon={Boolean(icon) && !$iconOnly}
     class:bx--tabs__nav-link--icon-only={$iconOnly}
     class:bx--tabs__nav-link--single-line={singleLine}
+    class:bx--tabs__nav-link--secondary-label={!$iconOnly &&
+      ($hasSecondaryLabel || ownSecondaryLabel)}
     style:width={!$iconOnly && $useFullWidth ? "100%" : undefined}
   >
     {#if $iconOnly}

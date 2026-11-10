@@ -60,3 +60,40 @@ test("sized tabs with a secondary label match unsized ones, before and after reg
       .toEqual(registered);
   }
 });
+
+test("a vertical tab stacks its secondary label under its label", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/tabs-tall.html");
+  const [overview, alerts] = await page
+    .getByTestId("vertical")
+    .locator(".bx--tabs__nav-item")
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+        const label = item
+          .querySelector(".bx--tabs__nav-item-label")
+          ?.getBoundingClientRect();
+        const secondary = item
+          .querySelector(".bx--tabs__nav-item-secondary-label")
+          ?.getBoundingClientRect();
+        return {
+          labelTop: Math.round((label?.top ?? 0) - box.top),
+          labelLeft: Math.round((label?.left ?? 0) - box.left),
+          labelWidth: Math.round(label?.width ?? 0),
+          secondaryTop: secondary
+            ? Math.round(secondary.top - box.top)
+            : undefined,
+          secondaryLeft: secondary
+            ? Math.round(secondary.left - box.left)
+            : undefined,
+        };
+      }),
+    );
+
+  expect(overview.labelWidth).toBeGreaterThan(0);
+  expect(alerts.labelWidth).toBeGreaterThan(0);
+  expect(alerts.secondaryLeft).toBe(alerts.labelLeft);
+  expect(alerts.secondaryTop).toBeGreaterThan(alerts.labelTop);
+});
