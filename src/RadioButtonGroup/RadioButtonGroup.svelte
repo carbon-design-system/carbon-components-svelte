@@ -119,7 +119,25 @@
   } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
+  import {
+    getLayoutDirection,
+    resolveLayoutDirection,
+  } from "../utils/layout-direction.js";
+  import { moveRadioInRtl } from "../utils/rtl-radio-keys.js";
   import { uniqueId } from "../utils/unique-id.js";
+
+  const layoutDirection = getLayoutDirection();
+
+  /**
+   * WebKit moves native radios by DOM order, so in RTL ArrowRight went to
+   * the radio on the left. Chromium and Firefox already swap the keys.
+   * @param {KeyboardEvent} event
+   */
+  function handleKeydown(event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const direction = resolveLayoutDirection($layoutDirection, fieldsetRef);
+    moveRadioInRtl(event, direction === "rtl");
+  }
 
   // A disabled `<fieldset>` around the component disables it too.
   let inDisabledFieldset = false;
@@ -307,6 +325,7 @@
     use:formReset={handleFormReset}
     {form}
     role="radiogroup"
+    on:keydown={handleKeydown}
     aria-orientation={orientation}
     aria-readonly={readonly || undefined}
     aria-label={ariaLabel}
