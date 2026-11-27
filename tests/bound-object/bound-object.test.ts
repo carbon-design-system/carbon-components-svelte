@@ -81,6 +81,16 @@ describe("components bound to one object", () => {
     ["RecurrencePicker", { a: "FREQ=DAILY", b: "" }, { bRule: null }],
     ["SelectableTile", { a: false, b: false }, { a: true, b: false }],
     ["Slider", { a: 24, b: 40 }, { a: 24, b: 30 }],
+    [
+      "TimeRangePicker",
+      {
+        a: "Last hour",
+        aValue: { from: "now-1h", to: "now" },
+        b: "Past hour",
+        bValue: { from: "now-1h", to: "now" },
+      },
+      { aEvery: 0, bEvery: 0, aOpen: false, bOpen: false },
+    ],
     ["TokenSearch", { a: "", b: "printer" }, { bQuery: "printer" }],
     [
       "TreeSelect",

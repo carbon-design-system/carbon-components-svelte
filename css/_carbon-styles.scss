@@ -287,5 +287,6 @@ $ccs-theme-switching: false !default;
 @import "./duration-input";
 @import "./tree-select";
 @import "./touch-areas";
+@import "./time-range-picker";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";

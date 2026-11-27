@@ -1,0 +1,355 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// TimeRangePicker: one bar with lines between its parts, and a panel of
+/// quick ranges beside two fields.
+/// @access private
+/// @group components
+@mixin time-range-picker {
+  .#{$prefix}--time-range-picker {
+    --ccs-time-range-height: #{to-rem(40px)};
+
+    position: relative;
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    background-color: $layer;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--time-range-picker--sm {
+    --ccs-time-range-height: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--time-range-picker--lg {
+    --ccs-time-range-height: #{to-rem(48px)};
+  }
+
+  .#{$prefix}--time-range-picker--fluid {
+    --ccs-time-range-height: #{to-rem(64px)};
+
+    border-block-end: 1px solid $border-strong;
+  }
+
+  .#{$prefix}--time-range-picker
+    > .#{$prefix}--time-range-picker__part:not(:first-child) {
+    border-inline-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--time-range-picker
+    > .#{$prefix}--time-range-picker__part.#{$prefix}--btn {
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-block: 0;
+    border-inline-end: 0;
+    block-size: var(--ccs-time-range-height);
+    inline-size: to-rem(40px);
+    min-block-size: 0;
+
+    &:focus {
+      @include focus-outline("outline");
+
+      border-color: $border-subtle;
+      box-shadow: none;
+    }
+
+    svg {
+      margin: 0;
+      fill: $icon-primary;
+    }
+
+    &.#{$prefix}--btn--disabled {
+      cursor: not-allowed;
+
+      svg {
+        fill: $icon-disabled;
+      }
+    }
+  }
+
+  .#{$prefix}--time-range-picker__step svg {
+    @include ccs-mirror-rtl;
+  }
+
+  .#{$prefix}--time-range-picker__trigger {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 0;
+    background: none;
+    block-size: var(--ccs-time-range-height);
+    color: $text-primary;
+    cursor: pointer;
+    gap: to-rem(12px);
+    min-inline-size: 0;
+    padding-inline: to-rem(12px);
+    text-align: start;
+    transition: background-color $duration--fast-01 motion(standard, productive);
+
+    svg {
+      flex: none;
+      fill: $icon-primary;
+    }
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+
+      svg {
+        fill: $icon-disabled;
+      }
+
+      .#{$prefix}--time-range-picker__label,
+      .#{$prefix}--time-range-picker__times {
+        color: $text-disabled;
+      }
+    }
+
+    &[aria-expanded="true"] {
+      background-color: $layer-hover;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--time-range-picker__trigger:not(:disabled):hover,
+    .#{$prefix}--time-range-picker
+      > .#{$prefix}--time-range-picker__part.#{$prefix}--btn:not(.#{$prefix}--btn--disabled):hover {
+      background-color: $layer-hover;
+    }
+
+    .#{$prefix}--time-range-picker__range:hover {
+      background-color: $layer-hover;
+      color: $text-primary;
+    }
+
+    .#{$prefix}--time-range-picker__range[aria-pressed="true"]:hover {
+      background-color: $layer-selected-hover;
+    }
+  }
+
+  .#{$prefix}--time-range-picker__refresh {
+    flex: none;
+  }
+
+  .#{$prefix}--time-range-picker__text {
+    overflow: hidden;
+    flex: 1;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--time-range-picker__times {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  // Holds "Paused", so the bar keeps its width as the range moves, and makes
+  // the button as wide as "Refresh now" in its menu.
+  .#{$prefix}--time-range-picker__every {
+    min-inline-size: to-rem(56px);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--time-range-picker__chevron {
+    transition: transform $duration--fast-01 motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  [aria-expanded="true"] > .#{$prefix}--time-range-picker__chevron {
+    transform: rotate(180deg);
+  }
+
+  .#{$prefix}--time-range-picker--fluid
+    .#{$prefix}--time-range-picker__trigger {
+    align-items: flex-end;
+    padding-block-end: to-rem(13px);
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--time-range-picker__label {
+    @include type-style("label-01");
+
+    position: absolute;
+    color: $text-secondary;
+    inset-block-start: to-rem(13px);
+    inset-inline-start: $carbon--spacing-05;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--time-range-picker__popover .#{$prefix}--popover-contents {
+    border-radius: 0;
+    max-inline-size: none;
+  }
+
+  .#{$prefix}--time-range-picker__panel {
+    display: grid;
+    color: $text-primary;
+    grid-template-columns: to-rem(176px) to-rem(288px);
+    inline-size: max-content;
+    text-align: start;
+  }
+
+  .#{$prefix}--time-range-picker__quick {
+    border-inline-end: 1px solid $border-subtle;
+    padding-block-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--time-range-picker__heading {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    padding: $carbon--spacing-05 $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--time-range-picker__range {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    display: block;
+    border: 0;
+    background: none;
+    color: $text-secondary;
+    cursor: pointer;
+    inline-size: 100%;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    transition: background-color $duration--fast-01 motion(standard, productive);
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    &[aria-pressed="true"] {
+      @include type-style("heading-compact-01");
+
+      background-color: $layer-selected;
+      color: $text-primary;
+    }
+  }
+
+  .#{$prefix}--time-range-picker__form {
+    padding-block-end: $carbon--spacing-05;
+    padding-inline: $carbon--spacing-05;
+
+    .#{$prefix}--time-range-picker__heading {
+      padding-inline: 0;
+    }
+
+    > .#{$prefix}--btn {
+      inline-size: 100%;
+      max-inline-size: none;
+    }
+  }
+
+  .#{$prefix}--time-range-picker__fields {
+    display: grid;
+    gap: $carbon--spacing-05;
+    margin-block-end: $carbon--spacing-05;
+    padding-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--time-range-picker__zone {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--time-range-picker__change {
+    @include reset;
+    @include type-style("helper-text-01");
+
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  // No room for the times and the refresh interval, nor for two columns.
+  @include carbon--breakpoint-down("md") {
+    .#{$prefix}--time-range-picker__times {
+      display: none;
+    }
+
+    .#{$prefix}--time-range-picker__every {
+      @include hidden;
+
+      min-inline-size: 0;
+    }
+
+    .#{$prefix}--time-range-picker__panel {
+      grid-template-columns: minmax(0, 1fr);
+      inline-size: to-rem(464px);
+      max-inline-size: calc(100vw - #{$carbon--spacing-07});
+    }
+
+    .#{$prefix}--time-range-picker__quick {
+      border-block-end: 1px solid $border-subtle;
+      border-inline-end: 0;
+    }
+
+    .#{$prefix}--time-range-picker__group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .#{$prefix}--time-range-picker__heading {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  // Keeps "Last 15 minutes" whole beside the four other parts.
+  @include carbon--breakpoint-down(479px) {
+    .#{$prefix}--time-range-picker__clock,
+    .#{$prefix}--time-range-picker__refresh
+      .#{$prefix}--time-range-picker__chevron {
+      display: none;
+    }
+  }
+
+  @include carbon--breakpoint-down(359px) {
+    .#{$prefix}--time-range-picker
+      > .#{$prefix}--time-range-picker__part.#{$prefix}--btn {
+      inline-size: to-rem(32px);
+    }
+
+    .#{$prefix}--time-range-picker__trigger {
+      padding-inline: $carbon--spacing-03;
+      gap: $carbon--spacing-03;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--time-range-picker {
+      outline: 1px solid;
+      outline-offset: -1px;
+    }
+
+    .#{$prefix}--time-range-picker__range[aria-pressed="true"] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("time-range-picker") {
+  @include time-range-picker;
+}

@@ -68,6 +68,7 @@ export type IconName =
   | "PauseOutline"
   | "PendingFilled"
   | "Printer"
+  | "Renew"
   | "Reset"
   | "Play"
   | "Restart"

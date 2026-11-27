@@ -31,6 +31,7 @@
   import TabsVertical from "carbon-components-svelte/Tabs/TabsVertical.svelte";
   import SelectableTile from "carbon-components-svelte/Tile/SelectableTile.svelte";
   import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
+  import TimeRangePicker from "carbon-components-svelte/TimeRangePicker/TimeRangePicker.svelte";
   import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
   import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
   import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
@@ -194,6 +195,17 @@
       <Tab id="{key}1" label="1" />
       <Tab id="{key}2" label="2" />
     </TabsVertical>
+  {:else if component === "TimeRangePicker"}
+    <TimeRangePicker
+      labelText={key}
+      now="2026-11-06T17:30:00Z"
+      ranges={[{ id: "1h", text: state[key], from: "now-1h", to: "now" }]}
+      refresh="auto"
+      bind:value={state[`${key}Value`]}
+      bind:timeZone={state[`${key}Zone`]}
+      bind:refreshInterval={state[`${key}Every`]}
+      bind:open={state[`${key}Open`]}
+    />
   {:else if component === "TokenSearch"}
     <TokenSearch
       labelText={key}

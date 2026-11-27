@@ -495,6 +495,8 @@ export const exempt: Exemptions = {
   fluid: {
     DateRangePicker:
       "a button that opens a dialog, with its error below it in both variants",
+    TimeRangePicker:
+      "a button that draws its own label, which its own tests cover",
   },
   state: {
     FileField:
