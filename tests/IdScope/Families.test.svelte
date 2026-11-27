@@ -59,6 +59,7 @@
   import TileGroup from "carbon-components-svelte/Tile/TileGroup.svelte";
   import TimePicker from "carbon-components-svelte/TimePicker/TimePicker.svelte";
   import TimePickerSelect from "carbon-components-svelte/TimePicker/TimePickerSelect.svelte";
+  import TimeRangePicker from "carbon-components-svelte/TimeRangePicker/TimeRangePicker.svelte";
   import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
   import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
   import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
@@ -163,6 +164,8 @@
     <DatePickerInput labelText="Start" />
     <DatePickerInput labelText="End" />
   </DatePicker>
+{:else if family === "TimeRangePicker"}
+  <TimeRangePicker id="fixed" timeZone="UTC" refresh="auto" open />
 {:else if family === "TimePicker"}
   <TimePicker id="fixed" labelText="Time">
     <TimePickerSelect>

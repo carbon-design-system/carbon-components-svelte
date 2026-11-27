@@ -61,6 +61,7 @@ import Tearsheet from "carbon-components-svelte/Tearsheet/Tearsheet.svelte";
 import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte";
 import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
+import TimeRangePicker from "carbon-components-svelte/TimeRangePicker/TimeRangePicker.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TimelineItem from "carbon-components-svelte/Timeline/TimelineItem.svelte";
 import Toggletip from "carbon-components-svelte/Toggletip/Toggletip.svelte";
@@ -824,6 +825,11 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(ComboButton, { props: { labelText: "Save", ...attrs } }),
     target: () => screen.getAllByRole("button")[0],
+  },
+  {
+    name: "TimeRangePicker",
+    render: (attrs) => render(TimeRangePicker, { props: attrs }),
+    target: () => screen.getByRole("button", { expanded: false }),
   },
   {
     name: "UserAvatar",

@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside 1px outline main > div.bx--time-range-picker > div.bx--time-range-picker__popover.bx--popover > div.bx--popover-contents, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input: 2px outline inside 1px outline main > div.bx--time-range-picker > div.bx--time-range-picker__popover.bx--popover > div.bx--popover-contents, both on rgb(255, 255, 255)"
+  }
+]

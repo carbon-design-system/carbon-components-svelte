@@ -377,6 +377,7 @@ export { default as FluidTimePickerSkeleton } from "./TimePicker/FluidTimePicker
 export { default as TimePicker } from "./TimePicker/TimePicker.svelte";
 export { default as TimePickerSelect } from "./TimePicker/TimePickerSelect.svelte";
 export { default as TimePickerSkeleton } from "./TimePicker/TimePickerSkeleton.svelte";
+export { default as TimeRangePicker } from "./TimeRangePicker/TimeRangePicker.svelte";
 export { default as Timeline } from "./Timeline/Timeline.svelte";
 export { default as TimelineItem } from "./Timeline/TimelineItem.svelte";
 export { default as TimezonePicker } from "./TimezonePicker/TimezonePicker.svelte";
@@ -493,6 +494,22 @@ export {
 export { safeUrl } from "./utils/safe-url.js";
 export { sticky } from "./utils/sticky.js";
 export { putRowsBack, takeRows } from "./utils/take-rows.js";
+export {
+  calendarRange,
+  defaultTimeRanges,
+  describeTimeRange,
+  formatAbsoluteRange,
+  formatTimeRange,
+  lastRange,
+  parseTimeRangeText,
+  relativeRangeLabel,
+  resolveRange,
+  stepRange,
+  timeRangeFromSearchParams,
+  timeRangeToSearchParams,
+  validateRange,
+  zoomRange,
+} from "./utils/time-range.js";
 export { toHierarchy } from "./utils/to-hierarchy.js";
 export { setTranslateContext } from "./utils/translate-context.js";
 export { trapFocus } from "./utils/trap-focus.js";
