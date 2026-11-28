@@ -38,6 +38,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Page and table toolbars: use DataTable's Toolbar layout (`bx--table-toolbar`). Items fill the toolbar's height with no inner padding, and a search field's bottom border is the toolbar's bottom edge. A toolbar inside a field, such as a text editor's, keeps field-sized buttons and leaves the field's focus ring visible.
 - Content surfaces: use `Layer` and `Tile`. For content, use `Tag`, `UserAvatar` and `OverflowMenu`.
 - If a component includes parts you do not need (Slider renders a label row and a number input), import its helpers and custom properties instead of the component.
+- Fix a bug in a reused class at its shared rule, not in a copy scoped to your component. A scoped copy leaves every other user of the class broken. SelectionBar patched batch actions' icon fill and RTL gap under `.bx--selection-bar`; [#5888](https://github.com/carbon-design-system/carbon-components-svelte/pull/5888) fixed the shared rules, and the copies became dead code.
 
 ### Tokens
 
@@ -69,6 +70,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Parts that move inside a component, such as slider thumbs and drag handles, stay inside the component's box at every value.
 - Content outside a fixed range, such as a bar past the end of a time axis, is clipped at the range edge and marked as continuing.
 - Decorative layers (highlights, overlays, rings drawn with pseudo-elements) set `pointer-events: none` so they never take a click.
+- Room reserved for a control (copy, close, clear, toggle) goes when the control is hidden or moves elsewhere. Left in place, it stops text short of the edge, and in a code area, whose padding is physical, it turns into a visible indent under `dir="rtl"`. Detect the control with `:has()` or a modifier class the component already sets ([#5887](https://github.com/carbon-design-system/carbon-components-svelte/pull/5887), [#5894](https://github.com/carbon-design-system/carbon-components-svelte/pull/5894)).
 - Show nesting with an indent and a 2 px inline-start rule (`$border-subtle`). Do not put a bordered box inside another bordered box. Nested levels then share the outer level's inline-end edge.
 - Page-level surfaces use `$background`, with fields on `$field`. Panels and narrow overlays use `$layer`.
 
@@ -102,6 +104,7 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 
 - Change layout for narrow screens with CSS breakpoints. Do not change state, such as a view, a page size or `open`, from the viewport width in JavaScript: the server cannot know the width, and the change overwrites a bound prop.
 - A component that changes layout by its own width uses a container query on itself, not a viewport breakpoint, so it lays out the same in a 20rem panel on a wide screen as on a phone. Pagination and ActionSet do. A set of actions that can't fit its labels stacks or wraps; it does not squeeze them.
+- Give a container query fixed widths, not breakpoints estimated from the content, such as one per action count. `container-type: inline-size` stops the box from sizing to its content, so the docs say that a parent that sizes to its content needs a width. Browsers without container queries (Safari 15.4) get a plain layout that works without them. SelectionBar flattens its actions below 672 px and keeps a wrapped list otherwise ([#5883](https://github.com/carbon-design-system/carbon-components-svelte/pull/5883)).
 - `size`, `kind`, `invalid`, `warn`, `disabled`, `readonly`, skeletons and `Layer` work as in related components. Form controls pass `tests/form-field-contract`.
 - A field's look is `variant`: `"default"`, `"fill"` (no bottom border) or `"ghost"` (no border, and no fill until hover or a value). A field drawn on another surface, such as a toolbar's search, uses one of these looks, not rules of its own. A look that drops a border makes it `transparent`, so the field keeps its height and forced colors still draw the edge.
 - A disabled component shows every part as disabled: text in `$text-disabled`, icons in `$icon-disabled`, no hover, and no focus on its items. It disables its own controls; for slotted content, it sets `inert` on the slot region or documents that the consumer disables it. A read-only component keeps its text color and blocks changes. An unavailable item inside an enabled composite (a menu item, a toolbar button) is a different case: it stays focusable with `aria-disabled`.
@@ -119,7 +122,7 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 - **Actions for consumer markup.** Components cannot take actions. Put the action on a wrapper element and select the items inside it. Examples: `rovingFocus`, `dismiss`.
 - **Strings as props.** Every visible or announced string is a prop. Reuse the name and signature from a related component (`*Text` props, `translateWithId`). A component with `translateWithId` resolves the prop, then the function the app set once with `setTranslateContext`, then its English default; a function that returns no value for an id keeps the English text. Every English default is listed in `i18n/strings.json`, which `bun run build:strings` regenerates, and `tests/i18n/hard-coded-english.test.ts` fails on literal English left in markup.
 - **Enums for variants** (`selectionMode`, `size`, `kind`). Use a boolean only for a true on/off state. A look is an enum even when it starts with two forms, because more follow: Search has `variant="ghost"`, not `borderless`.
-- **`id` prop.** Default it to `useId("component-name")`, and derive inner ids from it. A parent whose children take their own default ids starts a scope with `createIdScope(id)`. Do not build ids from consumer data: a space in an id breaks `aria-activedescendant` and `aria-controls`. Use the item's index.
+- **`id` prop.** Default it to `useId("component-name")`, and derive inner ids from it. A parent whose children take their own default ids starts a scope with `createIdScope(id)`. Do not build ids from consumer data: a space in an id breaks `aria-activedescendant` and `aria-controls`. Use the item's index. List each derived id a consumer may target (a label's `for`, `aria-controls`, `returnFocusTo`) in the `id` prop's JSDoc, and add it to the contract test beside the IdScope sweep, which fails when a listed id goes missing ([#5891](https://github.com/carbon-design-system/carbon-components-svelte/pull/5891)). Other derived ids are internal and may change.
 - **No writes to props.** Store measured values in internal variables.
 - **`$$restProps`** go on the primary element; for a form field, `class` and `style` go on its root, so layout classes such as margins affect the whole field. A consumer `aria-label` replaces the default `aria-labelledby`.
 
@@ -150,6 +153,7 @@ These names apply to new components and new props. Shipped components keep their
 | Map from an item | `itemTo{Thing}` | `itemToString`, `itemToId` |
 | Decision callback | `should{Verb}` returning a boolean | `shouldFilter` |
 | Placement | `align`, in floating-ui form | `"bottom-start"`, `"end"` |
+| Class on a floating box | `tooltipClass` on a tooltip, in place and in a portal; `popoverClass` on a popover | Button, Toggletip ([#5892](https://github.com/carbon-design-system/carbon-components-svelte/pull/5892)) |
 | Side of a part beside another | `"start"` or `"end"`, never `"left"`, `"right"` or `"inline"` | Toggle's `labelPosition="end"` |
 
 - Fields of data items follow the same names as props. A TreeView node's `badgeDescription` is what screen readers hear for its `badge`.
@@ -171,6 +175,7 @@ These names apply to new components and new props. Shipped components keep their
 - A slot that replaces a prop's content is `{prop}Children`: `labelChildren`. Slot names are camelCase so they map to Svelte 5 snippets.
 - Position slots use logical sides: `{part}Start`, `{part}End`.
 - `actions` holds a group of buttons. `action` holds exactly one.
+- A slot inside a wrapper element hides the wrapper with `:empty { display: none }`. Svelte can't wrap a slot in `{#if}`, and `$$slots.x` is true once the consumer passes the slot, even when its content renders nothing. Keep whitespace text out of the wrapper so `:empty` matches ([#5883](https://github.com/carbon-design-system/carbon-components-svelte/pull/5883), [#5893](https://github.com/carbon-design-system/carbon-components-svelte/pull/5893)). Test it as described in [What to test](CONTRIBUTING.md#what-to-test).
 - `empty` renders when there are no items. `noResults` renders when a filter matches none. A component with both states has both slots.
 - A slot for a custom trigger passes one object to spread on it, such as `let:triggerProps` with its `id`, `aria-*` attributes and handlers.
 - A text slot inside a flex row, such as a link, button or menu item, renders in one wrapper element (`__label`, `__text`, `__link-content`). Without it, each icon, tag and text run in the slot is a separate flex item: they touch, an icon shrinks when the text wraps, and a tag truncates. Give the wrapper a gap, `flex-shrink: 0` on icons and tags, and `align-items: flex-start` so they line up with the first line of wrapped text.
@@ -206,10 +211,12 @@ These names apply to new components and new props. Shipped components keep their
 
 - A composite widget (listbox, grid, tree, toolbar, tablist, radio group) has one tab stop. Arrow keys move focus inside it.
 - Use roving `tabindex` when items receive DOM focus. Use `aria-activedescendant` when focus must stay in a text input, as in a combobox.
+- Do not add `tabindex="0"` to native buttons and links so Safari's Tab reaches them. Safari skips them unless the user turns on "Press Tab to highlight each item" or presses Option-Tab, and that choice is theirs. Button keeps its `tabindex="0"` default only for parity with Carbon React. An e2e test that counts Tab presses branches for WebKit.
 - Every focusable element shows the focus ring from `@include focus-outline("outline")`.
 - The focus ring follows the keyboard. Hover and clicks draw fills, never the ring. A region that takes focus only so the keyboard can reach or scroll it (a tab panel, a wide table, a log) rings on `:focus` and drops the ring on `:focus:not(:focus-visible)`, so a click on its text leaves it plain. Do not move focus after a pointer click unless Carbon React does. [`pointer-focus-ring.test.ts`](e2e/pointer-focus-ring.test.ts) checks this on every fixture.
 - When you port a v11 rule tied to a state (`--highlighted`, `--selected`, `:focus`), find when Carbon React sets that state, and match it. React's Downshift reducer ignores hover, so its `--highlighted` ring only follows the keyboard.
 - Opening a dialog or panel moves focus into it. Closing it returns focus to the trigger, or to a documented fallback if the trigger was removed.
+- A component that returns focus takes `returnFocusTo`, an element or a function, with one meaning everywhere: when it resolves to an element, focus goes there, over the trigger; when it resolves to nothing, focus returns to the trigger ([#5873](https://github.com/carbon-design-system/carbon-components-svelte/pull/5873), [#5890](https://github.com/carbon-design-system/carbon-components-svelte/pull/5890)).
 - After an item is removed, move focus to the next item, then the previous item, then the container.
 - Do not move focus on hover, on timers or on data updates.
 - A component that opens itself, such as a coachmark on page load, does not move focus. It moves focus only when the user opened it.
@@ -229,6 +236,7 @@ These names apply to new components and new props. Shipped components keep their
 | Ctrl/⌘ + A | Select all, in multiple selection only. |
 
 - Do not bind single-character shortcuts at the document level (WCAG 2.1.4). Use `keyboard-shortcut.js` with a modifier, and scope shortcuts to the focused component unless they are documented as global.
+- Check a list of shortcuts one entry at a time. In `["mod+k", "/"]`, `/` still types in a text field, and `mod+k` works there ([#5877](https://github.com/carbon-design-system/carbon-components-svelte/pull/5877)).
 - Every drag operation has a keyboard alternative and a single-pointer alternative (WCAG 2.5.7).
 - A component that uses Tab itself, such as a text editor indenting a list, gives a documented way out (Escape, then Tab).
 
