@@ -1882,3 +1882,26 @@ test("forced colors: a SelectionBar keeps an edge and its action icons", async (
       .fill,
   ).toBe(system.ButtonText);
 });
+
+// A toolbar's overflow popover draws its edge as an outline, which forced
+// colors keep where they drop its shadow and fill.
+test("forced colors: a toolbar's overflow popover keeps an edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.goto("/toolbar-overflow.html");
+  const system = await systemColors(page);
+  await page
+    .getByTestId("table-frame")
+    .getByRole("button", { name: "More", exact: true })
+    .click();
+  const panel = "[data-testid=table-frame] .bx--toolbar-content__panel";
+  expect(await style(page, panel)).toMatchObject({
+    outline: "solid 1px",
+    outlineColor: system.CanvasText,
+  });
+  await expectSingleRing(page.locator(panel));
+});

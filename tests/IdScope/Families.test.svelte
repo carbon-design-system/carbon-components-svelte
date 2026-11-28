@@ -144,7 +144,7 @@
   </OverflowMenu>
 {:else if family === "DataTable"}
   <DataTable id="fixed" title="Rules" selectable sortable {headers} {rows}>
-    <Toolbar>
+    <Toolbar overflow="popover">
       <ToolbarContent>
         <ToolbarSearch />
       </ToolbarContent>

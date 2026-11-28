@@ -715,3 +715,66 @@
 @include exports('data-table-toolbar-search-collapsed') {
   @include data-table-toolbar-search-collapsed;
 }
+
+// carbon-components-svelte patch (toolbar overflow popover)
+/// `Toolbar overflow="popover"`: `ToolbarContent` keeps its controls on one
+/// row at the width they need, which the component measures, and moves them
+/// into a popover behind a "More" button when the row is too narrow. A
+/// persistent search before the content gives up its room first, down to
+/// 8rem. The popover takes Popover's classes, placed by this block.
+/// @access private
+/// @group data-table
+@mixin data-table-toolbar-overflow-popover {
+  // Raised while the popover is open, so it is not drawn under what
+  // follows the toolbar.
+  .#{$prefix}--table-toolbar--raised {
+    z-index: z("floating");
+  }
+
+  .#{$prefix}--table-toolbar--overflow-popover > .#{$prefix}--toolbar-search-container-persistent {
+    flex: 1 1 0;
+    min-width: to-rem(128px);
+  }
+
+  .#{$prefix}--toolbar-content--overflow-popover {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--toolbar-content__wrapper {
+    display: contents;
+  }
+
+  // The width this box takes is the width the row needs: it never shrinks.
+  .#{$prefix}--toolbar-content__items {
+    display: flex;
+    flex: 0 0 auto;
+  }
+
+  .#{$prefix}--toolbar-content--collapsed {
+    flex-shrink: 0;
+  }
+
+  // The popover hangs from the trigger's box at the toolbar's inline end.
+  // The component caps its width at the toolbar's, which it measures.
+  .#{$prefix}--toolbar-content__popover {
+    top: 100%;
+    width: max-content;
+    @include ccs-inset-inline($end: 0);
+  }
+
+  .#{$prefix}--popover-contents.#{$prefix}--toolbar-content__panel {
+    display: flex;
+    max-width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: $carbon--spacing-05;
+    gap: $carbon--spacing-03;
+  }
+}
+
+@include exports('data-table-toolbar-overflow-popover') {
+  @include data-table-toolbar-overflow-popover;
+}
