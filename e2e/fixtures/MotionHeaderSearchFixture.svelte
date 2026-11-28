@@ -5,6 +5,8 @@
     HeaderUtilities,
     SearchMenuItem,
   } from "carbon-components-svelte";
+  import Launch from "carbon-icons-svelte/lib/Launch.svelte";
+  import Time from "carbon-icons-svelte/lib/Time.svelte";
 
   // Slow enough to inspect mid-exit.
   const transition = { duration: "slow02" } as const;
@@ -25,8 +27,8 @@
     />
     <HeaderSearch {transition} id="rich" labelText="Search rich">
       <svelte:fragment slot="menu">
-        <SearchMenuItem text="Databases" />
-        <SearchMenuItem text="Data Store for Memcache" />
+        <SearchMenuItem text="Databases" icon={Time} />
+        <SearchMenuItem text="Data Store for Memcache" iconRight={Launch} />
       </svelte:fragment>
     </HeaderSearch>
   </HeaderUtilities>

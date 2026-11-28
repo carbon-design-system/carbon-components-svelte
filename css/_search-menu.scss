@@ -4,7 +4,7 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// Search typeahead menu: a results popover composed with Search.
-/// Result text is flush-left with the search input text (the magnifier gutter),
+/// Result text lines up with the search input text (the magnifier gutter),
 /// matching the input padding per size.
 /// @access private
 /// @group components
@@ -69,9 +69,8 @@
 
   .#{$prefix}--search-menu__menu--inline {
     position: absolute;
-    left: 0;
-    right: 0;
     z-index: z("dropdown");
+    @include ccs-inset-inline(0, 0);
   }
 
   .#{$prefix}--search-menu__menu--hidden {
@@ -83,7 +82,7 @@
     display: flex;
     align-items: center;
     min-height: $carbon--spacing-08;
-    padding-right: $carbon--spacing-05;
+    padding-inline-end: $carbon--spacing-05;
     color: $text-secondary;
     cursor: pointer;
     text-decoration: none;
@@ -158,7 +157,7 @@
   }
 
   .#{$prefix}--search-menu-item__icon--right {
-    right: $carbon--spacing-05;
+    @include ccs-inset-inline($end: $carbon--spacing-05);
   }
 
   .#{$prefix}--search-menu-group--hidden {
@@ -184,7 +183,7 @@
     // Header only ever renders alongside its group's items, so keep this
     // tighter than padding-top to read with the item list directly below.
     padding-bottom: $carbon--spacing-02;
-    padding-right: $carbon--spacing-05;
+    padding-inline-end: $carbon--spacing-05;
     color: $text-secondary;
     @include type-style("label-01");
   }
@@ -218,7 +217,7 @@
 
   @each $size, $inset in $search-menu-insets {
     $text-inset: nth($inset, 1);
-    $icon-left: nth($inset, 2);
+    $icon-start: nth($inset, 2);
     $row-height: nth($inset, 3);
 
     .#{$prefix}--search-menu__menu--#{$size} {
@@ -226,7 +225,7 @@
       .#{$prefix}--search-menu-item--skeleton,
       .#{$prefix}--search-menu-group__header,
       .#{$prefix}--search-menu__no-results {
-        padding-left: $text-inset;
+        padding-inline-start: $text-inset;
       }
 
       .#{$prefix}--search-menu-item {
@@ -239,11 +238,11 @@
       }
 
       .#{$prefix}--search-menu-item__icon {
-        left: $icon-left;
+        @include ccs-inset-inline($start: $icon-start);
       }
 
       .#{$prefix}--search-menu-item__icon--right {
-        left: auto;
+        @include ccs-inset-inline($end: $carbon--spacing-05);
       }
     }
   }
