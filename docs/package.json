@@ -13,7 +13,7 @@
     "typecheck:examples": "bun scripts/typecheck-examples.ts",
     "render:examples": "bun scripts/render-examples.ts",
     "eval:search": "bun scripts/index-docs.ts && bun scripts/search-eval.ts",
-    "preview": "deserved dist --spa --no-dir"
+    "preview": "deserved dist --spa --no-dir --cache"
   },
   "devDependencies": {
     "@ibm/plex-mono": "1.1.0",
@@ -23,7 +23,7 @@
     "carbon-icons-svelte": "^13.18.2",
     "carbon-pictograms-svelte": "^13.21.1",
     "carbon-preprocess-svelte": "^0.14.4",
-    "deserved": "^0.8.0",
+    "deserved": "^0.8.2",
     "svelte-ast": "^0.15.1",
     "svelte-bun": "^0.5.0"
   },
