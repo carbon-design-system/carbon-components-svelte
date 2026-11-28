@@ -10,8 +10,13 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
   },
+  // CI runs every test in Chromium and a few in WebKit (the test-e2e-webkit
+  // job in checks.yml), each through `--project`.
   projects: process.env.CI
-    ? [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }]
+    ? [
+        { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+        { name: "webkit", use: { ...devices["Desktop Safari"] } },
+      ]
     : [
         { name: "chromium", use: { ...devices["Desktop Chrome"] } },
         { name: "firefox", use: { ...devices["Desktop Firefox"] } },
