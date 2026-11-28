@@ -459,3 +459,23 @@
 @include exports("modal-overflow-indicator") {
   @include modal-overflow-indicator;
 }
+
+// carbon-components-svelte patch (modal header without a close button)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The header keeps 48px at its inline end for the close button. With
+/// `hideCloseButton` there is no button, so the label and heading wrapped
+/// short of the edge. An AI label still sits there: its rule in
+/// `css/_ai-label.scss` ties this one and comes later, so it keeps its room.
+/// @access private
+/// @group components
+@mixin modal-header-no-close {
+  .#{$prefix}--modal-header:not(:has(> .#{$prefix}--modal-close-button)) {
+    padding-inline-end: $carbon--spacing-05;
+  }
+}
+
+@include exports("modal-header-no-close") {
+  @include modal-header-no-close;
+}
