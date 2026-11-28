@@ -122,6 +122,13 @@
   export let portalTooltip = true;
 
   /**
+   * Specify a class for the tooltip, to style one avatar's tooltip. The
+   * class is also applied when the tooltip opens in a portal.
+   * @type {string | undefined}
+   */
+  export let tooltipClass = undefined;
+
+  /**
    * Set to `true` to render a `button` element instead of a `span`.
    * Use when the avatar is a clickable control (for example, a custom profile menu
    * trigger). Prefer this over attaching `on:click` to a non-interactive `span`.
@@ -275,6 +282,7 @@
     {align}
     {direction}
     {portalTooltip}
+    {tooltipClass}
     id={id === undefined ? undefined : `${id}-tooltip`}
     data-overflow={groupOverflow ? "true" : undefined}
     data-avatar-group-overflow={$$restProps["data-avatar-group-overflow"]}

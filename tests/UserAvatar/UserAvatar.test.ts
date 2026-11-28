@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
-import type UserAvatarComponent from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
+import UserAvatarComponent from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
 import type { ComponentProps } from "svelte";
 import { getAvatarBackgroundColor } from "../../src/utils/avatar-color.js";
 import { user } from "../utils/user";
@@ -171,6 +171,29 @@ describe("UserAvatar", () => {
     expect(tooltip).toHaveTextContent("Jane Roe");
     expect(tooltip).toHaveClass("bx--assistive-text");
   });
+
+  it.each([false, true])(
+    "sets tooltipClass on the tooltip with portalTooltip: %s",
+    async (portalTooltip) => {
+      render(UserAvatarComponent, {
+        props: {
+          name: "Jane Roe",
+          tooltipText: "Jane Roe",
+          portalTooltip,
+          tooltipClass: "panel-tooltip",
+        },
+      });
+
+      await user.hover(screen.getByRole("button"));
+
+      await waitFor(() => {
+        expect(screen.getByRole("tooltip", { hidden: true })).toHaveClass(
+          "bx--assistive-text",
+          "panel-tooltip",
+        );
+      });
+    },
+  );
 
   it("renders custom default slot content over computed content", () => {
     render(UserAvatar);
