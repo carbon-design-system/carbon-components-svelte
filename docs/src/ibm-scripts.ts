@@ -4,6 +4,8 @@
  * the page, they held up its first render, so they wait for idle.
  */
 
+import "./trustarc.css";
+
 const STATS_SCRIPT = "https://1.www.s81c.com/common/stats/ibm-common.js";
 
 const LATEST_MS = 3000;

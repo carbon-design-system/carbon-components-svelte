@@ -1,0 +1,157 @@
+/*
+ * TrustArc's consent banner, in the site's theme. IBM's analytics load it
+ * (`ibm-scripts.ts`), in production only.
+ *
+ * It sets most of its colors as custom properties on `:root`, which
+ * `:root[theme]` outranks, and hard-codes the rest on ids and classes
+ * that `#consent_blackbar` outranks. Its primary buttons keep TrustArc's
+ * `#0f62fe`, Carbon's primary button color in every theme.
+ */
+:root[theme] {
+  --tc-bg-color: var(--cds-layer-01);
+  --tc-text-color: var(--cds-text-primary);
+  --tc-link-color: var(--cds-link-primary);
+  --tc-blue: var(--cds-focus);
+  --tc-gradient-hover-color: var(--cds-button-primary-hover);
+  --tc-main-color: var(--cds-button-tertiary);
+  --tc-blue-50: var(--cds-layer-hover-01);
+  --tc-blue-100: var(--cds-layer-active-01);
+  --tc-surface-600: var(--cds-text-disabled);
+}
+
+#consent_blackbar #truste-consent-text,
+#consent_blackbar .truste-messageColumn,
+#consent_blackbar .truste-messageColumn span {
+  color: var(--cds-text-secondary);
+}
+
+#consent_blackbar .truste-banner-headline,
+#consent_blackbar .trustarc-domain-list-container {
+  color: var(--cds-text-primary);
+}
+
+#consent_blackbar .truste-icon-box,
+#consent_blackbar .trustarc-domain-list-container {
+  background: var(--cds-layer-01);
+}
+
+#consent_blackbar .tc-btn-secondary {
+  background: transparent;
+}
+
+/* The domain list's close icon is a dark image. */
+:root:is([theme="g80"], [theme="g90"], [theme="g100"])
+  #consent_blackbar
+  #truste-domain-close {
+  filter: invert(1);
+}
+
+/* TrustArc sets these links' color with `!important`. */
+#consent_blackbar .tc-content a[href],
+#consent_blackbar #truste-cookie-link,
+#consent_blackbar .truste-cookie-link {
+  color: var(--cds-link-primary) !important;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#consent_blackbar .tc-content a[href]:hover,
+#consent_blackbar #truste-cookie-link:hover,
+#consent_blackbar .truste-cookie-link:hover {
+  color: var(--cds-link-primary-hover) !important;
+}
+
+#consent_blackbar .tc-content a[href]:focus-visible {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 1px solid var(--cds-focus);
+}
+
+/* Fine print, below Carbon's smallest type style (12 px). */
+#consent_blackbar #truste-consent-text,
+#consent_blackbar .truste-messageColumn,
+#consent_blackbar .truste-messageColumn span {
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+  letter-spacing: 0.32px;
+}
+
+#consent_blackbar .truste-messageColumn .truste-banner-headline {
+  display: block;
+  margin-block-end: var(--cds-spacing-03);
+  color: var(--cds-text-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  letter-spacing: 0.16px;
+}
+
+/*
+ * Compact, with small buttons, above 768 px. Below it TrustArc
+ * stacks the banner for small screens, and its layout stays.
+ */
+@media (min-width: 48.0625rem) {
+  #consent_blackbar .tc-content {
+    padding: var(--cds-spacing-05) var(--cds-spacing-10) var(--cds-spacing-05)
+      var(--cds-spacing-05);
+  }
+
+  #consent_blackbar .flex-container-ccm {
+    column-gap: var(--cds-spacing-07);
+    padding: 0;
+  }
+
+  #consent_blackbar .tc-right {
+    flex: none;
+    gap: 1px;
+    width: 15rem;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  #consent_blackbar .tc-btn-primary,
+  #consent_blackbar #truste-show-consent {
+    min-height: 2rem;
+    padding: 0.4375rem var(--cds-spacing-04);
+    border: 0;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+    letter-spacing: 0.16px;
+  }
+}
+
+/*
+ * The close control: Carbon's close icon on a 40 px square. TrustArc's
+ * image stays on top, transparent, as the click target.
+ */
+#consent_blackbar .truste-icon-box {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  background: transparent;
+}
+
+#consent_blackbar .truste-icon-box:hover {
+  background: var(--cds-layer-hover-01);
+}
+
+#consent_blackbar .truste-icon-box::before {
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--cds-icon-primary);
+  content: "";
+  grid-area: 1 / 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  pointer-events: none;
+}
+
+#consent_blackbar #truste-consent-close {
+  inline-size: 100%;
+  block-size: 100%;
+  grid-area: 1 / 1;
+  opacity: 0;
+}
