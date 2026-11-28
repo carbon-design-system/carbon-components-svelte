@@ -3,8 +3,9 @@
  *
  * The library's theme sheets load Plex from `1.www.s81c.com`, which lets
  * browsers cache it for about 3 days. This rewrites each Plex URL in the
- * sheets to the same file in `@ibm/plex-sans` and `@ibm/plex-mono`.
- * Version 1.1.0 of both packages has the same bytes as the CDN.
+ * sheets to the same file in `@ibm/plex-sans`, `@ibm/plex-mono` and
+ * `@ibm/plex-serif`. Version 1.1.0 of each has the same bytes as the CDN.
+ * Every family is served: the page's CSP loads fonts only from the site.
  *
  * The `@font-face` rules keep the family names "IBM Plex Sans" and "IBM
  * Plex Mono", so IBM's footer and TrustArc's cookie banner, which set
@@ -21,18 +22,21 @@ import type { BunPlugin } from "bun";
 
 export const PLEX_URL = "/assets/plex-1.1.0";
 
+type PlexFamily = "sans" | "mono" | "serif";
+
 const CDN_RE =
-  /https:\/\/1\.www\.s81c\.com\/common\/carbon\/plex\/fonts\/IBM-Plex-(Sans|Mono)\/fonts\//g;
+  /https:\/\/1\.www\.s81c\.com\/common\/carbon\/plex\/fonts\/IBM-Plex-(Sans|Mono|Serif)\/fonts\//g;
 /** The page's `<link rel="preload">`s for the fonts most text uses. */
 const PRELOAD_RE = /href="\.\/node_modules\/@ibm\/plex-(sans|mono)\//g;
-const PLEX_REF = /\/assets\/plex-1\.1\.0\/(sans|mono)\/(fonts\/[^)"'\s]+)/g;
+const PLEX_REF =
+  /\/assets\/plex-1\.1\.0\/(sans|mono|serif)\/(fonts\/[^)"'\s]+)/g;
 
 export function rewritePlexUrls(
   css: string,
-  to: (family: "sans" | "mono") => string,
+  to: (family: PlexFamily) => string,
 ): string {
   return css.replace(CDN_RE, (_, family: string) =>
-    to(family.toLowerCase() as "sans" | "mono"),
+    to(family.toLowerCase() as PlexFamily),
   );
 }
 

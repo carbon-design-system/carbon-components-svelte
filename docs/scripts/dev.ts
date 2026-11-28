@@ -16,7 +16,7 @@ import { PLEX_URL, plexFile } from "./self-host-plex.ts";
 
 const PUBLIC = path.resolve(import.meta.dirname, "../public");
 const NODE_MODULES = path.resolve(import.meta.dirname, "../node_modules");
-const PLEX_PATH = /^\/(sans|mono)\/fonts\/[\w./-]+\.woff2$/;
+const PLEX_PATH = /^\/(sans|mono|serif)\/fonts\/[\w./-]+\.woff2$/;
 
 /** Read at startup: restart to serve a file added since. */
 const publicFiles = Object.fromEntries(
