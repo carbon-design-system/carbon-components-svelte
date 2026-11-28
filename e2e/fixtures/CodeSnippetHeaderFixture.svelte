@@ -79,3 +79,21 @@
   <p data-testid="selected">{selectedId}</p>
   <p data-testid="changes">{changes.join(",")}</p>
 </div>
+
+<div data-testid="narrow" style="width: 320px">
+  <CodeSnippet
+    type="multi"
+    title="packages/notifications/src/preferences/NotificationPreferences.svelte"
+    code={files[0].code}
+    data-testid="snippet-long-title"
+  />
+  <CodeSnippet
+    type="multi"
+    files={[
+      { title: "NotificationPreferences.svelte", code: files[0].code },
+      { title: "notification-store.ts", code: files[1].code },
+      { title: "notification-preferences.test.ts", code: files[1].code },
+    ]}
+    data-testid="snippet-long-tabs"
+  />
+</div>
