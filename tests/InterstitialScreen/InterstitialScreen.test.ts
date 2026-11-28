@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import InterstitialScreenTest from "./InterstitialScreen.test.svelte";
 import { openThenStart } from "./helpers";
@@ -268,23 +269,24 @@ describe("InterstitialScreen", () => {
     expect(onclose).not.toHaveBeenCalled();
   });
 
-  // Full-screen only: a modal-hosted screen also gets ComposedModal's own
-  // focus return to the element focused at open, which wins over the launcher.
-  it("returns focus to the launcher after closing, not to the element that opened it", async () => {
-    render(InterstitialScreenTest, {
-      props: {
-        open: false,
-        isFullScreen: true,
-        stepCount: 1,
-        showOtherOpener: true,
-      },
-    });
+  it.each([false, true])(
+    "returns focus to the launcher after closing, not to the element that opened it (isFullScreen=%s)",
+    async (isFullScreen) => {
+      render(InterstitialScreenTest, {
+        props: {
+          open: false,
+          isFullScreen,
+          stepCount: 1,
+          showOtherOpener: true,
+        },
+      });
 
-    const launcher = screen.getByRole("button", { name: "Open launcher" });
-    await openThenStart("Open other");
+      const launcher = screen.getByRole("button", { name: "Open launcher" });
+      await openThenStart("Open other");
 
-    expect(launcher).toHaveFocus();
-  });
+      expect(launcher).toHaveFocus();
+    },
+  );
 
   it("returns focus to the opener when launcherButtonRef is unset", async () => {
     render(InterstitialScreenTest, {
@@ -296,6 +298,70 @@ describe("InterstitialScreen", () => {
 
     expect(launcher).toHaveFocus();
   });
+
+  describe.each([false, true])(
+    "returnFocusTo, isFullScreen=%s",
+    (isFullScreen) => {
+      it("wins over the launcher and the opener", async () => {
+        const target = document.createElement("button");
+        document.body.append(target);
+        render(InterstitialScreenTest, {
+          props: {
+            open: false,
+            isFullScreen,
+            stepCount: 1,
+            showOtherOpener: true,
+            returnFocusTo: target,
+          },
+        });
+
+        await openThenStart("Open other");
+
+        expect(target).toHaveFocus();
+        target.remove();
+      });
+
+      it("returns focus to the opener when it resolves to no element", async () => {
+        render(InterstitialScreenTest, {
+          props: {
+            open: false,
+            isFullScreen,
+            stepCount: 1,
+            showOtherOpener: true,
+            returnFocusTo: () => null,
+          },
+        });
+
+        await openThenStart("Open other");
+
+        expect(
+          screen.getByRole("button", { name: "Open other" }),
+        ).toHaveFocus();
+      });
+
+      it("leaves focus alone when the opener is gone too", async () => {
+        const { rerender } = render(InterstitialScreenTest, {
+          props: {
+            open: false,
+            isFullScreen,
+            stepCount: 1,
+            bindLauncher: false,
+            showOtherOpener: true,
+            returnFocusTo: () => null,
+          },
+        });
+
+        await user.click(screen.getByRole("button", { name: "Open other" }));
+        await tick();
+        await rerender({ open: true, showOtherOpener: false });
+        await user.click(screen.getByRole("button", { name: "Get Started" }));
+        await flushMacrotask();
+        await tick();
+
+        expect(document.body).toHaveFocus();
+      });
+    },
+  );
 
   it("leaves focus where a close handler moved it", async () => {
     const elsewhere = document.createElement("input");

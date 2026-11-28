@@ -13,8 +13,18 @@
   export let isFullScreen = false;
 
   /**
-   * Element to return focus to when the screen closes.
-   * Defaults to the element that had focus when the screen opened.
+   * Specify an element, or a function returning one, to focus when the
+   * screen closes, instead of the element that opened it. A function runs
+   * once per close. Focus returns to the opener when it resolves to no
+   * element in the page.
+   * @type {HTMLElement | (() => HTMLElement | null) | null}
+   */
+  export let returnFocusTo = null;
+
+  /**
+   * Element to return focus to when the screen closes. Only used when
+   * `returnFocusTo` is not set.
+   * @deprecated use `returnFocusTo`
    * @bindable writable
    * @type {HTMLElement | undefined}
    */
@@ -34,7 +44,7 @@
   import { writable } from "svelte/store";
   import ComposedModal from "../ComposedModal/ComposedModal.svelte";
   import { dismiss } from "../utils/dismiss.js";
-  import { returnFocus } from "../utils/focus.js";
+  import { restoreFocus } from "../utils/focus.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { sortByDomOrder } from "../utils/sort-by-dom-order.js";
 
@@ -103,29 +113,24 @@
     progStep.set(0);
   }
 
-  /** @type {HTMLElement | null} */
-  let openerFocus = null;
+  const focusReturn = restoreFocus();
   let wasOpen = false;
 
+  $: resolvedReturnFocusTo = returnFocusTo ?? launcherButtonRef;
+
   // Closing unmounts the screen and its focused button, so focus would fall
-  // to <body>. Return it to `launcherButtonRef`, else to whatever had focus
-  // when the screen opened, unless a close handler already moved it. Also
-  // covers a consumer setting `open` to false directly.
+  // to <body>. Return it to `returnFocusTo`, else to whatever had focus when
+  // the screen opened, unless a close handler already moved it. Also covers
+  // a consumer setting `open` to false directly.
   $: syncFocusReturn(open);
 
   /** @type {(isOpen: boolean) => void} */
   function syncFocusReturn(isOpen) {
     if (isOpen && !wasOpen) {
-      openerFocus =
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      focusReturn.save();
     } else if (!isOpen && wasOpen) {
-      const target = launcherButtonRef ?? openerFocus;
       const region = ref;
-      openerFocus = null;
-      setTimeout(() => returnFocus(target, region), 0);
+      setTimeout(() => focusReturn.restore(region, resolvedReturnFocusTo), 0);
     }
     wasOpen = isOpen;
   }
@@ -180,6 +185,7 @@
       preventCloseOnClickOutside
       containerClass="bx--interstitial-screen"
       aria-label={ariaLabel}
+      returnFocusTo={resolvedReturnFocusTo}
       {...$$restProps}
       on:close={(event) => {
         event.preventDefault();
