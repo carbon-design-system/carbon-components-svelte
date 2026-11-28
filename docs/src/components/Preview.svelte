@@ -21,6 +21,8 @@
 
   let codeView: HTMLElement;
   let viewer: HTMLElement;
+  /** The copy button's elements wait with the highlighting; the code
+      isn't copied from far off screen. */
   let nearViewport = false;
   let mounted = false;
   let idle = false;
@@ -69,54 +71,52 @@
   });
 
   $: reservedHeight = codeViewHeight(code);
-
   $: themedSrcUrl = src ? `${src}?theme=${$theme}` : "";
   $: highlighted = nearViewport ? (highlight(code, "svelte") ?? "") : "";
 </script>
 
 <div class="preview">
-  {#if framed}
-    <div class="framed-header">
-      <Button
-        kind="ghost"
-        target="_blank"
-        size="small"
-        href={src}
-        icon={Launch}
-        iconDescription="Isolated preview"
-        tooltipPosition="top"
-        tooltipAlignment="end"
-        style="margin-left: auto;"
-      ></Button>
-    </div>
-  {/if}
-  <div class="preview-viewer" class:framed bind:this={viewer}>
-    {#if framed}
-      <iframe loading="lazy" title={src.split("/").pop()} src={themedSrcUrl}
-      ></iframe>
-    {:else}
-      <!-- Mounting near the viewport halves a long page's load time. -->
-      <LazyMount
-        rootMargin="1200px"
-        estimatedHeight={64}
-        eager={$eagerContent || idle}
-        bind:mounted
-      >
-        <slot />
-      </LazyMount>
-    {/if}
-  </div>
   <div
-    class="code-override"
-    style:contain-intrinsic-size="auto {reservedHeight}"
+    class="code-override preview-snippet"
+    class:framed
+    style:--code-view-height={reservedHeight}
     bind:this={codeView}
   >
-    {#if nearViewport}
-      <CodeSnippet type="multi" {code}>
+    {#if framed}
+      <CodeSnippet type="multi" {code} hideCopyButton={!nearViewport}>
+        <svelte:fragment slot="previewActions">
+          <Button
+            kind="ghost"
+            target="_blank"
+            size="small"
+            href={src}
+            icon={Launch}
+            iconDescription="Isolated preview"
+            tooltipPosition="top"
+            tooltipAlignment="end"
+          ></Button>
+        </svelte:fragment>
+        <div slot="preview" class="preview-viewer framed" bind:this={viewer}>
+          <iframe loading="lazy" title={src.split("/").pop()} src={themedSrcUrl}
+          ></iframe>
+        </div>
         {#if highlighted}{@html highlighted}{:else}{code}{/if}
       </CodeSnippet>
     {:else}
-      <pre class="code-placeholder" style:height={reservedHeight}>{code}</pre>
+      <CodeSnippet type="multi" {code} hideCopyButton={!nearViewport}>
+        <div slot="preview" class="preview-viewer" bind:this={viewer}>
+          <!-- Mounting near the viewport halves a long page's load time. -->
+          <LazyMount
+            rootMargin="1200px"
+            estimatedHeight={64}
+            eager={$eagerContent || idle}
+            bind:mounted
+          >
+            <slot />
+          </LazyMount>
+        </div>
+        {#if highlighted}{@html highlighted}{:else}{code}{/if}
+      </CodeSnippet>
     {/if}
   </div>
 </div>
@@ -128,17 +128,6 @@
   .preview-viewer:global([data-offscreen]) :global(*::before),
   .preview-viewer:global([data-offscreen]) :global(*::after) {
     animation-play-state: paused;
-  }
-
-  .code-placeholder {
-    overflow: hidden;
-    margin: 0;
-    padding: var(--cds-spacing-05);
-    background-color: var(--cds-layer-01);
-    color: var(--cds-text-primary);
-    font-family: "IBM Plex Mono", Menlo, "DejaVu Sans Mono", monospace;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
   }
 
   .preview {
@@ -154,8 +143,6 @@
   }
 
   .preview-viewer {
-    border: 1px solid var(--cds-border-subtle-01);
-    border-bottom: 0;
     position: relative;
     /* Above side nav, below portals. */
     z-index: 9100;
@@ -165,10 +152,6 @@
     .preview-viewer {
       z-index: auto;
     }
-  }
-
-  .preview-viewer:not(.framed) {
-    padding: var(--cds-spacing-06) var(--cds-spacing-05);
   }
 
   /* Every viewer shares one z-index, so a later one paints over an open
@@ -187,14 +170,23 @@
     }
   }
 
-  /* Not on `.preview`: containment would clip overflowing menus. */
-  .code-override {
-    content-visibility: auto;
+  /* The snippet draws the frame. */
+  .preview-snippet:global(.code-override) {
+    border: 0;
   }
 
-  .framed-header {
-    display: flex;
-    align-items: center;
+  /* Skips laying out and painting code that's off screen. Not on the
+     example: containment would clip an overflowing menu. The reserved
+     height is the code's rows plus the container's margins. */
+  .preview-snippet :global(.bx--snippet-container) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto
+      calc(var(--code-view-height) - 2 * var(--cds-spacing-05));
+  }
+
+  /* The iframe fills the example's area. */
+  .preview-snippet.framed :global(.bx--snippet__preview-content) {
+    padding: 0;
   }
 
   iframe {

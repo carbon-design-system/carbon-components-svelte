@@ -1,9 +1,10 @@
 import { expect, test } from "./helpers/host";
 
-// The docs reserve a code view's height before its CodeSnippet renders
-// (`docs/src/code-view-height.ts`). If CodeSnippet's multi-line styles
-// change and the two disagree, a view above the reader changes height as
-// it renders and moves the page in Safari, which doesn't anchor scroll.
+// The docs reserve a code view's height while it is off screen, as the
+// intrinsic size of its code container (`docs/src/code-view-height.ts`).
+// If CodeSnippet's multi-line styles change and the two disagree, a view
+// above the reader changes height when it scrolls into range and moves
+// the page in Safari, which doesn't anchor scroll.
 const ids = ["1", "2", "5", "13", "14", "15", "16", "40", "5-trailing-newline"];
 
 for (const rootFontSize of ["16px", "20px"]) {
