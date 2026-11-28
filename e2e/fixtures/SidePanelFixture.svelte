@@ -6,7 +6,11 @@
     TextInput,
   } from "carbon-components-svelte";
 
-  const header = new URLSearchParams(location.search).has("header");
+  const params = new URLSearchParams(location.search);
+  const header = params.has("header");
+  // `?no-close` hides the close button, so nothing sits in the header's
+  // corner.
+  const hideCloseButton = params.has("no-close");
   let open = true;
   let width: number | undefined;
 </script>
@@ -21,6 +25,7 @@
   bind:width
   resizable
   includeOverlay
+  {hideCloseButton}
   currentStep={1}
   labelText="Production"
   titleText="Edit deployment"
