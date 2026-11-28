@@ -853,6 +853,22 @@ Set `size` on the toolbar to override the size inherited from the DataTable. Her
   </Toolbar>
 </DataTable>
 
+### Overflow
+
+Set `overflow="popover"` on `Toolbar` to move `ToolbarContent` into a popover when the toolbar is narrower than its controls need, and back when it is wide enough. A "More" button opens the popover; set `moreText` to rename it. The toolbar measures its content, so a longer label or a translation moves the controls at the right width, with no breakpoint.
+
+Place a persistent `ToolbarSearch` before `ToolbarContent` to keep it in the row. It shrinks to 8rem before the content moves. The server renders every control in the row.
+
+Opened with <DocKbd label="Enter" /> or <DocKbd label="Space" />, the popover moves focus to its first control. <DocKbd label="Escape" /> closes it and returns focus to the "More" button. Drag the slider to narrow the table.
+
+<FileSource src="/framed/DataTable/DataTableToolbarOverflow" />
+
+### Overflow (labels)
+
+Bind `collapsed` on `Toolbar` to show labels in the popover that the row hides. Here, the content switcher's "Protocol" label shows only in the popover.
+
+<FileSource src="/framed/DataTable/DataTableToolbarOverflowLabels" />
+
 ### Sticky
 
 Set `sticky` on `Toolbar` to keep it pinned while the page or its scroll container scrolls, so batch actions stay reachable on a long table. Set `stickyOffset` to the distance from the top edge while stuck; a number is treated as pixels and a string can be any CSS length. When a UI Shell `Header` is on the page, the offset defaults to the header's 48px height so the toolbar does not slide under it. Pass `stickyOffset={0}` to opt out.
