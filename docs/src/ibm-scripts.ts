@@ -1,10 +1,9 @@
 /**
- * IBM's footer and analytics pull in about 90 files. Loaded with the page,
- * they held up its first render, so they wait for idle.
+ * IBM's analytics, which also load TrustArc's consent banner and the
+ * cookie preferences link in the footer (`IbmFooter.svelte`). Loaded with
+ * the page, they held up its first render, so they wait for idle.
  */
 
-const FOOTER_SCRIPT =
-  "https://1.www.s81c.com/common/carbon-for-ibm-dotcom/tag/v1/latest/footer.min.js";
 const STATS_SCRIPT = "https://1.www.s81c.com/common/stats/ibm-common.js";
 
 const LATEST_MS = 3000;
@@ -77,12 +76,9 @@ function addScripts() {
       category: { primaryCategory: "PC100" },
     },
   };
-  const footer = document.createElement("script");
-  footer.type = "module";
-  footer.src = FOOTER_SCRIPT;
   const stats = document.createElement("script");
   stats.src = STATS_SCRIPT;
-  document.head.append(footer, stats);
+  document.head.append(stats);
 }
 
 export function loadIbmScripts(): () => void {

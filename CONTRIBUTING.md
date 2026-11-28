@@ -614,7 +614,7 @@ The docs site defers work a page doesn't need yet. Keep to these when changing p
 | Measure docs performance on a production build: `cd docs && bun run build`, then `bun run preview`. | The dev server is slower and skips the build's caches, so its timings mislead. |
 | Check a scroll or lazy-loading change in WebKit too. | Safari has no scroll anchoring and no `requestIdleCallback`, so layout shifts and idle timing that Chromium hides show there. |
 | In content that renders lazily, import what it renders statically, or reserve its height. | Content that renders after the page has scrolled to a heading grows above it and moves the page in Safari: the API section's code views moved a deep link 1,735 px. |
-| Load a third-party script from [`ibm-scripts.ts`](docs/src/ibm-scripts.ts), once the page has loaded and the browser is idle, not in `<svelte:head>`. | IBM's footer and analytics pull in about 90 files; loaded with the page, they delayed DataTable's first heading by 337 ms. |
+| Load a third-party script from [`ibm-scripts.ts`](docs/src/ibm-scripts.ts), once the page has loaded and the browser is idle, not in `<svelte:head>`. Keep IBM's legal footer as markup in [`IbmFooter.svelte`](docs/src/components/IbmFooter.svelte). | IBM's footer and analytics pulled in about 90 files; loaded with the page, they delayed DataTable's first heading by 337 ms. The footer's web components were 64 of those requests, for five links. |
 
 #### New component checklist
 
