@@ -92,6 +92,11 @@
     order: 0;
   }
 
+  // `hideCopyButton` leaves no button, so the tabs and title get the room.
+  .#{$prefix}--snippet--no-copy .#{$prefix}--snippet__header {
+    padding-inline-end: 0;
+  }
+
   .#{$prefix}--snippet__title,
   .#{$prefix}--snippet__tab {
     @include type-style("body-compact-01");

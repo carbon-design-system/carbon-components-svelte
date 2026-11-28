@@ -129,6 +129,28 @@ test.describe("CodeSnippet header", () => {
     }
   });
 
+  test("drops the header's copy button room with hideCopyButton", async ({
+    page,
+  }) => {
+    const inline = (testId: string) =>
+      page.getByTestId(testId).evaluate((root) => {
+        const header = root.querySelector(".bx--snippet__header") as Element;
+        const { paddingLeft, paddingRight } = getComputedStyle(header);
+        return [paddingLeft, paddingRight];
+      });
+
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      expect(await inline("snippet-no-copy"), dir).toEqual(["0px", "0px"]);
+      // With the button, the room stays on its side.
+      expect(await inline("snippet-title"), dir).toEqual(
+        dir === "rtl" ? ["40px", "0px"] : ["0px", "40px"],
+      );
+    }
+  });
+
   test("marks the selected tab by more than color in forced colors", async ({
     page,
   }) => {
