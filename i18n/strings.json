@@ -3005,6 +3005,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "Toolbar",
+      "prop": "moreText",
+      "type": "string",
+      "default": "More",
+      "defaultKind": "text"
+    },
+    {
       "component": "ToolbarBatchActions",
       "prop": "cancelText",
       "type": "string",

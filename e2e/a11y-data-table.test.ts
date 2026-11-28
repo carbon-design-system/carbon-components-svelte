@@ -34,4 +34,23 @@ test.describe("DataTable a11y", () => {
       .analyze();
     expect(expandedResults.violations).toEqual([]);
   });
+
+  test("has no violations with the toolbar's content in its popover", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 720 });
+    await page.goto("/toolbar-overflow.html");
+    const more = page
+      .getByTestId("table-frame")
+      .getByRole("button", { name: "More", exact: true });
+    await expect(more).toBeVisible();
+
+    const closed = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(closed.violations).toEqual([]);
+
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    const open = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(open.violations).toEqual([]);
+  });
 });

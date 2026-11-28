@@ -2879,3 +2879,47 @@ test.describe("right-to-left nested regions", () => {
     }
   });
 });
+
+test.describe("right-to-left toolbar overflow", () => {
+  // Each part's distance from the toolbar's start edge: its left in LTR,
+  // its right in RTL.
+  function fromStart(page: Page, dir: "ltr" | "rtl") {
+    return page.getByTestId("table-frame").evaluate((frame, dir) => {
+      const origin = frame
+        .querySelector(".bx--table-toolbar")
+        ?.getBoundingClientRect();
+      const edge = (selector: string) => {
+        const rect = frame.querySelector(selector)?.getBoundingClientRect();
+        if (!rect || !origin) return null;
+        return Math.round(
+          dir === "ltr" ? rect.left - origin.left : origin.right - rect.right,
+        );
+      };
+      return {
+        search: edge(".bx--toolbar-search-container-persistent"),
+        trigger: edge(".bx--toolbar-content__trigger"),
+        popover: edge(".bx--toolbar-content__popover"),
+      };
+    }, dir);
+  }
+
+  test("puts the trigger and its popover at the inline end", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 720 });
+    await page.goto("/toolbar-overflow.html");
+    const more = page
+      .getByTestId("table-frame")
+      .getByRole("button", { name: "More", exact: true });
+    await more.click();
+    const ltr = await fromStart(page, "ltr");
+    expect(ltr.trigger).toBeGreaterThan(100);
+
+    await page.keyboard.press("Escape");
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    );
+    await more.click();
+    expect(await fromStart(page, "rtl")).toEqual(ltr);
+  });
+});

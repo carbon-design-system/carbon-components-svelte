@@ -44,6 +44,30 @@
    */
   export let stuck = false;
 
+  /**
+   * Specify what happens when the controls in `ToolbarContent` don't fit on
+   * one row. `"visible"` keeps them in the row, where they shrink.
+   * `"popover"` moves the whole `ToolbarContent` into a popover behind a
+   * "More" button when the row is narrower than the controls need, and
+   * back when it is wide enough. A persistent `ToolbarSearch` placed before
+   * `ToolbarContent` stays in the row and shrinks to 8rem first. The server
+   * renders every control in the row.
+   * @type {"visible" | "popover"}
+   */
+  export let overflow = "visible";
+
+  /** Specify the name and tooltip of the button that opens the popover. */
+  export let moreText = "More";
+
+  /**
+   * Read whether `ToolbarContent` is in the popover, with
+   * `overflow="popover"`. Always `false` on the server and until the
+   * toolbar is measured. Bind it to show labels in the popover that the row
+   * hides, such as a `Toggle`'s with `hideLabel={!collapsed}`.
+   * @bindable readonly
+   */
+  export let collapsed = false;
+
   import { getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
   import {
@@ -51,11 +75,15 @@
     UI_SHELL_HEADER_HEIGHT,
   } from "../UIShell/nav-store.js";
   import { toCssLength } from "../utils/css-length.js";
+  import { createIdScope } from "../utils/id-scope.js";
   import { normalizeToolbarSize } from "../utils/size-aliases.js";
   import { sticky as stickyAction } from "../utils/sticky.js";
 
   /** @type {null | HTMLElement} */
   let ref = null;
+
+  // `ToolbarContent` draws its popover's id from this scope.
+  createIdScope($$restProps.id, "toolbar");
 
   const dataTableCtx = getContext("carbon:DataTable");
   /** @type {import("svelte/store").Writable<"compact" | "short" | "medium" | "tall" | undefined> | undefined} */
@@ -85,6 +113,14 @@
   const toolbarSize = writable(effectiveSize);
   $: toolbarSize.set(effectiveSize);
 
+  /** @type {import("svelte/store").Writable<"visible" | "popover">} */
+  const overflowMode = writable(overflow);
+  $: overflowMode.set(overflow);
+
+  /** @type {import("svelte/store").Writable<string>} */
+  const sharedMoreText = writable(moreText);
+  $: sharedMoreText.set(moreText);
+
   /**
    * @type {import("svelte/store").Writable<boolean>}
    */
@@ -108,6 +144,21 @@
     stuck = value;
   }
 
+  /** @param {boolean} value */
+  function setCollapsed(value) {
+    collapsed = value;
+  }
+
+  // While `ToolbarContent`'s popover is open, the toolbar stacks above the
+  // page that follows it, such as a table's sticky header or another
+  // toolbar, so the popover is not drawn under them.
+  let raised = false;
+
+  /** @param {boolean} value */
+  function setRaised(value) {
+    raised = value;
+  }
+
   setContext("carbon:Toolbar", {
     overflowVisible,
     setOverflowVisible,
@@ -115,6 +166,10 @@
     /** @type {() => HTMLElement | null} */
     getRef: () => ref,
     toolbarSize,
+    overflowMode,
+    moreText: sharedMoreText,
+    setCollapsed,
+    setRaised,
   });
 </script>
 
@@ -128,7 +183,9 @@
   class:bx--table-toolbar--normal={effectiveSize === "default"}
   class:bx--table-toolbar--sticky={sticky}
   class:bx--table-toolbar--stuck={stuck}
-  style:z-index={1}
+  class:bx--table-toolbar--overflow-popover={overflow === "popover"}
+  class:bx--table-toolbar--raised={raised}
+  style:z-index={raised ? undefined : 1}
   style:top={sticky && stickyOffset !== "stack"
     ? toCssLength(effectiveStickyOffset)
     : undefined}
