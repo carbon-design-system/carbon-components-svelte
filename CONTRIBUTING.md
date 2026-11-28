@@ -854,7 +854,7 @@ The shortest loop, in order:
 | Regenerate the string table after adding or changing a string | `bun build:docs && bun run build:strings` | It reads `COMPONENT_API.json`, which `build:docs` writes. `tests/scripts/strings.test.ts` fails on a stale `i18n/strings.json` |
 | Type-check tests on Svelte 3 and 4 | `cd tests-svelte3 && bun ci && bun run test:types`, then the same in `tests-svelte4` | After `build:docs`. Each checks against its harness's own `node_modules/svelte`, which `bun ci` installs from its lockfile |
 | Type-check the docs site after changing `docs/` | `bun build:docs && bun run test:docs-types && (cd docs && bun run typecheck:examples)` | The docs-examples workflow runs both on a docs change. `typecheck:examples` checks the examples in each page against the library's generated `.d.ts` |
-| Run the E2E tests your branch can reach | `bun run test:changed:e2e` | Chromium only, as in CI. About 7 s more to plan when `css/` changed |
+| Run the E2E tests your branch can reach | `bun run test:changed:e2e` | Chromium only, as `test-e2e` in CI. About 7 s more to plan when `css/` changed |
 | See what CI will run | `bun run test:plan` | Same plan as CI, with the reason for any full run. `bunx bivium why <test>` shows why a test was picked |
 
 Don't run `bun run test` or `bun run test:e2e` to check a change. CI runs the same selection on the PR, and master runs everything after a merge.
@@ -1346,13 +1346,13 @@ CI runs the sweep when a change reaches a fixture page, which covers `src/`, `cs
 
 A few gotchas:
 
-CI runs only Chromium. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR.
+CI runs every E2E test in Chromium, and a few files in WebKit too: focus return, Tab order and right to left, listed in the `changes` job's "Pick WebKit e2e tests" step. Run one there with `bunx playwright test --project=webkit <file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
 
 Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; Playwright's WebKit element screenshots can stall waiting for fonts.
 
 `selectionStart` is `null` on `type="number"`. To test where a click puts the caret in a number field, click, type a digit, and read the value.
 
-WebKit's Tab key skips buttons and links by default, as Safari does. Reach them another way there, or run the Tab part of the test in Chromium and Firefox only.
+On macOS, WebKit's Tab key skips buttons and links with no `tabindex` by default, as Safari does. Button sets `tabindex="0"`, so Tab reaches it there, but not a tag's close button or a Toggletip's trigger. CI runs WebKit on Linux, which stops on them, so don't count Tab presses: press until the target has focus, reach it another way, or run the Tab part of the test in Chromium and Firefox only.
 
 Add new blocks at the end of a shared fixture. A block added earlier shifts the CSS paths in the [layout sweep](#layout-sweep) keys, so known findings show up as new ones.
 
@@ -1598,6 +1598,7 @@ The `changes` job picks the tests once, from the same graph as `bun run test:cha
 | `test` (2 shards) | The selected unit tests, skipped when there are none and types didn't change. `test:types` runs on the first shard |
 | `test-svelte-compat` (Svelte 3 and 4, 2 shards each) | The same selection, in each harness |
 | `test-e2e` (Chromium, 1 shard for up to 20 files, else 2) | The selected E2E tests |
+| `test-e2e-webkit` (1 runner) | The selected E2E tests on the WebKit list |
 | `css-size`, `css-cascade` | `css/` changes only. `css-size` fails past the [growth limit](#size-growth); `css-cascade` is informational |
 | `bench-ab` (Perf workflow) | `perf:` PRs and PRs labeled `performance`. Fails past a 4% [bench](#performance-benchmarks) geomean |
 
