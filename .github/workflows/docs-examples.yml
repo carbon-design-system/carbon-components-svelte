@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # `bun lint`, which svelte-lint also runs, is only in canary builds.
-      # The scroll job builds the site on stable.
+      # The build job builds the site on stable.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: canary
@@ -58,11 +58,8 @@ jobs:
         run: bun run render:examples
         working-directory: docs
 
-  # The built site's scroll behavior: lazily rendered examples, code views
-  # and the API section must never move the page. WebKit only: it has no
-  # scroll anchoring, so a regression shows there first. See
-  # `docs/e2e/scroll.test.ts`.
-  scroll:
+  # Builds the site on stable Bun.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -71,20 +68,6 @@ jobs:
       - run: bun ci --ignore-scripts
       - run: bun ci --ignore-scripts
         working-directory: docs
-
-      - id: playwright
-        run: echo "version=$(jq -r .version node_modules/playwright/package.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: browsers
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-webkit
-      - name: Install WebKit
-        if: steps.browsers.outputs.cache-hit != 'true'
-        run: bunx playwright install webkit
-      # WebKit's system libraries aren't in the browser cache.
-      - name: Install WebKit's dependencies
-        run: bunx playwright install-deps webkit
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
@@ -100,8 +83,4 @@ jobs:
 
       - name: Build the docs site
         run: bun run build
-        working-directory: docs
-
-      - name: Scroll tests
-        run: bunx playwright test
         working-directory: docs

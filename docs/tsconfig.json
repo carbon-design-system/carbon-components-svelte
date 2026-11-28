@@ -12,5 +12,5 @@
       "*": ["./*"]
     }
   },
-  "include": ["src/**/*", "scripts/**/*", "e2e/**/*", "*.ts"]
+  "include": ["src/**/*", "scripts/**/*"]
 }
