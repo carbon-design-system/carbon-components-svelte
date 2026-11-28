@@ -8,7 +8,7 @@ description: Interstitial screens walk a user through a multi-step onboarding or
 
 ## Basic
 
-Build an interstitial screen from `InterstitialScreenHeader`, `InterstitialScreenBody`, `InterstitialScreenFooter`, and one or more `InterstitialScreenView` steps. With a single view, the footer shows only a "Get Started" button. Bind an element to `launcherButtonRef` to return focus to it once the screen closes.
+Build an interstitial screen from `InterstitialScreenHeader`, `InterstitialScreenBody`, `InterstitialScreenFooter`, and one or more `InterstitialScreenView` steps. With a single view, the footer shows only a "Get Started" button.
 
 <FileSource src="/framed/InterstitialScreen/Basic" />
 
@@ -62,9 +62,9 @@ Call `event.preventDefault()` on the `close` event to keep the screen open, for 
 
 <FileSource src="/framed/InterstitialScreen/CancelableClose" />
 
-### Returning focus to a launcher
+### Return focus
 
-Bind an element to `launcherButtonRef` to return focus to it once the screen closes, as in [Basic](#basic) above.
+When the screen closes, focus goes back to the element that opened it. Set `returnFocusTo` to an element, or a function returning one, to return focus there instead, for example when the screen opened on page load. Focus returns to the opener when it resolves to no element in the page. `returnFocusTo` replaces the deprecated `launcherButtonRef`.
 
 ## Events
 
