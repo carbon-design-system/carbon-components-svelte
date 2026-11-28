@@ -236,7 +236,14 @@ test.describe("SidePanel header actions", () => {
     });
   }
 
-  test("tabs through the actions before Close", async ({ page }) => {
+  test("tabs through the actions before Close", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName === "webkit",
+      "WebKit's Tab skips a button with no tabindex, such as the AI label's, as Safari does by default",
+    );
     await page.goto("/side-panel-header-actions.html");
     await page.getByRole("button", { name: "Previous deployment" }).focus();
     await page.keyboard.press("Tab");
