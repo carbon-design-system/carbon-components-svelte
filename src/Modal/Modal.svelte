@@ -446,7 +446,10 @@
     class:bx--modal-container--full-width={fullWidth}
     on:mousedown={outsideDismiss.pressInside}
   >
-    <div class:bx--modal-header={true}>
+    <div
+      class:bx--modal-header={true}
+      class:bx--modal-header--no-close={hideCloseButton}
+    >
       {#if passiveModal && !hideCloseButton}
         <div class:bx--modal-close-button={true}>
           <Button
