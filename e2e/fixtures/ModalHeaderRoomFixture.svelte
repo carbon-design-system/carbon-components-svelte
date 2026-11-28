@@ -10,7 +10,8 @@
   } from "carbon-components-svelte";
 
   // Each modal hides its close button. `?composed` renders a
-  // ComposedModal, `?decorator` a Modal with an AI label in the header.
+  // ComposedModal, `?decorator` a Modal with an AI label in the header,
+  // and both a ComposedModal with an AI label.
   const params = new URLSearchParams(location.search);
   const composed = params.has("composed");
   const decorator = params.has("decorator");
@@ -19,7 +20,21 @@
   const heading = "Move the monthly budget alerts to the billing contact";
 </script>
 
-{#if composed}
+{#if composed && decorator}
+  <ComposedModal open size="sm" data-testid="modal">
+    <AILabel slot="decorator">
+      <p>Suggested from the last 90 days of alert activity.</p>
+    </AILabel>
+    <ModalHeader {label} title={heading} hideCloseButton />
+    <ModalBody>
+      <p>Alerts go to the workspace owner until you move them.</p>
+    </ModalBody>
+    <ModalFooter>
+      <Button kind="secondary">Cancel</Button>
+      <Button>Move alerts</Button>
+    </ModalFooter>
+  </ComposedModal>
+{:else if composed}
   <ComposedModal open size="sm" data-testid="modal">
     <ModalHeader {label} title={heading} hideCloseButton />
     <ModalBody>
