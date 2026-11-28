@@ -346,8 +346,7 @@
   .#{$prefix}--header__search-menu-rich {
     position: absolute;
     z-index: 10000;
-    left: 0;
-    right: 0;
+    @include ccs-inset-inline(0, 0);
     top: to-rem(48px);
     padding: $carbon--spacing-03 0;
     // Cap at 360px, but never taller than the space below the header (which
@@ -363,23 +362,22 @@
     border-top: none;
     box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.15);
 
-    // Result text, group headers, and the empty state are flush-left with the
+    // Result text, group headers, and the empty state line up with the
     // header input text (after the 3rem magnifier button), independent of size.
     .#{$prefix}--search-menu-item,
     .#{$prefix}--search-menu-group__header,
     .#{$prefix}--search-menu__no-results {
-      padding-left: to-rem(48px);
+      padding-inline-start: to-rem(48px);
     }
 
     // Leading icon centered under the header magnifier (centered in the 3rem
-    // button at 1.5rem); a 16px icon at left: 1rem centers at 1.5rem.
+    // button at 1.5rem); a 16px icon 1rem from the start centers at 1.5rem.
     .#{$prefix}--search-menu-item__icon {
-      left: to-rem(16px);
+      @include ccs-inset-inline($start: to-rem(16px));
     }
 
     .#{$prefix}--search-menu-item__icon--right {
-      left: auto;
-      right: to-rem(16px);
+      @include ccs-inset-inline($end: to-rem(16px));
     }
   }
 

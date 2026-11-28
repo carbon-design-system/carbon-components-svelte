@@ -113,3 +113,79 @@ test("SearchMenuGroup spaces its action from the label in LTR and RTL", async ({
     ["rtl", "0px", "16px"],
   ]);
 });
+
+/**
+ * Each side of the first row with a leading icon, the first with a trailing
+ * icon and the first group header, measured from the inline start or end,
+ * so RTL reads the same as LTR when the menu mirrors.
+ */
+function menuSides(menu: Element) {
+  const rtl = document.documentElement.dir === "rtl";
+  const inline = (el: Element | null) => {
+    if (!el) return null;
+    const { paddingLeft, paddingRight } = getComputedStyle(el);
+    return rtl ? [paddingRight, paddingLeft] : [paddingLeft, paddingRight];
+  };
+  const gap = (selector: string, side: "start" | "end") => {
+    const icon = menu.querySelector(selector) as Element;
+    const r = (icon.parentElement as Element).getBoundingClientRect();
+    const i = icon.getBoundingClientRect();
+    const atStart = (side === "start") !== rtl;
+    return Math.round(atStart ? i.left - r.left : r.right - i.right);
+  };
+  return {
+    header: inline(menu.querySelector(".bx--search-menu-group__header")),
+    row: inline(
+      menu.querySelector(
+        ".bx--search-menu-item:has(> .bx--search-menu-item__icon:first-child)",
+      ),
+    ),
+    iconStart: gap(".bx--search-menu-item__icon:first-child", "start"),
+    iconEnd: gap(".bx--search-menu-item__icon--right", "end"),
+  };
+}
+
+test("SearchMenu mirrors its header, rows and icons in RTL", async ({
+  page,
+}) => {
+  const sides = async () => {
+    await page.getByTestId("search-input").click();
+    return page.locator(".bx--search-menu__menu").evaluate(menuSides);
+  };
+  await page.goto("/search-menu.html");
+  const ltr = await sides();
+  await page.goto("/search-menu.html?rtl");
+  const rtl = await sides();
+  expect(ltr).toEqual({
+    header: ["40px", "16px"],
+    row: ["40px", "16px"],
+    iconStart: 12,
+    iconEnd: 16,
+  });
+  expect(rtl).toEqual(ltr);
+});
+
+// HeaderSearch's rich menu renders SearchMenu rows under its own insets.
+test("HeaderSearch's rich menu mirrors its rows and icons in RTL", async ({
+  page,
+}) => {
+  const sides = async (dir: string) => {
+    await page.goto("/motion-header-search.html");
+    await page.evaluate((value) => {
+      document.documentElement.dir = value;
+    }, dir);
+    await page.locator("#rich .bx--header-search-button").first().click();
+    const menu = page.locator("#rich-menu");
+    await expect(menu).toBeVisible();
+    return menu.evaluate(menuSides);
+  };
+  const ltr = await sides("ltr");
+  const rtl = await sides("rtl");
+  expect(ltr).toEqual({
+    header: null,
+    row: ["48px", "16px"],
+    iconStart: 16,
+    iconEnd: 16,
+  });
+  expect(rtl).toEqual(ltr);
+});
