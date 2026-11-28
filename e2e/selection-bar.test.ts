@@ -46,14 +46,17 @@ test.describe("SelectionBar", () => {
   }) => {
     await page.goto("/selection-bar.html");
     const first = page.getByRole("checkbox", { name: "API gateway" });
+    const clear = page.getByRole("button", { name: "Clear selection" });
     await first.focus();
     // Shift+Tab goes back up the page, past the two tags, to the button.
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Shift+Tab");
-    await expect(
-      page.getByRole("button", { name: "Clear selection" }),
-    ).toBeFocused();
+    // WebKit on macOS skips the tags' close buttons, which set no
+    // tabindex, as Safari does by default; on Linux it stops on them. So
+    // press until the button has focus rather than counting.
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press("Shift+Tab");
+      if (await clear.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(clear).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("bar")).toHaveCount(0);
     await expect(page.getByTestId("clears")).toHaveText("1");
