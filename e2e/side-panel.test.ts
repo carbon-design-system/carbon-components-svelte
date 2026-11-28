@@ -251,3 +251,37 @@ test.describe("SidePanel header actions", () => {
     await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
   });
 });
+
+test("SidePanel drops the close button's room with hideCloseButton", async ({
+  page,
+}) => {
+  await page.goto("/side-panel.html?no-close");
+  await expect(page.locator(".bx--side-panel__title")).toBeVisible();
+  const sides = [];
+  for (const dir of ["ltr", "rtl"]) {
+    await page.evaluate((value) => {
+      document.documentElement.dir = value;
+    }, dir);
+    sides.push(
+      ...(await page.evaluate(() =>
+        [
+          ".bx--side-panel__label",
+          ".bx--side-panel__title",
+          ".bx--side-panel__subtitle",
+        ].map((selector) => {
+          const el = document.querySelector(selector) as Element;
+          const { paddingLeft, paddingRight } = getComputedStyle(el);
+          return [document.documentElement.dir, paddingLeft, paddingRight];
+        }),
+      )),
+    );
+  }
+  expect(sides).toEqual([
+    ["ltr", "0px", "0px"],
+    ["ltr", "0px", "0px"],
+    ["ltr", "0px", "0px"],
+    ["rtl", "0px", "0px"],
+    ["rtl", "0px", "0px"],
+    ["rtl", "0px", "0px"],
+  ]);
+});
