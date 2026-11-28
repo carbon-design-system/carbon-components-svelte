@@ -42,6 +42,19 @@
   />
 </div>
 
+<div data-testid="no-copy">
+  <CodeSnippet
+    type="multi"
+    files={[
+      { title: "NotificationPreferences.svelte", code: files[0].code },
+      { title: "notification-store.ts", code: files[1].code },
+      { title: "notification-preferences.test.ts", code: files[1].code },
+    ]}
+    hideCopyButton
+    data-testid="snippet-no-copy"
+  />
+</div>
+
 <div data-testid="plain">
   <CodeSnippet type="multi" code={files[0].code} data-testid="snippet-plain" />
 </div>
