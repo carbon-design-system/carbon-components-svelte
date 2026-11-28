@@ -726,6 +726,8 @@
       class:bx--side-panel__header--back={currentStep > 0}
       class:bx--side-panel__header--toolbar={$$slots.toolbar}
       class:bx--side-panel__header--lg={headerButtonSize === "field"}
+      class:bx--side-panel__header--no-corner={hideCloseButton &&
+        !$$slots.decorator}
     >
       {#if currentStep > 0}
         <Button

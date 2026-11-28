@@ -208,6 +208,14 @@ $ccs-side-panel-sizes: (
     padding-inline-end: $carbon--spacing-10;
   }
 
+  // `hideCloseButton` with no decorator or header actions leaves the
+  // corner out, so nothing needs the room.
+  .#{$prefix}--side-panel__header--no-corner .#{$prefix}--side-panel__label,
+  .#{$prefix}--side-panel__header--no-corner .#{$prefix}--side-panel__title,
+  .#{$prefix}--side-panel__header--no-corner .#{$prefix}--side-panel__subtitle {
+    padding-inline-end: 0;
+  }
+
   .#{$prefix}--side-panel__label {
     @include type-style("label-01");
   }
