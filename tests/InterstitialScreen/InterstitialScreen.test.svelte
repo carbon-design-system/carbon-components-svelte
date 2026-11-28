@@ -10,6 +10,8 @@
   export let isFullScreen: ComponentProps<InterstitialScreen>["isFullScreen"] = false;
   export let launcherButtonRef: ComponentProps<InterstitialScreen>["launcherButtonRef"] =
     undefined;
+  export let returnFocusTo: ComponentProps<InterstitialScreen>["returnFocusTo"] =
+    null;
   export let bindLauncher = true;
   /** Renders a second opener that is not `launcherButtonRef`. */
   export let showOtherOpener = false;
@@ -43,6 +45,7 @@
   bind:open
   {isFullScreen}
   {launcherButtonRef}
+  {returnFocusTo}
   on:close={(e) => onclose?.(e)}
 >
   <InterstitialScreenHeader {title} {subTitle} {hideProgressIndicator} />
