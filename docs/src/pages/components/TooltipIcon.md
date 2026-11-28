@@ -127,7 +127,7 @@ Portalled tooltips use the same alignment options as the default path: horizonta
 
 ### Tooltip class
 
-Set `tooltipClass` to style one icon's tooltip. The class stays on the tooltip when it opens in a portal, where a rule that targets it inside the icon's container no longer matches. [TooltipDefinition](/components/TooltipDefinition), [Tooltip](/components/Tooltip), [CopyButton](/components/CopyButton), [Button](/components/Button#tooltip-class), [ComboButton](/components/ComboButton), [ToggleButtonGroup](/components/ToggleButtonGroup)'s `ToggleButton` and the UI Shell's `HeaderAction` take the same prop.
+Set `tooltipClass` to style one icon's tooltip. The class stays on the tooltip when it opens in a portal, where a rule that targets it inside the icon's container no longer matches. [TooltipDefinition](/components/TooltipDefinition), [Tooltip](/components/Tooltip), [CopyButton](/components/CopyButton), [Button](/components/Button#tooltip-class), [ComboButton](/components/ComboButton), [ToggleButtonGroup](/components/ToggleButtonGroup)'s `ToggleButton`, [UserAvatar](/components/UserAvatar) and the UI Shell's `HeaderAction` take the same prop.
 
 ```svelte
 <TooltipIcon
