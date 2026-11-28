@@ -5,6 +5,7 @@
     SearchMenuGroup,
     SearchMenuItem,
   } from "carbon-components-svelte";
+  import Launch from "carbon-icons-svelte/lib/Launch.svelte";
   import Time from "carbon-icons-svelte/lib/Time.svelte";
 
   const params = new URLSearchParams(location.search);
@@ -50,7 +51,12 @@
   </SearchMenuGroup>
 
   <SearchMenuGroup divider>
-    <SearchMenuItem persistent text="Carbon docs" href="#carbon-docs" />
+    <SearchMenuItem
+      persistent
+      text="Carbon docs"
+      href="#carbon-docs"
+      iconRight={Launch}
+    />
   </SearchMenuGroup>
 </SearchMenu>
 
