@@ -37,12 +37,46 @@ test.describe("Modal header with hideCloseButton", () => {
     ]);
   });
 
-  // The AI label still sits at the inline end and keeps its room.
-  test("keeps the decorator's room", async ({ page }) => {
-    await page.goto("/modal-header-room.html?decorator");
-    expect(await headerPadding(page)).toEqual([
-      ["ltr", "16px", "88px"],
-      ["rtl", "88px", "16px"],
-    ]);
-  });
+  // The AI label moves into the close button's 48px square at the inline
+  // end, centered in it, and the header keeps room for the label only.
+  for (const query of ["decorator", "composed&decorator"]) {
+    test(`moves the AI label into the close button's place (${query})`, async ({
+      page,
+    }) => {
+      await page.goto(`/modal-header-room.html?${query}`);
+      expect(await headerPadding(page)).toEqual([
+        ["ltr", "16px", "48px"],
+        ["rtl", "48px", "16px"],
+      ]);
+
+      const label = page.locator(".bx--modal--inner__decorator button");
+      await expect(label).toBeVisible();
+      for (const dir of ["ltr", "rtl"]) {
+        await page.evaluate((value) => {
+          document.documentElement.dir = value;
+        }, dir);
+        const center = await label.evaluate((el) => {
+          const container = el.closest(".bx--modal-container") as HTMLElement;
+          const box = container.getBoundingClientRect();
+          const inner = {
+            left: box.left + container.clientLeft,
+            top: box.top + container.clientTop,
+            right: box.left + container.clientLeft + container.clientWidth,
+          };
+          const { left, right, top, height } = el.getBoundingClientRect();
+          const rtl = document.documentElement.dir === "rtl";
+          // Rounded: the container's width can be fractional.
+          return {
+            inlineEnd: Math.round(
+              rtl
+                ? (left + right) / 2 - inner.left
+                : inner.right - (left + right) / 2,
+            ),
+            blockStart: Math.round(top + height / 2 - inner.top),
+          };
+        });
+        expect(center, dir).toEqual({ inlineEnd: 24, blockStart: 24 });
+      }
+    });
+  }
 });

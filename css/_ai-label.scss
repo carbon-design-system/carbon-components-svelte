@@ -947,6 +947,21 @@ $ai-label-sizes: (
     padding-inline-end: to-rem(88px);
   }
 
+  // With `hideCloseButton`, the label takes the close button's place,
+  // centered in its 48px square, and the header keeps room for the label
+  // only. Modal puts the label inside its header, ComposedModal after
+  // its ModalHeader.
+  .#{$prefix}--modal-header--no-close > .#{$prefix}--modal--inner__decorator,
+  .#{$prefix}--modal-header--no-close ~ .#{$prefix}--modal--inner__decorator {
+    inset-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--modal--decorator
+    > .#{$prefix}--modal-container
+    > .#{$prefix}--modal-header--no-close {
+    padding-inline-end: $carbon--spacing-09;
+  }
+
   .#{$prefix}--modal--ai-label {
     background-color: ai-token("ai-overlay");
   }
