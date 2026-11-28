@@ -44,7 +44,11 @@
   onMount(() => unregisterHeader);
 </script>
 
-<div class:bx--modal-header={true} {...$$restProps}>
+<div
+  class:bx--modal-header={true}
+  class:bx--modal-header--no-close={hideCloseButton}
+  {...$$restProps}
+>
   {#if label}
     <h2
       id={$ids.label}
