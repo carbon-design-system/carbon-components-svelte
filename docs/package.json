@@ -13,8 +13,7 @@
     "typecheck:examples": "bun scripts/typecheck-examples.ts",
     "render:examples": "bun scripts/render-examples.ts",
     "eval:search": "bun scripts/index-docs.ts && bun scripts/search-eval.ts",
-    "preview": "deserved dist --spa --no-dir",
-    "test:e2e": "playwright test"
+    "preview": "deserved dist --spa --no-dir"
   },
   "devDependencies": {
     "@ibm/plex-mono": "1.1.0",

@@ -615,7 +615,6 @@ The docs site defers work a page doesn't need yet. Keep to these when changing p
 | Check a scroll or lazy-loading change in WebKit too. | Safari has no scroll anchoring and no `requestIdleCallback`, so layout shifts and idle timing that Chromium hides show there. |
 | In content that renders lazily, import what it renders statically, or reserve its height. | Content that renders after the page has scrolled to a heading grows above it and moves the page in Safari: the API section's code views moved a deep link 1,735 px. |
 | Load a third-party script from [`ibm-scripts.ts`](docs/src/ibm-scripts.ts), once the page has loaded and the browser is idle, not in `<svelte:head>`. | IBM's footer and analytics pull in about 90 files; loaded with the page, they delayed DataTable's first heading by 337 ms. |
-| After changing lazy rendering, scroll restore, or anything above a heading, run `cd docs && bun run build && bun run test:e2e`. | The scroll tests in `docs/e2e` run in CI only when `docs/` changes, not for a library change that affects the site. |
 
 #### New component checklist
 
