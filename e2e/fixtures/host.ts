@@ -81,10 +81,14 @@ async function mountFixture(name: string, search: string, keepStorage = false) {
       name,
       [...styleNodes()].filter((node) => !before.has(node)),
     );
+  // Turn the sheets off and on, not their `media`: WebKit applies a sheet
+  // whose `media` changed some time later, so a fixture mounted on a page
+  // without its styles and placed its tooltips there.
   for (const [owner, nodes] of fixtureStyles)
-    for (const node of nodes)
-      (node as HTMLStyleElement | HTMLLinkElement).media =
-        owner === name ? "" : "not all";
+    for (const node of nodes) {
+      const { sheet } = node as HTMLStyleElement | HTMLLinkElement;
+      if (sheet) sheet.disabled = owner !== name;
+    }
 
   const app = document.getElementById("app");
   if (!app) throw new Error("No #app");
