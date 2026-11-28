@@ -376,7 +376,7 @@ Title a new-example commit after the example's exact heading:
 | `docs/src/pages/components/{Component}.md` | Main component page (for example `Button.md`): prose + examples |
 | `docs/src/pages/framed/{Component}/{Example}.svelte` | Interactive demos referenced by `<FileSource>` |
 
-Name a page `.md`. The site compiles only `.svelte` and `.md` pages, so a page with another extension builds with no route, and the sidebar links to a 404. [`docs/scripts/pages.test.ts`](docs/scripts/pages.test.ts) fails on one ([#5855](https://github.com/carbon-design-system/carbon-components-svelte/pull/5855)). Drafts from before the move to `.md` use `.svx`: rename the page when you revive one.
+Name a page `.md`. The site compiles only `.svelte` and `.md` pages, so a page with another extension builds with no route, and the sidebar links to a 404. Drafts from before the move to `.md` use `.svx`: rename the page when you revive one.
 
 The router picks up new pages under `docs/src/pages` automatically. The docs config and scripts read the extension from `PAGE_EXTENSION` in [`docs/scripts/constants.ts`](docs/scripts/constants.ts), so change it there. [`docs/scripts/index-docs.ts`](docs/scripts/index-docs.ts) indexes each page and its `##` headings for search. The sidebar is built from [`docs/src/component-categories.ts`](docs/src/component-categories.ts): add new pages to a category there, or they land under "Other". Record the first release in [`docs/src/component-since-versions.ts`](docs/src/component-since-versions.ts) for the "new" badge and the component index.
 
