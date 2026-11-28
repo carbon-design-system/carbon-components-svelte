@@ -92,4 +92,25 @@ test.describe("Dropdown", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("listbox")).not.toBeVisible();
   });
+
+  test("turns the chevron at once under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const trigger = page.getByTestId("dropdown-contact").getByRole("combobox");
+    const chevron = () =>
+      trigger.evaluate((node) => {
+        const icon = node
+          .closest(".bx--list-box")
+          ?.querySelector(".bx--list-box__menu-icon");
+        if (!icon) throw new Error("no chevron");
+        return {
+          duration: getComputedStyle(icon).transitionDuration,
+          running: icon.getAnimations().length,
+        };
+      });
+
+    await trigger.click();
+    expect(await chevron()).toEqual({ duration: "0s", running: 0 });
+    await trigger.press("Escape");
+    expect(await chevron()).toEqual({ duration: "0s", running: 0 });
+  });
 });
