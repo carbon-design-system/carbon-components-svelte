@@ -293,19 +293,46 @@ describe("onShortcut", () => {
     off();
   });
 
-  it("skips only the typed shortcut in a list while typing in a field", () => {
+  it.each([
+    ["an input", () => document.createElement("input")],
+    ["a textarea", () => document.createElement("textarea")],
+    [
+      "a contenteditable element",
+      () => {
+        const div = document.createElement("div");
+        div.contentEditable = "true";
+        // jsdom doesn't implement `isContentEditable`.
+        Object.defineProperty(div, "isContentEditable", { value: true });
+        return div;
+      },
+    ],
+  ])(
+    "skips only the typed shortcut in a list while typing in %s",
+    (_, create) => {
+      const callback = vi.fn();
+      const off = onShortcut(["mod+k", "/"], callback);
+      const field = create();
+      document.body.append(field);
+
+      field.dispatchEvent(key({ key: "/" }));
+      expect(callback).not.toHaveBeenCalled();
+
+      field.dispatchEvent(key({ key: "k", ctrlKey: true }));
+      expect(callback).toHaveBeenCalledTimes(1);
+
+      field.remove();
+      off();
+    },
+  );
+
+  it("fires each shortcut in a list, skipping empty ones", () => {
     const callback = vi.fn();
-    const off = onShortcut(["mod+k", "/"], callback);
-    const input = document.createElement("input");
-    document.body.append(input);
+    const off = onShortcut(["", "mod+k", "/"], callback);
 
-    input.dispatchEvent(key({ key: "/" }));
-    expect(callback).not.toHaveBeenCalled();
+    document.body.dispatchEvent(key({ key: "k", ctrlKey: true }));
+    document.body.dispatchEvent(key({ key: "/" }));
+    expect(callback).toHaveBeenCalledTimes(2);
 
-    input.dispatchEvent(key({ key: "k", ctrlKey: true }));
-    expect(callback).toHaveBeenCalledTimes(1);
-
-    input.remove();
     off();
   });
 

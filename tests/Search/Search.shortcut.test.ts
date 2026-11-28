@@ -47,7 +47,7 @@ describe("Search shortcut", () => {
     expect(input("search")).toHaveFocus();
   });
 
-  it("focuses the field from each of several shortcuts and shows the first", () => {
+  it("focuses the field from each of several shortcuts and shows the first one set", () => {
     render(SearchShortcut);
     const field = screen.getByTestId("several");
 
@@ -156,7 +156,7 @@ describe("Search shortcut", () => {
     expect(header.querySelector(".bx--header__search--active")).not.toBeNull();
   });
 
-  it("opens HeaderSearch from each of several shortcuts and shows the first", async () => {
+  it("opens HeaderSearch from each of several shortcuts and shows the first one set", async () => {
     render(SearchShortcut);
     const header = screen.getByTestId("header-several");
     const button = header.querySelector("button") as HTMLButtonElement;
