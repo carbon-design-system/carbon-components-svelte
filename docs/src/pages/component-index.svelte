@@ -208,6 +208,7 @@
             bind:value={query}
             bind:ref={searchRef}
             placeholder="Filter by name or category"
+            shortcut="f"
             spellcheck="false"
           />
         </Stack>

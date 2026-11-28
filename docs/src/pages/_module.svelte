@@ -184,28 +184,6 @@
 
 <svelte:window bind:innerWidth />
 
-<svelte:body
-  on:keydown={(e) => {
-    if (active) return;
-    if (
-      document.activeElement instanceof HTMLInputElement ||
-      document.activeElement instanceof HTMLTextAreaElement
-    ) {
-      // Exit early if an inputtable element is already focused.
-      return;
-    }
-
-    const isCommandOrControl = e.metaKey || e.ctrlKey;
-    const isCmdK = isCommandOrControl && e.key.toLowerCase() === "k";
-    const isSlash = e.key === "/";
-
-    if (isCmdK || isSlash) {
-      e.preventDefault();
-      active = true;
-    }
-  }}
-/>
-
 <Theme persist bind:theme={$theme}>
   <Header
     aria-label="Navigation"
@@ -239,6 +217,7 @@
         bind:value
         bind:active
         placeholder="Search"
+        shortcut={["mod+k", "/"]}
         spellcheck="false"
         shouldFilter={false}
         match={matchQuery}
