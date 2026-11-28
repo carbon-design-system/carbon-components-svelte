@@ -9,14 +9,11 @@
   } from "carbon-components-svelte";
 
   let open = false;
-  let launcherButtonRef;
 </script>
 
-<Button bind:ref={launcherButtonRef} on:click={() => (open = true)}>
-  Get started
-</Button>
+<Button on:click={() => (open = true)}>Get started</Button>
 
-<InterstitialScreen bind:open {launcherButtonRef}>
+<InterstitialScreen bind:open>
   <InterstitialScreenHeader
     title="Welcome to Notebooks"
     subTitle="A quick tour before you dive in."
