@@ -8,7 +8,6 @@ on:
       - "!**.md"
       - "!docs/**"
       - "!examples/**"
-      - "docs/scripts/example-source.ts"
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
   push:
@@ -18,7 +17,6 @@ on:
       - "!**.md"
       - "!docs/**"
       - "!examples/**"
-      - "docs/scripts/example-source.ts"
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
   workflow_dispatch:
