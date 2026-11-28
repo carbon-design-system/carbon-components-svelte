@@ -19,12 +19,12 @@
   <Search expandable shortcut="ctrl+shift+f" />
 </div>
 <div data-testid="several">
-  <Search shortcut={["mod+j", "j"]} />
+  <Search shortcut={["", "mod+j", "j"]} />
 </div>
 <div data-testid="header">
   <HeaderSearch shortcut="ctrl+k" />
 </div>
 <div data-testid="header-several">
-  <HeaderSearch shortcut={["mod+i", "i"]} />
+  <HeaderSearch shortcut={["", "mod+i", "i"]} />
 </div>
 <input data-testid="other" />
