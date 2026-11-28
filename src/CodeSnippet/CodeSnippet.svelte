@@ -299,6 +299,7 @@
   import { noop } from "../utils/noop.js";
   import { rovingFocus } from "../utils/roving-focus.js";
   import { observeResize } from "../utils/shared-observer.js";
+  import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
   import CodeSnippetSkeleton from "./CodeSnippetSkeleton.svelte";
 
@@ -854,8 +855,11 @@
             {/each}
           </div>
         {:else}
-          <span id="{id}-title" dir="auto" class:bx--snippet__title={true}
-            >{title}</span
+          <span
+            id="{id}-title"
+            dir="auto"
+            class:bx--snippet__title={true}
+            use:titleWhenTruncated>{title}</span
           >
         {/if}
       </div>

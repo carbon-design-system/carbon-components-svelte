@@ -107,8 +107,16 @@
     color: $text-secondary;
   }
 
+  // A block, not a flex box, so a long title ends in an ellipsis inside the
+  // header instead of running under the copy button.
   .#{$prefix}--snippet__title {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    align-self: center;
     padding-inline: $carbon--spacing-05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .#{$prefix}--snippet__tabs {

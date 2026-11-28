@@ -151,6 +151,52 @@ test.describe("CodeSnippet header", () => {
     }
   });
 
+  test("truncates a long title inside the header, and scrolls long tabs", async ({
+    page,
+  }) => {
+    const title = page
+      .getByTestId("snippet-long-title")
+      .locator(".bx--snippet__title");
+    const measure = () =>
+      page.getByTestId("narrow").evaluate((root) => {
+        const header = root.querySelector(".bx--snippet__header") as Element;
+        const title = header.querySelector(".bx--snippet__title") as Element;
+        const tabs = root.querySelector(".bx--snippet__tabs") as Element;
+        const tab = tabs.querySelector(".bx--snippet__tab") as Element;
+        const box = header.getBoundingClientRect();
+        const { paddingLeft, paddingRight } = getComputedStyle(header);
+        const text = title.getBoundingClientRect();
+        return {
+          ellipsis: getComputedStyle(title).textOverflow,
+          truncated: title.scrollWidth > title.clientWidth,
+          inside:
+            text.left >= box.left + Number.parseFloat(paddingLeft) - 0.5 &&
+            text.right <= box.right - Number.parseFloat(paddingRight) + 0.5,
+          tabsScroll: tabs.scrollWidth > tabs.clientWidth,
+          tabTruncated: tab.scrollWidth > tab.clientWidth,
+        };
+      });
+
+    for (const dir of ["ltr", "rtl"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dir = value;
+      }, dir);
+      expect(await measure(), dir).toEqual({
+        ellipsis: "ellipsis",
+        truncated: true,
+        inside: true,
+        tabsScroll: true,
+        tabTruncated: false,
+      });
+    }
+
+    await title.hover();
+    await expect(title).toHaveAttribute(
+      "title",
+      "packages/notifications/src/preferences/NotificationPreferences.svelte",
+    );
+  });
+
   test("marks the selected tab by more than color in forced colors", async ({
     page,
   }) => {
