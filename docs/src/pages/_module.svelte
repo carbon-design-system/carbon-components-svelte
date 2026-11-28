@@ -36,6 +36,7 @@
     assertCategoriesCover,
     COMPONENT_CATEGORIES,
   } from "../component-categories";
+  import IbmFooter from "../components/IbmFooter.svelte";
   import { loadIbmScripts } from "../ibm-scripts";
   import { beforeNavigate, componentPages, goto, isActive } from "../router";
   import { createSearch, type SearchDocument } from "../search";
@@ -382,10 +383,7 @@
   <slot />
 </Theme>
 
-<footer>
-  <dds-footer-container disable-locale-button="true" size="micro"
-  ></dds-footer-container>
-</footer>
+<IbmFooter />
 
 <style>
   /** Hide logo to make space for search bar on narrower screens. */
@@ -448,11 +446,5 @@
 
   :global(.sidenav-bottom-spacer) {
     height: 2rem;
-  }
-
-  @media (min-width: 66rem) {
-    footer {
-      margin-left: 256px;
-    }
   }
 </style>
