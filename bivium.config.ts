@@ -23,15 +23,9 @@ export default {
       ],
       // bunfig.toml's `[test]` sets up `bun test`, and also holds the
       // `bun lint` and `bun fmt` options. The Svelte 3/4 harnesses run the
-      // same unit tests on Vitest, with their test options from
-      // tests/utils.ts. Bun and Vite read tests/tsconfig.json to transform
-      // the tests.
-      wiring: [
-        "bunfig.toml",
-        "tests-svelte{3,4}/**",
-        "tests/tsconfig.json",
-        "tests/utils.ts",
-      ],
+      // same unit tests with bunfig.toml files of their own. Bun reads
+      // tests/tsconfig.json to transform the tests.
+      wiring: ["bunfig.toml", "tests-svelte{3,4}/**", "tests/tsconfig.json"],
       // `bun test` preloads them before every test file, so every test
       // depends on them and on what they import: tests/bun/ compiles the
       // components. `test:async` adds tests/setup-async.ts.
