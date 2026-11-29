@@ -853,7 +853,7 @@ The shortest loop, in order:
 | Type-check `src/` itself | `bun build:docs && bun test:src-types && bun test:src-svelte` | `static-checks` runs both on every PR, and unit tests don't catch what they report |
 | Regenerate the string table after adding or changing a string | `bun build:docs && bun run build:strings` | It reads `COMPONENT_API.json`, which `build:docs` writes. `tests/scripts/strings.test.ts` fails on a stale `i18n/strings.json` |
 | Type-check tests on Svelte 3 and 4 | `cd tests-svelte3 && bun ci && bun run test:types`, then the same in `tests-svelte4` | After `build:docs`. Each checks against its harness's own `node_modules/svelte`, which `bun ci` installs from its lockfile |
-| Type-check the docs site after changing `docs/` | `bun build:docs && bun run test:docs-types && (cd docs && bun run typecheck:examples)` | The docs-examples workflow runs both on a docs change. `typecheck:examples` checks the examples in each page against the library's generated `.d.ts` |
+| Type-check the docs site after changing `docs/` | `bun build:docs && bun run test:docs-types && (cd docs && bun run typecheck:examples)` | The docs-examples workflow runs both on a docs change. `typecheck:examples` checks each page, as the site's preprocessors compile it, and each framed example against the library's generated `.d.ts`. A second run checks only what changed |
 | Run the E2E tests your branch can reach | `bun run test:changed:e2e` | Chromium only, as `test-e2e` in CI. About 7 s more to plan when `css/` changed |
 | See what CI will run | `bun run test:plan` | Same plan as CI, with the reason for any full run. `bunx bivium why <test>` shows why a test was picked |
 
