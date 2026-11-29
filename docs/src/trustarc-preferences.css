@@ -1,0 +1,563 @@
+/*
+ * TrustArc's preference center, the dialog behind "Do not sell or share",
+ * as a Carbon modal in the site's theme. It renders in a shadow root whose
+ * own stylesheets mark most rules `!important`, so `trustarc.ts` adopts
+ * this sheet into it, and its rules need `!important` too. Carbon's custom
+ * properties inherit through the shadow boundary; its icons are images,
+ * which can't, so they're drawn here in `--cds-icon-primary`.
+ */
+
+:host {
+  /* The page's, which the shadow root otherwise loses: dark scrollbars
+     and form controls in dark themes. */
+  color-scheme: inherit !important;
+}
+
+.wrapper {
+  position: relative !important;
+  color: var(--cds-text-primary) !important;
+  color-scheme: inherit !important;
+  /* The page's smoothing, as Carbon sets on body. */
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+}
+
+/* The site's IBM Plex, not TrustArc's Source Sans. */
+.wrapper,
+.wrapper * {
+  font-family: inherit !important;
+}
+
+.footerAccessible {
+  background: var(--cds-layer-01) !important;
+}
+
+/* The fade above the footer, into the layer, not into white. */
+.footerAccessible::before {
+  background: linear-gradient(transparent, var(--cds-layer-01)) !important;
+}
+
+/* No transitions: it opens, expands and closes at once. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+/*
+ * The first divider tops the scrolling categories: none of the header's
+ * space below it, so the list scrolls right up to it.
+ */
+.gdpr_accessible > .divider {
+  margin: var(--cds-spacing-05) 0 0 !important;
+}
+
+.prefPanel {
+  padding-top: var(--cds-spacing-05) !important;
+  /*
+   * TrustArc's 300 px, less what a short window lacks: the dialog stays
+   * within 90vh, as Carbon's modal does, with its buttons in view. The
+   * header and footer take about 11.3rem.
+   */
+  height: min(300px, calc(90vh - 11.3125rem)) !important;
+}
+
+/* Header: Carbon's modal title and body type, clear of the close button. */
+.title {
+  padding-inline-end: var(--cds-spacing-09) !important;
+}
+
+.title h1,
+.title h1 span {
+  color: var(--cds-text-primary) !important;
+  font-size: 1.25rem !important;
+  font-weight: 400 !important;
+  line-height: 1.75rem !important;
+  letter-spacing: 0 !important;
+}
+
+.mainHeader p {
+  /* Each of TrustArc's two sentences fits a line at this size. */
+  max-width: 38rem !important;
+  color: var(--cds-text-secondary) !important;
+  font-weight: 400 !important;
+  font-size: 0.75rem !important;
+  line-height: 1rem !important;
+  letter-spacing: 0.32px !important;
+  text-wrap: balance;
+}
+
+/*
+ * The close control, as Carbon Svelte's Modal renders it (a ghost icon
+ * button): 48 px in the corner, a 2 px border that takes the focus color,
+ * and a 16 px icon, here centered.
+ */
+#trustarc-internal-close-button {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  float: none !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 3rem !important;
+  height: 3rem !important;
+  margin: 0 !important;
+  padding: 0.75rem !important;
+  border: 2px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  outline: 0 !important;
+  /* TrustArc rings it whenever it focuses it on open, even after a click. */
+  box-shadow: none !important;
+  /* And darkens its image with a filter, which would dim the icon. */
+  filter: none !important;
+}
+
+#trustarc-internal-close-button::before {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  /* Centered: 16 px in from each side of the button. */
+  margin: 0.125rem;
+  background: var(--cds-icon-primary);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+#trustarc-internal-close-button:hover {
+  background: var(--cds-layer-hover-01) !important;
+}
+
+/*
+ * Carbon's modal close rings with its border alone. TrustArc adds a 3 px
+ * navy outline, `!important`, on keyboard focus and on the focus it moves
+ * here when the dialog opens.
+ */
+#trustarc-internal-close-button:focus-visible,
+#trustarc-internal-close-button.programmatic-focus {
+  border-color: var(--cds-focus) !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+}
+
+/* Categories: Carbon's dividers, headings and helper copy. */
+/* Holds only empty elements until TrustArc has a message, but spaced. */
+.ta-feedbackMessageContainer:not(:has(:not(:empty))) {
+  margin: 0 !important;
+}
+
+.mainHeader p:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+.divider {
+  height: 0 !important;
+  margin: var(--cds-spacing-05) 0 !important;
+  padding: 0 !important;
+  border-top: 1px solid var(--cds-border-subtle-01) !important;
+}
+
+.accessibleCategoryHeadingName h2 {
+  color: var(--cds-text-primary) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  line-height: 1.125rem !important;
+  letter-spacing: 0.16px !important;
+}
+
+.categoryDivContent p {
+  color: var(--cds-text-secondary) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.25rem !important;
+  letter-spacing: 0.16px !important;
+}
+
+/* "Example functionality allowed": a Carbon accordion row. */
+button.accordion {
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  padding: 0.6875rem var(--cds-spacing-05) !important;
+  border: 0 !important;
+  border-top: 1px solid var(--cds-border-subtle-01) !important;
+  border-radius: 0 !important;
+  color: var(--cds-text-primary) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+button.accordion div {
+  color: var(--cds-text-primary) !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.125rem !important;
+  letter-spacing: 0.16px !important;
+}
+
+button.accordion:hover {
+  background: var(--cds-layer-hover-01) !important;
+}
+
+button.accordion:focus-visible {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+
+button.accordion img {
+  display: none !important;
+}
+
+button.accordion::after {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-start: auto;
+  background: var(--cds-icon-primary);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 22 6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+button.accordion[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+/* Toggles: Carbon's colors, off and on. */
+.truste-slider {
+  border-color: var(--cds-toggle-off) !important;
+  background-color: var(--cds-toggle-off) !important;
+}
+
+input:checked + .truste-slider {
+  border-color: var(--cds-support-success) !important;
+  background-color: var(--cds-support-success) !important;
+}
+
+.truste-slider::before {
+  background-color: var(--cds-icon-on-color) !important;
+}
+
+/* Carbon's toggle focus: a 3 px ring, clear of the switch by 1 px. */
+.truste-switch input:focus-visible,
+.truste-switch:focus-visible,
+.truste-switch-wrapper:focus-visible {
+  outline: 0 !important;
+}
+
+.truste-switch input:focus-visible + .truste-slider {
+  box-shadow:
+    0 0 0 1px var(--cds-layer-01),
+    0 0 0 3px var(--cds-focus) !important;
+  outline: 0 !important;
+}
+
+/* Required cookies are always on: a read-only Carbon toggle, on. */
+.required-active {
+  position: relative !important;
+  box-sizing: border-box !important;
+  width: 2rem !important;
+  height: 0.875rem !important;
+  padding: 0 !important;
+  border-radius: 0.4375rem !important;
+  background: var(--cds-support-success) !important;
+}
+
+.required-active::after {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--cds-icon-on-color);
+  content: "";
+}
+
+/* Footer: a Carbon select and link. */
+#taLanguageListBox {
+  /* Carbon's small select. */
+  height: 2rem !important;
+  padding: 0 2.5rem 0 var(--cds-spacing-05) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--cds-border-strong-01) !important;
+  color: var(--cds-text-primary) !important;
+  /* A chevron in the icon color: two 1 px strokes, a "\" and a "/". */
+  background:
+    linear-gradient(
+        45deg,
+        transparent calc(50% - 0.5px),
+        var(--cds-icon-primary) calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      right calc(1rem + 0.375rem) center / 0.375rem 0.375rem no-repeat,
+    linear-gradient(
+        -45deg,
+        transparent calc(50% - 0.5px),
+        var(--cds-icon-primary) calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      )
+      right 1rem center / 0.375rem 0.375rem no-repeat,
+    var(--cds-field-02) !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+}
+
+#taLanguageListBox:focus-visible {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+
+.languageSelectorContainer label {
+  color: var(--cds-text-secondary) !important;
+}
+
+/* Both in Carbon's body-compact-01, the select's type. */
+#taLanguageListBox,
+#privacyPolicyAnchor {
+  line-height: 1.125rem !important;
+  letter-spacing: 0.16px !important;
+}
+
+#privacyPolicyAnchor {
+  color: var(--cds-link-primary) !important;
+  font-weight: 400 !important;
+}
+
+/*
+ * The select as wide as the language it shows, then the privacy link 16 px
+ * after it, in a row, their text on one baseline. TrustArc positions both
+ * apart, the select stretched to a fixed inset, so at some widths they
+ * met. The footer stays pinned above the buttons, so this doesn't change
+ * the dialog's height.
+ */
+.footerAccessible {
+  flex-direction: row !important;
+  align-items: baseline !important;
+  column-gap: var(--cds-spacing-05) !important;
+  padding-bottom: 0.875rem !important;
+}
+
+.footerLeft:empty,
+.footerAccessible > br {
+  display: none !important;
+}
+
+.languageSelectorContainer {
+  flex: none !important;
+  padding-top: 0 !important;
+}
+
+/* For screen readers, as TrustArc's select covered it. */
+.languageSelectorContainer label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+/*
+ * Its longest language sets `auto`, and TrustArc a 175 px minimum;
+ * `field-sizing` fits the one shown.
+ */
+#taLanguageListBox {
+  position: static !important;
+  width: auto !important;
+  min-width: 0 !important;
+  field-sizing: content !important;
+}
+
+.footerAccessible .footerRight {
+  position: static !important;
+  display: block !important;
+}
+
+#privacyPolicyAnchor:hover {
+  color: var(--cds-link-primary-hover) !important;
+}
+
+/*
+ * The footer, as Carbon's modal's: across the dialog, two equal 64 px
+ * buttons with no gap, their text in the top left, 15 px in from a 1 px
+ * border.
+ */
+#accessibleDynamicButtons {
+  display: flex !important;
+  width: calc(100% + 2rem) !important;
+  margin: 0 -1rem !important;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
+.declineAllButtonLower,
+.submitPreferencesButtonLower {
+  flex: 1 1 0 !important;
+  box-sizing: border-box !important;
+  min-height: 4rem !important;
+  margin: 0 !important;
+  padding: 0.875rem 3.9375rem 2rem 0.9375rem !important;
+  border: 1px solid transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 0.875rem !important;
+  font-weight: 400 !important;
+  line-height: 1.125rem !important;
+  letter-spacing: 0.16px !important;
+  text-align: start !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+}
+
+.declineAllButtonLower {
+  background-color: var(--cds-button-secondary) !important;
+  color: var(--cds-text-on-color) !important;
+}
+
+.declineAllButtonLower:hover {
+  background-color: var(--cds-button-secondary-hover) !important;
+}
+
+.submitPreferencesButtonLower {
+  background-color: var(--cds-button-primary) !important;
+  color: var(--cds-text-on-color) !important;
+}
+
+.submitPreferencesButtonLower:hover {
+  background-color: var(--cds-button-primary-hover) !important;
+}
+
+.declineAllButtonLower:focus-visible,
+.submitPreferencesButtonLower:focus-visible {
+  border-color: var(--cds-focus) !important;
+  outline: 0 !important;
+  box-shadow:
+    inset 0 0 0 1px var(--cds-focus),
+    inset 0 0 0 2px var(--cds-background) !important;
+}
+
+/* Toggles centered on their heading's first line. */
+.required-active,
+.truste-switch-wrapper {
+  margin-top: 0.1875rem !important;
+}
+
+/*
+ * An expanded "Example functionality allowed": the examples, then a table
+ * of companies whose rows expand to a description and links. TrustArc
+ * colors all of it for a light page.
+ */
+/* Links, and the "Show All" buttons styled as links beside each domain. */
+.wrapper a,
+.wrapper .taDisclosureButton {
+  color: var(--cds-link-primary) !important;
+}
+
+.wrapper a:hover,
+.wrapper .taDisclosureButton:hover {
+  color: var(--cds-link-primary-hover) !important;
+}
+
+/* Carbon's link focus: a 1 px outline, in place of TrustArc's halo. */
+.wrapper a:focus-visible,
+.wrapper .footerAccessible a[href]:focus-visible,
+.wrapper .taDisclosureButton:focus-visible {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 1px solid var(--cds-focus) !important;
+  outline-offset: 0 !important;
+}
+
+.categoryDetailsList p,
+.whyCantIOptOut .gwt-HTML {
+  color: var(--cds-text-secondary) !important;
+}
+
+/* The examples: a Carbon list, regular weight, its marker in the text color. */
+.categoryDetailsList {
+  border-color: var(--cds-border-subtle-01) !important;
+}
+
+.categoryDetailsList p {
+  font-weight: 400 !important;
+  line-height: 1.25rem !important;
+  letter-spacing: 0.16px !important;
+}
+
+.categoryDetailsList p::before {
+  color: var(--cds-text-secondary) !important;
+  line-height: 1.25rem !important;
+}
+
+.whyCantIOptOut h4 {
+  color: var(--cds-text-primary) !important;
+}
+
+.dividerContent {
+  background: var(--cds-border-subtle-01) !important;
+}
+
+/* The table: Carbon's data table colors. */
+.gdprAccessibleTable,
+.gdprAccessibleTable th,
+.gdprAccessibleTable td {
+  border-color: var(--cds-border-subtle-01) !important;
+}
+
+.gdprAccessibleTable thead {
+  background: var(--cds-layer-accent-01) !important;
+}
+
+.gdprAccessibleTable th {
+  color: var(--cds-text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.gdprAccessibleTable tr {
+  background: transparent !important;
+}
+
+.gdprAccessibleTable td {
+  color: var(--cds-text-secondary) !important;
+}
+
+/* A row's expand button: a chevron in the icon color, not a dark image. */
+.gdprTableAccordion button.tc-icon {
+  display: grid !important;
+  place-items: center !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.gdprTableAccordion button.tc-icon:hover {
+  background: var(--cds-layer-hover-01) !important;
+}
+
+.gdprTableAccordion button.tc-icon:focus-visible {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+
+.gdprTableAccordion button.tc-icon::before {
+  width: 1rem;
+  height: 1rem;
+  background: var(--cds-icon-primary);
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 22 6 12l1.4-1.4 8.6 8.6 8.6-8.6L26 12z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.gdprTableAccordion button.tc-icon[aria-expanded="true"]::before {
+  transform: rotate(180deg);
+}

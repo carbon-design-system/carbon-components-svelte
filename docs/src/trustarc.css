@@ -40,13 +40,6 @@
   background: transparent;
 }
 
-/* The domain list's close icon is a dark image. */
-:root:is([theme="g80"], [theme="g90"], [theme="g100"])
-  #consent_blackbar
-  #truste-domain-close {
-  filter: invert(1);
-}
-
 /*
  * TrustArc fades the banner to 0.95 with `!important`, which shows the
  * page through it. Being `!important`, this also keeps the card's
@@ -103,6 +96,25 @@
   border-radius: 0;
   box-shadow: none;
   outline: 1px solid var(--cds-focus);
+  outline-offset: 0;
+}
+
+/*
+ * Carbon's button focus, for TrustArc's white-and-blue halo: a 2 px ring
+ * in the focus color, inside a 1 px one in the page's. The buttons have
+ * no border, so the ring is all shadow. Clicks don't ring.
+ */
+#consent_blackbar .tc-btn-primary:focus,
+#consent_blackbar #truste-show-consent:focus {
+  box-shadow: none;
+  outline: 0;
+}
+
+#consent_blackbar .tc-btn-primary:focus-visible,
+#consent_blackbar #truste-show-consent:focus-visible {
+  box-shadow:
+    inset 0 0 0 2px var(--cds-focus),
+    inset 0 0 0 3px var(--cds-background);
 }
 
 /* Fine print, below Carbon's smallest type style (12 px). */
@@ -281,17 +293,110 @@
   block-size: 100%;
   grid-area: 1 / 1;
   opacity: 0;
+  outline: 0;
 }
 
-/* The IBM domains list behind the banner's "here" link, as a modal. */
+/* The image is transparent, so its box rings, as Carbon's modal close. */
+#consent_blackbar .truste-icon-box:has(#truste-consent-close:focus-visible) {
+  box-shadow: inset 0 0 0 2px var(--cds-focus);
+}
+
+/*
+ * The IBM domains list behind the banner's "here" link, as Carbon Svelte's
+ * passive Modal: centered on whole pixels, at the preference center's
+ * widths (below), with the Modal's header and body type and its 48 px
+ * close button. `trustarc.ts` shows it with `data-open`, not TrustArc's
+ * `:target`.
+ * Its domains are a bare text node, so the box pads them: 20% on the end
+ * side, as the Modal's body copy has, which also clears the close button.
+ */
+#consent_blackbar #truste_domain_list[data-open] {
+  visibility: visible;
+  opacity: 1;
+}
+
 #consent_blackbar #trustarc-banner-overlay {
   background-color: var(--cds-overlay);
   opacity: 1;
 }
 
 #consent_blackbar .trustarc-domain-list-container {
-  padding: var(--cds-spacing-07);
+  top: round(50%, 1px);
+  right: auto;
+  left: round(50%, 1px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 90vh;
+  margin: 0;
+  padding: var(--cds-spacing-05) 20% var(--cds-spacing-09) var(--cds-spacing-05) !important;
+  overflow-y: auto;
   border: 1px solid var(--cds-border-subtle-01);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.16px;
+  translate: round(-50%, 1px) round(-50%, 1px);
+}
+
+#consent_blackbar .trustarc-domain-list-container .bpopmodal-head {
+  margin: 0 0 var(--cds-spacing-05) !important;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.75rem;
+}
+
+#consent_blackbar .trustarc-domain-list-container .close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 2px solid transparent;
+  outline: 0;
+}
+
+#consent_blackbar .trustarc-domain-list-container .close:hover {
+  background: var(--cds-layer-hover-01);
+}
+
+#consent_blackbar .trustarc-domain-list-container .close:focus-visible {
+  border-color: var(--cds-focus);
+}
+
+#consent_blackbar .trustarc-domain-list-container .close::before {
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--cds-icon-primary);
+  content: "";
+  grid-area: 1 / 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* TrustArc's image stays as the link's name, transparent. */
+#consent_blackbar #truste-domain-close {
+  position: static;
+  inline-size: 100%;
+  block-size: 100%;
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+body:has(#truste_domain_list[data-open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #truste_domain_list[data-open] #trustarc-banner-overlay {
+    animation: tc-modal-overlay-in 240ms cubic-bezier(0, 0, 0.3, 1);
+  }
+
+  #truste_domain_list[data-open] .trustarc-domain-list-container {
+    animation: tc-modal-in 240ms cubic-bezier(0, 0, 0.3, 1);
+  }
 }
 
 @media (max-width: 48rem) {
@@ -304,4 +409,132 @@
   #consent_blackbar .tc-right {
     margin-inline-start: 0;
   }
+}
+
+/*
+ * The preference center: centered over Carbon's overlay, as a Carbon
+ * modal is. `trustarc-preferences.css` styles inside it.
+ */
+.truste_overlay {
+  background-color: var(--cds-overlay) !important;
+  opacity: 1 !important;
+}
+
+/*
+ * Centered on whole pixels: half of an odd size, or a percentage width,
+ * put it on half pixels, which blurred its text and set its close icon
+ * half a pixel off center.
+ */
+.truste_box_overlay {
+  position: fixed !important;
+  top: round(50%, 1px) !important;
+  left: round(50%, 1px) !important;
+  max-height: 90vh;
+  margin: 0 !important;
+  transform: translate(round(-50%, 1px), round(-50%, 1px));
+}
+
+/*
+ * None of TrustArc's transitions: its box animated each step of its
+ * loading. The dialog enters as Carbon's modal does (below) and closes at
+ * once, as TrustArc removes it.
+ */
+.truste_overlay,
+.truste_box_overlay,
+.truste_box_overlay_inner,
+.trustarc_newcm_container {
+  transition: none !important;
+}
+
+.truste_box_overlay,
+.truste_box_overlay_inner {
+  animation: none !important;
+}
+
+/*
+ * Carbon's modal entrance: the overlay fades in, and the dialog fades in
+ * as it drops 24 px into place, over 240 ms, once it's whole. The overlay
+ * fades by `filter`, as its opacity is held at 1 with `!important`.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .truste_overlay {
+    animation: tc-modal-overlay-in 240ms cubic-bezier(0, 0, 0.3, 1) !important;
+  }
+
+  .trustarc_newcm_container[data-ready] {
+    animation: tc-modal-in 240ms cubic-bezier(0, 0, 0.3, 1) !important;
+  }
+}
+
+@keyframes tc-modal-overlay-in {
+  from {
+    filter: opacity(0);
+  }
+}
+
+@keyframes tc-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem);
+  }
+}
+
+/*
+ * Carbon's modal widths, without TrustArc's 660 px cap, for the preference
+ * center and the domains list.
+ */
+.truste_box_overlay {
+  max-width: none !important;
+}
+
+@media (min-width: 42rem) {
+  .truste_box_overlay,
+  #consent_blackbar .trustarc-domain-list-container {
+    width: round(84%, 1px) !important;
+  }
+}
+
+@media (min-width: 66rem) {
+  .truste_box_overlay,
+  #consent_blackbar .trustarc-domain-list-container {
+    width: round(60%, 1px) !important;
+  }
+}
+
+@media (min-width: 82rem) {
+  .truste_box_overlay,
+  #consent_blackbar .trustarc-domain-list-container {
+    width: round(48%, 1px) !important;
+  }
+}
+
+.trustarc_newcm_container {
+  /*
+   * TrustArc sizes it to its content's measured height, border-box; the
+   * border goes outside that, or it clips the footer's last 2 px.
+   */
+  box-sizing: content-box !important;
+  width: calc(100% - 2px) !important;
+  border: 1px solid var(--cds-border-subtle-01);
+  background: var(--cds-layer-01);
+  box-shadow: none;
+}
+
+/*
+ * Hidden until it's whole (`data-ready`, set by `trustarc.ts`): TrustArc
+ * loads its parts one after another, so it grew and moved to stay
+ * centered as each arrived, by an amount that depends on how its text
+ * wraps. The overlay shows at once; the dialog, complete and in place.
+ */
+.trustarc_newcm_container:not([data-ready]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/*
+ * The page doesn't scroll behind it, as with Carbon's modal
+ * (`bx--body--with-modal-open`). TrustArc removes the dialog on close.
+ */
+body:has(.truste_box_overlay) {
+  overflow: hidden;
 }
