@@ -1,6 +1,7 @@
 /*
  * TrustArc's consent banner, in the site's theme. IBM's analytics load it
- * (`ibm-scripts.ts`), in production only.
+ * (`ibm-scripts.ts`), in production only, and `trustarc.ts` adopts this
+ * sheet just before they do.
  *
  * It sets most of its colors as custom properties on `:root`, which
  * `:root[theme]` outranks, and hard-codes the rest on ids and classes
