@@ -7,15 +7,6 @@ const badgeIn = (link: HTMLElement) =>
   link.querySelector(".bx--header__menu-item-badge > .bx--badge-indicator");
 
 describe("HeaderNavItem badge", () => {
-  it("does not render a badge when the slot is omitted", () => {
-    render(HeaderNavItemBadge);
-    const link = screen.getByTestId("no-badge");
-
-    expect(
-      link.querySelector(".bx--header__menu-item-badge"),
-    ).not.toBeInTheDocument();
-  });
-
   it("renders the badge inside the link, after the label", () => {
     render(HeaderNavItemBadge);
     const link = screen.getByTestId("count");

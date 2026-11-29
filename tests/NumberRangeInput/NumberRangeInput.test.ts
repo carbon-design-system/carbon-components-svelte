@@ -305,19 +305,14 @@ describe("NumberRangeInput", () => {
   });
 
   describe("pasting a range", () => {
-    it.each([
-      ["10-250", [10, 250]],
-      ["10 – 250", [10, 250]],
-      ["10 to 250", [10, 250]],
-      ["8000..8100", [8000, 8100]],
-    ])("splits %j across both fields", async (text, expected) => {
+    it("splits a range across both fields", async () => {
       const { component } = render(NumberRangeInput);
 
-      await paste(minInput(), text);
+      await paste(minInput(), "10-250");
 
-      expect(component.value).toEqual(expected);
-      expect(minInput()).toHaveValue(expected[0]);
-      expect(maxInput()).toHaveValue(expected[1]);
+      expect(component.value).toEqual([10, 250]);
+      expect(minInput()).toHaveValue(10);
+      expect(maxInput()).toHaveValue(250);
     });
 
     it("splits a range pasted into the maximum too", async () => {

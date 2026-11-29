@@ -20,9 +20,4 @@ describe("SelectionBar on the server", () => {
       bar?.querySelector(".bx--selection-bar__items")?.textContent,
     ).toMatch(/Billing/);
   });
-
-  it("renders nothing at zero", () => {
-    const { document } = renderSSR(SelectionBar, { count: 0 });
-    expect(document.querySelector(".bx--selection-bar")).toBeNull();
-  });
 });

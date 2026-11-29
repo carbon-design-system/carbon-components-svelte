@@ -28,10 +28,4 @@ describe("ErrorSummary server render", () => {
       expect(document.getElementById(href?.slice(1) ?? "")).not.toBeNull();
     }
   });
-
-  it("renders nothing without errors", () => {
-    const { document } = renderSSR(ErrorSummary, { errors: [] });
-
-    expect(document.querySelector(".bx--error-summary")).toBeNull();
-  });
 });

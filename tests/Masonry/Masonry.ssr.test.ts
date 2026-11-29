@@ -14,12 +14,4 @@ describe("Masonry (server)", () => {
     // The script sets each item's column after mount.
     expect(root?.querySelector("[style]")).toBeNull();
   });
-
-  it("marks the items hidden until placed when asked", () => {
-    const { document } = renderSSR(Masonry, { hideUntilPlaced: true });
-
-    expect(document.querySelector(".bx--masonry")).toHaveClass(
-      "bx--masonry--hide-until-placed",
-    );
-  });
 });

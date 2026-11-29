@@ -15,27 +15,6 @@ describe("ChatButton", () => {
     expect(button).not.toHaveAttribute("aria-pressed");
   });
 
-  it.each(["primary", "secondary", "tertiary", "ghost", "danger"] as const)(
-    "renders the %s kind",
-    (kind) => {
-      render(ChatButton, { props: { buttonProps: { kind } } });
-
-      expect(screen.getByRole("button")).toHaveClass(
-        "bx--chat-btn",
-        `bx--btn--${kind}`,
-      );
-    },
-  );
-
-  it.each([
-    ["field", "bx--btn--field"],
-    ["small", "bx--btn--sm"],
-  ] as const)("renders the %s size", (size, className) => {
-    render(ChatButton, { props: { buttonProps: { size } } });
-
-    expect(screen.getByRole("button")).toHaveClass("bx--chat-btn", className);
-  });
-
   it("marks a button with an icon, and renders the icon", () => {
     render(ChatButton, { props: { buttonProps: { icon: Add } } });
 

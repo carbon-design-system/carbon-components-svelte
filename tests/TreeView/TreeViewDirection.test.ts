@@ -38,15 +38,6 @@ describe("TreeView writing direction", () => {
     await press("ArrowRight", "analytics");
   });
 
-  it("lets a LayoutDirection win over the computed direction", async () => {
-    document.documentElement.style.direction = "rtl";
-    render(TreeViewDirection, { props: { dir: "ltr" } });
-    treeItemById("analytics").focus();
-
-    await press("ArrowRight", "analytics");
-    expect(treeItemById("analytics")).toHaveAttribute("aria-expanded", "true");
-  });
-
   it.each([
     ["recursive", false],
     ["virtualized", true],

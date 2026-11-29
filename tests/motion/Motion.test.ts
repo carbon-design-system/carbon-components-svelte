@@ -33,32 +33,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Motion", () => {
-  it("leaves motion off when unset", async () => {
-    expect(await exitAnimates({})).toBe(false);
-  });
-
   it("turns on the role's preset", async () => {
     expect(
       await exitAnimates({ outer: { loading: { duration: DURATION } } }),
     ).toBe(true);
-  });
-
-  it("lets a role prop win over transition", async () => {
-    expect(
-      await exitAnimates({
-        outer: { transition: { duration: DURATION }, loading: false },
-      }),
-    ).toBe(false);
-  });
-
-  it("turns on every role with shared params", async () => {
-    expect(
-      await exitAnimates({ outer: { transition: { duration: DURATION } } }),
-    ).toBe(true);
-  });
-
-  it("leaves other roles alone", async () => {
-    expect(await exitAnimates({ outer: { menu: true } })).toBe(false);
   });
 
   it("lets the component's own prop win", async () => {

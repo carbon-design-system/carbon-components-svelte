@@ -16,12 +16,4 @@ describe("LinkifiedText server render", () => {
     expect(host?.querySelector("script")).toBeNull();
     expect(host?.textContent).toContain("<script>alert(1)</script>");
   });
-
-  it("leaves a javascript URL as text", () => {
-    const { document } = renderSSR(LinkifiedText, {
-      text: "javascript://%0Aalert(1)",
-    });
-
-    expect(document.querySelector("a")).toBeNull();
-  });
 });

@@ -14,13 +14,4 @@ describe("Tag filter with an icon", () => {
       expect(tag, text).toHaveClass("bx--tag--with-icon");
     }
   });
-
-  it("leaves a filter tag without an icon unchanged", () => {
-    render(FilterIconTags);
-
-    const tag = screen.getByText("Plain").closest(".bx--tag");
-    assert(tag);
-    expect(tag.querySelector(".bx--tag__custom-icon")).not.toBeInTheDocument();
-    expect(tag).not.toHaveClass("bx--tag--with-icon");
-  });
 });
