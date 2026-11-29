@@ -1,11 +1,17 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import {
   fly as flyExport,
   type FlyParams,
 } from "../../src/motion/transitions.js";
-import { user } from "../utils/user";
+import {
+  advance,
+  FRAME,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import OverflowMenuTransition from "./OverflowMenuTransition.test.svelte";
 
 vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
@@ -17,20 +23,13 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 const fly = vi.mocked(flyExport);
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Long enough for any exit in this file: `fast01` or `DURATION * 4`. */
+const EXIT = DURATION * 4 + FRAME * 2;
+const user = setupUser();
 const trigger = () => screen.getByRole("button");
 const menu = () => screen.queryByRole("menu");
 const isInert = (element: Element | null) =>
   (element as (HTMLElement & { inert: boolean }) | null)?.inert;
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Open the menu, and let a Svelte 5 entrance finish. */
 async function openMenu(props: {
@@ -46,20 +45,15 @@ async function openMenu(props: {
   const view = render(OverflowMenuTransition, props);
   await user.click(trigger());
   expect(menu()).toBeInTheDocument();
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return view;
 }
 
+useTransitionClock();
+
 beforeEach(() => {
   fly.mockClear();
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe.each([false, true])(
   "OverflowMenu transition (portalMenu=%s)",
@@ -70,7 +64,7 @@ describe.each([false, true])(
         render(OverflowMenuTransition, { portalMenu, transition });
         await user.click(trigger());
         expect(menu()).toBeInTheDocument();
-        await sleep(DURATION * 4);
+        await advance(DURATION * 4);
 
         await user.click(trigger());
 
@@ -87,7 +81,8 @@ describe.each([false, true])(
       expect(menu()).toBeInTheDocument();
       expect(onOutroEnd).not.toHaveBeenCalled();
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+      await advance(EXIT);
+      expect(menu()).not.toBeInTheDocument();
       expect(onOutroEnd).toHaveBeenCalledTimes(1);
     });
 
@@ -131,8 +126,11 @@ describe.each([false, true])(
 
       await user.click(trigger());
 
-      await waitFor(() => expect(onOutroStart).toHaveBeenCalledTimes(1));
-      await waitFor(() => expect(onOutroEnd).toHaveBeenCalledTimes(1));
+      await advance(FRAME);
+      expect(onOutroStart).toHaveBeenCalledTimes(1);
+      expect(onOutroEnd).not.toHaveBeenCalled();
+      await advance(EXIT);
+      expect(onOutroEnd).toHaveBeenCalledTimes(1);
     });
 
     it("removes the menu without waiting under reduced motion, and still fires outroend", async () => {
@@ -146,9 +144,8 @@ describe.each([false, true])(
 
       await user.click(trigger());
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument(), {
-        timeout: 100,
-      });
+      await advance(FRAME * 2);
+      expect(menu()).not.toBeInTheDocument();
       expect(onOutroEnd).toHaveBeenCalledTimes(1);
     });
 
@@ -166,8 +163,10 @@ describe.each([false, true])(
       expect(trigger()).toHaveFocus();
       expect(menu()).toBeInTheDocument();
       expect(menu()).toHaveClass("bx--overflow-menu-options--open");
-      await waitFor(() => expect(isInert(menu())).toBe(true));
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+      await advance(FRAME);
+      expect(isInert(menu())).toBe(true);
+      await advance(EXIT);
+      expect(menu()).not.toBeInTheDocument();
     });
 
     it("closes the same way on Tab and on an outside click", async () => {
@@ -177,16 +176,19 @@ describe.each([false, true])(
       });
       await user.keyboard("{Tab}");
       expect(trigger()).toHaveAttribute("aria-expanded", "false");
-      await waitFor(() => expect(isInert(menu())).toBe(true));
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+      await advance(FRAME);
+      expect(isInert(menu())).toBe(true);
+      await advance(EXIT);
+      expect(menu()).not.toBeInTheDocument();
 
       await user.click(trigger());
-      await sleep(DURATION * 8);
+      await advance(DURATION * 8);
       await user.click(document.body);
 
       expect(trigger()).toHaveAttribute("aria-expanded", "false");
       expect(menu()).toBeInTheDocument();
-      await waitFor(() => expect(isInert(menu())).toBe(true));
+      await advance(FRAME);
+      expect(isInert(menu())).toBe(true);
     });
 
     it("reopening during the exit brings the same menu back live", async () => {
@@ -200,7 +202,7 @@ describe.each([false, true])(
       await user.click(trigger());
       const leaving = menu();
       await user.click(trigger());
-      await sleep(DURATION * 8);
+      await advance(DURATION * 8);
 
       expect(trigger()).toHaveAttribute("aria-expanded", "true");
       expect(menu()).toBe(leaving);
@@ -221,7 +223,7 @@ describe.each([false, true])(
       expect(menu()).toBeInTheDocument();
 
       unmount();
-      await sleep(DURATION * 5);
+      await advance(DURATION * 5);
       window.removeEventListener("error", onError);
 
       expect(menu()).not.toBeInTheDocument();

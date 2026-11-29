@@ -1,8 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
+import { advance, FRAME, useTransitionClock } from "../utils/transition-clock";
 import MotionTest from "./Motion.test.svelte";
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const target = () => screen.queryByTestId("target");
 
 type Props = Partial<{
@@ -15,22 +15,15 @@ type Props = Partial<{
 /** Hide the spinner, and report whether it stayed for an exit. */
 async function exitAnimates(props: Props) {
   const { rerender } = render(MotionTest, props as never);
-  await sleep(DURATION * 3);
+  await advance(DURATION * 3);
   await rerender({ show: false });
   const animates = target() !== null;
-  await waitFor(() => expect(target()).not.toBeInTheDocument());
+  await advance(DURATION + FRAME * 2);
+  expect(target()).not.toBeInTheDocument();
   return animates;
 }
 
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
+useTransitionClock();
 
 describe("Motion", () => {
   it("turns on the role's preset", async () => {
@@ -79,10 +72,11 @@ describe("Motion", () => {
       outer: { transition: false },
     } as never);
     await rerender({ outer: { transition: { duration: DURATION } } });
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     await rerender({ show: false });
     expect(target()).toBeInTheDocument();
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
   });
 
   it("renders no element of its own", () => {

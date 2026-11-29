@@ -1,13 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import { type FadeParams } from "../../src/motion/transitions.js";
 import { rect } from "../utils/rect";
+import {
+  advance,
+  FRAME,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import PopoverPortal from "./PopoverPortal.test.svelte";
 import PopoverTransition from "./PopoverTransition.test.svelte";
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const content = () => screen.queryByTestId("content");
 const popover = () => document.getElementById("pop");
 
@@ -15,15 +20,6 @@ const popover = () => document.getElementById("pop");
 const shown = () =>
   document.getElementById("pop")?.classList.contains("bx--popover--open") ??
   false;
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Render the popover open, and let a Svelte 5 entrance finish. */
 async function openPopover(props: {
@@ -33,19 +29,11 @@ async function openPopover(props: {
 }) {
   const view = render(PopoverTransition, props);
   expect(shown()).toBe(true);
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return view;
 }
 
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
+useTransitionClock();
 
 describe.each([
   ["in place", false],
@@ -72,7 +60,8 @@ describe.each([
     expect(content()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(shown()).toBe(false));
+    await advance(DURATION + FRAME * 2);
+    expect(shown()).toBe(false);
     expect(content()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
@@ -86,9 +75,9 @@ describe.each([
     });
 
     await rerender({ open: false });
-    await sleep(DURATION);
+    await advance(DURATION);
     await rerender({ open: true });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     expect(shown()).toBe(true);
     expect(content()).toBeInTheDocument();
@@ -106,7 +95,8 @@ describe.each([
 
     await rerender({ open: false });
 
-    await waitFor(() => expect(shown()).toBe(false), { timeout: 100 });
+    await advance(FRAME * 2);
+    expect(shown()).toBe(false);
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -125,7 +115,7 @@ describe.each([
     expect(shown()).toBe(true);
 
     unmount();
-    await sleep(DURATION * 5);
+    await advance(DURATION * 5);
     window.removeEventListener("error", onError);
 
     expect(document.getElementById("pop")).toBeNull();
@@ -140,7 +130,8 @@ describe.each([
     expect(screen.getByTestId("ref")).toHaveTextContent("pop");
 
     await rerender({ open: false });
-    await waitFor(() => expect(shown()).toBe(false));
+    await advance(DURATION + FRAME * 2);
+    expect(shown()).toBe(false);
 
     expect(screen.getByTestId("ref")).toHaveTextContent(
       portalPopover ? "none" : "pop",
@@ -181,7 +172,8 @@ describe("in a portal", () => {
 
     await rerender({ open: true });
 
-    await waitFor(() => expect(onIntroStart).toHaveBeenCalledTimes(1));
+    await advance(DURATION);
+    expect(onIntroStart).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -222,16 +214,15 @@ describe("when a box around it would cut it off", () => {
       await tick();
       await tick();
       await tick();
-      await sleep(DURATION * 3);
+      await advance(DURATION * 3);
       expect(box).not.toContainElement(popover());
       expect(popover()).toHaveClass("bx--popover--portal");
 
       await rerender({ open: false });
       expect(popover()).toHaveClass("bx--popover--open");
 
-      await waitFor(() =>
-        expect(document.querySelectorAll("#pop")).toHaveLength(1),
-      );
+      await advance(DURATION + FRAME * 2);
+      expect(document.querySelectorAll("#pop")).toHaveLength(1);
       expect(screen.getByTestId("anchor")).toContainElement(popover());
       expect(popover()).not.toHaveClass("bx--popover--open");
     }

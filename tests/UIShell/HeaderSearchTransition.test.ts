@@ -1,6 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import { slide, type SlideParams } from "../../src/motion/transitions.js";
+import {
+  advance,
+  FRAME,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import HeaderSearchTransition from "./HeaderSearchTransition.test.svelte";
 
 vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
@@ -10,18 +16,10 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 });
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Long enough for the `fast02` preset to play out. */
+const EXIT = 110 + FRAME * 2;
 const menu = () =>
   document.querySelector<HTMLElement>('[role="menu"], [role="listbox"]');
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Open the search, and let a Svelte 5 entrance finish. */
 async function openSearch(props: {
@@ -33,21 +31,16 @@ async function openSearch(props: {
 }) {
   const view = render(HeaderSearchTransition, props);
   await view.rerender({ active: true });
-  await waitFor(() => expect(menu()).toBeInTheDocument());
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
+  expect(menu()).toBeInTheDocument();
   return view;
 }
 
+useTransitionClock();
+
 beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
   vi.mocked(slide).mockClear();
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe.each(["results", "rich"] as const)("%s transition", (kind) => {
   it("removes the menu at once on close when unset", async () => {
@@ -73,10 +66,12 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
 
     await rerender({ active: false });
     expect(menu()).toBeInTheDocument();
-    await waitFor(() => expect(onEvent).toHaveBeenCalledWith("outrostart"));
+    await advance(FRAME);
+    expect(onEvent).toHaveBeenCalledWith("outrostart");
     expect(onEvent).not.toHaveBeenCalledWith("outroend");
 
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
+    await advance(EXIT);
+    expect(menu()).not.toBeInTheDocument();
     expect(onEvent).toHaveBeenCalledWith("outroend");
   });
 
@@ -88,7 +83,7 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
     expect(slide).toHaveBeenCalled();
 
     await rerender({ active: false });
-    await sleep(DURATION * 4);
+    await advance(DURATION * 4);
 
     expect(menu()).toBeInTheDocument();
   });
@@ -105,7 +100,8 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
 
     await rerender({ active: false });
 
-    await waitFor(() => expect(menu()?.inert).toBe(true));
+    await advance(FRAME);
+    expect(menu()?.inert).toBe(true);
     expect(menu()).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Search" })).toHaveAttribute(
       "aria-expanded",
@@ -126,9 +122,9 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
     });
 
     await rerender({ active: false });
-    await sleep(DURATION);
+    await advance(DURATION);
     await rerender({ active: true });
-    await sleep(DURATION * 14);
+    await advance(DURATION * 14);
 
     expect(menu()).toBeInTheDocument();
     expect(menu()?.inert).toBe(false);
@@ -143,7 +139,8 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
     });
     await view.rerender({ active: true });
 
-    await waitFor(() => expect(onEvent).toHaveBeenCalledWith("introend"));
+    await advance(DURATION + FRAME * 2);
+    expect(onEvent).toHaveBeenCalledWith("introend");
     expect(onEvent).toHaveBeenCalledWith("introstart");
     expect(onEvent).not.toHaveBeenCalledWith("outrostart");
   });
@@ -159,9 +156,8 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
 
     await rerender({ active: false });
 
-    await waitFor(() => expect(menu()).not.toBeInTheDocument(), {
-      timeout: 100,
-    });
+    await advance(FRAME * 2);
+    expect(menu()).not.toBeInTheDocument();
     expect(onEvent).toHaveBeenCalledWith("outroend");
   });
 });
@@ -175,7 +171,8 @@ describe("results transition", () => {
 
       screen.getByText("Beta").click();
 
-      await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
+      await advance(EXIT);
+      expect(onSelect).toHaveBeenCalledTimes(1);
       expect(onSelect.mock.calls[0][0].detail.selectedResultIndex).toBe(1);
     },
   );
