@@ -59,7 +59,8 @@
   ],
   "scripts": {
     "setup": "bun ci && bun build:docs && bun build:css && cd docs && bun ci",
-    "test": "bun test --isolate=modules --parallel --reporter=junit --reporter-outfile=node_modules/.cache/bun-test/unit.xml",
+    "test": "bun run test:ci --timings=node_modules/.cache/bun-test/timings.json --update-timings",
+    "test:ci": "bun test --isolate=modules --parallel --reporter=junit --reporter-outfile=node_modules/.cache/bun-test/unit.xml",
     "test:changed": "bunx --bun bivium run --suite unit",
     "test:changed:e2e": "bunx --bun bivium run --suite e2e",
     "test:plan": "bunx --bun bivium plan --json",
