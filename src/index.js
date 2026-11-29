@@ -361,6 +361,7 @@ export { announce } from "./utils/announcer.js";
 export { createAsyncSource, createPagedSource } from "./utils/async-source.js";
 export { createAutosave } from "./utils/autosave.js";
 export { getAvatarBackgroundColor } from "./utils/avatar-color.js";
+export { createChangeSet } from "./utils/change-set.js";
 export {
   applyColumnSettings,
   toColumnSettings,
