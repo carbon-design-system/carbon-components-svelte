@@ -118,7 +118,6 @@
     "@carbon/themes": "11.84.0",
     "@carbon/type": "11.70.0",
     "@playwright/test": "1.64.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.8",
@@ -140,8 +139,7 @@
     "svelte-bun": "^0.6.0",
     "svelte-lint": "^0.4.0",
     "svelte-typecheck": "^0.4.0",
-    "typescript": "^6.0.3",
-    "vite": "^8.3.5"
+    "typescript": "^6.0.3"
   },
   "overrides": {
     "bun-types": "1.4.5-canary.20261129T141056"
