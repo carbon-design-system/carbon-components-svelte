@@ -848,7 +848,7 @@ The shortest loop, in order:
 | --- | --- | --- |
 | Format and lint what you touched | `bun fmt <paths> && bun lint --fix <paths> && bun lint:svelte --fix <paths>` | Under a second |
 | Run the unit tests your branch can reach | `bun run test:changed` | Plans in under a second, then runs `bun run test` on the selection |
-| Rerun only the unit tests that just failed | `bun run test:failed` | Reads the last Vitest run's results, so only after `bunx vitest run`; `bun run test` doesn't write them. Use it to tell a real failure from one that only fails under load |
+| Rerun only the unit tests that just failed | `bun run test:failed` | Reruns the files the last `bun run test` reported a failure in, from its junit report in `node_modules/.cache/bun-test/`. Use it to tell a real failure from one that only fails under load |
 | Type-check tests after an API change | `bun build:docs && bun test:types` | `build:docs` refreshes the generated `.d.ts` |
 | Type-check `src/` itself | `bun build:docs && bun test:src-types && bun test:src-svelte` | `static-checks` runs both on every PR, and unit tests don't catch what they report |
 | Regenerate the string table after adding or changing a string | `bun build:docs && bun run build:strings` | It reads `COMPONENT_API.json`, which `build:docs` writes. `tests/scripts/strings.test.ts` fails on a stale `i18n/strings.json` |
@@ -921,20 +921,19 @@ Other runs that pass in CI but fail locally are stale local state too:
 
 ### Unit tests
 
-Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` runs them with `bun test`, through [`scripts/test-unit.ts`](scripts/test-unit.ts); the Svelte 3 and 4 harnesses run the same files on Vitest. See [Checks](#checks) for scoped runs.
+Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` runs them with `bun test`; the Svelte 3 and 4 harnesses run the same files on those versions. See [Checks](#checks) for scoped runs.
 
 #### How `bun run test` runs them
 
-[svelte-bun](https://github.com/metonym/svelte-bun) compiles the components, through the preloads in [`tests/bun/`](tests/bun/). It compiles every component in a process for one side, with one set of compiler options, so the runner splits the files between up to four runs, one after another, and prints their combined counts:
+`bun run test` is `bun test --isolate --parallel`, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). `--isolate` gives each file its own global, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
 
-| Run | Files | Compiled |
-| --- | --- | --- |
-| `dom` | The rest | For the client, with `--conditions=browser` |
-| `async` | Those that import a `*.async.svelte5.test.svelte` fixture | For the client, with `experimental.async` |
-| `server` | `*.ssr.test.ts`, `*.hydrate.test.ts` and `utils/ssr.test.ts` | For the server |
-| `vitest` | `VITEST_FILES` in [`scripts/lib/test-unit.ts`](scripts/lib/test-unit.ts) | By Vitest, with [`vite.config.ts`](vite.config.ts) |
+| The file | Compiled |
+| --- | --- |
+| Runs in jsdom | For the client, and `svelte` resolves to its browser build |
+| Starts with `// @vitest-environment node`, as `*.ssr.test.ts`, `*.hydrate.test.ts` and the pure-logic tests do | For the server |
+| Renders a `*.async.svelte5.test.svelte` fixture | That fixture with `experimental.async`, which puts the whole file in async mode |
 
-Arguments pick files as Vitest's filters do: `bun run test DataTable` runs every file whose path contains `DataTable`. `--shard`, `--parallel` and `--timings` reach each `bun test` run, and flags after `--` reach them as given, as in `bun run test Tag -- --only-failures`. There is no watch mode.
+Arguments pick files by path, as Vitest's filters did: `bun run test DataTable` runs every file whose path contains `DataTable`. Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them. `bun run test:async` compiles every component with `experimental.async` (`SVELTE_ASYNC=1`) and skips the server tests.
 
 `bun test` runs most Vitest tests as they are, with the same globals and `// @vitest-environment` pragmas. Where the two differ:
 
@@ -945,7 +944,9 @@ Arguments pick files as Vitest's filters do: `bun run test DataTable` runs every
 | Pass a function of your own to a hook: `afterEach(() => { vi.restoreAllMocks(); })` | Bun's `vi.restoreAllMocks` takes two parameters, so `afterEach(vi.restoreAllMocks)` waits for `done` |
 | Give a slow test its own timeout, `it(name, fn, 20_000)` | `bun test` ignores the options of a `describe` |
 | Hold a promise the test must see pending until the test resolves it | Once a test has awaited, `vi.advanceTimersByTime` runs the microtasks already queued, so an already-resolved load lands during the call |
-| List a test that absorbs a consumer's throw with a `process` listener in `VITEST_FILES` | `bun test` fails the test on an uncaught error or rejection without calling the listener |
+| Absorb a consumer's throw with [`absorbUnhandledRejection`](tests/utils/absorb-unhandled-rejection.ts), not a `process` listener | `bun test` fails the test on an uncaught error or rejection without calling the listener. The helper catches the throw at the `then` or `queueMicrotask` callback it leaves |
+| Don't count on the order of a scope's `afterEach` hooks | `bun test` runs them in the order they were declared, Vitest in reverse, so testing-library's cleanup, registered on import, runs before a file's own |
+| Pass `skipIf` and `runIf` a boolean, and cast a stub of a class or an overloaded method to the spied type | `bun:test` types them strictly. [`tests/bun/globals.ts`](tests/bun/globals.ts) loosens only `toBe`, `toEqual` and `toContain`, which take any value, as in Vitest |
 
 #### Layout
 
@@ -974,7 +975,7 @@ In `.test.svelte` fixtures, import the component under test directly, not from t
 </script>
 ```
 
-Avoid `import { ComboBox } from "carbon-components-svelte"` in fixtures. Direct paths skip transforming the entire [`src/index.js`](src/index.js) barrel and are faster to compile. The `paths` in [`tsconfig.json`](tsconfig.json), and for Vitest the alias in [`vite.config.ts`](vite.config.ts), resolve `carbon-components-svelte` to `src/`.
+Avoid `import { ComboBox } from "carbon-components-svelte"` in fixtures. Direct paths skip transforming the entire [`src/index.js`](src/index.js) barrel and are faster to compile. The `paths` in [`tsconfig.json`](tsconfig.json) resolve `carbon-components-svelte` to `src/`.
 
 In `.test.ts` files, import types from the direct path and render via the fixture:
 
@@ -987,7 +988,7 @@ Import shared utilities (for example exported helpers) from the component file o
 
 #### Style
 
-- Write cases with `it(...)`, not `test(...)`. `describe`, `it`, `expect`, `vi`, `assert`, and `expectTypeOf` are globals; do not import them from `vitest`.
+- Write cases with `it(...)`, not `test(...)`. `describe`, `it`, `expect`, `vi`, `assert`, and `expectTypeOf` are globals; do not import them from `bun:test`.
 - Start a test file that never touches the DOM (pure utils, CSS compile checks, scripts) with `// @vitest-environment node`. Creating a jsdom environment is the largest fixed cost per file, and setup skips the DOM stubs when there is no `document`. Leave the pragma off if the file needs `Element`, `KeyboardEvent`, `localStorage`, or a rendered component, even indirectly.
 - Keep imports, `vi.mock` paths, and `page.goto` URLs as string literals. CI picks tests by reading them with bivium, and a computed path makes the test run on every pull request.
 - A test that reads files from disk (`node:fs`) must list them in a `// @depends-on <glob> [glob…]` comment, for example `// @depends-on css/**`. Without it the test runs on every pull request, and `bivium check` in `static-checks` fails. `bunx bivium check` lists each unreadable file with a fix. A test that makes one case per file it reads, as the layout sweep does per fixture page, uses `// @depends-on-each <glob>` and runs only the cases listed in the file `BIVIUM_CASES` names, or every case without it.
@@ -1066,7 +1067,7 @@ ComboBox, Dropdown, and MultiSelect tests started as copies of each other, so a 
 
 #### Generics and type tests
 
-`expectTypeOf` is a global in `bun test` and Vitest. Use it in a `describe("Generics", …)` block to verify `@template` JSDoc flows through to consumer types. Pure type assertions do not require a runtime render.
+`expectTypeOf` is a global in `bun test`. Use it in a `describe("Generics", …)` block to verify `@template` JSDoc flows through to consumer types. Pure type assertions do not require a runtime render.
 
 Pattern from [`Button.test.ts`](tests/Button/Button.test.ts) and [`ComboBox.test.ts`](tests/ComboBox/ComboBox.test.ts):
 
@@ -1098,7 +1099,7 @@ Common `expectTypeOf` matchers: `.toEqualTypeOf`, `.toExtend`, `.parameter(n)`, 
 
 #### Other patterns
 
-- Do not add `beforeEach(() => vi.clearAllMocks())`. The shared config in [`tests/utils.ts`](tests/utils.ts) sets `clearMocks: true`, which already clears every mock before each test.
+- Do not add `beforeEach(() => vi.clearAllMocks())`. [`tests/bun/globals.ts`](tests/bun/globals.ts) already clears every mock before each test.
 - Scope runs: `bun run test ComboBox` (see [Checks](#checks)).
 - Press keys right after opening, without `nextFrame()` or `flushDismiss()` first. Toggletip's `flush` helper waited a frame before every interaction, which hid an Escape listener that only turned on a frame later.
 - In the Svelte 5 suite, `rerender({ x: undefined })` falls back to the fixture's default for `x` instead of clearing it. To toggle an optional prop off, give the fixture a separate boolean and compute the prop from it. See `enabled` in [`DatePickerDisplayFormat.test.svelte`](tests/DatePicker/DatePickerDisplayFormat.test.svelte).
@@ -1188,9 +1189,9 @@ The default `bun run test` harness uses Svelte 5. Separate workspaces under `tes
 
 You only need these when fixing a failure reported from `bun run test:svelte3`, `bun run test:svelte4`, or their type-check scripts. Most changes do not require them.
 
-These workspaces run `../tests/**/*.test.ts` except `tests/Snippets/**`, `*.ssr.test.ts`, `*.hydrate.test.ts`, `tests/utils/ssr.test.ts`, `tests/css/**` (compiled SCSS does not depend on the Svelte version), and the slow suites that never render a component, such as `tests/QRCode/qr-encode.test.ts`. Pull requests run the Svelte 3 harness only. The Svelte 4 harness runs on pushes to master, where a Svelte 4-only break fails the push. A test that imports a Svelte 5 only module (`svelte/server`, runes, snippets) must be excluded in both `vite.config.ts` files, and in [`tsconfig.compat-check.json`](tests/tsconfig.compat-check.json) together with every helper that reaches the module. One included file that imports `tests/utils/ssr.ts` loads Svelte 5's types into the Svelte 3 and 4 type checks and breaks unrelated icon props.
+These workspaces run `../tests/**/*.test.ts` except `tests/Snippets/**`, `*.ssr.test.ts`, `*.hydrate.test.ts`, `tests/utils/ssr.test.ts`, `tests/css/**` (compiled SCSS does not depend on the Svelte version), and the slow suites that never render a component, such as `tests/QRCode/qr-encode.test.ts`. Pull requests run the Svelte 3 harness only. The Svelte 4 harness runs on pushes to master, where a Svelte 4-only break fails the push. A test that imports a Svelte 5 only module (`svelte/server`, runes, snippets) must be in the `pathIgnorePatterns` of both harnesses' `bunfig.toml`, and in [`tsconfig.compat-check.json`](tests/tsconfig.compat-check.json) together with every helper that reaches the module. One included file that imports `tests/utils/ssr.ts` loads Svelte 5's types into the Svelte 3 and 4 type checks and breaks unrelated icon props.
 
-Before running a compatibility script, install that workspace's dependencies. Without a local `node_modules`, the run may fall back to the Svelte 5 harness:
+Before running a compatibility script, install that workspace's dependencies. Each runs `bun test` from its own directory, where svelte-bun compiles with that directory's Svelte; without a local `node_modules`, it finds the root's Svelte 5:
 
 ```sh
 cd tests-svelte3 && bun install
@@ -1204,13 +1205,13 @@ bun run test:svelte3
 bun run test:svelte4
 ```
 
-A run can pass every test and still fail. Look for an `Unhandled Errors` block above the summary. `Vite module runner has been closed` there means a dynamic `import()` settled after its test file finished. Handle the import's rejection in the component, as a failed chunk load needs anyway, rather than awaiting it in each test.
+A run can pass every test and still fail, on an error outside any test: `bun test` reports it under `# Unhandled error between tests`. Find the test that started the work it comes from, rather than the one it lands in.
 
 #### Svelte async mode tests
 
 Apps compiled with Svelte's `experimental.async` run the library differently. Svelte can render between two `$:` statements, and a removed `{#each}` block reads its `{@const}`s once more before it's destroyed. A row that looks itself up in a map kept by another `$:` statement can get `undefined` (#5688). In a keyed `{#each}`, read what a row needs from the row itself, or set the list and its lookup in one statement.
 
-A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`, which puts the whole test file in async mode, library components included. The collection prop contract runs every case that way. To sweep a component's existing tests in async mode, run `bun run test:async tests/<Component>`. It also leaves `requestAnimationFrame` real under `vi.useFakeTimers()`, since async mode's `tick()` waits on a frame.
+A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`, which puts the whole test file in async mode, library components included. The collection prop contract runs every case that way. To sweep a component's existing tests in async mode, run `bun run test:async tests/<Component>`. It also leaves `requestAnimationFrame` real under `vi.useFakeTimers()`, since async mode's `tick()` waits on a frame. The transition tests that use [`useTransitionClock`](tests/utils/transition-clock.ts) time out there, as they did on Vitest: it puts frames and `setTimeout` on the fake clock, so `tick()` never settles while a test awaits `rerender` or an event.
 
 ### E2E testing with Playwright
 
@@ -1447,15 +1448,14 @@ When the claim is "this expensive call should not happen", count the call instea
 - Get the "before" number from the parent commit in a temporary `git worktree` with `node_modules` symlinked, not from a stash. The stash stack is shared across worktrees. DatePicker's month and week tests fail in such a worktree because flatpickr's plugins don't resolve through the symlink; run those in a real install.
 - Report counts as exact and times as a range over 2 to 3 runs, and say when ranges overlap. "Median 5.3 to 3.7 ms, ranges overlap" is an honest result. A lone best-case number is not.
 - Turn the finding into a permanent test with all three cases: equal values do not call the method, a genuinely different value does, and the same array mutated in place and then reassigned to itself does too. A guard that never updates is worse than no guard, and one tested only with new arrays passes while in-place edits go stale.
-- Time in production mode, never under the default `bun run test`. Svelte 5's dev mode captures a stack trace on every state write (`get_stack`/`get_error`), which inflated a `ComboBox` re-render probe by roughly 5 to 10x in past audits and — because the inflation scales with the number of state writes per case — can change which suspect looks slowest. Counts are unaffected, only milliseconds are. Use `bun run test:perf <file>`, which runs against [`vite.config.perf.ts`](vite.config.perf.ts) (`compilerOptions: { dev: false }`) with `NODE_ENV=production` (the runtime `DEV` flag comes from `esm-env`, keyed off `NODE_ENV`; the compiler flag alone does not silence it). This does not apply to `bench/*.dom.bench.ts` — that tier compiles with the Svelte compiler directly (`generate: "client"`, no `dev` option, so it's already off) and never goes through vitest.
+- Time in production mode, never under the default `bun run test`. Svelte 5's dev mode captures a stack trace on every state write (`get_stack`/`get_error`), which inflated a `ComboBox` re-render probe by roughly 5 to 10x in past audits and — because the inflation scales with the number of state writes per case — can change which suspect looks slowest. Counts are unaffected, only milliseconds are. Use `bun run test:perf <file>`, which runs `bun test` one file at a time with `NODE_ENV=production`: svelte-bun then compiles without dev mode and sets the runtime `DEV` flag Svelte reads from `esm-env` to false, as the compiler flag alone would not. This does not apply to `bench/*.dom.bench.ts` — that tier compiles with the Svelte compiler directly (`generate: "client"`, no `dev` option, so it's already off) and never goes through `bun test`.
 - Count with a callback prop (`export let onCompare = () => {}`) on the fixture, not by mutating an `export let` object from inside the fixture — a mutated object is a new reference on every read, which both invalidates reactive statements that shouldn't re-run and wrecks the timing you're trying to measure.
 - Always include a control case that is a constant expression in the markup (`prop={build()}`, no reactive dependency) and must show zero extra calls. If the control re-runs, the counter is measuring something else, not the case under test.
 - A one-off probe file is throwaway, not a permanent test: put it under `tests/zzprobe/`, prefix `Zz`/`zz`, and delete it (and any scratch config) once you've written down the numbers. `.gitignore` already excludes `tests/zzprobe/`, `**/zz*.test.ts`, `**/Zz*.test.svelte`, and `zz.*.config.ts` so one can't be committed by accident.
-- To see where time actually goes, CPU-profile one case under the production config (vitest 5 dropped `--poolOptions`, use `--pool=forks` directly):
+- To see where time actually goes, CPU-profile one case in production mode:
 
   ```sh
-  bun run test:perf <file> --pool=forks \
-    --execArgv=--cpu-prof --execArgv=--cpu-prof-dir=/tmp/prof
+  NODE_ENV=production bun --cpu-prof --cpu-prof-dir=/tmp/prof test --isolate <file>
   ```
 
 #### Measuring in a browser
@@ -1538,7 +1538,7 @@ Examples:
 ```
 fix(combo-box): close dropdown on outside click
 docs(tree-view): fix slottable inline editing example
-chore(deps-dev): bump vitest, jsdom
+chore(deps-dev): bump svelte-bun, jsdom
 ```
 
 Body (optional):
