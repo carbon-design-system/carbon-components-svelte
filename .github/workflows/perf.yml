@@ -13,16 +13,18 @@ name: Perf
 # branch), and nightly on master against the commit the previous nightly
 # ran on, so an accepted slowdown fails one night, not every night until
 # the next release.
+#
+# checks.yml calls this on PR pushes, so a PR that isn't a perf PR gets a
+# skipped job in its Checks run, not a skipped Perf run of its own: those
+# were about a fifth of recent runs. Labeling a PR "performance" by hand
+# still starts a run here.
 on:
+  workflow_call:
   pull_request:
-    types: [opened, reopened, synchronize, labeled]
+    types: [labeled]
   schedule:
     - cron: "17 7 * * *"
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -39,8 +41,15 @@ jobs:
     # title too.
     if: |
       github.event_name != 'pull_request' ||
-      startsWith(github.event.pull_request.title, 'perf') ||
-      contains(github.event.pull_request.labels.*.name, 'performance')
+      (github.event.action == 'labeled' && github.event.label.name == 'performance') ||
+      (github.event.action != 'labeled' && (
+        startsWith(github.event.pull_request.title, 'perf') ||
+        contains(github.event.pull_request.labels.*.name, 'performance')))
+    # At job level: in a called workflow, `github.workflow` names the caller,
+    # so a workflow-level group would share Checks' group.
+    concurrency:
+      group: perf-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
