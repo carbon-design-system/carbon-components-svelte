@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createServer } from "vite";
+import { renderOnServer } from "./helpers/ssr";
 
 // A Masonry rendered on the server is a plain grid with its items in rows
 // until the script packs them, unless the browser packs them itself. These
@@ -15,33 +15,21 @@ const PROPS = {
   native: { native: true, hideUntilPlaced: true },
 } satisfies Record<string, Props>;
 
-// One worker runs the file, in order, so one Vite server renders every
-// case's markup once.
+// One worker runs the file, in order, so one server render covers every
+// case's markup.
 test.describe.configure({ mode: "default" });
 
 let markup: Record<keyof typeof PROPS, string>;
 
 test.beforeAll(async () => {
-  const vite = await createServer({
-    configFile: "e2e/vite.config.ts",
-    server: { middlewareMode: true, hmr: false },
-    appType: "custom",
-    logLevel: "silent",
-  });
-  try {
-    const { render } = await vite.ssrLoadModule("svelte/server");
-    const { default: Fixture } = await vite.ssrLoadModule(
-      "/MasonrySsrFixture.svelte",
-    );
-    markup = Object.fromEntries(
-      Object.entries(PROPS).map(([name, props]) => [
-        name,
-        render(Fixture, { props }).body,
-      ]),
-    ) as typeof markup;
-  } finally {
-    await vite.close();
-  }
+  const names = Object.keys(PROPS) as (keyof typeof PROPS)[];
+  const bodies = await renderOnServer(
+    "MasonrySsrFixture.svelte",
+    ...names.map((name) => PROPS[name]),
+  );
+  markup = Object.fromEntries(
+    names.map((name, i) => [name, bodies[i]]),
+  ) as typeof markup;
 });
 
 /** The top-left corner of every item. */
@@ -65,8 +53,8 @@ const firstItemVisibility = (page: Page) =>
 async function openServerRendered(page: Page, name: keyof typeof PROPS) {
   const props = PROPS[name];
   const body = markup[name];
-  // The dev server injects the stylesheet with the script, so take it from
-  // a page that has run, and put it in the markup for the first paint.
+  // The components' styles arrive with their script, so take them from a
+  // page that has run, and put them in the markup for the first paint.
   await page.goto("/masonry.html");
   const styles = await page.evaluate(() =>
     [...document.querySelectorAll("style, link[rel=stylesheet]")]
@@ -77,9 +65,8 @@ async function openServerRendered(page: Page, name: keyof typeof PROPS) {
   const held = new Promise<void>((resolve) => {
     release = resolve;
   });
-  // The dev server serves the entry as masonry-ssr.ts, a build as a hashed
-  // asset.
-  await page.route(/masonry-ssr[^/]*\.(ts|js)(\?.*)?$/, async (route) => {
+  // Every script, since the dev server names the page's entry by a hash.
+  await page.route(/\.js(\?.*)?$/, async (route) => {
     await held;
     await route.continue();
   });

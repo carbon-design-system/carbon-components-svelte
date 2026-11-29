@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createServer } from "vite";
+import { renderOnServer } from "./helpers/ssr";
 
 // A Slider rendered on the server under a plain `dir` sits where it does
 // once the script runs: the styles place its parts by the nearest `dir`.
@@ -38,22 +38,7 @@ test("places a server-rendered Slider by a plain dir before the script runs", as
   browser,
   baseURL,
 }) => {
-  const vite = await createServer({
-    configFile: "e2e/vite.config.ts",
-    server: { middlewareMode: true, hmr: false },
-    appType: "custom",
-    logLevel: "silent",
-  });
-  let body: string;
-  try {
-    const { render } = await vite.ssrLoadModule("svelte/server");
-    const { default: Fixture } = await vite.ssrLoadModule(
-      "/SliderServerFixture.svelte",
-    );
-    ({ body } = render(Fixture));
-  } finally {
-    await vite.close();
-  }
+  const [body] = await renderOnServer("SliderServerFixture.svelte");
 
   // Hydrated: the fixture mounted with its script.
   await page.goto("/slider-server.html");
