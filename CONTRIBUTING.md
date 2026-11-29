@@ -925,13 +925,15 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 #### How `bun run test` runs them
 
-`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). `--isolate` gives each file its own global, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
+`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). Each file gets its own modules, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
 
 | The file | Compiled |
 | --- | --- |
 | Runs in jsdom | For the client, and `svelte` resolves to its browser build |
 | Starts with `// @vitest-environment node`, as `*.ssr.test.ts`, `*.hydrate.test.ts` and the pure-logic tests do | For the server |
 | Renders a `*.async.svelte5.test.svelte` fixture | That fixture with `experimental.async`, which puts the whole file in async mode |
+
+`bun run test` also keeps each file's duration in `node_modules/.cache/bun-test/timings.json`, so the next run starts the slowest files first. CI runs `bun run test:ci`, which shards by the durations its last master run measured instead. It runs one worker per core: on a busy machine pass fewer, as in `bun run test --parallel=2`.
 
 Arguments pick files by path, as Vitest's filters did: `bun run test DataTable` runs every file whose path contains `DataTable`. Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them. `bun run test:async` compiles every component with `experimental.async` (`SVELTE_ASYNC=1`) and skips the server tests.
 
