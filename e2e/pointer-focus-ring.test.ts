@@ -1,6 +1,7 @@
-// The sweep opens every fixture page, so it depends on all of them.
-// @depends-on e2e/fixtures/*.html
-import { readdirSync } from "node:fs";
+// The sweep opens every fixture page, each its own case: a PR runs the
+// pages its change reaches, which bivium lists in `BIVIUM_CASES`.
+// @depends-on-each e2e/fixtures/*.html
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
@@ -20,13 +21,19 @@ const SKIP_PAGES: Record<string, string> = {
   "layout-checks.html": "the layout helpers' own failing cases",
 };
 
+/** The pages bivium lists for this change, or none to run every page. */
+const list = process.env.BIVIUM_CASES;
+const cases = list && new Set(readFileSync(list, "utf8").split("\n"));
+
 const fixtures = readdirSync(join(HERE, "fixtures"))
   .filter((file) => file.endsWith(".html") && !(file in SKIP_PAGES))
+  .filter((file) => !cases || cases.has(`e2e/fixtures/${file}`))
   .sort();
 
 /**
- * Opens a fixture page. bivium reads only literal URLs, and `@depends-on`
- * at the top of the file already names every page this opens.
+ * Opens a fixture page. bivium reads only literal URLs, and
+ * `@depends-on-each` at the top of the file already names every page this
+ * opens.
  */
 function open(page: Page, fixture: string) {
   const navigate = page.goto.bind(page);
