@@ -79,6 +79,9 @@ jobs:
       # `all`, `none`, or space-separated test files; empty (= all) off PRs.
       unit-tests: ${{ steps.select.outputs.unit-tests }}
       e2e-tests: ${{ steps.select.outputs.e2e-tests }}
+      # The fixture pages the sweep tests run, space-separated; empty for
+      # every page. Only a PR that reaches some pages and not others has it.
+      e2e-cases: ${{ steps.select.outputs.e2e-cases }}
       e2e-shards: ${{ steps.shards.outputs.e2e }}
       # The selected e2e tests that also run in WebKit; empty for none.
       e2e-webkit-tests: ${{ steps.webkit.outputs.e2e }}
@@ -436,11 +439,18 @@ jobs:
         if: steps.css.outputs.cache-hit != 'true'
         run: bun run build:css
 
+      # The sweeps read the pages to open from the file `BIVIUM_CASES`
+      # names, and open every page without one.
       - name: E2E tests
         env:
           TESTS: ${{ needs.changes.outputs.e2e-tests }}
+          CASES: ${{ needs.changes.outputs.e2e-cases }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
+          if [ -n "$CASES" ]; then
+            printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
+            export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
+          fi
           case "$TESTS" in
             "" | all) bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests ;;
             *) read -ra files <<< "$TESTS" && bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests "${files[@]}" ;;
