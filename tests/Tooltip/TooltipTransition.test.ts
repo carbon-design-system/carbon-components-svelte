@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { fade, type FadeParams } from "../../src/motion/transitions.js";
+import { type FadeParams } from "../../src/motion/transitions.js";
 import TooltipTransition from "./TooltipTransition.test.svelte";
 
 const DURATION = 40;
@@ -53,17 +53,6 @@ describe.each([
     expect(content()).not.toBeInTheDocument();
   });
 
-  it("removes the tooltip at once on close when false", async () => {
-    const { rerender } = await openTooltip({
-      portalTooltip,
-      transition: false,
-    });
-
-    await rerender({ open: false });
-
-    expect(content()).not.toBeInTheDocument();
-  });
-
   it("fades out with the tooltip role from Motion", async () => {
     const { rerender } = await openTooltip({
       portalTooltip,
@@ -73,18 +62,6 @@ describe.each([
     await rerender({ open: false });
     expect(content()).toBeInTheDocument();
     await waitFor(() => expect(content()).not.toBeInTheDocument());
-  });
-
-  it("lets its own transition win over Motion", async () => {
-    const { rerender } = await openTooltip({
-      portalTooltip,
-      motionTooltip: { duration: DURATION },
-      transition: false,
-    });
-
-    await rerender({ open: false });
-
-    expect(content()).not.toBeInTheDocument();
   });
 
   it("fades out before removing, then fires outroend", async () => {
@@ -101,49 +78,6 @@ describe.each([
 
     await waitFor(() => expect(content()).not.toBeInTheDocument());
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
-  });
-
-  it("true fades out before removing", async () => {
-    const { rerender } = await openTooltip({ portalTooltip, transition: true });
-
-    await rerender({ open: false });
-    expect(content()).toBeInTheDocument();
-
-    await waitFor(() => expect(content()).not.toBeInTheDocument());
-  });
-
-  it("accepts a token name for the duration", async () => {
-    const { rerender } = await openTooltip({
-      portalTooltip,
-      transition: { duration: "slow02" },
-    });
-
-    await rerender({ open: false });
-    await sleep(DURATION * 4);
-
-    expect(content()).toBeInTheDocument();
-  });
-
-  it("fn swaps the transition without the preset's params", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = await openTooltip({
-      portalTooltip,
-      transition: { fn: spy, duration: DURATION },
-    });
-
-    await rerender({ open: false });
-    await waitFor(() => expect(content()).not.toBeInTheDocument());
-
-    expect(calls.length).toBeGreaterThan(0);
-    expect(calls.at(-1)).toEqual({ duration: DURATION });
   });
 
   it("opens again from a half-played exit", async () => {

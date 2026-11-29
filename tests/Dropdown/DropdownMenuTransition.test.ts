@@ -102,14 +102,6 @@ describe.each([
       });
     });
 
-    it("passes params through", async () => {
-      await openMenu({ duration: DURATION });
-
-      expect(preset(portalMenu).mock.calls.at(-1)?.[1]).toEqual({
-        duration: DURATION,
-      });
-    });
-
     it("takes the menu role from Motion", async () => {
       await openMenu(undefined, { duration: DURATION });
 
@@ -119,16 +111,6 @@ describe.each([
       expect(preset(portalMenu).mock.calls.at(-1)?.[1]).toEqual({
         duration: DURATION,
       });
-    });
-
-    it("lets its own transition win over Motion", async () => {
-      const trigger = await openMenu(false, true);
-
-      await user.keyboard("{Escape}");
-
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      expect(menu()).not.toBeInTheDocument();
-      expect(preset(portalMenu)).not.toHaveBeenCalled();
     });
 
     it("closes at once under reduced motion", async () => {

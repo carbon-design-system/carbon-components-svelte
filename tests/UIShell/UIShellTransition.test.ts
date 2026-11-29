@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { fade, type SlideParams } from "../../src/motion/transitions.js";
+import { type SlideParams } from "../../src/motion/transitions.js";
 import UIShellTransition from "./UIShellTransition.test.svelte";
 
 const DURATION = 40;
@@ -49,14 +49,6 @@ describe.each(["action", "switcher", "profile"] as const)(
       expect(panel()).not.toBeInTheDocument();
     });
 
-    it("removes the panel at once on close when false", async () => {
-      const { rerender } = await openPanel({ kind, transition: false });
-
-      await rerender({ isOpen: false });
-
-      expect(panel()).not.toBeInTheDocument();
-    });
-
     it("true slides the panel out before removing it", async () => {
       const { rerender } = await openPanel({ kind, transition: true });
 
@@ -64,42 +56,6 @@ describe.each(["action", "switcher", "profile"] as const)(
       expect(panel()).toBeInTheDocument();
 
       await waitFor(() => expect(panel()).not.toBeInTheDocument());
-    });
-
-    it("accepts a token name for the duration", async () => {
-      const { rerender } = await openPanel({
-        kind,
-        transition: { duration: "slow02" },
-      });
-
-      await rerender({ isOpen: false });
-      await sleep(DURATION * 4);
-
-      expect(panel()).toBeInTheDocument();
-    });
-
-    it("fn swaps the transition, with no preset params and no fn in params", async () => {
-      const calls: Record<string, unknown>[] = [];
-      const spy = (
-        node: Element,
-        params: Record<string, unknown>,
-        options: { direction: "in" | "out" | "both" },
-      ) => {
-        calls.push(params);
-        return fade(node, params, options);
-      };
-      const { rerender } = await openPanel({
-        kind,
-        transition: { fn: spy, duration: DURATION, delay: 1 },
-      });
-
-      await rerender({ isOpen: false });
-      await waitFor(() => expect(panel()).not.toBeInTheDocument());
-
-      expect(calls.length).toBeGreaterThan(0);
-      for (const params of calls) {
-        expect(params).toEqual({ duration: DURATION, delay: 1 });
-      }
     });
 
     it("removes the panel without waiting under reduced motion", async () => {

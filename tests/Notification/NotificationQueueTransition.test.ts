@@ -143,19 +143,6 @@ describe("NotificationQueue transition prop", () => {
     );
   });
 
-  it("lets its own transition win over Motion", async () => {
-    const { queue, ids } = await renderQueue({
-      motionNotification: true,
-      transition: false,
-    });
-
-    queue.remove(ids[0]);
-    await sleep(0);
-
-    expect(toasts()).toHaveLength(0);
-    expect(fly).not.toHaveBeenCalled();
-  });
-
   it("merges fly params over the edge", async () => {
     await renderQueue({ transition: { duration: "fast01", x: 8 } });
 

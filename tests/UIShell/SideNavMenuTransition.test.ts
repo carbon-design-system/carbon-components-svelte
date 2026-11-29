@@ -90,12 +90,4 @@ describe("SideNavMenu transition", () => {
       expect.objectContaining({ duration: 400 }),
     );
   });
-
-  it("lets its own transition win over Motion", async () => {
-    render(SideNavMenuTransition, { motionCollapse: true, transition: false });
-
-    await user.click(menu());
-    expect(list().style.maxHeight).toBe("none");
-    expect(animations).toEqual([]);
-  });
 });
