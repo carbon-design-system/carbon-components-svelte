@@ -22,7 +22,11 @@ function clobberStack(depth: number): number {
 }
 
 describe("VirtualList", () => {
-  afterEach(vi.restoreAllMocks);
+  // Not `afterEach(vi.restoreAllMocks)`: Bun's takes two parameters, so
+  // `bun test` would wait for the hook to call `done`.
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it("renders only a windowed slice of a large list", () => {
     render(VirtualList);

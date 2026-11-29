@@ -93,9 +93,7 @@ describe("TextArea", () => {
     expect(screen.getByText("2/100")).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("announces the character limit once the count rests on it for 1s", async ({
-    onTestFinished,
-  }) => {
+  it("announces the character limit once the count rests on it for 1s", async () => {
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -142,9 +140,7 @@ describe("TextArea", () => {
     expect(screen.getByText("2 chars remaining of 100")).toBeInTheDocument();
   });
 
-  it("uses a custom limitReachedText when the limit is reached", async ({
-    onTestFinished,
-  }) => {
+  it("uses a custom limitReachedText when the limit is reached", async () => {
     vi.useFakeTimers();
     onTestFinished(() => {
       vi.useRealTimers();
@@ -224,9 +220,7 @@ describe("TextArea", () => {
       expect(textarea.value.trim()).toBe("a b");
     });
 
-    it("announces the word limit when it is reached", async ({
-      onTestFinished,
-    }) => {
+    it("announces the word limit when it is reached", async () => {
       vi.useFakeTimers();
       onTestFinished(() => {
         vi.useRealTimers();
@@ -250,9 +244,7 @@ describe("TextArea", () => {
       expect(liveRegion).toHaveTextContent("");
     });
 
-    it("uses limitReachedText over the word default", async ({
-      onTestFinished,
-    }) => {
+    it("uses limitReachedText over the word default", async () => {
       vi.useFakeTimers();
       onTestFinished(() => {
         vi.useRealTimers();

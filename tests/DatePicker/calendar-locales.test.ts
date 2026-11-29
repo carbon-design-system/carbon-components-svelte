@@ -87,17 +87,19 @@ describe.each(TAGS)("%s", (tag) => {
     expect(new Set(locale.weekdays.shorthand).size).toBe(7);
   });
 
-  it("starts the week on the locale's first day", (context) => {
-    const info = weekInfo(tag);
-    if (!info) context.skip();
-    // Bun on macOS uses the system ICU, whose week data departs from CLDR
-    // (`zh` starts on Sunday). The table follows CLDR.
-    if (process.versions.bun && process.platform === "darwin") {
-      context.skip("system ICU week data differs from CLDR");
-    }
-    // Intl numbers days 1 (Monday) to 7 (Sunday).
-    expect(locale.firstDayOfWeek).toBe((info?.firstDay ?? 0) % 7);
-  });
+  // Skipped where Intl has no week data, and on Bun on macOS, which uses the
+  // system ICU, whose week data departs from CLDR (`zh` starts on Sunday).
+  // The table follows CLDR. Decided here, not with the test context's
+  // `skip()`, which `bun test` doesn't pass.
+  const info = weekInfo(tag);
+  const systemIcu = !!process.versions.bun && process.platform === "darwin";
+  it.skipIf(!info || systemIcu)(
+    "starts the week on the locale's first day",
+    () => {
+      // Intl numbers days 1 (Monday) to 7 (Sunday).
+      expect(locale.firstDayOfWeek).toBe((info?.firstDay ?? 0) % 7);
+    },
+  );
 
   it("orders month and year like the locale", () => {
     const parts = gregorian(tag, {
