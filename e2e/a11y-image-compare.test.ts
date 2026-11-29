@@ -11,11 +11,25 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("ImageCompare a11y", () => {
-  test("has no detectable accessibility violations in any mode", async ({
+  test("has no detectable accessibility violations in any mode, theme or direction", async ({
     page,
   }) => {
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    const scan = async () =>
+      (await new AxeBuilder({ page }).include("#app").analyze()).violations;
+    expect.soft(await scan(), "white").toEqual([]);
+
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    );
+    expect.soft(await scan(), "white, rtl").toEqual([]);
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("theme", "g100"),
+    );
+    expect.soft(await scan(), "gray 100, rtl").toEqual([]);
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute("theme");
+      document.documentElement.removeAttribute("dir");
+    });
 
     await divider(page, "slider").focus();
     await page.keyboard.press("End");
@@ -24,19 +38,6 @@ test.describe("ImageCompare a11y", () => {
     await expect(
       page.getByTestId("toggle").locator(".bx--image-compare__layer--before"),
     ).toBeHidden();
-
-    const changed = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(changed.violations).toEqual([]);
+    expect.soft(await scan(), "after moving the divider").toEqual([]);
   });
-
-  for (const theme of ["white", "g100"]) {
-    test(`has none in ${theme} under RTL`, async ({ page }) => {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-        document.documentElement.setAttribute("dir", "rtl");
-      }, theme);
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
-    });
-  }
 });
