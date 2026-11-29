@@ -782,8 +782,17 @@ export function getMeasuredScrollCorrection({
         overscan: 0,
       });
 
+  // The option at the top of the viewport can be partly scrolled past. Its
+  // growth then pushes down what the reader sees below it, so correct for it
+  // as for the options above it: only an option whose top is in view keeps
+  // its own growth below.
+  const top = accumulatedBefore
+    ? accumulatedBefore.offsets[startIndex]
+    : startIndex * itemHeight;
+  const index = top < scrollTop ? startIndex + 1 : startIndex;
+
   return getScrollCorrection({
-    index: startIndex,
+    index,
     itemCount,
     itemHeight,
     heights,
