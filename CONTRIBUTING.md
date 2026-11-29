@@ -925,7 +925,7 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 #### How `bun run test` runs them
 
-`bun run test` is `bun test --isolate --parallel`, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). `--isolate` gives each file its own global, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
+`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). `--isolate` gives each file its own global, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
 
 | The file | Compiled |
 | --- | --- |
