@@ -1,4 +1,4 @@
-/// <reference types="vitest/globals" />
+/// <reference types="bun-types/test-globals" />
 
 /**
  * Sets up localStorage mock and storage event listener
@@ -28,15 +28,17 @@ export const setupStorageEventMock = () => {
     });
 
     const originalAddEventListener = window.addEventListener;
-    vi.spyOn(window, "addEventListener").mockImplementation(
-      (type, listener, options) => {
-        if (type === "storage") {
-          storageEventListeners.push(listener as (event: StorageEvent) => void);
-        } else {
-          originalAddEventListener.call(window, type, listener, options);
-        }
-      },
-    );
+    vi.spyOn(window, "addEventListener").mockImplementation(((
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: boolean | AddEventListenerOptions,
+    ) => {
+      if (type === "storage") {
+        storageEventListeners.push(listener as (event: StorageEvent) => void);
+      } else {
+        originalAddEventListener.call(window, type, listener, options);
+      }
+    }) as typeof window.addEventListener);
   });
 
   afterEach(() => {

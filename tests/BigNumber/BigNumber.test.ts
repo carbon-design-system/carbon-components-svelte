@@ -595,9 +595,11 @@ describe("BigNumber", () => {
 
     it("reuses a single Intl.NumberFormat instance for identical locale and options", () => {
       class MockNumberFormat extends OriginalNumberFormat {}
-      const spy = vi
-        .spyOn(Intl, "NumberFormat")
-        .mockImplementation(MockNumberFormat);
+      const spy = vi.spyOn(Intl, "NumberFormat").mockImplementation(
+        // `bun:test` takes only a function of the spied type, which a class
+        // isn't; it constructs one as `new Intl.NumberFormat()` does.
+        MockNumberFormat as unknown as typeof Intl.NumberFormat,
+      );
 
       render(BigNumber);
 

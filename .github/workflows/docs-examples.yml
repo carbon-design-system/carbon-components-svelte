@@ -41,7 +41,7 @@ jobs:
       # Scans `docs/src` for type helper classes the CSS no longer emits. It
       # compiles the Sass itself, so no build step is needed.
       - name: Check type helper classes
-        run: bunx vitest run tests/css/v11-tokens.test.ts
+        run: bun run test tests/css/v11-tokens.test.ts
 
       - name: Generate types
         run: bun run build:docs

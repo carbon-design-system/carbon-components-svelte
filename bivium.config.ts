@@ -76,8 +76,6 @@ export default {
     "examples/**",
     "bench/**",
     "thumbnails/**",
-    // A test reporter's output, which nothing reads.
-    "tests/.vitest/**",
     "ostia.config.ts",
     "carbon.yml",
     "telemetry.yml",

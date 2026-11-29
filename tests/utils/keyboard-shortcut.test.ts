@@ -447,7 +447,9 @@ describe("keyboardShortcut", () => {
     const matches = dialog.matches.bind(dialog);
     let modal = false;
     vi.spyOn(dialog, "matches").mockImplementation(
-      (selector) => (selector === ":modal" && modal) || matches(selector),
+      ((selector: string) =>
+        (selector === ":modal" && modal) ||
+        matches(selector)) as typeof dialog.matches,
     );
 
     dialog.show();

@@ -198,7 +198,7 @@ describe("Tooltip", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
 
     const wrapper = container.firstElementChild;
-    if (!(wrapper instanceof Element)) expect.fail("Expected element");
+    assert(wrapper instanceof Element, "Expected element");
     await fireEvent.mouseLeave(wrapper);
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -216,9 +216,9 @@ describe("Tooltip", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
 
     const tooltipEl = screen.getByRole("dialog").closest(".bx--tooltip");
-    if (!(tooltipEl instanceof Element)) expect.fail("Expected element");
+    assert(tooltipEl instanceof Element, "Expected element");
     const wrapper = tooltipEl.parentElement;
-    if (!(wrapper instanceof Element)) expect.fail("Expected element");
+    assert(wrapper instanceof Element, "Expected element");
     await fireEvent.mouseLeave(wrapper);
     await vi.advanceTimersByTimeAsync(100);
 

@@ -122,7 +122,8 @@ describe("createHighlightCursor", () => {
       const { container, node } = scrollableOption();
       cursor.register("far", node);
       vi.spyOn(node, "matches").mockImplementation(
-        (selector) => selector === ":hover",
+        ((selector: string): boolean =>
+          selector === ":hover") as typeof node.matches,
       );
 
       cursor.set("far");

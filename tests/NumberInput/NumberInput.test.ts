@@ -1695,9 +1695,11 @@ describe("NumberInput", () => {
     it("reuses a single Intl.NumberFormat instance across instances with the same locale", () => {
       const OriginalNumberFormat = Intl.NumberFormat;
       class MockNumberFormat extends OriginalNumberFormat {}
-      const spy = vi
-        .spyOn(Intl, "NumberFormat")
-        .mockImplementation(MockNumberFormat);
+      const spy = vi.spyOn(Intl, "NumberFormat").mockImplementation(
+        // `bun:test` takes only a function of the spied type, which a class
+        // isn't; it constructs one as `new Intl.NumberFormat()` does.
+        MockNumberFormat as unknown as typeof Intl.NumberFormat,
+      );
 
       render(NumberInput, { props: { locale: "fr-FR", value: 1 } });
       render(NumberInput, { props: { locale: "fr-FR", value: 2 } });

@@ -3,10 +3,12 @@
 // under fake timers that fake both. Leave the frame timers real when a test
 // doesn't name what to fake.
 const useFakeTimers = vi.useFakeTimers.bind(vi);
-vi.useFakeTimers = (config) =>
-  useFakeTimers({
-    ...config,
-    toFake: config?.toFake ?? [
+vi.useFakeTimers = (config) => {
+  // The tests pass options, never the "modern" or "legacy" name.
+  const options = typeof config === "object" ? config : {};
+  return useFakeTimers({
+    ...options,
+    toFake: options.toFake ?? [
       "setTimeout",
       "clearTimeout",
       "setInterval",
@@ -20,3 +22,7 @@ vi.useFakeTimers = (config) =>
       "cancelIdleCallback",
     ],
   });
+};
+
+// A module, so tests/bun/preload.ts can import it.
+export {};

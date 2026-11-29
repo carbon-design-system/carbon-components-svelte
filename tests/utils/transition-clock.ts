@@ -1,4 +1,4 @@
-/// <reference types="vitest/globals" />
+/// <reference types="bun-types/test-globals" />
 
 import userEvent from "@testing-library/user-event";
 
@@ -12,7 +12,7 @@ export const FRAME = 16;
 const SETTLE = 1_000;
 
 /**
- * Run transitions on vitest's fake clock instead of the wall clock.
+ * Run transitions on the fake clock instead of the wall clock.
  *
  * Svelte 5 plays a transition through `element.animate()`, which the mock in
  * `setup-globals.ts` finishes on `setTimeout`. Svelte 3 and 4 step an outro in
@@ -22,7 +22,7 @@ const SETTLE = 1_000;
  * exactly `ms` of any transition and an outro can't hang on a clock mismatch.
  *
  * Call it at the top of a test file or `describe`. `waitFor` from Testing
- * Library does not move vitest's fake clock: advance, then assert.
+ * Library does not move the fake clock: advance, then assert.
  */
 export function useTransitionClock() {
   beforeEach(() => {
