@@ -56,7 +56,7 @@ export default {
     },
   },
   // The framed DatePicker and History pages are examples an e2e test renders
-  // from `src`.
+  // from `src`. `tests/scripts/strings.test.ts` reads `i18n/strings.json`.
   roots: [
     "src",
     "tests",
@@ -68,6 +68,7 @@ export default {
     "docs/src/code-view-height.ts",
     "crassus.config.ts",
     "codemods",
+    "i18n",
   ],
   ignore: [
     "**/*.md",
