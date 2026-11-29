@@ -14,7 +14,8 @@ const headerTexts = () =>
     (header) => header.textContent?.trim(),
   );
 
-// Svelte 5 only, compiled with `experimental.async` (see vite.config.ts).
+// Svelte 5 only, compiled with `experimental.async`
+// (see tests/bun/preload.ts).
 describe("grouped menus in async mode", () => {
   it.each(["ComboBox", "Dropdown", "MultiSelect"] as const)(
     "%s drops a group whose items are removed",

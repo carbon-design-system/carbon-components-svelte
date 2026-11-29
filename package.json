@@ -65,7 +65,7 @@
     "test:plan": "bunx --bun bivium plan --json",
     "test:async": "SVELTE_ASYNC=1 bun test --isolate --parallel --path-ignore-patterns='**/*.ssr.test.ts' --path-ignore-patterns='**/*.hydrate.test.ts' --path-ignore-patterns=tests/utils/ssr.test.ts",
     "test:failed": "bun scripts/test-failed.ts",
-    "test:perf": "NODE_ENV=production bun --bun vitest run --config vite.config.perf.ts --no-file-parallelism",
+    "test:perf": "NODE_ENV=production bun test --isolate",
     "bench": "ostia bench",
     "bench:ab": "ostia ab --base origin/master $(ls bench/*.bench.ts | grep -v '\\.dom\\.')",
     "test:src-types": "bun check --project tsconfig.types.json",

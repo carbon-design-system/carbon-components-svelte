@@ -79,10 +79,6 @@ export default {
     // A test reporter's output, which nothing reads.
     "tests/.vitest/**",
     "ostia.config.ts",
-    // Only `bun run test:perf` and `test:failed` read them, which CI
-    // doesn't run.
-    "vite.config.ts",
-    "vite.config.perf.ts",
     "carbon.yml",
     "telemetry.yml",
     "LICENSE",

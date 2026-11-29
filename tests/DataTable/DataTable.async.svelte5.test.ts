@@ -4,7 +4,8 @@ import DataTableRowRemoved from "./DataTableRowRemoved.async.svelte5.test.svelte
 import DataTableRowsReplacedSilently from "./DataTableRowsReplacedSilently.async.svelte5.test.svelte";
 import { getBodyRows } from "./helpers";
 
-// Svelte 5 only, compiled with `experimental.async` (see vite.config.ts).
+// Svelte 5 only, compiled with `experimental.async`
+// (see tests/bun/preload.ts).
 describe("DataTable in async mode", () => {
   it.each([false, true])(
     "removes a row (selectable: %s)",

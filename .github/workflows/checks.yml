@@ -180,7 +180,7 @@ jobs:
             case "$file" in
               css/*.scss | e2e/* | bench/* | thumbnails/* | carbon.yml | \
                 telemetry.yml | ostia.config.ts | bunfig.toml | \
-                playwright.config.ts | vite.config.perf.ts | .gitignore) ;;
+                playwright.config.ts | .gitignore) ;;
               *) types=true && break ;;
             esac
           done
