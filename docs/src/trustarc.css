@@ -47,6 +47,42 @@
   filter: invert(1);
 }
 
+/*
+ * TrustArc fades the banner to 0.95 with `!important`, which shows the
+ * page through it. Being `!important`, this also keeps the card's
+ * entrance from animating opacity, so it only slides.
+ */
+#consent_blackbar #truste-consent-track {
+  opacity: 1 !important;
+}
+
+/*
+ * On a choice TrustArc adds `ta-hide` and fades the banner out over
+ * 300 ms. With the opacity held at 1 that read as a frozen banner, so it
+ * goes at once.
+ */
+#consent_blackbar #truste-consent-track.ta-hide {
+  visibility: hidden;
+  transition: none;
+}
+
+/*
+ * "Do not sell or share" as Carbon's secondary button. TrustArc sets both
+ * buttons' colors with `!important`.
+ */
+#consent_blackbar #truste-show-consent {
+  background-color: var(--cds-button-secondary) !important;
+  color: var(--cds-text-on-color) !important;
+}
+
+#consent_blackbar #truste-show-consent:hover {
+  background-color: var(--cds-button-secondary-hover) !important;
+}
+
+#consent_blackbar #truste-show-consent:active {
+  background-color: var(--cds-button-secondary-active) !important;
+}
+
 /* TrustArc sets these links' color with `!important`. */
 #consent_blackbar .tc-content a[href],
 #consent_blackbar #truste-cookie-link,
@@ -89,36 +125,126 @@
 }
 
 /*
- * Compact, with small buttons, above 768 px. Below it TrustArc
- * stacks the banner for small screens, and its layout stays.
+ * Above 768 px, a card at the end of the page's bottom edge instead of a
+ * full-width bar: the copy in one column that scrolls, and its two
+ * choices side by side at the same size. Below it TrustArc stacks the
+ * banner for small screens, and its layout stays.
  */
 @media (min-width: 48.0625rem) {
+  #consent_blackbar #truste-consent-track {
+    inset-block-end: var(--cds-spacing-05);
+    inset-inline: auto var(--cds-spacing-05);
+    width: 26rem;
+  }
+
   #consent_blackbar .tc-content {
-    padding: var(--cds-spacing-05) var(--cds-spacing-10) var(--cds-spacing-05)
-      var(--cds-spacing-05);
+    display: block;
+    padding: 0;
+    border: 1px solid var(--cds-border-subtle-01);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+  }
+
+  #consent_blackbar .tc-left,
+  #consent_blackbar .tc-verbiage {
+    display: block;
   }
 
   #consent_blackbar .flex-container-ccm {
-    column-gap: var(--cds-spacing-07);
-    padding: 0;
+    display: block;
+    padding: var(--cds-spacing-05);
+  }
+
+  #consent_blackbar .truste-messageColumn .truste-banner-headline {
+    padding-inline-end: var(--cds-spacing-07);
+  }
+
+  /*
+   * Four lines until "View more" (`trustarc.ts`), then a taller area
+   * that scrolls. Like `ScrollGradient`, an end fades only while there's
+   * more past it.
+   */
+  #consent_blackbar .truste-banner-description {
+    --tc-fade: var(--cds-spacing-06);
+    --tc-fade-top: 0px;
+    --tc-fade-bottom: 0px;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--cds-spacing-03);
+    max-block-size: 3.5rem;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--tc-fade-top),
+      #000 calc(100% - var(--tc-fade-bottom)),
+      transparent
+    );
+  }
+
+  #consent_blackbar .truste-banner-description:not([data-expanded]),
+  #consent_blackbar .truste-banner-description[data-more-below] {
+    --tc-fade-bottom: var(--tc-fade);
+  }
+
+  #consent_blackbar .truste-banner-description[data-more-above] {
+    --tc-fade-top: var(--tc-fade);
+  }
+
+  #consent_blackbar .truste-banner-description[data-expanded] {
+    max-block-size: 8rem;
+    overflow-y: auto;
+  }
+
+  /* `Truncate`'s toggle rings on any focus; only a keyboard's here. */
+  #consent_blackbar .tc-copy-toggle:focus:not(:focus-visible) {
+    outline: 0;
+  }
+
+  #consent_blackbar .tc-copy-toggle {
+    display: block;
+    margin-block-start: var(--cds-spacing-03);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    letter-spacing: 0.32px;
+  }
+
+  #consent_blackbar .truste-banner-description > span {
+    width: auto;
   }
 
   #consent_blackbar .tc-right {
-    flex: none;
+    flex-direction: row;
     gap: 1px;
-    width: 15rem;
+    width: 100%;
     min-width: 0;
-    margin-top: 0;
+    margin: 0;
   }
 
   #consent_blackbar .tc-btn-primary,
   #consent_blackbar #truste-show-consent {
-    min-height: 2rem;
-    padding: 0.4375rem var(--cds-spacing-04);
+    flex: 1 1 0;
+    align-items: flex-start;
+    min-height: 3rem;
+    padding: var(--cds-spacing-04) var(--cds-spacing-05);
     border: 0;
     font-size: 0.875rem;
     line-height: 1.125rem;
     letter-spacing: 0.16px;
+    text-align: start;
+  }
+}
+
+/* A short rise, only for readers who haven't asked for less motion. */
+@media (min-width: 48.0625rem) and (prefers-reduced-motion: no-preference) {
+  #consent_blackbar #truste-consent-track {
+    animation: tc-card-in 110ms cubic-bezier(0, 0, 0.38, 0.9);
+  }
+}
+
+@keyframes tc-card-in {
+  from {
+    transform: translateY(var(--cds-spacing-03));
   }
 }
 
@@ -155,4 +281,27 @@
   block-size: 100%;
   grid-area: 1 / 1;
   opacity: 0;
+}
+
+/* The IBM domains list behind the banner's "here" link, as a modal. */
+#consent_blackbar #trustarc-banner-overlay {
+  background-color: var(--cds-overlay);
+  opacity: 1;
+}
+
+#consent_blackbar .trustarc-domain-list-container {
+  padding: var(--cds-spacing-07);
+  border: 1px solid var(--cds-border-subtle-01);
+}
+
+@media (max-width: 48rem) {
+  /* TrustArc scrolls the copy itself; the toggle isn't needed. */
+  #consent_blackbar .tc-copy-toggle {
+    display: none;
+  }
+
+  /* TrustArc offsets the full-width buttons 1 px, past the screen's edge. */
+  #consent_blackbar .tc-right {
+    margin-inline-start: 0;
+  }
 }
