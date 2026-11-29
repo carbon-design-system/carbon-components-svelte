@@ -51,6 +51,9 @@ export default {
         "e2e/fixture-server.ts",
         "e2e/selector-stats.ts",
         "e2e/transition-perf.ts",
+        // Read only by `check:fixtures` in static-checks.
+        "e2e/fixtures.baseline.json",
+        "e2e/tsconfig.fixtures.json",
       ],
       types: false,
     },
