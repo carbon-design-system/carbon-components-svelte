@@ -22,9 +22,12 @@ on:
   workflow_dispatch:
 
 # Key on the PR number, not the branch name: two fork PRs can both come
-# from a branch named `patch-1`. Pushes and manual runs get their own group.
+# from a branch named `patch-1`. Pushes share one group per branch, so a
+# burst of merges runs the newest master and cancels the runs it replaces:
+# that run checks every commit before it too, and 13 jobs a push otherwise
+# queue PR checks behind them. Manual runs get their own group.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'push' && github.ref) || github.run_id }}
   cancel-in-progress: true
 
 permissions:
