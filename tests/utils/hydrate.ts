@@ -523,8 +523,8 @@ async function hydrateOnClient(
 
 /**
  * Server-renders each fixture, then hydrates that HTML in jsdom with the
- * client build and reports what changed. One Vite build covers every spec,
- * so call this once per test file (in `beforeAll`).
+ * client build and reports what changed. One build covers every spec, so
+ * call this once per test file (in `beforeAll`).
  *
  * All server renders run first, with no DOM globals. Then one jsdom window
  * is installed as globals and each fixture hydrates into a fresh `body`.
