@@ -11,6 +11,10 @@ const asyncMode = !!process.env.SVELTE_ASYNC;
 
 await Bun.plugin(
   svelte({
+    // Under `--isolate` each test file loads its modules afresh, so without
+    // a cache every file compiles again each component it imports. Keyed by
+    // the source, compiler options and side, so a stale entry only misses.
+    cache: true,
     // A `*.async.svelte5.test.svelte` fixture compiles with
     // `experimental.async`, which turns on Svelte 5's async runtime for the
     // whole test file, library components included.

@@ -7,4 +7,6 @@
 import { svelte } from "svelte-bun";
 import "./globals.ts";
 
-await Bun.plugin(svelte({ onwarn: () => {} }));
+// `cache`: each isolated test file would otherwise compile every component
+// it imports again, and Svelte 3 and 4 also strip TypeScript first.
+await Bun.plugin(svelte({ onwarn: () => {}, cache: true }));
