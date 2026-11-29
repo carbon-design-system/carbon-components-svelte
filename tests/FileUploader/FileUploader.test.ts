@@ -849,25 +849,25 @@ describe("FileUploader", () => {
   });
 
   it("demo-style fileStatus transitions uploading to complete", async () => {
-    const { container } = render(FileUploaderPerFileStatusDemo, {
-      props: { delay: 50 },
-    });
+    // The demo completes the upload on a 50 ms timer. Polling for the
+    // uploading row in real time could miss that window on a busy runner,
+    // so the timer runs on a fake clock and only when the test advances it.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const { container } = render(FileUploaderPerFileStatusDemo, {
+        props: { delay: 50 },
+      });
 
-    simulateFileSelection(getFileInput(container), [makeFile("a.txt")]);
-
-    await vi.waitFor(() => {
+      simulateFileSelection(getFileInput(container), [makeFile("a.txt")]);
+      await vi.advanceTimersByTimeAsync(0);
       expect(container.querySelector(".bx--loading")).toBeInTheDocument();
-    });
 
-    await vi.waitFor(
-      () => {
-        expect(
-          container.querySelector(".bx--file-complete"),
-        ).toBeInTheDocument();
-      },
-      { timeout: 1000 },
-    );
-    expect(container.querySelector(".bx--loading")).not.toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(50);
+      expect(container.querySelector(".bx--file-complete")).toBeInTheDocument();
+      expect(container.querySelector(".bx--loading")).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("should update row status when fileStatus callback identity changes", async () => {
