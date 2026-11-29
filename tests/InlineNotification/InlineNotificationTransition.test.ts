@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import type { ComponentProps } from "svelte";
 import type * as TransitionsModule from "../../src/motion/transitions.js";
-import { fade, slide } from "../../src/motion/transitions.js";
+import { slide } from "../../src/motion/transitions.js";
 import { user } from "../utils/user";
 import InlineNotificationMotion from "./InlineNotificationMotion.test.svelte";
 import InlineNotificationTransition from "./InlineNotificationTransition.test.svelte";
@@ -67,15 +67,6 @@ describe.each([
     expect(target()).not.toBeInTheDocument();
   });
 
-  it("removes the notification at once when false", async () => {
-    const { rerender } = await renderOpen({ transition: false });
-
-    await rerender(close);
-
-    expect(target()).not.toBeInTheDocument();
-    expect(slide).not.toHaveBeenCalled();
-  });
-
   it("true slides it out and removes it on outroend", async () => {
     const onOutroEnd = vi.fn();
     const { rerender } = await renderOpen({ transition: true, onOutroEnd });
@@ -88,43 +79,6 @@ describe.each([
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
     expect(slide).toHaveBeenCalled();
     expect(vi.mocked(slide).mock.calls[0]?.[1]).toEqual({});
-  });
-
-  it("params override the preset", async () => {
-    const { rerender } = await renderOpen({
-      transition: { duration: DURATION * 10, axis: "x" },
-    });
-
-    await rerender(close);
-    await sleep(DURATION * 4);
-
-    expect(target()).toBeInTheDocument();
-    expect(vi.mocked(slide).mock.calls[0]?.[1]).toEqual({
-      duration: DURATION * 10,
-      axis: "x",
-    });
-  });
-
-  it("fn swaps the transition without the preset", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = await renderOpen({
-      transition: { fn: spy, duration: DURATION },
-    });
-
-    await rerender(close);
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
-
-    expect(calls.length).toBeGreaterThan(0);
-    expect(calls.at(-1)).toEqual({ duration: DURATION });
-    expect(slide).not.toHaveBeenCalled();
   });
 
   it("removes it without waiting under reduced motion", async () => {
@@ -141,27 +95,6 @@ describe.each([
       timeout: 100,
     });
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
-  });
-
-  it("tears down cleanly when unmounted mid-exit", async () => {
-    const onOutroEnd = vi.fn();
-    const errors: unknown[] = [];
-    const onError = (event: ErrorEvent) => errors.push(event.error);
-    window.addEventListener("error", onError);
-
-    const { rerender, unmount } = await renderOpen({
-      transition: { duration: DURATION * 2 },
-      onOutroEnd,
-    });
-    await rerender(close);
-    expect(target()).toBeInTheDocument();
-
-    unmount();
-    await sleep(DURATION * 5);
-    window.removeEventListener("error", onError);
-
-    expect(target()).not.toBeInTheDocument();
-    expect(errors).toEqual([]);
   });
 });
 

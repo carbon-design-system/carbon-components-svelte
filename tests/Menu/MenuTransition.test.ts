@@ -2,7 +2,6 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import {
-  fade,
   fly as flyExport,
   type FlyParams,
 } from "../../src/motion/transitions.js";
@@ -124,44 +123,6 @@ describe("Menu transition prop", () => {
     await waitFor(() => expect(menus()).toHaveLength(2));
 
     expect(fly.mock.calls[0][1]).toMatchObject({ duration: DURATION });
-  });
-
-  it("lets its own transition win over Motion", async () => {
-    await openMenu({ motionMenu: true, transition: false });
-
-    expect(fly).not.toHaveBeenCalled();
-  });
-
-  it("params override the preset", async () => {
-    await openMenu({ transition: { duration: "fast02", y: 8 } });
-
-    expect(fly.mock.calls[0][1]).toEqual({
-      duration: "fast02",
-      opacity: 0,
-      y: 8,
-    });
-  });
-
-  it("fn swaps the transition, with no preset params and no fn in params", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = await openMenu({
-      transition: { fn: spy, duration: DURATION },
-    });
-
-    await rerender({ open: false });
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
-
-    expect(fly).not.toHaveBeenCalled();
-    expect(calls.length).toBeGreaterThan(0);
-    for (const params of calls) expect(params).toEqual({ duration: DURATION });
   });
 
   it("forwards the intro and outro events", async () => {

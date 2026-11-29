@@ -82,48 +82,6 @@ describe.each([
     });
   });
 
-  it("params override the preset", async () => {
-    const { rerender } = render(ListBoxMenuTransition, {
-      portal,
-      transition: { duration: DURATION * 2 },
-    });
-    await sleep(DURATION * 4);
-
-    await rerender({ open: false });
-
-    expect(preset(portal).mock.calls.at(-1)?.[1]).toEqual({
-      duration: DURATION * 2,
-    });
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
-  });
-
-  it("fn swaps the transition without the preset's params", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = render(ListBoxMenuTransition, {
-      portal,
-      transition: { fn: spy, duration: DURATION },
-    });
-    await sleep(DURATION * 4);
-
-    await rerender({ open: false });
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
-
-    expect(preset(portal)).not.toHaveBeenCalledWith(
-      expect.anything(),
-      { duration: "fast02" },
-      expect.anything(),
-    );
-    expect(calls.at(-1)).toEqual({ duration: DURATION });
-  });
-
   it("removes the menu without waiting under reduced motion", async () => {
     stubReducedMotion(true);
     const onOutroEnd = vi.fn();

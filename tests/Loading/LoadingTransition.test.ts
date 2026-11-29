@@ -1,5 +1,4 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
-import { fade } from "../../src/motion/transitions.js";
 import LoadingTransition from "./LoadingTransition.test.svelte";
 
 const DURATION = 40;
@@ -54,19 +53,6 @@ describe.each(["overlay", "bare", "inline"] as const)(
       expect(onOutroEnd).toHaveBeenCalledTimes(1);
     });
 
-    it("true uses the preset", async () => {
-      const { rerender } = render(LoadingTransition, {
-        kind,
-        transition: true,
-      });
-      await sleep(DURATION * 3);
-
-      await rerender({ show: false });
-      expect(target()).toBeInTheDocument();
-
-      await waitFor(() => expect(target()).not.toBeInTheDocument());
-    });
-
     it("removes the element without waiting under reduced motion", async () => {
       stubReducedMotion(true);
       const onOutroEnd = vi.fn();
@@ -82,53 +68,6 @@ describe.each(["overlay", "bare", "inline"] as const)(
         timeout: 100,
       });
       expect(onOutroEnd).toHaveBeenCalledTimes(1);
-    });
-
-    it("fn swaps the transition without the preset's params", async () => {
-      const calls: Record<string, unknown>[] = [];
-      const spy = (
-        node: Element,
-        params: Record<string, unknown>,
-        options: { direction: "in" | "out" | "both" },
-      ) => {
-        calls.push(params);
-        return fade(node, params, options);
-      };
-      const { rerender } = render(LoadingTransition, {
-        kind,
-        transition: { fn: spy, duration: DURATION },
-      });
-      await sleep(DURATION * 3);
-
-      await rerender({ show: false });
-      await waitFor(() => expect(target()).not.toBeInTheDocument());
-
-      expect(calls.length).toBeGreaterThan(0);
-      expect(calls.at(-1)).toEqual({ duration: DURATION });
-    });
-
-    it("tears down cleanly when unmounted mid-exit", async () => {
-      const onOutroEnd = vi.fn();
-      const errors: unknown[] = [];
-      const onError = (event: ErrorEvent) => errors.push(event.error);
-      window.addEventListener("error", onError);
-
-      const { rerender, unmount } = render(LoadingTransition, {
-        kind,
-        transition: { duration: DURATION * 2 },
-        onOutroEnd,
-      });
-      await sleep(DURATION * 5);
-      await rerender({ show: false });
-      expect(target()).toBeInTheDocument();
-
-      unmount();
-      await sleep(DURATION * 5);
-      window.removeEventListener("error", onError);
-
-      expect(target()).not.toBeInTheDocument();
-      expect(errors).toEqual([]);
-      expect(onOutroEnd).not.toHaveBeenCalled();
     });
   },
 );

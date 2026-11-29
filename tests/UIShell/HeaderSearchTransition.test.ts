@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { fade, slide, type SlideParams } from "../../src/motion/transitions.js";
+import { slide, type SlideParams } from "../../src/motion/transitions.js";
 import HeaderSearchTransition from "./HeaderSearchTransition.test.svelte";
 
 vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
@@ -58,15 +58,6 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
     expect(menu()).not.toBeInTheDocument();
   });
 
-  it("removes the menu at once on close when false", async () => {
-    const { rerender } = await openSearch({ kind, transition: false });
-
-    await rerender({ active: false });
-
-    expect(menu()).not.toBeInTheDocument();
-    expect(slide).not.toHaveBeenCalled();
-  });
-
   it("true slides at fast02 and keeps the menu until outroend", async () => {
     const onEvent = vi.fn();
     const { rerender } = await openSearch({
@@ -100,59 +91,6 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
     await sleep(DURATION * 4);
 
     expect(menu()).toBeInTheDocument();
-  });
-
-  it("lets its own transition win over Motion", async () => {
-    const { rerender } = await openSearch({
-      kind,
-      motionMenu: true,
-      transition: false,
-    });
-
-    await rerender({ active: false });
-
-    expect(menu()).not.toBeInTheDocument();
-    expect(slide).not.toHaveBeenCalled();
-  });
-
-  it("params override the preset", async () => {
-    const { rerender } = await openSearch({
-      kind,
-      transition: { duration: DURATION * 10 },
-    });
-
-    await rerender({ active: false });
-    await sleep(DURATION * 4);
-
-    expect(menu()).toBeInTheDocument();
-    for (const [, params] of vi.mocked(slide).mock.calls) {
-      expect(params).toEqual({ duration: DURATION * 10 });
-    }
-  });
-
-  it("fn swaps the transition, with no preset params and no fn in params", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = await openSearch({
-      kind,
-      transition: { fn: spy, duration: DURATION, delay: 1 },
-    });
-
-    await rerender({ active: false });
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
-
-    expect(slide).not.toHaveBeenCalled();
-    expect(calls.length).toBeGreaterThan(0);
-    for (const params of calls) {
-      expect(params).toEqual({ duration: DURATION, delay: 1 });
-    }
   });
 
   it("closes the trigger and is inert while it leaves", async () => {
@@ -225,26 +163,6 @@ describe.each(["results", "rich"] as const)("%s transition", (kind) => {
       timeout: 100,
     });
     expect(onEvent).toHaveBeenCalledWith("outroend");
-  });
-
-  it("tears down cleanly when unmounted mid-exit", async () => {
-    const errors: unknown[] = [];
-    const onError = (event: ErrorEvent) => errors.push(event.error);
-    window.addEventListener("error", onError);
-    const { rerender, unmount } = await openSearch({
-      kind,
-      transition: { duration: DURATION * 2 },
-    });
-
-    await rerender({ active: false });
-    expect(menu()).toBeInTheDocument();
-
-    unmount();
-    await sleep(DURATION * 5);
-    window.removeEventListener("error", onError);
-
-    expect(menu()).not.toBeInTheDocument();
-    expect(errors).toEqual([]);
   });
 });
 

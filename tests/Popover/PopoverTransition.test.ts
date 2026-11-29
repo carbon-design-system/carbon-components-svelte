@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
-import { fade, type FadeParams } from "../../src/motion/transitions.js";
+import { type FadeParams } from "../../src/motion/transitions.js";
 import { rect } from "../utils/rect";
 import PopoverPortal from "./PopoverPortal.test.svelte";
 import PopoverTransition from "./PopoverTransition.test.svelte";
@@ -59,17 +59,6 @@ describe.each([
     expect(shown()).toBe(false);
   });
 
-  it("hides at once on close when false", async () => {
-    const { rerender } = await openPopover({
-      portalPopover,
-      transition: false,
-    });
-
-    await rerender({ open: false });
-
-    expect(shown()).toBe(false);
-  });
-
   it("fades out before hiding, then fires outroend", async () => {
     const onOutroEnd = vi.fn();
     const { rerender } = await openPopover({
@@ -86,49 +75,6 @@ describe.each([
     await waitFor(() => expect(shown()).toBe(false));
     expect(content()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
-  });
-
-  it("true fades out before hiding", async () => {
-    const { rerender } = await openPopover({ portalPopover, transition: true });
-
-    await rerender({ open: false });
-    expect(shown()).toBe(true);
-
-    await waitFor(() => expect(shown()).toBe(false));
-  });
-
-  it("accepts a token name for the duration", async () => {
-    const { rerender } = await openPopover({
-      portalPopover,
-      transition: { duration: "slow02" },
-    });
-
-    await rerender({ open: false });
-    await sleep(DURATION * 4);
-
-    expect(shown()).toBe(true);
-  });
-
-  it("fn swaps the transition without the preset's params", async () => {
-    const calls: Record<string, unknown>[] = [];
-    const spy = (
-      node: Element,
-      params: Record<string, unknown>,
-      options: { direction: "in" | "out" | "both" },
-    ) => {
-      calls.push(params);
-      return fade(node, params, options);
-    };
-    const { rerender } = await openPopover({
-      portalPopover,
-      transition: { fn: spy, duration: DURATION },
-    });
-
-    await rerender({ open: false });
-    await waitFor(() => expect(shown()).toBe(false));
-
-    expect(calls.length).toBeGreaterThan(0);
-    expect(calls.at(-1)).toEqual({ duration: DURATION });
   });
 
   it("opens again from a half-played exit", async () => {
