@@ -843,6 +843,13 @@
     },
     {
       "component": "EmptyState",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Retry",
+      "defaultKind": "text"
+    },
+    {
+      "component": "EmptyState",
       "prop": "subtitleText",
       "type": "string",
       "default": "",
@@ -3176,6 +3183,23 @@
       }
     },
     {
+      "component": "EmptyState",
+      "prop": "translateWithId",
+      "type": "(id: EmptyStateTranslationId) => string",
+      "ids": {
+        "errorTitle": "Something went wrong",
+        "errorSubtitle": "This content couldn't load. Try again, or come back later.",
+        "permissionTitle": "You don't have access",
+        "permissionSubtitle": "Ask an administrator to give you access.",
+        "notFoundTitle": "Not found",
+        "notFoundSubtitle": "It may have been moved or deleted. Check the link, or search for it.",
+        "noDataTitle": "No data yet",
+        "noDataSubtitle": "Add data to see it here.",
+        "offlineTitle": "You're offline",
+        "offlineSubtitle": "Connect to the internet to see this content."
+      }
+    },
+    {
       "component": "Kbd",
       "prop": "translateWithId",
       "type": "(id: KbdTranslationId) => string | undefined",
@@ -3357,6 +3381,8 @@
     "dissatisfied": "Dissatisfied",
     "end": "End",
     "enter": "Enter",
+    "errorSubtitle": "This content couldn't load. Try again, or come back later.",
+    "errorTitle": "Something went wrong",
     "escape": "Esc",
     "escapeName": "Escape",
     "expandAll": "Expand all rows",
@@ -3370,11 +3396,19 @@
     "meta": "Meta",
     "neitherAgreeNorDisagree": "Neither agree nor disagree",
     "neutral": "Neutral",
+    "noDataSubtitle": "Add data to see it here.",
+    "noDataTitle": "No data yet",
     "notAtAllLikely": "Not at all likely",
+    "notFoundSubtitle": "It may have been moved or deleted. Check the link, or search for it.",
+    "notFoundTitle": "Not found",
+    "offlineSubtitle": "Connect to the internet to see this content.",
+    "offlineTitle": "You're offline",
     "open": "Open menu",
     "option": "Option",
     "pageDown": "Page Down",
     "pageUp": "Page Up",
+    "permissionSubtitle": "Ask an administrator to give you access.",
+    "permissionTitle": "You don't have access",
     "requiredMax": "Enter a maximum.",
     "requiredMin": "Enter a minimum.",
     "return": "Return",
