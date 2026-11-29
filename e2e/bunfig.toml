@@ -1,0 +1,5 @@
+# The fixture dev server's config, which e2e/dev.ts runs with
+# `bun --config=e2e/bunfig.toml`, so the root bunfig.toml stays the unit
+# tests' and the linters'.
+[serve.static]
+plugins = ["./dev-plugin.ts"]
