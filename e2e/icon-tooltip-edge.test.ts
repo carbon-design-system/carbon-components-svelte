@@ -36,24 +36,31 @@ async function geometry(page: Page, trigger: Locator) {
   return { content, caret, anchor, width };
 }
 
-for (const [mode, query] of [
-  ["portalled", ""],
-  ["in-place", "inplace"],
-] as const)
-  for (const dir of ["ltr", "rtl"] as const) {
-    test(`${mode} icon tooltips stay in the window (${dir})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 900, height: 700 });
+// icon-tooltip-side-edge.test.ts runs the portalled Button, TooltipIcon and
+// TooltipDefinition at every edge, so this file adds only what it lacks:
+// PasswordInput's toggle, and the in-place tooltips that move to the portal.
+const CASES = [
+  ["portalled", "", ["PasswordInput"]],
+  ["in-place", "inplace", Object.keys(TRIGGERS)],
+] as const;
+
+test("icon tooltips at the window's inline edges stay in the window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  for (const [mode, query, names] of CASES) {
+    for (const dir of ["ltr", "rtl"] as const) {
+      // biome-ignore lint/performance/noAwaitInLoops: one page at a time
       await page.goto(`/icon-tooltip-edge.html?${query}`);
       await page.evaluate((dir) => {
         document.documentElement.dir = dir;
       }, dir);
       await page.evaluate(() => document.fonts.ready);
 
-      for (const [name, selector] of Object.entries(TRIGGERS)) {
+      for (const name of names) {
+        const selector = TRIGGERS[name as keyof typeof TRIGGERS];
         for (const edge of ["start", "end"]) {
-          const label = `${name} at the ${edge} edge`;
+          const label = `${mode} ${name} at the ${edge} edge (${dir})`;
           const trigger = page
             .getByTestId(`${name}-${edge}`)
             .locator(selector)
@@ -73,8 +80,11 @@ for (const [mode, query] of [
             .soft(Math.abs(g.caret.center - g.anchor.center), label)
             .toBeLessThan(2);
           await trigger.blur();
-          await expect(page.locator(".bx--tooltip-portal")).toHaveCount(0);
+          await expect(page.locator(".bx--tooltip-portal"), label).toHaveCount(
+            0,
+          );
         }
       }
-    });
+    }
   }
+});
