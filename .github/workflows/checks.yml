@@ -401,9 +401,9 @@ jobs:
         run: |
           timings=(--timings="$RUNNER_TEMP/unit-timings.json" --timings=.timings/unit.json --update-timings)
           case "$TESTS" in
-            "" | all) bun run test --shard="$SHARD" --pass-with-no-tests "${timings[@]}" ;;
+            "" | all) bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" ;;
             none) echo "No unit tests affected." ;;
-            *) read -ra files <<< "$TESTS" && bun run test --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${files[@]}" ;;
+            *) read -ra files <<< "$TESTS" && bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${files[@]}" ;;
           esac
 
       # This shard's durations, for the `unit-timings` job to merge. A shard
@@ -436,7 +436,7 @@ jobs:
           zones=(America/Santiago America/Havana Asia/Tehran Pacific/Apia)
           pids=()
           for zone in "${zones[@]}"; do
-            TZ="$zone" bun run test tests/DatePicker/calendar tests/utils/zoned-time tests/utils/group-chat-messages --parallel=1 \
+            TZ="$zone" bun run test:ci tests/DatePicker/calendar tests/utils/zoned-time tests/utils/group-chat-messages --parallel=1 \
               > "$RUNNER_TEMP/tz-${zone//\//-}.log" 2>&1 &
             pids+=($!)
           done
