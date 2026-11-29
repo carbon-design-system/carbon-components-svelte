@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/host";
 
-test.describe("Dialog", () => {
+test.describe("Dialog", { tag: "@webkit" }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/dialog.html");
   });

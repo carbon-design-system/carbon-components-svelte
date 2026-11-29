@@ -770,7 +770,7 @@ test.describe("right-to-left layout", () => {
     expect(await chevrons()).toEqual(ltrChevrons);
   });
 
-  test("mirrors the submenu caret", async ({ page }) => {
+  test("mirrors the submenu caret", { tag: "@webkit" }, async ({ page }) => {
     const trigger = page.getByTestId("menu-button").getByRole("button");
     const caret = page.locator(".bx--menu-option__info > svg");
 
@@ -886,40 +886,42 @@ test.describe("right-to-left layout", () => {
     }
   });
 
-  test("mirrors a Slider and a RangeSlider once the pointer reaches them", async ({
-    page,
-  }) => {
-    const parts = sliderParts("");
-    const viewportWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
-    const ltr = await boxes(page, parts);
+  test(
+    "mirrors a Slider and a RangeSlider once the pointer reaches them",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const parts = sliderParts("");
+      const viewportWidth = await page.evaluate(
+        () => document.documentElement.clientWidth,
+      );
+      const ltr = await boxes(page, parts);
 
-    // Nothing reports a page direction change, so each slider re-reads
-    // its direction when the pointer enters it.
-    await setDirection(page, "rtl");
-    await page.getByTestId("slider").locator(".bx--slider").hover();
-    await page.getByTestId("range-slider").locator(".bx--slider").hover();
-    await expect
-      .poll(() => handleScales(page, "range-slider"), {
-        message: "handles flip",
-      })
-      .toEqual([-1, -1]);
-    expectMirrored(await boxes(page, parts), mirror(ltr, viewportWidth));
+      // Nothing reports a page direction change, so each slider re-reads
+      // its direction when the pointer enters it.
+      await setDirection(page, "rtl");
+      await page.getByTestId("slider").locator(".bx--slider").hover();
+      await page.getByTestId("range-slider").locator(".bx--slider").hover();
+      await expect
+        .poll(() => handleScales(page, "range-slider"), {
+          message: "handles flip",
+        })
+        .toEqual([-1, -1]);
+      expectMirrored(await boxes(page, parts), mirror(ltr, viewportWidth));
 
-    // A press 10% in from the right is 1, and ArrowLeft raises it.
-    const range = page.getByTestId("range-slider");
-    const track = await range.locator(".bx--slider__track").boundingBox();
-    if (!track) throw new Error("no track");
-    await page.mouse.click(
-      track.x + track.width * 0.9,
-      track.y + track.height / 2,
-    );
-    const lower = range.getByRole("slider", { name: /Lower bound/ });
-    await expect(lower).toHaveAttribute("aria-valuenow", "1");
-    await page.keyboard.press("ArrowLeft");
-    await expect(lower).toHaveAttribute("aria-valuenow", "2");
-  });
+      // A press 10% in from the right is 1, and ArrowLeft raises it.
+      const range = page.getByTestId("range-slider");
+      const track = await range.locator(".bx--slider__track").boundingBox();
+      if (!track) throw new Error("no track");
+      await page.mouse.click(
+        track.x + track.width * 0.9,
+        track.y + track.height / 2,
+      );
+      const lower = range.getByRole("slider", { name: /Lower bound/ });
+      await expect(lower).toHaveAttribute("aria-valuenow", "1");
+      await page.keyboard.press("ArrowLeft");
+      await expect(lower).toHaveAttribute("aria-valuenow", "2");
+    },
+  );
 
   test("mirrors sliders in a LayoutDirection when its dir changes", async ({
     page,
@@ -1405,137 +1407,145 @@ test.describe("right-to-left text fields", () => {
     expect(await shadow()).toBe(ltr.replace("-2px 0px", "2px 0px"));
   });
 
-  test("reads a Search query in its own direction, at the page's start", async ({
-    page,
-    browserName,
-  }) => {
-    // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-    // places the caret as if it ran right to left:
-    // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-    test.fixme(
-      browserName === "webkit",
-      "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-    );
-    await setDirection(page, "rtl");
-    // "3" is at the left end, so the caret lands before it.
-    expect(
-      await caretAtLeftEnd(page, page.getByTestId("search").locator("input")),
-    ).toBe(0);
-  });
-
-  test("reads typed text in its own direction, at the page's start", async ({
-    page,
-    browserName,
-  }) => {
-    // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-    // places the caret as if it ran right to left:
-    // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-    test.fixme(
-      browserName === "webkit",
-      "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-    );
-    await setDirection(page, "rtl");
-    const fields = {
-      TextInput: page.getByTestId("text-invalid").locator("input"),
-      PasswordInput: page.getByTestId("password").locator("input"),
-      "fluid TextInput": page
-        .getByTestId("fluid-text-invalid")
-        .locator("input"),
-      "fluid PasswordInput": page
-        .getByTestId("fluid-password-invalid")
-        .locator("input"),
-      TextArea: page.getByTestId("text-area-invalid").locator("textarea"),
-      "fluid TextArea": page
-        .getByTestId("fluid-text-area-invalid")
-        .locator("textarea"),
-      HeaderSearch: page.getByTestId("header-search").locator("input"),
-      ComboBox: page.getByTestId("combo-box").locator("input"),
-      "fluid ComboBox": page
-        .getByTestId("fluid-combo-box-invalid")
-        .locator("input"),
-      MultiSelect: page.getByTestId("multi-select-filterable").locator("input"),
-    };
-    // A password shows its characters, so their order is visible.
-    await page.getByTestId("password").getByRole("button").click();
-    await page
-      .getByTestId("fluid-password-invalid")
-      .getByRole("button")
-      .click();
-    // A click elsewhere closes HeaderSearch; its button opens it again.
-    const openHeaderSearch = page
-      .getByTestId("header-search")
-      .getByRole("button");
-    for (const [name, field] of Object.entries(fields)) {
-      const open = name === "HeaderSearch" ? openHeaderSearch : undefined;
-      expect.soft(await caretAtLeftEnd(page, field, open), name).toBe(0);
-    }
-  });
-
-  test("keeps NumberInput's minus sign in front of the number", async ({
-    page,
-  }) => {
-    // In an RTL paragraph, bidi moved a leading minus to the far side:
-    // "-5" painted as "5-", and "-5 kg" as "kg 5-".
-    await setDirection(page, "rtl");
-    const number = page.getByTestId("number").locator("input");
-    const fluid = page.getByTestId("fluid-number-invalid").locator("input");
-    await number.fill("-5");
-    await fluid.fill("-5");
-    const fields = {
-      NumberInput: number,
-      "fluid NumberInput": fluid,
-      "NumberInput with a unit": page
-        .getByTestId("number-negative-unit")
-        .locator("input"),
-    };
-    for (const [name, field] of Object.entries(fields)) {
-      const { value, offsets } = await caretOffsets(field);
-      expect(value.startsWith("-"), name).toBe(true);
-      expect.soft(offsets, name).toEqual([...Array(value.length + 1).keys()]);
-    }
-  });
-
-  test("keeps Slider's minus signs in front of the numbers", async ({
-    page,
-  }) => {
-    await setDirection(page, "rtl");
-    const inputs = page.locator(
-      "[data-testid=slider] .bx--slider-text-input, [data-testid=range-slider] .bx--slider-text-input",
-    );
-    await expect(inputs).toHaveCount(3);
-    const read = await Promise.all((await inputs.all()).map(caretOffsets));
-    for (const [index, { value, offsets }] of read.entries()) {
-      expect(value.startsWith("-"), `input ${index}`).toBe(true);
-      expect
-        .soft(offsets, `input ${index} ${value}`)
-        .toEqual([...Array(value.length + 1).keys()]);
-    }
-    // Each range label's characters in visual order, left to right.
-    const labels = await page
-      .locator(
-        "[data-testid=slider] .bx--slider__range-label, [data-testid=range-slider] .bx--slider__range-label",
-      )
-      .evaluateAll((nodes) =>
-        nodes.map((node) => {
-          const text = node.firstChild;
-          const range = document.createRange();
-          const chars: { char: string; left: number }[] = [];
-          for (let i = 0; text && i < (text.textContent ?? "").length; i++) {
-            range.setStart(text, i);
-            range.setEnd(text, i + 1);
-            chars.push({
-              char: range.toString(),
-              left: range.getBoundingClientRect().left,
-            });
-          }
-          return chars
-            .sort((a, b) => a.left - b.left)
-            .map(({ char }) => char)
-            .join("");
-        }),
+  test(
+    "reads a Search query in its own direction, at the page's start",
+    { tag: "@webkit" },
+    async ({ page, browserName }) => {
+      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
+      // places the caret as if it ran right to left:
+      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
+      test.fixme(
+        browserName === "webkit",
+        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
       );
-    expect(labels).toEqual(["-10", "10", "-10", "10"]);
-  });
+      await setDirection(page, "rtl");
+      // "3" is at the left end, so the caret lands before it.
+      expect(
+        await caretAtLeftEnd(page, page.getByTestId("search").locator("input")),
+      ).toBe(0);
+    },
+  );
+
+  test(
+    "reads typed text in its own direction, at the page's start",
+    { tag: "@webkit" },
+    async ({ page, browserName }) => {
+      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
+      // places the caret as if it ran right to left:
+      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
+      test.fixme(
+        browserName === "webkit",
+        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
+      );
+      await setDirection(page, "rtl");
+      const fields = {
+        TextInput: page.getByTestId("text-invalid").locator("input"),
+        PasswordInput: page.getByTestId("password").locator("input"),
+        "fluid TextInput": page
+          .getByTestId("fluid-text-invalid")
+          .locator("input"),
+        "fluid PasswordInput": page
+          .getByTestId("fluid-password-invalid")
+          .locator("input"),
+        TextArea: page.getByTestId("text-area-invalid").locator("textarea"),
+        "fluid TextArea": page
+          .getByTestId("fluid-text-area-invalid")
+          .locator("textarea"),
+        HeaderSearch: page.getByTestId("header-search").locator("input"),
+        ComboBox: page.getByTestId("combo-box").locator("input"),
+        "fluid ComboBox": page
+          .getByTestId("fluid-combo-box-invalid")
+          .locator("input"),
+        MultiSelect: page
+          .getByTestId("multi-select-filterable")
+          .locator("input"),
+      };
+      // A password shows its characters, so their order is visible.
+      await page.getByTestId("password").getByRole("button").click();
+      await page
+        .getByTestId("fluid-password-invalid")
+        .getByRole("button")
+        .click();
+      // A click elsewhere closes HeaderSearch; its button opens it again.
+      const openHeaderSearch = page
+        .getByTestId("header-search")
+        .getByRole("button");
+      for (const [name, field] of Object.entries(fields)) {
+        const open = name === "HeaderSearch" ? openHeaderSearch : undefined;
+        expect.soft(await caretAtLeftEnd(page, field, open), name).toBe(0);
+      }
+    },
+  );
+
+  test(
+    "keeps NumberInput's minus sign in front of the number",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      // In an RTL paragraph, bidi moved a leading minus to the far side:
+      // "-5" painted as "5-", and "-5 kg" as "kg 5-".
+      await setDirection(page, "rtl");
+      const number = page.getByTestId("number").locator("input");
+      const fluid = page.getByTestId("fluid-number-invalid").locator("input");
+      await number.fill("-5");
+      await fluid.fill("-5");
+      const fields = {
+        NumberInput: number,
+        "fluid NumberInput": fluid,
+        "NumberInput with a unit": page
+          .getByTestId("number-negative-unit")
+          .locator("input"),
+      };
+      for (const [name, field] of Object.entries(fields)) {
+        const { value, offsets } = await caretOffsets(field);
+        expect(value.startsWith("-"), name).toBe(true);
+        expect.soft(offsets, name).toEqual([...Array(value.length + 1).keys()]);
+      }
+    },
+  );
+
+  test(
+    "keeps Slider's minus signs in front of the numbers",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await setDirection(page, "rtl");
+      const inputs = page.locator(
+        "[data-testid=slider] .bx--slider-text-input, [data-testid=range-slider] .bx--slider-text-input",
+      );
+      await expect(inputs).toHaveCount(3);
+      const read = await Promise.all((await inputs.all()).map(caretOffsets));
+      for (const [index, { value, offsets }] of read.entries()) {
+        expect(value.startsWith("-"), `input ${index}`).toBe(true);
+        expect
+          .soft(offsets, `input ${index} ${value}`)
+          .toEqual([...Array(value.length + 1).keys()]);
+      }
+      // Each range label's characters in visual order, left to right.
+      const labels = await page
+        .locator(
+          "[data-testid=slider] .bx--slider__range-label, [data-testid=range-slider] .bx--slider__range-label",
+        )
+        .evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const text = node.firstChild;
+            const range = document.createRange();
+            const chars: { char: string; left: number }[] = [];
+            for (let i = 0; text && i < (text.textContent ?? "").length; i++) {
+              range.setStart(text, i);
+              range.setEnd(text, i + 1);
+              chars.push({
+                char: range.toString(),
+                left: range.getBoundingClientRect().left,
+              });
+            }
+            return chars
+              .sort((a, b) => a.left - b.left)
+              .map(({ char }) => char)
+              .join("");
+          }),
+        );
+      expect(labels).toEqual(["-10", "10", "-10", "10"]);
+    },
+  );
 });
 
 /**
@@ -1846,160 +1856,173 @@ test.describe("right-to-left menus and keys", () => {
     await setDirection(page, "rtl");
   });
 
-  test("opens a submenu to the left and keeps it in view near the left edge", async ({
-    page,
-  }) => {
-    const actions = page.getByRole("button", { name: "Actions", exact: true });
-    await actions.click();
-    const menu = page.getByRole("menu", { name: "Actions", exact: true });
-    await page.getByRole("menuitem", { name: "Export as" }).focus();
-    // ArrowLeft opens a submenu in RTL, and ArrowRight closes it.
-    await page.keyboard.press("ArrowLeft");
-    const submenu = page.getByRole("menu", { name: "Export as" });
-    await expect(page.getByRole("menuitem", { name: "PDF" })).toBeFocused();
-
-    // The menu starts at the trigger's right edge; the submenu opens left.
-    await expect
-      .poll(async () => (await edges(menu)).right)
-      .toBe((await edges(actions)).right);
-    await expect
-      .poll(async () => (await edges(submenu)).right)
-      .toBe((await edges(menu)).left);
-    await page.keyboard.press("ArrowRight");
-    await expect(submenu).toBeHidden();
-    await expect(
-      page.getByRole("menuitem", { name: "Export as" }),
-    ).toBeFocused();
-    await page.keyboard.press("Escape");
-
-    // Near the left edge there's no room on the left, so it flips right.
-    const tools = page.getByRole("button", { name: "Tools" });
-    await tools.click();
-    const toolsMenu = page.getByRole("menu", { name: "Tools" });
-    await page.getByRole("menuitem", { name: "Share via" }).focus();
-    await page.keyboard.press("ArrowLeft");
-    const share = page.getByRole("menu", { name: "Share via" });
-    await expect(share).toBeVisible();
-    await expect
-      .poll(async () => (await edges(toolsMenu)).left)
-      .toBe((await edges(tools)).left);
-    await expect
-      .poll(async () => (await edges(share)).left)
-      .toBe((await edges(toolsMenu)).right);
-  });
-
-  test("opens a context menu and its submenu to the left of the pointer", async ({
-    page,
-  }) => {
-    const target = await page.getByTestId("context-target").boundingBox();
-    if (!target) throw new Error("no target");
-    const y = target.y + 20;
-    const width = await viewportWidth(page);
-    const menu = page.getByRole("menu", { name: "Page actions" });
-    const submenu = page.locator(".bx--menu[data-level='2']");
-
-    async function openAt(x: number) {
-      await page.mouse.click(x, y, { button: "right" });
-      await expect(menu).toBeVisible();
-      await page.keyboard.press("ArrowDown");
-      await page.keyboard.press("ArrowDown");
+  test(
+    "opens a submenu to the left and keeps it in view near the left edge",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const actions = page.getByRole("button", {
+        name: "Actions",
+        exact: true,
+      });
+      await actions.click();
+      const menu = page.getByRole("menu", { name: "Actions", exact: true });
+      await page.getByRole("menuitem", { name: "Export as" }).focus();
+      // ArrowLeft opens a submenu in RTL, and ArrowRight closes it.
       await page.keyboard.press("ArrowLeft");
+      const submenu = page.getByRole("menu", { name: "Export as" });
+      await expect(page.getByRole("menuitem", { name: "PDF" })).toBeFocused();
+
+      // The menu starts at the trigger's right edge; the submenu opens left.
+      await expect
+        .poll(async () => (await edges(menu)).right)
+        .toBe((await edges(actions)).right);
+      await expect
+        .poll(async () => (await edges(submenu)).right)
+        .toBe((await edges(menu)).left);
+      await page.keyboard.press("ArrowRight");
+      await expect(submenu).toBeHidden();
       await expect(
-        page.getByRole("menuitem", { name: "Archive" }),
+        page.getByRole("menuitem", { name: "Export as" }),
       ).toBeFocused();
-    }
+      await page.keyboard.press("Escape");
 
-    await openAt(Math.round(width / 2));
-    expect((await edges(menu)).right).toBe(Math.round(width / 2));
-    expect((await edges(submenu)).right).toBe((await edges(menu)).left);
-    await page.keyboard.press("Escape");
+      // Near the left edge there's no room on the left, so it flips right.
+      const tools = page.getByRole("button", { name: "Tools" });
+      await tools.click();
+      const toolsMenu = page.getByRole("menu", { name: "Tools" });
+      await page.getByRole("menuitem", { name: "Share via" }).focus();
+      await page.keyboard.press("ArrowLeft");
+      const share = page.getByRole("menu", { name: "Share via" });
+      await expect(share).toBeVisible();
+      await expect
+        .poll(async () => (await edges(toolsMenu)).left)
+        .toBe((await edges(tools)).left);
+      await expect
+        .poll(async () => (await edges(share)).left)
+        .toBe((await edges(toolsMenu)).right);
+    },
+  );
 
-    await openAt(20);
-    const root = await edges(menu);
-    expect(root.left).toBe(20);
-    const sub = await edges(submenu);
-    expect(sub.left).toBe(root.right);
-    expect(sub.right).toBeLessThanOrEqual(width);
-  });
+  test(
+    "opens a context menu and its submenu to the left of the pointer",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const target = await page.getByTestId("context-target").boundingBox();
+      if (!target) throw new Error("no target");
+      const y = target.y + 20;
+      const width = await viewportWidth(page);
+      const menu = page.getByRole("menu", { name: "Page actions" });
+      const submenu = page.locator(".bx--menu[data-level='2']");
+
+      async function openAt(x: number) {
+        await page.mouse.click(x, y, { button: "right" });
+        await expect(menu).toBeVisible();
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowLeft");
+        await expect(
+          page.getByRole("menuitem", { name: "Archive" }),
+        ).toBeFocused();
+      }
+
+      await openAt(Math.round(width / 2));
+      expect((await edges(menu)).right).toBe(Math.round(width / 2));
+      expect((await edges(submenu)).right).toBe((await edges(menu)).left);
+      await page.keyboard.press("Escape");
+
+      await openAt(20);
+      const root = await edges(menu);
+      expect(root.left).toBe(20);
+      const sub = await edges(submenu);
+      expect(sub.left).toBe(root.right);
+      expect(sub.right).toBeLessThanOrEqual(width);
+    },
+  );
 
   // Each button sits at a window edge. In RTL each menu fits as `flipped`
   // asks and stays there. In LTR that alignment would run past the edge, so
   // the menu lines up with the button's other edge instead.
-  test("aligns OverflowMenu with the button's edge nearest the window edge", async ({
-    page,
-  }) => {
-    const width = await viewportWidth(page);
-    const cases = [
-      ["overflow-right", "Row actions", "right"],
-      ["overflow-left", "Table actions", "left"],
-      ["overflow-portal-right", "Service actions", "right"],
-      ["overflow-portal-left", "Region actions", "left"],
-    ] as const;
+  test(
+    "aligns OverflowMenu with the button's edge nearest the window edge",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const width = await viewportWidth(page);
+      const cases = [
+        ["overflow-right", "Row actions", "right"],
+        ["overflow-left", "Table actions", "left"],
+        ["overflow-portal-right", "Service actions", "right"],
+        ["overflow-portal-left", "Region actions", "left"],
+      ] as const;
 
-    for (const dir of ["ltr", "rtl"] as const) {
-      await setDirection(page, dir);
-      for (const [testId, name, side] of cases) {
-        const button = page.getByTestId(testId).getByRole("button", { name });
-        await button.click();
-        const menu = page.getByRole("menu", { name });
-        await expect(menu).toBeVisible();
-        const [buttonBox, menuBox] = await Promise.all([
-          edges(button),
-          edges(menu),
-        ]);
-        expect.soft(menuBox[side], `${dir} ${testId}`).toBe(buttonBox[side]);
-        expect
-          .soft(menuBox.left, `${dir} ${testId} in view`)
-          .toBeGreaterThanOrEqual(0);
-        expect
-          .soft(menuBox.right, `${dir} ${testId} in view`)
-          .toBeLessThanOrEqual(width);
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeHidden();
+      for (const dir of ["ltr", "rtl"] as const) {
+        await setDirection(page, dir);
+        for (const [testId, name, side] of cases) {
+          const button = page.getByTestId(testId).getByRole("button", { name });
+          await button.click();
+          const menu = page.getByRole("menu", { name });
+          await expect(menu).toBeVisible();
+          const [buttonBox, menuBox] = await Promise.all([
+            edges(button),
+            edges(menu),
+          ]);
+          expect.soft(menuBox[side], `${dir} ${testId}`).toBe(buttonBox[side]);
+          expect
+            .soft(menuBox.left, `${dir} ${testId} in view`)
+            .toBeGreaterThanOrEqual(0);
+          expect
+            .soft(menuBox.right, `${dir} ${testId} in view`)
+            .toBeLessThanOrEqual(width);
+          await page.keyboard.press("Escape");
+          await expect(menu).toBeHidden();
+        }
       }
-    }
-  });
+    },
+  );
 
   // WebKit moves native radios in DOM order, so ArrowRight went left.
-  test("moves a RadioButtonGroup's selection with the inline arrows", async ({
-    page,
-  }) => {
-    const group = page.getByTestId("radio-group");
-    const radios = group.getByRole("radio");
-    // Safari doesn't focus a radio whose label is clicked.
-    await group.getByText("Small").click();
-    await radios.nth(0).focus();
-    expect((await edges(group.getByText("Medium"))).right).toBeLessThan(
-      (await edges(group.getByText("Small"))).left,
-    );
+  test(
+    "moves a RadioButtonGroup's selection with the inline arrows",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const group = page.getByTestId("radio-group");
+      const radios = group.getByRole("radio");
+      // Safari doesn't focus a radio whose label is clicked.
+      await group.getByText("Small").click();
+      await radios.nth(0).focus();
+      expect((await edges(group.getByText("Medium"))).right).toBeLessThan(
+        (await edges(group.getByText("Small"))).left,
+      );
 
-    await page.keyboard.press("ArrowLeft");
-    await expect(radios.nth(1)).toBeFocused();
-    await expect(radios.nth(1)).toBeChecked();
-    await page.keyboard.press("ArrowRight");
-    await expect(radios.nth(0)).toBeFocused();
-    await expect(radios.nth(0)).toBeChecked();
-  });
+      await page.keyboard.press("ArrowLeft");
+      await expect(radios.nth(1)).toBeFocused();
+      await expect(radios.nth(1)).toBeChecked();
+      await page.keyboard.press("ArrowRight");
+      await expect(radios.nth(0)).toBeFocused();
+      await expect(radios.nth(0)).toBeChecked();
+    },
+  );
 
-  test("starts a SurveyScale at the inline start and follows the arrows", async ({
-    page,
-  }) => {
-    const scale = page.getByTestId("survey-scale");
-    const radios = scale.getByRole("radio");
-    const options = scale.locator(".bx--survey-scale__option");
-    // The lowest point sits at the inline start, the right.
-    expect((await edges(options.nth(1))).right).toBeLessThanOrEqual(
-      (await edges(options.nth(0))).left,
-    );
+  test(
+    "starts a SurveyScale at the inline start and follows the arrows",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const scale = page.getByTestId("survey-scale");
+      const radios = scale.getByRole("radio");
+      const options = scale.locator(".bx--survey-scale__option");
+      // The lowest point sits at the inline start, the right.
+      expect((await edges(options.nth(1))).right).toBeLessThanOrEqual(
+        (await edges(options.nth(0))).left,
+      );
 
-    await options.nth(0).click();
-    await radios.nth(0).focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(radios.nth(1)).toBeFocused();
-    await expect(radios.nth(1)).toBeChecked();
-    await page.keyboard.press("ArrowRight");
-    await expect(radios.nth(0)).toBeChecked();
-  });
+      await options.nth(0).click();
+      await radios.nth(0).focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(radios.nth(1)).toBeFocused();
+      await expect(radios.nth(1)).toBeChecked();
+      await page.keyboard.press("ArrowRight");
+      await expect(radios.nth(0)).toBeChecked();
+    },
+  );
 });
 
 // Each floating case: what it points at, its surface, and its caret, either
@@ -2309,23 +2332,25 @@ test.describe("right-to-left tooltips and popovers", () => {
     expectAlignedInline(ltr, rtl, cases);
   });
 
-  test("moves between TagInput's text and tags with the inline arrows", async ({
-    page,
-  }) => {
-    await page.goto("/rtl-tooltips.html?dir=rtl");
-    const field = page.getByTestId("tag-input");
-    const input = field.getByRole("textbox");
-    const lastTag = field.locator(".bx--tag__close-icon").last();
+  test(
+    "moves between TagInput's text and tags with the inline arrows",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await page.goto("/rtl-tooltips.html?dir=rtl");
+      const field = page.getByTestId("tag-input");
+      const input = field.getByRole("textbox");
+      const lastTag = field.locator(".bx--tag__close-icon").last();
 
-    await input.focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(input).toBeFocused();
-    // The tags sit at the inline start, to the right.
-    await page.keyboard.press("ArrowRight");
-    await expect(lastTag).toBeFocused();
-    await page.keyboard.press("ArrowLeft");
-    await expect(input).toBeFocused();
-  });
+      await input.focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(input).toBeFocused();
+      // The tags sit at the inline start, to the right.
+      await page.keyboard.press("ArrowRight");
+      await expect(lastTag).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
+      await expect(input).toBeFocused();
+    },
+  );
 
   test('keeps "+N" overflow counts reading left to right', async ({ page }) => {
     // Each count's characters in visual order, left to right. In an RTL
@@ -2364,19 +2389,21 @@ test.describe("right-to-left tooltips and popovers", () => {
     expect(await counts()).toEqual(expected);
   });
 
-  test("moves between PinCodeInput segments with the inline arrows", async ({
-    page,
-  }) => {
-    await page.goto("/rtl-tooltips.html?dir=rtl");
-    const segments = page.getByTestId("pin-code").locator("input");
+  test(
+    "moves between PinCodeInput segments with the inline arrows",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await page.goto("/rtl-tooltips.html?dir=rtl");
+      const segments = page.getByTestId("pin-code").locator("input");
 
-    await segments.first().focus();
-    // The first segment is the rightmost one, so Left moves to the next.
-    await page.keyboard.press("ArrowLeft");
-    await expect(segments.nth(1)).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(segments.first()).toBeFocused();
-  });
+      await segments.first().focus();
+      // The first segment is the rightmost one, so Left moves to the next.
+      await page.keyboard.press("ArrowLeft");
+      await expect(segments.nth(1)).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await expect(segments.first()).toBeFocused();
+    },
+  );
 });
 
 // The calendar runs from the right in RTL: weekdays, days, month cells, the
@@ -2436,45 +2463,47 @@ test.describe("right-to-left date picker", () => {
     ).toEqual({ previous: -1, next: -1 });
   });
 
-  test("swaps ArrowLeft and ArrowRight, and keeps Home at the inline start", async ({
-    page,
-  }) => {
-    await setDirection(page, "rtl");
-    const day = (label: string) => page.locator(DAY("single", label));
-    await day("Friday, March 15, 2024").focus();
+  test(
+    "swaps ArrowLeft and ArrowRight, and keeps Home at the inline start",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await setDirection(page, "rtl");
+      const day = (label: string) => page.locator(DAY("single", label));
+      await day("Friday, March 15, 2024").focus();
 
-    await page.keyboard.press("ArrowLeft");
-    await expect(day("Saturday, March 16, 2024")).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
-    await expect(day("Thursday, March 14, 2024")).toBeFocused();
-    await page.keyboard.press("Home");
-    const sunday = day("Sunday, March 10, 2024");
-    await expect(sunday).toBeFocused();
-    // The week's first day is its rightmost cell.
-    const row = await sunday.evaluate((node) => {
-      const cells = [...(node.parentElement?.children ?? [])];
-      return {
-        cell: Math.round(node.getBoundingClientRect().right),
-        max: Math.max(
-          ...cells.map((cell) =>
-            Math.round(cell.getBoundingClientRect().right),
+      await page.keyboard.press("ArrowLeft");
+      await expect(day("Saturday, March 16, 2024")).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      await expect(day("Thursday, March 14, 2024")).toBeFocused();
+      await page.keyboard.press("Home");
+      const sunday = day("Sunday, March 10, 2024");
+      await expect(sunday).toBeFocused();
+      // The week's first day is its rightmost cell.
+      const row = await sunday.evaluate((node) => {
+        const cells = [...(node.parentElement?.children ?? [])];
+        return {
+          cell: Math.round(node.getBoundingClientRect().right),
+          max: Math.max(
+            ...cells.map((cell) =>
+              Math.round(cell.getBoundingClientRect().right),
+            ),
           ),
-        ),
-      };
-    });
-    expect(row.cell).toBe(row.max);
+        };
+      });
+      expect(row.cell).toBe(row.max);
 
-    const months = page.locator(
-      "[data-testid=month] .bx--date-picker__grid-cell",
-    );
-    await months.nth(2).focus();
-    await page.keyboard.press("ArrowLeft");
-    await expect(months.nth(3)).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
-    await expect(months.nth(1)).toBeFocused();
-  });
+      const months = page.locator(
+        "[data-testid=month] .bx--date-picker__grid-cell",
+      );
+      await months.nth(2).focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(months.nth(3)).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("ArrowRight");
+      await expect(months.nth(1)).toBeFocused();
+    },
+  );
 
   test("opens a calendar at its field's inline start and keeps it in view", async ({
     page,
@@ -2520,125 +2549,128 @@ test.describe("right-to-left date picker", () => {
     }
   });
 
-  test("keeps an inline range's end field level with the start field", async ({
-    page,
-  }) => {
-    // The inline calendar sits in the start field's container. The end
-    // container stretched to the same height and put its input at the
-    // bottom, over the last week, and covered the calendar's far half.
-    const read = () =>
-      page.getByTestId("range").evaluate((root) => {
-        const calendar = root.querySelector(".bx--date-picker__calendar");
-        calendar?.scrollIntoView({ block: "center" });
-        const [start, end] = [
-          ...root.querySelectorAll(".bx--date-picker__input"),
-        ].map((input) => Math.round(input.getBoundingClientRect().top));
-        const days = [...root.querySelectorAll(".bx--date-picker__day")];
-        const covered = days
-          .filter((day) => {
-            const rect = day.getBoundingClientRect();
-            const hit = document.elementFromPoint(
-              rect.left + rect.width / 2,
-              rect.top + rect.height / 2,
-            );
-            return !calendar?.contains(hit);
-          })
-          .map((day) => day.getAttribute("aria-label"));
-        return { start, end, covered, days: days.length };
-      });
+  test(
+    "keeps an inline range's end field level with the start field",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      // The inline calendar sits in the start field's container. The end
+      // container stretched to the same height and put its input at the
+      // bottom, over the last week, and covered the calendar's far half.
+      const read = () =>
+        page.getByTestId("range").evaluate((root) => {
+          const calendar = root.querySelector(".bx--date-picker__calendar");
+          calendar?.scrollIntoView({ block: "center" });
+          const [start, end] = [
+            ...root.querySelectorAll(".bx--date-picker__input"),
+          ].map((input) => Math.round(input.getBoundingClientRect().top));
+          const days = [...root.querySelectorAll(".bx--date-picker__day")];
+          const covered = days
+            .filter((day) => {
+              const rect = day.getBoundingClientRect();
+              const hit = document.elementFromPoint(
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2,
+              );
+              return !calendar?.contains(hit);
+            })
+            .map((day) => day.getAttribute("aria-label"));
+          return { start, end, covered, days: days.length };
+        });
 
-    const ltr = await read();
-    await setDirection(page, "rtl");
-    const rtl = await read();
-    for (const [dir, layout] of Object.entries({ ltr, rtl })) {
-      expect.soft(layout.end, `${dir} end field top`).toBe(layout.start);
-      expect.soft(layout.covered, `${dir} covered days`).toEqual([]);
-      expect(layout.days).toBeGreaterThanOrEqual(28);
-    }
-  });
-
-  test("keeps a date and time in reading order", async ({
-    page,
-    browserName,
-  }) => {
-    // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-    // places the caret as if it ran right to left:
-    // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-    test.fixme(
-      browserName === "webkit",
-      "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-    );
-    // Bidi reordered "03/15/2024 2:30 PM" by the page's direction, so an
-    // RTL page showed "PM 2:30 03/15/2024". Read left to right, the field's
-    // caret offsets must run from the start of the text to its end, and the
-    // overlay's characters must spell the date in order.
-    const read = (testId: string) =>
-      page.getByTestId(testId).evaluate((root) => {
-        const input = root.querySelector("input");
-        if (!input) throw new Error("no input");
-        input.scrollIntoView({ block: "center" });
-        const rect = input.getBoundingClientRect();
-        const y = rect.top + rect.height / 2;
-        const offsets: number[] = [];
-        const xs: number[] = [];
-        for (let x = Math.ceil(rect.left); x < rect.right; x++) {
-          const position = document.caretPositionFromPoint(x, y);
-          if (position?.offsetNode !== input) continue;
-          if (offsets.at(-1) !== position.offset) {
-            offsets.push(position.offset);
-            xs.push(x);
-          }
-        }
-        const chars: { char: string; left: number }[] = [];
-        const overlay = root.querySelector(".bx--date-picker__input-overlay");
-        const range = document.createRange();
-        // Each date is a span of its own.
-        const walker = overlay
-          ? document.createTreeWalker(overlay, NodeFilter.SHOW_TEXT)
-          : null;
-        for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
-          for (let i = 0; i < (text.textContent ?? "").length; i++) {
-            if (/\s/.test(text.textContent?.[i] ?? "")) continue;
-            range.setStart(text, i);
-            range.setEnd(text, i + 1);
-            chars.push({
-              char: text.textContent?.[i] ?? "",
-              left: range.getBoundingClientRect().left,
-            });
-          }
-        }
-        return {
-          offsets,
-          length: input.value.length,
-          // Space before the text's first character and after its last.
-          startGap: (xs[1] ?? rect.left) - rect.left,
-          endGap: rect.right - (xs.at(-1) ?? rect.right),
-          overlay: chars
-            .sort((a, b) => a.left - b.left)
-            .map(({ char }) => char)
-            .join(""),
-        };
-      });
-
-    await page.evaluate(() => document.fonts.ready);
-    for (const dir of ["ltr", "rtl"] as const) {
-      await setDirection(page, dir);
-      const field = await read("time");
-      expect(field.length, dir).toBeGreaterThan(0);
-      expect(field.offsets, dir).toEqual(
-        Array.from({ length: field.length + 1 }, (_, index) => index),
-      );
-      // The text stays at the page's inline start.
-      if (dir === "rtl") {
-        expect(field.endGap).toBeLessThan(field.startGap);
-      } else {
-        expect(field.startGap).toBeLessThan(field.endGap);
+      const ltr = await read();
+      await setDirection(page, "rtl");
+      const rtl = await read();
+      for (const [dir, layout] of Object.entries({ ltr, rtl })) {
+        expect.soft(layout.end, `${dir} end field top`).toBe(layout.start);
+        expect.soft(layout.covered, `${dir} covered days`).toEqual([]);
+        expect(layout.days).toBeGreaterThanOrEqual(28);
       }
-      expect((await read("time-multiple")).overlay, dir).toBe(
-        "03/15/20242:30PM",
+    },
+  );
+
+  test(
+    "keeps a date and time in reading order",
+    { tag: "@webkit" },
+    async ({ page, browserName }) => {
+      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
+      // places the caret as if it ran right to left:
+      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
+      test.fixme(
+        browserName === "webkit",
+        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
       );
-    }
-  });
+      // Bidi reordered "03/15/2024 2:30 PM" by the page's direction, so an
+      // RTL page showed "PM 2:30 03/15/2024". Read left to right, the field's
+      // caret offsets must run from the start of the text to its end, and the
+      // overlay's characters must spell the date in order.
+      const read = (testId: string) =>
+        page.getByTestId(testId).evaluate((root) => {
+          const input = root.querySelector("input");
+          if (!input) throw new Error("no input");
+          input.scrollIntoView({ block: "center" });
+          const rect = input.getBoundingClientRect();
+          const y = rect.top + rect.height / 2;
+          const offsets: number[] = [];
+          const xs: number[] = [];
+          for (let x = Math.ceil(rect.left); x < rect.right; x++) {
+            const position = document.caretPositionFromPoint(x, y);
+            if (position?.offsetNode !== input) continue;
+            if (offsets.at(-1) !== position.offset) {
+              offsets.push(position.offset);
+              xs.push(x);
+            }
+          }
+          const chars: { char: string; left: number }[] = [];
+          const overlay = root.querySelector(".bx--date-picker__input-overlay");
+          const range = document.createRange();
+          // Each date is a span of its own.
+          const walker = overlay
+            ? document.createTreeWalker(overlay, NodeFilter.SHOW_TEXT)
+            : null;
+          for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
+            for (let i = 0; i < (text.textContent ?? "").length; i++) {
+              if (/\s/.test(text.textContent?.[i] ?? "")) continue;
+              range.setStart(text, i);
+              range.setEnd(text, i + 1);
+              chars.push({
+                char: text.textContent?.[i] ?? "",
+                left: range.getBoundingClientRect().left,
+              });
+            }
+          }
+          return {
+            offsets,
+            length: input.value.length,
+            // Space before the text's first character and after its last.
+            startGap: (xs[1] ?? rect.left) - rect.left,
+            endGap: rect.right - (xs.at(-1) ?? rect.right),
+            overlay: chars
+              .sort((a, b) => a.left - b.left)
+              .map(({ char }) => char)
+              .join(""),
+          };
+        });
+
+      await page.evaluate(() => document.fonts.ready);
+      for (const dir of ["ltr", "rtl"] as const) {
+        await setDirection(page, dir);
+        const field = await read("time");
+        expect(field.length, dir).toBeGreaterThan(0);
+        expect(field.offsets, dir).toEqual(
+          Array.from({ length: field.length + 1 }, (_, index) => index),
+        );
+        // The text stays at the page's inline start.
+        if (dir === "rtl") {
+          expect(field.endGap).toBeLessThan(field.startGap);
+        } else {
+          expect(field.startGap).toBeLessThan(field.endGap);
+        }
+        expect((await read("time-multiple")).overlay, dir).toBe(
+          "03/15/20242:30PM",
+        );
+      }
+    },
+  );
 });
 
 test.describe("right-to-left numbers", () => {
@@ -2709,7 +2741,7 @@ test.describe("right-to-left numbers", () => {
   });
 });
 
-test.describe("right-to-left plain dir", () => {
+test.describe("right-to-left plain dir", { tag: "@webkit" }, () => {
   // A plain `dir` inside a LayoutDirection wins for the keys, as it does
   // for the styles.
   for (const dir of ["ltr", "rtl"] as const) {
@@ -2742,7 +2774,7 @@ test.describe("right-to-left plain dir", () => {
   }
 });
 
-test.describe("right-to-left plain dir portals", () => {
+test.describe("right-to-left plain dir portals", { tag: "@webkit" }, () => {
   // Portalled content takes the plain `dir` around its trigger, not the
   // LayoutDirection's.
   for (const dir of ["ltr", "rtl"] as const) {
@@ -2847,7 +2879,7 @@ test.describe("right-to-left nested regions", () => {
   });
 });
 
-test.describe("right-to-left toolbar overflow", () => {
+test.describe("right-to-left toolbar overflow", { tag: "@webkit" }, () => {
   // Each part's distance from the toolbar's start edge: its left in LTR,
   // its right in RTL.
   function fromStart(page: Page, dir: "ltr" | "rtl") {

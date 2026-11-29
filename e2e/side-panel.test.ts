@@ -88,44 +88,50 @@ test.describe("SidePanel", () => {
 
   // The panel takes focus only as a fallback, so it draws no ring, as
   // the modal container does. Its buttons and fields keep theirs.
-  test("draws no focus ring on the panel itself", async ({ page }) => {
-    const panel = page.locator(PARTS.panel);
-    await page.keyboard.press("Tab");
-    await panel.focus();
-    await expect(panel).toBeFocused();
-    expect(
-      await panel.evaluate((el) => getComputedStyle(el).outlineStyle),
-    ).toBe("none");
-  });
+  test(
+    "draws no focus ring on the panel itself",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const panel = page.locator(PARTS.panel);
+      await page.keyboard.press("Tab");
+      await panel.focus();
+      await expect(panel).toBeFocused();
+      expect(
+        await panel.evaluate((el) => getComputedStyle(el).outlineStyle),
+      ).toBe("none");
+    },
+  );
 
   // The free edge faces the page, so dragging it toward the page widens
   // the panel: leftward in LTR, rightward in RTL.
-  test("drags the free edge toward the page in either direction", async ({
-    page,
-  }) => {
-    const width = page.getByTestId("width");
-    const handle = page.getByRole("separator", { name: "Resize side panel" });
+  test(
+    "drags the free edge toward the page in either direction",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const width = page.getByTestId("width");
+      const handle = page.getByRole("separator", { name: "Resize side panel" });
 
-    async function drag(dx: number) {
-      await boxes(page);
-      const box = await handle.boundingBox();
-      if (!box) throw new Error("no handle");
-      const x = box.x + box.width / 2;
-      const y = box.y + box.height / 2;
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x + dx, y, { steps: 4 });
-      await page.mouse.up();
-    }
+      async function drag(dx: number) {
+        await boxes(page);
+        const box = await handle.boundingBox();
+        if (!box) throw new Error("no handle");
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + dx, y, { steps: 4 });
+        await page.mouse.up();
+      }
 
-    await drag(-100);
-    await expect(width).toHaveText("580");
+      await drag(-100);
+      await expect(width).toHaveText("580");
 
-    await setDirection(page, "rtl");
-    await drag(100);
-    await expect(width).toHaveText("680");
-    expect((await boxes(page)).panel.left).toBe(0);
-  });
+      await setDirection(page, "rtl");
+      await drag(100);
+      await expect(width).toHaveText("680");
+      expect((await boxes(page)).panel.left).toBe(0);
+    },
+  );
 
   // Under a UI Shell Header the panel starts below it; without one it
   // spans the full height. `--ccs-side-panel-top` overrides both.

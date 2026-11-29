@@ -41,27 +41,29 @@ test.describe("SelectionBar", () => {
     );
   });
 
-  test("hides when cleared, and returns focus to the last checkbox", async ({
-    page,
-  }) => {
-    await page.goto("/selection-bar.html");
-    const first = page.getByRole("checkbox", { name: "API gateway" });
-    const clear = page.getByRole("button", { name: "Clear selection" });
-    await first.focus();
-    // Shift+Tab goes back up the page, past the two tags, to the button.
-    // WebKit on macOS skips the tags' close buttons, which set no
-    // tabindex, as Safari does by default; on Linux it stops on them. So
-    // press until the button has focus rather than counting.
-    for (let i = 0; i < 4; i++) {
-      await page.keyboard.press("Shift+Tab");
-      if (await clear.evaluate((el) => el === document.activeElement)) break;
-    }
-    await expect(clear).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page.getByTestId("bar")).toHaveCount(0);
-    await expect(page.getByTestId("clears")).toHaveText("1");
-    await expect(first).toBeFocused();
-  });
+  test(
+    "hides when cleared, and returns focus to the last checkbox",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await page.goto("/selection-bar.html");
+      const first = page.getByRole("checkbox", { name: "API gateway" });
+      const clear = page.getByRole("button", { name: "Clear selection" });
+      await first.focus();
+      // Shift+Tab goes back up the page, past the two tags, to the button.
+      // WebKit on macOS skips the tags' close buttons, which set no
+      // tabindex, as Safari does by default; on Linux it stops on them. So
+      // press until the button has focus rather than counting.
+      for (let i = 0; i < 4; i++) {
+        await page.keyboard.press("Shift+Tab");
+        if (await clear.evaluate((el) => el === document.activeElement)) break;
+      }
+      await expect(clear).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("bar")).toHaveCount(0);
+      await expect(page.getByTestId("clears")).toHaveText("1");
+      await expect(first).toBeFocused();
+    },
+  );
 
   test("updates its count and items as the selection changes", async ({
     page,
