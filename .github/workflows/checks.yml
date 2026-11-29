@@ -349,10 +349,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        # Vitest runs on Bun, and only canary runs it reliably so far.
+        # `bun test --parallel`, `--environment` and `--timings` are only in
+        # canary builds so far.
         with:
           bun-version: canary
       - run: bun ci
+
+      # Each file's duration from the last master run, which `--shard`
+      # splits the files by and `--parallel` starts the slowest first with.
+      # A file it has no duration for still runs. The `unit-timings` job
+      # saves it.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .timings/unit.json
+          key: unit-timings-${{ github.run_id }}
+          restore-keys: unit-timings-
 
       # The css tests cache each compiled theme entry (tests/css/compile.ts),
       # which took a third of this suite's time compiled cold. One cache per
@@ -379,11 +390,22 @@ jobs:
           TESTS: ${{ needs.changes.outputs.unit-tests }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
+          timings=(--timings="$RUNNER_TEMP/unit-timings.json" --timings=.timings/unit.json --update-timings)
           case "$TESTS" in
-            "" | all) bunx --bun vitest run --shard="$SHARD" --passWithNoTests ;;
+            "" | all) bun scripts/test-unit.ts --shard="$SHARD" --pass-with-no-tests "${timings[@]}" ;;
             none) echo "No unit tests affected." ;;
-            *) read -ra files <<< "$TESTS" && bunx --bun vitest run --shard="$SHARD" --passWithNoTests "${files[@]}" ;;
+            *) read -ra files <<< "$TESTS" && bun scripts/test-unit.ts --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${files[@]}" ;;
           esac
+
+      # This shard's durations, for the `unit-timings` job to merge. A shard
+      # that ran no tests has none.
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-timings-${{ matrix.shard }}
+          path: ${{ runner.temp }}/unit-timings.json
+          if-no-files-found: ignore
+          retention-days: 1
 
       # The DatePicker calendar does its own date math, and so does the
       # zoned-time util (src/utils/zoned-time.js). Run their tests where a
@@ -405,7 +427,7 @@ jobs:
           zones=(America/Santiago America/Havana Asia/Tehran Pacific/Apia)
           pids=()
           for zone in "${zones[@]}"; do
-            TZ="$zone" bunx --bun vitest run tests/DatePicker/calendar tests/utils/zoned-time tests/utils/group-chat-messages --maxWorkers=1 \
+            TZ="$zone" bun scripts/test-unit.ts tests/DatePicker/calendar tests/utils/zoned-time tests/utils/group-chat-messages --parallel=1 \
               > "$RUNNER_TEMP/tz-${zone//\//-}.log" 2>&1 &
             pids+=($!)
           done
@@ -417,6 +439,42 @@ jobs:
             echo "::endgroup::"
           done
           exit "$failed"
+
+  # Merges the durations each unit test shard measured on a master push
+  # over the last ones, for the next runs to shard by.
+  unit-timings:
+    needs: [test]
+    if: github.event_name == 'push' && needs.test.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .timings/unit.json
+          key: unit-timings-${{ github.run_id }}
+          restore-keys: unit-timings-
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unit-timings-*
+          path: ${{ runner.temp }}/shards
+      - name: Merge the durations
+        id: merge
+        run: |
+          shopt -s nullglob
+          shards=("$RUNNER_TEMP"/shards/*/unit-timings.json)
+          [ ${#shards[@]} -gt 0 ] || { echo "No shard measured a file."; exit 0; }
+          last=()
+          [ -f .timings/unit.json ] && last=(.timings/unit.json)
+          mkdir -p .timings
+          jq -s 'reduce .[] as $t ({version: 1, files: {}}; .files += $t.files)' \
+            "${last[@]}" "${shards[@]}" > "$RUNNER_TEMP/unit.json"
+          mv "$RUNNER_TEMP/unit.json" .timings/unit.json
+          echo "$(jq '.files | length' .timings/unit.json) files"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+      - if: steps.merge.outputs.merged == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .timings/unit.json
+          key: unit-timings-${{ github.run_id }}
 
   # Starts as soon as the test selection is known, alongside the unit tests,
   # rather than after them: waiting put both suites on the critical path.
