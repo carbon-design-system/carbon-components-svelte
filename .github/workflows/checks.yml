@@ -87,6 +87,9 @@ jobs:
       e2e-cases: ${{ steps.select.outputs.e2e-cases }}
       e2e-shards: ${{ steps.shards.outputs.e2e }}
       unit-shards: ${{ steps.shards.outputs.unit }}
+      # How many unit shards: the compat job's matrix also has a harness
+      # axis, so its `strategy.job-total` counts every harness's shards.
+      unit-shard-count: ${{ steps.shards.outputs.unit-count }}
       # The selected e2e tests that also run in WebKit; empty for none.
       e2e-webkit-tests: ${{ steps.webkit.outputs.e2e }}
     steps:
@@ -254,6 +257,7 @@ jobs:
           esac
           echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
           echo "unit=$unit" >> "$GITHUB_OUTPUT"
+          echo "unit-count=$(jq length <<< "$unit")" >> "$GITHUB_OUTPUT"
 
       # A few e2e files also run in WebKit, where Safari has differed from
       # Chromium: focus return, Tab order and right to left. Those the
@@ -537,7 +541,7 @@ jobs:
           bunx playwright test --project=webkit --grep @webkit --pass-with-no-tests "${files[@]}"
 
   test-svelte-compat:
-    name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ strategy.job-total }})
+    name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }})
     needs: [changes]
     # Skipped when bivium selects no unit tests, unless `test:types` has to run.
     if: |
@@ -581,7 +585,7 @@ jobs:
       - name: Test (${{ matrix.harness.label }})
         env:
           TESTS: ${{ needs.changes.outputs.unit-tests }}
-          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          SHARD: ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }}
         run: |
           cd ${{ matrix.harness.dir }}
           case "$TESTS" in
