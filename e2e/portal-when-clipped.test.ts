@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // A menu that a scrolling panel or an `overflow: hidden` card would cut off
 // opens in a portal instead, so it shows whole and the panel doesn't grow a

@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 const open = async (page: Page, query = "") => {
   await page.goto(`/timeline.html?${query}`);
@@ -74,12 +75,17 @@ test.describe("Timeline", () => {
   test("500 live events share three timers, one a cadence", async ({
     page,
   }) => {
-    await page.addInitScript(() => {
+    // The page outlives the test, so count the intervals from here on, and
+    // put setInterval back after.
+    await page.goto("/timeline.html?count=0");
+    await page.evaluate(() => {
       const active = new Set<number>();
-      const set = window.setInterval.bind(window);
-      const clear = window.clearInterval.bind(window);
+      const set = window.setInterval;
+      const clear = window.clearInterval;
       Object.assign(window, {
         __active: active,
+        __restoreIntervals: () =>
+          Object.assign(window, { setInterval: set, clearInterval: clear }),
         setInterval: (...args: Parameters<typeof setInterval>) => {
           const id = set(...args) as unknown as number;
           active.add(id);
@@ -94,10 +100,14 @@ test.describe("Timeline", () => {
     await page.goto("/timeline.html?count=500&live&group=none");
     await expect(page.getByTestId("big").locator("time")).toHaveCount(500);
 
-    const intervals = await page.evaluate(
-      () => (window as never as { __active: Set<number> }).__active.size,
-    );
-    // The 1 s, 1 min and 1 h cadences, plus at most one from the dev server.
+    const intervals = await page.evaluate(() => {
+      const w = window as never as {
+        __active: Set<number>;
+        __restoreIntervals: () => void;
+      };
+      w.__restoreIntervals();
+      return w.__active.size;
+    });
     expect(intervals).toBeLessThanOrEqual(4);
   });
 

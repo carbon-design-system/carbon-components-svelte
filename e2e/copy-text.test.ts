@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 import { expectAligned } from "./helpers/layout";
 
 test.describe("CopyText", () => {

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 import { expectAligned } from "./helpers/layout";
 
 // `vertical-align: middle` centers on the x-height, about 1.5px below the
