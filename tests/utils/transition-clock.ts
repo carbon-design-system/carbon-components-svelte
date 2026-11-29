@@ -36,10 +36,26 @@ export function useTransitionClock() {
         "Date",
       ],
     });
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-      setTimeout(() => callback(performance.now()), FRAME),
-    );
-    vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+    if (process.env.SVELTE_ASYNC) {
+      // Async mode's `tick()` waits for a frame or a timer, whichever comes
+      // first (tests/setup-async.ts). Both are on the fake clock here, so an
+      // `await rerender()` would wait for an `advance()` that never comes.
+      // Bun leaves `setImmediate` real, so frames run on it: `tick()` settles
+      // on the next turn, and Svelte 5's transitions still play on the fake
+      // clock through the `animate()` mock.
+      vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+        setImmediate(() => callback(performance.now())),
+      );
+      vi.stubGlobal(
+        "cancelAnimationFrame",
+        (id: ReturnType<typeof setImmediate>) => clearImmediate(id),
+      );
+    } else {
+      vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+        setTimeout(() => callback(performance.now()), FRAME),
+      );
+      vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
+    }
   });
 
   afterEach(async () => {
