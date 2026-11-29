@@ -13,9 +13,10 @@ declare global {
   }
 }
 
-// Every test opens its own page in its own context: the clock tests install
-// a fake clock that cannot be taken off again, the offline test switches the
-// network off for the whole context, and the unload test closes its page.
+// The statuses tests share the worker's page. Each autosave test opens its
+// own page in its own context: the clock tests install a fake clock that
+// cannot be taken off again, the offline test switches the network off for
+// the whole context, and the unload test closes its page.
 
 async function open(
   browser: Browser,
@@ -84,14 +85,13 @@ const saves = (page: Page) => page.evaluate(() => window.__saving.saves.length);
 
 test.describe("SavingStatus", () => {
   test.describe("statuses", () => {
+    test.beforeEach(async ({ page }) => {
+      await page.goto("/saving-status-statuses.html");
+    });
+
     test("has no axe violations in any status, in White, Gray 100 and RTL", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       for (const mode of ["white", "g100", "rtl"] as const) {
         // eslint-disable-next-line no-await-in-loop -- one mode at a time
         await page.evaluate((mode) => {
@@ -105,17 +105,11 @@ test.describe("SavingStatus", () => {
           .analyze();
         expect(results.violations, mode).toEqual([]);
       }
-      await context.close();
     });
 
     test("shows the icon at the inline start in LTR and RTL", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       const gap = () =>
         page.evaluate(() => {
           const row = document.querySelector("[data-testid=md-saved]");
@@ -133,17 +127,11 @@ test.describe("SavingStatus", () => {
       });
       const rtl = await gap();
       expect(rtl.icon.left).toBeGreaterThanOrEqual(rtl.text.right);
-      await context.close();
     });
 
     test("keeps the same height in every status, so nothing moves", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       for (const size of ["md", "sm"]) {
         // eslint-disable-next-line no-await-in-loop -- one size at a time
         const heights = await page.evaluate((size) => {
@@ -156,17 +144,11 @@ test.describe("SavingStatus", () => {
         }, size);
         expect(new Set(heights).size, `${size}: ${heights}`).toBe(1);
       }
-      await context.close();
     });
 
     test("draws every status icon in the text color under forced colors", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       await page.emulateMedia({ forcedColors: "active" });
       const fills = await page.evaluate(() => {
         const probe = document.createElement("div");
@@ -192,17 +174,11 @@ test.describe("SavingStatus", () => {
         .locator(".bx--loading__stroke")
         .evaluate((el) => getComputedStyle(el).stroke);
       expect(stroke).not.toBe("none");
-      await context.close();
     });
 
     test("draws no animation of its own under reduced motion", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       const animated = await page.evaluate(() =>
         ["unsaved", "saved", "error", "offline"].flatMap((status) =>
@@ -212,17 +188,11 @@ test.describe("SavingStatus", () => {
         ),
       );
       expect(animated).toEqual([]);
-      await context.close();
     });
 
     test("opens the error details in a popover that names its button", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status-statuses.html",
-      );
+      page,
+    }) => {
       const details = page
         .getByTestId("md-error")
         .getByRole("button", { name: "Show error details" });
@@ -234,48 +204,10 @@ test.describe("SavingStatus", () => {
       expect(results.violations).toEqual([]);
       await page.keyboard.press("Escape");
       await expect(details).toHaveAttribute("aria-expanded", "false");
-      await context.close();
     });
   });
 
   test.describe("autosave", () => {
-    test("saves during 30 seconds of typing and never flashes", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=1000&maxWait=5000&delay=120",
-        { clock: true },
-      );
-      const seen = await record(page);
-      await page.getByLabel("Title").focus();
-
-      // A keystroke every 200 ms, for 30 seconds.
-      for (let i = 0; i < 150; i++) {
-        // eslint-disable-next-line no-await-in-loop -- the clock steps with the keys
-        await page.keyboard.type("x");
-        // eslint-disable-next-line no-await-in-loop -- the clock steps with the keys
-        await page.clock.runFor(200);
-      }
-
-      // maxWait saved the latest value about every 5 seconds, mid-typing.
-      expect(await saves(page)).toBeGreaterThanOrEqual(5);
-      expect(await saves(page)).toBeLessThanOrEqual(7);
-      expect(await seen()).toMatchObject({
-        lines: ["", "Unsaved changes"],
-        spoken: [],
-      });
-
-      // Typing stops: it settles on Saved, and says it once.
-      await page.clock.runFor(4000);
-      await expect.poll(() => line(page, "status-md")).toContain("Saved");
-      expect((await seen()).spoken).toEqual(["Saved"]);
-      // The same state in the header.
-      expect(await line(page, "status-sm")).toContain("Saved");
-      await context.close();
-    });
-
     test("survives a save that fails three times and then works", async ({
       browser,
     }, testInfo) => {

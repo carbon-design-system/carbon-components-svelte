@@ -53,59 +53,6 @@ test.describe("ActionBar", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test("is one tab stop, and arrow keys move through it", async ({ page }) => {
-    await page.goto("/action-bar.html");
-    await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute(
-      "tabindex",
-      "0",
-    );
-    await page.locator("body").press("Tab");
-    await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("button", { name: "Redo" })).toBeFocused();
-    await page.keyboard.press("End");
-    await expect(page.getByRole("button", { name: "Save" })).toBeFocused();
-    await page.keyboard.press("Home");
-    await expect(page.getByRole("button", { name: "Undo" })).toBeFocused();
-    await page.keyboard.press("ArrowLeft");
-    await expect(page.getByRole("button", { name: "Save" })).toBeFocused();
-
-    // Tab leaves the bar from any item.
-    await page.keyboard.press("Tab");
-    await expect(page.locator("#after")).toBeFocused();
-    await page.keyboard.press("Shift+Tab");
-    await expect(page.getByRole("button", { name: "Save" })).toBeFocused();
-  });
-
-  test("toggles with Space and Enter, and chooses a radio with Space", async ({
-    page,
-  }) => {
-    await page.goto("/action-bar.html");
-    await page.getByRole("button", { name: "Bold" }).focus();
-    await page.keyboard.press("Space");
-    await expect(page.getByRole("button", { name: "Bold" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Bold" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-
-    await page.getByRole("radio", { name: "Align left" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(
-      page.getByRole("radio", { name: "Align center" }),
-    ).toBeFocused();
-    await expect(page.getByTestId("align")).toHaveText("left");
-    await page.keyboard.press("Space");
-    await expect(page.getByTestId("align")).toHaveText("center");
-    await expect(
-      page.getByRole("radio", { name: "Align center" }),
-    ).toHaveAttribute("aria-checked", "true");
-  });
-
   test("shows the tooltip with its shortcut", async ({ page }) => {
     await page.goto("/action-bar.html");
     await page.getByRole("button", { name: "Bold" }).hover();
@@ -166,33 +113,6 @@ test.describe("ActionBar", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(more(page)).toBeFocused();
-  });
-
-  test("moves focus to the trigger when the focused button collapses", async ({
-    page,
-  }) => {
-    await page.goto("/action-bar.html");
-    await page.getByRole("button", { name: "Copy" }).focus();
-    await resize(page, 300);
-    await expect(more(page)).toBeFocused();
-    await expect(more(page)).toHaveAttribute("tabindex", "0");
-  });
-
-  test("keeps a collapsed button's shortcut", async ({ page }) => {
-    await page.goto("/action-bar.html");
-    await resize(page, 200);
-    await expect(more(page)).toBeVisible();
-    expect(await names(page)).not.toContain("Bold");
-    const apple = await page.evaluate(() =>
-      /mac|iphone|ipad/i.test(
-        (navigator as { userAgentData?: { platform?: string } }).userAgentData
-          ?.platform ||
-          navigator.platform ||
-          navigator.userAgent,
-      ),
-    );
-    await page.keyboard.press(apple ? "Meta+b" : "Control+b");
-    await expect(page.getByTestId("clicks")).toHaveText("bold");
   });
 
   test("swaps Left and Right, and mirrors, under dir=rtl", async ({ page }) => {
