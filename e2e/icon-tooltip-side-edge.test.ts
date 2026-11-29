@@ -119,14 +119,14 @@ function axis(m: Measure, b: Box) {
   return { start, end, center: (start + end) / 2 };
 }
 
-function check(m: Measure, direction: string, edge: string) {
+function check(m: Measure, direction: string, edge: string, label: string) {
   const trigger = axis(m, m.trigger);
   const caret = axis(m, m.caret);
   const content = axis(m, m.content);
 
   // (d) The caret sits on the side of the box that faces the trigger. The
   // tooltip may flip to the other side where the trigger leaves no room.
-  if (edge === "none") expect(m.side).toBe(direction);
+  if (edge === "none") expect.soft(m.side, `${label}: side`).toBe(direction);
   const trigger2 = { ...m.trigger };
   const caretMid = {
     x: (m.caret.left + m.caret.right) / 2,
@@ -142,11 +142,15 @@ function check(m: Measure, direction: string, edge: string) {
     right: () =>
       caretMid.x <= m.content.left + 1 && caretMid.x >= trigger2.right - 1,
   }[m.side as "top"];
-  expect(facing?.(), `caret faces the trigger on the ${m.side}`).toBe(true);
+  expect
+    .soft(facing?.(), `${label}: caret faces the trigger on the ${m.side}`)
+    .toBe(true);
 
   // (a) The caret stays on the trigger, whichever way the tooltip opens
   // and however it is aligned.
-  expect.soft(Math.abs(caret.center - trigger.center)).toBeLessThan(2);
+  expect
+    .soft(Math.abs(caret.center - trigger.center), `${label}: caret on trigger`)
+    .toBeLessThan(2);
 
   // (b) The caret stays 1rem inside the box. Where the unslid box already
   // had it closer (a start or end aligned tooltip on a small trigger), the
@@ -155,19 +159,23 @@ function check(m: Measure, direction: string, edge: string) {
   const unslidEnd = content.end - m.applied;
   const fromStart = caret.center - content.start;
   const fromEnd = content.end - caret.center;
-  expect(fromStart).toBeGreaterThanOrEqual(
-    Math.min(INSET, caret.center - unslidStart - 0.5),
-  );
-  expect(fromEnd).toBeGreaterThanOrEqual(
-    Math.min(INSET, unslidEnd - caret.center - 0.5),
-  );
+  expect
+    .soft(fromStart, `${label}: caret inset from start`)
+    .toBeGreaterThanOrEqual(Math.min(INSET, caret.center - unslidStart - 0.5));
+  expect
+    .soft(fromEnd, `${label}: caret inset from end`)
+    .toBeGreaterThanOrEqual(Math.min(INSET, unslidEnd - caret.center - 0.5));
 
   // (c) The box stays in the window, except where that inset needs it to
   // reach past the edge.
   const overStart = Math.max(0, 16 - trigger.center);
   const overEnd = Math.max(0, trigger.center + 16 - m.size);
-  expect.soft(content.start).toBeGreaterThanOrEqual(-overStart - 0.5);
-  expect.soft(content.end).toBeLessThanOrEqual(m.size + overEnd + 0.5);
+  expect
+    .soft(content.start, `${label}: box start in window`)
+    .toBeGreaterThanOrEqual(-overStart - 0.5);
+  expect
+    .soft(content.end, `${label}: box end in window`)
+    .toBeLessThanOrEqual(m.size + overEnd + 0.5);
 
   // (e) Beside the trigger, the text itself, the box less its padding, is
   // fully in the window whenever the trigger is. Where the 1rem inset
@@ -176,14 +184,16 @@ function check(m: Measure, direction: string, edge: string) {
     const padStart = m.text.top - m.content.top;
     const padEnd = m.content.bottom - m.text.bottom;
     expect
-      .soft(m.text.top)
+      .soft(m.text.top, `${label}: text top in window`)
       .toBeGreaterThanOrEqual(-Math.max(0, overStart - padStart) - 0.5);
     expect
-      .soft(m.text.bottom)
+      .soft(m.text.bottom, `${label}: text bottom in window`)
       .toBeLessThanOrEqual(m.size + Math.max(0, overEnd - padEnd) + 0.5);
   }
 }
 
+// One test per component, direction and writing direction. Each case
+// remounts the fixture on the worker's page, and its failures name it.
 for (const name of Object.keys(TRIGGERS) as Name[]) {
   for (const dir of ["ltr", "rtl"] as const) {
     for (const direction of DIRECTIONS_OF[name]) {
@@ -191,17 +201,23 @@ for (const name of Object.keys(TRIGGERS) as Name[]) {
       // placements are the ones it leaves alone, so only they repeat.
       if (dir === "rtl" && (direction === "top" || direction === "bottom"))
         continue;
-      test.describe(`${name} ${direction}${dir === "rtl" ? " (rtl)" : ""}`, () => {
+      test(`${name} ${direction}${dir === "rtl" ? " (rtl)" : ""}: every align at every edge`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: WIDTH, height: HEIGHT });
         for (const align of ALIGNS) {
           for (const edge of EDGES) {
-            test(`${align} at ${edge}`, async ({ page }) => {
-              await page.setViewportSize({ width: WIDTH, height: HEIGHT });
-              await page.goto(
-                `/icon-tooltip-side-edge.html?direction=${direction}&align=${align}&edge=${edge}&component=${name}${dir === "rtl" ? "&dir=rtl" : ""}`,
-              );
-              await page.evaluate(() => document.fonts.ready);
-              check(await measure(page, name), direction, edge);
-            });
+            // biome-ignore lint/performance/noAwaitInLoops: one case at a time
+            await page.goto(
+              `/icon-tooltip-side-edge.html?direction=${direction}&align=${align}&edge=${edge}&component=${name}${dir === "rtl" ? "&dir=rtl" : ""}`,
+            );
+            await page.evaluate(() => document.fonts.ready);
+            check(
+              await measure(page, name),
+              direction,
+              edge,
+              `${align} at ${edge}`,
+            );
           }
         }
       });
@@ -211,22 +227,23 @@ for (const name of Object.keys(TRIGGERS) as Name[]) {
 
 // The default fixture: a side tooltip with its trigger at the top and at
 // the bottom edge.
-for (const name of ["Button", "TooltipIcon"] as const) {
-  for (const edge of ["top", "bottom"]) {
-    test(`${name} tooltip beside its trigger stays in the window (${edge})`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: WIDTH, height: HEIGHT });
-      await page.goto("/icon-tooltip-side-edge.html");
-      await page.evaluate(() => document.fonts.ready);
-
+test("a tooltip beside its trigger stays in the window at the top and bottom", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+  await page.goto("/icon-tooltip-side-edge.html");
+  await page.evaluate(() => document.fonts.ready);
+  for (const name of ["Button", "TooltipIcon"] as const) {
+    for (const edge of ["top", "bottom"]) {
+      const label = `${name} at the ${edge}`;
       const trigger = page
         .getByTestId(`${name}-${edge}`)
         .locator(TRIGGERS[name])
         .first();
+      // biome-ignore lint/performance/noAwaitInLoops: one tooltip at a time
       await trigger.focus();
       const tooltip = page.locator(".bx--tooltip-portal");
-      await expect(tooltip).toBeVisible();
+      await expect(tooltip, label).toBeVisible();
       await page.evaluate(
         () =>
           new Promise((r) =>
@@ -247,13 +264,23 @@ for (const name of ["Button", "TooltipIcon"] as const) {
         ),
       );
 
-      expect(Math.abs(caret.center - anchor.center)).toBeLessThan(2);
-      expect(caret.center - content.top).toBeGreaterThanOrEqual(INSET);
-      expect(content.bottom - caret.center).toBeGreaterThanOrEqual(INSET);
+      expect
+        .soft(Math.abs(caret.center - anchor.center), label)
+        .toBeLessThan(2);
+      expect
+        .soft(caret.center - content.top, label)
+        .toBeGreaterThanOrEqual(INSET);
+      expect
+        .soft(content.bottom - caret.center, label)
+        .toBeGreaterThanOrEqual(INSET);
       const overTop = Math.max(0, 16 - caret.center);
       const overBottom = Math.max(0, caret.center + 16 - HEIGHT);
-      expect(content.top).toBeGreaterThanOrEqual(-overTop - 0.5);
-      expect(content.bottom).toBeLessThanOrEqual(HEIGHT + overBottom + 0.5);
-    });
+      expect.soft(content.top, label).toBeGreaterThanOrEqual(-overTop - 0.5);
+      expect
+        .soft(content.bottom, label)
+        .toBeLessThanOrEqual(HEIGHT + overBottom + 0.5);
+      await trigger.blur();
+      await expect(tooltip, label).toHaveCount(0);
+    }
   }
-}
+});
