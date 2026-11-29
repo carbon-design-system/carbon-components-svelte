@@ -10,7 +10,7 @@ export default {
   suites: {
     unit: {
       tests: "tests/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
-      run: "bun scripts/test-unit.ts {files}",
+      run: "bun run test {files}",
       root: "tests",
       // Read only by `test:types` (svelte-typecheck), which runs whenever the
       // unit job does. `tests/tsconfig.json` isn't one: Bun and Vite read it
@@ -21,22 +21,20 @@ export default {
         // Components only `test:types` renders, to check their types.
         "tests/DataTable/DataTable{DeepNesting,ExplicitGenerics,Skeleton}.test.svelte",
       ],
-      // The runner splits the files between its runs, and runs the few
-      // `bun test` can't on Vitest, with vite.config.ts. The Svelte 3/4
-      // harnesses run the same unit tests on Vitest. Both take their test
-      // options from tests/utils.ts. Bun and Vite read tests/tsconfig.json to
-      // transform the tests.
+      // bunfig.toml's `[test]` sets up `bun test`, and also holds the
+      // `bun lint` and `bun fmt` options. The Svelte 3/4 harnesses run the
+      // same unit tests on Vitest, with their test options from
+      // tests/utils.ts. Bun and Vite read tests/tsconfig.json to transform
+      // the tests.
       wiring: [
-        "scripts/test-unit.ts",
-        "scripts/lib/test-unit.ts",
+        "bunfig.toml",
         "tests-svelte{3,4}/**",
         "tests/tsconfig.json",
         "tests/utils.ts",
-        "vite.config.ts",
       ],
-      // `bun test` preloads them before every test, so every test depends on
-      // them and on what they import: tests/bun/ compiles the components.
-      // `test:async` adds tests/setup-async.ts.
+      // `bun test` preloads them before every test file, so every test
+      // depends on them and on what they import: tests/bun/ compiles the
+      // components. `test:async` adds tests/setup-async.ts.
       setup: ["tests/bun/*.ts", "tests/setup-tests.ts", "tests/setup-async.ts"],
       // `bun test` runs the code; `test:types` checks the types on its own.
       types: false,
@@ -87,10 +85,10 @@ export default {
     // A test reporter's output, which nothing reads.
     "tests/.vitest/**",
     "ostia.config.ts",
-    // Only `bun run test:perf` reads it, which CI doesn't run.
+    // Only `bun run test:perf` and `test:failed` read them, which CI
+    // doesn't run.
+    "vite.config.ts",
     "vite.config.perf.ts",
-    // Options for `bun fmt` and `bun lint` only.
-    "bunfig.toml",
     "carbon.yml",
     "telemetry.yml",
     "LICENSE",

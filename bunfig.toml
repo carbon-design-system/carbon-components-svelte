@@ -1,4 +1,12 @@
-# `bun lint` and `bun fmt` (Bun canary).
+# `bun test`, `bun lint` and `bun fmt` (Bun canary).
+
+# The Svelte 5 unit tests: `bun run test`, which adds `--isolate`, a flag
+# bunfig has no key for, so each test file gets its own global and compiles
+# its components for its own environment (tests/bun/preload.ts).
+[test]
+root = "tests"
+environment = "jsdom"
+preload = ["./tests/bun/preload.ts", "./tests/setup-tests.ts"]
 
 [lint]
 maxWarnings = 0
