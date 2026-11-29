@@ -631,6 +631,24 @@ Use the `avatar` slot to render a plain icon instead of a `UserAvatar`, for exam
 </HeaderSwitcher>
 ```
 
+## Focus mode
+
+Set `focusMode` to `true` on the header to give the content the whole window: the header, the side navigation and a `BottomNav` move out of view. Add a toggle as the last action in the header. A button takes its place in the top corner while the header is away, and ends focus mode with a click or with `focusModeShortcut`, <DocKbd label="Ctrl" />+<DocKbd label="." /> or <DocKbd label="⌘" />+<DocKbd label="." /> by default. Use one header on the page.
+
+<FileSource src="/framed/UIShell/HeaderFocusMode" />
+
+The header and side navigation slide back over the content, without moving it, while the pointer rests at the top or inline-start edge of the window, or keyboard focus is inside them. An open menu keeps them there. The first <DocKbd label="Tab" /> still reaches the skip link. A touch screen has no edge to rest at, so it has only the button.
+
+<DocKbd label="Escape" /> takes one step at a time: it closes an open menu, then hides the header again, then ends focus mode. In a text field, an editor or a modal dialog it keeps its own use. The header dispatches `focus-mode:change` before Escape or the button ends focus mode, with `event.detail.trigger` set to `"escape-key"` or `"close-button"`. Call `preventDefault()` to keep it on.
+
+The example keeps the choice in `SessionStorage`, so it lasts until the tab is closed.
+
+| Do | Why |
+| --- | --- |
+| Give the toggle the shortcut in `focusModeShortcut`. | The same keys then turn focus mode on and off. |
+| Leave sticky bars at their default offsets. | A sticky `Toolbar`, a `stickyOffset="stack"` bar and a `SidePanel` move up to the top while the header is away. |
+| Keep a `ShellBanner` for notices the user must not miss. | It stays in focus mode, and the header slides back under it. |
+
 ## Integrations
 
 The UI Shell coordinates body scroll locking and notifications with other components.
