@@ -466,9 +466,10 @@ async function runScenario(
 
   // Traced selector stats on the page as shipped.
 
-  // The library stylesheet is the one large sheet vite injects for the
-  // fixture's `carbon-components-svelte/css/all.css` import; component
-  // `<style>` blocks and anything else are labelled "other".
+  // The library stylesheet is the one large sheet the page adds for the
+  // fixture's `carbon-components-svelte/css/all.css` import
+  // (e2e/bun-plugins.ts); component `<style>` blocks and anything else are
+  // labelled "other".
   await cdp.send("DOM.enable");
   const libSheets = new Set<string>();
   cdp.on("CSS.styleSheetAdded", ({ header }) => {

@@ -41,14 +41,12 @@ export default {
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",
       // Playwright's web server builds and serves the fixtures with them in
-      // CI, and starts the dev server locally. A few tests still render on
-      // the server through e2e/vite.config.ts.
+      // CI, and starts the dev server locally.
       wiring: [
         "playwright.config.ts",
         "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
         "e2e/bunfig.toml",
         "scripts/lib/carbon-alias.ts",
-        "e2e/vite.config.ts",
       ],
       // The perf harnesses and the dev server they start, which no e2e test
       // runs.
