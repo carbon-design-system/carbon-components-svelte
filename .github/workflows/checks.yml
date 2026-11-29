@@ -375,6 +375,14 @@ jobs:
           path: node_modules/.cache/ccs-css-tests
           key: css-tests-${{ matrix.shard }}-${{ hashFiles('css/**/*.scss', 'bun.lock') }}
 
+      # svelte-bun's compiled components (tests/bun/preload.ts). Entries are
+      # keyed by source, options and side, so an older cache only misses.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/svelte-bun
+          key: svelte-bun-5-${{ matrix.shard }}-${{ hashFiles('src/**/*.svelte', 'tests/**/*.svelte', 'bun.lock') }}
+          restore-keys: svelte-bun-5-${{ matrix.shard }}-
+
       # static-checks fails on sveld diagnostics; this job only needs types.
       - name: Generate types
         run: bun run build:docs --no-strict
@@ -628,6 +636,14 @@ jobs:
         run: |
           cd ${{ matrix.harness.dir }}
           bun ci
+
+      # svelte-bun's compiled components (tests/bun/compat.ts), under the
+      # harness, whose Svelte compiles them.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ matrix.harness.dir }}/node_modules/.cache/svelte-bun
+          key: svelte-bun-${{ matrix.harness.dir }}-${{ matrix.shard }}-${{ hashFiles('src/**/*.svelte', 'tests/**/*.svelte', format('{0}/bun.lock', matrix.harness.dir)) }}
+          restore-keys: svelte-bun-${{ matrix.harness.dir }}-${{ matrix.shard }}-
 
       # static-checks fails on sveld diagnostics; this job only needs types.
       - name: Generate types
