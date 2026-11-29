@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // Headless Chromium hides scrollbars. Without that flag, a styled
 // `::-webkit-scrollbar` takes room from the page as a classic one does,

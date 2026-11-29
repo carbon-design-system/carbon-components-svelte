@@ -83,64 +83,92 @@ const labelOf = (page: Page, text: string) =>
 const focusedId = (page: Page) =>
   page.evaluate(() => document.activeElement?.id ?? "");
 
-for (const mode of ["auto", "manual"] as const) {
-  test.describe(`ErrorSummary, ${mode} errors`, () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto("/error-summary.html");
-      await page.setViewportSize({ width: 1280, height: 720 });
-      if (mode === "auto") await page.getByTestId("submit").click();
-      else
-        await page.getByRole("button", { name: "Submit with a list" }).click();
-      await expect(page.locator(".bx--error-summary")).toBeFocused();
-    });
+/** Fill the summary the way `mode` does, and wait for it to take focus. */
+async function submit(page: Page, mode: "auto" | "manual") {
+  await page.goto("/error-summary.html");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  if (mode === "auto") await page.getByTestId("submit").click();
+  else await page.getByRole("button", { name: "Submit with a list" }).click();
+  await expect(page.locator(".bx--error-summary")).toBeFocused();
+}
 
-    test("lists one link per field, in order", async ({ page }) => {
-      await expect(page.locator(".bx--error-summary__link")).toHaveCount(
-        FIELDS.length,
-      );
-      await expect(
-        page.getByRole("heading", { name: `Fix ${FIELDS.length} errors` }),
-      ).toBeVisible();
-    });
+/** Follow a field's link, and check where focus and its label land. */
+async function followLink(page: Page, field: (typeof FIELDS)[number]) {
+  const label = field.type;
+  await summaryLink(page, `Enter ${field.id.slice("field-".length)}`).click();
 
+  if (field.within) {
+    const inside = await page.evaluate(
+      (selector) =>
+        !!document.querySelector(selector)?.contains(document.activeElement) &&
+        document.activeElement instanceof HTMLInputElement,
+      field.within,
+    );
+    expect.soft(inside, `${label}: focus inside the group`).toBe(true);
+  } else {
+    expect
+      .soft([field.id, field.alsoId], `${label}: focused id`)
+      .toContain(await focusedId(page));
+  }
+
+  if (!field.hidden)
+    await expect.soft(page.locator(":focus"), label).toBeInViewport();
+  if (!field.label) return;
+  const labelElement = labelOf(page, field.label);
+  await expect.soft(labelElement, label).toBeInViewport({ ratio: 0.9 });
+  // The label sits at the top, below the 48px header `scrollMargin` clears.
+  const top = await labelElement.evaluate(
+    (el) => el.getBoundingClientRect().top,
+  );
+  expect.soft(top, `${label}: label top`).toBeGreaterThanOrEqual(47);
+  expect.soft(top, `${label}: label top`).toBeLessThan(200);
+}
+
+// The two modes differ only in how the summary is filled; what a link does
+// after that is the same, so the field matrix runs in one of them.
+test.describe("ErrorSummary, auto errors", () => {
+  test("lists one link per field, in order", async ({ page }) => {
+    await submit(page, "auto");
+    await expect(page.locator(".bx--error-summary__link")).toHaveCount(
+      FIELDS.length,
+    );
+    await expect(
+      page.getByRole("heading", { name: `Fix ${FIELDS.length} errors` }),
+    ).toBeVisible();
+  });
+
+  test("each link focuses its control and shows its label", async ({
+    page,
+  }) => {
     for (const field of FIELDS) {
-      test(`${field.type}: the link focuses the control and shows its label`, async ({
-        page,
-      }) => {
-        await summaryLink(
-          page,
-          `Enter ${field.id.slice("field-".length)}`,
-        ).click();
-
-        if (field.within) {
-          const inside = await page.evaluate(
-            (selector) =>
-              !!document
-                .querySelector(selector)
-                ?.contains(document.activeElement) &&
-              document.activeElement instanceof HTMLInputElement,
-            field.within,
-          );
-          expect(inside).toBe(true);
-        } else {
-          expect([field.id, field.alsoId]).toContain(await focusedId(page));
-        }
-
-        if (!field.hidden)
-          await expect(page.locator(":focus")).toBeInViewport();
-        if (!field.label) return;
-        const label = labelOf(page, field.label);
-        await expect(label).toBeInViewport({ ratio: 0.9 });
-        // The label sits at the top, below the 48px header `scrollMargin` clears.
-        const top = await label.evaluate(
-          (el) => el.getBoundingClientRect().top,
-        );
-        expect(top).toBeGreaterThanOrEqual(47);
-        expect(top).toBeLessThan(200);
-      });
+      // A fresh form per field, as a reader who follows one link.
+      // biome-ignore lint/performance/noAwaitInLoops: one field at a time
+      await submit(page, "auto");
+      await followLink(page, field);
     }
   });
-}
+});
+
+test.describe("ErrorSummary, manual errors", () => {
+  test("lists one link per field, and a link focuses its control", async ({
+    page,
+  }) => {
+    await submit(page, "manual");
+    await expect(page.locator(".bx--error-summary__link")).toHaveCount(
+      FIELDS.length,
+    );
+    await expect(
+      page.getByRole("heading", { name: `Fix ${FIELDS.length} errors` }),
+    ).toBeVisible();
+    for (const type of ["TextInput", "RadioButtonGroup"]) {
+      const field = FIELDS.find((entry) => entry.type === type);
+      if (!field) throw new Error(`no ${type} field`);
+      // biome-ignore lint/performance/noAwaitInLoops: one field at a time
+      await submit(page, "manual");
+      await followLink(page, field);
+    }
+  });
+});
 
 test.describe("ErrorSummary keyboard", () => {
   test.beforeEach(async ({ page }) => {

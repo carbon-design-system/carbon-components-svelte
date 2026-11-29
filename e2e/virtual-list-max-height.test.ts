@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // Browsers lay out only so tall an element: Firefox about 17.9 million
 // pixels, and it drops a taller one outright, so the list cannot scroll.

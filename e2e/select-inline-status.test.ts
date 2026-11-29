@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // An inline select's status icon sits between the value and the chevron,
 // and the label lines up with the field, not with the field and message.

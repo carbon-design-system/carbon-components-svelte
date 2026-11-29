@@ -1,4 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 // A tooltip near the window's edge slides back inside it, its caret still
 // pointing at the icon, and one at the bottom of the window opens above.
@@ -82,6 +84,8 @@ for (const [name, side] of [
     );
   });
 }
+
+test.afterEach(({ page }) => untrackTimers(page));
 
 test("a side tooltip with no room on either side opens below", async ({
   page,
@@ -191,10 +195,11 @@ test("a clipped tooltip opened by hover stays open over its content", async ({
   // The pointer crosses onto the tooltip: it stays open (WCAG 1.4.13).
   const box = await portalled.boundingBox();
   if (!box) throw new Error("no tooltip box");
+  await trackTimers(page);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
     steps: 5,
   });
-  await page.waitForTimeout(400);
+  await settled(page);
   await expect(portalled).toBeVisible();
 
   // Escape closes a hover-opened tooltip wherever focus is.
