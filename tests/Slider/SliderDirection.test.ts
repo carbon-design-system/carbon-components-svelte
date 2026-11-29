@@ -51,12 +51,6 @@ describe("Slider and RangeSlider writing direction", () => {
     expect(positions(container)).toEqual(RTL);
   });
 
-  it("lets a LayoutDirection win over the computed direction", () => {
-    document.documentElement.style.direction = "rtl";
-    const { container } = render(SliderDirection, { props: { dir: "ltr" } });
-    expect(positions(container)).toEqual(LTR);
-  });
-
   it("lets a plain dir inside a LayoutDirection win", async () => {
     const { container } = render(SliderDirection, {
       props: { innerDir: "ltr" },

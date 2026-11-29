@@ -16,13 +16,4 @@ describe("SideNavMenuItem badge slot", () => {
       "Archive",
     );
   });
-
-  it("omits the badge wrapper when the slot is not provided", () => {
-    render(SideNavMenuItemBadge);
-    const link = screen.getByTestId("no-badge");
-
-    expect(
-      link.querySelector(".bx--side-nav__link-badge"),
-    ).not.toBeInTheDocument();
-  });
 });

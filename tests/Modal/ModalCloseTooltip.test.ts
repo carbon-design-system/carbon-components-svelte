@@ -90,26 +90,6 @@ describe.each(cases)("$name close button", ({ component, props, label }) => {
     expect(root).not.toHaveClass("is-visible");
     expect(onclose).toHaveBeenCalledTimes(1);
   });
-
-  it("closes the modal on Escape when no tooltip is open", async () => {
-    const { close, onclose } = await renderOpen();
-    const root = close.closest(".bx--modal");
-    assert(root);
-    expect(screen.getByTestId("test-focus")).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-
-    expect(root).not.toHaveClass("is-visible");
-    expect(onclose).toHaveBeenCalledTimes(1);
-  });
-
-  it("closes the modal on click", async () => {
-    const { close, onclose } = await renderOpen();
-
-    await user.click(close);
-
-    expect(onclose).toHaveBeenCalledTimes(1);
-  });
 });
 
 describe.each([

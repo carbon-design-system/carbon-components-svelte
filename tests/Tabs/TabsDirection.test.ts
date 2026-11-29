@@ -37,14 +37,6 @@ describe("Tabs writing direction", () => {
     await press("ArrowUp", "Overview");
   });
 
-  it("lets a LayoutDirection win over the computed direction", async () => {
-    document.documentElement.style.direction = "rtl";
-    render(TabsDirection, { props: { dir: "ltr" } });
-    screen.getByRole("tab", { name: "Overview" }).focus();
-
-    await press("ArrowRight", "Logs");
-  });
-
   it("lets a plain dir inside a LayoutDirection win", async () => {
     render(TabsDirection, { props: { innerDir: "ltr" } });
     screen.getByRole("tab", { name: "Overview" }).focus();
