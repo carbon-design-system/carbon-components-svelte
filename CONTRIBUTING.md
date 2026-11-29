@@ -1118,7 +1118,7 @@ it("marks the `selected` option", () => {
 
 A `*.ssr.test.ts` checks the HTML the server sends. A `*.hydrate.test.ts` checks what happens when the client takes that HTML over. Prefer `renderSSR` whenever the defect shows in the server HTML (a missing selection, a wrong attribute). Add a hydration test only when the problem appears during or after hydration: Svelte rebuilds server nodes, text typed before hydration is lost, the client's first render differs from the server's, or registration changes the page after mount (the first-paint jump in [Conventions](#conventions)).
 
-[`hydrateFixtures`](tests/utils/hydrate.ts) builds every fixture it is given twice with Vite (a server bundle and a Svelte dev-mode client bundle), renders each on the server with no DOM, then hydrates that HTML in jsdom and reports what changed. One call builds all its fixtures together, so call it once per file in `beforeAll` with a longer timeout. List every fixture in a `// @depends-on` comment:
+[`hydrateFixtures`](tests/utils/hydrate.ts) builds every fixture it is given twice with Vite (a server bundle and a Svelte dev-mode client bundle), renders each on the server with no DOM, then hydrates that HTML in jsdom and reports what changed. One call builds all its fixtures together, so call it once per file in `beforeAll` with a longer timeout. The build costs more than any one fixture, so add a fixture that needs no setup of its own to [`components.hydrate.test.ts`](tests/components.hydrate.test.ts) instead of a new file. List every fixture in a `// @depends-on` comment:
 
 ```ts
 // @vitest-environment node
