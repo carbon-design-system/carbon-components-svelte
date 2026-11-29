@@ -6,6 +6,10 @@ export default defineConfig({
   workers: process.env.CI ? 4 : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
+  // A test that passes only on a retry fails the push to master, which runs
+  // every test, so a flake shows up there instead of hiding for weeks. Pull
+  // requests keep the retries, so an unrelated flake can't block them.
+  failOnFlakyTests: process.env.GITHUB_EVENT_NAME === "push",
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
     baseURL: "http://localhost:4173",
