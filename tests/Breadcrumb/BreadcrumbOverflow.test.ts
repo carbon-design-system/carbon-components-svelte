@@ -5,7 +5,7 @@ import BreadcrumbOverflow from "./BreadcrumbOverflow.test.svelte";
 /** jsdom has no layout: give the list and each item a width. */
 function stubWidths(container: HTMLElement, list: number, item: number) {
   const ol = container.querySelector("ol");
-  expect.assert(ol instanceof HTMLElement);
+  assert(ol instanceof HTMLElement);
   Object.defineProperty(ol, "clientWidth", { configurable: true, value: list });
   for (const li of ol.children) {
     Object.defineProperty(li, "offsetWidth", {
