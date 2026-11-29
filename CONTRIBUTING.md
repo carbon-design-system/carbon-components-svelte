@@ -914,7 +914,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 | Symptom | Fix |
 | --- | --- |
 | CSS tests time out at exactly 30 s or 60 s | A killed run left a lock. With no test running, remove `node_modules/.cache/ccs-css-tests/*.lock` |
-| Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and Playwright reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN` |
+| Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and Playwright reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN`, or set `E2E_PORT` to a free port |
 | Svelte 3/4 tests run against Svelte 5 | Install each harness: `cd tests-svelte3 && bun install`, and the same in `tests-svelte4` |
 
 ## Testing
@@ -1144,7 +1144,7 @@ it("marks the `selected` option", () => {
 
 A `*.ssr.test.ts` checks the HTML the server sends. A `*.hydrate.test.ts` checks what happens when the client takes that HTML over. Prefer `renderSSR` whenever the defect shows in the server HTML (a missing selection, a wrong attribute). Add a hydration test only when the problem appears during or after hydration: Svelte rebuilds server nodes, text typed before hydration is lost, the client's first render differs from the server's, or registration changes the page after mount (the first-paint jump in [Conventions](#conventions)).
 
-[`hydrateFixtures`](tests/utils/hydrate.ts) builds every fixture it is given twice with Vite (a server bundle and a Svelte dev-mode client bundle), renders each on the server with no DOM, then hydrates that HTML in jsdom and reports what changed. One call builds all its fixtures together, so call it once per file in `beforeAll` with a longer timeout. The build costs more than any one fixture, so add a fixture that needs no setup of its own to [`components.hydrate.test.ts`](tests/components.hydrate.test.ts) instead of a new file. List every fixture in a `// @depends-on` comment:
+[`hydrateFixtures`](tests/utils/hydrate.ts) builds every fixture it is given twice with `Bun.build` and svelte-bun (a server bundle and a client bundle, both in Svelte's dev mode), renders each on the server with no DOM, then hydrates that HTML in jsdom and reports what changed. One call builds all its fixtures together, so call it once per file in `beforeAll` with a longer timeout. The build costs more than any one fixture, so add a fixture that needs no setup of its own to [`components.hydrate.test.ts`](tests/components.hydrate.test.ts) instead of a new file. List every fixture in a `// @depends-on` comment:
 
 ```ts
 // @vitest-environment node
@@ -1217,7 +1217,7 @@ A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`
 
 ### E2E testing with Playwright
 
-E2E tests run in a real browser against HTML fixtures served by Vite. The Playwright config is in `playwright.config.ts`; the Vite config for fixtures is in `e2e/vite.config.ts`.
+E2E tests run in a real browser against HTML fixtures that Bun bundles and serves. The Playwright config is in `playwright.config.ts`; the fixtures build in [`e2e/build.ts`](e2e/build.ts), with the plugins in [`e2e/bun-plugins.ts`](e2e/bun-plugins.ts).
 
 Run the full suite:
 
@@ -1237,22 +1237,27 @@ bunx playwright test --grep "Breakpoint"
 
 #### How fixtures are served (local vs CI)
 
-The fixtures are a Vite multi-page app, one `.html` entry per fixture. How they are served depends on the environment, controlled by the `CI` env var in `playwright.config.ts`:
+Each fixture is an `.html` page in `e2e/fixtures/`. How they are served depends on the environment, controlled by the `CI` env var in `playwright.config.ts`:
 
-- **Locally**: Playwright starts the Vite **dev server**. It transforms modules on demand, so there is no build step and edits show up immediately.
-- **In CI**: Playwright runs `vite build` once and serves the static output with `vite preview`. Bundled assets load faster and with less run-to-run variance than the dev server, which transforms unbundled modules on demand through a single process that competes with the browser workers for CPU.
+- **Locally**: Playwright starts Bun's **dev server**, [`e2e/dev.ts`](e2e/dev.ts). It bundles a page when it's first asked for and again after an edit, with Svelte's development checks, so there is no build step. The first visit to the host page bundles every fixture it can mount, which takes a few seconds.
+- **In CI**: Playwright builds every page once with [`e2e/build.ts`](e2e/build.ts) and serves the output with [`e2e/serve.ts`](e2e/serve.ts). Bundled assets load faster and with less run-to-run variance than the dev server, which bundles each page on its first request in the process the browser workers compete with for CPU.
 
-Neither path needs a manual build. To reproduce the CI build locally, for example to debug a build-only failure, build the fixtures once:
+Both use port 4173; set `E2E_PORT` to use another, for example when another checkout's server holds it. Neither path needs a manual build. To reproduce the CI build locally, for example to debug a build-only failure, build the fixtures once:
 
 ```sh
-bunx vite build --config e2e/vite.config.ts
+bun e2e/build.ts
 ```
 
-The output lands in `e2e/fixtures/dist/` (gitignored). Serve it with `bunx vite preview --config e2e/vite.config.ts`, or run the whole CI path in one command:
+The output lands in `e2e/fixtures/dist/` (gitignored). Serve it with `bun e2e/serve.ts --port 4173`, which reads the build once at startup, or run the whole CI path in one command:
 
 ```sh
 CI=true bunx playwright test --project=chromium
 ```
+
+| Do | Why |
+| --- | --- |
+| Import a stylesheet from a fixture as usual | [`e2e/bun-plugins.ts`](e2e/bun-plugins.ts) adds it to the page as a `<style>`, untouched. Bun's CSS bundler lowers `inset-inline-*` to `:lang()` selectors that a `dir="rtl"` page doesn't match, and on the host page it would apply every fixture's sheet at once |
+| Render a fixture on the server with [`renderOnServer`](e2e/helpers/ssr.ts) | Playwright runs the tests in Node, so it renders through [`e2e/render.ts`](e2e/render.ts) in Bun |
 
 To add a new E2E test, copy the Breakpoint example. Create these files:
 
@@ -1462,7 +1467,7 @@ When the claim is "this expensive call should not happen", count the call instea
 
 #### Measuring in a browser
 
-jsdom has no layout, paint, or observer timing, so neither bench tier nor `test:perf` can show a forced layout or an interaction delay. For those claims, build a production bundle of a small page that imports the components from `src/`, serve it with `vite preview`, and drive it with Playwright in Chromium.
+jsdom has no layout, paint, or observer timing, so neither bench tier nor `test:perf` can show a forced layout or an interaction delay. For those claims, build a production bundle of a small page that imports the components from `src/` with `Bun.build`, serve it with `bun e2e/serve.ts --dir <outdir>`, and drive it with Playwright in Chromium.
 
 | Do | Why |
 | --- | --- |
