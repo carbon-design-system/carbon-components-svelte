@@ -10,30 +10,35 @@ export default {
   suites: {
     unit: {
       tests: "tests/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
-      run: "bunx vitest run {files}",
+      run: "bun scripts/test-unit.ts {files}",
       root: "tests",
       // Read only by `test:types` (svelte-typecheck), which runs whenever the
-      // unit job does. `tests/tsconfig.json` isn't one: Vite reads it to
-      // transform the tests.
+      // unit job does. `tests/tsconfig.json` isn't one: Bun and Vite read it
+      // to transform the tests.
       nonInputs: [
         "**/*.test-d.ts",
         "**/tsconfig.compat-check.json",
         // Components only `test:types` renders, to check their types.
         "tests/DataTable/DataTable{DeepNesting,ExplicitGenerics,Skeleton}.test.svelte",
       ],
-      // The Svelte 3/4 harnesses run the same unit tests. Vite reads
-      // tests/tsconfig.json to transform the tests, and vite.config.ts takes
-      // its test options from tests/utils.ts.
+      // The runner splits the files between its runs, and runs the few
+      // `bun test` can't on Vitest, with vite.config.ts. The Svelte 3/4
+      // harnesses run the same unit tests on Vitest. Both take their test
+      // options from tests/utils.ts. Bun and Vite read tests/tsconfig.json to
+      // transform the tests.
       wiring: [
+        "scripts/test-unit.ts",
+        "scripts/lib/test-unit.ts",
         "tests-svelte{3,4}/**",
         "tests/tsconfig.json",
         "tests/utils.ts",
         "vite.config.ts",
       ],
-      // Vitest loads it before every test (`setupFiles`), so every test
-      // depends on it and on what it imports.
-      setup: "tests/setup-tests.ts",
-      // Vitest runs the code; `test:types` checks the types on its own.
+      // `bun test` preloads them before every test, so every test depends on
+      // them and on what they import: tests/bun/ compiles the components.
+      // `test:async` adds tests/setup-async.ts.
+      setup: ["tests/bun/*.ts", "tests/setup-tests.ts", "tests/setup-async.ts"],
+      // `bun test` runs the code; `test:types` checks the types on its own.
       types: false,
     },
     e2e: {
