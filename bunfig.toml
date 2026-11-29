@@ -5,7 +5,7 @@
 # its components for its own environment (tests/bun/preload.ts).
 [test]
 root = "tests"
-environment = "jsdom"
+environment = "happy-dom"
 preload = ["./tests/bun/preload.ts", "./tests/setup-tests.ts"]
 
 [lint]
