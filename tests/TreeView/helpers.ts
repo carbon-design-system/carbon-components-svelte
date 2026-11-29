@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/svelte";
+import { absorbUnhandledRejection } from "../utils/absorb-unhandled-rejection";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { treeItemById } from "../utils/tree-item-by-id";
 
@@ -14,32 +15,24 @@ export const getAllExpandedItems = () =>
   screen.getAllByRole("treeitem", { expanded: true });
 
 /**
- * Runs `fn`, then asserts exactly one unhandled rejection with `message`
- * surfaced. Swaps out vitest's `unhandledRejection` listeners meanwhile so
- * the collector doesn't fail the run on the deliberate consumer throw.
+ * Runs `fn`, then asserts that exactly one throw with `message` escaped a
+ * deferred dispatch, absorbed (tests/utils/absorb-unhandled-rejection.ts) so
+ * it doesn't fail the test.
  */
 export async function expectOneUnhandledRejection(
   message: string,
   fn: () => Promise<void>,
 ) {
-  const priorListeners = process.listeners("unhandledRejection");
-  process.removeAllListeners("unhandledRejection");
-
-  const rejections: unknown[] = [];
-  const capture = (reason: unknown) => rejections.push(reason);
-  process.on("unhandledRejection", capture);
+  const trap = absorbUnhandledRejection(
+    (reason) => reason instanceof Error && reason.message === message,
+  );
 
   try {
     await fn();
-    // Let Node emit the rejection from the deferred microtask.
+    // Let the deferred dispatch run.
     await flushMacrotask();
-    expect(rejections).toHaveLength(1);
-    assert(rejections[0] instanceof Error);
-    expect(rejections[0].message).toBe(message);
+    expect(trap.caught).toHaveLength(1);
   } finally {
-    process.removeListener("unhandledRejection", capture);
-    for (const listener of priorListeners) {
-      process.on("unhandledRejection", listener);
-    }
+    trap.dispose();
   }
 }
