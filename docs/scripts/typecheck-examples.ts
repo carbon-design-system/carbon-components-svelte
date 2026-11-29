@@ -1,18 +1,12 @@
 // Needs the library's .d.ts files: run `bun run build:docs` at the root.
-import fs from "node:fs";
+//
+// Checks each page as the component the site's preprocessors make of it,
+// and the framed examples, against tsconfig.examples.json: the package's
+// exports, in plain JS as a reader copies them.
 import path from "node:path";
-import { compilerDiagnostics, typecheck } from "svelte-typecheck";
-import { PAGE_EXTENSION } from "./constants";
-import { parseMarkdown } from "./markdown.ts";
-import { visit } from "./visit";
+import { typecheck } from "svelte-typecheck";
 
 const DOCS = path.resolve(import.meta.dirname, "..");
-const PAGES = path.join(DOCS, "src/pages");
-const ROOT = path.resolve(DOCS, "..");
-const OUT = path.join(DOCS, ".cache/typecheck-examples");
-
-const DOC_KBD_RE = /^\s*<DocKbd\b/;
-const RELATIVE_IMPORT_RE = /(from\s+|import\s+)(["'])(\.\.?\/[^"']+)\2/g;
 
 /**
  * The examples are plain JS, so TypeScript widens their literals and types
@@ -42,178 +36,35 @@ const KNOWN: Array<[file: string, message: RegExp]> = [
 ];
 const knownHits = new Set<number>();
 
-type HtmlNode = {
-  value: string;
-  lang?: string;
-  position?: { start: { line: number } };
-};
-
-/** Matches the remark plugin in scripts/svelte.ts. */
-function isLiveExample(node: HtmlNode) {
-  return (
-    node.lang !== "svelte" &&
-    !node.value.startsWith("<FileSource") &&
-    !node.value.startsWith("<script") &&
-    !DOC_KBD_RE.test(node.value)
-  );
-}
-
-/** Line in the generated file → line in the page. */
-const lineMaps = new Map<string, number[]>();
-
-function writePage(page: string) {
-  const source = fs.readFileSync(page, "utf8");
-  const scripts: string[] = [];
-  const examples: HtmlNode[] = [];
-  visit(parseMarkdown(source), "html", (node: HtmlNode) => {
-    if (node.value.startsWith("<script")) scripts.push(node.value);
-    else if (isLiveExample(node)) examples.push(node);
-  });
-  if (examples.length === 0) return;
-
-  const script = scripts
-    .join("\n")
-    .replace(RELATIVE_IMPORT_RE, (_, keyword, quote, specifier) => {
-      const resolved = path.resolve(path.dirname(page), specifier);
-      return `${keyword}${quote}${path.relative(OUT, resolved)}${quote}`;
-    });
-  const lines = script.split("\n");
-  const map: number[] = lines.map(() => 0);
-  const hasDocKbd = examples.some((e) => e.value.includes("<DocKbd"));
-  if (hasDocKbd && !script.includes("import DocKbd")) {
-    const docKbd = path.relative(
-      OUT,
-      path.join(DOCS, "src/components/DocKbd.svelte"),
-    );
-    lines.unshift(`<script>import DocKbd from "${docKbd}";</script>`);
-    map.unshift(0);
-  }
-  for (const example of examples) {
-    const start = example.position?.start.line ?? 0;
-    for (const [i, line] of example.value.split("\n").entries()) {
-      lines.push(line);
-      map.push(start + i);
-    }
-  }
-  const name = `${path.basename(page, PAGE_EXTENSION)}.svelte`;
-  fs.writeFileSync(path.join(OUT, name), lines.join("\n"));
-  lineMaps.set(name, map);
-}
-
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-
-const pages = Array.from(
-  new Bun.Glob(`**/*${PAGE_EXTENSION}`).scanSync({
-    cwd: PAGES,
-    absolute: true,
-  }),
-);
-for (const page of pages) writePage(page);
-
-const framedFiles = Array.from(
-  new Bun.Glob("**/*.svelte").scanSync(path.join(PAGES, "framed")),
-);
-
-const relative = (p: string) => path.relative(OUT, path.join(DOCS, p));
-fs.writeFileSync(
-  path.join(OUT, "tsconfig.json"),
-  JSON.stringify(
-    {
-      compilerOptions: {
-        target: "ESNext",
-        module: "ESNext",
-        moduleResolution: "bundler",
-        strict: false,
-        allowJs: true,
-        checkJs: true,
-        noEmit: true,
-        skipLibCheck: true,
-        verbatimModuleSyntax: true,
-        types: [],
-        paths: {
-          // The subpaths in package.json `exports`, so an example can't
-          // import a deep path that an app can't resolve.
-          "carbon-components-svelte": [relative("../src")],
-          "carbon-components-svelte/flags": [relative("../src/flags")],
-          "carbon-components-svelte/flags/all": [relative("../src/flags/all")],
-          "carbon-components-svelte/motion": [relative("../src/motion")],
-          "carbon-components-svelte/syntax": [relative("../src/syntax")],
-          "carbon-components-svelte/tokens": [relative("../src/tokens")],
-          "carbon-components-svelte/src/*": [relative("../src/*")],
-        },
-      },
-      include: ["*.svelte", relative("src/pages/framed/**/*.svelte")],
-    },
-    null,
-    2,
-  ),
-);
-
-const { diagnostics } = await typecheck({
-  cwd: ROOT,
+const result = await typecheck({
+  cwd: path.dirname(DOCS),
   workspace: "docs",
-  tsconfig: path.relative(DOCS, path.join(OUT, "tsconfig.json")),
-  declarations: false,
-  outDir: "docs/.cache/typecheck",
-  components: [
-    ".cache/typecheck-examples/*.svelte",
-    "src/pages/framed/**/*.svelte",
-  ],
+  tsconfig: "tsconfig.examples.json",
+  config: "scripts/svelte.config.ts",
+  pages: true,
   checker: "bun",
-  diagnosticSources: ["js"],
 });
 
-const found: Array<
-  [file: string, row: number, column: number, message: string]
-> = diagnostics
-  .filter((d) => d.severity === "error")
-  .map((d) => [
-    path.relative(DOCS, d.file),
-    d.line,
-    d.column,
-    d.message.split("\n")[0],
-  ]);
-for (const file of [
-  ...[...lineMaps.keys()].map((name) => path.join(OUT, name)),
-  ...framedFiles.map((f) => path.join(PAGES, "framed", f)),
-])
-  for (const d of compilerDiagnostics(fs.readFileSync(file, "utf8"), file, {
-    cwd: ROOT,
-  }))
-    if (d.severity === "error")
-      found.push([
-        path.relative(DOCS, file),
-        d.line,
-        d.column,
-        d.message.split("\n")[0],
-      ]);
-
 let errors = 0;
-for (const [file, row, column, message] of found) {
+for (const d of result.diagnostics) {
+  if (d.severity !== "error") continue;
+  const message = d.message.split("\n")[0];
   if (IGNORED.some((re) => re.test(message))) continue;
-  const map = lineMaps.get(path.basename(file));
-  const source = map
-    ? `src/pages/components/${path.basename(file, ".svelte")}${PAGE_EXTENSION}`
-    : file;
-  const known = KNOWN.findIndex(([f, re]) => f === source && re.test(message));
+  const file = path.relative(DOCS, d.file);
+  const known = KNOWN.findIndex(([f, re]) => f === file && re.test(message));
   if (known !== -1) {
     knownHits.add(known);
     continue;
   }
   errors++;
-  const location = map
-    ? `${source}:${map[row - 1] || "?"}`
-    : `${source}:${row}:${column}`;
-  console.log(`${location}  ${message}`);
+  console.log(`${file}:${d.line}:${d.column}  ${message}`);
 }
 for (const [i, [file, re]] of KNOWN.entries()) {
   if (knownHits.has(i)) continue;
   errors++;
   console.log(`${file}  Fixed? Remove its KNOWN entry: ${re}`);
 }
-const framed = framedFiles.length;
 console.log(
-  `\nChecked ${lineMaps.size} pages of live examples and ${framed} framed examples: ${errors} errors.`,
+  `\nChecked ${result.pages} pages and ${result.components} framed examples: ${errors} errors.`,
 );
 process.exit(errors > 0 ? 1 : 0);

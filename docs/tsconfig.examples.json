@@ -1,0 +1,36 @@
+// typecheck-examples.ts: the pages and the framed examples, in plain JS as
+// a reader copies them, against the library's generated `.d.ts`.
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": false,
+    // A page's script isn't `lang="ts"`: without `allowJs`, svelte-typecheck
+    // skips it.
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "types": [],
+    // The subpaths in package.json `exports`, so an example can't import a
+    // deep path that an app can't resolve.
+    "paths": {
+      "carbon-components-svelte": ["../src"],
+      "carbon-components-svelte/flags": ["../src/flags"],
+      "carbon-components-svelte/flags/all": ["../src/flags/all"],
+      "carbon-components-svelte/motion": ["../src/motion"],
+      "carbon-components-svelte/syntax": ["../src/syntax"],
+      "carbon-components-svelte/tokens": ["../src/tokens"],
+      "carbon-components-svelte/src/*": ["../src/*"]
+    }
+  },
+  // env.d.ts types the `virtual:` modules the preprocessors import.
+  "include": [
+    "src/env.d.ts",
+    "src/pages/**/*.md",
+    "src/pages/framed/**/*.svelte"
+  ]
+}
