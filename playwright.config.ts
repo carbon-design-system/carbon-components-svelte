@@ -1,5 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The fixture server's port. Another checkout's server may already hold
+// 4173, and a local run would reuse it: `E2E_PORT` picks another.
+const port = Number(process.env.E2E_PORT ?? 4173);
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -12,7 +16,7 @@ export default defineConfig({
   failOnFlakyTests: process.env.GITHUB_EVENT_NAME === "push",
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
   use: {
-    baseURL: "http://localhost:4173",
+    baseURL: `http://localhost:${port}`,
   },
   // CI runs every test in Chromium and a few in WebKit (the test-e2e-webkit
   // job in checks.yml), each through `--project`.
@@ -27,14 +31,16 @@ export default defineConfig({
         { name: "webkit", use: { ...devices["Desktop Safari"] } },
       ],
   webServer: {
-    // In CI, serve a production build via `vite preview`: bundled static assets
-    // load far faster and with less variance than the dev server, which
-    // transforms modules on demand through a single process. Locally, keep the
-    // dev server for fast iteration (HMR, no build step).
+    // In CI, build the fixtures once (e2e/build.ts) and serve the output
+    // (e2e/serve.ts): bundled static assets load far faster and with less
+    // variance than a dev server, which bundles each page when first asked
+    // for, in the process the browser workers compete with for CPU.
+    // Locally, Bun's dev server (e2e/dev.ts) skips the build, rebundles a
+    // page after an edit, and keeps Svelte's development checks.
     command: process.env.CI
-      ? "bunx vite build --config e2e/vite.config.ts && bunx vite preview --config e2e/vite.config.ts --port 4173 --strictPort"
-      : "bunx vite --config e2e/vite.config.ts --port 4173",
-    port: 4173,
+      ? `bun e2e/build.ts && bun e2e/serve.ts --port ${port}`
+      : `bun --config=e2e/bunfig.toml e2e/dev.ts --port ${port}`,
+    port,
     reuseExistingServer: !process.env.CI,
   },
 });

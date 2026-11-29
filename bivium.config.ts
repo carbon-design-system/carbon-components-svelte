@@ -40,8 +40,16 @@ export default {
       root: "e2e",
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",
-      // Playwright's web server builds the fixtures with it.
-      wiring: ["e2e/vite.config.ts", "playwright.config.ts"],
+      // Playwright's web server builds and serves the fixtures with them in
+      // CI, and starts the dev server locally. A few tests still render on
+      // the server through e2e/vite.config.ts.
+      wiring: [
+        "playwright.config.ts",
+        "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
+        "e2e/bunfig.toml",
+        "scripts/lib/carbon-alias.ts",
+        "e2e/vite.config.ts",
+      ],
       // The perf harnesses and the dev server they start, which no e2e test
       // runs.
       nonInputs: [
@@ -117,6 +125,9 @@ export default {
     // runs when they or a component they render changes.
     "tests/utils/hydrate.ts",
     "tests/utils/hydrate-build.ts",
+    // The fixtures' stylesheet plugin reads the sheets the fixtures import,
+    // which those imports already reach.
+    "e2e/bun-plugins.ts",
   ],
   narrowers: [cssNarrower],
   // Globs that select nothing on purpose. A docs-only PR skips this workflow,
