@@ -123,6 +123,27 @@
   /** Specify the warning state text */
   export let warnText = "";
 
+  /**
+   * Set to `true` to mark a value that changed and isn't saved yet. The
+   * field shows a tint and a corner mark, and its description reads
+   * `changedText`. A disabled field isn't marked.
+   */
+  export let changed = false;
+
+  /**
+   * Specify the original value as display text, such as the original
+   * item's `text`, for the changed description and tooltip.
+   * @type {string | undefined}
+   */
+  export let originalText = undefined;
+
+  /**
+   * Override the text the changed description reads and its tooltip shows.
+   * @type {(originalText?: string) => string}
+   * @default `Changed. Original: ${originalText}`
+   */
+  export let changedText = defaultChangedText;
+
   /** Specify the helper text */
   export let helperText = "";
 
@@ -391,6 +412,7 @@
     scheduleHighlightScroll,
     unwindowedMenuState,
   } from "../ListBox/menu-window.js";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import VirtualWindow from "../VirtualList/VirtualWindow.svelte";
   import {
     FORM_CONTEXT_KEY,
@@ -406,6 +428,11 @@
   import { resolveCssLength, toCssLength } from "../utils/css-length.js";
   import { createLoadingIndicator } from "../utils/delayed-loading.js";
   import { dismiss } from "../utils/dismiss.js";
+  import {
+    defaultChangedText,
+    joinChangedDescribedBy,
+    resolveChanged,
+  } from "../utils/field-changed.js";
   import {
     buildFieldIds,
     joinDescribedBy,
@@ -635,10 +662,21 @@
     warnId,
     helperId,
   });
+  $: ({ showChanged, changedId } = resolveChanged({
+    changed,
+    disabled: effectiveDisabled,
+    id,
+  }));
   $: fieldDescribedById = joinDescribedBy(
     readonly ? readonlyId : null,
     hasSelectionDescription ? selectionId : null,
-    statusDescribedById,
+    joinChangedDescribedBy({
+      statusId: statusDescribedById,
+      showChanged,
+      changedId,
+      showInvalid,
+      showWarn,
+    }),
     ariaDescribedBy,
   );
   $: isFluid = !inline && (fluid || !!formContext?.isFluid);
@@ -995,6 +1033,7 @@
     inline && "bx--dropdown--inline",
     effectiveDisabled && "bx--dropdown--disabled",
     readonly && "bx--dropdown--readonly",
+    showChanged && "bx--field--changed",
   ]
     .filter(Boolean)
     .join(" ");
@@ -1594,5 +1633,18 @@
     <span id={selectionId} class:bx--visually-hidden={true}
       >{clearSelectionText}</span
     >
+  {/if}
+  {#if showChanged}
+    <span id={changedId} class:bx--visually-hidden={true}
+      >{changedText(originalText)}</span
+    >
+    <AnchoredTooltip
+      anchor={ref}
+      text={changedText(originalText)}
+      enabled={!open}
+      direction="top"
+      align="start"
+      passEscapeWhenFocused
+    />
   {/if}
 </div>

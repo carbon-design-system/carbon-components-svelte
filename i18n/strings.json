@@ -773,6 +773,13 @@
     },
     {
       "component": "Dropdown",
+      "prop": "changedText",
+      "type": "(originalText?: string) => string",
+      "default": "`Changed. Original: ${originalText}`",
+      "defaultKind": "described"
+    },
+    {
+      "component": "Dropdown",
       "prop": "clearSelectionText",
       "type": "string",
       "default": "To clear the selection, press Delete or Backspace",
@@ -812,6 +819,13 @@
       "type": "string",
       "default": "Loading...",
       "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
+      "prop": "originalText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
     },
     {
       "component": "Dropdown",
