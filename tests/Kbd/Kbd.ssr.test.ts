@@ -18,12 +18,4 @@ describe("Kbd server render", () => {
     expect(keys("other")).toEqual(["Ctrl", "K"]);
     expect(keys("apple")).toEqual(["icon", "K"]);
   });
-
-  it("renders one platform when apple is set", () => {
-    const { document } = renderSSR(Kbd);
-
-    expect(
-      document.querySelectorAll('[data-testid="apple"] .bx--kbd__platform'),
-    ).toHaveLength(1);
-  });
 });

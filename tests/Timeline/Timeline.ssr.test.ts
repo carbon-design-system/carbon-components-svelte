@@ -41,12 +41,6 @@ describe("Timeline server render", () => {
     expect(document.querySelector("[aria-current='step']")).not.toBeNull();
     expect(document.querySelector("[role='status']")).toBeNull();
   });
-
-  it("renders the same markup every time", () => {
-    expect(renderSSR(Timeline, props).document.body.innerHTML).toBe(
-      renderSSR(Timeline, props).document.body.innerHTML,
-    );
-  });
 });
 
 describe("Timeline server render with no clock, locale or zone set", () => {

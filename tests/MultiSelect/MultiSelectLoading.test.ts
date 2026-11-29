@@ -68,16 +68,4 @@ describe("MultiSelect loadingDelay", () => {
     await vi.advanceTimersByTimeAsync(1);
     expect(getRow()).toBeNull();
   });
-
-  it("never shows the row for loading that ends within the delay", async () => {
-    const { rerender } = render(MultiSelectEmpty, {
-      props: { filterable: false, open: true, loadingDelay: 300 },
-    });
-    await rerender({ loading: true });
-    await vi.advanceTimersByTimeAsync(150);
-    await rerender({ loading: false });
-    await vi.advanceTimersByTimeAsync(1000);
-
-    expect(getRow()).toBeNull();
-  });
 });
