@@ -234,12 +234,17 @@ describe("HoverCard", () => {
 
   describe("load", () => {
     it("shows a skeleton, then the data, and caches it", async () => {
-      const load = vi.fn(() => Promise.resolve({ name: "The Octocat" }));
+      // Resolved by the test once it has seen the skeleton: `bun test` runs
+      // the microtasks queued before `vi.advanceTimersByTime` during it, so
+      // a resolved promise would be read before the first assertion.
+      const data = Promise.withResolvers<{ name: string }>();
+      const load = vi.fn(() => data.promise);
       render(HoverCard, { props: { load } });
       await hover(trigger());
       await advance(500);
       expect(card()).toHaveAttribute("aria-busy", "true");
       expect(screen.queryByTestId("body")).toBeNull();
+      data.resolve({ name: "The Octocat" });
       await vi.waitFor(() =>
         expect(screen.getByTestId("body")).toHaveTextContent("The Octocat"),
       );
