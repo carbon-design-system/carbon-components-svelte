@@ -623,14 +623,18 @@ describe("getMeasuredScrollCorrection", () => {
 
   // 800 sits on the boundary of option 20 and 810 inside it; off-by-one
   // anchor mistakes split between the two.
-  it.each([[800], [810]])(
+  it.each([
+    [800, 400],
+    [810, 420],
+  ])(
     "anchors on the option at the top of the viewport, not the window (scrollTop %i)",
-    (scrollTop) => {
+    (scrollTop, expected) => {
       // scrollTop puts option 20 at the top of the viewport under the 40px
       // seed. Measured at 60px, the twenty options above it sit at 1200 instead
-      // of 800, so the anchor has to come down by 400 to stay where it was. An
-      // anchor taken from the rendered window would have been three options
-      // earlier and asked for 340.
+      // of 800, so the view has to come down by 400 to stay where it was. At
+      // 810 option 20 is partly scrolled past, so its own growth to the 60px
+      // average counts too. An anchor taken from the rendered window would
+      // have been three options earlier and asked for 340.
       expect(
         getMeasuredScrollCorrection({
           ...base,
@@ -638,7 +642,7 @@ describe("getMeasuredScrollCorrection", () => {
           previousHeights: [],
           heights: measureFirst(20, 60),
         }),
-      ).toBe(400);
+      ).toBe(expected);
     },
   );
 
@@ -656,6 +660,31 @@ describe("getMeasuredScrollCorrection", () => {
       }),
     ).toBe(40);
   });
+
+  // Option 20 runs from 800 to 840. At 810 the reader sees only its bottom,
+  // so its growth would push down everything below it unless the correction
+  // takes it in; at 800 its top is in view, and it grows below the reader as
+  // an option further down would.
+  it.each([
+    [810, 60],
+    [800, 0],
+  ])(
+    "takes in the growth of an option partly scrolled past (scrollTop %i)",
+    (scrollTop, expected) => {
+      const previousHeights = measureFirst(200, 40);
+      const heights = measureFirst(200, 40);
+      heights[20] = 100;
+
+      expect(
+        getMeasuredScrollCorrection({
+          ...base,
+          scrollTop,
+          previousHeights,
+          heights,
+        }),
+      ).toBe(expected);
+    },
+  );
 
   it("ignores a height change below the anchor", () => {
     const previousHeights = measureFirst(40, 50);
