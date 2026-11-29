@@ -363,9 +363,10 @@ jobs:
       # daylight-saving switch skips midnight, and where a whole day was
       # skipped (Pacific/Apia, December 2011). The zones run side by side,
       # one worker each: one after another, this step put 25-38 s on the
-      # longest job in the workflow.
+      # longest job in the workflow. Shard 1, whose tests finish about 20 s
+      # before shard 2's on a full run.
       - name: Test calendar date math across time zones
-        if: matrix.shard == 2
+        if: matrix.shard == 1
         env:
           TESTS: ${{ needs.changes.outputs.unit-tests }}
         run: |
