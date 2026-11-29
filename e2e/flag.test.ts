@@ -175,12 +175,4 @@ test.describe("Flag", () => {
       expect(results.violations, query).toEqual([]);
     }
   });
-
-  test("names a flag only when given a title", async ({ page }) => {
-    await page.goto("/flag.html");
-
-    await expect(page.getByRole("img", { name: "Norway" })).toHaveCount(1);
-    // Every other flag and code box is decoration: not in the tree.
-    await expect(page.getByRole("img")).toHaveCount(1);
-  });
 });

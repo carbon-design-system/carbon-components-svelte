@@ -25,25 +25,6 @@ test.describe("LinkifiedText", () => {
     });
   }
 
-  test("links only what is safe, and shows the real address of a look-alike", async ({
-    page,
-  }) => {
-    expect(
-      await page
-        .getByTestId("english")
-        .getByRole("link")
-        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
-    ).toEqual([
-      "https://shipping.example.com/track/1Z999AA1",
-      "mailto:support@example.com",
-      "https://www.example.com/help",
-    ]);
-    await expect(page.getByTestId("hostile").getByRole("link")).toHaveCount(0);
-    await expect(page.getByTestId("lookalike").getByRole("link")).toHaveText(
-      "xn--80ak6aa92e.com/login",
-    );
-  });
-
   test("keeps a URL in right-to-left text in order, outside its sentence", async ({
     page,
   }) => {

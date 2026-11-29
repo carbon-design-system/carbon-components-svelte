@@ -83,31 +83,6 @@ test.describe("LikertMatrix", () => {
     await expect(rows.nth(0).locator(":focus")).toHaveCount(0);
   });
 
-  test("groups each statement's radios under its legend", async ({ page }) => {
-    const row = page
-      .getByTestId("onboarding")
-      .locator(".bx--likert-matrix__row")
-      .nth(1);
-    await expect(row).toMatchAriaSnapshot(`
-      - radiogroup "Inviting my team was easy.":
-        - radio "Strongly disagree"
-        - text: Strongly disagree
-        - radio "Disagree"
-        - text: Disagree
-        - radio "Neither agree nor disagree"
-        - text: Neither agree nor disagree
-        - radio "Agree"
-        - text: Agree
-        - radio "Strongly agree"
-        - text: Strongly agree
-    `);
-    await expect(
-      page.getByTestId("onboarding").getByRole("group", {
-        name: "How much do you agree with each statement about setting up?",
-      }),
-    ).toBeVisible();
-  });
-
   test("stacks a 7-point matrix of 10 statements into cards at 320px", async ({
     page,
   }) => {

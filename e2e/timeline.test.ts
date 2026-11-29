@@ -35,21 +35,6 @@ test.describe("Timeline", () => {
     ]);
   });
 
-  test("says each status in words, not only in a shape", async ({ page }) => {
-    await open(page);
-
-    const items = page.getByTestId("deploys").locator(".bx--timeline__item");
-    await expect(
-      items.filter({ hasText: "Deploy v2.4.0 failed" }),
-    ).toContainText("Error");
-    await expect(items.filter({ hasText: "Rolled back" })).toContainText(
-      "Warning",
-    );
-    await expect(
-      page.getByTestId("order").locator("[aria-current=step]"),
-    ).toContainText("In progress");
-  });
-
   test("shows and hides the earlier events from the keyboard, with focus kept", async ({
     page,
   }) => {

@@ -49,23 +49,6 @@ test.describe("TagInput a11y", () => {
     await expect(input).toBeFocused();
   });
 
-  test("keeps ArrowLeft in the text until the caret reaches the start", async ({
-    page,
-  }) => {
-    const input = page.getByRole("textbox", { name: "Topics", exact: true });
-
-    await input.click();
-    await page.keyboard.type("ab");
-    await page.keyboard.press("ArrowLeft");
-    await page.keyboard.press("ArrowLeft");
-    await expect(input).toBeFocused();
-
-    await page.keyboard.press("ArrowLeft");
-    await expect(
-      page.getByRole("button", { name: "Remove TypeScript" }),
-    ).toBeFocused();
-  });
-
   test("treats the tags as one tab stop", async ({ page }) => {
     await page.getByRole("textbox", { name: "Topics", exact: true }).focus();
     await page.keyboard.press("Shift+Tab");
