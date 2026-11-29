@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 import { animationsFinished } from "./helpers/timers";
 
 test.describe("DatePicker", () => {

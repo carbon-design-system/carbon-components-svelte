@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // A word longer than its line (a compound word, a URL) breaks inside the
 // word instead of running past its component and column.
