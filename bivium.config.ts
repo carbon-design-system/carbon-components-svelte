@@ -13,8 +13,8 @@ export default {
       run: "bun run test {files}",
       root: "tests",
       // Read only by `test:types` (svelte-typecheck), which runs whenever the
-      // unit job does. `tests/tsconfig.json` isn't one: Bun and Vite read it
-      // to transform the tests.
+      // unit job does. `tests/tsconfig.json` isn't one: Bun reads it to
+      // transform the tests.
       nonInputs: [
         "**/*.test-d.ts",
         "**/tsconfig.compat-check.json",
@@ -94,7 +94,8 @@ export default {
     ".github/labeler.yml",
     ".github/workflows/{deploy-docs,docs-examples,perf,pr-labels,release}.yml",
   ],
-  // Vite aliases the package name to `src/`.
+  // The fixture and hydration builds alias the package name to `src/`
+  // (scripts/lib/carbon-alias.ts).
   alias: { "carbon-components-svelte": "src" },
   // Installed by a dependency, imported without being declared.
   external: [
