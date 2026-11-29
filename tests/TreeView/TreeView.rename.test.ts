@@ -9,13 +9,13 @@ function labelOf(id: string): HTMLElement {
   const el =
     row.querySelector(".bx--tree-node__label__text") ??
     row.querySelector(".bx--tree-node__label");
-  expect.assert(el instanceof HTMLElement);
+  assert(el instanceof HTMLElement);
   return el;
 }
 
 async function findRenameInput(): Promise<HTMLInputElement> {
   const input = await screen.findByRole("textbox");
-  expect.assert(input instanceof HTMLInputElement);
+  assert(input instanceof HTMLInputElement);
   return input;
 }
 
