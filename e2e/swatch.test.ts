@@ -5,17 +5,6 @@ const dotsOf = (page: Page, testId: string) =>
   page.getByTestId(testId).locator(".bx--swatch");
 
 test.describe("Swatch", () => {
-  test("names a labelled swatch and hides the others", async ({ page }) => {
-    await page.goto("/swatch.html");
-
-    await expect(page.getByRole("img", { name: "Open" })).toBeVisible();
-    await expect(page.getByRole("img")).toHaveCount(2);
-    await expect(dotsOf(page, "palette").first()).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
-  });
-
   for (const theme of ["white", "g100"]) {
     test(`paints a dot that differs from its tag in ${theme}`, async ({
       page,

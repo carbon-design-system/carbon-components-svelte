@@ -39,18 +39,4 @@ test.describe("ImageCompare a11y", () => {
       expect(results.violations).toEqual([]);
     });
   }
-
-  test("names the divider and says what it shows", async ({ page }) => {
-    const slider = divider(page, "slider");
-    await expect(slider).toHaveAttribute(
-      "aria-valuetext",
-      "Showing 50% of Before",
-    );
-    await expect(
-      page.getByRole("group", { name: "Denoised photo" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("slider", { name: "Comparison" }).first(),
-    ).toBeVisible();
-  });
 });

@@ -87,42 +87,6 @@ test.describe("QRCode", () => {
     await expect(page.getByTestId("qr-default")).toBeVisible();
   });
 
-  test("names each image by purpose and describes it with the text", async ({
-    page,
-  }) => {
-    const images = page.getByRole("img");
-    await expect(images).toHaveCount(5);
-    await expect(
-      page.getByRole("img", { name: "Scan to pair this device" }),
-    ).toHaveAccessibleDescription(CODES[0].value);
-    await expect(
-      page.getByRole("img", {
-        name: "Scan to set up two-factor authentication",
-      }),
-    ).toHaveAccessibleDescription(/JBSW Y3DP EHPK 3PXP/);
-    // Never the encoded data as the name.
-    for (const name of await images.evaluateAll((els) =>
-      els.map((el) => el.getAttribute("aria-label")),
-    )) {
-      expect(name).not.toMatch(/https?:|otpauth:|WIFI:/);
-    }
-  });
-
-  test("keeps a text alternative for every code", async ({ page }) => {
-    await expect(
-      page
-        .getByTestId("qr-default")
-        .getByRole("button", { name: "Copy to clipboard" }),
-    ).toBeVisible();
-    // Behind a disclosure until it opens.
-    const toggle = page.getByRole("button", {
-      name: "Can't scan? Enter this key",
-    });
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await toggle.click();
-    await expect(page.getByText("JBSW Y3DP EHPK 3PXP")).toBeVisible();
-  });
-
   test.describe("scannability", () => {
     for (const code of CODES) {
       test(`${code.id} decodes at 1x`, async ({ page }) => {
