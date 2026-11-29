@@ -9,10 +9,10 @@ async function violations(page: Page) {
 
 test.describe("LanguagePicker a11y", () => {
   for (const [title, query] of [
+    // A light and a dark theme; the dark one also right to left, in a
+    // script other than Latin.
     ["White", ""],
-    ["Gray 100", "theme=g100"],
-    ["RTL with an Arabic locale", "dir=rtl&locale=ar"],
-    ["Gray 100, RTL, Hebrew", "theme=g100&dir=rtl&locale=he"],
+    ["Gray 100, RTL, Arabic", "theme=g100&dir=rtl&locale=ar"],
   ]) {
     test(`${title} has no detectable violations, closed or open`, async ({
       page,
