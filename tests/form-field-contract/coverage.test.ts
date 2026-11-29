@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { cases, exempt } from "./cases";
 import type { Exemptions, FieldCase } from "./contract";
 

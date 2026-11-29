@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { KBD_GLYPHS } from "../../src/Kbd/kbd-glyphs.js";
 
 const icons = import.meta.glob<string>("../../src/icons/*.svelte", {

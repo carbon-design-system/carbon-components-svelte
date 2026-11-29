@@ -18,6 +18,7 @@ export default {
       nonInputs: [
         "**/*.test-d.ts",
         "**/tsconfig.compat-check.json",
+        "tests/env.d.ts",
         // Components only `test:types` renders, to check their types.
         "tests/DataTable/DataTable{DeepNesting,ExplicitGenerics,Skeleton}.test.svelte",
       ],

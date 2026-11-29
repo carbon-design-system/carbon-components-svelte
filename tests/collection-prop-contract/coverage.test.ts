@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import { cases, exempt, NO_REFERENCE_CHECK } from "./cases";
 import { key } from "./contract";
 

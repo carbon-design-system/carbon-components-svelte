@@ -1,5 +1,4 @@
 // @vitest-environment node
-/// <reference types="vite/client" />
 import { JSDOM } from "jsdom";
 import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";

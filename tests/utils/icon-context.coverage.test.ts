@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import types from "../../src/utils/icon-context.d.ts?raw";
 
 // An icon is swappable everywhere the library draws it or nowhere: every
