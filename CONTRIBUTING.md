@@ -1346,7 +1346,7 @@ CI runs the sweep when a change reaches a fixture page, which covers `src/`, `cs
 
 A few gotchas:
 
-CI runs every E2E test in Chromium, and a few files in WebKit too: focus return, Tab order and right to left, listed in the `changes` job's "Pick WebKit e2e tests" step. Run one there with `bunx playwright test --project=webkit <file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
+CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bunx playwright test --project=webkit --grep @webkit <file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
 
 Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; Playwright's WebKit element screenshots can stall waiting for fonts.
 
@@ -1595,10 +1595,10 @@ The `changes` job picks the tests once, from the same graph as `bun run test:cha
 | Job | Runs on a PR |
 | --- | --- |
 | `static-checks` | Always: `bun fmt --check`, `bun lint`, `lint:svelte`, `build:docs`, `test:src-types`, `test:src-svelte`, `test:package-exports`, `check:package`, `thumbnails catalog` and `bivium check` |
-| `test` (2 shards) | The selected unit tests, skipped when there are none and types didn't change. `test:types` runs on the first shard |
-| `test-svelte-compat` (2 shards each: Svelte 3 on PRs, Svelte 3 and 4 on master) | The same selection, in each harness |
-| `test-e2e` (Chromium, 1 shard for up to 20 files, else 2) | The selected E2E tests |
-| `test-e2e-webkit` (1 runner) | The selected E2E tests on the WebKit list |
+| `test` (1 shard for up to 80 files, else 2) | The selected unit tests, skipped when there are none and types didn't change. `test:types` runs on the first shard |
+| `test-svelte-compat` (shards as `test`: Svelte 3 on PRs, Svelte 3 and 4 on master) | The same selection, in each harness |
+| `test-e2e` (Chromium, 1 shard for up to 20 files, 2 up to 150, else 3) | The selected E2E tests. On a push to `master`, a test that passes only on a retry fails the run |
+| `test-e2e-webkit` (1 runner) | The tests tagged `@webkit` in the selected files on the WebKit list |
 | `css-size`, `css-cascade` | `css/` changes only. `css-size` fails past the [growth limit](#size-growth); `css-cascade` is informational |
 | `perf / bench-ab` (calls the Perf workflow) | `perf:` PRs and PRs labeled `performance`. Fails past a 4% [bench](#performance-benchmarks) geomean |
 
