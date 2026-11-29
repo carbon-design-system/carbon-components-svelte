@@ -5,6 +5,7 @@ import {
   filterBy,
   hoverBottomEdge,
   isFullyInView,
+  menuSettled,
   readMenuMetrics,
   readMenuScrollTop,
   readOptionBoxes,
@@ -28,7 +29,7 @@ async function scrollTo(page: Page, scrollTop: number) {
   await page.getByRole("listbox").evaluate((el, top) => {
     el.scrollTop = top;
   }, scrollTop);
-  await page.waitForTimeout(100);
+  await menuSettled(page);
 }
 
 /**
@@ -52,7 +53,7 @@ async function clickOptionInView(page: Page, nth = 0) {
   // `readOptionBoxes` orders by position, which for a windowed menu is DOM
   // order, so the index carries straight over.
   await page.getByRole("option").nth(inView[nth].index).click();
-  await page.waitForTimeout(100);
+  await menuSettled(page);
 }
 
 /** The menu's scroll position and the options on screen at it. */
@@ -107,7 +108,7 @@ for (const optimizeFastScroll of [false, true]) {
       const held = await readMenuScrollTop(page);
 
       await hoverBottomEdge(page);
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       // The pointer moves no highlight, so nothing asks to bring the clipped
       // option fully into view and scroll the list out from under the reader.
@@ -298,7 +299,7 @@ for (const optimizeFastScroll of [false, true]) {
       await expect(page.getByRole("listbox")).toBeHidden();
       await field(page).click();
       await expect(page.getByRole("listbox")).toBeVisible();
-      await page.waitForTimeout(150);
+      await menuSettled(page);
 
       const boxes = await readOptionBoxes(page);
       const selected = boxes?.options.find(

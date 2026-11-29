@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { layoutSettled } from "./helpers/timers";
 
 const COMPONENTS = ["Dropdown", "ComboBox", "MultiSelect"] as const;
 
@@ -61,7 +62,7 @@ for (const component of COMPONENTS) {
         if (!box) throw new Error("menu has no box");
 
         await page.mouse.move(box.x + 40, box.y + box.height - 2);
-        await page.waitForTimeout(150);
+        await layoutSettled(page.getByRole("listbox"));
 
         await expect(
           page.locator(".bx--list-box__menu-item--highlighted"),
@@ -79,10 +80,9 @@ for (const component of COMPONENTS) {
 
         for (let step = 0; step <= 7; step++) {
           await page.keyboard.press("ArrowDown");
-          await page.waitForTimeout(30);
+          await layoutSettled(page.getByRole("listbox"));
         }
         await expect(highlighted).toHaveText("Item 7");
-        await page.waitForTimeout(100);
 
         // Scrolled just far enough to show it, at the bottom edge.
         expect(await readMenuScrollTop(page)).toBe(20);
@@ -107,7 +107,7 @@ for (const component of COMPONENTS) {
             await page.keyboard.press("ArrowDown");
           }
           await expect(highlighted).toHaveText(`Item ${target}`);
-          await page.waitForTimeout(100);
+          await layoutSettled(page.getByRole("listbox"));
 
           expect(await isFullyInView(highlighted), `Item ${target}`).toBe(true);
         }

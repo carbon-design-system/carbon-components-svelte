@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 const card = (page: Page) => page.getByRole("dialog");
 
@@ -10,24 +11,45 @@ async function center(page: Page, testId: string) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, box };
 }
 
+/** Resolves to how long after the call the first card mounts. */
+function timeToOpen(page: Page) {
+  return page.evaluate(() => {
+    const start = performance.now();
+    return new Promise<number>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (!document.querySelector("[role=dialog]")) return;
+        observer.disconnect();
+        resolve(performance.now() - start);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+  });
+}
+
 async function hoverTrigger(page: Page, testId: string) {
   const { x, y } = await center(page, testId);
   await page.mouse.move(x, y);
 }
 
+// A delay that was going to open or close a card has run out once
+// `settled` resolves, so a test can tell a card stayed shut or open.
+test.afterEach(({ page }) => untrackTimers(page));
+
 test.describe("HoverCard", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/hover-card.html");
     await expect(page.getByTestId("user-trigger")).toBeVisible();
+    await trackTimers(page);
   });
 
   test.describe("pointer", () => {
     test("opens after the open delay below the trigger and closes on leave", async ({
       page,
     }) => {
+      const opened = timeToOpen(page);
       await hoverTrigger(page, "user-trigger");
-      await page.waitForTimeout(250);
-      await expect(card(page)).toHaveCount(0);
+      // The 500ms open delay; unit tests pin it to the millisecond.
+      expect(await opened).toBeGreaterThanOrEqual(400);
       await expect(card(page)).toBeVisible();
       const trigger = await page.getByTestId("user-trigger").boundingBox();
       const body = await card(page).boundingBox();
@@ -55,7 +77,7 @@ test.describe("HoverCard", () => {
       await page.mouse.move(body.x + body.width - 8, body.y + 20, {
         steps: 10,
       });
-      await page.waitForTimeout(600);
+      await settled(page);
       await expect(card(page)).toBeVisible();
     });
 
@@ -82,7 +104,7 @@ test.describe("HoverCard", () => {
         );
         await page.waitForTimeout(40);
       }
-      await page.waitForTimeout(600);
+      await settled(page);
       await expect(card(page)).toBeVisible();
 
       // The same card, the pointer heading away: it closes.
@@ -97,7 +119,7 @@ test.describe("HoverCard", () => {
       await hoverTrigger(page, "user-trigger");
       await expect(card(page)).toBeVisible();
       await page.getByTestId("follow").hover();
-      await page.waitForTimeout(700);
+      await settled(page);
       await expect(card(page)).toBeVisible();
       await page.getByTestId("follow").click();
       await expect(page.getByTestId("stats")).toHaveAttribute(
@@ -115,7 +137,7 @@ test.describe("HoverCard", () => {
         await page.mouse.move(box.x - 20, box.y + 6);
         await page.mouse.move(issue.x + 40, issue.y, { steps: 20 });
       }
-      await page.waitForTimeout(800);
+      await settled(page);
       await expect(card(page)).toHaveCount(0);
     });
 
@@ -135,7 +157,7 @@ test.describe("HoverCard", () => {
       await expect(card(page)).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(card(page)).toHaveCount(0);
-      await page.waitForTimeout(700);
+      await settled(page);
       await expect(card(page)).toHaveCount(0);
       // Leaving and coming back opens it again.
       await page.mouse.move(700, 500);
@@ -157,7 +179,7 @@ test.describe("HoverCard", () => {
       await expect(page.getByTestId("follow")).toBeFocused();
       await page.keyboard.press("Tab");
       await expect(page.getByTestId("message")).toBeFocused();
-      await page.waitForTimeout(700);
+      await settled(page);
       await expect(card(page)).toBeVisible();
       await page.keyboard.press("Shift+Tab");
       await page.keyboard.press("Shift+Tab");
@@ -181,7 +203,7 @@ test.describe("HoverCard", () => {
       await page.keyboard.press("Escape");
       await expect(card(page)).toHaveCount(0);
       await expect(page.getByTestId("user-trigger")).toBeFocused();
-      await page.waitForTimeout(500);
+      await settled(page);
       await expect(card(page)).toHaveCount(0);
     });
 
@@ -390,8 +412,9 @@ test.describe("HoverCard on touch", () => {
     });
     const page = await context.newPage();
     await page.goto("/hover-card.html");
+    await trackTimers(page);
     await page.getByTestId("user-trigger").tap();
-    await page.waitForTimeout(900);
+    await settled(page);
     await expect(card(page)).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe("#octocat");
     await context.close();
@@ -402,6 +425,7 @@ test.describe("HoverCard in a long list", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/hover-card-list.html");
     await expect(page.getByTestId("trigger-100")).toBeAttached();
+    await trackTimers(page);
   });
 
   test("a sweep down 100 triggers opens none, and one dwell opens one", async ({
@@ -427,7 +451,7 @@ test.describe("HoverCard in a long list", () => {
     await page.mouse.move(first.x + 4, last.y + 4, { steps: 60 });
     await page.mouse.move(first.x + 4, first.y + 4, { steps: 60 });
     await page.mouse.move(700, 500);
-    await page.waitForTimeout(500);
+    await settled(page);
     await expect(card(page)).toHaveCount(0);
     expect(
       await page.evaluate(

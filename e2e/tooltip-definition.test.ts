@@ -1,4 +1,7 @@
 import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+
+test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("TooltipDefinition", () => {
   test.beforeEach(async ({ page }) => {
@@ -42,11 +45,12 @@ test.describe("TooltipDefinition", () => {
 
     const box = await tooltip.boundingBox();
     if (!box) throw new Error("missing box");
+    await trackTimers(page);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
       steps: 10,
     });
-    // Longer than the 300 ms leave delay.
-    await page.waitForTimeout(500);
+    // The 300 ms leave delay, had it started, has run out.
+    await settled(page);
     expect(await clip()).toBe("auto");
 
     await page.mouse.move(600, 600);
@@ -167,10 +171,11 @@ test.describe("TooltipDefinition portaled inside Modal", () => {
     const tooltip = page.getByRole("tooltip");
     await expect(tooltip).toBeVisible();
 
+    await trackTimers(page);
     await tooltip.hover();
-    // Longer than the default 300ms leaveDelayMs, so a stale close timer
-    // would have fired and hidden the tooltip by now.
-    await page.waitForTimeout(500);
+    // A stale close timer, after the default 300ms leaveDelayMs, would have
+    // fired and hidden the tooltip by now.
+    await settled(page);
 
     await expect(tooltip).toBeVisible();
   });

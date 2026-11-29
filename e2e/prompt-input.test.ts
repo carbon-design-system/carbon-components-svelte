@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { layoutSettled } from "./helpers/timers";
 
 const field = (page: Page) => page.getByRole("textbox", { name: "Message" });
 const log = (page: Page) => page.getByTestId("log");
@@ -120,7 +121,7 @@ test.describe("PromptInput", () => {
     await expect.poll(height).toBeGreaterThan(one * 1.8);
     const four = await height();
     await field(page).fill(Array.from({ length: 24 }, (_, i) => i).join("\n"));
-    await page.waitForTimeout(200);
+    await layoutSettled(field(page));
     const capped = await height();
 
     expect(capped).toBeLessThan(four * 3);
