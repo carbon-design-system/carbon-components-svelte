@@ -1,19 +1,16 @@
 /// <reference types="bun" />
 // ostia `--preload` script for the component-tier (`bench/*.dom.bench.ts`)
 // suites — see CONTRIBUTING.md. Runs before each suite file loads, in the
-// same spawned subprocess, and does the two things vitest's jsdom
-// environment + @sveltejs/vite-plugin-svelte used to do for these benches:
+// same spawned subprocess, and:
 //
 //   1. Installs jsdom globals (document, window, HTMLElement, ...) so
 //      @testing-library/svelte can render into a real DOM.
-//   2. Registers a Bun.plugin() loader for `.svelte` imports, since Bun has
-//      no native understanding of Svelte SFCs. Handles `<script lang="ts">`
-//      (used by bench/fixtures/*.svelte) via Bun's own transpiler — there's
-//      no other preprocessing need in this codebase (no <style lang="...">,
-//      no <script lang="ts"> under src/, confirmed by grep before writing
-//      this).
+//   2. Compiles the `.svelte` files and rune modules the suites import,
+//      with svelte-bun, as the unit tests' preload does: for the client,
+//      without Svelte's development checks, which a consumer's production
+//      build drops too.
 import { JSDOM } from "jsdom";
-import { compile, compileModule, preprocess } from "svelte/compiler";
+import { svelte } from "svelte-bun";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost/",
@@ -181,50 +178,4 @@ if (
 
 Element.prototype.scrollIntoView = () => {};
 
-async function compileSvelteComponent(
-  source: string,
-  filename: string,
-): Promise<string> {
-  const preprocessed = await preprocess(
-    source,
-    {
-      script: ({ content, attributes }) => {
-        if (attributes.lang === "ts") {
-          const transpiler = new Bun.Transpiler({ loader: "ts" });
-          return { code: transpiler.transformSync(content) };
-        }
-      },
-    },
-    { filename },
-  );
-  const { js } = compile(preprocessed.code, { filename, generate: "client" });
-  return js.code;
-}
-
-const SVELTE_COMPONENT_FILTER = /\.svelte$/;
-const SVELTE_MODULE_FILTER = /\.svelte\.js$/;
-
-Bun.plugin({
-  name: "svelte-loader",
-  setup(build) {
-    build.onLoad({ filter: SVELTE_COMPONENT_FILTER }, async (args) => {
-      const source = await Bun.file(args.path).text();
-      const contents = await compileSvelteComponent(source, args.path);
-      return { contents, loader: "js" };
-    });
-
-    // Svelte 5 "module" files (e.g. @testing-library/svelte-core's
-    // props.svelte.js) contain runes but aren't components — the compiler
-    // has a separate entry point (compileModule) for these, and TS-in-JS
-    // isn't a concern here since nothing in the dependency graph ships a
-    // `.svelte.ts` file.
-    build.onLoad({ filter: SVELTE_MODULE_FILTER }, async (args) => {
-      const source = await Bun.file(args.path).text();
-      const { js } = compileModule(source, {
-        filename: args.path,
-        generate: "client",
-      });
-      return { contents: js.code, loader: "js" };
-    });
-  },
-});
+await Bun.plugin(svelte({ side: "client", production: true }));
