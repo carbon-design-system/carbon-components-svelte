@@ -1,9 +1,10 @@
 // @lists e2e/fixtures/*.html
 /**
- * Fixture discovery and the e2e vite dev server, for the Playwright perf
- * harnesses (e2e/selector-stats.ts, e2e/transition-perf.ts). Computed-style
- * snapshots and cascade usage run on crassus instead (`crassus capture`,
- * `crassus usage`), over a static build of the same fixtures.
+ * Fixture discovery and the e2e dev server (e2e/dev.ts), for the Playwright
+ * perf harnesses (e2e/selector-stats.ts, e2e/transition-perf.ts).
+ * Computed-style snapshots and cascade usage run on crassus instead
+ * (`crassus capture`, `crassus usage`), over a static build of the same
+ * fixtures.
  */
 import { type ChildProcess, spawn } from "node:child_process";
 import { readdir } from "node:fs/promises";
@@ -35,8 +36,8 @@ export async function waitForServer(url: string): Promise<void> {
 }
 
 /**
- * Spawns the e2e vite dev server (unless `url` points at one already
- * running) and waits for it to answer.
+ * Spawns the e2e dev server (unless `url` points at one already running)
+ * and waits for it to answer.
  */
 export async function startServer(
   port: number,
@@ -45,15 +46,8 @@ export async function startServer(
   const base = url ?? `http://localhost:${port}`;
   if (url) return { base };
   const server = spawn(
-    "bunx",
-    [
-      "vite",
-      "--config",
-      "e2e/vite.config.ts",
-      "--port",
-      String(port),
-      "--strictPort",
-    ],
+    "bun",
+    ["--config=e2e/bunfig.toml", "e2e/dev.ts", "--port", String(port)],
     { stdio: ["ignore", "ignore", "inherit"] },
   );
   await waitForServer(base);

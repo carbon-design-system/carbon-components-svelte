@@ -9,7 +9,7 @@ import { initAsyncCompiler } from "sass-embedded";
 const ENTRIES = ["all", "white"];
 
 // The e2e fixtures as a static multi-page build, for `crassus capture` and
-// `crassus usage`. Vite resolves `--outDir` from its root, e2e/fixtures.
+// `crassus usage`.
 const FIXTURES = ".crassus/fixtures";
 
 export default defineConfig({
@@ -51,7 +51,7 @@ export default defineConfig({
   browser: {
     fixtures: {
       dir: FIXTURES,
-      build: `bun run build:css && bunx vite build --config e2e/vite.config.ts --outDir ../../${FIXTURES} --emptyOutDir --minify false --logLevel warn`,
+      build: `bun run build:css && bun e2e/build.ts --outdir ${FIXTURES} --no-minify`,
     },
     themes: ["white", "g100"],
     themeAttribute: "theme",
