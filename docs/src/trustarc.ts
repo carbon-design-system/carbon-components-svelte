@@ -33,6 +33,60 @@ function isFromTrustArc(rule: CSSFontFaceRule) {
   return false;
 }
 
+/**
+ * TrustArc's close control is an `<img role="button">` that a keyboard
+ * can't reach. Give it a tab stop, and Enter and Space, as a button has.
+ */
+function makeCloseFocusable(root: Element) {
+  const close = root.querySelector<HTMLElement>("#truste-consent-close");
+  if (!close || close.tabIndex === 0) return;
+  close.tabIndex = 0;
+  close.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    close.click();
+  });
+}
+
+/**
+ * Collapses the banner's copy to a few lines behind "View more", as
+ * `Truncate` does, and marks which ends of the expanded copy have more to
+ * scroll to, for fades like `ScrollGradient`'s (`trustarc.css`). The
+ * stylesheet only collapses it on wider screens.
+ */
+function collapseBannerCopy(root: Element) {
+  const copy = root.querySelector<HTMLElement>(".truste-banner-description");
+  if (!copy || copy.dataset.collapsible) return;
+  copy.dataset.collapsible = "";
+  copy.id ||= "truste-banner-description";
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "bx--text-truncate__toggle tc-copy-toggle";
+  toggle.setAttribute("aria-controls", copy.id);
+
+  const markEnds = () => {
+    copy.toggleAttribute("data-more-above", copy.scrollTop > 1);
+    copy.toggleAttribute(
+      "data-more-below",
+      copy.scrollTop + copy.clientHeight < copy.scrollHeight - 1,
+    );
+  };
+  const setExpanded = (expanded: boolean) => {
+    copy.toggleAttribute("data-expanded", expanded);
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = expanded ? "View less" : "View more";
+    copy.scrollTop = 0;
+    markEnds();
+  };
+  toggle.addEventListener("click", () =>
+    setExpanded(!copy.hasAttribute("data-expanded")),
+  );
+  copy.addEventListener("scroll", markEnds, { passive: true });
+  copy.after(toggle);
+  setExpanded(false);
+}
+
 function onAdded(node: Node) {
   if (node instanceof HTMLStyleElement) {
     deleteTrustArcFonts(node);
@@ -40,6 +94,8 @@ function onAdded(node: Node) {
     for (const style of node.getElementsByTagName("style")) {
       deleteTrustArcFonts(style);
     }
+    makeCloseFocusable(node);
+    collapseBannerCopy(node);
   }
 }
 
