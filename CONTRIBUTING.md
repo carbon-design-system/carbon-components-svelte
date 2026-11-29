@@ -1165,7 +1165,7 @@ The default `bun run test` harness uses Svelte 5. Separate workspaces under `tes
 
 You only need these when fixing a failure reported from `bun run test:svelte3`, `bun run test:svelte4`, or their type-check scripts. Most changes do not require them.
 
-These workspaces run `../tests/**/*.test.ts` except `tests/Snippets/**`, `*.ssr.test.ts`, `*.hydrate.test.ts`, `tests/utils/ssr.test.ts`, and `tests/css/**` (compiled SCSS does not depend on the Svelte version). A test that imports a Svelte 5 only module (`svelte/server`, runes, snippets) must be excluded in both `vite.config.ts` files, and in [`tsconfig.compat-check.json`](tests/tsconfig.compat-check.json) together with every helper that reaches the module. One included file that imports `tests/utils/ssr.ts` loads Svelte 5's types into the Svelte 3 and 4 type checks and breaks unrelated icon props.
+These workspaces run `../tests/**/*.test.ts` except `tests/Snippets/**`, `*.ssr.test.ts`, `*.hydrate.test.ts`, `tests/utils/ssr.test.ts`, `tests/css/**` (compiled SCSS does not depend on the Svelte version), and the slow suites that never render a component, such as `tests/QRCode/qr-encode.test.ts`. Pull requests run the Svelte 3 harness only. The Svelte 4 harness runs on pushes to master, where a Svelte 4-only break fails the push. A test that imports a Svelte 5 only module (`svelte/server`, runes, snippets) must be excluded in both `vite.config.ts` files, and in [`tsconfig.compat-check.json`](tests/tsconfig.compat-check.json) together with every helper that reaches the module. One included file that imports `tests/utils/ssr.ts` loads Svelte 5's types into the Svelte 3 and 4 type checks and breaks unrelated icon props.
 
 Before running a compatibility script, install that workspace's dependencies. Without a local `node_modules`, the run may fall back to the Svelte 5 harness:
 
@@ -1596,7 +1596,7 @@ The `changes` job picks the tests once, from the same graph as `bun run test:cha
 | --- | --- |
 | `static-checks` | Always: `bun fmt --check`, `bun lint`, `lint:svelte`, `build:docs`, `test:src-types`, `test:src-svelte`, `test:package-exports`, `check:package`, `thumbnails catalog` and `bivium check` |
 | `test` (2 shards) | The selected unit tests, skipped when there are none and types didn't change. `test:types` runs on the first shard |
-| `test-svelte-compat` (Svelte 3 and 4, 2 shards each) | The same selection, in each harness |
+| `test-svelte-compat` (2 shards each: Svelte 3 on PRs, Svelte 3 and 4 on master) | The same selection, in each harness |
 | `test-e2e` (Chromium, 1 shard for up to 20 files, else 2) | The selected E2E tests |
 | `test-e2e-webkit` (1 runner) | The selected E2E tests on the WebKit list |
 | `css-size`, `css-cascade` | `css/` changes only. `css-size` fails past the [growth limit](#size-growth); `css-cascade` is informational |
