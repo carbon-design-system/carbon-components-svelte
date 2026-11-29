@@ -552,3 +552,16 @@ jobs:
             none) echo "No unit tests affected." ;;
             *) read -ra files <<< "$TESTS" && bunx --bun vitest run --shard="$SHARD" --passWithNoTests "${files[@]/#/../}" ;;
           esac
+
+  # perf.yml's bench comparison. Called from here so a PR that isn't a perf
+  # PR gets this skipped job, not a skipped Perf run of its own.
+  perf:
+    if: |
+      github.event_name == 'pull_request' && (
+        startsWith(github.event.pull_request.title, 'perf') ||
+        contains(github.event.pull_request.labels.*.name, 'performance'))
+    uses: ./.github/workflows/perf.yml
+    permissions:
+      contents: read
+      # perf.yml asks for it to find the previous nightly's commit.
+      actions: read
