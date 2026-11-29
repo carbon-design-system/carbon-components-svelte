@@ -5,6 +5,7 @@
  * loads it only once the page is idle.
  */
 
+import preferencesCss from "./trustarc-preferences.css" with { type: "text" };
 import bannerCss from "./trustarc.css" with { type: "text" };
 
 /**
@@ -87,6 +88,148 @@ function collapseBannerCopy(root: Element) {
   setExpanded(false);
 }
 
+let preferencesSheet: CSSStyleSheet | undefined;
+
+const READY_LATEST_MS = 2000;
+
+/** The parts TrustArc fills in last, each with its text. */
+const COMPLETE_TEXT = [
+  ".title h1",
+  "button.accordion",
+  ".declineAllButtonLower",
+  ".submitPreferencesButtonLower",
+  "#privacyPolicyAnchor",
+];
+
+function isComplete(shadow: ShadowRoot) {
+  // TrustArc shows its close button last.
+  const close = shadow.querySelector("#trustarc-internal-close-button");
+  return (
+    close !== null &&
+    getComputedStyle(close).visibility !== "hidden" &&
+    COMPLETE_TEXT.every((selector) =>
+      shadow.querySelector(selector)?.textContent?.trim(),
+    )
+  );
+}
+
+/**
+ * Adopts `trustarc-preferences.css` into the preference center's shadow
+ * root, which page styles can't reach. TrustArc may attach the root after
+ * it adds the element, so this waits a few frames for it.
+ */
+function themePreferences(root: Element) {
+  const frame = root.matches("[id^='pop-frame']")
+    ? root
+    : root.querySelector("[id^='pop-frame']");
+  if (!frame) return;
+  let frames = 0;
+  const adopt = () => {
+    const shadow = frame.shadowRoot;
+    if (!shadow) {
+      if (++frames < 60) requestAnimationFrame(adopt);
+      return;
+    }
+    if (!preferencesSheet) {
+      preferencesSheet = new CSSStyleSheet();
+      preferencesSheet.replaceSync(preferencesCss);
+    }
+    if (!shadow.adoptedStyleSheets.includes(preferencesSheet)) {
+      shadow.adoptedStyleSheets = [
+        ...shadow.adoptedStyleSheets,
+        preferencesSheet,
+      ];
+    }
+  };
+  adopt();
+
+  // Shown once every part has its text, so TrustArc's half-built steps
+  // don't flash, or after 2 s if it never completes.
+  const reveal = () => {
+    clearTimeout(latest);
+    complete.disconnect();
+    frame.setAttribute("data-ready", "");
+  };
+  const complete = new MutationObserver(() => {
+    if (frame.shadowRoot && isComplete(frame.shadowRoot)) reveal();
+  });
+  const latest = setTimeout(reveal, READY_LATEST_MS);
+  const watchCompletion = () => {
+    if (!frame.shadowRoot) return requestAnimationFrame(watchCompletion);
+    if (isComplete(frame.shadowRoot)) return reveal();
+    complete.observe(frame.shadowRoot, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+    });
+  };
+  watchCompletion();
+
+  // A click outside or Escape closes it, as on Carbon's modal: through
+  // its own close button, so TrustArc records it as dismissed. The overlay
+  // goes with the dialog, and its listener with it.
+  const close = () =>
+    frame.shadowRoot
+      ?.querySelector<HTMLElement>("#trustarc-internal-close-button")
+      ?.click();
+  document.querySelector(".truste_overlay")?.addEventListener("click", close);
+  const onKeydown = (event: KeyboardEvent) => {
+    if (!frame.isConnected) {
+      document.removeEventListener("keydown", onKeydown);
+    } else if (event.key === "Escape") {
+      close();
+    }
+  };
+  document.addEventListener("keydown", onKeydown);
+}
+
+/**
+ * TrustArc shows the IBM domains list while the URL targets it
+ * (`:target`), through its "here" link, and hides it through a link to
+ * `#`. The site's router takes that link as a page change, so the list
+ * never closed, and the browser would scroll to the top for it. These
+ * links set `data-open` instead (`trustarc.css`). Escape and a click
+ * outside close it too, as on Carbon's modal, and focus moves into it and
+ * back to the link that opened it.
+ */
+function wireDomainList() {
+  const list = document.getElementById("truste_domain_list");
+  const close = list?.querySelector<HTMLElement>(".close");
+  if (!list || !close) return;
+  let opener: HTMLElement | null = null;
+  const hide = () => {
+    if (!list.hasAttribute("data-open")) return;
+    list.removeAttribute("data-open");
+    opener?.focus();
+    opener = null;
+  };
+  if (!list.hasAttribute("data-wired")) {
+    list.setAttribute("data-wired", "");
+    close.addEventListener("click", (event) => {
+      event.preventDefault();
+      hide();
+    });
+    list
+      .querySelector("#trustarc-banner-overlay")
+      ?.addEventListener("click", hide);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "a[href='#truste_domain_list']:not([data-wired])",
+  )) {
+    link.setAttribute("data-wired", "");
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      opener = link;
+      list.setAttribute("data-open", "");
+      close.focus();
+    });
+  }
+}
+
 function onAdded(node: Node) {
   if (node instanceof HTMLStyleElement) {
     deleteTrustArcFonts(node);
@@ -96,6 +239,8 @@ function onAdded(node: Node) {
     }
     makeCloseFocusable(node);
     collapseBannerCopy(node);
+    themePreferences(node);
+    wireDomainList();
   }
 }
 
