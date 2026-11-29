@@ -36,7 +36,14 @@ describe('SessionStorage sync="tabs"', () => {
     otherTab.postMessage({ type: "set", key: "tabs-key", value: '{ "a": 1 }' });
 
     await vi.waitFor(() => expect(component.value).toEqual({ a: 1 }));
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    // A tab's messages arrive in order, so an echo would come before the
+    // answer to this hello.
+    otherTab.postMessage({ type: "hello", key: "tabs-key" });
+    await vi.waitFor(() =>
+      expect(received).toContainEqual(
+        expect.objectContaining({ type: "state" }),
+      ),
+    );
     expect(received).not.toContainEqual(
       expect.objectContaining({ type: "set" }),
     );

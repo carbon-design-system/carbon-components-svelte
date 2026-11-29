@@ -1,6 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import CopyFile from "carbon-icons-svelte/lib/CopyFile.svelte";
 import { tick } from "svelte";
+import {
+  advance,
+  setupUser,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import { user } from "../utils/user";
 import ContextMenu from "./ContextMenu.test.svelte";
 import ContextMenuGroup from "./ContextMenuGroup.test.svelte";
@@ -189,8 +194,8 @@ describe("ContextMenuOption keep open on selection", () => {
  */
 describe("ContextMenuOption hover transfer to a flush submenu", () => {
   const HOVER_DELAY = 150;
-  const wait = (ms: number) =>
-    new Promise((resolve) => setTimeout(resolve, ms));
+  const user = setupUser();
+  useTransitionClock();
 
   it("positions the submenu with zero horizontal gap from the parent option", async () => {
     render(ContextMenu, {
@@ -217,7 +222,7 @@ describe("ContextMenuOption hover transfer to a flush submenu", () => {
     });
 
     await user.hover(triggerText);
-    await wait(HOVER_DELAY);
+    await advance(HOVER_DELAY);
 
     const submenu = screen
       .getAllByRole("menu")
@@ -240,14 +245,14 @@ describe("ContextMenuOption hover transfer to a flush submenu", () => {
     assert(trigger);
 
     await user.hover(triggerText);
-    await wait(HOVER_DELAY);
+    await advance(HOVER_DELAY);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     // The submenu option is a DOM descendant of `trigger`, so moving the
     // pointer onto it does not fire `mouseleave` on `trigger` - the same
     // way it wouldn't in a real browser.
     await user.hover(screen.getByText("Submenu option 1"));
-    await wait(HOVER_DELAY);
+    await advance(HOVER_DELAY);
 
     expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
@@ -262,11 +267,11 @@ describe("ContextMenuOption hover transfer to a flush submenu", () => {
     assert(trigger);
 
     await user.hover(triggerText);
-    await wait(HOVER_DELAY);
+    await advance(HOVER_DELAY);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
 
     await user.hover(screen.getByText("Option 1"));
-    await wait(HOVER_DELAY);
+    await advance(HOVER_DELAY);
 
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });

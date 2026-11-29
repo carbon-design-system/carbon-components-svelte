@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
+import { advance, FRAME, useTransitionClock } from "../utils/transition-clock";
 import Masonry from "./Masonry.test.svelte";
 
 // jsdom has no layout. Each item reports the height in its `data-height`, and
@@ -28,6 +29,8 @@ function stubLayout(initial = "grid") {
   });
   return layout;
 }
+
+useTransitionClock();
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -90,7 +93,8 @@ describe("Masonry", () => {
     render(Masonry, { heights: [100, 50, 80, 30] });
 
     const node = screen.getByTestId("masonry");
-    await waitFor(() => expect(node).toHaveClass("bx--masonry--placed"));
+    await advance(FRAME * 2);
+    expect(node).toHaveClass("bx--masonry--placed");
     // Column 1 takes 100, column 2 takes 50 and then 80 (50 + 10 gap is
     // shorter than 100 + 10), and the 30 goes under the 80 in column 2.
     expect(place("item-0")).toEqual(["1", "0px"]);
@@ -103,19 +107,19 @@ describe("Masonry", () => {
   it("repacks when an item is added", async () => {
     stubLayout();
     const { rerender } = render(Masonry, { heights: [100, 50] });
-    await waitFor(() =>
-      expect(screen.getByTestId("masonry")).toHaveClass("bx--masonry--placed"),
-    );
+    await advance(FRAME * 2);
+    expect(screen.getByTestId("masonry")).toHaveClass("bx--masonry--placed");
 
     await rerender({ heights: [100, 50, 20] });
-    await waitFor(() => expect(place("item-2")).toEqual(["2", "60px"]));
+    await advance(FRAME * 2);
+    expect(place("item-2")).toEqual(["2", "60px"]);
   });
 
   it("leaves the packing to the browser when it has display: grid-lanes", async () => {
     stubLayout("grid-lanes");
     render(Masonry);
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await advance(FRAME * 3);
     expect(screen.getByTestId("masonry")).not.toHaveClass(
       "bx--masonry--placed",
     );
@@ -125,7 +129,7 @@ describe("Masonry", () => {
   it("starts packing by script when `native` is turned off", async () => {
     const layout = stubLayout("grid-lanes");
     const { rerender } = render(Masonry, { native: true });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await advance(FRAME * 3);
     expect(screen.getByTestId("masonry")).not.toHaveClass(
       "bx--masonry--placed",
     );
@@ -133,9 +137,8 @@ describe("Masonry", () => {
     // The `bx--masonry--js` class takes the lanes display away.
     layout.display = "grid";
     await rerender({ native: false });
-    await waitFor(() =>
-      expect(screen.getByTestId("masonry")).toHaveClass("bx--masonry--placed"),
-    );
+    await advance(FRAME * 2);
+    expect(screen.getByTestId("masonry")).toHaveClass("bx--masonry--placed");
     expect(place("item-1")).toEqual(["2", "0px"]);
   });
 });

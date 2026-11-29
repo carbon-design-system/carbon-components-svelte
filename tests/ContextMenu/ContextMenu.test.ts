@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import type ContextMenuOptionComponent from "carbon-components-svelte/ContextMenu/ContextMenuOption.svelte";
 import type { ComponentProps } from "svelte";
 import { netListenerCalls } from "../utils/net-listener-calls";
+import { advance, setupUser } from "../utils/transition-clock";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
 import ContextMenuTarget from "./ContextMenu.target.test.svelte";
@@ -647,9 +648,14 @@ describe("ContextMenu", () => {
       [
         "hover",
         async (trigger) => {
-          await user.hover(trigger);
-          // Outlast the 150ms hover-intent delay before asserting it never opened.
-          await new Promise((resolve) => setTimeout(resolve, 200));
+          vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+          try {
+            await setupUser().hover(trigger);
+            // Outlast the 150ms hover-intent delay before asserting it never opened.
+            await advance(200);
+          } finally {
+            vi.useRealTimers();
+          }
         },
       ],
       ["click", (trigger) => user.click(trigger)],

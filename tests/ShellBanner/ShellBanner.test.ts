@@ -1,12 +1,22 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { user } from "../utils/user";
+import {
+  advance,
+  setupUser,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import ShellBanner from "./ShellBanner.test.svelte";
 
 const OFFSET = "--ccs-shell-offset";
 const offset = () => document.documentElement.style.getPropertyValue(OFFSET);
+const user = setupUser();
+
+/** Longer than the announcer's wait and the held banner's release. */
+const SETTLE = 300;
 
 describe("ShellBanner", () => {
+  useTransitionClock();
+
   afterEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
@@ -28,9 +38,8 @@ describe("ShellBanner", () => {
     });
 
     const region = () => document.querySelector("[data-announcer]");
-    await waitFor(() =>
-      expect(region()?.textContent).toContain("Warning: You are offline"),
-    );
+    await advance(SETTLE);
+    expect(region()?.textContent).toContain("Warning: You are offline");
     expect(screen.getByTestId("banner")).not.toHaveAttribute("role");
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -38,7 +47,7 @@ describe("ShellBanner", () => {
   it("says nothing without `announce`", async () => {
     render(ShellBanner, { props: { title: "Maintenance tonight" } });
 
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await advance(SETTLE);
     expect(
       document.querySelector("[data-announcer]")?.textContent ?? "",
     ).not.toContain("Maintenance tonight");
@@ -87,8 +96,7 @@ describe("ShellBanner", () => {
       expect(offset()).not.toBe("");
 
       await user.unhover(banner);
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      await tick();
+      await advance(SETTLE);
 
       expect(screen.queryByTestId("banner")).toBeNull();
       expect(offset()).toBe("");

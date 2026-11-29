@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { nextFrame } from "../utils/next-frame";
 import { rect } from "../utils/rect";
+import { advance, setupUser } from "../utils/transition-clock";
 import { user } from "../utils/user";
 import TableOfContentsGroups from "./TableOfContents.groups.test.svelte";
 import TableOfContentsItems from "./TableOfContents.items.test.svelte";
@@ -283,9 +284,16 @@ describe("TableOfContents", () => {
     render(TableOfContents);
     await nextFrame();
 
-    await user.click(screen.getByRole("link", { name: "Key moments" }));
-    // Longer than the lock's idle time.
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await setupUser().click(
+        screen.getByRole("link", { name: "Key moments" }),
+      );
+      // Longer than the lock's idle time.
+      await advance(200);
+    } finally {
+      vi.useRealTimers();
+    }
     tops = { overview: -500, "measures-of-success": -100, "key-moments": 300 };
     window.dispatchEvent(new Event("scroll"));
     await nextFrame();
