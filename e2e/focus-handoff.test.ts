@@ -23,7 +23,7 @@ test.describe("Focus handoff", () => {
     expect(results.violations).toEqual([]);
   });
 
-  test.describe("DataTable row delete", () => {
+  test.describe("DataTable row delete", { tag: "@webkit" }, () => {
     test("moves focus to the next row's Delete button", async ({ page }) => {
       await page.getByRole("button", { name: "Delete Row 2" }).focus();
       await page.keyboard.press("Enter");
@@ -120,7 +120,7 @@ test.describe("Focus handoff", () => {
     });
   });
 
-  test.describe("explicit API", () => {
+  test.describe("explicit API", { tag: "@webkit" }, () => {
     test("delete in a list moves focus and announces it", async ({ page }) => {
       await page.getByRole("button", { name: "Delete bravo" }).focus();
       await page.keyboard.press("Enter");
@@ -183,14 +183,22 @@ test.describe("Focus handoff", () => {
     });
   });
 
-  test("the action keeps focus in a plain list", async ({ page }) => {
-    await page.getByRole("button", { name: "Delete n3" }).focus();
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Delete n2" })).toBeFocused();
+  test(
+    "the action keeps focus in a plain list",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await page.getByRole("button", { name: "Delete n3" }).focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("button", { name: "Delete n2" }),
+      ).toBeFocused();
 
-    await page.keyboard.press("Enter");
-    await expect(page.getByRole("button", { name: "Delete n1" })).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(page.getByTestId("notes")).toBeFocused();
-  });
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("button", { name: "Delete n1" }),
+      ).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(page.getByTestId("notes")).toBeFocused();
+    },
+  );
 });

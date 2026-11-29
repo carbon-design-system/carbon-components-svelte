@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/host";
 
-test.describe("Modal", () => {
+test.describe("Modal", { tag: "@webkit" }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/modal.html");
   });

@@ -476,8 +476,11 @@ jobs:
             *) read -ra files <<< "$TESTS" && bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests "${files[@]}" ;;
           esac
 
-  # The WebKit files the changes job picked, on one runner. A WebKit-only
-  # difference a test can't cover is marked in the test with its reason.
+  # The WebKit files the changes job picked, on one runner, and only their
+  # tests tagged `@webkit`: the ones where Safari has differed (focus
+  # return, Tab order, RTL carets and hit testing, native radios). A
+  # WebKit-only difference a test can't cover is marked in the test with
+  # its reason.
   test-e2e-webkit:
     needs: [changes]
     if: needs.changes.outputs.e2e-webkit-tests != ''
@@ -531,7 +534,7 @@ jobs:
           TESTS: ${{ needs.changes.outputs.e2e-webkit-tests }}
         run: |
           read -ra files <<< "$TESTS"
-          bunx playwright test --project=webkit "${files[@]}"
+          bunx playwright test --project=webkit --grep @webkit --pass-with-no-tests "${files[@]}"
 
   test-svelte-compat:
     name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ strategy.job-total }})
