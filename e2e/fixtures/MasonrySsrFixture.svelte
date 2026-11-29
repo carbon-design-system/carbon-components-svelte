@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Masonry, Tile } from "carbon-components-svelte";
+  // Direct imports: the test renders this on the server through Vite, and
+  // the package barrel would have it transform every component.
+  import Masonry from "carbon-components-svelte/Masonry/Masonry.svelte";
+  import Tile from "carbon-components-svelte/Tile/Tile.svelte";
 
   export let native = true;
   export let hideUntilPlaced = false;
