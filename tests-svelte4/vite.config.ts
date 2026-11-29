@@ -38,6 +38,14 @@ export default defineConfig({
       // `/syntax` tokenizer. The root harness covers them.
       "../tests/scripts/**",
       "../tests/syntax/**",
+      // The slowest of the same kind elsewhere in tests/: pure logic, or a
+      // scan of source text, which Svelte's version can't change.
+      "../tests/QRCode/qr-encode.test.ts",
+      "../tests/DatePicker/calendar.conformance.test.ts",
+      "../tests/i18n/hard-coded-english.test.ts",
+      "../tests/utils/linkify.test.ts",
+      "../tests/utils/zoned-time.sweep.test.ts",
+      "../tests/utils/zoned-time.temporal.test.ts",
     ],
     setupFiles: ["./setup-tests.ts"],
     // `@testing-library/*` resolve from the root `node_modules`, outside this
