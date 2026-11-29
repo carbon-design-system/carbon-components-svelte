@@ -2922,3 +2922,36 @@ test.describe("right-to-left toolbar overflow", { tag: "@webkit" }, () => {
     expect(await fromStart(page, "rtl")).toEqual(ltr);
   });
 });
+
+test.describe("right-to-left UI Shell focus mode", () => {
+  const right = (page: Page, selector: string) =>
+    page
+      .locator(selector)
+      .evaluate((node) => node.getBoundingClientRect().right);
+  const left = (page: Page, selector: string) =>
+    page
+      .locator(selector)
+      .evaluate((node) => node.getBoundingClientRect().left);
+
+  // The side nav leaves past the inline-start edge, the right one, and the
+  // pointer resting at that edge brings it back over the content.
+  test("hides the side nav past the right edge and peeks it from there", async ({
+    page,
+  }) => {
+    await page.goto("/ui-shell-immersive.html?immersive");
+    await setDirection(page, "rtl");
+    const width = await page.evaluate(
+      () => document.documentElement.clientWidth,
+    );
+    await expect.poll(() => left(page, "nav.bx--side-nav")).toBe(width);
+    expect(await right(page, "main.bx--content")).toBe(width);
+
+    await page.mouse.move(2, 400);
+    await page.mouse.move(width - 2, 400);
+    await expect.poll(() => right(page, "nav.bx--side-nav")).toBe(width);
+    await expect(page.locator("header.bx--header")).toHaveClass(
+      /bx--header--peek/,
+    );
+    expect(await right(page, "main.bx--content")).toBe(width);
+  });
+});

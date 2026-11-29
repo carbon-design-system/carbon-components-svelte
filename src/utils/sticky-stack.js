@@ -1,8 +1,5 @@
 // @ts-check
-import {
-  isHeaderRendered,
-  UI_SHELL_HEADER_HEIGHT,
-} from "../UIShell/nav-store.js";
+import { headerInFlow, UI_SHELL_HEADER_HEIGHT } from "../UIShell/nav-store.js";
 import { observeResize } from "./shared-observer.js";
 import { insertByDomOrder } from "./sort-by-dom-order.js";
 
@@ -109,8 +106,8 @@ export function joinStack(node, stacked, onTop) {
       stopHeader: () => {},
     });
     if (container === container.ownerDocument.documentElement) {
-      created.stopHeader = isHeaderRendered.subscribe((rendered) => {
-        created.header = rendered;
+      created.stopHeader = headerInFlow.subscribe((inFlow) => {
+        created.header = inFlow;
         schedule(created);
       });
     }

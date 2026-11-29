@@ -101,6 +101,7 @@ $ccs-theme-switching: false !default;
 @import "carbon-components/scss/components/ui-shell/ui-shell";
 @import "./ui-shell-classic";
 @import "./shell-banner";
+@import "./ui-shell-immersive";
 @import "carbon-components/scss/components/treeview/treeview";
 
 // 2. post-base library partials

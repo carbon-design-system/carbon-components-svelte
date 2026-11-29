@@ -1,0 +1,115 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/motion";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+// Focus mode (`Header`'s `immersive`) spans the header, the side nav and
+// `Content`, so its rules live together here, after the UI Shell's, whose
+// `.bx--header ~ .bx--content` margin they tie and follow.
+
+/// Focus mode: the header and side nav move off-screen, and slide back over
+/// the page (`--peek`) without moving it.
+/// @access private
+/// @group ui-shell
+@mixin ui-shell-immersive {
+  // Only `translate` moves the shell, never `visibility` or `inert`: Tab
+  // still reaches its actions, and focus inside it peeks it. The individual
+  // property composes with the `transform` a collapsed side nav sets. The
+  // header leaves upward past a `ShellBanner`, which stays.
+  .#{$prefix}--header--immersive {
+    translate: 0 calc(-100% - var(--ccs-shell-offset, 0px));
+    transition: translate $duration--moderate-02 motion(exit, productive);
+  }
+
+  .#{$prefix}--side-nav--immersive {
+    translate: calc(-100% * var(--ccs-inline-sign, 1));
+    transition: translate $duration--moderate-02 motion(exit, productive);
+  }
+
+  // A rail keeps the width it grows to on hover animated while peeked.
+  .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--rail {
+    transition:
+      width $duration--fast-02 motion(exit, productive),
+      translate $duration--moderate-02 motion(exit, productive);
+  }
+
+  // `none`, not `0`: a `translate` makes the header the containing block of
+  // its fixed header panels.
+  .#{$prefix}--header--immersive.#{$prefix}--header--peek,
+  .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--peek {
+    translate: none;
+    transition: translate $duration--moderate-02 motion(entrance, productive);
+  }
+
+  .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--rail.#{$prefix}--side-nav--peek {
+    transition:
+      width $duration--fast-02 motion(exit, productive),
+      translate $duration--moderate-02 motion(entrance, productive);
+  }
+
+  .#{$prefix}--side-nav__overlay--immersive {
+    display: none;
+  }
+
+  // The content takes the window at once, under a `ShellBanner` if there is
+  // one. A peek covers it instead of moving it.
+  .#{$prefix}--header ~ .#{$prefix}--content--immersive {
+    margin-top: var(--ccs-shell-offset, 0px);
+  }
+
+  .#{$prefix}--content--immersive .#{$prefix}--shell-banner--sticky {
+    top: var(--ccs-shell-offset, 0px);
+  }
+
+  // Touch screens have no edge to hover, and a toggle in the hidden header
+  // can't be tapped. Above the content, below a peeked header.
+  .#{$prefix}--header__exit-immersive {
+    position: fixed;
+    z-index: z("header") - 1;
+    top: calc(var(--ccs-shell-offset, 0px) + #{$carbon--spacing-03});
+    display: none;
+    background-color: $background;
+    @include ccs-inset-inline($end: $carbon--spacing-03);
+  }
+
+  @media (any-hover: none) {
+    .#{$prefix}--header__exit-immersive {
+      display: block;
+    }
+  }
+
+  // Fade, then move off-screen, so a transparent header never takes a
+  // click. Shown, it moves back at once and fades in.
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--header--immersive,
+    .#{$prefix}--side-nav--immersive,
+    .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--rail {
+      opacity: 0;
+      transition:
+        opacity $duration--fast-02 motion(exit, productive),
+        translate 0s linear $duration--fast-02;
+    }
+
+    .#{$prefix}--header--immersive.#{$prefix}--header--peek,
+    .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--peek,
+    .#{$prefix}--side-nav--immersive.#{$prefix}--side-nav--rail.#{$prefix}--side-nav--peek {
+      opacity: 1;
+      transition:
+        translate 0s,
+        opacity $duration--fast-02 motion(entrance, productive);
+    }
+  }
+
+  // A peeked side nav covers the content, and forced colors drop its fill,
+  // so its links would run into the text under it. The header already has
+  // a bottom border.
+  @media (forced-colors: active) {
+    .#{$prefix}--side-nav--immersive {
+      border-inline-end: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("ui-shell-immersive") {
+  @include ui-shell-immersive;
+}
