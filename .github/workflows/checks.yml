@@ -234,8 +234,9 @@ jobs:
       # file, so it only pays for itself past ~20 files. A full run, where
       # the sweeps open every page, takes three: on two, each shard ran
       # 140-205 s, the longest job in the workflow. The unit suite runs on
-      # one shard up to 80 files, where a second runner's setup costs about
-      # what it saves.
+      # one shard up to 150 files: on bun test a full run's two shards take
+      # 77-80 s each, so even 150 files on one shard finish before the e2e
+      # jobs do, and a second runner's setup would buy nothing.
       - name: Pick shards
         id: shards
         env:
@@ -253,7 +254,7 @@ jobs:
           esac
           case "$UNIT" in
             "" | all) unit="[1,2]" ;;
-            *) [ "$(wc -w <<< "$UNIT")" -le 80 ] && unit="[1]" || unit="[1,2]" ;;
+            *) [ "$(wc -w <<< "$UNIT")" -le 150 ] && unit="[1]" || unit="[1,2]" ;;
           esac
           echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
           echo "unit=$unit" >> "$GITHUB_OUTPUT"
