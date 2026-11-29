@@ -1,0 +1,60 @@
+// New state: Carbon has no marker for a value that changed but isn't saved
+// yet. A partial, not a patch per field: one rule marks the boxes of
+// TextInput, Select and Dropdown, which come from three vendored files.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Changed-value marker on a field box: a tint and a corner mark. The mark
+/// carries the state on its own, so it holds where the tint goes, in forced
+/// colors and in browsers without `color-mix()`.
+/// @access private
+/// @group components
+@mixin field-changed {
+  // A triangle at the block-start, inline-start corner, drawn with two
+  // logical borders so it moves to the other corner under `dir="rtl"`.
+  .#{$prefix}--field--changed::before {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    @include ccs-inset-inline(0, null);
+
+    border-block-start: to-rem(8px) solid $border-interactive;
+    border-inline-end: to-rem(8px) solid transparent;
+    block-size: 0;
+    content: "";
+    inline-size: 0;
+    pointer-events: none;
+  }
+
+  // The tint lies over the field's own fill as an image, so the hover and
+  // read-only fills still show through it. Tokens are `var()`s in `all.css`,
+  // so Sass can't mix them; a browser without `color-mix()` drops the image.
+  .#{$prefix}--list-box.#{$prefix}--field--changed,
+  .#{$prefix}--field--changed > .#{$prefix}--text-input,
+  .#{$prefix}--field--changed > .#{$prefix}--select-input {
+    background-image: linear-gradient(
+      color-mix(in srgb, $border-interactive 8%, transparent),
+      color-mix(in srgb, $border-interactive 8%, transparent)
+    );
+  }
+
+  // Forced colors drop the tint. The mark keeps its shape in `CanvasText`,
+  // inside the 2px ring forced colors draw around every field, which would
+  // otherwise swallow its corner.
+  @media (forced-colors: active) {
+    .#{$prefix}--field--changed::before {
+      inset-block-start: 2px;
+      @include ccs-inset-inline(2px, null);
+
+      border-block-start-color: CanvasText;
+      forced-color-adjust: none;
+      transition: none;
+    }
+  }
+}
+
+@include exports("field-changed") {
+  @include field-changed;
+}

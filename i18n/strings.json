@@ -2670,6 +2670,13 @@
     },
     {
       "component": "TextInput",
+      "prop": "changedText",
+      "type": "(originalText?: string) => string",
+      "default": "`Changed. Original: ${originalText}`",
+      "defaultKind": "described"
+    },
+    {
+      "component": "TextInput",
       "prop": "counterText",
       "type": "((count: number, max: number) => string) | undefined",
       "default": "`${count} of ${max} characters`",
@@ -2702,6 +2709,13 @@
       "type": "string | undefined",
       "default": "\"Character limit reached\"",
       "defaultKind": "described"
+    },
+    {
+      "component": "TextInput",
+      "prop": "originalText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
     },
     {
       "component": "TextInput",
