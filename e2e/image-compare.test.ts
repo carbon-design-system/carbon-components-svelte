@@ -5,8 +5,8 @@ import type {
   Locator,
   Page,
 } from "@playwright/test";
-import { createServer } from "vite";
 import { expect, test } from "./helpers/host";
+import { renderOnServer } from "./helpers/ssr";
 
 // ImageCompare lays two sides in one frame behind a divider. The clip, the
 // divider's place and the pointer math are all geometry, so these tests read
@@ -534,22 +534,7 @@ test.describe("ImageCompare server render", () => {
     browser,
     baseURL,
   }) => {
-    const vite = await createServer({
-      configFile: "e2e/vite.config.ts",
-      server: { middlewareMode: true, hmr: false },
-      appType: "custom",
-      logLevel: "silent",
-    });
-    let body: string;
-    try {
-      const { render } = await vite.ssrLoadModule("svelte/server");
-      const { default: Fixture } = await vite.ssrLoadModule(
-        "/ImageCompareServerFixture.svelte",
-      );
-      ({ body } = render(Fixture));
-    } finally {
-      await vite.close();
-    }
+    const [body] = await renderOnServer("ImageCompareServerFixture.svelte");
 
     await page.goto("/image-compare-server.html");
     await expect(page.getByTestId("ltr").getByRole("slider")).toBeVisible();

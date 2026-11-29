@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Direct imports: the test renders this on the server through Vite, and
-  // the package barrel would have it transform every component.
+  // Direct imports: the test renders this on the server (e2e/render.ts),
+  // and the package barrel would have it compile every component.
   import Masonry from "carbon-components-svelte/Masonry/Masonry.svelte";
   import Tile from "carbon-components-svelte/Tile/Tile.svelte";
 

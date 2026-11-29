@@ -126,8 +126,10 @@ export default {
     "tests/utils/hydrate.ts",
     "tests/utils/hydrate-build.ts",
     // The fixtures' stylesheet plugin reads the sheets the fixtures import,
-    // which those imports already reach.
+    // which those imports already reach. e2e/render.ts renders the fixture
+    // its caller names, and each caller also opens that fixture's page.
     "e2e/bun-plugins.ts",
+    "e2e/render.ts",
   ],
   narrowers: [cssNarrower],
   // Globs that select nothing on purpose. A docs-only PR skips this workflow,
