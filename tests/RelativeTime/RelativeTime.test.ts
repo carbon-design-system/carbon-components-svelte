@@ -210,11 +210,15 @@ describe("RelativeTime", () => {
       class MockRelativeTimeFormat extends OriginalRelativeTimeFormat {}
       const spy = vi
         .spyOn(Intl, "RelativeTimeFormat")
-        .mockImplementation(MockRelativeTimeFormat);
+        // `bun:test` types a spy on a constructor that can't be called
+        // without `new` as `never`.
+        .mockImplementation(MockRelativeTimeFormat as never);
 
       render(RelativeTime);
 
-      const calls = spy.mock.calls.filter(([locale]) => locale === "sv");
+      const calls = (spy.mock.calls as unknown[][]).filter(
+        ([locale]) => locale === "sv",
+      );
       expect(calls.length).toBeLessThanOrEqual(1);
     });
   });

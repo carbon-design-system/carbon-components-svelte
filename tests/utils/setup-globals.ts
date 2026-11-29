@@ -1,4 +1,4 @@
-/// <reference types="vitest/globals" />
+/// <reference types="bun-types/test-globals" />
 
 import {
   activeTooltip,

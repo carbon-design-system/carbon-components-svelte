@@ -77,7 +77,8 @@ describe("Menu", () => {
 
       const items = screen.getAllByRole("menuitem");
       const itemFocusCall = focusSpy.mock.calls.find(
-        (_, index) => focusSpy.mock.instances[index] === items[0],
+        (_, index) =>
+          (focusSpy.mock.instances as unknown[])[index] === items[0],
       );
       expect(itemFocusCall?.[0]).toEqual({ preventScroll: true });
     } finally {

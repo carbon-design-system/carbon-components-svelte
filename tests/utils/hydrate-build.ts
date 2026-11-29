@@ -67,8 +67,7 @@ let buildCount = 0;
  *
  * Output goes to `node_modules/.cache/ccs-hydrate/` under the repo root:
  * Vite's `root` must sit below that `node_modules` so `svelte` resolves to the
- * install being tested, and Vitest loads files under `node_modules` natively
- * instead of transforming them again.
+ * install being tested.
  */
 export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
   const svelteVersion = packageEntry(REPO, "svelte").version;

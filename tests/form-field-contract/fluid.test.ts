@@ -51,13 +51,13 @@ describe.each(fluidCases)("%s fluid variant", (_, c) => {
     expect(fluidRoot()).toBeNull();
   });
 
-  it.skipIf(c.fluid.skip?.hidesHelper)("hides helper text", () => {
+  it.skipIf(!!c.fluid.skip?.hidesHelper)("hides helper text", () => {
     renderField(c, { fluid: true, helperText: "Helper" });
 
     expect(screen.queryByText("Helper")).toBeNull();
   });
 
-  it.skipIf(noValidation || c.fluid.skip?.messagesInWrapper)(
+  it.skipIf(noValidation || !!c.fluid.skip?.messagesInWrapper)(
     "renders the invalid message inside the field wrapper",
     () => {
       renderField(c, { fluid: true, invalid: true, invalidText: "Bad" });
@@ -81,7 +81,7 @@ describe.each(fluidCases)("%s fluid variant", (_, c) => {
     expect(screen.getByText("Bad")).toHaveAttribute("role", "alert");
   });
 
-  it.skipIf(noValidation || c.fluid.skip?.messagesInWrapper)(
+  it.skipIf(noValidation || !!c.fluid.skip?.messagesInWrapper)(
     "renders the warning message inside the field wrapper",
     () => {
       renderField(c, { fluid: true, warn: true, warnText: "Careful" });

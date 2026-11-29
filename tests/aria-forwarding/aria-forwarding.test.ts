@@ -33,7 +33,7 @@ const expectOnlyTargets = (found: HTMLElement[], targets: HTMLElement[]) => {
 describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
   afterEach(cleanup);
 
-  it.skipIf(c.skip?.["aria-describedby"])(
+  it.skipIf(!!c.skip?.["aria-describedby"])(
     "joins a consumer aria-describedby after the built-in ids on the target",
     () => {
       // Built-in ids can come from `uniqueId`, so compare counts across
@@ -62,7 +62,7 @@ describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
     },
   );
 
-  it.skipIf(c.skip?.["aria-labelledby"])(
+  it.skipIf(!!c.skip?.["aria-labelledby"])(
     "puts a consumer aria-labelledby on the target",
     () => {
       const result = c.render({ "aria-labelledby": CONSUMER_LABEL_ID });
@@ -78,7 +78,7 @@ describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
     },
   );
 
-  it.skipIf(c.skip?.["aria-label"])(
+  it.skipIf(!!c.skip?.["aria-label"])(
     "names the target with a consumer aria-label",
     () => {
       const result = c.render({ "aria-label": CONSUMER_LABEL });
@@ -96,7 +96,7 @@ describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
     },
   );
 
-  it.runIf(c.also?.includes("aria-roledescription"))(
+  it.runIf(!!c.also?.includes("aria-roledescription"))(
     "puts a consumer aria-roledescription on the target",
     () => {
       const result = c.render({
