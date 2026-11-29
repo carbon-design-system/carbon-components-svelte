@@ -203,15 +203,12 @@ describe("linkify", () => {
   });
 
   describe("what stays text", () => {
+    // `safeUrl` refuses dangerous schemes and credentials, and safe-url.test.ts
+    // covers its inputs. These rows check what linkify hands it: an unlisted
+    // scheme it never offers, and the options it passes.
     it.each([
-      ["javascript", "click javascript://%0aalert(1) now"],
-      ["javascript, upper case", "JAVASCRIPT://x"],
-      ["vbscript", "vbscript://x"],
-      ["data", "data://text/html,hi"],
-      ["file", "file:///etc/passwd"],
-      ["ftp", "ftp://example.com/x"],
+      ["an unlisted scheme", "ftp://example.com/x"],
       ["credentials", "https://user:pass@example.com/"],
-      ["phishing credentials", "https://google.com@evil.example/"],
       ["a scheme with no host", "http:// and https://"],
       ["a scheme glued to a word", "xhttps://example.com"],
       ["a digit-led scheme", "1http://example.com"],
@@ -359,7 +356,10 @@ describe("linkify hang and fuzz", () => {
     });
   });
 
-  const MB = 1024 * 1024;
+  // Quadratic work reads 16 times as much at 4 times the size, at any size,
+  // so a quarter megabyte shows it as well as a megabyte, in a quarter of
+  // the time.
+  const SIZE = 256 * 1024;
   /** `unit` repeated to `size` characters, after `prefix`. */
   const fill =
     (unit: string, prefix = "") =>
@@ -403,14 +403,14 @@ describe("linkify hang and fuzz", () => {
     ],
   ];
 
-  // Count the characters read, not the time, so load can't fail it. One
-  // run takes about 0.3 s; the timeout is only there to stop a hang the
-  // count can't see, so it leaves room for a loaded machine.
+  // Count the characters read, not the time, so load can't fail it. The
+  // slowest shape takes about 0.4 s; the timeout is only there to stop a hang
+  // the count can't see, so it leaves room for a loaded machine.
   it.each(SHAPES)(
-    "reads 1 MB of %s in linear time",
+    "reads 256 KB of %s in linear time",
     (_name, build) => {
-      expect(build(MB).length).toBeGreaterThan(MB * 0.7);
-      expectLinear(build, (input) => linkify(input), MB);
+      expect(build(SIZE).length).toBeGreaterThan(SIZE * 0.7);
+      expectLinear(build, (input) => linkify(input), SIZE);
     },
     30_000,
   );
