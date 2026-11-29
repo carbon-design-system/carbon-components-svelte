@@ -30,20 +30,15 @@ describe.each([
     expect(badge).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("renders no badge element without a badge", () => {
-    render(TreeView, { props });
-
-    const trash = screen.getByRole("treeitem", { name: "Trash" });
-    expect(trash.querySelector(".bx--tree-node__badge")).toBeNull();
-    expect(trash.querySelector(".bx--visually-hidden")).toBeNull();
-  });
-
-  it("names a node with its badge description", () => {
+  it("names a node with its badge description, and adds nothing without one", () => {
     render(TreeView, { props });
 
     expect(
       screen.getByRole("treeitem", { name: /^Documents, 4 items/ }),
     ).toBeInTheDocument();
+    const trash = screen.getByRole("treeitem", { name: "Trash" });
+    expect(trash.querySelector(".bx--tree-node__badge")).toBeNull();
+    expect(trash.querySelector(".bx--visually-hidden")).toBeNull();
   });
 });
 

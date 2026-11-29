@@ -46,50 +46,38 @@ describe("LayoutDirection", () => {
       }
     });
 
-    it("gives portalled content the nearest direction", async () => {
+    // One render holds every case: each portal reads its own test id.
+    it("gives each portal the nearest direction, and no dir outside one", async () => {
       render(LayoutDirectionTest);
       await tick();
+
       expect(portal("portal-outer")?.parentElement).toBe(document.body);
       expect(portal("portal-outer")).toHaveAttribute("dir", "rtl");
       expect(portal("portal-inner")).toHaveAttribute("dir", "ltr");
-    });
 
-    it("gives a bare Portal the direction", async () => {
-      render(LayoutDirectionTest);
-      await tick();
+      // A bare Portal.
       const bare = portal("bare-outer");
       expect(bare?.parentElement).toBe(document.body);
       expect(bare).toHaveAttribute("dir", "rtl");
       expect(bare).toHaveClass("custom-portal");
-    });
 
-    it.each(["portal-outside", "bare-outside"])(
-      "adds no dir outside a LayoutDirection (%s)",
-      async (testId) => {
-        render(LayoutDirectionTest);
-        await tick();
-        expect(portal(testId)).not.toHaveAttribute("dir");
-      },
-    );
+      // Outside a LayoutDirection.
+      expect(portal("portal-outside")).not.toHaveAttribute("dir");
+      expect(portal("bare-outside")).not.toHaveAttribute("dir");
 
-    it.each(["portal-override", "bare-override"])(
-      "keeps a dir set on the portal (%s)",
-      async (testId) => {
-        render(LayoutDirectionTest);
-        await tick();
-        expect(portal(testId)).toHaveAttribute("dir", "ltr");
-      },
-    );
+      // A dir set on the portal stays.
+      expect(portal("portal-override")).toHaveAttribute("dir", "ltr");
+      expect(portal("bare-override")).toHaveAttribute("dir", "ltr");
 
-    it.each([
-      ["zone-in-direction", "bx--g100"],
-      ["direction-in-zone", "bx--g10"],
-    ])("gives %s both the zone class and dir", async (testId, zoneClass) => {
-      render(LayoutDirectionTest);
-      await tick();
-      expect(portal(testId)?.parentElement).toBe(document.body);
-      expect(portal(testId)).toHaveClass(zoneClass);
-      expect(portal(testId)).toHaveAttribute("dir", "rtl");
+      // A zone and a direction, nested either way, give both.
+      for (const [testId, zoneClass] of [
+        ["zone-in-direction", "bx--g100"],
+        ["direction-in-zone", "bx--g10"],
+      ]) {
+        expect(portal(testId)?.parentElement).toBe(document.body);
+        expect(portal(testId)).toHaveClass(zoneClass);
+        expect(portal(testId)).toHaveAttribute("dir", "rtl");
+      }
     });
 
     it("follows a dir change", async () => {
