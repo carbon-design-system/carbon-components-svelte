@@ -81,18 +81,43 @@ const cases = [
 test("skeletons are as tall as the components they stand in for", async ({
   page,
 }) => {
-  // Reads a hundred-odd pairs one at a time: slow in Firefox.
-  test.slow();
   await page.goto("/skeleton-swap.html");
 
-  for (const id of cases) {
-    const pair = page.getByTestId(id);
-    const real = await pair.locator("[data-part=real]").boundingBox();
-    const skeleton = await pair.locator("[data-part=skeleton]").boundingBox();
-    expect.soft(real && skeleton, `${id} rendered`).toBeTruthy();
-    if (!real || !skeleton) continue;
+  // Some components settle a frame or more after they mount: a font comes
+  // in, a code snippet measures its lines, tabs measure their overflow.
+  // Read every pair at once, in one frame, once two frames in a row agree.
+  const heights = await page.evaluate(async (ids) => {
+    await document.fonts.ready;
+    const read = () =>
+      ids.map((id) => {
+        const pair = document.querySelector(`[data-testid="${id}"]`);
+        const box = (part: string) => {
+          const el = pair?.querySelector(`[data-part=${part}]`);
+          const rect = el?.getBoundingClientRect();
+          return rect && (rect.width > 0 || rect.height > 0)
+            ? rect.height
+            : null;
+        };
+        return { id, real: box("real"), skeleton: box("skeleton") };
+      });
+    const frame = () => new Promise(requestAnimationFrame);
+    let last = JSON.stringify(read());
+    for (let still = 0, frames = 0; still < 2 && frames < 120; frames++) {
+      // biome-ignore lint/performance/noAwaitInLoops: one frame at a time
+      await frame();
+      const now = JSON.stringify(read());
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
+    return read();
+  }, cases);
 
-    expect.soft(skeleton.height, id).toBeCloseTo(real.height, 0);
+  for (const { id, real, skeleton } of heights) {
+    expect
+      .soft(real !== null && skeleton !== null, `${id} rendered`)
+      .toBe(true);
+    if (real === null || skeleton === null) continue;
+    expect.soft(skeleton, id).toBeCloseTo(real, 0);
   }
 });
 
