@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
 import { openTooltips } from "../utils/open-tooltips";
-import { user } from "../utils/user";
+import {
+  advance,
+  setupUser,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import HideTooltip from "./hideTooltip.test.svelte";
 
 const cases = [
@@ -11,10 +15,15 @@ const cases = [
   { component: "header", name: "Notifications" },
 ] as const;
 
-function noTooltip() {
-  expect(document.querySelector(".bx--tooltip--visible")).toBeNull();
-  expect(openTooltips()).toHaveLength(0);
-}
+/** Longer than any of these tooltips' enter delay. */
+const ENTER = 300;
+const user = setupUser();
+
+const shownTooltips = () =>
+  openTooltips().length +
+  document.querySelectorAll(".bx--tooltip--visible").length;
+
+useTransitionClock();
 
 describe.each(cases)("hideTooltip on $component", (props) => {
   it("shows no tooltip on hover or focus and keeps the name", async () => {
@@ -23,25 +32,23 @@ describe.each(cases)("hideTooltip on $component", (props) => {
     expect(trigger).not.toHaveClass("bx--tooltip__trigger");
 
     await user.hover(trigger);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    noTooltip();
+    await advance(ENTER);
+    expect(shownTooltips()).toBe(0);
 
     await user.unhover(trigger);
     trigger.focus();
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    noTooltip();
+    await advance(ENTER);
+    expect(shownTooltips()).toBe(0);
   });
+});
 
-  it("still shows the tooltip without hideTooltip", async () => {
-    render(HideTooltip, { props: { ...props, hideTooltip: false } });
-    const trigger = screen.getByRole("button", { name: props.name });
+// Each component's own hover test (`describeTooltipHover`) shows its tooltip.
+// This one proves the check above would see it.
+it("still shows the tooltip without hideTooltip", async () => {
+  render(HideTooltip, { props: { component: "copy", hideTooltip: false } });
 
-    await user.hover(trigger);
-    await vi.waitFor(() =>
-      expect(
-        openTooltips().length +
-          document.querySelectorAll(".bx--tooltip--visible").length,
-      ).toBe(1),
-    );
-  });
+  await user.hover(screen.getByRole("button", { name: "Copy region" }));
+  await advance(ENTER);
+
+  expect(shownTooltips()).toBe(1);
 });
