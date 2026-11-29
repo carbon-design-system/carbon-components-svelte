@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { svelte } from "svelte-bun";
+import { carbonAlias } from "../../scripts/lib/carbon-alias.ts";
 
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -22,29 +24,17 @@ export type BuildResult = {
   dispose: () => void;
 };
 
-/** The ESM entry of a package installed at or above `dir`. */
-function packageEntry(dir: string, name: string) {
+/** The version of a package installed at or above `dir`. */
+function packageVersion(dir: string, name: string) {
   for (let current = dir; ; current = path.dirname(current)) {
-    const pkgDir = path.join(current, "node_modules", name);
-    const pkgFile = path.join(pkgDir, "package.json");
-
+    const pkgFile = path.join(current, "node_modules", name, "package.json");
     if (fs.existsSync(pkgFile)) {
-      const pkg = JSON.parse(fs.readFileSync(pkgFile, "utf8"));
-      let entry = pkg.exports?.["."] ?? pkg.module ?? pkg.main;
-      while (entry && typeof entry === "object") {
-        entry = entry.import ?? entry.default;
-      }
-      return { dir: pkgDir, version: String(pkg.version), entry };
+      return String(JSON.parse(fs.readFileSync(pkgFile, "utf8")).version);
     }
     if (current === path.dirname(current)) {
       throw new Error(`Cannot find "${name}" from ${dir}`);
     }
   }
-}
-
-function importPackage<T>(dir: string, name: string): Promise<T> {
-  const { dir: pkgDir, entry } = packageEntry(dir, name);
-  return import(pathToFileURL(path.join(pkgDir, entry)).href);
 }
 
 const SVELTE_EXTENSION = /\.svelte$/;
@@ -60,17 +50,15 @@ function entryName(file: string) {
 let buildCount = 0;
 
 /**
- * Compiles `fixtures` twice with Vite: a server bundle (`build.ssr`) and a
- * client bundle (`build.lib`, Svelte dev mode so hydration warnings exist).
- * Svelte is bundled into each output, so every fixture on one side shares a
- * single runtime with that side's `runtime.js`.
+ * Compiles `fixtures` twice with `Bun.build` and svelte-bun: a server bundle
+ * and a client bundle, both in Svelte's dev mode, so hydration warnings
+ * exist. Each side is one build with code splitting, so every fixture on it
+ * shares a single Svelte runtime with that side's `runtime.js`.
  *
- * Output goes to `node_modules/.cache/ccs-hydrate/` under the repo root:
- * Vite's `root` must sit below that `node_modules` so `svelte` resolves to the
- * install being tested.
+ * Output goes to `node_modules/.cache/ccs-hydrate/` under the repo root.
  */
 export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
-  const svelteVersion = packageEntry(REPO, "svelte").version;
+  const svelteVersion = packageVersion(REPO, "svelte");
 
   if (Number(svelteVersion.split(".")[0]) < 5) {
     throw new Error(
@@ -87,101 +75,83 @@ export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
   const serverDir = path.join(base, "server");
   const clientDir = path.join(base, "client");
   const entries = new Map(fixtures.map((f) => [f, entryName(f)]));
-  const input = Object.fromEntries(
-    fixtures.map((f) => [entries.get(f) as string, f]),
-  );
 
+  // One module per output, named as the output is: Bun names an entry's
+  // output after its file, and two fixtures can share a file name.
   fs.rmSync(base, { recursive: true, force: true });
-  fs.mkdirSync(base, { recursive: true });
-  const serverRuntime = path.join(base, "server-runtime.js");
-  const clientRuntime = path.join(base, "client-runtime.js");
-  fs.writeFileSync(serverRuntime, `export { render } from "svelte/server";\n`);
-  fs.writeFileSync(
-    clientRuntime,
-    `export { flushSync, hydrate, tick, unmount } from "svelte";\n`,
+  const entry = (dir: string, name: string, code: string) => {
+    fs.mkdirSync(path.join(base, dir), { recursive: true });
+    const file = path.join(base, dir, `${name}.js`);
+    fs.writeFileSync(file, code);
+    return file;
+  };
+  const fixtureEntries = fixtures.map((f) =>
+    entry(
+      "entries",
+      entries.get(f) as string,
+      `export { default } from ${JSON.stringify(f)};\n`,
+    ),
   );
+  const runtimes = {
+    server: entry(
+      "entries-server",
+      "runtime",
+      `export { render } from "svelte/server";\n`,
+    ),
+    client: entry(
+      "entries-client",
+      "runtime",
+      `export { flushSync, hydrate, tick, unmount } from "svelte";\n`,
+    ),
+  };
 
-  const vite = await importPackage<typeof import("vite")>(REPO, "vite");
-  const { svelte, vitePreprocess } = await importPackage<
-    typeof import("@sveltejs/vite-plugin-svelte")
-  >(REPO, "@sveltejs/vite-plugin-svelte");
+  const build = (side: "server" | "client", outdir: string) =>
+    Bun.build({
+      entrypoints: [runtimes[side], ...fixtureEntries],
+      root: base,
+      outdir,
+      target: side === "server" ? "bun" : "browser",
+      format: "esm",
+      splitting: true,
+      minify: false,
+      conditions:
+        side === "server" ? ["development"] : ["browser", "development"],
+      define: { "process.env.NODE_ENV": JSON.stringify("development") },
+      naming: {
+        entry: "[name].[ext]",
+        chunk: "chunks/[name]-[hash].[ext]",
+        asset: "assets/[name]-[hash].[ext]",
+      },
+      plugins: [
+        carbonAlias,
+        svelte({
+          root: REPO,
+          side,
+          // Svelte only emits hydration warnings in dev.
+          production: false,
+          // One Svelte for every file, from the install being tested.
+          dedupe: true,
+          cache: true,
+          // Compile-time a11y and unused-export warnings are not hydration
+          // drift.
+          onwarn: () => {},
+        }),
+      ],
+    });
 
-  const shared = {
-    configFile: false,
-    mode: "development",
-    root: base,
-    publicDir: false,
-    logLevel: "error",
-    plugins: [
-      svelte({
-        configFile: false,
-        preprocess: [vitePreprocess()],
-        compilerOptions: { dev: true },
-        // Compile-time a11y and unused-export warnings are not hydration drift.
-        onwarn: () => {},
-      }),
-    ],
-    resolve: {
-      alias: { "carbon-components-svelte": path.join(REPO, "src") },
-      dedupe: ["svelte"],
-    },
-  } satisfies import("vite").InlineConfig;
-
-  // vite-plugin-svelte turns `dev` off when `NODE_ENV` is "production", and
-  // Svelte only emits hydration warnings in dev.
-  const nodeEnv = process.env.NODE_ENV;
-  process.env.NODE_ENV = "development";
   const ms = { server: 0, client: 0 };
 
   try {
     let start = performance.now();
-    await vite.build({
-      ...shared,
-      ssr: { noExternal: true },
-      build: {
-        ssr: true,
-        outDir: serverDir,
-        emptyOutDir: true,
-        minify: false,
-        rolldownOptions: {
-          input: { runtime: serverRuntime, ...input },
-          output: {
-            format: "es",
-            entryFileNames: "[name].js",
-            chunkFileNames: "chunks/[name]-[hash].js",
-          },
-        },
-      },
-    });
+    await build("server", serverDir);
     ms.server = Math.round(performance.now() - start);
 
     start = performance.now();
-    await vite.build({
-      ...shared,
-      resolve: { ...shared.resolve, conditions: ["browser", "development"] },
-      define: { "process.env.NODE_ENV": JSON.stringify("development") },
-      build: {
-        outDir: clientDir,
-        emptyOutDir: true,
-        minify: false,
-        cssCodeSplit: false,
-        lib: {
-          entry: { runtime: clientRuntime, ...input },
-          formats: ["es"],
-          fileName: (_format, name) => `${name}.js`,
-        },
-        rolldownOptions: {
-          output: { chunkFileNames: "chunks/[name]-[hash].js" },
-        },
-      },
-    });
+    await build("client", clientDir);
     ms.client = Math.round(performance.now() - start);
   } catch (error) {
     fs.rmSync(base, { recursive: true, force: true });
     throw error;
-  } finally {
-    if (nodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
-    else process.env.NODE_ENV = nodeEnv;
   }
 
   return {

@@ -21,8 +21,8 @@ import {
 } from "./utils/hydrate";
 
 // Server-renders and hydrates one-off component fixtures. They share one
-// Vite build, which costs far more than any of them, so a fixture that needs
-// no other setup belongs here, not in a file of its own.
+// build, which costs far more than any of them, so a fixture that needs no
+// other setup belongs here, not in a file of its own.
 
 const file = (relative: string) =>
   fileURLToPath(new URL(relative, import.meta.url));
