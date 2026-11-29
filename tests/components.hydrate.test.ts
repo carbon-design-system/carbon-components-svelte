@@ -1,5 +1,6 @@
 // @vitest-environment node
 // @depends-on src/Coachmark/Coachmark.svelte src/ErrorSummary/ErrorSummary.svelte
+// @depends-on src/CidrInput/CidrInput.svelte
 // @depends-on src/ImageCompare/ImageCompare.svelte
 // @depends-on src/ImageLoader/ImageLoader.svelte src/ImageLoader/ImageLoaderFrame.svelte
 // @depends-on src/Loading/Loading.svelte src/InlineLoading/InlineLoading.svelte
@@ -54,6 +55,19 @@ const TIMELINE_ITEMS = [
 ];
 
 const SPECS = {
+  cidrRange: {
+    fixture: src("CidrInput/CidrInput"),
+    props: { id: "subnet", labelText: "Subnet", value: "10.240.0.0/24" },
+  },
+  cidrHostBits: {
+    fixture: src("CidrInput/CidrInput"),
+    props: {
+      id: "subnet",
+      labelText: "Subnet",
+      value: "10.240.0.5/24",
+      avoid: [{ id: "prod", value: "10.0.0.0/16", label: "Production" }],
+    },
+  },
   coachmark: {
     fixture: src("Coachmark/Coachmark"),
     props: { titleText: "Export in bulk", open: true },
@@ -313,6 +327,27 @@ describe("NumberRangeInput hydration", () => {
     expect(results.rangeSlider.serverHtml).toContain('name="price_min"');
     expect(results.rangeSlider.serverHtml).toContain('name="price_max"');
   });
+});
+
+// The server prints the range, or the error for a value set before render,
+// and the client paints the same. Svelte 5 drops the `value` attribute that
+// `bind:value` printed and keeps the property.
+it.each([
+  ["the range of a block", "cidrRange"],
+  ["the error for host bits", "cidrHostBits"],
+] as const)("CidrInput keeps the server nodes for %s", (_, name) => {
+  const result = results[name];
+  expectClean(result);
+  expect(result.identity.pct).toBe(100);
+  expect(
+    result.diffIgnoringIds.filter(
+      ({ kind, before }) =>
+        !(kind === "attr-removed" && (before ?? "").startsWith("value=")),
+    ),
+  ).toEqual([]);
+  expect(result.settledDiff).toEqual([]);
+  expect(result.formLoss).toEqual([]);
+  expect(result.brokenRefs.settled).toEqual([]);
 });
 
 it("PromptInput hydrates onto the server markup", () => {

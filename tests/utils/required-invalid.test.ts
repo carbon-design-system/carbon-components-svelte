@@ -102,6 +102,29 @@ describe("requiredInvalid", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [false, false],
+    [true, true],
+  ])(
+    "with custom %s, handles a setCustomValidity error: %s",
+    async (custom, handled) => {
+      const form = setup('<input value="10.0.0.1/24">');
+      const input = form.querySelector("input");
+      assert(input);
+      input.setCustomValidity("Host bits are set.");
+      const onChange = vi.fn();
+      requiredInvalid(input, { onChange, custom });
+
+      const invalid: Event[] = [];
+      form.addEventListener("invalid", (e) => invalid.push(e), true);
+      await attemptSubmit(form);
+
+      expect(invalid).toHaveLength(1);
+      expect(invalid[0].defaultPrevented).toBe(handled);
+      expect(onChange.mock.calls).toEqual(handled ? [[true]] : []);
+    },
+  );
+
   it("handles the controls inside a container and a custom focus target", async () => {
     const form = setup(
       '<fieldset><input type="radio" name="r" required><input type="radio" name="r" required></fieldset><button type="button">Field</button>',

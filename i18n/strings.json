@@ -289,6 +289,76 @@
       "defaultKind": "text"
     },
     {
+      "component": "CidrInput",
+      "prop": "formatInvalidText",
+      "type": "(family: \"ipv4\" | \"ipv6\" | \"any\") => string",
+      "default": "function formatInvalidText(family) {\n  if (family === \"ipv6\") {\n    return `Enter a CIDR block, such as ${isolateLtr(\"2001:db8::/32\")}.`;\n  }\n  if (family === \"any\") {\n    return `Enter an IPv4 or IPv6 CIDR block, such as ${isolateLtr(\"10.0.0.0/16\")}.`;\n  }\n  return `Enter a CIDR block, such as ${isolateLtr(\"10.0.0.0/16\")}.`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "hostBitsInvalidText",
+      "type": "(suggestion: string) => string",
+      "default": "(suggestion) => `Host bits are set. Did you mean ${suggestion}?`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "outsideInvalidText",
+      "type": "(within: string) => string",
+      "default": "(within) => `Enter a block inside ${within}.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "overlapInvalidText",
+      "type": "(value: string, label: string | undefined) => string",
+      "default": "(value, label) => label\n  ? `Overlaps ${label} (${value}). Enter a block outside it.`\n  : `Overlaps ${value}. Enter a block outside it.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "rangeText",
+      "type": "(first: string, last: string, count: bigint, locale?: string) => string",
+      "default": "function rangeText(first, last, count, locale) {\n  const formatted = getNumberFormatter(locale).format(count);\n  const unit = count === BigInt(1) ? \"address\" : \"addresses\";\n  return `${first} – ${last} · ${formatted} ${unit}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a value",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CidrInput",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Coachmark",
       "prop": "beaconDescription",
       "type": "string",
