@@ -1,5 +1,4 @@
 // @vitest-environment node
-/// <reference types="vite/client" />
 import type { ComponentType, SvelteComponent } from "svelte";
 import barrel from "../../src/index.js?raw";
 import { RANDOM_ID, renderRaw } from "../utils/ssr";

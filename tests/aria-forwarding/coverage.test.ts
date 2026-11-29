@@ -1,4 +1,3 @@
-/// <reference types="vite/client" />
 import barrel from "../../src/index.js?raw";
 import { entries } from "./cases";
 
