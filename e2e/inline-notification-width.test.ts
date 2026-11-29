@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // The layout follows the notification's width, not the window's. On a wide
 // window, a notification in an 18rem card kept its action beside the

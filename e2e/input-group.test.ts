@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 /** Top and height of a group's field and its button. */
 function rows(group: Locator, field = "input") {

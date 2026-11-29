@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // An empty TagInput is as tall as a TextInput of the same size. Its tag
 // set's hidden "+N" counter stayed in the row (a tooltip rule outranked

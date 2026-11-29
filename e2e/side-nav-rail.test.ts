@@ -1,4 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { type Locator, test as pageTest } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 const RAIL_WIDTH = 48;
 const EXPANDED_WIDTH = 256;
@@ -99,37 +100,37 @@ test.describe("SideNav rail", () => {
   });
 });
 
-test("expands after the enter delay without JavaScript", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
-  // Stand-in for server-rendered markup before hydration: the mounted DOM,
-  // with its styles, reloaded with JavaScript off.
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/side-nav-rail.html");
-  await expect(page.locator(".bx--side-nav")).toBeVisible();
-  const html = await page.evaluate(() => {
-    for (const script of document.querySelectorAll("script")) script.remove();
-    return document.documentElement.outerHTML;
-  });
+// A fresh context with JavaScript off, so a plain page, not the host.
+pageTest(
+  "expands after the enter delay without JavaScript",
+  async ({ page, browser, baseURL }) => {
+    // Stand-in for server-rendered markup before hydration: the mounted DOM,
+    // with its styles, reloaded with JavaScript off.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/side-nav-rail.html");
+    await expect(page.locator(".bx--side-nav")).toBeVisible();
+    const html = await page.evaluate(() => {
+      for (const script of document.querySelectorAll("script")) script.remove();
+      return document.documentElement.outerHTML;
+    });
 
-  const context = await browser.newContext({
-    baseURL,
-    javaScriptEnabled: false,
-    viewport: { width: 1280, height: 800 },
-  });
-  const staticPage = await context.newPage();
-  // Load the page URL first so the production build's relative stylesheet
-  // links still resolve; `setContent` keeps the current URL.
-  await staticPage.goto("/side-nav-rail.html");
-  await staticPage.setContent(html);
-  const nav = staticPage.locator(".bx--side-nav");
-  expect(await width(nav)).toBe(RAIL_WIDTH);
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+      viewport: { width: 1280, height: 800 },
+    });
+    const staticPage = await context.newPage();
+    // Load the page URL first so the production build's relative stylesheet
+    // links still resolve; `setContent` keeps the current URL.
+    await staticPage.goto("/side-nav-rail.html");
+    await staticPage.setContent(html);
+    const nav = staticPage.locator(".bx--side-nav");
+    expect(await width(nav)).toBe(RAIL_WIDTH);
 
-  await nav.hover();
-  await staticPage.waitForTimeout(150);
-  expect(await width(nav)).toBe(RAIL_WIDTH);
-  await expect.poll(() => width(nav)).toBe(EXPANDED_WIDTH);
-  await context.close();
-});
+    await nav.hover();
+    await staticPage.waitForTimeout(150);
+    expect(await width(nav)).toBe(RAIL_WIDTH);
+    await expect.poll(() => width(nav)).toBe(EXPANDED_WIDTH);
+    await context.close();
+  },
+);

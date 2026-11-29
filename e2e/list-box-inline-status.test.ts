@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./helpers/host";
 
 // An inline list box's status icon sits between the value and the chevron.
 // The field made room for the invalid icon but not the warning one, which

@@ -122,7 +122,15 @@ export const test = base.extend<
     await hostPage.context().clearPermissions();
   },
 
-  page: async ({ hostPage }, use, testInfo) => {
+  page: async ({ hostPage, viewport }, use, testInfo) => {
+    // The host page outlives the test, so size it to `test.use({ viewport })`
+    // here, before the test mounts its fixture.
+    const current = hostPage.viewportSize();
+    if (
+      viewport &&
+      (current?.width !== viewport.width || current?.height !== viewport.height)
+    )
+      await hostPage.setViewportSize(viewport);
     // Park the pointer where no fixture renders. At the origin it sits on
     // the next fixture's first control, and Chrome hovers whatever mounts
     // under a pointer it has seen, so a tooltip could open on its own.
@@ -138,8 +146,8 @@ export const test = base.extend<
       return window.__host !== undefined;
     });
     if (onHost) await hostPage.keyboard.press("Shift");
-    const { viewport } = testInfo.project.use;
-    if (viewport) await hostPage.setViewportSize(viewport);
+    const project = testInfo.project.use.viewport;
+    if (project) await hostPage.setViewportSize(project);
     await hostPage.emulateMedia({
       media: null,
       colorScheme: null,
