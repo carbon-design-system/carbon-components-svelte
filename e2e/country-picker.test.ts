@@ -198,6 +198,11 @@ test.describe("CountryPicker", () => {
   }) => {
     await page.goto("/country-picker.html?dir=rtl&locale=ar");
     await open(page, "Country");
+    // The flags load when the menu first opens. Until then each row draws a
+    // box, which the flag then replaces, so measure once a flag is in.
+    await expect(
+      page.getByRole("listbox").locator("svg.bx--flag").first(),
+    ).toBeVisible();
 
     const row = page.getByRole("option").first();
     const flag = await row.locator(".bx--flag").boundingBox();
