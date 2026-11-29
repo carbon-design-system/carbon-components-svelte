@@ -1,0 +1,32 @@
+# `bun run test` here runs the unit tests in ../tests on Svelte 4. Run it
+# from this directory, so svelte-bun compiles with its Svelte
+# (../tests/bun/compat.ts). `bun run test` adds `--isolate`, which bunfig
+# has no key for.
+[test]
+root = "../tests"
+environment = "jsdom"
+preload = ["../tests/bun/compat.ts", "../tests/setup-tests.ts"]
+pathIgnorePatterns = [
+  # `svelte/server` only exists in Svelte 5, and the hydration harness
+  # builds with the root (Svelte 5) install.
+  "../tests/Snippets/**",
+  "../tests/**/*.svelte5.test.ts",
+  "../tests/**/*.ssr.test.ts",
+  "../tests/**/*.hydrate.test.ts",
+  "../tests/utils/ssr.test.ts",
+  # Compiled SCSS does not depend on the Svelte version; the root harness
+  # covers it.
+  "../tests/css/**",
+  # Plain TypeScript that never touches Svelte: repo tooling and the
+  # `/syntax` tokenizer. The root harness covers them.
+  "../tests/scripts/**",
+  "../tests/syntax/**",
+  # The slowest of the same kind elsewhere in tests/: pure logic, or a
+  # scan of source text, which Svelte's version can't change.
+  "../tests/QRCode/qr-encode.test.ts",
+  "../tests/DatePicker/calendar.conformance.test.ts",
+  "../tests/i18n/hard-coded-english.test.ts",
+  "../tests/utils/linkify.test.ts",
+  "../tests/utils/zoned-time.sweep.test.ts",
+  "../tests/utils/zoned-time.temporal.test.ts",
+]

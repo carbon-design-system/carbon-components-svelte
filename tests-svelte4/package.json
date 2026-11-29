@@ -2,17 +2,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun --bun vitest",
+    "test": "bun test --isolate --parallel",
     "test:types": "svelte-typecheck --workspace ../tests --tsconfig ../tests-svelte4/tsconfig.check.json --svelte node_modules/svelte --checker bun --diagnostic-sources js --out-dir node_modules/.cache/svelte-typecheck/tests"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^3.1.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.8",
     "jsdom": "^30.1.3",
     "svelte": "^4.2.20",
-    "typescript": "^6.0.3",
-    "vitest": "^5.1.0"
+    "typescript": "^6.0.3"
   }
 }
