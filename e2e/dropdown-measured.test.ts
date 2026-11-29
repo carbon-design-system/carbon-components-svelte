@@ -3,6 +3,7 @@ import {
   expectMenuReadsContinuously,
   hoverBottomEdge,
   isFullyInView,
+  menuSettled,
   readMenuMetrics,
   readMenuScrollTop,
   readOptionBoxes,
@@ -78,7 +79,7 @@ for (const optimizeFastScroll of [false, true]) {
       const held = await readMenuScrollTop(page);
 
       await hoverBottomEdge(page);
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       // The pointer moves no highlight, so nothing asks to bring the clipped
       // option fully into view and scroll the list out from under the reader.
@@ -97,7 +98,7 @@ for (const optimizeFastScroll of [false, true]) {
         document.documentElement.style.fontSize = "200%";
       });
       // Let the resize observation land and any scroll correction settle.
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       // Every rendered option still abuts its neighbours, and between them they
       // still fill the menu: no blank band, no options laid over one another, at
@@ -116,7 +117,7 @@ for (const optimizeFastScroll of [false, true]) {
     }) => {
       const field = page.getByRole("combobox", { name: "Items" });
       const highlighted = page.locator(".bx--list-box__menu-item--highlighted");
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       // Far enough to walk past the bottom edge several times over, through
       // options of all three heights.
@@ -169,7 +170,7 @@ for (const optimizeFastScroll of [false, true]) {
       await expect(page.getByRole("listbox")).toBeVisible();
       // Reopening re-measures from nothing, so give the placement a chance to
       // settle on the measured position rather than the estimated one.
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       const selected = page.locator('[role="option"][aria-selected="true"]');
       await expect(selected).toHaveCount(1);

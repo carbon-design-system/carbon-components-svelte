@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import {
+  animationsFinished,
+  settled,
+  trackTimers,
+  untrackTimers,
+} from "./helpers/timers";
 
 // The platform the action reads at keydown. Chromium reports its own through
 // `userAgentData`, so both are replaced, and restored in `afterEach`.
@@ -20,6 +26,8 @@ async function pretendPlatform(page: Page, platform: "Win32" | "MacIntel") {
 // The shared announcer's region, where the examples send their messages.
 const announcement = (page: Page) =>
   page.locator("[data-announcer] [role=status]");
+
+test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("History", () => {
   test.beforeEach(async ({ page }) => {
@@ -209,6 +217,9 @@ test.describe("History", () => {
       const name = form.getByLabel("Name");
       await name.click();
       await page.keyboard.type("Ada");
+      // A pause past the 500 ms coalesce window ends the burst. The window
+      // compares Date.now() stamps, with no timer to wait on, so this one
+      // has to be real time.
       await page.waitForTimeout(800);
       await page.keyboard.type(" Lovelace");
       await expect(name).toHaveValue("Ada Lovelace");
@@ -279,9 +290,10 @@ test.describe("History", () => {
       await expect(page.getByTestId("committed-undoable")).toHaveText("true");
 
       await field.focus();
+      await trackTimers(page);
       await page.keyboard.type("d");
       await page.keyboard.press("ControlOrMeta+z");
-      await page.waitForTimeout(100);
+      await settled(page);
       // The browser took the key, so the history was not applied.
       await expect(page.getByTestId("applied")).toHaveText("");
     });
@@ -385,7 +397,7 @@ test.describe("History", () => {
           theme,
         );
         // Let the colors finish their transition before axe reads them.
-        await page.waitForTimeout(400);
+        await animationsFinished(page);
         const results = await new AxeBuilder({ page })
           .include("#app")
           .analyze();

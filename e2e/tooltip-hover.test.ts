@@ -1,8 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
-
-/** Longer than the 100ms icon leave delay. */
-const PAUSE_MS = 400;
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 /** `clip` of an inline tooltip's text: `auto` while it shows. */
 const inlineClip = (trigger: Locator) =>
@@ -23,9 +21,12 @@ async function moveTo(page: Page, locator: Locator) {
   await page.mouse.move(x, y, { steps: 12 });
 }
 
+test.afterEach(({ page }) => untrackTimers(page));
+
 test.describe("Icon tooltips and the pointer", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/tooltip-hover.html");
+    await trackTimers(page);
   });
 
   for (const name of ["Edit service", "Region details", "API key"]) {
@@ -42,7 +43,8 @@ test.describe("Icon tooltips and the pointer", () => {
       await expect.poll(() => inlineClip(trigger)).toBe("auto");
 
       await moveTo(page, tooltip);
-      await page.waitForTimeout(PAUSE_MS);
+      // The 100ms icon leave delay, had it started, has run out.
+      await settled(page);
       expect(await inlineClip(trigger)).toBe("auto");
 
       await page.mouse.move(1, 1);
@@ -70,7 +72,8 @@ test.describe("Icon tooltips and the pointer", () => {
       await expect(tooltips).toHaveText([name]);
 
       await moveTo(page, tooltips);
-      await page.waitForTimeout(PAUSE_MS);
+      // The 100ms icon leave delay, had it started, has run out.
+      await settled(page);
       expect(await tooltips.allTextContents()).toEqual([name]);
 
       await page.mouse.move(1, 1);
@@ -87,7 +90,8 @@ test.describe("Icon tooltips and the pointer", () => {
 
     await edit.click();
     await page.mouse.move(1, 1);
-    await page.waitForTimeout(PAUSE_MS);
+    // The 100ms icon leave delay, had it started, has run out.
+    await settled(page);
     expect(await inlineClip(edit)).not.toBe("auto");
 
     // A key press ends the click's hold. macOS Firefox and Safari don't
@@ -110,7 +114,8 @@ test.describe("Icon tooltips and the pointer", () => {
 
       await trigger.click();
       await page.mouse.move(1, 1);
-      await page.waitForTimeout(PAUSE_MS);
+      // The 100ms icon leave delay, had it started, has run out.
+      await settled(page);
       await expect(tooltips).toHaveCount(0);
 
       await trigger.blur();
@@ -186,6 +191,7 @@ async function clearCenter(top: Locator, others: Locator[]) {
 test.describe("An icon tooltip over the next button", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/tooltip-hover.html");
+    await trackTimers(page);
   });
 
   const toolbars = [
@@ -251,7 +257,8 @@ test.describe("An icon tooltip over the next button", () => {
         button("Add"),
       ]);
       await page.mouse.move(x, y, { steps: 12 });
-      await page.waitForTimeout(PAUSE_MS);
+      // The 100ms icon leave delay, had it started, has run out.
+      await settled(page);
       expect(await isShown("Save")).toBe(true);
 
       // The click on the tooltip presses nothing.

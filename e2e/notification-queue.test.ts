@@ -1,9 +1,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 function toastWithText(page: Page, text: string) {
   return page.locator(".bx--toast-notification").filter({ hasText: text });
 }
+
+test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("NotificationQueue", () => {
   test.beforeEach(async ({ page }) => {
@@ -57,13 +60,14 @@ test.describe("NotificationQueue", () => {
     page,
   }) => {
     const add = page.getByTestId("nq-action");
+    await trackTimers(page);
     await add.click();
     const toast = toastWithText(page, "Report deleted");
     await expect(toast).toBeVisible();
     await expect(add).toBeFocused();
 
     // The action keeps the toast past its timeout.
-    await page.waitForTimeout(800);
+    await settled(page);
     await expect(toast).toBeVisible();
 
     await page.keyboard.press("F6");
@@ -112,11 +116,13 @@ test.describe("NotificationQueue", () => {
   });
 
   test("pauses timers while the pointer is in the queue", async ({ page }) => {
+    await trackTimers(page);
     await page.getByTestId("nq-slow").click();
     const toast = toastWithText(page, "Slow");
     await toast.hover();
 
-    await page.waitForTimeout(1200);
+    // The 800 ms timeout, had it kept running, has run out.
+    await settled(page);
     await expect(toast).toBeVisible();
 
     await page.mouse.move(1, 1);
@@ -125,6 +131,7 @@ test.describe("NotificationQueue", () => {
 
   test("pauses timers while focus is in the queue", async ({ page }) => {
     const add = page.getByTestId("nq-slow");
+    await trackTimers(page);
     await add.focus();
     await page.keyboard.press("Enter");
     const toast = toastWithText(page, "Slow");
@@ -133,7 +140,7 @@ test.describe("NotificationQueue", () => {
       toast.getByRole("button", { name: "Close notification" }),
     ).toBeFocused();
 
-    await page.waitForTimeout(1200);
+    await settled(page);
     await expect(toast).toBeVisible();
 
     await page.keyboard.press("Shift+F6");

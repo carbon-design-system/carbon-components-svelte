@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 // A pointer moving diagonally from an item to its open submenu crosses the
 // items below it. Each crossing used to start the submenu's close, or a
@@ -80,6 +81,8 @@ async function openShare(page: Page) {
   };
 }
 
+test.afterEach(({ page }) => untrackTimers(page));
+
 for (const kind of ["menu", "context"]) {
   for (const [layout, query] of [
     ["opening right", ""],
@@ -93,10 +96,12 @@ for (const kind of ["menu", "context"]) {
       const { share, target, from, to } = await openShare(page);
       await page.mouse.move(from.x, from.y);
       await watchExpanded(page);
+      await trackTimers(page);
 
       // 300 px/s is a slow, deliberate move across three sibling items.
       await glide(page, from, to, 300);
-      await page.waitForTimeout(400);
+      // A switch the aim pause was holding back has had its chance.
+      await settled(page);
 
       expect(await expandedChanges(page)).toEqual([]);
       await expect(share).toHaveAttribute("aria-expanded", "true");

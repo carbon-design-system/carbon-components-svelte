@@ -5,6 +5,7 @@ import {
   filterBy,
   hoverBottomEdge,
   isFullyInView,
+  menuSettled,
   readMenuMetrics,
   readMenuScrollTop,
   readOptionBoxes,
@@ -40,7 +41,7 @@ for (const optimizeFastScroll of [false, true]) {
       const held = await readMenuScrollTop(page);
 
       await hoverBottomEdge(page);
-      await page.waitForTimeout(200);
+      await menuSettled(page);
 
       // The pointer moves no highlight, so nothing asks to bring the clipped
       // option fully into view and scroll the list out from under the reader.

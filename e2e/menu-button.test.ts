@@ -1,4 +1,7 @@
 import { expect, test } from "./helpers/host";
+import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+
+test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("MenuButton", () => {
   test.beforeEach(async ({ page }) => {
@@ -62,7 +65,7 @@ test.describe("MenuButton", () => {
     // so the menu already being visible isn't enough - that happens
     // synchronously, before the deferred registration runs. Wait past that
     // macrotask boundary, or Escape can race the registration and be dropped.
-    await page.waitForTimeout(50);
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
     await page.keyboard.press("Escape");
 
     await expect(trigger).toBeFocused();
@@ -85,8 +88,9 @@ test.describe("MenuButton", () => {
 
       await expect(page.getByRole("menuitem", { name: "PDF" })).toBeVisible();
 
+      await trackTimers(page);
       await page.getByRole("menuitem", { name: "PDF" }).hover();
-      await page.waitForTimeout(300);
+      await settled(page);
 
       await expect(page.getByRole("menuitem", { name: "PDF" })).toBeVisible();
     });

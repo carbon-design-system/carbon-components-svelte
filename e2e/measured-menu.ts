@@ -14,13 +14,53 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const SLACK = 1;
 
 /**
+ * Resolves once the open menu holds still: its scroll offset, its height and
+ * every rendered option's box are the same for two frames in a row. A scroll
+ * event lands a frame after the scroll, and the options it renders are
+ * measured, and the offsets corrected, a frame or two after that.
+ */
+export function menuSettled(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const read = () => {
+          const menu = document.querySelector('[role="listbox"]');
+          if (!(menu instanceof HTMLElement)) return "";
+          return [menu.scrollTop, menu.scrollHeight]
+            .concat(
+              Array.from(menu.querySelectorAll('[role="option"]')).map(
+                (option) => {
+                  const box = option.getBoundingClientRect();
+                  return `${box.top},${box.height}`;
+                },
+              ),
+            )
+            .join("|");
+        };
+        let last = read();
+        let still = 0;
+        let frames = 0;
+        const tick = () => {
+          const now = read();
+          still = now === last ? still + 1 : 0;
+          last = now;
+          frames += 1;
+          if (still >= 2 || frames > 120) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
+/**
  * Drive the menu to the true end of the list. One jump is not enough on its
  * own: options measured on the way down change the total height, so the end
  * moves while you are travelling towards it.
  *
- * Every jump, the last one included, waits before it is judged. A jump fires
- * its scroll event a frame later, and a pinned window only follows the scroll
- * once the menu hears it.
+ * Every jump, the last one included, waits for the menu to settle before it
+ * is judged. A jump fires its scroll event a frame later, and a pinned window
+ * only follows the scroll once the menu hears it.
  */
 export async function scrollToEnd(page: Page) {
   let previous = -1;
@@ -31,7 +71,7 @@ export async function scrollToEnd(page: Page) {
       menu.scrollTop = menu.scrollHeight;
       return menu.scrollTop;
     });
-    await page.waitForTimeout(50);
+    await menuSettled(page);
     if (scrollTop === previous) return scrollTop;
     previous = scrollTop;
   }
@@ -62,7 +102,7 @@ export async function filterBy(
       String(expectedCount),
     );
   }
-  await page.waitForTimeout(100);
+  await menuSettled(page);
 }
 
 /** The menu's own scroll geometry. */
@@ -120,7 +160,7 @@ export function isFullyInView(option: Locator) {
 
 /**
  * Arrow down one option and report whether the new highlight ends up fully in
- * view. The pause matters: it is the settled position being judged, after any
+ * view. The wait matters: it is the settled position being judged, after any
  * measurement batch has landed and had its chance to move the option.
  */
 export async function stepDown(
@@ -129,7 +169,7 @@ export async function stepDown(
   highlighted: Locator,
 ) {
   await field.press("ArrowDown");
-  await page.waitForTimeout(60);
+  await menuSettled(page);
   return isFullyInView(highlighted);
 }
 

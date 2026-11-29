@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("DatePicker", () => {
   test.beforeEach(async ({ page }) => {
@@ -287,7 +288,7 @@ test.describe("DatePicker", () => {
     // Wait for the initial open animation to finish before instrumenting so we
     // don't catch its animationstart. Switching focus between the two inputs
     // must not replay the slide-in animation.
-    await page.waitForTimeout(300);
+    await animationsFinished(page);
     await page.evaluate(() => {
       const cals = document.querySelectorAll(".bx--date-picker__calendar");
       const cal = cals[cals.length - 1] as HTMLElement;
@@ -304,7 +305,7 @@ test.describe("DatePicker", () => {
     await expect(calendar).toHaveClass(/open/);
     await page.getByTestId("date-picker-range-start").click();
     await expect(calendar).toHaveClass(/open/);
-    await page.waitForTimeout(300);
+    await animationsFinished(page);
 
     const finalStarts = await page.evaluate(
       () => (window as unknown as { __fpAnimStarts: number }).__fpAnimStarts,
@@ -327,7 +328,7 @@ test.describe("DatePicker", () => {
     await expect(calendar).toHaveClass(/open/);
 
     // Wait for the initial open animation to finish before instrumenting.
-    await page.waitForTimeout(300);
+    await animationsFinished(page);
     await page.evaluate(() => {
       const cals = document.querySelectorAll(".bx--date-picker__calendar");
       const cal = cals[0] as HTMLElement;
@@ -348,7 +349,7 @@ test.describe("DatePicker", () => {
     await page.waitForTimeout(100);
     await page.bringToFront();
     await other.close();
-    await page.waitForTimeout(300);
+    await animationsFinished(page);
 
     await expect(calendar).toHaveClass(/open/);
     const finalStarts = await page.evaluate(

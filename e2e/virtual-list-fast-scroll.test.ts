@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { layoutSettled } from "./helpers/timers";
 
 declare global {
   interface Window {
@@ -42,7 +43,7 @@ async function flick(page: Page, list: Locator, delta: number, count = 20) {
     await page.mouse.wheel(0, delta);
     await page.waitForTimeout(16);
   }
-  await page.waitForTimeout(150);
+  await layoutSettled(list);
 }
 
 /** Each row in view, by its text and where it sits in the viewport. */
@@ -97,7 +98,8 @@ test.describe("VirtualList optimizeFastScroll", () => {
           el.scrollTop = top;
         }, scrollTop);
       }
-      await page.waitForTimeout(100);
+      await layoutSettled(plain);
+      await layoutSettled(optimized);
 
       expect(await readRowsInView(optimized)).toEqual(
         await readRowsInView(plain),
@@ -151,7 +153,7 @@ test.describe("VirtualList optimizeFastScroll", () => {
       await list.evaluate((el) => {
         el.scrollTop = el.scrollHeight;
       });
-      await page.waitForTimeout(50);
+      await layoutSettled(list);
     }
 
     const rows = await readRowsInView(list);
@@ -222,7 +224,7 @@ test.describe("Dropdown optimizeFastScroll", () => {
 
     for (let step = 0; step < 12; step++) {
       await field.press("ArrowDown");
-      await page.waitForTimeout(60);
+      await layoutSettled(page.getByRole("listbox"));
     }
     await expect(highlighted).toContainText("Item 12");
     expect(await highlightedInView(page)).toBe(true);

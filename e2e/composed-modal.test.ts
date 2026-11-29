@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("ComposedModal", () => {
   test.beforeEach(async ({ page }) => {
@@ -52,7 +53,7 @@ test.describe("ComposedModal", () => {
   test("closes when Escape is pressed", async ({ page }) => {
     await page.getByTestId("open-modal").click();
     await expect(page.locator(".bx--modal")).toHaveClass(/is-visible/);
-    await page.waitForTimeout(400);
+    await animationsFinished(page);
 
     await page.getByTestId("modal-primary-focus").focus();
     await page.keyboard.press("Escape");
