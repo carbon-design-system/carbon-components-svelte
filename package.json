@@ -136,6 +136,7 @@
     "sass-embedded": "^1.107.1",
     "sveld": "^0.40.3",
     "svelte": "^5.57.3",
+    "svelte-bun": "^0.5.0",
     "svelte-lint": "^0.4.0",
     "svelte-typecheck": "^0.4.0",
     "typescript": "^6.0.3",
