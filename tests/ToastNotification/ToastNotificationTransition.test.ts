@@ -1,8 +1,15 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type { ComponentProps } from "svelte";
 import type * as TransitionsModule from "../../src/motion/transitions.js";
 import { fly } from "../../src/motion/transitions.js";
-import { user } from "../utils/user";
+import {
+  advance,
+  FRAME,
+  playOut,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import ToastNotificationTransition from "./ToastNotificationTransition.test.svelte";
 
 vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
@@ -11,17 +18,8 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 });
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const user = setupUser();
 const target = () => document.querySelector(".bx--toast-notification");
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Render the notification, and let a Svelte 5 entrance finish. */
 async function renderOpen(
@@ -29,20 +27,15 @@ async function renderOpen(
 ) {
   const view = render(ToastNotificationTransition, props);
   expect(target()).toBeInTheDocument();
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return view;
 }
 
+useTransitionClock();
+
 beforeEach(() => {
   vi.mocked(fly).mockClear();
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe.each([
   ["a parent {#if}", { show: false }],
@@ -64,7 +57,8 @@ describe.each([
     expect(target()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await playOut();
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
     expect(fly).toHaveBeenCalled();
     expect(vi.mocked(fly).mock.calls[0]?.[1]).toEqual({
@@ -83,9 +77,8 @@ describe.each([
 
     await rerender(close);
 
-    await waitFor(() => expect(target()).not.toBeInTheDocument(), {
-      timeout: 100,
-    });
+    await advance(FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 });
@@ -112,7 +105,8 @@ describe("with a transition", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(target()).toBeInTheDocument();
 
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await playOut();
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -125,7 +119,8 @@ describe("with a transition", () => {
     );
 
     // The notification also closes itself, which must not strand its element.
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await playOut();
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 });

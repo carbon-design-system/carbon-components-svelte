@@ -1,11 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import {
   fly as flyExport,
   type FlyParams,
 } from "../../src/motion/transitions.js";
-import { user } from "../utils/user";
+import {
+  advance,
+  FRAME,
+  playOut,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import MenuTransition from "./MenuTransition.test.svelte";
 
 vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
@@ -17,20 +24,11 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 const fly = vi.mocked(flyExport);
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const user = setupUser();
 const menus = () => screen.queryAllByRole("menu");
 const menu = () => screen.queryByRole("menu");
 const isInert = (element: Element | null) =>
   (element as (HTMLElement & { inert: boolean }) | null)?.inert;
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Open the menu, and let a Svelte 5 entrance finish. */
 async function openMenu(props: {
@@ -46,20 +44,15 @@ async function openMenu(props: {
   const view = render(MenuTransition, props);
   await view.rerender({ open: true });
   expect(menu()).toBeInTheDocument();
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return view;
 }
 
+useTransitionClock();
+
 beforeEach(() => {
   fly.mockClear();
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe("Menu transition prop", () => {
   it.each([undefined, false])(
@@ -82,7 +75,8 @@ describe("Menu transition prop", () => {
     expect(menu()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
+    await playOut();
+    expect(menu()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -120,7 +114,8 @@ describe("Menu transition prop", () => {
     fly.mockClear();
 
     await user.click(screen.getByRole("menuitem", { name: "More" }));
-    await waitFor(() => expect(menus()).toHaveLength(2));
+    await advance(FRAME * 2);
+    expect(menus()).toHaveLength(2);
 
     expect(fly.mock.calls[0][1]).toMatchObject({ duration: DURATION });
   });
@@ -141,8 +136,11 @@ describe("Menu transition prop", () => {
     expect(onIntroEnd).toHaveBeenCalledTimes(1);
 
     await rerender({ open: false });
-    await waitFor(() => expect(onOutroStart).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(onOutroEnd).toHaveBeenCalledTimes(1));
+    await advance(FRAME);
+    expect(onOutroStart).toHaveBeenCalledTimes(1);
+    expect(onOutroEnd).not.toHaveBeenCalled();
+    await advance(DURATION + FRAME * 2);
+    expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
   it("removes the menu without waiting under reduced motion, and still fires outroend", async () => {
@@ -155,9 +153,8 @@ describe("Menu transition prop", () => {
 
     await rerender({ open: false });
 
-    await waitFor(() => expect(menu()).not.toBeInTheDocument(), {
-      timeout: 100,
-    });
+    await advance(FRAME * 2);
+    expect(menu()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -170,7 +167,8 @@ describe("Menu transition prop", () => {
     await rerender({ open: false });
 
     expect(menu()).toHaveClass("bx--menu--open");
-    await waitFor(() => expect(isInert(menu())).toBe(true));
+    await advance(FRAME);
+    expect(isInert(menu())).toBe(true);
   });
 
   it("returns focus to the trigger at once on Escape, before the exit ends", async () => {
@@ -181,8 +179,10 @@ describe("Menu transition prop", () => {
 
     expect(screen.getByRole("button", { name: "Trigger" })).toHaveFocus();
     expect(menu()).toBeInTheDocument();
-    await waitFor(() => expect(isInert(menu())).toBe(true));
-    await waitFor(() => expect(menu()).not.toBeInTheDocument());
+    await advance(FRAME);
+    expect(isInert(menu())).toBe(true);
+    await advance(DURATION * 4 + FRAME * 2);
+    expect(menu()).not.toBeInTheDocument();
   });
 
   it("reopening during the exit brings the same menu back live", async () => {
@@ -195,7 +195,7 @@ describe("Menu transition prop", () => {
     await rerender({ open: false });
     const leaving = menu();
     await rerender({ open: true });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     expect(menu()).toBe(leaving);
     expect(isInert(menu())).toBe(false);
@@ -210,16 +210,18 @@ describe("Menu transition prop", () => {
       onOutroEnd,
     });
     await user.click(screen.getByRole("menuitem", { name: "More" }));
-    await waitFor(() => expect(menus()).toHaveLength(2));
-    await sleep(DURATION * 4);
+    await advance(FRAME * 2);
+    expect(menus()).toHaveLength(2);
+    await advance(DURATION * 4);
 
     await rerender({ open: false });
     expect(menus()).toHaveLength(2);
-    await waitFor(() => expect(onOutroEnd).toHaveBeenCalledTimes(1));
+    await advance(DURATION * 2 + FRAME * 2);
+    expect(onOutroEnd).toHaveBeenCalledTimes(1);
 
     // The submenu leaves with its parent: nothing is left to animate.
     expect(menus()).toHaveLength(0);
-    await sleep(DURATION * 4);
+    await advance(DURATION * 4);
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -228,7 +230,8 @@ describe("Menu transition prop", () => {
     fly.mockClear();
 
     await user.click(screen.getByRole("menuitem", { name: "More" }));
-    await waitFor(() => expect(menus()).toHaveLength(2));
+    await advance(FRAME * 2);
+    expect(menus()).toHaveLength(2);
 
     expect(fly.mock.calls[0][1]).toMatchObject({ duration: DURATION });
   });
@@ -247,7 +250,7 @@ describe("Menu transition prop", () => {
     expect(menu()).toBeInTheDocument();
 
     unmount();
-    await sleep(DURATION * 5);
+    await advance(DURATION * 5);
     window.removeEventListener("error", onError);
 
     expect(menu()).not.toBeInTheDocument();

@@ -1,12 +1,18 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/svelte";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import type { FadeParams } from "../../src/motion/transitions.js";
+import {
+  advance,
+  FRAME,
+  playOut,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import ToggletipTransition from "./ToggletipTransition.test.svelte";
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const content = () => screen.queryByTestId("content");
 
 /** The popover stays in the page in place and shows by its open class. */
@@ -14,15 +20,6 @@ const shown = () =>
   document
     .getElementById("tip-content")
     ?.classList.contains("bx--popover--open") ?? false;
-
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
 
 /** Open the toggletip with a click, and let a Svelte 5 entrance finish. */
 async function openToggletip(props: {
@@ -32,24 +29,16 @@ async function openToggletip(props: {
   onOutroEnd?: () => void;
   onIntroEnd?: () => void;
 }) {
-  const user = userEvent.setup();
+  const user = setupUser();
   render(ToggletipTransition, props);
   const button = screen.getByRole("button");
   await user.click(button);
   expect(shown()).toBe(true);
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return { user, button };
 }
 
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
+useTransitionClock();
 
 describe.each([
   ["in place", false],
@@ -71,7 +60,8 @@ describe.each([
 
     await user.click(button);
     expect(shown()).toBe(true);
-    await waitFor(() => expect(shown()).toBe(false));
+    await playOut();
+    expect(shown()).toBe(false);
   });
 
   it("fades out on close before hiding, then fires outroend", async () => {
@@ -87,7 +77,8 @@ describe.each([
     expect(content()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(shown()).toBe(false));
+    await playOut();
+    expect(shown()).toBe(false);
     expect(content()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
@@ -100,7 +91,8 @@ describe.each([
 
     await user.keyboard("{Escape}");
     expect(shown()).toBe(true);
-    await waitFor(() => expect(shown()).toBe(false));
+    await playOut();
+    expect(shown()).toBe(false);
 
     expect(button).toHaveFocus();
   });
@@ -116,14 +108,15 @@ describe.each([
 
     await user.click(button);
 
-    await waitFor(() => expect(shown()).toBe(false), { timeout: 100 });
+    await advance(FRAME * 2);
+    expect(shown()).toBe(false);
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("in place", () => {
   it("mounts the content only while open when animated", async () => {
-    const user = userEvent.setup();
+    const user = setupUser();
     render(ToggletipTransition, { transition: true });
     expect(content()).not.toBeInTheDocument();
 

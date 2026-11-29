@@ -1,22 +1,22 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
-import userEvent from "@testing-library/user-event";
+import { render, screen } from "@testing-library/svelte";
 import type { MotionValue } from "../../src/motion/context.js";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import { type FadeParams } from "../../src/motion/transitions.js";
+import {
+  advance,
+  FRAME,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import TooltipTransition from "./TooltipTransition.test.svelte";
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** The fixture's `TooltipGroup` enter and leave delay. */
+const GROUP_DELAY = 20;
 const content = (name = "") => screen.queryByTestId(`content${name}`);
 
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
+useTransitionClock();
 
 /** Render the tooltip open, and let a Svelte 5 entrance finish. */
 async function openTooltip(props: {
@@ -27,19 +27,9 @@ async function openTooltip(props: {
 }) {
   const view = render(TooltipTransition, { ...props, open: true });
   expect(content()).toBeInTheDocument();
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   return view;
 }
-
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe.each([
   ["in place", false],
@@ -61,7 +51,8 @@ describe.each([
 
     await rerender({ open: false });
     expect(content()).toBeInTheDocument();
-    await waitFor(() => expect(content()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(content()).not.toBeInTheDocument();
   });
 
   it("fades out before removing, then fires outroend", async () => {
@@ -76,7 +67,8 @@ describe.each([
     expect(content()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(content()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(content()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -89,9 +81,9 @@ describe.each([
     });
 
     await rerender({ open: false });
-    await sleep(DURATION);
+    await advance(DURATION);
     await rerender({ open: true });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     expect(content()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
@@ -107,10 +99,9 @@ describe.each([
     });
 
     await rerender({ open: false });
+    await advance(FRAME * 2);
 
-    await waitFor(() => expect(content()).not.toBeInTheDocument(), {
-      timeout: 100,
-    });
+    expect(content()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -129,7 +120,7 @@ describe.each([
     expect(content()).toBeInTheDocument();
 
     unmount();
-    await sleep(DURATION * 5);
+    await advance(DURATION * 5);
     window.removeEventListener("error", onError);
 
     expect(content()).not.toBeInTheDocument();
@@ -140,10 +131,12 @@ describe.each([
 describe("in a TooltipGroup", () => {
   const trigger = (name: string) => screen.getByRole("button", { name });
 
-  const user = userEvent.setup();
+  const user = setupUser();
 
   const hover = (name: string) => user.hover(trigger(name));
   const unhover = (name: string) => user.unhover(trigger(name));
+  /** Long enough for the leave delay and a default-length fade out. */
+  const closeTime = GROUP_DELAY + DURATION + FRAME * 2;
 
   function renderGroup(duration = DURATION) {
     const onIntroStart = vi.fn();
@@ -162,16 +155,17 @@ describe("in a TooltipGroup", () => {
     const { onIntroStart } = renderGroup();
 
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
+    await advance(DURATION);
 
-    await waitFor(() => expect(onIntroStart).toHaveBeenCalledWith("a"));
+    expect(content("-a")).toBeInTheDocument();
+    expect(onIntroStart).toHaveBeenCalledWith("a");
   });
 
   it("opens a tooltip with no fade while a neighbor is still open", async () => {
     const { onIntroStart } = renderGroup();
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
-    await sleep(DURATION * 3);
+    await advance(DURATION * 4);
+    expect(content("-a")).toBeInTheDocument();
     onIntroStart.mockClear();
 
     await unhover("A");
@@ -179,7 +173,7 @@ describe("in a TooltipGroup", () => {
 
     // At once: no enter delay, and no intro.
     expect(content("-b")).toBeInTheDocument();
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     expect(onIntroStart).not.toHaveBeenCalled();
     expect(content("-a")).not.toBeInTheDocument();
   });
@@ -187,28 +181,26 @@ describe("in a TooltipGroup", () => {
   it("removes the tooltip handed off from at once, and fires outroend", async () => {
     const { onOutroEnd } = renderGroup(DURATION * 10);
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
-    await sleep(DURATION * 12);
+    await advance(DURATION * 12);
+    expect(content("-a")).toBeInTheDocument();
 
     await unhover("A");
     await hover("B");
-
     // Well inside the exit fade, which would take 400ms.
-    await waitFor(() => expect(content("-a")).not.toBeInTheDocument(), {
-      timeout: 150,
-    });
+    await advance(FRAME * 2);
+
+    expect(content("-a")).not.toBeInTheDocument();
     expect(content("-b")).toBeInTheDocument();
-    await waitFor(() => expect(onOutroEnd).toHaveBeenCalledWith("a"));
+    expect(onOutroEnd).toHaveBeenCalledWith("a");
   });
 
   it("hides a tooltip already fading out when another takes over", async () => {
     renderGroup(DURATION * 10);
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
-    await sleep(DURATION * 12);
+    await advance(DURATION * 12);
     await unhover("A");
     // The leave delay passes and the fade starts.
-    await sleep(DURATION * 2);
+    await advance(DURATION * 2);
     expect(content("-a")).toBeVisible();
 
     await hover("B");
@@ -220,47 +212,51 @@ describe("in a TooltipGroup", () => {
   it("opens a tooltip with no fade within the skip window after another closed", async () => {
     const { onIntroStart } = renderGroup();
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
-    await sleep(DURATION * 3);
+    await advance(DURATION * 4);
     await unhover("A");
-    await waitFor(() => expect(content("-a")).not.toBeInTheDocument());
+    await advance(closeTime);
+    expect(content("-a")).not.toBeInTheDocument();
     onIntroStart.mockClear();
 
     await hover("B");
 
     expect(content("-b")).toBeInTheDocument();
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     expect(onIntroStart).not.toHaveBeenCalled();
   });
 
   it("fades in again once the skip window has passed", async () => {
     const { onIntroStart } = renderGroup();
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
+    await advance(DURATION);
     await unhover("A");
-    await waitFor(() => expect(content("-a")).not.toBeInTheDocument());
-    await sleep(200);
+    await advance(closeTime);
+    expect(content("-a")).not.toBeInTheDocument();
+    await advance(200);
     onIntroStart.mockClear();
 
     await hover("B");
-    await waitFor(() => expect(content("-b")).toBeInTheDocument());
+    await advance(DURATION);
 
-    await waitFor(() => expect(onIntroStart).toHaveBeenCalledWith("b"));
+    expect(content("-b")).toBeInTheDocument();
+    expect(onIntroStart).toHaveBeenCalledWith("b");
   });
 
   it("closes the tooltip with no fade after an instant open", async () => {
     const { onOutroEnd } = renderGroup();
     await hover("A");
-    await waitFor(() => expect(content("-a")).toBeInTheDocument());
+    await advance(DURATION);
     await unhover("A");
-    await waitFor(() => expect(content("-a")).not.toBeInTheDocument());
+    await advance(closeTime);
+    expect(content("-a")).not.toBeInTheDocument();
     await hover("B");
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     onOutroEnd.mockClear();
 
     await unhover("B");
-    await waitFor(() => expect(content("-b")).not.toBeInTheDocument());
+    await advance(closeTime);
 
+    expect(content("-b")).not.toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
   });
 });

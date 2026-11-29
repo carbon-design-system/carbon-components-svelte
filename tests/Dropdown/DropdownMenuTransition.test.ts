@@ -1,7 +1,13 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type * as TransitionsModule from "../../src/motion/transitions.js";
 import { fade, slide } from "../../src/motion/transitions.js";
-import { user } from "../utils/user";
+import {
+  advance,
+  FRAME,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import DropdownMenuTransition from "./DropdownMenuTransition.test.svelte";
 
 // Wrap the Carbon slide and fade so the test can see the params they run with.
@@ -18,29 +24,17 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 const preset = (portal: boolean) => vi.mocked(portal ? fade : slide);
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Long enough for the `fast02` preset to play out. */
+const EXIT = 110 + FRAME * 2;
+const user = setupUser();
 const menu = () => document.getElementById("menu-field");
 
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
+useTransitionClock();
 
 beforeEach(() => {
   vi.mocked(slide).mockClear();
   vi.mocked(fade).mockClear();
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 describe.each([
   ["Dropdown", "dropdown"],
@@ -65,7 +59,7 @@ describe.each([
       await user.click(trigger);
       expect(menu()).toBeInTheDocument();
       // Let a Svelte 5 entrance finish before testing the exit.
-      await sleep(DURATION * 4);
+      await advance(DURATION * 4);
       return trigger;
     }
 
@@ -95,7 +89,8 @@ describe.each([
       expect(menu()).toBe(leaving);
       expect(leaving.inert).toBe(true);
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+      await advance(EXIT);
+      expect(menu()).not.toBeInTheDocument();
       expect(onOutroEnd).toHaveBeenCalledTimes(1);
       expect(preset(portalMenu).mock.calls.at(-1)?.[1]).toEqual({
         duration: "fast02",
@@ -107,7 +102,8 @@ describe.each([
 
       await user.keyboard("{Escape}");
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument());
+      await advance(EXIT);
+      expect(menu()).not.toBeInTheDocument();
       expect(preset(portalMenu).mock.calls.at(-1)?.[1]).toEqual({
         duration: DURATION,
       });
@@ -119,9 +115,8 @@ describe.each([
 
       await user.keyboard("{Escape}");
 
-      await waitFor(() => expect(menu()).not.toBeInTheDocument(), {
-        timeout: 100,
-      });
+      await advance(FRAME * 2);
+      expect(menu()).not.toBeInTheDocument();
     });
   });
 });

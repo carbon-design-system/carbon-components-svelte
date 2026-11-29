@@ -1,9 +1,15 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import type NotificationQueueComponent from "carbon-components-svelte/Notification/NotificationQueue.svelte";
 import type { ComponentProps } from "svelte";
 import type * as TransitionsModule from "../../src/motion/transitions.js";
 import { fly } from "../../src/motion/transitions.js";
-import { user } from "../utils/user";
+import {
+  advance,
+  FRAME,
+  setupUser,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import NotificationQueueTransition from "./NotificationQueueTransition.test.svelte";
 
 // Wrap `fly` to see its params, and which variant (shrinking or not) Svelte
@@ -30,7 +36,7 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 });
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const user = setupUser();
 
 const toasts = () => document.querySelectorAll(".bx--toast-notification");
 const region = () => screen.queryByRole("region");
@@ -46,15 +52,6 @@ function getQueue(
   return queue;
 }
 
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
-
 /** Render the queue, add titled toasts, and let Svelte 5 entrances finish. */
 async function renderQueue(
   props: Partial<ComponentProps<NotificationQueueTransition>>,
@@ -63,24 +60,20 @@ async function renderQueue(
   const view = render(NotificationQueueTransition, props);
   const queue = getQueue(view.component.queue);
   const ids = titles.map((title) => queue.add({ title, kind: "info" }));
-  await sleep(DURATION * 4);
+  await advance(DURATION * 4);
   expect(toasts()).toHaveLength(titles.length);
   return { ...view, queue, ids };
 }
 
+useTransitionClock();
+
 beforeEach(() => {
   vi.mocked(fly).mockClear();
   cssLog.length = 0;
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
 });
 
 describe("NotificationQueue transition prop", () => {
@@ -88,7 +81,7 @@ describe("NotificationQueue transition prop", () => {
     const { queue, ids } = await renderQueue({});
 
     queue.remove(ids[0]);
-    await sleep(0);
+    await advance(0);
 
     expect(toasts()).toHaveLength(0);
     expect(fly).not.toHaveBeenCalled();
@@ -103,10 +96,11 @@ describe("NotificationQueue transition prop", () => {
     toast.addEventListener("outroend", onOutroEnd);
 
     queue.remove(ids[0]);
-    await sleep(0);
+    await advance(0);
     expect(toast).toBeInTheDocument();
 
-    await waitFor(() => expect(toast).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(toast).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -160,11 +154,11 @@ describe("NotificationQueue transition prop", () => {
     const queue = getQueue(component.queue);
 
     queue.add({ title: "Plain", transition: false });
-    await sleep(DURATION * 2);
+    await advance(DURATION * 2);
     expect(fly).not.toHaveBeenCalled();
 
     queue.add({ title: "Custom", transition: { x: 8 } });
-    await sleep(0);
+    await advance(0);
     const custom = [...toasts()].find((toast) =>
       toast.textContent?.includes("Custom"),
     );
@@ -186,13 +180,15 @@ describe("NotificationQueue transition prop", () => {
     }
 
     queue.clear();
-    await sleep(0);
+    await advance(0);
     expect(toasts()).toHaveLength(2);
     expect(region()).toBeInTheDocument();
 
-    await waitFor(() => expect(toasts()).toHaveLength(0));
+    await advance(DURATION + FRAME * 2);
+    expect(toasts()).toHaveLength(0);
     expect(exited).toHaveLength(2);
-    await waitFor(() => expect(region()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(region()).not.toBeInTheDocument();
   });
 
   it("plays the exit of the toast a full queue drops", async () => {
@@ -205,10 +201,11 @@ describe("NotificationQueue transition prop", () => {
     );
 
     queue.add({ title: "Three" });
-    await sleep(0);
+    await advance(0);
     expect(oldest).toBeInTheDocument();
 
-    await waitFor(() => expect(oldest).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(oldest).not.toBeInTheDocument();
     expect(toasts()).toHaveLength(2);
   });
 
@@ -220,7 +217,8 @@ describe("NotificationQueue transition prop", () => {
 
     queue.remove(ids[0]);
 
-    await waitFor(() => expect(toasts()).toHaveLength(0), { timeout: 100 });
+    await advance(FRAME * 2);
+    expect(toasts()).toHaveLength(0);
   });
 });
 
@@ -252,13 +250,14 @@ describe("NotificationQueue transition with a held pointer", () => {
     );
 
     queue.remove(ids[1]);
-    await sleep(0);
+    await advance(0);
 
     // The leaving toast still fills the space, so the placeholder waits.
     expect(toast).toBeInTheDocument();
     expect(placeholders()).toHaveLength(0);
 
-    await waitFor(() => expect(toast).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(toast).not.toBeInTheDocument();
     expect(placeholders()).toHaveLength(1);
   });
 
@@ -267,7 +266,8 @@ describe("NotificationQueue transition with a held pointer", () => {
     cssLog.length = 0;
 
     await user.click(closeButton("Newer"));
-    await waitFor(() => expect(toasts()).toHaveLength(1));
+    await advance(DURATION + FRAME * 2);
+    expect(toasts()).toHaveLength(1);
 
     expect(cssLog.length).toBeGreaterThan(0);
     expect(cssLog.every((collapse) => collapse === false)).toBe(true);
@@ -281,7 +281,8 @@ describe("NotificationQueue transition with a held pointer", () => {
     cssLog.length = 0;
 
     queue.remove(ids[1]);
-    await waitFor(() => expect(toasts()).toHaveLength(1));
+    await advance(DURATION + FRAME * 2);
+    expect(toasts()).toHaveLength(1);
 
     expect(placeholders()).toHaveLength(0);
     expect(cssLog.length).toBeGreaterThan(0);
@@ -293,13 +294,13 @@ describe("NotificationQueue transition with a held pointer", () => {
     const queue = getQueue(component.queue);
     queue.add({ title: "Older" });
     const id = queue.add({ title: "Newer" });
-    await sleep(0);
+    await advance(0);
     await fireEvent.pointerEnter(region() as HTMLElement, {
       pointerType: "mouse",
     });
 
     queue.remove(id);
-    await sleep(0);
+    await advance(0);
 
     expect(placeholders()).toHaveLength(1);
   });
@@ -323,11 +324,12 @@ describe("NotificationQueue transition with a held pointer", () => {
     const { ids, queue } = await renderHeld(["Four", "Three", "Two", "One"]);
 
     queue.remove(ids[2]);
-    await sleep(0);
+    await advance(0);
     queue.remove(ids[1]);
-    await sleep(0);
+    await advance(0);
 
-    await waitFor(() => expect(placeholders()).toHaveLength(2));
+    await advance(DURATION + FRAME * 2);
+    expect(placeholders()).toHaveLength(2);
     expect([...placeholders()].map((node) => node.style.blockSize)).toEqual([
       "100px",
       "30px",

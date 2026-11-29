@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import type * as TransitionsModule from "../../src/motion/transitions.js";
 import { fly, slide } from "../../src/motion/transitions.js";
+import { advance, FRAME, useTransitionClock } from "../utils/transition-clock";
 import SelectionBarTransition from "./SelectionBarTransition.test.svelte";
 
 // Wrap the presets so the test can see which one plays, and its params.
@@ -14,18 +15,9 @@ vi.mock("../../src/motion/transitions.js", async (importOriginal) => {
 });
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const bar = () => screen.queryByTestId("bar");
 
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
+useTransitionClock();
 
 describe("SelectionBar transition prop", () => {
   it("removes the bar at once when unset", async () => {
@@ -50,11 +42,12 @@ describe("SelectionBar transition prop", () => {
       });
       await rerender({ count: 1 });
       expect(bar()).toBeInTheDocument();
-      await sleep(DURATION * 4);
+      await advance(DURATION * 4);
 
       await rerender({ count: 0 });
       expect(bar()).toBeInTheDocument();
-      await waitFor(() => expect(bar()).not.toBeInTheDocument());
+      await advance(DURATION + FRAME * 2);
+      expect(bar()).not.toBeInTheDocument();
       expect(preset).toHaveBeenCalled();
       expect(other).not.toHaveBeenCalled();
       if (placement === "viewport-end") {

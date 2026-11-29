@@ -1,31 +1,19 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import { easing } from "../../src/motion/tokens.js";
 import { fade, fly, slide } from "../../src/motion/transitions.js";
+import {
+  advance,
+  FRAME,
+  stubReducedMotion,
+  useTransitionClock,
+} from "../utils/transition-clock";
 import MotionInOut from "./MotionInOut.test.svelte";
 import MotionTransition from "./MotionTransition.test.svelte";
 
 const DURATION = 40;
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const target = () => screen.queryByTestId("target");
 
-function stubReducedMotion(reduce: boolean) {
-  vi.stubGlobal("matchMedia", (media: string) => ({
-    matches: reduce,
-    media,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-}
-
-beforeEach(() => {
-  // Svelte 3 and 4 compare the rAF timestamp to `performance.now()`, and
-  // jsdom's rAF clock does not always match, which can hang an outro.
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-    setTimeout(() => callback(window.performance.now()), 16),
-  );
-});
-
-afterEach(() => vi.unstubAllGlobals());
+useTransitionClock();
 
 // A Svelte 5 mount runs the entrance too. An exit that starts before it ends
 // is only as long as the progress the entrance made, so each test waits the
@@ -42,13 +30,14 @@ describe.each([
       params: { duration: DURATION },
       onOutroEnd,
     });
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
 
     await rerender({ show: false });
     expect(target()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
 
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -62,7 +51,8 @@ describe.each([
     });
 
     await rerender({ show: false });
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
@@ -72,12 +62,13 @@ describe.each([
       transition,
       params: { duration: DURATION * 4, reducedMotion: "ignore" },
     });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     await rerender({ show: false });
-    await sleep(DURATION);
+    await advance(DURATION);
     expect(target()).toBeInTheDocument();
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(DURATION * 3 + FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
   });
 
   it("tears down cleanly when unmounted mid-exit", async () => {
@@ -91,14 +82,14 @@ describe.each([
       params: { duration: DURATION * 2 },
       onOutroEnd,
     });
-    await sleep(DURATION * 5);
+    await advance(DURATION * 5);
     await rerender({ show: false });
     expect(target()).toBeInTheDocument();
 
     unmount();
     expect(container.querySelector("[data-testid]")).toBeNull();
     // Let the abandoned exit's timers and frames fire.
-    await sleep(DURATION * 5);
+    await advance(DURATION * 5);
     window.removeEventListener("error", onError);
 
     expect(errors).toEqual([]);
@@ -112,11 +103,11 @@ describe.each([
       params: { duration: DURATION * 4 },
       onOutroEnd,
     });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     await rerender({ show: false });
     await rerender({ show: true });
-    await sleep(DURATION * 8);
+    await advance(DURATION * 8);
 
     expect(target()).toBeInTheDocument();
     expect(onOutroEnd).not.toHaveBeenCalled();
@@ -146,9 +137,10 @@ describe("direction", () => {
       transition: spy,
       params: { duration: DURATION },
     });
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     await rerender({ show: false });
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
 
     const [direction, exit] = seen.at(-1) ?? [];
     expect(direction).toBe("both");
@@ -162,9 +154,10 @@ describe("direction", () => {
       params: { duration: DURATION },
     });
     await rerender({ show: true });
-    await sleep(DURATION * 3);
+    await advance(DURATION * 3);
     await rerender({ show: false });
-    await waitFor(() => expect(target()).not.toBeInTheDocument());
+    await advance(DURATION + FRAME * 2);
+    expect(target()).not.toBeInTheDocument();
 
     expect(seen.map(([direction]) => direction)).toEqual(["in", "out"]);
     expect(seen[0][1](0.4)).toBe(easing.entrance.productive(0.4));
