@@ -286,8 +286,10 @@ describe("rendered day cells match flatpickr", () => {
       [text, classes, label].join(" | "),
     );
 
-  const configs: Array<[string, Record<string, unknown>, unknown?]> = [
-    ["single", { defaultDate: "2024-03-15" }],
+  // Every row names its dates, if only as `undefined`: `bun test` reads a
+  // callback with more parameters than its row has values as taking `done`.
+  const configs: Array<[string, Record<string, unknown>, unknown]> = [
+    ["single", { defaultDate: "2024-03-15" }, undefined],
     [
       "bounds and rules",
       {
@@ -296,11 +298,12 @@ describe("rendered day cells match flatpickr", () => {
         maxDate: "2024-03-27",
         disable: ["2024-03-12", { from: "2024-03-20", to: "2024-03-22" }],
       },
+      undefined,
     ],
     ["multiple", { mode: "multiple" }, ["2024-03-04", "2024-03-18"]],
     ["range", { mode: "range" }, ["2024-03-06", "2024-03-14"]],
-    ["two months", { showMonths: 2, defaultDate: "2024-03-15" }],
-    ["German", { locale: German, defaultDate: "2024-03-15" }],
+    ["two months", { showMonths: 2, defaultDate: "2024-03-15" }, undefined],
+    ["German", { locale: German, defaultDate: "2024-03-15" }, undefined],
   ];
 
   it.each(configs)("%s", (_, options, dates) => {
@@ -326,22 +329,22 @@ describe("rendered day cells match flatpickr", () => {
 // day was skipped (Pacific/Apia, December 2011). Two decades of months reach
 // every switch in each.
 // 252 months in two calendars: about a second, more on a busy machine.
-describe(
-  "every month from 2010 to 2030 matches flatpickr",
-  {
-    timeout: 20_000,
-  },
-  () => {
-    const months = Array.from(
-      { length: 21 * 12 },
-      (_, i) => new Date(2010, i, 1),
-    );
-    const view = (instance: Instance) =>
-      dayCells(instance)
-        .map(({ text, classes }) => `${text} ${classes}`)
-        .join(",");
+// The timeout is each test's: `bun test` ignores a `describe`'s options.
+const MONTHS_TIMEOUT = 20_000;
 
-    it("renders each month with week numbers", () => {
+describe("every month from 2010 to 2030 matches flatpickr", () => {
+  const months = Array.from(
+    { length: 21 * 12 },
+    (_, i) => new Date(2010, i, 1),
+  );
+  const view = (instance: Instance) =>
+    dayCells(instance)
+      .map(({ text, classes }) => `${text} ${classes}`)
+      .join(",");
+
+  it(
+    "renders each month with week numbers",
+    () => {
       const { reference, engine } = both({
         weekNumbers: true,
         now: new Date(2020, 0, 1),
@@ -356,9 +359,13 @@ describe(
           mismatches.push(month.toDateString());
       }
       expect(mismatches.slice(0, 5)).toEqual([]);
-    });
+    },
+    MONTHS_TIMEOUT,
+  );
 
-    it("highlights a range spanning each month", () => {
+  it(
+    "highlights a range spanning each month",
+    () => {
       const { reference, engine } = both({
         mode: "range",
         now: new Date(2020, 0, 1),
@@ -379,6 +386,7 @@ describe(
           mismatches.push(month.toDateString());
       }
       expect(mismatches.slice(0, 5)).toEqual([]);
-    });
-  },
-);
+    },
+    MONTHS_TIMEOUT,
+  );
+});
