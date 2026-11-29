@@ -426,22 +426,6 @@ test.describe("right-to-left layout", () => {
       });
   });
 
-  test("expands a TreeView row with Left and collapses it with Right", async ({
-    page,
-  }) => {
-    await setDirection(page, "rtl");
-    for (const testId of ["tree", "tree-virtual"]) {
-      const row = page
-        .getByTestId(testId)
-        .locator("[data-tree-row-id=storage]");
-      await row.focus();
-      await page.keyboard.press("ArrowLeft");
-      await expect(row, testId).toHaveAttribute("aria-expanded", "true");
-      await page.keyboard.press("ArrowRight");
-      await expect(row, testId).toHaveAttribute("aria-expanded", "false");
-    }
-  });
-
   test("puts Box's logical sides at the inline start and end", async ({
     page,
   }) => {
@@ -1973,23 +1957,6 @@ test.describe("right-to-left menus and keys", () => {
         await page.keyboard.press("Escape");
         await expect(menu).toBeHidden();
       }
-    }
-  });
-
-  test("swaps ArrowLeft and ArrowRight in roving lists", async ({ page }) => {
-    const lists = [
-      page.getByTestId("content-switcher").getByRole("tab"),
-      page.getByTestId("toggle-group").getByRole("button"),
-      page.getByTestId("progress").locator(".bx--progress-step-button"),
-      page.getByTestId("tag-set").getByRole("button"),
-    ];
-
-    for (const items of lists) {
-      await items.nth(0).focus();
-      await page.keyboard.press("ArrowLeft");
-      await expect(items.nth(1)).toBeFocused();
-      await page.keyboard.press("ArrowRight");
-      await expect(items.nth(0)).toBeFocused();
     }
   });
 

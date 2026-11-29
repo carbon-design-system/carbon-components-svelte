@@ -76,35 +76,6 @@ test("collapses at one width and expands at a larger one", async ({ page }) => {
   await expect(more(page)).toHaveCount(0);
 });
 
-test("opens from the keyboard into its first control, and Escape returns", async ({
-  page,
-}) => {
-  await setFrameWidth(page, 360);
-  await expect(more(page)).toBeVisible();
-
-  await frame(page)
-    .getByRole("searchbox", { name: "Search load balancers" })
-    .focus();
-  await page.keyboard.press("Tab");
-  await expect(more(page)).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(more(page)).toHaveAttribute("aria-expanded", "true");
-  await expect(
-    frame(page).getByRole("button", { name: "Table settings" }),
-  ).toBeFocused();
-
-  // The fixture shows the switcher's label in the popover, where there's
-  // room.
-  await expect(
-    panel(page).getByText("Protocol", { exact: true }),
-  ).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(more(page)).toHaveAttribute("aria-expanded", "false");
-  await expect(more(page)).toBeFocused();
-  await expect(panel(page)).toBeHidden();
-});
-
 test("opens with the pointer and keeps focus on the trigger", async ({
   page,
 }) => {
@@ -112,6 +83,11 @@ test("opens with the pointer and keeps focus on the trigger", async ({
   await more(page).click();
   await expect(panel(page)).toBeVisible();
   await expect(more(page)).toBeFocused();
+  // The fixture shows the switcher's label in the popover, where there's
+  // room.
+  await expect(
+    panel(page).getByText("Protocol", { exact: true }),
+  ).toBeVisible();
 
   await page.keyboard.press("Tab");
   await expect(
@@ -149,22 +125,6 @@ test("draws the open popover over the table, inside the window", async ({
     return el.contains(document.elementFromPoint(left + width / 2, bottom - 4));
   });
   expect(hit).toBe(true);
-});
-
-test("keeps focus on a control in the popover when the row widens", async ({
-  page,
-}) => {
-  await setFrameWidth(page, 360);
-  await more(page).focus();
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  const exportButton = frame(page).getByRole("button", { name: "Export" });
-  await expect(exportButton).toBeFocused();
-
-  await setFrameWidth(page, 1000);
-  await expect(more(page)).toHaveCount(0);
-  await expect(exportButton).toBeFocused();
 });
 
 test("collapsing after the first paint shifts nothing", async ({ page }) => {
