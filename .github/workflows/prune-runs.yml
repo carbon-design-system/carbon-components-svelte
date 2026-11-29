@@ -1,0 +1,69 @@
+name: Prune runs
+
+# Deletes the runs nobody opens again: those on a branch that's gone (a
+# merged or closed PR, whose branch was deleted on merge), and cancelled or
+# skipped runs. Keeps every run on a branch that still exists and on an open
+# PR's head, fork PRs included. GitHub expires logs but keeps run records,
+# so the list grew by about 1,000 a day on busy days.
+#
+# Daily, not weekly: GITHUB_TOKEN gets 1,000 API calls an hour and each
+# delete is one, so a week's worth wouldn't fit in one job.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: prune-runs
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+  pull-requests: read
+
+jobs:
+  prune:
+    if: github.repository == 'carbon-design-system/carbon-components-svelte'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Delete runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          keep=$(mktemp)
+          runs=$(mktemp)
+
+          # "owner/repo branch" for every head whose runs stay.
+          gh api "repos/$GH_REPO/branches?per_page=100" --paginate \
+            --jq ".[] | \"$GH_REPO \(.name)\"" > "$keep"
+          gh pr list --state open --limit 1000 \
+            --json headRefName,headRepository,headRepositoryOwner \
+            --jq '.[] | select(.headRepository) | "\(.headRepositoryOwner.login)/\(.headRepository.name) \(.headRefName)"' >> "$keep"
+
+          # Unfiltered: a filtered list stops at 1,000 results.
+          gh api "repos/$GH_REPO/actions/runs?per_page=100" --paginate \
+            --jq '.workflow_runs[] | select(.status == "completed" and .id != '"$GITHUB_RUN_ID"') | [.id, "\(.head_repository.full_name) \(.head_branch)", .conclusion] | @tsv' > "$runs"
+
+          ids=$(awk -F'\t' 'NR == FNR { keep[$0] = 1; next }
+            !($2 in keep) || $3 == "cancelled" || $3 == "skipped" { print $1 }' "$keep" "$runs")
+          total=$(wc -l < "$runs")
+          count=$(printf '%s' "$ids" | grep -c . || true)
+          echo "Deleting $count of $total completed runs." >> "$GITHUB_STEP_SUMMARY"
+
+          deleted=0
+          for id in $ids; do
+            if (( deleted % 50 == 0 )); then
+              read -r remaining reset < <(gh api rate_limit --jq '.resources.core | "\(.remaining) \(.reset)"')
+              if (( remaining < 60 )); then
+                sleep $(( reset - $(date +%s) + 5 ))
+              fi
+            fi
+            # A run another job already deleted 404s: not an error here.
+            gh api -X DELETE "repos/$GH_REPO/actions/runs/$id" --silent || true
+            deleted=$(( deleted + 1 ))
+          done
+          echo "Done." >> "$GITHUB_STEP_SUMMARY"
