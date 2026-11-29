@@ -14,24 +14,33 @@ const gridOf = (qr: ReturnType<typeof encodeQR>) =>
     Array.from(qr.modules.slice(y * qr.size, (y + 1) * qr.size)),
   );
 
-/** The largest byte-mode text each version holds, from the ISO 18004 tables. */
-const BYTE_CAPACITY: Record<number, Record<Ecc, number>> = {
-  1: { L: 17, M: 14, Q: 11, H: 7 },
-  10: { L: 271, M: 213, Q: 151, H: 119 },
-  40: { L: 2953, M: 2331, Q: 1663, H: 1273 },
+/**
+ * The largest byte-mode text each version holds at each level, versions 1 to
+ * 40, from the ISO 18004 capacity table.
+ */
+const BYTE_CAPACITY: Record<Ecc, number[]> = {
+  L: [
+    17, 32, 53, 78, 106, 134, 154, 192, 230, 271, 321, 367, 425, 458, 520, 586,
+    644, 718, 792, 858, 929, 1003, 1091, 1171, 1273, 1367, 1465, 1528, 1628,
+    1732, 1840, 1952, 2068, 2188, 2303, 2431, 2563, 2699, 2809, 2953,
+  ],
+  M: [
+    14, 26, 42, 62, 84, 106, 122, 152, 180, 213, 251, 287, 331, 362, 412, 450,
+    504, 560, 624, 666, 711, 779, 857, 911, 997, 1059, 1125, 1190, 1264, 1370,
+    1452, 1538, 1628, 1722, 1809, 1911, 1989, 2099, 2213, 2331,
+  ],
+  Q: [
+    11, 20, 32, 46, 60, 74, 86, 108, 130, 151, 177, 203, 241, 258, 292, 322,
+    364, 394, 442, 482, 509, 565, 611, 661, 715, 751, 805, 868, 908, 982, 1030,
+    1112, 1168, 1228, 1283, 1351, 1423, 1499, 1579, 1663,
+  ],
+  H: [
+    7, 14, 24, 34, 44, 58, 64, 84, 98, 119, 137, 155, 177, 194, 220, 250, 280,
+    310, 338, 382, 403, 439, 461, 511, 535, 593, 625, 658, 698, 742, 790, 842,
+    898, 958, 983, 1051, 1093, 1139, 1219, 1273,
+  ],
 };
-
-/** Largest length of `"a"` that still fits `version` at `ecc`. */
-function capacity(version: number, ecc: Ecc, from = 1) {
-  let lo = from;
-  let hi = BYTE_CAPACITY[40][ecc];
-  while (lo < hi) {
-    const mid = (lo + hi + 1) >> 1;
-    if (encodeQR("a".repeat(mid), ecc).version <= version) lo = mid;
-    else hi = mid - 1;
-  }
-  return lo;
-}
+const bytesAt = (version: number, ecc: Ecc) => BYTE_CAPACITY[ecc][version - 1];
 
 describe("encodeQR", () => {
   it.each(REFERENCE_MATRICES)(
@@ -71,10 +80,10 @@ describe("encodeQR", () => {
 
   describe("versions and capacity", () => {
     it.each(
-      Object.entries(BYTE_CAPACITY).flatMap(([v, by]) =>
-        LEVELS.map((l) => [Number(v), l, by[l]] as const),
+      [1, 10, 40].flatMap((version) =>
+        LEVELS.map((ecc) => [version, bytesAt(version, ecc), ecc] as const),
       ),
-    )("version %i fits %i bytes at %s", (version, ecc, bytes) => {
+    )("version %i fits %i bytes at %s", (version, bytes, ecc) => {
       // The next byte moves up a version, or throws past version 40.
       expect(encodeQR("a".repeat(bytes), ecc).version).toBe(version);
       if (version === 40) {
@@ -89,10 +98,8 @@ describe("encodeQR", () => {
     it.each(LEVELS)(
       "decodes the largest text of versions 1 to 40 at %s",
       (ecc) => {
-        let from = 1;
         for (let version = 1; version <= 40; version++) {
-          const n = capacity(version, ecc, from);
-          from = n + 1;
+          const n = bytesAt(version, ecc);
           const text = Array.from({ length: n }, (_, i) =>
             String.fromCharCode(97 + ((i * 7 + version) % 26)),
           ).join("");
