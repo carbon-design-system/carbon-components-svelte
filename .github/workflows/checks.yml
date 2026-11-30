@@ -376,7 +376,7 @@ jobs:
           path: node_modules/.cache/ccs-css-tests
           key: css-tests-${{ matrix.shard }}-${{ hashFiles('css/**/*.scss', 'bun.lock') }}
 
-      # svelte-bun's compiled components (tests/bun/preload.ts). Entries are
+      # svelte-bun's compiled components (svelte-bun/register). Entries are
       # keyed by source, options and side, so an older cache only misses.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -648,7 +648,7 @@ jobs:
           cd ${{ matrix.harness.dir }}
           bun ci
 
-      # svelte-bun's compiled components (tests/bun/compat.ts), under the
+      # svelte-bun's compiled components (svelte-bun/register), under the
       # harness, whose Svelte compiles them.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

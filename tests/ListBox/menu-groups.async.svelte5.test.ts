@@ -15,7 +15,7 @@ const headerTexts = () =>
   );
 
 // Svelte 5 only, compiled with `experimental.async`
-// (see tests/bun/preload.ts).
+// (see bunfig.toml's `[svelte-bun]` overrides).
 describe("grouped menus in async mode", () => {
   it.each(["ComboBox", "Dropdown", "MultiSelect"] as const)(
     "%s drops a group whose items are removed",

@@ -5,7 +5,7 @@ import DataTableRowsReplacedSilently from "./DataTableRowsReplacedSilently.async
 import { getBodyRows } from "./helpers";
 
 // Svelte 5 only, compiled with `experimental.async`
-// (see tests/bun/preload.ts).
+// (see bunfig.toml's `[svelte-bun]` overrides).
 describe("DataTable in async mode", () => {
   it.each([false, true])(
     "removes a row (selectable: %s)",

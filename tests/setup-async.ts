@@ -24,5 +24,5 @@ vi.useFakeTimers = (config) => {
   });
 };
 
-// A module, so tests/bun/preload.ts can import it.
+// A module, so tests/setup-tests.ts can import it.
 export {};

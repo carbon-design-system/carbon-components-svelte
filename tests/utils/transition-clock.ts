@@ -1,6 +1,7 @@
 /// <reference types="bun-types/test-globals" />
 
 import userEvent from "@testing-library/user-event";
+import { asyncMode } from "./async-mode";
 
 /** One animation frame on the fake clock. */
 export const FRAME = 16;
@@ -36,7 +37,7 @@ export function useTransitionClock() {
         "Date",
       ],
     });
-    if (process.env.SVELTE_ASYNC) {
+    if (asyncMode) {
       // Async mode's `tick()` waits for a frame or a timer, whichever comes
       // first (tests/setup-async.ts). Both are on the fake clock here, so an
       // `await rerender()` would wait for an `advance()` that never comes.

@@ -1,12 +1,25 @@
 # `bun test`, `bun lint` and `bun fmt` (Bun canary).
 
-# The Svelte 5 unit tests: `bun run test`, which adds `--isolate`, a flag
-# bunfig has no key for, so each test file gets its own global and compiles
-# its components for its own environment (tests/bun/preload.ts).
+# The Svelte 5 unit tests: `bun run test`, which adds `--isolate=modules`, a
+# flag bunfig has no key for, so each test file loads its modules afresh.
+# svelte-bun/register compiles a file's components for its environment, with
+# the `[svelte-bun]` options below, and caches them in node_modules/.cache.
 [test]
 root = "tests"
 environment = "jsdom"
-preload = ["./tests/bun/preload.ts", "./tests/setup-tests.ts"]
+preload = [
+  "svelte-bun/register",
+  "./tests/bun/globals.ts",
+  "./tests/setup-tests.ts",
+]
+
+# A `*.async.svelte5.test.svelte` fixture compiles with Svelte 5's
+# `experimental.async`, which turns on the async runtime for the whole test
+# file, library components included. `test:async` compiles every component
+# that way through SVELTE_BUN_COMPILER_OPTIONS.
+[[svelte-bun.overrides]]
+files = ["**/*.async.svelte5.test.svelte"]
+compilerOptions = { experimental = { async = true } }
 
 [lint]
 maxWarnings = 0

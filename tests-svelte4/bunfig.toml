@@ -1,11 +1,14 @@
 # `bun run test` here runs the unit tests in ../tests on Svelte 4. Run it
-# from this directory, so svelte-bun compiles with its Svelte
-# (../tests/bun/compat.ts). `bun run test` adds `--isolate`, which bunfig
-# has no key for.
+# from this directory, so svelte-bun/register compiles with its Svelte.
+# `bun run test` adds `--isolate=modules`, which bunfig has no key for.
 [test]
 root = "../tests"
 environment = "jsdom"
-preload = ["../tests/bun/compat.ts", "../tests/setup-tests.ts"]
+preload = [
+  "svelte-bun/register",
+  "../tests/bun/globals.ts",
+  "../tests/setup-tests.ts",
+]
 pathIgnorePatterns = [
   # `svelte/server` only exists in Svelte 5, and the hydration harness
   # builds with the root (Svelte 5) install.
