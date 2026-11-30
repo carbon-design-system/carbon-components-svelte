@@ -99,7 +99,7 @@ export default {
     // Workflows that run no tests, and config only they read. checks.yml is
     // left out: a change to it has to run the suites it runs.
     ".github/labeler.yml",
-    ".github/workflows/{deploy-docs,docs-examples,perf,pr-labels,release}.yml",
+    ".github/workflows/{codeql,deploy-docs,docs-examples,perf,pr-labels,prune-runs,release}.yml",
   ],
   // The fixture and hydration builds alias the package name to `src/`
   // (scripts/lib/carbon-alias.ts).
