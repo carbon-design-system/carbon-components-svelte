@@ -49,6 +49,27 @@
   /** Specify the warning state text */
   export let warnText = "";
 
+  /**
+   * Set to `true` to mark a value that changed and isn't saved yet. The
+   * field shows a tint and a corner mark, and its description reads
+   * `changedText`. A disabled field isn't marked.
+   */
+  export let changed = false;
+
+  /**
+   * Specify the original value as display text, such as the original
+   * option's label, for the changed description and tooltip.
+   * @type {string | undefined}
+   */
+  export let originalText = undefined;
+
+  /**
+   * Override the text the changed description reads and its tooltip shows.
+   * @type {(originalText?: string) => string}
+   * @default `Changed. Original: ${originalText}`
+   */
+  export let changedText = defaultChangedText;
+
   /** Specify the helper text */
   export let helperText = "";
 
@@ -109,6 +130,7 @@
   } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import {
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
@@ -117,6 +139,11 @@
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { batchStoreUpdates } from "../utils/batch-store-updates.js";
+  import {
+    defaultChangedText,
+    joinChangedDescribedBy,
+    resolveChanged,
+  } from "../utils/field-changed.js";
   import {
     buildFieldIds,
     joinDescribedBy,
@@ -298,9 +325,20 @@
     warnId,
     helperId,
   });
+  $: ({ showChanged, changedId } = resolveChanged({
+    changed,
+    disabled: effectiveDisabled,
+    id,
+  }));
   $: describedById = joinDescribedBy(
     readonly ? readonlyId : null,
-    statusDescribedById,
+    joinChangedDescribedBy({
+      statusId: statusDescribedById,
+      showChanged,
+      changedId,
+      showInvalid,
+      showWarn,
+    }),
   );
 
   // A consumer class and style go on the root, so a margin moves the whole
@@ -342,6 +380,7 @@
         <div
           class:bx--select-input__wrapper={true}
           class:bx--select-input__wrapper--ai-label={$aiLabelState === "active"}
+          class:bx--field--changed={showChanged}
           data-invalid={showInvalid || undefined}
         >
           <select
@@ -425,6 +464,7 @@
       <div
         class:bx--select-input__wrapper={true}
         class:bx--select-input__wrapper--ai-label={$aiLabelState === "active"}
+        class:bx--field--changed={showChanged}
         data-invalid={showInvalid || undefined}
       >
         <select
@@ -512,6 +552,18 @@
       {#if !isFluid && showWarn && warnText}
         <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
       {/if}
+    {/if}
+    {#if showChanged}
+      <span id={changedId} class:bx--visually-hidden={true}
+        >{changedText(originalText)}</span
+      >
+      <AnchoredTooltip
+        anchor={ref}
+        text={changedText(originalText)}
+        direction="top"
+        align="start"
+        passEscapeWhenFocused
+      />
     {/if}
   </div>
 </div>

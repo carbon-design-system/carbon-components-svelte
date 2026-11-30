@@ -50,6 +50,22 @@ Pass `dirty` to report a flag you compute yourself. The action then mirrors it a
 | `Dropdown` with a `name`, `MultiSelect` | The hidden inputs they render, compared as a set. |
 | `Dropdown` without a `name` | Nothing. It renders no form element; use [Explicit](#explicit). |
 
+## Changed values
+
+Create a change set with `createChangeSet(values)` to know which fields changed, not only that the form did. Its store holds the count, the changed keys, the original values and a patch of only the changed keys. A value set back to its original is no longer a change.
+
+Set `changed` on `TextInput`, `Select` or `Dropdown` to mark a changed field with a tint and a corner mark, and pass the original as display text with `originalText`, such as the option's label rather than its id. Screen readers hear "Changed. Original: …" in the field's description, and the same text shows in a tooltip on hover and focus. Override it with `changedText`.
+
+A [SelectionBar](/components/SelectionBar) with `selectedText` and `clearText` shows the count with Discard and Save. Report the count to the guard with [Explicit](#explicit) `dirty`, and commit the change set from `onSaved`, so `markSaved()` moves both baselines.
+
+<FileSource src="/framed/UnsavedChanges/UnsavedChangesChangeSet" />
+
+| Do | Why |
+| --- | --- |
+| Save `$changes.patch`. | It holds only the changed fields. |
+| Pass `$changes.values` to `autosave.change` for autosave. | The change set marks the fields; autosave keeps its own baseline for saving. |
+| Run Discard at once, without a confirm. | It's reversible: the original values are still in the change set until a commit. |
+
 ## Guarding
 
 ### Dialog close

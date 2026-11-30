@@ -84,6 +84,27 @@
   export let warnText = "";
 
   /**
+   * Set to `true` to mark a value that changed and isn't saved yet. The
+   * field shows a tint and a corner mark, and its description reads
+   * `changedText`. A disabled field isn't marked.
+   */
+  export let changed = false;
+
+  /**
+   * Specify the original value as display text, for the changed
+   * description and tooltip.
+   * @type {string | undefined}
+   */
+  export let originalText = undefined;
+
+  /**
+   * Override the text the changed description reads and its tooltip shows.
+   * @type {(originalText?: string) => string}
+   * @default `Changed. Original: ${originalText}`
+   */
+  export let changedText = defaultChangedText;
+
+  /**
    * Obtain a reference to the input HTML element.
    * @bindable readonly
    * @type {null | HTMLInputElement}
@@ -124,6 +145,7 @@
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import {
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
@@ -131,6 +153,11 @@
   import BuiltinEditOff from "../icons/EditOff.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import {
+    defaultChangedText,
+    joinChangedDescribedBy,
+    resolveChanged,
+  } from "../utils/field-changed.js";
   import {
     buildFieldIds,
     joinDescribedBy,
@@ -216,6 +243,11 @@
   }));
   $: isFluid = !inline && (fluid || !!ctx?.isFluid);
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
+  $: ({ showChanged, changedId } = resolveChanged({
+    changed,
+    disabled: effectiveDisabled,
+    id,
+  }));
   $: counterId = `counter-${id}`;
   $: count = graphemeCount((value ?? "").toString());
   $: resolvedCounterText = counterText ?? ((c, m) => `${c} of ${m} characters`);
@@ -346,6 +378,7 @@
       class:bx--text-input__field-wrapper={true}
       class:bx--text-input__field-wrapper--warning={showWarn}
       class:bx--text-input__field-wrapper--ai-label={$aiLabelState === "active"}
+      class:bx--field--changed={showChanged}
     >
       {#if readonly}
         <EditOff class="bx--text-input__readonly-icon" />
@@ -391,17 +424,23 @@
         {...controlProps}
         {...typeOverride}
         aria-describedby={joinDescribedBy(
-          resolveStatusDescribedBy({
+          joinChangedDescribedBy({
+            statusId: resolveStatusDescribedBy({
+              showInvalid,
+              showWarn,
+              invalidText: shownInvalidText,
+              warnText,
+              helperText,
+              isFluid,
+              errorId,
+              warnId,
+              helperId,
+              includeErrorId: false,
+            }),
+            showChanged,
+            changedId,
             showInvalid,
             showWarn,
-            invalidText: shownInvalidText,
-            warnText,
-            helperText,
-            isFluid,
-            errorId,
-            warnId,
-            helperId,
-            includeErrorId: false,
           }),
           maxCount == null ? null : counterId,
           $$restProps["aria-describedby"],
@@ -436,6 +475,18 @@
         <div class:bx--form-requirement={true} id={warnId}>{warnText}</div>
       {/if}
     </div>
+    {#if showChanged}
+      <span id={changedId} class:bx--visually-hidden={true}
+        >{changedText(originalText)}</span
+      >
+      <AnchoredTooltip
+        anchor={ref}
+        text={changedText(originalText)}
+        direction="top"
+        align="start"
+        passEscapeWhenFocused
+      />
+    {/if}
     {#if !showInvalid && !showWarn && !isFluid && !inline && helperText}
       <div
         id={helperId}
