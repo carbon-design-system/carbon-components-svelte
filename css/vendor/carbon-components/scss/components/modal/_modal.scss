@@ -388,7 +388,10 @@
     border: 0;
   }
 
-  .#{$prefix}--modal-close__icon {
+  // ccs: the close icon sits in Button's icon slot, whose rule would size
+  // it at 16px
+  .#{$prefix}--modal-close__icon,
+  .#{$prefix}--modal-close .#{$prefix}--btn__icon-slot > svg {
     width: to-rem(20px);
     height: to-rem(20px);
     fill: $icon-primary;
