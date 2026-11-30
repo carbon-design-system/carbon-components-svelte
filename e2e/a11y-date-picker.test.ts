@@ -23,4 +23,21 @@ test.describe("DatePicker a11y", () => {
       .analyze();
     expect(openResults.violations).toEqual([]);
   });
+
+  test("has no violations while reading back a typed date", async ({
+    page,
+  }) => {
+    await page.goto("/date-picker.html");
+    const input = page.getByLabel("Arrival date");
+    await input.fill("04/11/2026");
+    await input.press("Tab");
+    await expect(
+      page.getByTestId("date-picker-readback").locator("[id^=readback-]"),
+    ).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .include("[data-testid=date-picker-readback]")
+      .analyze();
+    expect(results.violations).toEqual([]);
+  });
 });

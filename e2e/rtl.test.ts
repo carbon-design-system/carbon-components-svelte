@@ -1391,6 +1391,28 @@ test.describe("right-to-left text fields", () => {
     expect(unmirrored).toEqual([]);
   });
 
+  test("reads back a typed date from the inline start, left to right", async ({
+    page,
+  }) => {
+    await setDirection(page, "rtl");
+    const field = page.getByTestId("date-picker");
+    const input = field.getByLabel("Start date");
+    await input.fill("04/11/2026");
+    await input.press("Enter");
+
+    const readBack = field.locator("[id^=readback-] bdi");
+    await expect(readBack).toHaveAttribute("dir", "ltr");
+    const [text, container] = await Promise.all([
+      readBack.boundingBox(),
+      field.locator(".bx--date-picker-container").boundingBox(),
+    ]);
+    if (!text || !container) throw new Error("no read-back box");
+    expect(text.width).toBeGreaterThan(0);
+    expect(
+      Math.abs(text.x + text.width - (container.x + container.width)),
+    ).toBeLessThanOrEqual(1);
+  });
+
   test("draws the fluid NumberInput focus edge at the inline end", async ({
     page,
   }) => {
