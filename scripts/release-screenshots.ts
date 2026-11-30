@@ -1,6 +1,6 @@
 /**
  * Renders the `<!-- screenshot|video: name — text -->` markers in a GitHub
- * release body as 4x PNGs. See docs/release-screenshots.md.
+ * release body as 4x PNGs. See contributing/release-screenshots.md.
  *
  *   bun scripts/release-screenshots.ts v0.113.0            # fetch notes with gh
  *   bun scripts/release-screenshots.ts notes.md meter box  # a saved file, some shots

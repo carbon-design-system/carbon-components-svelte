@@ -13,7 +13,7 @@ const FILES = readdirSync(SRC, { recursive: true, encoding: "utf8" })
 // Hard-coded English that predates this check, as a count per
 // `kind: file`. The comparison is exact, so fixing one means lowering its
 // count here, and the map only ever shrinks. Do not raise a count or add an
-// entry: make the string a `*Text` prop (COMPONENT_GUIDELINES, "Props").
+// entry: make the string a `*Text` prop (contributing/component-guidelines.md, "Props").
 // Every entry is an `expression`: a fallback inside an attribute or a
 // `{...}` tag for a prop whose default is `undefined`, so the English never
 // shows in the string table. Moving each into its prop's default changes
