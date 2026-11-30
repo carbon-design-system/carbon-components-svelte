@@ -160,3 +160,40 @@
 <UserAvatar data-testid="badge-slot" name="Jane Roe" status="online">
   <span slot="badge" data-testid="custom-badge">99</span>
 </UserAvatar>
+
+<UserAvatar
+  data-testid="status-interactive"
+  interactive
+  name="Jane Roe"
+  status="busy"
+/>
+
+<UserAvatar
+  data-testid="status-href"
+  href="/profile"
+  name="Ann One"
+  status="away"
+/>
+
+<UserAvatar
+  data-testid="status-tooltip"
+  name="Ada Lovelace"
+  tooltipText="Ada Lovelace"
+  status="online"
+/>
+
+<UserAvatar
+  data-testid="status-text"
+  interactive
+  name="Bea Two"
+  status="busy"
+  statusText={(status) => (status === "busy" ? "In a meeting" : status)}
+/>
+
+<UserAvatar
+  data-testid="status-aria-label"
+  interactive
+  name="Cy Three"
+  status="offline"
+  aria-label="Open profile"
+/>
