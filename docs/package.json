@@ -1,10 +1,9 @@
 {
   "private": true,
   "scripts": {
-    "dev": "bun run format-component-api && bun run --parallel index-docs dev:server",
+    "dev": "bun run format-component-api && bun run --parallel build:index-docs dev:server",
     "dev:server": "bun scripts/dev.ts",
     "build": "bun run format-component-api && bun run --parallel build:index-docs build:sitemap && bun run build:md-docs && bun run build:site",
-    "index-docs": "bun scripts/index-docs.ts",
     "build:index-docs": "bun scripts/index-docs.ts",
     "build:md-docs": "bun scripts/generate-md-docs.ts",
     "build:sitemap": "bun scripts/generate-sitemap.ts",
