@@ -1,18 +1,55 @@
 import barrel from "../../src/index.js?raw";
+import {
+  barrelComponents,
+  type ComponentSource,
+  parseComponent,
+} from "../utils/component-source";
 import { entries } from "./cases";
 
-const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
-const SVELTE_IMPORT = /import \w+ from "(\.{1,2}\/[^"]+\.svelte)"/g;
-const FORWARDS_REST_PROPS = /\$\$restProps|splitAriaNaming/;
 // Elements that take focus or carry a role, written out or implicit.
-const FOCUSABLE_OR_ROLE =
-  /<(button|input|select|textarea|fieldset|dialog|details|summary)\b|<a\s|tabindex|contenteditable|role="(?!presentation|none)/;
+const FOCUSABLE = new Set([
+  "a",
+  "button",
+  "details",
+  "dialog",
+  "fieldset",
+  "input",
+  "select",
+  "summary",
+  "textarea",
+]);
+const NO_ROLE = /^(presentation|none)/;
+const RELATIVE_SVELTE = /^\.{1,2}\/.*\.svelte$/;
 
 const sources = import.meta.glob<string>("../../src/**/*.svelte", {
   query: "?raw",
   import: "default",
   eager: true,
 });
+
+const components = new Map(
+  Object.entries(sources).map(([path, source]) => [
+    path,
+    parseComponent(source),
+  ]),
+);
+
+const forwardsRestProps = ({ names }: ComponentSource) =>
+  names.has("$$restProps") || names.has("splitAriaNaming");
+
+/**
+ * Renders a focusable element, a literal role, or sets `tabindex` or
+ * `contenteditable`: as an attribute, or in code that builds the props an
+ * element spreads, such as `{ tabindex: 0 }` or `$$props.tabindex`.
+ */
+const focusableOrRole = ({ elements, attributes, names }: ComponentSource) =>
+  [...elements].some((name) => FOCUSABLE.has(name)) ||
+  ["tabindex", "contenteditable"].some(
+    (name) => attributes.has(name) || names.has(name),
+  ) ||
+  (attributes.get("role") ?? []).some(
+    (role) => role !== null && !NO_ROLE.test(role),
+  );
 
 /** Resolve a relative `.svelte` import from one source path to another. */
 const resolve = (from: string, spec: string) => {
@@ -24,31 +61,34 @@ const resolve = (from: string, spec: string) => {
   return parts.join("/");
 };
 
+/** The `.svelte` files a source imports by relative path. */
+const svelteImports = (path: string, { defaultImports }: ComponentSource) =>
+  [...defaultImports.values()]
+    .filter((spec) => RELATIVE_SVELTE.test(spec))
+    .map((spec) => resolve(path, spec));
+
 /**
  * Sources that render something focusable or with a role, either in their
  * own markup or through a component they import, like a `Button` or `Link`.
  */
 const interactive = new Set(
-  Object.keys(sources).filter((path) => FOCUSABLE_OR_ROLE.test(sources[path])),
+  [...components].filter(([, c]) => focusableOrRole(c)).map(([path]) => path),
 );
 for (let grew = true; grew;) {
   grew = false;
-  for (const [path, source] of Object.entries(sources)) {
+  for (const [path, component] of components) {
     if (interactive.has(path) || path.includes("Skeleton")) continue;
-    for (const [, spec] of source.matchAll(SVELTE_IMPORT)) {
-      if (interactive.has(resolve(path, spec))) {
-        interactive.add(path);
-        grew = true;
-        break;
-      }
+    if (svelteImports(path, component).some((file) => interactive.has(file))) {
+      interactive.add(path);
+      grew = true;
     }
   }
 }
 
 const exported = new Map(
-  [...barrel.matchAll(BARREL_EXPORT)].map(([, name, path]) => [
+  [...barrelComponents(barrel)].map(([name, file]) => [
     name,
-    `../../src/${path}`,
+    `../../src/${file}`,
   ]),
 );
 
@@ -59,8 +99,9 @@ const exported = new Map(
  */
 const candidates = [...exported]
   .filter(([name, path]) => {
-    if (!sources[path] || name.endsWith("Skeleton")) return false;
-    return FORWARDS_REST_PROPS.test(sources[path]) && interactive.has(path);
+    const component = components.get(path);
+    if (!component || name.endsWith("Skeleton")) return false;
+    return forwardsRestProps(component) && interactive.has(path);
   })
   .map(([name]) => name)
   .sort();
