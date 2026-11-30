@@ -1,4 +1,8 @@
 <script>
+  /**
+   * @restProps {div}
+   */
+
   /** Specify a selector to be focused inside the footer when opening the tooltip */
   export let selectorPrimaryFocus = "a[href], button:not([disabled])";
 
@@ -41,4 +45,6 @@
   }
 </script>
 
-<div bind:this={footerRef} class:bx--tooltip__footer={true}><slot /></div>
+<div bind:this={footerRef} class:bx--tooltip__footer={true} {...$$restProps}>
+  <slot />
+</div>

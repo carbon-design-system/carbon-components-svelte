@@ -1,6 +1,7 @@
 <script>
   /**
    * @slot {{}} action
+   * @restProps {div} A consumer `aria-label` replaces the one from `label`.
    */
 
   /** Specify the group label shown as a category header */
@@ -58,6 +59,7 @@
   class:bx--search-menu-group={true}
   class:bx--search-menu-group--divider={showDivider}
   class:bx--search-menu-group--hidden={!hasChildren}
+  {...$$restProps}
 >
   {#if showHeader}
     <div class:bx--search-menu-group__header={true}>

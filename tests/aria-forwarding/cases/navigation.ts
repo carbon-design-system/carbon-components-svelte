@@ -141,6 +141,11 @@ export const navigation: AriaEntry[] = [
     target: () => screen.getByRole("searchbox"),
   },
   {
+    name: "ToolbarContent",
+    exempt:
+      "layout container in a Toolbar; its controls carry their own names, and the overflow popover is named by moreText",
+  },
+  {
     name: "ToolbarBatchActions",
     exempt:
       "Container for batch action buttons; its own Cancel button has a visible name",
