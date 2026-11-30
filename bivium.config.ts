@@ -17,6 +17,9 @@ export default {
       // transform the tests.
       nonInputs: [
         "**/*.test-d.ts",
+        // Loaded only by `test:async` (tests/setup-tests.ts), which CI
+        // doesn't run.
+        "tests/setup-async.ts",
         "**/tsconfig.compat-check.json",
         "tests/env.d.ts",
         // Components only `test:types` renders, to check their types.
@@ -29,8 +32,8 @@ export default {
       wiring: ["bunfig.toml", "tests-svelte{3,4}/**", "tests/tsconfig.json"],
       // `bun test` preloads them before every test file, so every test
       // depends on them and on what they import: tests/bun/ compiles the
-      // components. `test:async` adds tests/setup-async.ts.
-      setup: ["tests/bun/*.ts", "tests/setup-tests.ts", "tests/setup-async.ts"],
+      // components.
+      setup: ["tests/bun/*.ts", "tests/setup-tests.ts"],
       // `bun test` runs the code; `test:types` checks the types on its own.
       types: false,
     },
