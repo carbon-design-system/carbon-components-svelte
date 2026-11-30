@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { ComponentType, SvelteComponent } from "svelte";
 import barrel from "../../src/index.js?raw";
+import { barrelComponents, parseComponent } from "../utils/component-source";
 import { RANDOM_ID, renderRaw } from "../utils/ssr";
 import Families from "./Families.test.svelte";
 import Scoped from "./Scoped.test.svelte";
@@ -35,13 +36,14 @@ const sources = import.meta.glob<string>("../../src/**/*.svelte", {
   eager: true,
 });
 
-const components = [
-  ...barrel.matchAll(/default as (\w+) } from "\.\/(.+\.svelte)"/g),
-].map(([, name, file]) => ({
-  name,
-  path: `../../src/${file}`,
-  open: /export let open\b/.test(sources[`../../src/${file}`] ?? ""),
-}));
+const components = [...barrelComponents(barrel)].map(([name, file]) => {
+  const source = sources[`../../src/${file}`];
+  return {
+    name,
+    path: `../../src/${file}`,
+    open: source !== undefined && parseComponent(source).props.has("open"),
+  };
+});
 
 describe("a root scope around a component with no id", () => {
   it.each(components)(
