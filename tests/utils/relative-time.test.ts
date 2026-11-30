@@ -1,7 +1,7 @@
 // @vitest-environment node
 import {
   formatRelativeTime,
-  getRelativeTimeRefreshMs,
+  getRelativeTimeNextChange,
 } from "../../src/utils/relative-time.js";
 
 const SECOND = 1000;
@@ -114,16 +114,72 @@ describe("formatRelativeTime", () => {
   });
 });
 
-describe("getRelativeTimeRefreshMs", () => {
-  it("ticks every second under a minute", () => {
-    expect(getRelativeTimeRefreshMs(30 * SECOND)).toBe(1000);
+describe("getRelativeTimeNextChange", () => {
+  // Ahead, most counts drop 1 ms past the point where the distance rounds
+  // to one fewer; behind, they rise on it.
+  it.each([
+    [
+      "in 3 hours, to in 2 hours",
+      3 * HOUR,
+      "nearest",
+      "second",
+      30 * MINUTE + 1,
+    ],
+    ["in 2 minutes, to in 1 minute", 2 * MINUTE, "nearest", "second", 30_001],
+    ["in 1 minute, to in 59 seconds", 61 * SECOND, "nearest", "second", 1501],
+    ["1 minute ago, to 2 minutes ago", -MINUTE, "nearest", "second", 30_000],
+    ["in 0 seconds, to 0 seconds ago", 400, "nearest", "second", 401],
+    [
+      "in 4 days, to in 3 days (floor)",
+      4.5 * DAY,
+      "floor",
+      "second",
+      12 * HOUR + 1,
+    ],
+    [
+      "4 days ago, to 5 days ago (floor)",
+      -4.5 * DAY,
+      "floor",
+      "second",
+      12 * HOUR,
+    ],
+    ["in 5 days, to in 4 days (ceil)", 4 * DAY + HOUR, "ceil", "second", HOUR],
+    ["now, to 1 minute ago", 30 * SECOND, "nearest", "minute", 90_000],
+    ["in 1 minute, to now", 70 * SECOND, "nearest", "minute", 10_001],
+  ] as const)("waits for %s", (_, diff, round, minUnit, wait) => {
+    expect(getRelativeTimeNextChange(diff, { round, minUnit })).toBe(wait);
   });
 
-  it("ticks every minute under an hour", () => {
-    expect(getRelativeTimeRefreshMs(30 * MINUTE)).toBe(60_000);
-  });
-
-  it("ticks every hour otherwise", () => {
-    expect(getRelativeTimeRefreshMs(2 * HOUR)).toBe(3_600_000);
+  // For differences across every unit, the text holds until 1 ms before
+  // the wait ends, and changes once it does.
+  const diffs: number[] = [0];
+  for (let diff = 1; diff < 3 * 365 * DAY; diff = Math.ceil(diff * 1.37) + 7) {
+    diffs.push(diff, -diff);
+  }
+  it.each([
+    ["nearest", "second"],
+    ["floor", "second"],
+    ["ceil", "second"],
+    ["nearest", "minute"],
+    ["floor", "minute"],
+    ["ceil", "minute"],
+  ] as const)("matches the text's changes with %s and %s", (round, minUnit) => {
+    const options = {
+      locale: "en",
+      numeric: "always",
+      round,
+      minUnit,
+    } as const;
+    for (const diff of diffs) {
+      const wait = getRelativeTimeNextChange(diff, { round, minUnit });
+      const text = formatRelativeTime(diff, { ...options, now: 0 });
+      expect(wait).toBeGreaterThanOrEqual(1);
+      expect(formatRelativeTime(diff, { ...options, now: wait - 1 })).toBe(
+        text,
+      );
+      expect(formatRelativeTime(diff, { ...options, now: wait })).not.toBe(
+        text,
+      );
+    }
   });
 });

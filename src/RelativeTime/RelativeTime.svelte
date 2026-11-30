@@ -75,7 +75,8 @@
   export let absoluteFormatOptions = { timeStyle: "short" };
 
   /**
-   * Set to `false` to disable the adaptive refresh timer.
+   * Set to `false` to stop refreshing the text. Otherwise it refreshes at
+   * the moment it changes, on one timer that every instance shares.
    * @type {boolean}
    */
   export let live = true;
@@ -92,15 +93,13 @@
   import { subscribeRelativeTimeTick } from "../utils/relative-time-timer-pool.js";
   import {
     formatRelativeTime,
-    getRelativeTimeRefreshMs,
+    getRelativeTimeNextChange,
     toTimestamp,
   } from "../utils/relative-time.js";
 
   let tickNow = Date.now();
   /** @type {(() => void) | undefined} */
   let unsubscribe;
-  /** @type {number | undefined} */
-  let prevRefreshMs;
 
   // Called with the inputs it should re-run on, which it ignores.
   /** @type {(...deps: unknown[]) => void} */
@@ -108,9 +107,33 @@
     tickNow = Date.now();
   }
 
-  // Re-read the clock whenever the inputs change. Otherwise `tickNow` is stale
-  // (the timer is off, or its cadence is slow) and the new text is wrong.
-  $: handleTick(date, live, now, absoluteAfter);
+  /**
+   * The epoch milliseconds at which the text can next change: a new count
+   * or unit, or the switch to the absolute time.
+   * @param {number} at
+   */
+  function getNextChangeAt(at) {
+    const next =
+      at + getRelativeTimeNextChange(timestamp - at, { round, minUnit });
+    const absoluteAt =
+      absoluteAfter == null ? Number.NaN : timestamp + absoluteAfter;
+    return absoluteAt > at ? Math.min(next, Math.ceil(absoluteAt)) : next;
+  }
+
+  // Called with the inputs that move the next change. It reads only the
+  // first; `getNextChangeAt` reads the others when the pool calls it.
+  /** @type {(on: boolean, ...deps: unknown[]) => void} */
+  function resubscribe(on) {
+    unsubscribe?.();
+    unsubscribe = on
+      ? subscribeRelativeTimeTick(getNextChangeAt, handleTick)
+      : undefined;
+  }
+
+  // Re-read the clock whenever the inputs change. Otherwise `tickNow` is
+  // stale (the timer is off, or nothing has changed for a while) and the new
+  // text is wrong.
+  $: handleTick(date, live, now, absoluteAfter, round, minUnit);
   $: timestamp = toTimestamp(date);
   $: valid = !Number.isNaN(timestamp);
   $: referenceNow = now == null ? tickNow : toTimestamp(now);
@@ -148,21 +171,8 @@
   // Absolute text never changes, so it needs no timer.
   $: ticking =
     live && now == null && valid && !absolute && typeof window !== "undefined";
-  $: refreshMs = ticking ? getRelativeTimeRefreshMs(timestamp - tickNow) : 0;
-
-  // Resubscribe only when `ticking` or `refreshMs` change. Reading `tickNow`
-  // without this guard would reset the interval on every shared tick.
-  $: {
-    if (!ticking) {
-      unsubscribe?.();
-      unsubscribe = undefined;
-      prevRefreshMs = undefined;
-    } else if (refreshMs !== prevRefreshMs) {
-      unsubscribe?.();
-      unsubscribe = subscribeRelativeTimeTick(refreshMs, handleTick);
-      prevRefreshMs = refreshMs;
-    }
-  }
+  // Subscribe again when an input that moves the next change does.
+  $: resubscribe(ticking, timestamp, round, minUnit, absoluteAfter);
 
   onMount(() => {
     return () => unsubscribe?.();
