@@ -57,6 +57,10 @@
 
 <script>
   /**
+   * @restProps {div} Rest props are spread to the queue's region, which renders while it holds a notification. A consumer `aria-label` replaces `labelText`.
+   */
+
+  /**
    * @typedef {object} NotificationAction
    * @property {string} label - The action button text
    * @property {(event: MouseEvent) => void} [onClick] - Called when the action is clicked. The toast then closes, unless the handler calls `event.preventDefault()`.
@@ -570,6 +574,7 @@
     bind:this={queueRef}
     role="region"
     aria-label={labelText}
+    {...$$restProps}
     class:bx--notification-queue={true}
     class:bx--notification-queue--top-left={position === "top-left"}
     class:bx--notification-queue--top-center={position === "top-center"}
