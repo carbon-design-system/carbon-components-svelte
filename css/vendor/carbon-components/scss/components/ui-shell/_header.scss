@@ -448,3 +448,21 @@
 @include exports('header-nav-breakpoint') {
   @include header-nav-breakpoint;
 }
+
+// carbon-components-svelte patch (header action slotted icon)
+/// `HeaderGlobalAction` renders its icon in Button's `icon` slot, and the
+/// slot's rule sizes an svg there at 16px, as for Button's `icon` prop.
+/// Header icons are 20px, as `HeaderAction` and `HeaderActionLink` draw
+/// them. Ties the slot rule and wins on order: Button emits earlier.
+/// @access private
+/// @group ui-shell
+@mixin header-action-slot-icon {
+  .#{$prefix}--header__action .#{$prefix}--btn__icon-slot > svg {
+    width: to-rem(20px);
+    height: to-rem(20px);
+  }
+}
+
+@include exports("header-action-slot-icon") {
+  @include header-action-slot-icon;
+}

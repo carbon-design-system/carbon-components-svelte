@@ -294,3 +294,17 @@ test("a long header menu title in the side nav keeps a full-size arrow", async (
   const { width } = (await arrow.boundingBox()) ?? { width: 0 };
   expect(width).toBe(16);
 });
+
+test("global actions draw their icons at 20px, as header action links do", async ({
+  page,
+}) => {
+  await page.goto("/uishell-variants.html");
+  // HeaderGlobalAction puts its icon in Button's icon slot, whose rule
+  // sized it at 16px beside the 20px icon of a HeaderActionLink.
+  const icons = page.locator(".bx--header__global .bx--header__action svg");
+  expect(await icons.count()).toBeGreaterThan(2);
+  for (const icon of await icons.all()) {
+    await expect.soft(icon).toHaveCSS("width", "20px");
+    await expect.soft(icon).toHaveCSS("height", "20px");
+  }
+});
