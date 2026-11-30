@@ -38,6 +38,18 @@ jobs:
       - run: bun lint docs
       - run: bun run lint:svelte docs
 
+      # The Sass the next step compiles, from the unit tests' caches on
+      # master (checks.yml), keyed the same way. Restore only: this
+      # workflow doesn't run on master. Either shard may hold `all.scss`.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/ccs-css-tests
+          key: css-tests-1-${{ hashFiles('css/**/*.scss', 'bun.lock') }}
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/ccs-css-tests
+          key: css-tests-2-${{ hashFiles('css/**/*.scss', 'bun.lock') }}
+
       # Scans `docs/src` for type helper classes the CSS no longer emits. It
       # compiles the Sass itself, so no build step is needed.
       - name: Check type helper classes
