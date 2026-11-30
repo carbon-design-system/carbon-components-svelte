@@ -281,7 +281,9 @@ test.describe("native submit", () => {
     });
     await page.getByRole("button", { name: "Save", exact: true }).click();
 
-    await expect(page.getByText("Saved")).toBeVisible();
+    // Exact: the fixture's "Mark saved" button matches "Saved" as a
+    // substring, which passed before the form had posted.
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
     expect(dialogs).toEqual([]);
 
     // Leave the shared host page where the next test expects to find it.
