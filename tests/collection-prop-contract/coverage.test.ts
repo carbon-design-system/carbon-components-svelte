@@ -1,3 +1,5 @@
+import { type BinaryExpression, walk } from "svelte-ast";
+import { parseComponent } from "../utils/component-source";
 import { cases, exempt, NO_REFERENCE_CHECK } from "./cases";
 import { key } from "./contract";
 
@@ -9,15 +11,20 @@ const sources = import.meta.glob<string>("../../src/**/*.svelte", {
 
 const name = (path: string) => path.replace(/^.*\/|\.svelte$/g, "");
 
-const sourceOf = (component: string) =>
-  Object.entries(sources).find(([path]) => name(path) === component)?.[1] ?? "";
+const components = Object.entries(sources).map(([path, source]) => ({
+  name: name(path),
+  ...parseComponent(source),
+}));
 
 /** Every `Component.prop` whose prop defaults to an empty array. */
-const candidates = Object.entries(sources)
-  .flatMap(([path, source]) =>
-    [...source.matchAll(/export let (\w+) = \[\];/g)].map(
-      ([, prop]) => `${name(path)}.${prop}`,
-    ),
+const candidates = components
+  .flatMap(({ name, props }) =>
+    [...props]
+      .filter(
+        ([, value]) =>
+          value?.type === "ArrayExpression" && value.elements.length === 0,
+      )
+      .map(([prop]) => `${name}.${prop}`),
   )
   .sort();
 
@@ -34,20 +41,36 @@ it("only exempts props that need it", () => {
   expect(stale).toEqual([]);
 });
 
+const isNamed = (node: BinaryExpression["left"], name: string) =>
+  node.type === "Identifier" && node.name === name;
+
 /**
  * A `prev`, `stable`, or `cached` copy of the prop, or the prop compared by
  * reference to another variable. `!== undefined` and `!== null` don't count.
  */
-const referenceCheck = (prop: string) => {
+const hasReferenceCheck = (component: string, prop: string) => {
+  const found = components.find((c) => c.name === component);
+  if (!found) return false;
   const Prop = prop[0].toUpperCase() + prop.slice(1);
-  const other = "(?!undefined\\b|null\\b)[A-Za-z_$]";
-  return new RegExp(
-    [
-      `\\b(prev|stable|cached)${Prop}\\b`,
-      `(?<![.\\w$])${prop}\\s*[!=]==\\s*${other}`,
-      `[!=]==\\s*${prop}\\b`,
-    ].join("|"),
-  );
+  if (["prev", "stable", "cached"].some((p) => found.names.has(p + Prop))) {
+    return true;
+  }
+  let compared = false;
+  walk(found.ast, {
+    enter(node) {
+      if (
+        node.type === "BinaryExpression" &&
+        (node.operator === "===" || node.operator === "!==") &&
+        ((isNamed(node.left, prop) &&
+          node.right.type !== "Literal" &&
+          !isNamed(node.right, "undefined")) ||
+          isNamed(node.right, prop))
+      ) {
+        compared = true;
+      }
+    },
+  });
+  return compared;
 };
 
 const unchecked = Object.keys(exempt).filter(
@@ -56,5 +79,5 @@ const unchecked = Object.keys(exempt).filter(
 
 it.each(unchecked)("%s still has no reference check", (candidate) => {
   const [component, prop] = candidate.split(".");
-  expect(sourceOf(component)).not.toMatch(referenceCheck(prop));
+  expect(hasReferenceCheck(component, prop)).toBe(false);
 });
