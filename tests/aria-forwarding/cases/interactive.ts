@@ -63,6 +63,7 @@ import MenuItem from "../fixtures/MenuItem.test.svelte";
 import ModalBody from "../fixtures/ModalBody.test.svelte";
 import NotificationActionButton from "../fixtures/NotificationActionButton.test.svelte";
 import NotificationActionButtonInCallout from "../fixtures/NotificationActionButtonInCallout.test.svelte";
+import NotificationQueue from "../fixtures/NotificationQueue.test.svelte";
 import OutboundLink from "../fixtures/OutboundLink.test.svelte";
 import OverflowMenuItem from "../fixtures/OverflowMenuItem.test.svelte";
 import RadioTile from "../fixtures/RadioTile.test.svelte";
@@ -730,6 +731,11 @@ export const interactive: AriaEntry[] = [
     name: "ShapeIndicator",
     exempt:
       "visible label with a decorative shape; no focusable or role element",
+  },
+  {
+    name: "NotificationQueue",
+    render: (attrs) => render(NotificationQueue, { props: attrs }),
+    target: () => screen.getByRole("region"),
   },
   {
     name: "ToastNotification",
