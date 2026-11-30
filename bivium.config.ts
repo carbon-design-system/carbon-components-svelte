@@ -73,6 +73,7 @@ export default {
     "docs/src/pages/framed/DatePicker",
     "docs/src/pages/framed/History",
     "docs/src/code-view-height.ts",
+    "docs/scripts/cache-prune.ts",
     "crassus.config.ts",
     "codemods",
     "i18n",
@@ -130,6 +131,10 @@ export default {
     // its caller names, and each caller also opens that fixture's page.
     "e2e/bun-plugins.ts",
     "e2e/render.ts",
+    // The docs' cache pruner reads only the cache directory its caller
+    // passes, and its test only the temporary one it makes.
+    "docs/scripts/cache-prune.ts",
+    "tests/scripts/docs-cache-prune.test.ts",
   ],
   narrowers: [cssNarrower],
   // Globs that select nothing on purpose. A docs-only PR skips this workflow,
