@@ -1,6 +1,7 @@
 <script>
   /**
    * @template {string | number} [Value=string | number]
+   * @restProps {option}
    */
 
   /**
@@ -83,15 +84,18 @@
   }
 </script>
 
+<!-- With a spread, Svelte 3 sets `hidden` as the string "false", since
+  HTMLOptionElement.prototype has no own `hidden` setter. -->
 <option
   use:reflectSelected={selected}
   {value}
   {disabled}
-  {hidden}
+  hidden={hidden || undefined}
   {selected}
   class:bx--select-option={true}
   class={className}
   {style}
+  {...$$restProps}
 >
   {text ?? value}
 </option>
