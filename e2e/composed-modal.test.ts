@@ -34,6 +34,16 @@ test.describe("ComposedModal", () => {
     await expect(page.locator(".bx--modal")).not.toHaveClass(/is-visible/);
   });
 
+  test("draws the close icon at 20px", async ({ page }) => {
+    await page.getByTestId("open-modal").click();
+    // The icon sits in Button's icon slot, whose rule sized it at 16px.
+    const icon = page
+      .getByRole("button", { name: "Close", exact: true })
+      .locator("svg");
+    await expect(icon).toHaveCSS("width", "20px");
+    await expect(icon).toHaveCSS("height", "20px");
+  });
+
   test("closes with a programmatic trigger when open is set false", async ({
     page,
   }) => {
