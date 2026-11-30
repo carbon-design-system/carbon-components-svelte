@@ -12,9 +12,11 @@ test.describe("inline icons", () => {
   // A 24px key cap centered on the x-height hangs below a 24px line and
   // makes it 1.88px taller. Centered on the cap height, it fits.
   test("keeps the line height with a key cap", async ({ page }) => {
-    const height = await page
-      .getByTestId("kbd")
-      .evaluate((el) => el.getBoundingClientRect().height);
+    // In the fallback font the line is taller; IBM Plex can arrive late.
+    const height = await page.getByTestId("kbd").evaluate(async (el) => {
+      await document.fonts.ready;
+      return el.getBoundingClientRect().height;
+    });
     expect(height).toBeLessThan(25);
   });
 
