@@ -17,8 +17,6 @@ The following applies only to project maintainers.
 
 This library publishes to NPM with [provenance](https://docs.npmjs.com/generating-provenance-statements) via a [GitHub workflow](https://github.com/carbon-design-system/carbon-components-svelte/blob/master/.github/workflows/release.yml).
 
-Pushing a tag that starts with `v` (for example `v0.81.1`) triggers the workflow. It runs `bun ci` and `bun run release:build` (generates docs and types, strips doc comments, builds every CSS theme, and prunes `package.json`), checks the package contents with `scripts/check-package-contents.ts`, then publishes to NPM.
-
 On a clean `master` branch, run `bun run release`. That will:
 
 - Bump the semantic version in `package.json`
@@ -37,8 +35,6 @@ git tag v0.81.1
 # This triggers the `release.yml` workflow to publish a new package to NPM (with provenance).
 git push origin v0.81.1
 ```
-
-If the workflow succeeds, the [`release.yml` workflow](https://github.com/carbon-design-system/carbon-components-svelte/actions/workflows/release.yml) publishes the new version to NPM.
 
 Once a stable version is on NPM, the same workflow deploys the docs site from the tag's commit, so the site shows what `npm install` gets. A `-next` tag leaves it alone, and pushes to master wait for the next release.
 
