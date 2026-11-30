@@ -3,7 +3,7 @@ import { expect } from "statius/test";
 
 /**
  * `expect` with plautus's matchers: `toHold` runs the design rules in
- * COMPONENT_GUIDELINES.md (`aligned`, `pitch`, `fits`, `borders`,
+ * contributing/component-guidelines.md (`aligned`, `pitch`, `fits`, `borders`,
  * `overflow`, `ring`) and the axe sweep (`axe`) by name.
  *
  *   await parity(page).toHold("overflow");

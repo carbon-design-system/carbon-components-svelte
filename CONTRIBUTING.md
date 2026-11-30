@@ -15,7 +15,7 @@ This file covers setting up the project, commit messages and pull requests. The 
 | [Testing](contributing/testing.md) | Unit tests, server rendering and hydration tests, the Svelte 3 and 4 harnesses, and E2E tests |
 | [Performance benchmarks](contributing/performance.md) | Benchmarks, counting redundant work, measuring in a browser, and child registration |
 | [Maintainer guide](contributing/maintainers.md) | Merging, releases, and the post-release checklist |
-| [Component guidelines](COMPONENT_GUIDELINES.md) | API, accessibility, motion and design rules for components that compose several Carbon elements |
+| [Component guidelines](contributing/component-guidelines.md) | API, accessibility, motion and design rules for components that compose several Carbon elements |
 
 ## Prerequisites
 

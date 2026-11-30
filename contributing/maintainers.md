@@ -51,7 +51,7 @@ After the release is on NPM:
 
 2. Mark it as the latest release.
 
-3. Add screenshots for the release notes. The notes mark each spot with `<!-- screenshot: ... -->`; follow [Release screenshots](../docs/release-screenshots.md) to generate them.
+3. Add screenshots for the release notes. The notes mark each spot with `<!-- screenshot: ... -->`; follow [Release screenshots](release-screenshots.md) to generate them.
 
 4. On each related PR or issue, confirm the fix shipped. Future readers will want to know which version picked it up.
 

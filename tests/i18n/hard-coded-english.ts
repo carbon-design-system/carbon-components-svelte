@@ -2,7 +2,7 @@ import { parse } from "svelte/compiler";
 
 /**
  * Finds English that a component's markup hard-codes. Every visible or
- * announced string is a prop (COMPONENT_GUIDELINES, "Strings as props"), so
+ * announced string is a prop (contributing/component-guidelines.md, "Strings as props"), so
  * the markup holds none.
  *
  * Three kinds of hit:
