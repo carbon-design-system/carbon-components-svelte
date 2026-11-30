@@ -7,6 +7,9 @@ import ChatLog from "carbon-components-svelte/Chat/ChatLog.svelte";
 import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
 import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
 import ConfirmModal from "carbon-components-svelte/ConfirmModal/ConfirmModal.svelte";
+import ContextMenuDivider from "carbon-components-svelte/ContextMenu/ContextMenuDivider.svelte";
+import ContextMenuGroup from "carbon-components-svelte/ContextMenu/ContextMenuGroup.svelte";
+import ContextMenuRadioGroup from "carbon-components-svelte/ContextMenu/ContextMenuRadioGroup.svelte";
 import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
 import CopyText from "carbon-components-svelte/CopyText/CopyText.svelte";
 import Countdown from "carbon-components-svelte/Countdown/Countdown.svelte";
@@ -18,6 +21,9 @@ import FullPageError from "carbon-components-svelte/FullPageError/FullPageError.
 import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
 import InlineLoading from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 import Loading from "carbon-components-svelte/Loading/Loading.svelte";
+import MenuDivider from "carbon-components-svelte/Menu/MenuDivider.svelte";
+import MenuItemGroup from "carbon-components-svelte/Menu/MenuItemGroup.svelte";
+import MenuItemRadioGroup from "carbon-components-svelte/Menu/MenuItemRadioGroup.svelte";
 import MenuButton from "carbon-components-svelte/MenuButton/MenuButton.svelte";
 import Meter from "carbon-components-svelte/Meter/Meter.svelte";
 import Modal from "carbon-components-svelte/Modal/Modal.svelte";
@@ -190,6 +196,23 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("menuitem"),
   },
   {
+    name: "ContextMenuDivider",
+    render: (attrs) => render(ContextMenuDivider, { props: attrs }),
+    target: () => screen.getByRole("separator"),
+  },
+  {
+    name: "ContextMenuGroup",
+    render: (attrs) =>
+      render(ContextMenuGroup, { props: { labelText: "Sort", ...attrs } }),
+    target: () => screen.getByRole("group"),
+  },
+  {
+    name: "ContextMenuRadioGroup",
+    render: (attrs) =>
+      render(ContextMenuRadioGroup, { props: { labelText: "Sort", ...attrs } }),
+    target: () => screen.getByRole("group"),
+  },
+  {
     name: "CopyButton",
     render: (attrs) => render(CopyButton, { props: { text: "abc", ...attrs } }),
     target: () => screen.getByRole("button"),
@@ -314,6 +337,23 @@ export const interactive: AriaEntry[] = [
     name: "MenuItem",
     render: (attrs) => render(MenuItem, { props: attrs }),
     target: () => screen.getByRole("menuitem"),
+  },
+  {
+    name: "MenuDivider",
+    render: (attrs) => render(MenuDivider, { props: attrs }),
+    target: () => screen.getByRole("separator"),
+  },
+  {
+    name: "MenuItemGroup",
+    render: (attrs) =>
+      render(MenuItemGroup, { props: { labelText: "Sort", ...attrs } }),
+    target: () => screen.getByRole("group"),
+  },
+  {
+    name: "MenuItemRadioGroup",
+    render: (attrs) =>
+      render(MenuItemRadioGroup, { props: { labelText: "Sort", ...attrs } }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "Meter",
