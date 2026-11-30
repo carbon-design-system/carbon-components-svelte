@@ -1,0 +1,19 @@
+// What a theme entry imports after carbon.css: the settings, token maps
+// and prefix, with the flags that emit reset, type, helper and font CSS
+// turned off, since carbon.css already has that CSS. Variables and mixins
+// only; no CSS of its own.
+@import "./carbon-settings";
+
+$css--font-face: false;
+$css--helpers: false;
+$css--body: false;
+$css--reset: false;
+$css--default-type: false;
+$css--plex: false;
+// Carbon's partials emit these once per sheet; claiming their keys keeps
+// the theme entries to their tokens.
+$imported-modules: ("focus-outline-style", "skeleton");
+
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/themes/themes";
+@import "./theme-token-properties";
+@import "carbon-components/scss/globals/scss/vars";

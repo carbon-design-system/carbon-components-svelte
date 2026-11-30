@@ -1,12 +1,17 @@
+// @depends-on css/*.scss
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { defineConfig, type Stylesheets } from "crassus";
-import { initAsyncCompiler } from "sass-embedded";
+import { initAsyncCompiler, type Options } from "sass-embedded";
 
 // `bun run check:css` (crassus diff) and `bun run check:css:overrides`
 // (crassus dead) compile the theme entries here, expanded and with a source
 // map, so findings land on the .scss line. `root` is this checkout, or a
 // temporary one of the base for `--base`.
 const ENTRIES = ["all", "white"];
+
+// How a theme entry pulls in the shared component sheet (css/carbon.scss).
+const SHARED_IMPORT = '@import "./carbon.css";';
 
 // The e2e fixtures as a static multi-page build, for `crassus capture` and
 // `crassus usage`.
@@ -21,21 +26,31 @@ export default defineConfig({
     const compiler = await initAsyncCompiler();
     try {
       const compile = async (name: string) => {
-        const { css, sourceMap } = await compiler.compileAsync(
-          path.join(root, "css", `${name}.scss`),
-          {
-            style: "expanded",
-            sourceMap: true,
-            loadPaths: [path.join(root, "css/vendor")],
-            quietDeps: true,
-            silenceDeprecations: [
-              "import",
-              "global-builtin",
-              "color-functions",
-              "if-function",
-            ],
-          },
-        );
+        const file = path.join(root, "css", `${name}.scss`);
+        // A theme entry imports the shared carbon.css as plain CSS. Read
+        // it the way an app gets it, with the shared sheet in place:
+        // importing the carbon partial instead lets Sass inline it, so the
+        // one source map still points each rule at its .scss line.
+        const source = await Bun.file(file).text();
+        const shared = source.includes(SHARED_IMPORT);
+        const options = {
+          style: "expanded",
+          sourceMap: true,
+          loadPaths: [path.join(root, "css/vendor")],
+          quietDeps: true,
+          silenceDeprecations: [
+            "import",
+            "global-builtin",
+            "color-functions",
+            "if-function",
+          ],
+        } satisfies Options<"async">;
+        const { css, sourceMap } = shared
+          ? await compiler.compileStringAsync(
+              source.replace(SHARED_IMPORT, '@import "./carbon";'),
+              { ...options, url: pathToFileURL(file) },
+            )
+          : await compiler.compileAsync(file, options);
         return [name, { css, map: sourceMap }] as const;
       };
       return Object.fromEntries(
@@ -51,7 +66,7 @@ export default defineConfig({
   browser: {
     fixtures: {
       dir: FIXTURES,
-      build: `bun run build:css && bun e2e/build.ts --outdir ${FIXTURES} --no-minify`,
+      build: `bun run build:css && bun e2e/build.ts --outdir ${FIXTURES} --no-minify --link-css`,
     },
     themes: ["white", "g100"],
     themeAttribute: "theme",

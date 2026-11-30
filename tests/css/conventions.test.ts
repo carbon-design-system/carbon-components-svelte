@@ -16,12 +16,14 @@ const PARTIALS = readdirSync(CSS_DIR).filter(
 // `$ccs-theme-switching`-gated theme scopes.
 const NO_EXPORTS = new Set([
   "_ai-tokens.scss",
+  "_carbon-settings.scss",
   "_carbon-styles.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
   "_spacing-scale.scss",
   "_status-tokens.scss",
   "_text-tokens.scss",
+  "_theme-entry.scss",
   "_theme-token-properties.scss",
   "_ui-shell-classic.scss",
   "_user-avatar-tokens.scss",

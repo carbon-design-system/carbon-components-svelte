@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileEntry, compileResolved } from "./compile";
 
 // A chat UI reads the v11 chat-* tokens. In the dark themes the chat shell
 // and agent bubbles are the page background; g80 has no v11 values, so its
@@ -77,7 +77,7 @@ describe("chat button tokens", () => {
   ])(
     "%s compiles the tokens to the theme's values",
     async (entry, outline, selected) => {
-      const rules = parseRules(await compileEntry(entry));
+      const rules = parseRules(await compileResolved(entry));
       expect(decl(rules, QUICK, "color")).toBe(outline);
       expect(decl(rules, SELECTED, "color")).toBe(selected);
     },

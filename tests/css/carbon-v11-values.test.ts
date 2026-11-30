@@ -2,7 +2,7 @@
 import { parseRules } from "crassus";
 import { extractTokens } from "../../scripts/lib/tokens";
 import reference from "./carbon-themes-v11.json";
-import { compileEntry } from "./compile";
+import { compileEntry, compileResolved } from "./compile";
 
 const THEMES = ["white", "g10", "g90", "g100"] as const;
 
@@ -63,7 +63,7 @@ describe("Carbon v11 token values", () => {
   it.each(THEMES)(
     "%s.css compiles the v11 component values",
     async (theme) => {
-      const rules = parseRules(await compileEntry(`${theme}.scss`));
+      const rules = parseRules(await compileResolved(`${theme}.scss`));
       const value = (selector: string, property: string) =>
         rules
           .find(

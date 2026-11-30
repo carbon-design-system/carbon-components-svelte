@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileEntry, compileResolved } from "./compile";
 import { contrast, THEMES, themeTokens } from "./helpers";
 
 const GUARD =
@@ -54,18 +54,14 @@ describe("prose", () => {
     expect(LINK_HOOKS.filter((name) => !read.has(name))).toEqual([]);
   }, 30_000);
 
-  it("compiles each static theme's values into prose-<theme>.css", async () => {
-    const surface = async (entry: string) =>
-      parseRules(await compileEntry(entry))
+  it("takes each theme's values with prose-<theme>.css and its theme sheet", async () => {
+    const surface = async (theme: string) =>
+      parseRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
         .find((r) => /^\.bx--prose pre:where/.test(r.selector))
         ?.decls.get("background-color");
 
-    expect(await surface("prose-white.scss")).toMatch(
-      /^var\(--ccs-prose-code-background,\s*var\(--cds-layer,\s*#f4f4f4\)\)$/,
-    );
-    expect(await surface("prose-g100.scss")).toMatch(
-      /^var\(--ccs-prose-code-background,\s*var\(--cds-layer,\s*#262626\)\)$/,
-    );
+    expect(await surface("white")).toBe("#f4f4f4");
+    expect(await surface("g100")).toBe("#262626");
   }, 30_000);
 
   it("paints alerts with the contextual layer in dark themes", async () => {
@@ -79,10 +75,13 @@ describe("prose", () => {
     expect(await note("prose.scss")).toMatch(
       /^light-dark\(var\(--cds-notification-background-info\),\s*var\(--cds-layer\)\)$/,
     );
-    expect(await note("prose-white.scss")).toBe("#edf5ff");
-    expect(await note("prose-g100.scss")).toMatch(
-      /^var\(--cds-layer,\s*#262626\)$/,
-    );
+    // With a single-theme sheet, the theme's color scheme picks the side.
+    const resolved = async (theme: string) =>
+      parseRules(await compileResolved(`prose-${theme}.scss`, `${theme}.scss`))
+        .find((r) => /\[data-alert=["']?note["']?\]$/.test(r.selector))
+        ?.decls.get("background-color");
+    expect(await resolved("white")).toMatch(/^light-dark\(#edf5ff,/);
+    expect(await resolved("g100")).toMatch(/,\s*#262626\)$/);
   }, 30_000);
 
   it("steps code in an alert up from the alert's surface", async () => {

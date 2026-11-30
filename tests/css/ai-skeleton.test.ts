@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
-import { compileEntry } from "./compile";
+import { compileEntry, compileResolved } from "./compile";
 
 // The `ai` variant of the skeletons reads the v11 ai-skeleton-* tokens, so
 // it follows the theme, and stops its shimmer under reduced motion.
@@ -68,17 +68,18 @@ describe("AI skeleton", () => {
   });
 
   it("reads the theme's values in a single-theme sheet", async () => {
-    const g100 = parseRules(await compileEntry("g100.scss"));
-    const get = (selector: string, prop: string) =>
+    const g100 = parseRules(await compileResolved("g100.scss"));
+    const get = (selector: string, prop: string, context = "") =>
       g100
-        .filter((r) => r.selector === selector && r.context === "")
+        .filter((r) => r.selector === selector && r.context.startsWith(context))
         .map((r) => r.decls.get(prop))
         .find(Boolean);
     expect(get(".bx--skeleton__text--ai", "background")).toMatch(
       /^rgba\(120,\s*169,\s*255,\s*0\.5\)$/,
     );
-    expect(get(".bx--skeleton__text--ai::before", "background")).toMatch(
-      /rgba\(120,\s*169,\s*255,\s*0\.5\) 50%/,
-    );
+    // The half-alpha sweep needs relative colors, as in all.css.
+    expect(
+      get(".bx--skeleton__text--ai::before", "background", "@supports"),
+    ).toMatch(/rgb\(from rgba\(120,169,255,0\.3\) r g b ?\/ ?0\.5\) 50%/);
   }, 30_000);
 });
