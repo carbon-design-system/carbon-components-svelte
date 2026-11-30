@@ -125,6 +125,9 @@ Other patterns:
 
   Reserve inline styles for what these can't express, such as setting a CSS custom property the example is about. Before committing, run `grep -n 'style=' <file>.md` on the lines you added.
 - Add `data-outline` to an element when an outline makes the demo clearer, for example marking a right-click target in a context menu. The framed module provides the global style; see `<p data-outline …>` in [`ContextMenuTarget.svelte`](../docs/src/pages/framed/ContextMenu/ContextMenuTarget.svelte).
+- Write guidance on a page as a table, such as `| Do | Why |`, not a bulleted list. A short list inside a sentence is fine.
+- Don't hardcode an `id` that another example on the page also uses. The examples share one document, so a label toggles, and scrolls to, the other example's control.
+- Use Carbon icons from `carbon-icons-svelte` in examples, not emoji, except in an emoji picker or reactions. Typographic symbols such as ⌘ are fine.
 
 ## Writing style
 
@@ -271,7 +274,7 @@ The docs site defers work a page doesn't need yet. Keep to these when changing p
 5. Add the page to a category in `docs/src/component-categories.ts` and its first version to `docs/src/component-since-versions.ts`
 6. Preview with `cd docs && bun dev`
 7. Add a catalog thumbnail at `thumbnails/{component-name}.svg` and its `carbon.yml` entry. CI runs `bun run thumbnails catalog`, which fails when either is missing. See [`thumbnails/README.md`](../thumbnails/README.md) for the design principles and recipe
-8. Add an aria-forwarding case in `tests/aria-forwarding/cases/`, or an exemption with the reason. `tests/aria-forwarding/coverage.test.ts` fails for an interactive component that has neither
+8. Add an aria-forwarding case in `tests/aria-forwarding/cases/`, or an exemption with the reason. `tests/aria-forwarding/coverage.test.ts` fails for an interactive component that has neither. The coverage test reads the raw source, comments included, so write a tag name in a comment without its angle bracket (fieldset, not `<fieldset>`), or a component that renders none reads as interactive
 
 ## Reviving an old draft
 

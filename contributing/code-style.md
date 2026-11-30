@@ -232,6 +232,8 @@ bun test:types   # type-check tests/ (svelte-typecheck)
 
 `bun setup` already runs `build:docs` once. Repeat `build:docs` only when the component API changes.
 
+`bun build:docs` fails on any sveld diagnostic, so read its exit code. `--no-strict` turns that off, for jobs that only need the types.
+
 When you remove or rename a prop, search `docs/src/pages/framed/` for the old name. The docs examples are type-checked only on PRs that change `docs/`, and Svelte ignores an unknown prop, so a stale one passes until the next docs PR does. `bun run check:fixtures` type-checks the e2e fixtures as strict TypeScript on every PR, after `build:docs`.
 
 ### Component script types
@@ -257,6 +259,7 @@ sveld also reads some JSDoc that TypeScript rejects, and `strict` rejects some t
 | `unknown`, or the real type, for a value the code passes along or narrows | `any` |
 | `(...args: never[]) => void` to constrain a callback type parameter, with `@param` tags on each callback passed in (it infers `never` otherwise) | `(...args: any[])`, or `(...args: unknown[])`, which rejects a callback with typed parameters |
 | A property a library stamps on a DOM node, or that an engine adds to its config, declared on the type: `HTMLElement & { dateObj: Date }` in the helper's `.d.ts` | A `/** @type {any} */` cast at each read |
+| `@event {CustomEvent<null>} outroend`, one for each transition event the component forwards (`introstart`, `introend`, `outrostart`, `outroend`), as in [`InlineNotification.svelte`](../src/Notification/InlineNotification.svelte) | No tag: sveld types a forwarded `on:outroend` as `WindowEventMap["outroend"]`, which doesn't exist |
 
 sveld types a ref from its element only when the ref has no `@type`. A declared type ships as written, and where it names an element type the ref is never bound to, `bun build:docs` fails with `sveld/bind-this-type-mismatch` and suggests the type to declare.
 
