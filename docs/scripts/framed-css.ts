@@ -147,6 +147,15 @@ export async function writeFramedSheets(options: {
       };
     });
 
+  // Keyed on content, so an edit adds a sheet and never replaces one: drop
+  // the ones this build doesn't use, as the pruner makes one in about
+  // 60 ms.
+  const sheetsDir = path.join(cacheDir, "sheets");
+  fs.mkdirSync(sheetsDir, { recursive: true });
+  const used = new Set(jobs.map((job) => path.basename(job.cached)));
+  for (const name of fs.readdirSync(sheetsDir)) {
+    if (!used.has(name)) fs.rmSync(path.join(sheetsDir, name));
+  }
   const misses = jobs.filter((job) => !fs.existsSync(job.cached));
   if (misses.length > 0) {
     // One pruner for every page: after the first, a page whose components

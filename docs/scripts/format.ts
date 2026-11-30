@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { markRead, pruneUnread } from "./cache-prune.ts";
 
 type Pending = {
   source: string;
@@ -30,6 +31,7 @@ export function createFormatter(
   const queue = batchedFormatter(extension, flags, delay);
   const salt = `${formatterVersion()}\0${extension}\0${flags.join(" ")}\0`;
   const memo = new Map<string, Promise<string>>();
+  pruneUnread(CACHE_DIR);
 
   async function cached(source: string): Promise<string> {
     const key = new Bun.CryptoHasher("sha256")
@@ -38,7 +40,10 @@ export function createFormatter(
       .digest("hex");
     const file = path.join(CACHE_DIR, `${key}.${extension}`);
     const hit = Bun.file(file);
-    if (await hit.exists()) return hit.text();
+    if (await hit.exists()) {
+      markRead(file);
+      return hit.text();
+    }
     const formatted = await queue(source);
     // Through a temporary file, so a parallel build never reads half of one.
     const tmp = `${file}.${process.pid}.tmp`;
