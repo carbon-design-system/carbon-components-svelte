@@ -359,17 +359,23 @@
     @media not all and (min-resolution: 0.001dpcm) {
       @supports (-webkit-appearance: none) and (stroke-color: transparent) {
         .#{$prefix}--tabs__overflow-indicator--left {
+          // ccs: `rgba()` can't take a custom property; relative color
+          // syntax can, and a Safari without it drops the declaration and
+          // keeps the `transparent` gradient above.
           background-image: linear-gradient(
             to left,
-            rgba($background, 0),
+            rgb(from #{$background} r g b / 0),
             $background
           );
         }
 
         .#{$prefix}--tabs__overflow-indicator--right {
+          // ccs: `rgba()` can't take a custom property; relative color
+          // syntax can, and a Safari without it drops the declaration and
+          // keeps the `transparent` gradient above.
           background-image: linear-gradient(
             to right,
-            rgba($background, 0),
+            rgb(from #{$background} r g b / 0),
             $background
           );
         }
