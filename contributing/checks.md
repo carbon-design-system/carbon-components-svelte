@@ -56,12 +56,7 @@ A full run can be killed for lack of memory, with exit code 137. Pass `--paralle
 
 For the E2E selection (`test:changed:e2e`, `test:plan`, and CI), a `css/` change compiles the stylesheets E2E pages load at the merge base and on your branch, then selects only the E2E tests whose pages render a changed rule ([`css-narrower.ts`](../scripts/lib/css-narrower.ts) over [`css-delta.ts`](../scripts/lib/css-delta.ts)). A plain `bun run test:changed` skips that compile, since it runs unit tests only. crassus's `compileAt` caches each compile in `node_modules/.cache/crassus` by `css/` tree, so planning again after a commit is instant. It finds those pages by the classes a rule requires, so spell class names in source: literally (`"bx--tag--red"`) or as a prefix before an interpolation (`bx--tag--{type}`, `` `bx--btn--${kind}` ``). A rule that requires no class (`:root`, a theme token, `@keyframes`) or only classes no source spells runs every E2E test.
 
-Types and E2E:
-
-- `bun test:src-types` type-checks `src/` (uses `tsconfig.types.json`)
-- `bun test:src-svelte` type-checks `src/`'s components and `.js` files and fails on any type error; see [Component script types](code-style.md#component-script-types). `bun lint:svelte` fails on any Svelte compiler warning (a11y, unused CSS)
-- `bun test:types` type-checks the `*.svelte` and `.ts` files in `tests/`, in about a second: [svelte-typecheck](https://github.com/metonym/svelte-typecheck) turns each component into TypeScript, runs `bun check` on it, and maps each error back to its `.svelte` line, as svelte-check reports it. `bun test:types:svelte3` and `bun test:types:svelte4` check the same files against Svelte 3 and 4
-- `bunx playwright test --grep "Breakpoint"` runs a focused E2E pattern (see [E2E testing](testing.md#e2e-testing-with-playwright)); `bun run test:e2e` runs the full E2E suite
+`bun test:src-svelte` fails on any type error and `bun lint:svelte` on any Svelte compiler warning (a11y, unused CSS); see [Component script types](code-style.md#component-script-types). `bun test:types` runs [svelte-typecheck](https://github.com/metonym/svelte-typecheck), which reports each error at its `.svelte` line; `bun test:types:svelte3` and `bun test:types:svelte4` check the same files against Svelte 3 and 4.
 
 To make repeated `bun test:types` runs faster, set `SVELTE_TYPECHECK_DAEMON=1` to keep svelte-typecheck alive between runs; `bunx svelte-typecheck stop` stops it.
 
@@ -77,7 +72,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 | --- | --- |
 | CSS tests time out at exactly 30 s or 60 s | A killed run left a lock. With no test running, remove `node_modules/.cache/ccs-css-tests/*.lock` |
 | Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and Playwright reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN`, or set `E2E_PORT` to a free port |
-| Svelte 3/4 tests run against Svelte 5 | Install each harness: `cd tests-svelte3 && bun install`, and the same in `tests-svelte4` |
+| Svelte 3/4 tests run against Svelte 5 | Install each harness: `cd tests-svelte3 && bun ci`, and the same in `tests-svelte4` |
 
 ## What CI runs on a pull request
 

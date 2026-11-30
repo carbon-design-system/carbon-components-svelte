@@ -87,7 +87,6 @@ Patterns:
 - `{#if open}` vs `display: none` is a form-participation contract, not only a layout choice. Unmounted controls drop out of `FormData`; CSS-hidden ones do not. MultiSelect used CSS hide so option checkboxes survived native POST ([#1742](https://github.com/carbon-design-system/carbon-components-svelte/issues/1742)); the closed menu now unmounts like ComboBox. If you unmount a closed overlay that used to serialize, put always-mounted fields on the selection, not on the option list. Do not restore CSS hide to get form POST back.
 - Do not clobber external props. Never write internal or measured values back into an exported prop. A consumer may `bind:` to a prop to control behavior, and overwriting it silently breaks that control. Measure into an internal fallback and fall back to it only when the public prop is unset. See `measuredMaxHeight` / `measuredPadding` in [`ExpandableTile.svelte`](../src/Tile/ExpandableTile.svelte) and the `showMoreLess` handling in [`CodeSnippet.svelte`](../src/CodeSnippet/CodeSnippet.svelte). This is the prop-facing counterpart to the `afterUpdate` guidance above.
 - Wrapping an imperative library: merge consumer callbacks with the component's own rather than spreading over them, normalize a failed init to `null`, latch async creation with a `creating` flag and an epoch counter, rebuild through one `recreate*()` helper (which resets the `prev*` trackers) for options the library reads only at creation, and read a setter before calling it, since it may redraw. See `recreateCalendar` in [`DatePicker.svelte`](../src/DatePicker/DatePicker.svelte). The comments in [`create-calendar.js`](../src/DatePicker/create-calendar.js) mark the rest: undo your own DOM moves before teardown, and give each instance its own copy of an array option the library mutates.
-- Name internal boolean state as a bare adjective or participle (`open`, `focused`, `truncated`, `initialRender`), not with an `is`/`has` prefix. Reserve `is`/`has` for predicate functions, such as the [`isOutsideClick`](../src/utils/is-outside-click.js) util, and for exported props that already use them (public API, unchanged), such as `isSelected` / `isExpanded` in [`DataTable.svelte`](../src/DataTable/DataTable.svelte) and `isFluid` in [`TextInput.svelte`](../src/TextInput/TextInput.svelte).
 - Prefer enums over booleans for props. When a prop selects among mutually exclusive variants, or the set of variants may grow, use a string-union prop instead of several boolean flags. It keeps states exclusive and extensible. See `kind` and `size` in [`Button.svelte`](../src/Button/Button.svelte). Keep booleans for genuinely binary, independent toggles such as `disabled` and `open`.
 - Apply classes with the `class:` directive, not string concatenation or template literals. Use `class:bx--name={true}` for classes that are always present and `class:bx--name--modifier={condition}` for conditional ones. This keeps each class on its own line and the toggling logic readable. See [`TextInput.svelte`](../src/TextInput/TextInput.svelte): `class:bx--form-item={true}` (always) alongside `class:bx--text-input-wrapper--inline={inline}` (conditional).
 - Forward `$$restProps` to the most important element. When a component has a clear primary element with the most customizable props, such as the `<input>` or `<button>`, spread `{...$$restProps}` onto it so consumers can set attributes like `name`, `placeholder`, or `data-*` on the element they care about. See the `<input>` in [`TextInput.svelte`](../src/TextInput/TextInput.svelte). Only when there is no such element does it go to the wrapper (top-level element), as in [`Tile.svelte`](../src/Tile/Tile.svelte). A form field puts a consumer `class` and `style` on its root, and the other rest props on the control: `$: ({ class: rootClass, style: rootStyle, ...controlProps } = $$restProps);`. Add an `@restProps` tag, since sveld reads the element type from a `$$restProps` spread.
@@ -120,15 +119,14 @@ The `{#if skeleton}` early-return pattern is being phased out. Follow it only wh
 5. Handlers are `handle<Event>` with DOM casing.
 6. Component-level DOM refs end in `Ref`; no `El`/`Element` suffix; never `*Ref` for non-DOM values.
 7. Previous-value trackers are `prev<Name>`.
-8. Internal booleans are bare adjectives.
-9. Stores are bare-named; `shared<Prop>` on collision, exposed under the bare context key.
-10. Params: `node`, `options`, `callback`, `event`, `index`.
-11. Active-item state: `highlighted*` (focus stays on the trigger), `focused*` (item receives DOM
+8. Stores are bare-named; `shared<Prop>` on collision, exposed under the bare context key.
+9. Params: `node`, `options`, `callback`, `event`, `index`.
+10. Active-item state: `highlighted*` (focus stays on the trigger), `focused*` (item receives DOM
     focus), `selected*` (committed).
-12. User-facing text props are `<name>Text`: a string, or `<name>Text(args)` for text built from
+11. User-facing text props are `<name>Text`: a string, or `<name>Text(args)` for text built from
     values.
-13. Per-item class callbacks are `<part>Class(item)` (`rowClass`, `cellClass`, `dayClass`).
-14. Registration claims are `claim<Item>` (`claimTab`, `claimAvatar`).
+12. Per-item class callbacks are `<part>Class(item)` (`rowClass`, `cellClass`, `dayClass`).
+13. Registration claims are `claim<Item>` (`claimTab`, `claimAvatar`).
 
 ### Carbon v11 size aliases
 
@@ -191,14 +189,7 @@ export let size = "md";
 
 ### After changing a component's API
 
-Whenever you add, remove, or retype an exported prop, slot, or event (including its JSDoc `@type`), regenerate and verify:
-
-```sh
-bun build:docs   # sveld: types + COMPONENT_API.json
-bun test:types   # type-check tests/ (svelte-typecheck)
-```
-
-`bun setup` already runs `build:docs` once. Repeat `build:docs` only when the component API changes.
+Whenever you add, remove, or retype an exported prop, slot, or event (including its JSDoc `@type`), run `bun build:docs && bun test:types` (see [Checks](checks.md)). `bun setup` runs `build:docs` once; repeat it only when the component API changes.
 
 `bun build:docs` fails on any sveld diagnostic, so read its exit code. `--no-strict` turns that off, for jobs that only need the types.
 

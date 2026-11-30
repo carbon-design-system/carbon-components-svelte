@@ -173,19 +173,7 @@ jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one
 
 ## Rebuild
 
-**After editing any `.scss` under `css/`, you must rebuild CSS locally:**
-
-```sh
-bun build:css
-# or, while iterating:
-bun build:css:watch
-```
-
-The default build compiles only `css/all.scss` (docs, e2e, and `Theme` switching). Static sheets (`white`, `g10`, `g80`, `g90`, `g100`) are produced by `bun build:css:themes`, which release uses so the npm package still ships every entry.
-
-The compiled `css/*.css` are **not** committed (they are gitignored) — but they are still required at runtime, so without this step your local docs site and e2e tests will use stale (or missing) styles. `bun setup` runs `build:css` once on a fresh clone, and CI/release run it on demand; neither helps an in-progress local edit.
-
-This compiles Sass (compressed) and writes `css/*.css` plus `css/css.d.ts`. Lightning CSS then adds vendor prefixes for the supported browsers and minifies, locally as in CI, so local pages and e2e runs get the CSS that ships. Set `BUILD_CSS_MINIFY=0` for readable output. Commit only the `.scss` source — never the generated `*.css`. The small `css/css.d.ts` (module declarations) **is** committed, so type-checks resolve the CSS imports without a build; commit it too if adding or removing a theme entry changes it.
+After editing any `.scss` under `css/`, or switching branches, run `bun build:css` (or `bun build:css:watch` while iterating). The compiled `css/*.css` are gitignored but the docs site and e2e tests load them, so a stale build shows stale styles. The default build compiles only `css/all.scss`; `bun build:css:themes` builds the static theme sheets the package ships. Lightning CSS adds prefixes and minifies, as in CI; set `BUILD_CSS_MINIFY=0` for readable output. Commit the `.scss` source and `css/css.d.ts` (it changes when a theme entry is added or removed), never the generated `*.css`.
 
 The prebundled CSS and the component scripts target Chrome and Edge 105, Firefox 121 and Safari 15.4 (macOS and iOS), the first versions with `:has()`, pinned in [`scripts/lib/css-targets.ts`](../scripts/lib/css-targets.ts) ([#5288](https://github.com/carbon-design-system/carbon-components-svelte/issues/5288)). The versions move only in a minor release. Svelte 5 itself supports older browsers (Firefox 83, Safari 14); this library does not. Scripts use ES2021 syntax (class static blocks need Safari 16.4) and the ES2022 library (`tsconfig.js-check.json`). Feature-detect anything newer, such as `Intl.Segmenter` (Firefox 125). Author SCSS to the baseline; see [Conventions](#conventions).
 

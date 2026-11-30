@@ -16,9 +16,9 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 | Starts with `// @vitest-environment node`, as `*.ssr.test.ts`, `*.hydrate.test.ts` and the pure-logic tests do | For the server |
 | Renders a `*.async.svelte5.test.svelte` fixture | That fixture with `experimental.async`, which puts the whole file in async mode |
 
-`bun run test` also keeps each file's duration in `node_modules/.cache/bun-test/timings.json`, so the next run starts the slowest files first. CI runs `bun run test:ci`, which shards by the durations its last master run measured instead. It runs one worker per core: on a busy machine pass fewer, as in `bun run test --parallel=2`.
+`bun run test` also keeps each file's duration in `node_modules/.cache/bun-test/timings.json`, so the next run starts the slowest files first. CI runs `bun run test:ci`, which shards by the durations its last master run measured instead.
 
-Arguments pick files by path, as Vitest's filters did: `bun run test DataTable` runs every file whose path contains `DataTable`. Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them. `bun run test:async` compiles every component with `experimental.async`, through svelte-bun's `SVELTE_BUN_COMPILER_OPTIONS`, and skips the server tests.
+Arguments pick files by path (see [Checks](checks.md)). Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them.
 
 `bun test` runs most Vitest tests as they are, with the same globals and `// @vitest-environment` pragmas. Where the two differ:
 
@@ -186,7 +186,6 @@ Common `expectTypeOf` matchers: `.toEqualTypeOf`, `.toExtend`, `.parameter(n)`, 
 ### Other patterns
 
 - Do not add `beforeEach(() => vi.clearAllMocks())`. [`tests/bun/globals.ts`](../tests/bun/globals.ts) already clears every mock before each test.
-- Scope runs: `bun run test ComboBox` (see [Checks](checks.md)).
 - Press keys right after opening, without `nextFrame()` or `flushDismiss()` first. Toggletip's `flush` helper waited a frame before every interaction, which hid an Escape listener that only turned on a frame later.
 - In the Svelte 5 suite, `rerender({ x: undefined })` falls back to the fixture's default for `x` instead of clearing it. To toggle an optional prop off, give the fixture a separate boolean and compute the prop from it. See `enabled` in [`DatePickerDisplayFormat.test.svelte`](../tests/DatePicker/DatePickerDisplayFormat.test.svelte).
 - jsdom drops the `contain` property. To test code that reads it, stub `getComputedStyle` for that element. See `clippedBy` in [`fit-align.test.ts`](../tests/utils/fit-align.test.ts).
@@ -280,18 +279,11 @@ You only need these when fixing a failure reported from `bun run test:svelte3`, 
 
 These workspaces run `../tests/**/*.test.ts` except `tests/Snippets/**`, `*.ssr.test.ts`, `*.hydrate.test.ts`, `tests/utils/ssr.test.ts`, `tests/css/**` (compiled SCSS does not depend on the Svelte version), and the slow suites that never render a component, such as `tests/QRCode/qr-encode.test.ts`. Pull requests run the Svelte 3 harness only. The Svelte 4 harness runs on pushes to master, where a Svelte 4-only break fails the push. A test that imports a Svelte 5 only module (`svelte/server`, runes, snippets) must be in the `pathIgnorePatterns` of both harnesses' `bunfig.toml`, and in [`tsconfig.compat-check.json`](../tests/tsconfig.compat-check.json) together with every helper that reaches the module. One included file that imports `tests/utils/ssr.ts` loads Svelte 5's types into the Svelte 3 and 4 type checks and breaks unrelated icon props.
 
-Before running a compatibility script, install that workspace's dependencies. Each runs `bun test` from its own directory, where svelte-bun compiles with that directory's Svelte; without a local `node_modules`, it finds the root's Svelte 5:
+Before running a compatibility script, install that workspace's dependencies from its lockfile. Each runs `bun test` from its own directory, where svelte-bun compiles with that directory's Svelte; without a local `node_modules`, it finds the root's Svelte 5. From the repo root:
 
 ```sh
-cd tests-svelte3 && bun install
-cd ../tests-svelte4 && bun install
-```
-
-Then from the repo root:
-
-```sh
-bun run test:svelte3
-bun run test:svelte4
+(cd tests-svelte3 && bun ci) && bun run test:svelte3
+(cd tests-svelte4 && bun ci) && bun run test:svelte4
 ```
 
 A run can pass every test and still fail, on an error outside any test: `bun test` reports it under `# Unhandled error between tests`. Find the test that started the work it comes from, rather than the one it lands in.
@@ -389,12 +381,10 @@ Between tests the host unmounts the fixture and resets what a fresh page would n
 | Poll a layout read (`expect.poll`, `toPass`) that follows an action scheduling work for the next frame, or wait for that frame. A menu or popover that fits itself re-aligns a frame after it opens; see [`menu-button-edge.test.ts`](../e2e/menu-button-edge.test.ts) and [`combo-button.test.ts`](../e2e/combo-button.test.ts) | A read taken once races that frame. A menu read before its fit frame failed this way. Slow page loads used to hide these races; on the host they fail. |
 | Wait for `document.fonts.ready` before you read a position or size | The fallback font and IBM Plex measured text 1px apart, so a read before the font loaded failed on some runs. |
 | Turn off animations before you measure: `page.addStyleTag` with `animation: none`, as the buttons block in [`rtl.test.ts`](../e2e/rtl.test.ts) does | A rotating element's box changes with its angle. A loading spinner measured 16px at one point in its turn and 20px at another. |
-| Keep `goto(` out of e2e comments | The test selector reads it as a navigation and makes the file depend on every page. |
-| Add new markup at the end of a shared fixture (`ForcedColorsFixture.svelte`, `RtlFixture.svelte`), and scope broad selectors | `style(page, ".bx--popover-contents")` reads the first match. A Toggletip added above the plain Popover changed what the caret test measured. |
+| Add new markup at the end of a shared fixture (`ForcedColorsFixture.svelte`, `RtlFixture.svelte`), and scope broad selectors | `style(page, ".bx--popover-contents")` reads the first match. A Toggletip added above the plain Popover changed what the caret test measured. A block added earlier also shifts the CSS paths in the [layout sweep](#layout-sweep) keys, so known findings show up as new ones. |
 | In an RTL check, measure every part that has a physical margin or offset, such as an icon, not only the text | ProgressStep's label passed while its icon kept its gap on the wrong side, and the label touched the icon. |
 | Give an open overlay (a modal, a tearsheet) its own fixture, not a place in one that other cases share | It covers the page and takes the pointer. The open Tearsheet in `SsrLayoutFixture.svelte` made the picker cases start their menus open instead of clicking them ([#5859](https://github.com/carbon-design-system/carbon-components-svelte/pull/5859)). |
 | Keep text in `RtlFixture.svelte` short enough to fit at 320px | Its open SideNav covers the content at 672px and 320px, so the layout sweep's hover lands on the nav. A truncated label there fails `no full text`, even when the component sets a `title`. |
-| Revert the fix and check that a new fixture case fails | Nothing type-checks `e2e/fixtures/`. A misspelled prop (`spaceEqual` for `spaceEqually`) renders the default and the check passes for the wrong reason. |
 | Run `bun build:css` after you switch branches, before e2e | The compiled `css/all.css` is not committed. A sheet left from another branch fails tests that pass in CI. |
 
 A leak the reset misses shows up as a failure that depends on which tests ran earlier in the worker. Run the file with `--workers=1 --repeat-each=3` to reproduce it.
@@ -466,8 +456,6 @@ Before you call a WebKit-only failure a rendering bug, look at what Safari draws
 `selectionStart` is `null` on `type="number"`. To test where a click puts the caret in a number field, click, type a digit, and read the value.
 
 On macOS, WebKit's Tab key skips buttons and links with no `tabindex` by default, as Safari does. Button sets `tabindex="0"`, so Tab reaches it there, but not a tag's close button or a Toggletip's trigger. CI runs WebKit on Linux, which stops on them, so don't count Tab presses: press until the target has focus, reach it another way, or run the Tab part of the test in Chromium and Firefox only.
-
-Add new blocks at the end of a shared fixture. A block added earlier shifts the CSS paths in the [layout sweep](#layout-sweep) keys, so known findings show up as new ones.
 
 For components that hide content with CSS (for example ComposedModal), `toBeVisible()` can lie because the element stays in the DOM. Prefer `toHaveClass(/is-visible/)` on the container, or assert on `aria-hidden` / `inert`.
 
