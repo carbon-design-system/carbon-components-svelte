@@ -82,9 +82,26 @@
   /**
    * Specify a presence status. Renders a status indicator as the default
    * `badge` slot content. A custom `badge` slot overrides this.
+   * Screen readers hear the status after the name (see `statusText`).
    * @type {"online" | "away" | "busy" | "offline" | undefined}
    */
   export let status = undefined;
+
+  /**
+   * Specify the text screen readers hear for each `status`, after the name
+   * and a comma ("Priya Shah, busy"). The dot itself is hidden from them.
+   * Return `""` to leave the status out of the name. A consumer
+   * `aria-label` or `aria-labelledby` replaces the whole name, so include
+   * the status in it.
+   * @type {(status: "online" | "away" | "busy" | "offline") => string}
+   */
+  export let statusText = (status) =>
+    ({
+      online: "online",
+      away: "away",
+      busy: "busy",
+      offline: "offline",
+    })[status];
 
   /**
    * Specify the tooltip text. When set, the avatar is wrapped in a tooltip.
@@ -273,6 +290,16 @@
   }
 
   $: hasBadge = $$slots.badge || Boolean(status);
+  // The status dot is hidden from screen readers, so the status joins the
+  // name: in hidden text for a span or the tooltip's trigger, which take
+  // their name from their content, and in `aria-label` for a button or
+  // link named by `name`. Chromium puts a space between the flex avatar's
+  // items ("JR , busy"), which screen readers don't voice before a comma.
+  $: statusLabel = status ? statusText(status) : undefined;
+  $: avatarLabel =
+    isInteractive && name
+      ? [name, statusLabel].filter(Boolean).join(", ")
+      : undefined;
 </script>
 
 {#if useTooltipWrapper}
@@ -320,6 +347,9 @@
             <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
           {:else}
             <User size={glyphSize[resolvedSize]} />
+          {/if}
+          {#if statusLabel}
+            <span class:bx--visually-hidden={true}>, {statusLabel}</span>
           {/if}
         </span>
         <span class:bx--user-avatar__badge={true}>
@@ -386,8 +416,7 @@
         href: isLink ? href : undefined,
         type: isButton ? "button" : undefined,
       }}
-      aria-label={$$restProps["aria-label"] ??
-        (isInteractive && name ? name : undefined)}
+      aria-label={$$restProps["aria-label"] ?? avatarLabel}
       on:click
       on:mouseover
       on:mouseenter
@@ -411,6 +440,9 @@
         <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
       {:else}
         <User size={glyphSize[resolvedSize]} />
+      {/if}
+      {#if statusLabel}
+        <span class:bx--visually-hidden={true}>, {statusLabel}</span>
       {/if}
     </svelte:element>
     <span class:bx--user-avatar__badge={true}>
@@ -439,8 +471,7 @@
       href: isLink ? href : undefined,
       type: isButton ? "button" : undefined,
     }}
-    aria-label={$$restProps["aria-label"] ??
-      (isInteractive && name ? name : undefined)}
+    aria-label={$$restProps["aria-label"] ?? avatarLabel}
     data-overflow={groupOverflow ? "true" : undefined}
     on:click
     on:mouseover

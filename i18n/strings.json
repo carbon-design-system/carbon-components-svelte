@@ -3104,6 +3104,13 @@
     },
     {
       "component": "UserAvatar",
+      "prop": "statusText",
+      "type": "(status: \"online\" | \"away\" | \"busy\" | \"offline\") => string",
+      "default": "(status) => ({\n  online: \"online\",\n  away: \"away\",\n  busy: \"busy\",\n  offline: \"offline\",\n})[status]",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UserAvatar",
       "prop": "tooltipText",
       "type": "string | undefined",
       "default": null,
