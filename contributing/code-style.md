@@ -236,7 +236,7 @@ Keep `any` where `unknown` would reject a consumer's code: icon props (see [`ico
 
 [File an issue](https://github.com/carbon-design-system/carbon-components-svelte/issues) first.
 
-For a complex component (a grid, a tree, an editor, a board, a picker), read [COMPONENT_GUIDELINES.md](../COMPONENT_GUIDELINES.md) too. It covers API design, design and performance checks, and pull requests.
+For a complex component (a grid, a tree, an editor, a board, a picker), read the [component guidelines](component-guidelines.md) too. It covers API design, design and performance checks, and pull requests.
 
 Export a new component from `src/index.js`. See [Component documentation](component-docs.md) for the docs checklist.
 

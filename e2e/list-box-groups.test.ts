@@ -1,7 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./helpers/host";
 
-// COMPONENT_GUIDELINES.md, Spacing: the gap between groups is at least
+// contributing/component-guidelines.md, Spacing: the gap between groups is at least
 // twice the gap between items in a group, measured between the text.
 
 type Gaps = { item: number; group: number; header: number; first: number };

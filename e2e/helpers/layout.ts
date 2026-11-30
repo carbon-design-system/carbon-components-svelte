@@ -2,7 +2,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 /**
- * Assertions for the layout rules in COMPONENT_GUIDELINES.md (Spacing,
+ * Assertions for the layout rules in contributing/component-guidelines.md (Spacing,
  * Alignment, UI text, Design checks). Each helper measures in one
  * `evaluate`, after `document.fonts.ready`, and throws an error that names
  * each offending element by a short CSS path with the numbers it measured.

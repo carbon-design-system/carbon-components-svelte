@@ -230,13 +230,13 @@ A draft branch from before a rule landed passes its own tests and fails CI on ma
 
 | Master requires | See |
 | --- | --- |
-| An `id` from `useId`, a parent's `createIdScope`, and a compound component in `tests/IdScope/families.ts` | [Code style](code-style.md), [Stable ids](../COMPONENT_GUIDELINES.md#server-rendering-and-layout-shift) |
-| Announcements through `announce()`, not a live region of its own | [Announcements and contrast](../COMPONENT_GUIDELINES.md#announcements-and-contrast) |
-| Every string a prop, listed in `i18n/strings.json` | [API](../COMPONENT_GUIDELINES.md#api), [Checks](checks.md) |
+| An `id` from `useId`, a parent's `createIdScope`, and a compound component in `tests/IdScope/families.ts` | [Code style](code-style.md), [Stable ids](component-guidelines.md#server-rendering-and-layout-shift) |
+| Announcements through `announce()`, not a live region of its own | [Announcements and contrast](component-guidelines.md#announcements-and-contrast) |
+| Every string a prop, listed in `i18n/strings.json` | [API](component-guidelines.md#api), [Checks](checks.md) |
 | A docs page named `.md`, not `.svx` | [Where docs live](#where-docs-live) |
 | Carbon v11 tokens (`$layer`, `$text-primary`), not `$ui-01` | [Conventions](styles.md#conventions) |
 | A [collection prop contract](testing.md#what-to-test) case for each array prop | `tests/collection-prop-contract/cases.ts` |
-| An `e2e/ssr-layout.test.ts` case, a `*.hydrate.test.ts` and an `e2e/a11y-<component>.test.ts` | [Server rendering and layout shift](../COMPONENT_GUIDELINES.md#server-rendering-and-layout-shift), [Testing](../COMPONENT_GUIDELINES.md#testing) |
+| An `e2e/ssr-layout.test.ts` case, a `*.hydrate.test.ts` and an `e2e/a11y-<component>.test.ts` | [Server rendering and layout shift](component-guidelines.md#server-rendering-and-layout-shift), [Testing](component-guidelines.md#testing) |
 
 Run the type checks in [Checks](checks.md) before you push: several revived PRs passed their unit tests locally and failed one of them in CI.
 
