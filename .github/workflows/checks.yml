@@ -503,6 +503,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        # The fixtures build with Bun.build and svelte-bun (e2e/build.ts),
+        # tested on the canary the unit jobs use. On stable 1.4.5 the
+        # built host page never started.
+        with:
+          bun-version: canary
       # --ignore-scripts skips the ibmtelemetry postinstall (already disabled
       # via IBM_TELEMETRY_DISABLED) and Playwright's browser download, which
       # the cache below covers.
@@ -560,6 +565,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        # The fixtures build with Bun.build and svelte-bun (e2e/build.ts),
+        # tested on the canary the unit jobs use. On stable 1.4.5 the
+        # built host page never started.
+        with:
+          bun-version: canary
       - run: bun ci --ignore-scripts
 
       # The browser cache holds the browser, not the system libraries it
