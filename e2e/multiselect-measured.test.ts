@@ -58,12 +58,18 @@ async function clickOptionInView(page: Page, nth = 0) {
 /** The menu's scroll position and the options on screen at it. */
 async function readMenuState(page: Page) {
   const boxes = await readOptionBoxes(page);
+  // Not the overscan: how far it reaches depends on how the menu got here.
+  const onScreen =
+    boxes?.options.filter(
+      (option) =>
+        option.bottom > boxes.menu.top && option.top < boxes.menu.bottom,
+    ) ?? [];
   return {
     scrollTop: await page
       .getByRole("listbox")
       .evaluate((el) => Math.round(el.scrollTop)),
-    texts: boxes?.options.map((option) => option.text) ?? [],
-    tops: boxes?.options.map((option) => Math.round(option.top)) ?? [],
+    texts: onScreen.map((option) => option.text),
+    tops: onScreen.map((option) => Math.round(option.top)),
   };
 }
 
@@ -262,9 +268,12 @@ for (const optimizeFastScroll of [false, true]) {
       page,
     }) => {
       await filterBy(page, field(page), "Even", MATCH_COUNT);
-      // Measure the top of the list first, so returning to it later is not what
-      // moves the offsets.
+      // Measure the top of the list and the options at 1200 first, so neither
+      // returning to the top nor coming back here is what moves the offsets.
+      // The first visit corrects the scroll for options it measures; the
+      // second lands where the read after select-all will.
       await scrollTo(page, 0);
+      await scrollTo(page, 1200);
       await scrollTo(page, 1200);
       const before = await readMenuState(page);
 
