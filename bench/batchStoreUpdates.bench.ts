@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // batchStoreUpdates backs Tabs/TabsVertical/ContentSwitcher/OverflowMenu/Menu/
 // UserAvatarGroup/TagSet/ProgressIndicator child registration: every child
 // calls the batched update once, synchronously, from its own mount pass.

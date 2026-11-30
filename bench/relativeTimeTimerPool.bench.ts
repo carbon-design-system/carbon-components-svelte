@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // subscribeRelativeTimeTick backs every `RelativeTime` instance: one shared
 // `setInterval` per refresh cadence, not one per instance. Two things matter
 // at scale: subscribing/unsubscribing N instances on the same cadence (a

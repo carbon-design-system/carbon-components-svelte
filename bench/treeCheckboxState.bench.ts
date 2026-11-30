@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // resolveCheckboxState walks the whole tree on every checkedIds change (see its
 // docstring), so it's the hottest path for a large TreeView with checkboxes.
 import { group, range, task } from "ostia";

@@ -43,7 +43,7 @@ const checkedIds50 = Array.from({ length: 50 }, (_, i) => i * 200);
 // No forced GC on DOM benches: forcing GC after every iteration over a
 // large jsdom DOM object graph can induce thermal throttling that
 // invalidates all numbers (including unrelated cases in the same run). See
-// CONTRIBUTING.md for details.
+// contributing/performance.md for details.
 //
 // All three instances persist for the whole file's run — each case only
 // calls `result.rerender(...)` on its own component instance, so there's no

@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // BoundedFifoCache backs DataTable's resolvePath path-segment cache (see
 // dataTableSort.bench.ts) and is a Map wrapper with `.keys().next().value`
 // eviction — expected O(1) per set() regardless of cache size. A naive FIFO

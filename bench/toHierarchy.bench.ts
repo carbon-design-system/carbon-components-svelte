@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // toHierarchy converts a flat array into a hierarchical tree by assigning item.nodes.
 // IMPORTANT: toHierarchy mutates its input by assigning `item.nodes`. Each benchmark
 // closure must operate on a fresh shallow clone to avoid cross-iteration state pollution.
@@ -45,9 +45,9 @@ const chainParent = (i: number) => (i === 0 ? null : i - 1);
 
 // Baseline: clone overhead only (no toHierarchy call).
 // `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
-// mitata's per-bench `.gc("inner")` equivalent (see CONTRIBUTING.md). Without
+// mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md). Without
 // it, the clone + toHierarchy allocation-heavy operations mis-calibrate and
-// report numbers inflated by 20-60x. See CONTRIBUTING.md and
+// report numbers inflated by 20-60x. See contributing/performance.md and
 // dataTableSort.bench.ts for details.
 group(
   "clone only",

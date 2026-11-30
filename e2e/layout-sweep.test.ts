@@ -14,7 +14,7 @@ import { findLayoutProblems, type LayoutFinding } from "./helpers/layout";
  * they find with `layout-sweep.baseline.json`. A finding the baseline does
  * not list fails, and so does a baseline entry that no longer occurs. Set
  * LAYOUT_SWEEP_UPDATE=1 to rewrite the baseline entries of the fixtures
- * that run. See "Layout sweep" in CONTRIBUTING.md.
+ * that run. See "Layout sweep" in contributing/testing.md.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));

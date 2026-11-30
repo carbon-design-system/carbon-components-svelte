@@ -9,7 +9,7 @@ import { compileEntry } from "./compile";
 // with legitimate features and then fails the next one. `check:css:size`
 // limits how much one PR may grow them instead, against its merge base,
 // which catches a bulk regression (a re-synced vendored file, unpruned
-// selectors) in the PR that makes it. See CONTRIBUTING, Guards.
+// selectors) in the PR that makes it. See contributing/styles.md, Guards.
 //
 // Each floor sits about 20% under the size measured below, so a compile
 // that silently drops a module or emits nothing fails.

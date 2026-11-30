@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // fuzzyMatch backs SearchMenu/HeaderSearch filtering — called once per item,
 // once per keystroke. The realistic cost that matters is filtering a whole
 // list on one keystroke, not a single fuzzyMatch() call in isolation.

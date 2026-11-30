@@ -1,6 +1,6 @@
 # Component guidelines
 
-Rules for components that compose several Carbon elements, such as grids, trees, editors, boards, pickers and overlays. [CONTRIBUTING.md](CONTRIBUTING.md) applies to all code in this repository and takes precedence over this file.
+Rules for components that compose several Carbon elements, such as grids, trees, editors, boards, pickers and overlays. [CONTRIBUTING.md](CONTRIBUTING.md) and the guides in [`contributing/`](contributing/) apply to all code in this repository and take precedence over this file.
 
 - [Principles](#principles)
 - [Styles](#styles)
@@ -42,7 +42,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 
 ### Tokens
 
-[Custom styles](CONTRIBUTING.md#custom-styles-patching-carbon-v10) in CONTRIBUTING has the full list. Summary:
+[Custom styles](contributing/styles.md) has the full list. Summary:
 
 - Use the `bx--` BEM classes in markup.
 - Use theme tokens for color (`$layer`, `$text-primary`). The `$ui-01`-style names fail `tests/css/v11-tokens.test.ts`.
@@ -62,7 +62,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Use the spacing scale for all gaps, padding and sizes: 2, 4, 8, 12, 16, 24, 32, 40, 48 px and up.
 - The gap between groups is at least twice the gap between items in a group, measured between visible content (text and icon ink), not between element boxes. Do not use one gap for every item in a row.
 - Columns of monospace content (line numbers, timestamps, levels, ids) have fixed widths in `ch`, so values line up across rows. A `ch` width does not include letter spacing, and Carbon's `code-01` and `code-02` styles add 0.32 px per character. Set `letter-spacing: 0` on those columns.
-- Use the row heights of the most similar component's [size family](CONTRIBUTING.md#carbon-v11-size-aliases): DataTable sizes for grids, ListBox sizes for fields. Accept the family's aliases.
+- Use the row heights of the most similar component's [size family](contributing/code-style.md#carbon-v11-size-aliases): DataTable sizes for grids, ListBox sizes for fields. Accept the family's aliases.
 - Repeated rows of one shape have one pitch, and it is a multiple of 4 px. Rows with optional or wrapping content share one minimum height and one padding instead. Rows that overlap by 1 px to share a border move 1 px off the grid per row.
 - A grid uses at most two line styles, for example hour lines and day lines, both `$border-subtle`. Show extra guide lines only during an interaction such as a drag.
 - Rows of form fields use fixed widths for every column except the last, so fields line up across rows. Only the last column grows.
@@ -116,7 +116,7 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 ## API
 
 - **Data in, no mutation.** Take arrays and objects as props. Assign new values; do not edit the consumer's objects. Return changes through `bind:`. Examples: `rows` and `selectedRowIds` on DataTable, `nodes` and `expandedIds` on TreeView. Do not change a bound value on mount. Ids the component cannot resolve yet, such as checks under a node that has not loaded, stay in the value until their data arrives.
-- **Data array with a per-item slot** for collections that need search, filtering, virtualization or reordering. A child component per item cannot be sorted or virtualized. Use child components for other cases. See [Code style](CONTRIBUTING.md#code-style).
+- **Data array with a per-item slot** for collections that need search, filtering, virtualization or reordering. A child component per item cannot be sorted or virtualized. Use child components for other cases. See [Code style](contributing/code-style.md).
 - **Cancelable events for user actions.** Dispatch moves, pastes, sorts and closes with `{ cancelable: true }`, synchronously. `preventDefault()` cancels the action. Example: `click:overflow` on TagSet.
 - **Exported helpers.** Put logic that consumers may need without the component (serialize, validate, evaluate, apply a change) in a pure function with no DOM access, exported from the package. It must run on the server. Examples: `toCsv`, `toHierarchy`, `fuzzyMatch`.
 - **Actions for consumer markup.** Components cannot take actions. Put the action on a wrapper element and select the items inside it. Examples: `rovingFocus`, `dismiss`.
@@ -175,7 +175,7 @@ These names apply to new components and new props. Shipped components keep their
 - A slot that replaces a prop's content is `{prop}Children`: `labelChildren`. Slot names are camelCase so they map to Svelte 5 snippets.
 - Position slots use logical sides: `{part}Start`, `{part}End`.
 - `actions` holds a group of buttons. `action` holds exactly one.
-- A slot inside a wrapper element hides the wrapper with `:empty { display: none }`. Svelte can't wrap a slot in `{#if}`, and `$$slots.x` is true once the consumer passes the slot, even when its content renders nothing. Keep whitespace text out of the wrapper so `:empty` matches ([#5883](https://github.com/carbon-design-system/carbon-components-svelte/pull/5883), [#5893](https://github.com/carbon-design-system/carbon-components-svelte/pull/5893)). Test it as described in [What to test](CONTRIBUTING.md#what-to-test).
+- A slot inside a wrapper element hides the wrapper with `:empty { display: none }`. Svelte can't wrap a slot in `{#if}`, and `$$slots.x` is true once the consumer passes the slot, even when its content renders nothing. Keep whitespace text out of the wrapper so `:empty` matches ([#5883](https://github.com/carbon-design-system/carbon-components-svelte/pull/5883), [#5893](https://github.com/carbon-design-system/carbon-components-svelte/pull/5893)). Test it as described in [What to test](contributing/testing.md#what-to-test).
 - `empty` renders when there are no items. `noResults` renders when a filter matches none. A component with both states has both slots.
 - A slot for a custom trigger passes one object to spread on it, such as `let:triggerProps` with its `id`, `aria-*` attributes and handlers.
 - A text slot inside a flex row, such as a link, button or menu item, renders in one wrapper element (`__label`, `__text`, `__link-content`). Without it, each icon, tag and text run in the slot is a separate flex item: they touch, an icon shrinks when the text wraps, and a tag truncates. Give the wrapper a gap, `flex-shrink: 0` on icons and tags, and `align-items: flex-start` so they line up with the first line of wrapped text.
@@ -319,7 +319,7 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 - Icon-only controls get their name from `iconDescription` and show the same text in a tooltip, unless the control opens a popover that shows that text.
 - Do not show status with color alone (WCAG 1.4.1). Combine color with a shape and text, as `IconIndicator` and `ShapeIndicator` do.
 - Use one icon per meaning across the library, for example `Close` to dismiss and `TrashCan` to delete.
-- Mirror icons that point forward or back in right-to-left layouts. See [Conventions](CONTRIBUTING.md#conventions).
+- Mirror icons that point forward or back in right-to-left layouts. See [Conventions](contributing/styles.md#conventions).
 - Artwork the library draws, such as flags, keeps the details that identify it at every size. A count wins over a minimum shape size: the US flag had 7 stripes and 9 stars, which reads as another flag, until [#5380](https://github.com/carbon-design-system/carbon-components-svelte/pull/5380) drew 13 and 50.
 - Use pictograms from `carbon-pictograms-svelte` only for empty states and onboarding, in a slot such as `EmptyState`'s `illustration` slot. They are decorative and hidden from assistive technology. Do not use pictograms as controls or inline with text.
 
@@ -431,7 +431,7 @@ Put every default delay in `src/constants/timing.js`, named `*_MS`, with a JSDoc
 
 ## Svelte
 
-[Code style](CONTRIBUTING.md#code-style) has the general rules: the legacy API on Svelte 3, 4 and 5, script order, `class:` and `style:` directives, keyed `{#each}` over ids, no new `afterUpdate`, and state per instance.
+[Code style](contributing/code-style.md) has the general rules: the legacy API on Svelte 3, 4 and 5, script order, `class:` and `style:` directives, keyed `{#each}` over ids, no new `afterUpdate`, and state per instance.
 
 ### Shared utilities
 
@@ -482,7 +482,7 @@ Complete every check before you mark a pull request ready for review.
 
 ### Visual
 
-Measure positions and sizes in the browser (`getBoundingClientRect`, computed styles). A scaled screenshot gives wrong numbers. An element box does not show where text sits. To find the text, put a zero-height `inline-block` in the line for the baseline, and use canvas `measureText("H").actualBoundingBoxAscent` for the cap height. Use `getBBox` on an icon's paths for its ink. In e2e tests, use the helpers in `e2e/helpers/layout.ts` (`expectAligned`, `expectOnePitch`, `expectTextFits`, `expectNoNestedBorders`, `expectNoPageOverflow`, `expectSingleRing`); see [E2E testing with Playwright](CONTRIBUTING.md#e2e-testing-with-playwright).
+Measure positions and sizes in the browser (`getBoundingClientRect`, computed styles). A scaled screenshot gives wrong numbers. An element box does not show where text sits. To find the text, put a zero-height `inline-block` in the line for the baseline, and use canvas `measureText("H").actualBoundingBoxAscent` for the cap height. Use `getBBox` on an icon's paths for its ink. In e2e tests, use the helpers in `e2e/helpers/layout.ts` (`expectAligned`, `expectOnePitch`, `expectTextFits`, `expectNoNestedBorders`, `expectNoPageOverflow`, `expectSingleRing`); see [E2E testing with Playwright](contributing/testing.md#e2e-testing-with-playwright).
 
 | Check | Method |
 | :--- | :--- |
@@ -494,7 +494,7 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | Narrow containers and long text | 320 px viewport, a narrow panel, and long words, URLs and log lines. Render the component in fixed-width boxes (240, 320 and 480 px) and in rows that shrink: a flex row, and an `auto` grid track beside `minmax(0, 1fr)` text. Check both ways: nothing spills past its column, and no word that fits its row is broken across lines. See `e2e/long-words.test.ts`, `e2e/pagination-fit.test.ts` and `e2e/reflow.test.ts`. |
 | Adjacent components | Render beside related components at each size. Heights and baselines must align. |
 | Consumer overrides | A consumer rule with one class overrides the library rule. See `e2e/consumer-override.test.ts`. |
-| CSS | Run `bun run check:css:compare --report <dir>` and approve intended changes. Run `bun run check:css:size`. See [Size growth](CONTRIBUTING.md#size-growth). |
+| CSS | Run `bun run check:css:compare --report <dir>` and approve intended changes. Run `bun run check:css:size`. See [Size growth](contributing/styles.md#size-growth). |
 
 ### Interaction and accessibility
 
@@ -515,8 +515,8 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 
 | Check | Method |
 | :--- | :--- |
-| Server HTML is final | A `*.ssr.test.ts` using `renderSSR` shows selection, sizes and classes in the server HTML. Derive first-render state from props and `$$slots`. Child registration does not run on the server. See [Server rendering tests](CONTRIBUTING.md#server-rendering-tests). |
-| Hydration | A `*.hydrate.test.ts` with empty `diffIgnoringIds`, `identity.pct` of 100, empty `settledDiff` and no `brokenRefs`. See [Hydration tests](CONTRIBUTING.md#hydration-tests). |
+| Server HTML is final | A `*.ssr.test.ts` using `renderSSR` shows selection, sizes and classes in the server HTML. Derive first-render state from props and `$$slots`. Child registration does not run on the server. See [Server rendering tests](contributing/testing.md#server-rendering-tests). |
+| Hydration | A `*.hydrate.test.ts` with empty `diffIgnoringIds`, `identity.pct` of 100, empty `settledDiff` and no `brokenRefs`. See [Hydration tests](contributing/testing.md#hydration-tests). |
 | No shift on mount | Add a case to `e2e/ssr-layout.test.ts`. For components that measure and collapse content (overflow menus, fitted toolbars), record CLS with a `layout-shift` `PerformanceObserver`. Maximum 0.005. |
 | Skeleton size | Add a case to `e2e/skeleton-swap.test.ts`. The skeleton and the component have the same height. |
 | SSR smoke test | `tests/ssr-smoke.ssr.test.ts` passes. Add children that need a parent context to `NEEDS_PARENT`. |
@@ -533,10 +533,10 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 
 ### Order
 
-1. **Count calls first.** To show that work does not run, count the calls. Assert zero calls for equal input and one call for changed input. See [Counting redundant work](CONTRIBUTING.md#counting-redundant-work).
+1. **Count calls first.** To show that work does not run, count the calls. Assert zero calls for equal input and one call for changed input. See [Counting redundant work](contributing/performance.md#counting-redundant-work).
 2. **Time in production mode.** Run `bun run test:perf <file>`. Svelte 5 dev mode inflates timings 5 to 10 times.
-3. **Benchmark pure functions.** Add a case to `bench/` and run `bun run bench:ab`. See [Performance benchmarks](CONTRIBUTING.md#performance-benchmarks).
-4. **Measure layout and frames in a browser.** Build for production. Use Playwright with Chromium. Alternate base and change runs, report medians, count layouts with CDP, and repeat at 4x CPU throttling. See [Measuring in a browser](CONTRIBUTING.md#measuring-in-a-browser).
+3. **Benchmark pure functions.** Add a case to `bench/` and run `bun run bench:ab`. See [Performance benchmarks](contributing/performance.md).
+4. **Measure layout and frames in a browser.** Build for production. Use Playwright with Chromium. Alternate base and change runs, report medians, count layouts with CDP, and repeat at 4x CPU throttling. See [Measuring in a browser](contributing/performance.md#measuring-in-a-browser).
 5. **Check for leaks.** Mount and unmount in batches. Compare listener counts and heap size between batches.
 
 ### Targets
@@ -561,8 +561,8 @@ Report these values in the pull request. Give the data size for each value and t
 - **Defer work.** Run O(n) work only while the component is open or hovered. Build hidden content when it first opens, then keep it.
 - **Lazy-load only what an interaction opens.** A child that renders only after the user opens it, such as TagSet's "View all" modal, can load with a dynamic `import()` in the browser. Markup that a prop shows must be in the server HTML, so split it into its own component instead. A failed load (offline, or after a deploy) leaves the part closed and tries again on the next open.
 - **Update incrementally.** After an edit to a large document, reprocess the changed part. Reprocess the whole document when input pauses. Record undo entries at the start of each typing burst.
-- **Use plain markup per item** when a child component would render once per item in an unbounded loop. See [Per-item children](CONTRIBUTING.md#per-item-children).
-- **Use `Set` and `Map`** for membership. Iterate ids in `{#each}`. Compare values in `$:` guards; Svelte treats new objects as changed. Batch child registration. See [Batching child registration](CONTRIBUTING.md#batching-child-registration).
+- **Use plain markup per item** when a child component would render once per item in an unbounded loop. See [Per-item children](contributing/performance.md#per-item-children).
+- **Use `Set` and `Map`** for membership. Iterate ids in `{#each}`. Compare values in `$:` guards; Svelte treats new objects as changed. Batch child registration. See [Batching child registration](contributing/performance.md#batching-child-registration).
 - **Cache `Intl` objects.** The first `Intl.Segmenter` on a page takes about 12 ms to create.
 - **Avoid live `Range` objects** and page-wide `MutationObserver`s. Register `StaticRange`s with the CSS Custom Highlight API.
 
@@ -573,4 +573,4 @@ Report these values in the pull request. Give the data size for each value and t
 - Add a screenshot table: White and Gray 100, then right to left and forced colors. Add 320 px if the layout changes.
 - For a design change with several parts, use one commit per part and post one comment per part: the rule it applies, quoted with its section, and before and after crops at 2x of the same region.
 - List deferred work and the reasons.
-- Follow the [New component checklist](CONTRIBUTING.md#new-component-checklist) and [Example conventions](CONTRIBUTING.md#example-conventions). Use `Stack` and `Box` for layout in examples.
+- Follow the [New component checklist](contributing/component-docs.md#new-component-checklist) and [Example conventions](contributing/component-docs.md#example-conventions). Use `Stack` and `Box` for layout in examples.

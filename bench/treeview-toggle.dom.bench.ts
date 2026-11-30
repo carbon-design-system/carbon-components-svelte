@@ -42,7 +42,7 @@ const treeB = buildBushyTree(1_000);
 // No forced GC on DOM benches: forcing GC after every iteration over a
 // large jsdom DOM object graph can induce thermal throttling that
 // invalidates all numbers (including unrelated cases in the same run). See
-// CONTRIBUTING.md for details.
+// contributing/performance.md for details.
 //
 // Both instances persist for the whole file's run (ostia's suite files
 // register every task up front; there's no per-task teardown hook the way

@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // Mirrors DataTable.svelte's `$: sortedRows` reactive block exactly —
 // [...rows].sort((a, b) => compareValues(resolvePath(a, key), resolvePath(b, key), ascending))
 // — which recomputes on every rows/sortKey/sortDirection change.
@@ -31,7 +31,7 @@ function buildRows(count: number): Row[] {
 }
 
 // `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
-// mitata's per-bench `.gc("inner")` equivalent (see CONTRIBUTING.md). Without
+// mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md). Without
 // it, these two cases (which each allocate a fresh sorted array per call)
 // mis-calibrate batch size and report numbers inflated by 20-60x — e.g. the
 // nested-string case below measured 9.38s/iter at 10k rows without this

@@ -311,7 +311,7 @@ jobs:
   # Fails when the PR grows all.css or white.css by more than the per-PR
   # limit (scripts/lib/css-size.ts) against the base branch. A PR that
   # needs more names the amount and the reason in a CSS-Size-Growth commit
-  # trailer; see CONTRIBUTING, Guards.
+  # trailer; see contributing/styles.md, Guards.
   css-size:
     needs: [changes]
     if: github.event_name == 'pull_request' && needs.changes.outputs.css-size == 'true'
