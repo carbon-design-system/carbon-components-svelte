@@ -6,11 +6,10 @@ This guide covers how code in `src/` is written: its conventions and names, the 
 
 Conventions used across `src/`. Follow them in new and changed code.
 
-Parity with Carbon v11 is the floor. Where this library can do better than Carbon React, in DX, implementation or performance, do it. Never accept a weaker design to get past a repo rule, a test or a budget. Change the rule explicitly instead, and say why. CssGrid reads v11's `--cds-grid-*` properties so a value on any ancestor wins, and the custom-property rule changed to allow v11's defaults as fallbacks ([#4083](https://github.com/carbon-design-system/carbon-components-svelte/pull/4083)). The grid then outgrew the fixed CSS size ceilings, so [#5000](https://github.com/carbon-design-system/carbon-components-svelte/pull/5000) replaced them with a per-PR growth limit rather than move the grid out of `all.css`.
+Parity with Carbon v11 is the floor. Where this library can do better than Carbon React, in DX, implementation or performance, do it. Never accept a weaker design to get past a repo rule, a test or a budget. Change the rule explicitly instead, and say why.
 
 Comments:
 
-- Do not add trivial comments. If a comment restates what the code already says, delete it or improve the code instead.
 - Reserve comments for non-obvious behavior: Svelte reactivity edge cases, ARIA placement, workarounds for Carbon v10 gaps. See loop guards in [`ContentSwitcher.svelte`](../src/ContentSwitcher/ContentSwitcher.svelte) and the duplicate-dispatch guard in [`Checkbox.svelte`](../src/Checkbox/Checkbox.svelte).
 
 Patterns:
@@ -107,7 +106,7 @@ Patterns:
 - Check whether a difference from Carbon React is deliberate before you change it to match. Read the `// ccs:` comments, `git log -S`, the tests that pin the behavior, `e2e/forced-colors.test.ts`, and this file. If it is deliberate, keep it. Carbon React has bugs of its own, and this library is ahead in places: forced colors, the Toggletip caret, RTL keys in TreeView. Never regress a forced-colors row or an accessibility test for parity.
 - When you depart from Carbon React on purpose, say so in a `// ccs:` comment at that line, with the reason. A later change "to match React" then finds it. CopyButton ignored clicks during its feedback so a double click copies once, but no comment said so, and a PR removed the guard for parity ([#5338](https://github.com/carbon-design-system/carbon-components-svelte/pull/5338)).
 
-The `{#if skeleton}` early-return pattern is being phased out. Follow it only when maintaining existing skeleton code.
+Don't add the `{#if skeleton}` early-return pattern to new code. Follow it only when maintaining existing skeleton code.
 
 ### Naming conventions
 
