@@ -38,6 +38,27 @@ test.describe("ChatLog", () => {
     await expect.poll(() => distanceFromEnd(log)).toBeLessThan(2);
   });
 
+  // The log's own scroll to the end fires its scroll event a frame later.
+  // Content that grows before that event, as a font or an image can, must
+  // not read as the reader scrolling away.
+  test("stays at the end when a message grows before the log's scroll lands", async ({
+    page,
+  }) => {
+    const log = page.getByTestId("log");
+    await page.getByTestId("add").evaluate(async (add) => {
+      (add as HTMLButtonElement).click();
+      // Svelte and the log's MutationObserver each answer in a microtask.
+      for (let i = 0; i < 20; i++) await Promise.resolve();
+      const bubbles = document.querySelectorAll<HTMLElement>(
+        "[data-testid=log] .bx--chat-message__bubble",
+      );
+      bubbles[bubbles.length - 1].style.paddingBottom = "80px";
+    });
+
+    await expect(log.getByText("Message 31")).toBeVisible();
+    await expect.poll(() => distanceFromEnd(log)).toBeLessThan(2);
+  });
+
   test("holds the wheel only while it has something to scroll", async ({
     page,
   }) => {

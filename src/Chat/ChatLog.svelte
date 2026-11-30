@@ -19,19 +19,30 @@
   /** How close to the end, in pixels, still counts as reading the latest. */
   const NEAR_END = 48;
   let pinned = true;
+  let lastScrollTop = 0;
   /** Whether the content overflows the log. */
   let scrollable = false;
 
   /** Stay at the end while the reader is there, and track overflow. */
   function update() {
     if (!ref) return;
-    if (pinned) ref.scrollTop = ref.scrollHeight;
+    if (pinned) {
+      ref.scrollTop = ref.scrollHeight;
+      lastScrollTop = ref.scrollTop;
+    }
     scrollable = ref.scrollHeight > ref.clientHeight;
   }
 
+  // Only the reader scrolling up leaves the end. Content that grows before
+  // the log's own scroll event arrives (a font or an image loading) moves
+  // the end away without moving the scroll position, and must not unpin.
   function handleScroll() {
     if (!ref) return;
-    pinned = ref.scrollHeight - ref.scrollTop - ref.clientHeight <= NEAR_END;
+    const { scrollTop } = ref;
+    if (ref.scrollHeight - scrollTop - ref.clientHeight <= NEAR_END)
+      pinned = true;
+    else if (scrollTop < lastScrollTop) pinned = false;
+    lastScrollTop = scrollTop;
   }
 
   /** @param {MutationRecord[]} records */
