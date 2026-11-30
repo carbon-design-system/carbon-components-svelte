@@ -2,55 +2,51 @@
  * Removes `/** ... *\/` doc comments from published `.js` and `.svelte`
  * source. They only feed sveld, which has already written the `.d.ts` files
  * (the source of editor hovers) by the time this runs, and bundlers drop
- * them anyway, so they are dead weight in the tarball (~450 KB unpacked).
+ * them anyway, so they are dead weight in the tarball.
  *
- * Comments are located with the TypeScript parser, so `/**` inside strings,
- * templates and regexes is never touched. Plain `/* *\/` comments (pure
- * annotations, lint suppressions) and markup comments (`svelte-ignore`) are
- * kept. scripts/strip-doc-comments.ts verifies every rewrite compiles to the
- * same code before writing it.
+ * Comments are located by parsing the file with svelte-ast, so
+ * `/**` inside strings, templates and regexes is never touched. In a
+ * component that covers its scripts and the expressions and tags in its
+ * markup, such as a `{/** @type {X} *\/ (value)}` cast. Plain `/* *\/`
+ * comments (pure annotations, lint suppressions), line comments, markup
+ * comments (`svelte-ignore`) and CSS comments are kept.
+ * scripts/strip-doc-comments.ts verifies every rewrite compiles to the same
+ * code before writing it.
  */
-import ts from "typescript";
+import { parse, parseModule } from "svelte-ast";
 
-const SCRIPT_RE = /(<script\b[^>]*>)([\s\S]*?)(<\/script\b[^>]*>)/gi;
+/** What `code` is: a plain module, or a component. */
+type SourceKind = "js" | "svelte";
 
-export function docCommentRanges(code: string): [number, number][] {
-  const source = ts.createSourceFile(
-    "source.js",
-    code,
-    ts.ScriptTarget.Latest,
-    false,
-    ts.ScriptKind.JS,
-  );
-  const ranges = new Map<number, number>();
-  const collect = (pos: number) => {
-    for (const range of [
-      ...(ts.getLeadingCommentRanges(code, pos) ?? []),
-      ...(ts.getTrailingCommentRanges(code, pos) ?? []),
-    ]) {
-      if (
-        range.kind === ts.SyntaxKind.MultiLineCommentTrivia &&
-        code.startsWith("/**", range.pos) &&
-        !code.startsWith("/**/", range.pos)
-      ) {
-        ranges.set(range.pos, range.end);
-      }
-    }
-  };
-  const visit = (node: ts.Node) => {
-    collect(node.pos);
-    collect(node.end);
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  return [...ranges].sort(([a], [b]) => a - b);
+/** Every comment in `code`, in source order, with offsets into it. */
+function comments(code: string, kind: SourceKind) {
+  return kind === "svelte"
+    ? parse(code, { css: false }).comments
+    : parseModule(code).comments;
 }
 
-export function stripDocComments(code: string): string {
+export function docCommentRanges(
+  code: string,
+  kind: SourceKind = "js",
+): [number, number][] {
+  return comments(code, kind)
+    .filter(
+      (comment) =>
+        comment.type === "Block" &&
+        code.startsWith("/**", comment.start) &&
+        !code.startsWith("/**/", comment.start),
+    )
+    .map((comment) => [comment.start, comment.end]);
+}
+
+export function stripDocComments(
+  code: string,
+  kind: SourceKind = "js",
+): string {
   let out = "";
   let cursor = 0;
 
-  for (const [start, end] of docCommentRanges(code)) {
+  for (const [start, end] of docCommentRanges(code, kind)) {
     if (start < cursor) continue;
     const lineStart = code.lastIndexOf("\n", start - 1) + 1;
     const newline = code.indexOf("\n", end);
@@ -74,9 +70,5 @@ export function stripDocComments(code: string): string {
 }
 
 export function stripSvelteDocComments(code: string): string {
-  return code.replace(
-    SCRIPT_RE,
-    (_, open: string, body: string, close: string) =>
-      open + stripDocComments(body) + close,
-  );
+  return stripDocComments(code, "svelte");
 }

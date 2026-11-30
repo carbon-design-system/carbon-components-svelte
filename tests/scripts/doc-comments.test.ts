@@ -34,17 +34,19 @@ describe("stripDocComments", () => {
 
   test("leaves `/**` inside strings, templates and regexes alone", () => {
     const code =
-      'const a = "src/**/*.js";\nconst b = `/** keep */`;\nconst c = /\\/**/;\n';
+      'const a = "src/**/*.js";\nconst b = `/** keep */`;\nconst c = /[/**]/;\n';
     expect(stripDocComments(code)).toBe(code);
   });
 
   test("keeps a line break where a multi-line comment separated tokens", () => {
-    expect(stripDocComments("return /**\n*/ value;")).toBe("return \n value;");
+    expect(stripDocComments("() => {\n  return /**\n*/ value;\n};")).toBe(
+      "() => {\n  return \n value;\n};",
+    );
   });
 });
 
 describe("stripSvelteDocComments", () => {
-  test("strips script blocks only", () => {
+  test("strips script blocks, not markup text", () => {
     const markup =
       "<!-- svelte-ignore a11y-click-events-have-key-events -->\n<p>/** not code */</p>\n";
     expect(
@@ -56,11 +58,13 @@ describe("stripSvelteDocComments", () => {
     );
   });
 
-  test("matches script tags case-insensitively, including end tags with trailing whitespace", () => {
+  test("strips doc comments in markup expressions, keeping HTML and CSS comments", () => {
     expect(
       stripSvelteDocComments(
-        '<SCRIPT>\n  /** Label. */\n  export let label = "";\n</Script >\n',
+        "<div title={/** @type {string} */ (label)}></div>\n<!-- /** html */ -->\n<style>/** css */ div {}</style>\n",
       ),
-    ).toBe('<SCRIPT>\n  export let label = "";\n</Script >\n');
+    ).toBe(
+      "<div title={ (label)}></div>\n<!-- /** html */ -->\n<style>/** css */ div {}</style>\n",
+    );
   });
 });

@@ -124,7 +124,6 @@
     "@types/bun": "^1.4.4",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
-    "@typescript/native-preview": "^7.0.0-dev.20260707.2",
     "acorn": "^8.19.0",
     "bivium": "^0.10.0",
     "carbon-icons-svelte": "^13.18.2",
@@ -136,10 +135,10 @@
     "sass-embedded": "^1.107.1",
     "sveld": "^0.40.3",
     "svelte": "^5.57.3",
+    "svelte-ast": "^0.17.0",
     "svelte-bun": "^0.9.0",
     "svelte-lint": "^0.4.0",
-    "svelte-typecheck": "^0.7.0",
-    "typescript": "^6.0.3"
+    "svelte-typecheck": "^0.7.0"
   },
   "overrides": {
     "bun-types": "1.4.5-canary.20261129T141056"
