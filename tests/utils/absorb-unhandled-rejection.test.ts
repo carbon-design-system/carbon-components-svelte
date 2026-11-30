@@ -77,16 +77,42 @@ describe("absorbUnhandledRejection", () => {
     }
   });
 
-  it("restores then and queueMicrotask once the last trap is disposed", () => {
-    const { then } = Promise.prototype;
-    const queue = globalThis.queueMicrotask;
+  it("catches a throw out of an async function and a timer", async () => {
+    const trap = absorbUnhandledRejection(isBoom);
+    try {
+      (async () => {
+        await null;
+        throw boom;
+      })();
+      setTimeout(() => {
+        throw boom;
+      });
+      await trap.wait;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(trap.caught).toEqual([boom, boom]);
+    } finally {
+      trap.dispose();
+    }
+  });
+
+  it("rethrows an escaped throw the predicate doesn't match at dispose", async () => {
+    const other = new Error("other");
+    const trap = absorbUnhandledRejection(isBoom);
+    Promise.resolve().then(() => {
+      throw other;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(() => trap.dispose()).toThrow(other);
+  });
+
+  it("removes its listeners once the last trap is disposed", () => {
+    const before = process.listenerCount("unhandledRejection");
     const outer = absorbUnhandledRejection(isBoom);
     const inner = absorbUnhandledRejection(isBoom);
-    expect(Promise.prototype.then).not.toBe(then);
+    expect(process.listenerCount("unhandledRejection")).toBe(before + 1);
     inner.dispose();
-    expect(Promise.prototype.then).not.toBe(then);
+    expect(process.listenerCount("unhandledRejection")).toBe(before + 1);
     outer.dispose();
-    expect(Promise.prototype.then).toBe(then);
-    expect(globalThis.queueMicrotask).toBe(queue);
+    expect(process.listenerCount("unhandledRejection")).toBe(before);
   });
 });
