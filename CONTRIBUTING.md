@@ -103,6 +103,10 @@ Subject line:
   ever on an unreleased commit (introduced since the last tag), use
   `chore` instead, since it never shipped as a bug. See also
   [What each commit holds](#what-each-commit-holds)
+- `feat` and `fix` are for what consumers get, since the changelog lists
+  them. A helper that `src/index.js` doesn't export is `chore(utils)`, a
+  fix to `scripts/`, a test helper or an e2e harness is `chore`, and a
+  fix to the docs site is `chore(docs)`
 - `perf` bodies must state the measured effect: a before/after number
   (bundle size, benchmark timing, operation count), not just a
   description of the change. See [Performance benchmarks](contributing/performance.md)

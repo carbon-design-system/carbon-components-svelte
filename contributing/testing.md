@@ -115,6 +115,7 @@ Component folders keep their own `helpers.ts` for queries such as `getBodyRows` 
 - Use the shared `user` helper from [`tests/utils/user.ts`](../tests/utils/user.ts) for clicks and keyboard input.
 - Type fixture props with `ComponentProps<typeof Component>` from `svelte` where helpful.
 - Change props with `await rerender({ prop })`. Without the `await`, Svelte 3 and 4 have not updated the DOM when the next assertion runs, so the test can pass without checking anything.
+- Compare text with `toHaveTextContent` or a trimmed `textContent`. An `{#if}` beside a `<slot>` leaves whitespace text around the slot's content, and `bun fmt` restores the line breaks if you squeeze the markup to avoid it.
 
 ### What to test
 
@@ -190,6 +191,10 @@ Common `expectTypeOf` matchers: `.toEqualTypeOf`, `.toExtend`, `.parameter(n)`, 
 - In the Svelte 5 suite, `rerender({ x: undefined })` falls back to the fixture's default for `x` instead of clearing it. To toggle an optional prop off, give the fixture a separate boolean and compute the prop from it. See `enabled` in [`DatePickerDisplayFormat.test.svelte`](../tests/DatePicker/DatePickerDisplayFormat.test.svelte).
 - jsdom cannot select a flatpickr date by typing plus Enter, in popup or inline mode. Click a `.flatpickr-day` or call `calendar.setDate` in unit tests, and leave typed entry to e2e.
 - jsdom drops the `contain` property. To test code that reads it, stub `getComputedStyle` for that element. See `clippedBy` in [`fit-align.test.ts`](../tests/utils/fit-align.test.ts).
+- jsdom dispatches every event as a script's `dispatchEvent` does, with no microtask checkpoint between listeners. A browser runs queued microtasks after each listener of a user's click or key press, so a handler that defers with `tick().then()` runs before a later listener on the same event in a browser, and after it in jsdom. When the deferred work must follow another listener, defer it with `setTimeout`, and check the order in e2e.
+- The `ResizeObserver` mock in [`tests/utils/setup-globals.ts`](../tests/utils/setup-globals.ts) reports a height of 100 px for every element, a microtask after `observe`. A component that measures, such as a list with measured rows, corrects for sizes no browser reports, so don't assert exact scroll positions in jsdom; check them in e2e.
+- Svelte 5 rejects an element with `slot="…"` inside `{#if}` (`slot_attribute_invalid_placement`). To test a slot both filled and left out, write a fixture for each.
+- A test that checks that an object is garbage collected (`gc()`, then `WeakRef.deref()`) clears the stack and retries. Bun's collector scans the stack conservatively, so a stale pointer can keep the object alive. Repeat `await flushMacrotask()`, `clobberStack(500)` and `gc()` up to 20 times, as in [`VirtualList.test.ts`](../tests/VirtualList/VirtualList.test.ts); an object something still holds survives every pass. To find what holds it, write `Bun.generateHeapSnapshot("v8")` to a file from the test and read the object's retainers.
 
 ### Server rendering tests
 
@@ -221,7 +226,7 @@ it("marks the `selected` option", () => {
 - When the server output is wrong, resolve the initial state synchronously (a registration index each child claims in script order) and let the store win once it is set. Do not move the work into `onMount`.
 - Only test files in the `node` environment compile components for the server. A jsdom test file compiles every `.svelte` import for the client, so it cannot server-render the same fixture. To check hydration, see [Hydration tests](#hydration-tests).
 - [`ssr-smoke.ssr.test.ts`](../tests/ssr-smoke.ssr.test.ts) renders every component in [`src/index.js`](../src/index.js) with default props, and again with `open` when it has one, and fails on a throw or on `undefined`, `[object Object]`, or `NaN` in the output. A new child component that needs its parent's context goes in its `NEEDS_PARENT` list.
-- Svelte's server compiler can move a JSDoc `@type` comment onto an unrelated expression and wrap it in parentheses, which produces invalid JavaScript. The sweep fails with a `Parse failure` when that happens. Type a function with `@param` and `@returns`, and move casts out of directive arguments into a helper.
+- Svelte's server compiler can move a JSDoc `@type` comment onto an unrelated expression and wrap it in parentheses, which produces invalid JavaScript. The sweep fails with a `Parse failure` when that happens. Type a function with `@param` and `@returns`, and move casts out of directive arguments into a helper. A multi-line `$:` block in the component can set it off: move its body into a function and call that from a one-line `$:`. Run `bun run test ssr-smoke` after you change a `$:` statement.
 
 ### Hydration tests
 
@@ -451,6 +456,8 @@ LAYOUT_SWEEP_UPDATE=1 bunx playwright test e2e/layout-sweep.test.ts --project=ch
 ```
 
 Read the diff before you commit it. Dropping entries is always fine. Add an entry only for an intended design, and give the reason in the PR. A new fixture can add entries the same way.
+
+A new fixture page joins the sweep, which the new test's own file doesn't run: run `bun run test:changed:e2e`, or the sweep for that page, before you push. Keep a fixture's readouts wrappable. A `JSON.stringify` readout has no break points and overflows at 320 px; join its items with `", "`.
 
 CI runs Chromium on Linux, and the baseline must match it. A few lines of text measure a few pixels apart on Linux and macOS. A finding that comes and goes between runs of the same code, or occurs on one platform only, goes in `UNSTABLE` in the test, with its reason. The sweep leaves those out of the comparison and the baseline. Check a change to the sweep with `--repeat-each=3 --retries=0`, and read the first CI run.
 
