@@ -75,13 +75,18 @@ jobs:
 
   changes:
     runs-on: ubuntu-latest
+    # `actions: read` lists this workflow's runs, to find the last green
+    # commit a push plans against.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       css: ${{ steps.filter.outputs.css }}
       css-size: ${{ steps.filter.outputs.css-size }}
       # Whether `test:types` runs: a change to what it can read, or one
       # that selects a unit test.
       types: ${{ steps.filter.outputs.types == 'true' || (steps.select.outputs.unit-tests != '' && steps.select.outputs.unit-tests != 'none') }}
-      # `all`, `none`, or space-separated test files; empty (= all) off PRs.
+      # `all`, `none`, or space-separated test files; empty (= all) with no base.
       unit-tests: ${{ steps.select.outputs.unit-tests }}
       e2e-tests: ${{ steps.select.outputs.e2e-tests }}
       # The fixture pages the sweep tests run, space-separated; empty for
@@ -96,16 +101,18 @@ jobs:
       e2e-webkit-tests: ${{ steps.webkit.outputs.e2e }}
     steps:
       # Not actions/checkout, which took 3-7 s here to fetch every commit and
-      # tag. Two commits are enough: a PR's merge commit, whose first parent
-      # is the base tip it merges into, or a push's commit and the one before
-      # it. The PR's diff is then HEAD^1..HEAD, which is what bivium plans
-      # against once origin/<base> points at HEAD^1.
+      # tag. A PR needs two commits: its merge commit, whose first parent is
+      # the base tip it merges into. The PR's diff is then HEAD^1..HEAD,
+      # which is what bivium plans against once origin/<base> points at
+      # HEAD^1. A push needs the commits since the last push whose run
+      # passed, which bivium plans against.
       - name: Check out
         id: checkout
         env:
           AUTH: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
+          WORKFLOW: ${{ github.workflow }}
         run: |
           git init -q .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
@@ -122,14 +129,32 @@ jobs:
               echo "base=$(git rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
               ;;
             push)
-              fetch "$GITHUB_SHA"
-              git checkout -q --detach "$GITHUB_SHA"
-              # A new branch has no commit before it, and a force push can
-              # leave one GitHub no longer serves. Both diff as everything.
-              case "$BEFORE" in
-                "" | 0000000000000000000000000000000000000000) ;;
-                *) fetch "$BEFORE" && echo "base=$BEFORE" >> "$GITHUB_OUTPUT" || true ;;
-              esac
+              # The newest master commit whose push run passed, not the
+              # commit before this push: a test that failed, or was
+              # cancelled, on a push since then runs again, so master can't
+              # stay red without it running. With none, or a base this
+              # commit doesn't descend from (a force push), everything runs.
+              green=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$WORKFLOW" \
+                --branch "$GITHUB_REF_NAME" --event push --status success --limit 1 \
+                --json headSha --jq '.[0].headSha // empty' || true)
+              ahead=
+              if [ -n "$green" ]; then
+                ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/$green...$GITHUB_SHA" \
+                  --jq 'select(.status == "ahead") | .ahead_by' 2>/dev/null || true)
+              fi
+              # An error body, or "identical" on a rerun, is no count.
+              [[ $ahead =~ ^[0-9]+$ ]] || ahead=
+              if [ -n "$ahead" ]; then
+                # The commits back to it, so bivium finds it as the merge base.
+                fetch "$GITHUB_SHA" $((ahead + 1))
+                git checkout -q --detach "$GITHUB_SHA"
+                echo "base=$green" >> "$GITHUB_OUTPUT"
+                echo "Planning against $green, the last green push, $ahead commits back"
+              else
+                fetch "$GITHUB_SHA"
+                git checkout -q --detach "$GITHUB_SHA"
+                echo "No green push behind this one to plan against: every test runs"
+              fi
               ;;
             *)
               fetch "$GITHUB_SHA"
@@ -189,21 +214,22 @@ jobs:
           [ -z "$BASE" ] && types=true
           echo "types=$types" | tee -a "$GITHUB_OUTPUT"
 
-      # PRs run only the unit and e2e tests the diff can reach in bivium's
-      # static dependency graph (bivium.config.ts). bivium has no
-      # dependencies, so it plans without an install, except to compile and
-      # diff the CSS for a css/ change, which narrows the e2e tests to the
-      # pages that render a changed class (scripts/lib/css-narrower.ts).
-      # Pushes to master run everything, which catches any miss. Bun only
-      # for that css/ install: crassus runs on Bun's APIs.
+      # A run takes only the unit and e2e tests its diff can reach in bivium's
+      # static dependency graph (bivium.config.ts): a PR's against its base,
+      # a push's against the last green push. bivium has no dependencies, so
+      # it plans without an install, except to compile and diff the CSS for a
+      # css/ change, which narrows the e2e tests to the pages that render a
+      # changed class (scripts/lib/css-narrower.ts). With no base (a manual
+      # run, or no green push yet), everything runs. Bun only for that css/
+      # install: crassus runs on Bun's APIs.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        if: github.event_name == 'pull_request' && steps.filter.outputs.css == 'true'
+        if: steps.checkout.outputs.base != '' && steps.filter.outputs.css == 'true'
       - run: bun ci --ignore-scripts
-        if: github.event_name == 'pull_request' && steps.filter.outputs.css == 'true'
+        if: steps.checkout.outputs.base != '' && steps.filter.outputs.css == 'true'
       # crassus caches each compile by css/ tree, so a rerun or a later push
       # that leaves css/ alone skips both.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: github.event_name == 'pull_request' && steps.filter.outputs.css == 'true'
+        if: steps.checkout.outputs.base != '' && steps.filter.outputs.css == 'true'
         with:
           path: node_modules/.cache/crassus
           key: crassus-select-${{ hashFiles('css/**', 'crassus.config.ts', 'bun.lock') }}
@@ -214,9 +240,9 @@ jobs:
       # narrower, which runs crassus on Bun's APIs, needs Bun.
       - name: Select affected tests
         id: select
-        if: github.event_name == 'pull_request'
+        if: steps.checkout.outputs.base != ''
         env:
-          BASE_REF: ${{ github.base_ref }}
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || steps.checkout.outputs.base }}
           CSS: ${{ steps.filter.outputs.css }}
         run: |
           read -r version integrity < <(sed -n 's/^ *"bivium": \["bivium@\([^"]*\)".*"\(sha512-[^"]*\)"\],$/\1 \2/p' bun.lock) ||
@@ -229,7 +255,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/bivium.tgz" -C "$RUNNER_TEMP"
           if [ "$CSS" = true ]; then runtime=bun; else runtime=node; fi
           echo "bivium $version on $runtime $("$runtime" --version)"
-          "$runtime" "$RUNNER_TEMP/package/cli.js" plan "origin/$BASE_REF" --github
+          "$runtime" "$RUNNER_TEMP/package/cli.js" plan "$BASE" --github
 
       # One e2e shard for a small selection. A second one costs a runner and
       # its own install, browser and CSS setup to save ~0.3 s of tests per
