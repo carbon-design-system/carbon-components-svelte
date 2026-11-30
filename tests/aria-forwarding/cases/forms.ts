@@ -50,6 +50,7 @@ import Toggle from "carbon-components-svelte/Toggle/Toggle.svelte";
 import type { AriaEntry } from "../contract";
 import DatePickerInputFixture from "../fixtures/DatePickerInput.test.svelte";
 import RadioButtonGroupFixture from "../fixtures/RadioButtonGroup.test.svelte";
+import SearchMenuGroupFixture from "../fixtures/SearchMenuGroup.test.svelte";
 import SearchMenuItemFixture from "../fixtures/SearchMenuItem.test.svelte";
 import SelectFixture from "../fixtures/Select.test.svelte";
 import TimePickerSelectFixture from "../fixtures/TimePickerSelect.test.svelte";
@@ -353,6 +354,14 @@ export const forms: AriaEntry[] = [
         props: { labelText: "Search", readonly: true, ...attrs },
       }),
     target: () => screen.getByRole("combobox"),
+  },
+  {
+    name: "SearchMenuGroup",
+    render: (attrs) => render(SearchMenuGroupFixture, { props: attrs }),
+    target: (result) =>
+      result.baseElement.querySelector<HTMLElement>(
+        ".bx--search-menu-group",
+      ) as HTMLElement,
   },
   {
     name: "SearchMenuItem",
