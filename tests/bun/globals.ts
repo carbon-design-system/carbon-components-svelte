@@ -1,8 +1,9 @@
-// What every unit test file gets besides `bun test`'s own globals: an
-// `assert` global, the global `onTestFinished`, `clearMocks` and `silent`,
-// as Vitest's options gave them. Every harness's bunfig.toml preloads it.
+// What every unit test file gets besides `bun test`'s Vitest globals
+// (bunfig's `globals = "vitest"`): an `assert` global, `clearMocks` and
+// `silent`, as Vitest's options gave them. Every harness's bunfig.toml
+// preloads it.
 
-import { beforeEach, type expect, onTestFinished, vi } from "bun:test";
+import { beforeEach, type expect, vi } from "bun:test";
 import { ok } from "node:assert";
 import type { TestingLibraryMatchers } from "@testing-library/jest-dom/matchers";
 
@@ -10,13 +11,10 @@ import type { TestingLibraryMatchers } from "@testing-library/jest-dom/matchers"
 function assert(value: unknown, message?: string): asserts value {
   ok(value, message ?? `expected ${String(value)} to be truthy`);
 }
-// `bun:test` exports `onTestFinished` without making it a global, as it does
-// `afterEach`.
-Object.assign(globalThis, { assert, onTestFinished });
+Object.assign(globalThis, { assert });
 
 declare global {
   var assert: (value: unknown, message?: string) => asserts value;
-  var onTestFinished: typeof import("bun:test").onTestFinished;
 }
 
 declare module "bun:test" {

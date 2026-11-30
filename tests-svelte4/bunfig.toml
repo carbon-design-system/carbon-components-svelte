@@ -3,6 +3,9 @@
 # `bun run test` adds `--isolate=modules`, which bunfig has no key for.
 [test]
 root = "../tests"
+# Vitest's globals, as the tests were written against: `onTestFinished`
+# and `vi` are globals, and `process` hears unhandled rejections.
+globals = "vitest"
 environment = "jsdom"
 preload = [
   "svelte-bun/register",
