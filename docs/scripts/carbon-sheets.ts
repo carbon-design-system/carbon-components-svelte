@@ -30,11 +30,27 @@ const CARBON_SHEETS = [
 /** Where the dev server serves them; `src/theme-sheets.ts` links the same URL. */
 export const DEV_URL = "/assets/carbon.css";
 
+const SHEET_IMPORT = /@import\s+"\.\/([\w-]+\.css)";/g;
+
+/**
+ * A sheet's text with each `@import "./x.css"` replaced by that sheet's,
+ * as a bundler resolves it: the theme sheets import the shared
+ * carbon.css, and in the one file the site links, the import would
+ * resolve against its URL instead.
+ */
+function readSheet(file: string): string {
+  return fs
+    .readFileSync(file, "utf8")
+    .replace(SHEET_IMPORT, (_, name: string) =>
+      readSheet(path.join(path.dirname(file), name)),
+    );
+}
+
 /** The sheets, their Plex URLs pointed at the site's copies. */
 export function readCarbonSheets(): string[] {
   return CARBON_SHEETS.map((file) =>
     rewritePlexUrls(
-      fs.readFileSync(file, "utf8"),
+      readSheet(file),
       (family) => `${PLEX_URL}/${family}/fonts/`,
     ),
   );

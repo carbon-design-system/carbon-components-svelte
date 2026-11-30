@@ -4,15 +4,17 @@
  * `e2e/fixtures/dist/` with `Bun.build` and svelte-bun, for e2e/serve.ts to
  * serve. Playwright's web server runs both in CI (playwright.config.ts).
  *
- * `--outdir <dir>` writes elsewhere, relative to the working directory, and
- * `--no-minify` keeps the output readable: crassus builds the fixtures this
- * way (crassus.config.ts).
+ * `--outdir <dir>` writes elsewhere, relative to the working directory,
+ * `--no-minify` keeps the output readable, and `--link-css` links the
+ * library's stylesheets as files rather than inlining them: crassus builds
+ * the fixtures this way (crassus.config.ts), since it swaps the sheet file.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { svelte, type SvelteBunOptions } from "svelte-bun";
-import { fixturePlugins } from "./bun-plugins.ts";
+import { carbonAlias } from "../scripts/lib/carbon-alias.ts";
+import { fixturePlugins, styleModulesPlugin } from "./bun-plugins.ts";
 
 const REPO = path.resolve(import.meta.dirname, "..");
 export const FIXTURES = path.join(import.meta.dirname, "fixtures");
@@ -45,7 +47,8 @@ export function fixturePages(): string[] {
 export async function buildFixtures({
   outdir = DIST,
   minify = true,
-}: { outdir?: string; minify?: boolean } = {}) {
+  linkCss = false,
+}: { outdir?: string; minify?: boolean; linkCss?: boolean } = {}) {
   fs.rmSync(outdir, { recursive: true, force: true });
   const result = await Bun.build({
     entrypoints: fixturePages(),
@@ -63,7 +66,9 @@ export async function buildFixtures({
       asset: "assets/[name]-[hash].[ext]",
     },
     plugins: [
-      ...fixturePlugins,
+      ...(linkCss
+        ? [styleModulesPlugin({ linkInto: outdir }), carbonAlias]
+        : fixturePlugins),
       svelte({ ...svelteOptions, production: true }),
     ],
   });
@@ -75,12 +80,14 @@ if (import.meta.main) {
     options: {
       outdir: { type: "string" },
       "no-minify": { type: "boolean", default: false },
+      "link-css": { type: "boolean", default: false },
     },
   });
   const start = performance.now();
   const result = await buildFixtures({
     outdir: values.outdir ? path.resolve(values.outdir) : DIST,
     minify: !values["no-minify"],
+    linkCss: values["link-css"],
   });
   const pages = result.outputs.filter((o) => o.path.endsWith(".html")).length;
   const seconds = ((performance.now() - start) / 1000).toFixed(2);

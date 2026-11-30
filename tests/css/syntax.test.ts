@@ -5,7 +5,7 @@ import {
   MIN_CONTRAST,
   SNIPPET_BACKGROUNDS,
 } from "../../scripts/lib/syntax-tokens";
-import { compileEntry } from "./compile";
+import { compileEntry, compileResolved } from "./compile";
 
 const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
 
@@ -89,7 +89,7 @@ describe("syntax stylesheets", () => {
   it("every token reaches AA on its theme's CodeSnippet background", async () => {
     const sheets = await Promise.all(
       THEMES.flatMap((theme) => [
-        compileEntry(`${theme}.scss`),
+        compileResolved(`${theme}.scss`),
         compileEntry(`syntax-tokens-${theme}.scss`),
       ]),
     );

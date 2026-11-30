@@ -12,8 +12,16 @@ const PARTIAL_FILE_REGEX = /^_/;
 const CACHE_DIR = ".cache/build-css";
 const WATCH = process.argv.includes("--watch");
 const FULL_THEMES = process.argv.includes("--themes");
-// Built by default alongside `all`: small, and the docs site loads them.
-const DEFAULT_ENTRIES = ["all", "fonts", "prose", "syntax", "syntax-tokens"];
+// Built by default: `all` and the `carbon` component sheet it imports, and
+// the small sheets the docs site loads.
+const DEFAULT_ENTRIES = [
+  "all",
+  "carbon",
+  "fonts",
+  "prose",
+  "syntax",
+  "syntax-tokens",
+];
 
 // `BUILD_CSS_MINIFY=0` keeps the output readable for debugging.
 const MINIFY = process.env.BUILD_CSS_MINIFY !== "0";

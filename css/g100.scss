@@ -1,29 +1,10 @@
-// Gray 100 theme
-@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/themes/themes";
+// Gray 100 theme: the shared component sheet with Gray 100's tokens.
+@import "./carbon.css";
 
-$carbon--theme: $carbon--theme--g100;
-@include carbon--theme();
+@import "./theme-entry";
 
-$feature-flags: (
-  ui-shell: true,
-  grid-columns-16: true
-);
-
-$css--font-face: true;
-$css--helpers: true;
-$css--body: true;
-$css--use-layer: true;
-$css--reset: true;
-$css--default-type: true;
-$css--plex: true;
-
-@import "./theme-token-properties";
-@import "./carbon-styles";
-
-// The theme's tokens as custom properties, so app CSS can use
-// `var(--cds-…)` with this sheet too, not only with all.css.
 :root {
-  @include ccs-theme-tokens($carbon--theme);
+  @include ccs-theme-tokens($carbon--theme--g100);
 }
 
 html {

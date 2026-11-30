@@ -1,0 +1,8 @@
+// Every component's CSS, themed through `var(--cds-*)` alone, with no
+// theme's values in it. Each theme entry (white.css to g100.css, all.css)
+// imports it and adds the tokens, so the rules ship once.
+
+@import "./carbon-settings";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/themes/themes";
+@import "./theme-token-properties";
+@import "./carbon-styles";

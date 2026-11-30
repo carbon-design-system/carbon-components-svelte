@@ -1,7 +1,7 @@
 // Prose styles for `carbon-components-svelte/css/prose.css`, kept out of the
-// theme sheets. Pairs with `all.css`: reads the tokens its `:root` declares,
-// so Prose follows `<html theme>`, ThemeZone and Layer. With a single-theme
-// stylesheet, load the matching `prose-<theme>.css`.
+// theme sheets. Reads the tokens a theme sheet declares on `:root`, so with
+// all.css Prose follows `<html theme>`, ThemeZone and Layer, and with a
+// single-theme sheet it takes that theme.
 $feature-flags: (
   enable-css-custom-properties: true,
 );

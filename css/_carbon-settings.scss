@@ -1,0 +1,22 @@
+// The settings every entry compiles with. carbon.scss emits the component
+// CSS with them; the theme entries need the same token maps and prefix.
+// Variables only; no CSS of its own.
+
+$feature-flags: (
+  // Required for runtime theme switch
+  enable-css-custom-properties: true,
+  ui-shell: true,
+  grid-columns-16: true
+);
+
+$css--font-face: true;
+$css--helpers: true;
+$css--body: true;
+$css--use-layer: true;
+$css--reset: true;
+$css--default-type: true;
+$css--plex: true;
+
+$ccs-theme-switching: true;
+// `:root` below always declares every token, so `var()` needs no fallback.
+$ccs-omit-token-fallbacks: true;

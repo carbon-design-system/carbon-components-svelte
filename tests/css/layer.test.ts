@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
 import { withContextualTokens } from "../../src/Theme/contextual-tokens.js";
-import { compileEntry } from "./compile";
+import { compileEntry, resolveTokens, rootTokens } from "./compile";
 
 // Layer re-points each contextual token to its numbered token for the
 // level, as @carbon/styles does. border-subtle starts at -00.
@@ -115,16 +115,18 @@ describe("Layer tokens", () => {
     });
   }, 30_000);
 
-  // The single-theme files declare no tokens on :root, so components read
-  // contextual tokens with the compiled value as a fallback, and a Layer
+  // The single-theme files share carbon.css and declare their tokens on
+  // :root, so components read contextual tokens through var() and a Layer
   // can still re-point them.
   it("reads contextual tokens through var() in single-theme files", async () => {
-    const rules = parseRules(await compileEntry("white.scss"));
+    const css = await compileEntry("white.scss");
+    const rules = parseRules(css);
     const tile = rules.find((r) => r.selector === ".bx--tile");
-    expect(tile?.decls.get("background-color")).toBe(
-      "var(--cds-layer,#f4f4f4)",
-    );
+    expect(tile?.decls.get("background-color")).toBe("var(--cds-layer)");
+    expect(rootTokens(css).get("--cds-layer")).toBe("#f4f4f4");
     const layer = rules.find((r) => r.selector === ".bx--layer-two");
-    expect(layer?.decls.get("--cds-layer")).toBe("#ffffff");
+    expect(
+      resolveTokens(layer?.decls.get("--cds-layer") ?? "", rootTokens(css)),
+    ).toBe("#ffffff");
   }, 30_000);
 });

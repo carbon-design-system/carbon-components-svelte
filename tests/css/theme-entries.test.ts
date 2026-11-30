@@ -19,17 +19,23 @@ const THEME_ENTRIES = [
 // imports the token maps; it defines variables and mixins only.
 const TOKEN_PARTIAL = "./theme-token-properties";
 
+// The component CSS is compiled once, into carbon.css, which every theme
+// entry imports as plain CSS before its tokens.
+const SHARED_SHEET = "./carbon.css";
+
 // Partials imported by other css/_*.scss partials, or by an opt-in sheet
 // (`_prose.scss`, by `prose.scss` and `prose-<theme>.scss`), not by the
 // manifest.
 const UNREGISTERED_PARTIALS = [
   "_ai-tokens.scss",
+  "_carbon-settings.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
   "_prose.scss",
   "_spacing-scale.scss",
   "_status-tokens.scss",
   "_text-tokens.scss",
+  "_theme-entry.scss",
   "_theme-token-properties.scss",
   "_user-avatar-tokens.scss",
   MANIFEST,
@@ -46,13 +52,25 @@ const localImports = (file: string) =>
   importsOf(file).filter((specifier) => specifier.startsWith("./"));
 
 describe("theme entry files", () => {
-  it("every theme entry imports only the token partial and the manifest locally", () => {
+  it("every theme entry imports only the shared sheet and its token setup", () => {
     for (const entry of [...THEME_ENTRIES, "all.scss"]) {
       expect(localImports(entry), entry).toEqual([
-        TOKEN_PARTIAL,
-        "./carbon-styles",
+        SHARED_SHEET,
+        "./theme-entry",
       ]);
     }
+  });
+
+  it("the shared sheet alone compiles the manifest", () => {
+    expect(localImports("carbon.scss")).toEqual([
+      "./carbon-settings",
+      TOKEN_PARTIAL,
+      "./carbon-styles",
+    ]);
+    expect(localImports("_theme-entry.scss")).toEqual([
+      "./carbon-settings",
+      TOKEN_PARTIAL,
+    ]);
   });
 
   it("imports are identical across the five theme entries", () => {
@@ -66,10 +84,13 @@ describe("theme entry files", () => {
     expect(importsOf("all.scss")).toEqual(importsOf("white.scss"));
   });
 
-  it("all.scss alone enables the theme-switching guard", () => {
+  it("the shared settings alone enable the theme-switching guard", () => {
+    // carbon.css themes through `var()` alone, for every entry.
     const flag = /^\$ccs-theme-switching: true;$/m;
-    expect(readFileSync(join(CSS_DIR, "all.scss"), "utf8")).toMatch(flag);
-    for (const entry of THEME_ENTRIES) {
+    expect(
+      readFileSync(join(CSS_DIR, "_carbon-settings.scss"), "utf8"),
+    ).toMatch(flag);
+    for (const entry of [...THEME_ENTRIES, "all.scss", "carbon.scss"]) {
       expect(readFileSync(join(CSS_DIR, entry), "utf8"), entry).not.toMatch(
         flag,
       );
@@ -78,8 +99,18 @@ describe("theme entry files", () => {
 
   it("every local import resolves to a css partial", () => {
     const locals = new Set(
-      ["all.scss", MANIFEST, ...THEME_ENTRIES].flatMap(localImports),
+      [
+        "all.scss",
+        "carbon.scss",
+        "_theme-entry.scss",
+        MANIFEST,
+        ...THEME_ENTRIES,
+      ]
+        .flatMap(localImports)
+        // A plain-CSS import names a compiled entry, not a partial.
+        .filter((specifier) => !specifier.endsWith(".css")),
     );
+    expect(existsSync(join(CSS_DIR, "carbon.scss"))).toBe(true);
     for (const specifier of locals) {
       expect(
         existsSync(join(CSS_DIR, `_${specifier.slice(2)}.scss`)),
