@@ -38,6 +38,12 @@ export default {
       tests: "e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       // Chromium only, as CI runs it.
       run: "bunx playwright test --project=chromium {files}",
+      // One CI job per shard, balanced by each file's recorded duration
+      // (.bivium/timings/e2e.json, which the e2e-timings job records on
+      // master): the fewest whose slowest sums to 2 minutes of tests,
+      // about 40 s on 4 workers. A second runner's setup costs about
+      // 25 s, so a small selection takes one.
+      shards: { targetMs: 120_000, max: 3 },
       root: "e2e",
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",

@@ -14,7 +14,14 @@ export default defineConfig({
   // every test, so a flake shows up there instead of hiding for weeks. Pull
   // requests keep the retries, so an unrelated flake can't block them.
   failOnFlakyTests: process.env.GITHUB_EVENT_NAME === "push",
-  reporter: process.env.CI ? [["list"], ["github"]] : "list",
+  reporter: process.env.CI
+    ? [
+        ["list"],
+        ["github"],
+        // CI's e2e jobs set the path, for bivium to record durations from.
+        ...(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE ? [["json"] as const] : []),
+      ]
+    : "list",
   use: {
     baseURL: `http://localhost:${port}`,
   },
