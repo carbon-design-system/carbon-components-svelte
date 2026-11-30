@@ -8,7 +8,6 @@
         "carbon-icons-svelte": "^13.18.2",
         "carbon-pictograms-svelte": "^13.21.1",
         "carbon-preprocess-svelte": "^0.14.4",
-        "deserved": "^0.8.2",
         "svelte-ast": "^0.15.1",
         "svelte-bun": "^0.9.0",
       },
@@ -44,8 +43,6 @@
     "carbon-preprocess-svelte": ["carbon-preprocess-svelte@0.14.4", "", { "bin": { "carbon-preprocess-svelte": "cli.js" } }, "sha512-lxzC/6v4sEPKTyJwsfDMeKoYsWEJnf1wQPvESwS0WxrcQAwK3rm0EHxT17fjIJtgkerrYJKlF0IZWKWN0XAuVQ=="],
 
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
-
-    "deserved": ["deserved@0.8.2", "", { "bin": { "deserved": "src/cli.ts" } }, "sha512-55qP4h88AGi0824RDb2aT3lxUC5Y1DnlkuF7RfkeSSU3bULUtkieeB9diTscltAj2VF3N3HDghWGa/RYbzjJSA=="],
 
     "devalue": ["devalue@6.0.4", "", {}, "sha512-8L3d5HaKt6/wnWKRtwmJu7qrLM6YiGb6mxktIFfgjQzQzIAR5vAZdHioZv/252Pp4SN/xu47oxe7RlwoZzWTTA=="],
 
