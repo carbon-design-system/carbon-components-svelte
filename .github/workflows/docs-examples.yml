@@ -3,9 +3,14 @@ name: Docs examples
 # Type-checks and lints the docs site, type-checks its examples against the
 # library's types, checks the docs markup against the CSS, and
 # server-renders the framed examples.
-# Runs only when the docs change; `checks.yml` ignores `docs/**`.
+# Runs only when the docs change; `checks.yml` ignores `docs/**`. A push to
+# master saves the caches a PR restores: a PR can't read another PR's.
 on:
   pull_request:
+    paths:
+      - "docs/**"
+  push:
+    branches: [master]
     paths:
       - "docs/**"
 
@@ -35,6 +40,18 @@ jobs:
       - run: bun ci --ignore-scripts
       - run: bun ci --ignore-scripts
         working-directory: docs
+      # The docs' caches and svelte-typecheck's are keyed on content, so a
+      # restored one only skips work. A new week starts empty, as two of
+      # them never drop entries.
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            docs/node_modules/.cache
+            node_modules/.cache/svelte-typecheck
+          key: docs-check-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ github.sha }}
+          restore-keys: docs-check-${{ runner.os }}-${{ steps.week.outputs.week }}-
       - run: bun lint docs
       - run: bun run lint:svelte docs
 
@@ -77,6 +94,15 @@ jobs:
       - name: Build CSS
         if: steps.css.outputs.cache-hit != 'true'
         run: bun run build:css
+
+      # As in the check job.
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: docs/node_modules/.cache
+          key: docs-build-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ github.sha }}
+          restore-keys: docs-build-${{ runner.os }}-${{ steps.week.outputs.week }}-
 
       - name: Generate types
         run: bun run build:docs
