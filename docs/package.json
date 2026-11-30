@@ -15,9 +15,6 @@
     "preview": "deserved dist --spa --no-dir --cache"
   },
   "devDependencies": {
-    "@ibm/plex-mono": "1.1.0",
-    "@ibm/plex-sans": "1.1.0",
-    "@ibm/plex-serif": "1.1.0",
     "bun-plugin-page": "^0.3.1",
     "carbon-icons-svelte": "^13.18.2",
     "carbon-pictograms-svelte": "^13.21.1",

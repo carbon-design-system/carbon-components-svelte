@@ -3,18 +3,18 @@
  *
  * The library's theme sheets load Plex from `1.www.s81c.com`, which lets
  * browsers cache it for about 3 days. This rewrites each Plex URL in the
- * sheets to the same file in `@ibm/plex-sans`, `@ibm/plex-mono` and
- * `@ibm/plex-serif`. Version 1.1.0 of each has the same bytes as the CDN.
- * Every family is served: the page's CSP loads fonts only from the site.
+ * sheets to the same file in `public/assets/plex-1.1.0/`: the files the
+ * sheets name, from `@ibm/plex-sans`, `@ibm/plex-mono` and
+ * `@ibm/plex-serif` 1.1.0, which have the same bytes as the CDN. Every
+ * family is served: the page's CSP loads fonts only from the site.
  *
  * The `@font-face` rules keep the family names "IBM Plex Sans" and "IBM
  * Plex Mono", so IBM's footer and TrustArc's cookie banner, which set
  * those names, use the same files.
  *
- * The sheets point at `PLEX_URL` (`carbon-sheets.ts`). The build copies
- * the fonts there (`copyPlexFonts`), and the dev server serves them from
- * the packages; the path is versioned since the copies aren't
- * content-hashed.
+ * The sheets point at `PLEX_URL` (`carbon-sheets.ts`), where `public/`
+ * puts the files in the build and the dev server alike. The path is
+ * versioned since the files aren't content-hashed.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +27,7 @@ type PlexFamily = "sans" | "mono" | "serif";
 const CDN_RE =
   /https:\/\/1\.www\.s81c\.com\/common\/carbon\/plex\/fonts\/IBM-Plex-(Sans|Mono|Serif)\/fonts\//g;
 /** The page's `<link rel="preload">`s for the fonts most text uses. */
-const PRELOAD_RE = /href="\.\/node_modules\/@ibm\/plex-(sans|mono)\//g;
+const PRELOAD_RE = /href="\.\/public\/assets\/plex-1\.1\.0\/(sans|mono)\//g;
 const PLEX_REF =
   /\/assets\/plex-1\.1\.0\/(sans|mono|serif)\/(fonts\/[^)"'\s]+)/g;
 
@@ -41,7 +41,7 @@ export function rewritePlexUrls(
 }
 
 /**
- * Leaves the page's Plex preloads for `copyPlexFonts`: Bun would resolve
+ * Leaves the page's Plex preloads for `checkPlexFonts`: Bun would resolve
  * each to a hashed copy of its own, which the sheets don't name. The dev
  * server has none.
  */
@@ -57,21 +57,11 @@ export const selfHostPlex: BunPlugin = {
   },
 };
 
-/** A Plex file under `PLEX_URL`, in its package. */
-export function plexFile(nodeModules: string, font: string): string {
-  const [family, ...rest] = font.split("/");
-  return path.join(nodeModules, `@ibm/plex-${family}`, ...rest);
-}
-
 /**
- * Copies each Plex file the built page and its sheets name to `outdir`,
- * and restores the preloads' `href`.
+ * Restores the preloads' `href` in the built page, and checks that
+ * `public/` has each Plex file the page and its sheets name.
  */
-export function copyPlexFonts(
-  outdir: string,
-  nodeModules: string,
-  files: string[],
-): number {
+export function checkPlexFonts(outdir: string, files: string[]): number {
   const fonts = new Set<string>();
   for (const file of files) {
     if (!/\.(css|html)$/.test(file)) continue;
@@ -84,10 +74,13 @@ export function copyPlexFonts(
       fonts.add(`${family}/${rest}`);
     }
   }
-  for (const font of fonts) {
-    const to = path.join(outdir, PLEX_URL, font);
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(plexFile(nodeModules, font), to);
+  const missing = [...fonts].filter(
+    (font) => !fs.existsSync(path.join(outdir, PLEX_URL, font)),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `public${PLEX_URL} has no ${missing.join(", ")}: copy each from its @ibm/plex-* 1.1.0 package`,
+    );
   }
   return fonts.size;
 }

@@ -28,7 +28,7 @@ import {
 } from "./bun-plugins.ts";
 import { noCarbonSheetImports, readCarbonSheets } from "./carbon-sheets.ts";
 import { writeFramedSheets } from "./framed-css.ts";
-import { copyPlexFonts, PLEX_URL, selfHostPlex } from "./self-host-plex.ts";
+import { checkPlexFonts, PLEX_URL, selfHostPlex } from "./self-host-plex.ts";
 import { siteModule } from "./site-module.ts";
 import { options } from "./svelte.ts";
 
@@ -129,7 +129,7 @@ const result = await Bun.build({
 
 fs.cpSync(path.join(DOCS, "public"), OUTDIR, { recursive: true });
 const indexFile = path.join(OUTDIR, "index.html");
-const fonts = copyPlexFonts(OUTDIR, NODE_MODULES, [
+const fonts = checkPlexFonts(OUTDIR, [
   indexFile,
   await linkCarbonSheets(indexFile),
   ...result.outputs.map((output) => output.path),
