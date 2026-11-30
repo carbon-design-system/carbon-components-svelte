@@ -98,7 +98,7 @@ Not acceptable fixes:
 | `!important` | Consumers cannot override it. |
 | Repeated classes or `tag.class` | Padding; see above. |
 | `:where()` to lower the competitor | Lightning CSS duplicates the rule (`downlevel.test.ts`). |
-| `var(--ccs-x, #{$token})` to route around the cascade | The precompiled theme sheets compile `$token` to a hex, so this ships a `var()` with a literal fallback, plus a private hook nobody documented. |
+| `var(--ccs-x, #{$token})` to route around the cascade | It ships a private hook nobody documented, read before the theme token it falls back to. |
 
 The `not-chains` budget targets state chains that a marker class could replace. A structural `:not(:last-child)` can be written `:nth-last-child(n + 2)`: same match, same weight. Do not drop a `:not()` because a combinator already implies it. Removing it lowers that selector's weight against its siblings in the list, and `check:css` reports the resulting cascade flips.
 
@@ -169,7 +169,7 @@ When `check:css:overrides` reports a pair, work out which of the two values is t
 
 Delete a selector family only after confirming no component in `src/` renders the class, including classes built from interpolated strings. Then add its pattern to `tests/css/unrendered-selectors.test.ts` so a vendored re-sync cannot bring it back, and drop its class from `KNOWN_UNRENDERED` in `tests/css/unrendered-classes.test.ts`.
 
-jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one, load the built `css/all.css` into Playwright with `page.setContent(...)` and a minimal copy of the component markup, `page.hover()` the trigger, and read `getComputedStyle(el, "::before")`. Record the values before your change and compare them after.
+jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one, load the built `css/carbon.css` and `css/all.css` into Playwright with `page.setContent(...)` (a page with no URL can't resolve `all.css`'s `@import`) and a minimal copy of the component markup, `page.hover()` the trigger, and read `getComputedStyle(el, "::before")`. Record the values before your change and compare them after.
 
 ## Rebuild
 
