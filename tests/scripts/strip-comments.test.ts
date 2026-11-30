@@ -1,6 +1,7 @@
 // @vitest-environment node
 import {
   stripComments,
+  strippedDifference,
   stripSvelteComments,
 } from "../../scripts/lib/strip-comments";
 
@@ -166,5 +167,98 @@ describe("stripSvelteComments", () => {
     expect(stripSvelteComments("{#if a}\n  <!-- x -->{/if}\n")).toBe(
       "{#if a}\n  <!---->{/if}\n",
     );
+  });
+});
+
+describe("strippedDifference", () => {
+  const js =
+    "// @ts-check\n/** Doc. */\nexport const a = f(); // why\nlet b = /** @type {X} */ (c);\n";
+  const svelte =
+    "<script>\n  // note\n  export let a = 1;\n</script>\n\n<!-- head -->\n<div>\n  <!-- note -->\n  <p>{a}</p>\n</div>\n<pre>\n  <!-- x -->\n</pre>\n";
+
+  test("passes what stripping leaves", () => {
+    expect(strippedDifference(js, stripComments(js))).toBeNull();
+    expect(
+      strippedDifference(svelte, stripSvelteComments(svelte), "svelte"),
+    ).toBeNull();
+  });
+
+  test("fails a token dropped or changed next to a comment", () => {
+    expect(
+      strippedDifference(
+        js,
+        "// @ts-check\nexport const a = f;\nlet b = (c);\n",
+      ),
+    ).toBe("root.body[0].declaration.declarations[0].init.type");
+    expect(
+      strippedDifference(
+        js,
+        "// @ts-check\nexport const a = f();\nlet c = (c);\n",
+      ),
+    ).toBe("root.body[1].declarations[0].id.name");
+    expect(
+      strippedDifference(
+        svelte,
+        stripSvelteComments(svelte).replace(
+          "export let a = 1;",
+          "export let a = 2;",
+        ),
+        "svelte",
+      ),
+    ).not.toBeNull();
+  });
+
+  test("fails a dropped directive", () => {
+    expect(
+      strippedDifference(js, "export const a = f();\nlet b = (c);\n"),
+    ).toBe("comments");
+    const ignore =
+      "<!-- svelte-ignore a11y_autofocus -->\n<input autofocus />\n";
+    expect(strippedDifference(ignore, "<input autofocus />\n", "svelte")).toBe(
+      "root.fragment directives",
+    );
+  });
+
+  test("fails markup text that changes beyond whitespace", () => {
+    const code = "<p>a <!-- x --> b</p>\n";
+    expect(
+      strippedDifference(code, "<p>a <!----> b</p>\n", "svelte"),
+    ).toBeNull();
+    expect(strippedDifference(code, "<p>a  b</p>\n", "svelte")).not.toBeNull();
+    expect(
+      strippedDifference(code, "<p>a <!----> c</p>\n", "svelte"),
+    ).not.toBeNull();
+  });
+
+  test("fails whitespace changes svelte would render", () => {
+    // Three whitespace nodes render as two spaces, two as one.
+    const code =
+      "<div>\n  <p>a</p>\n  <!-- x -->\n  <!-- svelte-ignore a11y_autofocus -->\n  <input autofocus />\n</div>\n";
+    expect(
+      strippedDifference(code, stripSvelteComments(code), "svelte"),
+    ).toBeNull();
+    expect(
+      strippedDifference(
+        code,
+        "<div>\n  <p>a</p>\n  <!-- svelte-ignore a11y_autofocus -->\n  <input autofocus />\n</div>\n",
+        "svelte",
+      ),
+    ).not.toBeNull();
+    // Inside `<pre>`, whitespace is content.
+    expect(
+      strippedDifference(
+        "<pre>\n  <!-- x -->\n</pre>\n",
+        "<pre>\n</pre>\n",
+        "svelte",
+      ),
+    ).not.toBeNull();
+    // A block of only whitespace draws svelte's `block_empty` warning.
+    expect(
+      strippedDifference(
+        "{#if a}\n  <!-- x -->\n{/if}\n",
+        "{#if a}\n{/if}\n",
+        "svelte",
+      ),
+    ).toBe("root.fragment.nodes[0].consequent empty block");
   });
 });
