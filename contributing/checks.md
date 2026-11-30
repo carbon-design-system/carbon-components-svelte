@@ -52,7 +52,7 @@ The full suite (`bun run test`) is slow and can hit unrelated flaky UIShell focu
 
 A full run can be killed for lack of memory, with exit code 137. Pass `--parallel=4` to limit the workers; each `bun test` run starts one per core by default.
 
-`bun run test:changed` runs every unit test your branch can affect, including uncommitted edits. CI uses the same selection on pull requests for unit and E2E tests. The selection comes from [bivium](https://github.com/metonym/bivium), configured in [`bivium.config.ts`](../bivium.config.ts). It follows imports, so a `Button` change also runs the `Modal` tests that render a `Button`. `bun run test:plan` prints the plan without running it.
+`bun run test:changed` runs every unit test your branch can affect, including uncommitted edits. CI uses the same selection for unit and E2E tests, on pull requests and on pushes to `master`. The selection comes from [bivium](https://github.com/metonym/bivium), configured in [`bivium.config.ts`](../bivium.config.ts). It follows imports, so a `Button` change also runs the `Modal` tests that render a `Button`. `bun run test:plan` prints the plan without running it.
 
 For the E2E selection (`test:changed:e2e`, `test:plan`, and CI), a `css/` change compiles the stylesheets E2E pages load at the merge base and on your branch, then selects only the E2E tests whose pages render a changed rule ([`css-narrower.ts`](../scripts/lib/css-narrower.ts) over [`css-delta.ts`](../scripts/lib/css-delta.ts)). A plain `bun run test:changed` skips that compile, since it runs unit tests only. crassus's `compileAt` caches each compile in `node_modules/.cache/crassus` by `css/` tree, so planning again after a commit is instant. It finds those pages by the classes a rule requires, so spell class names in source: literally (`"bx--tag--red"`) or as a prefix before an interpolation (`bx--tag--{type}`, `` `bx--btn--${kind}` ``). A rule that requires no class (`:root`, a theme token, `@keyframes`) or only classes no source spells runs every E2E test.
 
@@ -78,11 +78,13 @@ Other runs that pass in CI but fail locally are stale local state too:
 
 The `changes` job picks the tests once, from the same graph as `bun run test:changed`, without installing dependencies. A `css/` change is the exception: it installs and compiles CSS, about 8 s, cached for reruns and for later pushes that leave `css/` alone. The other jobs start from its selection.
 
-CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs and their shards. On a push to `master`, an E2E test that passes only on a retry fails the run.
+CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs. bivium splits the E2E tests into up to three shards by each file's recorded duration, which the `e2e-timings` job records from every push to `master`; the unit shards split the same way through `bun test --timings`. On a push to `master`, an E2E test that passes only on a retry fails the run.
 
-Pushes to master and manual runs run everything, which catches any miss. A push cancels the master run still in progress, since the newer run covers its commits too. A PR that only touches `docs/**` or Markdown skips the workflow.
+A push to `master` plans against the last push whose run passed, not the commit before it, so a test that failed or was cancelled since then runs again. With no green push to plan against, and on a manual run, everything runs. A push cancels the master run still in progress, since the newer run covers its commits too. A PR that only touches `docs/**` or Markdown skips the workflow.
 
 GitHub runs no `pull_request` workflow while a PR has merge conflicts. If a PR shows no checks at all, rebase it.
+
+To find the files whose edits run the most tests, run `bunx bivium cost --since "30 days ago" --no-narrowers`. It replays master's history through the selection, each commit with the config it had, so check a file it ranks high against today's config with `bun run test:plan` before you change anything.
 
 A PR runs a whole suite when the selection can't be trusted. `bun run test:plan` lists each reason under `reasons`:
 
