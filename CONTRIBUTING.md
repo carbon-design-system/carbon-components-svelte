@@ -925,7 +925,7 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 #### How `bun run test` runs them
 
-`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads [`tests/bun/preload.ts`](tests/bun/preload.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). Each file gets its own modules, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
+`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](bunfig.toml): the files under `tests/`, jsdom, and the preloads `svelte-bun/register`, [`tests/bun/globals.ts`](tests/bun/globals.ts) and [`tests/setup-tests.ts`](tests/setup-tests.ts). svelte-bun reads the async fixtures' compiler option from the `[svelte-bun]` overrides in the same file, and keeps compiled components in `node_modules/.cache/svelte-bun`, dropping entries unread for 7 days. `bun run test:async` compiles every component that way through `SVELTE_BUN_COMPILER_OPTIONS`. The Svelte 3 and 4 harnesses preload the same. svelte-bun prints each Svelte warning once per run, and on Svelte 3 and 4 drops the a11y warnings Svelte 5 skips on an element with a spread, such as `{...$$restProps}`. Each file gets its own modules, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
 
 | The file | Compiled |
 | --- | --- |
@@ -935,7 +935,7 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 `bun run test` also keeps each file's duration in `node_modules/.cache/bun-test/timings.json`, so the next run starts the slowest files first. CI runs `bun run test:ci`, which shards by the durations its last master run measured instead. It runs one worker per core: on a busy machine pass fewer, as in `bun run test --parallel=2`.
 
-Arguments pick files by path, as Vitest's filters did: `bun run test DataTable` runs every file whose path contains `DataTable`. Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them. `bun run test:async` compiles every component with `experimental.async` (`SVELTE_ASYNC=1`) and skips the server tests.
+Arguments pick files by path, as Vitest's filters did: `bun run test DataTable` runs every file whose path contains `DataTable`. Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them. `bun run test:async` compiles every component with `experimental.async`, through svelte-bun's `SVELTE_BUN_COMPILER_OPTIONS`, and skips the server tests.
 
 `bun test` runs most Vitest tests as they are, with the same globals and `// @vitest-environment` pragmas. Where the two differ:
 
