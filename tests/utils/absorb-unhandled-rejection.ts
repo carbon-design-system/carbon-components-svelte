@@ -20,107 +20,37 @@ type Trap = {
 };
 
 const traps = new Set<Trap>();
-let restore: (() => void) | undefined;
+/** Throws no trap was waiting for, which `dispose` rethrows. */
+const unmatched: unknown[] = [];
 
 function trapFor(error: unknown): Trap | undefined {
   for (const trap of traps) if (trap.predicate(error)) return trap;
   return undefined;
 }
 
-/** Records a trapped throw, or rethrows one no trap is waiting for. */
-function absorb(error: unknown): undefined {
+function absorb(error: unknown) {
   const trap = trapFor(error);
-  if (!trap) throw error;
+  if (!trap) {
+    unmatched.push(error);
+    return;
+  }
   trap.caught.push(error);
   trap.resolve();
-  return undefined;
-}
-
-/**
- * Wraps the callbacks of every `then` (and so of `catch` and `finally`,
- * which call it) and of `queueMicrotask`, until the last trap is disposed.
- */
-function install() {
-  const then = Promise.prototype.then;
-  const queue = globalThis.queueMicrotask;
-  // Promises that something chained onto: a throw that reaches one goes on
-  // down the chain, where its last link decides.
-  const chained = new WeakSet<object>();
-
-  function patchedThen<T, R1, R2>(
-    this: Promise<T>,
-    onFulfilled?: ((value: T) => R1 | PromiseLike<R1>) | null,
-    onRejected?: ((reason: unknown) => R2 | PromiseLike<R2>) | null,
-  ): Promise<R1 | R2> {
-    chained.add(this);
-    // The end of the chain: a throw nothing can catch any more. It runs
-    // after `derived` is assigned, once this promise settles.
-    const settle = (error: unknown) => {
-      if (chained.has(derived)) throw error;
-      return absorb(error);
-    };
-    const wrap =
-      <A, R>(callback: (arg: A) => R) =>
-      (arg: A) => {
-        let result: R;
-        try {
-          result = callback(arg);
-        } catch (error) {
-          return settle(error);
-        }
-        // A callback that returns a promise, such as an `async` one, throws
-        // through it.
-        return result instanceof Promise
-          ? then.call(result, undefined, settle)
-          : result;
-      };
-    const derived = then.call(
-      this,
-      typeof onFulfilled === "function" ? wrap(onFulfilled) : onFulfilled,
-      // Without a handler, the rejection passes to `derived` unchanged.
-      wrap(
-        typeof onRejected === "function"
-          ? onRejected
-          : (reason: unknown) => {
-              throw reason;
-            },
-      ),
-    ) as Promise<R1 | R2>;
-    return derived;
-  }
-
-  Promise.prototype.then = patchedThen as typeof then;
-  globalThis.queueMicrotask = (callback) =>
-    queue(() => {
-      try {
-        callback();
-      } catch (error) {
-        absorb(error);
-      }
-    });
-
-  return () => {
-    Promise.prototype.then = then;
-    globalThis.queueMicrotask = queue;
-  };
 }
 
 /**
  * Absorbs a consumer handler's throw that a component's deferred dispatch
  * lets escape: `tick().then(() => dispatch(...))`, Svelte 3/4's
  * `resolved_promise.then(flush)` scheduler, or Svelte 5's flush in a
- * `queueMicrotask` callback. Nothing catches the throw there, so it would
- * end up an unhandled rejection or an uncaught exception, and `bun test`
- * fails the test on either without calling a `process` listener.
+ * `queueMicrotask` callback. Nothing catches the throw there, so it ends
+ * up an unhandled rejection or an uncaught exception, which fails the test
+ * unless a `process` listener hears it. `bun test` calls those listeners
+ * with bunfig's `globals = "vitest"`.
  *
  * Until `dispose`, a throw for which `predicate` holds is recorded in
- * `caught` and swallowed at the callback it left: a `then`, `catch` or
- * `finally` callback at the end of its chain, a promise such a callback
- * returned, or a `queueMicrotask` callback. Any other throw is rethrown
- * unchanged. `wait` resolves at the first one caught.
- *
- * Not caught: a throw out of an `async` function's own `await`s, whose
- * promise nothing chains onto, or out of a timer.
+ * `caught`, and `wait` resolves at the first one. A throw it doesn't match
+ * would be swallowed by the listener, so `dispose` rethrows the first one,
+ * failing the test.
  */
 export function absorbUnhandledRejection(
   predicate: (reason: unknown) => boolean,
@@ -131,7 +61,10 @@ export function absorbUnhandledRejection(
   });
   const trap: Trap = { predicate, caught: [], resolve };
 
-  if (traps.size === 0) restore = install();
+  if (traps.size === 0) {
+    process.on("unhandledRejection", absorb);
+    process.on("uncaughtException", absorb);
+  }
   traps.add(trap);
 
   return {
@@ -139,8 +72,9 @@ export function absorbUnhandledRejection(
     caught: trap.caught,
     dispose() {
       if (!traps.delete(trap) || traps.size > 0) return;
-      restore?.();
-      restore = undefined;
+      process.off("unhandledRejection", absorb);
+      process.off("uncaughtException", absorb);
+      if (unmatched.length > 0) throw unmatched.splice(0)[0];
     },
   };
 }
