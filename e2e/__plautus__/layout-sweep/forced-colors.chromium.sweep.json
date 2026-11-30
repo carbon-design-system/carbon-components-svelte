@@ -3,6 +3,13 @@
     "variant": "1280",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
     "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
   },
@@ -38,6 +45,13 @@
     "variant": "320",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
     "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
   },
@@ -54,6 +68,13 @@
     "kind": "widens page",
     "path": "div[data-testid=\"icons\"] > ul.bx--progress:nth-of-type(1) > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3)",
     "message": "div[data-testid=\"icons\"] > ul.bx--progress:nth-of-type(1) > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3): spans 240px to 352px"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
   },
   {
     "variant": "672",

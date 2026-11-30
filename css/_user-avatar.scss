@@ -1,6 +1,8 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/component-tokens";
+@import "./status-tokens";
 @import "./user-avatar-tokens";
 
 /// UserAvatar component styles (circular frame, sizes, color variants).
@@ -143,8 +145,19 @@
     background-color: $support-success;
   }
 
+  // Half filled, like Carbon's `incomplete` shape indicator, so away differs
+  // from online by its shape as well as its color. A hollow ring would read
+  // as offline. The split is horizontal, so it needs no RTL flip. The edge
+  // takes the darker outline the yellow shape indicators use, so the empty
+  // half shows on a light theme.
   .#{$prefix}--user-avatar__status--away {
-    background-color: $support-warning;
+    box-sizing: border-box;
+    border: 2px solid get-token-value($status-colors, "status-yellow-outline");
+    background-color: $layer-background;
+    background-image: linear-gradient(
+      transparent 50%,
+      $support-warning 50%
+    );
   }
 
   .#{$prefix}--user-avatar__status--busy {
@@ -173,7 +186,9 @@
 
   // Forced colors repaint the dot's fill as Canvas and drop the ring, so the
   // status would vanish. Keep the status colors, as the shape indicator keeps
-  // its fills, and draw a CanvasText edge that shows on any Canvas.
+  // its fills, and draw a CanvasText edge that shows on any Canvas. Each
+  // status keeps its shape: online solid, away half filled, busy barred,
+  // offline hollow.
   @media (forced-colors: active) {
     // The fill turns Canvas, so only the initials would show. Draw the
     // circle's edge.
@@ -185,6 +200,10 @@
     .#{$prefix}--user-avatar__status {
       forced-color-adjust: none;
       outline: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--user-avatar__status--away {
+      background-color: Canvas;
     }
 
     .#{$prefix}--user-avatar__status--offline {
