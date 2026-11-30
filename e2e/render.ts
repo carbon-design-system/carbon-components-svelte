@@ -17,12 +17,8 @@ if (!fixture) {
   throw new Error("Usage: bun e2e/render.ts <Fixture.svelte> [props JSON...]");
 }
 
-// Svelte's development checks, as a dev server renders with. Its runtime
-// reads them from `NODE_ENV` when no `development` condition is set, and
-// svelte-bun compiles the fixture with them on: a runtime without them
-// can't render that output.
-process.env.NODE_ENV = "development";
 Bun.plugin(carbonAlias);
+// Svelte's development checks, as a dev server renders with.
 Bun.plugin(svelte({ ...svelteOptions, side: "server", production: false }));
 
 const { render } = await import("svelte/server");
