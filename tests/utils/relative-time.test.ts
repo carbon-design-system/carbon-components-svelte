@@ -13,18 +13,45 @@ describe("formatRelativeTime", () => {
   const now = 0;
 
   it.each([
-    [59_999, "in 60 seconds"],
     [MINUTE, "in 1 minute"],
     [HOUR, "in 1 hour"],
     [DAY, "in 1 day"],
     [7 * DAY, "in 1 week"],
-    [30 * DAY, "in 1 month"],
     [365 * DAY, "in 1 year"],
     [-365 * DAY, "1 year ago"],
   ])("formats %d ms as %s", (diff, expected) => {
     expect(
       formatRelativeTime(diff, { now, locale: "en", numeric: "always" }),
     ).toBe(expected);
+  });
+
+  // Each row is just under and just over the point where the count rounds
+  // up to one of the next unit. The past reads the same distance.
+  it.each([
+    [59.4 * SECOND, "59 seconds"],
+    [59.6 * SECOND, "1 minute"],
+    [59 * MINUTE + 20 * SECOND, "59 minutes"],
+    [59 * MINUTE + 40 * SECOND, "1 hour"],
+    [23 * HOUR + 20 * MINUTE, "23 hours"],
+    [23 * HOUR + 40 * MINUTE, "1 day"],
+    [6 * DAY + 11 * HOUR, "6 days"],
+    [6 * DAY + 14 * HOUR, "1 week"],
+    [31 * DAY, "4 weeks"],
+    [32 * DAY, "1 month"],
+    [349 * DAY, "11 months"],
+    [351 * DAY, "1 year"],
+    [2.5 * SECOND, "3 seconds"],
+  ])("rounds %d ms before picking the unit: %s", (diff, distance) => {
+    const options = { now, locale: "en", numeric: "always" } as const;
+    expect(formatRelativeTime(diff, options)).toBe(`in ${distance}`);
+    expect(formatRelativeTime(-diff, options)).toBe(`${distance} ago`);
+  });
+
+  it.each([
+    [23 * HOUR + 40 * MINUTE, "tomorrow"],
+    [-(23 * HOUR + 40 * MINUTE), "yesterday"],
+  ])("reads %d ms as %s with numeric auto", (diff, expected) => {
+    expect(formatRelativeTime(diff, { now, locale: "en" })).toBe(expected);
   });
 
   it("renders minutes in the past", () => {
