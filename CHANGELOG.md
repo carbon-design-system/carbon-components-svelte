@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. This project follows [Conventional Commits](https://www.conventionalcommits.org/); run `bun scripts/release-changelog` to bump the version and prepend release notes.
 
+### [0.114.10](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.9...v0.114.10) (2026-11-30)
+
+### Bug Fixes
+
+- **header-global-action:** render the icon at 20px again ([fcab5b7](https://github.com/carbon-design-system/carbon-components-svelte/commit/fcab5b7af14b6a048638682f50e401eb56c00927)), closes [#5957](https://github.com/carbon-design-system/carbon-components-svelte/issues/5957)
+- **modal:** render the close icon at 20px again ([cc39a4e](https://github.com/carbon-design-system/carbon-components-svelte/commit/cc39a4e8aedf4c90852451621d938406db3f1eff))
+
 ### [0.114.9](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.8...v0.114.9) (2026-11-26)
 
 ### Bug Fixes
