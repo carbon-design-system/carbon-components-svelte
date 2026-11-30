@@ -65,6 +65,25 @@ export function keep(text: string): boolean {
   return DIRECTIVE.test(text.replace(LEADING_STARS, "").trim());
 }
 
+/** A comment in a script, a module or a markup expression. */
+interface ScriptComment {
+  type: "Line" | "Block";
+  value: string;
+  start: number;
+}
+
+/**
+ * Whether a script comment goes: line comments and `/**` doc comments do
+ * unless they are directives, and plain block comments stay.
+ */
+function removable(code: string, comment: ScriptComment): boolean {
+  if (keep(comment.value)) return false;
+  const doc =
+    code.startsWith("/**", comment.start) &&
+    !code.startsWith("/**/", comment.start);
+  return comment.type === "Line" || doc;
+}
+
 /** The comments to remove from `code`, in source order. */
 export function removableComments(
   code: string,
@@ -75,12 +94,7 @@ export function removableComments(
   const removals: Removal[] = [];
 
   for (const comment of ast.comments) {
-    if (keep(comment.value)) continue;
-    // Plain block comments stay; only `/**` doc comments go.
-    const doc =
-      code.startsWith("/**", comment.start) &&
-      !code.startsWith("/**/", comment.start);
-    if (comment.type === "Line" || doc) {
+    if (removable(code, comment)) {
       removals.push({ start: comment.start, end: comment.end, html: false });
     }
   }
@@ -269,4 +283,231 @@ export function stripComments(code: string, kind: SourceKind = "js"): string {
 
 export function stripSvelteComments(code: string): string {
   return stripComments(code, "svelte");
+}
+
+/**
+ * Fields that comment removal changes without changing what the code
+ * means: offsets, and the comments attached to nodes.
+ */
+const IGNORED_KEYS = new Set([
+  "start",
+  "end",
+  "loc",
+  "range",
+  "leadingComments",
+  "trailingComments",
+  "comments",
+]);
+
+type Node = Record<string, unknown>;
+
+function isBlankText(node: Node | undefined): boolean {
+  return node?.type === "Text" && SVELTE_WHITESPACE.test(node.data as string);
+}
+
+/** The text of a fragment's directive comments, which have to stay. */
+function directives(nodes: Node[]): string {
+  return nodes
+    .filter((node) => node.type === "Comment" && keep(node.data as string))
+    .map((node) => node.data)
+    .join("\n");
+}
+
+const LEADING_WHITESPACE = /^[ \t\r\n]+/;
+const TRAILING_WHITESPACE = /[ \t\r\n]+$/;
+
+/**
+ * A fragment's nodes without its comments, trimmed as svelte trims them:
+ * whitespace at either end goes, so removing a comment that starts or
+ * ends a fragment may take a line break there with it.
+ */
+function trimmed(nodes: Node[], preserve: boolean): Node[] {
+  const out = nodes.filter((node) => node.type !== "Comment");
+  if (preserve) return out;
+  while (isBlankText(out[0])) out.shift();
+  while (isBlankText(out.at(-1))) out.pop();
+  const trim = (index: number, pattern: RegExp) => {
+    const node = out.at(index);
+    if (node?.type !== "Text") return;
+    out[(index + out.length) % out.length] = {
+      ...node,
+      data: (node.data as string).replace(pattern, ""),
+      raw: (node.raw as string).replace(pattern, ""),
+    };
+  };
+  trim(0, LEADING_WHITESPACE);
+  trim(-1, TRAILING_WHITESPACE);
+  return out;
+}
+
+/**
+ * The length of the run of text nodes at `start`, if they are all
+ * whitespace, or 0.
+ */
+function blankRun(nodes: Node[], start: number): number {
+  let end = start;
+  while (nodes[end]?.type === "Text") {
+    if (!isBlankText(nodes[end])) return 0;
+    end++;
+  }
+  return end - start;
+}
+
+/**
+ * Where two fragments differ in what svelte compiles from them. svelte
+ * drops HTML comments but keeps the text nodes on either side apart, so
+ * those are compared apart, trimmed at the ends of the fragment as svelte
+ * trims them. Between other nodes, svelte turns a run of whitespace
+ * nodes into a space, nothing, a space and so on, so two runs whose
+ * counts round up to the same half render the same, however much
+ * whitespace each holds. Only a single node between two expressions is
+ * kept as written, and nothing is inside `<pre>`. A block must not end up
+ * holding only whitespace, which svelte warns is empty.
+ */
+function fragmentDifference(
+  a: Node,
+  b: Node,
+  path: string,
+  preserve: boolean,
+  owner: string,
+): string | null {
+  const before = a.nodes as Node[];
+  const after = b.nodes as Node[];
+  if (directives(before) !== directives(after)) return `${path} directives`;
+  if (
+    owner.endsWith("Block") &&
+    after.length === 1 &&
+    isBlankText(after[0]) &&
+    !(before.length === 1 && isBlankText(before[0]))
+  ) {
+    return `${path} empty block`;
+  }
+
+  const left = trimmed(before, preserve);
+  const right = trimmed(after, preserve);
+  let i = 0;
+  let j = 0;
+  while (i < left.length || j < right.length) {
+    const leftRun =
+      preserve || left[i - 1]?.type === "Text" ? 0 : blankRun(left, i);
+    const rightRun =
+      preserve || right[j - 1]?.type === "Text" ? 0 : blankRun(right, j);
+    if (leftRun > 0 && rightRun > 0) {
+      const verbatim =
+        left[i - 1]?.type === "ExpressionTag" &&
+        left[i + leftRun]?.type === "ExpressionTag" &&
+        (leftRun === 1 || rightRun === 1);
+      if (!verbatim) {
+        if (Math.ceil(leftRun / 2) !== Math.ceil(rightRun / 2)) {
+          return `${path}.nodes[${j}] whitespace`;
+        }
+        i += leftRun;
+        j += rightRun;
+        continue;
+      }
+    }
+    if (i >= left.length || j >= right.length) return `${path}.nodes.length`;
+    const found = difference(
+      left[i],
+      right[j],
+      `${path}.nodes[${j}]`,
+      preserve,
+    );
+    if (found) return found;
+    i++;
+    j++;
+  }
+  return null;
+}
+
+/**
+ * Where `a` and `b` differ beyond what comment removal may change, as a
+ * path into the tree, or `null` if they don't. `preserve` is set where
+ * svelte keeps whitespace as written, and `owner` is the type of the node
+ * that holds `a`.
+ */
+function difference(
+  a: unknown,
+  b: unknown,
+  path: string,
+  preserve: boolean,
+  owner = "",
+): string | null {
+  if (a === b) return null;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return path;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b)) return path;
+    if (a.length !== b.length) return `${path}.length`;
+    for (let i = 0; i < a.length; i++) {
+      const found = difference(a[i], b[i], `${path}[${i}]`, preserve, owner);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  const left = a as Node;
+  const right = b as Node;
+  if (left.type !== right.type) return `${path}.type`;
+  if (left.type === "Fragment") {
+    return fragmentDifference(left, right, path, preserve, owner);
+  }
+  const inner =
+    preserve ||
+    (left.type === "RegularElement" &&
+      PRESERVES_WHITESPACE.has(left.name as string));
+  for (const key of new Set([...Object.keys(left), ...Object.keys(right)])) {
+    if (IGNORED_KEYS.has(key)) continue;
+    const found = difference(
+      left[key],
+      right[key],
+      `${path}.${key}`,
+      inner,
+      typeof left.type === "string" ? left.type : owner,
+    );
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Script comments by kind and text, to compare. */
+function commentList(comments: ScriptComment[]): string {
+  return comments
+    .map((comment) => `${comment.type}:${comment.value}`)
+    .join("\n");
+}
+
+/**
+ * Where `stripped` differs from `code` in more than comments, or `null`.
+ * Both are parsed with svelte-ast and their trees compared without
+ * offsets and comments, as {@link difference} describes; the comments
+ * that stay must also all be there. A lot faster than compiling both, and
+ * as strict for what comment removal can break: a token dropped next to
+ * a comment changes the tree.
+ */
+export function strippedDifference(
+  code: string,
+  stripped: string,
+  kind: SourceKind = "js",
+): string | null {
+  let before: AST.Root | ReturnType<typeof parseModule>;
+  let after: typeof before;
+  try {
+    before =
+      kind === "svelte" ? parse(code, { css: false }) : parseModule(code);
+    after =
+      kind === "svelte"
+        ? parse(stripped, { css: false })
+        : parseModule(stripped);
+  } catch (error) {
+    return `parse error: ${(error as Error).message}`;
+  }
+
+  // The stripped code holds exactly the comments that stay.
+  const kept = before.comments.filter((comment) => !removable(code, comment));
+  if (commentList(kept) !== commentList(after.comments)) {
+    return "comments";
+  }
+  const preserve =
+    kind === "svelte" && (before as AST.Root).options?.preserveWhitespace;
+  return difference(before, after, "root", preserve === true);
 }
