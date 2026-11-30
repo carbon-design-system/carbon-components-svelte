@@ -39,8 +39,8 @@ export default {
     },
     e2e: {
       tests: "e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
-      // Chromium only, as CI runs it.
-      run: "bunx playwright test --project=chromium {files}",
+      // Chromium under `bun test`, as CI runs it.
+      run: "bun e2e/webview/run.ts --parallel=2 {files}",
       // One CI job per shard, balanced by each file's recorded duration
       // (.bivium/timings/e2e.json, which the e2e-timings job records on
       // master): the fewest whose slowest sums to 2 minutes of tests,
@@ -50,9 +50,11 @@ export default {
       root: "e2e",
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",
-      // Playwright's web server builds and serves the fixtures with them in
-      // CI, and starts the dev server locally.
+      // The harness runs every test through e2e/webview, and its run.ts
+      // builds and serves the fixtures in CI and starts the dev server
+      // locally. The WebKit job still runs Playwright.
       wiring: [
+        "e2e/webview/**",
         "playwright.config.ts",
         "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
         "e2e/bunfig.toml",
