@@ -53,10 +53,13 @@ Before importing components, you will need to first apply Carbon component style
 
 Every StyleSheet declares its theme's tokens as custom properties on `:root`, so your own CSS can use `var(--cds-text-primary)`, `var(--cds-spacing-05)` and the rest with any of them.
 
+Every component's styles are in one shared StyleSheet, `carbon.css`, themed through those custom properties. Each theme StyleSheet imports it with `@import "./carbon.css"` and adds its tokens, so the styles are published once. Bundlers and `<link>` resolve the import. If your tooling inlines a StyleSheet's text without resolving `@import`, import `carbon.css` before the theme.
+
 Each StyleSheet is [compiled](scripts/build-css.ts) from Carbon's component SCSS ([carbon-components@10.58](css/vendor/carbon-components), vendored) themed with Carbon v11 tokens, and this library's own partials in [css](css).
 
 The compiled CSS is generated from the following `.scss` files:
 
+- [css/carbon.scss](css/carbon.scss), the shared component styles
 - [css/white.scss](css/white.scss)
 - [css/g10.scss](css/g10.scss)
 - [css/g80.scss](css/g80.scss)
