@@ -64,7 +64,18 @@ for (const [i, [file, re]] of KNOWN.entries()) {
   errors++;
   console.log(`${file}  Fixed? Remove its KNOWN entry: ${re}`);
 }
+// A run that checks no pages passes with nothing to report.
+const unchecked = result.uncheckedJsPages ?? 0;
+if (unchecked > 0) {
+  errors++;
+  console.log(
+    `${unchecked} pages not checked: tsconfig.examples.json needs checkJs`,
+  );
+} else if (!result.pages) {
+  errors++;
+  console.log("No pages checked: the Svelte config lists no page extensions");
+}
 console.log(
-  `\nChecked ${result.pages} pages and ${result.components} framed examples: ${errors} errors.`,
+  `\nChecked ${result.pages ?? 0} pages and ${result.components} framed examples: ${errors} ${errors === 1 ? "error" : "errors"}.`,
 );
 process.exit(errors > 0 ? 1 : 0);
