@@ -25,23 +25,39 @@ export function toTimestamp(input) {
 }
 
 /**
+ * Each unit, with the largest count it shows before the next unit takes
+ * over: 59 seconds, 59 minutes, 23 hours, 6 days, 4 weeks, 11 months.
+ *
+ * @type {ReadonlyArray<{ unit: RelativeTimeUnit, ms: number, max: number }>}
+ */
+const UNITS = [
+  { unit: "second", ms: SECOND, max: 59 },
+  { unit: "minute", ms: MINUTE, max: 59 },
+  { unit: "hour", ms: HOUR, max: 23 },
+  { unit: "day", ms: DAY, max: 6 },
+  { unit: "week", ms: WEEK, max: 4 },
+  { unit: "month", ms: MONTH, max: 11 },
+  { unit: "year", ms: YEAR, max: Number.POSITIVE_INFINITY },
+];
+
+/**
  * Select the `Intl.RelativeTimeFormat` unit and value for a time difference.
+ * The distance is rounded in each unit before the unit is picked, so 59.6
+ * seconds rounds to 60 seconds and reads "in 1 minute", not "in 60 seconds".
  *
  * @param {number} diffMs - `target - now`; negative for the past.
  * @returns {{ value: number; unit: RelativeTimeUnit }}
  */
 function getRelativeTimeParts(diffMs) {
   const abs = Math.abs(diffMs);
-
-  if (abs < MINUTE)
-    return { value: Math.round(diffMs / SECOND), unit: "second" };
-  if (abs < HOUR) return { value: Math.round(diffMs / MINUTE), unit: "minute" };
-  if (abs < DAY) return { value: Math.round(diffMs / HOUR), unit: "hour" };
-  if (abs < WEEK) return { value: Math.round(diffMs / DAY), unit: "day" };
-  if (abs < 30 * DAY) return { value: Math.round(diffMs / WEEK), unit: "week" };
-  if (abs < 365 * DAY)
-    return { value: Math.round(diffMs / MONTH), unit: "month" };
-  return { value: Math.round(diffMs / YEAR), unit: "year" };
+  let index = 0;
+  let count = Math.round(abs / UNITS[0].ms);
+  while (count > UNITS[index].max) {
+    index++;
+    count = Math.round(abs / UNITS[index].ms);
+  }
+  // `-0` for a past instant under half a second, so it reads "0 seconds ago".
+  return { value: diffMs < 0 ? -count : count, unit: UNITS[index].unit };
 }
 
 /**
