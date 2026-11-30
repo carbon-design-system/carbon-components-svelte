@@ -1,13 +1,12 @@
-// The sweep opens every fixture page, each its own case: a PR runs the
-// pages its change reaches, which bivium lists in `BIVIUM_CASES`.
-// @depends-on-each e2e/fixtures/*.html
+// The layout sweep, which e2e/layout-sweep-{1..4}.test.ts register a
+// quarter each of, so `bun test --parallel` can spread it over workers.
 // @reads e2e/layout-sweep.baseline.json
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
-import { expect, test } from "./helpers/host";
-import { findLayoutProblems, type LayoutFinding } from "./helpers/layout";
+import { expect, test } from "./host";
+import { findLayoutProblems, type LayoutFinding } from "./layout";
 
 /**
  * Runs the page-wide layout checks on every fixture page and compares what
@@ -17,7 +16,7 @@ import { findLayoutProblems, type LayoutFinding } from "./helpers/layout";
  * that run. See "Layout sweep" in contributing/testing.md.
  */
 
-const HERE = dirname(fileURLToPath(import.meta.url));
+const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASELINE = join(HERE, "layout-sweep.baseline.json");
 const UPDATE = !!process.env.LAYOUT_SWEEP_UPDATE;
 
@@ -123,7 +122,7 @@ const fixtures = readdirSync(join(HERE, "fixtures"))
 
 /**
  * Opens a fixture page. bivium reads only literal URLs, and
- * `@depends-on-each` at the top of the file already names every page this
+ * `@depends-on-each` in each layout-sweep-N.test.ts already names every page this
  * opens.
  */
 function open(page: Page, fixture: string) {
@@ -169,68 +168,77 @@ function find(page: Page, check: Check) {
   );
 }
 
-test.describe("layout sweep", () => {
-  test.beforeAll(({ browserName }, testInfo) => {
-    test.skip(browserName !== "chromium", "the baseline is Chromium's");
-    if (UPDATE && testInfo.config.workers !== 1)
-      throw new Error("LAYOUT_SWEEP_UPDATE needs --workers=1");
-  });
+/** Pages a sweep file runs: every `parts`-th page from `part`, 1-based. */
+function pagesOf(part: number, parts: number) {
+  return fixtures.filter((_, i) => i % parts === part - 1);
+}
 
-  for (const fixture of fixtures) {
-    test(fixture, async ({ page }) => {
-      const found = new Map<string, Entry>();
-      for (const variant of VARIANTS) {
-        await page.setViewportSize({ width: variant.width, height: HEIGHT });
-        await page.emulateMedia({
-          forcedColors: variant.forcedColors ? "active" : "none",
-        });
-        await open(page, fixture);
-        await settle(page);
-        for (const check of variant.checks) {
-          for (const finding of await find(page, check)) {
-            const entry = { fixture, variant: variant.name, ...finding };
-            if (!(unstable(entry) || found.has(keyOf(entry))))
-              found.set(keyOf(entry), entry);
+/** Registers the sweep for part `part` of `parts`. */
+export function layoutSweep(part: number, parts: number) {
+  const file = `e2e/layout-sweep-${part}.test.ts`;
+  test.describe("layout sweep", () => {
+    test.beforeAll(({ browserName }, testInfo) => {
+      test.skip(browserName !== "chromium", "the baseline is Chromium's");
+      if (UPDATE && testInfo.config.workers !== 1)
+        throw new Error("LAYOUT_SWEEP_UPDATE needs --workers=1");
+    });
+
+    for (const fixture of pagesOf(part, parts)) {
+      test(fixture, async ({ page }) => {
+        const found = new Map<string, Entry>();
+        for (const variant of VARIANTS) {
+          await page.setViewportSize({ width: variant.width, height: HEIGHT });
+          await page.emulateMedia({
+            forcedColors: variant.forcedColors ? "active" : "none",
+          });
+          await open(page, fixture);
+          await settle(page);
+          for (const check of variant.checks) {
+            for (const finding of await find(page, check)) {
+              const entry = { fixture, variant: variant.name, ...finding };
+              if (!(unstable(entry) || found.has(keyOf(entry))))
+                found.set(keyOf(entry), entry);
+            }
           }
         }
-      }
 
-      const baseline = readBaseline();
-      if (UPDATE) {
-        const entries = [
-          ...baseline.filter((e) => e.fixture !== fixture),
-          ...found.values(),
-        ].sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
-        writeFileSync(BASELINE, `${JSON.stringify(entries, null, 2)}\n`);
-        return;
-      }
+        const baseline = readBaseline();
+        if (UPDATE) {
+          const entries = [
+            ...baseline.filter((e) => e.fixture !== fixture),
+            ...found.values(),
+          ].sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
+          writeFileSync(BASELINE, `${JSON.stringify(entries, null, 2)}\n`);
+          return;
+        }
 
-      const known = new Map(
-        baseline
-          .filter((e) => e.fixture === fixture && !unstable(e))
-          .map((e) => [keyOf(e), e]),
-      );
-      const fresh = [...found.values()].filter((e) => !known.has(keyOf(e)));
-      const gone = [...known.values()].filter((e) => !found.has(keyOf(e)));
-      const lines = [
-        ...(fresh.length
-          ? [
-              `${fresh.length} new layout finding(s). Fix them, or, for an intended design, update the baseline and give the reason in the PR:`,
-              ...fresh.map((e) => `  ${keyOf(e)}\n    ${e.message}`),
-            ]
-          : []),
-        ...(gone.length
-          ? [
-              `${gone.length} baseline finding(s) no longer occur. Update the baseline to drop them, so they cannot come back:`,
-              ...gone.map((e) => `  ${keyOf(e)}`),
-            ]
-          : []),
-      ];
-      if (lines.length)
-        lines.push(
-          `Update: LAYOUT_SWEEP_UPDATE=1 bunx playwright test e2e/layout-sweep.test.ts --project=chromium --workers=1 --grep "sweep ${fixture}$"`,
+        const known = new Map(
+          baseline
+            .filter((e) => e.fixture === fixture && !unstable(e))
+            .map((e) => [keyOf(e), e]),
         );
-      expect(lines.join("\n"), "layout findings match the baseline").toBe("");
-    });
-  }
-});
+        const fresh = [...found.values()].filter((e) => !known.has(keyOf(e)));
+        const gone = [...known.values()].filter((e) => !found.has(keyOf(e)));
+        const lines = [
+          ...(fresh.length
+            ? [
+                `${fresh.length} new layout finding(s). Fix them, or, for an intended design, update the baseline and give the reason in the PR:`,
+                ...fresh.map((e) => `  ${keyOf(e)}\n    ${e.message}`),
+              ]
+            : []),
+          ...(gone.length
+            ? [
+                `${gone.length} baseline finding(s) no longer occur. Update the baseline to drop them, so they cannot come back:`,
+                ...gone.map((e) => `  ${keyOf(e)}`),
+              ]
+            : []),
+        ];
+        if (lines.length)
+          lines.push(
+            `Update: LAYOUT_SWEEP_UPDATE=1 bun e2e/webview/run.ts ./${file} -t "sweep ${fixture}$"`,
+          );
+        expect(lines.join("\n"), "layout findings match the baseline").toBe("");
+      });
+    }
+  });
+}
