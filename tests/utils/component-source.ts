@@ -11,6 +11,7 @@ import {
  * comment or a string that mentions `<button>` or `export let` isn't code.
  */
 export type ComponentSource = {
+  ast: AST.Root;
   /** Each `export let` prop, with its default, or `null` without one. */
   props: Map<string, Expression | null>;
   /** Each default import, by its local name, to its module specifier. */
@@ -52,6 +53,7 @@ const staticValue = (value: AST.Attribute["value"]) =>
 export function parseComponent(source: string): ComponentSource {
   const ast = parse(source, { css: false, comments: false });
   const component: ComponentSource = {
+    ast,
     props: new Map(),
     defaultImports: new Map(),
     elements: new Set(),
