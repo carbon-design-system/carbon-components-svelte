@@ -353,8 +353,8 @@ function cacheKey(file: string, source: string): string {
 /**
  * svelte-bun's options: the dev server loads this module from
  * `bunfig.toml`, and the build and the example render spread `options`
- * with their own `production` and `side`. svelte-bun reads them from the
- * plugin; `svelte.config.ts` re-exports them for typecheck-examples.ts.
+ * with their own `production` and `side`. svelte-bun and svelte-typecheck
+ * (typecheck-examples.ts) read them from the plugin.
  */
 export const options = {
   root: DOCS,
