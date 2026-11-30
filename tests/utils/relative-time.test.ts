@@ -54,6 +54,25 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime(diff, { now, locale: "en" })).toBe(expected);
   });
 
+  // The past reads the same count as the future: rounding applies to the
+  // distance from now.
+  it.each([
+    [4 * DAY + 13 * HOUR, "nearest", "5 days"],
+    [4 * DAY + 13 * HOUR, "floor", "4 days"],
+    [4 * DAY + HOUR, "ceil", "5 days"],
+    [59.6 * SECOND, "floor", "59 seconds"],
+    [6 * DAY + 23 * HOUR, "floor", "6 days"],
+    [59 * MINUTE + SECOND, "ceil", "1 hour"],
+    [6 * DAY + HOUR, "ceil", "1 week"],
+    [34 * DAY, "floor", "4 weeks"],
+    [36 * DAY, "floor", "1 month"],
+    [28 * DAY + HOUR, "ceil", "1 month"],
+  ] as const)("rounds %d ms with %s as %s", (diff, round, distance) => {
+    const options = { now, locale: "en", numeric: "always", round } as const;
+    expect(formatRelativeTime(diff, options)).toBe(`in ${distance}`);
+    expect(formatRelativeTime(-diff, options)).toBe(`${distance} ago`);
+  });
+
   it("renders minutes in the past", () => {
     expect(formatRelativeTime(-5 * MINUTE, { now, locale: "en" })).toBe(
       "5 minutes ago",

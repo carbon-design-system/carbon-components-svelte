@@ -50,6 +50,16 @@
   export let minUnit = "second";
 
   /**
+   * Set how the distance from now rounds in the shown unit. `"floor"`
+   * never overstates it, as a countdown wants: 4 days 13 hours reads
+   * "in 4 days". `"ceil"` never understates it. Rounding applies to the
+   * distance, so the past reads the same count: "4 days ago" under
+   * `"floor"`.
+   * @type {"nearest" | "floor" | "ceil"}
+   */
+  export let round = "nearest";
+
+  /**
    * Show the absolute time once `date` is at least this many milliseconds
    * in the past, such as `3_600_000` for one hour. The timer then stops.
    * Leave unset to always show relative time.
@@ -120,6 +130,7 @@
           numeric,
           style,
           minUnit,
+          round,
         })
     : "";
   // Intl writes the text for its own locale. Lay it out in that direction,

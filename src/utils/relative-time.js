@@ -2,6 +2,7 @@
 import { getRelativeTimeFormatter } from "./intl-formatter-cache.js";
 
 /** @typedef {"second" | "minute" | "hour" | "day" | "week" | "month" | "year"} RelativeTimeUnit */
+/** @typedef {"nearest" | "floor" | "ceil"} RelativeTimeRound */
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -41,20 +42,31 @@ const UNITS = [
 ];
 
 /**
+ * Rounding applies to the distance from now, not to the signed difference,
+ * so the past and the future read the same count: under `"floor"`, 4 days
+ * 13 hours reads "in 4 days" ahead and "4 days ago" behind.
+ *
+ * @type {Record<RelativeTimeRound, (count: number) => number>}
+ */
+const ROUND = { nearest: Math.round, floor: Math.floor, ceil: Math.ceil };
+
+/**
  * Select the `Intl.RelativeTimeFormat` unit and value for a time difference.
  * The distance is rounded in each unit before the unit is picked, so 59.6
  * seconds rounds to 60 seconds and reads "in 1 minute", not "in 60 seconds".
  *
  * @param {number} diffMs - `target - now`; negative for the past.
+ * @param {RelativeTimeRound} [round]
  * @returns {{ value: number; unit: RelativeTimeUnit }}
  */
-function getRelativeTimeParts(diffMs) {
+function getRelativeTimeParts(diffMs, round = "nearest") {
+  const roundCount = ROUND[round] ?? Math.round;
   const abs = Math.abs(diffMs);
   let index = 0;
-  let count = Math.round(abs / UNITS[0].ms);
+  let count = roundCount(abs / UNITS[0].ms);
   while (count > UNITS[index].max) {
     index++;
-    count = Math.round(abs / UNITS[index].ms);
+    count = roundCount(abs / UNITS[index].ms);
   }
   // `-0` for a past instant under half a second, so it reads "0 seconds ago".
   return { value: diffMs < 0 ? -count : count, unit: UNITS[index].unit };
@@ -64,7 +76,7 @@ function getRelativeTimeParts(diffMs) {
  * Format `target` relative to `now` using `Intl.RelativeTimeFormat`.
  *
  * @param {Date | number | string} target
- * @param {{ now?: number, locale?: string, numeric?: "always" | "auto", style?: "long" | "short" | "narrow", minUnit?: "second" | "minute" }} [options]
+ * @param {{ now?: number, locale?: string, numeric?: "always" | "auto", style?: "long" | "short" | "narrow", minUnit?: "second" | "minute", round?: RelativeTimeRound }} [options]
  * @returns {string} `""` when `target` is invalid.
  */
 export function formatRelativeTime(target, options = {}) {
@@ -74,6 +86,7 @@ export function formatRelativeTime(target, options = {}) {
     numeric = "auto",
     style = "long",
     minUnit = "second",
+    round = "nearest",
   } = options;
   const timestamp = toTimestamp(target);
   if (Number.isNaN(timestamp)) return "";
@@ -87,7 +100,7 @@ export function formatRelativeTime(target, options = {}) {
     );
   }
 
-  const { value, unit } = getRelativeTimeParts(timestamp - now);
+  const { value, unit } = getRelativeTimeParts(timestamp - now, round);
   return getRelativeTimeFormatter(locale, { numeric, style }).format(
     value,
     unit,
