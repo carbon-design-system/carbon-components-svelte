@@ -1,4 +1,8 @@
 <script>
+  /**
+   * @restProps {div}
+   */
+
   import { getContext, onMount } from "svelte";
 
   const ctx = getContext("carbon:Toolbar") ?? {};
@@ -25,4 +29,6 @@
   $: inertProps = batchActionsActive ? { inert: true } : {};
 </script>
 
-<div class:bx--toolbar-content={true} {...inertProps}><slot /></div>
+<div class:bx--toolbar-content={true} {...$$restProps} {...inertProps}>
+  <slot />
+</div>
