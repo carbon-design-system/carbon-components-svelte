@@ -56,6 +56,39 @@ Set `style` to control the verbosity of the formatted output.
 
 <RelativeTime date={now - 5 * 60 * 1000} {now} style="narrow" />
 
+## Rounding
+
+Set `round` to control how the distance from now rounds in the shown unit. The unit moves up once the rounded count reaches one of the next unit, so 59 minutes 40 seconds reads "in 1 hour", not "in 60 minutes".
+
+Rounding applies to the distance, so a time in the past reads the same count as one the same distance ahead.
+
+### Nearest
+
+The default `round="nearest"` rounds to the closest count: 4 days 13 hours reads "in 5 days".
+
+<Stack gap={5}>
+  <RelativeTime date={now + (4 * 24 + 13) * 60 * 60 * 1000} {now} />
+  <RelativeTime date={now - (4 * 24 + 13) * 60 * 60 * 1000} {now} />
+</Stack>
+
+### Floor
+
+Set `round="floor"` to never overstate the distance, as a countdown or deadline wants: 4 days 13 hours reads "in 4 days".
+
+<Stack gap={5}>
+  <RelativeTime date={now + (4 * 24 + 13) * 60 * 60 * 1000} {now} round="floor" />
+  <RelativeTime date={now - (4 * 24 + 13) * 60 * 60 * 1000} {now} round="floor" />
+</Stack>
+
+### Ceil
+
+Set `round="ceil"` to never understate the distance: 4 days 1 hour reads "in 5 days".
+
+<Stack gap={5}>
+  <RelativeTime date={now + (4 * 24 + 1) * 60 * 60 * 1000} {now} round="ceil" />
+  <RelativeTime date={now - (4 * 24 + 1) * 60 * 60 * 1000} {now} round="ceil" />
+</Stack>
+
 ## Locale
 
 Set `locale` to format the output for a specific language instead of the runtime default.
@@ -104,6 +137,6 @@ Set `minUnit="minute"` to show the locale's word for the present, such as "now",
 
 ## Live
 
-Leave `live` at its default of `true` to keep the output refreshing on an adaptive timer as time passes.
+Leave `live` at its default of `true` to keep the output refreshing as time passes. The text updates at the moment it changes, such as when "in 2 minutes" becomes "in 1 minute", and every instance on the page shares one timer. The timer pauses while the tab is hidden and catches up as soon as the tab is visible again.
 
 <FileSource src="/framed/RelativeTime/RelativeTimeLive" />
