@@ -124,6 +124,7 @@
     dateFormatToMultiplePattern,
     dateFormatToPattern,
   } from "./date-format-pattern.js";
+  import { readBackDirection } from "./date-readback.js";
 
   const {
     Calendar = BuiltinCalendar,
@@ -171,6 +172,7 @@
     clear,
     locale,
     conjunction,
+    readBack,
   } = getContext("carbon:DatePicker");
 
   add({ id, labelText });
@@ -266,6 +268,47 @@
   // own text, scrolled to the caret, so the part being edited is visible.
   let focused = false;
   $: ({ errorId, warnId, helperId } = buildFieldIds(id));
+
+  // The text the user last typed here, and its date in words once the
+  // input commits it (blur or Enter) as the same day. A calendar pick, a
+  // clear or a new `value` of another day hides the words; typing again
+  // hides them until the next commit, so they are never read mid-edit.
+  let typedText = "";
+  let editing = false;
+  let readBackText = "";
+  $: readBackId = `readback-${id}`;
+  $: showReadBack =
+    !$isFluid && !showInvalid && !showWarn && readBackText !== "";
+  $: readBackDir = showReadBack ? readBackDirection($locale) : undefined;
+  $: (currentValue, $readBack, refreshReadBack());
+
+  /** @param {Event} event */
+  function handleTyping(event) {
+    if (isCalendarEvent(event)) return;
+    typedText = /** @type {HTMLInputElement} */ (event.target).value;
+    editing = true;
+    readBackText = "";
+  }
+
+  function handleCommit() {
+    editing = false;
+    refreshReadBack();
+  }
+
+  // Reads the input once the update settles: a calendar commit rewrites
+  // its text in `dateFormat`, and a range writes its inputs after `$:`.
+  function refreshReadBack() {
+    if (!$readBack) {
+      readBackText = "";
+      return;
+    }
+    if (editing || typedText === "") return;
+    tick().then(() => {
+      if (editing || !ref) return;
+      readBackText = $readBack ? $readBack(typedText, ref.value) : "";
+    });
+  }
+
   // Fluid fields render no helper text, as with the other fluid fields.
   $: describedBy = resolveStatusDescribedBy({
     showInvalid,
@@ -370,6 +413,7 @@
       {...controlProps}
       aria-describedby={joinDescribedBy(
         describedBy,
+        showReadBack && readBackId,
         $$restProps["aria-describedby"],
       )}
       value={currentValue}
@@ -391,6 +435,7 @@
         overlayValue = inputValue;
         updateValue({ type: "input", value: inputValue });
       }}
+      on:input={handleTyping}
       on:change={(event) => {
         updateValue({
           type: "change",
@@ -398,6 +443,7 @@
           fromCalendar: isCalendarEvent(event),
         });
       }}
+      on:change={handleCommit}
       on:keydown
       on:keydown={(event) => {
         if (!readonly && event.key === "ArrowDown" && focusCalendar()) {
@@ -490,6 +536,16 @@
       id={helperId}
     >
       {helperText}
+    </div>
+  {/if}
+  {#if showReadBack}
+    <!-- Its own line after the consumer's helper text, which stays. -->
+    <div
+      class:bx--form__helper-text={true}
+      class:bx--form__helper-text--disabled={effectiveDisabled}
+      id={readBackId}
+    >
+      <bdi dir={readBackDir}>{readBackText}</bdi>
     </div>
   {/if}
 </div>
