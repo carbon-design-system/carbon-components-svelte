@@ -5,10 +5,10 @@
  * Each framed example renders in an iframe, which parses its own copy of
  * the theme sheet: the full one is 1 MB, of which an example uses a few
  * percent, and DataTable's page holds about 50 iframes. carbon-preprocess-
- * svelte's `optimizeCarbonCss` keeps the rules of the components a page's
- * examples import, statically or lazily, and of the `bx--` classes their
- * code names, with every prop's variants: no `content` is passed, so it
- * never prunes by the props a call site passes.
+ * svelte's `createCarbonCssPruner` keeps the rules of the components a
+ * page's examples import, statically or lazily, and of the `bx--` classes
+ * their code names, with every prop's variants: no `content` is passed,
+ * so it never prunes by the props a call site passes.
  *
  * The examples of one page share a sheet, so their iframes download it
  * once. Sheets are cached on disk by what they're made of.
@@ -17,6 +17,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import type { BuildOutput } from "bun";
+import { createCarbonCssPruner } from "carbon-preprocess-svelte";
 
 type Metafile = {
   outputs: Record<
@@ -148,7 +149,22 @@ export async function writeFramedSheets(options: {
 
   const misses = jobs.filter((job) => !fs.existsSync(job.cached));
   if (misses.length > 0) {
-    await trimInWorkers(carbonCss, cpsRoot, misses);
+    // One pruner for every page: after the first, a page whose components
+    // an earlier one analyzed reads no file.
+    const pruner = await createCarbonCssPruner(carbonCss, {
+      cwd: cpsRoot,
+      preserveAllIBMFonts: true,
+    });
+    for (const job of misses) {
+      // eslint-disable-next-line no-await-in-loop -- one page at a time shares the pruner's reads.
+      const { css } = await pruner.prune({
+        components: job.components,
+        safelist: job.safelist,
+      });
+      fs.mkdirSync(path.dirname(job.cached), { recursive: true });
+      fs.writeFileSync(`${job.cached}.tmp`, css);
+      fs.renameSync(`${job.cached}.tmp`, job.cached);
+    }
   }
   const sheets = new Map<string, { css: string; key: string }>();
   for (const { page, key, cached } of jobs) {
@@ -183,55 +199,4 @@ function linkInstalledCarbon(cacheDir: string, repo: string): string {
     fs.symlinkSync(repo, link, "dir");
   }
   return root;
-}
-
-/**
- * Trims a sheet per job, a few at a time: each parses the 1 MB sheet, so
- * a cold build of 124 pages takes minutes on one thread.
- */
-async function trimInWorkers(
-  carbonCss: string,
-  cwd: string,
-  jobs: {
-    components: string[];
-    safelist: string[];
-    cached: string;
-  }[],
-) {
-  const size =
-    Number(process.env.FRAMED_WORKERS) ||
-    Math.min(
-      4,
-      jobs.length,
-      Math.max(1, Math.floor(navigator.hardwareConcurrency / 2)),
-    );
-  const workers = Array.from(
-    { length: size },
-    () => new Worker(new URL("./framed-css-worker.ts", import.meta.url)),
-  );
-  let next = 0;
-  await Promise.all(
-    workers.map(async (worker) => {
-      worker.postMessage({ css: carbonCss });
-      while (next < jobs.length) {
-        const id = next++;
-        const job = jobs[id];
-        // eslint-disable-next-line no-await-in-loop -- one job per worker at a time.
-        const css = await new Promise<string>((resolve, reject) => {
-          worker.onmessage = ({ data }) => resolve(data.css);
-          worker.onerror = (event) => reject(event.error ?? event);
-          worker.postMessage({
-            id,
-            components: job.components,
-            safelist: job.safelist,
-            cwd,
-          });
-        });
-        fs.mkdirSync(path.dirname(job.cached), { recursive: true });
-        fs.writeFileSync(`${job.cached}.tmp`, css);
-        fs.renameSync(`${job.cached}.tmp`, job.cached);
-      }
-      worker.terminate();
-    }),
-  );
 }
