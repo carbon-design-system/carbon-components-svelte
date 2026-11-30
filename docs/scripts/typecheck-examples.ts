@@ -40,7 +40,8 @@ const result = await typecheck({
   cwd: path.dirname(DOCS),
   workspace: "docs",
   tsconfig: "tsconfig.examples.json",
-  config: "scripts/svelte.config.ts",
+  // svelte-bun's plugin, whose options are the site's Svelte config.
+  config: "scripts/svelte.ts",
   pages: true,
   checker: "bun",
 });
