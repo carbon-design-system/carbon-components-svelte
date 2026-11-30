@@ -130,3 +130,15 @@ export const HOVER_CARD_FOCUS_DELAY_MS: 150;
  * a run of quick checks or a select all says the final count once.
  */
 export const SELECTION_ANNOUNCE_DELAY_MS: 500;
+
+/**
+ * Shortest time between two refreshes of the live `RelativeTime` texts on a
+ * page. Texts that change within it of each other update together.
+ */
+export const RELATIVE_TIME_REFRESH_GAP_MS: 100;
+
+/**
+ * Longest wait before the live `RelativeTime` texts check the clock again,
+ * even when none can change sooner (one hour).
+ */
+export const RELATIVE_TIME_MAX_WAIT_MS: 3600000;

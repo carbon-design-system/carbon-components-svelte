@@ -24,5 +24,11 @@ export function formatRelativeTime(
   },
 ): string;
 
-/** Adaptive refresh interval: only fire when the displayed unit can change. */
-export function getRelativeTimeRefreshMs(diffMs: number): number;
+/**
+ * Milliseconds, at least 1, until the text `formatRelativeTime` returns for
+ * a difference of `diffMs` (`target - now`) can next change as time passes.
+ */
+export function getRelativeTimeNextChange(
+  diffMs: number,
+  options?: { round?: RelativeTimeRound; minUnit?: "second" | "minute" },
+): number;

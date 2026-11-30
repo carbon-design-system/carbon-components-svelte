@@ -132,3 +132,20 @@ export const HOVER_CARD_FOCUS_DELAY_MS = 150;
  * a run of quick checks or a select all says the final count once.
  */
 export const SELECTION_ANNOUNCE_DELAY_MS = 500;
+
+/**
+ * Shortest time between two refreshes of the live `RelativeTime` texts on a
+ * page. Texts that change within it of each other update together, so a
+ * thousand of them counting seconds at different offsets refresh ten times
+ * a second, not a thousand.
+ */
+export const RELATIVE_TIME_REFRESH_GAP_MS = 100;
+
+/**
+ * Longest wait before the live `RelativeTime` texts check the clock again,
+ * even when none can change sooner. Timers run on a clock that can stop
+ * while the computer sleeps, so the texts are never more than this late
+ * after it wakes. It also keeps the wait below `setTimeout`'s 2^31 - 1 ms
+ * limit, past which a timer fires at once.
+ */
+export const RELATIVE_TIME_MAX_WAIT_MS = 60 * 60 * 1000;

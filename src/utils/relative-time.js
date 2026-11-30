@@ -51,23 +51,42 @@ const UNITS = [
 const ROUND = { nearest: Math.round, floor: Math.floor, ceil: Math.ceil };
 
 /**
- * Select the `Intl.RelativeTimeFormat` unit and value for a time difference.
- * The distance is rounded in each unit before the unit is picked, so 59.6
- * seconds rounds to 60 seconds and reads "in 1 minute", not "in 60 seconds".
+ * How far below `count` units a distance still rounds to `count`: `"floor"`
+ * reaches 3 at exactly 3 units, `"nearest"` at 2.5, and `"ceil"` just past 2.
  *
- * @param {number} diffMs - `target - now`; negative for the past.
- * @param {RelativeTimeRound} [round]
- * @returns {{ value: number; unit: RelativeTimeUnit }}
+ * @type {Record<RelativeTimeRound, number>}
  */
-function getRelativeTimeParts(diffMs, round = "nearest") {
+const ROUND_OFFSET = { nearest: 0.5, floor: 0, ceil: 1 };
+
+/**
+ * Pick the unit for a distance. The distance is rounded in each unit before
+ * the unit is picked, so 59.6 seconds rounds to 60 seconds and reads "in 1
+ * minute", not "in 60 seconds".
+ *
+ * @param {number} abs - The distance from now.
+ * @param {RelativeTimeRound} round
+ * @returns {{ index: number; count: number }} `index` into `UNITS`.
+ */
+function pickUnit(abs, round) {
   const roundCount = ROUND[round] ?? Math.round;
-  const abs = Math.abs(diffMs);
   let index = 0;
   let count = roundCount(abs / UNITS[0].ms);
   while (count > UNITS[index].max) {
     index++;
     count = roundCount(abs / UNITS[index].ms);
   }
+  return { index, count };
+}
+
+/**
+ * Select the `Intl.RelativeTimeFormat` unit and value for a time difference.
+ *
+ * @param {number} diffMs - `target - now`; negative for the past.
+ * @param {RelativeTimeRound} [round]
+ * @returns {{ value: number; unit: RelativeTimeUnit }}
+ */
+function getRelativeTimeParts(diffMs, round = "nearest") {
+  const { index, count } = pickUnit(Math.abs(diffMs), round);
   // `-0` for a past instant under half a second, so it reads "0 seconds ago".
   return { value: diffMs < 0 ? -count : count, unit: UNITS[index].unit };
 }
@@ -108,15 +127,57 @@ export function formatRelativeTime(target, options = {}) {
 }
 
 /**
- * Adaptive refresh interval: only fire when the displayed unit can change.
+ * Whole milliseconds to wait for a distance `dt` away to be reached: on it
+ * when the text changes at the boundary itself, 1 ms past it otherwise.
  *
- * @param {number} diffMs
+ * @param {number} dt
+ * @param {boolean} inclusive
+ */
+function waitFor(dt, inclusive) {
+  return inclusive ? Math.ceil(dt) : Math.floor(dt) + 1;
+}
+
+/**
+ * Milliseconds, at least 1, until the text `formatRelativeTime` returns for
+ * a difference of `diffMs` first changes as time passes. It holds until
+ * then. In a few cases it reads the same after, as "now" does on both sides
+ * of the present.
+ *
+ * @param {number} diffMs - `target - now`; negative for the past.
+ * @param {{ round?: RelativeTimeRound, minUnit?: "second" | "minute" }} [options]
  * @returns {number}
  */
-export function getRelativeTimeRefreshMs(diffMs) {
+export function getRelativeTimeNextChange(diffMs, options = {}) {
+  const { round = "nearest", minUnit = "second" } = options;
   const abs = Math.abs(diffMs);
 
-  if (abs < MINUTE) return 1000;
-  if (abs < HOUR) return 60_000;
-  return 3_600_000;
+  // "now" holds until the instant is a minute behind.
+  if (minUnit === "minute" && abs < MINUTE) {
+    return Math.max(1, waitFor(diffMs + MINUTE, true));
+  }
+
+  const offset = ROUND_OFFSET[round] ?? ROUND_OFFSET.nearest;
+  // `"ceil"` reaches a count just past a whole unit, the others on a point.
+  const ceil = round === "ceil";
+  const { index, count } = pickUnit(abs, round);
+  const { ms } = UNITS[index];
+
+  // Behind: the distance grows until it rounds to one more.
+  if (diffMs < 0) {
+    return Math.max(1, waitFor((count + 1 - offset) * ms - abs, !ceil));
+  }
+
+  // Ahead: the distance shrinks until it rounds to one fewer, the unit below
+  // takes over, or the instant passes. Each is a distance under `abs`.
+  let wait = waitFor(abs, false);
+  if (count - offset >= 0) {
+    wait = Math.min(wait, waitFor(abs - (count - offset) * ms, ceil));
+  }
+  if (index > 0) {
+    const smaller = UNITS[index - 1];
+    const start = (smaller.max + 1 - offset) * smaller.ms;
+    wait = Math.min(wait, waitFor(abs - start, ceil));
+  }
+  if (minUnit === "minute") wait = Math.min(wait, waitFor(abs - MINUTE, false));
+  return Math.max(1, wait);
 }
