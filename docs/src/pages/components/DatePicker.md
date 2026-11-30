@@ -381,6 +381,29 @@ Add helper text to provide additional context or formatting instructions.
   <DatePickerInput labelText="Contract start date" helperText="Example: 01/12/2026" placeholder="mm/dd/yyyy" />
 </DatePicker>
 
+### Ambiguous dates
+
+A typed date whose day and month could be read either way, such as 04/11/2026, shows in words below the field once the user presses <DocKbd label="Enter" /> or leaves it: "November 4, 2026" with `dateFormat="d/m/Y"`. The words follow `locale`, sit after any helper text, and join the field's description for screen readers. Typing again hides them until the next commit. Type 04/11/2026 below and press <DocKbd label="Tab" />.
+
+<DatePicker datePickerType="single" dateFormat="d/m/Y">
+  <DatePickerInput labelText="Arrival date" helperText="Day, month, year" placeholder="dd/mm/yyyy" />
+</DatePicker>
+
+| The words stay off when | Why |
+| :--- | :--- |
+| The format spells the month (`"d M Y"`) or starts with the year (`"Y-m-d"`) | The format settles which number is the day |
+| The day is over 12, or equals the month | Swapping them gives no other date |
+| The swapped date is outside `minDate` and `maxDate`, or disabled | The calendar could not pick it |
+| The type is "multiple", "week", "month", "quarter" or "year", or `displayFormat` is set | The field holds several dates, a week, a month, or text in another format |
+| The picker is fluid | Fluid fields have no helper text |
+| Invalid or warning text shows | That text takes the helper's place |
+
+Set `readBackAmbiguous` to `false` to turn the words off. Set `readBackText` to write them yourself; it receives the date and `locale`.
+
+<DatePicker datePickerType="single" dateFormat="d/m/Y" readBackAmbiguous={false}>
+  <DatePickerInput labelText="Departure date" placeholder="dd/mm/yyyy" />
+</DatePicker>
+
 ## Select on focus
 
 Set `selectTextOnFocus` on `DatePickerInput` to select the full value when the field receives focus.
