@@ -31,3 +31,6 @@ tests/zzprobe/
 **/zz*.test.ts
 **/Zz*.test.svelte
 zz.*.config.ts
+
+# bivium's cache and timings, outside node_modules
+.bivium/

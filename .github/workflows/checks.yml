@@ -92,7 +92,9 @@ jobs:
       # The fixture pages the sweep tests run, space-separated; empty for
       # every page. Only a PR that reaches some pages and not others has it.
       e2e-cases: ${{ steps.select.outputs.e2e-cases }}
-      e2e-shards: ${{ steps.shards.outputs.e2e }}
+      # One entry per e2e shard, `{"shard":n,"files":"a b"}`, balanced by
+      # recorded durations; empty when bivium didn't plan.
+      e2e-matrix: ${{ steps.select.outputs.e2e-matrix }}
       unit-shards: ${{ steps.shards.outputs.unit }}
       # How many unit shards: the compat job's matrix also has a harness
       # axis, so its `strategy.job-total` counts every harness's shards.
@@ -234,6 +236,15 @@ jobs:
           path: node_modules/.cache/crassus
           key: crassus-select-${{ hashFiles('css/**', 'crassus.config.ts', 'bun.lock') }}
           restore-keys: crassus-select-
+      # Each e2e file's duration from the last master runs, which bivium
+      # splits the e2e shards by. The `e2e-timings` job saves it.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.checkout.outputs.base != ''
+        with:
+          path: .bivium/timings
+          key: bivium-timings-${{ github.run_id }}
+          restore-keys: bivium-timings-
+
       # The bivium bun.lock pins, fetched straight from the registry and
       # checked against the lock's hash: npx took 1.4 s to install it, and
       # bunx needs Bun. Node loads the TypeScript config, so only the css/
@@ -257,34 +268,20 @@ jobs:
           echo "bivium $version on $runtime $("$runtime" --version)"
           "$runtime" "$RUNNER_TEMP/package/cli.js" plan "$BASE" --github
 
-      # One e2e shard for a small selection. A second one costs a runner and
-      # its own install, browser and CSS setup to save ~0.3 s of tests per
-      # file, so it only pays for itself past ~20 files. A full run, where
-      # the sweeps open every page, takes three: on two, each shard ran
-      # 140-205 s, the longest job in the workflow. The unit suite runs on
-      # one shard up to 150 files: on bun test a full run's two shards take
-      # 77-80 s each, so even 150 files on one shard finish before the e2e
-      # jobs do, and a second runner's setup would buy nothing.
+      # bivium splits the e2e selection into shards (`shards` in
+      # bivium.config.ts). The unit suite runs on one shard up to 150 files:
+      # on bun test a full run's two shards take 77-80 s each, so even 150
+      # files on one shard finish before the e2e jobs do, and a second
+      # runner's setup would buy nothing.
       - name: Pick shards
         id: shards
         env:
-          TESTS: ${{ steps.select.outputs.e2e-tests }}
           UNIT: ${{ steps.select.outputs.unit-tests }}
         run: |
-          case "$TESTS" in
-            "" | all) e2e="[1,2,3]" ;;
-            *)
-              n=$(wc -w <<< "$TESTS")
-              if [ "$n" -le 20 ]; then e2e="[1]"
-              elif [ "$n" -le 150 ]; then e2e="[1,2]"
-              else e2e="[1,2,3]"; fi
-              ;;
-          esac
           case "$UNIT" in
             "" | all) unit="[1,2]" ;;
             *) [ "$(wc -w <<< "$UNIT")" -le 150 ] && unit="[1]" || unit="[1,2]" ;;
           esac
-          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
           echo "unit=$unit" >> "$GITHUB_OUTPUT"
           echo "unit-count=$(jq length <<< "$unit")" >> "$GITHUB_OUTPUT"
 
@@ -522,8 +519,11 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # bivium's shards, each naming its files. Without a plan (a manual
+      # run, or no green push to plan against), three that Playwright
+      # splits among themselves.
       matrix:
-        shard: ${{ fromJSON(needs.changes.outputs.e2e-shards) }}
+        include: ${{ fromJSON(needs.changes.outputs.e2e-matrix || '[{"shard":1,"files":""},{"shard":2,"files":""},{"shard":3,"files":""}]') }}
     # The bare runner with Chromium's headless shell, not the Playwright
     # image: starting that container took 26-34 s, more than the ~20% the
     # runner adds to the tests (#5064).
@@ -565,20 +565,71 @@ jobs:
 
       # The sweeps read the pages to open from the file `BIVIUM_CASES`
       # names, and open every page without one.
+      # The JSON report is what the `e2e-timings` job records durations
+      # from (playwright.config.ts adds the reporter when the path is set).
       - name: E2E tests
         env:
-          TESTS: ${{ needs.changes.outputs.e2e-tests }}
+          FILES: ${{ matrix.files }}
           CASES: ${{ needs.changes.outputs.e2e-cases }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/report.json
         run: |
           if [ -n "$CASES" ]; then
             printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
             export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
           fi
-          case "$TESTS" in
-            "" | all) bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests ;;
-            *) read -ra files <<< "$TESTS" && bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests "${files[@]}" ;;
-          esac
+          if [ -n "$FILES" ]; then
+            read -ra files <<< "$FILES" && bunx playwright test --project=chromium "${files[@]}"
+          else
+            bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests
+          fi
+
+      # Uploaded when a test fails too: its durations still count.
+      - if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-${{ matrix.shard }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Merges the e2e shards' durations into bivium's timings, which the next
+  # plan splits the e2e shards by. Master only, so a branch's runs can't
+  # skew the split another branch gets. `record` moves each entry halfway
+  # to what this run measured, so one slow run doesn't reshuffle them.
+  e2e-timings:
+    needs: [test-e2e]
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.test-e2e.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # `record` reads the config and the suite's tests, to drop a deleted
+      # test's entry.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun ci --ignore-scripts
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .bivium/timings
+          key: bivium-timings-${{ github.run_id }}
+          restore-keys: bivium-timings-
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: e2e-report-*
+          path: ${{ runner.temp }}/reports
+      - name: Record the durations
+        id: record
+        run: |
+          shopt -s nullglob
+          reports=("$RUNNER_TEMP"/reports/*/report.json)
+          [ ${#reports[@]} -gt 0 ] || { echo "No shard wrote a report."; exit 0; }
+          bunx --bun bivium record e2e "${reports[@]}"
+          echo "recorded=true" >> "$GITHUB_OUTPUT"
+      - if: steps.record.outputs.recorded == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .bivium/timings
+          key: bivium-timings-${{ github.run_id }}
 
   # The WebKit files the changes job picked, on one runner, and only their
   # tests tagged `@webkit`: the ones where Safari has differed (focus
