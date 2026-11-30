@@ -1,5 +1,6 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { layoutSettled } from "./helpers/timers";
 
 /** The row at the top of the viewport: its index and its offset from the top. */
 function readAnchorRow(list: Locator) {
@@ -31,7 +32,7 @@ test.describe("VirtualList measured", () => {
     await list.evaluate((el) => {
       el.scrollTop = 20000;
     });
-    await page.waitForTimeout(300);
+    await layoutSettled(list);
 
     const step = 25;
     for (let i = 0; i < 40; i++) {
@@ -40,7 +41,9 @@ test.describe("VirtualList measured", () => {
       await list.evaluate((el, step) => {
         el.scrollTop -= step;
       }, step);
-      await page.waitForTimeout(120);
+      // Measuring the rows the step brings in moves nothing the reader sees,
+      // however long it takes.
+      await layoutSettled(list);
       const top = await readRowTop(list, anchor.index);
       // The reader moved up by `step`; the row they were looking at moves
       // down by the same, whatever the rows above it measure.
