@@ -136,7 +136,7 @@
     "sveld": "^0.40.3",
     "svelte": "^5.57.3",
     "svelte-ast": "^0.17.0",
-    "svelte-bun": "^0.9.0",
+    "svelte-bun": "^0.10.0",
     "svelte-lint": "^0.4.0",
     "svelte-typecheck": "^0.8.0"
   },
