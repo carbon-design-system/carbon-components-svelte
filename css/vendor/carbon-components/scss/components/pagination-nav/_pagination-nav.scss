@@ -132,7 +132,14 @@
 
     &:disabled {
       background: none;
-      color: rgba($text-color, 0.5);
+      // ccs: `rgba()` can't take a custom property, which left the color
+      // invalid and the page number undimmed. Relative color syntax can; a
+      // browser without it keeps the plain color.
+      color: $text-color;
+
+      @supports (color: rgb(from red r g b / 0.5)) {
+        color: rgb(from #{$text-color} r g b / 0.5);
+      }
       outline: none;
       pointer-events: none;
     }
