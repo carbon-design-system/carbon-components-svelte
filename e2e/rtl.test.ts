@@ -1342,12 +1342,17 @@ function fieldOffsets(page: Page) {
             if (style.content === "none" || style.position !== "absolute")
               return;
             const rect = node.getBoundingClientRect();
-            const left = rect.left + Number.parseFloat(style.left);
-            record(
-              `${name} ${selector}${pseudo}[${i}]`,
-              left,
-              left + Number.parseFloat(style.width),
-            );
+            const width = Number.parseFloat(style.width);
+            // A pseudo placed with `inset-inline-start` reads `left: auto`
+            // in RTL; place it from `right` there. NaN would pass every
+            // comparison below, so a box that can't be placed throws.
+            const left =
+              style.left === "auto"
+                ? rect.right - Number.parseFloat(style.right) - width
+                : rect.left + Number.parseFloat(style.left);
+            if (!Number.isFinite(left) || !Number.isFinite(width))
+              throw new Error(`no box for ${name} ${selector}${pseudo}`);
+            record(`${name} ${selector}${pseudo}[${i}]`, left, left + width);
           });
         }
       }
