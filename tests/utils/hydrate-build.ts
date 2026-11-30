@@ -114,9 +114,6 @@ export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
       format: "esm",
       splitting: true,
       minify: false,
-      conditions:
-        side === "server" ? ["development"] : ["browser", "development"],
-      define: { "process.env.NODE_ENV": JSON.stringify("development") },
       naming: {
         entry: "[name].[ext]",
         chunk: "chunks/[name]-[hash].[ext]",
