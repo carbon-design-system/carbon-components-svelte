@@ -137,50 +137,7 @@ Follow [Carbon's writing style](https://carbondesignsystem.com/guidelines/conten
 
 Inline code in `.md` prose is styled as Carbon code tokens. Keep backticks sparse so section intros stay readable.
 
-**Split of responsibilities:**
-
-- JSDoc + auto-generated API tables = exhaustive identifier reference
-- `.md` prose = readable explanation; examples = copy-paste usage
-
-**Backtick when essential** (one primary target per paragraph):
-
-- The prop/API being configured in that section
-- Literal values the reader copies (`true`, `"compact"`)
-- Methods/utilities (`TreeView.expandAll()`)
-- Svelte/HTML tokens (`let:node`, `bind:checked`, `role="treeitem"`)
-
-**Use plain language instead:**
-
-- Data shape in words ("unique id and display text") rather than listing `id`, `text`, `disabled` in one sentence
-- Drop filler: "the prop", "the method" (prefer "Set `activeId`" not "Set the `activeId` prop")
-- Cross-link sibling sections by name instead of inline prop lists
-
-**Do not edit in prose-only passes:**
-
-- Live Svelte examples, `<FileSource />`, fenced code blocks, reference tables (events/gestures/slot vars)
-
-## Markdown page gotchas
-
-Docs pages are `.md` files, but not plain Markdown: the prose is compiled as Svelte, next to `<script>` blocks and components. `bun fmt` skips them; don't let an editor's Markdown formatter rewrite them either. **Bare `{ ... }` in prose is parsed as JavaScript**, not displayed text.
-
-| Bad (runtime error) | Good |
-| --- | --- |
-| `` `event.detail` as { key, direction } `` | `` `event.detail` shaped like `{ key, direction }` `` |
-| `receives (a, b, { key, ascending })` | `` receives `(a, b, { key, ascending })` `` |
-
-Always wrap object literals and expressions in backticks, or rephrase without braces. See [`DataTable.md`](../docs/src/pages/components/DataTable.md) sort section for a real incident.
-
-**Don't start a wrapped prose line with a component tag.** The page compiler ends the paragraph at a line that opens with a tag such as `<DocKbd>`, and the rest loses Markdown parsing, so its backticks render literally. Keep the preceding word on the tag's line:
-
-```md
-<!-- Bad -->
-Tab to the chevron, then press
-<DocKbd label="Enter" /> to toggle `expanded`.
-
-<!-- Good -->
-Tab to the chevron, then
-press <DocKbd label="Enter" /> to toggle `expanded`.
-```
+JSDoc and the generated API tables are the exhaustive identifier reference; `.md` prose explains, and examples show copy-paste usage. Backtick one primary target per paragraph: the prop or API the section configures, literal values the reader copies (`true`, `"compact"`), methods (`TreeView.expandAll()`), and Svelte or HTML tokens (`let:node`, `role="treeitem"`). Leave live examples, `<FileSource />`, fenced code and reference tables alone in a prose-only pass.
 
 | Avoid | Prefer |
 | --- | --- |
@@ -190,6 +147,7 @@ press <DocKbd label="Enter" /> to toggle `expanded`.
 | Filler tails that restate the obvious: "This provides more visual emphasis.", "This prevents user interaction." | Cut unless it adds when-to-use guidance |
 | Passive or future tense in intros | Present tense, active voice |
 | Varied `hideLabel` / `hideLegend` wording | Standard boilerplate (below) |
+| Filler: "the prop", "the method" | "Set `activeId`", not "Set the `activeId` prop" |
 | Listing every prop in backticks in one intro sentence | Plain-language data shape; one configuring prop backtick per paragraph |
 | `` `selectedIds` tracks a single id` `` (implementation narration) | "Only one node is selected at a time" |
 | Prop laundry lists in intros | Links to sibling sections ([TreeView Basic](../docs/src/pages/components/TreeView.md) pattern) |
@@ -212,43 +170,33 @@ Create a basic tree view using the `nodes` prop. Each node needs a unique id and
 
 ```
 # Before
-Set the initial active node using the `activeId` prop.
-
-# After
-Set the initial active node using `activeId`.
-```
-
-```
-# Before
-Set openOnClear to true to allow users to immediately see all available items.
-
-# After
-Set `openOnClear` to `true` to reopen the dropdown menu after clearing the selection.
-This lets users immediately browse all available items without clicking the input again.
-```
-
-```
-# Before
-For async (e.g., server-side) filtering, bind to value…
-
-# After
-For async (for example, server-side) filtering, bind to `value`…
-```
-
-```
-# Before
 Virtualization allows you to render large lists efficiently for performance reasons.
 
 # After
 Virtualization renders only the items currently visible in the viewport, improving performance for large lists.
 ```
 
-```
-# Before
-The menu closes from the trigger, the `Escape` key, or an outside click.
+## Markdown page gotchas
 
-# After
-The menu closes from the trigger, <DocKbd label="Escape" />, or an outside click.
+Docs pages are `.md` files, but not plain Markdown: the prose is compiled as Svelte, next to `<script>` blocks and components. `bun fmt` skips them; don't let an editor's Markdown formatter rewrite them either. **Bare `{ ... }` in prose is parsed as JavaScript**, not displayed text.
+
+| Bad (runtime error) | Good |
+| --- | --- |
+| `` `event.detail` as { key, direction } `` | `` `event.detail` shaped like `{ key, direction }` `` |
+| `receives (a, b, { key, ascending })` | `` receives `(a, b, { key, ascending })` `` |
+
+Always wrap object literals and expressions in backticks, or rephrase without braces. See [`DataTable.md`](../docs/src/pages/components/DataTable.md) sort section for a real incident.
+
+**Don't start a wrapped prose line with a component tag.** The page compiler ends the paragraph at a line that opens with a tag such as `<DocKbd>`, and the rest loses Markdown parsing, so its backticks render literally. Keep the preceding word on the tag's line:
+
+```md
+<!-- Bad -->
+Tab to the chevron, then press
+<DocKbd label="Enter" /> to toggle `expanded`.
+
+<!-- Good -->
+Tab to the chevron, then
+press <DocKbd label="Enter" /> to toggle `expanded`.
 ```
 
 ## Docs site performance

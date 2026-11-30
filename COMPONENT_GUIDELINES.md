@@ -43,19 +43,12 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 
 ### Tokens
 
-[Custom styles](contributing/styles.md) has the full list. Summary:
+[Custom styles](contributing/styles.md#conventions) has the token rules for every partial. Components that compose several elements also follow these:
 
-- Use the `bx--` BEM classes in markup.
-- Use theme tokens for color (`$layer`, `$text-primary`). The `$ui-01`-style names fail `tests/css/v11-tokens.test.ts`.
-- Use contextual color tokens (`$layer`, `$field`, `$border-subtle`) so a surface changes with its `Layer`.
 - `*-selected`, `*-hover` and `*-active` tokens mark states. Do not use them as surface colors.
 - Show a status (error, warning, success, info) with one color everywhere it appears in a component. Pair the color with a cue that does not depend on color: text or a shape. Do not add a second badge or icon for the same status.
 - Categorical colors, such as event or tag categories, use a fill and one accent (a bar or a dot) in the same hue. Add a border only under `forced-colors: active`, where fills disappear.
 - Search matches use `$highlight`. The current match adds a 2 px `$focus` outline. Do not reuse a style the content can produce itself, such as inverse text.
-- Sizes: `to-rem(Npx)` or `$carbon--spacing-01` to `-13`. Borders and outlines of 1 or 2 px stay in `px`.
-- Type: `type-style("…")`. Motion: `$duration--*` with `motion(…)`.
-- List each transitioned property. Do not transition the focus ring.
-- Stacking above the page: `z("floating")` and related keys.
 - Custom properties that this library adds use the `--ccs-*` prefix. Use a theme token if one exists. If none fits (there is no text-safe yellow or orange), use Carbon palette values, one set for light themes and one for dark.
 
 ### Spacing
@@ -93,7 +86,7 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 
 - Use the productive type styles in components: `body-compact-01` for UI text, `label-01` for labels and helper text, `heading-compact-01` and `-02` in panels, `code-01` and `-02` for code. Use expressive styles only on marketing-style surfaces.
 - Text is at least 12 px (`label-01`), including tags, counts, timestamps and stand-in content such as Flag's code box. Where 12 px text can't fit, show no text and keep it in the accessible name and a `title`. The code box set 7 to 11 px text at 16 to 24 px wide until [#5380](https://github.com/carbon-design-system/carbon-components-svelte/pull/5380).
-- Numbers that change or stack in a column use `font-variant-numeric: tabular-nums`. Right-align numeric columns. Wrap a formatted number in `<bdi>` with the direction of the locale that formatted it.
+- Wrap a formatted number in `<bdi>` with the direction of the locale that formatted it.
 - Use the monospace family for values people copy or compare: ids, hashes, keys, paths, versions, log lines.
 - Each text slot either wraps or truncates, and the component documents which. Labels, menu items and error messages wrap. Single-line cells and tags may truncate. Error messages never truncate.
 - Use `text-wrap: balance` on headings and `text-wrap: pretty` on body text.
@@ -347,11 +340,9 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 ### Requests
 
 - Give each request an id or an `AbortSignal`. Ignore responses for requests that a newer request replaced. Pass an `AbortSignal` to consumer callbacks that fetch data.
-- Debounce requests driven by typing with `debounce.js`. The input stays responsive while a request runs.
 - On failure, show the error where the operation failed, with a retry action. Keep the data already loaded.
 - Optimistic updates apply at once and roll back on failure with a message. A cancelable event lets the consumer reject a change before it applies.
 - While a control is busy, use `aria-disabled` and ignore activation, so focus stays on it. `disabled` removes it from the focus order.
-- Announce the result once ("12 results"). Do not announce intermediate states.
 
 ## Timing
 
@@ -396,7 +387,7 @@ Put every default delay in [`src/constants/timing.js`](src/constants/timing.js),
 
 ### Input pacing
 
-- Debounce requests driven by typing (150 to 300 ms) with `debounce.js`. Respond to the first keystroke at once when the work is cheap.
+- Debounce requests driven by typing (150 to 300 ms) with `debounce.js`. Respond to the first keystroke at once when the work is cheap. The input stays responsive while a request runs.
 - Run scroll, resize and drag work at most once per frame (`raf-throttle.js`, `createFrameJob`).
 - A held stepper or arrow key repeats after an initial delay of about 400 ms, then at a faster rate.
 
@@ -490,7 +481,7 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | :--- | :--- |
 | Keyboard | Use every feature without a pointer, following [Keyboard and accessibility](#keyboard-and-accessibility). Focus stays in the component after a delete, a disable, or a virtualized unmount. |
 | ARIA pattern | The pull request names the APG pattern and each deviation. Example: color swatches use `listbox` because in a `radiogroup` arrow keys select each swatch they pass. |
-| Screen readers | Test with VoiceOver, and NVDA for new patterns. Add a case to `tests/aria-forwarding/cases/`, or an exemption with the reason. Add an axe test in `e2e/a11y-<component>.test.ts`. |
+| Screen readers | Test with VoiceOver, and NVDA for new patterns. Add an axe test in `e2e/a11y-<component>.test.ts`. |
 | Target size | At least 24 × 24 px (WCAG 2.5.8), or a documented exception. |
 | Touch | Works with touch input. Controls that appear on hover also appear on focus, and always appear under `(any-hover: none)`. |
 | Motion | Each animation has a reason from [Motion](#motion). Test with `prefers-reduced-motion: reduce` emulated in Chromium. |
@@ -507,7 +498,6 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | Hydration | A `*.hydrate.test.ts` with empty `diffIgnoringIds`, `identity.pct` of 100, empty `settledDiff` and no `brokenRefs`. See [Hydration tests](contributing/testing.md#hydration-tests). |
 | No shift on mount | Add a case to `e2e/ssr-layout.test.ts`. For components that measure and collapse content (overflow menus, fitted toolbars), record CLS with a `layout-shift` `PerformanceObserver`. Maximum 0.005. |
 | Skeleton size | Add a case to `e2e/skeleton-swap.test.ts`. The skeleton and the component have the same height. |
-| SSR smoke test | `tests/ssr-smoke.ssr.test.ts` passes. Add children that need a parent context to `NEEDS_PARENT`. |
 | Stable ids | Server and client generate the same ids. Add a compound component to `tests/IdScope/Families.test.svelte` and `FAMILIES` in `tests/IdScope/families.ts`, with an `id` on the root and none on its children; the sweep server-renders and hydrates each one. `tests/IdScope/IdScope.coverage.test.ts` fails when a parent sets a context its `useId` children read but starts no scope; exempt one only with a reason. See also `tests/SsrLayout/StableIds.ssr.test.ts`. |
 
 ### Dates and times
@@ -541,18 +531,12 @@ Report these values in the pull request. Give the data size for each value and t
 
 ### Techniques
 
-- **Virtualize** unbounded lists. Render rows beyond the viewport so the browser does not show blank space during fast scrolls. Increase overscan when a large batch of rows arrives. Compute visible rows from the viewport; overscan rows are outside it.
+The general techniques (virtualizing, iterating ids and rendered rows, shared observers and listeners, batched layout, deferred and plain per-item markup, cached `Intl` objects) are in [Code style](contributing/code-style.md#best-practices) and [Performance benchmarks](contributing/performance.md). For composite components, also:
+
+- **Increase overscan** when a large batch of rows arrives in a virtualized list.
 - **Keep the active item mounted.** It holds focus and the tab stop. With frozen rows or columns, compute the scroll position and call `focus({ preventScroll: true })`.
-- **Iterate the rendered rows.** Build per-cell maps and lookups from rendered rows only.
-- **Share resources.** One observer per type, one timer per interval, one window listener per event type, one live region.
-- **Batch layout.** Read sizes from `ResizeObserver` entries. Do not read `offsetWidth` in a loop. Group reads and writes with `createFrameJob`.
-- **Defer work.** Run O(n) work only while the component is open or hovered. Build hidden content when it first opens, then keep it.
 - **Lazy-load only what an interaction opens.** A child that renders only after the user opens it, such as TagSet's "View all" modal, can load with a dynamic `import()` in the browser. Markup that a prop shows must be in the server HTML, so split it into its own component instead. A failed load (offline, or after a deploy) leaves the part closed and tries again on the next open.
 - **Update incrementally.** After an edit to a large document, reprocess the changed part. Reprocess the whole document when input pauses. Record undo entries at the start of each typing burst.
-- **Use plain markup per item** when a child component would render once per item in an unbounded loop. See [Per-item children](contributing/performance.md#per-item-children).
-- **Use `Set` and `Map`** for membership. Iterate ids in `{#each}`. Compare values in `$:` guards; Svelte treats new objects as changed. Batch child registration. See [Batching child registration](contributing/performance.md#batching-child-registration).
-- **Cache `Intl` objects.** The first `Intl.Segmenter` on a page takes about 12 ms to create.
-- **Avoid live `Range` objects** and page-wide `MutationObserver`s. Register `StaticRange`s with the CSS Custom Highlight API.
 
 ## Pull requests
 
