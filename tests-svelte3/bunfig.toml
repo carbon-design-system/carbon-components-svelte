@@ -1,14 +1,17 @@
 # `bun run test` here runs the unit tests in ../tests on Svelte 3. Run it
-# from this directory, so svelte-bun compiles with its Svelte
-# (../tests/bun/compat.ts).
+# from this directory, so svelte-bun/register compiles with its Svelte.
 #
-# `bun run test` adds `--isolate` and `--timeout=15000`, which bunfig has
+# `bun run test` adds `--isolate=modules` and `--timeout=15000`, which bunfig has
 # no keys for: a cold CI runner can stall the first render of a large
 # component, such as MultiSelect, past the 5 s default.
 [test]
 root = "../tests"
 environment = "jsdom"
-preload = ["../tests/bun/compat.ts", "../tests/setup-tests.ts"]
+preload = [
+  "svelte-bun/register",
+  "../tests/bun/globals.ts",
+  "../tests/setup-tests.ts",
+]
 pathIgnorePatterns = [
   # `svelte/server` only exists in Svelte 5, and the hydration harness
   # builds with the root (Svelte 5) install.

@@ -64,7 +64,7 @@
     "test:changed": "bunx --bun bivium run --suite unit",
     "test:changed:e2e": "bunx --bun bivium run --suite e2e",
     "test:plan": "bunx --bun bivium plan --json",
-    "test:async": "SVELTE_ASYNC=1 bun test --isolate=modules --parallel --path-ignore-patterns='**/*.ssr.test.ts' --path-ignore-patterns='**/*.hydrate.test.ts' --path-ignore-patterns=tests/utils/ssr.test.ts",
+    "test:async": "SVELTE_BUN_COMPILER_OPTIONS='{\"experimental\":{\"async\":true}}' bun test --isolate=modules --parallel --path-ignore-patterns='**/*.ssr.test.ts' --path-ignore-patterns='**/*.hydrate.test.ts' --path-ignore-patterns=tests/utils/ssr.test.ts",
     "test:failed": "bun scripts/test-failed.ts",
     "test:perf": "NODE_ENV=production bun test --isolate",
     "bench": "ostia bench",
