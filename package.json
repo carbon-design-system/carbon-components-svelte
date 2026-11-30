@@ -125,7 +125,7 @@
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
     "acorn": "^8.19.0",
-    "bivium": "^0.10.0",
+    "bivium": "^0.12.0",
     "carbon-icons-svelte": "^13.18.2",
     "crassus": "^0.3.2",
     "flatpickr": "4.6.13",

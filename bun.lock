@@ -19,7 +19,7 @@
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.6.6",
         "acorn": "^8.19.0",
-        "bivium": "^0.10.0",
+        "bivium": "^0.12.0",
         "carbon-icons-svelte": "^13.18.2",
         "crassus": "^0.3.2",
         "flatpickr": "4.6.13",
@@ -162,7 +162,7 @@
 
     "bidi-js": ["bidi-js@1.1.0", "", { "dependencies": { "require-from-string": "^2.0.2" } }, "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg=="],
 
-    "bivium": ["bivium@0.10.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-doBLmz408q98b9fKZqdCd00Xn12OWJ0I4dLWXxUhBpO+rH8ZzPsve+U/JxASh4mzEg9Rzs5ZuSD8qTr4t0ynBA=="],
+    "bivium": ["bivium@0.12.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-f9zoq3eMuC9HfEQWeTjiZq+MnaG/ntIsUqHqP5JhEvx/X2bKAKI+Y1OX7oklMA7kgm8/WLrcYXRs2cr8BGgPnQ=="],
 
     "braces": ["braces@3.0.3", "", { "dependencies": { "fill-range": "^7.1.1" } }, "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA=="],
 
