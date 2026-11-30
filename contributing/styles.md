@@ -2,7 +2,7 @@
 
 This guide covers the SCSS that patches Carbon v10: how a partial is written and registered, its conventions, the CSS checks, and the browser baseline.
 
-The library vendors the Carbon v10 SCSS (inlined from `carbon-components@10.58.15` under [`css/vendor/carbon-components/`](../css/vendor/carbon-components/README.md); it is no longer an npm dependency, and `@import "carbon-components/..."` resolves there via the build's sass load path). When a style fix or feature from newer Carbon is missing from the v10 SCSS, or when the Svelte components need a tweak Carbon does not provide, put the patch in a hand-authored SCSS partial under `css/`. These compile into the shipped theme stylesheets. Use them instead of per-component `<style>` blocks for anything that should be themeable.
+The library vendors the Carbon v10 SCSS (inlined from `carbon-components@10.58.15` under [`css/vendor/carbon-components/`](../css/vendor/carbon-components/README.md); `@import "carbon-components/..."` resolves there via the build's sass load path). When a style fix or feature from newer Carbon is missing from the v10 SCSS, or when the Svelte components need a tweak Carbon does not provide, put the patch in a hand-authored SCSS partial under `css/`. These compile into the shipped theme stylesheets. Use them instead of per-component `<style>` blocks for anything that should be themeable.
 
 ## Anatomy of a partial
 
@@ -143,7 +143,7 @@ For an intended visual change, `crassus approve <id> --report <dir>` records its
 
 ## Size growth
 
-One PR may grow `all.css` or `white.css` by up to 25 kB minified and 3 kB gzipped, measured against its merge base. The biggest feature PR so far, the CSS Grid module, adds 18.7 kB and 2.1 kB. Undoing one pruning commit (the legacy Carbon selectors) adds 34.1 kB and 3.3 kB, and a re-synced vendored file far more. There is no fixed ceiling, so the limit does not fill up as features land.
+One PR may grow `all.css` or `white.css` by up to 25 kB minified and 3 kB gzipped, measured against its merge base. There is no fixed ceiling, so the limit does not fill up as features land.
 
 When a failure is a bulk regression, fix it. When the growth is intended, add a `CSS-Size-Growth` trailer to a commit message in the PR. Give the new limit for each sheet and, after a semicolon, the reason:
 

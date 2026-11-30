@@ -8,7 +8,7 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 ### How `bun run test` runs them
 
-`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](../bunfig.toml): the files under `tests/`, jsdom, and the preloads `svelte-bun/register`, [`tests/bun/globals.ts`](../tests/bun/globals.ts) and [`tests/setup-tests.ts`](../tests/setup-tests.ts). svelte-bun reads the async fixtures' compiler option from the `[svelte-bun]` overrides in the same file, and keeps compiled components in `node_modules/.cache/svelte-bun`, dropping entries unread for 7 days. `bun run test:async` compiles every component that way through `SVELTE_BUN_COMPILER_OPTIONS`. The Svelte 3 and 4 harnesses preload the same. svelte-bun prints each Svelte warning once per run, and on Svelte 3 and 4 drops the a11y warnings Svelte 5 skips on an element with a spread, such as `{...$$restProps}`. Each file gets its own modules, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
+`bun run test` is `bun test --isolate=modules --parallel`, which loads each file's modules afresh but keeps one global object per worker, with the options in the `[test]` section of [`bunfig.toml`](../bunfig.toml): the files under `tests/`, jsdom, and the preloads `svelte-bun/register`, [`tests/bun/globals.ts`](../tests/bun/globals.ts) and [`tests/setup-tests.ts`](../tests/setup-tests.ts). svelte-bun reads the async fixtures' compiler option from the `[svelte-bun]` overrides in the same file, and keeps compiled components in `node_modules/.cache/svelte-bun`. The Svelte 3 and 4 harnesses preload the same. svelte-bun prints each Svelte warning once per run, and on Svelte 3 and 4 drops the a11y warnings Svelte 5 skips on an element with a spread, such as `{...$$restProps}`. Each file gets its own modules, and [svelte-bun](https://github.com/metonym/svelte-bun) compiles its components for its environment:
 
 | The file | Compiled |
 | --- | --- |
@@ -20,7 +20,7 @@ Unit tests live in `tests/` and use `@testing-library/svelte`. `bun run test` ru
 
 Arguments pick files by path (see [Checks](checks.md)). Other flags reach `bun test`: a later `--parallel=2` wins over the script's, and `--watch`, `--shard`, `--timings` and `--only-failures` work as `bun test` documents them.
 
-`bun test` runs most Vitest tests as they are, with the same globals and `// @vitest-environment` pragmas. Where the two differ:
+Tests use Vitest's globals and `// @vitest-environment` pragmas. Where `bun test` differs from Vitest:
 
 | Do | Why |
 | --- | --- |
@@ -30,8 +30,8 @@ Arguments pick files by path (see [Checks](checks.md)). Other flags reach `bun t
 | Give a slow test its own timeout, `it(name, fn, 20_000)` | `bun test` ignores the options of a `describe` |
 | Hold a promise the test must see pending until the test resolves it | Once a test has awaited, `vi.advanceTimersByTime` runs the microtasks already queued, so an already-resolved load lands during the call |
 | Absorb a consumer's throw with [`absorbUnhandledRejection`](../tests/utils/absorb-unhandled-rejection.ts), not a `process` listener | `bun test` fails the test on an uncaught error or rejection without calling the listener. The helper catches the throw at the `then` or `queueMicrotask` callback it leaves |
-| Don't count on the order of a scope's `afterEach` hooks | `bun test` runs them in the order they were declared, Vitest in reverse, so testing-library's cleanup, registered on import, runs before a file's own |
-| Pass `skipIf` and `runIf` a boolean, and cast a stub of a class or an overloaded method to the spied type | `bun:test` types them strictly. [`tests/bun/globals.ts`](../tests/bun/globals.ts) loosens only `toBe`, `toEqual` and `toContain`, which take any value, as in Vitest |
+| Don't count on the order of a scope's `afterEach` hooks | `bun test` runs them in the order they were declared, so testing-library's cleanup, registered on import, runs before a file's own |
+| Pass `skipIf` and `runIf` a boolean, and cast a stub of a class or an overloaded method to the spied type | `bun:test` types them strictly. [`tests/bun/globals.ts`](../tests/bun/globals.ts) loosens only `toBe`, `toEqual` and `toContain`, which take any value |
 
 ### Layout
 
@@ -110,7 +110,6 @@ Component folders keep their own `helpers.ts` for queries such as `getBodyRows` 
 
 ### Queries and interactions
 
-- Prefer accessible queries: `getByRole`, `getByLabelText`, `getByText` with `exact: true` when needed ([`ComboBox.test.ts`](../tests/ComboBox/ComboBox.test.ts)).
 - Use `data-testid` in unit tests only when roles are insufficient. E2E fixtures use `data-testid` routinely.
 - Use the shared `user` helper from [`tests/utils/user.ts`](../tests/utils/user.ts) for clicks and keyboard input.
 - Type fixture props with `ComponentProps<typeof Component>` from `svelte` where helpful.
@@ -119,10 +118,6 @@ Component folders keep their own `helpers.ts` for queries such as `getBodyRows` 
 
 ### What to test
 
-Prioritize high-value coverage:
-
-- Default render and primary user interactions (open, select, submit, keyboard)
-- Accessibility roles, labels, and ARIA state changes
 - Regressions for bugs you fix. For a CSS-only bug, that means an e2e fixture that renders the broken state for `check:css:compare`, not a `tests/css/` assertion.
 - Collection props (`rows`, `items`, `nodes`, and id arrays like `selectedIds`) mutated in place: `push` followed by `items = items`, and a Svelte 5 `$state` array spliced without reassignment. A component that compares the prop by reference, or keeps a copy of it, shows the old contents, and a stale lookup often surfaces only on the next interaction.
   - Add a case to [`tests/collection-prop-contract/cases.ts`](../tests/collection-prop-contract/cases.ts) rather than a test in the component's folder. One host fixture per mode runs every case, and [`coverage.test.ts`](../tests/collection-prop-contract/coverage.test.ts) fails for any `export let x = []` prop with neither a case nor an exemption.
@@ -135,9 +130,6 @@ Prioritize high-value coverage:
 
 Skip or avoid:
 
-- Tests that mirror implementation details without asserting user-visible behavior
-- Redundant permutations of the same code path
-- Large fixture setups when a focused unit test on a util suffices
 - A case another test already covers. Search the component's folder before adding one, since behaviors such as close events often have a dedicated file (`OverflowMenuClose.test.ts`) beside the main one. Extend the existing test or add a row to its table instead.
 - A compiled-CSS test for a CSS-only change. See [What belongs in tests/css](styles.md#what-belongs-in-testscss).
 - `toBeEmptyDOMElement` to test that an element is empty. Svelte 3 and 4 keep whitespace text nodes in an element that looks empty. Use `expectNoContent`.
@@ -180,8 +172,6 @@ describe("Generics", () => {
 ```
 
 Use `ComponentProps` and `ComponentEvents` from `svelte` for props and event payloads. For runtime smoke tests with custom item shapes, add a `*Generics.test.svelte` fixture ([`ComboBoxGenerics.test.svelte`](../tests/ComboBox/ComboBoxGenerics.test.svelte)).
-
-Common `expectTypeOf` matchers: `.toEqualTypeOf`, `.toExtend`, `.parameter(n)`, `.returns`, `.toHaveProperty`.
 
 ### Other patterns
 
@@ -292,7 +282,7 @@ A run can pass every test and still fail, on an error outside any test: `bun tes
 
 Apps compiled with Svelte's `experimental.async` run the library differently. Svelte can render between two `$:` statements, and a removed `{#each}` block reads its `{@const}`s once more before it's destroyed. A row that looks itself up in a map kept by another `$:` statement can get `undefined` (#5688). In a keyed `{#each}`, read what a row needs from the row itself, or set the list and its lookup in one statement.
 
-A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`, which puts the whole test file in async mode, library components included. The collection prop contract runs every case that way. To sweep a component's existing tests in async mode, run `bun run test:async tests/<Component>`. It also leaves `requestAnimationFrame` real under `vi.useFakeTimers()`, since async mode's `tick()` waits on a frame. The transition tests that use [`useTransitionClock`](../tests/utils/transition-clock.ts) time out there, as they did on Vitest: it puts frames and `setTimeout` on the fake clock, so `tick()` never settles while a test awaits `rerender` or an event.
+A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`, which puts the whole test file in async mode, library components included. The collection prop contract runs every case that way. To sweep a component's existing tests in async mode, run `bun run test:async tests/<Component>`. It also leaves `requestAnimationFrame` real under `vi.useFakeTimers()`, since async mode's `tick()` waits on a frame. The transition tests that use [`useTransitionClock`](../tests/utils/transition-clock.ts) time out there: it puts frames and `setTimeout` on the fake clock, so `tick()` never settles while a test awaits `rerender` or an event.
 
 ## E2E testing with Playwright
 
