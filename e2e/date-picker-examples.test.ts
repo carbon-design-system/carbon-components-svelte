@@ -39,16 +39,19 @@ async function openCalendar(page: Page) {
   const calendar = page.locator(CALENDAR).first();
   if (await calendar.isVisible()) return;
 
-  const input = page.locator("#app input:visible").first();
-  if (await input.count()) {
-    await input.click();
+  const field = page.locator("#app input:visible").first();
+  if (await field.count()) {
+    await field.click();
     if (await appears(page)) return;
   }
   // Modal, dialog and popover examples open their container first. A modal
-  // focuses its input, which already opens the calendar.
+  // focuses its input, which already opens the calendar; a popover only
+  // shows its input, which opens it when clicked.
   await page.locator("#app button:visible").first().click();
-  if (await appears(page)) return;
-  await page.locator("input:visible").first().click();
+  const input = page.locator("input:visible").first();
+  await calendar.or(input).first().waitFor({ timeout: 3000 });
+  if (await calendar.isVisible()) return;
+  await input.click();
 }
 
 function layoutProblems() {
