@@ -1,0 +1,170 @@
+// @vitest-environment node
+import {
+  stripComments,
+  stripSvelteComments,
+} from "../../scripts/lib/strip-comments";
+
+describe("stripComments", () => {
+  test("removes doc comments along with the lines they own", () => {
+    expect(
+      stripComments(
+        "/**\n * Size.\n * @type {'sm' | 'lg'}\n */\nexport let size = 'sm';\n",
+      ),
+    ).toBe("export let size = 'sm';\n");
+  });
+
+  test("removes inline doc comments such as type casts", () => {
+    expect(stripComments("let a = /** @type {X} */ (b);")).toBe(
+      "let a =  (b);",
+    );
+  });
+
+  test("keeps code that shares a line with a comment", () => {
+    expect(stripComments("/** x */ export let a;\n")).toBe(" export let a;\n");
+    expect(stripComments("foo(); /** x */\n")).toBe("foo();\n");
+    expect(stripComments("foo(); // note\nbar();\n")).toBe("foo();\nbar();\n");
+  });
+
+  test("removes the lines that line comments own", () => {
+    expect(
+      stripComments("// one\nfoo();\n  // two\n  // three\nbar();\n"),
+    ).toBe("foo();\nbar();\n");
+  });
+
+  test("removes a line that holds only removed comments", () => {
+    expect(stripComments("/** a */ // b\nfoo();\n")).toBe("foo();\n");
+  });
+
+  test("keeps plain block comments", () => {
+    const code = "/* keep */\nconst a = /* : */ 1;\n/**/\n";
+    expect(stripComments(code)).toBe(code);
+  });
+
+  test.each([
+    "// @ts-check",
+    "// @ts-expect-error: reason",
+    "/** @ts-ignore */",
+    '/// <reference types="svelte" />',
+    "// svelte-ignore a11y_click_events_have_key_events",
+    "/* svelte-ignore state_referenced_locally */",
+    "// eslint-disable-next-line no-await-in-loop -- reason",
+    "/** eslint-disable */",
+    "// bun-lint-ignore",
+    "// svelte-lint-disable-next-line",
+    "// biome-ignore lint/a11y: reason",
+    "// prettier-ignore",
+    "/*! legal */",
+    "//! legal",
+    "/** @license MIT */",
+    "/** @preserve */",
+    "/* @__PURE__ */",
+    "/** #__PURE__ */",
+    "// __PURE__",
+    "/** @__NO_SIDE_EFFECTS__ */",
+    "/* webpackIgnore: true */",
+    "/* @vite-ignore */",
+    "//# sourceMappingURL=a.js.map",
+  ])("keeps the directive %s", (comment) => {
+    const code = `${comment}\nconst a = 1;\n`;
+    expect(stripComments(code)).toBe(code);
+  });
+
+  test("keeps directives inline", () => {
+    const code =
+      "const a = /* @__PURE__ */ f();\nimport(/* webpackIgnore: true */ /* @vite-ignore */ url);\n";
+    expect(stripComments(code)).toBe(code);
+  });
+
+  test("leaves `//` and `/**` inside strings, templates and regexes alone", () => {
+    const code = [
+      'const a = "src/**/*.js";',
+      'const b = "https://example.com"; ',
+      "const c = `/** keep */ // keep`;",
+      "const d = /[/**]/;",
+      "const e = /[//]/g;",
+      "const f = /\\/\\/ x/;",
+      "",
+    ].join("\n");
+    expect(stripComments(code)).toBe(code);
+  });
+
+  test("keeps a line break where a multi-line comment separated tokens", () => {
+    expect(stripComments("() => {\n  return /**\n*/ value;\n};")).toBe(
+      "() => {\n  return \n value;\n};",
+    );
+  });
+});
+
+describe("stripSvelteComments", () => {
+  test("strips scripts, not markup text", () => {
+    expect(
+      stripSvelteComments(
+        `<script context="module">\n  /** @typedef {string} Id */\n</script>\n\n<script>\n  // @ts-check\n  /** Label. */\n  export let label = ""; // the label\n  // svelte-ignore non_reactive_update\n  let a = 1;\n</script>\n\n<p>/** text */ // text</p>\n`,
+      ),
+    ).toBe(
+      `<script context="module">\n</script>\n\n<script>\n  // @ts-check\n  export let label = "";\n  // svelte-ignore non_reactive_update\n  let a = 1;\n</script>\n\n<p>/** text */ // text</p>\n`,
+    );
+  });
+
+  test("strips comments in markup expressions, keeping CSS comments", () => {
+    expect(
+      stripSvelteComments(
+        "<div title={/** @type {string} */ (label)}></div>\n<style>/** css */ div {}</style>\n",
+      ),
+    ).toBe("<div title={ (label)}></div>\n<style>/** css */ div {}</style>\n");
+  });
+
+  test("removes HTML comments, keeping svelte-ignore", () => {
+    expect(
+      stripSvelteComments(
+        "<!-- svelte-ignore a11y_no_static_element_interactions -->\n<span on:click={f}></span>\n<!-- a note -->\n<p>a</p>\n",
+      ),
+    ).toBe(
+      "<!-- svelte-ignore a11y_no_static_element_interactions -->\n<span on:click={f}></span>\n<p>a</p>\n",
+    );
+  });
+
+  test("removes HTML comments in blocks and special elements", () => {
+    expect(
+      stripSvelteComments(
+        "<svelte:head>\n  <!-- head -->\n  <title>a</title>\n</svelte:head>\n{#if a}\n  <!-- if -->\n  <p>a</p>\n{:else}\n  <p>b</p>\n  <!-- else -->\n{/if}\n{#each items as item}\n  <!-- each -->\n  <p>{item}</p>\n{/each}\n",
+      ),
+    ).toBe(
+      "<svelte:head>\n  <title>a</title>\n</svelte:head>\n{#if a}\n  <p>a</p>\n{:else}\n  <p>b</p>\n{/if}\n{#each items as item}\n  <p>{item}</p>\n{/each}\n",
+    );
+  });
+
+  test("drops the spaces before a trailing HTML comment", () => {
+    expect(stripSvelteComments("<p>a</p> <!-- note -->\n<p>b</p>\n")).toBe(
+      "<p>a</p>\n<p>b</p>\n",
+    );
+    expect(stripSvelteComments("<p>a</p> <!-- note -->")).toBe("<p>a</p> ");
+  });
+
+  test("leaves an empty comment where removal would change the whitespace", () => {
+    // svelte renders two spaces between `<p>` and `<span>`, and only one
+    // once the text nodes around the first comment are joined.
+    expect(
+      stripSvelteComments(
+        "<div>\n  <p>a</p>\n  <!-- a note -->\n  <!-- svelte-ignore a11y_no_static_element_interactions -->\n  <span on:click={f}></span>\n</div>\n",
+      ),
+    ).toBe(
+      "<div>\n  <p>a</p>\n  <!---->\n  <!-- svelte-ignore a11y_no_static_element_interactions -->\n  <span on:click={f}></span>\n</div>\n",
+    );
+    // Joining text around the comment changes what svelte renders.
+    expect(stripSvelteComments("<p>a <!-- x --> b</p>\n")).toBe(
+      "<p>a <!----> b</p>\n",
+    );
+    // Inside `<pre>`, whitespace is content.
+    expect(stripSvelteComments("<pre>\n  <!-- x -->\n</pre>\n")).toBe(
+      "<pre>\n  <!---->\n</pre>\n",
+    );
+    // A block of only whitespace draws svelte's `block_empty` warning.
+    expect(stripSvelteComments("{#if a}\n  <!-- x -->\n{/if}\n")).toBe(
+      "{#if a}\n  <!---->\n{/if}\n",
+    );
+    expect(stripSvelteComments("{#if a}\n  <!-- x -->{/if}\n")).toBe(
+      "{#if a}\n  <!---->{/if}\n",
+    );
+  });
+});

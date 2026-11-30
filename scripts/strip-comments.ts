@@ -1,15 +1,15 @@
 /**
- * Strips doc comments from src/**\/*.{js,svelte} for the published package
- * (see scripts/lib/doc-comments.ts). Every rewrite must compile to the same
- * code as the original, comments aside, or the script fails without writing.
- * Run after `build:docs`, which reads the comments.
+ * Strips comments from src/**\/*.{js,svelte} for the published package
+ * (see scripts/lib/strip-comments.ts). Every rewrite must compile to the
+ * same code as the original, comments aside, or the script fails without
+ * writing. Run after `build:docs`, which reads the doc comments.
  *
- *   bun scripts/strip-doc-comments.ts          # verify and report only
- *   bun scripts/strip-doc-comments.ts --write  # verify, then rewrite
+ *   bun scripts/strip-comments.ts          # verify and report only
+ *   bun scripts/strip-comments.ts --write  # verify, then rewrite
  */
 import { Glob } from "bun";
 import { compile } from "svelte/compiler";
-import { stripDocComments, stripSvelteDocComments } from "./lib/doc-comments";
+import { stripComments, stripSvelteComments } from "./lib/strip-comments";
 
 const WRITE = process.argv.includes("--write");
 // Minify whitespace: dropping a JSDoc cast such as
@@ -43,8 +43,8 @@ let after = 0;
 for await (const path of new Glob("src/**/*.{js,svelte}").scan()) {
   const code = await Bun.file(path).text();
   const stripped = path.endsWith(".svelte")
-    ? stripSvelteDocComments(code)
-    : stripDocComments(code);
+    ? stripSvelteComments(code)
+    : stripComments(code);
   before += code.length;
   after += stripped.length;
   if (stripped === code) continue;
@@ -58,7 +58,7 @@ for await (const path of new Glob("src/**/*.{js,svelte}").scan()) {
 }
 
 console.log(
-  `[strip-doc-comments] ${files} files, ${before} -> ${after} B (-${before - after})${WRITE ? "" : " (dry run)"}`,
+  `[strip-comments] ${files} files, ${before} -> ${after} B (-${before - after})${WRITE ? "" : " (dry run)"}`,
 );
 
 if (failures.length > 0) {
