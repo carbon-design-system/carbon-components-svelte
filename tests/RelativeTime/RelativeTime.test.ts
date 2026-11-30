@@ -70,6 +70,17 @@ describe("RelativeTime", () => {
     );
   });
 
+  it.each([
+    ["nearest", "in 5 days"],
+    ["floor", "in 4 days"],
+  ] as const)("rounds the distance with round=%s", (round, text) => {
+    const now = Date.parse("2026-09-13T12:00:00Z");
+    const date = now + (4 * 24 + 13) * 60 * 60_000;
+    render(RelativeTimeLive, { props: { date, now, round } });
+
+    expect(screen.getByTestId("live")).toHaveTextContent(text);
+  });
+
   describe("live", () => {
     const now = Date.parse("2026-09-13T12:00:00Z");
 
