@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // TreeView's own virtualization index (src/utils/tree-virtual-index.js) documents
 // specific complexity claims in its module docstring:
 //   - build: O(n)

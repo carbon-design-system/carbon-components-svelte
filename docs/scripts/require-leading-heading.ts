@@ -22,7 +22,7 @@ export function requireLeadingHeading() {
     if (first?.type !== "paragraph") return;
 
     throw new Error(
-      `${path.basename(filename)}: the body starts with a paragraph. Put the lead sentence in the frontmatter \`description\` and the rest under the first \`##\` heading. See "Component documentation" in CONTRIBUTING.md.`,
+      `${path.basename(filename)}: the body starts with a paragraph. Put the lead sentence in the frontmatter \`description\` and the rest under the first \`##\` heading. See contributing/component-docs.md.`,
     );
   };
 }

@@ -150,7 +150,7 @@ function parseBlocks(lines: string[], offset = 0): Node[] {
     if (SVELTE_TAG_RE.test(line)) unsupported("a top-level svelte: tag", line);
     if (/^ {0,3}>/.test(line))
       unsupported(
-        "a block quote (CONTRIBUTING.md rules out admonitions)",
+        "a block quote (contributing/component-docs.md rules out admonitions)",
         line,
       );
 

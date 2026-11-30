@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // Shared windowing math behind Dropdown/MultiSelect/DataTable/TreeViewGrid
 // virtualization — the third scenario named alongside tree render and
 // DataTable sort. virtualize() slices to a bounded visible window
@@ -58,7 +58,7 @@ group("virtualize(), mid-scroll", () => {
 // forces GC between trials for just these two cases — mitata's original
 // `.gc("inner")` on this pair only, not the fixed-path pair above. Without
 // it, these allocation-heavy cases mis-calibrate batch size and report
-// numbers inflated by 20-60x (see CONTRIBUTING.md).
+// numbers inflated by 20-60x (see contributing/performance.md).
 
 // Varied, so the binary search is not degenerate: a plain 40px list would
 // make every prefix sum uniform and the search land in one step.

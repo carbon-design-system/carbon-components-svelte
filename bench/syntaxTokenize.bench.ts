@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // The `carbon-components-svelte/syntax` tokenizer is a single pass: each
 // position tries only the rules whose pattern can start with its character,
 // and CSS statements are scanned ahead once each. Time should grow linearly

@@ -1,6 +1,6 @@
 /// <reference types="bun" />
 // ostia `--preload` script for the component-tier (`bench/*.dom.bench.ts`)
-// suites — see CONTRIBUTING.md. Runs before each suite file loads, in the
+// suites — see contributing/performance.md. Runs before each suite file loads, in the
 // same spawned subprocess, and:
 //
 //   1. Installs jsdom globals (document, window, HTMLElement, ...) so

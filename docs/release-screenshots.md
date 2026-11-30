@@ -1,6 +1,6 @@
 # Release screenshots
 
-Recipe for turning the `<!-- screenshot: ... -->` and `<!-- video: ... -->` markers in a GitHub release body into 4x PNGs. It was first run for [v0.113.0](https://github.com/carbon-design-system/carbon-components-svelte/releases/tag/v0.113.0). Run it as part of the [post-release checklist](../CONTRIBUTING.md#post-release-checklist).
+Recipe for turning the `<!-- screenshot: ... -->` and `<!-- video: ... -->` markers in a GitHub release body into 4x PNGs. It was first run for [v0.113.0](https://github.com/carbon-design-system/carbon-components-svelte/releases/tag/v0.113.0). Run it as part of the [post-release checklist](../contributing/maintainers.md#post-release-checklist).
 
 Each marker follows a fenced `svelte` snippet. The goal is for the image to be what that snippet renders, so every snippet is compiled verbatim, bundled with the repo's own `src/` and `css/all.css`, and captured in your installed Chrome. It is a Bun script with no dependencies beyond what the repo already has: no Playwright, no Vite, and nothing written into `e2e/`. All 15 v0.113.0 shots take about 3.5 seconds cold and well under a second when cached.
 

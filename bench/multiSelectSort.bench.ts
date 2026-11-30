@@ -1,4 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
+// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // Mirrors MultiSelect.svelte's default `sortItem`, which runs inside sort()
 // on every items/selectedIds change, against the cached-Intl.Collator form
 // the default was switched to (same change DataTable's compareValues got).
@@ -21,7 +21,7 @@ function buildItems(count: number): Item[] {
 }
 
 // `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
-// mitata's per-bench `.gc("inner")` equivalent (see CONTRIBUTING.md). Without
+// mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md). Without
 // it, these two cases (which each allocate a fresh sorted array per call)
 // mis-calibrate batch size and report numbers inflated by 20-60x. Cross-check
 // any surprising absolute number from an allocation-heavy bench against a

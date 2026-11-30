@@ -29,7 +29,7 @@ function buildBigChildTree(childCount: number): TreeNode[] {
 
 const CHILD_COUNT = 5000;
 
-// No forced GC — component-tier DOM bench, see CONTRIBUTING.md.
+// No forced GC — component-tier DOM bench, see contributing/performance.md.
 
 // "First expansion" only happens once per TreeView instance by definition,
 // so — unlike a steady-state interaction bench — each sample needs a
@@ -83,7 +83,7 @@ task("first expand, 5000-child node (virtualized)", async () => {
 // Steady-state: "Big Node" is expanded from the very first render (via
 // expandedIds including id 1), so it mounts immediately — same timing as
 // pre-lazy-mount-fix behavior — and stays mounted. These persistent
-// instances are built once, OUTSIDE the timed closures, per CONTRIBUTING's
+// instances are built once, OUTSIDE the timed closures, per contributing/performance.md's
 // interaction-bench rule; each closure only fires the collapse/expand
 // click, scoped to its own container so it doesn't collide with the
 // per-iteration instances above.

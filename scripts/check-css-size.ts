@@ -28,7 +28,7 @@ import {
 /**
  * Fails when this branch grows `all.css` or `white.css` by more than
  * `GROWTH_LIMIT` against its merge base with `--base`. A PR that needs more
- * says so in a `CSS-Size-Growth` commit trailer (see CONTRIBUTING, Size growth).
+ * says so in a `CSS-Size-Growth` commit trailer (see contributing/styles.md, Size growth).
  *
  *   bun run check:css:size [--base origin/master] [--format github]
  *                          [--summary <file>] [--no-cache]
