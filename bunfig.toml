@@ -6,6 +6,9 @@
 # the `[svelte-bun]` options below, and caches them in node_modules/.cache.
 [test]
 root = "tests"
+# Vitest's globals, as the tests were written against: `onTestFinished`
+# and `vi` are globals, and `process` hears unhandled rejections.
+globals = "vitest"
 environment = "jsdom"
 preload = [
   "svelte-bun/register",
