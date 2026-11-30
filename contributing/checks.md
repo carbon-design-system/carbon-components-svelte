@@ -63,7 +63,7 @@ Types and E2E:
 - `bun test:types` type-checks the `*.svelte` and `.ts` files in `tests/`, in about a second: [svelte-typecheck](https://github.com/metonym/svelte-typecheck) turns each component into TypeScript, runs `bun check` on it, and maps each error back to its `.svelte` line, as svelte-check reports it. `bun test:types:svelte3` and `bun test:types:svelte4` check the same files against Svelte 3 and 4
 - `bunx playwright test --grep "Breakpoint"` runs a focused E2E pattern (see [E2E testing](testing.md#e2e-testing-with-playwright)); `bun run test:e2e` runs the full E2E suite
 
-To run `bun test:types` again and again, keep svelte-typecheck alive between runs: set `SVELTE_TYPECHECK_DAEMON=1` in your environment. The first run starts a daemon for the worktree, and later runs hand it the check, so they skip starting a runtime and loading the compiler and config: about 15 to 25% faster after a one-file change. It prints what the check prints without it, so read the exit code as usual. It restarts itself after a rebase that changes `bun.lock` or Svelte, and exits after 10 idle minutes (`SVELTE_TYPECHECK_DAEMON_IDLE` in seconds; shorter with many worktrees, as each idle daemon holds about 115 MB). `bunx svelte-typecheck status` shows it and `bunx svelte-typecheck stop` stops it. CI ignores it.
+To make repeated `bun test:types` runs faster, set `SVELTE_TYPECHECK_DAEMON=1` to keep svelte-typecheck alive between runs; `bunx svelte-typecheck stop` stops it.
 
 Three process traps:
 
@@ -83,15 +83,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 
 The `changes` job picks the tests once, from the same graph as `bun run test:changed`, without installing dependencies. A `css/` change is the exception: it installs and compiles CSS, about 8 s, cached for reruns and for later pushes that leave `css/` alone. The other jobs start from its selection.
 
-| Job | Runs on a PR |
-| --- | --- |
-| `static-checks` | Always: `bun fmt --check`, `bun lint`, `lint:svelte`, `build:docs`, `test:src-types`, `test:src-svelte`, `test:package-exports`, `check:package`, `thumbnails catalog` and `bivium check` |
-| `test` (1 shard for up to 80 files, else 2) | The selected unit tests, skipped when there are none and types didn't change, split between the shards by each file's duration on the last master run. `test:types` runs on the first shard |
-| `test-svelte-compat` (shards as `test`: Svelte 3 on PRs, Svelte 3 and 4 on master) | The same selection, in each harness |
-| `test-e2e` (Chromium, 1 shard for up to 20 files, 2 up to 150, else 3) | The selected E2E tests. On a push to `master`, a test that passes only on a retry fails the run |
-| `test-e2e-webkit` (1 runner) | The tests tagged `@webkit` in the selected files on the WebKit list |
-| `css-size`, `css-cascade` | `css/` changes only. `css-size` fails past the [growth limit](styles.md#size-growth); `css-cascade` is informational |
-| `perf / bench-ab` (calls the Perf workflow) | `perf:` PRs and PRs labeled `performance`. Fails past a 4% [bench](performance.md) geomean |
+CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs and their shards. On a push to `master`, an E2E test that passes only on a retry fails the run.
 
 Pushes to master and manual runs run everything, which catches any miss. A push cancels the master run still in progress, since the newer run covers its commits too. A PR that only touches `docs/**` or Markdown skips the workflow.
 

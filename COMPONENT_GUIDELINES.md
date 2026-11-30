@@ -359,28 +359,7 @@ Delays and thresholds separate what the user means from incidental movement, and
 
 ### Constants
 
-Put every default delay in `src/constants/timing.js`, named `*_MS`, with a JSDoc comment that gives the reason. Reuse an existing constant when the purpose is the same.
-
-| Constant | Value | Purpose |
-| :--- | :--- | :--- |
-| `TOOLTIP_ENTER_DELAY_MS` | 100 ms | Hover or focus time before a tooltip opens |
-| `TOOLTIP_LEAVE_DELAY_MS` | 300 ms | Time before a `Tooltip` closes, so the pointer can move onto it |
-| `TOOLTIP_ICON_LEAVE_DELAY_MS` | 100 ms | The same for icon tooltips (WCAG 1.4.13) |
-| `TOOLTIP_SKIP_DELAY_MS` | 300 ms | Window after a tooltip closes in which the next one in its group opens with no delay or fade |
-| `SUBMENU_HOVER_DELAY_MS` | 150 ms | Hover time before a submenu opens or closes |
-| `SEPARATOR_HOVER_DELAY_MS` | 150 ms | Hover time before a `Splitter` separator highlights |
-| `TYPEAHEAD_RESET_MS` | 500 ms | Idle time before a type-ahead buffer resets |
-| `RESULTS_ANNOUNCE_DELAY_MS` | 500 ms | Typing pause before `Search` announces `resultsDescription`, when `debounce` is unset |
-| `SUBMENU_AIM_PAUSE_MS` | 100 ms | Pause that ends pointer aim toward an open submenu |
-| `LOADING_DELAY_MS` | 300 ms | Time `loading` stays `true` before an indicator shows |
-| `LOADING_MIN_DURATION_MS` | 500 ms | Minimum time an indicator stays once shown |
-| `NOTIFICATION_QUEUE_COLLAPSE_MS` | 150 ms | Time before the space a closed toast held under the pointer collapses |
-| `COPY_FEEDBACK_FADE_MS` | 110 ms | Fade-out of a copy confirmation, after which it closes if `animationend` has not fired |
-| `STEPPER_REPEAT_DELAY_MS` | 400 ms | Hold time before a stepper button starts to repeat |
-| `STEPPER_REPEAT_INTERVAL_MS` | 50 ms | Time between steps while a stepper button stays held |
-| `ANNOUNCER_READY_DELAY_MS` | 150 ms | Age a live region reaches before `announce()` writes to it, so a screen reader has seen it |
-| `ANNOUNCER_CLEAR_AFTER_MS` | 7 s | Time an announced message stays in its live region |
-| `DIALOG_CLOSE_MS` | 240 ms | Time `Dialog` stays open for its exit motion |
+Put every default delay in [`src/constants/timing.js`](src/constants/timing.js), named `*_MS`, with a JSDoc comment that gives the reason. Read the file for the existing constants, and reuse one when the purpose is the same.
 
 ### Intent
 
