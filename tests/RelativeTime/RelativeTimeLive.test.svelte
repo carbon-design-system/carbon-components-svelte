@@ -6,6 +6,7 @@
   export let now: number | undefined = undefined;
   export let minUnit: "second" | "minute" = "second";
   export let absoluteAfter: number | undefined = undefined;
+  export let round: "nearest" | "floor" | "ceil" = "nearest";
 </script>
 
 <RelativeTime
@@ -14,6 +15,7 @@
   {now}
   {minUnit}
   {absoluteAfter}
+  {round}
   locale="en"
   timeZone="UTC"
   data-testid="live"

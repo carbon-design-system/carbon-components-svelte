@@ -70,6 +70,17 @@ describe("RelativeTime", () => {
     );
   });
 
+  it.each([
+    ["nearest", "in 5 days"],
+    ["floor", "in 4 days"],
+  ] as const)("rounds the distance with round=%s", (round, text) => {
+    const now = Date.parse("2026-09-13T12:00:00Z");
+    const date = now + (4 * 24 + 13) * 60 * 60_000;
+    render(RelativeTimeLive, { props: { date, now, round } });
+
+    expect(screen.getByTestId("live")).toHaveTextContent(text);
+  });
+
   describe("live", () => {
     const now = Date.parse("2026-09-13T12:00:00Z");
 
@@ -81,7 +92,30 @@ describe("RelativeTime", () => {
       vi.useRealTimers();
     });
 
-    it("refreshes on an adaptive timer and clears it on unmount", async () => {
+    // Each row waits until 1 ms before the text changes, then 1 ms more.
+    it.each([
+      ["in 2 minutes", 2 * 60_000, 30_001, "in 1 minute"],
+      ["in 3 hours", 3 * 60 * 60_000, 30 * 60_000 + 1, "in 2 hours"],
+      ["1 minute ago", -60_000, 30_000, "2 minutes ago"],
+      ["in 1 minute", 61_000, 1501, "in 59 seconds"],
+    ])(
+      "refreshes %s when the text changes",
+      async (before, offset, wait, after) => {
+        render(RelativeTimeLive, { props: { date: now + offset } });
+        const el = screen.getByTestId("live");
+        expect(el).toHaveTextContent(before);
+
+        vi.advanceTimersByTime(wait - 1);
+        await tick();
+        expect(el).toHaveTextContent(before);
+
+        vi.advanceTimersByTime(1);
+        await tick();
+        expect(el).toHaveTextContent(after);
+      },
+    );
+
+    it("refreshes on a shared timer and clears it on unmount", async () => {
       const { unmount } = render(RelativeTimeLive, {
         props: { date: now - 30_000 },
       });
@@ -187,7 +221,7 @@ describe("RelativeTime", () => {
       },
     );
 
-    it("shares one timer across instances in the same cadence", () => {
+    it("shares one timer across instances", () => {
       const { unmount } = render(RelativeTimeLivePair, {
         props: { dateA: now - 30_000, dateB: now - 20_000 },
       });

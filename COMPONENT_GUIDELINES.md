@@ -378,6 +378,8 @@ Put every default delay in `src/constants/timing.js`, named `*_MS`, with a JSDoc
 | `ANNOUNCER_READY_DELAY_MS` | 150 ms | Age a live region reaches before `announce()` writes to it, so a screen reader has seen it |
 | `ANNOUNCER_CLEAR_AFTER_MS` | 7 s | Time an announced message stays in its live region |
 | `DIALOG_CLOSE_MS` | 240 ms | Time `Dialog` stays open for its exit motion |
+| `RELATIVE_TIME_REFRESH_GAP_MS` | 100 ms | Shortest time between two refreshes of the live `RelativeTime` texts, so texts that change close together update together |
+| `RELATIVE_TIME_MAX_WAIT_MS` | 1 h | Longest wait before the live `RelativeTime` texts check the clock again, which bounds how late they are after the computer sleeps |
 
 ### Intent
 

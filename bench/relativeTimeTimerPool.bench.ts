@@ -1,40 +1,40 @@
 // Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see CONTRIBUTING.md).
 // subscribeRelativeTimeTick backs every `RelativeTime` instance: one shared
-// `setInterval` per refresh cadence, not one per instance. Two things matter
-// at scale: subscribing/unsubscribing N instances on the same cadence (a
-// table with N timestamp cells mounting/unmounting together), and the
-// shared interval's per-tick fanout over N consumers (every real tick, not
-// just mount — a long-lived page keeps ticking for as long as it's open).
-// `setInterval`/`clearInterval` are stubbed to capture the tick callback and
-// invoke it directly, so the dispatch group measures fanout cost without
+// `setTimeout` for the whole page, set for the soonest moment any
+// instance's text changes. Three things matter at scale: subscribing and
+// unsubscribing N instances (a table with N timestamp cells mounting and
+// unmounting together), a fire where every instance's text changes (N
+// callbacks), and a fire where one does (the scan over the other N - 1,
+// which every fire pays on a long-lived page).
+// `setTimeout`/`clearTimeout` are stubbed to capture the fire callback and
+// invoke it directly, so the fire groups measure dispatch cost without
 // waiting on real elapsed time.
 import { group, range, task } from "ostia";
 
-// Keyed by refreshMs: every size's setup below runs up front (see the
-// dispatch group's comment), so a single shared variable would end up
-// holding only the last size's tick callback by the time any task runs.
-const capturedTicks = new Map<number, () => void>();
-let nextIntervalId = 0;
-(globalThis as unknown as { setInterval: unknown }).setInterval = (
+let capturedFire: (() => void) | undefined;
+let nextTimeoutId = 0;
+(globalThis as unknown as { setTimeout: unknown }).setTimeout = (
   fn: () => void,
-  refreshMs: number,
 ) => {
-  capturedTicks.set(refreshMs, fn);
-  return ++nextIntervalId;
+  capturedFire = fn;
+  return ++nextTimeoutId;
 };
-(globalThis as unknown as { clearInterval: unknown }).clearInterval = () => {};
+(globalThis as unknown as { clearTimeout: unknown }).clearTimeout = () => {};
 
 const { subscribeRelativeTimeTick } =
   await import("../src/utils/relative-time-timer-pool.js");
 
+const changesNow = () => 0;
+const changesLater = (now: number) => now + 60_000;
+
 group(
-  "N instances subscribing + unsubscribing on one cadence",
+  "N instances subscribing + unsubscribing",
   () => {
     for (const size of range(10, 1000)) {
       task(`${size} instances`, () => {
         const unsubscribes: Array<() => void> = [];
         for (let i = 0; i < size; i++) {
-          unsubscribes.push(subscribeRelativeTimeTick(60_000, () => {}));
+          unsubscribes.push(subscribeRelativeTimeTick(changesLater, () => {}));
         }
         for (const unsubscribe of unsubscribes) unsubscribe();
       });
@@ -43,27 +43,39 @@ group(
   { gc: true },
 );
 
-group("tick dispatch to N instances, 200 ticks", () => {
+// Every group's setup runs before any task, and the pool is one per page,
+// so each task subscribes its instances in `before` and drops them in
+// `after` instead of at registration.
+function fireTask(
+  size: number,
+  nextChange: (i: number) => (now: number) => number,
+) {
+  let unsubscribes: Array<() => void> = [];
+  task(
+    `${size} instances`,
+    () => {
+      for (let i = 0; i < 200; i++) capturedFire?.();
+    },
+    {
+      before: () => {
+        unsubscribes = [];
+        for (let i = 0; i < size; i++) {
+          unsubscribes.push(subscribeRelativeTimeTick(nextChange(i), () => {}));
+        }
+      },
+      after: () => {
+        for (const unsubscribe of unsubscribes) unsubscribe();
+      },
+    },
+  );
+}
+
+group("fire where every text changes, 200 fires", () => {
+  for (const size of range(10, 1000)) fireTask(size, () => changesNow);
+});
+
+group("fire where one text changes, 200 fires", () => {
   for (const size of range(10, 1000)) {
-    // Distinct cadence per size so each iteration gets its own bucket
-    // (and its own captured tick callback) instead of piling onto a
-    // shared one from a previous size in this loop.
-    const refreshMs = 60_000 + size;
-    const unsubscribes: Array<() => void> = [];
-    for (let i = 0; i < size; i++) {
-      unsubscribes.push(subscribeRelativeTimeTick(refreshMs, () => {}));
-    }
-    const tick = capturedTicks.get(refreshMs);
-    task(
-      `${size} instances`,
-      () => {
-        for (let i = 0; i < 200; i++) tick?.();
-      },
-      {
-        after: () => {
-          for (const unsubscribe of unsubscribes) unsubscribe();
-        },
-      },
-    );
+    fireTask(size, (i) => (i === 0 ? changesNow : changesLater));
   }
 });

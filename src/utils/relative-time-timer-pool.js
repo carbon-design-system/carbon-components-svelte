@@ -1,61 +1,93 @@
 // @ts-check
+import {
+  RELATIVE_TIME_MAX_WAIT_MS,
+  RELATIVE_TIME_REFRESH_GAP_MS,
+} from "../constants/timing.js";
 
 /**
- * One `setInterval` per refresh cadence. Live `RelativeTime` instances
- * subscribe; the first consumer starts the interval, the last clears it.
+ * One `setTimeout` for every live `RelativeTime` on the page, set for the
+ * soonest moment any of their texts can change. Each consumer says when
+ * that is for its own text; the timer calls back only the consumers whose
+ * moment has come, asks each for its next one, and sets itself again for
+ * the soonest of all. Subscribing can move the timer sooner; unsubscribing
+ * leaves it, and a timer that finds nothing to do sets itself again.
  *
- * While `document.hidden` is true, every bucket's interval is cleared
- * instead of firing in the background. When the document becomes visible
- * again, each bucket's consumers are notified once immediately — so a
- * `RelativeTime` that was stale for minutes (or, at the 1-hour cadence,
- * up to an hour) resyncs right away instead of waiting for the next
- * scheduled tick — then the interval restarts. A single shared
- * `visibilitychange` listener is attached only while at least one bucket
- * exists, and removed once the last one is gone.
+ * A fire reads `Date.now()` rather than trusting that it ran on time, since
+ * a background tab or a sleeping computer delays timers. Refreshes stay at
+ * least `RELATIVE_TIME_REFRESH_GAP_MS` apart, and no wait is longer than
+ * `RELATIVE_TIME_MAX_WAIT_MS`.
  *
- * @typedef {{ callback: () => void }} Consumer
+ * While `document.hidden` is true, the timer is cleared instead of firing in
+ * the background. When the document becomes visible again, it fires at once,
+ * so a text that went stale while hidden catches up right away. A single
+ * `visibilitychange` listener is attached only while a consumer exists.
+ *
  * @typedef {{
- *   refreshMs: number,
- *   intervalId: ReturnType<typeof setInterval> | undefined,
- *   consumers: Set<Consumer>,
- * }} Bucket
- *
- * @type {Map<number, Bucket>}
+ *   nextChange: (now: number) => number,
+ *   callback: () => void,
+ *   at: number,
+ * }} Consumer
  */
-const buckets = new Map();
 
+/** @type {Set<Consumer>} */
+const consumers = new Set();
+
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let timeoutId;
+let timeoutAt = Number.POSITIVE_INFINITY;
+let lastFireAt = Number.NEGATIVE_INFINITY;
 let visibilityListening = false;
 
-/** @param {Bucket} bucket */
-function fireBucket(bucket) {
-  for (const consumer of [...bucket.consumers]) {
-    if (bucket.consumers.has(consumer)) consumer.callback();
-  }
+function isHidden() {
+  return typeof document !== "undefined" && document.hidden;
 }
 
-/** @param {Bucket} bucket */
-function startBucket(bucket) {
-  clearInterval(bucket.intervalId);
-  bucket.intervalId = setInterval(() => fireBucket(bucket), bucket.refreshMs);
+function clearTimer() {
+  clearTimeout(timeoutId);
+  timeoutId = undefined;
+  timeoutAt = Number.POSITIVE_INFINITY;
+}
+
+/**
+ * Set the timer for `at`, unless it already fires sooner.
+ * @param {number} at - Epoch milliseconds.
+ */
+function schedule(at) {
+  // Also skips an infinite or `NaN` time, as `timeoutAt` is at most infinite.
+  if (!(at < timeoutAt) || isHidden()) return;
+  const now = Date.now();
+  // A last fire "after" now means the clock was set back: skip the gap.
+  const target =
+    lastFireAt <= now
+      ? Math.max(at, lastFireAt + RELATIVE_TIME_REFRESH_GAP_MS)
+      : at;
+  const wait = Math.min(Math.max(target - now, 0), RELATIVE_TIME_MAX_WAIT_MS);
+  if (now + wait >= timeoutAt) return;
+  clearTimeout(timeoutId);
+  timeoutAt = now + wait;
+  timeoutId = setTimeout(fire, wait);
+}
+
+function fire() {
+  clearTimer();
+  const now = Date.now();
+  lastFireAt = now;
+  let soonest = Number.POSITIVE_INFINITY;
+  for (const consumer of consumers) {
+    if (consumer.at <= now) {
+      consumer.callback();
+      // The callback can unsubscribe it, as an instance that turns absolute does.
+      if (!consumers.has(consumer)) continue;
+      consumer.at = consumer.nextChange(now);
+    }
+    if (consumer.at < soonest) soonest = consumer.at;
+  }
+  schedule(soonest);
 }
 
 function handleVisibilityChange() {
-  if (typeof document === "undefined") return;
-
-  if (document.hidden) {
-    for (const bucket of buckets.values()) {
-      clearInterval(bucket.intervalId);
-      bucket.intervalId = undefined;
-    }
-    return;
-  }
-
-  for (const bucket of buckets.values()) {
-    // Resync immediately: the interval was cleared while hidden, so every
-    // consumer may be showing a tick from before the tab was backgrounded.
-    fireBucket(bucket);
-    startBucket(bucket);
-  }
+  if (isHidden()) clearTimer();
+  else fire();
 }
 
 function ensureVisibilityListener() {
@@ -64,41 +96,31 @@ function ensureVisibilityListener() {
   document.addEventListener("visibilitychange", handleVisibilityChange);
 }
 
-function releaseVisibilityListenerIfIdle() {
-  if (!visibilityListening || buckets.size > 0) return;
+function releaseVisibilityListener() {
+  if (!visibilityListening) return;
   visibilityListening = false;
   document.removeEventListener("visibilitychange", handleVisibilityChange);
 }
 
 /**
- * Subscribe `callback` to the shared interval for `refreshMs`.
+ * Call `callback` once the time `nextChange` returns has come, then ask
+ * `nextChange` again. `nextChange` receives the current time and returns
+ * the epoch milliseconds at which the consumer's text can next change.
  * SSR-unsafe: call only where `window` exists.
  *
- * @param {number} refreshMs
+ * @param {(now: number) => number} nextChange
  * @param {() => void} callback
  * @returns {() => void} Call to unsubscribe.
  */
-export function subscribeRelativeTimeTick(refreshMs, callback) {
-  let bucket = buckets.get(refreshMs);
-  if (!bucket) {
-    bucket = {
-      refreshMs,
-      intervalId: undefined,
-      consumers: /** @type {Set<Consumer>} */ (new Set()),
-    };
-    buckets.set(refreshMs, bucket);
-    ensureVisibilityListener();
-    const hidden = typeof document !== "undefined" && document.hidden;
-    if (!hidden) startBucket(bucket);
-  }
-  const consumer = { callback };
-  bucket.consumers.add(consumer);
+export function subscribeRelativeTimeTick(nextChange, callback) {
+  /** @type {Consumer} */
+  const consumer = { nextChange, callback, at: nextChange(Date.now()) };
+  consumers.add(consumer);
+  ensureVisibilityListener();
+  schedule(consumer.at);
   return () => {
-    bucket.consumers.delete(consumer);
-    if (bucket.consumers.size === 0 && buckets.get(refreshMs) === bucket) {
-      clearInterval(bucket.intervalId);
-      buckets.delete(refreshMs);
-      releaseVisibilityListenerIfIdle();
-    }
+    if (!consumers.delete(consumer) || consumers.size > 0) return;
+    clearTimer();
+    releaseVisibilityListener();
   };
 }
