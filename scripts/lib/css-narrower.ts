@@ -1,6 +1,10 @@
-import type { GraphView, Narrower } from "bivium";
+import type { GraphView, Narrower, Tree } from "bivium";
+import type { CompiledAt } from "crassus/git";
 
 const BUILT_CSS = /^css\/([^/]+)\.css$/;
+// What a compile reads: the Sass (with the vendored Carbon SCSS), the
+// crassus config that compiles it, and the lockfile that pins sass-embedded.
+const COMPILE_INPUTS = ["css/**", "crassus.config.ts", "bun.lock"];
 // Where the classes a fixture page renders are spelled.
 const PAGE_SOURCE = /^(?:src|e2e)\//;
 
@@ -25,20 +29,28 @@ function stylesheetEntries(graph: GraphView<"unit" | "e2e">): string[] {
  * css-delta.ts). crassus needs the install a `css/` change does, so the tools
  * load only when the narrower runs.
  */
-export const cssNarrower: Narrower<"unit" | "e2e"> = {
+export const cssNarrower: Narrower<"unit" | "e2e", Promise<CompiledAt>> = {
   name: "css/",
   match: "css/**",
   opaque: "css/*.css",
   suites: ["e2e"],
-  async narrow({ root, base, head, graph }) {
+  async narrow({ root, base, head, graph, cache }) {
     const entries = stylesheetEntries(graph);
     try {
       const [{ changedSelectors, selectorSources }, { compileAt }] =
         await Promise.all([import("./css-delta.ts"), import("crassus/git")]);
-      const [before, after] = await Promise.all([
-        compileAt(base.commit, { cwd: root, entries }),
-        compileAt(head.commit, { cwd: root, entries }),
-      ]);
+      // One compile per distinct input tree: `bivium cost` replays many
+      // commits, where one commit's head is the next one's base.
+      const compile = async (tree: Tree) => {
+        const key = `${entries.join(",")}:${await tree.id(COMPILE_INPUTS)}`;
+        let compiled = cache.get(key);
+        if (compiled === undefined) {
+          compiled = compileAt(tree.commit, { cwd: root, entries });
+          cache.set(key, compiled);
+        }
+        return compiled;
+      };
+      const [before, after] = await Promise.all([compile(base), compile(head)]);
       const selectors = new Set<string>();
       for (const entry of entries) {
         const was = before.sheets[entry]?.css;
