@@ -1,10 +1,18 @@
-import { type AST, parse, parseExports, walk } from "svelte-ast";
+import {
+  type AST,
+  type Expression,
+  parse,
+  parseExports,
+  walk,
+} from "svelte-ast";
 
 /**
  * What a component's source declares and renders, read from its AST, so a
  * comment or a string that mentions `<button>` or `export let` isn't code.
  */
 export type ComponentSource = {
+  /** Each `export let` prop, with its default, or `null` without one. */
+  props: Map<string, Expression | null>;
   /** Each default import, by its local name, to its module specifier. */
   defaultImports: Map<string, string>;
   /** The names of the HTML elements the markup renders: `button`, `a`. */
@@ -20,6 +28,8 @@ export type ComponentSource = {
    * identifier or a component's tag.
    */
   names: Map<string, number>;
+  /** The names of the `use:` actions. */
+  actions: Set<string>;
 };
 
 const CURRENT_DIRECTORY = /^\.\//;
@@ -42,10 +52,12 @@ const staticValue = (value: AST.Attribute["value"]) =>
 export function parseComponent(source: string): ComponentSource {
   const ast = parse(source, { css: false, comments: false });
   const component: ComponentSource = {
+    props: new Map(),
     defaultImports: new Map(),
     elements: new Set(),
     attributes: new Map(),
     names: new Map(),
+    actions: new Set(),
   };
 
   for (const script of [ast.module, ast.instance]) {
@@ -57,6 +69,18 @@ export function parseComponent(source: string): ComponentSource {
               specifier.local.name,
               String(statement.source.value),
             );
+          }
+        }
+      }
+      if (
+        script === ast.instance &&
+        statement.type === "ExportNamedDeclaration" &&
+        statement.declaration?.type === "VariableDeclaration" &&
+        statement.declaration.kind === "let"
+      ) {
+        for (const { id, init } of statement.declaration.declarations) {
+          if (id.type === "Identifier") {
+            component.props.set(id.name, init ?? null);
           }
         }
       }
@@ -77,6 +101,9 @@ export function parseComponent(source: string): ComponentSource {
         case "Component":
         case "Identifier":
           count(component.names, node.name);
+          break;
+        case "UseDirective":
+          component.actions.add(node.name);
           break;
       }
     },

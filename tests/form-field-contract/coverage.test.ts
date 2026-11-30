@@ -1,3 +1,7 @@
+import {
+  type ComponentSource,
+  parseComponent,
+} from "../utils/component-source";
 import { cases, exempt } from "./cases";
 import type { Exemptions, FieldCase } from "./contract";
 
@@ -9,11 +13,16 @@ const sources = import.meta.glob<string>("../../src/**/*.svelte", {
 
 const name = (path: string) => path.replace(/^.*\/|\.svelte$/g, "");
 
-/** Components whose source matches `pattern`, by file name. */
-const matching = (pattern: RegExp) =>
-  Object.keys(sources)
-    .filter((path) => pattern.test(sources[path]))
-    .map(name)
+const components = Object.entries(sources).map(([path, source]) => ({
+  name: name(path),
+  ...parseComponent(source),
+}));
+
+/** Components that `test` holds for, by file name. */
+const matching = (test: (component: ComponentSource) => boolean) =>
+  components
+    .filter(test)
+    .map((component) => component.name)
     .sort();
 
 const skeletonOwners = Object.keys(sources)
@@ -23,13 +32,20 @@ const skeletonOwners = Object.keys(sources)
   .sort();
 
 const contracts: [keyof Exemptions, keyof FieldCase, string[]][] = [
-  ["fluid", "fluid", matching(/export let fluid\b/)],
-  ["state", "state", matching(/export let warnText\b/)],
-  ["reset", "reset", matching(/use:(formReset|attachFormReset)\b/)],
+  ["fluid", "fluid", matching(({ props }) => props.has("fluid"))],
+  ["state", "state", matching(({ props }) => props.has("warnText"))],
+  [
+    "reset",
+    "reset",
+    matching(
+      ({ actions }) =>
+        actions.has("formReset") || actions.has("attachFormReset"),
+    ),
+  ],
   [
     "selectOnFocus",
     "selectOnFocus",
-    matching(/export let selectTextOnFocus\b/),
+    matching(({ props }) => props.has("selectTextOnFocus")),
   ],
   ["fluidSkeleton", "fluidSkeleton", skeletonOwners],
 ];
