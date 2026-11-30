@@ -1,5 +1,9 @@
 // @vitest-environment node
 // @depends-on src/**
+import {
+  type ComponentSource,
+  parseComponent,
+} from "../utils/component-source";
 
 // A parent whose children draw ids with `useId` and read its context must
 // start an id scope, or an `id` on the parent leaves the children's ids
@@ -40,17 +44,41 @@ const EXEMPT: Record<string, string> = {
   "PageHeader/PageHeaderBody": "ids come from Tabs",
 };
 
-const CONTEXT_KEY = String.raw`([A-Z][A-Z0-9_]*|"carbon:[^"]+")`;
-const SET = new RegExp(String.raw`setContext\(\s*${CONTEXT_KEY}`, "g");
-const GET = new RegExp(String.raw`getContext\(\s*${CONTEXT_KEY}`, "g");
+const CONSTANT = /^[A-Z][A-Z0-9_]*$/;
 const FILE = /\.\.\/\.\.\/src\/(.+)\.svelte$/;
 
-const files = Object.entries(sources).map(([path, source]) => ({
-  name: path.replace(FILE, "$1"),
-  source,
-  sets: new Set([...source.matchAll(SET)].map(([, key]) => key)),
-  gets: new Set([...source.matchAll(GET)].map(([, key]) => key)),
-}));
+/**
+ * The context keys a component passes to `setContext` or `getContext`: a
+ * constant such as `TABS`, or a string such as `"carbon:tabs"`, kept quoted
+ * so it can't equal a constant's name.
+ */
+const contextKeys = ({ calls }: ComponentSource, callee: string) =>
+  new Set(
+    (calls.get(callee) ?? []).flatMap(({ arguments: [key] }) => {
+      if (key?.type === "Identifier" && CONSTANT.test(key.name)) {
+        return [key.name];
+      }
+      if (
+        key?.type === "Literal" &&
+        typeof key.value === "string" &&
+        key.value.startsWith("carbon:")
+      ) {
+        return [JSON.stringify(key.value)];
+      }
+      return [];
+    }),
+  );
+
+const files = Object.entries(sources).map(([path, source]) => {
+  const component = parseComponent(source);
+  return {
+    name: path.replace(FILE, "$1"),
+    sets: contextKeys(component, "setContext"),
+    gets: contextKeys(component, "getContext"),
+    usesId: component.calls.has("useId"),
+    scoped: component.calls.has("createIdScope"),
+  };
+});
 
 const parents = files.filter(({ sets }) => sets.size > 0);
 
@@ -64,13 +92,13 @@ describe("a parent whose children draw ids", () => {
         .filter(
           (file) =>
             file !== parent &&
-            file.source.includes("useId(") &&
+            file.usesId &&
             [...parent.sets].some((key) => file.gets.has(key)),
         )
         .map((file) => file.name);
       if (children.length === 0 || name in EXEMPT) return;
       expect(
-        parent.source.includes("createIdScope("),
+        parent.scoped,
         `${name} provides context to ${children.join(", ")}, which call useId`,
       ).toBe(true);
     },

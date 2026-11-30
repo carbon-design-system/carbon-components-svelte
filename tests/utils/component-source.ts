@@ -3,6 +3,7 @@ import {
   type Expression,
   parse,
   parseExports,
+  type SimpleCallExpression,
   walk,
 } from "svelte-ast";
 
@@ -31,6 +32,8 @@ export type ComponentSource = {
   names: Map<string, number>;
   /** The names of the `use:` actions. */
   actions: Set<string>;
+  /** The calls to a function by its name, such as `setContext(...)`. */
+  calls: Map<string, SimpleCallExpression[]>;
 };
 
 const CURRENT_DIRECTORY = /^\.\//;
@@ -60,6 +63,7 @@ export function parseComponent(source: string): ComponentSource {
     attributes: new Map(),
     names: new Map(),
     actions: new Set(),
+    calls: new Map(),
   };
 
   for (const script of [ast.module, ast.instance]) {
@@ -106,6 +110,11 @@ export function parseComponent(source: string): ComponentSource {
           break;
         case "UseDirective":
           component.actions.add(node.name);
+          break;
+        case "CallExpression":
+          if (node.callee.type === "Identifier") {
+            push(component.calls, node.callee.name, node);
+          }
           break;
       }
     },
