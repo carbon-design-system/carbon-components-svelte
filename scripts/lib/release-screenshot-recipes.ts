@@ -18,7 +18,7 @@ const EDIT_NAME = /Edit project name/;
  * Per-shot recipes, keyed by marker name. These are the v0.113.0 entries;
  * edit them per release. A snippet with no entry is captured as mounted at
  * 420px wide. For `video` markers, capture the end state of the described
- * interaction. See docs/release-screenshots.md.
+ * interaction. See contributing/release-screenshots.md.
  */
 export const recipes: Record<string, Recipe> = {
   bleed: { width: 480 },
