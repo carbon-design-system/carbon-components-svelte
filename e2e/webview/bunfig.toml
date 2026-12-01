@@ -1,5 +1,0 @@
-# The e2e suite under `bun test` on Bun.WebView, run from the repository
-# root: `bun --config=e2e/webview/bunfig.toml test ./e2e/<file>.test.ts`.
-[test]
-root = "e2e"
-preload = ["./e2e/webview/preload.ts"]
