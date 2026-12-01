@@ -92,6 +92,9 @@ function hostMode(): Mode {
       }
       mounted = [name, match[2] ?? ""];
       await remount(mounted, false);
+      // A navigation waits for load, fonts included; a remount doesn't.
+      // A font that lands mid-test rewraps text and moves the layout.
+      await p.evaluate(() => document.fonts.ready.then(() => undefined));
       return null;
     };
     return p;
