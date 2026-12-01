@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** A number field is a spinbutton, and a formatted one a textbox. */

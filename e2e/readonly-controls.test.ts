@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // A read-only checkbox, radio or toggle is still in use, so its outline must

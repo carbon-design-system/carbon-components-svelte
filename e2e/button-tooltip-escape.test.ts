@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** `clip` of an inline tooltip's text: `auto` while it shows. */

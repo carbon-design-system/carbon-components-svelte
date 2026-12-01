@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 test("InterstitialScreen (full screen) sets the titled header on a layer and sizes the footer buttons", async ({

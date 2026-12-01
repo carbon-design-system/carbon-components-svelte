@@ -37,7 +37,6 @@ tooling:
           - "scripts/**"
           - "bench/**"
           - "bunfig.toml"
-          - "playwright.config.ts"
           - "ostia.config.ts"
           - "tsconfig*.json"
 

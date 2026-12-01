@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // A node's name too long for its row ends in an ellipsis inside the tree,

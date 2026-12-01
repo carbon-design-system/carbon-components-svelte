@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 const dialog = (page: Page, id: string) => page.locator(`#${id}-content`);

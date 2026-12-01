@@ -1,4 +1,4 @@
-import type { CDPSession, Page } from "@playwright/test";
+import type { CDPSession, Page } from "statius/test";
 
 export type AXControl = {
   role: string;

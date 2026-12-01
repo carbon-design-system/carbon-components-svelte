@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** Computed animation of an inline tooltip's text and caret. */

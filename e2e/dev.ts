@@ -1,5 +1,5 @@
 /**
- * The fixture dev server, for local runs (playwright.config.ts): every
+ * The fixture dev server, for local runs (e2e/run.ts): every
  * `e2e/fixtures/*.html` at its own path, bundled when first asked for and
  * again after an edit, with Svelte's development checks. The plugins come
  * from e2e/bunfig.toml, so run it with that config:

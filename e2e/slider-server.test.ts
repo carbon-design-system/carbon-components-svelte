@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "statius/test";
 import { renderOnServer } from "./helpers/ssr";
 
 // A Slider rendered on the server under a plain `dir` sits where it does

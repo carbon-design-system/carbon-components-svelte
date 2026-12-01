@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-syntax -- `measure` runs in the page, where module constants do not reach. */
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 
 /**
  * Assertions for the layout rules in COMPONENT_GUIDELINES.md (Spacing,

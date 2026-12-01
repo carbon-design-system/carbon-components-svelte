@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import AxeBuilder from "statius/axe";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // Opens every DatePicker docs example and checks the calendar's layout:

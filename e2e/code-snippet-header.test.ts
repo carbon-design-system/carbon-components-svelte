@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 
 test.describe("CodeSnippet header", () => {
@@ -6,7 +6,7 @@ test.describe("CodeSnippet header", () => {
     await page.goto("/code-snippet-header.html");
   });
 
-  const files = (page: import("@playwright/test").Page) =>
+  const files = (page: import("statius/test").Page) =>
     page.getByTestId("snippet-files");
 
   test("has no detectable accessibility violations", async ({ page }) => {

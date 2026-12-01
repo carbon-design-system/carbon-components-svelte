@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // The menu fits its alignment a frame after it opens (`fitIntrinsicAlign`),

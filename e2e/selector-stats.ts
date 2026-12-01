@@ -43,7 +43,12 @@
  * each untraced sample is the min of `--inner` back-to-back toggles.
  */
 import { writeFile } from "node:fs/promises";
-import { type Browser, type CDPSession, chromium, type Page } from "playwright";
+import {
+  type Browser,
+  type CDPSession,
+  chromium,
+  type Page,
+} from "statius/test";
 import { fixtures, startServer } from "./fixture-server";
 
 const PORT = 4177;

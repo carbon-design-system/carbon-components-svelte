@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 
 /**
  * Waits for "nothing more will happen" without a fixed sleep.

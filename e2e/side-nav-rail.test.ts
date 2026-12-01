@@ -1,4 +1,4 @@
-import { type Locator, test as pageTest } from "@playwright/test";
+import { type Locator, test as pageTest } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 const RAIL_WIDTH = 48;
