@@ -248,7 +248,7 @@ These names apply to new components and new props. Shipped components keep their
 
 - Keyboard only, for every feature.
 - VoiceOver with Safari. For new ARIA patterns, also NVDA with Firefox or Chrome.
-- An `e2e/a11y-<component>.test.ts` that runs axe through `@axe-core/playwright` on each state. Axe checks only what the fixture renders, so the fixture shows every structure the component can make: groups, nesting and each size.
+- An `e2e/a11y-<component>.test.ts` that runs axe through `statius/axe` on each state. Axe checks only what the fixture renders, so the fixture shows every structure the component can make: groups, nesting and each size.
 
 ## Motion
 
@@ -514,7 +514,7 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 1. **Count calls first.** To show that work does not run, count the calls. Assert zero calls for equal input and one call for changed input. See [Counting redundant work](contributing/performance.md#counting-redundant-work).
 2. **Time in production mode.** Run `bun run test:perf <file>`. Svelte 5 dev mode inflates timings 5 to 10 times.
 3. **Benchmark pure functions.** Add a case to `bench/` and run `bun run bench:ab`. See [Performance benchmarks](contributing/performance.md).
-4. **Measure layout and frames in a browser.** Build for production. Use Playwright with Chromium. Alternate base and change runs, report medians, count layouts with CDP, and repeat at 4x CPU throttling. See [Measuring in a browser](contributing/performance.md#measuring-in-a-browser).
+4. **Measure layout and frames in a browser.** Build for production. Use statius with Chromium. Alternate base and change runs, report medians, count layouts with CDP, and repeat at 4x CPU throttling. See [Measuring in a browser](contributing/performance.md#measuring-in-a-browser).
 5. **Check for leaks.** Mount and unmount in batches. Compare listener counts and heap size between batches.
 
 ### Targets
