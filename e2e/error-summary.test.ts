@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import AxeBuilder from "statius/axe";
+import type { Page } from "statius/test";
 import { getAXTree } from "./helpers/ax-tree";
 import { expect, test } from "./helpers/host";
 

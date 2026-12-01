@@ -2,7 +2,7 @@
 /**
  * Builds every e2e fixture page, `e2e/fixtures/*.html`, into
  * `e2e/fixtures/dist/` with `Bun.build` and svelte-bun, for e2e/serve.ts to
- * serve. Playwright's web server runs both in CI (playwright.config.ts).
+ * serve. e2e/run.ts runs both in CI.
  *
  * `--outdir <dir>` writes elsewhere, relative to the working directory,
  * `--no-minify` keeps the output readable, and `--link-css` links the

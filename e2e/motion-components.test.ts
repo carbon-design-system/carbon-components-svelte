@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import AxeBuilder from "statius/axe";
 import { expect, type Page, test } from "./helpers/host";
 
 /** Whether a Web Animation is running on the element with this test id. */

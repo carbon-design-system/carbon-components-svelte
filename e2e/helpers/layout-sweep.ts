@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./host";
 import { findLayoutProblems, type LayoutFinding } from "./layout";
 

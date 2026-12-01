@@ -1,4 +1,4 @@
-import type { Browser, Locator, Page } from "@playwright/test";
+import type { Browser, Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /**

@@ -1,4 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
+import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 
 test.describe("Accordion a11y", () => {

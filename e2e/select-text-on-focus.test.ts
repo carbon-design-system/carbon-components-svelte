@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // WebKit collapses a focus-time `select()` on the click's mouseup, so each

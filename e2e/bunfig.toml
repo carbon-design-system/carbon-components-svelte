@@ -3,3 +3,8 @@
 # tests' and the linters'.
 [serve.static]
 plugins = ["./dev-plugin.ts"]
+
+# The e2e tests under statius (e2e/run.ts), apart from the unit tests'
+# jsdom preloads in the root bunfig.toml.
+[test]
+root = "e2e"

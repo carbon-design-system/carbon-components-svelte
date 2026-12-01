@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "statius/test";
 import { renderOnServer } from "./helpers/ssr";
 
 // A Masonry rendered on the server is a plain grid with its items in rows

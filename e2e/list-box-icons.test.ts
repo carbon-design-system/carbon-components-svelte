@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // As in Carbon v11: the chevron sits 12px from the edge and the clear button

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 
 type WindowWithListenerCounter = Window & {
   __netClickListeners: () => number;

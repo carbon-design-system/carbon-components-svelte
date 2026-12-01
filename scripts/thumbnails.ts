@@ -143,7 +143,7 @@ if (command === "missing") {
   await rm(tmp, { recursive: true });
   console.log(out);
 } else if (command === "themes") {
-  const { chromium } = await import("playwright");
+  const { chromium } = await import("statius/test");
   const names = args.length > 0 ? args : thumbnails;
   const css = await readFile("css/all.css", "utf8").catch(() => {
     console.error("css/all.css is missing. Run `bun run build:css` first.");

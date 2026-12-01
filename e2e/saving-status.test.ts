@@ -1,7 +1,7 @@
 // Each test opens one of these two pages, by a path the helper receives.
 // @depends-on e2e/fixtures/saving-status.html e2e/fixtures/saving-status-statuses.html
-import AxeBuilder from "@axe-core/playwright";
-import type { Browser, Page, TestInfo } from "@playwright/test";
+import AxeBuilder from "statius/axe";
+import type { Browser, Page, TestInfo } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 type Seen = { lines: string[]; spoken: string[] };
