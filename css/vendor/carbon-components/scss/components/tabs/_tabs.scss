@@ -168,9 +168,10 @@
 
     &:focus,
     &:active {
+      // ccs: dropped `border-bottom: 2px`. With no style it reset the border
+      // to `none`, so a line tab lost its underline and an icon-only tab's
+      // icon dropped 1px. Focus keeps the resting border under the outline.
       @include focus-outline('outline');
-
-      border-bottom: 2px;
     }
   }
 
