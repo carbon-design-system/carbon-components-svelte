@@ -286,7 +286,7 @@ A fixture named `*.async.svelte5.test.svelte` compiles with `experimental.async`
 
 ## E2E testing
 
-E2E tests run in Chromium against HTML fixtures that Bun bundles and serves. They are written against Playwright's API and run under `bun test` on [`e2e/webview/`](../e2e/webview), a harness that drives Playwright's `chrome-headless-shell` over the DevTools protocol (see [the harness](#the-bun-test-harness)). Playwright itself runs only the `@webkit` tests, with `playwright.config.ts`. The fixtures build in [`e2e/build.ts`](../e2e/build.ts), with the plugins in [`e2e/bun-plugins.ts`](../e2e/bun-plugins.ts).
+E2E tests run in Chromium against HTML fixtures that Bun bundles and serves, and the `@webkit` tests in WebKit too. They are written against Playwright's API and run under `bun test` on [statius](https://github.com/metonym/statius), which drives Chromium's headless shell over the DevTools protocol and WebKit over its inspector pipe (see [the runner](#the-bun-test-runner)). The fixtures build in [`e2e/build.ts`](../e2e/build.ts), with the plugins in [`e2e/bun-plugins.ts`](../e2e/bun-plugins.ts).
 
 Run the full suite:
 
@@ -298,15 +298,15 @@ Run a focused component or pattern:
 
 ```sh
 # Single test file
-bun e2e/webview/run.ts ./e2e/breakpoint.test.ts
+bun e2e/run.ts ./e2e/breakpoint.test.ts
 
 # Tests whose name matches a pattern (for example "Breakpoint" or "sm breakpoint")
-bun e2e/webview/run.ts ./e2e/breakpoint.test.ts -t "sm breakpoint"
+bun e2e/run.ts ./e2e/breakpoint.test.ts -t "sm breakpoint"
 ```
 
 ### How fixtures are served (local vs CI)
 
-Each fixture is an `.html` page in `e2e/fixtures/`. How they are served depends on the environment, controlled by the `CI` env var in [`e2e/webview/run.ts`](../e2e/webview/run.ts) and `playwright.config.ts`:
+Each fixture is an `.html` page in `e2e/fixtures/`. How they are served depends on the environment, controlled by the `CI` env var in [`e2e/run.ts`](../e2e/run.ts):
 
 - **Locally**: the runner starts Bun's **dev server**, [`e2e/dev.ts`](../e2e/dev.ts). It bundles a page when it's first asked for and again after an edit, with Svelte's development checks, so there is no build step. The first visit to the host page bundles every fixture it can mount, which takes a few seconds.
 - **In CI**: the runner builds every page once with [`e2e/build.ts`](../e2e/build.ts) and serves the output with [`e2e/serve.ts`](../e2e/serve.ts). Bundled assets load faster and with less run-to-run variance than the dev server, which bundles each page on its first request in the process the browser workers compete with for CPU.
@@ -320,7 +320,7 @@ bun e2e/build.ts
 The output lands in `e2e/fixtures/dist/` (gitignored). Serve it with `bun e2e/serve.ts --port 4173`, which reads the build once at startup, or run the whole CI path in one command:
 
 ```sh
-CI=true bun e2e/webview/run.ts --parallel=2 ./e2e/
+CI=true bun e2e/run.ts --parallel=2 ./e2e/
 ```
 
 | Do | Why |
@@ -335,7 +335,7 @@ To add a new E2E test, copy the Breakpoint example. Create these files:
 | `e2e/fixtures/MyComponentFixture.svelte` | Svelte component that renders the component under test. Use `data-testid` on elements you want to query.         |
 | `e2e/fixtures/my-component.ts`           | Entry script that mounts the fixture into `#app`. Use the shared `mount()` utility from `./mount`.               |
 | `e2e/fixtures/my-component.html`         | HTML page with `<div id="app"></div>` and a script tag loading the entry module.                                 |
-| `e2e/my-component.test.ts`               | Playwright tests. Import `test` and `expect` from `./helpers/host` (see below), use `page.goto("/my-component.html")` in `beforeEach` (or once, in a test that batches read-only cases), then `page.getByTestId(...)` to assert. |
+| `e2e/my-component.test.ts`               | E2E tests. Import `test` and `expect` from `./helpers/host` (see below), use `page.goto("/my-component.html")` in `beforeEach` (or once, in a test that batches read-only cases), then `page.getByTestId(...)` to assert. |
 
 Example fixture mount (`my-component.ts`):
 
@@ -367,7 +367,7 @@ Between tests the host unmounts the fixture and resets what a fresh page would n
 
 | Do | Why |
 | --- | --- |
-| Import from `@playwright/test` instead when a test needs `addInitScript`, `page.clock`, `test.use({ viewport })`, a route or its own context | Those apply on a page load, which the host skips. |
+| Import from `statius/test` instead when a test needs `addInitScript`, `page.clock`, `test.use({ viewport })`, a route or its own context | Those apply on a page load, which the host skips. |
 | Poll a layout read (`expect.poll`, `toPass`) that follows an action scheduling work for the next frame, or wait for that frame. A menu or popover that fits itself re-aligns a frame after it opens; see [`menu-button-edge.test.ts`](../e2e/menu-button-edge.test.ts) and [`combo-button.test.ts`](../e2e/combo-button.test.ts) | A read taken once races that frame. A menu read before its fit frame failed this way. Slow page loads used to hide these races; on the host they fail. |
 | Wait for `document.fonts.ready` before you read a position or size | The fallback font and IBM Plex measured text 1px apart, so a read before the font loaded failed on some runs. |
 | Turn off animations before you measure: `page.addStyleTag` with `animation: none`, as the buttons block in [`rtl.test.ts`](../e2e/rtl.test.ts) does | A rotating element's box changes with its angle. A loading spinner measured 16px at one point in its turn and 20px at another. |
@@ -388,7 +388,7 @@ Each test pays for its setup: a remount on the host, or a page load (about 300 t
 | Loop over a case table and assert with `expect.soft(value, caseName)` | One load instead of one per case, and a failing run names every broken case, not just the first. |
 | Run hover and focus cases after the static ones | Hover and focus persist and would change later reads. |
 | Keep tests that open, filter, type or scroll separate, or restore the state after each case | State left by one case changes what the next one reads. |
-| Keep each batched test under about 5 seconds | Playwright spreads tests, not cases, across workers; one long test runs on one worker. |
+| Keep each batched test under about 5 seconds | `bun test` spreads files, not cases, across workers; one long test holds its worker. |
 | Assert an expected failure with a single read and `not`, not `test.fail()` around a retrying matcher | A retrying matcher that never matches waits out its 5 second timeout every run. |
 
 ### Layout checks
@@ -421,10 +421,10 @@ Update the baseline for the fixtures that run, with one worker:
 
 ```sh
 # Every fixture, about 1.5 minutes
-LAYOUT_SWEEP_UPDATE=1 bun e2e/webview/run.ts ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
+LAYOUT_SWEEP_UPDATE=1 bun e2e/run.ts ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
 
 # One fixture: the failure names its file
-LAYOUT_SWEEP_UPDATE=1 bun e2e/webview/run.ts ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
+LAYOUT_SWEEP_UPDATE=1 bun e2e/run.ts ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
 ```
 
 Read the diff before you commit it. Dropping entries is always fine. Add an entry only for an intended design, and give the reason in the PR. A new fixture can add entries the same way.
@@ -439,9 +439,9 @@ CI runs the sweep when a change reaches a fixture page, which covers `src/`, `cs
 
 A few gotchas:
 
-CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bunx playwright test --project=webkit --grep @webkit <file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
+CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bun e2e/run.ts --browser webkit -t @webkit ./e2e/<file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
 
-Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; Playwright's WebKit element screenshots can stall waiting for fonts.
+Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; WebKit element screenshots can stall waiting for fonts.
 
 `selectionStart` is `null` on `type="number"`. To test where a click puts the caret in a number field, click, type a digit, and read the value.
 
@@ -465,17 +465,17 @@ Write a fixture's script as `<script lang="ts">`, with `as const` on literal arr
 
 Add a link to `e2e/fixtures/index.html` so the fixture is reachable from the index page.
 
-### The `bun test` harness
+### The `bun test` runner
 
-A preload points `@playwright/test`, `@axe-core/playwright` and `./helpers/host` at a subset of their API in [`e2e/webview/`](../e2e/webview), so test files import from Playwright as before. [`cdp.ts`](../e2e/webview/cdp.ts) starts one `chrome-headless-shell` per test worker, which every file the worker runs shares, and each `@playwright/test` page gets its own browser context, as in Playwright.
+Test files import `test` and `expect` from [`e2e/helpers/host.ts`](../e2e/helpers/host.ts), or from `statius/test` for a fresh page, and `AxeBuilder` from `statius/axe`. statius starts one `chrome-headless-shell` per test worker, which every file the worker runs shares, and each `statius/test` page gets its own browser context, as in Playwright. WebKit starts once per file. Install the browsers once with `bunx statius install chromium webkit`.
 
-[`run.ts`](../e2e/webview/run.ts) starts the fixture server as Playwright's `webServer` did, or reuses one on `E2E_PORT`, and passes every other argument to `bun test`. Set `E2E_CHROME_PATH` to use another Chrome build, and `E2E_CDP_DEBUG=1` to log each DevTools command, reply and page event. `test.extend` throws, frame locators reach same-origin iframes only, and a `test.skip()` inside a running test passes instead of skipping. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
+[`run.ts`](../e2e/run.ts) starts the fixture server, or reuses one on `E2E_PORT`, and passes every other argument to `statius test`, which passes what it doesn't own to `bun test`. Set `STATIUS_CHROMIUM_PATH` to use another Chrome build, and `STATIUS_DEBUG=1` to log each protocol command, reply and page event. A `test.skip()` inside a running test passes instead of skipping and prints `(skip)` with its reason. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. A CDP session's `send` returns what its caller names: `cdp.send<{ nodes: AXNode[] }>("Accessibility.getFullAXTree")`. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
 
 It waits differently from Playwright, and both differences can fail a test that passes there:
 
 | It | Where Playwright | So |
 | --- | --- | --- |
 | Checks an assertion or an action's target once per animation frame, in the page | Polls from Node every 100 ms or more | A read can land in a frame Playwright skips: a portal's one-frame duplicate, or layout read before a frame-late scroll. A strict-mode violation fails only if it lasts to the timeout |
-| Acts at once when nothing on the page can move the target: no pending `requestAnimationFrame`, no DOM change an observer could answer, no scroll and no running animation. Set `E2E_QUIET=0` to wait two frames before every action | Waits for the target to hold still over two frames | A click costs about 3 ms instead of 35 ms, and an action never races an element that is about to animate |
+| Acts at once when nothing on the page can move the target: no pending `requestAnimationFrame`, no DOM change an observer could answer, no scroll and no running animation. Set `STATIUS_QUIET=0` to wait two frames before every action | Waits for the target to hold still over two frames | A click costs about 3 ms instead of 35 ms, and an action never races an element that is about to animate |
 
 When a test passes in Playwright and fails here, look first for an animation, a frame-late scroll or a substring match the test doesn't account for, as the side panel's slide-in in [`forced-colors.test.ts`](../e2e/forced-colors.test.ts) and `getByText("Saved")` in [`unsaved-changes.test.ts`](../e2e/unsaved-changes.test.ts) were.
