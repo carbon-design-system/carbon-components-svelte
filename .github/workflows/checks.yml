@@ -668,11 +668,10 @@ jobs:
 
       # The browser cache holds the browser, not the system libraries it
       # needs. Installing them took 22 s, so it runs in the background while
-      # the job builds the CSS, and the test step waits for it. With the
+      # the job builds the CSS, and statius test waits for it. With the
       # cache restored, only the libraries install.
       - name: Start installing WebKit and its system dependencies
-        run: |
-          nohup bash -c 'bunx statius install webkit --with-deps > "$RUNNER_TEMP/deps.log" 2>&1; echo $? > "$RUNNER_TEMP/deps.status"' > /dev/null 2>&1 &
+        run: bunx statius install webkit --with-deps --background
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
@@ -683,15 +682,6 @@ jobs:
       - name: Build CSS
         if: steps.css.outputs.cache-hit != 'true'
         run: bun run build:css
-
-      - name: Wait for WebKit
-        timeout-minutes: 5
-        run: |
-          until [ -f "$RUNNER_TEMP/deps.status" ]; do sleep 1; done
-          echo "::group::install webkit"
-          cat "$RUNNER_TEMP/deps.log"
-          echo "::endgroup::"
-          exit "$(cat "$RUNNER_TEMP/deps.status")"
 
       - name: E2E tests (WebKit)
         env:
