@@ -143,23 +143,24 @@ test.describe("CountryPicker", () => {
     await open(page, "Automatic flag");
     const field = page.getByRole("combobox", { name: "Automatic flag" });
 
-    async function leading(query: string, name: RegExp) {
+    // `drawn` is waited for, not read once: the flags load when the menu
+    // first opens, and until then every row shows its code in a box.
+    async function leading(query: string, name: RegExp, drawn: number) {
       await field.fill(query);
       const row = page.getByRole("option", { name });
       await expect(row.locator(".bx--flag")).toBeVisible();
+      await expect(row.locator("svg.bx--flag")).toHaveCount(drawn);
       return {
         flag: await row.locator(".bx--flag").boundingBox(),
         text: await row.locator(".bx--intl-picker__text").boundingBox(),
-        drawn: await row.locator("svg.bx--flag").count(),
       };
     }
 
-    const japan = await leading("japan", /Japan/);
-    // Kosovo has no flag drawn yet, so a box with its code stands in.
-    const kosovo = await leading("kosovo", /Kosovo/);
+    const japan = await leading("japan", /Japan/, 1);
+    // Kosovo has no flag drawn yet, so a box with its code stands in. The
+    // flags have loaded by now, so its count of 0 is not a race.
+    const kosovo = await leading("kosovo", /Kosovo/, 0);
 
-    expect(japan.drawn).toBe(1);
-    expect(kosovo.drawn).toBe(0);
     expect(kosovo.flag).toMatchObject({ width: 20, height: 15 });
     expect(japan.flag).toMatchObject({ width: 20, height: 15 });
     // The names start at the same place in both rows.
