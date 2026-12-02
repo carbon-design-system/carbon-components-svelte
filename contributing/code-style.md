@@ -11,6 +11,12 @@ Parity with Carbon v11 is the floor. Where this library can do better than Carbo
 Comments:
 
 - Reserve comments for non-obvious behavior: Svelte reactivity edge cases, ARIA placement, workarounds for Carbon v10 gaps. See loop guards in [`ContentSwitcher.svelte`](../src/ContentSwitcher/ContentSwitcher.svelte) and the duplicate-dispatch guard in [`Checkbox.svelte`](../src/Checkbox/Checkbox.svelte).
+- A comment says why the code next to it is the way it is. Skip it when the code or a test name already says so.
+- Describe the code as it is. "Used to", "formerly", "dropped X", "no longer" and `Regression:` narrate a change; that belongs in the commit message, where `git log -S` finds it. One exception: in the vendored tree, a `// ccs: was margin-left` on an edited upstream line records upstream's value, which is the departure itself.
+- Don't describe code elsewhere. A claim about another rule or function goes stale when that code changes, and nothing fails. If the invariant matters, a test pins it; name the test.
+- Refer to code by name (a mixin, function or selector), not by position ("above", "below") or line number. A file path in a comment must exist.
+- Don't copy values from the code into the comment: pixel sizes, specificity tallies, counts.
+- Link an upstream bug by its full URL. A bare `#123` reads as this repo's issue.
 
 Patterns:
 
@@ -104,7 +110,7 @@ Patterns:
   - Key handlers on the component's root no longer see key presses from inside the portal. When focusable content moves into a portal, add a keyboard e2e: focus stays on the active item, and Escape returns focus to the trigger. See [`portal-when-clipped.test.ts`](../e2e/portal-when-clipped.test.ts).
 - Keep state per instance. Do not write module-level stores or variables while a component renders: on a server, one request's values leak into the next, and two instances on one page share them. Put per-instance state in context (`setContext` in the owner). SideNav's rail state leaked across requests this way ([#4981](https://github.com/carbon-design-system/carbon-components-svelte/pull/4981)).
 - Check whether a difference from Carbon React is deliberate before you change it to match. Read the `// ccs:` comments, `git log -S`, the tests that pin the behavior, `e2e/forced-colors.test.ts`, and this file. If it is deliberate, keep it. Carbon React has bugs of its own, and this library is ahead in places: forced colors, the Toggletip caret, RTL keys in TreeView. Never regress a forced-colors row or an accessibility test for parity.
-- When you depart from Carbon React on purpose, say so in a `// ccs:` comment at that line, with the reason. A later change "to match React" then finds it. CopyButton ignored clicks during its feedback so a double click copies once, but no comment said so, and a PR removed the guard for parity ([#5338](https://github.com/carbon-design-system/carbon-components-svelte/pull/5338)).
+- When you depart from Carbon React on purpose, say so in a `// ccs:` comment at that line, with the reason, in one line where it fits. A later change "to match React" then finds it. CopyButton ignored clicks during its feedback so a double click copies once, but no comment said so, and a PR removed the guard for parity ([#5338](https://github.com/carbon-design-system/carbon-components-svelte/pull/5338)).
 
 Don't add the `{#if skeleton}` early-return pattern to new code. Follow it only when maintaining existing skeleton code.
 

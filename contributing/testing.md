@@ -73,6 +73,7 @@ Import shared utilities (for example exported helpers) from the component file o
 
 ### Style
 
+- Name a case for the behavior it guards. A comment in a test explains setup that isn't obvious, not the assertion or the bug that prompted it (see [Comments](code-style.md)).
 - Write cases with `it(...)`, not `test(...)`. `describe`, `it`, `expect`, `vi`, `assert`, and `expectTypeOf` are globals; do not import them from `bun:test`.
 - Start a test file that never touches the DOM (pure utils, CSS compile checks, scripts) with `// @vitest-environment node`. Creating a jsdom environment is the largest fixed cost per file, and setup skips the DOM stubs when there is no `document`. Leave the pragma off if the file needs `Element`, `KeyboardEvent`, `localStorage`, or a rendered component, even indirectly.
 - Keep imports, `vi.mock` paths, and `page.goto` URLs as string literals. CI picks tests by reading them with bivium, and a computed path makes the test run on every pull request.

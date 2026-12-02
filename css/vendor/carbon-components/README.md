@@ -59,9 +59,10 @@ This library also edits the vendored SCSS directly. Two forms:
   that carries meaning. Never out-weigh an upstream rule with doubled
   classes, element qualifiers, or order-only `:not()` guards — the rule is
   editable.
-- **Appended patches** under a `// carbon-components-svelte patch (...)`
+- **Appended patches** under a `// carbon-components-svelte patch (<topic>)`
   banner at the end of a component file, for additive blocks (new variants)
-  that do not fight any upstream rule.
+  that do not fight any upstream rule. The topic names what the block does,
+  not where it came from.
 
 A rule that must beat a *later* component's equal-specificity rule (e.g. a
 readonly field inside a modal) belongs in that later component's file, next
