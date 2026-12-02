@@ -152,11 +152,9 @@
     }
   }
 
-  // The trigger mixin itself is emitted by the position blocks below
-  // (`.bx--tooltip__trigger.bx--btn--icon-only--*`) and, for triggers using the
-  // tooltip partial's `bx--tooltip--*` position classes, by that partial. Every
-  // icon-only trigger this library renders carries one of those, so the
-  // position-agnostic include upstream had here was a duplicate. // ccs: dedupe
+  // The trigger mixin comes from the `.bx--btn--icon-only--*` position
+  // blocks and the tooltip partial's `bx--tooltip--*` rules; every icon-only
+  // trigger carries one of those classes. // ccs: dedupe
   .#{$prefix}--btn--icon-only.#{$prefix}--tooltip__trigger { // ccs: flatten
     // (The trigger's `svg` fill lives in the tooltip partial's
     // carbon-components-svelte patch: it has to emit after that partial's
@@ -193,21 +191,13 @@
     fill: $icon-on-color-disabled;
   }
 
-  // ccs: every icon-only tooltip trigger here matches one of
-  // components/tooltip/_tooltip.scss's shared
-  // `.#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--a11y` (state),
-  // `.#{$prefix}--tooltip__trigger.#{$prefix}--btn--icon-only--{top,right,bottom,left}`
-  // (trigger body), and `tooltip--placement` (offsets/transform/caret)
-  // rules, which fold this component's selectors in alongside
-  // `.#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--{top,right,bottom,left}`'s
-  // (identical output for both) instead of each family repeating its own
-  // copy.
+  // ccs: icon-only tooltip triggers take their state, body and placement
+  // rules from the tooltip partial (`tooltip--placement`), which lists the
+  // `bx--btn--icon-only--*` selectors beside `bx--tooltip--*`.
 
   // Outranks the `:focus svg` outline of every position block, including
-  // the tooltip partial's `bx--tooltip--*` ones that emit later at (0,3,1).
-  // (Upstream's `pointer-events: all` rule for the visible tooltip is gone:
-  // the tooltip partial's `.bx--tooltip__trigger:not(.bx--tooltip--hidden)
-  // .bx--assistive-text` covers every trigger.) // ccs: dedupe
+  // the tooltip partial's later `bx--tooltip--*` ones. The partial also sets
+  // the visible tooltip's `pointer-events`. // ccs: dedupe
   .#{$prefix}--btn.#{$prefix}--btn--icon-only.#{$prefix}--tooltip__trigger:focus svg { // ccs: specificity
     outline-color: transparent;
   }
@@ -283,7 +273,7 @@
       color: $text-on-color;
     }
 
-    // ccs: single dash is the only form Button renders; dropped `&--tertiary`
+    // ccs: Button renders only the single-dash `-tertiary` form
     &-tertiary {
       @include button-theme(
         transparent,
@@ -320,7 +310,7 @@
       }
     }
 
-    // ccs: single dash is the only form Button renders; dropped `&--ghost`
+    // ccs: Button renders only the single-dash `-ghost` form
     &-ghost {
       @include button-theme(
         transparent,
@@ -530,12 +520,12 @@
 
 // carbon-components-svelte patch (button-forced-colors)
 // A selected icon-only button is a background fill, which forced-colors mode
-// repaints, so it looked like an unselected one. It fills with `Highlight`
+// repaints, so it would look unselected. It fills with `Highlight`
 // and opts out of forcing (forced content sits on a `Canvas` backplate). The
 // focus styling that unforcing brings back is replaced: the HCM focus rule's
 // `Highlight` text would vanish on the fill.
-// It does not transition: the fill would start from the unforced one, so a
-// just-selected button flashed `HighlightText` on a light fill.
+// It does not transition: the fill would start from the unforced one and
+// flash `HighlightText` on a light fill.
 
 /// Selected icon-only button in forced-colors mode.
 /// @access private

@@ -67,12 +67,9 @@
 /// @param {List} $omit [()] - Properties this mixin should not emit, for includers that always re-set them afterward. `state` (not a CSS property) skips the `tooltip--trigger-state` include instead.
 /// @access public
 /// @group tooltip
-// ccs: dropped the unused `$position` param (this mixin's output never
-// varied by position; only `tooltip--placement` below does). Includers now
-// share one rule per `$tooltip-type` across every position it supports
-// instead of emitting this body once per position, since `&` in a combined
-// selector list still fans out per nested pseudo-selector but the
-// declarations themselves are written once.
+// ccs: no `$position` param: the body never varies by position (only
+// `tooltip--placement` does), so includers share one rule per
+// `$tooltip-type` across every position.
 @mixin tooltip--trigger($tooltip-type: 'icon', $omit: ()) {
   @if not index($omit, position) {
     position: relative;
@@ -430,39 +427,18 @@
   }
 }
 
-// ccs: `--cds-tooltip-*` custom-property redesign of the direction x
-// alignment geometry above. `tooltip--placement` (kept as-is for the 3
-// single-combo legacy callers: text-input's password toggle, CopyButton,
-// CodeSnippet - none of them vary by direction/alignment, so they aren't
-// the combinatorial byte problem) emits one full declaration block per
-// call. Every `.#{$prefix}--tooltip__trigger` direction x alignment call
-// site in components/tooltip/_tooltip.scss used to do the same, expanding
-// to ~14 near-duplicate blocks whose only real difference is a handful of
-// offsets/transforms. The mixins below instead write only the custom
-// properties that differ, split into 3 tiers by what they vary on, and
-// components/tooltip/_tooltip.scss defines a single shared rule per
-// pseudo-element role that reads them via `var(...)`.
+// ccs: `--cds-tooltip-*` geometry. `tooltip--placement` emits a full
+// declaration block per call and serves the single-placement callers (the
+// password toggle, CopyButton, CodeSnippet). The mixins below write only
+// the custom properties that differ per direction and alignment, in three
+// tiers, and the tooltip component reads them in one rule per
+// pseudo-element role.
 //
-// Every mixin writes the *complete* pair of custom properties for the axis
-// it owns (e.g. both `--cds-tooltip-caret-top` and `--cds-tooltip-caret-
-// bottom`, not just whichever one differs from a previously-included
-// direction), even though only one of the pair ever holds a real value.
-// The two tiers that apply to the same element always run together (see
-// the call sites), so this is redundant there - but it also means a
-// tooltip trigger nested inside a *different* direction's trigger can't
-// inherit a stray custom property left set by the ancestor for an axis
-// this trigger's own rules don't otherwise touch; see
-// `tests/css/tooltip-expansion.test.ts` for the nested-trigger case this
-// guards, and `TooltipMatrixFixture`'s nested case for the DOM one.
-//
-// The shared consumer rules in components/tooltip/_tooltip.scss are scoped
-// to the same direction-qualified selector union `tooltip--trigger-icon-
-// body` already uses (never a bare `.#{$prefix}--tooltip__trigger`), so a
-// portal-rendered trigger that keeps the base class but never gets a
-// direction class (see the Svelte components) matches none of this, same
-// as before this rework - but each `var(...)` still carries an explicit
-// fallback (`auto`/`0`/`transparent`/`none`) as a second line of defense,
-// in case that scoping assumption is ever wrong.
+// Each mixin writes both properties of the axis it owns, so a trigger
+// nested in another direction's trigger can't inherit a stray value
+// (`tests/css/tooltip-expansion.test.ts`). Each `var(...)` also carries a
+// fallback, in case a portal-rendered trigger, which has no direction
+// class, ever matches.
 //
 // @access public
 // @group tooltip

@@ -983,16 +983,13 @@ $list-box-width: 100%;
 }
 
 // carbon-components-svelte patch (list-box-forced-colors)
-// Each option carries a transparent bottom border that never shows. Forced
-// colors repaint it as `CanvasText`, so it sat on the next option's top
-// divider and every divider read twice as thick, with a stray line under
-// the last option. The bottom border goes, and the top divider stays.
+// Each option carries a transparent bottom border. Forced colors paint it
+// `CanvasText` on top of the next option's divider, doubling it, so it goes.
 //
-// The field and the menu drew their edges with `high-contrast-mode`'s 1px
-// outline, which sits outside the box: around the field's 2px resting box,
-// and past the field's sides and over its focus ring for the menu. Both
-// draw the 2px inset box every other field draws. In ComboBox the input
-// draws it, and the field's outline would cover the input's focus ring.
+// The field and the menu draw the 2px inset box every other field draws,
+// not `high-contrast-mode`'s 1px outline, which sits outside the box. In
+// ComboBox the input draws it, and the field's outline would cover the
+// input's focus ring.
 
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";

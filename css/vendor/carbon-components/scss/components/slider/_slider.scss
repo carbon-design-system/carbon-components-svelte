@@ -31,11 +31,10 @@
 
   .#{$prefix}--slider {
     position: relative;
-    // ccs: 200px where there's room, as before, and down to 48px when the
-    // container is narrower: a 200px minimum pushed the number input out
-    // of narrow containers. `width` sizes a content-sized container to the
-    // 200px track; the 48px flex basis decides when the row wraps, and the
-    // track grows from it back to 200px.
+    // ccs: 200px where there's room, down to 48px in a narrower container
+    // so the number input stays inside it. `width` sizes a content-sized
+    // container to the 200px track; the 48px flex basis decides when the
+    // row wraps, and the track grows from it back to 200px.
     width: to-rem(200px);
     min-width: to-rem(48px);
     max-width: to-rem(200px);
@@ -190,11 +189,9 @@
     }
   }
 
-  // ccs: grouped this component's any-hover rules into one block
-  // (order-safe: the disabled thumb's selector is strictly more specific
-  // than the plain thumb hover rule above, and the disabled text-input's
-  // hover rule repeats its own :active/:focus rule's values, so position
-  // relative to either cannot change the computed style)
+  // ccs: this component's any-hover rules in one block. Order-safe: the
+  // disabled thumb's selector outranks the plain thumb hover, and the
+  // disabled text input's hover repeats its :active/:focus values.
   @media (any-hover: hover) {
     .#{$prefix}--slider__thumb:hover {
       // 20px / 14px = 1.4286
@@ -306,7 +303,6 @@
   .#{$prefix}--slider__invalid-icon {
     position: absolute;
     fill: $support-error;
-    // top/transform used to center invalid icon in IE11
     top: 50%;
     right: $carbon--spacing-05;
     transform: translateY(-50%);
@@ -391,11 +387,9 @@
     margin-right: 4px;
   }
 
-  // ccs: the two-handle thumbs hang 16px past the track's ends. The column
-  // gap gave them room only between items, so where the row wraps and the
-  // track ends a line, the upper thumb hung past the container. The track
-  // keeps that room in its own margins (16px + 4px) instead, and the inputs
-  // keep their 16px; spacing in a full row is unchanged.
+  // ccs: the two-handle thumbs hang past the track's ends. The track keeps
+  // that room in its own margins rather than in the row's column gap, so a
+  // thumb at the end of a wrapped line stays inside the container.
   .#{$prefix}--slider-container--two-handles:not(.#{$prefix}--slider-container--vertical) {
     column-gap: 0;
 
@@ -433,9 +427,8 @@
     transform: translate(0, -50%);
   }
 
-  // Override the round single-handle thumb when in two-handle mode. Emitted
-  // after the base `.bx--slider__thumb` rules above, so the modifier class
-  // alone wins.
+  // Override the round single-handle thumb in two-handle mode. After the
+  // base `.bx--slider__thumb` rules, so the modifier class alone wins.
   .#{$prefix}--slider__thumb--lower,
   .#{$prefix}--slider__thumb--upper {
     position: absolute;

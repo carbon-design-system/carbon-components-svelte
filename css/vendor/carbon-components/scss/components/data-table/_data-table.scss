@@ -127,13 +127,12 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// A selected row is a background tint. Forced-colors mode repaints it as
-/// `Canvas`, so a selected row looked like any other and only its checkbox
-/// told them apart. It fills with `Highlight` instead, as a selected tree
+/// `Canvas`, so only its checkbox would tell it apart. It fills with `Highlight` instead, as a selected tree
 /// node does. The row opts out of forcing so the fill and `HighlightText`
 /// hold under hover and for the zebra and highlighted-row variants, which
 /// the selector outranks. The checkbox box follows the text color. The fill
-/// does not transition: it would start from the row's unforced fill, so a
-/// just-selected row flashed `HighlightText` on a light gray.
+/// does not transition: it would start from the row's unforced fill and
+/// flash `HighlightText` on a light gray.
 /// @access private
 /// @group components
 @mixin data-table-selected-forced-colors {
@@ -209,16 +208,12 @@
 /// plain children instead of independently. For that to work, the `table`
 /// itself (`.bx--data-table--sticky-header`) must be free to grow to its
 /// content's natural width rather than stay clamped to the container
-/// (`width: fit-content` floored by `min-width: 100%`, mirroring
-/// carbon-design-system/carbon PR #21732) — otherwise `thead`/`tbody` still
-/// overflow the clamped `table` box with nothing left to scroll them.
-/// Once the `table` can grow past its container, `.bx--data-table_inner-
-/// container` (the direct parent, unique to `stickyHeader`) must clip and
-/// scroll that overflow itself, or it leaks past the container to the page
-/// instead of staying scrollable inside the table's own box. Upstream's
-/// vendored SCSS has no equivalent rule; verified against a live page here
-/// (not just the compiled selectors) since this repo has no Storybook-style
-/// harness that might otherwise mask the gap.
+/// (`width: fit-content` floored by `min-width: 100%`, as in
+/// https://github.com/carbon-design-system/carbon/pull/21732); otherwise
+/// `thead`/`tbody` still overflow the clamped `table` box with nothing left
+/// to scroll them. `.bx--data-table_inner-container` (the direct parent,
+/// unique to `stickyHeader`) then clips and scrolls that overflow, or it
+/// leaks past the container to the page.
 /// @access private
 /// @group components
 @mixin data-table-sticky-header-scroll {

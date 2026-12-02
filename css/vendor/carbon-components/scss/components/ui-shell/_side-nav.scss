@@ -620,11 +620,9 @@
 }
 
 // carbon-components-svelte patch
-/// Expand `rail` mode on keyboard focus, matching the existing `:hover`
-/// expansion above. Carbon v10 only expands the collapsed rail on
-/// `:hover`, so a keyboard user tabbing through a rail-mode `SideNav`
-/// never gets the width change that reveals link text — the label stays
-/// visually clipped at the rail's icon-only width even while focused.
+/// Expand `rail` mode on keyboard focus as on `:hover`. Carbon v10 expands
+/// it only on hover, so a focused link's label stays clipped at the rail's
+/// icon-only width.
 /// @access private
 /// @group components
 @mixin side-nav-rail-focus {
@@ -640,20 +638,13 @@
 }
 
 // carbon-components-svelte patch
-/// Position a badge slot as a layout sibling to the link/submenu text,
-/// not nested inside it — nesting it in `bx--side-nav__link-text` would
-/// put it inside that element's single-line ellipsis truncation. The
-/// wrapper is pushed to the row's trailing edge with `margin-inline-start: auto`
-/// (not `justify-content: space-between` on the row, which would also
-/// shove the text flex item away from the icon).
+/// A badge slot beside the link text, not inside `bx--side-nav__link-text`,
+/// whose single-line ellipsis would truncate it. `margin-inline-start: auto`
+/// pushes it to the trailing edge without moving the text off the icon.
 ///
-/// `BadgeIndicator` is `position: absolute; top: 0; right: 0`, meant to
-/// overlay the corner of a `position: relative` icon button (see
-/// `bx--btn__badge-wrapper`). Used here as a trailing row chip instead,
-/// so it must be reset to participate in normal flow — otherwise it
-/// escapes to the nearest positioned ancestor, which for `SideNavMenu`
-/// is `.bx--side-nav` itself (`position: fixed`), and renders pinned to
-/// the whole panel's top-right corner instead of next to its own item.
+/// `BadgeIndicator` is absolutely positioned for an icon button's corner.
+/// Here it joins normal flow; otherwise it pins to the corner of
+/// `.bx--side-nav`, its nearest positioned ancestor.
 /// @access private
 /// @group components
 @mixin side-nav-badge {

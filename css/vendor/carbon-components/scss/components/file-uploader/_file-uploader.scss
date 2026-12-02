@@ -362,8 +362,8 @@
 }
 
 // carbon-components-svelte patch (file size)
-// Name and optional size stack in one grid cell; the group owns the inset
-// the name used to carry. `min-width: 0` lets the name's ellipsis apply.
+// Name and optional size stack in one grid cell, and the group owns the
+// inset. `min-width: 0` lets the name's ellipsis apply.
 .#{$prefix}--file-filename-group {
   display: flex;
   min-width: 0;

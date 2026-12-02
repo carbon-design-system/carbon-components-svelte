@@ -267,12 +267,10 @@
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
-// Carbon's base `.bx--structured-list-input` is `display: none`, which
-// worked when the row's own <label> carried the radio/checkbox role and
-// tabindex. Now that the label is a plain wrapper (role isn't allowed on
-// <label>) and the native input is the focusable, checkbox/radio-shaped
-// control, it must stay in the tab order and accessibility tree -- visually
-// hidden the same way SelectableTile's input is, instead of display: none.
+// Carbon hides `.bx--structured-list-input` with `display: none`. Here the
+// native input is the focusable control (role isn't allowed on <label>), so
+// it stays in the tab order and accessibility tree, visually hidden as
+// SelectableTile's input is.
 //
 // The input renders as a sibling of the row's `.bx--structured-list-td`
 // cells (inside the CSS-table `.bx--structured-list-row`). Any non-`none`
@@ -334,19 +332,11 @@
 // DataTable-only feature there). `StructuredListCell` renders this button in
 // place of its plain header markup when `sortable` is set.
 //
-// The click/hover/focus target is the button, so it needs to fill the full
-// header cell -- not just wrap its text. The cell's own padding is zeroed
-// and the same values move onto the button, so the button's padding box
-// covers what used to be dead (unclickable) padding space around the text.
-//
-// That alone sizes the button correctly under normal conditions, since the
-// moved padding sums to the same total the cell used to reserve. It falls
-// short under `--condensed`: Carbon's `.bx--structured-list-th` carries an
-// unconditional `height: to-rem(40px)` that the condensed variant's shrunk
-// padding no longer reaches, so the cell renders taller than the button's
-// own content. `height: 100%` on the button closes that gap -- percentage
-// heights resolve reliably against a table-cell's final row height, fixed
-// or content-driven, so this works regardless of which one produced it.
+// The button is the click, hover and focus target, so it fills the header
+// cell: the cell's padding moves onto the button. Under `--condensed`,
+// Carbon's fixed `.bx--structured-list-th` height exceeds the shrunk
+// padding, so `height: 100%` fills the rest; a percentage height resolves
+// against a table cell's final row height.
 /// @access private
 /// @group components
 @mixin structured-list-sort {
