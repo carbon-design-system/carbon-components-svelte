@@ -19,19 +19,12 @@ describe("GridOverlay", () => {
     expect(cols.length).toBe(16);
   });
 
-  it("should render condensed variant", () => {
+  it("should render the condensed and fullWidth variants", () => {
     const { container } = render(GridOverlay, {
-      props: { open: true, condensed: true },
-    });
-    const overlay = container.querySelector(".bx--grid-overlay");
-    expect(overlay).toHaveClass("bx--grid--condensed");
-  });
-
-  it("should render fullWidth variant", () => {
-    const { container } = render(GridOverlay, {
-      props: { open: true, fullWidth: true },
+      props: { open: true, condensed: true, fullWidth: true },
     });
     expect(container.querySelector(".bx--grid-overlay")).toHaveClass(
+      "bx--grid--condensed",
       "bx--grid--full-width",
     );
   });
@@ -51,20 +44,12 @@ describe("GridOverlay", () => {
     expect(overlay).toHaveClass("custom");
   });
 
-  it("should show exactly 4 columns and hide the rest at the sm breakpoint", () => {
+  it("should show 4 columns at sm and 8 at md, hiding the rest", () => {
     const { container } = render(GridOverlay, {
       props: { open: true },
     });
-    const shown = container.querySelectorAll(".bx--col-sm-1");
-    const hidden = container.querySelectorAll(".bx--col-sm-0");
-    expect(shown.length).toBe(4);
-    expect(hidden.length).toBe(12);
-  });
-
-  it("should show exactly 8 columns and hide the rest at the md breakpoint", () => {
-    const { container } = render(GridOverlay, {
-      props: { open: true },
-    });
+    expect(container.querySelectorAll(".bx--col-sm-1").length).toBe(4);
+    expect(container.querySelectorAll(".bx--col-sm-0").length).toBe(12);
     expect(container.querySelectorAll(".bx--col-md-1").length).toBe(8);
     expect(container.querySelectorAll(".bx--col-md-0").length).toBe(8);
   });

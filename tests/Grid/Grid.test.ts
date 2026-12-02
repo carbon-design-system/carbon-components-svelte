@@ -16,13 +16,6 @@ describe("Grid", () => {
     });
   });
 
-  it("should render as a custom element using the as prop", () => {
-    const { container } = render(Grid, { props: { as: true } });
-
-    const header = container.querySelector("header");
-    expect(header).toHaveClass("bx--grid");
-  });
-
   it("should pass all variant classes and rest props to custom element", () => {
     const { container } = render(Grid, {
       props: {
@@ -39,6 +32,7 @@ describe("Grid", () => {
       },
     });
     const header = container.querySelector("[data-testid='custom-header']");
+    expect(header?.tagName).toBe("HEADER");
     expect(header).toHaveClass(
       "bx--grid",
       "bx--grid--condensed",
