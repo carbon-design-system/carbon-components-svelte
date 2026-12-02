@@ -4,8 +4,8 @@
 
 /// Icon fills in forced-colors mode. Forced colors leave an SVG fill alone,
 /// so the base sheet paints every icon `ButtonText` there. A component rule
-/// that sets a theme fill outranks that `svg` rule, and its icon kept the
-/// token color: dark gray or blue on a dark `Canvas`, or the 25% alpha of a
+/// that sets a theme fill outranks that `svg` rule, so its icon would keep
+/// the token color: dark gray or blue on a dark `Canvas`, or the 25% alpha of a
 /// disabled icon, which hid it. These icons read `ButtonText`, `GrayText`
 /// when disabled or read-only, and a focused slider handle `Highlight`.
 ///
