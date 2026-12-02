@@ -12,19 +12,22 @@ import ButtonSelected from "./ButtonSelected.test.svelte";
 import { expectInlineTooltip } from "./helpers";
 
 describe("Button", () => {
-  it.each([
-    "primary",
-    "secondary",
-    "tertiary",
-    "ghost",
-    "danger",
-    "danger-tertiary",
-    "danger-ghost",
-  ])("should render the %s kind", (kind) => {
+  it("should render each kind", () => {
     render(Button);
 
-    const button = screen.getByText(kind);
-    expect(button.closest("button")).toHaveClass(`bx--btn--${kind}`);
+    for (const kind of [
+      "primary",
+      "secondary",
+      "tertiary",
+      "ghost",
+      "danger",
+      "danger-tertiary",
+      "danger-ghost",
+    ]) {
+      expect(screen.getByText(kind).closest("button")).toHaveClass(
+        `bx--btn--${kind}`,
+      );
+    }
   });
 
   it.each([
