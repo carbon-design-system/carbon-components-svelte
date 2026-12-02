@@ -664,7 +664,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/statius
-          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-webkit
+          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-webkit-g
 
       # The browser cache holds the browser, not the system libraries it
       # needs. Installing them took 22 s, so it runs in the background while
