@@ -580,7 +580,7 @@ jobs:
             printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
             export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
           fi
-          args=(--workers 4 --retry=2 --pass-with-no-tests --reporter=junit --reporter-outfile="$RUNNER_TEMP/report.xml")
+          args=(--workers 2 --retry=2 --pass-with-no-tests --reporter=junit --reporter-outfile="$RUNNER_TEMP/report.xml")
           if [ -n "$FILES" ]; then
             read -ra files <<< "$FILES" && files=("${files[@]/#/./}")
           else
