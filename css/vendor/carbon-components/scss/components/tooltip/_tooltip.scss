@@ -299,18 +299,11 @@
     white-space: nowrap;
   }
 
-  // ccs: like the shared state rule below, for the rest of the
-  // `$tooltip-type: 'icon'` trigger body
-  // (position/display/focus/cursor/pseudo-element base/transition/content -
-  // everything `tooltip--trigger('icon', ...)` emits besides state, which
-  // is shared below). This component's icon trigger and
-  // `.#{$prefix}--btn--icon-only` (button/_button.scss) both emit it
-  // identically, so one rule covers both families instead of each repeating
-  // it. Every selector below is exactly the 2-class compound
-  // `tooltip--trigger` used per direction before (never a bare
-  // `.#{$prefix}--tooltip__trigger`): a portal-rendered tooltip's trigger
-  // never gets a direction class (see the Svelte components), so, like
-  // before, this only ever matches a CSS-only trigger.
+  // ccs: the `$tooltip-type: 'icon'` trigger body (everything
+  // `tooltip--trigger('icon', ...)` emits except state), shared by this
+  // component's icon trigger and `.#{$prefix}--btn--icon-only`. Selectors
+  // carry a direction class, which a portal-rendered trigger never gets,
+  // so only CSS-only triggers match.
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--top,
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--right,
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--bottom,
@@ -331,19 +324,12 @@
     @include tooltip--trigger('definition', (state,));
   }
 
-  // ccs: the visible/hover/focus/hidden state rules (`tooltip--trigger-state`)
-  // never vary by type or position, so every CSS-only trigger in the bundle
-  // - this component's, `.#{$prefix}--btn--icon-only`'s (button/_button.scss)
-  // and the password toggle's (which reuses the icon-only rules, see
-  // text-input/_text-input.scss) - shares this one rule instead of each
-  // `tooltip--trigger` call site repeating it. Every trigger element always
-  // carries both classes below (see the Svelte components), so this is the
-  // same selector shape (2 classes) `tooltip--trigger` used per call site
-  // before, not a specificity change. It must come after the icon and
-  // definition trigger bodies, as upstream's per-type state block did: the
-  // definition body hides its caret with `opacity: 0` at the same
-  // specificity as the `opacity: 1` here, so emitting this first left the
-  // caret fading in and then snapping back to hidden.
+  // ccs: the state rules (`tooltip--trigger-state`) never vary by type or
+  // position, so every CSS-only trigger (this component's,
+  // `.#{$prefix}--btn--icon-only`'s and the password toggle's) shares this
+  // rule. After the icon and definition trigger bodies: the definition body
+  // hides its caret with `opacity: 0` at the same specificity as the
+  // `opacity: 1` here.
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--a11y {
     @include tooltip--trigger-state;
   }
@@ -378,17 +364,12 @@
     fill: currentColor;
   }
 
-  // ccs: `--cds-tooltip-*` custom-property redesign (see the
-  // `tooltip--geometry-*` mixins in globals/scss/_tooltip.scss for the
-  // full rationale). One shared rule per pseudo-element role reads the
-  // custom properties via `var(...)`; the selector groups below it only
-  // set the handful that differ per direction/alignment/type, instead of
-  // ~14 near-duplicate declaration blocks each repeating everything.
-  // Scoped to the same direction-qualified selector union
-  // `tooltip--trigger-icon-body` above already uses (never a bare
-  // `.#{$prefix}--tooltip__trigger`), so this matches definition triggers
-  // too (they always also carry a `.#{$prefix}--tooltip--{position}`
-  // class) but not a portal-rendered trigger that never gets one.
+  // ccs: one rule per pseudo-element role reads the `--cds-tooltip-*`
+  // properties that the `tooltip--geometry-*` mixins set; the selector
+  // groups after it set only what differs per direction, alignment and
+  // type. The same direction-qualified selectors as
+  // `tooltip--trigger-icon-body`, so definition triggers match and a
+  // portal-rendered trigger doesn't.
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--top,
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--right,
   .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--bottom,

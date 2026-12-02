@@ -172,9 +172,8 @@
     user-select: none;
   }
 
-  // Emits before the `:hover` / `:active` / `:focus` rules below, which it
-  // ties at (0,2,0) now that they no longer carry `a.`, so those states
-  // still win on an expanded title. // ccs: moved
+  // Before the `:hover` / `:active` / `:focus` rules, which it ties, so
+  // those states still win on an expanded title. // ccs: moved
   .#{$prefix}--header__menu-title[aria-expanded='true'] {
     // Note: needs to be higher than menu. Adding 1 here instead of moving to
     // the next level.
