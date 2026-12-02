@@ -4,7 +4,7 @@
 
 /// Field focus rings in forced-colors mode. Forced colors paint a field's
 /// resting `transparent` outline as a 2px `CanvasText` ring and its focus
-/// outline as `Highlight`, so focus only changed the ring's color, and some
+/// outline as `Highlight`, so focus would only change its color, and some
 /// palettes draw `Highlight` close to `CanvasText`. Every field's focus ring
 /// grows to 4px, twice the resting ring, and stays inset so a clipping or
 /// adjacent container can't hide it. Carbon v11 widens only TextInput's and

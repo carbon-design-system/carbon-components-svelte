@@ -1,6 +1,5 @@
-// Single style manifest shared by all six theme entry files. Replaces
-// `carbon-components/scss/globals/scss/styles` and, since the theme files
-// used to duplicate it six times, this library's own partial list too.
+// Single style manifest shared by all six theme entry files, in place of
+// `carbon-components/scss/globals/scss/styles`.
 //
 // Emission order is load-bearing (equal-specificity ties resolve by order).
 // Two sections:
@@ -17,9 +16,8 @@
 //   2. post-base library partials: v11 backports with no v10 base plus a few
 //      overrides that must emit after every component.
 //
-// Selector-level pruning has also been applied within several imported
-// partials, removing rules for classes the library never renders. See
-// `git log --grep "prune selectors"` for the full class list.
+// Several imported partials drop rules for classes the library never
+// renders; `git log --grep "prune selectors"` lists them.
 
 // Set by css/all.scss, the client-side theme-switching build. Guards rules
 // that need `--cds-*` custom properties (ui-shell-classic).
@@ -105,10 +103,9 @@ $ccs-theme-switching: false !default;
 
 // 2. post-base library partials
 //
-// Append new partials at the end. The order below is historical but
-// load-bearing: regrouping it by kind (backports, components, utilities)
-// flips 42 equal-specificity ties in `bun run check:css`. The ones known to
-// matter when components nest:
+// Append new partials at the end. The order is load-bearing: regrouping it
+// by kind (backports, components, utilities) flips equal-specificity ties
+// in `bun run check:css`. The ones known to matter when components nest:
 //   - copy-input before fluid-text-input, so a fluid CopyInput keeps the
 //     fluid field padding.
 //   - fluid-list-box before fluid-combo-box and fluid-multiselect, which

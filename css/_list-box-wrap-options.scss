@@ -14,10 +14,9 @@
 /// Unbounded on purpose: any line limit brings back the loss of information
 /// wrapping exists to remove. `overflow-wrap: break-word` reflows a single long
 /// unbroken token instead of forcing horizontal scroll, while ordinary words
-/// still break at their boundaries. `word-break: break-all`, which this rule
-/// carried first, breaks every word at the line edge, which reads badly and
-/// splits a highlighted match mid-word. `overflow-wrap: anywhere` would work
-/// too.
+/// still break at their boundaries. `word-break: break-all` would break
+/// every word at the line edge, splitting a highlighted match mid-word.
+/// `overflow-wrap: anywhere` would work too.
 ///
 /// The marker class sits on the menu rather than the component root, since the
 /// menu can be portaled out of that root's subtree.
