@@ -34,8 +34,12 @@
     return node;
   }
 
+  // 40 roots overflow the 480px list, and a leaf 4 folders deep is the
+  // `showNode` target. Two subfolders a level keep the tree at about
+  // 11,000 nodes: four made 122,000, which took seconds to build on each
+  // mount, and the layout sweep mounts this page four times.
   const nodes = Array.from({ length: 40 }, (_, i) =>
-    makeFolder(`root-${i}`, 0, { files: 8, folders: 4, maxDepth: 4 }),
+    makeFolder(`root-${i}`, 0, { files: 8, folders: 2, maxDepth: 4 }),
   );
 
   let treeview: TreeView<TreeNode<number>> | null = null;
