@@ -9,13 +9,6 @@ describe("Stack as", () => {
     expect(stack).toHaveClass("bx--stack-vertical");
   });
 
-  it("renders as a custom element using the as prop", () => {
-    const { container } = render(Stack, { props: { as: true } });
-    const header = container.querySelector("header");
-    expect(header).toHaveClass("bx--stack");
-    expect(container.querySelector("div.bx--stack")).toBeNull();
-  });
-
   it("passes computed classes and rest props to the custom element", () => {
     const { container } = render(Stack, {
       props: {
@@ -27,6 +20,8 @@ describe("Stack as", () => {
       },
     });
     const header = container.querySelector("[data-testid='custom-header']");
+    expect(header?.tagName).toBe("HEADER");
+    expect(container.querySelector("div.bx--stack")).toBeNull();
     expect(header).toHaveClass(
       "bx--stack",
       "bx--stack-horizontal",
