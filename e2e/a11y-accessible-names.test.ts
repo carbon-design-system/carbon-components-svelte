@@ -1,9 +1,6 @@
 import { getAXTree } from "./helpers/ax-tree";
 import { expect, test } from "./helpers/host";
 
-// It measures motion, or waits on its real length.
-test.use({ motion: "real" });
-
 // axe checks that ARIA ids resolve, not that the text reaches the element
 // that takes focus or carries the role. These tests read the name and
 // description from Chromium's accessibility tree, which is what NVDA and
