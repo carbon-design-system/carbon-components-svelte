@@ -1420,7 +1420,7 @@
   // follows `stableRows`, so a new `rows` array still refreshes every row.
   /** @type {ReturnType<typeof indexRowsById>} */
   let rowById;
-  // The lookup `rowById` replaced. With `experimental.async`, a removed row's
+  // The previous `rowById` lookup. With `experimental.async`, a removed row's
   // block re-reads its `{@const}`s once before it is destroyed, after
   // `rowById` has dropped its id. It reads its row from here instead.
   /** @type {undefined | ReturnType<typeof indexRowsById>} */
