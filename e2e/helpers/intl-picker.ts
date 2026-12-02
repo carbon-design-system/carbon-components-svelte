@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect } from "./host";
 
 // TimezonePicker, CountryPicker and LanguagePicker read the browser's `Intl`

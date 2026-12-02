@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** How far the row's marker sits from the end of the form item before it. */

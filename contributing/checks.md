@@ -71,7 +71,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 | Symptom | Fix |
 | --- | --- |
 | CSS tests time out at exactly 30 s or 60 s | A killed run left a lock. With no test running, remove `node_modules/.cache/ccs-css-tests/*.lock` |
-| Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and Playwright reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN`, or set `E2E_PORT` to a free port |
+| Local E2E runs another checkout's code, or can't find a fixture | Another checkout's server holds port 4173, and the E2E runner reuses it. Check `lsof -iTCP:4173 -sTCP:LISTEN`, or set `E2E_PORT` to a free port |
 | Svelte 3/4 tests run against Svelte 5 | Install each harness: `cd tests-svelte3 && bun ci`, and the same in `tests-svelte4` |
 
 ## What CI runs on a pull request

@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { expectSingleRing } from "./helpers/layout";
 
@@ -664,6 +664,11 @@ test.describe("forced colors", () => {
       .soft(await style(page, ".bx--side-panel"))
       .toMatchObject({ outline: "solid 1px", outlineColor: system.CanvasText });
 
+    // The panel slides in a few frames after it shows, which would carry
+    // the resize line out from under a pointer placed before the slide.
+    await page
+      .locator(".bx--side-panel")
+      .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
     await page.hover(".bx--side-panel__resize-handle");
     await expect
       .poll(

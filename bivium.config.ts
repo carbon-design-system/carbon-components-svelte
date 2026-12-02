@@ -39,8 +39,8 @@ export default {
     },
     e2e: {
       tests: "e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
-      // Chromium only, as CI runs it.
-      run: "bunx playwright test --project=chromium {files}",
+      // Chromium under `bun test`, as CI runs it.
+      run: "bun e2e/run.ts --workers 2 {files}",
       // One CI job per shard, balanced by each file's recorded duration
       // (.bivium/timings/e2e.json, which the e2e-timings job records on
       // master): the fewest whose slowest sums to 2 minutes of tests,
@@ -50,11 +50,10 @@ export default {
       root: "e2e",
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",
-      // Playwright's web server builds and serves the fixtures with them in
-      // CI, and starts the dev server locally.
+      // run.ts runs every test on statius; it builds and serves the
+      // fixtures in CI and starts the dev server locally.
       wiring: [
-        "playwright.config.ts",
-        "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
+        "e2e/{run,build,serve,dev,dev-plugin,bun-plugins}.ts",
         "e2e/bunfig.toml",
         "scripts/lib/carbon-alias.ts",
       ],
@@ -108,12 +107,7 @@ export default {
   // (scripts/lib/carbon-alias.ts).
   alias: { "carbon-components-svelte": "src" },
   // Installed by a dependency, imported without being declared.
-  external: [
-    "playwright",
-    "axe-core",
-    "dom-accessibility-api",
-    "@carbon/colors",
-  ],
+  external: ["axe-core", "dom-accessibility-api", "@carbon/colors"],
   // Tools CI runs on its own: a bump that only reaches them selects nothing.
   inert: ["ostia", "@types/*"],
   edges: { "css/*.css": ["css/**", "scripts/build-css.ts"] },

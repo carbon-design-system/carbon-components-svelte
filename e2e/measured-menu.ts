@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "statius/test";
 
 /**
  * Reading a windowed, measured listbox menu in a real browser.

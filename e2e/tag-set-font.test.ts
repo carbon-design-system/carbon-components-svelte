@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "statius/test";
 
 // A set measured before IBM Plex loads must measure again once it has:
 // the font changes each tag's width but not the set's.

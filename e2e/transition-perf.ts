@@ -14,7 +14,7 @@
  *
  * Run once before a CSS edit and once after, then compare the two reports.
  */
-import { chromium } from "playwright";
+import { chromium } from "statius/test";
 import { fixtures, startServer } from "./fixture-server";
 
 const PORT = 4175;

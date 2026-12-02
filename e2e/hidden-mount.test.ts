@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "statius/test";
 
 // Components that measure themselves after mount must end up the same when
 // they're mounted hidden and shown later: in a hidden tab panel, behind

@@ -213,7 +213,7 @@ These headings keep links to the old sections working.
 #### [Unit tests](contributing/testing.md#unit-tests)
 #### [Server rendering tests](contributing/testing.md#server-rendering-tests)
 #### [Hydration tests](contributing/testing.md#hydration-tests)
-#### [E2E testing with Playwright](contributing/testing.md#e2e-testing-with-playwright)
+#### [E2E testing](contributing/testing.md#e2e-testing)
 #### [Layout sweep](contributing/testing.md#layout-sweep)
 
 #### [Performance benchmarks](contributing/performance.md)

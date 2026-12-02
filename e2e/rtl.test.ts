@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // Under `dir="rtl"`, the UI Shell, the list boxes, the menus, the

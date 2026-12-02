@@ -208,8 +208,7 @@ jobs:
           for file in "${files[@]}"; do
             case "$file" in
               css/*.scss | e2e/* | bench/* | thumbnails/* | carbon.yml | \
-                telemetry.yml | ostia.config.ts | bunfig.toml | \
-                playwright.config.ts | .gitignore) ;;
+                telemetry.yml | ostia.config.ts | bunfig.toml | .gitignore) ;;
               *) types=true && break ;;
             esac
           done
@@ -520,13 +519,14 @@ jobs:
     strategy:
       fail-fast: false
       # bivium's shards, each naming its files. Without a plan (a manual
-      # run, or no green push to plan against), three that Playwright
-      # splits among themselves.
+      # run, or no green push to plan against), three that `bun test
+      # --shard` splits among themselves by file.
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.e2e-matrix || '[{"shard":1,"files":""},{"shard":2,"files":""},{"shard":3,"files":""}]') }}
     # The bare runner with Chromium's headless shell, not the Playwright
     # image: starting that container took 26-34 s, more than the ~20% the
-    # runner adds to the tests (#5064).
+    # runner adds to the tests (#5064). The tests run under `bun test` on
+    # statius, which drives that shell over CDP.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -537,21 +537,21 @@ jobs:
         with:
           bun-version: canary
       # --ignore-scripts skips the ibmtelemetry postinstall (already disabled
-      # via IBM_TELEMETRY_DISABLED) and Playwright's browser download, which
-      # the cache below covers.
+      # via IBM_TELEMETRY_DISABLED).
       - run: bun ci --ignore-scripts
 
-      # Read, not `bunx playwright --version`, which took a second to start.
-      - id: playwright
-        run: echo "version=$(jq -r .version node_modules/playwright/package.json)" >> "$GITHUB_OUTPUT"
+      # statius pins its browser builds, so its version keys the cache.
+      # Read, not `bunx statius --version`, which starts Bun.
+      - id: statius
+        run: echo "version=$(jq -r .version node_modules/statius/package.json)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: browsers
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium-shell
+          path: ~/.cache/statius
+          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-chromium
       - name: Install Chromium headless shell
         if: steps.browsers.outputs.cache-hit != 'true'
-        run: bunx playwright install --only-shell chromium
+        run: bunx statius install chromium
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
@@ -564,24 +564,32 @@ jobs:
         run: bun run build:css
 
       # The sweeps read the pages to open from the file `BIVIUM_CASES`
-      # names, and open every page without one.
-      # The JSON report is what the `e2e-timings` job records durations
-      # from (playwright.config.ts adds the reporter when the path is set).
+      # names, and open every page without one. run.ts builds the fixtures
+      # and serves them. The JUnit report is
+      # what the `e2e-timings` job records durations from, and it marks a
+      # test that passed only on a retry, which fails a push to master: it
+      # runs every test, so a flake shows up there. Pull requests keep the
+      # retries.
       - name: E2E tests
         env:
           FILES: ${{ matrix.files }}
           CASES: ${{ needs.changes.outputs.e2e-cases }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
-          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/report.json
         run: |
           if [ -n "$CASES" ]; then
             printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
             export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
           fi
+          args=(--workers 4 --retry=2 --pass-with-no-tests --reporter=junit --reporter-outfile="$RUNNER_TEMP/report.xml")
           if [ -n "$FILES" ]; then
-            read -ra files <<< "$FILES" && bunx playwright test --project=chromium "${files[@]}"
+            read -ra files <<< "$FILES" && files=("${files[@]/#/./}")
           else
-            bunx playwright test --project=chromium --shard="$SHARD" --pass-with-no-tests
+            args+=(--shard="$SHARD") && files=(./e2e/)
+          fi
+          bun e2e/run.ts "${args[@]}" "${files[@]}"
+          if [ "$GITHUB_EVENT_NAME" = push ] && grep -q '<flakyFailure' "$RUNNER_TEMP/report.xml"; then
+            echo "::error::A test passed only on a retry; see flakyFailure in the report"
+            exit 1
           fi
 
       # Uploaded when a test fails too: its durations still count.
@@ -589,7 +597,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report-${{ matrix.shard }}
-          path: ${{ runner.temp }}/report.json
+          path: ${{ runner.temp }}/report.xml
           if-no-files-found: ignore
           retention-days: 1
 
@@ -621,7 +629,7 @@ jobs:
         id: record
         run: |
           shopt -s nullglob
-          reports=("$RUNNER_TEMP"/reports/*/report.json)
+          reports=("$RUNNER_TEMP"/reports/*/report.xml)
           [ ${#reports[@]} -gt 0 ] || { echo "No shard wrote a report."; exit 0; }
           bunx --bun bivium record e2e "${reports[@]}"
           echo "recorded=true" >> "$GITHUB_OUTPUT"
@@ -651,24 +659,20 @@ jobs:
           bun-version: canary
       - run: bun ci --ignore-scripts
 
+      - id: statius
+        run: echo "version=$(jq -r .version node_modules/statius/package.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/statius
+          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-webkit
+
       # The browser cache holds the browser, not the system libraries it
       # needs. Installing them took 22 s, so it runs in the background while
-      # the job restores the browser and builds the CSS, and the test step
-      # waits for it.
-      - name: Start installing WebKit's system dependencies
+      # the job builds the CSS, and the test step waits for it. With the
+      # cache restored, only the libraries install.
+      - name: Start installing WebKit and its system dependencies
         run: |
-          nohup bash -c 'bunx playwright install-deps webkit > "$RUNNER_TEMP/deps.log" 2>&1; echo $? > "$RUNNER_TEMP/deps.status"' > /dev/null 2>&1 &
-
-      - id: playwright
-        run: echo "version=$(jq -r .version node_modules/playwright/package.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: browsers
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-webkit
-      - name: Install WebKit
-        if: steps.browsers.outputs.cache-hit != 'true'
-        run: bunx playwright install webkit
+          nohup bash -c 'bunx statius install webkit --with-deps > "$RUNNER_TEMP/deps.log" 2>&1; echo $? > "$RUNNER_TEMP/deps.status"' > /dev/null 2>&1 &
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
@@ -680,11 +684,11 @@ jobs:
         if: steps.css.outputs.cache-hit != 'true'
         run: bun run build:css
 
-      - name: Wait for WebKit's system dependencies
+      - name: Wait for WebKit
         timeout-minutes: 5
         run: |
           until [ -f "$RUNNER_TEMP/deps.status" ]; do sleep 1; done
-          echo "::group::install-deps"
+          echo "::group::install webkit"
           cat "$RUNNER_TEMP/deps.log"
           echo "::endgroup::"
           exit "$(cat "$RUNNER_TEMP/deps.status")"
@@ -694,7 +698,7 @@ jobs:
           TESTS: ${{ needs.changes.outputs.e2e-webkit-tests }}
         run: |
           read -ra files <<< "$TESTS"
-          bunx playwright test --project=webkit --grep @webkit --pass-with-no-tests "${files[@]}"
+          bun e2e/run.ts --browser webkit --workers 2 -t @webkit --pass-with-no-tests "${files[@]/#/./}"
 
   test-svelte-compat:
     name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }})

@@ -1,7 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
+import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 
-const focused = (page: import("@playwright/test").Page) =>
+const focused = (page: import("statius/test").Page) =>
   page.evaluate(() => {
     const el = document.activeElement;
     return el && el !== document.body

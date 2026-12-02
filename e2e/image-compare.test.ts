@@ -1,10 +1,5 @@
 import assert from "node:assert/strict";
-import type {
-  BrowserContext,
-  CDPSession,
-  Locator,
-  Page,
-} from "@playwright/test";
+import type { BrowserContext, CDPSession, Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { renderOnServer } from "./helpers/ssr";
 

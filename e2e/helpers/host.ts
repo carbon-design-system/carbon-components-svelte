@@ -1,22 +1,22 @@
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { type BrowserContext, type Page, test as base } from "@playwright/test";
-import { settleFontsReady } from "./fonts";
-
-export { expect } from "@playwright/test";
-
 /**
- * A worker-scoped page on e2e/fixtures/host.html. Navigating to `/x.html` for a
- * fixture whose entry only mounts one component remounts that component in
- * place instead of navigating, and the page is reset between tests. Any other
- * URL navigates as usual.
+ * e2e/helpers/host.ts on statius: one page per file on
+ * host.html, where `goto` of a fixture that only mounts one component
+ * remounts it in place, reset between tests.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  BrowserContext,
+  createTest,
+  DEFAULT_VIEWPORT,
+  expect,
+  type Mode,
+  type Page,
+  type Session,
+  type UseOptions,
+} from "statius";
 
-// Entries are read as text, to learn which component each one mounts. Only
-// the entry of the URL a test opens is read, and the test already reaches it
-// through that navigation, so this file is `hermetic` in bivium.config.ts.
-const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "../fixtures");
+const FIXTURES = join(import.meta.dir, "../fixtures");
 const entries = new Map<string, string | null>();
 const FIXTURE_IMPORT = /^import \w+ from "\.\/(\w+Fixture)\.svelte";$/gm;
 const MOUNT_IMPORT = /^import \{ mount \} from "\.\/mount";$/m;
@@ -24,15 +24,12 @@ const COMMENTS = /^\s*\/\/.*$/gm;
 const SINGLE_MOUNT = /^mount\(\w+\);$/m;
 const FIXTURE_URL = /^\/([\w-]+)\.html(\?.*)?$/;
 
-/** The component a fixture entry mounts, or null when the entry does more. */
 function fixtureFor(entry: string) {
   if (!entries.has(entry)) {
     let name: string | null = null;
     try {
       const source = readFileSync(join(FIXTURES, `${entry}.ts`), "utf8");
       const imports = [...source.matchAll(FIXTURE_IMPORT)];
-      // Anything besides the fixture import, ./mount and the mount call (an
-      // extra stylesheet, setup code) only runs on a real page load.
       const rest = source
         .replace(FIXTURE_IMPORT, "")
         .replace(MOUNT_IMPORT, "")
@@ -47,113 +44,119 @@ function fixtureFor(entry: string) {
   return entries.get(entry) ?? null;
 }
 
-async function openHost(page: Page) {
-  await page.goto("/host.html");
-  await page.waitForFunction(() => window.__host !== undefined);
+type HostWindow = {
+  __host: {
+    mount: (name: string, search: string, keep: boolean) => Promise<void>;
+    clear: () => void;
+  };
+};
+
+function hostMode(): Mode {
+  let context: BrowserContext | undefined;
+  let page: Page | undefined;
+  let onHost = false;
+  let mounted: readonly [string, string] | null = null;
+
+  async function open(use: UseOptions, session: Session) {
+    // `launchOptions` picks the browser, as a Playwright worker option does.
+    context = new BrowserContext(session, {
+      ...(use.launchOptions ? { launchOptions: use.launchOptions } : {}),
+    });
+    const p = await context.newPage();
+    const remount = (fixture: readonly [string, string], keep: boolean) =>
+      p.evaluate(
+        ([name, search, k]) =>
+          (window as unknown as HostWindow).__host.mount(name, search, k),
+        [fixture[0], fixture[1], keep] as const,
+      );
+    const reload = p.reload;
+    p.reload = async (options) => {
+      if (!onHost || !mounted) return reload(options);
+      await remount(mounted, true);
+      return null;
+    };
+    p.goto = async (url, options) => {
+      const match = FIXTURE_URL.exec(url);
+      const name = match && fixtureFor(match[1]);
+      if (!name) {
+        onHost = false;
+        mounted = null;
+        return p.navigate(url, options);
+      }
+      if (!onHost) {
+        await p.navigate("/host.html");
+        await p.waitForFunction(
+          () => (window as unknown as Partial<HostWindow>).__host !== undefined,
+        );
+        onHost = true;
+      }
+      mounted = [name, match[2] ?? ""];
+      await remount(mounted, false);
+      // A navigation waits for load, fonts included; a remount doesn't.
+      // A font that lands mid-test rewraps text and moves the layout.
+      await p.evaluate(() => document.fonts.ready.then(() => undefined));
+      return null;
+    };
+    return p;
+  }
+
+  return {
+    async dispose() {
+      await context?.close();
+      context = undefined;
+      page = undefined;
+      onHost = false;
+      mounted = null;
+    },
+    async setup(use, session) {
+      page ??= await open(use, session);
+      const viewport = use.viewport ?? DEFAULT_VIEWPORT;
+      const current = page.viewportSize();
+      if (
+        current.width !== viewport.width ||
+        current.height !== viewport.height
+      )
+        await page.setViewportSize(viewport);
+      // Park the pointer where no fixture renders, as helpers/host.ts does.
+      await page.mouse.move(viewport.width - 1, viewport.height - 1);
+      return { page, context: context as BrowserContext };
+    },
+    async teardown(p) {
+      p.removeAllListeners();
+      await p.unrouteAll();
+      // Unmount, then let exit animations end: a portalled tooltip leaves
+      // the page only after its fade, and the next test would find it.
+      const hosted = await p.evaluate(async () => {
+        const w = window as unknown as Partial<HostWindow>;
+        w.__host?.clear();
+        const finite = document.getAnimations().filter((a) => {
+          const end = a.effect?.getComputedTiming().endTime;
+          return typeof end === "number" && Number.isFinite(end);
+        });
+        await Promise.race([
+          Promise.all(finite.map((a) => a.finished.catch(() => {}))),
+          new Promise((r) => setTimeout(r, 1000)),
+        ]);
+        return w.__host !== undefined;
+      });
+      if (hosted) await p.keyboard.press("Shift");
+      const size = p.viewportSize();
+      if (
+        size.width !== DEFAULT_VIEWPORT.width ||
+        size.height !== DEFAULT_VIEWPORT.height
+      )
+        await p.setViewportSize(DEFAULT_VIEWPORT);
+      await p.emulateMedia({
+        media: null,
+        colorScheme: null,
+        reducedMotion: null,
+        forcedColors: null,
+        contrast: null,
+      });
+      await context?.clearPermissions();
+    },
+  };
 }
 
-export const test = base.extend<
-  { page: Page; context: BrowserContext },
-  { hostPage: Page }
->({
-  hostPage: [
-    async ({ browser }, use, workerInfo) => {
-      const {
-        viewport,
-        baseURL,
-        deviceScaleFactor,
-        userAgent,
-        hasTouch,
-        isMobile,
-      } = workerInfo.project.use;
-      const context = await browser.newContext({
-        viewport,
-        baseURL,
-        deviceScaleFactor,
-        userAgent,
-        hasTouch,
-        isMobile,
-      });
-      await settleFontsReady(context);
-      const page = await context.newPage();
-      const navigate = page.goto.bind(page);
-      let onHost = false;
-      let mounted: readonly [string, string] | null = null;
-      const remount = (
-        fixture: readonly [string, string],
-        keepStorage: boolean,
-      ) =>
-        page.evaluate(
-          ([name, search, keep]) => window.__host.mount(name, search, keep),
-          [fixture[0], fixture[1], keepStorage] as const,
-        );
-      const reload = page.reload.bind(page);
-      // Reloading remounts the fixture and keeps storage, like a real reload.
-      page.reload = async (options) => {
-        if (!onHost || !mounted) return reload(options);
-        await remount(mounted, true);
-        return null;
-      };
-      page.goto = async (url, options) => {
-        const match = FIXTURE_URL.exec(url);
-        const name = match && fixtureFor(match[1]);
-        if (!name) {
-          onHost = false;
-          mounted = null;
-          return navigate(url, options);
-        }
-        if (!onHost) {
-          await openHost(page);
-          onHost = true;
-        }
-        mounted = [name, match[2] ?? ""];
-        await remount(mounted, false);
-        return null;
-      };
-      await use(page);
-      await context.close();
-    },
-    { scope: "worker" },
-  ],
-
-  // The host page's context, so `context.grantPermissions` reaches it.
-  context: async ({ hostPage }, use) => {
-    await use(hostPage.context());
-    await hostPage.context().clearPermissions();
-  },
-
-  page: async ({ hostPage, viewport }, use, testInfo) => {
-    // The host page outlives the test, so size it to `test.use({ viewport })`
-    // here, before the test mounts its fixture.
-    const current = hostPage.viewportSize();
-    if (
-      viewport &&
-      (current?.width !== viewport.width || current?.height !== viewport.height)
-    )
-      await hostPage.setViewportSize(viewport);
-    // Park the pointer where no fixture renders. At the origin it sits on
-    // the next fixture's first control, and Chrome hovers whatever mounts
-    // under a pointer it has seen, so a tooltip could open on its own.
-    const size = hostPage.viewportSize() ?? { width: 1280, height: 720 };
-    await hostPage.mouse.move(size.width - 1, size.height - 1);
-    await use(hostPage);
-    // A click leaves Chrome's focus-visible heuristic in pointer mode, so a
-    // later test's `focus()` would match :focus but not :focus-visible. A
-    // fresh page starts out of pointer mode, and a key press puts it back.
-    // Unmount first, so no fixture hears the key.
-    const onHost = await hostPage.evaluate(() => {
-      window.__host?.clear();
-      return window.__host !== undefined;
-    });
-    if (onHost) await hostPage.keyboard.press("Shift");
-    const project = testInfo.project.use.viewport;
-    if (project) await hostPage.setViewportSize(project);
-    await hostPage.emulateMedia({
-      media: null,
-      colorScheme: null,
-      reducedMotion: null,
-      forcedColors: null,
-      contrast: null,
-    });
-  },
-});
+export const test = createTest(hostMode());
+export { expect };

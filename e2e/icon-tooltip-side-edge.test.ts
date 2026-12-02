@@ -62,7 +62,7 @@ interface Box {
   bottom: number;
 }
 
-async function measure(page: import("@playwright/test").Page, name: Name) {
+async function measure(page: import("statius/test").Page, name: Name) {
   const trigger = page.getByTestId("trigger").locator(TRIGGERS[name]).first();
   await trigger.focus();
   const tooltip = page.locator(".bx--tooltip-portal");

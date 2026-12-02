@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // COMPONENT_GUIDELINES.md, Spacing: the gap between groups is at least

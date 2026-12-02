@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page } from "statius/test";
 import { encodeQR } from "../src/QRCode/qr-encode.js";
 import { decodeGrid, decodeLuma } from "../tests/QRCode/decoder";
 import { expect, test } from "./helpers/host";

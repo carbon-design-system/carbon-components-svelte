@@ -1,6 +1,6 @@
 /**
- * Serves the fixture build (e2e/build.ts) on `--port`, as Playwright's web
- * server does in CI (playwright.config.ts). Every file is read once, at
+ * Serves the fixture build (e2e/build.ts) on `--port`, as e2e/run.ts
+ * does in CI. Every file is read once, at
  * startup, into a static route, so a request costs no disk read: rebuild,
  * then restart, to serve new output.
  *

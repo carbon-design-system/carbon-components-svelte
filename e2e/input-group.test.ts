@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** Top and height of a group's field and its button. */

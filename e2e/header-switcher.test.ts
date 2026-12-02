@@ -3,7 +3,7 @@ import { expect, test } from "./helpers/host";
 // The trigger sits outside HeaderUtilities, where header actions get the
 // header's text color. Without its own rule it kept the browser's button
 // color: black in a light page, so black on the classic header's dark bar.
-function colors(page: import("@playwright/test").Page) {
+function colors(page: import("statius/test").Page) {
   return page.evaluate(() => {
     const trigger = document.querySelector(".bx--header-switcher__trigger");
     const header = trigger?.closest(".bx--header");
@@ -40,7 +40,7 @@ for (const theme of ["white", "g100"]) {
 // The menu hangs from the trigger's start edge and stays on screen: a
 // physical `left: 0` opened it on the wrong edge in a right-to-left page and
 // ran it off the far edge on a narrow screen.
-function edges(page: import("@playwright/test").Page) {
+function edges(page: import("statius/test").Page) {
   return page.evaluate(() => {
     const trigger = document
       .querySelector(".bx--header-switcher__trigger")

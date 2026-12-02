@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import AxeBuilder from "statius/axe";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // A 1x1 PNG, served for every `/img/*` request. `/pending/*` never answers, so

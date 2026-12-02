@@ -1,8 +1,8 @@
 // Real page loads: the host page remounts fixtures without loading the URL's
 // hash, and back and forward need history entries of the fixture's own.
-import { expect, test } from "@playwright/test";
+import { expect, test } from "statius/test";
 
-function tab(page: import("@playwright/test").Page, name: string) {
+function tab(page: import("statius/test").Page, name: string) {
   return page.getByRole("tab", { name });
 }
 

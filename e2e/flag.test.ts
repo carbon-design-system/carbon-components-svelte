@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Locator, Page } from "@playwright/test";
+import AxeBuilder from "statius/axe";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 const SIZES = [16, 20, 24, 32];
