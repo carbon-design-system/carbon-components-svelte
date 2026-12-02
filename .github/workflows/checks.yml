@@ -647,10 +647,7 @@ jobs:
   test-e2e-webkit:
     needs: [changes]
     if: needs.changes.outputs.e2e-webkit-tests != ''
-    # statius 0.1.0 lists WebKit's system packages for Ubuntu 22.04 and
-    # 24.04, and ubuntu-latest is now 26.04. Back to ubuntu-latest once
-    # statius lists them for 26.04.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -675,9 +672,7 @@ jobs:
       # cache restored, only the libraries install.
       - name: Start installing WebKit and its system dependencies
         run: |
-          # statius 0.1.0 installs from the runner's apt index as it
-          # stands, which can name packages the mirror has dropped.
-          nohup bash -c '{ sudo apt-get update -qq && bunx statius install webkit --with-deps; } > "$RUNNER_TEMP/deps.log" 2>&1; echo $? > "$RUNNER_TEMP/deps.status"' > /dev/null 2>&1 &
+          nohup bash -c 'bunx statius install webkit --with-deps > "$RUNNER_TEMP/deps.log" 2>&1; echo $? > "$RUNNER_TEMP/deps.status"' > /dev/null 2>&1 &
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
