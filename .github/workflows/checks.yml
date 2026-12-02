@@ -593,7 +593,7 @@ jobs:
           fi
 
       # Uploaded when a test fails too: its durations still count.
-      - if: ${{ !cancelled() && github.event_name == 'push' }}
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report-${{ matrix.shard }}
