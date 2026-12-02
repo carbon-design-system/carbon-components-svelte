@@ -234,7 +234,7 @@ describe("DatePicker", () => {
     expect(await screen.findByLabelText(/^Choose a /)).toBeInTheDocument();
   });
 
-  // Regression test: the invalid/warn/calendar icons all render after the
+  // The invalid/warn/calendar icons all render after the
   // input in the DOM, so a `.icon ~ .input` CSS sibling selector for
   // padding-right can never match. Long values (for example many dates in
   // "multiple" mode) would render underneath the icon undetected until now.
@@ -1035,9 +1035,6 @@ describe("DatePicker", () => {
     expect(inputEnd).toHaveValue("03/31/2024");
   });
 
-  // Regression test: afterUpdate should not call calendar.setDate
-  // when the bound value has not actually changed. Previously every
-  // reactive tick (e.g. an unrelated prop update) re-applied setDate.
   it("does not call calendar.setDate on unrelated reactive updates", async () => {
     const { rerender } = render(DatePicker, {
       props: {
@@ -2169,7 +2166,7 @@ describe("DatePicker", () => {
       expect(input.value).toMatch(/^\d{4}-\d{2}-\d{2}, \d{4}-\d{2}-\d{2}$/);
     });
 
-    // Regression test: the input has no maxlength and the derived pattern
+    // The input has no maxlength and the derived pattern
     // (see "pattern derived from dateFormat" above) allows unbounded
     // repetitions, so selecting many dates must not lose any of them.
     it("does not truncate the input value when many dates are selected", async () => {
@@ -2910,7 +2907,7 @@ describe("DatePicker", () => {
     });
   });
 
-  // Regression test: SCSS scopes the shorter calendar height to these modes
+  // SCSS scopes the shorter calendar height to these modes
   // via a marker class instead of `:has()`.
   it.each([
     ["month", "F Y"],

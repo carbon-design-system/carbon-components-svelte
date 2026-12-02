@@ -76,7 +76,7 @@ describe("CodeSnippet portal tooltip", () => {
       });
     });
 
-    // Regression: observer must re-attach when portalTooltip flips after mount.
+    // Observer must re-attach when portalTooltip flips after mount.
     it("should dismiss portal feedback when modal closes after portalTooltip toggled on", async () => {
       const { rerender } = render(CodeSnippetInlineInModal, {
         props: { modalOpen: true, portalTooltip: false },

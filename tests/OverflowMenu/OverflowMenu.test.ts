@@ -24,7 +24,6 @@ describe("OverflowMenu", () => {
     }
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     render(OverflowMenu, { props: { ariaLabel: "" } });
     const menuButton = screen.getByRole("button");
@@ -611,7 +610,7 @@ describe("OverflowMenu", () => {
     });
 
     it("focuses items and trigger with preventScroll so the page does not jump", async () => {
-      // Regression: a portalled menu briefly sits at (0,0) before
+      // A portalled menu briefly sits at (0,0) before
       // FloatingPortal positions it. Focusing without `preventScroll`
       // scrolls that initial position into view, jumping the page to top.
       const focusSpy = vi.spyOn(HTMLElement.prototype, "focus");

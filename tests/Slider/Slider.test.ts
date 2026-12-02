@@ -722,7 +722,7 @@ describe("Slider", () => {
     expect(input).toHaveAttribute("id", "input-custom-slider-id");
   });
 
-  // Regression: a stationary click on the track should move the thumb,
+  // A stationary click on the track should move the thumb,
   // not only a click followed by a mousemove.
   it("should update value on a click without dragging", async () => {
     const oninput = vi.fn();
@@ -849,7 +849,6 @@ describe("Slider", () => {
     expect(onchange).not.toHaveBeenCalled();
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     render(Slider, {
       props: {
@@ -862,7 +861,7 @@ describe("Slider", () => {
     expect(input).toHaveAttribute("aria-label", "");
   });
 
-  // Regression: keyboard handling must live on the role="slider" thumb, not a
+  // Keyboard handling must live on the role="slider" thumb, not a
   // role="presentation" parent (which strips ARIA semantics from the
   // keyboard-handling element).
   it("attaches keyboard handling to the thumb with role=slider", () => {

@@ -379,7 +379,7 @@ describe("CodeSnippet", () => {
     assert(codeContainer);
     expect(codeContainer).toHaveClass("bx--snippet-container");
 
-    // Regression: chevron should not duplicate the button's accessible name
+    // Chevron should not duplicate the button's accessible name
     const chevron = container.querySelector(".bx--icon-chevron--down");
     assert(chevron);
     expect(chevron).toHaveAttribute("aria-hidden", "true");
@@ -459,7 +459,7 @@ describe("CodeSnippet", () => {
     ).toBeDisabled();
   });
 
-  // Regression: an emptied <pre> still has its padding box, so it must clear
+  // An emptied <pre> still has its padding box, so it must clear
   // the expand control; only a hidden snippet (no box) keeps its state.
   it("drops show more when the code is cleared, but not while hidden", async () => {
     let deliver: ResizeObserverCallback = () => {};
@@ -734,7 +734,7 @@ describe("CodeSnippet", () => {
     expect(screen.queryByText("Show more")).not.toBeInTheDocument();
   });
 
-  // Regression: the exported `showMoreLess` prop is consumer-controlled and
+  // The exported `showMoreLess` prop is consumer-controlled and
   // must not be silently overwritten by the component's internal logic.
   it("does not overwrite bound showMoreLess prop", async () => {
     const { rerender } = render(CodeSnippetBindShowMoreLess, {
@@ -904,7 +904,7 @@ describe("CodeSnippet", () => {
     });
   });
 
-  // Regression: rest props are spread to the span (inline, no copy button),
+  // Rest props are spread to the span (inline, no copy button),
   // the copy button (inline), and the root div (single/multi).
   it.each([
     {
@@ -926,7 +926,7 @@ describe("CodeSnippet", () => {
     },
   );
 
-  // Regression: textbox role must declare aria-readonly since the
+  // Textbox role must declare aria-readonly since the
   // container is non-editable (pairs textbox with WAI readonly pattern)
   it.each([
     { type: "single", disabled: false, multiline: null, tabindex: "0" },

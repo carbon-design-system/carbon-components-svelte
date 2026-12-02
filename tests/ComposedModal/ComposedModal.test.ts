@@ -902,9 +902,7 @@ describe("ComposedModal", () => {
   // false closes *and* unmounts the modal in one flush. Svelte does not run the
   // component's reactive close block while it is being torn down, so the
   // programmatic `close` is never delivered — in every supported Svelte version,
-  // and whether the dispatch is synchronous or deferred via `tick()`. This
-  // documents that deferring the dispatch did not regress teardown behavior (it
-  // is a pre-existing Svelte limitation, not introduced by the defer).
+  // and whether the dispatch is synchronous or deferred via `tick()`.
   it("does not dispatch programmatic close when the same flip unmounts the modal", async () => {
     const closeHandler = vi.fn();
     const { rerender } = render(ComposedModalUnmountOnCloseTest, {

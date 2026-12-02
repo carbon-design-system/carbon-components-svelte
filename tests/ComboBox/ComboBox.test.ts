@@ -1242,7 +1242,6 @@ describe("ComboBox", () => {
     });
   });
 
-  // Regression: ?? for itemToString so item.text "" is used (not id)
   it("should display empty string when item.text is empty (nullish coalescing)", async () => {
     render(ComboBox, {
       props: {
@@ -1259,7 +1258,6 @@ describe("ComboBox", () => {
     expect(getInput()).toHaveValue("");
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("should use empty aria-label when passed (nullish coalescing)", async () => {
     render(ComboBox, {
       props: {
@@ -1323,9 +1321,6 @@ describe("ComboBox", () => {
     expect(wrapper).not.toHaveAttribute("aria-label");
   });
 
-  // Regression: aria-labelledby on the input pointed at the unnamed ListBox
-  // wrapper, shadowing the <label for> association so the input's accessible
-  // name was the wrapper's aria-label (or empty) instead of labelText.
   it("should associate the labelText with the combobox input", () => {
     render(ComboBox, {
       props: {
@@ -1383,9 +1378,7 @@ describe("ComboBox", () => {
   });
 
   it("should navigate the filtered list, not the unfiltered list", async () => {
-    // Regression guard: `change()` previously indexed into the wrong array
-    // when filtering was active. Navigation must step through the filtered
-    // items, including disabled ones.
+    // Navigation steps through the filtered items, including disabled ones.
     //
     // Unfiltered: [Ax, Bx, Ay(disabled), Az]
     // Filtered by "a": [Ax, Ay(disabled), Az]

@@ -39,7 +39,6 @@ describe("UIShell", () => {
       expect(screen.getByText("Platform")).toBeInTheDocument();
     });
 
-    // Regression: ?? for aria-label chain so empty string is used (not fallback)
     it("uses empty aria-label when passed (nullish coalescing)", () => {
       render(UiShell, {
         props: { platformName: "Platform", ariaLabel: "" },
@@ -192,8 +191,6 @@ describe("UIShell", () => {
       });
 
       it("preserves a user-toggled state across the next breakpoint crossing", async () => {
-        // Regression: `userExplicitlySet` was set on hamburger click but never
-        // gated the auto-write, so a viewport resize clobbered the user's choice.
         setViewportWidth(500); // Mobile
 
         const { container, component } = render(UiShell, {
@@ -216,7 +213,7 @@ describe("UIShell", () => {
       });
 
       it("auto-expands on desktop after toggling the mobile hamburger (open then close)", async () => {
-        // Regression: in the default (non-persistent) mode the hamburger
+        // In the default (non-persistent) mode the hamburger
         // appears only on mobile, so clicking it set `userExplicitlySet`,
         // which then suppressed the desktop auto-expand. Repro: desktop ->
         // mobile -> open + close menu -> desktop must re-expand the side nav.

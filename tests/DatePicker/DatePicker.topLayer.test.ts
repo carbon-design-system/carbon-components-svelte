@@ -22,7 +22,7 @@ describe("DatePicker inside a top-layer dialog", () => {
     const scrollCall = add.mock.calls.find(([type]) => type === "scroll");
     expect(scrollCall?.[2]).toEqual({ capture: true, passive: true });
     // Pooled listeners are shared per `(type, options)`, so scroll and
-    // resize no longer share one function reference.
+    // resize don't share one function reference.
     const resizeCall = add.mock.calls.find(
       ([type, , options]) =>
         type === "resize" &&

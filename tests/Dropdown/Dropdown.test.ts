@@ -54,7 +54,6 @@ describe("Dropdown", () => {
     expect(within(button).getByText("Slack (0)")).toBeInTheDocument();
   });
 
-  // Regression: ?? for itemToString so item.text "" is used (not id)
   it("should display empty string when item.text is empty (nullish coalescing)", async () => {
     render(Dropdown, {
       props: {
@@ -71,7 +70,6 @@ describe("Dropdown", () => {
     expect(options[0]).toHaveTextContent("");
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("should use empty aria-label when passed (nullish coalescing)", async () => {
     const { container } = render(Dropdown, {
       props: {
@@ -823,7 +821,7 @@ describe("Dropdown", () => {
     expect(button).toHaveTextContent("Slack");
   });
 
-  // Regression: the Space keydown must cancel its default action so the
+  // The Space keydown must cancel its default action so the
   // browser does not scroll the page (and does not synthesize a click)
   // before the keyup handler opens the menu.
   it("should prevent the default page scroll when opening with Space", async () => {
@@ -1746,7 +1744,7 @@ describe("Dropdown", () => {
     expect(bananaOption).toHaveClass("bx--list-box__menu-item--highlighted");
   });
 
-  // Regression: Space must not be added to the typeahead buffer.
+  // Space must not be added to the typeahead buffer.
   // Fire keydown only (without keyup) so the menu stays open — this exposes
   // the buffer state. If Space were treated as a typeahead character, the
   // buffer would be " " and the next 'c' keydown would search for " c"
@@ -1919,7 +1917,7 @@ describe("Dropdown", () => {
     );
   });
 
-  // Regression: non-virtualized lists that overflow the menu's max-height
+  // Non-virtualized lists that overflow the menu's max-height
   // must still scroll the selected option into view when the menu opens.
   // Selected item is aligned to the top of the menu, matching the
   // virtualized branch's behavior.
@@ -2206,7 +2204,7 @@ describe("Dropdown", () => {
     });
   });
 
-  // Regression: aria-controls should only be set when the menu is rendered,
+  // `aria-controls` should only be set when the menu is rendered,
   // since ListBoxMenu is removed from the DOM when closed.
   it("should only set aria-controls when the menu is open", async () => {
     render(Dropdown, {
@@ -2228,7 +2226,6 @@ describe("Dropdown", () => {
     expect(button).not.toHaveAttribute("aria-controls");
   });
 
-  // Regression: translateWithId function prop should not be rendered as a DOM attribute.
   it("should not render translateWithId as a DOM attribute on the button", () => {
     const { container } = render(Dropdown, {
       props: {
@@ -2344,7 +2341,7 @@ describe("Dropdown", () => {
     });
   });
 
-  // Regression: option DOM ids must be scoped to the Dropdown instance id so
+  // Option DOM ids must be scoped to the Dropdown instance id so
   // two Dropdowns sharing item ids don't emit duplicate (invalid) DOM ids, and
   // aria-activedescendant resolves unambiguously.
   describe("option id scoping", () => {

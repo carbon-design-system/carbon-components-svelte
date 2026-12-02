@@ -669,7 +669,7 @@ test.describe("DatePicker", () => {
       );
     });
 
-    // Regression test: nothing prevented the browser's native drag-to-select
+    // Nothing prevented the browser's native drag-to-select
     // text behavior on the day cells, so a shift-click (or any click-drag)
     // spanning multiple days highlighted their text instead of only
     // selecting the range. `user-select: none` on `.bx--date-picker__day` stops it.

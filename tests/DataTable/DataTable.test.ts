@@ -1254,8 +1254,8 @@ describe("DataTable", () => {
       },
     });
 
-    // A single sized header no longer forces every other column to share
-    // the remainder equally.
+    // A single sized header doesn't force every other column to share the
+    // remainder equally.
     const table = screen.getByRole("table");
     expect(table).not.toHaveStyle({ "table-layout": "fixed" });
 
@@ -1268,7 +1268,7 @@ describe("DataTable", () => {
     expect(protocolHeader).toHaveStyle({ "min-width": "100px" });
   });
 
-  // Regression: table-layout: fixed strictly enforces the expand column's
+  // Table-layout: fixed strictly enforces the expand column's
   // CSS width (32px), clipping the chevron that auto layout otherwise grows
   // to fit (40px). Pin the expand column width so it matches auto layout.
   it("marks the table fixed-layout when fixedLayout is set explicitly, so CSS can keep the expand column stable", () => {

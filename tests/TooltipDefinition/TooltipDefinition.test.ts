@@ -400,7 +400,7 @@ describe("TooltipDefinition", () => {
       expect(onParentKeydown).toHaveBeenCalledTimes(1);
     });
 
-    // Regression test: the portalled tooltip sits right against (and
+    // The portalled tooltip sits right against (and
     // slightly overlaps) the trigger, so the pointer can leave the trigger
     // and land on the portal before the close timer fires. Without a
     // mouseenter handler on the portal to cancel that timer, the tooltip

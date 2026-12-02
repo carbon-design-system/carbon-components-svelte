@@ -656,7 +656,7 @@ describe("NumberInput", () => {
   });
 
   it("should allow deleting all characters when allowDecimal is true", async () => {
-    // Regression test: when allowDecimal is true, the user should be able to
+    // When allowDecimal is true, the user should be able to
     // delete all characters from the input. A bug existed where the reactive
     // statement that syncs inputValue from value would reset the input because
     // bind:value updates inputValue before onInput updates value.
@@ -1592,7 +1592,7 @@ describe("NumberInput", () => {
     });
 
     it("should parse Arabic-Indic digits typed with an Arabic locale", async () => {
-      // Regression test: locales like "ar-EG" render/expect Arabic-Indic digit
+      // Locales like "ar-EG" render/expect Arabic-Indic digit
       // glyphs (١٢٣٤٥ etc), which JS's `Number()` can't parse directly.
       render(NumberInput, {
         props: { locale: "ar-EG", value: null, allowEmpty: true },

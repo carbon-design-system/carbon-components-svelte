@@ -119,9 +119,6 @@ describe("ContextMenuOption selection state", () => {
   });
 });
 
-// Regression test: a selectable/radio ContextMenuOption used to write
-// `icon = Checkmark` / `indented = true` back into the exported props,
-// clobbering a consumer's `bind:icon` / `bind:indented`.
 describe("ContextMenuOption does not clobber bound icon and indented props in a selectable group", () => {
   it("keeps the consumer's bound icon and indented unchanged while rendering the checkmark", async () => {
     const { component } = render(ContextMenuOptionSelectableIconBind, {

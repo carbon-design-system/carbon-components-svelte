@@ -25,7 +25,7 @@ describe("UIShell", () => {
   });
 
   describe("HeaderNav", () => {
-    // Regression: aria-label belongs on the <nav> landmark only, not on the
+    // `aria-label` belongs on the <nav> landmark only, not on the
     // inner <ul role="menubar"> (avoids screen readers announcing the label
     // twice).
     it("should not duplicate aria-label onto the menubar", () => {
@@ -446,7 +446,7 @@ describe("UIShell", () => {
           name: "is not unset on mobile when SideNav is fixed",
           width: 500,
           props: { sideNavIsOpen: true, sideNavFixed: true },
-          // Regression: https://github.com/carbon-design-system/carbon-components-svelte/issues/2701
+          // https://github.com/carbon-design-system/carbon-components-svelte/issues/2701
           // A fixed SideNav is always visible, so Content keeps its CSS margin.
           marginInlineStart: "",
         },
