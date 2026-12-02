@@ -1539,16 +1539,6 @@ $tabs-sizes: (
         .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link {
           box-shadow: inset 0 -2px 0 0 $field;
         }
-
-        // Focused/active (not selected, not disabled): Carbon shows the
-        // focus outline instead of the underline here, so drop the
-        // indicator entirely rather than repaint it.
-        .#{$prefix}--tabs__nav-item.#{$prefix}--tabs__nav-item--default.#{$prefix}--tabs__nav-item--default {
-          .#{$prefix}--tabs__nav-link:focus,
-          .#{$prefix}--tabs__nav-link:active {
-            box-shadow: none;
-          }
-        }
       }
     }
   }
