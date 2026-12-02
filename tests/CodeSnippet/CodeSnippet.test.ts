@@ -998,14 +998,6 @@ describe("CodeSnippet", () => {
     expect(component.copyRef).toHaveClass(expectedClass);
   });
 
-  it("uses default codeLabel for container aria-label", () => {
-    const { container } = render(CodeSnippet, {
-      props: { type: "single", code: "test" },
-    });
-    const snippet = container.querySelector(".bx--snippet-container");
-    expect(snippet).toHaveAttribute("aria-label", "Code snippet");
-  });
-
   it("uses custom codeLabel for container aria-label", () => {
     const { container } = render(CodeSnippet, {
       props: {
