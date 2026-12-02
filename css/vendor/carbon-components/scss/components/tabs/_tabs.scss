@@ -191,13 +191,9 @@
     box-shadow: none;
   }
 
-  // ccs: reserves width for the `productive-heading-01` (600) weight the
-  // selected state switches to, so selecting a tab doesn't widen it and
-  // reflow its neighbors. Scoped to the label (not the link) so it sums
-  // correctly with an icon's width on icon tabs, where the link is a row
-  // flex container and a link-level reservation would double-count. `data-
-  // label` mirrors the visible label; slotted custom content has no
-  // attribute to read and isn't reserved for.
+  // ccs: reserves the selected weight's width so selecting a tab doesn't
+  // reflow its neighbors. On the label, not the link, so it adds correctly
+  // to an icon's width. Slotted content has no `data-label` to reserve.
   .#{$prefix}--tabs__nav-item-label::after {
     display: block;
     overflow: hidden;
@@ -208,8 +204,7 @@
   }
 
   // ccs: a floor, not a fixed height, so a tab stretches to a row made
-  // taller by a sibling's secondary label (see `tabs-tall`); one-line
-  // content fills the 48px exactly, as before.
+  // taller by a sibling's secondary label (`tabs-tall`).
   .#{$prefix}--tabs--container .#{$prefix}--tabs__nav-link {
     min-height: to-rem(48px);
     padding: $spacing-03 $spacing-05;
@@ -589,7 +584,6 @@
 @mixin tabs-icon-only {
   $icon-tab-size: $carbon--spacing-08; // 40px
   $icon-tab-size-lg: $carbon--spacing-09; // 48px
-  // Container tabs are 48px tall, so icon-only container tabs are square at 48px.
   $icon-tab-size-container: $carbon--spacing-09; // 48px
 
   // Square icon trigger; :focus/:active listed so the base link's focus width
@@ -630,8 +624,7 @@
     display: none;
   }
 
-  // Container type: contained tabs are 48px tall, so make the icon-only link a
-  // 48px square (instead of the 40px default) so it does not look stretched.
+  // Container tabs are taller; keep their icon-only link square.
   .#{$prefix}--tabs--container
     .#{$prefix}--tabs__nav-link--icon-only,
   .#{$prefix}--tabs--container
@@ -644,7 +637,6 @@
     padding: 0;
   }
 
-  // Large icon scale: 48px square trigger.
   .#{$prefix}--tabs__icon--lg {
     .#{$prefix}--tabs__nav-link--icon-only,
     &.#{$prefix}--tabs--container
@@ -661,7 +653,7 @@
       }
     }
 
-    // 20px icon at lg scale (Carbon React); default scale stays 16px.
+    // Carbon React's icon size at the lg scale.
     .#{$prefix}--tabs__nav-link--icon-only .#{$prefix}--tabs__nav-item--icon svg {
       block-size: to-rem(20px);
       inline-size: to-rem(20px);
@@ -928,9 +920,8 @@
   }
 
   // Remove the link border in every state so only the item border shows;
-  // each base state rule is matched by shape. The hover half moves to the
-  // any-hover block below, same declaration, so touch does not strip it here
-  // unconditionally.
+  // each base state rule is matched by shape. The hover half sits in this
+  // mixin's `any-hover` block, so touch doesn't strip it.
   .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
     .#{$prefix}--tabs__nav-link,
   .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
@@ -1007,10 +998,8 @@
     fill: $text-on-color-disabled;
   }
 
-  // ccs: every :hover rule in this mixin, guarded together, same relative
-  // order they had unguarded (see the base mixin's any-hover block above for
-  // why order is preserved). The :not() chain on the first two selectors is
-  // intentionally left as-is; a follow-up replaces it with a marker class.
+  // ccs: every :hover rule in this mixin, guarded together in source order,
+  // which decides ties between them.
   @media (any-hover: hover) {
     .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
       .#{$prefix}--tabs__nav-item:hover:not(.#{$prefix}--tabs__nav-item--selected):not(.#{$prefix}--tabs__nav-item--disabled) {
@@ -1050,10 +1039,9 @@
   // divider at each later tab's inline start under `dir="rtl"`.
   $divider-x: calc(1px * var(--ccs-inline-sign, 1));
 
-  // The nav is an absolutely-positioned dropdown overlay by default. It is
-  // no longer an overlay here, so unlike the vendor original it stays
-  // transparent (matching contained `Tabs`) rather than painting a solid
-  // block behind any leftover space past the last tab.
+  // ccs: upstream's nav is a dropdown overlay with a solid fill. Here it is
+  // static and transparent, as in contained `Tabs`, so no block paints past
+  // the last tab.
   #{$root} .#{$prefix}--tabs__nav {
     position: static;
     z-index: auto;
@@ -1325,8 +1313,8 @@
 /// layout keys off one marker class the component always renders:
 /// `--responsive` (the default, split by `breakpoint-down(md)` /
 /// `breakpoint(md)`), or `--row` / `--column` when `orientation` pins it.
-/// The markers replace `bx--tabs--vertical` in the selector root, so every
-/// rule keeps the specificity it had before pinning existed.
+/// The markers replace `bx--tabs--vertical` in the selector root, so pinning
+/// adds no specificity.
 /// @access private
 /// @group components
 @mixin tabs-vertical {
@@ -1492,7 +1480,7 @@ $tabs-sizes: (
       min-block-size: $size-value;
 
       // Vertical tabs size their items and links in `tabs-vertical-size`
-      // and `tabs-vertical` above; only the root floor applies to them.
+      // and `tabs-vertical`; only the root floor applies to them.
       &:not(.#{$prefix}--tabs--vertical) .#{$prefix}--tabs__nav-item {
         block-size: $size-value;
       }
@@ -1503,36 +1491,25 @@ $tabs-sizes: (
         display: flex;
         align-items: center;
         block-size: 100%;
-        // ccs: drop the unsized container link's 48px floor.
+        // ccs: drop the unsized container link's height floor.
         min-block-size: 0;
         padding-block: 0;
       }
 
-      // Line (non-container, non-vertical) tabs only: every underline/
-      // indicator state (default, hover, selected, disabled) is drawn with
-      // a real `border-bottom`, which is a box-model side that only eats
-      // space from the bottom of the link. That biases the label — now
-      // flex-centered above — above the item's true vertical center, most
-      // visible once a focus outline frames the tab. Container and vertical
-      // tabs already dodge this by painting their indicator as an inset
-      // `box-shadow` instead (not part of the box model); give sized line
-      // tabs the same treatment so centering holds regardless of which
-      // indicator is showing.
-      // ccs: `--line` is set by the component only for non-container,
-      // non-vertical tabs, replacing the `:not(--container):not(--vertical)`
-      // chain. Repeated to match the replaced chain's specificity (4 class-
-      // equivalents: base + size + 2 `:not()` clauses).
+      // Line tabs draw each indicator state with `border-bottom`, which
+      // takes space from the bottom of the link and lifts the centered label
+      // off the item's center. Sized line tabs paint it as an inset
+      // `box-shadow`, as container and vertical tabs do.
+      // ccs: `--line` (the component sets it for non-container, non-vertical
+      // tabs) stands in for a `:not(--container):not(--vertical)` chain;
+      // doubled to keep that chain's specificity.
       &.#{$prefix}--tabs--line.#{$prefix}--tabs--line {
         .#{$prefix}--tabs__nav-link,
         .#{$prefix}--tabs__nav-link:focus,
         .#{$prefix}--tabs__nav-link:active {
           border-bottom: none;
-          // `box-shadow` isn't in the base link's `transition: border,
-          // outline` list, so without this the indicator swap on mousedown
-          // (:active, which fires before the click/selection commits) snaps
-          // instantly instead of easing like the border-based indicator did
-          // on unsized tabs, reading as the highlight jumping ahead of the
-          // actual click.
+          // The base link doesn't transition `box-shadow`; without this the
+          // indicator snaps on mousedown (`:active`) instead of easing.
           transition: box-shadow $duration--fast-01
             motion(standard, productive);
           box-shadow: inset 0 -2px 0 0 $border-subtle;
@@ -1573,14 +1550,10 @@ $tabs-sizes: (
     }
   }
 
-  // TabsVertical collapses to a horizontal row below `md` and caps its item
-  // height at `lg` when sized `xl` (`tabs-vertical-size` above; Carbon React
-  // has no mobile `xl` row height there). The root floor set above doesn't
-  // know about that collapse and stays at `xl`, leaving the row taller than
-  // its items — visible as slack under the tabs and an overflow-nav button
-  // stretched past the row's real height. Reset the root to the same `lg`
-  // floor the items already use in this state. Emits after the loop so it
-  // outranks the unconditional `xl` root rule above at equal specificity.
+  // Below `md`, `tabs-vertical-size` caps a sized-`xl` TabsVertical's items
+  // at `lg` (Carbon React has no mobile `xl` row). Cap the root floor too,
+  // or the row and its overflow button stand taller than the items. After
+  // the size loop so it wins the tie with the `xl` root rule.
   @include carbon--breakpoint-down(md) {
     .#{$prefix}--tabs--vertical--responsive.#{$prefix}--layout--size-xl {
       min-block-size: $size-lg;
@@ -1592,9 +1565,8 @@ $tabs-sizes: (
   }
 
   // ccs: sized container tabs with a secondary label lay out like unsized
-  // ones. The size rules above center a one-row link, which in the tall
-  // column layout centered each label across its tab; the label and its
-  // secondary label start at the tab's edge, as at the default size.
+  // ones: the label and secondary label start at the tab's edge instead of
+  // centering, as `tabs-size` does for a one-row link.
   $sized: '.#{$prefix}--tabs.#{$prefix}--tabs--container:not(.#{$prefix}--tabs--vertical)[class*="#{$prefix}--layout--size-"]';
   $link: '.#{$prefix}--tabs__nav-link';
 
@@ -1628,15 +1600,15 @@ $tabs-sizes: (
 
 // carbon-components-svelte patch (tabs-forced-colors)
 // Forced-colors mode paints every tab's text and underline in the link
-// color, so selected, plain and disabled tabs looked identical. The selected
+// color, so selected, plain and disabled tabs would look alike. The selected
 // tab fills with `Highlight`, as a selected ContentSwitcher switch does, and
 // opts out of forcing: forced text sits on a `Canvas` backplate that would
 // hide `HighlightText`. Its focus ring is a system color for the same
 // reason. A disabled tab reads `GrayText`.
 //
 // Forced colors paint the transparent 2px outline that
-// `focus-outline("reset")` leaves on a resting link, so every tab drew the
-// focus ring and the focused tab looked like the rest. Line tabs drop it and
+// `focus-outline("reset")` leaves on a resting link, which would ring every
+// tab, focused or not. Line tabs drop it and
 // keep their underline. Contained tabs lose the box shadows that divide
 // them, so an unselected one keeps a 1px edge instead. The `:focus` and
 // `:active` rules outrank both and draw the 2px ring.
