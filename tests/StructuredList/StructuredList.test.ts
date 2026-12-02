@@ -204,7 +204,7 @@ describe("StructuredList", () => {
   });
 
   it("should wrap the native input in a table-cell so it doesn't leave a stray anonymous column", () => {
-    // Regression: an unwrapped, visually-hidden input sitting directly
+    // An unwrapped, visually-hidden input sitting directly
     // between two `.bx--structured-list-td` cells makes the browser's CSS
     // table auto-layout allocate it an oversized anonymous column, opening
     // a visible gap between cells. The wrapper must be a real table cell.

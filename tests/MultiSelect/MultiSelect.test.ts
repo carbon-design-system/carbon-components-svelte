@@ -227,7 +227,6 @@ describe("MultiSelect", () => {
     expect(byText("Option 1")).toHaveAttribute("data-highlighted", "false");
   });
 
-  // Regression: ?? for itemToString so item.text "" is used (not id).
   // Renders the real component so the built-in default itemToString runs.
   it("displays empty string when item.text is empty (nullish coalescing)", async () => {
     render(MultiSelectReal, {
@@ -246,7 +245,6 @@ describe("MultiSelect", () => {
     expect(options[1]).toHaveTextContent("Email");
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", async () => {
     render(MultiSelect, {
       props: {
@@ -317,7 +315,7 @@ describe("MultiSelect", () => {
       expect(wrapper).toHaveClass("bx--multi-select--invalid");
     });
 
-    // Regression: filterable + invalid rendered two WarningFilled icons
+    // Filterable + invalid rendered two WarningFilled icons
     it("renders only one invalid icon when filterable", () => {
       const { container } = render(MultiSelect, {
         props: {
@@ -332,7 +330,7 @@ describe("MultiSelect", () => {
       expect(icons).toHaveLength(1);
     });
 
-    // Regression: filterable + warn rendered two WarningAltFilled icons
+    // Filterable + warn rendered two WarningAltFilled icons
     it("renders only one warning icon when filterable", () => {
       const { container } = render(MultiSelect, {
         props: {
@@ -1478,7 +1476,7 @@ describe("MultiSelect", () => {
     });
   });
 
-  // Regression: checkbox ids are scoped by the MultiSelect `id` so that two
+  // Checkbox ids are scoped by the MultiSelect `id` so that two
   // instances sharing the same item ids do not emit duplicate DOM ids (which
   // would make a label click on one instance toggle the other instance's input).
   it("scopes checkbox ids per instance to avoid clashes between instances", () => {

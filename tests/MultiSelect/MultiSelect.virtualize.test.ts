@@ -30,7 +30,7 @@ describe("MultiSelect", () => {
       expect(menu.scrollTop).toBe(0);
     });
 
-    // Regression: with virtualization, the data-last item is not mounted
+    // With virtualization, the data-last item is not mounted
     // until scrolled into view, so a per-item blur handler bound to it
     // never fires when focus leaves the menu. The menu must close based
     // on focus leaving the wrapper, not blur of a specific list index.
@@ -120,7 +120,7 @@ describe("MultiSelect", () => {
       expect(floatingPortal).not.toBeInTheDocument();
     });
 
-    // Regression: when portaled, the menu loses its `.bx--multi-select`
+    // When portaled, the menu loses its `.bx--multi-select`
     // ancestor, so descendant CSS rules (e.g. checkbox-wrapper sizing) stop
     // matching and the checkbox/label visually shift down inside each row.
     // The menu must be wrapped with `bx--multi-select bx--list-box--expanded`

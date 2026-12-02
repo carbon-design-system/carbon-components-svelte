@@ -203,11 +203,6 @@ describe("ToolbarSearch does not refilter on unrelated updates", () => {
   });
 });
 
-// Regression test: toggling `shouldFilterRows` used to overwrite the
-// component's `unsubscribe` handle without calling the previous one first,
-// leaking a live `tableRows` subscriber on every `false -> true` toggle.
-// Each leaked subscriber re-runs the row-equality check on every emission,
-// so the leak compounds with every toggle over a component's lifetime.
 describe("ToolbarSearch unsubscribes from tableRows before resubscribing", () => {
   it("keeps exactly one live subscriber after toggling shouldFilterRows repeatedly", async () => {
     // "Change rows" produces a genuinely different `rows` value, which the

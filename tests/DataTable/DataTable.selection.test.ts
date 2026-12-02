@@ -146,8 +146,6 @@ describe("DataTable radio selection clearing", () => {
   });
 });
 
-// Regression test: `batchSelection` used to write `selectable = true` back
-// into the exported prop, clobbering a consumer's `bind:selectable`.
 describe("DataTable batchSelection does not clobber bound selectable", () => {
   it("keeps a bound selectable false while still rendering selection checkboxes", async () => {
     const { component } = render(DataTableBatchSelectionSelectableBind, {

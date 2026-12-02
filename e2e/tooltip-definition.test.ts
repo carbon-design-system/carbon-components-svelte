@@ -156,12 +156,8 @@ test.describe("TooltipDefinition portaled inside Modal", () => {
     ).toBeVisible();
   });
 
-  // Regression test: the portal used to be `pointer-events: none`, so moving
-  // the pointer from the trigger onto the portalled tooltip fell through to
-  // whatever was underneath. That left the trigger's hover state stuck
-  // "left" with no counterpart on the portal to cancel the pending close,
-  // so the tooltip closed after leaveDelayMs, the trigger reappeared under
-  // the pointer, and the tooltip reopened — flickering open/closed.
+  // Entering the portal must cancel the close the trigger's mouseleave
+  // scheduled, or the tooltip flickers closed and open.
   test("stays open when the pointer moves from the trigger onto the portalled tooltip", async ({
     page,
   }) => {

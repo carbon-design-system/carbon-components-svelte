@@ -182,8 +182,8 @@ describe("MultiSelect", () => {
 
       filterItem.mockClear();
 
-      // Programmatic selectedIds updates reassign `sortedItems`, which is
-      // what used to always re-run the always-on filter.
+      // Programmatic selectedIds updates reassign `sortedItems`, which must
+      // not re-run the filter.
       component.selectedIds = ["0"];
       await tick();
 

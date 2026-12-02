@@ -26,7 +26,7 @@ test.describe("MenuButton", () => {
   test("opens and stays open when triggered by an external control", async ({
     page,
   }) => {
-    // Regression: the click that flips `open` to true from outside the
+    // The click that flips `open` to true from outside the
     // trigger must not be read as an "outside click" against itself,
     // closing the menu it just opened.
     await page.getByTestId("open-externally").click();

@@ -234,7 +234,7 @@ describe("InlineLoading", () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
-  // Regression: re-entering finished must arm a fresh success timer
+  // Re-entering finished must arm a fresh success timer
   it("re-arms success on each transition back into finished", async () => {
     const onSuccess = vi.fn();
     const { component } = render(InlineLoadingTransition, {
@@ -407,7 +407,7 @@ describe("InlineLoading", () => {
       ).toBeInTheDocument();
     });
 
-    // Regression: a resting status renders immediately, but re-entering
+    // A resting status renders immediately, but re-entering
     // "active" from that resting state must still honor the delay rather
     // than inheriting the already-true visibility.
     it("waits again when re-entering active from a resting status", async () => {

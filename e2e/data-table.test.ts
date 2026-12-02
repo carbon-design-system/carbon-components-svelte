@@ -106,7 +106,7 @@ test.describe("DataTable", () => {
       .locator(".bx--child-row-inner-container .bx--data-table-container")
       .first();
 
-    // Regression: `.bx--data-table tbody th` and similar unscoped
+    // `.bx--data-table tbody th` and similar unscoped
     // descendant selectors match the nested table's cells too, since a
     // nested table sits inside the parent table's own tbody. That
     // misapplied the tbody-row-header token to the nested table's column
@@ -123,7 +123,7 @@ test.describe("DataTable", () => {
     expect(theadBg).not.toBe(tdBg);
     expect(thBorderTop).toBe("0px");
 
-    // Regression: the parent row's own indent
+    // The parent row's own indent
     // (`padding-left: 3.5rem` on `tr[data-child-row] td`) also uses a bare
     // `td` descendant selector, which reaches the nested table's own body
     // cells and pushed them out of alignment with its own header.
@@ -159,7 +159,7 @@ test.describe("DataTable", () => {
       (el) => getComputedStyle(el).backgroundColor,
     );
 
-    // Regression: the parent row's `:hover` rule for its sibling child row
+    // The parent row's `:hover` rule for its sibling child row
     // uses a bare `td` descendant selector, which matches the nested
     // table's cells too and swapped them to the parent row's hover color,
     // even though the nested table's own rows were not hovered.

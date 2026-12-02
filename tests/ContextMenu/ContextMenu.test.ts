@@ -223,7 +223,7 @@ describe("ContextMenu", () => {
     expect(onopen).toHaveBeenCalledWith(target);
   });
 
-  // Regression test: when `target` is updated to a new set of nodes,
+  // When `target` is updated to a new set of nodes,
   // the previously-bound nodes should have their `contextmenu`
   // listener removed. Otherwise, right-clicking a node that is no
   // longer in `target` still triggers `openMenu`.
@@ -612,7 +612,7 @@ describe("ContextMenu", () => {
     });
   });
 
-  // Regression test: a disabled submenu trigger should expose
+  // A disabled submenu trigger should expose
   // `aria-disabled` and ignore keyboard, hover, and click activation.
   describe("disabled submenu trigger", () => {
     it("should set aria-disabled on a disabled submenu trigger", () => {

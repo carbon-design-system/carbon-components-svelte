@@ -126,7 +126,6 @@ describe("Toggle", () => {
     expect(onChange).toHaveBeenCalledTimes(3);
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     const { container } = render(ToggleNullishAriaLabel, {
       props: { ariaLabel: "" },

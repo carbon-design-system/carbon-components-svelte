@@ -246,7 +246,6 @@ describe("FormGroup", () => {
     expect(fieldset).toHaveAttribute("aria-labelledby", "external-label");
   });
 
-  // Regression: ?? for aria-labelledby so empty string is used (not legendId)
   it("should use empty aria-labelledby when passed (nullish coalescing)", () => {
     render(FormGroupTest, {
       props: {

@@ -10,7 +10,6 @@ describe("ToggleSkeleton", () => {
     expect(customLabel).toBeInTheDocument();
   });
 
-  // Regression: ?? for aria-label so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     render(ToggleSkeletonNullishAriaLabel, { props: { ariaLabel: "" } });
     const label = document.querySelector("label[aria-label]");

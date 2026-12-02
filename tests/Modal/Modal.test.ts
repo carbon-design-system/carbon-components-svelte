@@ -51,7 +51,6 @@ describe("Modal", () => {
     expect(modalContainer).toHaveAttribute("aria-label", "Test Modal");
   });
 
-  // Regression: ?? for aria-label chain so empty string is used (not fallback)
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     render(ModalNullishAriaLabel, {
       props: {
@@ -883,9 +882,7 @@ describe("Modal", () => {
   // false closes *and* unmounts the modal in one flush. Svelte does not run a
   // component's `afterUpdate` while it is being torn down, so the programmatic
   // `close` is never delivered — in every supported Svelte version, and whether
-  // the dispatch is synchronous or deferred via `tick()`. This documents that
-  // deferring the dispatch did not regress teardown behavior (it is a
-  // pre-existing Svelte limitation, not introduced by the defer).
+  // the dispatch is synchronous or deferred via `tick()`.
   it("does not dispatch programmatic close when the same flip unmounts the modal", async () => {
     const closeHandler = vi.fn();
     const { rerender } = render(ModalUnmountOnCloseTest, {
@@ -1397,7 +1394,7 @@ describe("Modal", () => {
     });
   });
 
-  // Regression: Modal and SideNav must coordinate on the body scroll lock
+  // Modal and SideNav must coordinate on the body scroll lock
   // class via a shared ref counter, so neither component clobbers the other.
   describe("body scroll lock coordination with SideNav", () => {
     afterEach(() => {
