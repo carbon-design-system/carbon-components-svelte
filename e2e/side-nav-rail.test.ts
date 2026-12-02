@@ -1,6 +1,9 @@
 import { type Locator, test as pageTest } from "statius/test";
 import { expect, test } from "./helpers/host";
 
+// It measures motion, or waits on its real length.
+test.use({ motion: "real" });
+
 const RAIL_WIDTH = 48;
 const EXPANDED_WIDTH = 256;
 

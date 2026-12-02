@@ -37,6 +37,10 @@ const tests = Bun.spawn(
     baseUrl,
     "--serve",
     serve,
+    // Motion plays at 100x; a file that measures it opts out with
+    // test.use({ motion: "real" }).
+    "--motion",
+    "fast",
     ...process.argv.slice(2),
   ],
   {

@@ -1,5 +1,8 @@
 import { expect, test } from "./helpers/host";
 
+// It measures motion, or waits on its real length.
+test.use({ motion: "real" });
+
 const STORAGE_KEY = "e2e-local-storage-key";
 
 test.describe("LocalStorage", () => {

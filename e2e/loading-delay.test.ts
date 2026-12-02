@@ -1,6 +1,9 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
+// It measures motion, or waits on its real length.
+test.use({ motion: "real" });
+
 const REGIONS = ["toggled", "mounted", "inline"] as const;
 type Region = (typeof REGIONS)[number];
 
