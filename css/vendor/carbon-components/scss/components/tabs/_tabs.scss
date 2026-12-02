@@ -1341,14 +1341,6 @@
     padding-inline: 0 $carbon--spacing-03;
   }
 
-  // The base link's bold-weight-reservation `::after` (see above) has no
-  // height but its width still counts toward shrink-to-fit sizing, doubling
-  // the auto-width mobile row item. Vertical tabs don't need it: the md+
-  // column is a fixed width and the mobile row should size to the label.
-  .#{$prefix}--tabs--vertical .#{$prefix}--tabs__nav-link::after {
-    content: none;
-  }
-
   // Default: the column at `md` and up, the row below it. The marker class
   // keeps these media-scoped rules off a pinned `orientation`.
   @include carbon--breakpoint-down(md) {
