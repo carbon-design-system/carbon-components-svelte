@@ -647,7 +647,10 @@ jobs:
   test-e2e-webkit:
     needs: [changes]
     if: needs.changes.outputs.e2e-webkit-tests != ''
-    runs-on: ubuntu-latest
+    # statius 0.1.0 lists WebKit's system packages for Ubuntu 22.04 and
+    # 24.04, and ubuntu-latest is now 26.04. Back to ubuntu-latest once
+    # statius lists them for 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
