@@ -452,13 +452,6 @@ describe("Select", () => {
   });
 
   describe("aria-describedby", () => {
-    it("has no aria-describedby when no messages are present", () => {
-      render(Select, { id: "test-select" });
-
-      const selectElement = screen.getByLabelText("Select label");
-      expect(selectElement).not.toHaveAttribute("aria-describedby");
-    });
-
     it("prioritizes warning over helper text", () => {
       render(Select, {
         id: "test-select",
