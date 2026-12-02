@@ -1,5 +1,8 @@
 import { expect, test } from "./helpers/host";
 
+// It measures motion, or waits on its real length.
+test.use({ motion: "real" });
+
 test.describe("Motion transitions", () => {
   test("runs an animation on exit, then removes the element", async ({
     page,

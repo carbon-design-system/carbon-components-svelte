@@ -211,20 +211,27 @@ test.describe("NotificationQueue layout hold", () => {
       await expect(placeholders(page)).toHaveCount(1);
 
       // The height as the collapse starts, before the timer removes it.
-      const start = page.evaluate(
-        () =>
-          new Promise<number>((resolve) => {
-            const node = document.querySelector(
-              ".bx--notification-queue__placeholder",
-            );
-            if (!node) throw new Error("No placeholder");
-            new MutationObserver(() =>
-              resolve(node.getBoundingClientRect().height),
-            ).observe(node, { attributeFilter: ["style"] });
-          }),
-      );
+      // The observer is in place before the pointer leaves.
+      await page.evaluate(() => {
+        const node = document.querySelector(
+          ".bx--notification-queue__placeholder",
+        );
+        if (!node) throw new Error("No placeholder");
+        (
+          window as unknown as { collapseStart: Promise<number> }
+        ).collapseStart = new Promise<number>((resolve) => {
+          new MutationObserver(() =>
+            resolve(node.getBoundingClientRect().height),
+          ).observe(node, { attributeFilter: ["style"] });
+        });
+      });
       await leave(page);
-      expect((await start) > 0).toBe(animates);
+      const start = await page.evaluate(
+        () =>
+          (window as unknown as { collapseStart: Promise<number> })
+            .collapseStart,
+      );
+      expect(start > 0).toBe(animates);
       await expect(placeholders(page)).toHaveCount(0);
     });
   }

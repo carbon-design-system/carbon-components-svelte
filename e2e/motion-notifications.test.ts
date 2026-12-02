@@ -1,5 +1,8 @@
 import { expect, type Page, test } from "./helpers/host";
 
+// It measures motion, or waits on its real length.
+test.use({ motion: "real" });
+
 const SIZE_PROPERTY =
   /^(opacity|transform|overflow|height|(padding|margin|border)(Top|Bottom)(Width)?)$/;
 const KEYFRAME_METADATA = new Set([
