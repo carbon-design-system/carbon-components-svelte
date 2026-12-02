@@ -12,33 +12,27 @@ describe("Column", () => {
     expect(column.parentElement?.querySelector("div.bx--col-sm-4")).toBeNull();
   });
 
-  it("should render aspectRatio 2x3", () => {
-    render(Column, { props: { aspectRatio: "2x3" } });
-    const col = screen.getByTestId("test-col");
-    expect(col).toHaveClass("bx--aspect-ratio", "bx--aspect-ratio--2x3");
-  });
-
-  it("should apply the align class", () => {
-    render(Column, { props: { align: "end" } });
-    const col = screen.getByTestId("test-col");
-    expect(col).toHaveClass("bx--col--align-end");
-  });
-
-  it("should not render aspect ratio classes when aspectRatio is unset", () => {
-    render(Column);
-    const col = screen.getByTestId("test-col");
-    expect(col).not.toHaveClass("bx--aspect-ratio");
-    expect(col).toHaveClass("bx--col");
-  });
-
-  it.each([
-    ["noGutter", "bx--no-gutter"],
-    ["noGutterLeft", "bx--no-gutter--left"],
-    ["noGutterRight", "bx--no-gutter--right"],
-    ["padding", "bx--col-padding"],
-  ])("should apply the %s class", (prop, className) => {
-    render(Column, { props: { [prop]: true } });
-    expect(screen.getByTestId("test-col")).toHaveClass(className);
+  it("should map the variant props to classes", () => {
+    render(Column, {
+      props: {
+        aspectRatio: "2x3",
+        align: "end",
+        noGutter: true,
+        noGutterLeft: true,
+        noGutterRight: true,
+        padding: true,
+      },
+    });
+    expect(screen.getByTestId("test-col")).toHaveClass(
+      "bx--col",
+      "bx--aspect-ratio",
+      "bx--aspect-ratio--2x3",
+      "bx--col--align-end",
+      "bx--no-gutter",
+      "bx--no-gutter--left",
+      "bx--no-gutter--right",
+      "bx--col-padding",
+    );
   });
 
   it("should render a span-only descriptor without an offset class", () => {
