@@ -406,7 +406,7 @@
   @include tags;
 }
 
-// carbon-components-svelte patch (formerly css/_tag.scss)
+// carbon-components-svelte patch (tag)
 /// 16px tag for 24px (`xs`) fields, which leave an 18px `sm` tag one
 /// pixel inside their 2px focus or invalid outline. The label keeps
 /// `label-01`'s 16px line height, and the close icon stays 16px, filling
@@ -495,7 +495,7 @@
   @include tag-truncate;
 }
 
-// carbon-components-svelte patch (formerly css/_selectable-tag.scss)
+// carbon-components-svelte patch (selectable-tag)
 @import '../../globals/scss/helper-mixins';
 
 @mixin selectable-tag {

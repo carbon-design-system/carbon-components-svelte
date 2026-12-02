@@ -17,7 +17,7 @@
 /// @group number-input
 // ccs: every `input[type='number']` selector below also lists
 // `input[type='text']`. NumberInput renders `type="text"` when `allowDecimal`
-// is set and must style identically (formerly the css/_number-input.scss clone).
+// is set and must style identically.
 @mixin number-input {
   .#{$prefix}--number {
     @include reset;

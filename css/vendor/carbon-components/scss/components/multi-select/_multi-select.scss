@@ -157,7 +157,7 @@
   @include multiselect;
 }
 
-// carbon-components-svelte patch (formerly css/_multiselect.scss)
+// carbon-components-svelte patch (multiselect)
 // Multi-select "select all" separator border.
 
 @import "carbon-components/scss/globals/scss/vars";
@@ -187,7 +187,7 @@
   @include multiselect-selectall;
 }
 
-// carbon-components-svelte patch (formerly css/_multiselect-readonly.scss)
+// carbon-components-svelte patch (multiselect-readonly)
 /// Readonly multiselect styles
 /// @access private
 /// @group multiselect

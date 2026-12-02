@@ -149,7 +149,7 @@
   @include menu;
 }
 
-// carbon-components-svelte patch (formerly css/_menu.scss)
+// carbon-components-svelte patch (menu)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -168,7 +168,7 @@
   @include menu-scrollable;
 }
 
-// carbon-components-svelte patch (formerly css/_menu-xs.scss)
+// carbon-components-svelte patch (menu-xs)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -187,7 +187,7 @@
   @include menu-xs;
 }
 
-// carbon-components-svelte patch (formerly css/_menu-selection-icon.scss)
+// carbon-components-svelte patch (menu-selection-icon)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";

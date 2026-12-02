@@ -340,7 +340,7 @@
   @include text-input;
 }
 
-// carbon-components-svelte patch (formerly css/_text-input.scss)
+// carbon-components-svelte patch (text-input)
 // Extends the v10 text input with the extra-small (`xs`) size added in
 // newer Carbon (React `size="xs"`, 24px height). v10 only ships sm/md/lg.
 

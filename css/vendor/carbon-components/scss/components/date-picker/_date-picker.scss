@@ -280,7 +280,7 @@
   @include date-picker;
 }
 
-// carbon-components-svelte patch (formerly css/_datepicker.scss)
+// carbon-components-svelte patch (datepicker)
 @mixin date-picker-input-wrapper {
   .#{$prefix}--date-picker-input__wrapper {
     width: fit-content;

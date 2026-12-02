@@ -426,7 +426,7 @@
   @include snippet;
 }
 
-// carbon-components-svelte patch (formerly css/_code-snippet.scss)
+// carbon-components-svelte patch (code-snippet)
 @import "carbon-components/scss/globals/scss/vars";
 
 /// Edge fade for code snippets (Carbon React v11 parity). v10 uses

@@ -262,7 +262,7 @@
   @include structured-list;
 }
 
-// carbon-components-svelte patch (formerly css/_structured-list-input-focusable.scss)
+// carbon-components-svelte patch (structured-list-input-focusable)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -329,7 +329,7 @@
   @include structured-list-input-focusable;
 }
 
-// carbon-components-svelte patch (formerly css/_structured-list-sort.scss)
+// carbon-components-svelte patch (structured-list-sort)
 // Carbon does not ship a sortable structured list upstream (sorting is a
 // DataTable-only feature there). `StructuredListCell` renders this button in
 // place of its plain header markup when `sortable` is set.

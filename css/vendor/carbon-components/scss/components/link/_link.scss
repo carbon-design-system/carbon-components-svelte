@@ -151,7 +151,7 @@ $link-focus-text-color: var(--cds-link-focus-text-color, #{$focus});
   @include link;
 }
 
-// carbon-components-svelte patch (formerly css/_link.scss)
+// carbon-components-svelte patch (link)
 /// Scale the Link icon to match the link size.
 /// carbon-components v10 ships no icon scaling — `.bx--link__icon` only sets a
 /// fixed gap, so the icon stays 16px at every size and looks oversized on

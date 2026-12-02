@@ -73,7 +73,7 @@
 
   /**
    * Specify the size of the menu, which controls each item's row height.
-   * `"xs"` has no Carbon v10 equivalent and is hand-authored (see `css/_menu-xs.scss`).
+   * `"xs"` has no Carbon v10 equivalent.
    * @type {"xs" | "sm" | "md" | "lg"}
    */
   export let size = "sm";

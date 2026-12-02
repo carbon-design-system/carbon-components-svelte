@@ -180,7 +180,7 @@
   @include breadcrumb;
 }
 
-// carbon-components-svelte patch (formerly css/_breadcrumb.scss)
+// carbon-components-svelte patch (breadcrumb)
 @import "carbon-components/scss/globals/scss/typography";
 
 /// Small breadcrumb (Carbon React size="sm")

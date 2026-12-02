@@ -95,7 +95,7 @@
   @include time-picker;
 }
 
-// carbon-components-svelte patch (formerly css/_time-picker.scss)
+// carbon-components-svelte patch (time-picker)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
