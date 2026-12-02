@@ -110,7 +110,6 @@ test("a tooltip at the bottom of the window opens above", async ({ page }) => {
   expect(g.bottom).toBeLessThanOrEqual(g.iconTop);
 });
 
-// A tooltip open while it's scrolled out of view keeps `direction`.
 test("a tooltip open while off-screen keeps its direction", async ({
   page,
 }) => {

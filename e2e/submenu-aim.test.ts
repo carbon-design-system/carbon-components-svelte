@@ -3,8 +3,8 @@ import { expect, test } from "./helpers/host";
 import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 // A pointer moving diagonally from an item to its open submenu crosses the
-// items below it. Each crossing used to start the submenu's close, or a
-// sibling's own open, so a slow move lost the submenu it aimed for.
+// items below it. No crossing may start the submenu's close or a sibling's
+// open, or a slow move loses the submenu it aimed for.
 
 type Point = { x: number; y: number };
 

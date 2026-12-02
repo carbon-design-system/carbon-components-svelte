@@ -160,9 +160,8 @@ test.describe("ComboBox", () => {
     page,
   }) => {
     // The click that triggers clear({ open: true }) must not bubble to the
-    // outside-click listener and immediately re-close the menu it just opened.
-    // This is the timing-sensitive path that `skipWindowClick` used to guard;
-    // it now relies on the gated listener being absent while the click bubbles.
+    // outside-click listener and re-close the menu it just opened. The
+    // listener is not registered until that click has finished bubbling.
     const wrapper = page.getByTestId("combobox-clear-reopen-wrapper");
     const combobox = wrapper.getByRole("combobox");
     const menu = wrapper.locator(".bx--list-box__menu");

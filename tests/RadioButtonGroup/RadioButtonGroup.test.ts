@@ -23,7 +23,6 @@ describe("RadioButtonGroup", () => {
     expect(screen.getByRole("radio", { name: "Option 2" })).toBeChecked();
   });
 
-  // Programmatic selected changes must dispatch change once
   it("dispatches change exactly once per programmatic selection", async () => {
     const onChange = vi.fn();
     const { component } = render(RadioButtonGroup, {

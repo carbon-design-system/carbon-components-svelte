@@ -23,15 +23,11 @@ describe("css-only tooltip mixins", () => {
   }, 30_000);
 
   it("emit exactly one `--cds-tooltip-*` consumer rule per pseudo-element role", async () => {
-    // The direction x alignment x type geometry (see the `tooltip--
-    // geometry-*` mixins in globals/scss/_tooltip.scss) is redesigned
-    // around custom properties: a handful of short setter rules per
-    // direction/alignment/type, consumed by one declaration block per
-    // pseudo-element role. If a future edit reintroduces a literal
-    // offset/transform value inside one of the direction-qualified
-    // selector groups instead of going through a var(), this would start
-    // matching more than once (or the literal value would show up as a
-    // duplicate declaration across selectors) and fail here.
+    // The direction x alignment x type geometry goes through custom
+    // properties (the `tooltip--geometry-*` mixins): short setter rules per
+    // direction, alignment and type, read by one declaration block per
+    // pseudo-element role. A literal offset or transform inside a
+    // direction-qualified group would match more than once and fail here.
     const rules = await compileAll();
     // `parseRules` expands a grouped selector list (`.a, .b { ... }`) into
     // one `Rule` per selector for cascade/specificity analysis, so a single
