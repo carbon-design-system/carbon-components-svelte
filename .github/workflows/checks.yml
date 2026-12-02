@@ -690,6 +690,11 @@ jobs:
           read -ra files <<< "$TESTS"
           bun e2e/run.ts --browser webkit --workers 2 -t @webkit --pass-with-no-tests "${files[@]/#/./}"
 
+      # Probe only: statius 0.3.0's apt files are root's, which the cache
+      # step's tar can't read.
+      - if: always()
+        run: sudo chown -R "$USER" ~/.cache/statius
+
   test-svelte-compat:
     name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }})
     needs: [changes]
