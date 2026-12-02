@@ -1743,26 +1743,17 @@
     };
   });
 
-  // Only assign when the tree actually needs to change — an unconditional
-  // `stableNodes = nodes === stableNodes ? stableNodes : nodes` would call
-  // `$$invalidate` on every `nodes` update even when re-assigning the SAME
-  // reference back to itself, which (same "objects always changed" rule
-  // this guard works around) still forces an update pass over every
-  // mounted node, same as MultiSelect's `sortedItems` (`isAlreadySorted`)
-  // fix skips its assignment entirely rather than reassigning to an equal
-  // value.
+  // Assign only when the tree changes: Svelte treats every object as
+  // changed, so reassigning even the same reference forces an update pass
+  // over every mounted node.
   //
-  // `nodes === stableNodes` (the lazy-load idiom's `nodes = nodes`, or any
-  // wrapper/`$:` that re-runs and hands back the SAME array) used to force
-  // the update through unconditionally: a same-reference `nodes` may hold
-  // an in-place mutation, and `sameTreeDifferentObjects` can't see that —
-  // it bails out on the first `prev === next`, since a shared node object
-  // might have been mutated. `stableNodesFingerprint`, a snapshot taken the
-  // last time `stableNodes` actually changed, tells the two cases apart: if
-  // the live tree still matches it, nothing was mutated and the
-  // reassignment — and the update cascade it triggers, since `{...child}`
-  // spread in `TreeViewNodeList` marks every descendant dirty regardless of
-  // value — is skipped entirely.
+  // A same-reference `nodes` (the lazy-load idiom's `nodes = nodes`) may
+  // hold an in-place mutation, which `sameTreeDifferentObjects` can't see:
+  // it bails out on the first `prev === next`. `stableNodesFingerprint`,
+  // taken when `stableNodes` last changed, tells the two apart. If the live
+  // tree still matches it, the reassignment is skipped, and with it the
+  // cascade from `{...child}` in `TreeViewNodeList`, which dirties every
+  // descendant.
   //
   // A mutated tree is copied, not reassigned: the blocks below compare
   // `stableNodes` by reference, so handing back the same array would skip
@@ -1941,7 +1932,7 @@
   // reactive block runs before the sync block later in the file).
   //
   // This reactive statement re-runs on updates unrelated to any of its own
-  // inputs (same as the checkbox block above), so it snapshots its actual
+  // inputs, so it snapshots its actual
   // inputs and skips `createTreeVirtualIndex` — an O(n) rebuild of the
   // whole windowing index — when none of them changed. Gate on `expandedIds`
   // (the array), not the `expandedArg` passed to `createTreeVirtualIndex`:

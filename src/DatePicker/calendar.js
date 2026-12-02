@@ -1835,8 +1835,8 @@ export function createCalendarEngine(element, userConfig = {}) {
           config.animate,
         ),
     ],
-    // A replaced array would drop the range's second input, which then
-    // closed the calendar when it took focus.
+    // A replaced array would drop the range's second input, which would then
+    // close the calendar when it took focus.
     ignoredFocusElements: [
       () => {
         config.ignoredFocusElements = [...(config.ignoredFocusElements ?? [])];

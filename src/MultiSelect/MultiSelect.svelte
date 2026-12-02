@@ -829,8 +829,7 @@
     // `filteredItems` is gated on `open` and recomputes reactively, so it can
     // still be stale/empty here immediately after synchronously flipping
     // `open` to `true` in the same keydown handler (before the reactive
-    // statement re-runs). Fall back to `sortedItems` in that case, matching
-    // ComboBox's `filteredItems?.length ? filteredItems : items` guard.
+    // statement re-runs). Fall back to `sortedItems` in that case.
     const navigableItems = filteredItems.length ? filteredItems : sortedItems;
     highlightedIndex = moveIndex(highlightedIndex, step, navigableItems.length);
     highlightOrigin = "keyboard";
