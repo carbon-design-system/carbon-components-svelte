@@ -45,4 +45,11 @@ export const test = createTest(
     },
   }),
 );
+if (process.env.E2E_FRAMES_60)
+  test.use({
+    launchOptions: {
+      ignoreDefaultArgs: ["--disable-frame-rate-limit", "--disable-gpu-vsync"],
+    },
+  });
+
 export { expect };

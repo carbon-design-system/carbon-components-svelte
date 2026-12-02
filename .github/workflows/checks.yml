@@ -572,6 +572,7 @@ jobs:
       # retries.
       - name: E2E tests
         env:
+          E2E_FRAMES_60: "1"
           FILES: ${{ matrix.files }}
           CASES: ${{ needs.changes.outputs.e2e-cases }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
