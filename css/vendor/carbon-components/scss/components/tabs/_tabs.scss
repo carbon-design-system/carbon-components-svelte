@@ -22,8 +22,8 @@
 /// are gone, which is what used to live in `css/_tabs.scss` as `tabs-overflow`.
 /// Only the base link rule is element-qualified (`a.`): TabsSkeleton renders a
 /// `div` with the same class that must not pick up link styling. Its
-/// focus/active branch sets nothing but the outline and border width, so
-/// variant patches below can still win on order without `a.` of their own.
+/// focus/active branch sets only the outline, so variant patches below can
+/// still win on order without `a.` of their own.
 /// @access private
 /// @group tabs
 @mixin tabs {
@@ -168,9 +168,8 @@
 
     &:focus,
     &:active {
+      // ccs: no `border-bottom: 2px`; a bare width resets the style to none.
       @include focus-outline('outline');
-
-      border-bottom: 2px;
     }
   }
 
