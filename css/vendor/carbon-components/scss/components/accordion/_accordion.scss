@@ -292,7 +292,7 @@
   @include accordion;
 }
 
-// carbon-components-svelte patch (formerly css/_accordion.scss)
+// carbon-components-svelte patch (accordion)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -322,7 +322,7 @@
   @include accordion-nested;
 }
 
-// carbon-components-svelte patch (formerly css/_accordion-flush.scss)
+// carbon-components-svelte patch (accordion-flush)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";

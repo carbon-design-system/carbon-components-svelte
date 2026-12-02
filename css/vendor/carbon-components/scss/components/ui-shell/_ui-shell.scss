@@ -14,11 +14,10 @@
 @import 'side-nav';
 @import 'content';
 
-// carbon-components-svelte patch (formerly css/_ui-shell.scss)
-// Everything that used to re-theme the shell is now edited into the files
-// above (see _theme.scss). What remains here has no upstream counterpart:
-// the mobile overlay, header utility buttons, header search, nav item icons,
-// and the rail's hidden scrollbar.
+// carbon-components-svelte patch (ui-shell)
+// Blocks with no upstream counterpart: the mobile overlay, header utility
+// buttons, header search, nav item icons, and the rail's hidden scrollbar.
+// Theming lives in `_theme.scss`.
 @import '../../globals/scss/vars';
 @import '../../globals/scss/helper-mixins';
 @import '../../globals/scss/typography';

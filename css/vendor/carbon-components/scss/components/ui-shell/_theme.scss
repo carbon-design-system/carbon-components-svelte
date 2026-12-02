@@ -6,10 +6,9 @@
 //
 
 // ccs: v10 hardcodes the UI Shell palette (always-dark header and panel,
-// always-white side nav). Every shell token below now resolves to a theme
-// token so the shell follows the page theme; css/_ui-shell.scss used to get
-// the same result by restating each rule with doubled selectors. Tokens no
-// vendored rule references keep their original literal.
+// always-white side nav). Every shell token below resolves to a theme token
+// so the shell follows the page theme. Tokens no vendored rule references
+// keep their original literal.
 @import '../../globals/scss/colors';
 @import '../../globals/scss/theme';
 

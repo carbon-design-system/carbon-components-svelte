@@ -107,7 +107,7 @@
   }
 }
 
-// carbon-components-svelte patch (formerly css/_copy-button-portal.scss)
+// carbon-components-svelte patch (copy-button-portal)
 // Hide Carbon's `::before` feedback caret when using a portalled tooltip.
 // `_tooltip.scss` loads before `carbon-components/.../styles`, so Carbon's
 // `.bx--copy-btn.bx--copy-btn--animating::before { display: block }` was
@@ -138,7 +138,7 @@
   @include copy-button-portal;
 }
 
-// carbon-components-svelte patch (formerly css/_copy-button.scss)
+// carbon-components-svelte patch (copy-button)
 // CopyButton variants: a `ghost` kind and a set of square sizes that mirror
 // `Button`. Carbon ships a single, fixed-size `bx--copy-btn` (a 2.5rem square
 // with a `$layer` fill), so these modifiers extend it to match the `Button`

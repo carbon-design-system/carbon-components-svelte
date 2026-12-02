@@ -11,7 +11,7 @@
 @import 'data-table-sort';
 @import 'data-table-skeleton';
 
-// carbon-components-svelte patch (formerly css/_data-table-zebra-hidden.scss)
+// carbon-components-svelte patch (data-table-zebra-hidden)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -37,7 +37,7 @@
   @include data-table-zebra-hidden;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-highlighted-row.scss)
+// carbon-components-svelte patch (data-table-highlighted-row)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -94,7 +94,7 @@
   @include data-table-highlighted-row;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-tooltip-link.scss)
+// carbon-components-svelte patch (data-table-tooltip-link)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -166,7 +166,7 @@
   @include data-table-selected-forced-colors;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-sticky-column-menu.scss)
+// carbon-components-svelte patch (data-table-sticky-column-menu)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -195,7 +195,7 @@
   @include data-table-sticky-column-menu;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-sticky-header-scroll.scss)
+// carbon-components-svelte patch (data-table-sticky-header-scroll)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -244,7 +244,7 @@
   @include data-table-sticky-header-scroll;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-footer.scss)
+// carbon-components-svelte patch (data-table-footer)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -315,7 +315,7 @@
   @include data-table-footer;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-align.scss)
+// carbon-components-svelte patch (data-table-align)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 

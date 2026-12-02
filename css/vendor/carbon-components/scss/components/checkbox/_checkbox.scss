@@ -212,7 +212,7 @@
   @include checkbox;
 }
 
-// carbon-components-svelte patch (formerly css/_checkbox-readonly.scss)
+// carbon-components-svelte patch (checkbox-readonly)
 /// Readonly checkbox styles
 /// @access private
 /// @group checkbox
@@ -250,7 +250,7 @@
   @include checkbox-readonly;
 }
 
-// carbon-components-svelte patch (formerly css/_checkbox-validation.scss)
+// carbon-components-svelte patch (checkbox-validation)
 // Checkbox/CheckboxGroup `invalid`/`warn` states. v10 ships none of this
 // (`grep` for `checkbox…--invalid` under carbon-components' checkbox SCSS
 // returns nothing) - ported from Carbon React's real @carbon/styles

@@ -106,7 +106,7 @@
   @include text-area;
 }
 
-// carbon-components-svelte patch (formerly css/_text-area-readonly.scss)
+// carbon-components-svelte patch (text-area-readonly)
 /// Readonly textarea styles
 /// @access private
 /// @group text-area
@@ -121,7 +121,7 @@
   @include text-area-readonly;
 }
 
-// carbon-components-svelte patch (formerly css/_text-area-warn.scss)
+// carbon-components-svelte patch (text-area-warn)
 /// Textarea warning styles
 /// @access private
 /// @group text-area

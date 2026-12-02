@@ -55,10 +55,8 @@ test.describe("Tabs", () => {
     await expect(page.getByTestId("tab-content-1")).toBeVisible();
   });
 
-  // Regression: the icon must sit horizontally beside the label, not stacked
-  // below it. The icon-modifier rule must out-specify Carbon's base
-  // `a.bx--tabs__nav-link { display: inline-block }`, which is emitted after
-  // the override partial. See css/_tabs.scss.
+  // `tabs-icon` must outrank the element-qualified base link, which sets
+  // `display: inline-block`.
   test("renders the tab icon beside the label, not below it", async ({
     page,
   }) => {

@@ -383,7 +383,7 @@
   @include overflow-menu;
 }
 
-// carbon-components-svelte patch (formerly css/_overflow-menu.scss)
+// carbon-components-svelte patch (overflow-menu)
 @mixin overflow-menu-disabled {
   .#{$prefix}--overflow-menu:disabled,
   .#{$prefix}--overflow-menu:disabled:hover {

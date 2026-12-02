@@ -776,7 +776,7 @@ $list-box-width: 100%;
   @include listbox;
 }
 
-// carbon-components-svelte patch (formerly css/_list-box-menu-item.scss)
+// carbon-components-svelte patch (list-box-menu-item)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -830,7 +830,7 @@ $list-box-width: 100%;
   @include list-box-menu-item-icon;
 }
 
-// carbon-components-svelte patch (formerly css/_list-box-xs.scss)
+// carbon-components-svelte patch (list-box-xs)
 // xs (24px) list-box heights for Dropdown, ComboBox, and MultiSelect.
 // carbon-components v10 stops at sm; backported from
 // https://github.com/carbon-design-system/carbon/pull/22439

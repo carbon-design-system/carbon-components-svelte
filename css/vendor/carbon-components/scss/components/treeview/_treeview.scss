@@ -252,7 +252,7 @@
   @include treeview;
 }
 
-// carbon-components-svelte patch (formerly css/_treeview.scss)
+// carbon-components-svelte patch (treeview)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -304,7 +304,7 @@
   @include treeview-multiselect-overrides;
 }
 
-// carbon-components-svelte patch (formerly css/_treeview-checkbox.scss)
+// carbon-components-svelte patch (treeview-checkbox)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 

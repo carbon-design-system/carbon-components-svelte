@@ -521,7 +521,7 @@
   @include data-table-v2-action;
 }
 
-// carbon-components-svelte patch (formerly css/_data-table-toolbar.scss)
+// carbon-components-svelte patch (data-table-toolbar)
 @mixin data-table-toolbar-xs {
   .#{$prefix}--table-toolbar--xs {
     min-height: $carbon--spacing-06; // ccs: grow for a taller (lg/xl) button instead of clipping it

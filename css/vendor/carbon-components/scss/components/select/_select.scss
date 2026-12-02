@@ -287,7 +287,7 @@
   @include select;
 }
 
-// carbon-components-svelte patch (formerly css/_select.scss)
+// carbon-components-svelte patch (select)
 // Extends the v10 select with the extra-small (`xs`) size added in newer
 // Carbon (React `size="xs"`, 24px height). v10 only ships sm/md/lg.
 
@@ -310,7 +310,7 @@
   @include select-xs;
 }
 
-// carbon-components-svelte patch (formerly css/_select-readonly.scss)
+// carbon-components-svelte patch (select-readonly)
 /// Readonly select styles
 /// @access private
 /// @group select

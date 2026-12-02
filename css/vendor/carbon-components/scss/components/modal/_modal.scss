@@ -422,7 +422,7 @@
   @include modal;
 }
 
-// carbon-components-svelte patch (formerly css/_modal-full-width.scss)
+// carbon-components-svelte patch (modal-full-width)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
