@@ -720,7 +720,8 @@ describe("MultiSelect sortedItems entry reuse", () => {
     await fireEvent.click(fax);
     mo.disconnect();
 
-    // See the "top" test above for why this check is Svelte-5-only.
+    // Svelte 3/4 rewrite every attribute when an each block re-runs, so
+    // "no mutations on untouched options" only holds under Svelte 5.
     if (isSvelte5) {
       const touched = mo.targets();
       for (const other of others) {

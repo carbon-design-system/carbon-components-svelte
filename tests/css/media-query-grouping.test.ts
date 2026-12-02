@@ -39,9 +39,7 @@ function units(): Unit[] {
 
 // Lightning CSS merges only adjacent `(any-hover: hover)` blocks, so hover
 // rules scattered through a partial each ship their own block. A partial
-// (or a vendored patch) gets one, at the end of its mixin. This replaces a
-// single ceiling on the compiled sheet's total, which every new component
-// raised by one and every pair of branches conflicted on.
+// (or a vendored patch) gets one, at the end of its mixin.
 //
 // Exact counts for what predates the rule, as in conventions.test.ts: lower
 // one when you merge two blocks, never raise it. Each extra block stays

@@ -52,22 +52,7 @@ describe("computeTreeLeafDepth", () => {
   });
 
   it("should correctly count all LI ancestors", () => {
-    // Create a structure with multiple LI levels to ensure we count all of them
-    // <ul role="tree">
-    //   <li>  <!-- level 0 -->
-    //     <ul role="group">
-    //       <li>  <!-- level 1 -->
-    //         <ul role="group">
-    //           <li>  <!-- level 2 -->
-    //             <ul role="group">
-    //               <li></li>  <!-- level 3 -->
-    //             </ul>
-    //           </li>
-    //         </ul>
-    //       </li>
-    //     </ul>
-    //   </li>
-    // </ul>
+    // A tree four `li` levels deep, each nested in a `role="group"` list.
     const tree = document.createElement("ul");
     tree.setAttribute("role", "tree");
 
