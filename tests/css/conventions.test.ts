@@ -557,7 +557,7 @@ const PATCH_RULES: Record<string, (lines: string[]) => number[]> = {
 // 175ms). The shell overlay's `var(--cds-overlay, …)` fallback is fixed:
 // swapped for `$overlay-01`, the token this build actually declares.
 const KNOWN_PATCH_VIOLATIONS: Record<string, number> = {
-  "repeated class: components/tabs/_tabs.scss": 4,
+  "repeated class: components/tabs/_tabs.scss": 3,
   "literal timing: components/data-table/_data-table-action.scss": 1,
   "literal timing: components/ui-shell/_ui-shell.scss": 1,
   // What is left competes with a base hover rule the vendored tree leaves
