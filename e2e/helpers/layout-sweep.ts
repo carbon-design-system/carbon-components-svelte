@@ -235,7 +235,7 @@ export function layoutSweep(part: number, parts: number) {
         ];
         if (lines.length)
           lines.push(
-            `Update: LAYOUT_SWEEP_UPDATE=1 bun e2e/webview/run.ts ./${file} -t "sweep ${fixture}$"`,
+            `Update: LAYOUT_SWEEP_UPDATE=1 bun e2e/run.ts ./${file} -t "sweep ${fixture}$"`,
           );
         expect(lines.join("\n"), "layout findings match the baseline").toBe("");
       });
