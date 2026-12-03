@@ -82,28 +82,27 @@ test.describe("Dialog", { tag: "@webkit" }, () => {
   // and a closed one can keep focus until the browser moves it; either
   // way the Modal, closing with no transition, must still get focus back
   // to its opener. Reduced motion closes the Dialog at once.
-  for (const motion of ["no-preference", "reduce"] as const) {
-    test(`closing a Dialog and the Modal under it returns focus to the Modal's opener (${motion} motion)`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ reducedMotion: motion });
-      await page.addStyleTag({
-        content:
-          ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
-      });
-      const opener = page.getByTestId("open-host");
-      await opener.click();
-      await page.getByTestId("open-stacked").click();
-      await expect(
-        page.getByRole("dialog", { name: "Stacked dialog" }),
-      ).toBeVisible();
-      await page.getByTestId("stacked-done").click();
+  test.describe("with the Modal's close instant", () => {
+    test.use({ timing: { instant: 'dialog "Host"' } });
+    for (const motion of ["no-preference", "reduce"] as const) {
+      test(`closing a Dialog and the Modal under it returns focus to the Modal's opener (${motion} motion)`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+        const opener = page.getByTestId("open-host");
+        await opener.click();
+        await page.getByTestId("open-stacked").click();
+        await expect(
+          page.getByRole("dialog", { name: "Stacked dialog" }),
+        ).toBeVisible();
+        await page.getByTestId("stacked-done").click();
 
-      await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
-      await expect(
-        page.getByRole("dialog", { name: "Stacked dialog" }),
-      ).toBeHidden();
-      await expect(opener).toBeFocused();
-    });
-  }
+        await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
+        await expect(
+          page.getByRole("dialog", { name: "Stacked dialog" }),
+        ).toBeHidden();
+        await expect(opener).toBeFocused();
+      });
+    }
+  });
 });
