@@ -102,4 +102,67 @@ test.describe("Dialog", { tag: "@webkit" }, () => {
     ).toBeHidden();
     await expect(opener).toBeFocused();
   });
+
+  test("PROBE focus log for the stacked close", async ({ page }) => {
+    await page.addStyleTag({
+      content:
+        ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
+    });
+    await page.getByTestId("open-host").click();
+    await page.getByTestId("open-stacked").click();
+    await page.evaluate(() => {
+      const t0 = performance.now();
+      const log: string[] = [];
+      (window as unknown as { __log: string[] }).__log = log;
+      const n = (el: EventTarget | null) =>
+        el instanceof Element
+          ? `${el.tagName.toLowerCase()}[${el.getAttribute("data-testid") ?? [...el.classList].slice(0, 2).join(".")}]`
+          : String(el);
+      let modal = "?";
+      try {
+        modal = String(document.querySelector("dialog")?.matches(":modal"));
+      } catch (e) {
+        modal = `throws ${e}`;
+      }
+      log.push(
+        `:modal support ${modal}; dialogs open ${document.querySelectorAll("dialog[open]").length}`,
+      );
+      document.addEventListener(
+        "focusin",
+        (e) =>
+          log.push(
+            `${Math.round(performance.now() - t0)} focusin ${n(e.target)}`,
+          ),
+        true,
+      );
+      document.addEventListener(
+        "focusout",
+        (e) =>
+          log.push(
+            `${Math.round(performance.now() - t0)} focusout ${n(e.target)}`,
+          ),
+        true,
+      );
+      for (const d of document.querySelectorAll("dialog"))
+        d.addEventListener("close", () =>
+          log.push(
+            `${Math.round(performance.now() - t0)} close event; active=${n(document.activeElement)}`,
+          ),
+        );
+      const orig = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (...a) {
+        log.push(
+          `${Math.round(performance.now() - t0)} focus() on ${n(this)} inert=${!!this.closest("[inert]")}`,
+        );
+        return orig.apply(this, a);
+      };
+    });
+    await page.getByTestId("stacked-done").click();
+    await page.waitForTimeout(1000);
+    const out = await page.evaluate(() => [
+      ...(window as unknown as { __log: string[] }).__log,
+      `end active=${document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.tagName}`,
+    ]);
+    console.log(`PROBE ${navigator.userAgent}\n${out.join("\n")}`);
+  });
 });
