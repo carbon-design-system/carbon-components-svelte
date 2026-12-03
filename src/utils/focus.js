@@ -174,7 +174,16 @@ export function restoreFocus() {
  */
 function focusIsFree(region) {
   const active = document.activeElement;
-  return !active || active === document.body || !!region?.contains(active);
+  return (
+    !active ||
+    active === document.body ||
+    !!region?.contains(active) ||
+    // A modal closing over this one (a confirm prompt that closes both)
+    // still holds focus while it fades out, but is leaving, so it can't
+    // keep it: without this, the dialog under it skips its restore and the
+    // prompt then aims focus into the hidden dialog, dropping it to <body>.
+    !!active.closest(".bx--modal:not(.is-visible)")
+  );
 }
 
 /**
