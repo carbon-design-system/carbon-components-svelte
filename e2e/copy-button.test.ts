@@ -1,9 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
-// It measures motion, or waits on its real length.
-test.use({ motion: "real" });
-
 test.describe("CopyButton", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/copy-button.html");

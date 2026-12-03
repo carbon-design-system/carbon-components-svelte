@@ -1,8 +1,5 @@
 import { expect, type Page, test } from "./helpers/host";
 
-// It measures motion, or waits on its real length.
-test.use({ motion: "real" });
-
 const MENUS = [
   ["Dropdown in place", "inplace", "In place"],
   ["Dropdown in a portal", "portal", "Portal"],
