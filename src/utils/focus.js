@@ -209,24 +209,30 @@ export function restoreFocus() {
 
 /**
  * The open modal `<dialog>` that makes `target` inert, unless it is
- * `region` or inside it. `:modal` throws in a browser without it, which
- * then has no such dialog to wait for.
+ * `region` or inside it. `Dialog` marks a modal one `bx--dialog--modal`,
+ * which stands in where `:modal` throws.
  *
  * @param {Element | null | undefined} region
  * @param {Element} target
  * @returns {HTMLDialogElement | null}
  */
 function modalDialogOutside(region, target) {
-  /** @type {Element | null} */
-  let dialog = null;
-  try {
-    dialog = document.querySelector("dialog:modal");
-  } catch {
-    return null;
+  for (const dialog of document.querySelectorAll("dialog[open]")) {
+    if (!(dialog instanceof HTMLDialogElement) || !isModalDialog(dialog))
+      continue;
+    if (region?.contains(dialog) || dialog.contains(target)) continue;
+    return dialog;
   }
-  if (!(dialog instanceof HTMLDialogElement)) return null;
-  if (region?.contains(dialog) || dialog.contains(target)) return null;
-  return dialog;
+  return null;
+}
+
+/** @param {HTMLDialogElement} dialog */
+function isModalDialog(dialog) {
+  try {
+    return dialog.matches(":modal");
+  } catch {
+    return dialog.classList.contains("bx--dialog--modal");
+  }
 }
 
 /**
