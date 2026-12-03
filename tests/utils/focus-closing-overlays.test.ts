@@ -1,4 +1,6 @@
+// @reads src/**/*.svelte src/**/*.js
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Glob } from "bun";
 import { CLOSING_OVERLAY } from "../../src/utils/focus.js";
 
@@ -49,6 +51,7 @@ const OVERLAYS: Readonly<Record<string, Release>> = {
   },
 };
 
+const ROOT = join(import.meta.dir, "../..");
 const RESTORES = /restoreFocus\(\)|createDialogLifecycle\(/;
 const HELPERS = new Set([
   "src/utils/focus.js",
@@ -57,9 +60,9 @@ const HELPERS = new Set([
 
 function overlaysInSource(): string[] {
   const found: string[] = [];
-  for (const file of new Glob("src/**/*.{svelte,js}").scanSync(".")) {
+  for (const file of new Glob("src/**/*.{svelte,js}").scanSync(ROOT)) {
     if (HELPERS.has(file)) continue;
-    if (RESTORES.test(readFileSync(file, "utf8"))) found.push(file);
+    if (RESTORES.test(readFileSync(join(ROOT, file), "utf8"))) found.push(file);
   }
   return found.sort();
 }
