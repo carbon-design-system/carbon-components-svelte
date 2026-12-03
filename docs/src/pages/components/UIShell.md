@@ -556,6 +556,25 @@ Use the `avatar` slot to render a plain icon instead of a `UserAvatar`, for exam
 </HeaderSwitcher>
 ```
 
+## Focus mode
+
+Set `immersive` to `true` on the header for focus mode: the header and side navigation move off-screen and the content takes the whole window. The library ships no toggle, so add a `HeaderGlobalAction` with `aria-pressed`, a constant `iconDescription`, and a `shortcut` with a modifier key. No key is bound by default. Mount one header per page.
+
+<FileSource src="/framed/UIShell/HeaderFocusMode" />
+
+The hidden header and side navigation slide back over the content, without moving it, while the pointer rests at the top or inline-start edge of the window, or while keyboard focus is inside them. The first <DocKbd label="Tab" /> shows the skip link, and focus leaving them hides them at once. On touch screens, a button at the top inline-end corner ends focus mode.
+
+Press <DocKbd label="Escape" /> to end focus mode. An Escape pressed in a text field, an editor or a modal dialog doesn't end it, and neither does one another layer used first, such as a menu closing. Set `immersiveCloseOn={[]}` to end focus mode only from the app. The header dispatches a cancelable `immersive:change` before Escape or the touch button ends it, with `event.detail.trigger` set to `"escape-key"` or `"handle"`.
+
+| Do | Why |
+| --- | --- |
+| Keep the toggle in the header. | Its `aria-pressed` announces the change. A change made while focus is elsewhere, such as from its shortcut, is announced with `immersiveDescription`. |
+| Pick a shortcut with a modifier, such as `mod+shift+f`, not `mod+.`. | A key without a modifier types in fields, and <DocKbd label="⌘" />+<DocKbd label="." /> cancels on macOS. |
+| Leave sticky bars at their default offsets. | A sticky `Toolbar`, a `stickyOffset="stack"` bar and a `SidePanel` move up to the top while the header is hidden, and stay put when it slides back. |
+| Keep a `ShellBanner` for notices the user must not miss. | It stays in focus mode, and the header slides back under it. |
+
+The header and side navigation slide with Carbon's shell motion. Under reduced motion they fade instead.
+
 ## Integrations
 
 The UI Shell coordinates body scroll locking and notifications with other components.

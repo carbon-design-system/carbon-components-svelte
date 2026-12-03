@@ -29,4 +29,25 @@ test.describe("UIShell a11y", () => {
       .analyze();
     expect(headerNavResults.violations).toEqual([]);
   });
+
+  // The hidden shell stays focusable, so nothing in it may be `aria-hidden`
+  // (`aria-hidden-focus`), hidden or peeked.
+  test("has no violations in focus mode, hidden and peeked", async ({
+    page,
+  }) => {
+    await page.goto("/ui-shell-immersive.html");
+    await page.getByRole("button", { name: "Focus mode" }).click();
+    await expect(page.locator("header.bx--header")).toHaveClass(
+      /bx--header--immersive/,
+    );
+    const hidden = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(hidden.violations).toEqual([]);
+
+    await page.keyboard.press("Tab");
+    await expect(page.locator("header.bx--header")).toHaveClass(
+      /bx--header--peek/,
+    );
+    const peeked = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(peeked.violations).toEqual([]);
+  });
 });

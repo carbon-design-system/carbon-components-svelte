@@ -13,6 +13,7 @@
 // @depends-on tests/Theme/ThemeContentSwitcher.hydrate.test.svelte
 // @depends-on src/Timeline/Timeline.svelte
 // @depends-on src/TimezonePicker/TimezonePicker.svelte src/IntlPicker/IntlPicker.svelte
+// @depends-on tests/UIShell/HeaderImmersive.ssr.test.svelte
 import { fileURLToPath } from "node:url";
 import {
   type FixtureSpec,
@@ -180,6 +181,11 @@ const SPECS = {
   timezonePicker: {
     fixture: src("TimezonePicker/TimezonePicker"),
     props: { id: "zone", labelText: "Time zone", name: "zone" },
+  },
+  // A side nav measures the window after mount, so it is left out.
+  uiShellImmersive: {
+    fixture: file("./UIShell/HeaderImmersive.ssr.test.svelte"),
+    props: { sideNav: false },
   },
 } satisfies Record<string, FixtureSpec>;
 
@@ -438,4 +444,14 @@ it("TimezonePicker hydrates onto the server markup and fills no zone", () => {
   expect(result.diffIgnoringIds).toEqual([]);
   expect(result.brokenRefs.settled).toEqual([]);
   expect(result.settledHtml).toMatch(/name="zone"[^>]*value=""/);
+});
+
+// Focus mode renders on the server, so the header, the exit button and the
+// content's margins are final before the script runs.
+it("UI Shell focus mode keeps the server nodes and its final layout", () => {
+  const result = results.uiShellImmersive;
+  expect(result.serverHtml).toContain("bx--header--immersive");
+  expect(result.serverHtml).toContain("bx--content--immersive");
+  expectClean(result);
+  expectUnchanged(result);
 });
