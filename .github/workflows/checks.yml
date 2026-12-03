@@ -553,11 +553,20 @@ jobs:
         if: steps.browsers.outputs.cache-hit != 'true'
         run: bunx statius install chromium
 
+      # The CSS build reads the Sass sources, its two scripts and two
+      # packages, so the cache keys on those and survives a bump of any
+      # other dependency, which a key on package.json and bun.lock didn't.
+      - name: List the CSS build's inputs
+        run: |
+          {
+            jq -r '.scripts["build:css"]' package.json
+            jq -r '.name + "@" + .version' node_modules/sass-embedded/package.json node_modules/lightningcss/package.json
+          } > .css-build-inputs
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
         with:
           path: css/*.css
-          key: css-${{ runner.os }}-${{ hashFiles('css/**/*.scss', 'scripts/build-css.ts', 'package.json', 'bun.lock') }}
+          key: css-${{ runner.os }}-${{ hashFiles('css/**/*.scss', 'scripts/build-css.ts', 'scripts/lib/css-targets.ts', '.css-build-inputs') }}
 
       - name: Build CSS
         if: steps.css.outputs.cache-hit != 'true'
@@ -673,11 +682,20 @@ jobs:
       - name: Start installing WebKit and its system dependencies
         run: bunx statius install webkit --with-deps --background
 
+      # The CSS build reads the Sass sources, its two scripts and two
+      # packages, so the cache keys on those and survives a bump of any
+      # other dependency, which a key on package.json and bun.lock didn't.
+      - name: List the CSS build's inputs
+        run: |
+          {
+            jq -r '.scripts["build:css"]' package.json
+            jq -r '.name + "@" + .version' node_modules/sass-embedded/package.json node_modules/lightningcss/package.json
+          } > .css-build-inputs
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: css
         with:
           path: css/*.css
-          key: css-${{ runner.os }}-${{ hashFiles('css/**/*.scss', 'scripts/build-css.ts', 'package.json', 'bun.lock') }}
+          key: css-${{ runner.os }}-${{ hashFiles('css/**/*.scss', 'scripts/build-css.ts', 'scripts/lib/css-targets.ts', '.css-build-inputs') }}
 
       - name: Build CSS
         if: steps.css.outputs.cache-hit != 'true'
