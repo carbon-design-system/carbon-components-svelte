@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dialog } from "carbon-components-svelte";
+  import { Dialog, Modal } from "carbon-components-svelte";
 
   let modalOpen = false;
   let modalOpenCount = 0;
@@ -10,6 +10,10 @@
 
   let returnOpen = false;
   let returnTarget: HTMLElement;
+
+  // A Dialog opened from a Modal, whose Done closes both.
+  let hostOpen = false;
+  let stackedOpen = false;
 </script>
 
 <button
@@ -79,4 +83,35 @@
   <form method="dialog">
     <button type="submit" data-testid="return-close-button">Close</button>
   </form>
+</Dialog>
+
+<button
+  type="button"
+  data-testid="open-host"
+  on:click={() => (hostOpen = true)}
+>
+  Open host modal
+</button>
+
+<Modal bind:open={hostOpen} modalHeading="Host" passiveModal>
+  <button
+    type="button"
+    data-testid="open-stacked"
+    on:click={() => (stackedOpen = true)}
+  >
+    Open stacked dialog
+  </button>
+</Modal>
+
+<Dialog bind:open={stackedOpen} modal aria-label="Stacked dialog">
+  <button
+    type="button"
+    data-testid="stacked-done"
+    on:click={() => {
+      stackedOpen = false;
+      hostOpen = false;
+    }}
+  >
+    Done
+  </button>
 </Dialog>

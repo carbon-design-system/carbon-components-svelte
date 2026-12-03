@@ -76,4 +76,30 @@ test.describe("Dialog", { tag: "@webkit" }, () => {
     // A modal backdrop would intercept pointer events and fail this click.
     await page.getByTestId("outside-button").click();
   });
+
+  // Done closes the Dialog and the Modal under it together. The Dialog
+  // holds focus while it fades out, outside the Modal; unless that counts
+  // as free, a Modal that closes with no transition skips its restore and
+  // focus is lost.
+  test("closing a Dialog and the Modal under it returns focus to the Modal's opener", async ({
+    page,
+  }) => {
+    await page.addStyleTag({
+      content:
+        ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
+    });
+    const opener = page.getByTestId("open-host");
+    await opener.click();
+    await page.getByTestId("open-stacked").click();
+    await expect(
+      page.getByRole("dialog", { name: "Stacked dialog" }),
+    ).toBeVisible();
+    await page.getByTestId("stacked-done").click();
+
+    await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
+    await expect(
+      page.getByRole("dialog", { name: "Stacked dialog" }),
+    ).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
 });
