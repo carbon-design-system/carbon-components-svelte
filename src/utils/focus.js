@@ -176,20 +176,23 @@ export function restoreFocus() {
       if (!target?.isConnected) return;
       // A modal `<dialog>` over this overlay (a Dialog that closes both)
       // keeps the rest of the page inert until its `close()`, so focus
-      // can't reach `target` yet; return it once that dialog has closed.
+      // can't reach `target` yet; return it once that dialog has closed,
+      // a task after its `close` event, since WebKit puts focus back on
+      // the dialog's own opener after the event rather than before it.
       const blocker = modalDialogOutside(region, target);
       if (blocker) {
         blocker.addEventListener(
           "close",
-          () => {
-            const active = document.activeElement;
-            if (
-              focusIsFree(region) ||
-              active === previous ||
-              blocker.contains(active)
-            )
-              focusQuietly(target);
-          },
+          () =>
+            setTimeout(() => {
+              const active = document.activeElement;
+              if (
+                focusIsFree(region) ||
+                active === previous ||
+                blocker.contains(active)
+              )
+                focusQuietly(target);
+            }),
           { once: true },
         );
         return;
