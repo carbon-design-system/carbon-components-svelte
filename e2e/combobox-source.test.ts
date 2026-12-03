@@ -107,12 +107,7 @@ test.describe("ComboBox with a source", () => {
   test("fetches a failed query again when the browser comes back online", async ({
     page,
     context,
-    browserName,
   }) => {
-    test.skip(
-      browserName === "firefox",
-      "Firefox's offline emulation does not fail a request to localhost.",
-    );
     await page.goto("/combobox-source.html?latency=50");
     await input(page).click();
     await input(page).fill("a");
