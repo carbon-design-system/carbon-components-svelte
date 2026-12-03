@@ -131,22 +131,13 @@ test("fluid labels are not tab stops", async ({ page, browserName }) => {
         tag: el.tagName,
         skippedByWebKit:
           el.tagName === "BUTTON" && !el.hasAttribute("tabindex"),
-        inSlottedLabel: !!el.closest(".bx--label--slotted"),
       })),
   );
   expect(controls.length).toBeGreaterThan(8);
-  // Firefox also stops on a label that scrolls, even one holding a
-  // control: the slotted label scrolls so its toggletip stays reachable,
-  // a stop this test records.
-  const expected = controls.flatMap(
-    ({ tag, skippedByWebKit, inSlottedLabel }, i) => {
-      if (browserName === "webkit" && skippedByWebKit && i > 0) return [];
-      if (browserName === "firefox" && inSlottedLabel) {
-        return ["LABEL.bx--label bx--label--slotted", tag];
-      }
-      return [tag];
-    },
-  );
+  const expected = controls.flatMap(({ tag, skippedByWebKit }, i) => {
+    if (browserName === "webkit" && skippedByWebKit && i > 0) return [];
+    return [tag];
+  });
 
   await page.getByTestId("start").focus();
   // Bounded by the controls: Firefox wraps around the page instead of

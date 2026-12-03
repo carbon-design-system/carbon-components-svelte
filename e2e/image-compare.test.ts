@@ -226,8 +226,7 @@ test.describe("ImageCompare touch", () => {
   // A touch context of its own: the shared page has no touch screen.
   let context: BrowserContext;
   let page: Page;
-  test.beforeEach(async ({ browser, baseURL, browserName }) => {
-    test.skip(browserName === "firefox", "Firefox has no touch emulation");
+  test.beforeEach(async ({ browser, baseURL }) => {
     context = await browser.newContext({
       baseURL,
       hasTouch: true,

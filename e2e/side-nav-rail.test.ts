@@ -46,10 +46,7 @@ test.describe("SideNav rail", () => {
     expect(await width(nav)).toBe(RAIL_WIDTH);
   });
 
-  test("shows the scrollbar only after the enter delay", async ({
-    page,
-    browserName,
-  }) => {
+  test("shows the scrollbar only after the enter delay", async ({ page }) => {
     const items = page.locator(".bx--side-nav__items");
     // Overflow the item list so it can scroll.
     await items.evaluate((el) => {
@@ -63,10 +60,7 @@ test.describe("SideNav rail", () => {
     await page.waitForTimeout(150);
     expect(await scrollbarWidth()).toBe("none");
 
-    // Playwright's Firefox reports `scrollbar-width: none` for every element.
-    if (browserName !== "firefox") {
-      await expect.poll(scrollbarWidth).toBe("auto");
-    }
+    await expect.poll(scrollbarWidth).toBe("auto");
   });
 
   test("closes from the menu button or overlay without the leave delay", async ({

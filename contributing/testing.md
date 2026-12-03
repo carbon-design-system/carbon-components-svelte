@@ -440,13 +440,13 @@ CI runs the sweep when a change reaches a fixture page, which covers `src/`, `cs
 
 A few gotchas:
 
-CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bun e2e/run.ts --browser webkit -t @webkit ./e2e/<file>`. When a test fails locally in Firefox or WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
+CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bun e2e/run.ts --browser webkit -t @webkit ./e2e/<file>`. When a test fails locally in WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
 
 Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; WebKit element screenshots can stall waiting for fonts.
 
 `selectionStart` is `null` on `type="number"`. To test where a click puts the caret in a number field, click, type a digit, and read the value.
 
-On macOS, WebKit's Tab key skips buttons and links with no `tabindex` by default, as Safari does. Button sets `tabindex="0"`, so Tab reaches it there, but not a tag's close button or a Toggletip's trigger. CI runs WebKit on Linux, which stops on them, so don't count Tab presses: press until the target has focus, reach it another way, or run the Tab part of the test in Chromium and Firefox only.
+On macOS, WebKit's Tab key skips buttons and links with no `tabindex` by default, as Safari does. Button sets `tabindex="0"`, so Tab reaches it there, but not a tag's close button or a Toggletip's trigger. CI runs WebKit on Linux, which stops on them, so don't count Tab presses: press until the target has focus, reach it another way, or run the Tab part of the test in Chromium only.
 
 For components that hide content with CSS (for example ComposedModal), `toBeVisible()` can lie because the element stays in the DOM. Prefer `toHaveClass(/is-visible/)` on the container, or assert on `aria-hidden` / `inert`.
 
