@@ -275,6 +275,33 @@ test.describe("Tearsheet", () => {
     ).toBe(true);
   });
 
+  // Done closes the Tearsheet and the Modal under it together. The
+  // portalled Tearsheet holds focus while it closes, outside the Modal,
+  // so unless focus in a closing Tearsheet counts as free, the Modal
+  // skips its restore and the Tearsheet aims focus into the hidden Modal.
+  test("closing a Tearsheet and the Modal under it returns focus to the Modal's opener", async ({
+    page,
+  }) => {
+    await page.goto("/tearsheet.html?inmodal&finish");
+    // A Modal that closes with no transition restores at once, while the
+    // Tearsheet still holds focus.
+    await page.addStyleTag({
+      content:
+        ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
+    });
+    const opener = page.getByTestId("open-outer");
+    await opener.click();
+    await page.getByTestId("open-inner").click();
+    await expect(
+      page.getByRole("dialog", { name: "Configure source" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Done" }).click();
+
+    await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
+    await expect(page.locator(".bx--tearsheet.is-visible")).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+
   test("a Tearsheet inside a Modal opens through a Portal, over the Modal", async ({
     page,
   }) => {

@@ -197,13 +197,25 @@ function focusIsFree(region) {
     !active ||
     active === document.body ||
     !!region?.contains(active) ||
-    // A modal closing over this one (a confirm prompt that closes both)
-    // still holds focus while it fades out, but is leaving, so it can't
-    // keep it: without this, the dialog under it skips its restore and the
-    // prompt then aims focus into the hidden dialog, dropping it to <body>.
-    !!active.closest(".bx--modal:not(.is-visible)")
+    // An overlay closing over this one (a confirm prompt, or a Tearsheet,
+    // that closes both) still holds focus while it fades out, but is
+    // leaving, so it can't keep it: without this, the dialog under it
+    // skips its restore and the overlay then aims focus into the hidden
+    // dialog, dropping it to <body>.
+    !!active.closest(CLOSING_OVERLAY)
   );
 }
+
+/**
+ * Overlays that hold focus while they fade out: a `Modal`, `ComposedModal`
+ * or `ConfirmModal` (`.bx--modal`) and a `Tearsheet` drop `is-visible` as
+ * they start closing. A closing `SidePanel` or `Loading` overlay turns
+ * inert, and an `InterstitialScreen` unmounts, which drops their focus to
+ * `<body>`. A modal `Dialog` keeps the rest of the page inert until its
+ * native `close()`, so no entry here helps the overlay under it.
+ */
+export const CLOSING_OVERLAY =
+  ".bx--modal:not(.is-visible), .bx--tearsheet:not(.is-visible)";
 
 /**
  * Move focus to `target` after a close or removal, unless something else

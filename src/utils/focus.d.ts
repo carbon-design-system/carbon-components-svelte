@@ -38,6 +38,12 @@ export function isPointerFocus(node: Element | null | undefined): boolean;
 export type FocusReturnTarget =
   HTMLElement | null | undefined | (() => HTMLElement | null | undefined);
 
+/**
+ * Overlays that hold focus while they fade out; focus inside one counts as
+ * free for the overlay under it.
+ */
+export const CLOSING_OVERLAY: string;
+
 export function restoreFocus(): {
   save(): void;
   restore(region?: Element | null, returnTo?: FocusReturnTarget): void;

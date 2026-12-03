@@ -17,7 +17,9 @@
   // `?size=narrow`, `?passive` (no actions), `?long` (scrolling body),
   // `?closed`, `?modal` (a Modal inside the tearsheet), `?pagemodal` (a
   // Modal before the tearsheet in the document, opened from it) and
-  // `?inmodal` (a Tearsheet inside a Modal, rendered through a Portal).
+  // `?inmodal` (a Tearsheet inside a Modal, rendered through a Portal;
+  // with `?finish`, the Modal starts closed and the Tearsheet's Done
+  // closes both).
   const params = new URLSearchParams(location.search);
   const size = params.get("size") === "narrow" ? "narrow" : "wide";
   const passive = params.has("passive");
@@ -25,11 +27,12 @@
   const withModal = params.has("modal");
   const withPageModal = params.has("pagemodal");
   const inModal = params.has("inmodal");
+  const finish = params.has("finish");
 
   let open = !params.has("closed") && !inModal;
   let modalOpen = false;
   let pageModalOpen = false;
-  let outerModalOpen = inModal;
+  let outerModalOpen = inModal && !finish;
   let closeTriggers = [];
 
   const items = [
@@ -130,6 +133,11 @@
 {/if}
 
 {#if inModal}
+  {#if finish}
+    <Button data-testid="open-outer" on:click={() => (outerModalOpen = true)}>
+      Add a source
+    </Button>
+  {/if}
   <Modal bind:open={outerModalOpen} modalHeading="Add a source" passiveModal>
     <Button data-testid="open-inner" on:click={() => (open = true)}>
       Configure in a tearsheet
@@ -137,6 +145,16 @@
     <Portal>
       <Tearsheet bind:open titleText="Configure source" size="narrow">
         <TextInput labelText="Host" />
+        <svelte:fragment slot="actions">
+          <Button
+            on:click={() => {
+              open = false;
+              outerModalOpen = false;
+            }}
+          >
+            Done
+          </Button>
+        </svelte:fragment>
       </Tearsheet>
     </Portal>
   </Modal>
