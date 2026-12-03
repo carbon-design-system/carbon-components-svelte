@@ -540,15 +540,15 @@ jobs:
       # via IBM_TELEMETRY_DISABLED).
       - run: bun ci --ignore-scripts
 
-      # statius pins its browser builds, so its version keys the cache.
-      # Read, not `bunx statius --version`, which starts Bun.
+      # The key names the browser build and platform, so the cache outlives
+      # statius releases that don't change the build.
       - id: statius
-        run: echo "version=$(jq -r .version node_modules/statius/package.json)" >> "$GITHUB_OUTPUT"
+        run: echo "key=$(bunx statius install --cache-key chromium)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: browsers
         with:
           path: ~/.cache/statius
-          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-chromium
+          key: statius-${{ steps.statius.outputs.key }}
       - name: Install Chromium headless shell
         if: steps.browsers.outputs.cache-hit != 'true'
         run: bunx statius install chromium
@@ -668,12 +668,14 @@ jobs:
           bun-version: canary
       - run: bun ci --ignore-scripts
 
+      # The key names WebKit's build, platform, OS and apt package list, so
+      # the cache outlives statius releases that change none of them.
       - id: statius
-        run: echo "version=$(jq -r .version node_modules/statius/package.json)" >> "$GITHUB_OUTPUT"
+        run: echo "key=$(bunx statius install --cache-key webkit --with-deps)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/statius
-          key: statius-${{ runner.os }}-${{ steps.statius.outputs.version }}-webkit
+          key: statius-${{ steps.statius.outputs.key }}
 
       # The browser cache holds the browser, not the system libraries it
       # needs. Installing them took 22 s, so it runs in the background while
