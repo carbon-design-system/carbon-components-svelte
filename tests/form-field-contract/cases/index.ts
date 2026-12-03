@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/svelte";
 import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
+import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import FluidCopyInputSkeleton from "carbon-components-svelte/CopyInput/FluidCopyInputSkeleton.svelte";
@@ -292,6 +293,17 @@ export const cases: FieldCase[] = [
       component: FluidPinCodeInputSkeleton,
       className: "bx--pin-code-input--fluid__skeleton",
       field: "bx--text-input",
+    },
+  },
+  {
+    name: "CidrInput",
+    component: CidrInput,
+    control: () => screen.getByRole("textbox"),
+    reset: { initial: "10.0.0.0/16", typed: "9", events: ["input", "change"] },
+    state: {},
+    fluid: {
+      className: "bx--text-input--fluid",
+      wrapper: ".bx--text-input__field-wrapper",
     },
   },
   {

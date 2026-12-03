@@ -1910,3 +1910,36 @@ test("forced colors: a toolbar's overflow popover keeps an edge", async ({
   });
   await expectSingleRing(page.locator(panel));
 });
+
+// CidrInput draws TextInput's field. Forced colors paint a valid and an
+// invalid field the same, so the status icon, which keeps its own fill, and
+// the message carry the error, and the field keeps its edge. A focused
+// field shows one ring.
+test("forced colors: a CidrInput error keeps its icon, message and edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/cidr-input.html");
+  const system = await systemColors(page);
+  const row = "[data-testid=cidr-row-md]";
+  const icon = await style(page, `${row} .bx--text-input__invalid-icon`);
+  expect.soft(icon.fill).not.toBe(system.Canvas);
+  expect.soft(icon.fill).not.toBe("none");
+  expect
+    .soft(await style(page, `${row} .bx--form-requirement`))
+    .toMatchObject({ color: system.CanvasText });
+  const edges = await page
+    .locator(`${row} .bx--cidr-input input`)
+    .evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const s = getComputedStyle(node);
+        return `${s.borderBottomStyle} ${s.borderBottomWidth}`;
+      }),
+    );
+  expect.soft(edges).toEqual(["solid 1px", "solid 1px"]);
+
+  await page.locator(`${row} .bx--text-input--invalid`).focus();
+  await expectSingleRing(page.locator(row));
+});

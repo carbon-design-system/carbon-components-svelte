@@ -1242,6 +1242,9 @@ const FIELD_CASES = [
   "fluid-time-picker-invalid",
   "fluid-time-picker-selects",
   "fluid-pin-code-invalid",
+  "cidr-invalid",
+  "cidr-readonly",
+  "fluid-cidr-invalid",
 ];
 
 const FIELD_PARTS = [
@@ -1549,6 +1552,54 @@ test.describe("right-to-left text fields", () => {
           }),
         );
       expect(labels).toEqual(["-10", "10", "-10", "10"]);
+    },
+  );
+
+  test(
+    "keeps a CIDR block left to right, at the page's start",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      await setDirection(page, "rtl");
+      const scope = page.getByTestId("cidr-ipv6");
+      const field = scope.locator("input");
+      // A partial address has no strong character, so a right-to-left field
+      // would move its trailing dot to the front.
+      for (const text of ["10.240.", "2001:db8::/120"]) {
+        await field.fill(text);
+        expect
+          .soft((await caretOffsets(field)).offsets, text)
+          .toEqual([...Array(text.length + 1).keys()]);
+      }
+      const { start, end } = await field.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return { start: style.direction, end: style.textAlign };
+      });
+      expect.soft(`${start} ${end}`).toBe("ltr right");
+      // Each address in the range keeps its order in the right-to-left
+      // helper text: "2001:db8::ff", not "db8::ff:2001".
+      const shown = await scope
+        .locator(".bx--form__helper-text")
+        .evaluate((node) => {
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          const range = document.createRange();
+          const chars: { char: string; left: number }[] = [];
+          for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+            for (let i = 0; i < (text.textContent ?? "").length; i++) {
+              range.setStart(text, i);
+              range.setEnd(text, i + 1);
+              const rect = range.getBoundingClientRect();
+              if (rect.width > 0) {
+                chars.push({ char: range.toString(), left: rect.left });
+              }
+            }
+          }
+          return chars
+            .sort((a, b) => a.left - b.left)
+            .map(({ char }) => char)
+            .join("");
+        });
+      expect(shown).toContain("2001:db8::ff");
+      expect(shown).toMatch(/2001:db8::(?!f)/);
     },
   );
 });
