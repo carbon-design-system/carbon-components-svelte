@@ -472,6 +472,8 @@ Test files import `test` and `expect` from [`e2e/helpers/host.ts`](../e2e/helper
 
 [`run.ts`](../e2e/run.ts) starts the fixture server, or reuses one on `E2E_PORT`, and passes every other argument to `statius test`, which passes what it doesn't own to `bun test`. Set `STATIUS_CHROMIUM_PATH` to use another Chrome build, and `STATIUS_DEBUG=1` to log each protocol command, reply and page event. A `test.skip()` inside a running test passes instead of skipping and prints `(skip)` with its reason. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. A CDP session's `send` returns what its caller names: `cdp.send<{ nodes: AXNode[] }>("Accessibility.getFullAXTree")`. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
 
+Locally, `run.ts` leases Chromium from statius's daemon, one per machine. It keeps the browsers, host pages and fixture server warm between runs, so a one-file run takes about 1 s instead of 2, and it caps every run, worktree and agent on the machine at 2 browsers. CI doesn't use it, since each job runs once. Set `E2E_DAEMON=0` to start a browser of your own; `bunx statius daemon status` shows the daemon's browsers and leases, and `bunx statius daemon stop` ends it.
+
 It waits differently from Playwright, and both differences can fail a test that passes there:
 
 | It | Where Playwright | So |
