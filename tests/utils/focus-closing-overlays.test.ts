@@ -41,9 +41,8 @@ const OVERLAYS: Readonly<Record<string, Release>> = {
     reason: "it unmounts as soon as it closes",
   },
   "src/Dialog/Dialog.svelte": {
-    kind: "exempt",
-    reason:
-      "a modal <dialog> keeps the rest of the page inert until close(), so the overlay under it can't take focus back while it fades",
+    kind: "selector",
+    selector: "dialog:not([open])",
   },
   "src/utils/dismissible-notification.js": {
     kind: "exempt",

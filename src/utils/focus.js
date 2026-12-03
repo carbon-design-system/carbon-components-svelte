@@ -174,6 +174,21 @@ export function restoreFocus() {
       const preferred = typeof returnTo === "function" ? returnTo() : returnTo;
       const target = preferred?.isConnected ? preferred : previous;
       if (!target?.isConnected) return;
+      // A modal `<dialog>` over this overlay (a Dialog that closes both)
+      // keeps the rest of the page inert while it fades out, so focus
+      // can't reach `target` yet; return it once that dialog has closed.
+      const blocker = modalDialogOutside(region, target);
+      if (blocker) {
+        blocker.addEventListener(
+          "close",
+          () => {
+            if (focusIsFree(region) || document.activeElement === previous)
+              focusQuietly(target);
+          },
+          { once: true },
+        );
+        return;
+      }
       // A native `<dialog>` puts focus back on its opener before `close`
       // fires, so focus on the saved element is still free for `returnTo`.
       const onPrevious =
@@ -182,6 +197,28 @@ export function restoreFocus() {
         focusQuietly(target);
     },
   };
+}
+
+/**
+ * The open modal `<dialog>` that makes `target` inert, unless it is
+ * `region` or inside it. `:modal` throws in a browser without it, which
+ * then has no such dialog to wait for.
+ *
+ * @param {Element | null | undefined} region
+ * @param {Element} target
+ * @returns {HTMLDialogElement | null}
+ */
+function modalDialogOutside(region, target) {
+  /** @type {Element | null} */
+  let dialog = null;
+  try {
+    dialog = document.querySelector("dialog:modal");
+  } catch {
+    return null;
+  }
+  if (!(dialog instanceof HTMLDialogElement)) return null;
+  if (region?.contains(dialog) || dialog.contains(target)) return null;
+  return dialog;
 }
 
 /**
@@ -207,15 +244,16 @@ function focusIsFree(region) {
 }
 
 /**
- * Overlays that hold focus while they fade out: a `Modal`, `ComposedModal`
+ * Overlays that hold focus while they close: a `Modal`, `ComposedModal`
  * or `ConfirmModal` (`.bx--modal`) and a `Tearsheet` drop `is-visible` as
- * they start closing. A closing `SidePanel` or `Loading` overlay turns
- * inert, and an `InterstitialScreen` unmounts, which drops their focus to
- * `<body>`. A modal `Dialog` keeps the rest of the page inert until its
- * native `close()`, so no entry here helps the overlay under it.
+ * they start closing, and a closed `<dialog>` (`Dialog`) can keep focus
+ * until the browser moves it. A closing `SidePanel` or `Loading` overlay
+ * turns inert, and an `InterstitialScreen` unmounts, which drops their
+ * focus to `<body>`. A modal `<dialog>` still fading out keeps the page
+ * inert, so `restoreFocus` waits for its `close` event.
  */
 export const CLOSING_OVERLAY =
-  ".bx--modal:not(.is-visible), .bx--tearsheet:not(.is-visible)";
+  ".bx--modal:not(.is-visible), .bx--tearsheet:not(.is-visible), dialog:not([open])";
 
 /**
  * Move focus to `target` after a close or removal, unless something else
