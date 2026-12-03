@@ -133,7 +133,7 @@
     "lightningcss": "^1.33.0",
     "ostia": "^0.2.12",
     "sass-embedded": "^1.107.1",
-    "statius": "^0.6.0",
+    "statius": "^0.7.0",
     "sveld": "^0.40.3",
     "svelte": "^5.57.3",
     "svelte-ast": "^0.17.0",
