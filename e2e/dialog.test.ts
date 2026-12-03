@@ -77,29 +77,33 @@ test.describe("Dialog", { tag: "@webkit" }, () => {
     await page.getByTestId("outside-button").click();
   });
 
-  // Done closes the Dialog and the Modal under it together. The Dialog
-  // holds focus while it fades out, outside the Modal; unless that counts
-  // as free, a Modal that closes with no transition skips its restore and
-  // focus is lost.
-  test("closing a Dialog and the Modal under it returns focus to the Modal's opener", async ({
-    page,
-  }) => {
-    await page.addStyleTag({
-      content:
-        ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
-    });
-    const opener = page.getByTestId("open-host");
-    await opener.click();
-    await page.getByTestId("open-stacked").click();
-    await expect(
-      page.getByRole("dialog", { name: "Stacked dialog" }),
-    ).toBeVisible();
-    await page.getByTestId("stacked-done").click();
+  // Done closes the Dialog and the Modal under it together, and each
+  // returns focus. A modal <dialog> keeps the page inert while it fades,
+  // and a closed one can keep focus until the browser moves it; either
+  // way the Modal, closing with no transition, must still get focus back
+  // to its opener. Reduced motion closes the Dialog at once.
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`closing a Dialog and the Modal under it returns focus to the Modal's opener (${motion} motion)`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: motion });
+      await page.addStyleTag({
+        content:
+          ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
+      });
+      const opener = page.getByTestId("open-host");
+      await opener.click();
+      await page.getByTestId("open-stacked").click();
+      await expect(
+        page.getByRole("dialog", { name: "Stacked dialog" }),
+      ).toBeVisible();
+      await page.getByTestId("stacked-done").click();
 
-    await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
-    await expect(
-      page.getByRole("dialog", { name: "Stacked dialog" }),
-    ).toBeHidden();
-    await expect(opener).toBeFocused();
-  });
+      await expect(page.locator(".bx--modal.is-visible")).toHaveCount(0);
+      await expect(
+        page.getByRole("dialog", { name: "Stacked dialog" }),
+      ).toBeHidden();
+      await expect(opener).toBeFocused();
+    });
+  }
 });

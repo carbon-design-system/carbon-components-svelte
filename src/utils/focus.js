@@ -175,24 +175,16 @@ export function restoreFocus() {
       const target = preferred?.isConnected ? preferred : previous;
       if (!target?.isConnected) return;
       // A modal `<dialog>` over this overlay (a Dialog that closes both)
-      // keeps the rest of the page inert until its `close()`, so focus
-      // can't reach `target` yet; return it once that dialog has closed,
-      // a task after its `close` event, since WebKit puts focus back on
-      // the dialog's own opener after the event rather than before it.
+      // keeps the rest of the page inert while it fades out, so focus
+      // can't reach `target` yet; return it once that dialog has closed.
       const blocker = modalDialogOutside(region, target);
       if (blocker) {
         blocker.addEventListener(
           "close",
-          () =>
-            setTimeout(() => {
-              const active = document.activeElement;
-              if (
-                focusIsFree(region) ||
-                active === previous ||
-                blocker.contains(active)
-              )
-                focusQuietly(target);
-            }),
+          () => {
+            if (focusIsFree(region) || document.activeElement === previous)
+              focusQuietly(target);
+          },
           { once: true },
         );
         return;
@@ -209,30 +201,24 @@ export function restoreFocus() {
 
 /**
  * The open modal `<dialog>` that makes `target` inert, unless it is
- * `region` or inside it. `Dialog` marks a modal one `bx--dialog--modal`,
- * which stands in where `:modal` throws.
+ * `region` or inside it. `:modal` throws in a browser without it, which
+ * then has no such dialog to wait for.
  *
  * @param {Element | null | undefined} region
  * @param {Element} target
  * @returns {HTMLDialogElement | null}
  */
 function modalDialogOutside(region, target) {
-  for (const dialog of document.querySelectorAll("dialog[open]")) {
-    if (!(dialog instanceof HTMLDialogElement) || !isModalDialog(dialog))
-      continue;
-    if (region?.contains(dialog) || dialog.contains(target)) continue;
-    return dialog;
-  }
-  return null;
-}
-
-/** @param {HTMLDialogElement} dialog */
-function isModalDialog(dialog) {
+  /** @type {Element | null} */
+  let dialog = null;
   try {
-    return dialog.matches(":modal");
+    dialog = document.querySelector("dialog:modal");
   } catch {
-    return dialog.classList.contains("bx--dialog--modal");
+    return null;
   }
+  if (!(dialog instanceof HTMLDialogElement)) return null;
+  if (region?.contains(dialog) || dialog.contains(target)) return null;
+  return dialog;
 }
 
 /**
@@ -258,15 +244,16 @@ function focusIsFree(region) {
 }
 
 /**
- * Overlays that hold focus while they fade out: a `Modal`, `ComposedModal`
+ * Overlays that hold focus while they close: a `Modal`, `ComposedModal`
  * or `ConfirmModal` (`.bx--modal`) and a `Tearsheet` drop `is-visible` as
- * they start closing. A closing `SidePanel` or `Loading` overlay turns
- * inert, and an `InterstitialScreen` unmounts, which drops their focus to
- * `<body>`. A modal `Dialog` keeps the rest of the page inert until its
- * native `close()`, so `restoreFocus` waits for its `close` event instead.
+ * they start closing, and a closed `<dialog>` (`Dialog`) can keep focus
+ * until the browser moves it. A closing `SidePanel` or `Loading` overlay
+ * turns inert, and an `InterstitialScreen` unmounts, which drops their
+ * focus to `<body>`. A modal `<dialog>` still fading out keeps the page
+ * inert, so `restoreFocus` waits for its `close` event.
  */
 export const CLOSING_OVERLAY =
-  ".bx--modal:not(.is-visible), .bx--tearsheet:not(.is-visible)";
+  ".bx--modal:not(.is-visible), .bx--tearsheet:not(.is-visible), dialog:not([open])";
 
 /**
  * Move focus to `target` after a close or removal, unless something else
