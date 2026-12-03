@@ -109,7 +109,10 @@ test.describe("Dialog", { tag: "@webkit" }, () => {
         ".bx--modal, .bx--modal .bx--modal-container { transition: none !important; }",
     });
     await page.getByTestId("open-host").click();
+    const afterHost = await page.evaluate(() => `${document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.tagName} reduce=${matchMedia("(prefers-reduced-motion: reduce)").matches}`);
     await page.getByTestId("open-stacked").click();
+    const afterStacked = await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.tagName);
+    console.log(`PROBE2 afterHost=${afterHost} afterStacked=${afterStacked}`);
     await page.evaluate(() => {
       const t0 = performance.now();
       const log: string[] = [];
