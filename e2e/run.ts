@@ -37,6 +37,12 @@ const tests = Bun.spawn(
     baseUrl,
     "--serve",
     serve,
+    // Locally, lease Chromium from statius's machine-wide daemon, which keeps
+    // browsers, host pages and the fixture server warm between runs and
+    // caps every run on the machine at 2 browsers. CI runs once per job, so
+    // it starts its own. E2E_DAEMON=0 opts out; `bunx statius daemon stop`
+    // ends it.
+    ...(process.env.CI || process.env.E2E_DAEMON === "0" ? [] : ["--daemon"]),
     ...process.argv.slice(2),
   ],
   {
