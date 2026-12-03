@@ -32,6 +32,9 @@ test.describe("Popover", () => {
   test("closes when clicking outside container", async ({ page }) => {
     await page.getByTestId("open-popover").click();
     await expect(page.getByTestId("popover")).toHaveClass(/bx--popover--open/);
+    // The outside-click listener arms on the next task, so the click that
+    // opened the popover can't close it; a person can't click sooner.
+    await page.evaluate(() => new Promise((done) => setTimeout(done)));
 
     await page.getByTestId("outside").click();
     await expect(page.getByTestId("popover")).not.toHaveClass(
