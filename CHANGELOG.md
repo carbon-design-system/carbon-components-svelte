@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. This project follows [Conventional Commits](https://www.conventionalcommits.org/); run `bun scripts/release-changelog` to bump the version and prepend release notes.
 
+### [0.114.11](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.10...v0.114.11) (2026-12-04)
+
+### Bug Fixes
+
+- **chat-log:** stay at the end when content grows before a scroll lands ([6bbddcf](https://github.com/carbon-design-system/carbon-components-svelte/commit/6bbddcfae79c5d3f0ccfa5484fadcb80bbd8b735))
+- **css-grid:** spell CssColumn's class prefixes in full ([0092058](https://github.com/carbon-design-system/carbon-components-svelte/commit/009205831bc1a7eafca3bf4681244c06dacfcefa))
+- **css:** fix the two colors that applied rgba() to a custom property ([80d2076](https://github.com/carbon-design-system/carbon-components-svelte/commit/80d2076386b530ea059d8aa7c39ffca61a7b40a0))
+- **keyboard-shortcut:** skip a typed key in a list while typing ([1365c6a](https://github.com/carbon-design-system/carbon-components-svelte/commit/1365c6ab11b1a1860ce8f79aeeb926600fe72236))
+- **modal:** return focus to the opener when a closing prompt still holds it (#5999) ([213c7e3](https://github.com/carbon-design-system/carbon-components-svelte/commit/213c7e354aef33298a23876e4303f708aa57f609))
+- **tabs:** keep a line tab's underline on focus (#5975) ([b998e4f](https://github.com/carbon-design-system/carbon-components-svelte/commit/b998e4fa140b4cea7f2dbdac26bc961cd3cb3aff))
+- **tabs:** keep a sized line tab's underline on focus ([e3ae6fc](https://github.com/carbon-design-system/carbon-components-svelte/commit/e3ae6fc1b560e3271a3bec4035db3e70566c96d6))
+- **tabs:** stack a vertical tab's secondary label under its label ([a8d01d5](https://github.com/carbon-design-system/carbon-components-svelte/commit/a8d01d5dae58bb3567e4ee698dc2253369035aa8))
+- **tree-view:** truncate long labels in virtualized rows ([c8cd5b2](https://github.com/carbon-design-system/carbon-components-svelte/commit/c8cd5b23be7e8907e6bde459bf77485feabf6453)), closes [#5833](https://github.com/carbon-design-system/carbon-components-svelte/issues/5833)
+- **virtual-list:** hold the rows in view when a row at the top is measured ([fd5748f](https://github.com/carbon-design-system/carbon-components-svelte/commit/fd5748fd32ca5ffa10368e6864091ffe70b3d71d))
+
 ### [0.114.10](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.9...v0.114.10) (2026-11-30)
 
 ### Bug Fixes
