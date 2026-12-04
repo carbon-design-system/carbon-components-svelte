@@ -65,23 +65,22 @@ for (const kind of kinds) {
     // on the closing prompt; that focus must count as free, or the dialog
     // keeps it, the prompt then aims it into the hidden dialog, and it
     // drops to <body>.
-    test("Discard returns focus to the opener when the dialog closes without a transition", async ({
-      page,
-    }) => {
-      test.skip(kind === "sidepanel", "a non-modal SidePanel takes no focus");
-      await page.addStyleTag({
-        content:
-          ".bx--modal:not(.bx--modal--danger), .bx--modal:not(.bx--modal--danger) .bx--modal-container { transition: none !important; }",
-      });
-      await page.getByLabel("Name").fill("Ada!");
-      await page.keyboard.press("Escape");
-      await page.getByRole("button", { name: "Discard" }).click();
+    test.describe("with the dialog's close instant", () => {
+      test.use({ timing: { instant: 'dialog "Edit profile"' } });
+      test("Discard returns focus to the opener when the dialog closes without a transition", async ({
+        page,
+      }) => {
+        test.skip(kind === "sidepanel", "a non-modal SidePanel takes no focus");
+        await page.getByLabel("Name").fill("Ada!");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Discard" }).click();
 
-      await expect(page.getByTestId("state")).toHaveText("closed:clean");
-      await expect(page.getByRole("alertdialog")).toHaveCount(0);
-      await expect(
-        page.getByRole("button", { name: "Edit profile" }),
-      ).toBeFocused();
+        await expect(page.getByTestId("state")).toHaveText("closed:clean");
+        await expect(page.getByRole("alertdialog")).toHaveCount(0);
+        await expect(
+          page.getByRole("button", { name: "Edit profile" }),
+        ).toBeFocused();
+      });
     });
 
     test("the prompt has no detectable accessibility violations", async ({
