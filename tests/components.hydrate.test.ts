@@ -1,5 +1,6 @@
 // @vitest-environment node
 // @depends-on src/Coachmark/Coachmark.svelte src/ErrorSummary/ErrorSummary.svelte
+// @depends-on src/EmptyState/EmptyState.svelte
 // @depends-on src/ImageCompare/ImageCompare.svelte
 // @depends-on src/ImageLoader/ImageLoader.svelte src/ImageLoader/ImageLoaderFrame.svelte
 // @depends-on src/Loading/Loading.svelte src/InlineLoading/InlineLoading.svelte
@@ -57,6 +58,10 @@ const SPECS = {
   coachmark: {
     fixture: src("Coachmark/Coachmark"),
     props: { titleText: "Export in bulk", open: true },
+  },
+  emptyStateError: {
+    fixture: src("EmptyState/EmptyState"),
+    props: { kind: "error", size: "sm" },
   },
   errorSummary: {
     fixture: src("ErrorSummary/ErrorSummary"),
@@ -225,6 +230,16 @@ it("Coachmark keeps the server nodes and the heading that names the dialog", () 
   expect(result.serverHtml).toContain("Export in bulk");
   expectUnchanged(result);
   expect(result.brokenRefs.settled).toEqual([]);
+});
+
+// A load that fails on the server renders the error preset. Hydration must
+// keep its text and its Retry button.
+it("EmptyState keeps the server nodes of the error preset and its Retry button", () => {
+  const result = results.emptyStateError;
+  expect(result.serverHtml).toContain("Something went wrong");
+  expect(result.serverHtml).toContain("Retry");
+  expectUnchanged(result);
+  expectClean(result);
 });
 
 // A form action's failure renders the summary on the server. Hydration

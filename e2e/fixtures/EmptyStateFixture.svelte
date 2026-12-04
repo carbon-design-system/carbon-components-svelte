@@ -5,6 +5,13 @@
   import Folder from "carbon-icons-svelte/lib/Folder.svelte";
 
   const reports = ["Invoices by month", "Spend by service"];
+  const kinds = [
+    "error",
+    "permission",
+    "not-found",
+    "no-data",
+    "offline",
+  ] as const;
 
   let query = "";
 
@@ -36,6 +43,13 @@
     titleText="Your bag is empty"
     subtitleText="Items you add show up here."
   />
+  <h2>Kinds</h2>
+  {#each kinds as kind (kind)}
+    <EmptyState {kind} data-testid="kind-{kind}">
+      <Folder slot="illustration" size={32} />
+    </EmptyState>
+    <EmptyState {kind} size="sm" data-testid="kind-{kind}-sm" />
+  {/each}
   <h2>Reports</h2>
   <Search bind:value={query} labelText="Search reports" />
   <ul>
