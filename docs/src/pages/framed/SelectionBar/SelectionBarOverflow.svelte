@@ -2,6 +2,7 @@
   import {
     Button,
     Checkbox,
+    FormGroup,
     MenuButton,
     MenuDivider,
     MenuItem,
@@ -42,8 +43,7 @@
       </MenuButton>
     </svelte:fragment>
   </SelectionBar>
-  <fieldset>
-    <legend class="bx--label">Reports</legend>
+  <FormGroup legendText="Reports" noMargin>
     {#each reports as report (report.id)}
       <Checkbox
         labelText={report.name}
@@ -51,5 +51,5 @@
         on:check={(event) => toggle(report.id, event.detail)}
       />
     {/each}
-  </fieldset>
+  </FormGroup>
 </Stack>

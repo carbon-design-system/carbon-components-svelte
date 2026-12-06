@@ -2,6 +2,7 @@
   import {
     Button,
     Checkbox,
+    FormGroup,
     SelectionBar,
     Stack,
   } from "carbon-components-svelte";
@@ -31,8 +32,7 @@
       <Button icon={TrashCan}>Delete</Button>
     </svelte:fragment>
   </SelectionBar>
-  <fieldset>
-    <legend class="bx--label">Services</legend>
+  <FormGroup legendText="Services" noMargin>
     {#each services as service (service.id)}
       <Checkbox
         labelText={service.name}
@@ -40,5 +40,5 @@
         on:check={(event) => toggle(service.id, event.detail)}
       />
     {/each}
-  </fieldset>
+  </FormGroup>
 </Stack>

@@ -2,6 +2,7 @@
   import {
     Button,
     Checkbox,
+    FormGroup,
     Select,
     SelectionBar,
     SelectItem,
@@ -84,8 +85,7 @@
       <Button icon={Download}>{t.download}</Button>
     </svelte:fragment>
   </SelectionBar>
-  <fieldset>
-    <legend class="bx--label">Invoices</legend>
+  <FormGroup legendText="Invoices" noMargin>
     {#each files as file (file)}
       <Checkbox
         labelText={file}
@@ -93,5 +93,5 @@
         on:check={(event) => toggle(file, event.detail)}
       />
     {/each}
-  </fieldset>
+  </FormGroup>
 </Stack>
