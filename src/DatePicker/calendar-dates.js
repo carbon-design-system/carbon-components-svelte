@@ -552,12 +552,25 @@ function yearMonthFormatter(locale) {
   }
 }
 
+/** @type {Map<string, Intl.DateTimeFormatPart[] | undefined>} */
+const yearMonthPartsCache = new Map();
+
 /**
+ * A sample year and month in `locale`, kept per locale: the header reads
+ * the order on every month change.
+ *
  * @param {unknown} locale
  * @returns {Intl.DateTimeFormatPart[] | undefined}
  */
 function yearMonthParts(locale) {
-  return yearMonthFormatter(locale)?.formatToParts(new Date(2000, 0, 1));
+  if (typeof locale !== "string") return undefined;
+  if (!yearMonthPartsCache.has(locale)) {
+    yearMonthPartsCache.set(
+      locale,
+      yearMonthFormatter(locale)?.formatToParts(new Date(2000, 0, 1)),
+    );
+  }
+  return yearMonthPartsCache.get(locale);
 }
 
 /**
