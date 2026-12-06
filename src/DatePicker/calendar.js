@@ -1737,14 +1737,17 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (changeView) buildDays();
     else refreshDays();
     updateValue();
-    if (!changeView && !isRange && config.showMonths === 1) {
+    const closing =
+      config.closeOnSelect &&
+      (isRange ? self.selectedDates.length === 2 : !isMultiple);
+    // A pick that closes the calendar hands focus to the input; focusing
+    // the day on the way costs a style update and a focus and blur pair.
+    if (closing) {
+      focusAndClose();
+    } else if (!changeView && !isRange && config.showMonths === 1) {
       focusDay(target);
     } else {
       self.selectedDateElem?.focus();
-    }
-    if (config.closeOnSelect) {
-      if (!isRange && !isMultiple) focusAndClose();
-      else if (isRange && self.selectedDates.length === 2) focusAndClose();
     }
     triggerEvent("onChange");
   }
