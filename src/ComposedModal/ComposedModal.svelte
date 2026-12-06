@@ -133,6 +133,7 @@
     getContainer: () => innerModalRef,
     focus: () => focus(),
     getOpen: () => open,
+    onSettle: (value) => dispatch("transitionend", { open: value }),
   });
   const { close, outsideDismiss } = lifecycle;
 
@@ -344,12 +345,7 @@
   on:mouseover
   on:mouseenter
   on:mouseleave
-  on:transitionend={(event) => {
-    if (event.propertyName === "transform") {
-      dispatch("transitionend", { open });
-      if (!open) focusReturn.restore(ref);
-    }
-  }}
+  on:transitionend={lifecycle.transitionEnd}
 >
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
