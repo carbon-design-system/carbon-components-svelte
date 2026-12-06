@@ -25,7 +25,7 @@
   });
   const { canUndo, canRedo, undoLabel, redoLabel } = history;
 
-  /** Run a command whose `do` and `undo` set the list outright. */
+  // Run a command whose `do` and `undo` set the list outright.
   function change(label, next) {
     const before = items;
     history.run({
@@ -63,7 +63,7 @@
     change(`move ${item.name} ${offset < 0 ? "up" : "down"}`, next);
   }
 
-  /** Moving a row in the DOM drops focus, so put it back on the button. */
+  // Moving a row in the DOM drops focus, so put it back on the button.
   async function nudge(item, offset, event) {
     const button = event.currentTarget;
     move(item, offset);
@@ -71,7 +71,7 @@
     button.focus();
   }
 
-  /** Several moves that undo together. */
+  // Several moves that undo together.
   function sort() {
     const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
     history.transaction("sort by name", () => {
