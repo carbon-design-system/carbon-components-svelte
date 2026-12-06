@@ -5,14 +5,30 @@ keywords: ["nps", "csat", "likert", "survey", "feedback", "rating", "net promote
 ---
 
 <script>
-  import { SurveyScale, Stack } from "carbon-components-svelte";
+  import { LayoutDirection, Stack, SurveyScale } from "carbon-components-svelte";
 </script>
 
 ## Basic
 
-A survey scale is a radio group: a `fieldset` named by the legend, with one native radio for each point. Arrow keys move the answer and <DocKbd label="Tab" /> moves on to the next question. `value` is `undefined` until the question is answered, so a `0` is an answer.
+Set `legendText` to the question. A survey scale is a radio group: a `fieldset` named by the legend, with one native radio for each point. Arrow keys move the answer and <DocKbd label="Tab" /> moves on to the next question. `value` is `undefined` until the question is answered, so a `0` is an answer.
 
 <SurveyScale legendText="The new dashboard is easy to use." />
+
+## Hidden legend
+
+Hide the legend visually by setting `hideLegend` to `true`. The legend remains available to screen readers.
+
+<SurveyScale hideLegend legendText="The new dashboard is easy to use." />
+
+## Custom legend
+
+Use the `legendChildren` slot to provide custom legend content.
+
+<SurveyScale preset="nps">
+  <svelte:fragment slot="legendChildren">
+    How likely are you to recommend <strong>Acme Billing</strong> to a colleague?
+  </svelte:fragment>
+</SurveyScale>
 
 ## Presets
 
@@ -79,31 +95,27 @@ Set `labels` to replace the preset's labels, lowest first, and `scaleDescription
 
 ## Value
 
-Bind `value` to read the answer, or listen for `change`. Its `detail.value` is the point's `value` as it was given, a number for the presets. Set `allowDeselect` so choosing the current answer clears it, and `detail.value` is `undefined`.
+Bind `value` to read the answer, or listen for `change`. Its `detail.value` is the point's `value` as it was given, a number for the presets.
+
+<FileSource src="/framed/SurveyScale/SurveyScaleValue" />
+
+### Clear the answer
+
+Set `allowDeselect` so choosing the current answer clears it. `value` is then `undefined`, and so is `detail.value`.
 
 <SurveyScale preset="nps" value={8} allowDeselect legendText="How likely are you to recommend Acme Billing to a colleague?" />
 
-## Forms
+## Form submission
 
-Each option is a native radio, so the answer submits with its form under `name` and `required` blocks a submit until it is answered. A form reset clears the answer. The radios are named after `id` when you set no `name`, so two scales on a page never share an answer.
+Set `name` to submit the answer with its form; each option is a native radio. Without a `name`, the radios are named after `id`, so two scales on a page never share an answer. A form reset clears the answer. Set `form` to the id of a form the scale sits outside of.
+
+Set `required` to block a submit until the question is answered. The browser shows its own message on the first option. To show the field's invalid state instead, validate in the submit handler and set `invalid`, as in [NPS survey](#nps-survey).
 
 <SurveyScale name="satisfaction" required legendText="How satisfied are you with the new dashboard?" preset="csat" />
 
-### NPS survey
-
-Ask for the score first, then a follow-up that depends on it.
-
-<FileSource src="/framed/SurveyScale/NpsSurvey" />
-
-### CSAT after support
-
-Rate a support ticket, then confirm.
-
-<FileSource src="/framed/SurveyScale/CsatAfterSupport" />
-
 ## Helper text
 
-Use `helperText` to add guidance below the options.
+Add helper text below the options with `helperText`.
 
 <SurveyScale preset="nps" legendText="How likely are you to recommend Acme Billing to a colleague?" helperText="Think about the last three months." />
 
@@ -113,25 +125,54 @@ Reflect validation and interaction states.
 
 ### Invalid
 
+Indicate an invalid state with an error message by setting `invalid` and providing `invalidText`.
+
 <SurveyScale preset="nps" legendText="How likely are you to recommend Acme Billing to a colleague?" invalid invalidText="Choose a score from 0 to 10." />
 
 ### Warning
+
+Indicate a warning state with a message by setting `warn` and providing `warnText`.
 
 <SurveyScale preset="nps" value={2} legendText="How likely are you to recommend Acme Billing to a colleague?" warn warnText="A score below 7 sends your answer to our support team." />
 
 ### Disabled
 
+Set `disabled` to `true` to prevent user interaction.
+
 <SurveyScale preset="nps" value={9} legendText="How likely are you to recommend Acme Billing to a colleague?" disabled />
 
 ### Read-only
 
-Set `readonly` to show an answer without letting it change.
+Display an answer that can't change with `readonly`. Screen readers hear "Read-only" with the group; set `readonlyText` to change it.
 
 <SurveyScale preset="csat" value={4} legendText="How satisfied are you with the support you received?" readonly />
 
-## Right to left
+## Right-to-left
 
-Numbers and labels ascend in reading order: under `dir="rtl"` the lowest point sits at the right, and the arrow keys follow it, so <DocKbd label="Left" /> moves toward the highest point in every browser. Wrap a region in [LayoutDirection](/components/LayoutDirection) to set the direction.
+Numbers and labels ascend in reading order: under `dir="rtl"` the lowest point sits at the right, and the arrow keys follow it, so <DocKbd label="ArrowLeft" /> moves toward the highest point in every browser. Set the direction with [LayoutDirection](/components/LayoutDirection).
+
+<LayoutDirection dir="rtl">
+  <SurveyScale
+    preset="nps"
+    minLabelText="غير محتمل على الإطلاق"
+    maxLabelText="محتمل للغاية"
+    legendText="ما مدى احتمال أن توصي بـ Acme Billing لزميل؟"
+  />
+</LayoutDirection>
+
+## Patterns
+
+### NPS survey
+
+Ask for the score first, then a follow-up that depends on it. The form validates on submit and shows `invalidText` in place of the browser's message.
+
+<FileSource src="/framed/SurveyScale/NpsSurvey" />
+
+### CSAT after support
+
+Rate a support ticket, then confirm.
+
+<FileSource src="/framed/SurveyScale/CsatAfterSupport" />
 
 ## Usage
 
@@ -142,4 +183,5 @@ Numbers and labels ascend in reading order: under `dir="rtl"` the lowest point s
 | Set the same preset across a survey. | A scale that changes direction or length between questions leads to slips. |
 | Keep the lowest point at the start, as in "Strongly disagree" to "Strongly agree". | The arrow keys and the layout both follow that order, in either text direction. |
 | Name every option for Likert, and only the ends for NPS. | Eleven labels do not fit a row, so the ends carry the meaning and the group description repeats them for screen readers. |
-| Mark a required question with `required` and show `invalidText` after a failed submit. | The browser focuses the first unanswered radio, and the message says why. |
+| Mark a required question with `required` and show `invalidText` after a failed submit. | The message sits next to the question and says why the form did not submit. |
+| Use a [LikertMatrix](/components/LikertMatrix) for several statements on one scale. | One grid of rows is shorter to scan than a stack of scales with the same headings. |
