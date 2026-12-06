@@ -44,10 +44,19 @@
   export let disabled = false;
 
   /**
-   * Set to `true` to require a rating.
+   * Set to `true` to require a rating. A wrapping `<form>` blocks
+   * submission while there is none, and the rating shows its invalid state
+   * with `requiredInvalidText` instead of the browser's error bubble.
    * @type {boolean | undefined}
    */
   export let required = undefined;
+
+  /**
+   * Specify the invalid state text shown when a required rating blocks
+   * submission. Cleared once a star is chosen. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Select a rating";
 
   /**
    * Set to `true` to display the rating instead of asking for one, such as
@@ -88,7 +97,10 @@
    */
   export let form = undefined;
 
-  /** Set an id for the rating's legend and messages */
+  /**
+   * Set an id for the container div element. The legend, messages and
+   * radio inputs derive their ids from it.
+   */
   export let id = useId("star-rating");
 
   import { createEventDispatcher } from "svelte";
@@ -107,6 +119,7 @@
   import { formReset } from "../utils/form-reset.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
 
   const {
     Star = BuiltinStar,
@@ -130,8 +143,13 @@
   // A disabled rating takes no pointerleave, so drop the preview now.
   $: if (effectiveDisabled) hovered = 0;
   $: shown = hovered || value;
+  /** Set when the rating, required and empty, blocked form submission. */
+  let requiredError = false;
+  $: if (!required || value > 0) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -147,7 +165,7 @@
   $: describedBy = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
-    invalidText,
+    invalidText: shownInvalidText,
     warnText,
     helperText,
     errorId,
@@ -183,6 +201,7 @@
     class:bx--star-rating--readonly={true}
     class:bx--star-rating--sm={size === "sm"}
     class:bx--star-rating--lg={size === "lg"}
+    {id}
     {...rest}
   >
     {#if hasLegend}
@@ -236,12 +255,17 @@
     class:bx--star-rating--sm={size === "sm"}
     class:bx--star-rating--lg={size === "lg"}
     class:bx--star-rating--disabled={effectiveDisabled}
+    {id}
     {...rest}
   >
     <fieldset
       use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
       bind:this={fieldsetRef}
       use:formReset={handleFormReset}
+      use:requiredInvalid={{
+        enabled: !!required,
+        onChange: (missing) => (requiredError = missing),
+      }}
       {form}
       role="radiogroup"
       class:bx--star-rating__fieldset={true}
@@ -280,6 +304,7 @@
             >
               <input
                 type="radio"
+                id="{id}-{star}"
                 class:bx--star-rating__input={true}
                 name={name ?? `star-rating-${id}`}
                 value={star}
@@ -311,14 +336,14 @@
       {#if showInvalid}
         <div class:bx--star-rating__validation-msg={true}>
           <WarningFilled class="bx--star-rating__invalid-icon" />
-          {#if invalidText}
+          {#if shownInvalidText}
             <div
               id={errorId}
               role="alert"
               class:bx--form-requirement={true}
               class:bx--form-requirement--invalid={true}
             >
-              {invalidText}
+              {shownInvalidText}
             </div>
           {/if}
         </div>

@@ -2369,6 +2369,13 @@
     },
     {
       "component": "StarRating",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Select a rating",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StarRating",
       "prop": "valueText",
       "type": "(value: number, max: number) => string",
       "default": "(value, max) => `${value} out of ${max} stars`",
