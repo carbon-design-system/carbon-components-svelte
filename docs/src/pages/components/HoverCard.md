@@ -9,11 +9,11 @@ description: Hover cards show an interactive card of supplementary detail, such 
 
 ## Basic
 
-Put a focusable element, such as a link or a button, in the `trigger` slot and the card's content in the default slot. The card opens when the pointer rests on the trigger for half a second, or when keyboard focus rests on it for a moment. It closes shortly after the pointer or focus leaves. The pointer can cross the gap to the card, and its buttons and links work.
+Put a focusable element, such as a link or a button, in the `trigger` slot and the card's content in the default slot. The card opens when the pointer rests on the trigger for half a second, or when keyboard focus rests on it for a moment, so tabbing through a list of triggers opens none. It closes shortly after the pointer or focus leaves. The pointer can cross the gap to the card, and its buttons and links work.
 
-Unlike a [Tooltip](/components/Tooltip), the content can be interactive. Unlike a [Toggletip](/components/Toggletip), it opens without a click. The card is supplementary: there is no hover on a touch screen, so it never opens there, and the trigger does what it would do without a card. Keep what a person needs on the trigger's own destination.
+While the card is open, <DocKbd label="Tab" /> moves from the trigger into the card, and from the card's last control on to what follows the trigger. <DocKbd label="Shift" />+<DocKbd label="Tab" /> moves from the card's first control back to the trigger.
 
-Name the card with `aria-label`. Without one, the card takes the trigger's text as its name.
+Name the card with `aria-label`. Without one, the card takes the trigger's text as its name, which can be a bare "#4211".
 
 <Stack orientation="horizontal" gap={3}>
   <span>Assigned to</span>
@@ -29,6 +29,10 @@ Name the card with `aria-label`. Without one, the card takes the trigger's text 
     <Button size="sm" kind="tertiary">View profile</Button>
   </HoverCard>
 </Stack>
+
+The card is supplementary. There is no hover on a touch screen, so the card never opens there, and the trigger does what it would do without a card: a link follows its `href`, and a button runs its handler. A screen reader's virtual cursor reads the trigger without focusing it, so the card doesn't open for it either. Put what a person needs on the trigger's own destination, and treat the card as a shortcut for those with a pointer or a keyboard.
+
+The WAI-ARIA Authoring Practices have no pattern for a hover card. This one is a non-modal dialog: the [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) pattern without its modality. The card is `role="dialog"` with no focus trap, and while it is open the trigger points to it with `aria-details`. The trigger keeps its own role and gets no `aria-expanded` or `aria-haspopup`, because activating it follows the link instead of toggling the card.
 
 ## Content
 
@@ -60,11 +64,11 @@ A card for a link to a page on the same site, fetched when the card opens. See [
 
 ## Async content
 
-Set `load` to fetch the card's data when it opens. The default slot receives it as `data` and renders once it arrives. Until then the card shows a skeleton, or the `loading` slot. The function receives an `AbortSignal` that aborts when the card closes before the data arrives, so a pointer that moves on does not leave a request running.
+Set `load` to fetch the card's data when it opens. The default slot receives it as `data` and renders once it arrives. Until then the card shows a skeleton, or the `loading` slot, and is `aria-busy`. The function receives an `AbortSignal` that aborts when the card closes before the data arrives, so a pointer that moves on does not leave a request running.
 
 The result is kept for `cacheMs` (a minute by default). Set `cacheKey` to share it between cards with the same key, such as every mention of one person in a list. Change the key to fetch again.
 
-When `load` rejects, the card shows `errorText` and a retry button. Use the `error` slot for your own. In this example, the first request fails.
+When `load` rejects, the card shows `errorText` and a retry button labeled `retryText`. Use the `error` slot, which receives `error` and `retry`, for your own. In this example, the first request fails.
 
 <FileSource src="/framed/HoverCard/HoverCardAsync" />
 
@@ -75,13 +79,13 @@ Set `openDelay` and `closeDelay`, in milliseconds. They default to `500` and `30
 Only one card is open at a time. Opening one closes the other at once.
 
 <Stack orientation="horizontal" gap={7}>
-  <HoverCard openDelay={0} closeDelay={1000} aria-label="No open delay">
-    <Link slot="trigger" href="#instant">Opens at once</Link>
-    Closes a second after the pointer leaves.
+  <HoverCard openDelay={0} closeDelay={1000} aria-label="Build status">
+    <Link slot="trigger" href="#build">Build 2318</Link>
+    Opens at once, and closes a second after the pointer leaves.
   </HoverCard>
-  <HoverCard openDelay={1000} aria-label="Long open delay">
-    <Link slot="trigger" href="#slow">Opens after a second</Link>
-    Opens when the pointer has rested for a second.
+  <HoverCard openDelay={1000} aria-label="Release notes">
+    <Link slot="trigger" href="#release">Release 4.2</Link>
+    Opens when the pointer has rested on the trigger for a second.
   </HoverCard>
 </Stack>
 
@@ -90,19 +94,32 @@ Only one card is open at a time. Opening one closes the other at once.
 Set `disabled` to `true` to keep the card from opening. An open card closes.
 
 <HoverCard disabled>
-  <Link slot="trigger" href="#disabled">No card</Link>
+  <Link slot="trigger" href="#disabled">Archived project</Link>
   This does not open.
 </HoverCard>
 
-## Reactive example
+## Sizes
 
-Bind `open` to read or set the state. The pointer and focus set it too. Opening it from code needs no delay. The card closes on Escape, and after the pointer or focus has visited it and left.
+Set `size` to control the card's width: `"sm"` (16rem), `"md"` (20rem) or `"lg"` (23rem). The default is `"md"`.
 
-<FileSource src="/framed/HoverCard/HoverCardReactive" />
+<Stack orientation="horizontal" gap={7}>
+  <HoverCard size="sm" aria-label="Small">
+    <Link slot="trigger" href="#sm">sm</Link>
+    A short note.
+  </HoverCard>
+  <HoverCard size="md" aria-label="Medium">
+    <Link slot="trigger" href="#md">md</Link>
+    A person, an issue, or a link preview fits here with room for one or two actions.
+  </HoverCard>
+  <HoverCard size="lg" aria-label="Large">
+    <Link slot="trigger" href="#lg">lg</Link>
+    A wider card suits a preview with a title and a paragraph of text below it.
+  </HoverCard>
+</Stack>
 
 ## Placement
 
-Position the card with `direction` (`"top"`, `"right"`, `"bottom"`, `"left"`) and `align` (`"start"`, `"center"`, `"end"`). The defaults are `direction="bottom"` and `align="start"`. A card that would run past the window or its container opens toward the other side. Above and below the trigger, `start` and `end` swap sides in RTL.
+Set `direction` to the side of the trigger the card opens on (`"top"`, `"right"`, `"bottom"`, `"left"`), and `align` to line it up with the trigger's start, center or end. The defaults are `"bottom"` and `"start"`. A card that would run past the window or its container opens toward the other side. Above and below the trigger, `start` and `end` name inline sides, so they swap under `dir="rtl"`.
 
 ### Directions
 
@@ -142,9 +159,11 @@ Position the card with `direction` (`"top"`, `"right"`, `"bottom"`, `"left"`) an
   </HoverCard>
 </Stack>
 
+## Layering
+
 ### Portal
 
-A card that a container would cut off, such as a box with `overflow: hidden` or a table's scroll area, opens in a portal. Set `portalCard` to `true` to always portal it, or to `false` to keep it in place. Portalled content leaves its container in the DOM, so CSS that targets it as a descendant of the container does not match it. Keyboard focus still moves from the trigger into the card and back.
+A card that a container would cut off, such as a box with `overflow: hidden` or a table's scroll area, opens in a portal. Set `portalCard` to `true` to always portal it, or to `false` to keep it in place. Portalled content leaves its container in the DOM, so CSS that targets it as a descendant of the container does not match it: set `popoverClass` to style the card wherever it renders. Keyboard focus still moves from the trigger into the card and back.
 
 <Box padding={5} border="subtle" maxWidth="12rem" overflow="hidden">
   <HoverCard aria-label="Retention policy">
@@ -153,26 +172,11 @@ A card that a container would cut off, such as a box with `overflow: hidden` or 
   </HoverCard>
 </Box>
 
-## Sizes
+## Closing
 
-Set `size` to control the card's width: `"sm"` (16rem), `"md"` (20rem, the default), or `"lg"` (23rem).
+The card closes `closeDelay` after the pointer and focus have both left the trigger and the card. <DocKbd label="Escape" /> closes it at once, also when the pointer opened it and focus is elsewhere, and focus in the card returns to the trigger. A click on the trigger closes it too, since the click acts on the trigger. After <DocKbd label="Escape" /> or a click, the card stays closed until the pointer and focus have left the trigger and come back.
 
-<Stack orientation="horizontal" gap={7}>
-  <HoverCard size="sm" aria-label="Small">
-    <Link slot="trigger" href="#sm">sm</Link>
-    A short note.
-  </HoverCard>
-  <HoverCard size="md" aria-label="Medium">
-    <Link slot="trigger" href="#md">md</Link>
-    A person, an issue, or a link preview fits here with room for one or two actions.
-  </HoverCard>
-  <HoverCard size="lg" aria-label="Large">
-    <Link slot="trigger" href="#lg">lg</Link>
-    A wider card suits a preview with a title and a paragraph of text below it.
-  </HoverCard>
-</Stack>
-
-## Motion
+## Transition
 
 The card does not animate by default. Set `transition` to `true` for Carbon's fade, to fade params such as `{ duration: "fast02" }` to customize it, or to `{ fn }` to use another transition. It plays on open and close, and not under `prefers-reduced-motion`. The nearest `Motion` sets it for every card below it through the `tooltip` role.
 
@@ -181,13 +185,27 @@ The card does not animate by default. Set `transition` to `true` for Carbon's fa
   The card fades with the Carbon fade preset.
 </HoverCard>
 
-## Accessibility
+## Reactive
 
-The WAI-ARIA Authoring Practices have no pattern for a hover card. This one is a non-modal dialog: the [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) pattern without its modality. The card is `role="dialog"` with no focus trap, Escape closes it, and the trigger points to it with `aria-details`. The page behind it stays available.
+Bind `open` to read or set the state. The pointer and focus set it too. Opening it from code needs no delay. The card closes on <DocKbd label="Escape" />, and after the pointer or focus has visited it and left.
 
-### Touch and assistive technology
+<FileSource src="/framed/HoverCard/HoverCardReactive" />
 
-There is no hover on a touch screen, so the card never opens there. The trigger does what it would do without a card: a link follows its `href`, and a button runs its handler. A screen reader's virtual cursor reads the trigger and does not focus it, so the card does not open for it either. Both fall back to the trigger's own destination. Put what a person needs there, and treat the card as a shortcut for those with a pointer or a keyboard.
+## Events
+
+| Event | Fires when |
+| --- | --- |
+| `open`, `close` | `open` changes, whatever the cause. |
+| `introstart`, `introend`, `outrostart`, `outroend` | The card's `transition` starts and ends. Run work that needs the card gone on `outroend`. |
+
+## Usage
+
+| Use | When |
+| --- | --- |
+| HoverCard | A reference on the page, such as a person, an issue or a link, has a preview worth a glance, and its destination holds the same information. |
+| [Tooltip](/components/Tooltip) | The content is a short text label with nothing to interact with. |
+| [Toggletip](/components/Toggletip) | A person asks for the content with a click, or it must work on touch. |
+| [Popover](/components/Popover) | You build your own floating content and control when it opens. |
 
 | Do | Why |
 | --- | --- |
@@ -196,15 +214,3 @@ There is no hover on a touch screen, so the card never opens there. The trigger 
 | Set `aria-label` to say what the card is | The default name is the trigger's text, which can be a bare "#4211" |
 | Keep the card short, with a few actions | It is a preview, not a place to work. Link to the full page for more |
 | Use [Toggletip](/components/Toggletip) for content a person asks for | A click is an explicit request. A card that opens on hover is an offer |
-
-### Keyboard
-
-Focus on the trigger opens the card after a short pause, so tabbing through a list of triggers opens none. While the card is open:
-
-| Key | Action |
-| --- | --- |
-| <DocKbd label="Tab" /> | Moves from the trigger into the card, and from the card's last control on to what follows the trigger |
-| <DocKbd label="Shift" />+<DocKbd label="Tab" /> | Moves from the card's first control back to the trigger |
-| <DocKbd label="Escape" /> | Closes the card and returns focus to the trigger. This also works when the pointer opened it |
-
-The card stays open while focus is on the trigger or inside it. While open, the trigger points to the card with `aria-details`. The trigger gets no `aria-expanded` or `aria-haspopup`, because activating it follows the link instead of toggling the card.
