@@ -24,9 +24,16 @@
    */
   export let pageSelectLabelText;
 
+  /**
+   * Specify the link for each page.
+   * @type {((page: number) => string) | undefined}
+   */
+  export let pageHref = undefined;
+
   import { createEventDispatcher } from "svelte";
   import BuiltinOverflowMenuHorizontal from "../icons/OverflowMenuHorizontal.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { isModifiedClick } from "../utils/modified-click.js";
   import PaginationItem from "./PaginationItem.svelte";
 
   const { OverflowMenuHorizontal = BuiltinOverflowMenuHorizontal } =
@@ -43,6 +50,26 @@
   let interacted = false;
 
   $: populated = interacted || count <= EAGER_OPTIONS;
+
+  /** @param {Event} event */
+  function selectPage(event) {
+    const select = /** @type {HTMLSelectElement} */ (event.target);
+    const index = Number(select.value);
+
+    value = "";
+    dispatch("select", { index });
+
+    if (pageHref) {
+      // A select can't be a link, so it clicks one. Client routers such as
+      // SvelteKit's handle link clicks inside the app; without one, the
+      // browser loads the page.
+      const link = document.createElement("a");
+      link.href = pageHref(index);
+      select.after(link);
+      link.click();
+      link.remove();
+    }
+  }
 </script>
 
 {#if count > 1}
@@ -59,14 +86,7 @@
         on:pointerdown={() => {
           interacted = true;
         }}
-        on:change={(event) => {
-          value = "";
-          dispatch("select", {
-            index: Number(
-              /** @type {HTMLSelectElement} */ (event.target).value,
-            ),
-          });
-        }}
+        on:change={selectPage}
       >
         <option value="" hidden></option>
         {#if populated}
@@ -89,7 +109,9 @@
   <PaginationItem
     page={fromIndex + 1}
     label={pageText(fromIndex + 1)}
-    on:click={() => {
+    href={pageHref?.(fromIndex + 1)}
+    on:click={(event) => {
+      if (pageHref && isModifiedClick(event)) return;
       dispatch("select", { index: fromIndex + 1 });
     }}
   />

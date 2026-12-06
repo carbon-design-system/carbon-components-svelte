@@ -61,6 +61,16 @@
   /** Set to `true` to loop the navigation */
   export let loop = false;
 
+  /**
+   * Specify the link for each page, such as a URL with a `page` query
+   * parameter.
+   * Pages and the previous and next buttons render as links, and choosing
+   * a page in an overflow select follows its link. A click with a modifier
+   * key opens the link elsewhere and leaves `page` as it is.
+   * @type {((page: number) => string) | undefined}
+   */
+  export let pageHref = undefined;
+
   /** Specify the accessible name of the navigation landmark */
   export let labelText = "pagination";
 
@@ -106,6 +116,7 @@
   import BuiltinCaretLeft from "../icons/CaretLeft.svelte";
   import BuiltinCaretRight from "../icons/CaretRight.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { isModifiedClick } from "../utils/modified-click.js";
   import PaginationItem from "./PaginationItem.svelte";
   import PaginationOverflow from "./PaginationOverflow.svelte";
 
@@ -158,6 +169,14 @@
   // all enumerable items to render in between
   // overflow menus
   $: items = computePageWindow(total, startOffset, front, back);
+
+  $: previousPage = page > 1 ? page - 1 : loop ? total : undefined;
+  $: nextPage = page < total ? page + 1 : loop ? 1 : undefined;
+
+  /** @param {MouseEvent} event */
+  function opensElsewhere(event) {
+    return pageHref !== undefined && isModifiedClick(event);
+  }
 </script>
 
 <nav aria-label={labelText} class:bx--pagination-nav={true} {...$$restProps}>
@@ -171,7 +190,9 @@
         iconDescription={backwardText}
         disabled={!loop && page === 1}
         icon={CaretLeft}
-        on:click={() => {
+        href={previousPage === undefined ? undefined : pageHref?.(previousPage)}
+        on:click={(event) => {
+          if (opensElsewhere(event)) return;
           if (page <= 1) {
             if (loop) page = total;
           } else {
@@ -188,7 +209,9 @@
         page={1}
         label={pageText(1)}
         active={page === 1}
-        on:click={() => {
+        href={pageHref?.(1)}
+        on:click={(event) => {
+          if (opensElsewhere(event)) return;
           page = 1;
           statusPage = page;
           dispatch("change", { page });
@@ -199,6 +222,7 @@
       {total}
       {pageText}
       {pageSelectLabelText}
+      {pageHref}
       fromIndex={startOffset}
       count={front}
       on:select={(event) => {
@@ -212,7 +236,9 @@
         page={item + 1}
         label={pageText(item + 1)}
         active={page === item + 1}
-        on:click={() => {
+        href={pageHref?.(item + 1)}
+        on:click={(event) => {
+          if (opensElsewhere(event)) return;
           page = item + 1;
           statusPage = page;
           dispatch("change", { page });
@@ -223,6 +249,7 @@
       {total}
       {pageText}
       {pageSelectLabelText}
+      {pageHref}
       fromIndex={total - back - 1}
       count={back}
       on:select={(event) => {
@@ -236,7 +263,9 @@
         page={total}
         label={pageText(total)}
         active={page === total}
-        on:click={() => {
+        href={pageHref?.(total)}
+        on:click={(event) => {
+          if (opensElsewhere(event)) return;
           page = total;
           statusPage = page;
           dispatch("change", { page });
@@ -252,7 +281,9 @@
         iconDescription={forwardText}
         disabled={!loop && page === total}
         icon={CaretRight}
-        on:click={() => {
+        href={nextPage === undefined ? undefined : pageHref?.(nextPage)}
+        on:click={(event) => {
+          if (opensElsewhere(event)) return;
           if (page >= total) {
             if (loop) page = 1;
           } else {

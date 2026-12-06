@@ -344,4 +344,75 @@ describe("PaginationNav", () => {
       expect(onChange).toHaveBeenCalledWith({ page: 1500 });
     },
   );
+
+  describe("pageHref", () => {
+    const pageHref = (page: number) => `#page-${page}`;
+
+    beforeEach(() => {
+      window.location.hash = "";
+    });
+
+    it("renders pages and the next button as links", () => {
+      render(PaginationNav, { props: { total: 5, pageHref } });
+
+      const current = screen.getByRole("link", { name: "Page 1" });
+      expect(current).toHaveAttribute("href", "#page-1");
+      expect(current).toHaveAttribute("aria-current", "page");
+      expect(screen.getByRole("link", { name: "Page 5" })).toHaveAttribute(
+        "href",
+        "#page-5",
+      );
+      expect(screen.getByRole("link", { name: "Next page" })).toHaveAttribute(
+        "href",
+        "#page-2",
+      );
+      expect(
+        screen.getByRole("button", { name: "Previous page" }),
+      ).toBeDisabled();
+    });
+
+    it("links the previous button to the last page when looping", () => {
+      render(PaginationNav, { props: { total: 5, loop: true, pageHref } });
+
+      expect(
+        screen.getByRole("link", { name: "Previous page" }),
+      ).toHaveAttribute("href", "#page-5");
+    });
+
+    it("keeps the page on a click with a modifier key", async () => {
+      const onChange = vi.fn();
+      render(PaginationNav, { props: { total: 5, pageHref, onChange } });
+
+      await fireEvent.click(screen.getByRole("link", { name: "Page 4" }), {
+        ctrlKey: true,
+      });
+      await fireEvent.click(screen.getByRole("link", { name: "Next page" }), {
+        metaKey: true,
+      });
+      expect(onChange).not.toHaveBeenCalled();
+      expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+
+      await user.click(screen.getByRole("link", { name: "Page 3" }));
+      expect(onChange).toHaveBeenCalledWith({ page: 3 });
+      expect(screen.getByRole("link", { name: "Page 3" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    it("follows the link of a page chosen in an overflow select", async () => {
+      const onChange = vi.fn();
+      render(PaginationNav, {
+        props: { total: 20, shown: 5, pageHref, onChange },
+      });
+
+      await user.selectOptions(screen.getByRole("combobox"), "10");
+
+      expect(onChange).toHaveBeenCalledWith({ page: 10 });
+      expect(window.location.hash).toBe("#page-10");
+    });
+  });
 });
