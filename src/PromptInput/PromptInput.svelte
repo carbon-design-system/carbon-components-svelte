@@ -329,6 +329,10 @@
       event.preventDefault();
       send();
     } else if (event.key === "Escape" && busy) {
+      // Stopping the response is all this Escape does: keep a surrounding
+      // Modal from closing on it, and a native modal `<dialog>`, which
+      // closes as Escape's default action.
+      event.stopPropagation();
       event.preventDefault();
       stop();
     } else if (

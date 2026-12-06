@@ -4,8 +4,10 @@ import {
   makeFile,
   simulateFileSelection,
 } from "../FileUploader/helpers";
+import { pressEscape } from "../utils/tooltip-escape";
 import { user } from "../utils/user";
 import PromptInput from "./PromptInput.test.svelte";
+import PromptInputInModal from "./PromptInputInModal.test.svelte";
 
 const field = () => screen.getByRole("textbox", { name: "Message" });
 const log = () => screen.getByTestId("log").textContent;
@@ -185,6 +187,33 @@ describe("PromptInput while a response arrives", () => {
       .filter((button) => button.classList.contains("bx--btn"));
     expect(buttons).toHaveLength(2);
     for (const button of buttons) expect(button).toBeDisabled();
+  });
+});
+
+describe("PromptInput inside a Modal", () => {
+  const isModalOpen = () =>
+    document.querySelector(".bx--modal")?.classList.contains("is-visible");
+
+  it("stops on Escape without closing the modal", async () => {
+    render(PromptInputInModal);
+    field().focus();
+
+    const defaultAllowed = await pressEscape();
+
+    expect(log()).toBe("stop");
+    expect(isModalOpen()).toBe(true);
+    // Nor a native modal `<dialog>`, which closes as Escape's default action.
+    expect(defaultAllowed).toBe(false);
+  });
+
+  it("lets Escape close the modal when there is nothing to stop", async () => {
+    render(PromptInputInModal, { status: "ready" });
+    field().focus();
+
+    await pressEscape();
+
+    expect(log()).toBe("modal-close");
+    expect(isModalOpen()).toBe(false);
   });
 });
 
