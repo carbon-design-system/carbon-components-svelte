@@ -45,35 +45,15 @@ keywords: ["history", "activity", "audit", "changelog", "tracking"]
 
 ## Basic
 
-Pass `items`, each with an `id` and a `titleText`. Set `time` to show when an event happened. A time under a week old also says how long ago it was, and the older ones show the time alone. Name the list with `aria-label`.
+Pass `items`, each with an `id` and a `titleText`. Set `time` to show when an event happened. A time under a week old also says how long ago it was, and the older ones show the time alone. Name the list with `aria-label`, such as "Order 1042": the timeline is an ordered list, and the name is what a screen reader reads for it. Each time is in a `time` element.
 
 <Timeline aria-label="Account history" items={events} {now} timeZone="UTC" />
-
-## Patterns
-
-### Order tracking
-
-Events run oldest first. The step in progress has `status="pending"`, and a step with no `time` yet stays at the end.
-
-<FileSource src="/framed/Timeline/OrderTracking" />
-
-### Deploy history
-
-Events run newest first under a heading for each day. A failure has the `"error"` status, and the `content` slot adds a button to the events that need one.
-
-<FileSource src="/framed/Timeline/DeployHistory" />
-
-### Changelog
-
-A long history shows its latest events and collapses the rest behind a button. Bind `expanded` to read or set it.
-
-<FileSource src="/framed/Timeline/Changelog" />
 
 ## Markers
 
 ### Statuses
 
-Set `status` on an event to pick its marker. Each status has its own shape, so the markers read without color, and its name is read to screen readers before the title. An event with no status gets a plain dot.
+Set `status` on an event to pick its marker. Each status has its own shape, so the markers read without color, and its name is read to screen readers before the title. Set `status` only where it means something: a marker on every event hides the ones that matter. An event with no status gets a plain dot.
 
 | Status | Marker | Name read aloud |
 | --- | --- | --- |
@@ -116,17 +96,13 @@ Each time is written as an absolute time with how long ago it was, which updates
 
 Set `relativeWithin` to the age in milliseconds after which an event shows its time alone. It defaults to a week. Set it to `0` to never show how long ago, or to `Infinity` to always show it.
 
-```svelte
-<Timeline items={events} relativeWithin={0} />
-```
+<Timeline aria-label="Account history, absolute times" items={events} relativeWithin={0} {now} timeZone="UTC" />
 
 ### Time format
 
 Set `timeFormat` to `Intl.DateTimeFormat` options. Under day headings the time is the time of day alone, and otherwise the date and time. Set `locale` and `timeZone` to write times for a reader other than the browser's.
 
-```svelte
-<Timeline items={events} locale="de" timeZone="Europe/Berlin" timeFormat={{ dateStyle: "full" }} />
-```
+<Timeline aria-label="Account history in German" items={events} locale="de" timeZone="Europe/Berlin" timeFormat={{ dateStyle: "full", timeStyle: "short" }} relativeWithin={0} {now} />
 
 ## Group by day
 
@@ -144,6 +120,12 @@ The headings stay at the top of the scrolling ancestor until their day has passe
 </div>
 ```
 
+## Sizes
+
+Set `size` to control the space between events. The default is `"md"`. Set it to `"sm"` for a timeline in a tight space, such as a side panel.
+
+<Timeline aria-label="Account history, small" items={events} size="sm" {now} timeZone="UTC" />
+
 ## Layout
 
 ### Alternate
@@ -152,15 +134,9 @@ Set `layout` to `"alternate"` to put the events on both sides of a rail down the
 
 <Timeline aria-label="Order, alternating" items={order} layout="alternate" {now} timeZone="UTC" />
 
-### Density
-
-Set `size` to `"sm"` to tighten the space between events, such as in a side panel.
-
-<Timeline aria-label="Account history, small" items={events} size="sm" {now} timeZone="UTC" />
-
 ## Long histories
 
-Set `limit` to the most events to show. The earlier ones collapse behind a button at the early end of the list, and a collapsed event is not rendered, so a history of hundreds mounts only what it shows. Set `showMoreText` and `showLessText` to write the button, with the number of collapsed events.
+Set `limit` to the most events to show. The earlier ones collapse behind a button at the early end of the list, and a collapsed event is not rendered, so a history of hundreds mounts only what it shows. Set `showMoreText` and `showLessText` to write the button, with the number of collapsed events. Set `limit` for any history over a few dozen events: the collapsed events cost nothing to render. The [Changelog](#changelog) pattern shows it.
 
 ```svelte
 <Timeline items={events} limit={20} bind:expanded />
@@ -188,9 +164,37 @@ The `content` slot receives each `item` and its `index` in `items`, and renders 
 
 ## Live updates
 
-A static history is silent. Set `live` for a timeline that gets events while the page is open: a new event is announced politely, as "New event: Smoke test failed", or "3 new events" for several. Set `liveDescription` to write it. It is spoken through the shared announcer, so it also reaches a timeline in an open modal. The first render is never announced.
+A static history is silent: the timeline is not a live region. Set `live` for a timeline that gets events while the page is open: a new event is announced politely, as "New event: Smoke test failed", or "3 new events" for several. Set `liveDescription` to write it. It is spoken through the shared announcer, so it also reaches a timeline in an open modal. The first render is never announced. Use `live` only for events that arrive while the page is open; a static history announced event by event is noise.
 
 <FileSource src="/framed/Timeline/LiveTimeline" />
+
+## Patterns
+
+### Order tracking
+
+Events run oldest first. The step in progress has `status="pending"`, which also gives it `aria-current="step"`, and a step with no `time` yet stays at the end.
+
+<FileSource src="/framed/Timeline/OrderTracking" />
+
+### Deploy history
+
+Events run newest first under a heading for each day. A failure has the `"error"` status, and the `content` slot adds a button to the events that need one.
+
+<FileSource src="/framed/Timeline/DeployHistory" />
+
+### Changelog
+
+A long history shows its latest events and collapses the rest behind a button. Bind `expanded` to read or set it.
+
+<FileSource src="/framed/Timeline/Changelog" />
+
+## Right-to-left
+
+In a right-to-left page the rail and the markers sit at the right, and the text runs right to left beside them. Under `layout="alternate"` the sides swap with the page. Each time keeps the direction of its `locale`, so a left-to-right date reads correctly in a right-to-left page.
+
+## Forced colors
+
+Under forced colors, such as a Windows contrast theme, the rail and the markers are drawn in the system text color, and a status marker is an [IconIndicator](/components/IconIndicator), which draws its own. The shapes tell the statuses apart.
 
 ## Server rendering
 
@@ -198,25 +202,12 @@ The server's text never depends on the server's clock, locale or time zone. With
 
 Set `locale` and `timeZone` to print the same times throughout, for a reader other than the browser's. Set `now` to a fixed instant for a page that is rendered once, such as a static report: it gives the server "Today" and the relative times too, and stops them from updating.
 
-## Accessibility
-
-The timeline is an ordered list of events, and under `groupBy="day"` an ordered list of days, each with a heading and its own list. Each event's time is in a `time` element. A status is said in text before the title and never only by color or shape. The step in progress has `aria-current="step"`. The timeline is not a live region unless `live` is set.
-
-Under forced colors the rail and the markers are drawn in the system text color, and a status marker is an IconIndicator, which draws its own. The shapes tell the statuses apart.
+## Usage
 
 | Do | Why |
 | --- | --- |
-| Name the timeline with `aria-label`, such as "Order 1042". | The list is the only landmark a screen reader reads for it. |
+| Use a timeline for a read-only history of events with a time and a status: an order, a deploy, an audit trail, a changelog. | The rail, the markers and the times show order and outcome at a glance. |
+| Use [ProgressIndicator](/components/ProgressIndicator) when the user moves through steps, and each step is a place to go to. | A timeline's events are records, not navigation. |
+| Use [StructuredList](/components/StructuredList) for rows of the same fields to compare, with no order in time. | A list lines up the fields; a timeline lines up the times. |
+| Use [DescriptionList](/components/DescriptionList) for a set of labeled values for one thing. | It pairs each label with its value. |
 | Give every event a short `titleText` and keep the detail in `descriptionText`. | The title is what a reader scans down the rail. |
-| Set `status` only where it means something. | A marker on every event hides the ones that matter. |
-| Use `live` only for events that arrive while the page is open. | A static history announced event by event is noise. |
-| Set `limit` for a history over a few dozen events. | The collapsed events cost nothing to render. |
-
-## Choosing a component
-
-| Use | When |
-| --- | --- |
-| Timeline | A read-only, structured history of events with a time and a status: an order, a deploy, an audit trail, a changelog. |
-| ProgressIndicator | The user moves through steps, and each step is a place to go to. |
-| StructuredList | Rows of the same fields to compare, with no order in time. |
-| DescriptionList | A set of labeled values for one thing. |
