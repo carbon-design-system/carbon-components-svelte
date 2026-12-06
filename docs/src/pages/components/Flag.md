@@ -1,11 +1,12 @@
 ---
-description: Flag draws the flag of a country or region as a small flat icon that follows Carbon's icon design, with the region's code in a box where there is no flag yet.
 components: ["Flag"]
+description: Flags mark a country or region with a small flat icon drawn to Carbon's icon design, and show the region's code in a box where no flag is drawn yet.
+keywords: ["country flag", "region"]
 ---
 
 <script>
   import { Flag, Stack, Text } from "carbon-components-svelte";
-  import { CA, DE, FR, JP, KR, NO, US } from "carbon-components-svelte/flags";
+  import { BR, CA, DE, FR, IN, JP, KR, NO, US } from "carbon-components-svelte/flags";
 </script>
 
 ## Basic
@@ -31,7 +32,7 @@ Import the flags you draw from `carbon-components-svelte/flags`, and pass one to
 
 ## Sizes
 
-Set `size` to `16`, `20`, `24` or `32`, the sizes of Carbon's icons. The default is `20`. Every flag is drawn on one 32 by 24 grid, so a flag at 32 is exactly twice the size of one at 16, and every height is a whole number of pixels.
+Set `size` to control flag width: `16`, `20`, `24` or `32`, the sizes of Carbon's icons. The default is `20`. Every flag is drawn on one 32 by 24 grid, so a flag at 32 is exactly twice the size of one at 16, and every height is a whole number of pixels.
 
 Every flag is drawn at 4:3, so its proportions are not true: a 2:3 or 3:5 flag is drawn a little wide, and the square flag of Switzerland too. That is what lets a row of flags line up, and what makes every height a whole number of pixels. Do not use `Flag` where the real proportions matter, such as in a flag chart.
 
@@ -44,11 +45,9 @@ Every flag is drawn at 4:3, so its proportions are not true: a 2:3 or 3:5 flag i
 
 ## Accessible name
 
-A flag is decoration: it sits beside the name of its region, and a screen reader that read "flag" before every country would say it twice. It is hidden from assistive technology by default. Set `title` to name it when it stands alone.
+A flag is decoration: it sits beside the name of its region, and a screen reader that read "flag" before every country would say it twice. It is hidden from assistive technology by default. Set `title` to name it when it stands alone. An `aria-label` or `aria-labelledby` names it the same way.
 
-<Stack orientation="horizontal" gap={5} align="center">
-  <Flag flag={CA} size={32} title="Canada" />
-</Stack>
+<Flag flag={CA} size={32} title="Canada" />
 
 ## Region code
 
@@ -65,7 +64,9 @@ At 24 and 32 the code is set in 12px text or larger, the smallest Carbon sets. I
 
 ## Importing flags
 
-`carbon-components-svelte/flags` exports every flag by its ISO 3166-1 code, as plain objects. Importing `JP` adds about 130 bytes to a bundle. Importing the lot with `carbon-components-svelte/flags/all`, for a `getFlag(code)` lookup, adds about 36 kB (8 kB gzipped) for the 104 flags drawn so far, so load it with `import()` when a screen needs it.
+`carbon-components-svelte/flags` exports every flag by its ISO 3166-1 code, as plain objects. Importing `JP` adds about 130 bytes to a bundle. Importing the lot with `carbon-components-svelte/flags/all`, for a `getFlag(code)` lookup, adds about 36 kB (8 kB gzipped) for the 104 flags drawn so far, so load it with `import()` when a screen needs it. `getFlag` matches the code in any case and returns `undefined` for a region with no flag drawn.
+
+Pass `code` beside a flag that loads later. Until it arrives, the code box holds its place at the same size, so nothing moves when the flag replaces it.
 
 <FileSource src="/framed/Flag/FlagTreeShaking" />
 
@@ -82,6 +83,41 @@ Sizes are the minified increase for 104 flags over a bundle with the `Flag` comp
 Each flag at the four sizes, on White and on Gray 100. Hover a flag for its code.
 
 <FileSource src="/framed/Flag/FlagGrid" />
+
+## Patterns
+
+### Country list
+
+Put each flag before the name of its region. The flag is hidden from screen readers, so each row reads as its name alone. A region with no flag drawn yet, such as Kosovo, shows its code box at the same size, so the names stay aligned.
+
+<Stack gap={3}>
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Flag flag={BR} />
+    <Text>Brazil: São Paulo data center</Text>
+  </Stack>
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Flag flag={DE} />
+    <Text>Germany: Frankfurt data center</Text>
+  </Stack>
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Flag flag={IN} />
+    <Text>India: Chennai data center</Text>
+  </Stack>
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Flag code="XK" />
+    <Text>Kosovo: Pristina edge location</Text>
+  </Stack>
+</Stack>
+
+To let a user pick a country, use [CountryPicker](/components/CountryPicker), which draws these flags in its menu.
+
+## Right-to-left
+
+Flags do not mirror: a flag is not directional, and a mirrored flag is a different flag. In a right-to-left page a flag sits at the start edge of a row, on the right, and is drawn the same.
+
+## Forced colors
+
+Under forced colors, such as a Windows contrast theme, the fills stay as they are, the way an image does, and the keyline becomes `CanvasText`. The code box is text, so it takes the system's `Canvas` and `CanvasText`. A monochrome fallback would remove the one thing that tells a flag from another: of the 5,356 pairs of the 104 flags at 16px, 42 are within 12% of each other in color, and 161 are in luminance alone. France and Peru, and Austria and the Netherlands, become the same flag.
 
 ## Design
 
@@ -121,13 +157,7 @@ Flags need their real colors, so they cannot read the theme's tokens: a flag tha
 
 The palette trades accuracy for consistency. Against 32 published flag colors, the mean distance is 13.5 in CIE Lab, which is a visible but not a different color, and the worst is the near black green of Pakistan at 32. Carbon's blue 70 and 60 were 40 away from the blues of France and Greece, so the blue is Cyan 70, with Blue 80 for the more saturated blues.
 
-### Gray 100 and forced colors
-
-On Gray 100 the flags keep their colors and only the keyline changes. Under forced colors the fills stay as they are, the way an image does, and the keyline becomes `CanvasText`. A monochrome fallback would remove the one thing that tells a flag from another: of the 5,356 pairs of the 104 flags at 16px, 42 are within 12% of each other in color, and 161 are in luminance alone. France and Peru, and Austria and the Netherlands, become the same flag.
-
-### Right-to-left
-
-Flags do not mirror. In a right-to-left page a flag sits at the start edge of a row, on the right, and is drawn the same.
+On Gray 100 the flags keep their colors and only the keyline changes. See [Forced colors](#forced-colors) for contrast themes.
 
 ### Regions and disputes
 
@@ -151,3 +181,12 @@ NO: [
   ["cross", "navy", 3, 0.364],
 ],
 ```
+
+## Usage
+
+| Do | Why |
+| :--- | :--- |
+| Use a `Flag` beside the name of its country or region. | Many flags look alike at 16px, and the name is what a screen reader reads. |
+| Use [CountryPicker](/components/CountryPicker) to let the user choose a region. | It draws these flags, loads them only when its menu opens, and searches by name and code. |
+| Use a language name, not a flag, for a language, as [LanguagePicker](/components/LanguagePicker) does. | A language is spoken in many regions, and a region in many languages. |
+| Use an image of the real flag where its true proportions or detail matter. | Every `Flag` is drawn at 4:3 and simplifies emblems. |
