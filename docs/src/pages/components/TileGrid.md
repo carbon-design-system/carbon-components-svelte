@@ -75,11 +75,19 @@ Items can have any shape. Set `itemToId` to return each item's unique id and `it
   <svelte:component this={item.icon} size={24} />
 </TileGrid>
 
-## Click event
+## Events
 
-The `click:tile` event fires when a tile is clicked, or when <DocKbd label="Enter" /> or <DocKbd label="Space" /> is pressed on it, with the item's `id` and `item` as the detail.
+Listen to `click:tile` to act on a tile. It fires when a tile is clicked, or when <DocKbd label="Enter" /> or <DocKbd label="Space" /> is pressed on it, with the item's `id` and `item` as the detail.
 
 <FileSource src="/framed/TileGrid/TileGridClick" />
+
+## Sizes
+
+Set `size` to control tile density. The default is `"md"`. Set it to `"sm"` for dense galleries, such as icons: tiles have less padding, and labels use smaller, secondary text.
+
+<TileGrid items={icons} labelText="Icons" size="sm" align="center" minTileWidth="7rem" let:item>
+  <svelte:component this={item.component} size={32} />
+</TileGrid>
 
 ## Layout
 
@@ -112,14 +120,6 @@ Labels wrap to `labelLines` lines, then end in an ellipsis, and the full text sh
 Set `align` to `"center"` to center the media and the label, as in an icon gallery. The default, `"start"`, puts both at the start.
 
 <TileGrid items={icons} labelText="Icons" align="center" let:item>
-  <svelte:component this={item.component} size={32} />
-</TileGrid>
-
-### Small
-
-Set `size` to `"sm"` for dense galleries. Tiles have less padding, and labels use smaller, secondary text.
-
-<TileGrid items={icons} labelText="Icons" size="sm" align="center" minTileWidth="7rem" let:item>
   <svelte:component this={item.component} size={32} />
 </TileGrid>
 
@@ -159,3 +159,29 @@ Fill the `empty` slot to show something in place of the grid when `items` is emp
     subtitleText="Save a project as a template to start new projects from it."
   />
 </TileGrid>
+
+## Patterns
+
+### Filterable gallery
+
+Filter `items` with a [Search](/components/Search), and the grid keeps its one tab stop on the same template while the others come and go. When the template that held it is filtered out, the tab stop moves to the one now in its place. The `empty` slot covers a filter that matches nothing.
+
+<FileSource src="/framed/TileGrid/TileGridFilter" />
+
+## Right-to-left
+
+In a right-to-left page the first tile is on the right, and <DocKbd label="ArrowLeft" /> and <DocKbd label="ArrowRight" /> move the way they point, so <DocKbd label="ArrowLeft" /> goes to the next tile. Labels and media align to the start edge, which is the right.
+
+## Server rendering
+
+The grid is laid out by CSS, so the server's markup already has its columns, ratios and reserved label lines, and nothing moves when the page hydrates. The first tile is the tab stop until one takes focus.
+
+## Usage
+
+| Do | Why |
+| --- | --- |
+| Use a tile grid for a gallery of items of one kind that the user picks from, such as icons, templates or images. | Every tile has the same shape, and the keyboard crosses the gallery as one control. |
+| Use [Masonry](/components/Masonry) for cards of uneven height that are read, not picked. | Masonry packs content without cropping it, and each card keeps its own controls. |
+| Use [SelectableTile](/components/SelectableTile) or [RadioTile](/components/RadioTile) when the choice is kept as a form value. | A tile grid fires `click:tile` and keeps no selection. |
+| Use [ContainedList](/components/ContainedList) or a [DataTable](/components/DataTable) when the label is the content. | A list scans faster than a grid of names, and a table compares fields. |
+| Name every grid with `labelText` or `aria-label`. | The name, with the number of tiles, is what a screen reader says on entering the grid. |
