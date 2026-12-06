@@ -3,6 +3,7 @@
   import AccordionItem from "carbon-components-svelte/Accordion/AccordionItem.svelte";
   import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
   import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelte";
+  import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
   import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
   import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
@@ -171,6 +172,13 @@
     max={100}
     slider
     value={[10, 50]}
+  />
+{:else if family === "CidrInput"}
+  <CidrInput
+    id="fixed"
+    labelText="Subnet"
+    value="10.0.0.9/24"
+    avoid={[{ id: "prod", value: "10.0.0.0/16", label: "Production" }]}
   />
 {:else if family === "TagSet"}
   <TagSet id="fixed">
