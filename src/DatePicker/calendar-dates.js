@@ -398,6 +398,42 @@ const REVERSE = {
  * }} ParseContext
  */
 
+/** @type {WeakMap<CalendarLocale, Map<string, Array<{ token: string; pattern: RegExp }>>>} */
+const parseStepsCache = new WeakMap();
+
+/**
+ * One step per token of `format`: the token, and a pattern for the format
+ * up to and including it. Compiled once per format and locale, since every
+ * typed date and date rule is parsed with the same few.
+ *
+ * @param {string} format
+ * @param {CalendarLocale} l10n
+ */
+function parseSteps(format, l10n) {
+  let byFormat = parseStepsCache.get(l10n);
+  if (!byFormat) {
+    byFormat = new Map();
+    parseStepsCache.set(l10n, byFormat);
+  }
+  let steps = byFormat.get(format);
+  if (steps) return steps;
+  steps = [];
+  let pattern = "";
+  for (let i = 0; i < format.length; i++) {
+    const token = format[i];
+    const isBackslash = token === "\\";
+    const escaped = format[i - 1] === "\\" || isBackslash;
+    if (TOKEN_PATTERNS[token] && !escaped) {
+      pattern += TOKEN_PATTERNS[token](l10n);
+      steps.push({ token, pattern: new RegExp(pattern) });
+    } else if (!isBackslash) {
+      pattern += ".";
+    }
+  }
+  byFormat.set(format, steps);
+  return steps;
+}
+
 /**
  * Parses a date, string, or timestamp. A string is matched against
  * `format` token by token, so it is as lenient as flatpickr's parser: an
@@ -434,27 +470,18 @@ export function parseDate(value, context, givenFormat, timeless = false) {
     } else {
       /** @type {Array<{ token: string; value: string }>} */
       const ops = [];
-      let pattern = "";
       let matched = false;
       let matchIndex = 0;
-      for (let i = 0; i < format.length; i++) {
-        const token = format[i];
-        const isBackslash = token === "\\";
-        const escaped = format[i - 1] === "\\" || isBackslash;
-        if (TOKEN_PATTERNS[token] && !escaped) {
-          pattern += TOKEN_PATTERNS[token](l10n);
-          const match = new RegExp(pattern).exec(value);
-          if (match) {
-            matched = true;
-            // The year goes first so a later month/day setter is not undone
-            // by a leap-year rollover.
-            ops[token === "Y" ? "unshift" : "push"]({
-              token,
-              value: match[++matchIndex],
-            });
-          }
-        } else if (!isBackslash) {
-          pattern += ".";
+      for (const { token, pattern } of parseSteps(format, l10n)) {
+        const match = pattern.exec(value);
+        if (match) {
+          matched = true;
+          // The year goes first so a later month/day setter is not undone
+          // by a leap-year rollover.
+          ops[token === "Y" ? "unshift" : "push"]({
+            token,
+            value: match[++matchIndex],
+          });
         }
       }
       // AM/PM shifts the hour, so it applies after `h` or `G` wherever it
