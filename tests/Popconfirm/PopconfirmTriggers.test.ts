@@ -63,6 +63,34 @@ describe("Popconfirm triggers", () => {
     expect(screen.getByText("alpha")).toBeInTheDocument();
   });
 
+  it("opens from a filterable Tag's close button, by click and by keyboard", async () => {
+    render(PopconfirmTriggers);
+    const close = screen
+      .getByText("qa")
+      .closest(".bx--tag")
+      ?.querySelector("button") as HTMLButtonElement;
+    expect(close).toHaveAttribute("aria-haspopup", "dialog");
+
+    await user.click(close);
+    expect(close).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("alertdialog", { name: "Remove qa?" }),
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(close).toHaveFocus());
+    expect(close).toHaveAttribute("aria-expanded", "false");
+
+    await user.keyboard("{Enter}");
+    const dialog = screen.getByRole("alertdialog", { name: "Remove qa?" });
+    await user.click(
+      screen
+        .getAllByRole("button", { name: "Remove" })
+        .find((button) => dialog.contains(button)) as HTMLElement,
+    );
+    await waitFor(() => expect(screen.queryByText("qa")).toBeNull());
+  });
+
   it("opens through bind:open from a button outside, and closes on Escape", async () => {
     render(PopconfirmTriggers);
     await user.click(screen.getByRole("button", { name: "Open from outside" }));

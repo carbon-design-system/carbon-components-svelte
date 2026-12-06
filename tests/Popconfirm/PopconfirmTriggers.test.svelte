@@ -5,6 +5,7 @@
 
   let open = false;
   let tags = ["alpha", "beta"];
+  let filters = ["qa"];
 </script>
 
 {#each tags as tag (tag)}
@@ -14,6 +15,16 @@
     on:confirm={() => (tags = tags.filter((t) => t !== tag))}
   >
     <Tag type="blue">{tag}</Tag>
+  </Popconfirm>
+{/each}
+
+{#each filters as filter (filter)}
+  <Popconfirm
+    title="Remove {filter}?"
+    confirmText="Remove"
+    on:confirm={() => (filters = filters.filter((f) => f !== filter))}
+  >
+    <Tag type="blue" filter title="Remove {filter}">{filter}</Tag>
   </Popconfirm>
 {/each}
 

@@ -217,12 +217,23 @@
    * @param {{ open: boolean, controls: string }} params
    */
   function triggerAria(node, params) {
+    /** @type {null | HTMLElement} */
+    let listened = null;
+
     /** @param {{ open: boolean, controls: string }} next */
     function apply(next) {
       const found = /** @type {null | HTMLElement} */ (
         node.querySelector("button, a[href], [role='button'], [tabindex]")
       );
       triggerRef = found;
+      // Listen on the trigger itself, after its own handlers: a trigger
+      // that stops its click, such as a filterable Tag's close button,
+      // still opens the popconfirm it advertises.
+      if (found !== listened) {
+        listened?.removeEventListener("click", handleTriggerClick);
+        found?.addEventListener("click", handleTriggerClick);
+        listened = found;
+      }
       if (!found) return;
       found.setAttribute("aria-haspopup", "dialog");
       found.setAttribute("aria-expanded", String(next.open));
@@ -230,7 +241,10 @@
       else found.removeAttribute("aria-controls");
     }
     apply(params);
-    return { update: apply };
+    return {
+      update: apply,
+      destroy: () => listened?.removeEventListener("click", handleTriggerClick),
+    };
   }
 
   /** @param {"cancel-button" | "escape-key" | "outside-click" | "trigger"} trigger */
@@ -255,6 +269,14 @@
     )
       return;
     toggle();
+  }
+
+  // A click in the slot outside the trigger, such as on a plain element
+  // with no button or link.
+  /** @param {MouseEvent} event */
+  function handleSlotClick(event) {
+    if (triggerRef?.contains(/** @type {Node} */ (event.target))) return;
+    handleTriggerClick(event);
   }
 
   // Escape is taken on `window` in the capture phase, ahead of the widgets
@@ -406,7 +428,7 @@ wrapper; the content's own handler covers a portal. -->
   <span
     class:bx--popconfirm__trigger={true}
     use:triggerAria={{ open, controls: dialogId }}
-    on:click={handleTriggerClick}
+    on:click={handleSlotClick}
   >
     <slot {open} {toggle} />
   </span>
