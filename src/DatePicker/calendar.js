@@ -571,10 +571,6 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (rule instanceof Date && rule.getTime() === target.getTime()) {
         return allow;
       }
-      if (typeof rule === "string") {
-        const parsed = self.parseDate(rule, undefined, true);
-        return parsed && parsed.getTime() === target.getTime() ? allow : !allow;
-      }
       if (
         rule &&
         typeof rule === "object" &&
@@ -2073,8 +2069,6 @@ export function createCalendarEngine(element, userConfig = {}) {
       window.pageYOffset +
       bounds.top +
       (showOnTop ? -height - 2 : anchor.offsetHeight + 2);
-    toggleClass(container, "arrowTop", !showOnTop);
-    toggleClass(container, "arrowBottom", showOnTop);
     if (config.inline) return;
     const center = horizontal === "center";
     // `left` and `right` are physical. `start`, `end` and no alignment
@@ -2086,9 +2080,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     let left = window.pageXOffset + bounds.left;
     if (center) left -= (width - bounds.width) / 2;
     else if (right) left -= width - bounds.width;
-    toggleClass(container, "arrowLeft", !center && !right);
-    toggleClass(container, "arrowCenter", center);
-    toggleClass(container, "arrowRight", right);
     const bodyWidth = document.body.offsetWidth;
     const rightEdge = bodyWidth - (window.pageXOffset + bounds.right);
     const rightMost = left + width > bodyWidth;
@@ -2097,7 +2088,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!rightMost && left < window.pageXOffset) {
       left = window.pageXOffset + Math.max(0, bounds.left);
     }
-    toggleClass(container, "rightMost", rightMost);
     if (config.static) return;
     container.style.top = `${top}px`;
     if (rightMost) {
@@ -2608,19 +2598,15 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
   }
 
-  /** @param {Event} event */
   /**
-   * A typed year, or flatpickr's `increment` event, which carries a `delta`
-   * (its scroll plugin sends one on wheel).
+   * A typed year, once it has four digits.
    *
-   * @param {KeyboardEvent & { delta?: number }} event
+   * @param {Event} event
    */
   function onYearInput(event) {
     const target = eventTarget(event);
-    const year = Number.parseInt(target.value, 10) + (event.delta || 0);
-    if (!Number.isNaN(year) && (event.delta || target.value.length >= 4)) {
-      changeYear(year);
-    }
+    const year = Number.parseInt(target.value, 10);
+    if (!Number.isNaN(year) && target.value.length >= 4) changeYear(year);
   }
 
   function bindEvents() {
@@ -2691,7 +2677,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     };
     on(monthNavRef, "click", onNavClick);
     on(monthNavRef, "keyup", onYearInput);
-    on(monthNavRef, "increment", onYearInput);
     on(monthNavRef, "input", onYearInput);
     on(daysRef, "click", isGridMode ? selectGridCell : selectDate);
     /** @param {(event: any) => void} handler */

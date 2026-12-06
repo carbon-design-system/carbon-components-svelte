@@ -51,13 +51,6 @@ export function positionCalendarFixed(instance, customPositionElement) {
       inputBounds.left + calendarWidth > viewportWidth
     : inputBounds.left + calendarWidth > viewportWidth;
 
-  calendarContainer.classList.toggle("arrowTop", !showOnTop);
-  calendarContainer.classList.toggle("arrowBottom", showOnTop);
-  calendarContainer.classList.toggle("arrowLeft", !rightMost);
-  calendarContainer.classList.toggle("arrowRight", rightMost);
-  calendarContainer.classList.toggle("arrowCenter", false);
-  calendarContainer.classList.toggle("rightMost", rightMost);
-
   calendarContainer.style.position = "fixed";
   calendarContainer.style.top = `${top}px`;
   if (rightMost) {

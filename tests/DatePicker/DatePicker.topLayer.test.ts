@@ -129,7 +129,6 @@ describe("positionCalendarFixed", () => {
 
     positionCalendarFixed(instance, positionElement);
 
-    expect(calendarContainer.classList.contains("rightMost")).toBe(true);
     expect(calendarContainer.style.left).toBe("auto");
     // viewportWidth (1414) - inputBounds.right (1348) = 66, not
     // innerWidth (1429) - 1348 = 81, which would overhang the dialog.
@@ -165,7 +164,6 @@ describe("positionCalendarFixed", () => {
 
     positionCalendarFixed(instance, positionElement);
 
-    expect(calendarContainer.classList.contains("rightMost")).toBe(false);
     expect(calendarContainer.style.left).toBe("100px");
     expect(calendarContainer.style.right).toBe("auto");
   });
@@ -200,7 +198,6 @@ describe("positionCalendarFixed", () => {
 
     positionCalendarFixed(instance, positionElement);
 
-    expect(calendarContainer.classList.contains("arrowBottom")).toBe(true);
     // input top (450) - calendar height (300) - 2px gap
     expect(calendarContainer.style.top).toBe("148px");
   });
