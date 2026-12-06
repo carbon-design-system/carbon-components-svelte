@@ -1805,7 +1805,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     setSelectedDate(date, format);
     halfRangePicked = false;
     latestSelectedDate = self.selectedDates[self.selectedDates.length - 1];
-    redraw();
+    // Redraws the grid, at the selection's month.
     jumpToDate(undefined, notify);
     if (self.selectedDates.length === 0) clear(false);
     updateValue();
