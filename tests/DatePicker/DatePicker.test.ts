@@ -2154,6 +2154,29 @@ describe("DatePicker", () => {
       ).toHaveLength(2);
     });
 
+    it("keeps an earlier change's dates as they were", async () => {
+      const changeHandler = vi.fn();
+      render(DatePicker, {
+        datePickerType: "multiple",
+        onchange: changeHandler,
+      });
+
+      const calendar = await openCalendar();
+      await user.click(getDays(calendar)[0]);
+      const [first] = changeHandler.mock.calls[0][0].detail.selectedDates;
+      const firstTime = first.getTime();
+      // Writing to a kept date doesn't move the calendar's selection.
+      first.setFullYear(2000);
+      await user.click(getDays(calendar)[1]);
+
+      expect(changeHandler.mock.calls[0][0].detail.selectedDates).toHaveLength(
+        1,
+      );
+      expect(
+        changeHandler.mock.lastCall?.[0]?.detail.selectedDates[0].getTime(),
+      ).toBe(firstTime);
+    });
+
     it("supports a custom dateFormat", async () => {
       render(DatePicker, { datePickerType: "multiple", dateFormat: "Y-m-d" });
 

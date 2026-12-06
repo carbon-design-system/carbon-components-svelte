@@ -809,12 +809,14 @@
   }
 
   /**
-   * @param {{ copySelectedDates?: boolean }} [options]
+   * An event's dates are copies: the calendar edits its own array and
+   * dates in place on the next pick, which would rewrite a detail a
+   * listener kept.
    */
-  function buildCalendarDetail({ copySelectedDates = false } = {}) {
+  function buildCalendarDetail() {
     const dates = engine?.selectedDates || [];
     return {
-      selectedDates: copySelectedDates ? [...dates] : dates,
+      selectedDates: dates.map((date) => new Date(date.getTime())),
       dateStr: currentDateStr(),
     };
   }
@@ -829,7 +831,7 @@
   function dispatchDeferredClose(reason) {
     if (!engine) return;
 
-    const detail = buildCalendarDetail({ copySelectedDates: true });
+    const detail = buildCalendarDetail();
     syncRangeValues();
 
     const selectionChanged =
