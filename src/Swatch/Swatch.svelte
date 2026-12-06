@@ -35,19 +35,23 @@
 
   /**
    * Name the swatch for assistive technologies. Leave empty when the text
-   * next to it already names the category, which hides the swatch.
+   * next to it already names the category, which hides the swatch. An
+   * `aria-label` or `aria-labelledby` names it too.
    */
   export let label = "";
 
   import { getAvatarBackgroundColor } from "../utils/avatar-color.js";
 
   $: resolvedColor = colorKey ? getAvatarBackgroundColor(colorKey) : color;
+  $: named = Boolean(
+    label || $$restProps["aria-label"] || $$restProps["aria-labelledby"],
+  );
 </script>
 
 <span
-  role={label ? "img" : undefined}
+  role={named ? "img" : undefined}
   aria-label={label || undefined}
-  aria-hidden={label ? undefined : "true"}
+  aria-hidden={named ? undefined : "true"}
   class:bx--swatch={true}
   class:bx--swatch--sm={size === "sm"}
   class:bx--swatch--md={size === "md"}
