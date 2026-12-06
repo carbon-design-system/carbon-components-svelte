@@ -31,6 +31,9 @@
   $: if (mounted) unqueue();
 
   onMount(() => {
+    // `bind:this` lives in CodeSnippet's slot, which can tear down first
+    // and null `viewer` before this cleanup runs.
+    const element = viewer;
     if (!framed) {
       offscreenObserver ??= new IntersectionObserver(
         (entries) => {
@@ -43,10 +46,10 @@
         },
         { rootMargin: "200px 0px" },
       );
-      offscreenObserver.observe(viewer);
+      offscreenObserver.observe(element);
     }
     if (!framed && !mounted) {
-      unqueue = queueIdleMount(viewer, () => {
+      unqueue = queueIdleMount(element, () => {
         idle = true;
         flushSync();
       });
@@ -64,8 +67,8 @@
       observer.disconnect();
       unqueue();
       if (!framed) {
-        offscreenObserver?.unobserve(viewer);
-        viewer.removeAttribute("data-offscreen");
+        offscreenObserver?.unobserve(element);
+        element.removeAttribute("data-offscreen");
       }
     };
   });
