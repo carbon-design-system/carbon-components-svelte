@@ -2467,6 +2467,13 @@
     },
     {
       "component": "SurveyScale",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Select an option",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SurveyScale",
       "prop": "scaleDescription",
       "type": "(low: { value: string; label: string }, high: { value: string; label: string }) => string",
       "default": "(low, high) => `${low.value} is ${low.label}, ${high.value} is ${high.label}`",

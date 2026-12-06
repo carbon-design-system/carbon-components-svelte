@@ -116,10 +116,19 @@
   export let readonlyText = "Read-only";
 
   /**
-   * Set to `true` to require an answer.
+   * Set to `true` to require an answer. A wrapping `<form>` blocks
+   * submission while there is none, and the scale shows its invalid state
+   * with `requiredInvalidText` instead of the browser's error bubble.
    * @type {boolean | undefined}
    */
   export let required = undefined;
+
+  /**
+   * Specify the invalid state text shown when a required scale blocks
+   * submission. Cleared once an option is chosen. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Select an option";
 
   /** Set to `true` so choosing the current answer clears it */
   export let allowDeselect = false;
@@ -167,7 +176,10 @@
     extremelyLikely: "extremelyLikely",
   };
 
-  /** Set an id for the question's legend and messages */
+  /**
+   * Set an id for the container div element. The legend, messages and
+   * radio inputs derive their ids from it.
+   */
   export let id = useId("survey-scale");
 
   /**
@@ -197,6 +209,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { moveRadioInRtl } from "../utils/rtl-radio-keys.js";
   import {
     defaultDisplay,
@@ -270,8 +283,13 @@
           },
         )
       : "";
+  /** Set when the scale, required and unanswered, blocked form submission. */
+  let requiredError = false;
+  $: if (!required || value !== undefined) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -289,7 +307,7 @@
   $: describedBy = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
-    invalidText,
+    invalidText: shownInvalidText,
     warnText,
     helperText,
     errorId,
@@ -356,6 +374,7 @@
 </script>
 
 <div
+  {id}
   class:bx--form-item={true}
   class:bx--survey-scale={true}
   class:bx--survey-scale--invalid={showInvalid}
@@ -369,6 +388,10 @@
     bind:this={fieldsetRef}
     use:formReset={handleFormReset}
     {form}
+    use:requiredInvalid={{
+      enabled: !!required,
+      onChange: (missing) => (requiredError = missing),
+    }}
     role="radiogroup"
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledBy}
@@ -413,6 +436,7 @@
           <label class:bx--survey-scale__option={true}>
             <input
               type="radio"
+              id="{id}-{index}"
               class:bx--survey-scale__input={true}
               name={groupName}
               value={point.value}
@@ -471,14 +495,14 @@
     {#if showInvalid}
       <div class:bx--survey-scale__validation-msg={true}>
         <WarningFilled class="bx--survey-scale__invalid-icon" />
-        {#if invalidText}
+        {#if shownInvalidText}
           <div
             id={errorId}
             role="alert"
             class:bx--form-requirement={true}
             class:bx--form-requirement--invalid={true}
           >
-            {invalidText}
+            {shownInvalidText}
           </div>
         {/if}
       </div>
