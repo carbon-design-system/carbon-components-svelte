@@ -141,7 +141,7 @@ Put the popconfirm in a cell. The table's scroll area would cut the popover off,
 
 ### Remove a tag
 
-Make the tag `interactive`, so it is a button the keyboard can reach. A filterable tag's close button stops its own click, so it can't open a popconfirm.
+Make the tag `interactive`, so it is a button the keyboard can reach. A filterable tag works too: its close button is the trigger. Remove the tag from the popconfirm's `on:confirm`, not the tag's `on:close`, which fires on the click that opens the popconfirm.
 
 <FileSource src="/framed/Popconfirm/PopconfirmRemoveTag" />
 
