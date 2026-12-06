@@ -334,6 +334,20 @@ describe("HoverCard", () => {
       await fireEvent.keyDown(screen.getByTestId("other"), { key: "Escape" });
       expect(isModalOpen()).toBe(false);
     });
+
+    it.each([
+      ["in a portal", true],
+      ["in place", false],
+    ])("closes %s when the modal closes", async (_name, portalCard) => {
+      const { rerender } = render(HoverCardInModal, { props: { portalCard } });
+      await tick();
+      expect(profile()).toBeInTheDocument();
+
+      await rerender({ modalOpen: false });
+      await tick();
+
+      expect(profile()).toBeNull();
+    });
   });
 
   it("dispatches open and close", async () => {
