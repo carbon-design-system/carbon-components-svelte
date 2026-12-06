@@ -182,6 +182,21 @@ describe("Timeline", () => {
       expect(titles()).toEqual(["Delivered"]);
     });
 
+    it("says whether the button has expanded the list it controls", async () => {
+      render(Timeline, { items, limit: 1 });
+      const button = screen.getByRole("button", {
+        name: "Show 2 earlier events",
+      });
+      const list = screen.getAllByRole("list")[0];
+
+      expect(button).toHaveAttribute("aria-expanded", "false");
+      expect(list.id).not.toBe("");
+      expect(button).toHaveAttribute("aria-controls", list.id);
+
+      await user.click(button);
+      expect(button).toHaveAttribute("aria-expanded", "true");
+    });
+
     it("puts the button at the earlier end", () => {
       const { container, unmount } = render(Timeline, { items, limit: 1 });
       const asc = container.querySelector(".bx--timeline");
