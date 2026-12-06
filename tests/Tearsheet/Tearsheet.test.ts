@@ -212,6 +212,71 @@ describe("Tearsheet", () => {
     expect(onClose).toHaveBeenCalledWith("programmatic");
   });
 
+  describe("transitionend", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function toggle(
+      component: { open: boolean },
+      open: boolean,
+      ms: number,
+    ) {
+      component.open = open;
+      await tick();
+      await vi.advanceTimersByTimeAsync(ms);
+    }
+
+    it("dispatches on open and on close without CSS transitions", async () => {
+      const onTransitionend = vi.fn();
+      const { component } = render(Tearsheet, { props: { onTransitionend } });
+
+      await toggle(component, true, 0);
+      expect(onTransitionend.mock.calls).toEqual([[true]]);
+
+      await toggle(component, false, 0);
+      expect(onTransitionend.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it("dispatches once when the slide ends before its duration", async () => {
+      // jsdom has no transitions, so report one on the container.
+      const getComputedStyle = window.getComputedStyle.bind(window);
+      const spy = vi
+        .spyOn(window, "getComputedStyle")
+        .mockImplementation((element, pseudo) =>
+          element instanceof HTMLElement &&
+          element.getAttribute("role") === "dialog"
+            ? ({
+                transitionDuration: "0.24s",
+                transitionDelay: "0s",
+              } as CSSStyleDeclaration)
+            : getComputedStyle(element, pseudo),
+        );
+      try {
+        const onTransitionend = vi.fn();
+        const { component } = render(Tearsheet, { props: { onTransitionend } });
+
+        await toggle(component, true, 100);
+        expect(onTransitionend).not.toHaveBeenCalled();
+        getDialog().dispatchEvent(
+          new TransitionEvent("transitionend", {
+            propertyName: "transform",
+            bubbles: true,
+          }),
+        );
+        await vi.advanceTimersByTimeAsync(1000);
+
+        expect(onTransitionend.mock.calls).toEqual([[true]]);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+
   it("wraps Tab inside the dialog", async () => {
     render(Tearsheet, { props: { open: true, field: true } });
     await tick();

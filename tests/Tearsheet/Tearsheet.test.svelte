@@ -23,6 +23,7 @@
   export let section = false;
   export let onClose: ((trigger: string) => boolean | undefined) | undefined =
     undefined;
+  export let onTransitionend: (open: boolean) => void = () => {};
 </script>
 
 <button type="button" on:click={() => (open = true)}>Open tearsheet</button>
@@ -41,6 +42,7 @@
     on:close={(event) => {
       if (onClose?.(event.detail.trigger) === false) event.preventDefault();
     }}
+    on:transitionend={(event) => onTransitionend(event.detail.open)}
   >
     {#if field}
       <TextInput labelText="Region" />
