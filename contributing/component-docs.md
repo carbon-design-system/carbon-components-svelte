@@ -223,6 +223,7 @@ The docs site defers work a page doesn't need yet. Keep to these when changing p
 6. Preview with `cd docs && bun dev`
 7. Add a catalog thumbnail at `thumbnails/{component-name}.svg` and its `carbon.yml` entry. CI runs `bun run thumbnails catalog`, which fails when either is missing. See [`thumbnails/README.md`](../thumbnails/README.md) for the design principles and recipe
 8. Add an aria-forwarding case in `tests/aria-forwarding/cases/`, or an exemption with the reason. `tests/aria-forwarding/coverage.test.ts` fails for an interactive component that has neither. The coverage test reads the raw source, comments included, so write a tag name in a comment without its angle bracket (fieldset, not `<fieldset>`), or a component that renders none reads as interactive
+9. Spread `$$restProps` on the primary element (see [Code style](code-style.md#best-practices)), or, for a component that renders no element of its own, add it to the `exempt` map in `tests/rest-props/coverage.test.ts` with the reason. The coverage test fails for an exported component that has neither
 
 ## Reviving an old draft
 
