@@ -99,7 +99,7 @@ scroll.
 | `NumberRangeInput` | The minimum or maximum field, with the ids `{id}-min` and `{id}-max` |
 | `Slider`, `RangeSlider` | The thumb |
 | `Checkbox`, `Toggle` | The checkbox or switch |
-| `CheckboxGroup`, `RadioButtonGroup` | The first checkbox, or the checked radio, with the legend scrolled into view |
+| `CheckboxGroup`, `RadioButtonGroup`, `SurveyScale` | The first checkbox, or the checked radio, with the legend scrolled into view |
 | `PinCodeInput` | The first segment |
 
 ### Open the field first

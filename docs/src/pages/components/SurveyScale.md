@@ -109,7 +109,9 @@ Set `allowDeselect` so choosing the current answer clears it. `value` is then `u
 
 Set `name` to submit the answer with its form; each option is a native radio. Without a `name`, the radios are named after `id`, so two scales on a page never share an answer. A form reset clears the answer. Set `form` to the id of a form the scale sits outside of.
 
-Set `required` to block a submit until the question is answered. The browser shows its own message on the first option. To show the field's invalid state instead, validate in the submit handler and set `invalid`, as in [NPS survey](#nps-survey).
+Set `required` to block a submit until the question is answered. When a submit is blocked, the scale shows its invalid state instead of the browser's error bubble, and the first such field takes focus. The state clears once the question is answered or the form resets.
+
+Set `requiredInvalidText` to change the message, which defaults to "Select an option". Your own `invalid` and `invalidText` take precedence.
 
 <SurveyScale name="satisfaction" required legendText="How satisfied are you with the new dashboard?" preset="csat" />
 
@@ -164,7 +166,7 @@ Numbers and labels ascend in reading order: under `dir="rtl"` the lowest point s
 
 ### NPS survey
 
-Ask for the score first, then a follow-up that depends on it. The form validates on submit and shows `invalidText` in place of the browser's message.
+Ask for the score first, then a follow-up that depends on it. A submit without a score shows `requiredInvalidText` on the scale.
 
 <FileSource src="/framed/SurveyScale/NpsSurvey" />
 
@@ -183,5 +185,5 @@ Rate a support ticket, then confirm.
 | Set the same preset across a survey. | A scale that changes direction or length between questions leads to slips. |
 | Keep the lowest point at the start, as in "Strongly disagree" to "Strongly agree". | The arrow keys and the layout both follow that order, in either text direction. |
 | Name every option for Likert, and only the ends for NPS. | Eleven labels do not fit a row, so the ends carry the meaning and the group description repeats them for screen readers. |
-| Mark a required question with `required` and show `invalidText` after a failed submit. | The message sits next to the question and says why the form did not submit. |
+| Mark a required question with `required`, and word `requiredInvalidText` for the question. | The message sits next to the question and says why the form did not submit. |
 | Use a [LikertMatrix](/components/LikertMatrix) for several statements on one scale. | One grid of rows is shorter to scan than a stack of scales with the same headings. |
