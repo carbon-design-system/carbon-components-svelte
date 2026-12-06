@@ -102,6 +102,27 @@ describe("requiredInvalid", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("handles a custom validity message only with the custom option", async () => {
+    const form = setup("<input>");
+    const input = form.querySelector("input");
+    assert(input);
+    input.setCustomValidity("Must not be below the minimum.");
+    const onChange = vi.fn();
+    const action = requiredInvalid(input, { onChange });
+
+    const invalid: Event[] = [];
+    form.addEventListener("invalid", (e) => invalid.push(e), true);
+    await attemptSubmit(form);
+    expect(invalid[0].defaultPrevented).toBe(false);
+    expect(onChange).not.toHaveBeenCalled();
+
+    action.update({ onChange, custom: true });
+    await attemptSubmit(form);
+    expect(invalid[1].defaultPrevented).toBe(true);
+    expect(onChange).toHaveBeenCalledWith(true);
+    expect(input).toHaveFocus();
+  });
+
   it("handles the controls inside a container and a custom focus target", async () => {
     const form = setup(
       '<fieldset><input type="radio" name="r" required><input type="radio" name="r" required></fieldset><button type="button">Field</button>',
