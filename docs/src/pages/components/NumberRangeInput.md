@@ -38,7 +38,7 @@ Set `minLabelText` and `maxLabelText` to change the field labels.
 
 ### Open ends
 
-An empty field is an open end, `null`, for "no minimum" or "no maximum". It reads as the placeholder, which defaults to the bound. Set `allowOpen` to `false` to require both ends; an empty end is then an error once the person leaves it.
+An empty field is an open end, `null`, for "no minimum" or "no maximum". It reads as the placeholder, which defaults to the bound. Set `allowOpen` to `false` to require both ends; an empty end is then an error once the person leaves it or submits the form.
 
 <Stack gap={7}>
   <NumberRangeInput labelText="Price" min={0} max={1000} value={[null, 250]} />
@@ -220,7 +220,7 @@ Display a non-editable range with `readonly`.
 
 Set `minName` for the minimum and `maxName` for the maximum. An open end submits an empty string. Set `form` to the id of a form the range sits outside of.
 
-The range does not hold back a submit: a crossed pair, or an empty end with `allowOpen` set to `false`, still submits. Check `valid` in the submit handler.
+A form does not submit while `valid` is `false`: a crossed pair, an end outside the bounds or between steps, or an empty end with `allowOpen` set to `false`. Each field with a problem shows its error instead of the browser's error bubble, and the first one takes focus.
 
 <FileSource src="/framed/NumberRangeInput/NumberRangeInputForm" />
 

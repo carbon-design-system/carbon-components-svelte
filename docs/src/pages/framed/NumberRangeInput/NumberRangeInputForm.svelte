@@ -7,16 +7,12 @@
   } from "carbon-components-svelte";
 
   let form = null;
-  let valid = true;
   let result = "";
 
   function submit(event) {
     event.preventDefault();
-    // An invalid range still submits, so check `valid` first.
     const data = new FormData(form);
-    result = valid
-      ? `Posted: price_min=${data.get("price_min")}&price_max=${data.get("price_max")}`
-      : "Not sent: fix the price range first.";
+    result = `Posted: price_min=${data.get("price_min")}&price_max=${data.get("price_max")}`;
   }
 </script>
 
@@ -28,8 +24,8 @@
       max={1000}
       minName="price_min"
       maxName="price_max"
+      allowOpen={false}
       value={[10, null]}
-      bind:valid
     />
     <div>
       <Button type="submit">Apply filter</Button>
