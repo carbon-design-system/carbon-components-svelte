@@ -28,6 +28,24 @@ router's navigation API as `replace`.
 
 <FileSource src="/framed/PaginationNav/PaginationNavQueryString" />
 
+## Links
+
+Set `pageHref` to give each page its own URL. Pages and the previous and next
+buttons render as links. Crawlers can follow them, and users can open a page in
+a new tab or come back to it with the browser's back button. Pass the page from
+the URL as `page`. In SvelteKit, read it from `url.searchParams` in a `load`
+function.
+
+Choosing a page in an overflow select clicks that page's link, so a client
+router handles it like any other link. A click with a modifier key opens the
+page elsewhere and leaves `page` as it is.
+
+Use links for content that people share or search for, such as a list of
+articles. For app state such as a table, use the query string pattern above, so
+page changes don't add history entries.
+
+<FileSource src="/framed/PaginationNav/PaginationNavLinks" />
+
 ## Page count
 
 ### Total pages
