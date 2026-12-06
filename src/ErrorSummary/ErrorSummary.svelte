@@ -86,7 +86,9 @@
   // Without focus, the summary is read from the shared live region, or from
   // the dialog it is in: the heading, then each error.
   const status = createAnnouncerChannel(() => ref);
-  /** @type {ReadonlyArray<ErrorSummaryItem> | undefined} */
+  // What was last read, compared by text: a `$:` list rebuilt on every
+  // keystroke is a new array with the same errors.
+  /** @type {string | undefined} */
   let announced;
 
   onMount(() => status.connect());
@@ -100,11 +102,14 @@
   // first render already has errors. The heading and list are patched after
   // `afterUpdate` in Svelte 5, so wait a tick for `ref`.
   afterUpdate(async () => {
-    if (!focusOnShow && shown && errors !== announced) {
-      const lines = [title, description, ...errors.map((e) => e.message)];
-      status.announce(`${lines.filter(Boolean).map(sentence).join(". ")}.`);
+    const lines = [title, description, ...errors.map((e) => e.message)];
+    const text = shown
+      ? `${lines.filter(Boolean).map(sentence).join(". ")}.`
+      : undefined;
+    if (!focusOnShow && text !== undefined && text !== announced) {
+      status.announce(text);
     }
-    announced = shown ? errors : undefined;
+    announced = text;
     if (!shown) status.clear();
     if (shown === wasShown) return;
     wasShown = shown;
