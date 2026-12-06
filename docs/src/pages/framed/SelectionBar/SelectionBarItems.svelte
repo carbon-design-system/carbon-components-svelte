@@ -2,6 +2,7 @@
   import {
     Button,
     Checkbox,
+    FormGroup,
     SelectionBar,
     Stack,
     Tag,
@@ -38,8 +39,7 @@
       {/each}
     </svelte:fragment>
   </SelectionBar>
-  <fieldset>
-    <legend class="bx--label">Regions</legend>
+  <FormGroup legendText="Regions" noMargin>
     {#each regions as region (region.id)}
       <Checkbox
         labelText={region.name}
@@ -47,5 +47,5 @@
         on:check={(event) => toggle(region.id, event.detail)}
       />
     {/each}
-  </fieldset>
+  </FormGroup>
 </Stack>

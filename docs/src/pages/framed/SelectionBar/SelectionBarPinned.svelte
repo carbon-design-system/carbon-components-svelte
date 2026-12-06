@@ -3,6 +3,7 @@
     Box,
     Button,
     Checkbox,
+    FormGroup,
     SelectionBar,
   } from "carbon-components-svelte";
   import Copy from "carbon-icons-svelte/lib/Copy.svelte";
@@ -20,8 +21,7 @@
 
 <!-- Room at the end of the page, so the bar never covers the last row. -->
 <Box paddingBottom={10}>
-  <fieldset>
-    <legend class="bx--label">Icons</legend>
+  <FormGroup legendText="Icons" noMargin>
     {#each icons as name (name)}
       <Checkbox
         labelText={name}
@@ -29,7 +29,7 @@
         on:check={(event) => toggle(name, event.detail)}
       />
     {/each}
-  </fieldset>
+  </FormGroup>
 </Box>
 
 <SelectionBar

@@ -17,44 +17,27 @@ The bar does not own the selection. The clear button dispatches `clear`, with th
 
 <FileSource src="/framed/SelectionBar/SelectionBarBasic" />
 
-## SelectionBar or batch actions
-
-| Do | Why |
-| :--- | :--- |
-| Use DataTable's [batch actions](/components/DataTable#actions-toolbar) for a table with a toolbar | They take the toolbar's place while rows are selected, so the rows don't move, and read the selection from the table |
-| Use SelectionBar for a selection in a list, a grid of tiles or a gallery | Those have no toolbar for batch actions to cover |
-| Use SelectionBar with `placement="viewport-end"` for a table without a toolbar | Pinned, the bar covers the page instead of pushing the rows down under the pointer |
-| Show one of them for a selection, not both | Two bars repeat the count and split the actions |
-
-## Data table
-
-For a table without a toolbar, pin the bar to the bottom of the viewport with `placement="viewport-end"`, so the table doesn't move when the bar appears. Bind `selectedRowIds` on the table and pass its length as `count`, so the bar and the table's checkboxes read the same selection. The actions read the selected rows from the same ids: here Delete removes them and clears the selection, which hides the bar, Export downloads them as CSV, and Add tag tags each of them.
-
-Delete removes the row whose checkbox focus came from, so `returnFocusTo` sends focus to the table's select-all checkbox when the bar hides, by its [documented id](/components/DataTable#batch), `{id}-select-all`.
-
-<FileSource src="/framed/SelectionBar/SelectionBarDataTable" />
-
 ## Actions
 
-Put the actions in the order people use them, most used first. The clear button always comes last.
+Put the actions in the order people use them, most used first. The clear button always comes last, and <DocKbd label="Tab" /> moves through the actions in order, then to the clear button.
 
 ### Many actions
 
-Below 672px wide, the bar stacks: the actions move onto rows of their own under the count, and the clear button stays on the count's row. Wider, actions that don't fit beside the count, many or long ones, wrap under it instead of squeezing, so every label stays whole. The bar stacks by its own width, not the viewport's, so it lays out the same in a narrow panel. For the same reason it fills its parent and doesn't size to its actions: give a parent that sizes to its content, such as a flex item with no `flex-grow`, a width of its own. <DocKbd label="Tab" /> moves through the actions in order, then to the clear button.
+Below 672px wide, the bar stacks: the actions move onto rows of their own under the count, and the clear button stays on the count's row. Wider, actions that don't fit beside the count, many or long ones, wrap under it instead of squeezing, so every label stays whole. The bar stacks by its own width, not the viewport's, so it lays out the same in a narrow panel. For the same reason it fills its parent and doesn't size to its actions: give a parent that sizes to its content, such as a flex item with no `flex-grow`, a width of its own.
 
 <FileSource src="/framed/SelectionBar/SelectionBarManyActions" />
-
-### Overflow menu
-
-Past three or four actions, keep the most used as buttons and put the rest in a [MenuButton](/components/MenuButton) labeled "More", last among the actions. Set its `size` to `"lg"` to match the bar's height. Put a destructive action at the end of the menu, after a divider, with `kind="danger"`. With the More button focused, <DocKbd label="ArrowDown" /> opens the menu on its first item.
-
-<FileSource src="/framed/SelectionBar/SelectionBarOverflow" />
 
 ### Conditional
 
 Set `disabled` on an action the selection can't take yet, such as Merge with one ticket selected, so it stays where people look for it. Render an action only while it applies, such as Edit for exactly one ticket. The actions sit at the end of the bar, so one that shows at the start of them doesn't move the others.
 
 <FileSource src="/framed/SelectionBar/SelectionBarConditional" />
+
+## Overflow
+
+The bar doesn't collapse actions on its own. Past three or four actions, keep the most used as buttons and put the rest in a [MenuButton](/components/MenuButton) labeled "More", last among the actions. Set its `size` to `"lg"` to match the bar's height. Put a destructive action at the end of the menu, after a divider, with `kind="danger"`. With the More button focused, <DocKbd label="ArrowDown" /> opens the menu on its first item.
+
+<FileSource src="/framed/SelectionBar/SelectionBarOverflow" />
 
 ## Selected items
 
@@ -76,7 +59,7 @@ The bar renders where you place it, above or below the content it acts on, by de
 
 ## Text
 
-Set `selectedText` to a function of the count to change or translate the count's text. The text names the bar for screen readers, and is announced when the count changes, once the selection settles for half a second, so a run of checks or a select all is read once with its final count. Set `clearText` to change the clear button's text.
+Set `selectedText` to a function of the count to change or translate the count's text. Set `clearText` to change the clear button's text.
 
 <SelectionBar count={3} selectedText={(count) => `${count} of 12 services selected`} clearText="Deselect all">
   <svelte:fragment slot="actions">
@@ -90,8 +73,45 @@ Pick the message for the count with `Intl.PluralRules`: languages split counts d
 
 <FileSource src="/framed/SelectionBar/SelectionBarPlural" />
 
-## Animation
+## Announcements
 
-Set `transition` to `true` to animate the bar as it shows and hides: in the content it slides open and moves the content below it; pinned, it rises from the bottom of the viewport. Pass params, such as `{ duration: "fast02" }`, to customize it. The bar does not animate by default, and does not move under reduced motion. Here the bar rises over a grid of selectable tiles when the first tile is selected.
+The bar is a region named by its count's text, from `selectedText`. Set `aria-label` to name it with fixed text instead. When `count` changes, the text goes to the shared announcer once the selection settles for half a second, so a run of checks or a select all is read once with its final count. The first render isn't announced, and the bar has no live region of its own.
+
+## Transition
+
+Set `transition` to `true` to animate the bar as it shows and hides: in the content it slides open and moves the content below it; pinned, it rises from the bottom of the viewport. Pass params, such as `{ duration: "fast02" }`, to customize it, or `{ fn }` to use another transition. The bar does not animate by default, and does not move under reduced motion. Here the bar rises over a grid of selectable tiles when the first tile is selected.
 
 <FileSource src="/framed/SelectionBar/SelectionBarTiles" />
+
+## Events
+
+| Event | Fires when | `event.detail` |
+| :--- | :--- | :--- |
+| `clear` | The clear button is clicked. Set the selection to empty; the bar hides when `count` reaches zero. | `count`, the count it cleared |
+
+## Patterns
+
+### Data table
+
+For a table without a toolbar, pin the bar to the bottom of the viewport with `placement="viewport-end"`, so the table doesn't move when the bar appears. Bind `selectedRowIds` on the table and pass its length as `count`, so the bar and the table's checkboxes read the same selection. The actions read the selected rows from the same ids: here Delete removes them and clears the selection, which hides the bar, Export downloads them as CSV, and Add tag tags each of them.
+
+Delete removes the row whose checkbox focus came from, so `returnFocusTo` sends focus to the table's select-all checkbox when the bar hides, by its [documented id](/components/DataTable#batch), `{id}-select-all`.
+
+<FileSource src="/framed/SelectionBar/SelectionBarDataTable" />
+
+## Usage
+
+| Use | When |
+| :--- | :--- |
+| SelectionBar | People select items in a list, a grid of tiles or a gallery, and act on them together. |
+| DataTable's [batch actions](/components/DataTable#actions-toolbar) | The selection is in a table with a toolbar. |
+| [ActionBar](/components/ActionBar) | The actions are always available and don't depend on a selection. |
+
+### SelectionBar or batch actions
+
+| Do | Why |
+| :--- | :--- |
+| Use DataTable's [batch actions](/components/DataTable#actions-toolbar) for a table with a toolbar | They take the toolbar's place while rows are selected, so the rows don't move, and read the selection from the table |
+| Use SelectionBar for a selection in a list, a grid of tiles or a gallery | Those have no toolbar for batch actions to cover |
+| Use SelectionBar with `placement="viewport-end"` for a table without a toolbar | Pinned, the bar covers the page instead of pushing the rows down under the pointer |
+| Show one of them for a selection, not both | Two bars repeat the count and split the actions |
