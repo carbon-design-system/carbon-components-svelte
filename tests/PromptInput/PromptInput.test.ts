@@ -7,6 +7,7 @@ import {
 import { pressEscape } from "../utils/tooltip-escape";
 import { user } from "../utils/user";
 import PromptInput from "./PromptInput.test.svelte";
+import PromptInputEvents from "./PromptInputEvents.test.svelte";
 import PromptInputInModal from "./PromptInputInModal.test.svelte";
 
 const field = () => screen.getByRole("textbox", { name: "Message" });
@@ -120,6 +121,52 @@ describe("PromptInput sending", () => {
 
     expect(log()).toBe('submit "hello" []');
     expect(field()).toHaveFocus();
+  });
+});
+
+describe("PromptInput field events", () => {
+  it("forwards the field's events", async () => {
+    render(PromptInputEvents);
+
+    await user.click(field());
+    await user.keyboard("a");
+    await fireEvent.paste(field(), {
+      clipboardData: { files: [], types: [], getData: () => "" },
+    });
+    await user.click(screen.getByRole("button", { name: "Elsewhere" }));
+
+    expect(log()).toBe("focus,keydown a,input,keyup a,paste,change,blur");
+  });
+
+  it("lets an on:keydown handler keep Enter from sending", async () => {
+    render(PromptInputEvents, { value: "/summarize", takeKeys: ["Enter"] });
+
+    // Without capture: the handler runs before the send, as a command
+    // menu's would.
+    await fireEvent.keyDown(field(), { key: "Enter" });
+
+    expect(log()).toBe("keydown Enter");
+    expect(field()).toHaveValue("/summarize");
+  });
+
+  it("sends on Enter that an on:keydown handler leaves alone", async () => {
+    render(PromptInputEvents, { value: "hello", takeKeys: ["Tab"] });
+    field().focus();
+
+    await fireEvent.keyDown(field(), { key: "Enter" });
+
+    expect(log()).toBe("focus,keydown Enter,submit hello");
+  });
+
+  it("doesn't attach a paste an on:paste handler took", async () => {
+    render(PromptInputEvents, { takePaste: true });
+    const image = new File(["x"], "image.png", { type: "image/png" });
+
+    await fireEvent.paste(field(), {
+      clipboardData: { files: [image], types: ["Files"], getData: () => "" },
+    });
+
+    expect(log()).toBe("paste");
   });
 });
 

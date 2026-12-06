@@ -317,7 +317,8 @@
 
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
-    // A key another handler took, such as a menu choosing a command.
+    // A key another handler took, such as a menu choosing a command. A
+    // consumer's `on:keydown` runs first, so it can take one too.
     if (event.defaultPrevented || isImeComposition(event)) return;
     const field = /** @type {HTMLTextAreaElement} */ (event.target);
 
@@ -428,6 +429,9 @@
   /** @param {ClipboardEvent} event */
   function handlePaste(event) {
     const data = event.clipboardData;
+    // A consumer's `on:paste` that took the paste, such as one that turns
+    // a long text into a file, runs first.
+    if (event.defaultPrevented) return;
     if (!attachable || !data || data.files.length === 0) return;
     // Text wins: a spreadsheet copies its cells as text and as a picture.
     if (data.getData("text/plain")) return;
@@ -612,6 +616,13 @@
     aria-invalid={over ? "true" : undefined}
     {...$$restProps}
     aria-describedby={describedBy}
+    on:change
+    on:input
+    on:keydown
+    on:keyup
+    on:focus
+    on:blur
+    on:paste
     on:keydown={handleKeydown}
     on:input={handleInput}
     on:paste={handlePaste}
