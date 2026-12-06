@@ -9,14 +9,9 @@ Call `announce(message)` for the result of something the person did that nothing
 
 `announce()` works without `<Announcer />`: it makes the region on the first message and holds that message back for 150 ms, so a screen reader sees the region before it changes. Place one `<Announcer />` near the root of the app, outside any container that is `inert` or `aria-hidden`, to have the region in the server HTML and the first paint instead.
 
-<FileSource src="/framed/Announcer/AnnouncerBasic" />
+The region is `role="status"` with `aria-atomic="false"` and `aria-relevant="additions"`, so a reader says only the message that was added. It is visually hidden. A message is removed after 7 seconds, and a region the announcer made leaves the page once nothing holds it and its last message is gone.
 
-| Do | Why |
-| --- | --- |
-| Announce the result of an action: "Saved", "3 files uploaded". | The page may not show it to a screen reader. |
-| Announce counts and the edges of a process: "Loading", "12 results". | They tell the person the state changed. |
-| Don't announce text as it grows, such as a streaming reply. Announce that it started and that it finished. | A reader that follows every word falls behind, and the person cannot get ahead of it. |
-| Don't announce what a focused control already says. | The person hears it twice. |
+<FileSource src="/framed/Announcer/AnnouncerBasic" />
 
 ## Channels and debounce
 
@@ -28,7 +23,9 @@ Set `debounce` for a message that changes while someone types or clicks, such as
 
 The same message sent twice is read twice. Each message is its own element in the region, so no pause between messages and no invisible suffix is needed to make a screen reader say it again.
 
-An empty message clears its channel: a message still waiting is dropped and the one in the region is removed. Send one when the thing the message was about is gone.
+### Clear a channel
+
+Send an empty message to clear its channel: a message still waiting is dropped and the one in the region is removed. Send one when the thing the message was about is gone.
 
 ```js
 announce("", { channel: "results" });
@@ -50,6 +47,21 @@ The announcer says what it is given. Build the message with your translation fun
 announce(t("saved", { count: 3 }), { channel: "save" });
 ```
 
-## Notes
+## Server rendering
 
-The region is `role="status"` with `aria-atomic="false"` and `aria-relevant="additions"`, so a reader says only the message that was added. It is visually hidden with `bx--visually-hidden`. A message is removed after 7 seconds, and a region the announcer made leaves the page once nothing holds it and its last message is gone. The server renders nothing, and `announce()` does nothing there.
+`announce()` is safe to import on the server, where it does nothing. `<Announcer />` renders its empty region in the server HTML, so the region is in the page before the first message.
+
+## Usage
+
+| Use | When |
+| --- | --- |
+| `announce()` | An action has a result that nothing focused or visible tells a screen reader, such as a save, a copy or a count of results. |
+| [InlineNotification](/components/InlineNotification) or [InlineLoading](/components/InlineLoading) | Everyone needs to see the status, not only screen reader users. Announce it too when it appears without a focus change. |
+| [ErrorSummary](/components/ErrorSummary) | A form has errors the person must fix. It takes focus, so it is read without an announcement. |
+
+| Do | Why |
+| --- | --- |
+| Announce the result of an action: "Saved", "3 files uploaded". | The page may not show it to a screen reader. |
+| Announce counts and the edges of a process: "Loading", "12 results". | They tell the person the state changed. |
+| Don't announce text as it grows, such as a streaming reply. Announce that it started and that it finished. | A reader that follows every word falls behind, and the person cannot get ahead of it. |
+| Don't announce what a focused control already says. | The person hears it twice. |
