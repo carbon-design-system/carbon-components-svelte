@@ -892,6 +892,16 @@ describe("right to left", () => {
   );
 
   describe("placement", () => {
+    it("measures nothing to open a static calendar", () => {
+      const { instance, input } = create({ static: true });
+      const measure = vi.fn(() => rect({ top: 0, left: 0 }));
+      input.getBoundingClientRect = measure;
+
+      instance.open();
+
+      expect(measure).not.toHaveBeenCalled();
+    });
+
     const place = (
       options: CalendarOptions,
       anchor: { left: number; right: number },

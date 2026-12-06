@@ -2048,7 +2048,8 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (typeof config.position === "function") {
       return void config.position(self, customPositionElement);
     }
-    if (!self.calendarContainer) return;
+    // A static or inline calendar sits in the layout: nothing to place.
+    if (!self.calendarContainer || config.inline || config.static) return;
     const anchor = customPositionElement || self._positionElement;
     const container = self.calendarContainer;
     let height = 0;
@@ -2069,7 +2070,6 @@ export function createCalendarEngine(element, userConfig = {}) {
       window.pageYOffset +
       bounds.top +
       (showOnTop ? -height - 2 : anchor.offsetHeight + 2);
-    if (config.inline) return;
     const center = horizontal === "center";
     // `left` and `right` are physical. `start`, `end` and no alignment
     // follow the direction: in RTL the calendar's right edge meets the
@@ -2088,7 +2088,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!rightMost && left < window.pageXOffset) {
       left = window.pageXOffset + Math.max(0, bounds.left);
     }
-    if (config.static) return;
     container.style.top = `${top}px`;
     if (rightMost) {
       container.style.left = "auto";
