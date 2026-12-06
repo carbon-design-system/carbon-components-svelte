@@ -105,7 +105,9 @@ Bind `value` to read the answers as a record keyed by statement `id`. A statemen
 
 Each row submits under its own name: `name` and the statement `id` joined with a hyphen, or the statement's own `name`. Without a `name`, the prefix is the matrix `id`, so two matrices never share a group. A form reset clears the answers. Set `form` to the id of a form the matrix sits outside of.
 
-Set `required` to block a submit until every statement is answered. The browser shows its own message on the first unanswered row. To show the field's invalid state instead, validate in the submit handler and set `invalid`, as in [Onboarding survey](#onboarding-survey).
+Set `required` to block a submit until every statement is answered. When a submit is blocked, the matrix shows its invalid state instead of the browser's error bubble, flags each unanswered row, and moves focus to the first one. The state clears once every statement is answered or the form resets.
+
+Set `requiredInvalidText` to change the message, which defaults to "Select an option for each statement". Your own `invalid` and `invalidText` take precedence, as in [Onboarding survey](#onboarding-survey), which counts the rows left.
 
 <LikertMatrix
   legendText="How much do you agree with each statement about setting up?"
@@ -194,5 +196,5 @@ Validate on submit, flag each unanswered row, and say how many are left.
 | Keep the list to about ten statements. | A long matrix reads as a chore and invites the same answer down a column. |
 | Write each statement so it makes sense with every column heading. | The heading is the only label above a radio. |
 | Pass a `legendText` that says what the statements are about. | It names the matrix; each statement then names its own group. |
-| Flag unanswered rows with `invalid: true` after a failed submit. | The message says what is missing, and the row marker shows where. |
+| Set `required`, or flag unanswered rows with `invalid: true` after a failed submit. | The message says what is missing, and the row marker shows where. |
 | Use a single [SurveyScale](/components/SurveyScale) when you ask one question. | It has end labels and presets for NPS and CSAT that a matrix does not need. |

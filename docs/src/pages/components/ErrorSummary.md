@@ -100,6 +100,7 @@ scroll.
 | `Slider`, `RangeSlider` | The thumb |
 | `Checkbox`, `Toggle` | The checkbox or switch |
 | `CheckboxGroup`, `RadioButtonGroup`, `SurveyScale` | The first checkbox, or the checked radio, with the legend scrolled into view |
+| `LikertMatrix` | The first checked radio, or else the first radio |
 | `PinCodeInput` | The first segment |
 
 ### Open the field first
