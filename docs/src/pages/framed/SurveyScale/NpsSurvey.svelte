@@ -11,7 +11,6 @@
   let score;
   let comment = "";
   let submitted = false;
-  let invalid = false;
 
   // Detractors (0 to 6), passives (7 and 8) and promoters (9 and 10) get
   // a different follow-up question.
@@ -26,8 +25,7 @@
 
   function handleSubmit(event) {
     event.preventDefault();
-    invalid = score === undefined;
-    submitted = !invalid;
+    submitted = true;
   }
 </script>
 
@@ -40,17 +38,15 @@
     subtitle="You gave us {score} out of 10."
   />
 {:else}
-  <Form on:submit={handleSubmit} novalidate>
+  <Form on:submit={handleSubmit}>
     <Stack gap={6}>
       <SurveyScale
         preset="nps"
         name="nps"
         legendText="How likely are you to recommend Acme Billing to a colleague?"
         required
-        {invalid}
-        invalidText="Choose a score from 0 to 10."
+        requiredInvalidText="Choose a score from 0 to 10."
         bind:value={score}
-        on:change={() => (invalid = false)}
       />
       {#if followUp}
         <TextArea labelText={followUp} name="comment" bind:value={comment} />
