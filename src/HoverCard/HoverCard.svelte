@@ -137,6 +137,7 @@
   import { createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import Popover from "../Popover/Popover.svelte";
+  import { observeModalClose } from "../Portal/portal-utils.js";
   import SkeletonText from "../SkeletonText/SkeletonText.svelte";
   import {
     HOVER_CARD_CLOSE_DELAY_MS,
@@ -159,6 +160,7 @@
   } from "../utils/hover-card.js";
   import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
+  import { noop } from "../utils/noop.js";
   import { isAimingAtFloating } from "../utils/pointer-aim.js";
   import { createSubmenuHoverIntent } from "../utils/submenu-hover-intent.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
@@ -424,6 +426,16 @@
   }
   $: notifyOpenChange(open);
 
+  // Close when an ancestor Modal closes. A portalled card would otherwise
+  // stay over the page while the pointer rests on it, and one in place
+  // would be open again when the Modal reopens.
+  let disconnectModalObserver = noop;
+  $: {
+    disconnectModalObserver();
+    disconnectModalObserver =
+      open && wrapperRef ? observeModalClose(wrapperRef, close) : noop;
+  }
+
   const restoreFocus = returnFocusOnClose(
     () => triggerTarget(),
     () => ref,
@@ -529,6 +541,7 @@
       intent.cancel();
       releaseHoverCard(card);
       stopLoad();
+      disconnectModalObserver();
     };
   });
 </script>
