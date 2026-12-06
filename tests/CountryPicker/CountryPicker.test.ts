@@ -89,6 +89,20 @@ describe("CountryPicker", () => {
       expect(us.querySelector(".bx--intl-picker__secondary")).toBeNull();
     });
 
+    it("marks the native name with its own language and direction", async () => {
+      render(CountryPicker, { props: { values } });
+      await open();
+
+      const native = (name: RegExp) =>
+        screen
+          .getByRole("option", { name })
+          .querySelector(".bx--intl-picker__secondary");
+      expect(native(/Switzerland/)?.getAttribute("lang")).toMatch(/^de\b/);
+      expect(native(/Switzerland/)).toHaveAttribute("dir", "ltr");
+      expect(native(/Egypt/)?.getAttribute("lang")).toMatch(/^ar\b/);
+      expect(native(/Egypt/)).toHaveAttribute("dir", "rtl");
+    });
+
     it("renames the field and the menu when the locale changes", async () => {
       const { rerender } = render(CountryPicker, {
         props: { values, value: "DE", locale: "en" },

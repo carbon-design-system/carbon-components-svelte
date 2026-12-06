@@ -14,6 +14,10 @@ export interface RegionDetail {
   name: string;
   /** The name in the region's main language, or `""`. */
   nativeName: string;
+  /** The language tag `nativeName` is written in, such as "de-Latn", or `""`. */
+  nativeLang: string;
+  /** The direction `nativeName` is written in. */
+  dir: "ltr" | "rtl";
 }
 
 export interface RegionSource {

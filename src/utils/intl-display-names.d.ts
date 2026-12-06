@@ -13,6 +13,12 @@ export function regionName(locale: string, code: string): string | undefined;
  */
 export function regionNativeName(code: string): string | undefined;
 
+/**
+ * The language and script a region's own name is written in: "de-Latn" for
+ * "CH". `undefined` where the engine knows no language for the region.
+ */
+export function regionNativeLocale(code: string): string | undefined;
+
 /** The region a locale is most likely in: "US" for "en". */
 export function localeRegion(locale: string): string;
 

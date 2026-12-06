@@ -47,11 +47,21 @@ describe("createRegionSource", () => {
       value: "CH",
       name: "Switzerland",
       nativeName: "Schweiz",
+      nativeLang: expect.stringMatching(/^de\b/),
+      dir: "ltr",
     });
-    expect(source.detail("US").nativeName).toBe("");
-    expect(createRegionSource({ locale: "de" }).detail("CH").nativeName).toBe(
-      "",
-    );
+    expect(source.detail("EG")).toMatchObject({
+      nativeLang: expect.stringMatching(/^ar\b/),
+      dir: "rtl",
+    });
+    expect(source.detail("US")).toMatchObject({
+      nativeName: "",
+      nativeLang: "",
+    });
+    expect(createRegionSource({ locale: "de" }).detail("CH")).toMatchObject({
+      nativeName: "",
+      nativeLang: "",
+    });
   });
 
   it("takes a caller's list in its order, group codes too", () => {
