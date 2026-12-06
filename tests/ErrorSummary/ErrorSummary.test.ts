@@ -1,4 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
+import { getAnnouncer } from "../../src/utils/announcer.js";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import ErrorSummary from "./ErrorSummary.test.svelte";
 
@@ -84,6 +86,31 @@ describe("ErrorSummary", () => {
       ).toHaveTextContent("There is a problem. Enter a name. Choose a plan."),
     );
     expect(screen.getByLabelText("Email")).toHaveFocus();
+  });
+
+  it("announces again only when the errors change, not on a new array of the same errors", async () => {
+    const spy = vi.spyOn(getAnnouncer(), "announce");
+    onTestFinished(() => spy.mockRestore());
+    const { rerender } = render(ErrorSummary, {
+      errors: [],
+      focusOnShow: false,
+    });
+
+    await rerender({ errors });
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
+
+    const copy = () => errors.map((error) => ({ ...error }));
+    await rerender({ errors: copy() });
+    await rerender({ errors: copy() });
+    await flushMacrotask();
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    await rerender({ errors: [errors[1]] });
+    await vi.waitFor(() => expect(spy).toHaveBeenCalledTimes(2));
+    expect(spy).toHaveBeenLastCalledWith(
+      "There is a problem. Choose a plan.",
+      expect.anything(),
+    );
   });
 
   it("moves focus on request, for a repeated failed submit", async () => {
