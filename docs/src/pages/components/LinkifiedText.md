@@ -1,6 +1,6 @@
 ---
 components: ["LinkifiedText"]
-description: LinkifiedText turns the URLs and email addresses in untrusted plain text, such as a chat message, into safe links, and leaves everything else as text.
+description: Linkified text turns the URLs and email addresses in plain text you didn't write, such as a chat message, into safe links, and leaves everything else as text.
 keywords: ["autolink", "linkify", "XSS", "chat message", "user generated content"]
 ---
 
@@ -17,11 +17,13 @@ keywords: ["autolink", "linkify", "XSS", "chat message", "user generated content
     ['safeUrl("//evil.example")', safeUrl("//evil.example", { allowRelative: true })],
   ].map(([call, result]) => [call, JSON.stringify(result)]);
   const lookalike = "Log in at https://аррӏе.com/login (the first letters are Cyrillic).";
+  const arabic = "تم نشر الإصدار، راجع https://status.example.com/incidents/4821 للتفاصيل.";
+  const english = "Deployed. See https://status.example.com/incidents/4821 for details.";
 </script>
 
 ## Basic
 
-`LinkifiedText` renders `text` as text. Each `http`, `https` and `mailto` URL in it, each `www.` address and each email address becomes a link, and nothing else changes: it never builds HTML, so a `<script>` in `text` shows as the characters `<script>`. Punctuation that ends a sentence stays outside the link, and so does a closing bracket the URL didn't open.
+Set `text` to the plain text to show. Each `http`, `https` and `mailto` URL in it, each `www.` address and each email address becomes a link, and nothing else changes: it never builds HTML, so a `<script>` in `text` shows as the characters `<script>`. Punctuation that ends a sentence stays outside the link, and so does a closing bracket the URL didn't open.
 
 <LinkifiedText text={message} />
 
@@ -31,18 +33,7 @@ Text from users, from a model or from another system can carry anything. `javasc
 
 <LinkifiedText text={hostile} />
 
-| Do | Why |
-| :--- | :--- |
-| Render untrusted text with `LinkifiedText` or `{text}` | Both treat it as text, so nothing in it can run as markup. |
-| Never pass it to `{@html}` unchanged | Svelte doesn't sanitize `{@html}`, and an assistant can repeat HTML injected into a page it read. |
-| Run a URL you must put in `href` yourself through `safeUrl` | Svelte doesn't block `javascript:` URLs in attributes. |
-| Keep the `rel` that `LinkifiedText` sets | The destination can't reach back into your page or see where the visitor came from. |
-
-## Opening links in a new tab
-
-Set `target="_blank"` to open links in a new tab. The default `rel`, `"noopener noreferrer nofollow"`, stays, so the new page can't use `window.opener` and search engines don't follow the link.
-
-<LinkifiedText text="Read https://example.com/terms first." target="_blank" />
+Render untrusted text with `LinkifiedText` or `{text}`, never with `{@html}`: Svelte doesn't sanitize `{@html}`, and an assistant can repeat HTML injected into a page it read. Run a URL you must put in `href` yourself through [`safeUrl`](#utilities), since Svelte doesn't block `javascript:` URLs in attributes.
 
 ## Protocols and email
 
@@ -53,11 +44,17 @@ Set `protocols` to choose the schemes that become links, with or without the col
   <LinkifiedText text="Write to support@example.com" emails={false} />
 </Stack>
 
-## Right-to-left text
+## Opening links in a new tab
 
-Each link is isolated from the text around it, because its direction is always left to right, so a URL in Hebrew or Arabic text keeps its characters in order and the sentence's punctuation doesn't jump inside the address. Set `dir` on the component to give the text its direction, or `dir="auto"` when you don't know it, such as for a chat message: the text then follows its first strong letter. A URL that isn't linked is plain text, and an address in right-to-left text can show its slash or full stop on the wrong side.
+Set `target="_blank"` to open links in a new tab. The default `rel`, `"noopener noreferrer nofollow"`, stays, so the new page can't use `window.opener` and search engines don't follow the link.
 
-<LinkifiedText text={hebrew} dir="rtl" />
+<LinkifiedText text="Read https://example.com/terms first." target="_blank" />
+
+## Link relationship
+
+Set `rel` to change the `rel` of every link. The default, `"noopener noreferrer nofollow"`, keeps the destination from reaching back into your page or seeing where the visitor came from, and denies search engines the link. Drop `nofollow` for text your own team wrote, such as release notes.
+
+<LinkifiedText text="Release notes: https://docs.example.com/releases/4.2" rel="noopener noreferrer" />
 
 ## Look-alike addresses
 
@@ -98,6 +95,23 @@ The component is built from functions that are exported on their own, for text y
   {/each}
 </Stack>
 
+## Right-to-left
+
+Each link is isolated from the text around it, because its direction is always left to right, so a URL in Hebrew or Arabic text keeps its characters in order and the sentence's punctuation doesn't jump inside the address. Set `dir` on the component to give the text its direction, or `dir="auto"` when you don't know it, such as for a chat message: the text then follows its first strong letter. A URL that isn't linked is plain text, and an address in right-to-left text can show its slash or full stop on the wrong side.
+
+<LinkifiedText text={hebrew} dir="rtl" />
+
+With `dir="auto"`, each message takes the direction of its own first letter, so a thread can mix Arabic and English messages.
+
+<Stack gap={3}>
+  <LinkifiedText text={arabic} dir="auto" />
+  <LinkifiedText text={english} dir="auto" />
+</Stack>
+
+## Server rendering
+
+The links are found by plain string functions, with no `window` or `document`, so the server renders the same links and text that the browser hydrates. The text stays readable, and the links work, before any script runs.
+
 ## Limits
 
 Every function takes any string and never throws. Cost is linear in the length of the text: a million characters of any shape takes milliseconds, not seconds. A link longer than 2,048 characters (`maxLength`) stays text.
@@ -108,3 +122,12 @@ Every function takes any string and never throws. Cost is linear in the length o
 | Markdown, mentions and formatting | Render the blocks yourself; `LinkifiedText` only finds addresses. |
 | Whether the destination is safe to visit | Link scanning and reputation need a service. |
 | Whole-script confusables beyond Cyrillic, Greek and a few others | The component shows the punycode form of the hosts it doubts; it is not a full UTS 39 check. |
+
+## Usage
+
+| Do | Why |
+| :--- | :--- |
+| Use `LinkifiedText` for plain text you didn't write, such as a chat message, a comment or a model's reply. | It links the addresses and keeps everything else as text, so nothing in it can run as markup. |
+| Use [Link](/components/Link) for a link you write yourself. | You know the destination and the words, so there is nothing to find. |
+| Use a Markdown renderer with a sanitizer, inside [Prose](/components/Prose), for formatted text. | `LinkifiedText` finds addresses only: no emphasis, lists or mentions. |
+| Keep the `rel` that `LinkifiedText` sets on untrusted text. | The destination can't reach back into your page or see where the visitor came from. |
