@@ -108,6 +108,30 @@ describe("createCalendarEngine", () => {
     expect(focused).toEqual([input]);
   });
 
+  it("leaves the header alone for a pick in the month on show", async () => {
+    const { instance } = create({
+      defaultDate: "2024-03-01",
+      closeOnSelect: false,
+    });
+    instance.open();
+    const nav = instance.calendarContainer.querySelector(
+      ".bx--date-picker__month-nav",
+    );
+    assert(nav);
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => {
+      changes.push(...records);
+    });
+    observer.observe(nav, { childList: true, subtree: true });
+
+    day(instance, 20).click();
+
+    await Promise.resolve();
+    changes.push(...observer.takeRecords());
+    observer.disconnect();
+    expect(changes).toEqual([]);
+  });
+
   it("builds the grid once when a date is set", async () => {
     const { instance, input } = create({ defaultDate: "2024-03-15" });
     instance.open();
