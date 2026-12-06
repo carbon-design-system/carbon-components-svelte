@@ -1,6 +1,6 @@
 ---
 components: ["SavingStatus"]
-description: SavingStatus shows whether a form or an editor that saves as you go has saved, with createAutosave to drive it.
+description: Saving statuses show whether a form or an editor that saves as you go has saved its changes, with createAutosave to drive them.
 ---
 
 <script>
@@ -36,7 +36,7 @@ Pass `initial`, the value as loaded. An edit equal to the last saved value is no
 
 ## Statuses
 
-The status follows the autosave. Set `status` to drive it from a save of your own.
+The status follows the autosave. Each status has its own icon as well as its color: a check, a cross, three dots and a triangle, so the color never carries the meaning alone. In forced-colors mode the icons take the system text color and the shapes remain.
 
 <Stack gap={5}>
   <SavingStatus status="unsaved" />
@@ -46,14 +46,28 @@ The status follows the autosave. Set `status` to drive it from a save of your ow
   <SavingStatus status="offline" />
 </Stack>
 
-| Status | Shown | When |
-| --- | --- | --- |
-| `idle` | Nothing | Nothing has changed or been saved yet. |
-| `unsaved` | "Unsaved changes" | An edit waits for the pause in typing. |
-| `saving` | A spinner and "Saving…" | A request is in flight, or a failed one will be tried again. |
-| `saved` | "Saved", then "Saved 2 min. ago" | The last save worked and nothing changed since. |
-| `error` | "Couldn't save", Retry and details | The tries ran out. It stays until a save works. |
-| `offline` | "Offline: changes will save when you reconnect" | Something is unsaved and the browser is offline. |
+Screen readers are not told about every keystroke or every save. The messages go to the page's shared live region (see [Announcer](/components/Announcer)), or into the dialog the status is in; the visible text is not live. Set `announce` to `false` to leave screen readers silent, such as on a second status for the same `autosave` in a page header, so the change is heard once.
+
+| Status | Shown | Heard | When |
+| --- | --- | --- | --- |
+| `idle` | Nothing | Nothing | Nothing has changed or been saved yet. |
+| `unsaved` | "Unsaved changes" | Nothing: typing would read out continuously | An edit waits for the pause in typing. |
+| `saving` | A spinner and "Saving…" | Nothing: a spinner is a state, not news | A request is in flight, or a failed one will be tried again. |
+| `saved` | "Saved", then "Saved 2 min. ago" | "Saved", once typing has settled. A save in the middle of typing is not read | The last save worked and nothing changed since. |
+| `error` | "Couldn't save", Retry and details | "Couldn't save", at once: the work is at risk | The tries ran out. It stays until a save works. |
+| `offline` | "Offline: changes will save when you reconnect" | The offline text, once | Something is unsaved and the browser is offline. |
+
+### Saved time
+
+Set `savedAt` to when the last save finished, as a `Date` or a timestamp. "Saved" gives way to "Saved 5 minutes ago" once `relativeAfter` has passed, a minute by default, and the exact time shows in a tooltip.
+
+<SavingStatus status="saved" savedAt={Date.now() - 300000} />
+
+### Your own save
+
+Set `status`, `savedAt` and `error` to drive the status from a save of your own, without `createAutosave`. Listen for `retry` to try again when the user activates Retry.
+
+<FileSource src="/framed/SavingStatus/SavingStatusManual" />
 
 ## Sizes
 
@@ -70,14 +84,17 @@ For a value that is saved when it is committed, such as a rename, call `change` 
 
 <FileSource src="/framed/SavingStatus/SavingStatusRename" />
 
-## Placement
+## Translated text
 
-| Do | Why |
-| --- | --- |
-| Put it where the eye already is: beside the document title, in the page header, or at the foot of the form. | A status that is far from what is being edited goes unseen. |
-| Use `size="sm"` in a page header or a toolbar. | It is one line of 12px text, so it does not push the title around. |
-| Leave a Save button out of a form that saves itself. | Two ways to save make people wonder which one counts. Keep one for the actions that really are a choice. |
-| Keep a Save button for a form that must be submitted whole, such as a payment. | Autosave suits drafts and settings. A half-saved order is not one. |
+Set `unsavedText`, `savingText`, `savedText`, `errorText`, `offlineText`, `retryText` and `detailsDescription` to translate the statuses. `formatSaved` writes "Saved 2 min. ago" from the time, which `locale` formats.
+
+<SavingStatus
+  status="saved"
+  savedAt={Date.now() - 300000}
+  locale="de"
+  savedText="Gespeichert"
+  formatSaved={(relative) => "Gespeichert " + relative}
+/>
 
 ## Timing
 
@@ -89,7 +106,21 @@ For a value that is saved when it is committed, such as a rename, call `change` 
 
 One save runs at a time, so they land in order. Edits made during a save are not queued one by one: the next save carries the latest value and the ones in between are dropped. Write the save so that sending the whole value is safe to repeat.
 
+The save function receives the value and a context: `signal` aborts when the autosave is destroyed, so pass it to `fetch`, and `attempt` counts the tries from 1.
+
 The status does not flash. "Saving…" shows only when a save takes longer than `savingDelay` (400 ms) and then stays for 600 ms. "Saved" shows only after it has held for a moment, so a save in the middle of a sentence shows "Unsaved changes" all the way.
+
+### Load another record
+
+Call `reset(value)` after loading a record into the form, such as when the user opens another document. It takes the value as saved, forgets a failure, and ignores a save still in flight. Pass `savedAt` to `createAutosave` to start at "Saved" instead of nothing for a record that has a last-saved time.
+
+```js
+async function open(id) {
+  const report = await api.get(`/reports/${id}`);
+  title = report.title;
+  autosave.reset(report.title);
+}
+```
 
 ## Errors
 
@@ -103,13 +134,21 @@ const autosave = createAutosave(save, {
 });
 ```
 
+### Error details
+
 Replace the popover content with the `details` slot, which receives `error` and `attempts`.
+
+<SavingStatus status="error" error={new Error("The server answered 503.")} attempts={4}>
+  <svelte:fragment slot="details" let:error let:attempts>
+    <p>{error instanceof Error ? error.message : "The save failed."} Tried {attempts} times. Your changes are kept in this tab.</p>
+  </svelte:fragment>
+</SavingStatus>
 
 ## Offline
 
 While the browser is offline nothing is sent and the status says so. The save resumes the moment it is back, without waiting out a backoff, and a request that failed because the network went away does not use up a retry.
 
-The autosave follows the browser's `online` and `offline` events. `navigator.onLine` says only whether the device has a network, so a captive portal reads as online and the save fails and retries instead. For a connection check of your own, such as a socket, call `autosave.setOnline(false)` and `autosave.setOnline(true)`.
+The autosave follows the browser's `online` and `offline` events. `navigator.onLine` says only whether the device has a network, so a captive portal reads as online and the save fails and retries instead. For a connection check of your own, such as a socket, call `autosave.setOnline(false)` and `autosave.setOnline(true)`, and pass `offline: false` to stop following the browser's events.
 
 ## Leaving the page
 
@@ -123,23 +162,16 @@ async function leave() {
 }
 ```
 
-## Announcements
-
-Screen readers are not told about every keystroke or every save.
-
-| Status | Heard | How |
-| --- | --- | --- |
-| `unsaved`, `saving` | Nothing | Typing would read out continuously, and a spinner is a state, not news. |
-| `saved` | "Saved" | Once, after typing has settled for a moment. A save in the middle of typing is not read. |
-| `error` | "Couldn't save" | At once: the work is at risk and needs an action. |
-| `offline` | The offline text | Once. |
-
-The messages go to the page's shared live region (see [Announcer](/components/Announcer)), or into the dialog the status is in. The visible text is not live. Set `announce` to `false` to leave screen readers silent, such as on a second status for the same `autosave` in a page header, so the change is heard once.
-
-## Colors and contrast
-
-Each status has its own icon as well as its color: a check, a cross, three dots and a triangle. The color adds to the meaning and never carries it alone. In forced-colors mode the icons take the system text color and the shapes remain.
-
 ## Server rendering
 
 `createAutosave` starts no timer and adds no listener until the first edit, so it is safe to create during server rendering. The component renders the status it is given, says nothing until it mounts, and writes the age after it mounts, so the server HTML and the first client render agree.
+
+## Usage
+
+| Do | Why |
+| --- | --- |
+| Put it where the eye already is: beside the document title, in the page header, or at the foot of the form. | A status that is far from what is being edited goes unseen. |
+| Use `size="sm"` in a page header or a toolbar. | It is one line of 12px text, so it does not push the title around. |
+| Leave a Save button out of a form that saves itself. | Two ways to save make people wonder which one counts. Keep one for the actions that really are a choice. |
+| Keep a Save button for a form that must be submitted whole, such as a payment. | Autosave suits drafts and settings. A half-saved order is not one. |
+| Use [UnsavedChanges](/components/UnsavedChanges) for a form that the user saves. | It asks before the user leaves with edits that were never sent. |
