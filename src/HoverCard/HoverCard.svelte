@@ -362,6 +362,7 @@
       // Escape that cancels an IME composition is not a close.
       if (isImeComposition(event)) return;
       event.stopPropagation();
+      event.preventDefault();
       dismissCard();
       return;
     }
@@ -394,12 +395,21 @@
     if (open) dismissCard();
   }
 
-  // Escape works with focus elsewhere, for a card the pointer opened.
+  // Escape works with focus elsewhere, for a card the pointer opened. The
+  // listener is in the capture phase, so the card closes before a layer
+  // under it, such as a Modal whose root handler stops the key, sees it.
+  // With focus in the trigger or the card, `handleKeydown` closes it once
+  // the key bubbles there, after any layer inside the card.
   /** @param {Event} event */
   function handleWindowKeydown(event) {
-    if (/** @type {KeyboardEvent} */ (event).key !== "Escape") return;
-    if (isImeComposition(/** @type {KeyboardEvent} */ (event))) return;
-    if (open) dismissCard();
+    const key = /** @type {KeyboardEvent} */ (event);
+    if (!open || key.key !== "Escape" || isImeComposition(key)) return;
+    if (isInside(/** @type {Node | null} */ (key.target))) return;
+    // Only the card closes, not a surrounding Modal, nor a native modal
+    // `<dialog>`, which closes as Escape's default action.
+    key.stopPropagation();
+    key.preventDefault();
+    dismissCard();
   }
 
   $: if (disabled && open) close();
@@ -537,7 +547,13 @@ pointer's path from the trigger to the card stays within it. -->
   on:keydown={handleKeydown}
   use:dismiss={{
     enabled: open,
-    listeners: [{ type: "keydown", handler: handleWindowKeydown }],
+    listeners: [
+      {
+        type: "keydown",
+        handler: handleWindowKeydown,
+        options: { capture: true },
+      },
+    ],
   }}
   {...wrapperProps}
 >

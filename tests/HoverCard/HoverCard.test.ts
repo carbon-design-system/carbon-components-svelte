@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { userEvent } from "@testing-library/user-event";
 import { tick } from "svelte";
 import HoverCard from "./HoverCard.test.svelte";
+import HoverCardInModal from "./HoverCardInModal.test.svelte";
 import HoverCardPair from "./HoverCardPair.test.svelte";
 
 // Fake timers need user-event to advance them between its own steps.
@@ -305,6 +306,33 @@ describe("HoverCard", () => {
       await advance(500);
       expect(screen.getByTestId("body")).toHaveTextContent("Shared");
       expect(load).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("in a Modal", () => {
+    const profile = () => screen.queryByRole("dialog", { name: "Profile" });
+    const isModalOpen = () =>
+      document.querySelector(".bx--modal")?.classList.contains("is-visible");
+
+    it("closes on Escape with focus elsewhere in the modal, which stays open", async () => {
+      render(HoverCardInModal);
+      await tick();
+      expect(profile()).toBeInTheDocument();
+      screen.getByTestId("other").focus();
+
+      const defaultAllowed = await fireEvent.keyDown(
+        screen.getByTestId("other"),
+        { key: "Escape" },
+      );
+
+      expect(profile()).toBeNull();
+      expect(isModalOpen()).toBe(true);
+      // Nor a native modal `<dialog>`, which closes as Escape's default.
+      expect(defaultAllowed).toBe(false);
+
+      // The next Escape is the modal's.
+      await fireEvent.keyDown(screen.getByTestId("other"), { key: "Escape" });
+      expect(isModalOpen()).toBe(false);
     });
   });
 
