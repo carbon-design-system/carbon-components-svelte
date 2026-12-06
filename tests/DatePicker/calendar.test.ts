@@ -724,6 +724,17 @@ describe("keyboard", () => {
     expect(input.value).toBe("2024-03-12");
   });
 
+  it("builds the month grid once per year step", async () => {
+    const { instance } = create({ mode: "month", defaultDate: "2024-03-01" });
+    instance.open();
+    const builds = countGridBuilds(instance);
+
+    nextButton(instance).click();
+
+    expect(instance.currentYear).toBe(2025);
+    expect(await builds()).toBe(1);
+  });
+
   it("steps the year with PageDown in the month grid", () => {
     const { instance } = create({
       mode: "month",
