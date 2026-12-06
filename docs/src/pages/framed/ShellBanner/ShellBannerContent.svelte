@@ -11,6 +11,13 @@
   } from "carbon-components-svelte";
 
   let isSideNavOpen = false;
+
+  const checks = Array.from({ length: 30 }, (_, index) => {
+    const hour = String(9 + Math.floor(index / 4)).padStart(2, "0");
+    const minute = String((index % 4) * 15).padStart(2, "0");
+    const result = index % 5 === 4 ? "failed" : "passed";
+    return `${hour}:${minute} UTC: health check on api-gateway ${result}`;
+  });
 </script>
 
 <Header companyName="Acme" platformName="Status" bind:isSideNavOpen>
@@ -33,9 +40,10 @@
     subtitle="We are investigating and will post an update within the hour."
   />
   <Stack gap={5}>
-    <h1>Overview</h1>
-    {#each Array(30) as _, row}
-      <p>Row {row + 1}. Scroll to see the banner stick under the header.</p>
+    <h1>Health checks</h1>
+    <p>Scroll to see the banner stick under the header.</p>
+    {#each checks as check (check)}
+      <p>{check}</p>
     {/each}
   </Stack>
 </Content>
