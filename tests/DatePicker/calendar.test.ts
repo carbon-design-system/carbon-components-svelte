@@ -88,6 +88,26 @@ describe("createCalendarEngine", () => {
     );
   });
 
+  it("focuses only the input when a pick closes the calendar", () => {
+    const { instance, input } = create({ defaultDate: "2024-03-01" });
+    instance.open();
+    const focused: EventTarget[] = [];
+    const listening = new AbortController();
+    document.addEventListener(
+      "focusin",
+      (event) => {
+        if (event.target) focused.push(event.target);
+      },
+      { signal: listening.signal },
+    );
+
+    day(instance, 20).click();
+    listening.abort();
+
+    expect(instance.isOpen).toBe(false);
+    expect(focused).toEqual([input]);
+  });
+
   it("builds the grid once when a date is set", async () => {
     const { instance, input } = create({ defaultDate: "2024-03-15" });
     instance.open();
