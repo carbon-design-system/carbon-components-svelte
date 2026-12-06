@@ -723,6 +723,13 @@
       "defaultKind": "none"
     },
     {
+      "component": "DatePicker",
+      "prop": "readBackText",
+      "type": "(date: Date, locale: string | Partial<import(\"./calendar-dates.js\").CalendarLocale>) => string",
+      "default": "(date, locale) => formatDateInWords(date, locale)",
+      "defaultKind": "function"
+    },
+    {
       "component": "DatePickerInput",
       "prop": "helperText",
       "type": "string",
