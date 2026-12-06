@@ -1731,11 +1731,14 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (isNewYear) triggerEvent("onYearChange");
       triggerEvent("onMonthChange");
     }
-    updateNavigation();
     // A pick inside the months on show only changes state, so patch the
-    // cells; one that moves the view needs the new month built.
-    if (changeView) buildDays();
-    else refreshDays();
+    // cells and leave the header; one that moves the view needs both.
+    if (changeView) {
+      updateNavigation();
+      buildDays();
+    } else {
+      refreshDays();
+    }
     updateValue();
     const closing =
       config.closeOnSelect &&
