@@ -117,7 +117,7 @@
   export let maxPlaceholder = undefined;
 
   /**
-   * Set to `true` to show the stepper buttons in both fields.
+   * Set to `false` to show the stepper buttons in both fields.
    * Hidden by default: a range is typed or slid, and the steppers take
    * the room the numbers need.
    */
