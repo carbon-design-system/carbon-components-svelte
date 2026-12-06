@@ -476,9 +476,9 @@ export function parseDate(value, context, givenFormat, timeless = false) {
         const match = pattern.exec(value);
         if (match) {
           matched = true;
-          // The year goes first so a later month/day setter is not undone
-          // by a leap-year rollover.
-          ops[token === "Y" ? "unshift" : "push"]({
+          // The year, four digits or two, goes first so a later month/day
+          // setter is not undone by a leap-year rollover.
+          ops[token === "Y" || token === "y" ? "unshift" : "push"]({
             token,
             value: match[++matchIndex],
           });
