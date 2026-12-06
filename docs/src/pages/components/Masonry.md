@@ -1,6 +1,6 @@
 ---
 components: ["Masonry"]
-description: Masonry packs cards of uneven height into columns without gaps, and keeps the tab and reading order the same as the source order.
+description: Masonry layouts pack cards of uneven height into columns without gaps, and keep the reading and tab order the same as the source order.
 keywords: ["waterfall", "pinterest", "gallery", "grid lanes", "cards"]
 ---
 
@@ -80,9 +80,21 @@ Set `gap` to a step of the same scale as [Stack](/components/Stack), or to any C
   <Tile>Error budget remaining for the quarter, by region</Tile>
 </Masonry>
 
+## Element
+
+Set `tag` to render the container as another element. Use a `ul` with an `li` around each card when the cards form a list, such as the widgets of a dashboard. Each `li` is a card the layout places.
+
+<Masonry tag="ul" columnWidth="12rem">
+  <li><Tile>Deployments</Tile></li>
+  <li><Tile>Open incidents, grouped by service and by severity</Tile></li>
+  <li><Tile>Builds</Tile></li>
+  <li><Tile>Pull requests waiting on review</Tile></li>
+  <li><Tile>Uptime</Tile></li>
+</Masonry>
+
 ## Reading order
 
-The cards stay in the order you write them, and so does the tab order. Each card goes in the shortest column, which is never above the card before it, so reading across and then down gives the source order. A card is next in order when it is lower, or level and further along the inline direction. In a right-to-left page the columns start at the right.
+The cards stay in the order you write them, and so does the tab order. Each card goes in the shortest column, which is never above the card before it, so reading across and then down gives the source order. A card is next in order when it is lower, or level and further along the inline direction.
 
 CSS columns (`column-count`) fill the first column to the bottom before the second one, so card 2 lands under card 1 and not beside it. A keyboard or screen reader user follows the source order while a sighted user scans across, and WCAG 1.3.2 and 2.4.3 fail.
 
@@ -103,26 +115,6 @@ CSS columns (`column-count`) fill the first column to the bottom before the seco
 | Keep one focusable element, or a few, in each card. | Tab visits every card in turn, so a long board costs a keypress per control. Make the card one link when you can. |
 | Use CSS columns only for text that reads down one column and then the next. | The columns fill top to bottom, which is the wrong order for cards that read across. |
 
-## Examples
-
-### Image gallery
-
-Give each image an [AspectRatio](/components/AspectRatio) so its box exists before the file arrives. Photos that load late then do not move the ones below them, and the columns settle on the first layout. A photo whose box is not reserved resizes its card when it arrives, and the cards under it move.
-
-<FileSource src="/framed/Masonry/ImageGallery" />
-
-### Notes board
-
-A card added at the front, removed, or resized repacks the columns, and the tab order follows.
-
-<FileSource src="/framed/Masonry/NotesBoard" />
-
-### Mixed cards
-
-Any block can be a card: [Tile](/components/Tile), [ClickableTile](/components/ClickableTile) and [Card](/components/Card).
-
-<FileSource src="/framed/Masonry/MixedCards" />
-
 ## Browser support
 
 Where the browser has `display: grid-lanes`, the browser packs the cards and no script runs. Elsewhere a script measures each card, finds the shortest column and places the card there. Both use the same rule, so the layout is the same in either, and the DOM is the same in both.
@@ -133,6 +125,30 @@ Where the browser has `display: grid-lanes`, the browser packs the cards and no 
 | Chrome, Edge, Firefox | Script. They have an earlier form of the feature behind a flag. |
 
 Set `native` to `false` to always use the script, for example to get one layout across all browsers.
+
+## Patterns
+
+### Image gallery
+
+Give each image an [AspectRatio](/components/AspectRatio) so its box exists before the file arrives. Photos that load late then do not move the ones below them, and the columns settle on the first layout. A photo whose box is not reserved resizes its card when it arrives, and the cards under it move.
+
+<FileSource src="/framed/Masonry/ImageGallery" />
+
+### Notes board
+
+A card added at the front, removed, or resized repacks the columns, and the tab order follows. Add a note, then delete one, and the cards after it move up into the gap.
+
+<FileSource src="/framed/Masonry/NotesBoard" />
+
+### Mixed cards
+
+Any block can be a card: [Tile](/components/Tile), [ClickableTile](/components/ClickableTile) and [Card](/components/Card).
+
+<FileSource src="/framed/Masonry/MixedCards" />
+
+## Right-to-left
+
+In a right-to-left page the first column is on the right, and the cards fill from right to left, so reading across still follows the source order. The script and `display: grid-lanes` place the cards the same way.
 
 ## Server rendering
 

@@ -1,7 +1,7 @@
 <script>
   import { Button, Masonry, Stack, Text, Tile } from "carbon-components-svelte";
+  import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
 
-  let nextId = 7;
   let notes = [
     {
       id: 1,
@@ -27,16 +27,28 @@
     },
   ];
 
+  const drafts = [
+    {
+      title: "Freeze window",
+      body: "No production deploys from the 20th to the 2nd.",
+    },
+    {
+      title: "Quota request",
+      body: "Ask for 40 more vCPUs in eu-de before the batch jobs move over. Attach last month's usage report.",
+    },
+    { title: "Access review", body: "Due Friday." },
+  ];
+
+  let nextId = 7;
+
   function addNote() {
-    notes = [
-      {
-        id: nextId,
-        title: `Note ${nextId}`,
-        body: "A new note goes first and the rest repack around it.",
-      },
-      ...notes,
-    ];
+    const draft = drafts[(nextId - 7) % drafts.length];
+    notes = [{ id: nextId, ...draft }, ...notes];
     nextId += 1;
+  }
+
+  function removeNote(id) {
+    notes = notes.filter((note) => note.id !== id);
   }
 </script>
 
@@ -50,6 +62,15 @@
         <Stack gap={3}>
           <Text type="heading-compact-01">{note.title}</Text>
           <Text type="body-compact-01">{note.body}</Text>
+          <Stack orientation="horizontal">
+            <Button
+              kind="ghost"
+              size="small"
+              icon={TrashCan}
+              iconDescription="Delete {note.title}"
+              on:click={() => removeNote(note.id)}
+            />
+          </Stack>
         </Stack>
       </Tile>
     {/each}
