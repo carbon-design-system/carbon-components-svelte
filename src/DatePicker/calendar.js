@@ -2572,7 +2572,6 @@ export function createCalendarEngine(element, userConfig = {}) {
       const wanted = self.currentYear + direction;
       if (!(prev ? prevMonthHidden : nextMonthHidden)) {
         changeYear(wanted);
-        if (self.currentYear === wanted) buildDays();
       }
     } else {
       changeMonth(direction);
