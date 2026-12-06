@@ -4,7 +4,7 @@ description: Timezone pickers choose an IANA time zone from the zones the browse
 ---
 
 <script>
-  import { Box, LayoutDirection, Stack, TimezonePicker } from "carbon-components-svelte";
+  import { LayoutDirection, Stack, TimezonePicker } from "carbon-components-svelte";
 </script>
 
 ## Basic
@@ -17,6 +17,18 @@ Type to search by city, offset, abbreviation or name. <DocKbd label="ArrowDown" 
 
 <TimezonePicker labelText="Time zone" />
 
+## Helper text
+
+Add helper text below the field with `helperText`.
+
+<TimezonePicker labelText="Time zone" helperText="Reports and reminders follow this zone" />
+
+## Hidden label
+
+Hide the label visually by setting `hideLabel` to `true`. The label remains available to screen readers.
+
+<TimezonePicker labelText="Time zone" hideLabel />
+
 ## Value
 
 ### Bind the value
@@ -25,11 +37,17 @@ Bind `value` to read or set the zone. It holds the IANA name, such as `"Asia/Tok
 
 <FileSource src="/framed/TimezonePicker/TimezoneBinding" />
 
-### Detect the browser's zone
+### Detect
 
 Set `detect` to `true` to fill an empty field with the browser's time zone once the page has loaded. The server never renders it, so the server's zone cannot leak into the page, and no `change` event fires for it. Setting `value` yourself keeps your value.
 
 <TimezonePicker labelText="Your time zone" detect />
+
+### Restrict the list
+
+Pass `values` to list only some zones, in your order. Zones the browser rejects are dropped. The same list is what the picker offers in a browser without `Intl.supportedValuesOf`, where the default holds only UTC and the browser's own zone.
+
+<TimezonePicker labelText="Support region" values={["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Singapore", "Australia/Sydney"]} />
 
 ### Aliases
 
@@ -50,9 +68,24 @@ The search matches the start of any word, and ignores case and accents. Offsets 
 | `pst` or `cet` | Zones that use the abbreviation. English defines abbreviations for the Americas, Europe, Africa, Australia and India |
 | `pacific time` | The zone's name in the UI locale |
 
-## Locale
+## Daylight saving time
 
-### Names
+Set `date` to show the offsets for another day, such as the day of a meeting. Los Angeles is UTC-08:00 in January and UTC-07:00 in July.
+
+Without `date`, a row reads its offset from the clock when it is drawn, which is when the menu opens. The server reads no clock, so a menu rendered open on the server has no offsets until the page loads.
+
+<Stack gap={5}>
+  <TimezonePicker labelText="In January" value="America/Los_Angeles" date={new Date("2026-01-15T12:00:00Z")} />
+  <TimezonePicker labelText="In July" value="America/Los_Angeles" date={new Date("2026-07-15T12:00:00Z")} />
+</Stack>
+
+## Area headings
+
+Set `groupText` to change a heading. It receives the IANA area and the default heading.
+
+<TimezonePicker labelText="Region" values={["America/New_York", "America/Chicago", "Europe/London", "Europe/Berlin"]} groupText={(area, label) => area === "America" ? "North America" : label} />
+
+## Locale
 
 Set `locale` to write the zone names in another language. The city is always the IANA name, which `Intl` has no translation for. The area headings and the zone names follow the locale, and the field and the open menu rename when it changes at runtime.
 
@@ -60,67 +93,71 @@ Set `locale` to write the zone names in another language. The city is always the
 
 `locale` is never read from the browser, so the server and the first paint of the browser write the same names. To follow the user's language, set it after mount. Where the browser has no data for a locale, the names are in English.
 
-### Right to left
+### Right-to-left
 
-Offsets such as "UTC+05:30" are written left to right inside a right-to-left page, so the sign stays in front of the number. Names in Arabic and Hebrew follow the page direction.
+Offsets such as "UTC+05:30" are written left to right inside a right-to-left page, so the sign stays in front of the number. Names in Arabic and Hebrew follow the page direction. Set the direction with [LayoutDirection](/components/LayoutDirection).
 
 <LayoutDirection dir="rtl">
   <TimezonePicker labelText="المنطقة الزمنية" locale="ar" value="Asia/Calcutta" />
 </LayoutDirection>
 
-## Daylight saving time
-
-Offsets are read at `date`, which defaults to now and refreshes each minute. The server reads no clock: without `date`, a menu rendered open on the server has no offsets until the page loads. Pass a date to show the offsets for another day, such as the day of a meeting. Los Angeles is UTC-08:00 in January and UTC-07:00 in July.
-
-<Stack gap={5}>
-  <TimezonePicker labelText="In January" value="America/Los_Angeles" date={new Date("2026-01-15T12:00:00Z")} />
-  <TimezonePicker labelText="In July" value="America/Los_Angeles" date={new Date("2026-07-15T12:00:00Z")} />
-</Stack>
-
-## List
-
-### Restrict the list
-
-Pass `values` to list only some zones, in your order. Zones the browser rejects are dropped. The same list is what the picker offers in a browser without `Intl.supportedValuesOf`, where the default holds only UTC and the browser's own zone.
-
-<TimezonePicker labelText="Support region" values={["America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Singapore", "Australia/Sydney"]} />
-
-### Area headings
-
-Set `groupText` to change a heading. It receives the IANA area and the default heading.
-
-<TimezonePicker labelText="Region" values={["America/New_York", "America/Chicago", "Europe/London", "Europe/Berlin"]} groupText={(area, label) => area === "America" ? "North America" : label} />
-
 ## Sizes
 
-Set `size` to control the field height. The default is 40px.
+Set `size` to control field height. The default is `md`.
 
-<Stack gap={5}>
-  <TimezonePicker size="sm" labelText="Small" />
-  <TimezonePicker labelText="Default" />
-  <TimezonePicker size="xl" labelText="Extra large" />
-</Stack>
+### Extra-large
+
+Set `size` to `"xl"` for a more prominent field.
+
+<TimezonePicker size="xl" labelText="Time zone" />
+
+### Small
+
+Set `size` to `"sm"` for a more compact field.
+
+<TimezonePicker size="sm" labelText="Time zone" />
+
+### Extra-small
+
+Set `size` to `"xs"` for the most compact field.
+
+<TimezonePicker size="xs" labelText="Time zone" />
 
 ## States
 
 Reflect validation and interaction states.
 
-<Stack gap={5}>
-  <TimezonePicker labelText="Invalid" invalid invalidText="Choose a time zone" />
-  <TimezonePicker labelText="Warning" warn warnText="This zone has no daylight saving time" value="Asia/Tokyo" />
-  <TimezonePicker labelText="Disabled" disabled value="Europe/Paris" />
-  <TimezonePicker labelText="Read-only" readonly value="Europe/Paris" />
-</Stack>
+### Invalid
 
-## In a form
+Indicate an invalid state with an error message by setting `invalid` and providing `invalidText`.
 
-Set `name` to post the zone with a form. The visible field holds the city, so a hidden input carries the IANA name.
+<TimezonePicker labelText="Time zone" invalid invalidText="Choose the zone your on-call schedule runs in." />
 
-<Box maxWidth="24rem">
-  <form on:submit|preventDefault>
-    <TimezonePicker labelText="Time zone" name="timezone" required />
-  </form>
-</Box>
+### Warning
+
+Indicate a warning state with a message by setting `warn` and providing `warnText`.
+
+<TimezonePicker labelText="Time zone" warn warnText="This zone has no daylight saving time. Shift times won't move in summer." value="Asia/Tokyo" />
+
+### Disabled
+
+Set `disabled` to `true` to prevent user interaction.
+
+<TimezonePicker labelText="Time zone" disabled value="Europe/Paris" />
+
+### Read-only
+
+Display a non-editable value with `readonly`.
+
+<TimezonePicker labelText="Time zone" readonly value="Europe/Paris" />
+
+## Form submission
+
+Set `name` to post the zone with a form. The visible field holds the city, so a hidden input carries the IANA name, and a disabled picker posts nothing.
+
+Set `required` to keep the form from submitting while the field is empty. When a submit is blocked, the field shows its invalid state instead of the browser's error bubble, and the first such field takes focus. The message is "Select an item", and your own `invalid` and `invalidText` take precedence. The state clears once a zone is chosen or the form resets.
+
+<FileSource src="/framed/TimezonePicker/TimezoneForm" />
 
 ## Server rendering
 
@@ -132,3 +169,13 @@ The server renders the field with the selected city and no menu, so nothing in t
 | Read the browser's zone with `detect` rather than on the server | The server's zone is the server's, not the user's |
 | Pass `values` where the browser may be old | `Intl.supportedValuesOf` is missing before Safari 15.4 and Firefox 93 |
 | Set `date` when a row should show an offset other than today's, or an offset in the server render | The offset of a zone changes twice a year, and the server reads no clock |
+
+## Usage
+
+| Use | When |
+| :--- | :--- |
+| `TimezonePicker` | The value is an IANA time zone, such as for a schedule or a meeting |
+| [CountryPicker](/components/CountryPicker) | The value is a country or territory, such as a billing or shipping address |
+| [LanguagePicker](/components/LanguagePicker) | The value is a language, such as the interface or content language |
+| [ComboBox](/components/ComboBox) | The list is your own data, such as the regions your service runs in |
+| [Select](/components/Select) | A short, fixed list where search adds nothing |
