@@ -92,6 +92,12 @@
   export let expanded = false;
 
   /**
+   * Set an id for the container div element. The list derives its id
+   * from it.
+   */
+  export let id = useId("timeline");
+
+  /**
    * Specify how old an event can be, in milliseconds, and still show how
    * long ago it was beside its time. Older events show the time alone, which
    * also keeps their times from updating. `0` never shows it and `Infinity`
@@ -168,6 +174,7 @@
   import Button from "../Button/Button.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { useId } from "../utils/id-scope.js";
   import { toTimestamp } from "../utils/relative-time.js";
   import {
     buildTimeline,
@@ -213,6 +220,8 @@
   /** @type {Set<TimelineEvent["id"]> | undefined} */
   let seen;
   let mounted = false;
+  // The show more button names the list it expands.
+  $: listId = `${id}-list`;
   /** @type {number | undefined} */
   let clock;
 
@@ -274,14 +283,22 @@
   class:bx--timeline--sm={size === "sm"}
   class:bx--timeline--alternate={layout === "alternate"}
   class:bx--timeline--sticky={stickyHeaders}
+  {id}
   {...rest}
 >
   {#if collapsible && order === "asc"}
     <div class:bx--timeline__more={true}>
-      <Button kind="ghost" size="sm" on:click={toggle}>{toggleText}</Button>
+      <Button
+        kind="ghost"
+        size="sm"
+        aria-expanded={expanded}
+        aria-controls={listId}
+        on:click={toggle}>{toggleText}</Button
+      >
     </div>
   {/if}
   <ol
+    id={listId}
     class:bx--timeline__list={true}
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledBy}
@@ -344,7 +361,13 @@
   </ol>
   {#if collapsible && order === "desc"}
     <div class:bx--timeline__more={true}>
-      <Button kind="ghost" size="sm" on:click={toggle}>{toggleText}</Button>
+      <Button
+        kind="ghost"
+        size="sm"
+        aria-expanded={expanded}
+        aria-controls={listId}
+        on:click={toggle}>{toggleText}</Button
+      >
     </div>
   {/if}
 </div>
