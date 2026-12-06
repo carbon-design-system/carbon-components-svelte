@@ -88,6 +88,18 @@ describe("createCalendarEngine", () => {
     );
   });
 
+  it("builds the grid once when a date is set", async () => {
+    const { instance, input } = create({ defaultDate: "2024-03-15" });
+    instance.open();
+    const builds = countGridBuilds(instance);
+
+    instance.setDate("2024-07-04");
+
+    expect(input.value).toBe("2024-07-04");
+    expect(instance.currentMonth).toBe(6);
+    expect(await builds()).toBe(1);
+  });
+
   it("selects a day on click and writes the value", () => {
     const onChange = vi.fn();
     const { instance, input } = create({
