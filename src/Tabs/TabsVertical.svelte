@@ -206,7 +206,20 @@
   // pressed before the first measurement leave the focused tab under a
   // button, so bring it back on each resize.
   function handleListResize() {
+    const wasBackward = canScrollBackward;
+    const wasForward = canScrollForward;
     updateOverflow();
+    // A scroll button that shows or hides resizes the list in this same
+    // frame, which the browser reports as a ResizeObserver loop if the
+    // list is still observed. Step out until the next frame, then observe
+    // again, which queues a fresh measurement of the new size.
+    if (canScrollBackward !== wasBackward || canScrollForward !== wasForward) {
+      stopObserving();
+      const frame = requestAnimationFrame(() => {
+        if (mounted) observeOverflow();
+      });
+      stopObserving = () => cancelAnimationFrame(frame);
+    }
     const focused = refTabList?.ownerDocument.activeElement;
     if (
       isRow &&
