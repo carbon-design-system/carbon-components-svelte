@@ -5,7 +5,7 @@ keywords: ["color dot", "legend", "label color"]
 ---
 
 <script>
-  import { Stack, Swatch, Tag, TagSet } from "carbon-components-svelte";
+  import { Stack, Swatch, Tag, TagSet, Text } from "carbon-components-svelte";
 </script>
 
 ## Basic
@@ -53,15 +53,36 @@ Set `cssColor` to any CSS color, for a color that comes from your data. It sets 
 
 ## Sizes
 
-In a tag, the dot follows the tag: 8px in an `xs` or `sm` tag, also when a [TagSet](/components/TagSet) sets the size, and 12px otherwise. Set `size="sm"` or `size="md"` on the swatch to choose one.
+Set `size` to control swatch size: `"sm"` is 8px and `"md"` is 12px. Unset, the dot follows its tag: 8px in an `xs` or `sm` tag, also when a [TagSet](/components/TagSet) sets the size, and 12px otherwise.
 
 <Stack orientation="horizontal" gap={3} wrap="wrap" align="center">
-  <Tag type="gray" size="sm"><Swatch slot="icon" color="green" />Small</Tag>
-  <Tag type="gray"><Swatch slot="icon" color="green" />Default</Tag>
-  <Tag type="gray" size="lg"><Swatch slot="icon" color="green" />Large</Tag>
+  <Tag type="gray" size="sm"><Swatch slot="icon" color="green" />Small tag</Tag>
+  <Tag type="gray"><Swatch slot="icon" color="green" />Medium tag</Tag>
+  <Tag type="gray" size="lg"><Swatch slot="icon" color="green" />Large tag</Tag>
 </Stack>
 
-## Color tags
+Outside a tag the dot is 12px. Set `size="sm"` for a dense legend.
+
+<Stack orientation="horizontal" gap={5} align="center">
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Swatch color="purple" size="sm" />
+    <Text>Small</Text>
+  </Stack>
+  <Stack orientation="horizontal" gap={3} align="center">
+    <Swatch color="purple" size="md" />
+    <Text>Medium</Text>
+  </Stack>
+</Stack>
+
+## Accessible name
+
+A swatch beside text is hidden from assistive technologies, so a screen reader doesn't say the name twice. Set `label` for a swatch with no text beside it: it then has `role="img"` and the label as its name. Use `label`, not `aria-label`, which leaves the swatch hidden.
+
+<Swatch colorKey="Platform" label="Platform team" />
+
+## Patterns
+
+### Color tags
 
 A color tag, such as an issue label, is a gray `Tag` with a swatch in its `icon` slot. Every tag variant takes one: a filter tag keeps its close button, a selected or high-contrast tag switches the dot to a step that stands out from its inverse fill, and a disabled tag shows the dot as disabled.
 
@@ -80,18 +101,18 @@ In a [TagSet](/components/TagSet), the swatch is measured with its tag, so the o
   <Tag type="gray"><Swatch slot="icon" colorKey="Billing" />Billing</Tag>
 </TagSet>
 
-## Legend
+### Legend
 
-A swatch also stands alone, such as in a chart legend. Leave `label` empty when the text beside it names the category: the swatch is then hidden from assistive technologies, so a screen reader doesn't say the name twice. Set `label` only for a swatch with no text beside it, which gives it `role="img"`.
+Put a swatch before each name in a chart legend. Leave `label` empty, since the text beside it names the category.
 
 <Stack orientation="horizontal" gap={5}>
   <Stack orientation="horizontal" gap={3} align="center">
     <Swatch color="magenta" />
-    <span>Open</span>
+    <Text>Open incidents</Text>
   </Stack>
   <Stack orientation="horizontal" gap={3} align="center">
     <Swatch color="teal" />
-    <span>Closed</span>
+    <Text>Resolved incidents</Text>
   </Stack>
 </Stack>
 
@@ -105,5 +126,6 @@ In forced colors mode, such as a Windows contrast theme, the browser removes bac
 | --- | --- |
 | Pair every swatch with text. | The text carries the name. A color alone fails for color-blind users and in forced colors. |
 | Use `colorKey` for categories. | The same name gets the same color everywhere, on the server and in the browser. |
-| Use `ShapeIndicator` for status. | A hashed color has no meaning, and a shape works without color. |
+| Use [ShapeIndicator](/components/ShapeIndicator) or [IconIndicator](/components/IconIndicator) for status. | A hashed color has no meaning, and a shape works without color. |
+| Use a tag `type` to color the whole tag. | A swatch marks a category on a neutral tag, so many categories can share one tag style. |
 | Leave a swatch beside text unlabelled. | The text already names it, so a label makes a screen reader say it twice. |
