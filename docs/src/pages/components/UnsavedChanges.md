@@ -1,6 +1,6 @@
 ---
 components: ["UnsavedChangesPrompt"]
-description: Track unsaved form changes and ask before the user closes a dialog, navigates in the app or leaves the page.
+description: createUnsavedChanges tracks unsaved form changes, and UnsavedChangesPrompt asks before the user closes a dialog, navigates in the app or leaves the page.
 ---
 
 ## Basic
@@ -50,6 +50,16 @@ Pass `dirty` to report a flag you compute yourself. The action then mirrors it a
 | `Dropdown` with a `name`, `MultiSelect` | The hidden inputs they render, compared as a set. |
 | `Dropdown` without a `name` | Nothing. It renders no form element; use [Explicit](#explicit). |
 
+### Manual sources
+
+Call `set(id, dirty)` to report a source that is not a form, such as a rich text editor or a canvas, under an id of your own. `clear(id)` marks that source clean, and `markSaved()` clears every source. `count` holds the number of dirty sources, where a tracked form counts as one.
+
+```js
+const unsaved = createUnsavedChanges();
+
+editor.on("update", () => unsaved.set("description", editor.isDirty()));
+```
+
 ## Guarding
 
 ### Dialog close
@@ -78,11 +88,21 @@ While any source is dirty, the store asks the browser to confirm before it close
 
 Pass `beforeUnload: false` to `createUnsavedChanges()`, or call `setBeforeUnload(false)` at runtime, to turn the prompt off.
 
+### Custom question
+
+Pass a function to `guard()` to ask in your own way for that call, such as with a dialog that offers to save first. It returns `true` to discard, or a promise of it. A store that is clean resolves `true` without calling it.
+
+```js
+async function openReport(id) {
+  if (await unsaved.guard(() => saveDialog.ask())) goto(`/reports/${id}`);
+}
+```
+
 ## Prompt
 
 `UnsavedChangesPrompt` is a [ConfirmModal](/components/ConfirmModal) that answers `guard()` and `closeGuard()` in place of `window.confirm`. Mount one per store. It renders nothing until the first request, and resolves each request once: Discard resolves `true`; Keep editing, <DocKbd label="Escape" /> and the close button resolve `false`. Focus starts on Keep editing, so a stray <DocKbd label="Enter" /> does not discard.
 
-Set `title`, `descriptionText`, `confirmText`, `cancelText` and `kind`, the same props as ConfirmModal. `descriptionText` is the body; use the default slot instead for richer content.
+Set `title`, `descriptionText`, `confirmText` and `cancelText` to change the text, and `kind` for the look, as on ConfirmModal. `descriptionText` is the body; use the default slot instead for richer content.
 
 ```svelte
 <UnsavedChangesPrompt
@@ -96,14 +116,7 @@ Set `title`, `descriptionText`, `confirmText`, `cancelText` and `kind`, the same
 
 It opens over an open dialog without closing it.
 
-Without a mounted prompt, `guard()` falls back to `window.confirm`. Set the text it shows with the `confirmText` option of `createUnsavedChanges()`, a string or a function that returns one, so the fallback is translated like the rest of your app. There is no shared store: every form or page creates its own, and passes it to the prompt and the action.
-
-| Do | Why |
-| --- | --- |
-| Create a store per dialog. | One shared store makes unrelated dialogs prompt each other. |
-| Reset the form's values when closing a mounted dialog. | Reopening would show the discarded edits. |
-| Call `markSaved()` after loading async data into the form. | Otherwise the load itself is the baseline. |
-| Keep Save enabled while the form is dirty. | A disabled Save hides why nothing happens. |
+Without a mounted prompt, `guard()` falls back to `window.confirm`. Set the question it shows with the `confirmText` option of `createUnsavedChanges()`, a string or a function that returns one, so the fallback is translated like the rest of your app. On the prompt, `confirmText` is the Discard button's text instead. There is no shared store: every form or page creates its own, and passes it to the prompt and the action.
 
 ## Routers
 
@@ -130,3 +143,13 @@ navigation.addEventListener("navigate", (event) => {
   );
 });
 ```
+
+## Usage
+
+| Do | Why |
+| --- | --- |
+| Create a store per dialog. | One shared store makes unrelated dialogs prompt each other. |
+| Reset the form's values when closing a mounted dialog. | Reopening would show the discarded edits. |
+| Call `markSaved()` after loading async data into the form. | Otherwise the load itself is the baseline. |
+| Keep Save enabled while the form is dirty. | A disabled Save hides why nothing happens. |
+| Use [SavingStatus](/components/SavingStatus) with `createAutosave` for a form that saves as you type. | Nothing is left to discard, so there is nothing to ask. |
