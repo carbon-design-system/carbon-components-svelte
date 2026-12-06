@@ -1,0 +1,1 @@
+6:15 required A blocked submit now shows StarRating's invalid state and focuses it, instead of the browser's bubble. Set `requiredInvalidText` to change the message

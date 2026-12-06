@@ -153,6 +153,7 @@ export const REQUIRED_FIELDS = new Set([
   "RadioButtonGroup",
   "TileGroup",
   "DatePickerInput",
+  "StarRating",
 ]);
 
 /** Notifications that close on Escape (#5838). */
