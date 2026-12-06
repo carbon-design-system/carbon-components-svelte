@@ -62,7 +62,7 @@ The hint is a line before the send button. Unset, it counts characters against `
 
 <FileSource src="/framed/PromptInput/PromptInputTools" />
 
-For commands that start with a slash, or for mentions, attach a menu to the text area through `bind:ref`. Listen for its keys in the capture phase, with `ref.addEventListener("keydown", handler, true)`, and call `preventDefault()` on a key the menu takes. PromptInput then leaves that key alone, so choosing a command with <DocKbd label="Enter" /> doesn't send the message. PromptInput doesn't forward `keydown`, `input`, `focus` or `blur`, so `ref` is the way to listen to the field.
+PromptInput forwards the field's `keydown`, `keyup`, `input`, `change`, `focus`, `blur` and `paste` events, and runs a consumer's handler before its own. For commands that start with a slash, or for mentions, open a menu from `on:keydown` and call `preventDefault()` on a key the menu takes. PromptInput then leaves that key alone, so choosing a command with <DocKbd label="Enter" /> doesn't send the message. In the same way, a file paste that `on:paste` prevents isn't attached. Position the menu against the text area through `bind:ref`.
 
 ## States
 
