@@ -1,0 +1,9 @@
+<script>
+  import { StarRating } from "carbon-components-svelte";
+</script>
+
+<form>
+  <StarRating required name="stay" legendText="Rate your stay" />
+  <StarRating required requiredInvalidText="Rate it" legendText="Named" />
+  <StarRating required={false} legendText="Optional" />
+</form>

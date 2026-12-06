@@ -39,6 +39,7 @@ const CASES: {
   },
   { name: "form-fields", ext: "svelte" },
   { name: "report-only", ext: "svelte" },
+  { name: "star-rating", ext: "svelte" },
   { name: "time-and-date", ext: "svelte" },
   { name: "classes", ext: "scss" },
   { name: "link-segments", ext: "svelte" },
