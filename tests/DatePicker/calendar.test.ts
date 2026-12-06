@@ -44,6 +44,30 @@ const day = (instance: CalendarInstance, n: number) => {
   return cell;
 };
 
+/**
+ * Counts the day grid's rebuilds from here on: each empties the days
+ * container. Await the returned function to read the count.
+ */
+function countGridBuilds(instance: CalendarInstance) {
+  const days = instance.calendarContainer.querySelector(
+    ".bx--date-picker__days",
+  );
+  assert(days);
+  let count = 0;
+  const observer = new MutationObserver((records) => {
+    count += records.filter((r) => r.removedNodes.length > 0).length;
+  });
+  observer.observe(days, { childList: true });
+  return async () => {
+    await Promise.resolve();
+    count += observer
+      .takeRecords()
+      .filter((r) => r.removedNodes.length > 0).length;
+    observer.disconnect();
+    return count;
+  };
+}
+
 afterEach(() => {
   for (const instance of instances.splice(0)) instance.destroy();
   document.body.replaceChildren();
@@ -648,6 +672,20 @@ describe("keyboard", () => {
     expect(focusedDate()).toBe(new Date(2025, 1, 28).toDateString());
     press("PageUp", 33);
     expect(focusedDate()).toBe(new Date(2025, 0, 28).toDateString());
+  });
+
+  it("builds the grid once when Shift+PageDown jumps a year", async () => {
+    const onMonthChange = vi.fn();
+    const { instance } = create({ defaultDate: "2024-01-15", onMonthChange });
+    instance.open();
+    day(instance, 15).focus();
+    const builds = countGridBuilds(instance);
+
+    press("PageDown", 34, { shiftKey: true });
+
+    expect(focusedDate()).toBe(new Date(2025, 0, 15).toDateString());
+    expect(onMonthChange).toHaveBeenCalledTimes(1);
+    expect(await builds()).toBe(1);
   });
 
   it("moves to the first and last day of the week with Home/End", () => {
