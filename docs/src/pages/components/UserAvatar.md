@@ -151,7 +151,7 @@ Render the avatar as an interactive element instead of a static `span` — a `bu
 
 ### Interactive
 
-Set `interactive` to render a `button` instead of a `span` when the avatar is a clickable control, such as a custom profile menu trigger. The button receives a focus ring. `name` is used as the accessible name when `aria-label` is not set.
+Set `interactive` to render a `button` instead of a `span` when the avatar is a clickable control, such as a custom profile menu trigger. The button receives a focus ring. `name`, followed by the [status](#status) when set, is used as the accessible name when `aria-label` is not set.
 
 Do not set `interactive` when slotting the avatar into [ProfileMenu](/components/UIShell#profile-menu) — that component already wraps the avatar in a labelled trigger button.
 
@@ -167,12 +167,25 @@ Set `href` to render an anchor, for example a profile page link. `href` takes pr
 
 ## Status
 
-Set `status` to show a presence indicator at the bottom-right of the avatar. Use `"online"`, `"away"`, `"busy"`, or `"offline"`.
+Set `status` to show a presence indicator at the bottom-right of the avatar. Use `"online"`, `"away"`, `"busy"`, or `"offline"`. Each status has its own shape as well as its color, so it reads without color and in forced colors: online is a solid dot, away is half filled, busy has a bar, and offline is a hollow ring.
+
+Screen readers hear the status after the name, as in "Richard Hendricks, away". A consumer `aria-label` or `aria-labelledby` replaces the whole name, so include the status in it.
 
 <UserAvatar name="Monica" status="online" />
 <UserAvatar name="Richard Hendricks" status="away" />
 <UserAvatar name="Dinesh Chugtai" status="busy" />
 <UserAvatar name="Bertram Gilfoyle" status="offline" />
+
+### Status text
+
+Set `statusText` to change the words screen readers hear for each status, for example to translate them or to name a status your app uses. Return `""` to leave the status out of the name.
+
+<UserAvatar
+  interactive
+  name="Dinesh Chugtai"
+  status="busy"
+  statusText={(status) => (status === "busy" ? "in a meeting" : status)}
+/>
 
 ### Custom badge
 

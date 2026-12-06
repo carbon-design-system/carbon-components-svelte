@@ -1121,8 +1121,15 @@ test.describe("forced colors", () => {
         outlineColor: system.CanvasText,
       });
     }
-    const fills = [online, away, busy].map((dot) => dot.background);
-    expect.soft(new Set([...fills, system.Canvas]).size).toBe(4);
+    // Each status differs by shape: online and busy are solid (busy with a
+    // bar), away is half filled over Canvas, offline is a hollow ring.
+    const fills = [online, busy].map((dot) => dot.background);
+    expect.soft(new Set([...fills, system.Canvas]).size).toBe(3);
+    expect.soft(away.background, "away").toBe(system.Canvas);
+    expect.soft(away.backgroundImage, "away").toMatch(/^linear-gradient/);
+    expect
+      .soft((await style(page, dots[2], "::after")).background, "busy bar")
+      .not.toBe(busy.background);
     expect.soft(offline).toMatchObject({
       background: system.Canvas,
       borderColor: system.GrayText,
