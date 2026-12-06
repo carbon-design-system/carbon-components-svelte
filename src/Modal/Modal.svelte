@@ -301,6 +301,7 @@
     getContainer: () => innerModalRef,
     focus: () => focus(),
     getOpen: () => open,
+    onSettle: (value) => dispatch("transitionend", { open: value }),
   });
   const { close, outsideDismiss } = lifecycle;
 
@@ -436,12 +437,7 @@
   on:mouseover
   on:mouseenter
   on:mouseleave
-  on:transitionend={(event) => {
-    if (event.propertyName === "transform") {
-      dispatch("transitionend", { open });
-      if (!open) restoreFocusReturn();
-    }
-  }}
+  on:transitionend={lifecycle.transitionEnd}
 >
   <div
     bind:this={innerModalRef}

@@ -722,15 +722,20 @@ describe("ComposedModal", () => {
   });
 
   it.each([true, false])(
-    "dispatches transitionend with open=%s when the root's transform transition ends",
+    "dispatches transitionend once with open=%s without a transition",
     async (open) => {
       const ontransitionend = vi.fn();
-      const { container } = render(ComposedModalTest, {
-        props: { open, headerTitle: "Transition", ontransitionend },
+      const { container, rerender } = render(ComposedModalTest, {
+        props: { open: !open, headerTitle: "Transition", ontransitionend },
       });
       const root = container.querySelector(".bx--modal");
       assert(root);
 
+      await rerender({ open });
+      await flushProgrammaticClose();
+      // jsdom has no transition, so the open or close has already ended,
+      // and a late `transitionend` doesn't end it again.
+      expect(ontransitionend).toHaveBeenCalledTimes(1);
       root.dispatchEvent(
         new TransitionEvent("transitionend", { propertyName: "transform" }),
       );

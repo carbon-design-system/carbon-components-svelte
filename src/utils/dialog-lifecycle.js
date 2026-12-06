@@ -42,12 +42,15 @@ import { createOutsideDismiss } from "./outside-dismiss.js";
  * @param {() => void} options.focus - Re-focus the dialog on a later
  *   (post-mount) open transition. Always deferred with `tick()` here.
  * @param {() => void} options.restoreFocusReturn - Restore the focus
- *   saved by `saveFocusReturn`. Each component calls it on the closing
- *   transform `transitionend`. This factory also calls it after close,
- *   once the container's transition time has passed, in case that event
- *   never fires. A second call must do nothing.
+ *   saved by `saveFocusReturn`, when a close ends. A second call must do
+ *   nothing.
  * @param {() => Element | null} options.getContainer - The element whose
- *   transform transition ends the close animation.
+ *   transform transition ends the open and close animations. An open or
+ *   a close ends on its `transitionend`, when a component passes it to the
+ *   returned `transitionEnd`, or once the container's transition time has
+ *   passed, in case that event never fires.
+ * @param {(open: boolean) => void} [options.onSettle] - Called once when
+ *   an open or a close ends, such as to dispatch `transitionend`.
  * @param {() => boolean} options.getOpen - Re-read the current `open`
  *   prop value inside the deferred `tick()` callback, which needs the
  *   *live* value (the dialog may have closed again before the tick
@@ -57,6 +60,7 @@ import { createOutsideDismiss } from "./outside-dismiss.js";
  *   outsideDismiss: ReturnType<typeof createOutsideDismiss>,
  *   setMounted: () => void,
  *   syncOpen: (open: boolean) => void,
+ *   transitionEnd: (event: TransitionEvent) => void,
  * }}
  */
 export function createDialogLifecycle({
@@ -69,12 +73,42 @@ export function createDialogLifecycle({
   restoreFocusReturn,
   getContainer,
   getOpen,
+  onSettle,
 }) {
   let closeDispatched = false;
   let prevOpen = false;
   let mounted = false;
   /** @type {undefined | ReturnType<typeof setTimeout>} */
-  let restoreTimer;
+  let settleTimer;
+  // An open or a close whose transition hasn't ended yet.
+  let settling = false;
+
+  // Ends an open or a close once. After a close, focus goes back.
+  function settle() {
+    if (!settling) return;
+    settling = false;
+    clearTimeout(settleTimer);
+    const open = getOpen();
+    onSettle?.(open);
+    if (!open) restoreFocusReturn();
+  }
+
+  // The container's `transitionend` ends the open or close. It never
+  // fires when the transition does not run: reduced motion, a transition
+  // disabled with `transition: none`, a transform a consumer pins, or a
+  // hidden container. End it after the transition's length in any case.
+  function scheduleSettle() {
+    clearTimeout(settleTimer);
+    settling = true;
+    const ms = transitionMs(getContainer());
+    if (ms === 0) settle();
+    else settleTimer = setTimeout(settle, ms);
+  }
+
+  /** @param {TransitionEvent} event */
+  function transitionEnd(event) {
+    if (event.propertyName === "transform") settle();
+  }
 
   /** @param {string} trigger */
   function close(trigger) {
@@ -108,26 +142,15 @@ export function createDialogLifecycle({
           });
         }
         closeDispatched = false;
-        // `transitionend` restores focus when the closing transition ends.
-        // It never fires when the transition does not run: a transition
-        // disabled with `transition: none`, a transform a consumer pins,
-        // or a hidden container. Restore after the transition's length
-        // in any case; a second restore does nothing.
         tick().then(() => {
-          if (getOpen()) return;
-          const ms = transitionMs(getContainer());
-          if (ms === 0) {
-            restoreFocusReturn();
-          } else {
-            restoreTimer = setTimeout(() => {
-              if (!getOpen()) restoreFocusReturn();
-            }, ms);
-          }
+          if (!getOpen()) scheduleSettle();
         });
       }
     } else if (nextOpen) {
       prevOpen = true;
-      clearTimeout(restoreTimer);
+      // A close still sliding out ends here, without a `transitionend`.
+      settling = false;
+      clearTimeout(settleTimer);
       // Reading `document.activeElement` doesn't depend on this dialog's
       // own DOM, so it's safe (and race-free) to capture it synchronously.
       saveFocusReturn();
@@ -137,13 +160,15 @@ export function createDialogLifecycle({
       // open transitions, where `focus()` needs the committed DOM.
       if (mounted) {
         tick().then(() => {
-          if (getOpen()) focus();
+          if (!getOpen()) return;
+          focus();
+          scheduleSettle();
         });
       }
     }
   }
 
-  return { close, outsideDismiss, setMounted, syncOpen };
+  return { close, outsideDismiss, setMounted, syncOpen, transitionEnd };
 }
 
 /**

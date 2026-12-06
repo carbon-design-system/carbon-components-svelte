@@ -32,6 +32,8 @@
   export let passiveModal = false;
   export let onopen: ((event: CustomEvent) => void) | undefined = undefined;
   export let onclose: ((event: CustomEvent) => void) | undefined = undefined;
+  export let ontransitionend: ((event: CustomEvent) => void) | undefined =
+    undefined;
   export let onsubmit: ((event: CustomEvent) => void) | undefined = undefined;
   export let onclickbuttonprimary: ((event: CustomEvent) => void) | undefined =
     undefined;
@@ -69,6 +71,7 @@
   {passiveModal}
   on:open={(e) => onopen?.(e)}
   on:close={(e) => onclose?.(e)}
+  on:transitionend={(e) => ontransitionend?.(e)}
   on:submit={(e) => onsubmit?.(e)}
   on:click:button--primary={(e) => onclickbuttonprimary?.(e)}
   on:click:button--secondary={(e) => {
