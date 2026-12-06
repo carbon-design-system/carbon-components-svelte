@@ -1,6 +1,7 @@
 ---
 components: ["QRCode"]
-description: QR codes hand a short value, such as a sign-in link, a Wi-Fi network, or a two-factor key, to a phone's camera, drawn as one scalable SVG that renders the same on the server.
+description: QR codes hand a short value, such as a sign-in link, a Wi-Fi network, or a two-factor key, to a phone's camera, with the same value as text for people who can't scan.
+keywords: ["qr", "barcode", "two-factor"]
 ---
 
 <script>
@@ -10,14 +11,12 @@ description: QR codes hand a short value, such as a sign-in link, a Wi-Fi networ
 
 ## Basic
 
-Set `value` to the text to encode. The code picks the smallest version that holds it, and draws every dark module in a single SVG `path`, so it stays sharp at any size and weighs a few kilobytes. Under the code, a text alternative shows the same value with a copy button, for people who cannot scan.
+Set `value` to the text to encode, and `labelText` to say what the code is for, as in "Scan to pair this device". Screen readers announce the code as an image with that name, and never read the encoded data aloud as the name. The code picks the smallest version that holds the value and stays sharp at any size. Under it, a text alternative shows the same value with a copy button, for people who cannot scan.
 
 <QRCode
   value="https://acme.io/devices/pair?code=482913"
   labelText="Scan to pair this device"
 />
-
-Set `labelText` to say what the code is for, as in "Scan to pair this device". Screen readers announce it as an image with that name, and never read the encoded data aloud as the name.
 
 ## Text alternative
 
@@ -64,11 +63,9 @@ Set `alternative="none"` when the page already shows the value as text, such as 
   <p id="download-link">https://acme.io/download</p>
 </Stack>
 
-## Size and correction
+## Sizes
 
-### Size
-
-Set `size` to the width and height in pixels, quiet zone included. The default is 192. The code shrinks to fit a narrower parent and keeps its proportions.
+Set `size` to control code width and height in pixels, quiet zone included. The default is `192`. The code shrinks to fit a narrower parent and keeps its proportions.
 
 <Stack orientation="horizontal" gap={7}>
   <QRCode value="https://acme.io/s" size={128} alternative="none" labelText="Small code" />
@@ -77,7 +74,17 @@ Set `size` to the width and height in pixels, quiet zone included. The default i
 
 Keep each module at least about 3 pixels wide, or scanners struggle to resolve it. A value that makes a version 10 code (57 modules) needs about 200 pixels.
 
-### Error correction
+### Quiet zone
+
+Set `quietZone` to the light border in modules. The default and the ISO 18004 minimum is `4`. A smaller border saves space, and some scanners then miss the code. The border is part of `size`, so a smaller one leaves more room for the modules.
+
+<Stack orientation="horizontal" gap={7}>
+  <QRCode value="https://acme.io/s" size={128} alternative="none" labelText="Default quiet zone" />
+  <QRCode value="https://acme.io/s" size={128} quietZone={2} alternative="none" labelText="Two-module quiet zone" />
+</Stack>
+
+## Error correction
+
 
 Set `ecc` to choose how much damage a scan survives. A higher level adds redundancy and a denser code, so the same value gets a larger version. The default is `"M"`.
 
@@ -95,10 +102,6 @@ Set `ecc` to choose how much damage a scan survives. A higher level adds redunda
 
 A value too long for the level draws no code. The text alternative stays, so check the length of the values you encode.
 
-### Quiet zone
-
-Set `quietZone` to the light border in modules. The default and the ISO 18004 minimum is `4`. A smaller border saves space, and some scanners then miss the code.
-
 ## Logo
 
 Fill the `logo` slot to put a mark in the center, such as a product icon. The modules behind it are left out and error correction fills them back in, so a logo needs `ecc="H"`. With a logo and no `ecc`, the level defaults to `"H"`. A lower level you set is kept, and the code may then not scan.
@@ -112,30 +115,6 @@ Fill the `logo` slot to put a mark in the center, such as a product icon. The mo
 >
   <Locked slot="logo" size={32} />
 </QRCode>
-
-## Appearance
-
-### Colors
-
-The code is always dark modules on a light tile, in every theme. A scanner reads a dark symbol on a light ground, and many fail on an inverted code, so `QRCode` ignores the theme tokens. In Gray 100 the tile reads as a light card on the dark page, and its edge keeps the quiet zone as light as the code expects.
-
-<ThemeZone theme="g100">
-  <Box padding={5}>
-    <QRCode
-      value="https://acme.io/devices/pair?code=482913"
-      alternativeLabelText="Can't scan? Copy the link"
-      labelText="Scan to pair this device"
-    />
-  </Box>
-</ThemeZone>
-
-### Forced colors
-
-In forced colors mode, such as a Windows contrast theme, the tile and modules keep their own black and white. The code sets `forced-color-adjust: none` on the SVG for this. Without it, the browser replaces the tile with the system `Canvas` color and leaves the black modules alone, and on a dark contrast theme the code vanishes into a black tile. The text alternative and the copy button follow the system colors.
-
-### Right to left
-
-A QR code never mirrors under `dir="rtl"`. A mirrored symbol is not a valid code. The logo stays centered, and the text alternative around the code flows with the page.
 
 ## Content
 
@@ -160,6 +139,34 @@ The code picks the smallest of three modes for the whole value: numeric for digi
 </Stack>
 <p id="welcome-link">https://acme.io/ようこそ</p>
 
+## Reactive
+
+Bind the value to a field, and the code redraws as it changes. Clear the field and nothing renders; paste a value longer than the level holds and the code goes, while the text alternative stays.
+
+<FileSource src="/framed/QRCode/QRCodeReactive" />
+
+## Colors
+
+The code is always dark modules on a light tile, in every theme. A scanner reads a dark symbol on a light ground, and many fail on an inverted code, so `QRCode` ignores the theme tokens. In Gray 100 the tile reads as a light card on the dark page, and its edge keeps the quiet zone as light as the code expects.
+
+<ThemeZone theme="g100">
+  <Box padding={5}>
+    <QRCode
+      value="https://acme.io/devices/pair?code=482913"
+      alternativeLabelText="Can't scan? Copy the link"
+      labelText="Scan to pair this device"
+    />
+  </Box>
+</ThemeZone>
+
+## Right-to-left
+
+A QR code never mirrors under `dir="rtl"`. A mirrored symbol is not a valid code. The logo stays centered, and the text alternative around the code flows with the page.
+
+## Forced colors
+
+In forced colors mode, such as a Windows contrast theme, the tile and modules keep their own black and white. The code sets `forced-color-adjust: none` on the SVG for this. Without it, the browser replaces the tile with the system `Canvas` color and leaves the black modules alone, and on a dark contrast theme the code vanishes into a black tile. The text alternative and the copy button follow the system colors.
+
 ## Server rendering
 
 The code is plain SVG, so it renders on the server and hydrates without changes. The encoder runs the same on the server and in the browser, with no `window` or `document`, so the markup matches byte for byte.
@@ -175,3 +182,4 @@ The code is plain SVG, so it renders on the server and hydrates without changes.
 | Use `ecc="H"` with a logo, and test with real phones. | The logo erases modules, and only the highest level restores them. |
 | Do not invert the code or tint it with a brand color on a dark theme. | A scanner expects dark modules on a light ground. Contrast below about 4:1 fails on many devices. |
 | Do not use a code to carry a secret in a context that others can see. | A code is plain text to anyone who can photograph it. |
+| Use a [Link](/components/Link) or [CopyText](/components/CopyText) alone when the reader is likely on the device that needs the value. | A phone can't scan its own screen. |
