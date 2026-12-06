@@ -165,7 +165,7 @@ Set `minRangeDays` and `maxRangeDays` on a range picker to limit how many days a
 
 ### Load availability for the shown month
 
-The `view` event fires when the calendar is created and whenever it moves to another month, with the first and last dates on show in `event.detail.start` and `event.detail.end`. Use it to fetch the dates to block for that range, and pass them to `disabledDates`.
+The `view` event fires when the calendar is created and whenever it moves to another month, with the first and last dates on show in `event.detail.start` and `event.detail.end`. A jump of a year with <DocKbd label="Shift" />+<DocKbd label="PageUp" /> or <DocKbd label="PageDown" /> fires it once, for the month it lands on. Use it to fetch the dates to block for that range, and pass them to `disabledDates`.
 
 <FileSource src="/framed/DatePicker/DatePickerAvailability" />
 
