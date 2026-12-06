@@ -220,28 +220,29 @@
     }
   }
 
-  // A close ends when the container's slide does, or after the slide's
-  // duration if no `transitionend` comes. A close at the start of the
-  // opening slide cancels it with no new one, and reduced motion or a
-  // hidden container run none.
+  // An open or a close ends when the container's slide does, or after the
+  // slide's duration if no `transitionend` comes. A close at the start of
+  // the opening slide cancels it with no new one, and reduced motion or a
+  // hidden container run none. Either way, `transitionend` is dispatched
+  // once.
   /** @type {undefined | ReturnType<typeof setTimeout>} */
-  let closeTimer;
+  let slideTimer;
   let wasOpen = open;
 
-  function finishClose() {
-    clearTimeout(closeTimer);
-    closeTimer = undefined;
-    dispatch("transitionend", { open: false });
-    focusReturn.restore(ref);
+  function finishSlide() {
+    clearTimeout(slideTimer);
+    slideTimer = undefined;
+    dispatch("transitionend", { open });
+    if (!open) focusReturn.restore(ref);
   }
 
   /** @param {boolean} nextOpen */
-  function syncCloseTimer(nextOpen) {
-    const closing = wasOpen && !nextOpen;
+  function syncSlideTimer(nextOpen) {
+    const changed = wasOpen !== nextOpen;
     wasOpen = nextOpen;
-    clearTimeout(closeTimer);
-    closeTimer =
-      closing && ref ? setTimeout(finishClose, slideMs(ref)) : undefined;
+    clearTimeout(slideTimer);
+    slideTimer =
+      changed && ref ? setTimeout(finishSlide, slideMs(ref)) : undefined;
   }
 
   /**
@@ -270,11 +271,10 @@
 
   /** @param {TransitionEvent} event */
   function handleTransitionend(event) {
-    // Only the container's slide ends the exit. A control inside can
-    // transition its own `transform`, and that event bubbles up here.
+    // Only the container's slide ends an open or a close. A control inside
+    // can transition its own `transform`, and that event bubbles up here.
     if (event.target !== ref || event.propertyName !== "transform") return;
-    if (open) dispatch("transitionend", { open: true });
-    else if (closeTimer !== undefined) finishClose();
+    if (slideTimer !== undefined) finishSlide();
   }
 
   // The body scrolls. Once it overflows it takes a tab stop, so a
@@ -318,12 +318,12 @@
     }
     return () => {
       stopObserving();
-      clearTimeout(closeTimer);
+      clearTimeout(slideTimer);
     };
   });
 
   $: lifecycle.syncOpen(open);
-  $: syncCloseTimer(open);
+  $: syncSlideTimer(open);
   $: observeOverflow(mainRef);
 
   // Closed content is built on the first open and kept after that.
