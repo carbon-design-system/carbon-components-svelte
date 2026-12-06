@@ -5,7 +5,7 @@ keywords: ["likert", "matrix", "grid", "survey", "questionnaire", "agreement", "
 ---
 
 <script>
-  import { LikertMatrix, Stack } from "carbon-components-svelte";
+  import { Box, LayoutDirection, LikertMatrix } from "carbon-components-svelte";
 
   const statements = [
     { id: "signup", text: "Creating my account was quick." },
@@ -16,35 +16,96 @@ keywords: ["likert", "matrix", "grid", "survey", "questionnaire", "agreement", "
 
 ## Basic
 
-Each statement is a row and each point of the scale a column. A row is one native radio group, a fieldset named by its statement, so arrow keys move the answer within a row and <DocKbd label="Tab" /> moves to the next statement. A screen reader announces the statement as it enters the group, then each radio by its point, such as "Agree".
+Pass `statements`, one row each with a unique id and its text, and set `legendText` to what they are about. Each point of the scale is a column. A row is one native radio group, a fieldset named by its statement, so arrow keys move the answer within a row and <DocKbd label="Tab" /> moves to the next statement. A screen reader announces the statement as it enters the group, then each radio by its point, such as "Agree".
 
 <LikertMatrix legendText="How much do you agree with each statement about setting up?" {statements} />
 
-## Scale
+## Hidden legend
 
-Set `levels` to `7` for the longer Likert scale, or `preset` to `"csat"` for satisfaction. Use `labels` to replace the headings, such as for another language, or `points` for your own scale.
+Hide the legend visually by setting `hideLegend` to `true`. The legend remains available to screen readers.
 
-<Stack gap={7}>
-  <LikertMatrix levels={7} legendText="Rate your first week." {statements} />
-  <LikertMatrix
-    preset="csat"
-    legendText="How satisfied were you with each step?"
-    statements={[
-      { id: "plan", text: "Choosing a plan" },
-      { id: "pay", text: "Entering payment details" },
-    ]}
-  />
-</Stack>
+<LikertMatrix hideLegend legendText="How much do you agree with each statement about setting up?" {statements} />
+
+## Custom legend
+
+Use the `legendChildren` slot to provide custom legend content.
+
+<LikertMatrix {statements}>
+  <svelte:fragment slot="legendChildren">
+    How much do you agree with each statement about setting up <strong>Acme Billing</strong>?
+  </svelte:fragment>
+</LikertMatrix>
+
+## Presets
+
+Set `preset` to start from a common scale. `"likert"` is the default; set `levels` to `7` for the longer scale.
+
+<LikertMatrix levels={7} legendText="How much do you agree with each statement about your first week?" {statements} />
+
+### CSAT
+
+Set `preset` to `"csat"` for satisfaction, from "Very dissatisfied" to "Very satisfied".
+
+<LikertMatrix
+  preset="csat"
+  legendText="How satisfied were you with each step?"
+  statements={[
+    { id: "plan", text: "Choosing a plan" },
+    { id: "pay", text: "Entering payment details" },
+  ]}
+/>
+
+## Custom points
+
+Set `points` to use your own scale, lowest first. A point takes a `value` (a number or a string) and a `label`, which is the column heading and the name of each radio.
+
+<LikertMatrix
+  legendText="How often do you use each feature?"
+  points={[
+    { value: "never", label: "Never" },
+    { value: "monthly", label: "Monthly" },
+    { value: "weekly", label: "Weekly" },
+    { value: "daily", label: "Daily" },
+  ]}
+  statements={[
+    { id: "reports", text: "Scheduled reports" },
+    { id: "alerts", text: "Budget alerts" },
+    { id: "exports", text: "CSV exports" },
+  ]}
+/>
+
+## Translated labels
+
+Set `labels` to replace the preset's headings, lowest first. A missing entry keeps its default. To translate the presets across an app, return their text from `setTranslateContext`; the ids, such as `stronglyAgree`, are in `i18n/strings.json`.
+
+<LikertMatrix
+  labels={["Muy en desacuerdo", "En desacuerdo", "Ni de acuerdo ni en desacuerdo", "De acuerdo", "Muy de acuerdo"]}
+  legendText="¿Qué tan de acuerdo está con cada afirmación sobre la configuración?"
+  statements={[
+    { id: "signup", text: "Crear mi cuenta fue rápido." },
+    { id: "invite", text: "Invitar a mi equipo fue fácil." },
+  ]}
+/>
+
+## Narrow containers
+
+The matrix measures its own container, not the window. While the statements column and a 72px column for each point fit, it is a grid with the headings above the radios. Below that, each statement becomes a card with its own labeled options, so a 7-point matrix of ten statements stays usable on a phone. The groups and names are the same in both layouts.
+
+<Box maxWidth="20rem">
+  <LikertMatrix legendText="How much do you agree with each statement about setting up?" {statements} />
+</Box>
 
 ## Value
 
-Bind `value` to read the answers as a record keyed by statement `id`. A statement with no answer has no key. The `change` event carries the statement and the value just chosen.
+Bind `value` to read the answers as a record keyed by statement `id`. A statement with no answer has no key. The `change` event carries the statement's `id` and the value just chosen.
 
-<FileSource src="/framed/LikertMatrix/OnboardingSurvey" />
+<FileSource src="/framed/LikertMatrix/LikertMatrixValue" />
 
-## Forms
+## Form submission
 
-Each row submits under its own name, `name` and the statement `id` joined with a hyphen, or the statement's own `name`. Set `required` to block a submit until every statement is answered. A form reset clears the answers.
+Each row submits under its own name: `name` and the statement `id` joined with a hyphen, or the statement's own `name`. Without a `name`, the prefix is the matrix `id`, so two matrices never share a group. A form reset clears the answers. Set `form` to the id of a form the matrix sits outside of.
+
+Set `required` to block a submit until every statement is answered. The browser shows its own message on the first unanswered row. To show the field's invalid state instead, validate in the submit handler and set `invalid`, as in [Onboarding survey](#onboarding-survey).
 
 <LikertMatrix
   legendText="How much do you agree with each statement about setting up?"
@@ -53,13 +114,11 @@ Each row submits under its own name, `name` and the statement `id` joined with a
   {statements}
 />
 
-## Narrow containers
-
-The matrix measures its own container, not the window. While the statements column and a 72px column for each point fit, it is a grid with the headings above the radios. Below that, each statement becomes a card with its own labeled options, so a 7-point matrix of ten statements stays usable on a phone. The groups and names are the same in both layouts.
-
 ## Helper text
 
-<LikertMatrix legendText="How much do you agree with each statement about setting up?" helperText="Skip nothing: every statement needs an answer." {statements} />
+Add helper text below the matrix with `helperText`.
+
+<LikertMatrix legendText="How much do you agree with each statement about setting up?" helperText="Answer every statement. It takes about a minute." {statements} />
 
 ## States
 
@@ -67,7 +126,7 @@ Reflect validation and interaction states.
 
 ### Invalid
 
-Set `invalid` and `invalidText` for the matrix. Mark each unanswered statement with `invalid: true` to flag its row.
+Indicate an invalid state with an error message by setting `invalid` and providing `invalidText`. Mark each unanswered statement with `invalid: true` to flag its row.
 
 <LikertMatrix
   legendText="How much do you agree with each statement about setting up?"
@@ -82,6 +141,8 @@ Set `invalid` and `invalidText` for the matrix. Mark each unanswered statement w
 
 ### Warning
 
+Indicate a warning state with a message by setting `warn` and providing `warnText`.
+
 <LikertMatrix
   legendText="How much do you agree with each statement about setting up?"
   warn
@@ -92,15 +153,38 @@ Set `invalid` and `invalidText` for the matrix. Mark each unanswered statement w
 
 ### Disabled
 
+Set `disabled` to `true` to prevent user interaction.
+
 <LikertMatrix legendText="How much do you agree with each statement about setting up?" disabled value={{ signup: 5 }} {statements} />
 
 ### Read-only
 
+Display answers that can't change with `readonly`. Screen readers hear "Read-only" with the matrix; set `readonlyText` to change it.
+
 <LikertMatrix legendText="How much do you agree with each statement about setting up?" readonly value={{ signup: 4, invite: 5, import: 2 }} {statements} />
 
-## Right to left
+## Right-to-left
 
-Columns follow the reading direction: under `dir="rtl"` the lowest point is the first column at the right, and the arrow keys follow it in every browser.
+Columns follow the reading direction: under `dir="rtl"` the lowest point is the first column at the right, and the arrow keys follow it in every browser. Set the direction with [LayoutDirection](/components/LayoutDirection).
+
+<LayoutDirection dir="rtl">
+  <LikertMatrix
+    labels={["أعارض بشدة", "أعارض", "محايد", "أوافق", "أوافق بشدة"]}
+    legendText="ما مدى موافقتك على كل عبارة حول الإعداد؟"
+    statements={[
+      { id: "signup", text: "كان إنشاء حسابي سريعًا." },
+      { id: "invite", text: "كانت دعوة فريقي سهلة." },
+    ]}
+  />
+</LayoutDirection>
+
+## Patterns
+
+### Onboarding survey
+
+Validate on submit, flag each unanswered row, and say how many are left.
+
+<FileSource src="/framed/LikertMatrix/OnboardingSurvey" />
 
 ## Usage
 
