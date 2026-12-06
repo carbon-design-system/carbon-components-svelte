@@ -2202,13 +2202,70 @@ export function createCalendarEngine(element, userConfig = {}) {
           !cell.classList.contains("bx--date-picker__day--hidden"),
       );
     let cell = find();
-    const direction =
-      date.getTime() < firstDay(monthDaysRef).dateObj.getTime() ? -1 : 1;
-    for (let i = 0; !cell && i < 13; i++) {
-      changeMonth(direction);
-      cell = find();
+    if (!cell) {
+      const direction =
+        date.getTime() < firstDay(monthDaysRef).dateObj.getTime() ? -1 : 1;
+      // Step the view in months, as the nav buttons would, but build the
+      // grid once for the month it lands on: a year jump would otherwise
+      // build it, and report the view, twelve times.
+      const start = self.currentYear * 12 + self.currentMonth;
+      let view = start;
+      for (let i = 0; i < 13 && !viewBlocked(view, direction); i++) {
+        view += direction;
+        if (isDayInView(date, view)) break;
+      }
+      if (view !== start) {
+        const year = Math.floor(view / 12);
+        const yearChanged = year !== self.currentYear;
+        self.currentYear = year;
+        self.currentMonth = view - year * 12;
+        if (yearChanged) triggerEvent("onYearChange");
+        buildDays();
+        triggerEvent("onMonthChange");
+        updateNavigation();
+        cell = find();
+      }
     }
     if (cell) focusDay(cell);
+  }
+
+  /**
+   * Whether the nav button that steps `view` (a month count, year * 12 +
+   * month) in `direction` is off at `minDate` or `maxDate`.
+   *
+   * @param {number} view
+   * @param {number} direction
+   */
+  function viewBlocked(view, direction) {
+    const { _minDate: min, _maxDate: max } = config;
+    if (direction < 0) {
+      return !!min && view <= min.getFullYear() * 12 + min.getMonth();
+    }
+    return !!max && view >= max.getFullYear() * 12 + max.getMonth();
+  }
+
+  /**
+   * Whether `date` has a cell on show in the view that starts at `view`
+   * (year * 12 + month): any of its 42 days with one month, only days of
+   * the months themselves with more.
+   *
+   * @param {Date} date
+   * @param {number} view
+   */
+  function isDayInView(date, view) {
+    const year = Math.floor(view / 12);
+    const month = view - year * 12;
+    if (config.showMonths > 1) {
+      const offset = date.getFullYear() * 12 + date.getMonth() - view;
+      return offset >= 0 && offset < config.showMonths;
+    }
+    const lead =
+      (new Date(year, month, 1).getDay() - self.l10n.firstDayOfWeek + 7) % 7;
+    const time = date.getTime();
+    return (
+      time >= new Date(year, month, 1 - lead).getTime() &&
+      time < new Date(year, month, 43 - lead).getTime()
+    );
   }
 
   /**
