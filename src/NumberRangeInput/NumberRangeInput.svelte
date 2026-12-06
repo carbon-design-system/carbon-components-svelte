@@ -41,14 +41,17 @@
 
   /**
    * Set to `false` to require both ends.
-   * An empty end is then an error, shown when the person leaves it.
+   * An empty end is then an error, shown when the person leaves it or
+   * submits the form.
    */
   export let allowOpen = true;
 
   /**
    * Whether the range is valid: each end is within `min` and `max`, on a
    * step, and set where `allowOpen` is `false`, and the minimum is not above
-   * the maximum. Ignores the `invalid` prop.
+   * the maximum. Ignores the `invalid` prop. A wrapping `<form>` blocks
+   * submission while it is `false`, and each field shows its error instead
+   * of the browser's error bubble.
    * @bindable readonly
    */
   export let valid = true;
@@ -261,6 +264,7 @@
     parse,
     parseLocaleValue,
   } from "../utils/numeric-format.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
 
@@ -413,6 +417,21 @@
   }
 
   /**
+   * A submit the range blocked shows every issue, empty ends included; a
+   * form reset drops the ones the person has not been to again.
+   * @param {boolean} blocked
+   */
+  function handleSubmitInvalid(blocked) {
+    const fresh = validateRange({
+      value: known,
+      ...rules,
+      blame,
+      skipRequired: !blocked,
+    });
+    shown = { min: fresh.min, max: fresh.max };
+  }
+
+  /**
    * @param {"min" | "max"} side
    * @param {CustomEvent<{ event: FocusEvent; value: number | null }>} event
    */
@@ -543,6 +562,14 @@
   $: maxErrorId = maxText ? buildFieldIds(maxId).errorId : groupErrorId;
   $: minInvalid = showGroupInvalid || !!minText;
   $: maxInvalid = showGroupInvalid || !!maxText;
+
+  /** @type {null | HTMLInputElement} */
+  let minRef = null;
+  /** @type {null | HTMLInputElement} */
+  let maxRef = null;
+  // A form can't submit a range the component calls invalid.
+  $: minRef?.setCustomValidity(messageFor("min", result.min));
+  $: maxRef?.setCustomValidity(messageFor("max", result.max));
 </script>
 
 <div
@@ -559,6 +586,8 @@
   {...wrapperProps}
 >
   <fieldset
+    use:requiredInvalid={{ custom: true, onChange: handleSubmitInvalid }}
+    {form}
     class:bx--number-range-input__fieldset={true}
     disabled={effectiveDisabled}
     aria-label={ariaLabel}
@@ -585,6 +614,7 @@
       <div class:bx--number-range-input__row={true}>
         <div class:bx--number-range-input__field={true} data-side="min">
           <NumberInput
+            bind:ref={minRef}
             id={minId}
             value={lo}
             {min}
@@ -623,6 +653,7 @@
         {/if}
         <div class:bx--number-range-input__field={true} data-side="max">
           <NumberInput
+            bind:ref={maxRef}
             id={maxId}
             value={hi}
             {min}

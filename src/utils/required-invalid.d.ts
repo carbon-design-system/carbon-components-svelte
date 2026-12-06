@@ -7,6 +7,8 @@ export type RequiredInvalidOptions = {
   proxy?: boolean;
   /** Also handle a `pattern` mismatch, for a pattern the user never wrote. */
   pattern?: boolean;
+  /** Also handle a message set with `setCustomValidity`, for a field that validates itself. */
+  custom?: boolean;
   /** Set to `false` while the field isn't required, so it adds no listeners. */
   enabled?: boolean;
 };

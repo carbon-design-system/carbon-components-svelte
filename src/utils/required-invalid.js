@@ -17,6 +17,9 @@ import { addPooledListener } from "./window-listener-pool.js";
  * @property {boolean} [pattern] Also handle a `pattern` mismatch, for a
  * field whose pattern the user never wrote and can't read in the bubble,
  * such as the one DatePicker derives from `dateFormat`.
+ * @property {boolean} [custom] Also handle a message the owner set with
+ * `setCustomValidity`, for a field that validates itself, such as a range
+ * whose minimum is above its maximum.
  * @property {boolean} [enabled] Set to `false` while the field isn't
  * required, so it adds no listeners. Defaults to `true`.
  */
@@ -46,8 +49,9 @@ function isUserInvalid(control) {
  * Listens for `invalid` on `node` and, in the capture phase, on the controls
  * inside it, so it serves a single input or a fieldset of checkboxes or
  * radios. Only a missing value is handled, plus a `pattern` mismatch with
- * the `pattern` option; other constraint failures keep the browser's own
- * message. Errors show on a submit
+ * the `pattern` option and a custom validity message with the `custom`
+ * option; other constraint failures keep the browser's own message.
+ * Errors show on a submit
  * attempt, not when code calls `checkValidity()`. The event is then
  * cancelled, which suppresses the bubble but still blocks submission, and
  * the field is focused if it's the first invalid control in the form.
@@ -61,7 +65,13 @@ function isUserInvalid(control) {
  * @returns {{ update: (options: RequiredInvalidOptions) => void, destroy: () => void }}
  */
 export function requiredInvalid(node, options) {
-  let { onChange, getFocusTarget, proxy = false, pattern = false } = options;
+  let {
+    onChange,
+    getFocusTarget,
+    proxy = false,
+    pattern = false,
+    custom = false,
+  } = options;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timeout;
   /** @type {(() => void) | undefined} */
@@ -71,7 +81,11 @@ export function requiredInvalid(node, options) {
   function handleInvalid(event) {
     const control = /** @type {Control} */ (event.target);
     const validity = control.validity;
-    if (!validity?.valueMissing && !(pattern && validity?.patternMismatch)) {
+    if (
+      !validity?.valueMissing &&
+      !(pattern && validity?.patternMismatch) &&
+      !(custom && validity?.customError)
+    ) {
       return;
     }
     const show = isUserInvalid(control);
@@ -127,7 +141,13 @@ export function requiredInvalid(node, options) {
 
   return {
     update(next) {
-      ({ onChange, getFocusTarget, proxy = false, pattern = false } = next);
+      ({
+        onChange,
+        getFocusTarget,
+        proxy = false,
+        pattern = false,
+        custom = false,
+      } = next);
       const enabled = next.enabled ?? true;
       if (enabled && !stop) stop = start();
       else if (!enabled && stop) {
