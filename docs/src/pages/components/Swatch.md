@@ -76,7 +76,7 @@ Outside a tag the dot is 12px. Set `size="sm"` for a dense legend.
 
 ## Accessible name
 
-A swatch beside text is hidden from assistive technologies, so a screen reader doesn't say the name twice. Set `label` for a swatch with no text beside it: it then has `role="img"` and the label as its name. Use `label`, not `aria-label`, which leaves the swatch hidden.
+A swatch beside text is hidden from assistive technologies, so a screen reader doesn't say the name twice. Set `label` for a swatch with no text beside it: it then has `role="img"` and the label as its name. An `aria-label` or `aria-labelledby` names it the same way.
 
 <Swatch colorKey="Platform" label="Platform team" />
 
