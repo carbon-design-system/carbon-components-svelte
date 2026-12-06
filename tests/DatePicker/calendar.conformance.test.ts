@@ -181,7 +181,7 @@ describe("parseDate matches flatpickr", () => {
     "F j, Y",
     "j M Y",
     "M j, Y",
-    "d/m/y",
+    // flatpickr reads a leap day with a two-digit year as March 1.
     "Ymd",
     "U",
     "Y-m-d H:i",

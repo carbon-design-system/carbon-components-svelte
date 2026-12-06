@@ -84,8 +84,13 @@ describe("parseDate", () => {
     );
   });
 
-  // calendar.conformance.test.ts checks `K` against flatpickr, which
-  // misreads a 12 o'clock hour after a leading period.
+  it("parses a leap day with a two-digit year", () => {
+    expect(parseDate("29/02/24", context("d/m/y"))).toEqual(
+      new Date(2024, 1, 29),
+    );
+  });
+
+  // flatpickr misreads a 12 o'clock hour after a leading period.
   it("parses an AM/PM token that comes before the hour", () => {
     expect(parseDate("PM 12:15 10/26/2026", context("K h:i m/d/Y"))).toEqual(
       new Date(2026, 9, 26, 12, 15),
