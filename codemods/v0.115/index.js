@@ -88,6 +88,7 @@ export const NOTE_TITLES = {
 export const SUMMARY = [
   "Chrome and Edge 105, Firefox 121 and Safari 15.4 are the minimum. Stay on 0.114 if your users are on older browsers.",
   "Arrow keys in Menu, MenuButton, ComboButton and ContextMenu now wrap focus at either end. Code that relied on them stopping must handle keydown itself.",
+  'Each theme sheet now does `@import "./carbon.css"` for the component CSS. Tooling that reads a sheet\'s text, or copies one sheet on its own, needs carbon.css too.',
 ];
 
 const REMOVED_CLASS = new RegExp(
