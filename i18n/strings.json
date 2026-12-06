@@ -1235,6 +1235,13 @@
     },
     {
       "component": "LikertMatrix",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Select an option for each statement",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LikertMatrix",
       "prop": "warnText",
       "type": "string",
       "default": "",

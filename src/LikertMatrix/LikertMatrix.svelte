@@ -97,10 +97,20 @@
   export let readonlyText = "Read-only";
 
   /**
-   * Set to `true` to require an answer to every statement.
+   * Set to `true` to require an answer to every statement. A wrapping
+   * `<form>` blocks submission while one has none, and the matrix shows its
+   * invalid state with `requiredInvalidText`, marking each unanswered
+   * statement, instead of the browser's error bubble.
    * @type {boolean | undefined}
    */
   export let required = undefined;
+
+  /**
+   * Specify the invalid state text shown when a required matrix blocks
+   * submission. Cleared once every statement has an answer. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Select an option for each statement";
 
   /**
    * Specify a prefix for the radio names, joined to each statement `id`
@@ -147,7 +157,10 @@
     extremelyLikely: "extremelyLikely",
   };
 
-  /** Set an id for the legend, statements and messages */
+  /**
+   * Set an id for the container div element. The legend, messages and
+   * radio inputs derive their ids from it.
+   */
   export let id = useId("likert-matrix");
 
   import { createEventDispatcher } from "svelte";
@@ -168,6 +181,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { moveRadioInRtl } from "../utils/rtl-radio-keys.js";
   import {
     findPoint,
@@ -216,8 +230,17 @@
     points,
     translate: translateWithId,
   });
+  /** Set when a required matrix with an unanswered statement blocked submit. */
+  let requiredError = false;
+  $: if (
+    !required ||
+    statements.every((statement) => value[statement.id] !== undefined)
+  )
+    requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -230,7 +253,7 @@
   $: describedBy = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
-    invalidText,
+    invalidText: shownInvalidText,
     warnText,
     helperText,
     errorId,
@@ -302,6 +325,7 @@
 </script>
 
 <div
+  {id}
   class:bx--form-item={true}
   class:bx--likert-matrix={true}
   class:bx--likert-matrix--invalid={showInvalid}
@@ -319,6 +343,10 @@
     bind:this={fieldsetRef}
     use:formReset={handleFormReset}
     {form}
+    use:requiredInvalid={{
+      enabled: !!required,
+      onChange: (missing) => (requiredError = missing),
+    }}
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledBy}
     aria-describedby={joinDescribedBy(
@@ -355,14 +383,17 @@
           <span class:bx--likert-matrix__heading={true}>{heading(point)}</span>
         {/each}
       </div>
-      {#each statements as statement (statement.id)}
+      {#each statements as statement, row (statement.id)}
         {@const selectedKey =
           value[statement.id] === undefined
             ? undefined
             : String(value[statement.id])}
         {@const groupName = radioName(statement, prefix)}
         {@const rowInvalid =
-          !!statement.invalid && !effectiveDisabled && !readonly}
+          (!!statement.invalid ||
+            (requiredError && value[statement.id] === undefined)) &&
+          !effectiveDisabled &&
+          !readonly}
         <fieldset
           role="radiogroup"
           aria-invalid={rowInvalid || undefined}
@@ -376,10 +407,11 @@
           <span aria-hidden="true" class:bx--likert-matrix__statement={true}
             >{statement.text}</span
           >
-          {#each scalePoints as point (point.value)}
+          {#each scalePoints as point, column (point.value)}
             <label class:bx--likert-matrix__option={true}>
               <input
                 type="radio"
+                id="{id}-{row}-{column}"
                 class:bx--likert-matrix__input={true}
                 name={groupName}
                 value={point.value}
@@ -406,14 +438,14 @@
     {#if showInvalid}
       <div class:bx--likert-matrix__validation-msg={true}>
         <WarningFilled class="bx--likert-matrix__invalid-icon" />
-        {#if invalidText}
+        {#if shownInvalidText}
           <div
             id={errorId}
             role="alert"
             class:bx--form-requirement={true}
             class:bx--form-requirement--invalid={true}
           >
-            {invalidText}
+            {shownInvalidText}
           </div>
         {/if}
       </div>
