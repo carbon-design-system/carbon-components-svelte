@@ -98,7 +98,7 @@ Set `hideCloseButton` to `true` to hide the close button, or to `false` to show 
 | --- | --- | --- |
 | `open` | The tearsheet opens. | None |
 | `close` | The tearsheet closes. Cancelable, except when `trigger` is `"programmatic"`. | `trigger`: `"close-button"`, `"escape-key"`, `"outside-click"` or `"programmatic"` |
-| `transitionend` | The slide in or out ends. Under reduced motion there is no slide in, and only the close fires it. | `open`, whether it slid in |
+| `transitionend` | The slide in or out ends. Under reduced motion, with no slide, it fires as the tearsheet opens or closes. | `open`, whether it slid in |
 
 ## Usage
 
