@@ -118,7 +118,7 @@ const scenarios: Record<string, Scenario> = {
       return els.length;
     `,
   },
-  flatpickr: {
+  "date-picker": {
     fixture: "date-picker",
     scale: 0, // uses whatever the open calendar renders, no cloning
     mode: "pseudo",

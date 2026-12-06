@@ -128,7 +128,6 @@
     "bivium": "^0.13.0",
     "carbon-icons-svelte": "^13.18.2",
     "crassus": "^0.3.2",
-    "flatpickr": "4.6.13",
     "jsdom": "^30.1.3",
     "lightningcss": "^1.33.0",
     "ostia": "^0.2.12",
