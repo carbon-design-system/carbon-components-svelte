@@ -63,8 +63,8 @@
         ? item.id
         : kind === "timeZone"
           ? locale
-          : undefined}
-      dir={kind === "language" ? detail.dir : undefined}>{secondary}</span
+          : detail.nativeLang || undefined}
+      dir={kind === "timeZone" ? undefined : detail.dir}>{secondary}</span
     >
   {/if}
   {#if trailing}

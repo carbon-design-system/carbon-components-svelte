@@ -185,16 +185,26 @@ export function regionName(locale, code) {
  * @returns {string | undefined}
  */
 export function regionNativeName(code) {
+  const tag = regionNativeLocale(code);
+  return tag ? safeOf(getOwnDisplayNames(tag, "region"), code) : undefined;
+}
+
+/**
+ * The language and script a region's own name is written in, from the
+ * region's likely locale: "de-Latn" for "CH", "ar-Arab" for "EG".
+ * `undefined` when the engine knows no language for it.
+ * @param {string} code
+ * @returns {string | undefined}
+ */
+export function regionNativeLocale(code) {
   if (!TWO_LETTERS.test(code)) return undefined;
-  let tag;
   try {
     const { language, script } = new Intl.Locale(`und-${code}`).maximize();
     if (language === "und") return undefined;
-    tag = script ? `${language}-${script}` : language;
+    return script ? `${language}-${script}` : language;
   } catch {
     return undefined;
   }
-  return safeOf(getOwnDisplayNames(tag, "region"), code);
 }
 
 /**

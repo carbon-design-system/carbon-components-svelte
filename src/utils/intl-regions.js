@@ -3,9 +3,11 @@ import {
   listRegions,
   localeRegion,
   regionName,
+  regionNativeLocale,
   regionNativeName,
 } from "./intl-display-names.js";
 import { searchText } from "./intl-search.js";
+import { localeDirection } from "./locale-direction.js";
 
 /**
  * @typedef {object} RegionItem
@@ -20,6 +22,9 @@ import { searchText } from "./intl-search.js";
  * @property {string} name The name in the UI locale.
  * @property {string} nativeName The name in the region's main language, or
  * `""` when that is the UI language or the engine has no data.
+ * @property {string} nativeLang The language tag `nativeName` is written
+ * in, such as "de-Latn", or `""` without a `nativeName`.
+ * @property {"ltr" | "rtl"} dir The direction `nativeName` is written in.
  */
 
 /**
@@ -92,10 +97,14 @@ export function createRegionSource({ locale, values }) {
      * @returns {RegionDetail}
      */
     detail(code) {
+      const own = nativeName(code);
+      const nativeLang = own ? (regionNativeLocale(code) ?? "") : "";
       return {
         value: code,
         name: itemsById.get(code)?.text ?? regionName(locale, code) ?? code,
-        nativeName: nativeName(code),
+        nativeName: own,
+        nativeLang,
+        dir: nativeLang ? localeDirection(nativeLang) : "ltr",
       };
     },
     /**
