@@ -1,6 +1,7 @@
 <script>
   import { Button, DataTable, Popconfirm } from "carbon-components-svelte";
   import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
+  import { tick } from "svelte";
 
   const headers = [
     { key: "name", value: "Name" },
@@ -14,6 +15,18 @@
     { id: "c", name: "Load Balancer 2", region: "us-south" },
     { id: "d", name: "Load Balancer 6", region: "jp-tok" },
   ];
+
+  let buttons = {};
+
+  async function remove(row) {
+    const index = rows.indexOf(row);
+    rows = rows.filter((r) => r.id !== row.id);
+    await tick();
+    // The focused button went with its row: move to the next row's, or the
+    // previous one's when it was the last.
+    const next = rows[index] ?? rows[index - 1];
+    if (next) buttons[next.id]?.focus();
+  }
 </script>
 
 <DataTable stickyHeader {headers} {rows}>
@@ -25,9 +38,10 @@
         confirmText="Delete"
         direction="top"
         align="end"
-        on:confirm={() => (rows = rows.filter((r) => r.id !== row.id))}
+        on:confirm={() => remove(row)}
       >
         <Button
+          bind:ref={buttons[row.id]}
           kind="danger-ghost"
           size="small"
           icon={TrashCan}
