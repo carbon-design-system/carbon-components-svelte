@@ -86,6 +86,51 @@ describe("Modal", () => {
     expect(closeHandler).toHaveBeenCalledTimes(1);
   });
 
+  it("dispatches transitionend on open and on close without a transition", async () => {
+    const ontransitionend = vi.fn();
+    const { rerender } = render(ModalTest, {
+      props: { open: false, modalHeading: "Motion", ontransitionend },
+    });
+    const opens = () =>
+      ontransitionend.mock.calls.map(([event]) => event.detail.open);
+
+    await rerender({ open: true });
+    await tick();
+    await tick();
+    expect(opens()).toEqual([true]);
+
+    await rerender({ open: false });
+    await flushProgrammaticClose();
+    expect(opens()).toEqual([true, false]);
+  });
+
+  it("dispatches transitionend once when the transition ends before its duration", async () => {
+    const spy = reportClosingTransition();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const ontransitionend = vi.fn();
+      const { rerender } = render(ModalTest, {
+        props: { open: false, modalHeading: "Motion", ontransitionend },
+      });
+
+      await rerender({ open: true });
+      await tick();
+      await tick();
+      expect(ontransitionend).not.toHaveBeenCalled();
+      getOverlay().dispatchEvent(
+        new TransitionEvent("transitionend", { propertyName: "transform" }),
+      );
+      // The duration's timer finds the open already ended.
+      await vi.advanceTimersByTimeAsync(1000);
+
+      expect(ontransitionend).toHaveBeenCalledTimes(1);
+      expect(ontransitionend.mock.calls[0][0].detail).toEqual({ open: true });
+    } finally {
+      vi.useRealTimers();
+      spy.mockRestore();
+    }
+  });
+
   // perf/modal-reactive-open-state: focusing on a post-mount open transition
   // now happens via `tick().then(focus)` (the `$:` block that dispatches
   // "open" runs before the DOM commits, unlike the old `afterUpdate`), so
