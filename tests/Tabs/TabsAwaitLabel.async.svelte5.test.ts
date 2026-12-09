@@ -27,11 +27,10 @@ describe("Tabs added after mount under experimental.async", () => {
     await addAndSelectTabs(false);
   });
 
-  // Svelte 5.60.2 never renders items added to a keyed `each` whose
-  // direct child component has an awaited prop. Change to `it` once
-  // Svelte fixes it.
+  // Svelte before 5.62.0 never rendered items added to a keyed `each`
+  // whose direct child component has an awaited prop.
   // https://github.com/carbon-design-system/carbon-components-svelte/discussions/6032
-  it.failing("selects each added tab with an awaited label", async () => {
+  it("selects each added tab with an awaited label", async () => {
     await addAndSelectTabs(true);
   });
 });
