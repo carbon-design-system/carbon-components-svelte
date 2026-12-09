@@ -1,4 +1,7 @@
 {
   "extends": "../tsconfig.json",
-  "include": ["."]
+  "include": ["."],
+  // svelte-typecheck can't enable `experimental.async`, which `await` in
+  // markup needs.
+  "exclude": ["Tabs/TabsAwaitLabel.async.svelte5.test.svelte"]
 }
