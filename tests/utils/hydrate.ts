@@ -215,6 +215,7 @@ const NODE_GLOBALS = new Set([
 ]);
 
 const WINDOW_GLOBALS = [
+  "customElements",
   "document",
   "getComputedStyle",
   "localStorage",

@@ -134,7 +134,7 @@
     "sass-embedded": "^1.107.1",
     "statius": "^0.7.0",
     "sveld": "^0.40.3",
-    "svelte": "^5.57.3",
+    "svelte": "^5.60.2",
     "svelte-ast": "^0.17.0",
     "svelte-bun": "^0.10.0",
     "svelte-lint": "^0.4.0",
