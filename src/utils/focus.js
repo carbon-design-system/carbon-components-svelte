@@ -157,12 +157,50 @@ export function restoreFocus() {
     },
     restore(region) {
       if (!prevFocus?.isConnected) return;
-      if (region === undefined || focusIsFree(region)) {
-        focusQuietly(prevFocus);
-      }
+      const target = prevFocus;
       prevFocus = null;
+      // A modal `<dialog>` over this overlay (a Dialog that closes both)
+      // keeps the rest of the page inert until it has closed, so focus
+      // can't reach `target` yet; return it once that dialog has closed.
+      const blocker = modalDialogOutside(region, target);
+      if (blocker) {
+        blocker.addEventListener(
+          "close",
+          () => {
+            if (region === undefined || focusIsFree(region))
+              focusQuietly(target);
+          },
+          { once: true },
+        );
+        return;
+      }
+      if (region === undefined || focusIsFree(region)) {
+        focusQuietly(target);
+      }
     },
   };
+}
+
+/**
+ * The open modal `<dialog>` that makes `target` inert, unless it is
+ * `region` or inside it. `:modal` throws in a browser without it, which
+ * then has no such dialog to wait for.
+ *
+ * @param {Element | null | undefined} region
+ * @param {Element} target
+ * @returns {HTMLDialogElement | null}
+ */
+function modalDialogOutside(region, target) {
+  /** @type {Element | null} */
+  let dialog = null;
+  try {
+    dialog = document.querySelector("dialog:modal");
+  } catch {
+    return null;
+  }
+  if (!(dialog instanceof HTMLDialogElement)) return null;
+  if (region?.contains(dialog) || dialog.contains(target)) return null;
+  return dialog;
 }
 
 /**
@@ -178,11 +216,12 @@ function focusIsFree(region) {
     !active ||
     active === document.body ||
     !!region?.contains(active) ||
-    // A modal closing over this one (a confirm prompt that closes both)
-    // still holds focus while it fades out, but is leaving, so it can't
-    // keep it: without this, the dialog under it skips its restore and the
-    // prompt then aims focus into the hidden dialog, dropping it to <body>.
-    !!active.closest(".bx--modal:not(.is-visible)")
+    // An overlay closing over this one (a confirm prompt, or a Dialog,
+    // that closes both) can still hold focus as it leaves: a modal drops
+    // `is-visible` as it fades out, and a closed `<dialog>` keeps focus
+    // until the browser moves it. Without this, the dialog under it skips
+    // its restore and focus drops to <body>.
+    !!active.closest(".bx--modal:not(.is-visible), dialog:not([open])")
   );
 }
 
