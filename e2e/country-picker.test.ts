@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 import { missing, open, optionTexts } from "./helpers/intl-picker";
 
@@ -115,23 +116,17 @@ test.describe("CountryPicker", () => {
         ["hovered", hovered],
       ] as const) {
         // biome-ignore lint/performance/noAwaitInLoops: one row at a time
-        const ratio = await row.evaluate((node) => {
-          const luminance = (color: string) => {
-            const [r, g, b] = (color.match(/[\d.]+/g) ?? []).map((c) => {
-              const v = Number(c) / 255;
-              return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          };
+        const [rowColor, badgeColor] = await row.evaluate((node) => {
           const badge = node.querySelector(".bx--flag--badge");
           if (!badge) throw new Error("no badge");
-          const [a, b] = [
+          return [
             getComputedStyle(node).backgroundColor,
             getComputedStyle(badge).backgroundColor,
-          ].map(luminance);
-          return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          ];
         });
-        expect.soft(ratio, `${theme}, ${state}`).toBeGreaterThan(1.1);
+        expect
+          .soft(contrastRatio(badgeColor, rowColor), `${theme}, ${state}`)
+          .toBeGreaterThan(1.1);
       }
     }
   });

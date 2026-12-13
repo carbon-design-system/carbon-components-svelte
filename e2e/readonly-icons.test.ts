@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 
 /**
@@ -28,7 +29,7 @@ test("read-only field icons contrast with the field in every theme", async ({
       theme,
     );
 
-    const ratios = await page.evaluate((icons) => {
+    const colors = await page.evaluate((icons) => {
       type Rgba = [number, number, number, number];
       const parse = (color: string): Rgba => {
         const m = color.match(/rgba?\(([^)]+)\)/);
@@ -44,13 +45,6 @@ test("read-only field icons contrast with the field in every theme", async ({
             ? 0
             : (top[i] * top[3] + bottom[i] * bottom[3] * (1 - top[3])) / a;
         return [mix(0), mix(1), mix(2), a];
-      };
-      const luminance = ([r, g, b]: Rgba) => {
-        const [lr, lg, lb] = [r, g, b].map((c) => {
-          const s = c / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
       };
       // The color a viewer sees behind the icon: every translucent
       // background up to the first opaque one, composited.
@@ -68,21 +62,18 @@ test("read-only field icons contrast with the field in every theme", async ({
 
       return Object.entries(icons).map(([id, selector]) => {
         const icon = document.querySelector(`[data-testid=${id}] ${selector}`);
-        if (!icon) return { id, ratio: null };
+        if (!icon) return { id, colors: null };
         const back = backdrop(icon);
         const front = over(parse(getComputedStyle(icon).fill), back);
-        const [light, dark] = [luminance(front), luminance(back)].sort(
-          (a, b) => b - a,
-        );
-        return {
-          id,
-          ratio: Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100,
-        };
+        const rgb = ([r, g, b]: Rgba) => `rgb(${r}, ${g}, ${b})`;
+        return { id, colors: [rgb(front), rgb(back)] as const };
       });
     }, ICONS);
 
-    expect.soft(ratios.length, theme).toBe(Object.keys(ICONS).length);
-    for (const { id, ratio } of ratios) {
+    expect.soft(colors.length, theme).toBe(Object.keys(ICONS).length);
+    for (const { id, colors: pair } of colors) {
+      const ratio =
+        pair && Math.round((contrastRatio(...pair) ?? 0) * 100) / 100;
       expect.soft(ratio, `${theme} ${id} icon rendered`).not.toBeNull();
       expect
         .soft(ratio ?? 0, `${theme} ${id} icon contrast`)

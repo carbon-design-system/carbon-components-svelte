@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 
 // A warning icon is yellow in every theme, so the "!" cut into it is black in
@@ -21,28 +22,6 @@ const ICONS = [
     ]),
   ),
 ];
-
-type Rgba = [number, number, number, number];
-
-function parse(color: string): Rgba {
-  const nums = color.match(/[\d.]+/g)?.map(Number) ?? [];
-  return [nums[0], nums[1], nums[2], nums[3] ?? 1];
-}
-
-function luminance([r, g, b]: Rgba) {
-  const [lr, lg, lb] = [r, g, b].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
-}
-
-function contrast(a: string, b: string) {
-  const [hi, lo] = [luminance(parse(a)), luminance(parse(b))].sort(
-    (x, y) => y - x,
-  );
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 test("the '!' in every warning icon reads on the yellow", async ({ page }) => {
   await page.goto("/warning-icon-glyph.html");
@@ -88,7 +67,7 @@ test("the '!' in every warning icon reads on the yellow", async ({ page }) => {
       if (glyph.missing) continue;
       expect
         .soft(
-          contrast(glyph.color, glyph.shape),
+          contrastRatio(glyph.color, glyph.shape),
           `${theme} ${glyph.id} "!" ${glyph.color} on ${glyph.shape}`,
         )
         .toBeGreaterThanOrEqual(4.5);
