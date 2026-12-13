@@ -2,6 +2,47 @@
 
 All notable changes to this project will be documented in this file. This project follows [Conventional Commits](https://www.conventionalcommits.org/); run `bun scripts/release-changelog` to bump the version and prepend release notes.
 
+### [0.114.12](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.11...v0.114.12) (2026-12-13)
+
+### Bug Fixes
+
+- **button:** fill a selected icon-only button on its first frame ([032e5a9](https://github.com/carbon-design-system/carbon-components-svelte/commit/032e5a9d38a4c888c8c4bb519ea5c75593396c4f))
+- **chat:** fill a selected quick action on its first frame ([73ed7fe](https://github.com/carbon-design-system/carbon-components-svelte/commit/73ed7fead408c614d396e0f60fc8481454f9f1e8))
+- **contained-list:** fill a selected item on its first frame ([89f81c1](https://github.com/carbon-design-system/carbon-components-svelte/commit/89f81c13aa6d8d2ab81ec624e4a535a41883fcba))
+- **content-switcher:** fill a selected switch on its first frame ([c0016a5](https://github.com/carbon-design-system/carbon-components-svelte/commit/c0016a5c1c066b4488773b7102766e8cae096e9e))
+- **data-table:** fill a selected row with Highlight on its first frame ([2096fe3](https://github.com/carbon-design-system/carbon-components-svelte/commit/2096fe31e71dd6029100a3371d5f1dd1e652d5e4))
+- **data-table:** show batch action icons in forced colors and mirror them in RTL ([bf54858](https://github.com/carbon-design-system/carbon-components-svelte/commit/bf54858bb75d6b4b1046908f9dee8989931b48b5))
+- **date-picker:** hand out copies of the dates in event details ([45d28c1](https://github.com/carbon-design-system/carbon-components-svelte/commit/45d28c195363d2df6c9ab047a237ecdc0baf2d24))
+- **date-picker:** read a leap day typed with a two-digit year ([eed0c1d](https://github.com/carbon-design-system/carbon-components-svelte/commit/eed0c1dff14cb0368fbaee8efa4bda119d505366))
+- **dialog:** return focus to the opener when a Dialog closes with the Modal under it (#6003) ([82c8f9d](https://github.com/carbon-design-system/carbon-components-svelte/commit/82c8f9d269cc8bcae3d8bebf82b31f5663fdf5e5))
+- **header-search:** fill a selected result on its first frame ([c7be3a0](https://github.com/carbon-design-system/carbon-components-svelte/commit/c7be3a06cd83f9c9f0fa633e6c2012be54484bc7))
+- **list-box:** fill a highlighted option on its first frame ([956778a](https://github.com/carbon-design-system/carbon-components-svelte/commit/956778a04e8f9a4047c7ed15f34abb508ef7ba59))
+- **list-box:** flip the chevron at once under reduced motion ([278752b](https://github.com/carbon-design-system/carbon-components-svelte/commit/278752b8b9e88859c76b4f3a62bead9d396503e4))
+- **modal:** drop the header's close button room with hideCloseButton ([6489105](https://github.com/carbon-design-system/carbon-components-svelte/commit/64891055b25c6f05fda80327d15650f45a80abd1))
+- **modal:** hide the heading when there is none (#6036) ([1a44627](https://github.com/carbon-design-system/carbon-components-svelte/commit/1a4462791c07787d0636c78a57520511fb56d804))
+- **modal:** move the AI label into the close button's place ([3c3f8c7](https://github.com/carbon-design-system/carbon-components-svelte/commit/3c3f8c7f620ae4c4a60df8476606ba1e3174498e))
+- **overflow-menu:** fill a focused option on its first frame ([0c1c247](https://github.com/carbon-design-system/carbon-components-svelte/commit/0c1c247004a424f906d9dba651849bab800f244f))
+- **search-menu:** mirror the header, rows and icons in RTL ([9a0d271](https://github.com/carbon-design-system/carbon-components-svelte/commit/9a0d271885343af9bd36cf8a0645833ae5d52c19))
+- **search-menu:** space the group action from its label in RTL ([91b4b93](https://github.com/carbon-design-system/carbon-components-svelte/commit/91b4b939ce7ad30d671c36da58403a0999629e10))
+- **side-panel:** drop the title's close button room with hideCloseButton ([fa56847](https://github.com/carbon-design-system/carbon-components-svelte/commit/fa568470ca08435ea93e26961d297835549baafd))
+- **structured-list:** fill a selected row on its first frame ([222060d](https://github.com/carbon-design-system/carbon-components-svelte/commit/222060de697e306240655d0154abd71a2db4e2df))
+- **tabs:** fill a selected tab on its first frame ([3b5e050](https://github.com/carbon-design-system/carbon-components-svelte/commit/3b5e0509b0cbaf21343f53178a062505c0da4f94))
+- **tabs:** show the scroll buttons without a ResizeObserver loop ([7d0cc56](https://github.com/carbon-design-system/carbon-components-svelte/commit/7d0cc56fe2726bff56fadb96f4251296cf129047))
+- **toggle-button-group:** fill a pressed segment on its first frame ([f968f87](https://github.com/carbon-design-system/carbon-components-svelte/commit/f968f87889d2d740e3c48c5745cd9003a90e5571))
+- hide slot wrappers whose content renders nothing ([71defaa](https://github.com/carbon-design-system/carbon-components-svelte/commit/71defaa5d61bdac9e017633a847ccc366cb702f7))
+
+### Performance
+
+- **css:** skip Plex's complete files for text Plex lacks ([6e4fce3](https://github.com/carbon-design-system/carbon-components-svelte/commit/6e4fce3e7afd55327116769091a5cb4fb9e60d3f))
+- **date-picker:** build the grid once when a key jumps months ([8a67abe](https://github.com/carbon-design-system/carbon-components-svelte/commit/8a67abe949fb41caddd4a5a566fd28ad796e4a42))
+- **date-picker:** build the month grid once per year step ([4ec53a2](https://github.com/carbon-design-system/carbon-components-svelte/commit/4ec53a299a1e0d47830cfa3afa3aa6878a8149f4))
+- **date-picker:** compile a format's parse patterns once ([5fb2cfa](https://github.com/carbon-design-system/carbon-components-svelte/commit/5fb2cfabddfb860754a1792a749c945783dd0bb4))
+- **date-picker:** focus the input once when a pick closes the calendar ([31dbccb](https://github.com/carbon-design-system/carbon-components-svelte/commit/31dbccb11b1e8440dc5701c23a768940646b3bdb))
+- **date-picker:** leave the header alone when a pick keeps the view ([b91b7c6](https://github.com/carbon-design-system/carbon-components-svelte/commit/b91b7c61941ed0635b8930653dc6255400ef6939))
+- **date-picker:** read a locale's year and month order once ([1259d9d](https://github.com/carbon-design-system/carbon-components-svelte/commit/1259d9d745c30e742f32418285b70f734573745b))
+- **date-picker:** redraw once when a date is set ([dc8710f](https://github.com/carbon-design-system/carbon-components-svelte/commit/dc8710fd6bb6a5974cc9d9fa8ef19e029c408843))
+- **tag-set:** load the "View all" modal only when a set needs it ([dad7673](https://github.com/carbon-design-system/carbon-components-svelte/commit/dad7673597d28fb8923d83879fa65868cc1afc14))
+
 ### [0.114.11](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.10...v0.114.11) (2026-12-04)
 
 ### Bug Fixes
