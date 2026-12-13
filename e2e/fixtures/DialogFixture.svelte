@@ -1,5 +1,5 @@
 <script>
-  import { Dialog } from "carbon-components-svelte";
+  import { Dialog, Modal } from "carbon-components-svelte";
 
   let modalOpen = false;
   let modalOpenCount = 0;
@@ -8,6 +8,10 @@
   let modalCloseTrigger = null;
 
   let nonModalOpen = false;
+
+  // A Dialog opened from a Modal, whose Done closes both.
+  let hostOpen = false;
+  let stackedOpen = false;
 </script>
 
 <button
@@ -54,4 +58,35 @@
   data-testid="non-modal-dialog"
 >
   <p>Non-modal content</p>
+</Dialog>
+
+<button
+  type="button"
+  data-testid="open-host"
+  on:click={() => (hostOpen = true)}
+>
+  Open host modal
+</button>
+
+<Modal bind:open={hostOpen} modalHeading="Host" passiveModal>
+  <button
+    type="button"
+    data-testid="open-stacked"
+    on:click={() => (stackedOpen = true)}
+  >
+    Open stacked dialog
+  </button>
+</Modal>
+
+<Dialog bind:open={stackedOpen} modal aria-label="Stacked dialog">
+  <button
+    type="button"
+    data-testid="stacked-done"
+    on:click={() => {
+      stackedOpen = false;
+      hostOpen = false;
+    }}
+  >
+    Done
+  </button>
 </Dialog>
