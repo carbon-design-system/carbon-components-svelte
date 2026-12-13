@@ -1,5 +1,5 @@
+import { countPixels, decodePng } from "plautus";
 import { expect, test } from "./helpers/host";
-import { decode, rgbAt } from "./helpers/pixels";
 
 test.describe("Search", () => {
   test.beforeEach(async ({ page }) => {
@@ -185,17 +185,9 @@ test("a hovered clear button adds no ring to the focused field", async ({
       );
       expect.soft(read.rings, `${name} rings`).toEqual(["bx--search-input"]);
       const png = await page.screenshot({ clip: read.clip });
-      const image = decode(png);
-      const focus = (read.focus.match(/\d+/g) ?? []).slice(0, 3).map(Number);
-      let focusPixels = 0;
-      for (let y = 0; y < image.height; y++) {
-        for (let x = 0; x < image.width; x++) {
-          const pixel = rgbAt(image, x, y);
-          if (focus.every((c, k) => Math.abs((pixel[k] ?? 0) - c) <= 2)) {
-            focusPixels++;
-          }
-        }
-      }
+      const { count: focusPixels } = countPixels(decodePng(png), read.focus, {
+        tolerance: 2,
+      });
       expect.soft(focusPixels, `${name} focus pixels inside`).toBe(0);
     }
   }

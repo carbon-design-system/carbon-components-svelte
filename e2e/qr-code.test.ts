@@ -1,8 +1,8 @@
+import { screenshotPixels } from "plautus";
 import type { Page } from "statius/test";
 import { encodeQR } from "../src/QRCode/qr-encode.js";
 import { decodeGrid, decodeLuma } from "../tests/QRCode/decoder";
 import { expect, test } from "./helpers/host";
-import { decode, rgbAt } from "./helpers/pixels";
 
 const OTP =
   "otpauth://totp/Acme:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Acme";
@@ -29,8 +29,8 @@ function structureOf(value: string, ecc: "L" | "M" | "Q" | "H") {
 
 /** Screenshot the symbol and read its pixels as luma, as a camera does. */
 async function luma(page: Page, id: string) {
-  const image = decode(
-    await page.locator(`[data-testid=${id}] .bx--qr-code__symbol`).screenshot(),
+  const image = await screenshotPixels(
+    page.locator(`[data-testid=${id}] .bx--qr-code__symbol`),
   );
   const dpr = await page.evaluate(() => window.devicePixelRatio);
   // A fractional layout offset lets the screenshot take a pixel row of the
@@ -42,7 +42,8 @@ async function luma(page: Page, id: string) {
   const out: number[] = [];
   for (let y = inset; y < inset + height; y++) {
     for (let x = inset; x < inset + width; x++) {
-      const [r, g, b] = rgbAt(image, x, y);
+      const i = (y * image.width + x) * 4;
+      const [r = 0, g = 0, b = 0] = image.rgba.subarray(i, i + 3);
       out.push(Math.round(0.299 * r + 0.587 * g + 0.114 * b));
     }
   }

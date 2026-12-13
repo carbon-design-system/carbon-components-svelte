@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
+import { countPixels, decodePng } from "plautus";
 import type { BrowserContext, CDPSession, Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { decode, rgbAt } from "./helpers/pixels";
 import { renderOnServer } from "./helpers/ssr";
 
 // ImageCompare lays two sides in one frame behind a divider. The clip, the
@@ -474,17 +474,12 @@ test.describe("ImageCompare forced colors", () => {
         height: 8,
       },
     });
-    const image = decode(png);
-    const keys = new Set<string>();
-    for (let y = 0; y < image.height; y++) {
-      for (let x = 0; x < image.width; x++) {
-        keys.add(`rgb(${rgbAt(image, x, y).join(", ")})`);
-      }
-    }
-    expect([keys.has(colors.canvas), keys.has(colors.text)]).toEqual([
-      true,
-      true,
-    ]);
+    const image = decodePng(png);
+    expect(
+      [colors.canvas, colors.text].map(
+        (color) => countPixels(image, color).count > 0,
+      ),
+    ).toEqual([true, true]);
   });
 });
 
