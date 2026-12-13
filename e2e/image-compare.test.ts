@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import type { BrowserContext, CDPSession, Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { decode, rgbAt } from "./helpers/pixels";
 import { renderOnServer } from "./helpers/ssr";
 
 // ImageCompare lays two sides in one frame behind a divider. The clip, the
@@ -473,27 +474,17 @@ test.describe("ImageCompare forced colors", () => {
         height: 8,
       },
     });
-    const seen = await page.evaluate(
-      async ([png, canvas, text]) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${png}`;
-        await img.decode();
-        const c = document.createElement("canvas");
-        c.width = img.width;
-        c.height = img.height;
-        const ctx = c.getContext("2d");
-        if (!ctx) throw new Error("no 2d context");
-        ctx.drawImage(img, 0, 0);
-        const { data } = ctx.getImageData(0, 0, img.width, img.height);
-        const keys = new Set<string>();
-        for (let i = 0; i < data.length; i += 4) {
-          keys.add(`rgb(${data[i]}, ${data[i + 1]}, ${data[i + 2]})`);
-        }
-        return [keys.has(canvas), keys.has(text)];
-      },
-      [png.toString("base64"), colors.canvas, colors.text] as const,
-    );
-    expect(seen).toEqual([true, true]);
+    const image = decode(png);
+    const keys = new Set<string>();
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < image.width; x++) {
+        keys.add(`rgb(${rgbAt(image, x, y).join(", ")})`);
+      }
+    }
+    expect([keys.has(colors.canvas), keys.has(colors.text)]).toEqual([
+      true,
+      true,
+    ]);
   });
 });
 

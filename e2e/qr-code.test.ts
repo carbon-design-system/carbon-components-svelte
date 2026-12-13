@@ -2,6 +2,7 @@ import type { Page } from "statius/test";
 import { encodeQR } from "../src/QRCode/qr-encode.js";
 import { decodeGrid, decodeLuma } from "../tests/QRCode/decoder";
 import { expect, test } from "./helpers/host";
+import { decode, rgbAt } from "./helpers/pixels";
 
 const OTP =
   "otpauth://totp/Acme:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Acme";
@@ -26,47 +27,26 @@ function structureOf(value: string, ecc: "L" | "M" | "Q" | "H") {
   return decodeGrid(grid).structure;
 }
 
-/**
- * Screenshot the symbol and read its pixels back through a canvas, the way a
- * camera pipeline sees them: PNG to canvas to luma.
- */
+/** Screenshot the symbol and read its pixels as luma, as a camera does. */
 async function luma(page: Page, id: string) {
-  const png = await page
-    .locator(`[data-testid=${id}] .bx--qr-code__symbol`)
-    .screenshot();
-  return page.evaluate(
-    async ([b64, dpr]) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${b64}`;
-      await img.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("no 2d context");
-      ctx.drawImage(img, 0, 0);
-      // A fractional layout offset lets the screenshot take a pixel row of the
-      // page behind the tile, which is dark in Gray 100. Crop inside the quiet
-      // zone, which is many pixels wide.
-      const inset = 3 * dpr;
-      const width = canvas.width - inset * 2;
-      const height = canvas.height - inset * 2;
-      const { data } = ctx.getImageData(inset, inset, width, height);
-      const out: number[] = [];
-      for (let i = 0; i < data.length; i += 4) {
-        out.push(
-          Math.round(
-            0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2],
-          ),
-        );
-      }
-      return { width, height, luma: out };
-    },
-    [
-      png.toString("base64"),
-      await page.evaluate(() => window.devicePixelRatio),
-    ] as const,
+  const image = decode(
+    await page.locator(`[data-testid=${id}] .bx--qr-code__symbol`).screenshot(),
   );
+  const dpr = await page.evaluate(() => window.devicePixelRatio);
+  // A fractional layout offset lets the screenshot take a pixel row of the
+  // page behind the tile, which is dark in Gray 100. Crop inside the quiet
+  // zone, which is many pixels wide.
+  const inset = 3 * dpr;
+  const width = image.width - inset * 2;
+  const height = image.height - inset * 2;
+  const out: number[] = [];
+  for (let y = inset; y < inset + height; y++) {
+    for (let x = inset; x < inset + width; x++) {
+      const [r, g, b] = rgbAt(image, x, y);
+      out.push(Math.round(0.299 * r + 0.587 * g + 0.114 * b));
+    }
+  }
+  return { width, height, luma: out };
 }
 
 async function expectScans(page: Page, id: string) {
