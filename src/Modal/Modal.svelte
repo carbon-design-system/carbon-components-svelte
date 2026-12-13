@@ -489,9 +489,11 @@
           >
         </h2>
       {/if}
-      <h2 id={modalHeadingId} class:bx--modal-header__heading={true}>
-        <slot name="heading">{modalHeading}</slot>
-      </h2>
+      {#if modalHeading}
+        <h2 id={modalHeadingId} class:bx--modal-header__heading={true}>
+          <slot name="heading">{modalHeading}</slot>
+        </h2>
+      {/if}
       {#if $$slots.decorator}
         <Decorator
           class="bx--modal--inner__decorator"
