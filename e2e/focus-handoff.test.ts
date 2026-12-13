@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const focused = (page: import("statius/test").Page) =>
   page.evaluate(() => {
@@ -18,9 +18,7 @@ test.describe("Focus handoff", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test.describe("DataTable row delete", { tag: "@webkit" }, () => {

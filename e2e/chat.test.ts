@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const distanceFromEnd = (log: Locator) =>
   log.evaluate(
@@ -109,7 +110,7 @@ test.describe("ChatLog", () => {
       .include('[data-testid="log"]')
       .analyze();
 
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 
   test("takes no space for a meta slot that renders nothing", async ({

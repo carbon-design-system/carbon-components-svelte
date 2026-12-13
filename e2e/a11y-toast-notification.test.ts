@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("ToastNotification a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -12,8 +12,6 @@ test.describe("ToastNotification a11y", () => {
         .getByRole("img", { name: "Success" }),
     ).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

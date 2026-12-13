@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("ThemeContentSwitcher a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -7,10 +7,7 @@ test.describe("ThemeContentSwitcher a11y", () => {
     const switcher = page.getByRole("tablist", { name: "Themes" });
     await expect(switcher).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await switcher.getByRole("tab", { name: "Gray 100" }).click();
     await expect(page.getByTestId("theme")).toHaveText("g100");
@@ -21,9 +18,6 @@ test.describe("ThemeContentSwitcher a11y", () => {
         .getByRole("tab", { name: "Gray 100" }),
     ).toHaveAttribute("aria-selected", "true");
 
-    const switchedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(switchedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

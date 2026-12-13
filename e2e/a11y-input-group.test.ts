@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("InputGroup a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -19,7 +19,6 @@ test.describe("InputGroup a11y", () => {
       page.getByTestId("group-disabled").getByRole("button", { name: "Apply" }),
     ).toBeDisabled();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

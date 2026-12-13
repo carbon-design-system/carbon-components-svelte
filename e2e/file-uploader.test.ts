@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectNoPageOverflow } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("FileUploader", () => {
   test.beforeEach(async ({ page }) => {
@@ -201,5 +201,5 @@ test("a drop container does not widen a 320 px page", async ({ page }) => {
     document.body.prepend(above);
   });
   await expect(page.locator(".bx--file-input")).toBeAttached();
-  await expectNoPageOverflow(page);
+  await parity(page).toHaveNoPageOverflow();
 });

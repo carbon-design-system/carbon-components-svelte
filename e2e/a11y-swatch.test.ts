@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Swatch a11y", () => {
   for (const theme of ["white", "g100"]) {
@@ -17,8 +17,7 @@ test.describe("Swatch a11y", () => {
         Promise.all(document.getAnimations().map((a) => a.finished)),
       );
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(page).toHaveNoAxeViolations({ include: "#app" });
     });
   }
 });

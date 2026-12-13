@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Popconfirm in a DataTable", () => {
   for (const sticky of [false, true]) {
@@ -195,8 +195,7 @@ test.describe("Popconfirm direction and contrast", () => {
       .getByRole("button", { name: "Delete" })
       .click();
     await expect(page.getByRole("alert")).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });
 

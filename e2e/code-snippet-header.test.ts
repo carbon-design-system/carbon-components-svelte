@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("CodeSnippet header", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,13 +10,11 @@ test.describe("CodeSnippet header", () => {
     page.getByTestId("snippet-files");
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const before = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(before.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await files(page).getByRole("tab", { name: "long.txt" }).click();
     await files(page).getByRole("button", { name: "Show more" }).click();
-    const after = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(after.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("names the code by its title or its tab", async ({ page }) => {

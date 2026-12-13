@@ -1,6 +1,6 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 // Axe reads the color of the box as it fades in, so wait for the entrance.
 async function settleMotion(page: Page) {
@@ -15,10 +15,7 @@ test.describe("Dialog a11y", () => {
     await expect(page.getByTestId("modal-focus-target")).toBeVisible();
     await settleMotion(page);
 
-    const modalResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(modalResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     // Native <dialog> closes on Escape by default; close the modal before
     // opening the non-modal one, since a modal dialog blocks interaction
@@ -30,9 +27,6 @@ test.describe("Dialog a11y", () => {
     await expect(page.getByText("Non-modal content")).toBeVisible();
     await settleMotion(page);
 
-    const nonModalResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(nonModalResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

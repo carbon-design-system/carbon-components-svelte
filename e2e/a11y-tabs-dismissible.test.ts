@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Tabs dismissible a11y", () => {
   for (const type of ["line", "container"]) {
@@ -13,7 +14,7 @@ test.describe("Tabs dismissible a11y", () => {
         .include(`[data-testid="tabs-${type}"]`)
         .analyze();
 
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
     });
   }
 });

@@ -4,9 +4,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { findRuleProblems, type RuleFinding, type RuleName } from "plautus";
+import "./parity";
 import type { Page } from "statius/test";
 import { expect, test } from "./host";
-import { findLayoutProblems, type LayoutFinding } from "./layout";
 
 /**
  * Runs the page-wide layout checks on every fixture page and compares what
@@ -24,10 +25,9 @@ const UPDATE = !!process.env.LAYOUT_SWEEP_UPDATE;
 const SKIP_PAGES: Record<string, string> = {
   "host.html": "the shared host page, with no fixture of its own",
   "index.html": "a list of links to the fixtures",
-  "layout-checks.html": "the layout helpers' own failing cases",
 };
 
-type Check = Parameters<typeof findLayoutProblems>[1];
+type Check = Extract<RuleName, "overflow" | "borders" | "fits" | "ring">;
 
 /**
  * Each fixture is mounted again for each variant, so a component that
@@ -55,7 +55,7 @@ const VARIANTS: {
 const HEIGHT = 720;
 
 /**
- * `expectSingleRing` holds for a group of items, such as the tabs of a
+ * `toHaveSingleRing` holds for a group of items, such as the tabs of a
  * tablist, where a ring on every item hides which one is current. Across
  * a whole page it would count one ring per widget, so the sweep passes
  * every composite widget, and the check counts each one on its own.
@@ -63,9 +63,10 @@ const HEIGHT = 720;
 const RING_GROUPS =
   "[role=listbox], [role=grid], [role=treegrid], [role=tree], [role=tablist], [role=menu], [role=menubar], [role=radiogroup]";
 
-interface Entry extends LayoutFinding {
+interface Entry extends Omit<RuleFinding, "rule"> {
   fixture: string;
   variant: string;
+  check: Check;
 }
 
 /**
@@ -161,11 +162,12 @@ async function settle(page: Page) {
 }
 
 /** Runs one check on the page; `ring` counts each composite on its own. */
-function find(page: Page, check: Check) {
-  return findLayoutProblems(
+async function find(page: Page, check: Check) {
+  const found = await findRuleProblems(
     check === "ring" ? page.locator(RING_GROUPS) : page,
     check,
   );
+  return found.map(({ rule: _, ...finding }) => ({ check, ...finding }));
 }
 
 /** Pages a sweep file runs: every `parts`-th page from `part`, 1-based. */

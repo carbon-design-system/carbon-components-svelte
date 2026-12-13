@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Loading a11y", () => {
   test("holds keyboard focus in the overlay and restores it", async ({
@@ -20,8 +20,7 @@ test.describe("Loading a11y", () => {
     await page.keyboard.press("Shift+Tab");
     await expect(overlay).toBeFocused();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.evaluate(() => window.dispatchEvent(new Event("stop-loading")));
     await expect(save).toBeFocused();

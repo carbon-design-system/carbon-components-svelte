@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { expectNoPageOverflow } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 // `Toolbar overflow="popover"` measures the row its content needs and moves
 // the content into a popover when the toolbar is narrower than that.
@@ -111,7 +111,7 @@ test("draws the open popover over the table, inside the window", async ({
   expect(popover.left).toBeGreaterThanOrEqual(0);
   expect(popover.right).toBeCloseTo(toolbar.right, 0);
   expect(popover.top).toBeCloseTo(toolbar.bottom, 0);
-  await expectNoPageOverflow(page);
+  await parity(page).toHaveNoPageOverflow();
 
   // Nothing after the toolbar, such as the small toolbar below the table,
   // is drawn over the popover, down to its bottom edge.

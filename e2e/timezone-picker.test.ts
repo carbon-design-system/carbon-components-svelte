@@ -1,6 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { missing, open, optionTexts } from "./helpers/intl-picker";
-import { expectSingleRing } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("TimezonePicker", () => {
   test("opens, searches and picks with the keyboard alone", async ({
@@ -247,7 +247,7 @@ test.describe("TimezonePicker", () => {
     await field.press("ArrowDown");
     await field.press("ArrowDown");
 
-    await expectSingleRing(page.getByRole("listbox"));
+    await parity(page.getByRole("listbox")).toHaveSingleRing();
     // The row's text color eases in, so wait for it to settle.
     await expect
       .poll(() =>

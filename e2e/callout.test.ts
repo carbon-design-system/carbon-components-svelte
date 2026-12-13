@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/callout.html");
@@ -40,7 +40,5 @@ test("Callout has no outer margin or room for a close button", async ({
 });
 
 test("Callout has no detectable accessibility violations", async ({ page }) => {
-  const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-  expect(results.violations).toEqual([]);
+  await parity(page).toHaveNoAxeViolations({ include: "#app" });
 });

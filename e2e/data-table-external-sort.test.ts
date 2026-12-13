@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const names = (page: Page) =>
   page
@@ -82,7 +83,7 @@ test.describe("DataTable externalSort", () => {
         axe.disableRules(["color-contrast"]);
       }
       const results = await axe.analyze();
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
     });
   }
 });

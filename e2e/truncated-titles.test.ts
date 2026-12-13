@@ -1,5 +1,6 @@
+import { findRuleProblems } from "plautus";
 import { expect, test } from "./helpers/host";
-import { findLayoutProblems } from "./helpers/layout";
+import "./helpers/parity";
 
 /**
  * Text that a component cuts off with an ellipsis gets a `title` with the
@@ -144,6 +145,6 @@ test("a cut multiple DatePicker hides whole dates", async ({ page }) => {
     .getByTestId("date-picker")
     .locator(".bx--date-picker__input-overlay");
   // The ellipsis falls after "09/09/2026, ", not inside the next date.
-  const findings = await findLayoutProblems(overlay, "fits");
+  const findings = await findRuleProblems(overlay, "fits");
   expect(findings.filter(({ kind }) => kind === "cuts a number")).toEqual([]);
 });

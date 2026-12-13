@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, type Page, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 /** Whether a Web Animation is running on the element with this test id. */
 const animating = (page: Page, testId: string) =>
@@ -35,8 +35,7 @@ test.describe("Motion on loading components", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await showLoading(page);
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await stop(page);
 

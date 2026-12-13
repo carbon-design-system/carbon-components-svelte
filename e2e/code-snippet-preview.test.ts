@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectAligned } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("CodeSnippet preview", () => {
   test.beforeEach(async ({ page }) => {
@@ -55,22 +55,16 @@ test.describe("CodeSnippet preview", () => {
 
   test("lines up the label, the example and the code", async ({ page }) => {
     const snippet = page.getByTestId("snippet-actions");
-    await expectAligned(
-      [
-        snippet.locator(".bx--snippet__preview-label"),
-        snippet.getByTestId("idle"),
-        snippet.locator(".bx--snippet__title"),
-        snippet.locator("pre"),
-      ],
-      { edge: "inline-start", ink: true },
-    );
-    await expectAligned(
-      [
-        snippet.locator(".bx--snippet__preview-actions .bx--btn"),
-        snippet.locator(".bx--snippet__preview-bar"),
-      ],
-      { edge: "inline-end", ink: false },
-    );
+    await parity([
+      snippet.locator(".bx--snippet__preview-label"),
+      snippet.getByTestId("idle"),
+      snippet.locator(".bx--snippet__title"),
+      snippet.locator("pre"),
+    ]).toBeAligned({ edge: "inline-start", ink: true });
+    await parity([
+      snippet.locator(".bx--snippet__preview-actions .bx--btn"),
+      snippet.locator(".bx--snippet__preview-bar"),
+    ]).toBeAligned({ edge: "inline-end", ink: false });
   });
 
   test("runs the example from its bar, named by the label", async ({

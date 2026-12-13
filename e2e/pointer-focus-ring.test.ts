@@ -18,7 +18,6 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SKIP_PAGES: Record<string, string> = {
   "host.html": "the shared host page, with no fixture of its own",
   "index.html": "a list of links to the fixtures",
-  "layout-checks.html": "the layout helpers' own failing cases",
 };
 
 /** The pages bivium lists for this change, or none to run every page. */

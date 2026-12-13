@@ -1,15 +1,12 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("PasswordInput a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/password-input.html");
     await expect(page.getByTestId("password-input")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByRole("button", { name: "Show password" }).click();
     await expect(page.getByTestId("password-input")).toHaveAttribute(
@@ -27,9 +24,6 @@ test.describe("PasswordInput a11y", () => {
         ),
       );
 
-    const revealedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(revealedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

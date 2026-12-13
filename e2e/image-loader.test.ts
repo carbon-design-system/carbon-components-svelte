@@ -1,6 +1,6 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 // A 1x1 PNG, served for every `/img/*` request. `/pending/*` never answers, so
 // an image stays loading; `/missing/*` is a 404.
@@ -293,8 +293,6 @@ test.describe("ImageLoader", () => {
       page.getByTestId("error").getByRole("button", { name: "Retry" }),
     ).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

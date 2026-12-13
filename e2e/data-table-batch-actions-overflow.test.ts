@@ -1,10 +1,5 @@
 import { expect, test } from "./helpers/host";
-import {
-  expectAligned,
-  expectNoPageOverflow,
-  expectOnePitch,
-  expectTextFits,
-} from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("DataTable batch actions overflow", () => {
   test.beforeEach(async ({ page }) => {
@@ -14,7 +9,7 @@ test.describe("DataTable batch actions overflow", () => {
 
   test("hidden batch actions bar does not widen the page", async ({ page }) => {
     await expect(page.locator(".bx--batch-actions")).toBeAttached();
-    await expectNoPageOverflow(page);
+    await parity(page).toHaveNoPageOverflow();
   });
 
   // The toolbar spans the table's width, rows keep one pitch, and no cell
@@ -22,16 +17,17 @@ test.describe("DataTable batch actions overflow", () => {
   // box ends at the table's edge, so `ink: false` measures boxes.
   test("toolbar and rows line up with the table", async ({ page }) => {
     const table = page.locator(".bx--data-table-container");
-    await expectAligned(
-      [table.locator(".bx--table-toolbar"), table.locator("table")],
-      { edge: "inline-start" },
-    );
-    await expectAligned(
-      [table.locator(".bx--toolbar-content .bx--btn"), table.locator("table")],
-      { edge: "inline-end", ink: false },
-    );
-    expect(await expectOnePitch(table.locator("tbody tr"))).toBe(2);
-    expect(await expectTextFits(table)).toBeGreaterThan(0);
+    await parity([
+      table.locator(".bx--table-toolbar"),
+      table.locator("table"),
+    ]).toBeAligned({ edge: "inline-start" });
+    await parity([
+      table.locator(".bx--toolbar-content .bx--btn"),
+      table.locator("table"),
+    ]).toBeAligned({ edge: "inline-end", ink: false });
+    await expect(table.locator("tbody tr")).toHaveCount(3);
+    await parity(table.locator("tbody tr")).toKeepPitch();
+    await parity(table).toFitText();
   });
 
   test("selecting a row reveals the bar and its actions", async ({ page }) => {
@@ -43,6 +39,6 @@ test.describe("DataTable batch actions overflow", () => {
     await expect(batchActionsBar).toBeVisible();
     await expect(page.getByRole("button", { name: "Delete" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Archive" })).toBeVisible();
-    await expectNoPageOverflow(page);
+    await parity(page).toHaveNoPageOverflow();
   });
 });

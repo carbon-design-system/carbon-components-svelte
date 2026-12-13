@@ -2,6 +2,7 @@ import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { getAXTree } from "./helpers/ax-tree";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 /**
  * One entry per field type in the fixture. `within` names an element that
@@ -308,7 +309,7 @@ test.describe("ErrorSummary axe", () => {
       await expect(page.locator(".bx--error-summary")).toBeFocused();
 
       const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
     });
 
     test(`has no violations after a link jump, ${theme.name}`, async ({
@@ -321,7 +322,7 @@ test.describe("ErrorSummary axe", () => {
       await settle(page);
 
       const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
     });
   }
 });

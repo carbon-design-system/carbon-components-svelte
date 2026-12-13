@@ -1,15 +1,12 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("TreeView a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/tree-view.html");
     await expect(page.getByTestId("tree-view")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page
       .getByRole("treeitem", { name: "Parent 1" })
@@ -19,9 +16,6 @@ test.describe("TreeView a11y", () => {
       page.getByRole("treeitem", { name: "Child 1-1" }),
     ).toBeVisible();
 
-    const expandedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(expandedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

@@ -1,15 +1,12 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("ExpandableTile a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/expandable-tile.html");
     await expect(page.getByTestId("expandable-tile")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByTestId("expandable-tile").click();
     await expect(page.getByTestId("expandable-tile")).toHaveAttribute(
@@ -26,9 +23,6 @@ test.describe("ExpandableTile a11y", () => {
         ),
       );
 
-    const expandedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(expandedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

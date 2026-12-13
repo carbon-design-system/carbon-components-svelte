@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 /**
  * The empty row's cell drops its table size's vertical padding, so an
@@ -40,5 +41,5 @@ test("renders the empty and no-results rows", async ({ page }) => {
   }
 
   const results = await new AxeBuilder({ page }).include("#app").analyze();
-  expect(results.violations).toEqual([]);
+  await parity(results).toHaveNoAxeViolations();
 });

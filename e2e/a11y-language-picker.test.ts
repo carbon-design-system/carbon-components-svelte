@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 async function violations(page: Page) {
   const results = await new AxeBuilder({ page }).include("#app").analyze();
@@ -68,5 +69,5 @@ test("LanguagePicker in a Modal has no detectable violations", async ({
   const results = await new AxeBuilder({ page })
     .disableRules(["region"])
     .analyze();
-  expect(results.violations).toEqual([]);
+  await parity(results).toHaveNoAxeViolations();
 });

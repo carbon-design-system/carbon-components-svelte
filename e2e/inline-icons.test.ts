@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectAligned } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 // `vertical-align: middle` centers on the x-height, about 1.5px below the
 // middle of the capitals. Each of these lifts its icon or keys to the cap
@@ -24,16 +24,16 @@ test.describe("inline icons", () => {
     const sentence = page.getByTestId("kbd-muted");
     // The last key, K, is text on every platform.
     const key = sentence.locator(".bx--kbd__key").filter({ visible: true });
-    await expectAligned([sentence, key.last()], { edge: "baseline" });
+    await parity([sentence, key.last()]).toBeAligned({ edge: "baseline" });
   });
 
   for (const size of ["mini", "2xs", "xs"]) {
     test(`centers the AILabel box (${size})`, async ({ page }) => {
       const sentence = page.getByTestId(`ai-label-${size}`);
-      await expectAligned(
-        [sentence, sentence.locator(".bx--toggletip-button")],
-        { edge: "cap-center", tolerance: 1 },
-      );
+      await parity([
+        sentence,
+        sentence.locator(".bx--toggletip-button"),
+      ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
     });
   }
 
@@ -48,7 +48,10 @@ test.describe("inline icons", () => {
 
   test("sets the inline AILabel on the baseline", async ({ page }) => {
     const sentence = page.getByTestId("ai-label-inline");
-    await expectAligned([sentence, sentence.locator(".bx--ai-label__text")], {
+    await parity([
+      sentence,
+      sentence.locator(".bx--ai-label__text"),
+    ]).toBeAligned({
       edge: "baseline",
     });
   });
@@ -56,24 +59,18 @@ test.describe("inline icons", () => {
   for (const density of ["productive", "expressive"]) {
     test(`centers the Card title end icon (${density})`, async ({ page }) => {
       const card = page.getByTestId(`card-${density}`);
-      await expectAligned(
-        [
-          card.locator(".bx--card__title-text-row"),
-          card.locator(".bx--card__title-end-icon"),
-        ],
-        { edge: "cap-center", tolerance: 1 },
-      );
+      await parity([
+        card.locator(".bx--card__title-text-row"),
+        card.locator(".bx--card__title-end-icon"),
+      ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
     });
   }
 
   test("centers the ConfirmModal heading icon", async ({ page }) => {
-    await expectAligned(
-      [
-        page.locator(".bx--modal-header__heading"),
-        page.locator(".bx--confirm-modal__heading-icon"),
-      ],
-      { edge: "cap-center", tolerance: 1 },
-    );
+    await parity([
+      page.locator(".bx--modal-header__heading"),
+      page.locator(".bx--confirm-modal__heading-icon"),
+    ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
   });
 
   test("keeps the ConfirmModal icon's gap in right-to-left text", async ({

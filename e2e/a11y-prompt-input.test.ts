@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("PromptInput a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -7,8 +8,7 @@ test.describe("PromptInput a11y", () => {
     const field = page.getByRole("textbox", { name: "Message" });
     await expect(field).toBeVisible();
 
-    const white = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(white.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     // A chip, a stop button and a message over the limit, in Gray 100.
     await field.evaluate((node) => {
@@ -37,6 +37,6 @@ test.describe("PromptInput a11y", () => {
       Promise.all(document.getAnimations().map((a) => a.finished)),
     );
     const g100 = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(g100.violations).toEqual([]);
+    await parity(g100).toHaveNoAxeViolations();
   });
 });
