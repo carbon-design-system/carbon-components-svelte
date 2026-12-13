@@ -1,27 +1,14 @@
 import AxeBuilder from "statius/axe";
-import type { Locator, Page } from "statius/test";
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { decode, rgbAt } from "./helpers/pixels";
 
 const SIZES = [16, 20, 24, 32];
 
 /** The rgb of the pixel at (x, y) of a screenshot of an element. */
-async function pixelOf(page: Page, flag: Locator, x: number, y: number) {
-  const png = (await flag.screenshot()).toString("base64");
-  return page.evaluate(
-    async ([png, x, y]) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${png}`;
-      await image.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext("2d", { willReadFrequently: true });
-      context?.drawImage(image, 0, 0);
-      const [r, g, b] = context?.getImageData(x, y, 1, 1).data ?? [];
-      return `rgb(${r}, ${g}, ${b})`;
-    },
-    [png, x, y] as const,
-  );
+async function pixelOf(flag: Locator, x: number, y: number) {
+  const [r, g, b] = rgbAt(decode(await flag.screenshot()), x, y);
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 test.describe("Flag", () => {
@@ -153,7 +140,7 @@ test.describe("Flag", () => {
     const france = page.getByTestId("flag-FR-32");
 
     // France's first third is blue, and stays blue, not ButtonText.
-    expect(await pixelOf(page, france, 6, 12)).toBe("rgb(0, 83, 154)");
+    expect(await pixelOf(france, 6, 12)).toBe("rgb(0, 83, 154)");
     const canvasText = await page.evaluate(() => {
       const probe = document.createElement("div");
       probe.style.color = "CanvasText";

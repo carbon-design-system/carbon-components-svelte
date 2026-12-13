@@ -402,6 +402,10 @@ Each helper reads the page once, except that `expectTextFits` hovers cut-off tex
 
 `findLayoutProblems(scope, check)` runs `fits`, `borders`, `overflow` or `ring` and returns the findings instead of throwing.
 
+### Colors and pixels
+
+For WCAG contrast, read the two colors with `getComputedStyle` and pass them to `contrastRatio` from [plautus](https://github.com/metonym/plautus). It composites a translucent foreground over the background and returns `undefined` for a translucent background, so an unmeasured pair fails instead of passing. To read a screenshot's pixels, decode it in the test with `decode`, `rgbAt` and `keyAt` from [`e2e/helpers/pixels.ts`](../e2e/helpers/pixels.ts) rather than drawing it on a canvas in the page. Both give the same bytes.
+
 ### Layout sweep
 
 [`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`. `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html`, `index.html` and `layout-checks.html`, which holds the helpers' failing cases. It mounts each fixture again for each variant:

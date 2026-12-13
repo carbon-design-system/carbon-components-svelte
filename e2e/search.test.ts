@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { decode, rgbAt } from "./helpers/pixels";
 
 test.describe("Search", () => {
   test.beforeEach(async ({ page }) => {
@@ -184,29 +185,17 @@ test("a hovered clear button adds no ring to the focused field", async ({
       );
       expect.soft(read.rings, `${name} rings`).toEqual(["bx--search-input"]);
       const png = await page.screenshot({ clip: read.clip });
-      const focusPixels = await page.evaluate(
-        async ([png, focus]) => {
-          const img = new Image();
-          img.src = `data:image/png;base64,${png}`;
-          await img.decode();
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("no 2d context");
-          ctx.drawImage(img, 0, 0);
-          const { data } = ctx.getImageData(0, 0, img.width, img.height);
-          const rgb = (focus.match(/\d+/g) ?? []).slice(0, 3).map(Number);
-          let count = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            if (rgb.every((c, k) => Math.abs((data[i + k] ?? 0) - c) <= 2)) {
-              count++;
-            }
+      const image = decode(png);
+      const focus = (read.focus.match(/\d+/g) ?? []).slice(0, 3).map(Number);
+      let focusPixels = 0;
+      for (let y = 0; y < image.height; y++) {
+        for (let x = 0; x < image.width; x++) {
+          const pixel = rgbAt(image, x, y);
+          if (focus.every((c, k) => Math.abs((pixel[k] ?? 0) - c) <= 2)) {
+            focusPixels++;
           }
-          return count;
-        },
-        [png.toString("base64"), read.focus] as const,
-      );
+        }
+      }
       expect.soft(focusPixels, `${name} focus pixels inside`).toBe(0);
     }
   }
