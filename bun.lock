@@ -26,7 +26,7 @@
         "ostia": "^0.2.12",
         "plautus": "^0.2.0",
         "sass-embedded": "^1.107.1",
-        "statius": "^0.8.2",
+        "statius": "^0.9.0",
         "sveld": "^0.40.3",
         "svelte": "^5.57.3",
         "svelte-ast": "^0.17.0",
@@ -340,7 +340,7 @@
 
     "source-map-js": ["source-map-js@1.2.2", "", {}, "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="],
 
-    "statius": ["statius@0.8.2", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-JiJ2hisJV8oQmUpwq95Z1+P8I2a/gP/kwXrVqzZ/+W8B5nTg1xoJMr9Ji+c+PVEdjq5KYrFnBTb/0wkA50yA9Q=="],
+    "statius": ["statius@0.9.0", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-+75pp2knUavJdIYu0tOE3Tq+mvsFh5b947vIOHMQf2pbm4F0MFxOQ3glOvVxm9KkFAnUgHGpWE98uaS98DLfbg=="],
 
     "strip-indent": ["strip-indent@3.0.0", "", { "dependencies": { "min-indent": "^1.0.0" } }, "sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ=="],
 
