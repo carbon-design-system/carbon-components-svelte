@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
@@ -66,37 +67,6 @@ function read(page: Page, theme: string) {
   }, theme);
 }
 
-type Rgba = [number, number, number, number];
-
-function parse(color: string): Rgba {
-  const nums = color.match(/[\d.]+/g)?.map(Number) ?? [];
-  return [nums[0], nums[1], nums[2], nums[3] ?? 1];
-}
-
-function luminance([r, g, b]: Rgba) {
-  const [lr, lg, lb] = [r, g, b].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
-}
-
-/** WCAG contrast of `fg` painted over an opaque `bg`. */
-function contrast(fg: string, bg: string) {
-  const [br, bgg, bb] = parse(bg);
-  const [r, g, b, a] = parse(fg);
-  const over: Rgba = [
-    r * a + br * (1 - a),
-    g * a + bgg * (1 - a),
-    b * a + bb * (1 - a),
-    1,
-  ];
-  const [hi, lo] = [luminance(over), luminance(parse(bg))].sort(
-    (x, y) => y - x,
-  );
-  return (hi + 0.05) / (lo + 0.05);
-}
-
 test("read-only outlines are the secondary icon color, with 3:1 contrast", async ({
   page,
 }) => {
@@ -109,7 +79,7 @@ test("read-only outlines are the secondary icon color, with 3:1 contrast", async
     for (const { label, color } of outlines) {
       expect.soft(color, `${theme} ${label} outline`).toBe(secondary);
       expect
-        .soft(contrast(color, background), `${theme} ${label} contrast`)
+        .soft(contrastRatio(color, background), `${theme} ${label} contrast`)
         .toBeGreaterThanOrEqual(3);
     }
 

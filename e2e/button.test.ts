@@ -1,3 +1,4 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 
 test.describe("Button", () => {
@@ -70,7 +71,7 @@ test.describe("Button", () => {
         expect.soft(alpha, `${theme} ${kind} opacity`).toBe(1);
         if (kind === "disabled") continue;
         expect
-          .soft(contrast(key, background, alpha), `${theme} ${kind} contrast`)
+          .soft(contrastRatio(key, background), `${theme} ${kind} contrast`)
           .toBeGreaterThanOrEqual(4.5);
       }
     }
@@ -113,7 +114,7 @@ test.describe("Button", () => {
       expect.soft(row.key, `${theme} key on surface`).not.toBe(row.surface);
       expect.soft(row.keyColor, `${theme} key color`).toBe(row.text);
       expect
-        .soft(contrast(row.keyColor, row.key, 1), `${theme} key contrast`)
+        .soft(contrastRatio(row.keyColor, row.key), `${theme} key contrast`)
         .toBeGreaterThanOrEqual(4.5);
       expect.soft(row.keyHeight, `${theme} key height`).toBeGreaterThan(0);
       expect
@@ -207,28 +208,3 @@ test("disabled ghost buttons share one gray with or without a label", async ({
     }
   }
 });
-
-type Rgb = [number, number, number];
-
-function parse(color: string): Rgb {
-  const [r, g, b] = color.match(/[\d.]+/g)?.map(Number) ?? [];
-  return [r, g, b];
-}
-
-function luminance(rgb: Rgb) {
-  const [r, g, b] = rgb.map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG contrast of `fg` at `alpha` over an opaque `bg`. */
-function contrast(fg: string, bg: string, alpha: number) {
-  const back = parse(bg);
-  const over = parse(fg).map(
-    (v, i) => v * alpha + back[i] * (1 - alpha),
-  ) as Rgb;
-  const [hi, lo] = [luminance(over), luminance(back)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
