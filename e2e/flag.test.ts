@@ -1,14 +1,13 @@
+import { pixelAt, screenshotPixels } from "plautus";
 import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { decode, rgbAt } from "./helpers/pixels";
 
 const SIZES = [16, 20, 24, 32];
 
 /** The rgb of the pixel at (x, y) of a screenshot of an element. */
 async function pixelOf(flag: Locator, x: number, y: number) {
-  const [r, g, b] = rgbAt(decode(await flag.screenshot()), x, y);
-  return `rgb(${r}, ${g}, ${b})`;
+  return pixelAt(await screenshotPixels(flag), x, y);
 }
 
 test.describe("Flag", () => {

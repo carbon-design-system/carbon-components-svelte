@@ -1,7 +1,7 @@
+import { countPixels, decodePng, pixelAt } from "plautus";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
-import { decode, keyAt, rgbAt } from "./helpers/pixels";
 
 // Forced colors (Windows contrast themes) repaint author colors with a few
 // system colors and drop box-shadows, so a state drawn only as a tint, an
@@ -78,15 +78,8 @@ async function flatness(page: Page, selector: string) {
     const { x, y, width, height } = range.getBoundingClientRect();
     return { x, y, width, height };
   }, selector);
-  const image = decode(await page.screenshot({ clip }));
-  const counts = new Map<string, number>();
-  for (let y = 0; y < image.height; y++) {
-    for (let x = 0; x < image.width; x++) {
-      const key = keyAt(image, x, y);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-  }
-  return Math.max(...counts.values()) / (image.width * image.height);
+  const image = decodePng(await page.screenshot({ clip }));
+  return countPixels(image, []).commonest?.share ?? 0;
 }
 
 // Share of the pixels in the band `width` px inside an element's edge that
@@ -113,28 +106,16 @@ async function ringShare(
       height: Math.round(height),
     };
   }, selector);
-  const image = decode(await page.screenshot({ clip }));
-  const cover = [system.Canvas, system.CanvasText].map((color) =>
-    (color.match(/\d+/g) ?? []).slice(0, 3).map(Number),
-  );
-  let band = 0;
-  let ring = 0;
-  for (let y = 0; y < image.height; y++) {
-    for (let x = 0; x < image.width; x++) {
-      const edge = Math.min(x, y, image.width - 1 - x, image.height - 1 - y);
-      if (edge >= width) continue;
-      band++;
-      const pixel = rgbAt(image, x, y);
-      const covered = cover.some((rgb) =>
-        rgb.every((c, k) => Math.abs((pixel[k] ?? 0) - c) <= 2),
-      );
-      if (!covered) ring++;
-    }
-  }
-  return ring / band;
+  const image = decodePng(await page.screenshot({ clip }));
+  const covered = countPixels(image, [system.Canvas, system.CanvasText], {
+    tolerance: 2,
+    band: width,
+  });
+  return 1 - covered.share;
 }
 
-// Colors (`r,g,b`) of the pixels in page rows `ys`, from `x` to `x + width`.
+// Colors (`rgb(r, g, b)`) of the pixels in page rows `ys`, from `x` to
+// `x + width`.
 async function pixelRows(page: Page, x: number, width: number, ys: number[]) {
   const top = Math.round(Math.min(...ys));
   const clip = {
@@ -143,10 +124,10 @@ async function pixelRows(page: Page, x: number, width: number, ys: number[]) {
     width: Math.round(width),
     height: Math.round(Math.max(...ys)) - top + 1,
   };
-  const image = decode(await page.screenshot({ clip }));
+  const image = decodePng(await page.screenshot({ clip }));
   return ys.map((row) =>
     Array.from({ length: image.width }, (_, x) =>
-      keyAt(image, x, Math.round(row) - top),
+      pixelAt(image, x, Math.round(row) - top),
     ),
   );
 }
@@ -1389,9 +1370,8 @@ test.describe("forced colors", () => {
   // sides and over the last row of the field's focus ring, and the field
   // drew a 1px edge outside its 2px resting box.
   test("an open list box's menu lines up with its field", async ({ page }) => {
-    const rgb = (color: string) => color.match(/\d+/g)?.join(",");
-    const canvas = rgb(system.Canvas);
-    const text = rgb(system.CanvasText);
+    const canvas = system.Canvas;
+    const text = system.CanvasText;
     for (const [field, trigger] of [
       ["dropdown", ".bx--list-box__field"],
       ["combobox", "input"],

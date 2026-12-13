@@ -1,4 +1,4 @@
-import { contrastRatio } from "plautus";
+import { contrastOf, contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 
 test.describe("Button", () => {
@@ -34,8 +34,6 @@ test.describe("Button", () => {
     for (const theme of ["white", "g100"]) {
       const rows = await page.evaluate((theme) => {
         document.documentElement.setAttribute("theme", theme);
-        const opaque = (color: string) =>
-          color !== "transparent" && !/rgba\(.*, 0\)$/.test(color);
         return [
           ...document.querySelectorAll<HTMLElement>(
             "[data-testid=shortcut-kinds] [data-kind]",
@@ -43,35 +41,40 @@ test.describe("Button", () => {
         ].map((button) => {
           const key = button.querySelector(".bx--kbd__key");
           if (!key) throw new Error("no key");
+          // A disabled key matches the disabled label, not a fade of it.
           let alpha = 1;
-          let background = "";
-          for (let el: Element | null = key; el; el = el.parentElement) {
-            const style = getComputedStyle(el);
-            if (el === key || button.contains(el)) {
-              alpha *= Number(style.opacity);
-            }
-            if (!background && opaque(style.backgroundColor) && el !== key) {
-              background = style.backgroundColor;
-            }
-          }
+          for (
+            let el: Element | null = key;
+            el && el !== button.parentElement;
+            el = el.parentElement
+          )
+            alpha *= Number(getComputedStyle(el).opacity);
           return {
             kind: button.dataset.kind ?? "",
             key: getComputedStyle(key).color,
             label: getComputedStyle(button).color,
             alpha,
-            background:
-              background || getComputedStyle(document.body).backgroundColor,
           };
         });
       }, theme);
 
       expect(rows).toHaveLength(8);
-      for (const { kind, key, label, alpha, background } of rows) {
+      for (const { kind, key, label, alpha } of rows) {
         expect.soft(key, `${theme} ${kind} color`).toBe(label);
         expect.soft(alpha, `${theme} ${kind} opacity`).toBe(1);
         if (kind === "disabled") continue;
+        // The key's color over the button and page behind it, with every
+        // box's opacity applied.
+        // The first key cap: every cap of a shortcut shares its color.
+        const ratio = await contrastOf(
+          page
+            .locator(
+              `[data-testid=shortcut-kinds] [data-kind="${kind}"] .bx--kbd__key`,
+            )
+            .first(),
+        );
         expect
-          .soft(contrastRatio(key, background), `${theme} ${kind} contrast`)
+          .soft(ratio, `${theme} ${kind} contrast`)
           .toBeGreaterThanOrEqual(4.5);
       }
     }
