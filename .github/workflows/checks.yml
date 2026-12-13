@@ -573,8 +573,8 @@ jobs:
         run: bun run build:css
 
       # The sweeps read the pages to open from the file `BIVIUM_CASES`
-      # names, and open every page without one. run.ts builds the fixtures
-      # and serves them. The JUnit report is
+      # names, and open every page without one. `bun run e2e` builds the
+      # fixtures and serves them. The JUnit report is
       # what the `e2e-timings` job records durations from, and it marks a
       # test that passed only on a retry, which fails a push to master: it
       # runs every test, so a flake shows up there. Pull requests keep the
@@ -595,7 +595,7 @@ jobs:
           else
             args+=(--shard="$SHARD") && files=(./e2e/)
           fi
-          bun e2e/run.ts "${args[@]}" "${files[@]}"
+          bun run e2e "${args[@]}" "${files[@]}"
           if [ "$GITHUB_EVENT_NAME" = push ] && grep -q '<flakyFailure' "$RUNNER_TEMP/report.xml"; then
             echo "::error::A test passed only on a retry; see flakyFailure in the report"
             exit 1
@@ -708,7 +708,7 @@ jobs:
           TESTS: ${{ needs.changes.outputs.e2e-webkit-tests }}
         run: |
           read -ra files <<< "$TESTS"
-          bun e2e/run.ts --browser webkit --workers 2 -t @webkit --pass-with-no-tests "${files[@]/#/./}"
+          bun run e2e --browser webkit --workers 2 -t @webkit --pass-with-no-tests "${files[@]/#/./}"
 
   test-svelte-compat:
     name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }})

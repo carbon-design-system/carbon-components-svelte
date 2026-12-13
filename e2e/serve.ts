@@ -1,5 +1,5 @@
 /**
- * Serves the fixture build (e2e/build.ts) on `--port`, as e2e/run.ts
+ * Serves the fixture build (e2e/build.ts) on `--port`, as `bun run e2e`
  * does in CI. Every file is read once, at
  * startup, into a static route, so a request costs no disk read: rebuild,
  * then restart, to serve new output.
