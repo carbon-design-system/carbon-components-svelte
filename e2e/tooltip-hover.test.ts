@@ -1,6 +1,6 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+import { settled, trackTimers } from "./helpers/timers";
 
 /** `clip` of an inline tooltip's text: `auto` while it shows. */
 const inlineClip = (trigger: Locator) =>
@@ -20,8 +20,6 @@ async function moveTo(page: Page, locator: Locator) {
   const { x, y } = await center(locator);
   await page.mouse.move(x, y, { steps: 12 });
 }
-
-test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("Icon tooltips and the pointer", () => {
   test.beforeEach(async ({ page }) => {

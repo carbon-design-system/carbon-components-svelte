@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+import { settled, trackTimers } from "./helpers/timers";
 
 // A pointer moving diagonally from an item to its open submenu crosses the
 // items below it. No crossing may start the submenu's close or a sibling's
@@ -80,8 +80,6 @@ async function openShare(page: Page) {
     },
   };
 }
-
-test.afterEach(({ page }) => untrackTimers(page));
 
 for (const kind of ["menu", "context"]) {
   for (const [layout, query] of [

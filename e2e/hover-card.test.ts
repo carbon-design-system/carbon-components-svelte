@@ -1,7 +1,7 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
-import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+import { settled, trackTimers } from "./helpers/timers";
 
 const card = (page: Page) => page.getByRole("dialog");
 
@@ -33,7 +33,6 @@ async function hoverTrigger(page: Page, testId: string) {
 
 // A delay that was going to open or close a card has run out once
 // `settled` resolves, so a test can tell a card stayed shut or open.
-test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("HoverCard", () => {
   test.beforeEach(async ({ page }) => {
