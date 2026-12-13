@@ -40,7 +40,7 @@ export default {
     e2e: {
       tests: "e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       // Chromium under `bun test`, as CI runs it.
-      run: "bun e2e/run.ts --workers 2 {files}",
+      run: "bun run e2e --workers 2 {files}",
       // One CI job per shard, balanced by each file's recorded duration
       // (.bivium/timings/e2e.json, which the e2e-timings job records on
       // master): the fewest whose slowest sums to 2 minutes of tests,
@@ -50,10 +50,10 @@ export default {
       root: "e2e",
       urls: { "/*": "e2e/fixtures/*" },
       pages: "e2e/fixtures/**/*.html",
-      // run.ts runs every test on statius; it builds and serves the
-      // fixtures in CI and starts the dev server locally.
+      // The `e2e` script runs every test on statius; it builds and serves
+      // the fixtures in CI and starts the dev server locally.
       wiring: [
-        "e2e/{run,build,serve,dev,dev-plugin,bun-plugins}.ts",
+        "e2e/{build,serve,dev,dev-plugin,bun-plugins}.ts",
         "e2e/bunfig.toml",
         "scripts/lib/carbon-alias.ts",
       ],

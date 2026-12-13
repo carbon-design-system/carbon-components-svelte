@@ -299,20 +299,20 @@ Run a focused component or pattern:
 
 ```sh
 # Single test file
-bun e2e/run.ts ./e2e/breakpoint.test.ts
+bun run e2e ./e2e/breakpoint.test.ts
 
 # Tests whose name matches a pattern (for example "Breakpoint" or "sm breakpoint")
-bun e2e/run.ts ./e2e/breakpoint.test.ts -t "sm breakpoint"
+bun run e2e ./e2e/breakpoint.test.ts -t "sm breakpoint"
 ```
 
 ### How fixtures are served (local vs CI)
 
-Each fixture is an `.html` page in `e2e/fixtures/`. How they are served depends on the environment, controlled by the `CI` env var in [`e2e/run.ts`](../e2e/run.ts):
+Each fixture is an `.html` page in `e2e/fixtures/`. How they are served depends on the environment, controlled by the `CI` env var: the `e2e` script in `package.json` passes `statius test` a `--serve` command for local runs and a `--serve-ci` command for CI.
 
 - **Locally**: the runner starts Bun's **dev server**, [`e2e/dev.ts`](../e2e/dev.ts). It bundles a page when it's first asked for and again after an edit, with Svelte's development checks, so there is no build step. The first visit to the host page bundles every fixture it can mount, which takes a few seconds.
 - **In CI**: the runner builds every page once with [`e2e/build.ts`](../e2e/build.ts) and serves the output with [`e2e/serve.ts`](../e2e/serve.ts). Bundled assets load faster and with less run-to-run variance than the dev server, which bundles each page on its first request in the process the browser workers compete with for CPU.
 
-Both use port 4173; set `E2E_PORT` to use another, for example when another checkout's server holds it. Neither path needs a manual build. To reproduce the CI build locally, for example to debug a build-only failure, build the fixtures once:
+Both use port 4173; pass `--base-url http://localhost:<port>` after `bun run e2e` to use another, for example when another checkout's run holds it. Neither path needs a manual build. To reproduce the CI build locally, for example to debug a build-only failure, build the fixtures once:
 
 ```sh
 bun e2e/build.ts
@@ -321,7 +321,7 @@ bun e2e/build.ts
 The output lands in `e2e/fixtures/dist/` (gitignored). Serve it with `bun e2e/serve.ts --port 4173`, which reads the build once at startup, or run the whole CI path in one command:
 
 ```sh
-CI=true bun e2e/run.ts --parallel=2 ./e2e/
+CI=true bun run e2e --no-daemon --workers 2 ./e2e/
 ```
 
 | Do | Why |
@@ -426,10 +426,10 @@ Update the baseline for the fixtures that run, with one worker:
 
 ```sh
 # Every fixture, about 1.5 minutes
-LAYOUT_SWEEP_UPDATE=1 bun e2e/run.ts ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
+LAYOUT_SWEEP_UPDATE=1 bun run e2e ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
 
 # One fixture: the failure names its file
-LAYOUT_SWEEP_UPDATE=1 bun e2e/run.ts ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
+LAYOUT_SWEEP_UPDATE=1 bun run e2e ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
 ```
 
 Read the diff before you commit it. Dropping entries is always fine. Add an entry only for an intended design, and give the reason in the PR. A new fixture can add entries the same way.
@@ -444,7 +444,7 @@ CI runs the sweep when a change reaches a fixture page, which covers `src/`, `cs
 
 A few gotchas:
 
-CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bun e2e/run.ts --browser webkit -t @webkit ./e2e/<file>`. When a test fails locally in WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
+CI runs every E2E test in Chromium, and some in WebKit too: the files listed in the `changes` job's "Pick WebKit e2e tests" step, and in them only the tests tagged `{ tag: "@webkit" }`. Tag a test there when it checks something Safari has done differently: focus return, Tab order, RTL carets and hit testing, or native radios. Run them with `bun run e2e --browser webkit -t @webkit ./e2e/<file>`. When a test fails locally in WebKit, run it on `master` before you blame your change, and note a failure that already exists in the PR. A WebKit difference a test can't work around gets `test.skip(browserName === "webkit", reason)` for Safari's own behavior, or `test.fixme` with the issue for a bug, so the report names it.
 
 Before you call a WebKit-only failure a rendering bug, look at what Safari draws. Caret offsets (`document.caretPositionFromPoint`) don't prove visual order: Safari draws a field's `-5` correctly but reports its offsets reversed. `new Bun.WebView({ backend: "webkit" })` runs the system Safari engine and can `screenshot()`, `click()`, `type()` and `press()`; WebKit element screenshots can stall waiting for fonts.
 
@@ -474,9 +474,9 @@ Add a link to `e2e/fixtures/index.html` so the fixture is reachable from the ind
 
 Test files import `test` and `expect` from [`e2e/helpers/host.ts`](../e2e/helpers/host.ts), or from `statius/test` for a fresh page, and `AxeBuilder` from `statius/axe`. statius starts one `chrome-headless-shell` per test worker, which every file the worker runs shares, and each `statius/test` page gets its own browser context, as in Playwright. WebKit starts once per file. Install the browsers once with `bunx statius install chromium webkit`.
 
-[`run.ts`](../e2e/run.ts) starts the fixture server, or reuses one on `E2E_PORT`, and passes every other argument to `statius test`, which passes what it doesn't own to `bun test`. Set `STATIUS_CHROMIUM_PATH` to use another Chrome build, and `STATIUS_DEBUG=1` to log each protocol command, reply and page event. A `test.skip()` inside a running test passes instead of skipping and prints `(skip)` with its reason. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. A CDP session's `send` returns what its caller names: `cdp.send<{ nodes: AXNode[] }>("Accessibility.getFullAXTree")`. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
+`bun run e2e` runs `statius test`, which starts the fixture server unless one of this checkout's answers on port 4173, and passes what it doesn't own to `bun test`. A test's default timeout is 30 s; set `STATIUS_TEST_TIMEOUT` to change it. Set `STATIUS_CHROMIUM_PATH` to use another Chrome build, and `STATIUS_DEBUG=1` to log each protocol command, reply and page event. A `test.skip()` inside a running test passes instead of skipping and prints `(skip)` with its reason. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. A CDP session's `send` returns what its caller names: `cdp.send<{ nodes: AXNode[] }>("Accessibility.getFullAXTree")`. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
 
-Locally, `run.ts` leases Chromium from statius's daemon, one per machine. It keeps the browsers, host pages and fixture server warm between runs, so a one-file run takes about 1 s instead of 2, and it caps every run, worktree and agent on the machine at 2 browsers. CI doesn't use it, since each job runs once. Set `E2E_DAEMON=0` to start a browser of your own; `bunx statius daemon status` shows the daemon's browsers and leases, and `bunx statius daemon stop` ends it.
+Locally, statius leases Chromium from its daemon, one per machine. It keeps the browsers, host pages and fixture server warm between runs, so a one-file run takes about 1 s instead of 2, and it caps every run, worktree and agent on the machine at 2 browsers. CI doesn't use it, since each job runs once. Pass `--no-daemon` or set `STATIUS_DAEMON=0` to start a browser of your own; `bunx statius daemon status` shows the daemon's browsers and leases, and `bunx statius daemon stop` ends it.
 
 It waits differently from Playwright, and both differences can fail a test that passes there:
 
