@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("OperationalTag a11y", () => {
   test.beforeEach(async ({ page }) => {
@@ -15,9 +15,7 @@ test.describe("OperationalTag a11y", () => {
     await page.getByRole("button", { name: "3 policies" }).click();
     await expect(page.getByRole("button", { name: "Retention" })).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("opens from the keyboard and closes with Escape", async ({ page }) => {

@@ -1,23 +1,18 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Tabs a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/tabs.html");
     await expect(page.getByTestId("tab-content-1")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByRole("tab", { name: "Tab 2" }).click();
     await expect(page.getByTestId("tab-content-2")).toBeVisible();
 
-    const switchedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(switchedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("adds no unnamed landmark for each tab list", async ({ page }) => {
@@ -28,7 +23,7 @@ test.describe("Tabs a11y", () => {
       .include("#app")
       .withRules(["landmark-unique"])
       .analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
     await expect(page.getByRole("navigation")).toHaveCount(0);
   });
 });

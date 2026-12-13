@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("QRCode a11y", () => {
   test.beforeEach(async ({ page }) => {
@@ -19,9 +19,7 @@ test.describe("QRCode a11y", () => {
       // Axe reads colors, which are mid-fade while the disclosure opens.
       await expect(page.locator(".bx--disclosure--expanding")).toHaveCount(0);
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-      expect(results.violations).toEqual([]);
+      await parity(page).toHaveNoAxeViolations({ include: "#app" });
     });
   }
 });

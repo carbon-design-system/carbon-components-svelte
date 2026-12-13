@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("ComposedModal a11y", () => {
   test("has no detectable accessibility violations when open", async ({
@@ -9,8 +9,6 @@ test.describe("ComposedModal a11y", () => {
     await page.getByTestId("open-modal").click();
     await expect(page.getByTestId("modal-body")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

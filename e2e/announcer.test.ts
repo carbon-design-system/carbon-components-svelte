@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 /**
  * No screen reader runs here. These tests read Chromium's accessibility tree
@@ -202,6 +203,6 @@ test.describe("announcer", () => {
     ).toHaveText("Saved");
 
     const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 });

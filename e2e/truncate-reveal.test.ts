@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const tooltip = ".bx--tooltip-portal__content";
 const toggle = ".bx--text-truncate__toggle";
@@ -131,6 +132,6 @@ test.describe("Truncate reveal", () => {
       .disableRules(["landmark-one-main", "page-has-heading-one", "region"])
       .analyze();
 
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 });

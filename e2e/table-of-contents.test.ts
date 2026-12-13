@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("TableOfContents", () => {
   test.beforeEach(async ({ page }) => {
@@ -8,9 +8,7 @@ test.describe("TableOfContents", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("bolds the active nested item at size sm", async ({ page }) => {

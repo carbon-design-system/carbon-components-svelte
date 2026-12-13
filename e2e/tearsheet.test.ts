@@ -1,6 +1,6 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const DIALOG = ".bx--tearsheet__container";
 
@@ -347,8 +347,7 @@ test.describe("Tearsheet", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/tearsheet.html?long");
     await expect(page.getByRole("dialog")).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("moves the close button to the left in RTL", async ({ page }) => {

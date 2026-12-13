@@ -1,6 +1,6 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 import { settled, trackTimers, untrackTimers } from "./helpers/timers";
 
 const card = (page: Page) => page.getByRole("dialog");
@@ -310,8 +310,7 @@ test.describe("HoverCard", () => {
     }) => {
       await hoverTrigger(page, "user-trigger");
       await expect(card(page)).toBeVisible();
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(page).toHaveNoAxeViolations({ include: "#app" });
     });
 
     test("is a dialog the trigger points to, in the browser's own tree", async ({

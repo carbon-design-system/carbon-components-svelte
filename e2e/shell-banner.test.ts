@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const BANNER = ".bx--shell-banner";
 
@@ -375,7 +376,7 @@ test.describe("accessibility", () => {
       await expect(page.locator(BANNER)).toBeVisible();
 
       const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
     });
   }
 
@@ -386,6 +387,6 @@ test.describe("accessibility", () => {
     });
 
     const results = await new AxeBuilder({ page }).include(BANNER).analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 });

@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Dropdown scroll-to-selected a11y", () => {
   test("has no detectable accessibility violations with the menu open", async ({
@@ -9,8 +9,6 @@ test.describe("Dropdown scroll-to-selected a11y", () => {
     await page.getByRole("combobox", { name: "Items" }).click();
     await expect(page.getByRole("option", { name: "Item 43" })).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectNoPageOverflow } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("PaginationNav", () => {
   test.beforeEach(async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe("PaginationNav", () => {
 
   test("wraps its pages at a 320 px width", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
-    await expectNoPageOverflow(page);
+    await parity(page).toHaveNoPageOverflow();
     const next = await page
       .getByRole("button", { name: "Next page" })
       .boundingBox();

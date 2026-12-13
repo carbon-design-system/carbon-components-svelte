@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectAligned } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 // Dropdown, ComboBox and MultiSelect share ListBox's sizes, so a size
 // renders the same height on each. Dropdown's `lg` drew at 40px (its own
@@ -40,21 +40,17 @@ test("a text input and list boxes in one row line up at each size", async ({
         row.locator(".bx--text-input-wrapper input"),
         row.locator(".bx--list-box"),
       ];
-      expect(await expectAligned(fields, { edge: "top" })).toBe(3);
-      expect(await expectAligned(fields, { edge: "bottom" })).toBe(3);
-      expect(
-        await expectAligned(
-          [
-            row.locator(".bx--text-input-wrapper input"),
-            row.locator(".bx--dropdown .bx--list-box__label"),
-            row.locator(".bx--combo-box input"),
-          ],
-          { edge: "baseline" },
-        ),
-      ).toBe(3);
-      expect(
-        await expectAligned(row.locator(".bx--label"), { edge: "baseline" }),
-      ).toBe(3);
+      // A text input, a Dropdown and a ComboBox in each row.
+      await expect(fields[1]).toHaveCount(2);
+      await expect(row.locator(".bx--label")).toHaveCount(3);
+      await parity(fields).toBeAligned({ edge: "top" });
+      await parity(fields).toBeAligned({ edge: "bottom" });
+      await parity([
+        row.locator(".bx--text-input-wrapper input"),
+        row.locator(".bx--dropdown .bx--list-box__label"),
+        row.locator(".bx--combo-box input"),
+      ]).toBeAligned({ edge: "baseline" });
+      await parity(row.locator(".bx--label")).toBeAligned({ edge: "baseline" });
     });
   }
 });

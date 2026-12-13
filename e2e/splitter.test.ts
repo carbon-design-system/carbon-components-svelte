@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Splitter", () => {
   test.beforeEach(async ({ page }) => {
@@ -213,6 +214,6 @@ test.describe("Splitter", () => {
       .include("#app")
       .exclude('iframe[title="Preview"]')
       .analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 });

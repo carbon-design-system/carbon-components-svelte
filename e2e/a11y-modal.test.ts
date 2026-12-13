@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Modal a11y", () => {
   test("has no detectable accessibility violations when open", async ({
@@ -11,7 +12,7 @@ test.describe("Modal a11y", () => {
 
     const results = await new AxeBuilder({ page }).include("#app").analyze();
 
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 
   test("has no violations in each loading status", async ({ page }) => {
@@ -44,6 +45,6 @@ test.describe("Modal a11y", () => {
       .include("[data-floating-portal]")
       .analyze();
 
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 });

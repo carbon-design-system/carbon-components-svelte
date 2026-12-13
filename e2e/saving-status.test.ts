@@ -3,6 +3,7 @@
 import AxeBuilder from "statius/axe";
 import type { Browser, Page, TestInfo } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 type Seen = { lines: string[]; spoken: string[] };
 
@@ -201,7 +202,7 @@ test.describe("SavingStatus", () => {
         page.getByTestId("md-error").getByText("The server answered 503."),
       ).toBeVisible();
       const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(results).toHaveNoAxeViolations();
       await page.keyboard.press("Escape");
       await expect(details).toHaveAttribute("aria-expanded", "false");
     });

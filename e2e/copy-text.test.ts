@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectAligned } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("CopyText", () => {
   test.beforeEach(async ({ page }) => {
@@ -43,10 +43,10 @@ test.describe("CopyText", () => {
   // spacing step, 0.54px past exact at 16px, so allow 1px.
   test("centers the icon on the cap height", async ({ page }) => {
     const sentence = page.getByTestId("sentence-ltr");
-    await expectAligned(
-      [sentence.locator(".bx--copy-text__value"), sentence.locator("svg")],
-      { edge: "cap-center", tolerance: 1 },
-    );
+    await parity([
+      sentence.locator(".bx--copy-text__value"),
+      sentence.locator("svg"),
+    ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
   });
 
   test("describes each button with its value", async ({ page }) => {

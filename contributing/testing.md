@@ -394,28 +394,34 @@ Each test pays for its setup: a remount on the host, or a page load (about 300 t
 
 ### Layout checks
 
-[`e2e/helpers/layout.ts`](../e2e/helpers/layout.ts) turns the layout rules of the component guidelines into assertions. Each helper takes a `Page` or a `Locator`, measures in one `evaluate` after the fonts load, and throws an error that names each offending element with the numbers it measured. Edges may differ by 0.5 CSS px. Each helper also throws when it finds nothing to check and returns the count it checked, so it carries its own positive assertion.
+[`e2e/helpers/parity.ts`](../e2e/helpers/parity.ts) exports `parity`, an `expect` with [plautus](https://github.com/metonym/plautus)'s matchers, and sets the rule defaults for this library's markup: which classes hide text on purpose, which generated ids a path steps past, and which tooltips hold the full value of cut-off text. The layout rules of the component guidelines are matchers on a `Page`, a `Locator` or an array of them. Each measures in one `evaluate` after the fonts load, fails naming each offending element with the numbers it measured, and fails when it finds nothing to check, so it carries its own positive assertion. Edges may differ by 0.5 CSS px.
 
-The helpers are `expectAligned` (a shared edge or baseline), `expectOnePitch` (one row pitch, a multiple of 4 px), `expectTextFits` (no overflow, and a full value for cut-off text), `expectNoNestedBorders`, `expectNoPageOverflow` and `expectSingleRing` (one ring per element under forced colors). Each one's JSDoc gives the exact rule and what it skips.
+```ts
+await parity([label, input]).toBeAligned({ edge: "inline-start" });
+await parity(rows).toKeepPitch();
+await parity(page).toHaveNoPageOverflow();
+```
 
-Each helper reads the page once, except that `expectTextFits` hovers cut-off text it can't settle at rest. After an action that lays out in the next frame, wrap the call in `expect(...).toPass()`. [`layout-checks.test.ts`](../e2e/layout-checks.test.ts) shows a passing and a failing case for each helper.
-
-`findLayoutProblems(scope, check)` runs `fits`, `borders`, `overflow` or `ring` and returns the findings instead of throwing.
+The matchers are `toBeAligned` (a shared edge or baseline), `toKeepPitch` (one row pitch, a multiple of 4 px), `toFitText` (no overflow, and a full value for cut-off text), `toHaveNoNestedBorders`, `toHaveNoPageOverflow` and `toHaveSingleRing` (one ring per element under forced colors). plautus's `docs/rules.md` gives each exact rule and what it skips. After an action that lays out in the next frame, wrap the call in `expect(...).toPass()`. `findRuleProblems(scope, rule)` from plautus returns the findings instead of failing.
 
 ### Colors and pixels
 
-For WCAG contrast, read the two colors with `getComputedStyle` and pass them to `contrastRatio` from [plautus](https://github.com/metonym/plautus). It composites a translucent foreground over the background and returns `undefined` for a translucent background, so an unmeasured pair fails instead of passing. To read a screenshot's pixels, decode it in the test with `decode`, `rgbAt` and `keyAt` from [`e2e/helpers/pixels.ts`](../e2e/helpers/pixels.ts) rather than drawing it on a canvas in the page. Both give the same bytes.
+For WCAG contrast of an element against what a viewer sees behind it, use `contrastOf(locator, { property })` from plautus: it composites the element's `color`, `fill` or border over every translucent background and applies each box's opacity. `contrastRatio(fg, bg)` takes two colors you read yourself. Both return `undefined` when they can't measure, so an unmeasured pair fails. To read a screenshot's pixels, decode it in the test with `screenshotPixels(locator)` or `decodePng(png)`, then `pixelAt` and `countPixels`, rather than drawing it on a canvas in the page.
+
+### Axe
+
+`await parity(page).toHaveNoAxeViolations({ include: "#app" })` runs axe on the fixture and fails with each violation's rule, impact and nodes. It also takes `exclude` and `disableRules`, or the results of an `AxeBuilder` from `statius/axe` when a test builds its own.
 
 ### Layout sweep
 
-[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`. `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html`, `index.html` and `layout-checks.html`, which holds the helpers' failing cases. It mounts each fixture again for each variant:
+[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`. `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
 
 | Variant | Checks |
 | :--- | :--- |
-| `1280`, `672`, `320` (px wide, 720 px high) | `overflow` (`expectNoPageOverflow`), `borders` (`expectNoNestedBorders`), `fits` (`expectTextFits`) |
-| `1280-forced` (forced colors) | `borders`, and `ring` (`expectSingleRing`) once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
+| `1280`, `672`, `320` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`) |
+| `1280-forced` (forced colors) | `borders`, and `ring` (`toHaveSingleRing`) once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
 
-Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `expectAligned` and `expectOnePitch` need selectors, so they stay in each component's tests.
+Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `toBeAligned` and `toKeepPitch` need selectors, so they stay in each component's tests.
 
 [`layout-sweep.baseline.json`](../e2e/layout-sweep.baseline.json) lists the findings on `master`. The sweep compares findings by a key: fixture, variant, check, kind and a short CSS path. The key holds no pixel values, and the path skips ids that `uniqueId` generates. The `message` holds the numbers; the sweep shows it and does not compare it. Each fixture is one test, and it fails in two cases:
 
@@ -472,7 +478,7 @@ Add a link to `e2e/fixtures/index.html` so the fixture is reachable from the ind
 
 ### The `bun test` runner
 
-Test files import `test` and `expect` from [`e2e/helpers/host.ts`](../e2e/helpers/host.ts), or from `statius/test` for a fresh page, and `AxeBuilder` from `statius/axe`. statius starts one `chrome-headless-shell` per test worker, which every file the worker runs shares, and each `statius/test` page gets its own browser context, as in Playwright. WebKit starts once per file. Install the browsers once with `bunx statius install chromium webkit`.
+Test files import `test` and `expect` from [`e2e/helpers/host.ts`](../e2e/helpers/host.ts), or from `statius/test` for a fresh page, and `parity` from [`e2e/helpers/parity.ts`](../e2e/helpers/parity.ts) for the layout rules and axe. statius starts one `chrome-headless-shell` per test worker, which every file the worker runs shares, and each `statius/test` page gets its own browser context, as in Playwright. WebKit starts once per file. Install the browsers once with `bunx statius install chromium webkit`.
 
 `bun run e2e` runs `statius test`, which starts the fixture server unless one of this checkout's answers on port 4173, and passes what it doesn't own to `bun test`. A test's default timeout is 30 s; set `STATIUS_TEST_TIMEOUT` to change it. Set `STATIUS_CHROMIUM_PATH` to use another Chrome build, and `STATIUS_DEBUG=1` to log each protocol command, reply and page event. A `test.skip()` inside a running test passes instead of skipping and prints `(skip)` with its reason. `page.clock` fakes timers, `Date` and `performance.now` in the page; `toMatchAriaSnapshot` matches a template's children in order, as Playwright does by default. A CDP session's `send` returns what its caller names: `cdp.send<{ nodes: AXNode[] }>("Accessibility.getFullAXTree")`. CI runs 4 workers and 2 retries per shard, and on a push to `master` a test that passes only on a retry fails the run.
 

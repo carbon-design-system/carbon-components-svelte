@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { expectSingleRing } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 import { decode, keyAt, rgbAt } from "./helpers/pixels";
 
 // Forced colors (Windows contrast themes) repaint author colors with a few
@@ -1142,7 +1142,7 @@ test.describe("forced colors", () => {
       ["[data-testid=tabs-container] [role=tablist]", "Metrics"],
     ] as const) {
       const scope = page.locator(tablist).first();
-      await expectSingleRing([scope]);
+      await parity([scope]).toHaveSingleRing();
       await scope.getByRole("tab", { name, exact: true }).focus();
       const widths = await scope
         .locator(".bx--tabs__nav-link")
@@ -1868,5 +1868,5 @@ test("forced colors: a toolbar's overflow popover keeps an edge", async ({
     outline: "solid 1px",
     outlineColor: system.CanvasText,
   });
-  await expectSingleRing(page.locator(panel));
+  await parity(page.locator(panel)).toHaveSingleRing();
 });

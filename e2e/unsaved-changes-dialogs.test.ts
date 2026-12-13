@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const kinds = ["modal", "composed", "sidepanel"] as const;
 
@@ -96,8 +96,7 @@ for (const kind of kinds) {
         ),
       );
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations).toEqual([]);
+      await parity(page).toHaveNoAxeViolations({ include: "#app" });
     });
   });
 }

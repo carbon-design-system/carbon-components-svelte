@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("AILabel a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -7,8 +8,7 @@ test.describe("AILabel a11y", () => {
 
     // Closed labels: default, inline, in fields, a revert button, a tag and
     // a tile.
-    const closed = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(closed.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     // The open explanation, with its actions bar.
     await page
@@ -27,13 +27,13 @@ test.describe("AILabel a11y", () => {
         ),
       );
     const open = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(open.violations).toEqual([]);
+    await parity(open).toHaveNoAxeViolations();
 
     // In RTL the parts swap sides; names and roles stay the same.
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
     });
     const rtl = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(rtl.violations).toEqual([]);
+    await parity(rtl).toHaveNoAxeViolations();
   });
 });

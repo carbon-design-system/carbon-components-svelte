@@ -1,9 +1,5 @@
-import AxeBuilder from "statius/axe";
-import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-
-const violations = (page: Page) =>
-  new AxeBuilder({ page }).include("#app").analyze();
+import { parity } from "./helpers/parity";
 
 test.describe("Coachmark a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -16,11 +12,11 @@ test.describe("Coachmark a11y", () => {
       page.getByRole("button", { name: "Show coachmark" }).first(),
     ).toBeVisible();
 
-    expect((await violations(page)).violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByRole("button", { name: "Show coachmark" }).first().click();
     await expect(page.locator("#cm-basic-content")).toBeVisible();
-    expect((await violations(page)).violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("has none for a tab's portalled coachmark and a tour stop", async ({
@@ -29,11 +25,11 @@ test.describe("Coachmark a11y", () => {
     await page.goto("/coachmark.html");
     await page.getByTestId("show-tab-tip").click();
     await expect(page.locator("#cm-tab-content")).toBeVisible();
-    expect((await violations(page)).violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByTestId("start-tour").click();
     await expect(page.locator("#cm-tour-0-content")).toBeVisible();
-    expect((await violations(page)).violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("has none inside a Modal", async ({ page }) => {
@@ -45,6 +41,6 @@ test.describe("Coachmark a11y", () => {
       .click();
     await expect(page.locator("#cm-modal-content")).toBeVisible();
 
-    expect((await violations(page)).violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

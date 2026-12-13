@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("SidePanel a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -9,17 +9,13 @@ test.describe("SidePanel a11y", () => {
 
     // Step 1, with the back button, label, subtitle, resize handle and
     // footer actions.
-    const openResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(openResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     // In RTL the parts swap sides; names and roles stay the same.
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
     });
-    const rtlResults = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(rtlResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("has no violations with header actions and an AI label", async ({
@@ -32,7 +28,6 @@ test.describe("SidePanel a11y", () => {
       Promise.all(document.getAnimations().map((a) => a.finished)),
     );
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

@@ -1,15 +1,13 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("CodeSnippet a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/code-snippet.html");
     await expect(page.getByTestId("snippet-single")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page
       .getByTestId("multi-snippet")
@@ -21,10 +19,7 @@ test.describe("CodeSnippet a11y", () => {
       }),
     ).toBeVisible();
 
-    const expandedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(expandedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   for (const theme of ["white", "g100"]) {
@@ -45,14 +40,14 @@ test.describe("CodeSnippet a11y", () => {
           .exclude("[data-testid=disabled]")
           .analyze();
       const before = await axe();
-      expect(before.violations).toEqual([]);
+      await parity(before).toHaveNoAxeViolations();
 
       await page
         .getByTestId("snippet-actions")
         .getByRole("button", { name: "Simulate saving" })
         .click();
       const running = await axe();
-      expect(running.violations).toEqual([]);
+      await parity(running).toHaveNoAxeViolations();
     });
   }
 });

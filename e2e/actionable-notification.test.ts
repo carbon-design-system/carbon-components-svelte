@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const cases = [
   { trigger: "Delete file", title: "File deleted", action: "Undo" },
@@ -23,9 +23,7 @@ test.describe("Actionable notification", () => {
       document.getAnimations().every((a) => a.playState !== "running"),
     );
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   for (const { trigger, title, action } of cases) {

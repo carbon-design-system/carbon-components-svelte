@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("InlineEdit", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -11,7 +12,7 @@ test.describe("InlineEdit", () => {
 
     // Resting, invalid, read-only and disabled.
     let results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
 
     // Editing, with a change to save or cancel.
     await states
@@ -19,7 +20,7 @@ test.describe("InlineEdit", () => {
       .fill("Q4 roadmap");
     await expect(states.getByRole("button", { name: "Save" })).toBeEnabled();
     results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 
   test("the field's size is its whole height, with or without the invalid ring", async ({

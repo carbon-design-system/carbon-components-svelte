@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { expectNoNestedBorders, expectSingleRing } from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 test.describe("ContentSwitcher", () => {
   test.beforeEach(async ({ page }) => {
@@ -72,8 +72,8 @@ test.describe("ContentSwitcher", () => {
     const third = page.getByRole("tab", { name: "Third" });
     await expect(third).toBeVisible();
 
-    await expectNoNestedBorders(switcher);
-    await expectSingleRing([switcher]);
+    await parity(switcher).toHaveNoNestedBorders();
+    await parity([switcher]).toHaveSingleRing();
     // The divider between Second and Third reads CanvasText.
     const [divider, text] = await third.evaluate((el) => {
       const probe = document.createElement("div");
@@ -86,7 +86,7 @@ test.describe("ContentSwitcher", () => {
     expect(divider).toBe(text);
 
     await third.focus();
-    await expectSingleRing([switcher]);
+    await parity([switcher]).toHaveSingleRing();
     await expect(third).toHaveCSS("outline-width", "2px");
   });
 });

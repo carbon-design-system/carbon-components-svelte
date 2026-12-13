@@ -1,10 +1,6 @@
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
-import {
-  expectAligned,
-  expectNoPageOverflow,
-  expectTextFits,
-} from "./helpers/layout";
+import { parity } from "./helpers/parity";
 
 /** The box of an element's first run of text. */
 function textBox(locator: Locator) {
@@ -35,10 +31,10 @@ test.describe("SelectionBar", () => {
       bar.locator(".bx--tag").first().boundingBox(),
     ]);
     expect(count.x).toBe(tag!.x);
-    await expectAligned(
-      [bar.getByRole("button", { name: "Clear selection" }), row],
-      { edge: "inline-end", ink: false },
-    );
+    await parity([
+      bar.getByRole("button", { name: "Clear selection" }),
+      row,
+    ]).toBeAligned({ edge: "inline-end", ink: false });
   });
 
   test(
@@ -122,8 +118,8 @@ test.describe("SelectionBar", () => {
         document.documentElement.dir = dir;
       }, dir);
       const bar = page.getByTestId("bar");
-      await expectNoPageOverflow(page);
-      expect(await expectTextFits(bar)).toBeGreaterThan(0);
+      await parity(page).toHaveNoPageOverflow();
+      await parity(bar).toFitText();
       const [frame, summary, clear, download, remove] = await Promise.all([
         bar.locator(".bx--selection-bar__bar").boundingBox(),
         bar.locator(".bx--selection-bar__summary").boundingBox(),

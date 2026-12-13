@@ -1,15 +1,12 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("DataTable a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/data-table.html");
     await expect(page.getByTestId("data-table-basic")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     const sortTable = page.getByTestId("data-table-sort");
     await sortTable.getByRole("button", { name: /Name/ }).click();
@@ -17,10 +14,7 @@ test.describe("DataTable a11y", () => {
       sortTable.locator("th[aria-sort]").filter({ hasText: "Name" }),
     ).toHaveAttribute("aria-sort", "ascending");
 
-    const sortedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(sortedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     const expandTable = page.getByTestId("data-table-expand");
     await expandTable
@@ -29,10 +23,7 @@ test.describe("DataTable a11y", () => {
       .click();
     await expect(page.getByTestId("expanded-detail").first()).toBeVisible();
 
-    const expandedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(expandedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 
   test("has no violations with the toolbar's content in its popover", async ({
@@ -45,12 +36,10 @@ test.describe("DataTable a11y", () => {
       .getByRole("button", { name: "More", exact: true });
     await expect(more).toBeVisible();
 
-    const closed = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(closed.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await more.click();
     await expect(more).toHaveAttribute("aria-expanded", "true");
-    const open = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(open.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

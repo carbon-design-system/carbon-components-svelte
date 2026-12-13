@@ -1,5 +1,6 @@
+import { findRuleProblems } from "plautus";
 import { expect, test } from "./helpers/host";
-import { findLayoutProblems } from "./helpers/layout";
+import "./helpers/parity";
 
 test.describe("UIShell", () => {
   test.beforeEach(async ({ page }) => {
@@ -268,7 +269,7 @@ test("a header menu title in the collapsed rail ends in an ellipsis", async ({
   const title = page.locator(
     ".bx--side-nav__header-navigation .bx--header__menu-title",
   );
-  const findings = await findLayoutProblems([title], "fits");
+  const findings = await findRuleProblems([title], "fits");
   expect(findings.filter(({ kind }) => kind === "overflows box")).toEqual([]);
   const text = title.locator(".bx--text-truncate--end");
   await expect(text).toHaveText("Manage");

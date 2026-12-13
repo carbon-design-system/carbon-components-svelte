@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const bar = (page: Page) => page.getByRole("toolbar", { name: "Formatting" });
 const more = (page: Page) => bar(page).getByRole("button", { name: "More" });
@@ -35,7 +36,7 @@ test.describe("ActionBar", () => {
     await page.goto("/action-bar.html");
     await expect(bar(page)).toBeVisible();
     const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 
   test("has none with the menu open, narrow, in Gray 100", async ({ page }) => {
@@ -50,7 +51,7 @@ test.describe("ActionBar", () => {
     const results = await new AxeBuilder({ page })
       .disableRules(["region", "landmark-one-main", "page-has-heading-one"])
       .analyze();
-    expect(results.violations).toEqual([]);
+    await parity(results).toHaveNoAxeViolations();
   });
 
   test("shows the tooltip with its shortcut", async ({ page }) => {

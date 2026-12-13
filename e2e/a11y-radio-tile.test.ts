@@ -1,22 +1,16 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("RadioTile a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/radio-tile.html");
     await expect(page.getByTestId("radio-tile-group")).toBeVisible();
 
-    const staticResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(staticResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     await page.getByTestId("radio-tile-a").click();
     await expect(page.getByTestId("selected-value")).toHaveText("a");
 
-    const selectedResults = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(selectedResults.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
   });
 });

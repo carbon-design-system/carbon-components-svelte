@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("Card a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -13,13 +14,12 @@ test.describe("Card a11y", () => {
     await expect(
       page.getByRole("button", { name: "Project settings" }),
     ).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(results.violations).toEqual([]);
+    await parity(page).toHaveNoAxeViolations({ include: "#app" });
 
     // The footer's overflow menu, open.
     await page.getByRole("button", { name: "More options" }).click();
     await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
     const open = await new AxeBuilder({ page }).include("#app").analyze();
-    expect(open.violations).toEqual([]);
+    await parity(open).toHaveNoAxeViolations();
   });
 });

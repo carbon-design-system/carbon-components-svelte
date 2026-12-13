@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 import {
   animationsFinished,
   settled,
@@ -401,7 +402,7 @@ test.describe("History", () => {
         const results = await new AxeBuilder({ page })
           .include("#app")
           .analyze();
-        expect(results.violations).toEqual([]);
+        await parity(results).toHaveNoAxeViolations();
       });
     }
 
@@ -413,7 +414,7 @@ test.describe("History", () => {
         const results = await new AxeBuilder({ page })
           .include("#app")
           .analyze();
-        expect(results.violations).toEqual([]);
+        await parity(results).toHaveNoAxeViolations();
       } finally {
         await page.evaluate(() =>
           document.documentElement.removeAttribute("dir"),
