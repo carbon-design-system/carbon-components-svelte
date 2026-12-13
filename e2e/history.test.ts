@@ -2,12 +2,7 @@ import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
-import {
-  animationsFinished,
-  settled,
-  trackTimers,
-  untrackTimers,
-} from "./helpers/timers";
+import { animationsFinished, settled, trackTimers } from "./helpers/timers";
 
 // The platform the action reads at keydown. Chromium reports its own through
 // `userAgentData`, so both are replaced, and restored in `afterEach`.
@@ -27,8 +22,6 @@ async function pretendPlatform(page: Page, platform: "Win32" | "MacIntel") {
 // The shared announcer's region, where the examples send their messages.
 const announcement = (page: Page) =>
   page.locator("[data-announcer] [role=status]");
-
-test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("History", () => {
   test.beforeEach(async ({ page }) => {

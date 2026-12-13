@@ -1,12 +1,10 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers, untrackTimers } from "./helpers/timers";
+import { settled, trackTimers } from "./helpers/timers";
 
 function toastWithText(page: Page, text: string) {
   return page.locator(".bx--toast-notification").filter({ hasText: text });
 }
-
-test.afterEach(({ page }) => untrackTimers(page));
 
 test.describe("NotificationQueue", () => {
   test.beforeEach(async ({ page }) => {

@@ -1,7 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers, untrackTimers } from "./helpers/timers";
-
-test.afterEach(({ page }) => untrackTimers(page));
+import { settled, trackTimers } from "./helpers/timers";
 
 test.describe("TooltipDefinition", () => {
   test.beforeEach(async ({ page }) => {
