@@ -335,6 +335,7 @@
 
   $: modalLabelId = `bx--modal-header__label--modal-${id}`;
   $: modalHeadingId = `bx--modal-header__heading--modal-${id}`;
+  $: hasHeading = Boolean(modalHeading) || $$slots.heading;
   $: modalBodyId = `bx--modal-body--${id}`;
   // The root carries `role="presentation"`, so every consumer `aria-*`
   // attribute goes on the dialog element instead.
@@ -489,9 +490,11 @@
           >
         </h2>
       {/if}
-      <h2 id={modalHeadingId} class:bx--modal-header__heading={true}>
-        <slot name="heading">{modalHeading}</slot>
-      </h2>
+      {#if hasHeading}
+        <h2 id={modalHeadingId} class:bx--modal-header__heading={true}>
+          <slot name="heading">{modalHeading}</slot>
+        </h2>
+      {/if}
       {#if $$slots.decorator}
         <Decorator
           class="bx--modal--inner__decorator"
@@ -535,7 +538,11 @@
       tabindex={hasScrollingContent ? 0 : undefined}
       role={hasScrollingContent ? "region" : undefined}
       aria-label={hasScrollingContent ? builtInLabel : undefined}
-      aria-labelledby={modalLabel ? modalLabelId : modalHeadingId}
+      aria-labelledby={modalLabel
+        ? modalLabelId
+        : hasHeading
+          ? modalHeadingId
+          : undefined}
       on:focusin={(event) => {
         // Keep a newly-focused element (e.g. via Tab) from being hidden
         // under the scroll gradient at the bottom of the content area.
