@@ -1,12 +1,5 @@
 [
   {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--tag-input.bx--tag-input--focused > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
-    "message": "div.bx--tag-input.bx--tag-input--focused > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

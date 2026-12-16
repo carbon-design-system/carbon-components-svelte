@@ -101,6 +101,27 @@
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #da1e28 on its frame 3, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #da1e28 on its frame 3, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #da1e28 on its frame 3, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
     "path": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--time-picker__input-field.bx--text-input",
     "message": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--time-picker__input-field.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
@@ -159,34 +180,6 @@
     "kind": "no focus change",
     "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--text-input__field-wrapper--warning > input.bx--text-input.bx--password-input",
     "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--text-input__field-wrapper--warning > input.bx--text-input.bx--password-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
-    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
-    "message": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
-    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
-    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
   },
   {
     "variant": "1280-forced",

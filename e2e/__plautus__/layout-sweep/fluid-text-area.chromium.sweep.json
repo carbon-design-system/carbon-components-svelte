@@ -1,33 +1,5 @@
 [
   {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "div[data-testid=\"fluid-text-area-in-fluid-form\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper.bx--text-area__wrapper--warn:nth-of-type(2) > textarea.bx--text-area.bx--text-area--warning",
-    "message": "div[data-testid=\"fluid-text-area-in-fluid-form\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper.bx--text-area__wrapper--warn:nth-of-type(2) > textarea.bx--text-area.bx--text-area--warning: focused, and div#app > div.bx--modal.bx--layer-one:nth-of-type(4) covers all of it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "div[data-testid=\"fluid-text-area-invalid\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid",
-    "message": "div[data-testid=\"fluid-text-area-invalid\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid: focused, and div#app > div.bx--modal.bx--layer-one:nth-of-type(4) covers all of it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "div[data-testid=\"fluid-text-area-neutral\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area",
-    "message": "div[data-testid=\"fluid-text-area-neutral\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area: focused, and div#app > div.bx--modal.bx--layer-one:nth-of-type(4) covers all of it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "div[data-testid=\"fluid-text-area-warning\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper.bx--text-area__wrapper--warn:nth-of-type(2) > textarea.bx--text-area.bx--text-area--warning",
-    "message": "div[data-testid=\"fluid-text-area-warning\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper.bx--text-area__wrapper--warn:nth-of-type(2) > textarea.bx--text-area.bx--text-area--warning: focused, and div[data-testid=\"fluid-text-area-in-modal\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid covers all of it"
-  },
-  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

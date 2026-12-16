@@ -1,9 +1,1 @@
-[
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "button[data-testid=\"open\"]",
-    "message": "button[data-testid=\"open\"]: focused, and div#app > div.bx--tearsheet.bx--layer-one covers all of it"
-  }
-]
+[]
