@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { dismissArmed } from "./helpers/timers";
 
 test.describe("SearchMenu", () => {
   test.beforeEach(async ({ page }) => {
@@ -79,6 +80,7 @@ test.describe("SearchMenu", () => {
     const input = page.getByTestId("search-input");
     await input.click();
     await expect(page.getByRole("listbox")).toBeVisible();
+    await dismissArmed(page);
     await page.getByTestId("outside-target").click();
     await expect(page.getByRole("listbox")).toBeHidden();
   });

@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { dismissArmed } from "./helpers/timers";
 
 test.describe("OverflowMenu", () => {
   test.beforeEach(async ({ page }) => {
@@ -31,6 +32,7 @@ test.describe("OverflowMenu", () => {
     await expect(
       page.getByRole("menuitem", { name: "Action 1" }),
     ).toBeVisible();
+    await dismissArmed(page);
 
     await page.getByTestId("outside-area").click();
 
