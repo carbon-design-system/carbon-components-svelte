@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -8,7 +7,7 @@ test.describe("AILabel a11y", () => {
 
     // Closed labels: default, inline, in fields, a revert button, a tag and
     // a tile.
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     // The open explanation, with its actions bar.
     await page
@@ -26,14 +25,12 @@ test.describe("AILabel a11y", () => {
           app.getAnimations({ subtree: true }).map((a) => a.finished),
         ),
       );
-    const open = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(open).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     // In RTL the parts swap sides; names and roles stay the same.
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
     });
-    const rtl = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(rtl).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

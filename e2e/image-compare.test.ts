@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { countPixels, decodePng } from "plautus";
+import { pixels } from "plautus";
 import type { BrowserContext, CDPSession, Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { renderOnServer } from "./helpers/ssr";
@@ -474,11 +474,9 @@ test.describe("ImageCompare forced colors", () => {
         height: 8,
       },
     });
-    const image = decodePng(png);
+    const image = await pixels(png);
     expect(
-      [colors.canvas, colors.text].map(
-        (color) => countPixels(image, color).count > 0,
-      ),
+      [colors.canvas, colors.text].map((color) => image.count(color).count > 0),
     ).toEqual([true, true]);
   });
 });

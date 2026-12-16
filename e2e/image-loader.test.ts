@@ -293,6 +293,6 @@ test.describe("ImageLoader", () => {
       page.getByTestId("error").getByRole("button", { name: "Retry" }),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

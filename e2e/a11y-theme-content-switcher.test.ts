@@ -7,7 +7,7 @@ test.describe("ThemeContentSwitcher a11y", () => {
     const switcher = page.getByRole("tablist", { name: "Themes" });
     await expect(switcher).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await switcher.getByRole("tab", { name: "Gray 100" }).click();
     await expect(page.getByTestId("theme")).toHaveText("g100");
@@ -18,6 +18,6 @@ test.describe("ThemeContentSwitcher a11y", () => {
         .getByRole("tab", { name: "Gray 100" }),
     ).toHaveAttribute("aria-selected", "true");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

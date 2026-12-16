@@ -6,12 +6,12 @@ test.describe("ComboButton a11y", () => {
     await page.goto("/combo-button.html");
     await expect(page.getByRole("button", { name: "Save" })).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Additional actions" }).click();
     await expect(page.getByRole("menu")).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Save as" })).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

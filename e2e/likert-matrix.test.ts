@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -117,7 +116,7 @@ test.describe("LikertMatrix", () => {
     expect(layout.cellTops).toBe(layout.cellCount);
     expect(layout.labelVisible).toBe(true);
     expect(layout.minHeight).toBeGreaterThanOrEqual(44);
-    await parity(page).toHaveNoPageOverflow();
+    await parity(page).toHold("overflow");
   });
 
   test("keeps the grid at a width that fits it, and stacks below", async ({
@@ -213,12 +212,10 @@ test.describe("LikertMatrix", () => {
   test("has no detectable accessibility violations, wide and narrow", async ({
     page,
   }) => {
-    const wide = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(wide).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.setViewportSize({ width: 320, height: 720 });
-    const narrow = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(narrow).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
 
@@ -228,5 +225,5 @@ test("has no accessibility violations in Gray 100", async ({ page }) => {
   await page.addStyleTag({ content: "*{transition:none!important}" });
   await page.evaluate(() => document.documentElement.classList.add("bx--g100"));
 
-  await parity(page).toHaveNoAxeViolations({ include: "#app" });
+  await parity(page).toHold("axe", { include: "#app" });
 });

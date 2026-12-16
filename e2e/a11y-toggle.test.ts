@@ -6,13 +6,13 @@ test.describe("Toggle a11y", () => {
     await page.goto("/toggle.html");
     await expect(page.getByTestId("toggle-notifications")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("toggle-notifications").locator("label").click();
     await expect(
       page.getByRole("switch", { name: "Enable notifications" }),
     ).toBeChecked();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

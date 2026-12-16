@@ -10,11 +10,11 @@ test.describe("CodeSnippet header", () => {
     page.getByTestId("snippet-files");
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await files(page).getByRole("tab", { name: "long.txt" }).click();
     await files(page).getByRole("button", { name: "Show more" }).click();
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("names the code by its title or its tab", async ({ page }) => {

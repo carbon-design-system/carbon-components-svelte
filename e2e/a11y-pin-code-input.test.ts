@@ -6,6 +6,6 @@ test.describe("PinCodeInput a11y", () => {
     await page.goto("/pin-code-input.html");
     await expect(page.getByTestId("pin-code-input-default")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

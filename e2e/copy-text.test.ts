@@ -46,7 +46,7 @@ test.describe("CopyText", () => {
     await parity([
       sentence.locator(".bx--copy-text__value"),
       sentence.locator("svg"),
-    ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
+    ]).toHold("aligned", { edge: "cap-center", tolerance: 1 });
   });
 
   test("describes each button with its value", async ({ page }) => {

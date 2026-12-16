@@ -19,7 +19,7 @@ test.describe("LinkifiedText", () => {
         );
       }, theme);
 
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     });
   }
 

@@ -26,6 +26,6 @@ test.describe("StarRating a11y", () => {
         .first(),
     ).toBeDisabled();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -10,7 +10,7 @@ test.describe("TagInput a11y", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("adds, reaches, and removes tags from the keyboard", async ({

@@ -247,7 +247,7 @@ test.describe("TimezonePicker", () => {
     await field.press("ArrowDown");
     await field.press("ArrowDown");
 
-    await parity(page.getByRole("listbox")).toHaveSingleRing();
+    await parity(page.getByRole("listbox")).toHold("ring");
     // The row's text color eases in, so wait for it to settle.
     await expect
       .poll(() =>

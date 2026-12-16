@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -210,10 +209,9 @@ test.describe("Splitter", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     // The preview iframe's srcdoc is scaffolding; axe would audit it as a
     // standalone page (main landmark, h1).
-    const results = await new AxeBuilder({ page })
-      .include("#app")
-      .exclude('iframe[title="Preview"]')
-      .analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", {
+      include: "#app",
+      exclude: 'iframe[title="Preview"]',
+    });
   });
 });

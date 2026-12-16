@@ -201,5 +201,5 @@ test("a drop container does not widen a 320 px page", async ({ page }) => {
     document.body.prepend(above);
   });
   await expect(page.locator(".bx--file-input")).toBeAttached();
-  await parity(page).toHaveNoPageOverflow();
+  await parity(page).toHold("overflow");
 });

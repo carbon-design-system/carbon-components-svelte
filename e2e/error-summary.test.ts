@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { getAXTree } from "./helpers/ax-tree";
 import { expect, test } from "./helpers/host";
@@ -308,8 +307,7 @@ test.describe("ErrorSummary axe", () => {
       await settle(page);
       await expect(page.locator(".bx--error-summary")).toBeFocused();
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      await parity(results).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", { include: "#app" });
     });
 
     test(`has no violations after a link jump, ${theme.name}`, async ({
@@ -321,8 +319,7 @@ test.describe("ErrorSummary axe", () => {
       await summaryLink(page, "Enter radio-group").click();
       await settle(page);
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      await parity(results).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", { include: "#app" });
     });
   }
 });

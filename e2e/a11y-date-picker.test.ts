@@ -6,7 +6,7 @@ test.describe("DatePicker a11y", () => {
     await page.goto("/date-picker.html");
     await expect(page.getByTestId("date-picker-meeting")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("date-picker-meeting").click();
     await expect(
@@ -15,6 +15,6 @@ test.describe("DatePicker a11y", () => {
       ),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -15,9 +14,7 @@ test.describe("Prose", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("gives a code block a tab stop only while it scrolls sideways", async ({
@@ -33,11 +30,10 @@ test.describe("Prose", () => {
     const deferred = page.getByTestId("deferred-pre");
     await deferred.scrollIntoViewIfNeeded();
     await expect(deferred).toHaveAttribute("tabindex", "0");
-    const results = await new AxeBuilder({ page })
-      .include("#app")
-      .withRules(["scrollable-region-focusable"])
-      .analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", {
+      include: "#app",
+      runOnly: ["scrollable-region-focusable"],
+    });
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(pre).not.toHaveAttribute("tabindex");

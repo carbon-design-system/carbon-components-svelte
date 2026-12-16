@@ -19,6 +19,6 @@ test.describe("InputGroup a11y", () => {
       page.getByTestId("group-disabled").getByRole("button", { name: "Apply" }),
     ).toBeDisabled();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

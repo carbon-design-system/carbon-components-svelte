@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -392,10 +391,7 @@ test.describe("History", () => {
         );
         // Let the colors finish their transition before axe reads them.
         await animationsFinished(page);
-        const results = await new AxeBuilder({ page })
-          .include("#app")
-          .analyze();
-        await parity(results).toHaveNoAxeViolations();
+        await parity(page).toHold("axe", { include: "#app" });
       });
     }
 
@@ -404,10 +400,7 @@ test.describe("History", () => {
         document.documentElement.setAttribute("dir", "rtl"),
       );
       try {
-        const results = await new AxeBuilder({ page })
-          .include("#app")
-          .analyze();
-        await parity(results).toHaveNoAxeViolations();
+        await parity(page).toHold("axe", { include: "#app" });
       } finally {
         await page.evaluate(() =>
           document.documentElement.removeAttribute("dir"),

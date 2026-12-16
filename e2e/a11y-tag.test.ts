@@ -7,6 +7,6 @@ test.describe("Tag a11y", () => {
     await expect(page.getByTestId("tag-filter")).toBeVisible();
     await expect(page.getByTestId("tag-static")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

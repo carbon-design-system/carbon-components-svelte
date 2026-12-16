@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -106,11 +105,7 @@ test.describe("ChatLog", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page })
-      .include('[data-testid="log"]')
-      .analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: '[data-testid="log"]' });
   });
 
   test("takes no space for a meta slot that renders nothing", async ({

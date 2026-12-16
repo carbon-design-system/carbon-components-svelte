@@ -24,7 +24,9 @@ test.describe("inline icons", () => {
     const sentence = page.getByTestId("kbd-muted");
     // The last key, K, is text on every platform.
     const key = sentence.locator(".bx--kbd__key").filter({ visible: true });
-    await parity([sentence, key.last()]).toBeAligned({ edge: "baseline" });
+    await parity([sentence, key.last()]).toHold("aligned", {
+      edge: "baseline",
+    });
   });
 
   for (const size of ["mini", "2xs", "xs"]) {
@@ -33,7 +35,7 @@ test.describe("inline icons", () => {
       await parity([
         sentence,
         sentence.locator(".bx--toggletip-button"),
-      ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
+      ]).toHold("aligned", { edge: "cap-center", tolerance: 1 });
     });
   }
 
@@ -48,12 +50,12 @@ test.describe("inline icons", () => {
 
   test("sets the inline AILabel on the baseline", async ({ page }) => {
     const sentence = page.getByTestId("ai-label-inline");
-    await parity([
-      sentence,
-      sentence.locator(".bx--ai-label__text"),
-    ]).toBeAligned({
-      edge: "baseline",
-    });
+    await parity([sentence, sentence.locator(".bx--ai-label__text")]).toHold(
+      "aligned",
+      {
+        edge: "baseline",
+      },
+    );
   });
 
   for (const density of ["productive", "expressive"]) {
@@ -62,7 +64,7 @@ test.describe("inline icons", () => {
       await parity([
         card.locator(".bx--card__title-text-row"),
         card.locator(".bx--card__title-end-icon"),
-      ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
+      ]).toHold("aligned", { edge: "cap-center", tolerance: 1 });
     });
   }
 
@@ -70,7 +72,7 @@ test.describe("inline icons", () => {
     await parity([
       page.locator(".bx--modal-header__heading"),
       page.locator(".bx--confirm-modal__heading-icon"),
-    ]).toBeAligned({ edge: "cap-center", tolerance: 1 });
+    ]).toHold("aligned", { edge: "cap-center", tolerance: 1 });
   });
 
   test("keeps the ConfirmModal icon's gap in right-to-left text", async ({

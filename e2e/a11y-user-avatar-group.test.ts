@@ -6,6 +6,6 @@ test.describe("UserAvatarGroup a11y", () => {
     await page.goto("/user-avatar-group.html");
     await expect(page.getByTestId("overlap")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -1,4 +1,4 @@
-import { settlePage, settleScroll, trackTimers as track } from "plautus";
+import { settle, trackTimers as track } from "plautus";
 import type { Locator, Page } from "statius/test";
 
 /**
@@ -16,10 +16,10 @@ export const trackTimers = (page: Page) => track(page, { maxDelayMs: 5000 });
 
 /** Resolves once the tracked timeouts and their animations are done. */
 export const settled = (page: Page) =>
-  settlePage(page, { timers: true, timeoutMs: 10_000 });
+  settle(page, { timers: true, timeoutMs: 10_000 });
 
 /** Resolves once every finite animation and transition has finished. */
-export const animationsFinished = (page: Page) => settlePage(page);
+export const animationsFinished = (page: Page) => settle(page);
 
 /**
  * Resolves once `scroller` holds still for two frames: a scroll event
@@ -27,7 +27,7 @@ export const animationsFinished = (page: Page) => settlePage(page);
  * corrects over the frames after that.
  */
 export const layoutSettled = (scroller: Locator) =>
-  settleScroll(scroller, { timeoutMs: 2000 });
+  settle(scroller, { timeoutMs: 2000 });
 
 /**
  * Resolves once dismiss.js has armed its outside-click listeners. It

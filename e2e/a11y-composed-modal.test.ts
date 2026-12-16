@@ -9,6 +9,6 @@ test.describe("ComposedModal a11y", () => {
     await page.getByTestId("open-modal").click();
     await expect(page.getByTestId("modal-body")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

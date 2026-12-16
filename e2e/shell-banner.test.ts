@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -375,8 +374,7 @@ test.describe("accessibility", () => {
       await page.goto(`/shell-banner.html?${query}`);
       await expect(page.locator(BANNER)).toBeVisible();
 
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      await parity(results).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", { include: "#app" });
     });
   }
 
@@ -386,8 +384,7 @@ test.describe("accessibility", () => {
       document.documentElement.classList.add("bx--g100");
     });
 
-    const results = await new AxeBuilder({ page }).include(BANNER).analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: BANNER });
   });
 });
 

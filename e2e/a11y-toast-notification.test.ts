@@ -12,6 +12,6 @@ test.describe("ToastNotification a11y", () => {
         .getByRole("img", { name: "Success" }),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

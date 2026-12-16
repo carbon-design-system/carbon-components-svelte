@@ -6,6 +6,6 @@ test.describe("TextArea a11y", () => {
     await page.goto("/text-area.html");
     await expect(page.getByTestId("text-area-comment")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

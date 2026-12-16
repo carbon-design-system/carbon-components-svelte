@@ -15,7 +15,7 @@ test.describe("Dialog a11y", () => {
     await expect(page.getByTestId("modal-focus-target")).toBeVisible();
     await settleMotion(page);
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     // Native <dialog> closes on Escape by default; close the modal before
     // opening the non-modal one, since a modal dialog blocks interaction
@@ -27,6 +27,6 @@ test.describe("Dialog a11y", () => {
     await expect(page.getByText("Non-modal content")).toBeVisible();
     await settleMotion(page);
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

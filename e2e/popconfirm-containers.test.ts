@@ -195,7 +195,7 @@ test.describe("Popconfirm direction and contrast", () => {
       .getByRole("button", { name: "Delete" })
       .click();
     await expect(page.getByRole("alert")).toBeVisible();
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
 

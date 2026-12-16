@@ -6,11 +6,11 @@ test.describe("ContentSwitcher a11y", () => {
     await page.goto("/content-switcher.html");
     await expect(page.getByTestId("content-switcher")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("tab", { name: "Second" }).click();
     await expect(page.getByTestId("selected-index")).toHaveText("Selected: 1");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

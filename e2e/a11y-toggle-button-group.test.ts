@@ -15,6 +15,6 @@ test.describe("ToggleButtonGroup a11y", () => {
       toolbar.getByRole("button", { name: "Underline" }),
     ).toBeDisabled();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

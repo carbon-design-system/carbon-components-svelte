@@ -15,7 +15,7 @@ test.describe("OperationalTag a11y", () => {
     await page.getByRole("button", { name: "3 policies" }).click();
     await expect(page.getByRole("button", { name: "Retention" })).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("opens from the keyboard and closes with Escape", async ({ page }) => {

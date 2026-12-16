@@ -18,7 +18,7 @@ test.describe("Focus handoff", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test.describe("DataTable row delete", { tag: "@webkit" }, () => {

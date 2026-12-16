@@ -9,13 +9,13 @@ test.describe("SidePanel a11y", () => {
 
     // Step 1, with the back button, label, subtitle, resize handle and
     // footer actions.
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     // In RTL the parts swap sides; names and roles stay the same.
     await page.evaluate(() => {
       document.documentElement.dir = "rtl";
     });
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("has no violations with header actions and an AI label", async ({
@@ -28,6 +28,6 @@ test.describe("SidePanel a11y", () => {
       Promise.all(document.getAnimations().map((a) => a.finished)),
     );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

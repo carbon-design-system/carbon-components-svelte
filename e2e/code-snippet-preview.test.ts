@@ -60,11 +60,11 @@ test.describe("CodeSnippet preview", () => {
       snippet.getByTestId("idle"),
       snippet.locator(".bx--snippet__title"),
       snippet.locator("pre"),
-    ]).toBeAligned({ edge: "inline-start", ink: true });
+    ]).toHold("aligned", { edge: "inline-start", ink: true });
     await parity([
       snippet.locator(".bx--snippet__preview-actions .bx--btn"),
       snippet.locator(".bx--snippet__preview-bar"),
-    ]).toBeAligned({ edge: "inline-end", ink: false });
+    ]).toHold("aligned", { edge: "inline-end", ink: false });
   });
 
   test("runs the example from its bar, named by the label", async ({

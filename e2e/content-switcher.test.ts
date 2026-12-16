@@ -72,8 +72,8 @@ test.describe("ContentSwitcher", () => {
     const third = page.getByRole("tab", { name: "Third" });
     await expect(third).toBeVisible();
 
-    await parity(switcher).toHaveNoNestedBorders();
-    await parity([switcher]).toHaveSingleRing();
+    await parity(switcher).toHold("borders");
+    await parity([switcher]).toHold("ring");
     // The divider between Second and Third reads CanvasText.
     const [divider, text] = await third.evaluate((el) => {
       const probe = document.createElement("div");
@@ -86,7 +86,7 @@ test.describe("ContentSwitcher", () => {
     expect(divider).toBe(text);
 
     await third.focus();
-    await parity([switcher]).toHaveSingleRing();
+    await parity([switcher]).toHold("ring");
     await expect(third).toHaveCSS("outline-width", "2px");
   });
 });

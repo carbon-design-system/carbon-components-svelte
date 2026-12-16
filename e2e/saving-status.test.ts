@@ -201,8 +201,7 @@ test.describe("SavingStatus", () => {
       await expect(
         page.getByTestId("md-error").getByText("The server answered 503."),
       ).toBeVisible();
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      await parity(results).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", { include: "#app" });
       await page.keyboard.press("Escape");
       await expect(details).toHaveAttribute("aria-expanded", "false");
     });

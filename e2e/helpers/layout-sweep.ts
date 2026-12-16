@@ -6,11 +6,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   type RuleName,
-  sweepForcedColors,
+  sweep,
   type SweepIgnore,
-  sweepRules,
   type SweepVariant,
-  sweepWidth,
 } from "plautus";
 import "./parity";
 import type { Page } from "statius/test";
@@ -18,7 +16,7 @@ import { test } from "./host";
 
 /**
  * Runs the page-wide layout, focus and touch checks on every fixture page
- * with plautus's `sweepRules`, and holds each page's findings to its baseline in
+ * with plautus's `sweep`, and holds each page's findings to its baseline in
  * `e2e/__plautus__/layout-sweep/`. A finding the baseline does not list
  * fails, and so does a baseline entry that no longer occurs. Set
  * PLAUTUS_UPDATE=1 to rewrite the baselines of the fixtures that run.
@@ -50,14 +48,14 @@ const VARIANTS: SweepVariant[] = [
   // Focus rings and hover-only controls rarely change with width, and
   // tabbing through a page is the sweep's slowest check, so they run at
   // 1280 only.
-  { axes: [sweepWidth(1280)], rules: [...WIDTH_CHECKS, "focus", "touch"] },
-  { axes: [sweepWidth(672)], rules: WIDTH_CHECKS },
-  { axes: [sweepWidth(320)], rules: WIDTH_CHECKS },
+  { axes: 1280, rules: [...WIDTH_CHECKS, "focus", "touch"] },
+  { axes: 672, rules: WIDTH_CHECKS },
+  { axes: 320, rules: WIDTH_CHECKS },
   // Forced colors repaint transparent outlines and borders, which can nest
   // edges or add rings. Text and page width do not change. `ring` counts
   // each composite widget (listbox, grid, tablist, menu…) on its own.
   {
-    axes: [sweepWidth(1280), sweepForcedColors()],
+    axes: "1280 forced",
     rules: ["borders", "ring"],
   },
 ];
@@ -85,7 +83,7 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
     {
       rule: "focus",
       kind: "faint focus",
-      path: "main > div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input",
+      path: /edit-in-place__text-input/,
       reason: MACOS_FOCUS,
     },
     {
@@ -113,13 +111,7 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
     {
       rule: "focus",
       kind: "faint focus",
-      path: 'div[data-testid="states"] > div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input',
-      reason: MACOS_FOCUS,
-    },
-    {
-      rule: "focus",
-      kind: "faint focus",
-      path: 'div[data-testid="states"] > div:nth-of-type(3) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input',
+      path: /edit-in-place__text-input/,
       reason: MACOS_FOCUS,
     },
   ],
@@ -168,7 +160,7 @@ export function layoutSweep(part: number, parts: number) {
     for (const fixture of pagesOf(part, parts)) {
       test(fixture, async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: HEIGHT });
-        await sweepRules(page, {
+        await sweep(page, {
           name: fixture.slice(0, -".html".length),
           rules: SWEEP_RULES,
           variants: VARIANTS,

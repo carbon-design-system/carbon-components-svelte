@@ -6,11 +6,11 @@ test.describe("TreeView multiselect a11y", () => {
     await page.goto("/tree-view-multiselect.html");
     await expect(page.getByTestId("tree-view")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("treeitem", { name: "IBM Analytics Engine" }).click();
     await expect(page.getByTestId("selected-ids")).toContainText("2");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -6,11 +6,11 @@ test.describe("ContainedList a11y", () => {
     await page.goto("/contained-list.html");
     await expect(page.getByTestId("contained-list")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByText("Item 1").click();
     await expect(page.getByTestId("clicked-item")).toHaveText("1");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

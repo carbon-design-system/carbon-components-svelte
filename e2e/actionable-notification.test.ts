@@ -23,7 +23,7 @@ test.describe("Actionable notification", () => {
       document.getAnimations().every((a) => a.playState !== "running"),
     );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   for (const { trigger, title, action } of cases) {

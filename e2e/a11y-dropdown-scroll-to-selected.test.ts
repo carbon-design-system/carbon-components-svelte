@@ -9,6 +9,6 @@ test.describe("Dropdown scroll-to-selected a11y", () => {
     await page.getByRole("combobox", { name: "Items" }).click();
     await expect(page.getByRole("option", { name: "Item 43" })).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

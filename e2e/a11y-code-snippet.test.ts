@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -7,7 +6,7 @@ test.describe("CodeSnippet a11y", () => {
     await page.goto("/code-snippet.html");
     await expect(page.getByTestId("snippet-single")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page
       .getByTestId("multi-snippet")
@@ -19,7 +18,7 @@ test.describe("CodeSnippet a11y", () => {
       }),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   for (const theme of ["white", "g100"]) {
@@ -34,20 +33,17 @@ test.describe("CodeSnippet a11y", () => {
       await expect(page.getByTestId("snippet-actions")).toBeVisible();
       // Disabled text is exempt from contrast (WCAG 1.4.3), and axe can't
       // tell that a disabled snippet's code is disabled.
-      const axe = () =>
-        new AxeBuilder({ page })
-          .include("#app")
-          .exclude("[data-testid=disabled]")
-          .analyze();
-      const before = await axe();
-      await parity(before).toHaveNoAxeViolations();
+      const axe = {
+        include: "#app",
+        exclude: "[data-testid=disabled]",
+      };
+      await parity(page).toHold("axe", axe);
 
       await page
         .getByTestId("snippet-actions")
         .getByRole("button", { name: "Simulate saving" })
         .click();
-      const running = await axe();
-      await parity(running).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", axe);
     });
   }
 });

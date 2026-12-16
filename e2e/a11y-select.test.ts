@@ -6,6 +6,6 @@ test.describe("Select a11y", () => {
     await page.goto("/select.html");
     await expect(page.getByTestId("select-country")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

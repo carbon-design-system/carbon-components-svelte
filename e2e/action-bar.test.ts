@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -35,8 +34,7 @@ test.describe("ActionBar", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/action-bar.html");
     await expect(bar(page)).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("has none with the menu open, narrow, in Gray 100", async ({ page }) => {
@@ -48,10 +46,9 @@ test.describe("ActionBar", () => {
     await more(page).click();
     await expect(page.getByRole("menu")).toBeVisible();
     // The menu is portalled out of #app, so the page's own rules are off.
-    const results = await new AxeBuilder({ page })
-      .disableRules(["region", "landmark-one-main", "page-has-heading-one"])
-      .analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", {
+      disableRules: ["region", "landmark-one-main", "page-has-heading-one"],
+    });
   });
 
   test("shows the tooltip with its shortcut", async ({ page }) => {

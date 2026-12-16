@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -73,17 +72,16 @@ test.describe("DataTable externalSort", () => {
         .first()
         .click({ force: true });
 
-      const axe = new AxeBuilder({ page }).include("#app");
+      const disableRules: string[] = [];
       if (mode === "forced-colors") {
         // axe reads text from -webkit-text-fill-color, which Chromium leaves
         // at the author color while it forces `color`. A dark forced palette
         // (the host follows the OS, so a Mac in dark mode) then fails gray
         // author text on a black Canvas the user never sees. The forced
         // pairs are read in forced-colors.test.ts.
-        axe.disableRules(["color-contrast"]);
+        disableRules.push("color-contrast");
       }
-      const results = await axe.analyze();
-      await parity(results).toHaveNoAxeViolations();
+      await parity(page).toHold("axe", { include: "#app", disableRules });
     });
   }
 });

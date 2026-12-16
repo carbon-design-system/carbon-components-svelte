@@ -6,6 +6,6 @@ test.describe("TimePicker a11y", () => {
     await page.goto("/time-picker.html");
     await expect(page.getByTestId("time-picker")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

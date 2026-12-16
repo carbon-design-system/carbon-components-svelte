@@ -6,7 +6,7 @@ test.describe("TreeView a11y", () => {
     await page.goto("/tree-view.html");
     await expect(page.getByTestId("tree-view")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page
       .getByRole("treeitem", { name: "Parent 1" })
@@ -16,6 +16,6 @@ test.describe("TreeView a11y", () => {
       page.getByRole("treeitem", { name: "Child 1-1" }),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

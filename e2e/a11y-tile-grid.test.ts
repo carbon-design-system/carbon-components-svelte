@@ -6,10 +6,10 @@ test.describe("TileGrid a11y", () => {
     await page.goto("/tile-grid.html");
     await expect(page.getByTestId("tile-grid")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.keyboard.press("Tab");
     await page.keyboard.press("ArrowDown");
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

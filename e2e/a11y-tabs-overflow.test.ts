@@ -6,6 +6,6 @@ test.describe("Tabs overflow a11y", () => {
     await page.goto("/tabs-overflow.html");
     await expect(page.getByTestId("tabs-overflow")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

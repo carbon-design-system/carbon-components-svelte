@@ -6,6 +6,6 @@ test.describe("Button a11y", () => {
     await page.goto("/button.html");
     await expect(page.getByRole("button", { name: "Primary" })).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

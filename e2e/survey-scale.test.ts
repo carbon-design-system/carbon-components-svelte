@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -99,7 +98,7 @@ test.describe("SurveyScale", () => {
       );
     expect(min).toBeLessThan(rows[0]);
     expect(max).toBeGreaterThan(rows[1]);
-    await parity(page).toHaveNoPageOverflow();
+    await parity(page).toHold("overflow");
   });
 
   test("stacks labeled options into a list at 320px and rows when wide", async ({
@@ -113,7 +112,7 @@ test.describe("SurveyScale", () => {
 
     expect(new Set(narrow.map((rect) => rect.y)).size).toBe(7);
     expect(new Set(narrow.map((rect) => rect.x)).size).toBe(1);
-    await parity(page).toHaveNoPageOverflow();
+    await parity(page).toHold("overflow");
   });
 
   test("keeps the scale ascending in reading order under RTL", async ({
@@ -217,16 +216,14 @@ test.describe("SurveyScale", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page
       .getByTestId("csat")
       .locator(".bx--survey-scale__content")
       .nth(1)
       .click();
-    const chosen = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(chosen).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
 
@@ -236,6 +233,5 @@ test("has no accessibility violations in Gray 100", async ({ page }) => {
   await page.addStyleTag({ content: "*{transition:none!important}" });
   await page.evaluate(() => document.documentElement.classList.add("bx--g100"));
 
-  const results = await new AxeBuilder({ page }).include("#app").analyze();
-  await parity(results).toHaveNoAxeViolations();
+  await parity(page).toHold("axe", { include: "#app" });
 });

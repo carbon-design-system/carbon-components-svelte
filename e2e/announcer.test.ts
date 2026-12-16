@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -202,7 +201,6 @@ test.describe("announcer", () => {
       page.getByTestId("announcer-component").locator("[role=status]"),
     ).toHaveText("Saved");
 
-    const results = await new AxeBuilder({ page }).analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe");
   });
 });

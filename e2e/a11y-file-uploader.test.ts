@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -7,9 +6,7 @@ test.describe("FileUploader a11y", () => {
     await page.goto("/file-uploader.html");
     await expect(page.getByTestId("file-uploader")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   // Browsers expose a file input as a button, so the visually hidden input
@@ -39,9 +36,7 @@ test.describe("FileUploaderItem a11y", () => {
       /File size exceeds limit\s*500 KB max file size/,
     );
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
 
@@ -50,9 +45,7 @@ test.describe("FileUploaderDropContainer a11y", () => {
     await page.goto("/file-uploader-drop-container.html");
     await expect(page.getByRole("button")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("exposes one drop target", async ({ page }) => {

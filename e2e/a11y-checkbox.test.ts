@@ -6,6 +6,6 @@ test.describe("Checkbox a11y", () => {
     await page.goto("/checkbox.html");
     await expect(page.getByTestId("checkbox-agree")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

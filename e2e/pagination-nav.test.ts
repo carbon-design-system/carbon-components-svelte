@@ -39,7 +39,7 @@ test.describe("PaginationNav", () => {
 
   test("wraps its pages at a 320 px width", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
-    await parity(page).toHaveNoPageOverflow();
+    await parity(page).toHold("overflow");
     const next = await page
       .getByRole("button", { name: "Next page" })
       .boundingBox();

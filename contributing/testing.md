@@ -394,35 +394,35 @@ Each test pays for its setup: a remount on the host, or a page load (about 300 t
 
 ### Layout checks
 
-[`e2e/helpers/parity.ts`](../e2e/helpers/parity.ts) exports `parity`, an `expect` with [plautus](https://github.com/metonym/plautus)'s matchers, and sets the rule defaults for this library's markup: which classes hide text on purpose, which generated ids a path steps past, and which tooltips hold the full value of cut-off text. The layout rules of the component guidelines are matchers on a `Page`, a `Locator` or an array of them. Each measures in one `evaluate` after the fonts load, fails naming each offending element with the numbers it measured, and fails when it finds nothing to check, so it carries its own positive assertion. Edges may differ by 0.5 CSS px.
+[`e2e/helpers/parity.ts`](../e2e/helpers/parity.ts) exports `parity`, an `expect` with [plautus](https://github.com/metonym/plautus)'s matchers, and sets the rule defaults for this library's markup: which classes hide text on purpose, which generated ids a path steps past, and which tooltips hold the full value of cut-off text. `parity(scope).toHold(rule, options)` runs a layout rule of the component guidelines, by name, on a `Page`, a `Locator` or an array of them. Each measures in one `evaluate` after the fonts load, fails naming each offending element with the numbers it measured, and fails when it finds nothing to check, so it carries its own positive assertion. Edges may differ by 0.5 CSS px.
 
 ```ts
-await parity([label, input]).toBeAligned({ edge: "inline-start" });
-await parity(rows).toKeepPitch();
-await parity(page).toHaveNoPageOverflow();
+await parity([label, input]).toHold("aligned", { edge: "inline-start" });
+await parity(rows).toHold("pitch");
+await parity(page).toHold("overflow");
 ```
 
-The matchers are `toBeAligned` (a shared edge or baseline), `toKeepPitch` (one row pitch, a multiple of 4 px), `toFitText` (no overflow, and a full value for cut-off text), `toHaveNoNestedBorders`, `toHaveNoPageOverflow` and `toHaveSingleRing` (one ring per element under forced colors). plautus's `docs/rules.md` gives each exact rule and what it skips. After an action that lays out in the next frame, wrap the call in `expect(...).toPass()`. `findRuleProblems(scope, rule)` from plautus returns the findings instead of failing.
+The rules are `aligned` (a shared edge or baseline), `pitch` (one row pitch, a multiple of 4 px), `fits` (no overflow, and a full value for cut-off text), `borders` (no nested borders), `overflow` (no page overflow) and `ring` (one ring per element under forced colors). `toHold(["fits", "borders"])` runs several in one pass and names only those that break. plautus's `docs/rules.md` gives each exact rule and what it skips. After an action that lays out in the next frame, wrap the call in `expect(...).toPass()`. `audit(scope, rule)` from plautus returns the findings instead of failing.
 
 ### Colors and pixels
 
-For WCAG contrast of an element against what a viewer sees behind it, use `contrastOf(locator, { property })` from plautus: it composites the element's `color`, `fill` or border over every translucent background and applies each box's opacity. `contrastRatio(fg, bg)` takes two colors you read yourself. Both return `undefined` when they can't measure, so an unmeasured pair fails. To read a screenshot's pixels, decode it in the test with `screenshotPixels(locator)` or `decodePng(png)`, then `pixelAt` and `countPixels`, rather than drawing it on a canvas in the page.
+For WCAG contrast of an element against what a viewer sees behind it, use `contrastOf(locator, { property })` from plautus: it composites the element's `color`, `fill` or border over every translucent background and applies each box's opacity. `contrastRatio(fg, bg)` takes two colors you read yourself. Both return `undefined` when they can't measure, so an unmeasured pair fails. To read a screenshot's pixels, use `pixels(locator)` or `pixels(png)` in the test, then `.at(x, y)` and `.count(colors)`, rather than drawing it on a canvas in the page.
 
 ### Axe
 
-`await parity(page).toHaveNoAxeViolations({ include: "#app" })` runs axe on the fixture and fails with each violation's rule, impact and nodes. It also takes `exclude` and `disableRules`, or the results of an `AxeBuilder` from `statius/axe` when a test builds its own.
+`await parity(page).toHold("axe", { include: "#app" })` runs axe on the fixture and fails with each node and the rule it breaks. It also takes `exclude`, `disableRules` and `runOnly`, as `AxeBuilder` from `statius/axe` does.
 
 ### Layout sweep
 
-[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout, focus and touch checks on every page in `e2e/fixtures/`, with plautus's [`sweepRules`](https://github.com/metonym/plautus/blob/master/docs/rules.md#sweeps). `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
+[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout, focus and touch checks on every page in `e2e/fixtures/`, with plautus's [`sweep`](https://github.com/metonym/plautus/blob/master/docs/rules.md#sweeps). `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
 
 | Variant | Checks |
 | :--- | :--- |
-| `1280` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`), `focus` (`toShowFocus`: each Tab stop changes by 3:1 and isn't covered), `touch` (`toWorkOnTouch`: no control shows only on hover) |
+| `1280` (px wide, 720 px high) | `overflow`, `borders`, `fits`, `focus` (each Tab stop changes by 3:1 and isn't covered), `touch` (no control shows only on hover) |
 | `672`, `320` | `overflow`, `borders`, `fits` |
-| `1280-forced` (forced colors) | `borders`, and `ring` (`toHaveSingleRing`) once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
+| `1280-forced` (forced colors) | `borders`, and `ring` once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
 
-Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `toBeAligned` and `toKeepPitch` need selectors, so they stay in each component's tests.
+Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `aligned` and `pitch` need selectors, so they stay in each component's tests.
 
 Each fixture's baseline, `e2e/__plautus__/layout-sweep/<fixture>.chromium.sweep.json`, lists its findings on `master`. The sweep compares findings by a key: variant, check, kind and a short CSS path. The key holds no pixel values, and the path skips ids that `uniqueId` generates. The `message` holds the numbers; the sweep shows it and does not compare it. Each fixture is one test, and it fails in two cases:
 

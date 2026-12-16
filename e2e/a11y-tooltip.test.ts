@@ -9,6 +9,6 @@ test.describe("Tooltip a11y", () => {
     await page.getByTestId("toggle").click();
     await expect(page.getByTestId("tooltip-content")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
