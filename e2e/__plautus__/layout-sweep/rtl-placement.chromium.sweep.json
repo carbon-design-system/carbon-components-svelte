@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 608px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div.roving:nth-of-type(8)",
+    "message": "div#app > div.roving:nth-of-type(8): spans 8px to 608px"
+  }
+]

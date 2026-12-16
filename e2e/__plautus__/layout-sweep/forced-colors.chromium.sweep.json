@@ -1,0 +1,51 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32) > button.bx--toast-notification__close-button",
+    "message": "div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn",
+    "message": "main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div#app > main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 368px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"icons\"] > ul.bx--progress:nth-of-type(1) > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3)",
+    "message": "div[data-testid=\"icons\"] > ul.bx--progress:nth-of-type(1) > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3): spans 240px to 352px"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div#app > main > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  }
+]

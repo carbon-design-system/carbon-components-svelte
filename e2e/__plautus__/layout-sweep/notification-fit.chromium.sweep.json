@@ -1,0 +1,58 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"inline-200\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button",
+    "message": "div[data-testid=\"inline-200\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button: 2px outline inside 1px outline div[data-testid=\"inline-200\"] > div.bx--inline-notification.bx--inline-notification--high-contrast, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"inline-320\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button",
+    "message": "div[data-testid=\"inline-320\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button: 2px outline inside 1px outline div[data-testid=\"inline-320\"] > div.bx--inline-notification.bx--inline-notification--high-contrast, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"inline-shrink\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button",
+    "message": "div[data-testid=\"inline-shrink\"] > div.bx--inline-notification.bx--inline-notification--high-contrast > button.bx--inline-notification__close-button: 2px outline inside 1px outline div[data-testid=\"inline-shrink\"] > div.bx--inline-notification.bx--inline-notification--high-contrast, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"toast-200\"] > div.bx--toast-notification.bx--toast-notification--high-contrast > button.bx--toast-notification__close-button",
+    "message": "div[data-testid=\"toast-200\"] > div.bx--toast-notification.bx--toast-notification--high-contrast > button.bx--toast-notification__close-button: 2px outline inside 1px outline div[data-testid=\"toast-200\"] > div.bx--toast-notification.bx--toast-notification--high-contrast, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"toast-320\"] > div.bx--toast-notification.bx--toast-notification--high-contrast > button.bx--toast-notification__close-button",
+    "message": "div[data-testid=\"toast-320\"] > div.bx--toast-notification.bx--toast-notification--high-contrast > button.bx--toast-notification__close-button: 2px outline inside 1px outline div[data-testid=\"toast-320\"] > div.bx--toast-notification.bx--toast-notification--high-contrast, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 336px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"inline-320\"]",
+    "message": "div[data-testid=\"inline-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"toast-320\"]",
+    "message": "div[data-testid=\"toast-320\"]: spans 16px to 336px"
+  }
+]

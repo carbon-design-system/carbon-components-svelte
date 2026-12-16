@@ -1,0 +1,37 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"inline-notification\"] > button.bx--inline-notification__close-button",
+    "message": "div[data-testid=\"inline-notification\"] > button.bx--inline-notification__close-button: 2px outline inside 1px outline div[data-testid=\"inline-notification\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1200px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"notification-wide\"]",
+    "message": "div[data-testid=\"notification-wide\"]: spans 0px to 1200px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1200px, clientWidth 672px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"notification-wide\"]",
+    "message": "div[data-testid=\"notification-wide\"]: spans 0px to 1200px"
+  }
+]

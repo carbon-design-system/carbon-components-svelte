@@ -1,0 +1,107 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box > div > div.bx--list-box__field > input.bx--text-input.bx--text-input--empty",
+    "message": "div.bx--combo-box.bx--list-box > div > div.bx--list-box__field > input.bx--text-input.bx--text-input--empty: 2px outline inside 1px outline div[data-testid=\"ComboBox\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--with-icon",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--with-icon: 2px outline inside 1px outline div[data-testid=\"DatePicker\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn: 2px outline inside 1px outline div[data-testid=\"PasswordInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input: 2px outline inside 1px outline div[data-testid=\"PasswordInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy: 2px outline inside 1px outline div[data-testid=\"CopyInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > input.bx--text-input: 2px outline inside 1px outline div[data-testid=\"CopyInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside 1px outline div[data-testid=\"MultiSelect\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tr > td.bx--table-cell:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "tr > td.bx--table-cell:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside 1px outline div[data-testid=\"Dropdown\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tr > td.bx--table-cell:nth-of-type(2) > span.bx--operational-tag > button.bx--tag.bx--tag--interactive",
+    "message": "tr > td.bx--table-cell:nth-of-type(2) > span.bx--operational-tag > button.bx--tag.bx--tag--interactive: 1px outline inside 1px outline div[data-testid=\"OperationalTag\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 496px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"ComboBox\"]",
+    "message": "div[data-testid=\"ComboBox\"]: spans 16px to 496px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"Dropdown\"]",
+    "message": "div[data-testid=\"Dropdown\"]: spans 16px to 496px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"MenuButton\"]",
+    "message": "div[data-testid=\"MenuButton\"]: spans 16px to 496px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"MultiSelect\"]",
+    "message": "div[data-testid=\"MultiSelect\"]: spans 16px to 496px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"OverflowMenu\"]",
+    "message": "div[data-testid=\"OverflowMenu\"]: spans 16px to 496px"
+  }
+]

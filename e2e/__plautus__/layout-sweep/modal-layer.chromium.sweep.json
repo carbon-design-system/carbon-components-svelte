@@ -1,0 +1,121 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker.bx--date-picker--single > div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--readonly > input.bx--date-picker__input.bx--date-picker__input--with-icon",
+    "message": "div.bx--date-picker.bx--date-picker--single > div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--readonly > input.bx--date-picker__input.bx--date-picker__input--with-icon: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item:nth-of-type(4) > div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > input",
+    "message": "div.bx--form-item:nth-of-type(4) > div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item:nth-of-type(7) > div.bx--select > div.bx--select-input__wrapper > select.bx--select-input",
+    "message": "div.bx--form-item:nth-of-type(7) > div.bx--select > div.bx--select-input__wrapper > select.bx--select-input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--dropdown.bx--list-box",
+    "message": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--dropdown.bx--list-box: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--search.bx--search--lg:nth-of-type(8) > input.bx--search-input",
+    "message": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--search.bx--search--lg:nth-of-type(8) > input.bx--search-input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--data-table-container:nth-of-type(3) > div > div.bx--data-table-content",
+    "message": "div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--data-table-container:nth-of-type(3) > div > div.bx--data-table-content: 1px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--form-item:nth-of-type(9) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area",
+    "message": "div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--form-item:nth-of-type(9) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(6) > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(6) > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.down-icon:nth-of-type(1)",
+    "message": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.down-icon:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.up-icon:nth-of-type(2)",
+    "message": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.up-icon:nth-of-type(2): 1px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--pagination.bx--pagination--md:nth-of-type(11) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(1)",
+    "message": "div.bx--pagination.bx--pagination--md:nth-of-type(11) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--pagination.bx--pagination--md:nth-of-type(11) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(2)",
+    "message": "div.bx--pagination.bx--pagination--md:nth-of-type(11) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(2): 1px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper > select.bx--select-input",
+    "message": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper > select.bx--select-input: 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"composed-modal\"] > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--tile:nth-of-type(2)",
+    "message": "div[data-testid=\"composed-modal\"] > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--tile:nth-of-type(2): 2px outline inside bordered box div[data-testid=\"composed-modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"modal\"] > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--tile:nth-of-type(2)",
+    "message": "div[data-testid=\"modal\"] > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--tile:nth-of-type(2): 2px outline inside bordered box div[data-testid=\"modal\"] > div.bx--modal-container, both on rgb(255, 255, 255)"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 400px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"time-picker-390\"]",
+    "message": "div[data-testid=\"time-picker-390\"]: spans 0px to 390px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"time-picker-400\"]",
+    "message": "div[data-testid=\"time-picker-400\"]: spans 0px to 400px"
+  }
+]

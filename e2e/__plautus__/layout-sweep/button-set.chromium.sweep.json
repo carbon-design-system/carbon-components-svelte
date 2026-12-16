@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 800px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"button-set-wide\"]",
+    "message": "div[data-testid=\"button-set-wide\"]: spans 0px to 800px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 800px, clientWidth 672px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"button-set-wide\"]",
+    "message": "div[data-testid=\"button-set-wide\"]: spans 0px to 800px"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--current:nth-of-type(1) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line",
+    "message": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--current:nth-of-type(1) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line: bordered box inside bordered box div[data-testid=\"screen\"] > div.bx--interstitial-screen.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(2) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line",
+    "message": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(2) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line: bordered box inside bordered box div[data-testid=\"screen\"] > div.bx--interstitial-screen.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line",
+    "message": "ul.bx--progress.bx--progress--space-equal > li.bx--progress-step.bx--progress-step--incomplete:nth-of-type(3) > button.bx--progress-step-button.bx--progress-step-button--unclickable > span.bx--progress-line: bordered box inside bordered box div[data-testid=\"screen\"] > div.bx--interstitial-screen.bx--modal-container, both on rgb(255, 255, 255)"
+  }
+]

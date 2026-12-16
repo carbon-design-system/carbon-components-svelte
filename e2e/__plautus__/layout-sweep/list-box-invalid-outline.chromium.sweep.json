@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box:nth-of-type(1) > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box:nth-of-type(1) > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div[data-testid=\"multiselect-filterable-selected\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--combo-box:nth-of-type(1), both on rgb(255, 255, 255)"
+  }
+]

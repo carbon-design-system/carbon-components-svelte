@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"toast-notification\"] > button.bx--toast-notification__close-button",
+    "message": "div[data-testid=\"toast-notification\"] > button.bx--toast-notification__close-button: 2px outline inside 1px outline div[data-testid=\"toast-notification\"], both on rgb(255, 255, 255)"
+  }
+]

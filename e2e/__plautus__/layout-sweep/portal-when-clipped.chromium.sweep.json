@@ -1,0 +1,51 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box > div > div.bx--list-box__field > input.bx--text-input.bx--text-input--empty",
+    "message": "div.bx--combo-box.bx--list-box > div > div.bx--list-box__field > input.bx--text-input.bx--text-input--empty: 2px outline inside bordered box div[data-testid=\"scroll\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"scroll\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"card\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "div[data-testid=\"card\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside bordered box div[data-testid=\"card\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"contain\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "div[data-testid=\"contain\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside bordered box div[data-testid=\"contain\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"scroll\"] > div:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "div[data-testid=\"scroll\"] > div:nth-of-type(2) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside bordered box div[data-testid=\"scroll\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"visibility\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "div[data-testid=\"visibility\"] > div:nth-of-type(1) > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside bordered box div[data-testid=\"visibility\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "div[data-testid=\"card\"] > div:nth-of-type(3) > div.bx--multi-select__wrapper.bx--list-box__wrapper > label.bx--label",
+    "message": "div[data-testid=\"card\"] > div:nth-of-type(3) > div.bx--multi-select__wrapper.bx--list-box__wrapper > label.bx--label: text is cut by div[data-testid=\"card\"] by 2.44px"
+  }
+]

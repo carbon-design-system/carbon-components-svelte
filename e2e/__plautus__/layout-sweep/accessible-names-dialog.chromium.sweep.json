@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost",
+    "message": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost: 1px inset box-shadow ring inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost",
+    "message": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost: 1px inset box-shadow ring inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost",
+    "message": "div.bx--modal-container > div.bx--modal-header:nth-of-type(1) > div.bx--modal-close-button > button.bx--btn.bx--btn--ghost: 1px inset box-shadow ring inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  }
+]

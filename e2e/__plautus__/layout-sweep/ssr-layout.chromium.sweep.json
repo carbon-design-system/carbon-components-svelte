@@ -1,0 +1,37 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(1) > button.bx--overflow-menu-options__btn",
+    "message": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(1) > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(2) > button.bx--overflow-menu-options__btn",
+    "message": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(2) > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(1) > button.bx--overflow-menu-options__btn",
+    "message": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(1) > button.bx--overflow-menu-options__btn: outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(2) > button.bx--overflow-menu-options__btn",
+    "message": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open > li.bx--overflow-menu-options__option:nth-of-type(2) > button.bx--overflow-menu-options__btn: outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div[data-testid=\"menu\"] > ul.bx--overflow-menu-options.bx--overflow-menu-options--open",
+    "message": "2 rings, at most 1 allowed"
+  }
+]

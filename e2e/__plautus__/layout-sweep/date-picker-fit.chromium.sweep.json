@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 616px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"single-wide\"]",
+    "message": "div[data-testid=\"single-wide\"]: spans 16px to 616px"
+  }
+]

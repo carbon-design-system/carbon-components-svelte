@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"fluid-text-area-in-modal\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2)",
+    "message": "div[data-testid=\"fluid-text-area-in-modal\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2): bordered box inside bordered box div#app > div.bx--modal.bx--layer-one:nth-of-type(4) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  }
+]

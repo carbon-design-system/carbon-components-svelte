@@ -1,0 +1,65 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 816px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"pagination-320\"]",
+    "message": "div[data-testid=\"pagination-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"pagination-480\"]",
+    "message": "div[data-testid=\"pagination-480\"]: spans 16px to 496px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"pagination-800\"]",
+    "message": "div[data-testid=\"pagination-800\"]: spans 16px to 816px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"skeleton-320\"]",
+    "message": "div[data-testid=\"skeleton-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"skeleton-800\"]",
+    "message": "div[data-testid=\"skeleton-800\"]: spans 16px to 816px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 816px, clientWidth 672px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"pagination-800\"]",
+    "message": "div[data-testid=\"pagination-800\"]: spans 16px to 816px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"skeleton-800\"]",
+    "message": "div[data-testid=\"skeleton-800\"]: spans 16px to 816px"
+  }
+]

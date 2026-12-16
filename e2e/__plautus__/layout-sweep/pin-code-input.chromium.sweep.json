@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 400px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"pin-code-input-400\"]",
+    "message": "div[data-testid=\"pin-code-input-400\"]: spans 0px to 400px"
+  }
+]
