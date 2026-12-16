@@ -94,18 +94,6 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       path: "div#app > main > button:nth-of-type(12)",
       reason: MACOS_FOCUS,
     },
-    {
-      rule: "focus",
-      kind: "no focus change",
-      path: "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower",
-      reason: MACOS_FOCUS,
-    },
-    {
-      rule: "focus",
-      kind: "no focus change",
-      path: "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper",
-      reason: MACOS_FOCUS,
-    },
   ],
   "form-reset.html": [
     {
