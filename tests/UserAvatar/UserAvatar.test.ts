@@ -317,6 +317,28 @@ describe("UserAvatar", () => {
     }
   });
 
+  // A space separates the initials from the hidden status, as Chromium
+  // puts one between the flex avatar's items.
+  it("appends the status to the text of a plain avatar", () => {
+    render(UserAvatar);
+
+    expect(screen.getByTestId("status-busy")).toHaveTextContent("JR , busy");
+  });
+
+  it.each([
+    ["status-interactive", "Jane Roe, busy"],
+    ["status-href", "Ann One, away"],
+    ["status-tooltip", "AL , online"],
+    ["status-text", "Bea Two, In a meeting"],
+    ["status-aria-label", "Open profile"],
+  ])("names the %s control %j", (testId, name) => {
+    render(UserAvatar);
+
+    // With `tooltipText`, the tooltip's trigger wraps the avatar.
+    const control = screen.getByTestId(testId).closest("button, a");
+    expect(control).toHaveAccessibleName(name);
+  });
+
   it("lets a custom badge slot override the status indicator", () => {
     render(UserAvatar);
 

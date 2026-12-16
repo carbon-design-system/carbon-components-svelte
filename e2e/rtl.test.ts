@@ -2411,6 +2411,41 @@ test.describe("right-to-left tooltips and popovers", () => {
   );
 });
 
+// The status badge sits at the avatar's bottom inline end. The away dot is
+// split into upper and lower halves, so it reads the same both ways.
+test("right-to-left: puts UserAvatar status badges at the bottom left", async ({
+  page,
+}) => {
+  await page.goto("/user-avatar.html");
+  await page.evaluate(() =>
+    document.documentElement.setAttribute("dir", "rtl"),
+  );
+  const offsets = await page.evaluate(() =>
+    ["sm", "md", "lg", "xl"].map((size) => {
+      const avatar = document.querySelector(`[data-testid=${size}-away]`);
+      const dot = avatar?.parentElement?.querySelector(
+        ".bx--user-avatar__status",
+      );
+      if (!avatar || !dot) throw new Error(`no ${size} avatar`);
+      const a = avatar.getBoundingClientRect();
+      const d = dot.getBoundingClientRect();
+      return {
+        size,
+        x: d.x + d.width / 2 - (a.x + a.width / 2),
+        y: d.y + d.height / 2 - (a.y + a.height / 2),
+        image: getComputedStyle(dot).backgroundImage,
+      };
+    }),
+  );
+  for (const { size, x, y, image } of offsets) {
+    expect.soft(x, `${size} x`).toBeLessThan(0);
+    expect.soft(y, `${size} y`).toBeGreaterThan(0);
+    expect
+      .soft(image, `${size} away`)
+      .toMatch(/^linear-gradient\(rgba\(0, 0, 0, 0\) 50%/);
+  }
+});
+
 // The calendar runs from the right in RTL: weekdays, days, month cells, the
 // header arrows and the range ends sit as far from the right edge as they
 // sat from the left one, and a calendar opens at its field's inline start.
