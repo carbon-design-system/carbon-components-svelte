@@ -429,7 +429,7 @@ Each fixture's baseline, `e2e/__plautus__/layout-sweep/<fixture>.chromium.sweep.
 - **A new finding.** The failure lists its key and message, and the principle it breaks, for example `+ 320 | fits | no full text | button[data-testid="long-operational"] > span.bx--tag__label`. Fix it. If the design is intended, update the baseline and give the reason in the PR.
 - **A baseline entry that no longer occurs.** Update the baseline to drop it. While a fixed finding stays in the baseline, it could come back without a failure.
 
-A failure also writes what the page found to `e2e/.plautus/artifacts/` (ignored by git), to diff against the baseline. Update the baselines of the fixtures that run:
+A failure also writes what the page found to `e2e/.plautus/artifacts/` (ignored by git), to diff against the baseline. In CI a failing shard uploads that folder as the `e2e-plautus-<shard>` artifact, kept for 3 days: `gh run download <run id> -n e2e-plautus-<shard>`. Update the baselines of the fixtures that run:
 
 ```sh
 # Every fixture, about 2 minutes

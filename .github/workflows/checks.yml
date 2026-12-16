@@ -601,6 +601,17 @@ jobs:
             exit 1
           fi
 
+      # What each failing plautus check found (a sweep's received findings,
+      # an image's diff), to set beside its baseline when CI and a local run
+      # disagree. Written only for failures, so a passing run skips this.
+      - if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-plautus-${{ matrix.shard }}
+          path: e2e/.plautus/artifacts/
+          if-no-files-found: ignore
+          retention-days: 3
+
       # Uploaded when a test fails too: its durations still count.
       - if: ${{ !cancelled() && github.event_name == 'push' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
