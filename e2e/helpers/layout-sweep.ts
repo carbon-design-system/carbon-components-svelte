@@ -8,6 +8,7 @@ import {
   type RuleName,
   sweepForcedColors,
   type SweepIgnore,
+  type SweepRule,
   sweepRules,
   type SweepVariant,
   sweepWidth,
@@ -34,6 +35,20 @@ const SKIP_PAGES: Record<string, string> = {
 };
 
 const WIDTH_CHECKS: RuleName[] = ["overflow", "borders", "fits"];
+
+/**
+ * In the order they run, layout first, since focus and touch leave the
+ * page focused and hovered. `focus` and `touch` check the first `max` Tab
+ * stops or hidden controls, 50 by default. A page with more would be cut
+ * at a place its layout decides, which can differ between machines, so
+ * the limit sits above any fixture's count (200 Tab stops on
+ * skeleton-swap.html).
+ */
+const SWEEP_RULES: SweepRule[] = [
+  ...[...WIDTH_CHECKS, "ring" as const].map((rule) => ({ rule })),
+  { rule: "focus", options: { max: 500 } },
+  { rule: "touch", options: { max: 500 } },
+];
 
 /**
  * Each fixture is mounted again for each variant, so a component that
@@ -63,12 +78,42 @@ const HEIGHT = 720;
  * Linux (CI) and macOS, by fixture. Each is left out of the comparison
  * and the baseline, with its reason.
  */
+/** Focus findings macOS shows and CI's Linux runner doesn't, cause unknown. */
+const MACOS_FOCUS =
+  "found on macOS, not on Linux in CI; the cause is not known yet";
+
 const UNSTABLE: Record<string, SweepIgnore[]> = {
   "date-picker.html": [
     {
       rule: "fits",
       kind: "cuts a number",
       reason: "the 'multiple' value stops inside a date on Linux only",
+    },
+  ],
+  "forced-colors.html": [
+    {
+      rule: "focus",
+      kind: "faint focus",
+      path: "main > div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input",
+      reason: MACOS_FOCUS,
+    },
+    {
+      rule: "focus",
+      kind: "focus covered",
+      path: "div#app > main > button:nth-of-type(12)",
+      reason: MACOS_FOCUS,
+    },
+    {
+      rule: "focus",
+      kind: "no focus change",
+      path: "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower",
+      reason: MACOS_FOCUS,
+    },
+    {
+      rule: "focus",
+      kind: "no focus change",
+      path: "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper",
+      reason: MACOS_FOCUS,
     },
   ],
   "form-reset.html": [
@@ -83,6 +128,20 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       rule: "fits",
       path: 'p[data-testid="bound"]',
       reason: "a 320px line of text measures 323px on Linux, 320px on macOS",
+    },
+  ],
+  "inline-edit.html": [
+    {
+      rule: "focus",
+      kind: "faint focus",
+      path: 'div[data-testid="states"] > div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input',
+      reason: MACOS_FOCUS,
+    },
+    {
+      rule: "focus",
+      kind: "faint focus",
+      path: 'div[data-testid="states"] > div:nth-of-type(3) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input',
+      reason: MACOS_FOCUS,
     },
   ],
   "tooltip-matrix.html": [
@@ -132,6 +191,7 @@ export function layoutSweep(part: number, parts: number) {
         await page.setViewportSize({ width: 1280, height: HEIGHT });
         await sweepRules(page, {
           name: fixture.slice(0, -".html".length),
+          rules: SWEEP_RULES,
           variants: VARIANTS,
           open: (opened) => open(opened, fixture),
           ignore: UNSTABLE[fixture],

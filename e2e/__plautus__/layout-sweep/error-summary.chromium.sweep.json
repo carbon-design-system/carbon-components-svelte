@@ -12,5 +12,12 @@
     "kind": "no focus change",
     "path": "div#upper-thumb-field-range-slider",
     "message": "div#upper-thumb-field-range-slider: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
   }
 ]

@@ -8,34 +8,6 @@
   },
   {
     "variant": "1280",
-    "rule": "focus",
-    "kind": "faint focus",
-    "path": "main > div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input",
-    "message": "main > div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input: focus shows a background #f4f4f4 where it was #ffffff, 1.10:1, under 3:1"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "focus covered",
-    "path": "div#app > main > button:nth-of-type(12)",
-    "message": "div#app > main > button:nth-of-type(12): focused, and ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn > div.bx--overflow-menu-options__option-content covers all of it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower",
-    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper",
-    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
     "rule": "touch",
     "kind": "hover-only control",
     "path": "div:nth-of-type(24) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",

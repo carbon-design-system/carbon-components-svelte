@@ -418,7 +418,7 @@ For WCAG contrast of an element against what a viewer sees behind it, use `contr
 
 | Variant | Checks |
 | :--- | :--- |
-| `1280` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`), `focus` (`toShowFocus`: each of the first 50 Tab stops changes by 3:1 and isn't covered), `touch` (`toWorkOnTouch`: no control shows only on hover) |
+| `1280` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`), `focus` (`toShowFocus`: each Tab stop changes by 3:1 and isn't covered), `touch` (`toWorkOnTouch`: no control shows only on hover) |
 | `672`, `320` | `overflow`, `borders`, `fits` |
 | `1280-forced` (forced colors) | `borders`, and `ring` (`toHaveSingleRing`) once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
 
