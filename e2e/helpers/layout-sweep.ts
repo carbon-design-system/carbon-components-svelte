@@ -8,7 +8,6 @@ import {
   type RuleName,
   sweepForcedColors,
   type SweepIgnore,
-  type SweepRule,
   sweepRules,
   type SweepVariant,
   sweepWidth,
@@ -37,18 +36,10 @@ const SKIP_PAGES: Record<string, string> = {
 const WIDTH_CHECKS: RuleName[] = ["overflow", "borders", "fits"];
 
 /**
- * In the order they run, layout first, since focus and touch leave the
- * page focused and hovered. `focus` and `touch` check the first `max` Tab
- * stops or hidden controls, 50 by default. A page with more would be cut
- * at a place its layout decides, which can differ between machines, so
- * the limit sits above any fixture's count (200 Tab stops on
- * skeleton-swap.html).
+ * Every rule but the stepped ones runs first whatever the order here,
+ * and `focus` and `touch` check every Tab stop and hidden control.
  */
-const SWEEP_RULES: SweepRule[] = [
-  ...[...WIDTH_CHECKS, "ring" as const].map((rule) => ({ rule })),
-  { rule: "focus", options: { max: 500 } },
-  { rule: "touch", options: { max: 500 } },
-];
+const SWEEP_RULES: RuleName[] = [...WIDTH_CHECKS, "ring", "focus", "touch"];
 
 /**
  * Each fixture is mounted again for each variant, so a component that
