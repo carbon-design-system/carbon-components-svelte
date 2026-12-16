@@ -216,6 +216,13 @@ $-kind-accents-inverse: (
     @include focus-outline("outline");
   }
 
+  // The inline notification turns its action's ring blue only under its
+  // own low-contrast class, so on a light banner it stayed white.
+  .#{$prefix}--shell-banner--low-contrast
+    .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:focus {
+    outline-color: $focus;
+  }
+
   // A 4px strip in the kind's color. The title hangs below it in a tab
   // centered on the viewport, over the header.
   .#{$prefix}--shell-banner--thin {

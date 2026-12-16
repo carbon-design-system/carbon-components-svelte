@@ -390,3 +390,15 @@ test.describe("accessibility", () => {
     await parity(results).toHaveNoAxeViolations();
   });
 });
+
+test("a light banner's action shows a blue focus ring", async ({ page }) => {
+  await page.goto("/shell-banner.html");
+  const action = page
+    .locator(
+      ".bx--shell-banner--low-contrast .bx--inline-notification__action-button",
+    )
+    .first();
+  await action.focus();
+  // The dark banner's white ring reads 1.1:1 on the light banner's fill.
+  await expect(action).toHaveCSS("outline-color", "rgb(15, 98, 254)");
+});
