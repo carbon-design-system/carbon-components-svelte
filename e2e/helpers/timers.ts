@@ -28,3 +28,12 @@ export const animationsFinished = (page: Page) => settlePage(page);
  */
 export const layoutSettled = (scroller: Locator) =>
   settleScroll(scroller, { timeoutMs: 2000 });
+
+/**
+ * Resolves once dismiss.js has armed its outside-click listeners. It
+ * arms them on a timer after the click that opened the menu, and Chrome
+ * runs queued input before timers, so a click sent the moment the menu
+ * shows can land first and be ignored.
+ */
+export const dismissArmed = (page: Page) =>
+  page.evaluate(() => new Promise<void>((resolve) => setTimeout(resolve)));

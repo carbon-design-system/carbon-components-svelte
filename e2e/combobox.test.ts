@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { dismissArmed } from "./helpers/timers";
 
 test.describe("ComboBox", () => {
   test.beforeEach(async ({ page }) => {
@@ -151,6 +152,7 @@ test.describe("ComboBox", () => {
     await combobox.click();
     const menu = page.locator(".bx--list-box__menu");
     await expect(menu).toBeVisible();
+    await dismissArmed(page);
 
     await page.getByTestId("outside-target").click();
     await expect(menu).not.toBeVisible();
@@ -174,6 +176,7 @@ test.describe("ComboBox", () => {
     await expect(wrapper.getByRole("option")).toHaveCount(3);
 
     // A genuine outside click now closes it on the first try.
+    await dismissArmed(page);
     await page.getByTestId("outside-target").click();
     await expect(menu).not.toBeVisible();
   });

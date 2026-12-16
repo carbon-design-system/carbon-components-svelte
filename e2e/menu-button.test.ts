@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers } from "./helpers/timers";
+import { dismissArmed, settled, trackTimers } from "./helpers/timers";
 
 test.describe("MenuButton", () => {
   test.beforeEach(async ({ page }) => {
@@ -36,6 +36,7 @@ test.describe("MenuButton", () => {
   test("closes on outside click", async ({ page }) => {
     await page.getByRole("button", { name: "Actions" }).click();
     await expect(page.getByRole("menu")).toBeVisible();
+    await dismissArmed(page);
 
     await page.getByTestId("open-externally").click();
 
