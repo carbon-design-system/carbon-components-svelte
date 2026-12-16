@@ -12,6 +12,6 @@ test.describe("ContextMenu a11y", () => {
       page.getByRole("menuitem", { name: "Option 1" }),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

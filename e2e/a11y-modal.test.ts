@@ -10,9 +10,7 @@ test.describe("Modal a11y", () => {
     await page.getByTestId("open-modal").click();
     await expect(page.getByTestId("modal-body")).toBeVisible();
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("has no violations in each loading status", async ({ page }) => {
@@ -40,11 +38,8 @@ test.describe("Modal a11y", () => {
     await expect(page.locator(".bx--tooltip-portal__content")).toBeVisible();
 
     // The tooltip is portalled to <body>, outside #app.
-    const results = await new AxeBuilder({ page })
-      .include("#app")
-      .include("[data-floating-portal]")
-      .analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", {
+      include: ["#app", "[data-floating-portal]"],
+    });
   });
 });

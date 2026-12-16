@@ -6,6 +6,6 @@ test.describe("Pagination a11y", () => {
     await page.goto("/pagination.html");
     await expect(page.getByTestId("pagination")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

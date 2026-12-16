@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -94,8 +93,7 @@ test.describe("ComboBox with a source", () => {
     await expect(page.getByText("No results")).toHaveCount(0);
     await expect(options(page)).toHaveCount(0);
 
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.evaluate(() => {
       window.healed = true;
@@ -135,10 +133,9 @@ test.describe("ComboBox with a source", () => {
     await input(page).click();
     await input(page).fill("a");
     await expect(page.getByText("Loading...")).toBeVisible();
-    const loading = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(loading).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     await expect(options(page).first()).toHaveText("Alice (a)");
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

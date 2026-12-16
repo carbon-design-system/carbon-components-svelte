@@ -34,7 +34,7 @@ test.describe("SelectionBar", () => {
     await parity([
       bar.getByRole("button", { name: "Clear selection" }),
       row,
-    ]).toBeAligned({ edge: "inline-end", ink: false });
+    ]).toHold("aligned", { edge: "inline-end", ink: false });
   });
 
   test(
@@ -118,8 +118,8 @@ test.describe("SelectionBar", () => {
         document.documentElement.dir = dir;
       }, dir);
       const bar = page.getByTestId("bar");
-      await parity(page).toHaveNoPageOverflow();
-      await parity(bar).toFitText();
+      await parity(page).toHold("overflow");
+      await parity(bar).toHold("fits");
       const [frame, summary, clear, download, remove] = await Promise.all([
         bar.locator(".bx--selection-bar__bar").boundingBox(),
         bar.locator(".bx--selection-bar__summary").boundingBox(),

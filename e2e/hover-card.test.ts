@@ -309,7 +309,7 @@ test.describe("HoverCard", () => {
     }) => {
       await hoverTrigger(page, "user-trigger");
       await expect(card(page)).toBeVisible();
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     });
 
     test("is a dialog the trigger points to, in the browser's own tree", async ({

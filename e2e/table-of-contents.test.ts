@@ -8,7 +8,7 @@ test.describe("TableOfContents", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("bolds the active nested item at size sm", async ({ page }) => {

@@ -19,7 +19,7 @@ test.describe("QRCode a11y", () => {
       // Axe reads colors, which are mid-fade while the disclosure opens.
       await expect(page.locator(".bx--disclosure--expanding")).toHaveCount(0);
 
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     });
   }
 });

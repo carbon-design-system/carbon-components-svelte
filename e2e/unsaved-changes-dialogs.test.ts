@@ -96,7 +96,7 @@ for (const kind of kinds) {
         ),
       );
 
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     });
   });
 }

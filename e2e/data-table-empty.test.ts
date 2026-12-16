@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -40,6 +39,5 @@ test("renders the empty and no-results rows", async ({ page }) => {
       .toBeLessThanOrEqual(1);
   }
 
-  const results = await new AxeBuilder({ page }).include("#app").analyze();
-  await parity(results).toHaveNoAxeViolations();
+  await parity(page).toHold("axe", { include: "#app" });
 });

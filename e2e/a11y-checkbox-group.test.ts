@@ -6,13 +6,13 @@ test.describe("CheckboxGroup a11y", () => {
     await page.goto("/checkbox-group.html");
     await expect(page.getByTestId("checkbox-group-options")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("checkbox", { name: "Option A" }).click({
       force: true,
     });
     await expect(page.getByTestId("selected-values")).toHaveText("Selected: a");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

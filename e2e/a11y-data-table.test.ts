@@ -6,7 +6,7 @@ test.describe("DataTable a11y", () => {
     await page.goto("/data-table.html");
     await expect(page.getByTestId("data-table-basic")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     const sortTable = page.getByTestId("data-table-sort");
     await sortTable.getByRole("button", { name: /Name/ }).click();
@@ -14,7 +14,7 @@ test.describe("DataTable a11y", () => {
       sortTable.locator("th[aria-sort]").filter({ hasText: "Name" }),
     ).toHaveAttribute("aria-sort", "ascending");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     const expandTable = page.getByTestId("data-table-expand");
     await expandTable
@@ -23,7 +23,7 @@ test.describe("DataTable a11y", () => {
       .click();
     await expect(page.getByTestId("expanded-detail").first()).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("has no violations with the toolbar's content in its popover", async ({
@@ -36,10 +36,10 @@ test.describe("DataTable a11y", () => {
       .getByRole("button", { name: "More", exact: true });
     await expect(more).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await more.click();
     await expect(more).toHaveAttribute("aria-expanded", "true");
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

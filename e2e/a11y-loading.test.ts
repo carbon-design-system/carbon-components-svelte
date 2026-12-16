@@ -20,7 +20,7 @@ test.describe("Loading a11y", () => {
     await page.keyboard.press("Shift+Tab");
     await expect(overlay).toBeFocused();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.evaluate(() => window.dispatchEvent(new Event("stop-loading")));
     await expect(save).toBeFocused();

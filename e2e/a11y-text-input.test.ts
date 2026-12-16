@@ -6,6 +6,6 @@ test.describe("TextInput a11y", () => {
     await page.goto("/text-input.html");
     await expect(page.getByTestId("text-input-username")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

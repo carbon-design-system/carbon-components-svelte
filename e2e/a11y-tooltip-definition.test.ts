@@ -6,11 +6,11 @@ test.describe("TooltipDefinition a11y", () => {
     await page.goto("/tooltip-definition.html");
     await expect(page.getByTestId("tooltip-definition")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Definition trigger" }).focus();
     await expect(page.getByText("Definition tooltip text")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

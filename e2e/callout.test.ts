@@ -40,5 +40,5 @@ test("Callout has no outer margin or room for a close button", async ({
 });
 
 test("Callout has no detectable accessibility violations", async ({ page }) => {
-  await parity(page).toHaveNoAxeViolations({ include: "#app" });
+  await parity(page).toHold("axe", { include: "#app" });
 });

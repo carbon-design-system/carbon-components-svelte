@@ -6,6 +6,6 @@ test.describe("Link a11y", () => {
     await page.goto("/link.html");
     await expect(page.getByTestId("link-md")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

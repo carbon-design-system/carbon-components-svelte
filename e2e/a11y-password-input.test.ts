@@ -6,7 +6,7 @@ test.describe("PasswordInput a11y", () => {
     await page.goto("/password-input.html");
     await expect(page.getByTestId("password-input")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Show password" }).click();
     await expect(page.getByTestId("password-input")).toHaveAttribute(
@@ -24,6 +24,6 @@ test.describe("PasswordInput a11y", () => {
         ),
       );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

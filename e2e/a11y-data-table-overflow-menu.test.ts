@@ -6,13 +6,13 @@ test.describe("DataTable OverflowMenu a11y", () => {
     await page.goto("/data-table-overflow-menu.html");
     await expect(page.getByTestId("data-table-overflow")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Options" }).first().click();
     await expect(
       page.getByRole("menuitem", { name: "Edit" }).first(),
     ).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

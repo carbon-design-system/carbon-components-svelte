@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -13,8 +12,7 @@ test.describe("EmptyState a11y", () => {
         name: "Create your first project",
       }),
     ).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("renders a no-results state inside a live region that was already there", async ({
@@ -30,8 +28,7 @@ test.describe("EmptyState a11y", () => {
     await expect(
       status.getByRole("heading", { name: "No results for “invoces”" }),
     ).toBeVisible();
-    const results = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
 
     await status.getByRole("button", { name: "Clear search" }).click();
     await expect(status).toBeEmpty();

@@ -6,6 +6,6 @@ test.describe("ProgressIndicator a11y", () => {
     await page.goto("/progress-indicator.html");
     await expect(page.getByTestId("progress-indicator")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

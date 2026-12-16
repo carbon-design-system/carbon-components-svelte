@@ -111,7 +111,7 @@ test("draws the open popover over the table, inside the window", async ({
   expect(popover.left).toBeGreaterThanOrEqual(0);
   expect(popover.right).toBeCloseTo(toolbar.right, 0);
   expect(popover.top).toBeCloseTo(toolbar.bottom, 0);
-  await parity(page).toHaveNoPageOverflow();
+  await parity(page).toHold("overflow");
 
   // Nothing after the toolbar, such as the small toolbar below the table,
   // is drawn over the popover, down to its bottom edge.

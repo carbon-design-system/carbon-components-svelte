@@ -347,7 +347,7 @@ test.describe("Tearsheet", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/tearsheet.html?long");
     await expect(page.getByRole("dialog")).toBeVisible();
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 
   test("moves the close button to the left in RTL", async ({ page }) => {

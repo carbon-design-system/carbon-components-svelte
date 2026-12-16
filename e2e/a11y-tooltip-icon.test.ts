@@ -6,11 +6,11 @@ test.describe("TooltipIcon a11y", () => {
     await page.goto("/tooltip-icon.html");
     await expect(page.getByTestId("tooltip-icon")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Icon tooltip text" }).focus();
     await expect(page.getByText("Icon tooltip text")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

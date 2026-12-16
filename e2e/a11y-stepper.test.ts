@@ -5,7 +5,7 @@ test.describe("Stepper a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await page.goto("/stepper.html");
     const axe = async () => {
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     };
 
     // An empty step marks its field and focuses it.

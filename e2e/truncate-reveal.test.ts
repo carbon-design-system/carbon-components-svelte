@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -128,10 +127,8 @@ test.describe("Truncate reveal", () => {
 
     // The tooltip renders in a portal beside `#app`, so check the whole
     // page, minus the rules about the test page's own landmarks.
-    const results = await new AxeBuilder({ page })
-      .disableRules(["landmark-one-main", "page-has-heading-one", "region"])
-      .analyze();
-
-    await parity(results).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", {
+      disableRules: ["landmark-one-main", "page-has-heading-one", "region"],
+    });
   });
 });

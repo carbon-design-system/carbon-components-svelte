@@ -43,14 +43,16 @@ test("a text input and list boxes in one row line up at each size", async ({
       // A text input, a Dropdown and a ComboBox in each row.
       await expect(fields[1]).toHaveCount(2);
       await expect(row.locator(".bx--label")).toHaveCount(3);
-      await parity(fields).toBeAligned({ edge: "top" });
-      await parity(fields).toBeAligned({ edge: "bottom" });
+      await parity(fields).toHold("aligned", { edge: "top" });
+      await parity(fields).toHold("aligned", { edge: "bottom" });
       await parity([
         row.locator(".bx--text-input-wrapper input"),
         row.locator(".bx--dropdown .bx--list-box__label"),
         row.locator(".bx--combo-box input"),
-      ]).toBeAligned({ edge: "baseline" });
-      await parity(row.locator(".bx--label")).toBeAligned({ edge: "baseline" });
+      ]).toHold("aligned", { edge: "baseline" });
+      await parity(row.locator(".bx--label")).toHold("aligned", {
+        edge: "baseline",
+      });
     });
   }
 });

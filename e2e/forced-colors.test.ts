@@ -1,4 +1,4 @@
-import { countPixels, decodePng, pixelAt } from "plautus";
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -78,8 +78,8 @@ async function flatness(page: Page, selector: string) {
     const { x, y, width, height } = range.getBoundingClientRect();
     return { x, y, width, height };
   }, selector);
-  const image = decodePng(await page.screenshot({ clip }));
-  return countPixels(image, []).commonest?.share ?? 0;
+  const image = await pixels(await page.screenshot({ clip }));
+  return image.count([]).commonest?.share ?? 0;
 }
 
 // Share of the pixels in the band `width` px inside an element's edge that
@@ -106,8 +106,8 @@ async function ringShare(
       height: Math.round(height),
     };
   }, selector);
-  const image = decodePng(await page.screenshot({ clip }));
-  const covered = countPixels(image, [system.Canvas, system.CanvasText], {
+  const image = await pixels(await page.screenshot({ clip }));
+  const covered = image.count([system.Canvas, system.CanvasText], {
     tolerance: 2,
     band: width,
   });
@@ -124,10 +124,10 @@ async function pixelRows(page: Page, x: number, width: number, ys: number[]) {
     width: Math.round(width),
     height: Math.round(Math.max(...ys)) - top + 1,
   };
-  const image = decodePng(await page.screenshot({ clip }));
+  const image = await pixels(await page.screenshot({ clip }));
   return ys.map((row) =>
     Array.from({ length: image.width }, (_, x) =>
-      pixelAt(image, x, Math.round(row) - top),
+      image.at(x, Math.round(row) - top),
     ),
   );
 }
@@ -1123,7 +1123,7 @@ test.describe("forced colors", () => {
       ["[data-testid=tabs-container] [role=tablist]", "Metrics"],
     ] as const) {
       const scope = page.locator(tablist).first();
-      await parity([scope]).toHaveSingleRing();
+      await parity([scope]).toHold("ring");
       await scope.getByRole("tab", { name, exact: true }).focus();
       const widths = await scope
         .locator(".bx--tabs__nav-link")
@@ -1848,5 +1848,5 @@ test("forced colors: a toolbar's overflow popover keeps an edge", async ({
     outline: "solid 1px",
     outlineColor: system.CanvasText,
   });
-  await parity(page.locator(panel)).toHaveSingleRing();
+  await parity(page.locator(panel)).toHold("ring");
 });

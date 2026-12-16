@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -14,12 +13,11 @@ test.describe("Card a11y", () => {
     await expect(
       page.getByRole("button", { name: "Project settings" }),
     ).toBeVisible();
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     // The footer's overflow menu, open.
     await page.getByRole("button", { name: "More options" }).click();
     await expect(page.getByRole("menuitem", { name: "Rename" })).toBeVisible();
-    const open = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(open).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

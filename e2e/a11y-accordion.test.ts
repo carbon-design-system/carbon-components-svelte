@@ -6,11 +6,11 @@ test.describe("Accordion a11y", () => {
     await page.goto("/accordion.html");
     await expect(page.getByTestId("accordion")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByRole("button", { name: "Section 1" }).click();
     await expect(page.getByText("Content for section 1")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

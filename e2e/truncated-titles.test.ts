@@ -1,4 +1,4 @@
-import { findRuleProblems } from "plautus";
+import { audit } from "plautus";
 import { expect, test } from "./helpers/host";
 import "./helpers/parity";
 
@@ -145,6 +145,6 @@ test("a cut multiple DatePicker hides whole dates", async ({ page }) => {
     .getByTestId("date-picker")
     .locator(".bx--date-picker__input-overlay");
   // The ellipsis falls after "09/09/2026, ", not inside the next date.
-  const findings = await findRuleProblems(overlay, "fits");
+  const findings = await audit(overlay, "fits");
   expect(findings.filter(({ kind }) => kind === "cuts a number")).toEqual([]);
 });

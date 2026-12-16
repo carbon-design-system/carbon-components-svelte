@@ -66,8 +66,5 @@ test("LanguagePicker in a Modal has no detectable violations", async ({
   await expect(page.getByRole("listbox")).toBeVisible();
 
   // The menu is in a portal outside any landmark, as every portalled menu is.
-  const results = await new AxeBuilder({ page })
-    .disableRules(["region"])
-    .analyze();
-  await parity(results).toHaveNoAxeViolations();
+  await parity(page).toHold("axe", { disableRules: ["region"] });
 });

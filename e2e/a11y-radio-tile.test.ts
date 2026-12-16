@@ -6,11 +6,11 @@ test.describe("RadioTile a11y", () => {
     await page.goto("/radio-tile.html");
     await expect(page.getByTestId("radio-tile-group")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("radio-tile-a").click();
     await expect(page.getByTestId("selected-value")).toHaveText("a");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -6,6 +6,6 @@ test.describe("Breadcrumb a11y", () => {
     await page.goto("/breadcrumb.html");
     await expect(page.getByTestId("breadcrumb")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

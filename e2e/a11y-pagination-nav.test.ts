@@ -6,7 +6,7 @@ test.describe("PaginationNav a11y", () => {
     await page.goto("/pagination-nav.html");
     await expect(page.getByTestId("pagination-nav")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.locator('button[data-page="3"]').click();
     await expect(page.locator('button[data-page="3"]')).toHaveAttribute(
@@ -14,6 +14,6 @@ test.describe("PaginationNav a11y", () => {
       "page",
     );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

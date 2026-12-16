@@ -1,4 +1,4 @@
-import { findRuleProblems } from "plautus";
+import { audit } from "plautus";
 import { expect, test } from "./helpers/host";
 import "./helpers/parity";
 
@@ -269,7 +269,7 @@ test("a header menu title in the collapsed rail ends in an ellipsis", async ({
   const title = page.locator(
     ".bx--side-nav__header-navigation .bx--header__menu-title",
   );
-  const findings = await findRuleProblems([title], "fits");
+  const findings = await audit([title], "fits");
   expect(findings.filter(({ kind }) => kind === "overflows box")).toEqual([]);
   const text = title.locator(".bx--text-truncate--end");
   await expect(text).toHaveText("Manage");

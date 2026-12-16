@@ -6,11 +6,11 @@ test.describe("StructuredList a11y", () => {
     await page.goto("/structured-list.html");
     await expect(page.getByTestId("structured-list")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByText("Row A").click();
     await expect(page.getByTestId("selected-value")).toHaveText("a");
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

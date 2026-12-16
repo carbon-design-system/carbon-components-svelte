@@ -6,7 +6,7 @@ test.describe("ExpandableTile a11y", () => {
     await page.goto("/expandable-tile.html");
     await expect(page.getByTestId("expandable-tile")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("expandable-tile").click();
     await expect(page.getByTestId("expandable-tile")).toHaveAttribute(
@@ -23,6 +23,6 @@ test.describe("ExpandableTile a11y", () => {
         ),
       );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

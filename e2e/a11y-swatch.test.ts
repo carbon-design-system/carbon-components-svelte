@@ -17,7 +17,7 @@ test.describe("Swatch a11y", () => {
         Promise.all(document.getAnimations().map((a) => a.finished)),
       );
 
-      await parity(page).toHaveNoAxeViolations({ include: "#app" });
+      await parity(page).toHold("axe", { include: "#app" });
     });
   }
 });

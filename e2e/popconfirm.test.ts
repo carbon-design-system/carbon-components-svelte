@@ -1,4 +1,3 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -35,7 +34,7 @@ test.describe("Popconfirm", () => {
   });
 
   test("has no detectable accessibility violations", async ({ page }) => {
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("async-fail-trigger").click();
     await page
@@ -53,7 +52,6 @@ test.describe("Popconfirm", () => {
           app.getAnimations({ subtree: true }).map((a) => a.finished),
         ),
       );
-    const open = await new AxeBuilder({ page }).include("#app").analyze();
-    await parity(open).toHaveNoAxeViolations();
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

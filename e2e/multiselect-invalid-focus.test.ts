@@ -1,10 +1,10 @@
-import { pixelAt, screenshotPixels } from "plautus";
+import { pixels } from "plautus";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 /** The rendered color of the pixel at (`x`, `y`) inside `locator`'s box. */
 async function colorAt(locator: Locator, x: number, y: number) {
-  const color = pixelAt(await screenshotPixels(locator), x, y);
+  const color = (await pixels(locator)).at(x, y);
   const [r = 0, g = 0, b = 0] = color.match(/\d+/g)?.map(Number) ?? [];
   return { r, g, b };
 }

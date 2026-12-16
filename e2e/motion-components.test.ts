@@ -35,7 +35,7 @@ test.describe("Motion on loading components", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await showLoading(page);
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await stop(page);
 

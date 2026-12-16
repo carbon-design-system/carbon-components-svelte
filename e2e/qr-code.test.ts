@@ -1,4 +1,4 @@
-import { screenshotPixels } from "plautus";
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
 import { encodeQR } from "../src/QRCode/qr-encode.js";
 import { decodeGrid, decodeLuma } from "../tests/QRCode/decoder";
@@ -29,7 +29,7 @@ function structureOf(value: string, ecc: "L" | "M" | "Q" | "H") {
 
 /** Screenshot the symbol and read its pixels as luma, as a camera does. */
 async function luma(page: Page, id: string) {
-  const image = await screenshotPixels(
+  const image = await pixels(
     page.locator(`[data-testid=${id}] .bx--qr-code__symbol`),
   );
   const dpr = await page.evaluate(() => window.devicePixelRatio);

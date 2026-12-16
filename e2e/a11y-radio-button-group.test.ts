@@ -6,7 +6,7 @@ test.describe("RadioButtonGroup a11y", () => {
     await page.goto("/radio-button-group.html");
     await expect(page.getByTestId("radio-group-choice")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page
       .getByTestId("radio-group-choice")
@@ -18,6 +18,6 @@ test.describe("RadioButtonGroup a11y", () => {
       "Selected: two",
     );
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });

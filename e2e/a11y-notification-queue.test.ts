@@ -6,11 +6,11 @@ test.describe("NotificationQueue a11y", () => {
     await page.goto("/notification-queue.html");
     await expect(page.getByTestId("notification-queue-root")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("nq-add").click();
     await expect(page.getByText("Toast A")).toBeVisible();
 
-    await parity(page).toHaveNoAxeViolations({ include: "#app" });
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
