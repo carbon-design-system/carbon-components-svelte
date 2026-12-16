@@ -3,6 +3,20 @@
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
     "path": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input",
     "message": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
@@ -17,8 +31,29 @@
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper.bx--select-input__wrapper--ai-label:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper.bx--select-input__wrapper--ai-label:nth-of-type(1) > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
     "path": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input",
     "message": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper 2, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--select--fluid > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper > select.bx--select-input",
+    "message": "div.bx--form-item.bx--select--fluid > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper, 1.00:1, under 3:1"
   },
   {
     "variant": "1280",
@@ -52,6 +87,20 @@
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
+    "path": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows a background #ffffff where it was rgb(241.32, 241.32, 241.32) on its child, 1.13:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper > input.bx--time-picker__input-field.bx--text-input",
+    "message": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper > input.bx--time-picker__input-field.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
     "path": "div[data-testid=\"search-xl-invalid\"] > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input",
     "message": "div[data-testid=\"search-xl-invalid\"] > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
@@ -68,6 +117,27 @@
     "kind": "no focus change",
     "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input",
     "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower",
+    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper",
+    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
   },
   {
     "variant": "1280",
