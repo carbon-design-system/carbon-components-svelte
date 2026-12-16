@@ -1,5 +1,33 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"search-invalid-empty\"] > div.bx--search.bx--search--lg > input.bx--search-input",
+    "message": "div[data-testid=\"search-invalid-empty\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div[data-testid=\"search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input",
+    "message": "div[data-testid=\"search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div[data-testid=\"search-warn\"] > div.bx--search.bx--search--lg > input.bx--search-input",
+    "message": "div[data-testid=\"search-warn\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

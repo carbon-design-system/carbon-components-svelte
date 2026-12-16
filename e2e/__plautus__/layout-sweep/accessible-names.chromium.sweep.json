@@ -1,5 +1,40 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div#app > div.bx--combo-button:nth-of-type(30) > button.bx--btn.bx--btn--field:nth-of-type(1)",
+    "message": "div#app > div.bx--combo-button:nth-of-type(30) > button.bx--btn.bx--btn--field:nth-of-type(1): focused, and ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn > div.bx--overflow-menu-options__option-content covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div#app > div.bx--combo-button:nth-of-type(30) > button.bx--btn.bx--btn--field:nth-of-type(2)",
+    "message": "div#app > div.bx--combo-button:nth-of-type(30) > button.bx--btn.bx--btn--field:nth-of-type(2): focused, and div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower",
+    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--lower:nth-of-type(1) > div.bx--slider__thumb.bx--slider__thumb--lower: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper",
+    "message": "div.bx--slider-container.bx--slider-container--two-handles > div.bx--slider:nth-of-type(2) > div.bx--slider__thumb-wrapper.bx--slider__thumb-wrapper--upper:nth-of-type(2) > div.bx--slider__thumb.bx--slider__thumb--upper: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

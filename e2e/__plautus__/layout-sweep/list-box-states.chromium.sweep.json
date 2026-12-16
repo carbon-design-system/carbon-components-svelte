@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--dropdown--open > div:nth-of-type(1) > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--dropdown--open > div:nth-of-type(1) > button.bx--list-box__field: focused, and div.bx--list-box__menu:nth-of-type(2) > div:nth-of-type(2) > div.bx--list-box__menu-item:nth-of-type(2) > div.bx--list-box__menu-item__option covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--dropdown--xs > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--dropdown--xs > div > button.bx--list-box__field: focused, and div.bx--dropdown.bx--list-box--up > div.bx--list-box__menu:nth-of-type(2) > div:nth-of-type(2) > div.bx--list-box__menu-group-header:nth-of-type(1) covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--list-box--up > div:nth-of-type(1) > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(1) > div.bx--dropdown.bx--list-box--up > div:nth-of-type(1) > button.bx--list-box__field: focused, and div.bx--list-box__menu:nth-of-type(2) > div:nth-of-type(2) > div.bx--list-box__menu-item:nth-of-type(2) > div.bx--list-box__menu-item__option covers all of it"
+  }
+]

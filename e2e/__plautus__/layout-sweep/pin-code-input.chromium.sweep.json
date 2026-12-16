@@ -1,5 +1,47 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(1)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(1): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(2)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(2): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(3)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(3): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(4)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(4): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(5)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(5): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(6)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(6): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

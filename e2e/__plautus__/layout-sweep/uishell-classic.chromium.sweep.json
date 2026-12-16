@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--header-panel.bx--header-panel--expanded:nth-of-type(2) > ul.bx--switcher__item > li.bx--switcher__item:nth-of-type(3) > a.bx--switcher__item-link",
+    "message": "div.bx--header-panel.bx--header-panel--expanded:nth-of-type(2) > ul.bx--switcher__item > li.bx--switcher__item:nth-of-type(3) > a.bx--switcher__item-link: focused, and div.bx--header__global > div.bx--profile-menu:nth-of-type(1) > div.bx--profile-menu__header:nth-of-type(1) > span.bx--profile-menu__view:nth-of-type(2) covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--header-panel.bx--header-panel--expanded:nth-of-type(2) > ul.bx--switcher__item > li.bx--switcher__item:nth-of-type(4) > a.bx--switcher__item-link.bx--switcher__item-link--selected",
+    "message": "div.bx--header-panel.bx--header-panel--expanded:nth-of-type(2) > ul.bx--switcher__item > li.bx--switcher__item:nth-of-type(4) > a.bx--switcher__item-link.bx--switcher__item-link--selected: focused, and header.bx--header.bx--header--ui-shell-classic > div.bx--header__global > div.bx--profile-menu:nth-of-type(1) > div.bx--profile-menu__list:nth-of-type(2) covers all of it"
+  }
+]

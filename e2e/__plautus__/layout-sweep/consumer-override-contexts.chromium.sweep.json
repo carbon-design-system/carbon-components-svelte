@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "a[data-testid=\"side-link\"]",
+    "message": "a[data-testid=\"side-link\"]: focused, and div#app > div.bx--modal.bx--layer-one covers all of it"
+  }
+]

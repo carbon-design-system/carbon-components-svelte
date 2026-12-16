@@ -1,5 +1,131 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div > div:nth-of-type(21) > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input",
+    "message": "div > div:nth-of-type(21) > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div > div:nth-of-type(33) > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input",
+    "message": "div > div:nth-of-type(33) > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div > div:nth-of-type(9) > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input",
+    "message": "div > div:nth-of-type(9) > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input",
+    "message": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input.bx--select-input--xl",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input.bx--select-input--xl: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input.bx--select-input--xs",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input.bx--select-input--xs: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--time-picker__input-field.bx--text-input",
+    "message": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--time-picker__input-field.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(1)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(1): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(2)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(2): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(3)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(3): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(4)",
+    "message": "fieldset.bx--pin-code-input__fieldset > div.bx--pin-code-input__fields.bx--pin-code-input__fields--invalid:nth-of-type(1) > div.bx--pin-code-input__segments > input.bx--text-input.bx--pin-code-input__field:nth-of-type(4): focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

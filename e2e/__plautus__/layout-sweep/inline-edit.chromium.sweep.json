@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"states\"] > div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input",
+    "message": "div[data-testid=\"states\"] > div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input: focus shows a background #f4f4f4 where it was #ffffff, 1.10:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"states\"] > div:nth-of-type(3) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input",
+    "message": "div[data-testid=\"states\"] > div:nth-of-type(3) > div.bx--edit-in-place.bx--edit-in-place--sm > input.bx--edit-in-place__text-input.bx--text-input: focus shows a background #f4f4f4 where it was #ffffff, 1.10:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div > div.bx--edit-in-place.bx--edit-in-place--lg > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div > div.bx--edit-in-place.bx--edit-in-place--lg > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div > div.bx--edit-in-place.bx--edit-in-place--md > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div > div.bx--edit-in-place.bx--edit-in-place--md > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div > div.bx--edit-in-place.bx--edit-in-place--xs > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div > div.bx--edit-in-place.bx--edit-in-place--xs > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div:nth-of-type(1) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div:nth-of-type(1) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  },
+  {
+    "variant": "1280",
+    "rule": "touch",
+    "kind": "hover-only control",
+    "path": "div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm",
+    "message": "div:nth-of-type(2) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
+  }
+]

@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div#app > header.bx--header:nth-of-type(1) > span.bx--header-switcher > button.bx--header__action.bx--header__action--active",
+    "message": "div#app > header.bx--header:nth-of-type(1) > span.bx--header-switcher > button.bx--header__action.bx--header__action--active: focused, and header.bx--header:nth-of-type(2) > span.bx--header-switcher > button.bx--header__action.bx--header__action--active > span.bx--header__action-text.bx--header-switcher__text:nth-of-type(1) covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "span.bx--header-switcher > div.bx--profile-menu.bx--header-switcher__menu > div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(1)",
+    "message": "span.bx--header-switcher > div.bx--profile-menu.bx--header-switcher__menu > div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(1): focused, and div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(1) > span.bx--profile-menu__item-label > span.bx--profile-menu__item-text covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "span.bx--header-switcher > div.bx--profile-menu.bx--header-switcher__menu > div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(2)",
+    "message": "span.bx--header-switcher > div.bx--profile-menu.bx--header-switcher__menu > div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(2): focused, and div.bx--profile-menu__list > button.bx--profile-menu__item:nth-of-type(2) > span.bx--profile-menu__item-label > span.bx--profile-menu__item-text covers all of it"
+  }
+]

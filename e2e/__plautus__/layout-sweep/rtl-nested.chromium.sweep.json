@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--form-item > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

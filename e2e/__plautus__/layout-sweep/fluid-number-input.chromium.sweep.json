@@ -1,5 +1,12 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input",
+    "message": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper 2, 1.00:1, under 3:1"
+  },
+  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

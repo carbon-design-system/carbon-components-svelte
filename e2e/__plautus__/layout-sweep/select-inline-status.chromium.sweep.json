@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--select.bx--select--inline > div.bx--select-input--inline__wrapper > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows a background #ffffff where it was rgb(241.32, 241.32, 241.32) on its child, 1.13:1, under 3:1"
+  }
+]
