@@ -16,16 +16,9 @@
   {
     "variant": "1280",
     "rule": "focus",
-    "kind": "no focus change",
+    "kind": "faint focus",
     "path": "div[data-testid=\"search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input",
-    "message": "div[data-testid=\"search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
-  },
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "no focus change",
-    "path": "div[data-testid=\"search-warn\"] > div.bx--search.bx--search--lg > input.bx--search-input",
-    "message": "div[data-testid=\"search-warn\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+    "message": "div[data-testid=\"search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28 on its frame, 1.00:1, under 3:1"
   },
   {
     "variant": "320",
