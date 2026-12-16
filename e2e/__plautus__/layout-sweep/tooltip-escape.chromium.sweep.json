@@ -1,0 +1,51 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1)",
+    "message": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1): 1px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(4) > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(4) > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn: 2px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--toggle-button-group:nth-of-type(3) > button.bx--toggle-button.bx--toggle-button--icon-only:nth-of-type(1)",
+    "message": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--toggle-button-group:nth-of-type(3) > button.bx--toggle-button.bx--toggle-button--icon-only:nth-of-type(1): 2px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--toggle-button-group:nth-of-type(3) > button.bx--toggle-button.bx--toggle-button--icon-only:nth-of-type(2)",
+    "message": "div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--toggle-button-group:nth-of-type(3) > button.bx--toggle-button.bx--toggle-button--icon-only:nth-of-type(2): 2px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1)",
+    "message": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1): 1px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1)",
+    "message": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1): 1px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1)",
+    "message": "div.bx--modal.bx--layer-one > div.bx--modal-container > div.bx--modal-content.bx--layer-two:nth-of-type(2) > div.bx--content-switcher:nth-of-type(1): 1px outline inside bordered box div#app > div.bx--modal.bx--layer-one > div.bx--modal-container, both on rgb(244, 244, 244)"
+  }
+]

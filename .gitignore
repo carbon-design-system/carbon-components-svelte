@@ -33,3 +33,6 @@ zz.*.config.ts
 
 # bivium's cache and timings, outside node_modules
 .bivium/
+
+# plautus failure artifacts: what a sweep or baseline received
+.plautus/

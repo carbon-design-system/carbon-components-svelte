@@ -1,0 +1,72 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1016px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-2-1000\"]",
+    "message": "div[data-testid=\"set-2-1000\"]: spans 16px to 1016px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-2-320\"]",
+    "message": "div[data-testid=\"set-2-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-3-1000\"]",
+    "message": "div[data-testid=\"set-3-1000\"]: spans 16px to 1016px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-3-320\"]",
+    "message": "div[data-testid=\"set-3-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-4-320\"]",
+    "message": "div[data-testid=\"set-4-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1016px, clientWidth 672px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-2-1000\"]",
+    "message": "div[data-testid=\"set-2-1000\"]: spans 16px to 1016px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-3-1000\"]",
+    "message": "div[data-testid=\"set-3-1000\"]: spans 16px to 1016px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-4-1000\"]",
+    "message": "div[data-testid=\"set-4-1000\"]: spans 16px to 1016px"
+  }
+]

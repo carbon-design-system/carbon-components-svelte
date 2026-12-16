@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn",
+    "message": "div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3), both on rgb(255, 255, 255)"
+  }
+]

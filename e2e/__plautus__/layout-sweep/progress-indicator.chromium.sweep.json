@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 464px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "ul[data-testid=\"progress-indicator\"] > li.bx--progress-step.bx--progress-step--complete:nth-of-type(3)",
+    "message": "ul[data-testid=\"progress-indicator\"] > li.bx--progress-step.bx--progress-step--complete:nth-of-type(3): spans 224px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "ul[data-testid=\"progress-indicator\"] > li.bx--progress-step.bx--progress-step--complete:nth-of-type(4)",
+    "message": "ul[data-testid=\"progress-indicator\"] > li.bx--progress-step.bx--progress-step--complete:nth-of-type(4): spans 336px to 448px"
+  }
+]

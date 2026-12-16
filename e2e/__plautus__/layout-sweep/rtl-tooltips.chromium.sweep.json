@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 422px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#ai-label-content",
+    "message": "div#ai-label-content: spans 140px to 422px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#operational-tag-start-content",
+    "message": "div#operational-tag-start-content: spans 133.64px to 357.64px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#popover-top-left",
+    "message": "div#popover-top-left: spans 144px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#popover-top-start",
+    "message": "div#popover-top-start: spans 144px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#tooltip-right",
+    "message": "div#tooltip-right: spans 197.41px to 405.41px"
+  }
+]

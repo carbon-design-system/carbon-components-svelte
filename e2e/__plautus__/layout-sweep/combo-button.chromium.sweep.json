@@ -1,0 +1,37 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 476px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"center-room\"]",
+    "message": "div[data-testid=\"center-room\"]: spans 320px to 442.33px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"end-room\"]",
+    "message": "div[data-testid=\"end-room\"]: spans 320px to 442.33px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"start-room\"]",
+    "message": "div[data-testid=\"start-room\"]: spans 320px to 442.33px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div:nth-of-type(1) > div.bx--combo-button",
+    "message": "div#app > div:nth-of-type(1) > div.bx--combo-button: spans 320px to 442.3px"
+  }
+]

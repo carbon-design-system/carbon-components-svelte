@@ -414,7 +414,7 @@ For WCAG contrast of an element against what a viewer sees behind it, use `contr
 
 ### Layout sweep
 
-[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`. `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
+[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`, with plautus's [`sweepRules`](https://github.com/metonym/plautus/blob/master/docs/rules.md#sweeps). `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
 
 | Variant | Checks |
 | :--- | :--- |
@@ -423,26 +423,26 @@ For WCAG contrast of an element against what a viewer sees behind it, use `contr
 
 Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `toBeAligned` and `toKeepPitch` need selectors, so they stay in each component's tests.
 
-[`layout-sweep.baseline.json`](../e2e/layout-sweep.baseline.json) lists the findings on `master`. The sweep compares findings by a key: fixture, variant, check, kind and a short CSS path. The key holds no pixel values, and the path skips ids that `uniqueId` generates. The `message` holds the numbers; the sweep shows it and does not compare it. Each fixture is one test, and it fails in two cases:
+Each fixture's baseline, `e2e/__plautus__/layout-sweep/<fixture>.chromium.sweep.json`, lists its findings on `master`. The sweep compares findings by a key: variant, check, kind and a short CSS path. The key holds no pixel values, and the path skips ids that `uniqueId` generates. The `message` holds the numbers; the sweep shows it and does not compare it. Each fixture is one test, and it fails in two cases:
 
-- **A new finding.** The failure lists its key and message, for example `tag-v11.html | 320 | fits | no full text | button[data-testid="long-operational"] > span.bx--tag__label`. Fix it. If the design is intended, update the baseline and give the reason in the PR.
+- **A new finding.** The failure lists its key and message, and the principle it breaks, for example `+ 320 | fits | no full text | button[data-testid="long-operational"] > span.bx--tag__label`. Fix it. If the design is intended, update the baseline and give the reason in the PR.
 - **A baseline entry that no longer occurs.** Update the baseline to drop it. While a fixed finding stays in the baseline, it could come back without a failure.
 
-Update the baseline for the fixtures that run, with one worker:
+A failure also writes what the page found to `e2e/.plautus/artifacts/` (ignored by git), to diff against the baseline. Update the baselines of the fixtures that run:
 
 ```sh
 # Every fixture, about 1.5 minutes
-LAYOUT_SWEEP_UPDATE=1 bun run e2e ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
+PLAUTUS_UPDATE=1 bun run e2e ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
 
 # One fixture: the failure names its file
-LAYOUT_SWEEP_UPDATE=1 bun run e2e ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
+PLAUTUS_UPDATE=1 bun run e2e ./e2e/layout-sweep-3.test.ts -t "sweep tabs.html$"
 ```
 
-Read the diff before you commit it. Dropping entries is always fine. Add an entry only for an intended design, and give the reason in the PR. A new fixture can add entries the same way.
+Read the diff before you commit it. Dropping entries is always fine. Add an entry only for an intended design, and give the reason in the PR. A new fixture's first run writes its baseline outside CI; in CI a missing baseline fails.
 
 A new fixture page joins the sweep, which the new test's own file doesn't run: run `bun run test:changed:e2e`, or the sweep for that page, before you push. Keep a fixture's readouts wrappable. A `JSON.stringify` readout has no break points and overflows at 320 px; join its items with `", "`.
 
-CI runs Chromium on Linux, and the baseline must match it. A few lines of text measure a few pixels apart on Linux and macOS. A finding that comes and goes between runs of the same code, or occurs on one platform only, goes in `UNSTABLE` in the helper, with its reason. The sweep leaves those out of the comparison and the baseline. Check a change to the sweep with `--rerun-each=3`, and read the first CI run.
+CI runs Chromium on Linux, and the baseline must match it. A few lines of text measure a few pixels apart on Linux and macOS. A finding that comes and goes between runs of the same code, or occurs on one platform only, goes in `UNSTABLE` in the helper, under its fixture, with its reason. The sweep leaves those out of the comparison and the baseline. Check a change to the sweep with `--rerun-each=3`, and read the first CI run.
 
 CI runs the sweep when a change reaches a fixture page, which covers `src/`, `css/` and `e2e/fixtures/`. On a pull request it opens only the pages the change reaches: each sweep file declares its pages with `// @depends-on-each`, bivium lists the reached ones, and the e2e job names that list in `BIVIUM_CASES`. `bun run test:changed:e2e` does the same locally. With no list, as on `master` or after an edit to the sweep itself, it opens every page, which takes about 1.5 minutes on one worker.
 

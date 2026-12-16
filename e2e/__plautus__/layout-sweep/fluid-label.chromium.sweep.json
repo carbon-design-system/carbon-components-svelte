@@ -1,0 +1,37 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted",
+    "message": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted: truncated \"Billing contact for overdue invoices The person who receives overdue notices.\" (227px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted",
+    "message": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted: truncated \"Billing contact for overdue invoices The person who receives overdue notices.\" (227px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 480px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"wide\"]",
+    "message": "div[data-testid=\"wide\"]: spans 0px to 480px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted",
+    "message": "div[data-testid=\"slotted-label\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__label-wrapper:nth-of-type(1) > label.bx--label.bx--label--slotted: truncated \"Billing contact for overdue invoices The person who receives overdue notices.\" (227px in 132px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]

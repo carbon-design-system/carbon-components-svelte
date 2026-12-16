@@ -1,0 +1,156 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn: 2px outline inside 2px outline div:nth-of-type(38) > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag--xs.bx--tag:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag--xs.bx--tag:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag--xs.bx--tag:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag--xs.bx--tag:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.down-icon:nth-of-type(1)",
+    "message": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.down-icon:nth-of-type(1): 1px outline inside 2px outline div > div:nth-of-type(39) > div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.up-icon:nth-of-type(2)",
+    "message": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.up-icon:nth-of-type(2): 1px outline inside 2px outline div > div:nth-of-type(39) > div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div > div:nth-of-type(24) > div.bx--form-item > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--xl:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div > div:nth-of-type(36) > div.bx--form-item > div.bx--tag-input.bx--tag-input--xl:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--xs:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div > div:nth-of-type(12) > div.bx--form-item > div.bx--tag-input.bx--tag-input--xs:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1272px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(2)",
+    "message": "div#app > div > div:nth-of-type(2): spans 324px to 624px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(3)",
+    "message": "div#app > div > div:nth-of-type(3): spans 648px to 948px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(4)",
+    "message": "div#app > div > div:nth-of-type(4): spans 972px to 1272px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(6)",
+    "message": "div#app > div > div:nth-of-type(6): spans 324px to 624px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(7)",
+    "message": "div#app > div > div:nth-of-type(7): spans 648px to 948px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 1272px, clientWidth 672px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(11)",
+    "message": "div#app > div > div:nth-of-type(11): spans 648px to 948px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(3)",
+    "message": "div#app > div > div:nth-of-type(3): spans 648px to 948px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(4)",
+    "message": "div#app > div > div:nth-of-type(4): spans 972px to 1272px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(7)",
+    "message": "div#app > div > div:nth-of-type(7): spans 648px to 948px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div > div:nth-of-type(8)",
+    "message": "div#app > div > div:nth-of-type(8): spans 972px to 1272px"
+  }
+]

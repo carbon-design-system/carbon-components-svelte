@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 368px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"bottom\"] > button.bx--overflow-menu",
+    "message": "div[data-testid=\"bottom\"] > button.bx--overflow-menu: spans 352.08px to 368.08px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"bottom\"] > div:nth-of-type(3)",
+    "message": "div[data-testid=\"bottom\"] > div:nth-of-type(3): spans 224.28px to 336.08px"
+  }
+]

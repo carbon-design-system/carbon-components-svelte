@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 482px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"copy-input-xs\"]",
+    "message": "div[data-testid=\"copy-input-xs\"]: spans 0px to 482px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"number-input-xs\"]",
+    "message": "div[data-testid=\"number-input-xs\"]: spans 0px to 482px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"password-input-xs\"]",
+    "message": "div[data-testid=\"password-input-xs\"]: spans 0px to 482px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"select-xs\"]",
+    "message": "div[data-testid=\"select-xs\"]: spans 0px to 482px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"text-input-xs\"]",
+    "message": "div[data-testid=\"text-input-xs\"]: spans 0px to 482px"
+  }
+]

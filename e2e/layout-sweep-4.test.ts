@@ -2,7 +2,7 @@
 // fixture page per case: a PR runs the pages its change reaches, which
 // bivium lists in `BIVIUM_CASES`.
 // @depends-on-each e2e/fixtures/*.html
-// @reads e2e/layout-sweep.baseline.json
+// @reads e2e/__plautus__/layout-sweep/**
 import { layoutSweep } from "./helpers/layout-sweep";
 
 layoutSweep(4, 4);

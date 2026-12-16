@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tbody > tr:nth-of-type(1) > td.bx--table-cell:nth-of-type(2) > div.bx--tag.bx--tag--sm",
+    "message": "tbody > tr:nth-of-type(1) > td.bx--table-cell:nth-of-type(2) > div.bx--tag.bx--tag--sm: 1px outline inside 1px outline div[data-testid=\"compact\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tbody > tr:nth-of-type(2) > td.bx--table-cell:nth-of-type(2) > div.bx--tag.bx--tag--sm",
+    "message": "tbody > tr:nth-of-type(2) > td.bx--table-cell:nth-of-type(2) > div.bx--tag.bx--tag--sm: 1px outline inside 1px outline div[data-testid=\"compact\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]

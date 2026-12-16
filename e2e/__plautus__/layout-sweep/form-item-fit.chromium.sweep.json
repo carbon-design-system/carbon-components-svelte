@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 600px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"row-checkbox\"]",
+    "message": "div[data-testid=\"row-checkbox\"]: spans 0px to 600px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"row-date-picker\"]",
+    "message": "div[data-testid=\"row-date-picker\"]: spans 0px to 600px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"row-slider\"]",
+    "message": "div[data-testid=\"row-slider\"]: spans 0px to 600px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"row-time-picker\"]",
+    "message": "div[data-testid=\"row-time-picker\"]: spans 0px to 600px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"row-toggle\"]",
+    "message": "div[data-testid=\"row-toggle\"]: spans 0px to 600px"
+  }
+]

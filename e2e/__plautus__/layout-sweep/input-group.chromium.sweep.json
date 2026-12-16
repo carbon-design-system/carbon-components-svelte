@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 480px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"group-md\"]",
+    "message": "div[data-testid=\"group-md\"]: spans 0px to 480px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"group-sm\"]",
+    "message": "div[data-testid=\"group-sm\"]: spans 0px to 480px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"group-text-area-sm\"]",
+    "message": "div[data-testid=\"group-text-area-sm\"]: spans 0px to 480px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"group-xl\"]",
+    "message": "div[data-testid=\"group-xl\"]: spans 0px to 480px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"group-xs\"]",
+    "message": "div[data-testid=\"group-xs\"]: spans 0px to 480px"
+  }
+]

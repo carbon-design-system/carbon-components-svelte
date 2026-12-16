@@ -1,0 +1,30 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn: 2px outline inside 2px outline div[data-testid=\"fluid-password-invalid\"] > div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.down-icon:nth-of-type(1)",
+    "message": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.down-icon:nth-of-type(1): 1px outline inside 2px outline div[data-testid=\"fluid-number-invalid\"] > div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.up-icon:nth-of-type(2)",
+    "message": "div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > div.bx--number__controls:nth-of-type(1) > button.bx--number__control-btn.up-icon:nth-of-type(2): 1px outline inside 2px outline div[data-testid=\"fluid-number-invalid\"] > div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div[data-testid=\"tag-input-invalid\"] > div.bx--form-item > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  }
+]
