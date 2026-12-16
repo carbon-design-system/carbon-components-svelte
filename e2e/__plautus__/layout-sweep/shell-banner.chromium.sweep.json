@@ -1,9 +1,1 @@
-[
-  {
-    "variant": "1280",
-    "rule": "focus",
-    "kind": "faint focus",
-    "path": "div.bx--shell-banner__body > div.bx--shell-banner__details > div.bx--shell-banner__content > button.bx--btn.bx--btn--sm",
-    "message": "div.bx--shell-banner__body > div.bx--shell-banner__details > div.bx--shell-banner__content > button.bx--btn.bx--btn--sm: focus shows an outline 2px #ffffff over #fcf4d6, 1.10:1, under 3:1"
-  }
-]
+[]
