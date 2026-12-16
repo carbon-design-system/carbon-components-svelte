@@ -132,15 +132,15 @@
     "jsdom": "^30.1.3",
     "lightningcss": "^1.33.0",
     "ostia": "^0.2.12",
-    "plautus": "^0.4.0",
+    "plautus": "^0.5.0",
     "sass-embedded": "^1.107.1",
     "statius": "^0.9.0",
     "sveld": "^0.40.3",
     "svelte": "^5.57.3",
-    "svelte-ast": "^0.17.0",
+    "svelte-ast": "^0.19.0",
     "svelte-bun": "^0.10.0",
-    "svelte-lint": "^0.4.0",
-    "svelte-typecheck": "^0.9.0"
+    "svelte-lint": "^0.5.1",
+    "svelte-typecheck": "^0.9.1"
   },
   "overrides": {
     "bun-types": "1.4.5-canary.20261129T141056"
