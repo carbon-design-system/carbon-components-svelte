@@ -695,6 +695,11 @@ export const interactive: AriaEntry[] = [
       "message list item; its Retry button is named by retryText and its typing status by typingText",
   },
   {
+    name: "EmptyState",
+    exempt:
+      'static block with no role; its Retry button for kind="error" is named by retryText',
+  },
+  {
     name: "FileDownloadItem",
     render: (attrs) =>
       render(FileDownloadItem, {

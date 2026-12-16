@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/svelte";
 import EmptyStateComponent from "../../src/EmptyState/EmptyState.svelte";
+import { user } from "../utils/user";
+import EmptyStateKind from "./EmptyState.kind.test.svelte";
+import EmptyStateKindTranslate from "./EmptyState.kind.translate.test.svelte";
 import EmptyState from "./EmptyState.test.svelte";
 import EmptyStateTitleChildren from "./EmptyState.titleChildren.test.svelte";
 import EmptyStateInSection from "./EmptyStateInSection.test.svelte";
@@ -101,5 +104,124 @@ describe("EmptyState", () => {
     render(EmptyState, { size: "sm" });
 
     expect(screen.getByTestId("empty")).toHaveClass("bx--empty-state--sm");
+  });
+
+  describe("kind", () => {
+    const root = () => screen.getByTestId("empty");
+
+    it.each([
+      ["error", "Something went wrong", "This content couldn't load."],
+      ["permission", "You don't have access", "Ask an administrator"],
+      ["not-found", "Not found", "It may have been moved or deleted."],
+      ["no-data", "No data yet", "Add data to see it here."],
+      ["offline", "You're offline", "Connect to the internet"],
+    ] as const)(
+      "sets the title and subtitle of %s",
+      (kind, title, subtitle) => {
+        render(EmptyStateKind, { kind });
+
+        expect(
+          screen.getByRole("heading", { level: 3, name: title }),
+        ).toBeVisible();
+        expect(
+          root().querySelector(".bx--empty-state__subtitle"),
+        ).toHaveTextContent(subtitle);
+      },
+    );
+
+    it("lets `titleText` and `subtitleText` replace the preset", () => {
+      render(EmptyStateKind, {
+        kind: "permission",
+        titleText: "You don't have access to Billing",
+        subtitleText: "Ask a workspace admin.",
+      });
+
+      expect(
+        screen.getByRole("heading", {
+          name: "You don't have access to Billing",
+        }),
+      ).toBeVisible();
+      expect(root()).toHaveTextContent("Ask a workspace admin.");
+      expect(root()).not.toHaveTextContent("Ask an administrator");
+    });
+
+    it("lets the title and subtitle slots replace the preset", () => {
+      render(EmptyStateKind, { kind: "error", slots: "text" });
+
+      expect(
+        screen.getByRole("heading", { name: "Billing is unavailable" }),
+      ).toBeVisible();
+      expect(screen.getByRole("link", { name: "status page" })).toBeVisible();
+      expect(root()).not.toHaveTextContent("Something went wrong");
+    });
+
+    it("shows a Retry button for errors that dispatches `retry`", async () => {
+      render(EmptyStateKind, { kind: "error" });
+
+      const retry = screen.getByRole("button", { name: "Retry" });
+      expect(retry.parentElement).toHaveClass("bx--empty-state__actions");
+      await user.click(retry);
+      expect(screen.getByTestId("retries")).toHaveTextContent("1");
+    });
+
+    it("names the Retry button with `retryText`", () => {
+      render(EmptyStateKind, { kind: "error", retryText: "Reload" });
+
+      expect(screen.getByRole("button", { name: "Reload" })).toBeVisible();
+    });
+
+    it("replaces Retry with the actions in the default slot", () => {
+      render(EmptyStateKind, { kind: "error", slots: "actions" });
+
+      expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Contact support" }),
+      ).toBeVisible();
+    });
+
+    it("shows no actions for kinds other than error", () => {
+      render(EmptyStateKind, { kind: "offline" });
+
+      expect(root().querySelector(".bx--empty-state__actions")).toBeNull();
+    });
+
+    it("keeps the preset and a small Retry button at the small size", () => {
+      render(EmptyStateKind, { kind: "error", size: "sm" });
+
+      expect(root()).toHaveClass("bx--empty-state--sm");
+      expect(
+        screen.getByRole("heading", { name: "Something went wrong" }),
+      ).toBeVisible();
+      expect(screen.getByRole("button", { name: "Retry" })).toHaveClass(
+        "bx--btn--sm",
+      );
+    });
+
+    it("translates the preset with `translateWithId`", () => {
+      render(EmptyStateKind, {
+        kind: "no-data",
+        translateWithId: (id) =>
+          id === "noDataTitle" ? "Noch keine Daten" : "Daten hinzufügen.",
+      });
+
+      expect(
+        screen.getByRole("heading", { name: "Noch keine Daten" }),
+      ).toBeVisible();
+      expect(root()).toHaveTextContent("Daten hinzufügen.");
+    });
+
+    it("translates through `setTranslateContext`, keeping English for unset ids", () => {
+      render(EmptyStateKindTranslate, {
+        translate: (id: string) =>
+          id === "offlineTitle" ? "Vous êtes hors ligne" : undefined,
+      });
+
+      expect(
+        screen.getByRole("heading", { name: "Vous êtes hors ligne" }),
+      ).toBeVisible();
+      expect(screen.getByText(/Connect to the internet/)).toHaveClass(
+        "bx--empty-state__subtitle",
+      );
+    });
   });
 });
