@@ -14,6 +14,20 @@
     "message": "div[data-testid=\"date-picker-fluid-invalid-range\"] > div.bx--form-item.bx--date-picker--fluid > div.bx--date-picker.bx--date-picker--range > div.bx--date-picker-container.bx--date-picker--fluid--invalid:nth-of-type(2): 2px outline inside 2px outline div[data-testid=\"date-picker-fluid-invalid-range\"] > div.bx--form-item.bx--date-picker--fluid, both on rgb(244, 244, 244)"
   },
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--date-picker.bx--date-picker--full-width > div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker.bx--date-picker--full-width > div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

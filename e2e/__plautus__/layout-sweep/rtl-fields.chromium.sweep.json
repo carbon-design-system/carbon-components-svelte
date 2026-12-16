@@ -1,5 +1,82 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input",
+    "message": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper.bx--number__input-wrapper--ai-label > input",
+    "message": "div.bx--form-item > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper.bx--number__input-wrapper--ai-label > input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input",
+    "message": "div.bx--form-item.bx--number-input--fluid > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper > input: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper 2, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--password-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28 on its wrapper, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper.bx--text-input__field-wrapper--ai-label > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper.bx--text-input__field-wrapper--ai-label > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"search-xl-invalid\"] > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input",
+    "message": "div[data-testid=\"search-xl-invalid\"] > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"text-area-invalid\"] > div.bx--form-item > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid",
+    "message": "div[data-testid=\"text-area-invalid\"] > div.bx--form-item > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div[data-testid=\"fluid-search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input",
+    "message": "div[data-testid=\"fluid-search-invalid\"] > div.bx--search.bx--search--lg > input.bx--search-input: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",

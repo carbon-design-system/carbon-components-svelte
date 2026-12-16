@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "input[data-testid=\"text-input-invalid\"]",
+    "message": "input[data-testid=\"text-input-invalid\"]: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

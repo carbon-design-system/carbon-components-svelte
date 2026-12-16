@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div#field-range-slider",
+    "message": "div#field-range-slider: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div#upper-thumb-field-range-slider",
+    "message": "div#upper-thumb-field-range-slider: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  }
+]

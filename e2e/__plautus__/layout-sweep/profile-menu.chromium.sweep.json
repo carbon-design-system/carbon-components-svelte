@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div#app > header.bx--header:nth-of-type(1) > div.bx--header__global > button.bx--header__action.bx--header__action--active",
+    "message": "div#app > header.bx--header:nth-of-type(1) > div.bx--header__global > button.bx--header__action.bx--header__action--active: focused, and button.bx--header__action.bx--header__action--active > span.bx--profile-menu__avatar > span.bx--user-avatar.bx--user-avatar--md > svg covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "header.bx--header:nth-of-type(1) > div.bx--header__global > div.bx--profile-menu > a.bx--profile-menu__header.bx--profile-menu__header--link:nth-of-type(1)",
+    "message": "header.bx--header:nth-of-type(1) > div.bx--header__global > div.bx--profile-menu > a.bx--profile-menu__header.bx--profile-menu__header--link:nth-of-type(1): focused, and a.bx--profile-menu__header.bx--profile-menu__header--link:nth-of-type(1) > span.bx--profile-menu__identity:nth-of-type(1) > span.bx--profile-menu__meta:nth-of-type(2) > span.bx--profile-menu__username:nth-of-type(2) covers all of it"
+  }
+]

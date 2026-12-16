@@ -17,8 +17,8 @@ import type { Page } from "statius/test";
 import { test } from "./host";
 
 /**
- * Runs the page-wide layout checks on every fixture page with plautus's
- * `sweepRules`, and holds each page's findings to its baseline in
+ * Runs the page-wide layout, focus and touch checks on every fixture page
+ * with plautus's `sweepRules`, and holds each page's findings to its baseline in
  * `e2e/__plautus__/layout-sweep/`. A finding the baseline does not list
  * fails, and so does a baseline entry that no longer occurs. Set
  * PLAUTUS_UPDATE=1 to rewrite the baselines of the fixtures that run.
@@ -41,7 +41,10 @@ const WIDTH_CHECKS: RuleName[] = ["overflow", "borders", "fits"];
  * name is its axes': `1280`, `672`, `320` and `1280-forced`.
  */
 const VARIANTS: SweepVariant[] = [
-  { axes: [sweepWidth(1280)], rules: WIDTH_CHECKS },
+  // Focus rings and hover-only controls rarely change with width, and
+  // tabbing through a page is the sweep's slowest check, so they run at
+  // 1280 only.
+  { axes: [sweepWidth(1280)], rules: [...WIDTH_CHECKS, "focus", "touch"] },
   { axes: [sweepWidth(672)], rules: WIDTH_CHECKS },
   { axes: [sweepWidth(320)], rules: WIDTH_CHECKS },
   // Forced colors repaint transparent outlines and borders, which can nest
@@ -80,6 +83,15 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       rule: "fits",
       path: 'p[data-testid="bound"]',
       reason: "a 320px line of text measures 323px on Linux, 320px on macOS",
+    },
+  ],
+  "tooltip-matrix.html": [
+    {
+      rule: "focus",
+      kind: "focus covered",
+      path: 'button[data-testid="ti-left-start"]',
+      reason:
+        "the tooltip of the trigger before it, closing on a timer, covers it on some runs",
     },
   ],
 };

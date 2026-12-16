@@ -1,5 +1,12 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div[data-testid=\"iframe-splitter\"] > div.bx--splitter__pane.bx--splitter__pane--end:nth-of-type(3) > iframe",
+    "message": "div[data-testid=\"iframe-splitter\"] > div.bx--splitter__pane.bx--splitter__pane--end:nth-of-type(3) > iframe: focus changes no outline, box-shadow, border or background, on it or on a part that fits it"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

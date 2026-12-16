@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--combo-box.bx--list-box--ai-label:nth-of-type(1) > div:nth-of-type(2) > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--ai-label:nth-of-type(1) > div:nth-of-type(2) > div.bx--list-box__field > input.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

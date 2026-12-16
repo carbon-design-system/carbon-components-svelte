@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "div.bx--aspect-ratio--object > div.bx--image-compare__stage > div.bx--image-compare__track:nth-of-type(3) > div.bx--image-compare__divider",
+    "message": "div.bx--aspect-ratio--object > div.bx--image-compare__stage > div.bx--image-compare__track:nth-of-type(3) > div.bx--image-compare__divider: focused, and div.bx--aspect-ratio.bx--aspect-ratio--2x1 > div.bx--aspect-ratio--object > div.bx--image-compare__stage > div.bx--image-compare__layer.bx--image-compare__layer--after:nth-of-type(2) covers all of it"
+  }
+]

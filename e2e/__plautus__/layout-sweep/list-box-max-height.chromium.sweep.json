@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper.bx--list-box__field--wrapper--input-focused > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--list-box > div.bx--list-box__field--wrapper.bx--list-box__field--wrapper--input-focused > button.bx--list-box__field: focus shows a border #949494 where it was #e0e0e0 on its wrapper 2, 2.30:1, under 3:1"
+  }
+]

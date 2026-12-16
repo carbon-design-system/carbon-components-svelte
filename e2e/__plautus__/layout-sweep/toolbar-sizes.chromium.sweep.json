@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "section.bx--table-toolbar.bx--table-toolbar--small:nth-of-type(1) > div.bx--toolbar-content > div.bx--toolbar-search-container-active.bx--toolbar-search-container-expandable:nth-of-type(2) > input.bx--search-input",
+    "message": "section.bx--table-toolbar.bx--table-toolbar--small:nth-of-type(1) > div.bx--toolbar-content > div.bx--toolbar-search-container-active.bx--toolbar-search-container-expandable:nth-of-type(2) > input.bx--search-input: focused, and div[data-testid=\"toolbar-sm\"] > section.bx--table-toolbar.bx--table-toolbar--small:nth-of-type(1) > div.bx--toolbar-content > button.bx--btn.bx--btn--primary covers all of it"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "focus covered",
+    "path": "section.bx--table-toolbar.bx--table-toolbar--xs:nth-of-type(1) > div.bx--toolbar-content > div.bx--toolbar-search-container-active.bx--toolbar-search-container-expandable:nth-of-type(2) > input.bx--search-input",
+    "message": "section.bx--table-toolbar.bx--table-toolbar--xs:nth-of-type(1) > div.bx--toolbar-content > div.bx--toolbar-search-container-active.bx--toolbar-search-container-expandable:nth-of-type(2) > input.bx--search-input: focused, and div[data-testid=\"toolbar-xs\"] > section.bx--table-toolbar.bx--table-toolbar--xs:nth-of-type(1) > div.bx--toolbar-content > button.bx--btn.bx--btn--primary covers all of it"
+  }
+]

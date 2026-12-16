@@ -1,5 +1,12 @@
 [
   {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "button[data-testid=\"loading\"]",
+    "message": "button[data-testid=\"loading\"]: focus shows a box-shadow #0f62fe over #c6c6c6, 2.93:1, under 3:1"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

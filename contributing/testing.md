@@ -414,11 +414,12 @@ For WCAG contrast of an element against what a viewer sees behind it, use `contr
 
 ### Layout sweep
 
-[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout checks on every page in `e2e/fixtures/`, with plautus's [`sweepRules`](https://github.com/metonym/plautus/blob/master/docs/rules.md#sweeps). `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
+[`helpers/layout-sweep.ts`](../e2e/helpers/layout-sweep.ts) runs the page-wide layout, focus and touch checks on every page in `e2e/fixtures/`, with plautus's [`sweepRules`](https://github.com/metonym/plautus/blob/master/docs/rules.md#sweeps). `layout-sweep-1.test.ts` to `layout-sweep-4.test.ts` each register every fourth page, since `bun test --parallel` spreads files over workers, not tests, and the whole sweep in one file took 110 s on one CI worker. It skips `host.html` and `index.html`. It mounts each fixture again for each variant:
 
 | Variant | Checks |
 | :--- | :--- |
-| `1280`, `672`, `320` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`) |
+| `1280` (px wide, 720 px high) | `overflow` (`toHaveNoPageOverflow`), `borders` (`toHaveNoNestedBorders`), `fits` (`toFitText`), `focus` (`toShowFocus`: each of the first 50 Tab stops changes by 3:1 and isn't covered), `touch` (`toWorkOnTouch`: no control shows only on hover) |
+| `672`, `320` | `overflow`, `borders`, `fits` |
 | `1280-forced` (forced colors) | `borders`, and `ring` (`toHaveSingleRing`) once for each `listbox`, `grid`, `treegrid`, `tree`, `tablist`, `menu`, `menubar` and `radiogroup` |
 
 Before it measures, it waits for the fonts, finishes running transitions and stops looping animations at their start. `toBeAligned` and `toKeepPitch` need selectors, so they stay in each component's tests.
@@ -431,7 +432,7 @@ Each fixture's baseline, `e2e/__plautus__/layout-sweep/<fixture>.chromium.sweep.
 A failure also writes what the page found to `e2e/.plautus/artifacts/` (ignored by git), to diff against the baseline. Update the baselines of the fixtures that run:
 
 ```sh
-# Every fixture, about 1.5 minutes
+# Every fixture, about 2 minutes
 PLAUTUS_UPDATE=1 bun run e2e ./e2e/layout-sweep-1.test.ts ./e2e/layout-sweep-2.test.ts ./e2e/layout-sweep-3.test.ts ./e2e/layout-sweep-4.test.ts
 
 # One fixture: the failure names its file
