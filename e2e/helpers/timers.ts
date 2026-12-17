@@ -1,4 +1,4 @@
-import { settle, trackTimers as track } from "plautus";
+import { settle, watch } from "plautus";
 import type { Locator, Page } from "statius/test";
 
 /**
@@ -11,8 +11,15 @@ import type { Locator, Page } from "statius/test";
  * its transition has ended.
  */
 
-/** Tracks timeouts up to 5 s: a toast's dismiss delay counts too. */
-export const trackTimers = (page: Page) => track(page, { maxDelayMs: 5000 });
+/**
+ * Tracks timeouts up to 5 s: a toast's dismiss delay counts too. Only
+ * the tracker is wanted, so the recording stops at once; the tracker
+ * stays in the page for `settled`.
+ */
+export const trackTimers = async (page: Page) => {
+  const run = await watch(page, { maxDelayMs: 5000 });
+  run.stop();
+};
 
 /** Resolves once the tracked timeouts and their animations are done. */
 export const settled = (page: Page) =>
