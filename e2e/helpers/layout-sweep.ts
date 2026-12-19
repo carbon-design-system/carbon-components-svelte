@@ -1,7 +1,7 @@
 // The layout sweep, which e2e/layout-sweep-{1..4}.test.ts register a
-// quarter each of, so `bun test --parallel` can spread it over workers.
+// quarter each of, so the e2e runner can spread it over workers.
 // @reads e2e/__plautus__/layout-sweep/**
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -12,6 +12,7 @@ import {
 } from "plautus";
 import "./parity";
 import type { Page } from "statius/test";
+import { biviumCases } from "./bivium-cases";
 import { test } from "./host";
 
 /**
@@ -126,14 +127,23 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
   ],
 };
 
-/** The pages bivium lists for this change, or none to run every page. */
-const list = process.env.BIVIUM_CASES;
-const cases = list && new Set(readFileSync(list, "utf8").split("\n"));
+/**
+ * Each part's pages by first letter, as its layout-sweep-N.test.ts names
+ * them in `@depends-on-each`, so bivium knows which pages each file opens.
+ */
+const PARTS = ["a-d", "e-m", "n-s", "t-z"];
+const SWEPT_NAME = /^[a-z]/;
 
 const fixtures = readdirSync(join(E2E, "fixtures"))
   .filter((file) => file.endsWith(".html") && !(file in SKIP_PAGES))
-  .filter((file) => !cases || cases.has(`e2e/fixtures/${file}`))
   .sort();
+
+const unswept = fixtures.filter((file) => !SWEPT_NAME.test(file));
+if (unswept.length > 0) {
+  throw new Error(
+    `No layout sweep part opens ${unswept.join(", ")}: start the name with a-z.`,
+  );
+}
 
 /**
  * Opens a fixture page. bivium reads only literal URLs, and
@@ -145,19 +155,24 @@ function open(page: Page, fixture: string) {
   return navigate(`/${fixture}`);
 }
 
-/** Pages a sweep file runs: every `parts`-th page from `part`, 1-based. */
-function pagesOf(part: number, parts: number) {
-  return fixtures.filter((_, i) => i % parts === part - 1);
+/** The pages part `part` (1-based) opens: its letters, of bivium's cases. */
+function pagesOf(part: number) {
+  const letters = new RegExp(`^[${PARTS[part - 1]}]`);
+  const cases = biviumCases(`e2e/layout-sweep-${part}.test.ts`);
+  return fixtures.filter(
+    (file) =>
+      letters.test(file) && (!cases || cases.has(`e2e/fixtures/${file}`)),
+  );
 }
 
-/** Registers the sweep for part `part` of `parts`. */
-export function layoutSweep(part: number, parts: number) {
+/** Registers the sweep for part `part` of the four. */
+export function layoutSweep(part: number) {
   test.describe("layout sweep", () => {
     test.beforeAll(({ browserName }) => {
       test.skip(browserName !== "chromium", "the baseline is Chromium's");
     });
 
-    for (const fixture of pagesOf(part, parts)) {
+    for (const fixture of pagesOf(part)) {
       test(fixture, async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: HEIGHT });
         await sweep(page, {

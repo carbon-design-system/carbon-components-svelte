@@ -134,6 +134,8 @@ export default {
     // its caller names, and each caller also opens that fixture's page.
     "e2e/bun-plugins.ts",
     "e2e/render.ts",
+    // Reads only the case lists the CI job writes to its temp directory.
+    "e2e/helpers/bivium-cases.ts",
     // The docs' cache pruner reads only the cache directory its caller
     // passes, and its test only the temporary one it makes.
     "docs/scripts/cache-prune.ts",

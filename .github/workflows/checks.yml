@@ -91,8 +91,9 @@ jobs:
       # The fixture pages the sweep tests run, space-separated; empty for
       # every page. Only a PR that reaches some pages and not others has it.
       e2e-cases: ${{ steps.select.outputs.e2e-cases }}
-      # One entry per e2e shard, `{"shard":n,"files":"a b"}`, balanced by
-      # recorded durations; empty when bivium didn't plan.
+      # One entry per e2e shard, `{"shard":n,"files":"a b","cases":{}}`,
+      # balanced by recorded durations; empty when bivium didn't plan.
+      # `cases` maps each sweep split across shards to its pages here.
       e2e-matrix: ${{ steps.select.outputs.e2e-matrix }}
       unit-shards: ${{ steps.shards.outputs.unit }}
       # How many unit shards: the compat job's matrix also has a harness
@@ -568,8 +569,10 @@ jobs:
         if: steps.css.outputs.cache-hit != 'true'
         run: bun run build:css
 
-      # The sweeps read the pages to open from the file `BIVIUM_CASES`
-      # names, and open every page without one. `bun run e2e` builds the
+      # A sweep split across shards reads its pages on this shard from the
+      # map `BIVIUM_SHARD_CASES` names; the others read the change's pages
+      # from `BIVIUM_CASES`, and open every page without one
+      # (e2e/helpers/bivium-cases.ts). `bun run e2e` builds the
       # fixtures and serves them. The JUnit report is
       # what the `e2e-timings` job records durations from, and it marks a
       # test that passed only on a retry, which fails a push to master: it
@@ -579,11 +582,16 @@ jobs:
         env:
           FILES: ${{ matrix.files }}
           CASES: ${{ needs.changes.outputs.e2e-cases }}
+          SHARD_CASES: ${{ toJSON(matrix.cases) }}
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           if [ -n "$CASES" ]; then
             printf '%s\n' $CASES > "$RUNNER_TEMP/cases.txt"
             export BIVIUM_CASES="$RUNNER_TEMP/cases.txt"
+          fi
+          if jq -e 'type == "object" and length > 0' <<< "$SHARD_CASES" > /dev/null; then
+            printf '%s' "$SHARD_CASES" > "$RUNNER_TEMP/shard-cases.json"
+            export BIVIUM_SHARD_CASES="$RUNNER_TEMP/shard-cases.json"
           fi
           args=(--workers 4 --retry=2 --pass-with-no-tests --reporter=junit --reporter-outfile="$RUNNER_TEMP/report.xml")
           if [ -n "$FILES" ]; then
