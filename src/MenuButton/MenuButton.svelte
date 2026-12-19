@@ -157,7 +157,6 @@
     aria-expanded={open ? "true" : "false"}
     aria-label={$$restProps["aria-label"] ?? labelText}
     on:mousedown|preventDefault
-    on:mousedown
     on:click
     on:click={toggle}
     on:focus
