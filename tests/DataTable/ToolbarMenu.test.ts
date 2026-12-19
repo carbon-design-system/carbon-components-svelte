@@ -153,6 +153,6 @@ describe("ToolbarMenu overflow cleanup", () => {
 
     await rerender({ showMenu: false });
 
-    expect(toolbar.style.overflow).toBe("inherit");
+    expect(toolbar.style.overflow).toBe("");
   });
 });

@@ -136,7 +136,6 @@
    */
   function setOverflowVisible(visible) {
     overflowVisible.set(visible);
-    if (ref) ref.style.overflow = visible ? "visible" : "inherit";
   }
 
   /** @param {boolean} value */
@@ -185,6 +184,7 @@
   class:bx--table-toolbar--stuck={stuck}
   class:bx--table-toolbar--overflow-popover={overflow === "popover"}
   class:bx--table-toolbar--raised={raised}
+  style:overflow={$overflowVisible ? "visible" : undefined}
   style:z-index={raised ? undefined : 1}
   style:top={sticky && stickyOffset !== "stack"
     ? toCssLength(effectiveStickyOffset)
