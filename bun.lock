@@ -18,7 +18,7 @@
         "@types/node": "^26.6.6",
         "acorn": "^8.19.0",
         "axe-core": "^4.13.0",
-        "bivium": "^0.13.2",
+        "bivium": "^0.16.0",
         "carbon-icons-svelte": "^13.18.2",
         "crassus": "^0.3.2",
         "jsdom": "^30.1.3",
@@ -158,7 +158,7 @@
 
     "bidi-js": ["bidi-js@1.1.0", "", { "dependencies": { "require-from-string": "^2.0.2" } }, "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg=="],
 
-    "bivium": ["bivium@0.13.2", "", { "bin": { "bivium": "cli.js" } }, "sha512-hSl+XekcUlMARmIia//aC/OtwaiFWc2MLWNlAvC9yI/h8WBWHFWQeil6J6YOjVE/KL63xB63qlXxiEqZEuGCvg=="],
+    "bivium": ["bivium@0.16.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-vB2ULSdaAQIqcq00ir2ZofvFvHpI0tT4us4B6X4wS5x51k3GhSJc0vK18A6nA9D7iNvpbGDfgJGBHO2i3+5cFA=="],
 
     "braces": ["braces@3.0.3", "", { "dependencies": { "fill-range": "^7.1.1" } }, "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA=="],
 
