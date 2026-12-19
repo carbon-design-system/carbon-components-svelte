@@ -24,6 +24,7 @@
     size={size === "sm" ? "sm" : undefined}
     iconDescription={description}
   >
+    <!-- eslint-disable-next-line svelte/no-index-key -- breadcrumb items carry no id -->
     {#each items as item, i (i)}
       <OverflowMenuItem
         text={item.text}

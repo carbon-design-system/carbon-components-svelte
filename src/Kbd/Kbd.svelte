@@ -141,6 +141,7 @@
 >
   {#if hasKeys}
     {#each platforms as platform (platform.id)}
+      <!-- eslint-disable svelte/no-index-key -- key legends are per-platform constants -->
       <span
         class:bx--kbd__platform={true}
         class:bx--kbd__platform--apple={platform.id === "apple"}
@@ -163,6 +164,7 @@
               >{:else}{key.label}{/if}</kbd
           >{/each}</span
       >
+      <!-- eslint-enable svelte/no-index-key -->
     {/each}
   {:else}
     <kbd class:bx--kbd__key={true}><slot /></kbd>

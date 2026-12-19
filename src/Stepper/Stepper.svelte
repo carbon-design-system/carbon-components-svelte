@@ -202,6 +202,7 @@
     preventChangeOnClick={submitted || busy}
     on:change={(event) => go(event.detail)}
   >
+    <!-- eslint-disable-next-line svelte/no-index-key -- step labels carry no id -->
     {#each steps as label, index (index)}
       <!-- Spread, so a stepper without an `id` leaves each step its own
            default. Svelte 3 and 4 keep an explicit `undefined`, and steps

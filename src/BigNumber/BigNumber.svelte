@@ -270,6 +270,7 @@
     <div class:bx--big-number__value-row={true}>
       <!-- Whitespace between these nodes renders as text -->
       <!-- prettier-ignore -->
+      <!-- eslint-disable svelte/no-index-key -- runs are positions in one number -->
       <span
         class:bx--big-number__value={true}
         title={formattedValue === fullValue ? undefined : fullValue}
@@ -279,6 +280,7 @@
                 >{:else}{run.text}{/if}{/each}{:else}{DASH}{/if}</bdi
         ></span
       >
+      <!-- eslint-enable svelte/no-index-key -->
       {#if TrendIcon}
         <svelte:component
           this={TrendIcon}

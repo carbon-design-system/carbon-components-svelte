@@ -430,11 +430,13 @@
         class:bx--date-picker__input--xl={effectiveSize === "xl"}
         aria-hidden="true"
       >
+        <!-- eslint-disable svelte/no-index-key -- overlay dates form a fixed range -->
         <span dir="auto"
           >{#each overlayDates as date, i (i)}{#if i}{$conjunction}{/if}<span
               >{date}</span
             >{/each}</span
         >
+        <!-- eslint-enable svelte/no-index-key -->
       </div>
     {/if}
     {#if showClear}
