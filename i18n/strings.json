@@ -961,6 +961,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "Header",
+      "prop": "exitImmersiveText",
+      "type": "string",
+      "default": "Exit focus mode",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Header",
+      "prop": "immersiveDescription",
+      "type": "(immersive: boolean) => string",
+      "default": "(on) => on ? \"Focus mode on\" : \"Focus mode off\"",
+      "defaultKind": "function"
+    },
+    {
       "component": "HeaderAction",
       "prop": "iconDescription",
       "type": "string | undefined",

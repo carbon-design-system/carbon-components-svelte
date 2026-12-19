@@ -130,3 +130,16 @@ export const HOVER_CARD_FOCUS_DELAY_MS: 150;
  * a run of quick checks or a select all says the final count once.
  */
 export const SELECTION_ANNOUNCE_DELAY_MS: 500;
+
+/**
+ * Time the pointer rests at the top or inline-start edge of the window,
+ * in `Header`'s focus mode (`immersive`), before the hidden header and side
+ * nav slide back over the page.
+ */
+export const SHELL_PEEK_ENTER_DELAY_MS: 100;
+
+/**
+ * Time the peeked header and side nav stay after the pointer leaves them.
+ * Focus leaving hides them at once.
+ */
+export const SHELL_PEEK_LEAVE_DELAY_MS: 300;

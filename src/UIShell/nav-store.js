@@ -1,5 +1,5 @@
 // @ts-check
-import { writable } from "svelte/store";
+import { derived, writable } from "svelte/store";
 
 export const shouldRenderHamburgerMenu = writable(false);
 export const isSideNavCollapsed = writable(false);
@@ -20,6 +20,33 @@ export const sideNavWidth = writable(undefined);
  * header without requiring the consumer to wire it up manually.
  */
 export const isHeaderRendered = writable(false);
+
+/**
+ * Whether the `Header` is in focus mode (`immersive`): the header and side
+ * nav are moved off-screen and `Content` takes the whole window. `Header`
+ * sets it while its script runs, so the server renders the final layout,
+ * and resets it when it is destroyed.
+ */
+export const shellImmersive = writable(false);
+
+/**
+ * Whether the header and side nav, hidden by focus mode, are shown over the
+ * page because the pointer rests at the window's edge or focus is inside
+ * them. Only set in the browser.
+ */
+export const shellPeek = writable(false);
+
+/**
+ * Whether a `Header` covers the top of the page: one is mounted and it isn't
+ * in focus mode. Sticky offsets (`Toolbar`, `SidePanel`, the sticky stack)
+ * read this, not `isHeaderRendered`, so they move up with the header. A peek
+ * doesn't change it: the peeked header slides over the page and its bars.
+ * @type {import("svelte/store").Readable<boolean>}
+ */
+export const headerInFlow = derived(
+  [isHeaderRendered, shellImmersive],
+  ([rendered, immersive]) => rendered && !immersive,
+);
 
 /**
  * The fixed `Header`'s height in pixels: `.bx--header`'s `mini-units(6)`

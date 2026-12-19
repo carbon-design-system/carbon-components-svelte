@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import type ToolbarBatchActionsComponent from "carbon-components-svelte/DataTable/ToolbarBatchActions.svelte";
-import type { ComponentProps } from "svelte";
+import { type ComponentProps, tick } from "svelte";
+import { shellImmersive } from "../../src/UIShell/nav-store.js";
 import { expectInlineStyle } from "../utils/inline-style";
 import DataTableToolbarNoBatch from "./DataTableToolbarNoBatch.test.svelte";
 import Toolbar from "./Toolbar.test.svelte";
@@ -182,6 +183,20 @@ describe("DataTable Toolbar", () => {
       });
 
       const toolbar = container.querySelector(".bx--table-toolbar");
+      expectInlineStyle(toolbar, { top: "48px" });
+    });
+
+    it("should default stickyOffset to 0 while focus mode hides the Header", async () => {
+      const { container } = render(Toolbar, {
+        props: { testComponent: "Toolbar", sticky: true, withHeader: true },
+      });
+      const toolbar = container.querySelector(".bx--table-toolbar");
+
+      shellImmersive.set(true);
+      await tick();
+      expectInlineStyle(toolbar, { top: "0px" });
+      shellImmersive.set(false);
+      await tick();
       expectInlineStyle(toolbar, { top: "48px" });
     });
 

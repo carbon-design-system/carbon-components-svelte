@@ -1,4 +1,7 @@
-import { isHeaderRendered } from "../../src/UIShell/nav-store.js";
+import {
+  isHeaderRendered,
+  shellImmersive,
+} from "../../src/UIShell/nav-store.js";
 import { joinStack, stickyContainer } from "../../src/utils/sticky-stack.js";
 import { rect } from "./rect";
 
@@ -24,6 +27,7 @@ const published = (element: HTMLElement) =>
 describe("joinStack", () => {
   afterEach(() => {
     isHeaderRendered.set(false);
+    shellImmersive.set(false);
     document.body.replaceChildren();
     vi.restoreAllMocks();
   });
@@ -64,6 +68,24 @@ describe("joinStack", () => {
     expect(onTop).toHaveBeenLastCalledWith(116);
     expect(published(root())).toBe("164px");
     for (const handle of handles) handle.leave();
+  });
+
+  it("stacks from the top while focus mode hides the Header", async () => {
+    isHeaderRendered.set(true);
+    const onTop = vi.fn();
+    const handle = joinStack(bar(document.body, 48), true, onTop);
+    await settle();
+    expect(onTop).toHaveBeenLastCalledWith(48);
+
+    shellImmersive.set(true);
+    await settle();
+    expect(onTop).toHaveBeenLastCalledWith(0);
+    expect(published(root())).toBe("48px");
+
+    shellImmersive.set(false);
+    await settle();
+    expect(onTop).toHaveBeenLastCalledWith(48);
+    handle.leave();
   });
 
   it("publishes nothing while no bar stacks", async () => {
