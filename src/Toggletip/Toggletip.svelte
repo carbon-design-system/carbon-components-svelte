@@ -258,7 +258,6 @@ whitespace gap; the label's end margin is then the only spacing. -->
     </span>
   {/if}
 
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
   <span
     bind:this={toggletipRef}
     {id}

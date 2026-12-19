@@ -1738,8 +1738,6 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-mouse-events-have-key-events -->
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   class:bx--form-item={true}
   class:bx--form-item--fit={!fullWidth && !isFluid}
@@ -1754,7 +1752,6 @@
   on:mouseenter
   on:mouseleave
 >
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
     bind:this={datePickerRef}
     {id}

@@ -17,7 +17,6 @@
   style:right={shift ? `${shift}px` : undefined}
 ></span>
 <!-- svelte-ignore a11y-click-events-have-key-events -->
-<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <div
   on:click|stopPropagation
   on:mousedown|stopPropagation

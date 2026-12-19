@@ -369,7 +369,6 @@
   const aiLabelState = writable($$slots.decorator ? "active" : undefined);
 </script>
 
-<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 <div
   bind:this={ref}
   role="presentation"

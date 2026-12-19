@@ -113,7 +113,7 @@
 
 {#if isLinkLeaf}
   <li role="none" style:height="{itemHeight}px">
-    <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role a11y-role-has-required-aria-props -->
+    <!-- svelte-ignore  a11y-role-has-required-aria-props -->
     <a
       data-tree-row-id={id}
       role="treeitem"
@@ -161,7 +161,6 @@
     </a>
   </li>
 {:else}
-  <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <li
     data-tree-row-id={id}
@@ -218,8 +217,6 @@
         />
       {/if}
       {#if hasChildren}
-        <!-- svelte-ignore a11y-click-events-have-key-events -->
-        <!-- svelte-ignore a11y-no-static-element-interactions -->
         <span
           class:bx--tree-parent-node__toggle={true}
           {...{ disabled }}

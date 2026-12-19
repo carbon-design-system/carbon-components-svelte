@@ -689,7 +689,6 @@
   };
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   use:dismiss={{
     enabled: open,
@@ -707,7 +706,6 @@
       <slot name="triggerChildren"
         ><slot name="triggerText">{triggerText}</slot></slot
       >
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
         bind:this={refIcon}
         {...buttonProps}
@@ -723,7 +721,6 @@
       </div>
     </div>
   {:else}
-    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       bind:this={ref}
       {...buttonProps}

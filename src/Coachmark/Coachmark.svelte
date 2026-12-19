@@ -283,7 +283,6 @@
   onMount(() => disconnectModalObserver);
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <span
   bind:this={anchorRef}
   {id}
