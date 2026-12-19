@@ -15,7 +15,7 @@
 <div style="padding: 2rem">
   <Prose deferOffscreen data-testid="prose">
     <h1>Deferred code blocks</h1>
-    {#each counts as lines, i (i)}
+    {#each counts as lines, i}
       <p>Block {i + 1} has {lines} lines.</p>
       <pre data-testid="pre-{i}"><code>{codeOf(lines)}</code></pre>
     {/each}

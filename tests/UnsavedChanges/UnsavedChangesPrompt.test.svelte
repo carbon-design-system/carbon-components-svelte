@@ -10,7 +10,7 @@
   export let descriptionText: string | undefined = undefined;
 </script>
 
-{#each Array.from({ length: copies }) as _, index (index)}
+{#each Array.from({ length: copies }) as _, index}
   {#if body}
     <UnsavedChangesPrompt {store} {title} {confirmText}>
       {body}

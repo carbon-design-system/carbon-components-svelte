@@ -8,7 +8,7 @@
 </script>
 
 <ActionSet {size}>
-  {#each kinds as kind, index (index)}
+  {#each kinds as kind, index}
     <Button {kind}>Action {index + 1}</Button>
   {/each}
 </ActionSet>
