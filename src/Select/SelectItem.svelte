@@ -1,6 +1,7 @@
 <script>
   /**
    * @template {string | number} [Value=string | number]
+   * @restProps {option}
    */
 
   /**
@@ -92,6 +93,7 @@
   class:bx--select-option={true}
   class={className}
   {style}
+  {...$$restProps}
 >
   {text ?? value}
 </option>

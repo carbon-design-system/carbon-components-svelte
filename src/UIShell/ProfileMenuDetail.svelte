@@ -1,4 +1,8 @@
 <script>
+  /**
+   * @restProps {div}
+   */
+
   import { useId } from "../utils/id-scope.js";
 
   /**
@@ -14,7 +18,7 @@
   export let id = useId("profile-menu-detail");
 </script>
 
-<div {id} class:bx--profile-menu__detail={true}>
+<div {id} class:bx--profile-menu__detail={true} {...$$restProps}>
   <div class:bx--profile-menu__detail-text={true}>
     <span id="{id}-label" class:bx--profile-menu__detail-label={true}
       >{label}</span

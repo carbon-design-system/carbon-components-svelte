@@ -1,4 +1,8 @@
 <script>
+  /**
+   * @restProps {div}
+   */
+
   import { getContext, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import BuiltinOverflowMenuHorizontal from "../icons/OverflowMenuHorizontal.svelte";
@@ -265,6 +269,7 @@
     class:bx--toolbar-content={true}
     class:bx--toolbar-content--overflow-popover={true}
     class:bx--toolbar-content--collapsed={collapsed}
+    {...$$restProps}
     {...inertProps}
     use:dismiss={{
       enabled: open,
@@ -318,5 +323,7 @@
     </div>
   </div>
 {:else}
-  <div class:bx--toolbar-content={true} {...inertProps}><slot /></div>
+  <div class:bx--toolbar-content={true} {...$$restProps} {...inertProps}>
+    <slot />
+  </div>
 {/if}

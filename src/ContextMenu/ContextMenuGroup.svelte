@@ -1,5 +1,9 @@
 <script>
   /**
+   * @restProps {li} Rest props are spread to the root li, except `aria-label`, `aria-labelledby`, and `aria-describedby`, which go on the group. A consumer `aria-label` replaces the one from `labelText`.
+   */
+
+  /**
    * @type {ReadonlyArray<string>}
    * @bindable writable
    */
@@ -10,6 +14,7 @@
 
   import { setContext } from "svelte";
   import { writable } from "svelte/store";
+  import { splitAriaNaming } from "../utils/aria-naming.js";
   import {
     addUniqueArrayItem,
     toggleArrayItem,
@@ -41,10 +46,21 @@
   });
 
   $: currentIds.set(selectedIds);
+  $: ({
+    ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
+    rest: rootProps,
+  } = splitAriaNaming($$restProps));
 </script>
 
-<li role="none">
-  <ul role="group" aria-label={labelText}>
+<li role="none" {...rootProps}>
+  <ul
+    role="group"
+    aria-label={ariaLabel ?? labelText}
+    aria-labelledby={ariaLabelledBy}
+    aria-describedby={ariaDescribedBy}
+  >
     <slot />
   </ul>
 </li>
