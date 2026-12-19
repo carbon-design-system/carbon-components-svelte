@@ -626,6 +626,7 @@
       on:close:tag={handleTagClose}
     >
       {#if tagPlacement === "inline"}
+        <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
         {#each value as tag, index (index)}
           {@const props = tagSlotProps(tag)}
           <slot name="tag" {tag} {index} {props}>
@@ -684,6 +685,7 @@
       size={tagSize}
       on:close:tag={handleTagClose}
     >
+      <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
       {#each value as tag, index (index)}
         {@const props = tagSlotProps(tag)}
         <slot name="tag" {tag} {index} {props}>
@@ -710,6 +712,7 @@
     <div class:bx--form-requirement={true} id={warnId}>{warnText}</div>
   {/if}
   {#if name}
+    <!-- eslint-disable-next-line svelte/no-index-key -- tags are strings and may repeat -->
     {#each value as tag, index (index)}
       <input type="hidden" {name} value={tag} disabled={effectiveDisabled} />
     {/each}

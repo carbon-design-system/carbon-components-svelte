@@ -838,6 +838,7 @@
               },
             }}
           >
+            <!-- eslint-disable-next-line svelte/no-index-key -- tabs are selected by index throughout -->
             {#each files ?? [] as file, index (index)}
               <button
                 type="button"

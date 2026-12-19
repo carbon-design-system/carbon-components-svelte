@@ -24,6 +24,7 @@
   {#if hasLoadingSlot}
     <slot name="loading" />
   {:else}
+    <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
     {#each skeletonWidths as width, i (i)}
       <div
         class:bx--search-menu-item={true}

@@ -39,6 +39,7 @@
     on:mouseenter
     on:mouseleave
   >
+    <!-- eslint-disable svelte/no-index-key -- skeleton lines are placeholders -->
     {#each Array.from({ length: lines }).map((_, i) => {
       const min = widthPx ? Math.max(widthNum - 75, 0) : 0;
       const max = widthPx ? widthNum : 75;
@@ -46,6 +47,7 @@
 
       return widthPx ? rand : `calc(${width} - ${rand})`;
     }) as lineWidth, i (i)}
+      <!-- eslint-enable svelte/no-index-key -->
       <p
         class:bx--skeleton__text={true}
         class:bx--skeleton__heading={heading}

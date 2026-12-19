@@ -279,6 +279,7 @@
           {l10n.weekAbbreviation ?? "Wk"}
         </span>
         <div class:bx--date-picker__week-number-list={true}>
+          <!-- eslint-disable-next-line svelte/no-index-key -- calendar weeks are fixed per month -->
           {#each weeks as week, w (w)}
             <span class:bx--date-picker__week-number={true}>
               {isoWeek(week[6])}
@@ -290,6 +291,7 @@
     <div class:bx--date-picker__main={true}>
       <div class:bx--date-picker__weekdays={true} aria-hidden="true">
         <div class:bx--date-picker__weekday-row={true}>
+          <!-- eslint-disable-next-line svelte/no-index-key -- weekday labels are fixed order -->
           {#each weekdayLabels as label, i (i)}
             <span class:bx--date-picker__weekday={true}>{label}</span>
           {/each}
@@ -307,8 +309,10 @@
           aria-label={heading}
           on:keydown={onKeydown}
         >
+          <!-- eslint-disable-next-line svelte/no-index-key -- calendar weeks are fixed per month -->
           {#each rows as row, w (w)}
             <div class:bx--date-picker__week={true} role="row">
+              <!-- eslint-disable-next-line svelte/no-index-key -- calendar cells are fixed per month -->
               {#each row as cell, d (d)}
                 <!-- svelte-ignore a11y-click-events-have-key-events -->
                 <span

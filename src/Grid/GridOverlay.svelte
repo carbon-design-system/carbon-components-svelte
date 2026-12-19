@@ -46,6 +46,7 @@
 {#if open}
   <Grid {condensed} {narrow} {fullWidth} {...$$restProps} class={overlayClass}>
     <Row class="bx--grid-overlay__row">
+      <!-- eslint-disable-next-line svelte/no-index-key -- SLOTS is a module constant -->
       {#each SLOTS as slot, i (i)}
         <Column
           sm={slot.sm}

@@ -594,6 +594,7 @@
       >
         {#if showLoading && itemCount === 0}
           <slot name="loading">
+            <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
             {#each skeletonWidths as width, i (i)}
               <div
                 class:bx--search-menu-item={true}
@@ -637,6 +638,7 @@
       >
         {#if showLoading && itemCount === 0}
           <slot name="loading">
+            <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
             {#each skeletonWidths as width, i (i)}
               <div
                 class:bx--search-menu-item={true}

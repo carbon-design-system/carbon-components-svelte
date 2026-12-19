@@ -58,5 +58,7 @@
 </script>
 
 <!-- No whitespace between the nodes: it would render as text. -->
+<!-- eslint-disable svelte/no-index-key -- segments are positions in one text -->
 <!-- prettier-ignore -->
 <span {...$$restProps}>{#each segments as segment, index (index)}{#if segment.type === "link"}<Link inline href={segment.href} {target} {rel} dir="ltr">{segment.text}</Link>{:else}{segment.text}{/if}{/each}</span>
+<!-- eslint-enable svelte/no-index-key -->
