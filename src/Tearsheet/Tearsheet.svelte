@@ -353,7 +353,6 @@
   } = splitAriaNaming($$restProps));
 </script>
 
-<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 <div
   role="presentation"
   class:bx--tearsheet={true}
@@ -373,8 +372,6 @@
   on:mouseup={outsideDismiss.release}
   on:transitionend={handleTransitionend}
 >
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
   <div
     bind:this={ref}
     {id}

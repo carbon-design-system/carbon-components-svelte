@@ -238,7 +238,6 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <span
   use:dismiss={{
     enabled: open,

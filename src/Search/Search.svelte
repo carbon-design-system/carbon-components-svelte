@@ -490,7 +490,6 @@
   $: ({ class: rootClass, style: rootStyle, ...controlProps } = $$restProps);
 </script>
 
-<!-- svelte-ignore a11y-autofocus -->
 {#if skeleton}
   <SearchSkeleton
     size={effectiveSize}

@@ -217,7 +217,6 @@
   } = splitAriaNaming($$restProps));
 </script>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
   class:bx--file={true}

@@ -213,7 +213,7 @@
 
 {#if href}
   <li role="none">
-    <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role a11y-role-has-required-aria-props -->
+    <!-- svelte-ignore  a11y-role-has-required-aria-props -->
     <a
       bind:this={ref}
       data-tree-row-id={id}
@@ -296,7 +296,6 @@
     </a>
   </li>
 {:else}
-  <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
   <li
     bind:this={ref}
     data-tree-row-id={id}

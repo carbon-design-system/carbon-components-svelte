@@ -667,8 +667,6 @@
       on:mouseup={outsideDismiss.release}
     ></div>
   {/if}
-  <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-  <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
   <svelte:element
     this={slideIn ? "aside" : "div"}
     bind:this={ref}
