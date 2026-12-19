@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
 import { animationsFinished } from "./helpers/timers";
 
@@ -55,6 +56,48 @@ test.describe("DatePicker", () => {
     const input = page.getByLabel("Meeting date");
     await input.fill("12/25/2024");
     await expect(input).toHaveValue("12/25/2024");
+  });
+
+  test.describe("reads back an ambiguous typed date", () => {
+    const november4 = (page: Page) =>
+      page.evaluate(() =>
+        new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(
+          new Date(2026, 10, 4),
+        ),
+      );
+
+    for (const [label, key] of [
+      ["Arrival date", "Enter"],
+      ["Arrival date", "Tab"],
+      ["Departure date", "Enter"],
+      ["Departure date", "Tab"],
+    ]) {
+      test(`${label} on ${key}`, async ({ page }) => {
+        const input = page.getByLabel(label);
+        await input.fill("04/11/2026");
+        const text = await november4(page);
+        await expect(input).not.toHaveAccessibleDescription(new RegExp(text));
+
+        await input.press(key);
+
+        await expect(input).toHaveAccessibleDescription(
+          label === "Arrival date" ? `Day first ${text}` : text,
+        );
+        await expect(page.getByText(text)).toBeVisible();
+      });
+    }
+
+    test("not when the swapped date is out of range", async ({ page }) => {
+      const input = page.getByLabel("Meeting date");
+      // May 3 is after `maxDate`, so this can only be March 5.
+      await input.fill("03/05/2024");
+      await input.press("Enter");
+
+      await expect(input).toHaveValue("03/05/2024");
+      await expect(
+        page.getByTestId("date-picker-single").locator("[id^=readback-]"),
+      ).toHaveCount(0);
+    });
   });
 
   test("selects date by clicking day in calendar", async ({ page }) => {
