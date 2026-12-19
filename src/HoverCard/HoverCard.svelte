@@ -548,7 +548,6 @@
 
 <!-- The wrapper is the card's anchor. An in-place card sits inside it, so the
 pointer's path from the trigger to the card stays within it. -->
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <span
   bind:this={wrapperRef}
   {id}
@@ -596,7 +595,6 @@ pointer's path from the trigger to the card stays within it. -->
       on:outroend={handleOutroEnd}
     >
       <!-- A portalled card is outside the wrapper's listeners. -->
-      <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
       <div
         bind:this={ref}
         role="dialog"

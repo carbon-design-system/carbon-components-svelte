@@ -338,7 +338,6 @@
   $: effectiveSize = size ?? ($formSize === "xs" ? "xs" : undefined);
 </script>
 
-<!-- svelte-ignore a11y-mouse-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}

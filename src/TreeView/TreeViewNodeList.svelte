@@ -239,7 +239,6 @@
     {/if}
   {/each}
 {:else}
-  <!-- svelte-ignore a11y-no-noninteractive-element-to-interactive-role -->
   <li
     bind:this={ref}
     data-tree-row-id={id}
@@ -350,8 +349,6 @@
           {checked}
         />
       {/if}
-      <!-- svelte-ignore a11y-click-events-have-key-events -->
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
       <span
         class:bx--tree-parent-node__toggle={true}
         {...{ disabled }}

@@ -255,7 +255,6 @@
   state={aiLabelState}
   class="bx--tile__wrapper--expandable"
 >
-  <!-- svelte-ignore a11y-mouse-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <svelte:element
     this={interactive ? "div" : "button"}
