@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { svelte, type SvelteBunOptions } from "svelte-bun";
 import { highlight } from "../../src/syntax/index.js";
+import { warningFilter } from "../../svelte.config.ts";
 import { PAGE_EXTENSION } from "./constants.ts";
 import { exampleSource, isInstanceScript } from "./example-source.ts";
 import { createFormatter } from "./format.ts";
@@ -360,6 +361,7 @@ export const options = {
   root: DOCS,
   cache: true,
   cacheKey,
+  compilerOptions: { warningFilter },
   extensions: [".svelte", PAGE_EXTENSION],
   preprocess: [
     {
