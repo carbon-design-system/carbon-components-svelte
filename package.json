@@ -121,7 +121,7 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.8",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.5.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
     "acorn": "^8.19.0",
