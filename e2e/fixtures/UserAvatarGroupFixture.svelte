@@ -70,7 +70,7 @@
 
 <div data-testid="big">
   <UserAvatarGroup max={1}>
-    {#each Array.from({ length: 101 }) as _, index (index)}
+    {#each Array.from({ length: 101 }) as _, index}
       <UserAvatar backgroundColor="auto" name={`User ${index}`} />
     {/each}
   </UserAvatarGroup>

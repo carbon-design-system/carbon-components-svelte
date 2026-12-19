@@ -50,7 +50,7 @@
 >
   <InterstitialScreenHeader {title} {subTitle} {hideProgressIndicator} />
   <InterstitialScreenBody>
-    {#each Array.from({ length: stepCount }) as _, i (i)}
+    {#each Array.from({ length: stepCount }) as _, i}
       {#if i + 1 !== hiddenStep}
         <InterstitialScreenView stepTitle={`Step ${i + 1}`}>
           <p>Content {i + 1}</p>
