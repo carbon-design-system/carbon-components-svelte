@@ -267,6 +267,7 @@
     };
   }
 
+  // eslint-disable svelte/no-dom-manipulating -- autoresize collapses, measures scrollHeight, then applies height
   /** @param {ReturnType<typeof readSizing>} sizing */
   function collapse(sizing) {
     if (!ref || !sizing) return;
@@ -325,6 +326,7 @@
       ref.style.overflowY = "";
     }
   });
+  // eslint-enable svelte/no-dom-manipulating
 
   /** @type {number | undefined} */
   let lastWidth;

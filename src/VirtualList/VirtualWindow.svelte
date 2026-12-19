@@ -52,6 +52,7 @@
       last instanceof HTMLElement
         ? offsetY + last.offsetTop + last.offsetHeight
         : 0;
+    // eslint-disable-next-line svelte/no-dom-manipulating -- height from the measured rows above
     spacerRef.style.minHeight = minHeight > 0 ? `${minHeight}px` : "";
     stretched = minHeight > 0;
   }

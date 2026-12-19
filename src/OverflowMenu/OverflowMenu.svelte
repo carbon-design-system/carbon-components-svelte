@@ -549,6 +549,7 @@
               direction,
             );
 
+        // eslint-disable svelte/no-dom-manipulating -- positioning writes after the geometry reads
         if (menuPlacement === "top") {
           /** @type {HTMLUListElement} */ (menuRef).style.top =
             `${offsetTop - menuHeight}px`;
@@ -575,6 +576,7 @@
               ? `${offsetLeft + width + 11 - menuWidth}px`
               : `${offsetLeft - 11}px`;
         }
+        // eslint-enable svelte/no-dom-manipulating
 
         if (
           portalMenu === undefined &&
