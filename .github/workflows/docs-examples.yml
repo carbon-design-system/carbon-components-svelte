@@ -28,11 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # `bun lint`, which svelte-lint also runs, is only in canary builds.
-      # The build job builds the site on stable.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: canary
+          bun-version-file: .bun-version
       - run: bun ci --ignore-scripts
       - run: bun ci --ignore-scripts
         working-directory: docs

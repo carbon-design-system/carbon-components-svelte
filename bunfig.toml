@@ -1,4 +1,4 @@
-# `bun test`, `bun lint` and `bun fmt` (Bun canary).
+# `bun test`, `bun lint` and `bun fmt`.
 
 # The Svelte 5 unit tests: `bun run test`, which adds `--isolate=modules`, a
 # flag bunfig has no key for, so each test file loads its modules afresh.
