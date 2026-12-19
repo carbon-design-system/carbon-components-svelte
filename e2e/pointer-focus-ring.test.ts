@@ -1,10 +1,11 @@
 // The sweep opens every fixture page, each its own case: a PR runs the
-// pages its change reaches, which bivium lists in `BIVIUM_CASES`.
+// pages its change reaches, which bivium lists (helpers/bivium-cases.ts).
 // @depends-on-each e2e/fixtures/*.html
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "statius/test";
+import { biviumCases } from "./helpers/bivium-cases";
 import { expect, test } from "./helpers/host";
 
 // The focus ring follows the keyboard. Hover and clicks draw fills, never
@@ -20,9 +21,7 @@ const SKIP_PAGES: Record<string, string> = {
   "index.html": "a list of links to the fixtures",
 };
 
-/** The pages bivium lists for this change, or none to run every page. */
-const list = process.env.BIVIUM_CASES;
-const cases = list && new Set(readFileSync(list, "utf8").split("\n"));
+const cases = biviumCases("e2e/pointer-focus-ring.test.ts");
 
 const fixtures = readdirSync(join(HERE, "fixtures"))
   .filter((file) => file.endsWith(".html") && !(file in SKIP_PAGES))
