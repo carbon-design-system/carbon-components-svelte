@@ -35,6 +35,11 @@ export default {
             hotReload: !PROD,
             preprocess: [optimizeImports()],
             compilerOptions: { dev: !PROD },
+            // Svelte 5.62+ warns on the legacy syntax the library keeps for Svelte 3 and 4.
+            onwarn: (warning, handler) => {
+              if (warning.filename?.includes("node_modules")) return;
+              handler(warning);
+            },
           },
         },
       },
