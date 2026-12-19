@@ -347,6 +347,11 @@ export default {
   plugins: [
     svelte({
       preprocess: [optimizeImports()],
+      // Svelte 5.62+ warns on the legacy syntax the library keeps for Svelte 3 and 4.
+      onwarn: (warning, handler) => {
+        if (warning.filename?.includes("node_modules")) return;
+        handler(warning);
+      },
     }),
     production && optimizeCss(),
   ],
@@ -370,6 +375,11 @@ export default {
           loader: "svelte-loader",
           options: {
             preprocess: [optimizeImports()],
+            // Svelte 5.62+ warns on the legacy syntax the library keeps for Svelte 3 and 4.
+            onwarn: (warning, handler) => {
+              if (warning.filename?.includes("node_modules")) return;
+              handler(warning);
+            },
           },
         },
       },

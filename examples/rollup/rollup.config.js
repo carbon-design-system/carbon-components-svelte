@@ -22,6 +22,11 @@ export default {
     svelte({
       preprocess: [optimizeImports()],
       compilerOptions: { dev: !production },
+      // Svelte 5.62+ warns on the legacy syntax the library keeps for Svelte 3 and 4.
+      onwarn: (warning, handler) => {
+        if (warning.filename?.includes("node_modules")) return;
+        handler(warning);
+      },
     }),
     resolve({ browser: true, dedupe: ["svelte"] }),
     commonjs(),
