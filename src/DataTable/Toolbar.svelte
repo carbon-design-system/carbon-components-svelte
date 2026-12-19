@@ -86,7 +86,6 @@
    */
   function setOverflowVisible(visible) {
     overflowVisible.set(visible);
-    if (ref) ref.style.overflow = visible ? "visible" : "inherit";
   }
 
   setContext("carbon:Toolbar", {
@@ -108,6 +107,7 @@
   class:bx--table-toolbar--small={effectiveSize === "sm"}
   class:bx--table-toolbar--normal={effectiveSize === "default"}
   class:bx--table-toolbar--sticky={sticky}
+  style:overflow={$overflowVisible ? "visible" : undefined}
   style:z-index={1}
   style:top={sticky ? toCssLength(effectiveStickyOffset) : undefined}
   {...$$restProps}
