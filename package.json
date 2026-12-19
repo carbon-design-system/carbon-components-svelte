@@ -126,7 +126,7 @@
     "@types/node": "^26.6.6",
     "acorn": "^8.19.0",
     "axe-core": "^4.13.0",
-    "bivium": "^0.13.2",
+    "bivium": "^0.16.0",
     "carbon-icons-svelte": "^13.18.2",
     "crassus": "^0.3.2",
     "jsdom": "^30.1.3",
