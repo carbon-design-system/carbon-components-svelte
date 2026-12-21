@@ -279,3 +279,48 @@ test("a disabled button has no edge around its fill", async ({ page }) => {
   const image = await pixels(page.getByTestId("button-disabled"));
   expect(image.at(0, 20)).toEqual(image.at(4, 20));
 });
+
+test("a loading button's spinner shows a full ring", async ({ page }) => {
+  await page.goto("/button-states.html");
+  // The webfont changes the label's width, which moves the spinner.
+  await page.evaluate(() => document.fonts.ready);
+  const button = page.getByTestId("loading-primary");
+  await expect(button.locator(".bx--btn__loading")).toBeVisible();
+  const center = await button.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const spinner = (
+      node.querySelector(".bx--btn__loading") as Element
+    ).getBoundingClientRect();
+    return {
+      x: spinner.left + spinner.width / 2 - box.left,
+      y: spinner.top + spinner.height / 2 - box.top,
+    };
+  });
+  for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+    await button.evaluate((node, theme) => {
+      document.documentElement.setAttribute("theme", theme);
+      // The fill fades between themes and the ring's arcs grow for 10ms.
+      // The spin itself never ends.
+      return Promise.all(
+        node
+          .getAnimations({ subtree: true })
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished),
+      ).then(() => {});
+    }, theme);
+    const image = await pixels(button);
+    const red = (x: number, y: number) =>
+      Number(image.at(x, y).match(/\d+/)?.[0]);
+    const fill = red(4, 20);
+    // The spinner turns, so read points all the way around the ring.
+    const steps = Array.from({ length: 12 }, (_, i) => {
+      const angle = (i / 12) * 2 * Math.PI;
+      const point = red(
+        Math.floor(center.x + 6.5 * Math.cos(angle)),
+        Math.floor(center.y + 6.5 * Math.sin(angle)),
+      );
+      return Math.abs(point - fill);
+    });
+    expect.soft(Math.min(...steps), theme).toBeGreaterThanOrEqual(6);
+  }
+});
