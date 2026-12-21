@@ -1,3 +1,5 @@
+
+import { contrastOf, contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 
 test.describe("Button", () => {
@@ -238,4 +240,19 @@ test("a ghost button pads both ends alike and centers its icon on the label", as
       expect.soft(centers, `${kind} centers`).toBeLessThanOrEqual(1);
     }
   }
+});
+
+// `$button-disabled` is translucent in the dark themes, so a fill that runs
+// under a border of the same color paints the edge twice.
+test("a disabled button has no edge around its fill", async ({ page }) => {
+  await page.goto("/button.html");
+  await page.evaluate(() =>
+    document.documentElement.setAttribute("theme", "g90"),
+  );
+  // The fill fades between themes.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
+  const image = await pixels(page.getByTestId("button-disabled"));
+  expect(image.at(0, 20)).toEqual(image.at(4, 20));
 });

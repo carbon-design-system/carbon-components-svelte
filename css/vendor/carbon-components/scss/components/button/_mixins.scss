@@ -40,6 +40,7 @@
   &.#{$prefix}--btn--disabled:focus {
     border-color: $button-disabled; // ccs: v11, borders match the fill
     background: $button-disabled;
+    background-clip: padding-box; // ccs: a translucent fill would show through the border
     box-shadow: none;
     color: $text-on-color-disabled;
     cursor: not-allowed;
