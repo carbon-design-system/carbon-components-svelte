@@ -399,6 +399,17 @@
     min-height: to-rem(64px);
   }
 
+  // ccs: a ghost icon follows the label in flow, so there is no icon room to
+  // keep at the end, and `baseline` would push the label below the icon.
+  .#{$prefix}--btn--ghost,
+  .#{$prefix}--btn--danger-ghost {
+    &.#{$prefix}--btn--lg:not(.#{$prefix}--btn--icon-only),
+    &.#{$prefix}--btn--xl:not(.#{$prefix}--btn--icon-only) {
+      align-items: flex-start;
+      padding-inline-end: $carbon--spacing-05;
+    }
+  }
+
   // V11: Remove field
   .#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
     min-height: to-rem(40px);
