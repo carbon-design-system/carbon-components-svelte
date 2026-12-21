@@ -214,34 +214,6 @@
     padding: 0;
   }
 
-  // fix expanded parent separating border length
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row
-    .#{$prefix}--table-expand
-    + td::after { // ccs: flatten
-    position: absolute;
-    bottom: to-rem(-1px);
-    left: 0;
-    width: to-rem(8px);
-    height: to-rem(1px);
-    background: $layer-accent;
-    content: '';
-  }
-
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row:hover
-    .#{$prefix}--table-expand
-    + td::after,
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row.#{$prefix}--expandable-row--hover
-    .#{$prefix}--table-expand
-    + td::after { // ccs: flatten
-    background: $layer-hover;
-  }
-
-  .#{$prefix}--parent-row.#{$prefix}--data-table--selected
-    .#{$prefix}--table-expand
-    + td::after { // ccs: flatten
-    display: none;
-  }
-
   // ccs: v11 stripes the second pair, as flat tables stripe the second row
   .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 1) td,
   .#{$prefix}--data-table--zebra tbody tr[data-child-row]:nth-child(4n + 2) > td {
