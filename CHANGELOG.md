@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. This project follows [Conventional Commits](https://www.conventionalcommits.org/); run `bun scripts/release-changelog` to bump the version and prepend release notes.
 
+### [0.114.13](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.12...v0.114.13) (2026-12-21)
+
+### Bug Fixes
+
+- **contained-list:** forward rest props to the root ([0b730d9](https://github.com/carbon-design-system/carbon-components-svelte/commit/0b730d993c5b0c1825b3b579b26173f472c943b6))
+- **data-table:** set Toolbar overflow from state ([4fa7530](https://github.com/carbon-design-system/carbon-components-svelte/commit/4fa7530b8ed93fe1bc09e35d8d07b913a75f5748)), closes [#6061](https://github.com/carbon-design-system/carbon-components-svelte/issues/6061)
+- **menu-button:** remove duplicate on:mousedown forwarding ([2cec752](https://github.com/carbon-design-system/carbon-components-svelte/commit/2cec752359f2ee7341b2bea16f464be71126afc1))
+- **modal:** dispatch transitionend when the modal has no transition ([c914e15](https://github.com/carbon-design-system/carbon-components-svelte/commit/c914e15d8ee1dfd781f725dc6d09f4dac68bdddd))
+- **radio-button-group:** follow the inline arrows in RTL in WebKit ([45323f6](https://github.com/carbon-design-system/carbon-components-svelte/commit/45323f66afb2bc9445d644a9e5ec43e768a64c8c))
+
 ### [0.114.12](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.11...v0.114.12) (2026-12-13)
 
 ### Bug Fixes
