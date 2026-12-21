@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. This project follows [Conventional Commits](https://www.conventionalcommits.org/); run `bun scripts/release-changelog` to bump the version and prepend release notes.
 
+### [0.114.14](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.13...v0.114.14) (2026-12-21)
+
+### Bug Fixes
+
+- **menu, context-menu:** forward rest props to groups and dividers ([fc1c0a1](https://github.com/carbon-design-system/carbon-components-svelte/commit/fc1c0a17823bafeafda5d945cb23f9117ec03c22))
+- **notification-queue:** forward rest props to the region ([b58db01](https://github.com/carbon-design-system/carbon-components-svelte/commit/b58db0179b7936a93ec6d69d785c96ace4186922))
+- **relative-time:** round before picking the unit ([289bd8a](https://github.com/carbon-design-system/carbon-components-svelte/commit/289bd8a9589395d27994004db7d4f1db1755f7d5))
+- **select-item:** forward rest props to the option ([2c72282](https://github.com/carbon-design-system/carbon-components-svelte/commit/2c72282b0fd03b4b5f853c1d80d5eb5d98795ff6))
+- **toolbar, tooltip, search-menu:** forward rest props to the root ([54d0158](https://github.com/carbon-design-system/carbon-components-svelte/commit/54d01580e4f4d8fa33f5d51e0ecbd80ff4e18fdc))
+- **ui-shell:** forward rest props to the root ([d60b391](https://github.com/carbon-design-system/carbon-components-svelte/commit/d60b391a18f22e6b4bbb407ac989712a12031a21))
+- **user-avatar:** announce the status ([2b8823c](https://github.com/carbon-design-system/carbon-components-svelte/commit/2b8823cdce7205c36ca381cbb0ea56724fada432))
+- **user-avatar:** tell away from online by shape ([110699e](https://github.com/carbon-design-system/carbon-components-svelte/commit/110699eeab688268ad6a74a1265afcb892f875be))
+
 ### [0.114.13](https://github.com/carbon-design-system/carbon-components-svelte/compare/v0.114.12...v0.114.13) (2026-12-21)
 
 ### Bug Fixes
