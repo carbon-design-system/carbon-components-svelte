@@ -23,7 +23,7 @@
   };
 </script>
 
-<div style="padding: 4rem 2rem; display: grid; gap: 3rem; justify-items: start">
+<div style="padding: 4rem; display: grid; gap: 3rem; justify-items: start">
   <Popconfirm
     data-testid="basic"
     title="Delete this row?"
