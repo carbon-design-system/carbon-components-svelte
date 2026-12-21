@@ -188,7 +188,7 @@
   import ActionSet from "../ActionSet/ActionSet.svelte";
   import Button from "../Button/Button.svelte";
   import Heading from "../Heading/Heading.svelte";
-  import { isHeaderRendered } from "../UIShell/nav-store.js";
+  import { headerInFlow, shellImmersive } from "../UIShell/nav-store.js";
   import {
     LAYER_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
@@ -578,9 +578,10 @@
   $: sizeName = size in SIZE_REM ? size : "md";
   $: modal = includeOverlay && !slideIn;
   // The panel docks under a UI Shell `Header`, as a sticky `Toolbar` does,
-  // and spans the full height without one. The server can't tell, so it
-  // renders the panel under the header.
-  $: noHeader = mounted && !$isHeaderRendered;
+  // and spans the full height without one, or while the header is hidden in
+  // focus mode. The server can't tell whether a header is mounted, so it
+  // renders the panel under one unless focus mode is on.
+  $: noHeader = mounted ? !$headerInFlow : $shellImmersive;
   $: lifecycle.syncOpen(open);
   $: syncRendered(open);
   $: resizeEnabled = resizable && rendered;

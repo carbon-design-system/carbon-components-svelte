@@ -130,6 +130,8 @@
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
+    shellImmersive,
+    shellPeek,
     shouldRenderHamburgerMenu,
     sideNavWidth,
   } from "./nav-store.js";
@@ -414,6 +416,7 @@
     class:bx--side-nav__overlay={true}
     class:bx--side-nav__overlay--mobile={$isSideNavMobile}
     class:bx--side-nav__overlay-active={isOpen}
+    class:bx--side-nav__overlay--immersive={$shellImmersive && !$shellPeek}
   ></div>
 {/if}
 <nav
@@ -445,6 +448,8 @@
   class:bx--side-nav--border={border}
   class:bx--side-nav--resizable={resizeEnabled}
   class:bx--side-nav--resizing={resizing}
+  class:bx--side-nav--immersive={$shellImmersive}
+  class:bx--side-nav--peek={$shellImmersive && $shellPeek}
   style:visibility={winWidth !== undefined && !isOpen && !rail
     ? "hidden"
     : undefined}

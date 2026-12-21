@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import SidePanelComponent from "carbon-components-svelte/SidePanel/SidePanel.svelte";
 import { tick } from "svelte";
+import { shellImmersive } from "../../src/UIShell/nav-store.js";
 import { user } from "../utils/user";
 import SidePanel from "./SidePanel.test.svelte";
 import SidePanelSlots from "./SidePanelSlots.test.svelte";
@@ -309,6 +310,18 @@ describe("SidePanel", () => {
     component.header = false;
     await tick();
     expect(getPanel()).toHaveClass("bx--side-panel--no-header");
+  });
+
+  it("spans the full height while focus mode hides the Header", async () => {
+    render(SidePanel, { props: { open: true, header: true } });
+    expect(getPanel()).not.toHaveClass("bx--side-panel--no-header");
+
+    shellImmersive.set(true);
+    await tick();
+    expect(getPanel()).toHaveClass("bx--side-panel--no-header");
+    shellImmersive.set(false);
+    await tick();
+    expect(getPanel()).not.toHaveClass("bx--side-panel--no-header");
   });
 
   it("lays out actions in an ActionSet sized to the panel, and keeps the AI surface", () => {
