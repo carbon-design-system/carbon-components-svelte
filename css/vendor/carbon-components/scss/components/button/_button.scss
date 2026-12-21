@@ -213,9 +213,6 @@
   }
 
   .#{$prefix}--btn--icon-only {
-    padding-right: to-rem(15px);
-    padding-left: to-rem(15px);
-
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
       position: static;
@@ -252,22 +249,6 @@
   .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-only[disabled] { // ccs: specificity
     color: $icon-disabled; // ccs: matches the labeled ghost, departs from v11
     cursor: not-allowed;
-  }
-
-  // V11: remove field
-  .#{$prefix}--btn--field.#{$prefix}--btn--icon-only { // ccs: dropped unrendered --md alias
-    padding-right: to-rem(11px);
-    padding-left: to-rem(11px);
-  }
-
-  .#{$prefix}--btn--sm.#{$prefix}--btn--icon-only {
-    padding-right: to-rem(7px);
-    padding-left: to-rem(7px);
-  }
-
-  // ccs: xs size, a 24px square around the 16px icon
-  .#{$prefix}--btn--xs.#{$prefix}--btn--icon-only {
-    padding: to-rem(3px);
   }
 
   .#{$prefix}--btn--danger {
@@ -369,6 +350,28 @@
         padding: $button-padding-ghost-field;
       }
     }
+  }
+
+  // ccs: after both ghost kinds, whose size paddings these tie
+  .#{$prefix}--btn--icon-only {
+    padding-right: to-rem(15px);
+    padding-left: to-rem(15px);
+  }
+
+  // V11: remove field
+  .#{$prefix}--btn--field.#{$prefix}--btn--icon-only { // ccs: dropped unrendered --md alias
+    padding-right: to-rem(11px);
+    padding-left: to-rem(11px);
+  }
+
+  .#{$prefix}--btn--sm.#{$prefix}--btn--icon-only {
+    padding-right: to-rem(7px);
+    padding-left: to-rem(7px);
+  }
+
+  // ccs: xs size, a 24px square around the 16px icon
+  .#{$prefix}--btn--xs.#{$prefix}--btn--icon-only {
+    padding: to-rem(3px);
   }
 
   .#{$prefix}--btn--sm {

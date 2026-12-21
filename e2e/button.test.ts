@@ -186,3 +186,21 @@ function contrast(fg: string, bg: string, alpha: number) {
   const [hi, lo] = [luminance(over), luminance(back)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
+
+test("icon-only buttons are square at every size", async ({ page }) => {
+  await page.goto("/button-icon-sizes.html");
+  for (const kind of ["primary", "ghost", "danger-ghost"]) {
+    const boxes = await page.getByTestId(`icon-only-${kind}`).evaluate((root) =>
+      [...root.querySelectorAll("button")].map((button) => {
+        const { width, height } = button.getBoundingClientRect();
+        return [width, height];
+      }),
+    );
+    expect.soft(boxes, kind).toEqual([
+      [24, 24],
+      [32, 32],
+      [40, 40],
+      [48, 48],
+    ]);
+  }
+});
