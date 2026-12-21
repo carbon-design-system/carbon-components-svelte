@@ -27,7 +27,9 @@ test("a collapsed toolbar search keeps the page from scrolling sideways", async 
   expect.soft(read.scrollWidth, "page scrollWidth").toBe(read.clientWidth);
 });
 
-test("an expandable table draws a line under every row", async ({ page }) => {
+test("an expandable table draws one even line under every row", async ({
+  page,
+}) => {
   await page.goto("/data-table-variants.html");
   // Its first row is expanded and the other three are collapsed.
   const table = page.locator("[data-testid=expandable] table").first();
@@ -60,6 +62,7 @@ test("an expandable table draws a line under every row", async ({ page }) => {
       (dy) => image.at(x, Math.round(bottom) + dy) === line,
     ).length;
   for (const [i, bottom] of bottoms.entries()) {
+    expect.soft(linesAt(4, bottom), `row ${i + 2}, start`).toBe(1);
     expect.soft(linesAt(100, bottom), `row ${i + 2}, middle`).toBe(1);
   }
 });
