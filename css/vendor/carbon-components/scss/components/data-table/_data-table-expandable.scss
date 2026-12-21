@@ -392,3 +392,19 @@
 @include exports('data-table-expandable-empty-row') {
   @include data-table-expandable-empty-row;
 }
+
+// carbon-components-svelte patch (collapsed child row)
+/// A collapsed row keeps an empty child row, which its button's
+/// `aria-controls` names. In a collapsed-border table that row put the next
+/// row's `$layer` top border over the separator.
+/// @access private
+/// @group data-table
+@mixin data-table-expandable-collapsed-row {
+  .#{$prefix}--data-table tr[data-child-row]:empty {
+    display: none;
+  }
+}
+
+@include exports('data-table-expandable-collapsed-row') {
+  @include data-table-expandable-collapsed-row;
+}
