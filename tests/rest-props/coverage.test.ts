@@ -1,10 +1,19 @@
+import { parse, walk } from "svelte-ast";
 import barrel from "../../src/index.js?raw";
-import { parseComponent } from "../utils/component-source";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
 // The same signature `tests/aria-forwarding/coverage.test.ts` reads: a
 // `$$restProps` or `$$props` spread, or a split of them.
 const FORWARDS_REST_PROPS = /\$\$restProps|\$\$props|splitAriaNaming/;
+
+/** The HTML and SVG elements the markup renders. */
+const elements = (source: string) => {
+  const names: string[] = [];
+  walk(parse(source, { css: false, comments: false }), {
+    enter: (node) => node.type === "RegularElement" && names.push(node.name),
+  });
+  return names;
+};
 
 const sources = import.meta.glob<string>("../../src/**/*.svelte", {
   query: "?raw",
@@ -19,7 +28,6 @@ const sources = import.meta.glob<string>("../../src/**/*.svelte", {
 const exempt: Record<string, string> = {
   Breakpoint: "renderless; passes the current size to its slot",
   LocalStorage: "renderless; syncs a value with localStorage",
-  Motion: "renderless; sets the default transition for its children",
   NotificationIcon:
     "renders an icon component that its notification places and names",
   SessionStorage: "renderless; syncs a value with sessionStorage",
@@ -58,7 +66,7 @@ describe("rest props coverage", () => {
       expect(path).toBeDefined();
       const source = sources[path as string];
       expect(source).not.toMatch(FORWARDS_REST_PROPS);
-      expect([...parseComponent(source).elements]).toEqual([]);
+      expect(elements(source)).toEqual([]);
     },
   );
 });

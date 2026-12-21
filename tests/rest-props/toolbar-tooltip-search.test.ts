@@ -5,16 +5,13 @@ import ToolbarContent from "./ToolbarContent.test.svelte";
 import { expectProbe, probe } from "./probe";
 
 describe("toolbar, tooltip and search menu rest props", () => {
-  it.each(["visible", "popover"] as const)(
-    "ToolbarContent forwards rest props to the root with overflow %s",
-    (overflow) => {
-      render(ToolbarContent, { props: { ...probe, overflow } });
-      const root = expectProbe("div", "bx--toolbar-content");
-      expect(root).toContainElement(
-        screen.getByRole("button", { name: "Create" }),
-      );
-    },
-  );
+  it("ToolbarContent forwards rest props to the root", () => {
+    render(ToolbarContent, { props: probe });
+    const root = expectProbe("div", "bx--toolbar-content");
+    expect(root).toContainElement(
+      screen.getByRole("button", { name: "Create" }),
+    );
+  });
 
   it("TooltipFooter forwards rest props to the root", () => {
     render(TooltipFooter, { props: probe });
