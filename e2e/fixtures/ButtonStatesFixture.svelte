@@ -7,6 +7,7 @@
   Loading ghost and danger-ghost buttons, with the spinner over the label
   and icon-only, and shortcut buttons in the small sizes. CSS coverage for
   the `.bx--btn__loading` and `--shortcut-*` rules no other fixture renders.
+  The primary one draws its spinner on the disabled fill.
 -->
 <div class="row" data-testid="loading">
   {#each ["ghost", "danger-ghost"] as kind}
@@ -22,6 +23,7 @@
     />
   {/each}
 </div>
+<Button data-testid="loading-primary" loading loadingDelay={0}>Saving</Button>
 <div class="row" data-testid="shortcut">
   {#each ["xs", "sm"] as size}
     <Button {size} shortcut="mod+s">Save</Button>
