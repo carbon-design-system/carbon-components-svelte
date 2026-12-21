@@ -31,6 +31,17 @@ describe("MenuButton", () => {
     expect(onMouseenter).toHaveBeenCalledTimes(1);
   });
 
+  it("forwards mousedown from the icon-only trigger once", async () => {
+    const onMousedown = vi.fn();
+    render(MenuButtonIconOnly, { props: { onMousedown } });
+
+    await fireEvent.mouseDown(
+      screen.getByRole("button", { name: "Row actions" }),
+    );
+
+    expect(onMousedown).toHaveBeenCalledTimes(1);
+  });
+
   it("renders the disabled state on the trigger", () => {
     render(MenuButtonFixture, { props: { disabled: true } });
 

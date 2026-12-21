@@ -5,11 +5,18 @@
 
   export let size: ComponentProps<MenuButton>["size"] = "md";
   export let disabled = false;
+  export let onMousedown: (() => void) | undefined = undefined;
 
   const items = ["Cut", "Copy", "Paste"];
 </script>
 
-<MenuButton iconOnly labelText="Row actions" {size} {disabled}>
+<MenuButton
+  iconOnly
+  labelText="Row actions"
+  {size}
+  {disabled}
+  on:mousedown={() => onMousedown?.()}
+>
   {#each items as text}
     <MenuItem>{text}</MenuItem>
   {/each}
