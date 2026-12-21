@@ -229,3 +229,38 @@ test("icon-only buttons are square at every size", async ({ page }) => {
     ]);
   }
 });
+
+test("a ghost button pads both ends alike and centers its icon on the label", async ({
+  page,
+}) => {
+  await page.goto("/button-icon-sizes.html");
+  await page.evaluate(() => document.fonts.ready);
+  for (const kind of ["ghost", "danger-ghost"]) {
+    const rows = await page.getByTestId(`size-${kind}`).evaluate((root) =>
+      [
+        ...root.querySelectorAll(
+          ".bx--btn:not(.bx--btn--expressive, .bx--btn--icon-only)",
+        ),
+      ].map((button) => {
+        const svg = button.querySelector("svg") as SVGElement;
+        const range = document.createRange();
+        range.setStart(button, 0);
+        range.setEndBefore(svg);
+        const label = range.getBoundingClientRect();
+        const icon = svg.getBoundingClientRect();
+        const box = button.getBoundingClientRect();
+        return {
+          ends: Math.abs(label.left - box.left - (box.right - icon.right)),
+          centers: Math.abs(
+            label.top + label.height / 2 - (icon.top + icon.height / 2),
+          ),
+        };
+      }),
+    );
+    expect(rows).toHaveLength(5);
+    for (const { ends, centers } of rows) {
+      expect.soft(ends, `${kind} ends`).toBeLessThanOrEqual(1);
+      expect.soft(centers, `${kind} centers`).toBeLessThanOrEqual(1);
+    }
+  }
+});
