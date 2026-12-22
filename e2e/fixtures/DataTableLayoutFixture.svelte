@@ -1,0 +1,43 @@
+<script lang="ts">
+  import { DataTable } from "carbon-components-svelte";
+
+  const headers = [
+    { key: "name", value: "Name" },
+    { key: "region", value: "Region" },
+    { key: "cost", value: "Cost", columnAlign: "end" },
+  ] as const;
+  const rows = [
+    {
+      id: "a",
+      name: "Load test orders with 200 lines before each release",
+      region: "Dallas",
+      cost: 68,
+    },
+    { id: "b", name: "Payments", region: "Madrid", cost: 1966 },
+  ];
+  const wideHeaders = [
+    ...headers,
+    { key: "id", value: "Reference of the service" },
+    { key: "menu", empty: true, value: "Actions" },
+  ] as const;
+</script>
+
+<div data-testid="wrapped" style="width: 300px">
+  <DataTable {headers} {rows} />
+</div>
+
+<div data-testid="narrow" style="width: 240px; white-space: nowrap">
+  <DataTable batchSelection size="sm" headers={wideHeaders} {rows} />
+</div>
+
+<div data-testid="sticky-footer" style="max-width: 600px">
+  <DataTable stickyHeader {headers} {rows}>
+    <svelte:fragment slot="footerCell" let:header>
+      {header.key === "cost" ? "2,034" : ""}
+    </svelte:fragment>
+  </DataTable>
+</div>
+
+<div data-testid="tall-sort" style="max-width: 600px">
+  <DataTable size="tall" sortable {headers} {rows} />
+</div>
