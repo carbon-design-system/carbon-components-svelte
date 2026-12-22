@@ -478,6 +478,34 @@ Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It 
 
 <FileSource src="/framed/DataTable/DataTableToolbarColumnVisibilityPersist" />
 
+## Column groups
+
+Give neighboring headers the same `group` to put one heading above them, such as a quarter over its plan and actual figures. Sorting stays on the columns. A header with no `group` spans both rows, and a group whose columns are all [hidden](#column-visibility) is gone.
+
+Keep `value` short, since the heading already says the rest. Outside the header, the group comes first: a sort is announced as "Sorted by Q1 Actual, ascending", and `ToolbarColumnVisibility` and `toCsv` name the column "Q1 Actual".
+
+<DataTable
+  sortable
+  headers="{[
+    { key: "name", value: "Cost center" },
+    { key: "q1.plan", value: "Plan", group: "Q1", columnAlign: "end" },
+    { key: "q1.actual", value: "Actual", group: "Q1", columnAlign: "end" },
+    { key: "q2.plan", value: "Plan", group: "Q2", columnAlign: "end" },
+    { key: "q2.actual", value: "Actual", group: "Q2", columnAlign: "end" }
+  ]}"
+  rows="{[
+    { id: "a", name: "Order platform", q1: { plan: 2071, actual: 2083 }, q2: { plan: 2111, actual: 2114 } },
+    { id: "b", name: "Payments", q1: { plan: 2797, actual: 2809 }, q2: { plan: 2837, actual: 2840 } },
+    { id: "c", name: "Search", q1: { plan: 940, actual: 952 }, q2: { plan: 980, actual: 983 } }
+  ]}"
+/>
+
+### Custom heading
+
+Use the `headerGroup` slot to replace the text of a heading. It receives the `group` and its visible `headers`.
+
+<FileSource src="/framed/DataTable/DataTableHeaderGroups" />
+
 ## Sticky header
 
 Set `stickyHeader` to keep the header in view while the rows scroll, in a box of their own or with the page.
