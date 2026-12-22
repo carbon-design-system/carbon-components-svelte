@@ -27,3 +27,30 @@ test.describe("ContainedList", () => {
     await expect(link).toHaveCSS("text-decoration-line", "none");
   });
 });
+
+test("clickable rows start under the title in right-to-left", async ({
+  page,
+}) => {
+  await page.goto("/contained-list.html");
+  const list = page.getByTestId("contained-list");
+  await expect(list).toBeVisible();
+  const { title, rows } = await list.evaluate((el) => {
+    document.documentElement.dir = "rtl";
+    const right = (node: Element) => {
+      const words = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      while (words.nextNode() && !words.currentNode.nodeValue?.trim());
+      const range = document.createRange();
+      range.selectNodeContents(words.currentNode);
+      return Math.round(range.getBoundingClientRect().right);
+    };
+    const label = el.querySelector(".bx--contained-list__label");
+    if (!label) throw new Error("no title");
+    return {
+      title: right(label),
+      rows: [...el.querySelectorAll(".bx--contained-list-item__content")].map(
+        right,
+      ),
+    };
+  });
+  expect(rows).toEqual([title, title, title]);
+});
