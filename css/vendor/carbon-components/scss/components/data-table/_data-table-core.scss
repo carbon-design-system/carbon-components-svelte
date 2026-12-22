@@ -661,6 +661,20 @@
     transform: translateZ(0);
   }
 
+  // ccs: the keyboard's ring, as on `.data-table-content`. It sits outside
+  // the box, where the pinned header can't cover it, and above the toolbar.
+  .#{$prefix}--data-table_inner-container:focus {
+    @include focus-outline('outline', $omit: (outline-offset));
+
+    position: relative;
+    z-index: 2;
+    outline-offset: 0;
+  }
+
+  .#{$prefix}--data-table_inner-container:focus:not(:focus-visible) {
+    outline: none;
+  }
+
   // ccs: keep table layout. Sticky headers stay `display: table` and pin
   // individual `th` cells instead of switching every table part to flex,
   // which desynced header/body column widths and made `width`/`minWidth` a
