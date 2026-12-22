@@ -35,3 +35,27 @@ test("top-level list markers sit inside the list's box", async ({ page }) => {
     .evaluate((item) => getComputedStyle(item, "::before").content);
   expect(square).toBe('"▪︎"');
 });
+
+test("markers sit before their text in right-to-left", async ({ page }) => {
+  await page.goto("/list.html");
+  await expect(page.getByTestId("unordered")).toBeVisible();
+
+  const markers = await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    return ["unordered", "unordered-nested", "ordered"].map((id) => {
+      const list = document.querySelector(`[data-testid="${id}"]`);
+      const item = list?.querySelector(":scope > .bx--list__item");
+      if (!list || !item) throw new Error(`no ${id}`);
+      const right = Number.parseFloat(getComputedStyle(item, "::before").right);
+      return {
+        id,
+        pastItem: -right,
+        toEdge: innerWidth - (item.getBoundingClientRect().right - right),
+      };
+    });
+  });
+  for (const { id, pastItem, toEdge } of markers) {
+    expect.soft(pastItem, id).toBeGreaterThan(0);
+    expect.soft(toEdge, id).toBeGreaterThanOrEqual(0);
+  }
+});
