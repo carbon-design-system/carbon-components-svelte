@@ -348,6 +348,27 @@ describe("UIShell", () => {
       expect(onSideNavOverlayClick).toHaveBeenCalledTimes(1);
     });
 
+    it("starts closed with a menu button where a large browser font puts lg above the window", async () => {
+      setViewportWidth(1200);
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(max-width: 65.98rem)",
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+      onTestFinished(() => {
+        vi.unstubAllGlobals();
+      });
+
+      const { component } = render(UiShell);
+      await flushMacrotask();
+
+      expect(
+        screen.getByRole("button", { name: "Open menu" }),
+      ).toBeInTheDocument();
+      expect(component.isSideNavOpen).toBe(false);
+    });
+
     describe("custom expansion breakpoint (HeaderNavCustomBreakpoint-style)", () => {
       it("with expansionBreakpoint Infinity, overlay has --mobile and -active when open at desktop width", async () => {
         setViewportWidth(1200);
