@@ -215,7 +215,8 @@
   let pos = {
     top: 0,
     left: 0,
-    width: 0,
+    // A side placement measures the content's own width.
+    width: direction === "left" || direction === "right" ? undefined : 0,
     actualDirection: direction,
     caretNudgePx: undefined,
   };
