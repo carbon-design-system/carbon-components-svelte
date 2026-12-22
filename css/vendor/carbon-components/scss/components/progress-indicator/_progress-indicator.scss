@@ -262,7 +262,8 @@
   .#{$prefix}--progress--vertical .#{$prefix}--progress-optional {
     position: static;
     width: 100%;
-    margin: auto 0;
+    // ccs: right below its own label, not halfway to the next step
+    margin: $carbon--spacing-01 0 auto;
   }
 
   .#{$prefix}--progress--vertical .#{$prefix}--progress-line {

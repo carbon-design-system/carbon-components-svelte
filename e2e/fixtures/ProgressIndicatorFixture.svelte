@@ -21,3 +21,12 @@
     <ProgressStep label="Review" description="Step 4" />
   </ProgressIndicator>
 </div>
+
+<ProgressIndicator
+  data-testid="progress-indicator-vertical"
+  vertical
+  currentIndex={1}
+>
+  <ProgressStep complete label="Read sources" secondaryLabel="1 min 12 s" />
+  <ProgressStep label="Join and convert" secondaryLabel="Running" />
+</ProgressIndicator>
