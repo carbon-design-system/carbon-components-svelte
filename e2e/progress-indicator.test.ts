@@ -57,6 +57,23 @@ test.describe("ProgressIndicator", () => {
     expect(clickableOutline).toBe(currentOutline);
   });
 
+  test("leaves room for the focus ring beside a vertical step's label", async ({
+    page,
+  }) => {
+    const step = page
+      .getByTestId("progress-indicator-vertical")
+      .getByRole("button", { name: /Join and convert/ });
+    const gap = await step.evaluate((button) => {
+      const label = button.querySelector(".bx--progress-label");
+      if (!label) throw new Error("no label");
+      return (
+        button.getBoundingClientRect().right -
+        label.getBoundingClientRect().right
+      );
+    });
+    expect(gap).toBeGreaterThan(2);
+  });
+
   test.describe("spaceEqually in a narrow container", () => {
     test("keeps every step inside the container", async ({ page }) => {
       const container = page.getByTestId("progress-indicator-narrow");

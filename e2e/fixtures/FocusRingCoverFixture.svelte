@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     HeaderNavItem,
+    ProgressIndicator,
+    ProgressStep,
     SideNav,
     SideNavItems,
     SideNavLink,
@@ -23,6 +25,15 @@
       <HeaderNavItem text="Header item" href="#header" isSelected />
     </SideNavItems>
   </SideNav>
+
+  <ProgressIndicator>
+    <ProgressStep label="Across current" />
+    <ProgressStep label="Across next" />
+  </ProgressIndicator>
+  <ProgressIndicator vertical>
+    <ProgressStep label="Down current" />
+    <ProgressStep label="Down next" secondaryLabel="Optional" />
+  </ProgressIndicator>
 </div>
 
 <style>
