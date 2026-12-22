@@ -52,17 +52,14 @@ describe("DataTable virtualize + stickyHeader", () => {
     expect(getRenderedRowIds().length).toBe(13);
   });
 
-  it("updates the visible window when the sticky-header table scrolls", async () => {
+  it("updates the visible window when the sticky-header section scrolls", async () => {
     renderVirtualSticky();
     expect(getRenderedRowIds()).toContain("0");
 
-    // `stickyHeader` makes the inner `<table>` the scrolling element, not
-    // its wrapping `<section>`; scroll it directly, the same way a real
-    // scroll would fire the listener attached to that element.
-    const table = document.querySelector("table");
-    assert(table);
-    table.scrollTop = 500;
-    table.dispatchEvent(new Event("scroll"));
+    const section = document.querySelector("section");
+    assert(section);
+    section.scrollTop = 500;
+    section.dispatchEvent(new Event("scroll"));
 
     await waitFor(() => {
       expect(getRenderedRowIds()).not.toContain("0");
@@ -78,7 +75,11 @@ describe("DataTable scrollend", () => {
   function getScrollContainer(stickyHeader: boolean) {
     const table = document.querySelector("table");
     assert(table);
-    if (stickyHeader) return table;
+    if (stickyHeader) {
+      const section = table.closest("section");
+      assert(section);
+      return section;
+    }
     // Table.svelte wraps `<table>` in its own `.bx--data-table-content` div;
     // the `scrollContainerRef` DataTable renders is one level further out.
     const container = table.parentElement?.parentElement;
@@ -90,7 +91,7 @@ describe("DataTable scrollend", () => {
 
   it.each([
     ["non-sticky container", false],
-    ["sticky-header table", true],
+    ["sticky-header section", true],
   ])(
     "dispatches scrollend when the %s scrolls near the bottom",
     async (_, stickyHeader) => {

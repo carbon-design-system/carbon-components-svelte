@@ -684,7 +684,7 @@
   const scrollEndTracker = createScrollEndTracker();
 
   /**
-   * Shared by the sticky-header `<table>` listener and the non-sticky
+   * Shared by the sticky-header `<section>` listener and the non-sticky
    * container's `on:scroll`, so `scrollend` rides the existing scroll
    * tracking instead of adding a second listener on the same element.
    * @param {Event} event
@@ -718,11 +718,8 @@
       scrollListenerCleanup();
       scrollListenerCleanup = null;
     }
-    // When `stickyHeader` is true, `tableRef` is the wrapping `<section>`
-    // (see Table.svelte); the `<table>` inside it is the element that
-    // actually scrolls, so the listener must target that, not the section,
-    // or it never fires and the virtual window freezes on the initial rows.
-    const container = tableRef.querySelector("table") ?? tableRef;
+    // With `stickyHeader`, `Table` binds its scrolling `<section>` as `ref`.
+    const container = tableRef;
     container.addEventListener("scroll", handleScroll, { passive: true });
     scrollListenerCleanup = () => {
       container.removeEventListener("scroll", handleScroll);
@@ -1265,16 +1262,10 @@
 
   $: virtualScrollContainer = virtualConfig && !stickyHeader;
 
-  // With `stickyHeader`, the `<table>` itself scrolls. Render its bounds from
-  // props so the server output is already height-bounded.
-  $: tableStyle = [
-    fixedLayout ? "table-layout: fixed" : undefined,
-    virtualConfig && stickyHeader && calculatedContainerHeight
-      ? `max-height: ${calculatedContainerHeight}px; overflow-y: auto`
-      : undefined,
-  ]
-    .filter(Boolean)
-    .join("; ");
+  // With `stickyHeader`, the `<section>` around the table scrolls.
+  $: stickyMaxHeight = stickyHeader
+    ? toCssLength(stickyHeaderMaxHeight ?? calculatedContainerHeight)
+    : undefined;
 
   // Ignore pagination when virtualization is enabled.
   $: displayedRows = virtualConfig
@@ -1301,9 +1292,7 @@
   $: if (virtualConfig && prevExpandedRowIds.length !== expandedRowIds.length) {
     prevExpandedRowIds = [...expandedRowIds];
     tick().then(() => {
-      const scrollContainer = stickyHeader
-        ? (tableRef?.querySelector("table") ?? tableRef)
-        : scrollContainerRef;
+      const scrollContainer = stickyHeader ? tableRef : scrollContainerRef;
       if (scrollContainer) {
         tableBodyScrollTop = scrollContainer.scrollTop || 0;
       }
@@ -1625,9 +1614,9 @@
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
-      tableStyle={tableStyle || undefined}
-      containerStyle={stickyHeader && stickyHeaderMaxHeight != null
-        ? `max-height: ${toCssLength(stickyHeaderMaxHeight)}`
+      tableStyle={fixedLayout ? "table-layout: fixed" : undefined}
+      containerStyle={stickyMaxHeight
+        ? `max-height: ${stickyMaxHeight}`
         : undefined}
     >
       {#if hasCustomHeaderWidth}

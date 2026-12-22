@@ -11,9 +11,6 @@
     name: `Row ${i}`,
     value: `Value ${i}`,
   }));
-
-  // Virtual + stickyHeader together can lock Chromium (tight afterUpdate/layout loop). Use the wrapper
-  // scroll container (virtualScrollContainer) for e2e instead of sticky inner-container scrolling.
 </script>
 
 <div data-testid="data-table-virtual-root">
