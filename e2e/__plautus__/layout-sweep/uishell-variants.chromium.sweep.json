@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar > li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4)",
+    "message": "header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar > li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4): ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4) > ul.bx--header__menu > li:nth-of-type(2) > a.bx--header__menu-item.bx--header__menu-item--current",
+    "message": "li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4) > ul.bx--header__menu > li:nth-of-type(2) > a.bx--header__menu-item.bx--header__menu-item--current: ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "nav.bx--header__nav > ul.bx--header__menu-bar > li:nth-of-type(1) > a.bx--header__menu-item.bx--header__menu-item--current",
+    "message": "nav.bx--header__nav > ul.bx--header__menu-bar > li:nth-of-type(1) > a.bx--header__menu-item.bx--header__menu-item--current: ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div#app > header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar",
+    "message": "3 rings in div#app > header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar, at most 1 allowed"
+  }
+]

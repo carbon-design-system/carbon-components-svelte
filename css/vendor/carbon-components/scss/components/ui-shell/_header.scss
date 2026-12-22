@@ -419,6 +419,13 @@
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }
+
+    // The line under the current page takes the link color otherwise.
+    .#{$prefix}--header__menu-item[aria-current='page']::after,
+    .#{$prefix}--header__menu-item--current::after,
+    .#{$prefix}--header__submenu--current::after {
+      border-bottom-color: Highlight;
+    }
   }
 }
 
