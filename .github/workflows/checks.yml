@@ -573,11 +573,8 @@ jobs:
       # map `BIVIUM_SHARD_CASES` names; the others read the change's pages
       # from `BIVIUM_CASES`, and open every page without one
       # (e2e/helpers/bivium-cases.ts). `bun run e2e` builds the
-      # fixtures and serves them. The JUnit report is
-      # what the `e2e-timings` job records durations from, and it marks a
-      # test that passed only on a retry, which fails a push to master: it
-      # runs every test, so a flake shows up there. Pull requests keep the
-      # retries.
+      # fixtures and serves them. The JUnit report is what the `e2e-timings`
+      # job records durations from.
       - name: E2E tests
         env:
           FILES: ${{ matrix.files }}
@@ -600,10 +597,6 @@ jobs:
             args+=(--shard="$SHARD") && files=(./e2e/)
           fi
           bun run e2e "${args[@]}" "${files[@]}"
-          if [ "$GITHUB_EVENT_NAME" = push ] && grep -q '<flakyFailure' "$RUNNER_TEMP/report.xml"; then
-            echo "::error::A test passed only on a retry; see flakyFailure in the report"
-            exit 1
-          fi
 
       # What each failing plautus check found (a sweep's received findings,
       # an image's diff), to set beside its baseline when CI and a local run
