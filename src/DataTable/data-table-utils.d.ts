@@ -49,6 +49,24 @@ export function formatHeaderWidth<
 >(header: Header): string | undefined;
 
 /**
+ * A column's name away from its group's heading: "Q1 Plan" for the column
+ * "Plan" in the group "Q1".
+ */
+export function headerText(header: {
+  key: unknown;
+  value?: unknown;
+  group?: string;
+}): string;
+
+/**
+ * Splits headers into runs of neighbors with the same `group`, so hiding or
+ * moving a column can't leave a heading over the wrong columns.
+ */
+export function groupHeaders<Header extends { group?: string }>(
+  headers: ReadonlyArray<Header>,
+): Array<{ group: string | undefined; headers: Header[] }>;
+
+/**
  * Compares two values for sorting in a data table.
  * Handles numbers, strings, null/undefined values, and custom sort functions.
  * @returns {number} Negative if a < b (ascending) or a > b (descending), positive if a > b (ascending) or a < b (descending), 0 if equal
@@ -65,6 +83,8 @@ export type ToCsvHeader<Row> = {
   key: string;
   /** Column label written to the header row. Falls back to `key`. */
   value?: unknown;
+  /** Name of the column's group, written before its label. */
+  group?: string;
   /** Whether the column renders no data. Empty columns are skipped. */
   empty?: boolean;
   /** Whether the column is hidden. Hidden columns are skipped. */

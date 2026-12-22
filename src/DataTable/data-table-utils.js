@@ -137,6 +137,36 @@ const collator = new Intl.Collator(undefined, {
 });
 
 /**
+ * A column's name away from its group's heading: "Q1 Plan" for the column
+ * "Plan" in the group "Q1".
+ * @param {{ key: unknown; value?: unknown; group?: string }} header
+ * @returns {string}
+ */
+export function headerText(header) {
+  const name = String(header.value ?? header.key);
+  return header.group ? `${header.group} ${name}` : name;
+}
+
+/**
+ * Splits headers into runs of neighbors with the same `group`, so hiding or
+ * moving a column can't leave a heading over the wrong columns.
+ * @template {{ group?: string }} Header
+ * @param {ReadonlyArray<Header>} headers
+ * @returns {Array<{ group: string | undefined; headers: Header[] }>}
+ */
+export function groupHeaders(headers) {
+  /** @type {Array<{ group: string | undefined; headers: Header[] }>} */
+  const runs = [];
+  for (const header of headers) {
+    const group = header.group || undefined;
+    const last = runs[runs.length - 1];
+    if (last && last.group === group) last.headers.push(header);
+    else runs.push({ group, headers: [header] });
+  }
+  return runs;
+}
+
+/**
  * Compares two values for sorting in a data table.
  * Handles numbers, strings, null/undefined values, and custom sort functions.
  * @template T
@@ -222,6 +252,7 @@ function escapeCsvField(field, delimiter, escapeFormulas) {
  * @typedef {object} ToCsvHeader
  * @property {string} key - Column key; supports nested paths like "contact.company"
  * @property {unknown} [value] - Column label; falls back to the key
+ * @property {string} [group] - Name of the column's group, written before its label
  * @property {boolean} [empty] - Whether the column renders no data
  * @property {boolean} [columnHidden] - Whether the column is hidden; hidden columns are skipped
  * @property {(item: unknown, row: Record<string, unknown>) => unknown} [display] - Formats the cell value
@@ -264,7 +295,9 @@ export function toCsv(headers, rows, options = {}) {
       columns
         .map((header) =>
           escapeCsvField(
-            stringifyCsvValue(header.value ?? header.key),
+            header.group
+              ? headerText(header)
+              : stringifyCsvValue(header.value ?? header.key),
             delimiter,
             escapeFormulas,
           ),

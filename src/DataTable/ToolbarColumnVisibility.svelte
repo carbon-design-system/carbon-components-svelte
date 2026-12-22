@@ -65,6 +65,7 @@
     toColumnSettings,
   } from "../utils/column-settings.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { headerText } from "./data-table-utils.js";
 
   const { Column: ColumnIcon = BuiltinColumnIcon } = getIconContext();
 
@@ -107,7 +108,7 @@
   {#each toggleableHeaders as header (header.key)}
     <MenuItem
       selectable
-      labelText={String(header.value ?? header.key)}
+      labelText={headerText(header)}
       selected={!header.columnHidden}
       disabled={!header.columnHidden && visibleCount === 1}
       on:click={(event) => {
