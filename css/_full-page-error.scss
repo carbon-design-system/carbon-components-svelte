@@ -75,6 +75,16 @@
     fill: $background;
     stroke: $border-inverse;
   }
+
+  // Forced colors repaint the page but not an SVG's own colors.
+  @media (forced-colors: active) {
+    .#{$prefix}--full-page-error__svg-container
+      .#{$prefix}--full-page-error__svg
+      path {
+      fill: Canvas;
+      stroke: CanvasText;
+    }
+  }
 }
 
 @include exports("full-page-error") {
