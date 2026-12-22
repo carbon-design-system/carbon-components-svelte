@@ -353,7 +353,7 @@
     input[type='text']:disabled
     + .#{$prefix}--number__controls
     .#{$prefix}--number__rule-divider {
-    background-color: $icon-disabled;
+    background-color: $border-subtle; // ccs: $icon-disabled is darker than the enabled divider
   }
 
   .#{$prefix}--number__control-btn:focus ~ .#{$prefix}--number__rule-divider {
