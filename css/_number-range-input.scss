@@ -58,6 +58,11 @@
     min-inline-size: to-rem(16px);
   }
 
+  .#{$prefix}--number-range-input__fieldset:disabled
+    .#{$prefix}--number-range-input__separator {
+    color: $text-disabled;
+  }
+
   .#{$prefix}--number-range-input--xs .#{$prefix}--number-range-input__separator {
     block-size: to-rem(24px);
   }
