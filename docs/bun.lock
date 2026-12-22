@@ -7,7 +7,6 @@
         "bun-plugin-page": "^0.3.1",
         "carbon-icons-svelte": "^13.18.2",
         "carbon-pictograms-svelte": "^13.22.0",
-        "carbon-preprocess-svelte": "^0.15.1",
         "svelte-ast": "^0.19.0",
         "svelte-bun": "^0.13.0",
       },
@@ -39,8 +38,6 @@
     "carbon-icons-svelte": ["carbon-icons-svelte@13.18.2", "", {}, "sha512-PrCD7TzKZNzGVBmUIy7tex/42tJ4mTRvqUpE5vpv3S1KL463dwiE6E3BnaBZVKaDMNLIp/NT4dIdAfnY7vTEGA=="],
 
     "carbon-pictograms-svelte": ["carbon-pictograms-svelte@13.22.0", "", {}, "sha512-4rDKVZOPeumQkGb/EVL2S50+/pl/UO741Xb/zWW53h9NtGzLWq7sRSecwhXgJxupxtu4VnhwluHd4Sm5h8+/+w=="],
-
-    "carbon-preprocess-svelte": ["carbon-preprocess-svelte@0.15.1", "", { "bin": { "carbon-preprocess-svelte": "cli.js" } }, "sha512-VKKfZmL707Oo1PjWrFC+5GCycNJ37uLvhS1VmVIQ99FvrfsDxOgM9HKefQwJVPZOjInctwtlEcAqG6ovqzwKEQ=="],
 
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
