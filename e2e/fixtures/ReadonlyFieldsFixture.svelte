@@ -17,6 +17,10 @@
   <PasswordInput readonly labelText="Password" value="TempPass_8f3K21" />
 </div>
 
+<div data-testid="fluid-password-input">
+  <PasswordInput fluid readonly labelText="Password" value="TempPass_8f3K21" />
+</div>
+
 <div data-testid="number-input">
   <NumberInput readonly labelText="Clusters" value={3} />
 </div>
