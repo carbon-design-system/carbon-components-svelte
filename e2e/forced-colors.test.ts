@@ -1409,6 +1409,28 @@ test.describe("forced colors", () => {
     }
   });
 
+  // The outline is inset, so a selected row's fill, forced to the page
+  // color, cut it.
+  test("a selected option keeps the menu's edge", async ({ page }) => {
+    const scope = "[data-testid=fields] [data-testid=multiselect]";
+    await page.click(`${scope} .bx--list-box__field`);
+    const options = page.locator(`${scope} .bx--list-box__menu-item`);
+    await options.nth(1).click();
+    await options.nth(2).hover();
+    await expect(options.nth(1)).toHaveClass(/--active/);
+    await page.mouse.move(0, 0);
+    await expect(options.nth(1)).not.toHaveClass(/--highlighted/);
+    const row = await options.nth(1).boundingBox();
+    const plain = await options.nth(0).boundingBox();
+    if (!row || !plain) throw new Error("no option boxes");
+    const [selectedRow, plainRow] = await pixelRows(page, row.x - 2, 8, [
+      row.y + row.height / 2,
+      plain.y + plain.height / 2,
+    ]);
+    expect(plainRow).toContain(system.CanvasText);
+    expect(selectedRow).toEqual(plainRow);
+  });
+
   // The highlight was a tint, or a ring the rows' own edges matched.
   test("a list box's highlighted option fills with Highlight", async ({
     page,
