@@ -124,7 +124,10 @@
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
   import { trapFocus } from "../utils/trap-focus.js";
-  import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
+  import {
+    EXPANSION_BREAKPOINT,
+    isExpansionWidth,
+  } from "./expansion-breakpoint.js";
   import {
     hamburgerMenuRef,
     isSideNavCollapsed,
@@ -321,8 +324,8 @@
   // The handle unmounts with `resizeEnabled`, taking its pointer capture
   // (and any `pointerup`) with it; end the drag instead of leaving it on.
   $: if (!resizeEnabled) stopResizing();
-  $: $isSideNavMobile =
-    winWidth !== undefined && winWidth < expansionBreakpoint && !fixed;
+  $: wide = isExpansionWidth(winWidth, expansionBreakpoint);
+  $: $isSideNavMobile = winWidth !== undefined && !wide && !fixed;
   // Escape closes the nav wherever the menu button can reopen it. Above the
   // breakpoint a rail's width follows hover and focus, not `isOpen`, and a
   // nav closed with no menu button would stay hidden.
@@ -433,11 +436,7 @@
   class:bx--side-nav__navigation={true}
   class:bx--side-nav={true}
   class:bx--side-nav--ux={true}
-  class:bx--side-nav--expanded={rail &&
-  winWidth !== undefined &&
-  winWidth >= expansionBreakpoint
-    ? false
-    : isOpen}
+  class:bx--side-nav--expanded={rail && wide ? false : isOpen}
   class:bx--side-nav--collapsed={winWidth !== undefined && !isOpen && !rail}
   class:bx--side-nav--rail={rail}
   class:bx--side-nav--fixed={fixed}

@@ -102,7 +102,10 @@
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import HamburgerMenu from "./HamburgerMenu.svelte";
-  import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
+  import {
+    EXPANSION_BREAKPOINT,
+    isExpansionWidth,
+  } from "./expansion-breakpoint.js";
   import {
     shouldRenderHamburgerMenu,
     trackHeaderRendered,
@@ -130,8 +133,7 @@
   $: $sharedWinWidth = winWidth;
   let userExplicitlySet = false;
 
-  $: isAboveBreakpoint =
-    winWidth !== undefined && winWidth >= expansionBreakpoint;
+  $: isAboveBreakpoint = isExpansionWidth(winWidth, expansionBreakpoint);
 
   // Only auto-set isSideNavOpen on initial mount or when crossing the breakpoint threshold.
   // This prevents mobile browser scroll events (which cause minor width changes
@@ -188,7 +190,7 @@
   class:bx--header--ui-shell-classic={theme === "classic"}
 >
   <slot name="skipToContent" />
-  {#if ($shouldRenderHamburgerMenu && winWidth !== undefined && winWidth < expansionBreakpoint) || persistentHamburgerMenu}
+  {#if ($shouldRenderHamburgerMenu && winWidth !== undefined && !isAboveBreakpoint) || persistentHamburgerMenu}
     <HamburgerMenu
       bind:isOpen={isSideNavOpen}
       on:click={() => {
