@@ -94,6 +94,16 @@
     order: 1;
   }
 
+  // Stacked, the set stays a wrapping row whose buttons each fill a line. In
+  // the column that ButtonSet stacks in, 100% is the set's height instead.
+  .#{$prefix}--action-set--stacking {
+    flex-direction: row;
+  }
+
+  .#{$prefix}--action-set--stacking .#{$prefix}--btn {
+    flex: 0 0 100%;
+  }
+
   // For row-single in medium,
   // or for ghosts in row-single,
   // buttons are 100% width

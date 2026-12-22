@@ -298,3 +298,19 @@ test("SidePanel drops the close button's room with hideCloseButton", async ({
     ["rtl", "0px", "0px"],
   ]);
 });
+
+test("a small SidePanel stacks its footer buttons, primary first", async ({
+  page,
+}) => {
+  await page.goto("/side-panel.html?size=sm");
+  const footer = page.locator(".bx--side-panel__actions");
+  const save = await footer.getByRole("button", { name: "Save" }).boundingBox();
+  const cancel = await footer
+    .getByRole("button", { name: "Cancel" })
+    .boundingBox();
+  const row = await footer.boundingBox();
+  if (!save || !cancel || !row) throw new Error("the footer isn't rendered");
+  expect([save.height, cancel.height]).toEqual([64, 64]);
+  expect([save.width, cancel.width]).toEqual([row.width, row.width]);
+  expect(cancel.y).toBe(save.y + save.height);
+});
