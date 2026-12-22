@@ -1012,6 +1012,12 @@ $list-box-width: 100%;
     .#{$prefix}--combo-box .#{$prefix}--list-box__field {
       outline-style: none;
     }
+
+    // A hovered or selected fill, forced to `Canvas`, hides the menu's inset
+    // outline. The menu ties `.bx--list-box__menu-item--active:hover`.
+    .#{$prefix}--list-box__menu .#{$prefix}--list-box__menu-item {
+      background-color: transparent;
+    }
   }
 }
 
