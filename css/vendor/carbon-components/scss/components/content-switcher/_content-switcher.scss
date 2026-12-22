@@ -125,14 +125,30 @@
 
   .#{$prefix}--content-switcher-btn:first-child {
     border-inline-start: to-rem(1px) solid $border-inverse;
-    border-end-start-radius: to-rem(4px);
-    border-start-start-radius: to-rem(4px);
+    // ccs: physical corners, with an RTL twin below. This line's CSS targets
+    // compile logical radii into a :lang() fallback that ignores dir.
+    border-bottom-left-radius: to-rem(4px);
+    border-top-left-radius: to-rem(4px);
   }
 
   .#{$prefix}--content-switcher-btn:last-child {
     border-inline-end: to-rem(1px) solid $border-inverse;
-    border-end-end-radius: to-rem(4px);
-    border-start-end-radius: to-rem(4px);
+    border-bottom-right-radius: to-rem(4px);
+    border-top-right-radius: to-rem(4px);
+  }
+
+  [dir="rtl"] .#{$prefix}--content-switcher-btn:first-child {
+    border-bottom-left-radius: ccs-dir(to-rem(4px), 0);
+    border-bottom-right-radius: ccs-dir(0, to-rem(4px));
+    border-top-left-radius: ccs-dir(to-rem(4px), 0);
+    border-top-right-radius: ccs-dir(0, to-rem(4px));
+  }
+
+  [dir="rtl"] .#{$prefix}--content-switcher-btn:last-child {
+    border-bottom-left-radius: ccs-dir(0, to-rem(4px));
+    border-bottom-right-radius: ccs-dir(to-rem(4px), 0);
+    border-top-left-radius: ccs-dir(0, to-rem(4px));
+    border-top-right-radius: ccs-dir(to-rem(4px), 0);
   }
 
   // `border-color: transparent` (not `border: 0`) keeps the 1px border-width
