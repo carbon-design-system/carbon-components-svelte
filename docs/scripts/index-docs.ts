@@ -3,6 +3,7 @@ import path from "node:path";
 import type { CompactPage } from "../src/search-index.ts";
 import { COMPONENTS_PATH, PAGE_EXTENSION } from "./constants";
 import { readFrontmatter } from "./frontmatter";
+import { formatCount, logStep } from "./report.ts";
 import { getComponentNames } from "./utils";
 
 const SEARCH_INDEX_PATH = "./src/SEARCH_INDEX.json";
@@ -33,3 +34,5 @@ for (const componentName of getComponentNames()) {
 }
 
 fs.writeFileSync(SEARCH_INDEX_PATH, JSON.stringify(pages));
+
+logStep("Search index", formatCount(pages.length, "page"));

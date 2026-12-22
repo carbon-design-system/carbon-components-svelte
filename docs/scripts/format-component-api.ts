@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createFormatter } from "./format.ts";
+import { formatCount, logStep } from "./report.ts";
 
 const outFile = path.join(import.meta.dir, "../src/COMPONENT_API.json");
 const cacheFile = path.join(
@@ -18,6 +19,7 @@ if (
   cachedHash !== null &&
   hash(fs.readFileSync(outFile, "utf8")) === cachedHash
 ) {
+  logStep("Component API", "already formatted");
   process.exit(0);
 }
 
@@ -47,8 +49,6 @@ const stripLeadingTypeAlias = (
 
 // A narrow print width breaks types onto lines for the API tables.
 const formatTypeScript = createFormatter("ts", ["--print-width=40"]);
-
-console.time("formatComponentApi");
 
 const modified = {
   ...componentApi,
@@ -160,4 +160,7 @@ const output = JSON.stringify(modified, null, 2);
 fs.writeFileSync(outFile, output);
 fs.writeFileSync(cacheFile, hash(output));
 
-console.timeEnd("formatComponentApi");
+logStep(
+  "Component API",
+  `${formatCount(modified.components.length, "component")} formatted`,
+);

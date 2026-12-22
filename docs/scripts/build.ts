@@ -15,7 +15,6 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { styleText } from "node:util";
 import { page } from "bun-plugin-page";
 import { svelte } from "svelte-bun";
 import { buildRoutes, FRAMED_PREFIX } from "../src/routes.ts";
@@ -28,6 +27,8 @@ import {
 } from "./bun-plugins.ts";
 import { noCarbonSheetImports, readCarbonSheets } from "./carbon-sheets.ts";
 import { writeFramedSheets } from "./framed-css.ts";
+import { logDist } from "./log-dist.ts";
+import { formatCount, formatNumber, logProgress, logStep } from "./report.ts";
 import { checkPlexFonts, PLEX_URL, selfHostPlex } from "./self-host-plex.ts";
 import { siteModule } from "./site-module.ts";
 import { options } from "./svelte.ts";
@@ -35,6 +36,8 @@ import { options } from "./svelte.ts";
 const DOCS = path.resolve(import.meta.dirname, "..");
 const PAGES = path.join(DOCS, "src/pages");
 const OUTDIR = path.join(DOCS, "dist");
+const SHELL = "docs/src/App.svelte";
+
 /**
  * Writes the theme sheets as one hashed file, and a trimmed sheet per
  * framed page, then links the one a path needs ahead of the bundle's
@@ -59,8 +62,7 @@ function linkCarbonSheets(indexFile: string) {
   const link = '<link rel="stylesheet"';
   if (!html.includes(link)) throw new Error("index.html links no stylesheet");
   fs.writeFileSync(indexFile, html.replace(link, `${script}${link}`));
-  // The framed sheets name the same Plex files as the full one.
-  return path.join(OUTDIR, name);
+  return { sheet: name.slice(1), framedSheets: framed.count };
 }
 
 /** Each route, by the module the router imports for it. */
@@ -76,6 +78,39 @@ function routeEntries() {
     ]),
   );
 }
+
+/**
+ * Counts the components the build reads, and those it compiles: svelte-bun
+ * preprocesses only what its cache misses.
+ */
+const progress = { read: 0, compiled: 0 };
+let shownAt = 0;
+function showProgress() {
+  if (performance.now() - shownAt < 100) return;
+  shownAt = performance.now();
+  logProgress(
+    "Site",
+    `${formatCount(progress.read, "component")} read, ${formatNumber(progress.compiled)} compiled`,
+  );
+}
+
+const countedOptions = {
+  ...options,
+  cacheKey(file: string, source: string) {
+    progress.read++;
+    showProgress();
+    return options.cacheKey(file, source);
+  },
+  preprocess: [
+    {
+      markup() {
+        progress.compiled++;
+        showProgress();
+      },
+    },
+    ...options.preprocess,
+  ],
+};
 
 const start = performance.now();
 fs.rmSync(OUTDIR, { recursive: true, force: true });
@@ -109,13 +144,13 @@ const result = await Bun.build({
     siteModule({ dev: false }),
     framedStart({ dev: false }),
     noCarbonSheetImports,
-    svelte({ ...options, production: true }),
+    svelte({ ...countedOptions, production: true }),
     selfHostPlex,
     page({
       routes: {
         entries: routeEntries,
         // The entry imports `App` lazily, so its chunks are preloaded too.
-        shell: ["docs/src/App.svelte"],
+        shell: [SHELL],
         preloadShell: true,
         // A framed example loads only itself, in an iframe.
         exclude: (route) => route.startsWith(FRAMED_PREFIX),
@@ -125,16 +160,33 @@ const result = await Bun.build({
   ],
 });
 
+logStep(
+  "Site",
+  `${formatCount(progress.read, "component")}, ${progress.compiled === 0 ? "all cached" : `${formatNumber(progress.compiled)} compiled`}`,
+  performance.now() - start,
+);
+
+const sheetsStart = performance.now();
 fs.cpSync(path.join(DOCS, "public"), OUTDIR, { recursive: true });
 const indexFile = path.join(OUTDIR, "index.html");
+const { sheet, framedSheets } = linkCarbonSheets(indexFile);
 const fonts = checkPlexFonts(OUTDIR, [
   indexFile,
-  linkCarbonSheets(indexFile),
+  // The framed sheets name the same Plex files as the full one.
+  path.join(OUTDIR, sheet),
   ...result.outputs.map((output) => output.path),
 ]);
-
-const bytes = result.outputs.reduce((sum, output) => sum + output.size, 0);
-const seconds = ((performance.now() - start) / 1000).toFixed(2);
-console.log(
-  `${styleText("green", "✓")} Built dist/ in ${seconds} s: ${result.outputs.length} files, ${(bytes / 1e6).toFixed(1)} MB, and ${fonts} Plex fonts`,
+logStep(
+  "Theme sheets",
+  `${formatCount(framedSheets, "framed sheet")}, ${formatCount(fonts, "Plex font")}`,
+  performance.now() - sheetsStart,
 );
+
+logDist({
+  result,
+  outdir: OUTDIR,
+  repo: path.resolve(DOCS, ".."),
+  routes: routeEntries(),
+  shell: ["docs/index.html", SHELL],
+  carbonSheet: sheet,
+});

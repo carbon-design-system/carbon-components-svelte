@@ -16,16 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { BuildOutput } from "bun";
 import { createSheetFilter } from "./filter-sheet.ts";
-
-type Metafile = {
-  outputs: Record<
-    string,
-    {
-      entryPoint?: string;
-      imports: { path: string; kind: string }[];
-    }
-  >;
-};
+import { loadedChunks, readOutputs } from "./metafile.ts";
 
 const FRAMED_ENTRY =
   /[\\/]src[\\/]pages[\\/]framed[\\/]([^\\/]+)[\\/][^\\/]+\.svelte$/;
@@ -34,6 +25,7 @@ const CLASS_TOKEN = /bx--[\w-]+/g;
 export type FramedSheets = {
   /** Root-relative, ending in `/`: a page links `<dir><Page>.css`. */
   dir: string;
+  count: number;
 };
 
 export function writeFramedSheets(options: {
@@ -49,13 +41,7 @@ export function writeFramedSheets(options: {
   shared: string;
 }): FramedSheets {
   const { result, outdir, repo, carbonCss, shared } = options;
-  const metafile = result.metafile as unknown as Metafile;
-  const outputs = new Map(
-    Object.entries(metafile.outputs).map(([key, output]) => [
-      key.replace(/^\.\//, ""),
-      output,
-    ]),
-  );
+  const outputs = readOutputs(result);
   const cwd = process.cwd();
   const library = `${path.join(repo, "src")}${path.sep}`;
 
@@ -67,30 +53,15 @@ export function writeFramedSheets(options: {
     return entry !== undefined && path.resolve(cwd, entry).startsWith(library);
   };
 
-  // Every chunk an example can load: static imports, and lazy ones into
-  // the library.
-  const reachable = (start: string, seen: Set<string>) => {
-    const stack = [start];
-    while (stack.length > 0) {
-      const chunk = stack.pop() as string;
-      if (seen.has(chunk)) continue;
-      seen.add(chunk);
-      for (const { path: next, kind } of outputs.get(chunk)?.imports ?? []) {
-        const target = next.replace(/^\.\//, "");
-        if (!target.endsWith(".js")) continue;
-        if (kind === "import-statement" || isLibrary(target))
-          stack.push(target);
-      }
-    }
-  };
-
   const pages = new Map<string, Set<string>>();
   for (const [key, output] of outputs) {
     if (!output.entryPoint || !key.endsWith(".js")) continue;
     const page = FRAMED_ENTRY.exec(path.resolve(cwd, output.entryPoint))?.[1];
     if (!page) continue;
     const chunks = pages.get(page) ?? new Set<string>();
-    reachable(key, chunks);
+    for (const chunk of loadedChunks(outputs, key, isLibrary)) {
+      chunks.add(chunk);
+    }
     pages.set(page, chunks);
   }
 
@@ -121,5 +92,5 @@ export function writeFramedSheets(options: {
   for (const { page, css } of sheets) {
     fs.writeFileSync(path.join(outdir, dir, `${page}.css`), css);
   }
-  return { dir: `/${dir}` };
+  return { dir: `/${dir}`, count: sheets.length };
 }

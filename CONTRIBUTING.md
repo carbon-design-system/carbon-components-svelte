@@ -54,7 +54,7 @@ bun dev
 
 The site serves at http://localhost:5173/; set `PORT` for another. An edit updates the open page without a restart.
 
-A production build (`cd docs && bun run build`) writes `docs/dist/` in a few seconds, and `bun run preview` serves it.
+A production build (`cd docs && bun run build`) writes `docs/dist/` in a few seconds, and `bun run preview` serves it. It ends with the size of what every page loads, the heaviest pages and `dist/` by file type; the first build after a clone or a Svelte upgrade compiles every component, so it takes longer.
 
 | Do | Why |
 | --- | --- |
