@@ -1,4 +1,4 @@
-/** Prints what every page loads, and the pages that add the most to it. */
+/** Prints what pages share, and the pages that add the most to it. */
 import fs from "node:fs";
 import path from "node:path";
 import type { BuildOutput } from "bun";
@@ -6,8 +6,11 @@ import { FRAMED_PREFIX } from "../src/routes.ts";
 import { loadedChunks, readOutputs } from "./metafile.ts";
 import { formatCount, logSizes, type SizeRow } from "./report.ts";
 
-const LARGEST = 10;
-/** Gzipped bytes a page may add before its size prints as a warning. */
+const COMPONENT_PREFIX = "/components/";
+/**
+ * Gzipped bytes a page may load beyond what all pages share, before its size
+ * prints as a warning.
+ */
 const LARGE_PAGE = 250_000;
 const SHEET_LINK = /<link rel="stylesheet" crossorigin href="\/([^"]+\.css)">/g;
 
@@ -72,18 +75,36 @@ export function logDist(options: {
   ];
   const pages = Object.entries(routes)
     .filter(([route]) => !route.startsWith(FRAMED_PREFIX))
-    .map(([route, module]): SizeRow => {
-      const total = measure(
-        [...chunksOf(module)].filter((file) => !shared.has(file)),
-      );
-      return {
+    .map(([route, module]) => ({
+      route,
+      files: chunksOf(module).difference(shared),
+    }));
+  const componentPages = pages.filter(({ route }) =>
+    route.startsWith(COMPONENT_PREFIX),
+  );
+  const otherPages = pages.filter((page) => !componentPages.includes(page));
+  const layout = componentPages
+    .map(({ files }) => files)
+    .reduce((common, files) => common.intersection(files));
+
+  const largest = (
+    title: string,
+    group: typeof pages,
+    count: number,
+    counted: Set<string> = new Set(),
+  ) => ({
+    title,
+    note: `${count} of ${group.length}, without the shared files`,
+    rows: group
+      .map(({ route, files }): SizeRow => ({
         name: route,
         type: "js",
-        ...total,
-        large: total.gzip > LARGE_PAGE,
-      };
-    })
-    .sort(byGzip);
+        ...measure([...files.difference(counted)]),
+        large: measure([...files]).gzip > LARGE_PAGE,
+      }))
+      .sort(byGzip)
+      .slice(0, count),
+  });
 
   logSizes([
     {
@@ -105,9 +126,17 @@ export function logDist(options: {
       ].sort(byGzip),
     },
     {
-      title: "Largest pages",
-      note: `${LARGEST} of ${pages.length}, without the shared files`,
-      rows: pages.slice(0, LARGEST),
+      title: "Shared by component pages",
+      rows: [
+        {
+          name: "JavaScript",
+          note: formatCount(layout.size, "file"),
+          type: "js",
+          ...measure([...layout]),
+        },
+      ],
     },
+    largest("Largest component pages", componentPages, 10, layout),
+    largest("Largest other pages", otherPages, 3),
   ]);
 }
