@@ -102,6 +102,22 @@
     outline-offset: 2px;
   }
 
+  // Ghost buttons have no fill of their own at rest, so they take the inverse
+  // surface's colors, as the links do.
+  .#{$prefix}--coachmark-content .#{$prefix}--btn--ghost:not(:disabled) {
+    color: $link-inverse;
+  }
+
+  .#{$prefix}--coachmark-content .#{$prefix}--btn--ghost:not(:disabled):active {
+    background-color: ccs-token("background-inverse-hover");
+    color: ccs-token("link-inverse-hover");
+  }
+
+  .#{$prefix}--coachmark-content .#{$prefix}--btn--ghost:focus {
+    border-color: $focus-inverse;
+    box-shadow: inset 0 0 0 1px $focus-inverse;
+  }
+
   // Forced colors drop the SVG fill and the shadow. The close icon reads
   // `ButtonText`, and the popover keeps its outline.
   @media (forced-colors: active) {
@@ -118,6 +134,11 @@
   @media (any-hover: hover) {
     .#{$prefix}--coachmark__close:hover {
       background-color: ccs-token("background-inverse-hover");
+    }
+
+    .#{$prefix}--coachmark-content .#{$prefix}--btn--ghost:not(:disabled):hover {
+      background-color: ccs-token("background-inverse-hover");
+      color: ccs-token("link-inverse-hover");
     }
   }
 }
