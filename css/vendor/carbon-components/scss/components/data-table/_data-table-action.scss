@@ -415,6 +415,12 @@
       left: $spacing-03;
     }
 
+    // ccs: the icon ends at 32px, so leave the 8px gap of a small Search
+    .#{$prefix}--toolbar-search-container-active .#{$prefix}--search-input,
+    .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-input {
+      padding-inline-start: to-rem(40px);
+    }
+
     .#{$prefix}--toolbar-search-container-expandable {
       width: to-rem(32px);
     }
