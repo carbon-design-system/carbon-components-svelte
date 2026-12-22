@@ -6,6 +6,7 @@
     Button,
     DataTable,
     EmptyState,
+    ItemLabel,
     PageHeader,
     SearchMenu,
     SearchMenuGroup,
@@ -34,6 +35,15 @@
   </svelte:fragment>
   {#if shown}<span>Updated today</span>{/if}
 </BigNumber>
+
+<ItemLabel titleText="Invoices" data-testid="item-label">
+  <svelte:fragment slot="start">
+    {#if shown}<span>Start</span>{/if}
+  </svelte:fragment>
+  <svelte:fragment slot="end">
+    {#if shown}<span>End</span>{/if}
+  </svelte:fragment>
+</ItemLabel>
 
 <PageHeader title="Projects" data-testid="page-header">
   <svelte:fragment slot="breadcrumb">

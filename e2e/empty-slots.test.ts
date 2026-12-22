@@ -7,6 +7,8 @@ const wrappers = [
   ["empty-state", ".bx--empty-state__actions"],
   ["big-number", ".bx--big-number__action"],
   ["big-number", ".bx--big-number__footer"],
+  ["item-label", ".bx--item-label__start"],
+  ["item-label", ".bx--item-label__end"],
   ["page-header", ".bx--page-header__breadcrumb-row"],
   ["page-header", ".bx--page-header__title-start"],
   ["page-header", ".bx--page-header__title-end"],

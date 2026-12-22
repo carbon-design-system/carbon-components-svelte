@@ -1171,6 +1171,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "ItemLabel",
+      "prop": "subtitleText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ItemLabel",
+      "prop": "titleText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "LanguagePicker",
       "prop": "emptyText",
       "type": "string",
