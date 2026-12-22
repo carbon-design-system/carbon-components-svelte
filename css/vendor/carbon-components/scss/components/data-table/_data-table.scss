@@ -251,10 +251,7 @@
 
 /// Summary row (`tfoot`) rendered by the DataTable `footerCell` slot.
 /// Carbon v10 has no `tfoot` styling, so the row is banded like the header and
-/// given the body cell padding of each size variant. In sticky-header mode
-/// Carbon lays out `thead`, `tbody`, and their rows as flex containers and pairs
-/// the leading column widths between them; `tfoot` is left out of both, so the
-/// footer needs the same treatment or every column drifts from the one above it.
+/// given the body cell padding of each size variant.
 /// @access private
 /// @group components
 @mixin data-table-footer {
@@ -285,29 +282,6 @@
   .#{$prefix}--data-table--tall tfoot td {
     padding-top: $carbon--spacing-05;
     vertical-align: top;
-  }
-
-  .#{$prefix}--data-table--sticky-header tfoot,
-  .#{$prefix}--data-table--sticky-header tfoot tr,
-  .#{$prefix}--data-table--sticky-header tfoot td {
-    display: flex;
-  }
-
-  .#{$prefix}--data-table--sticky-header tfoot {
-    width: 100%;
-    flex-direction: column;
-  }
-
-  .#{$prefix}--data-table--sticky-header tfoot .#{$prefix}--table-expand { // ccs: flatten
-    max-width: to-rem(48px);
-  }
-
-  .#{$prefix}--data-table--sticky-header
-    tfoot
-    .#{$prefix}--table-column-checkbox { // ccs: flatten
-    width: to-rem(36px);
-    min-width: to-rem(36px);
-    align-items: center;
   }
 }
 

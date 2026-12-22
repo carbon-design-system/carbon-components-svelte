@@ -41,3 +41,19 @@ test("wrapped text keeps clear of the row's lines", async ({ page }) => {
   expect(rows[0].above).toBeGreaterThanOrEqual(7);
   expect(rows[1].height).toBe(48);
 });
+
+test("a sticky table's footer cells sit under their columns", async ({
+  page,
+}) => {
+  const [header, footer] = await page
+    .getByTestId("sticky-footer")
+    .evaluate((el) =>
+      ["thead th", "tfoot td"].map((cells) =>
+        [...el.querySelectorAll(cells)].map((cell) => {
+          const { left, width } = cell.getBoundingClientRect();
+          return { left, width };
+        }),
+      ),
+    );
+  expect(footer).toEqual(header);
+});
