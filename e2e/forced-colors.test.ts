@@ -1966,3 +1966,22 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
   expect(fields).toBe(22);
   expect(enabledLooking).toEqual([]);
 });
+
+test("the FullPageError illustration takes the system colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/full-page-error.html");
+  const { Canvas, CanvasText } = await systemColors(page);
+  const paths = await page
+    .locator(".bx--full-page-error__svg path")
+    .evaluateAll((nodes) => [
+      ...new Set(
+        nodes.map((node) => {
+          const { fill, stroke } = getComputedStyle(node);
+          return `${fill} ${stroke}`;
+        }),
+      ),
+    ]);
+  expect(paths).toEqual([`${Canvas} ${CanvasText}`]);
+});
