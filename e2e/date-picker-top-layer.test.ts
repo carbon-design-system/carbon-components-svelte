@@ -83,6 +83,26 @@ test.describe("DatePicker inside native dialog", () => {
     await calendar.locator(".bx--date-picker__month-nav").click();
     await expect(calendar).toHaveClass(/open/);
   });
+
+  test("calendar cut off by a box moves into the dialog on every open", async ({
+    page,
+  }) => {
+    const input = page.getByTestId("dialog-date-picker-clipped-input");
+    const calendar = page
+      .getByTestId("native-dialog")
+      .locator(".bx--date-picker__calendar.bx--date-picker__calendar--open");
+    const parentTag = () =>
+      calendar.evaluate((el) => el.parentElement?.tagName.toLowerCase());
+
+    for (let i = 0; i < 2; i++) {
+      await input.click();
+      await expect(calendar).toBeVisible();
+      expect(await parentTag()).toBe("dialog");
+      await page.keyboard.press("Escape");
+      await expect(calendar).toHaveCount(0);
+      await expect(page.getByTestId("native-dialog")).toBeVisible();
+    }
+  });
 });
 
 test.describe("DatePicker inside native [popover]", () => {
