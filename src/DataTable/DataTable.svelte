@@ -352,6 +352,14 @@
   /** Specify the title of the data table */
   export let title = "";
 
+  /**
+   * Specify the heading level of the title, to fit the page outline.
+   * Inside a `Section`, defaults to one level below the section's heading;
+   * otherwise to 4.
+   * @type {1 | 2 | 3 | 4 | 5 | 6 | undefined}
+   */
+  export let headingLevel = undefined;
+
   /** Specify the description of the data table */
   export let description = "";
 
@@ -670,7 +678,13 @@
     [translationIds.selectRow]: "Select row",
   };
 
-  import { createEventDispatcher, onMount, setContext, tick } from "svelte";
+  import {
+    createEventDispatcher,
+    getContext,
+    onMount,
+    setContext,
+    tick,
+  } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
   import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
@@ -806,6 +820,14 @@
   // `id` prefixes the ids of radio buttons, checkboxes, etc.
   // since there may be multiple `DataTable` instances that have overlapping row ids.
   $: selectionName = inputName ?? id;
+
+  // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
+  /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
+  const sectionLevel = getContext("carbon:Section");
+
+  $: headingTag = `h${
+    headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 4)
+  }`;
 
   // Label the table with its title/description. Only when the default
   // heading markup renders (not overridden via the titleChildren /
@@ -1685,9 +1707,13 @@
           name="titleChildren"
           props={{ class: "bx--data-table-header__title" }}
         >
-          <h4 id={titleId} class:bx--data-table-header__title={true}>
+          <svelte:element
+            this={headingTag}
+            id={titleId}
+            class:bx--data-table-header__title={true}
+          >
             {title}
-          </h4>
+          </svelte:element>
         </slot>
       {/if}
       {#if description || $$slots.descriptionChildren}

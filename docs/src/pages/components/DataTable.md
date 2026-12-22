@@ -176,6 +176,8 @@ The table's content scrolls, so it cuts off anything that opens past its edges. 
 
 Add a title and description above the table.
 
+The title is an `h4`. Inside a [Section](/components/Heading), it is one level below the section's heading. Set `headingLevel` to choose the level.
+
 Without a visible title, set `aria-label` on DataTable to name the table for screen readers. It is set on the `<table>` element.
 
 ### Props

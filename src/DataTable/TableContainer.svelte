@@ -2,6 +2,14 @@
   /** Specify the title of the data table */
   export let title = "";
 
+  /**
+   * Specify the heading level of the title, to fit the page outline.
+   * Inside a `Section`, defaults to one level below the section's heading;
+   * otherwise to 4.
+   * @type {1 | 2 | 3 | 4 | 5 | 6 | undefined}
+   */
+  export let headingLevel = undefined;
+
   /** Specify the description of the data table */
   export let description = "";
 
@@ -18,9 +26,17 @@
    */
   export let id = useId("table-container");
 
-  import { setContext } from "svelte";
+  import { getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
   import { useId } from "../utils/id-scope.js";
+
+  // Undefined outside a `Section`; `$sectionLevel` is read only when it is set.
+  /** @type {import("svelte/store").Readable<1 | 2 | 3 | 4 | 5 | 6>} */
+  const sectionLevel = getContext("carbon:Section");
+
+  $: headingTag = `h${
+    headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 4)
+  }`;
 
   const titleId = `${id}-title`;
   const descriptionId = `${id}-description`;
@@ -48,7 +64,13 @@
   {#if title || description}
     <div class:bx--data-table-header={true}>
       {#if title}
-        <h4 id={titleId} class:bx--data-table-header__title={true}>{title}</h4>
+        <svelte:element
+          this={headingTag}
+          id={titleId}
+          class:bx--data-table-header__title={true}
+        >
+          {title}
+        </svelte:element>
       {/if}
       {#if description}
         <p id={descriptionId} class:bx--data-table-header__description={true}>
