@@ -324,7 +324,7 @@ $css--helpers: true;
       padding-inline: $carbon--spacing-05;
     }
 
-    .#{$prefix}--pagination__items-count {
+    span.#{$prefix}--pagination__items-count { // ccs: element, outranks the text's margin
       overflow: hidden;
       margin-inline-start: 0;
       text-overflow: ellipsis;
