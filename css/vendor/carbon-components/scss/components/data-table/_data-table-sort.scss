@@ -33,7 +33,6 @@
     background-color: $layer-accent;
     color: $text-primary;
     font: inherit;
-    line-height: 1;
     text-align: start;
     transition: background-color $duration--fast-01 motion(entrance, productive);
   }
