@@ -514,7 +514,6 @@
   }
 
   .#{$prefix}--toggle__invalid-icon {
-    margin: to-rem(1px) to-rem(1px) 0 to-rem(3px);
     fill: $support-error;
     min-inline-size: to-rem(16px);
   }
