@@ -223,6 +223,10 @@
     margin-bottom: calc((1.45em - #{to-rem(14px)}) / 2);
   }
 
+  // ccs: the skeleton's circle is a filled path, unlike a step's outlined icon
+  .#{$prefix}--progress.#{$prefix}--skeleton .#{$prefix}--progress-step svg {
+    fill: $skeleton-element;
+  }
 
   // (upstream repeated `.bx--progress--vertical` alone just above) // ccs: dedupe
   .#{$prefix}--progress--vertical,
