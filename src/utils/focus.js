@@ -7,11 +7,34 @@ import { selectorTabbable } from "./trap-focus.js";
  */
 
 const selectorFirstInput =
-  'input:not([type="hidden"]):not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"])';
+  'input:not([type="hidden"]):not([disabled]):not([tabindex="-1"]), textarea:not([disabled]):not([tabindex="-1"]), select:not([disabled]):not([tabindex="-1"]), button[role="combobox"]:not([disabled]):not([aria-disabled="true"]):not([tabindex="-1"])';
+
+/**
+ * Tab enters a radio group at its checked radio, so focus does too.
+ *
+ * @param {Element | null} node
+ * @param {Element} container
+ */
+function checkedRadio(node, container) {
+  if (!(node instanceof HTMLInputElement) || node.type !== "radio") return node;
+  for (const radio of container.querySelectorAll(
+    'input[type="radio"]:checked:not([disabled])',
+  )) {
+    if (
+      radio instanceof HTMLInputElement &&
+      radio.name === node.name &&
+      radio.form === node.form &&
+      node.name
+    )
+      return radio;
+  }
+  return node;
+}
 
 /**
  * Resolve initial dialog focus: `selectorPrimaryFocus`, then the first form
- * input, then the first `fallbacks` entry that is set and not disabled.
+ * input (a Dropdown's button too, and the checked radio of a group), then the
+ * first `fallbacks` entry that is set and not disabled.
  * Returns `null` when `selectorPrimaryFocus` is null or no target is found.
  *
  * @param {Object} options
@@ -28,7 +51,7 @@ export function initialFocus({
   if (selectorPrimaryFocus == null || container == null) return null;
   const node =
     container.querySelector(selectorPrimaryFocus) ||
-    container.querySelector(selectorFirstInput) ||
+    checkedRadio(container.querySelector(selectorFirstInput), container) ||
     fallbacks.find((el) => el && !el.matches(":disabled")) ||
     null;
   return /** @type {HTMLElement | null} */ (node);

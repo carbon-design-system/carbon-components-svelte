@@ -39,6 +39,31 @@ describe("initialFocus", () => {
     expect(initialFocus({ container })).toBe(container.querySelector("#first"));
   });
 
+  it("takes the checked radio of the first input's group", () => {
+    const container = setup(`
+      <input type="radio" name="plan" />
+      <input type="radio" name="plan" id="checked" checked />
+      <input type="radio" name="other" checked />
+    `);
+
+    expect(initialFocus({ container })).toBe(
+      container.querySelector("#checked"),
+    );
+  });
+
+  it("takes a Dropdown's button before a later input", () => {
+    const container = setup(`
+      <button>Help</button>
+      <button role="combobox" aria-disabled="true"></button>
+      <button role="combobox" id="dropdown"></button>
+      <textarea></textarea>
+    `);
+
+    expect(initialFocus({ container })).toBe(
+      container.querySelector("#dropdown"),
+    );
+  });
+
   it("falls back to the first truthy fallbacks candidate", () => {
     const container = setup("<p>No focusable selector or input</p>");
     const closeButton = document.createElement("button");
