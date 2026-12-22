@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Button,
     ContainedList,
     ContainedListItem,
     Search,
@@ -31,3 +32,8 @@
     {/each}
   </ContainedList>
 </div>
+
+<ContainedList data-testid="small-action" labelText="New since Friday">
+  <Button slot="action" kind="ghost" size="small">See all</Button>
+  <ContainedListItem>orders-nightly stopped</ContainedListItem>
+</ContainedList>
