@@ -150,6 +150,11 @@
     @include ccs-inset-inline($end: $carbon--spacing-03);
   }
 
+  // Level with the visibility toggle, not centered in the whole field.
+  .#{$prefix}--text-input--fluid.#{$prefix}--password-input-wrapper .#{$prefix}--text-input__readonly-icon {
+    inset-block-start: to-rem(42px);
+  }
+
   .#{$prefix}--text-input--fluid__skeleton {
     position: relative;
     background: $skeleton-background;
