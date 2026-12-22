@@ -541,6 +541,11 @@ export const navigation: AriaEntry[] = [
       "Inline text; rest props land on the span, and each link is named by its own URL",
   },
   {
+    name: "ItemLabel",
+    exempt:
+      "Layout wrapper with no role; its link is named by the title, and slotted content by itself",
+  },
+  {
     name: "UserAvatarGroup",
     exempt:
       "Layout row of avatars; its +N overflow avatar is named by its count",

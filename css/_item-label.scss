@@ -1,0 +1,106 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
+
+/// ItemLabel: a title with a smaller second line, for a table cell, list
+/// item or tile, with optional content before and after the text.
+/// @access private
+/// @group components
+@mixin item-label {
+  .#{$prefix}--item-label {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    text-align: start;
+  }
+
+  .#{$prefix}--item-label__start,
+  .#{$prefix}--item-label__end {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  // At least as tall as the first line of the title (18px), so an icon
+  // centers on it. Text shorter than an avatar centers on the avatar.
+  .#{$prefix}--item-label__start {
+    min-height: to-rem(18px);
+    align-self: start;
+    margin-inline-end: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--item-label__start:empty,
+  .#{$prefix}--item-label__end:empty {
+    display: none;
+  }
+
+  // The end content wraps below the text once the text would get narrower
+  // than 128px.
+  .#{$prefix}--item-label__main {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: center;
+    grid-column: 2;
+    gap: $carbon--spacing-02 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--item-label__text {
+    min-width: 0;
+    flex: 1 1 to-rem(128px);
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--item-label__title {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--item-label--heading .#{$prefix}--item-label__title {
+    @include type-style("heading-compact-01");
+  }
+
+  .#{$prefix}--item-label--heading .#{$prefix}--link {
+    font-weight: inherit;
+  }
+
+  .#{$prefix}--item-label__subtitle {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  // Centers the start content on the first two lines (18px and 16px), so it
+  // stays put when the text wraps onto more.
+  .#{$prefix}--item-label--two-line .#{$prefix}--item-label__start {
+    min-height: to-rem(34px);
+  }
+
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__title,
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // The link clips its own text, so the title doesn't clip its focus ring.
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__title:has(> .#{$prefix}--link) {
+    overflow: visible;
+  }
+
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__title > .#{$prefix}--link {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@include exports("item-label") {
+  @include item-label;
+}
