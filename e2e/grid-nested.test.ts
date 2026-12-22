@@ -17,3 +17,18 @@ for (const parent of ["row", "grid"]) {
     expect(await padding("inner")).toBe("0px");
   });
 }
+
+test("a nested row in a row without gutters lines up with its column", async ({
+  page,
+}) => {
+  const [outer, inner] = await Promise.all(
+    ["gutter-outer", "gutter-inner"].map((column) =>
+      page.getByTestId(column).evaluate((el) => {
+        const text = document.createRange();
+        text.selectNodeContents(el.firstChild as Text);
+        return text.getBoundingClientRect().left;
+      }),
+    ),
+  );
+  expect(inner).toBeCloseTo(outer, 0);
+});
