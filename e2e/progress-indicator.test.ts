@@ -75,3 +75,17 @@ test.describe("ProgressIndicator", () => {
     });
   });
 });
+
+test("a vertical step's secondary label sits right below its label", async ({
+  page,
+}) => {
+  await page.goto("/progress-indicator.html");
+  const step = page.getByTestId("progress-indicator-vertical").locator("li");
+  const label = await step.locator(".bx--progress-label").first().boundingBox();
+  const optional = await step
+    .locator(".bx--progress-optional")
+    .first()
+    .boundingBox();
+  if (!label || !optional) throw new Error("no labels");
+  expect(optional.y - (label.y + label.height)).toBe(2);
+});
