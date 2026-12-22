@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #da1e28 on its frame 3, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div[data-testid=\"narrow-invalid\"] > div.bx--form-item > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  }
+]

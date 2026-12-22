@@ -126,3 +126,14 @@ test("the split-word check flags a squeezed word", async ({ page }) => {
     "Topics",
   ]);
 });
+
+test("a long tag stays clear of the status icon", async ({ page }) => {
+  await page.goto("/tag-input-sizes.html");
+  const field = page.getByTestId("narrow-invalid");
+  const tag = await field.locator(".bx--tag").first().boundingBox();
+  const icon = await field
+    .locator(".bx--text-input__invalid-icon")
+    .boundingBox();
+  if (!tag || !icon) throw new Error("The tag or the icon isn't rendered.");
+  expect(tag.x + tag.width).toBeLessThanOrEqual(icon.x);
+});

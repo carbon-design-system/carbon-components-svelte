@@ -556,7 +556,7 @@
       disabled: effectiveDisabled,
       value: tag,
       title: removeTagText,
-      maxWidth: "13rem",
+      maxWidth: "min(13rem, 100%)",
     };
   }
 
