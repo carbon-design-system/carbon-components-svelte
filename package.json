@@ -87,6 +87,7 @@
     "build:css": "bun scripts/build-css",
     "build:css:watch": "bun scripts/build-css --watch",
     "build:css:themes": "bun scripts/build-css --themes",
+    "build:carbon-v11": "bun scripts/build-carbon-v11.ts",
     "build:syntax-tokens": "bun scripts/build-syntax-tokens.ts",
     "build:flags": "bun scripts/build-flags.ts",
     "build:tokens": "bun scripts/build-tokens.ts",
@@ -116,8 +117,6 @@
     "@ibm/telemetry-js": "^1.10.2"
   },
   "devDependencies": {
-    "@carbon/themes": "11.84.0",
-    "@carbon/type": "11.70.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.8",

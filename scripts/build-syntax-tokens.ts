@@ -1,6 +1,6 @@
 /**
  * Writes css/syntax/_carbon-tokens.scss from @carbon/themes' `syntax-*` tokens.
- * Run after upgrading @carbon/themes.
+ * Run after `bun run build:carbon-v11`.
  *
  *   bun run build:syntax-tokens
  */

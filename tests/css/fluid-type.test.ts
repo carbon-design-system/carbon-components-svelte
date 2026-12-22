@@ -1,18 +1,6 @@
 // @vitest-environment node
-import {
-  fluidDisplay01,
-  fluidDisplay02,
-  fluidDisplay03,
-  fluidDisplay04,
-  fluidHeading03,
-  fluidHeading04,
-  fluidHeading05,
-  fluidHeading06,
-  fluidParagraph01,
-  fluidQuotation01,
-  fluidQuotation02,
-} from "@carbon/type";
 import { parseRules } from "crassus";
+import carbon from "../../scripts/lib/carbon-v11.json";
 import { compileEntry } from "./compile";
 
 // The fluid type styles are vendored as Sass maps. Check what all.css
@@ -78,19 +66,9 @@ function normalize(prop: string, value: unknown, widthPx: number) {
   return Number(text);
 }
 
-const styles = Object.entries<Style>({
-  fluidHeading03,
-  fluidHeading04,
-  fluidHeading05,
-  fluidHeading06,
-  fluidParagraph01,
-  fluidQuotation01,
-  fluidQuotation02,
-  fluidDisplay01,
-  fluidDisplay02,
-  fluidDisplay03,
-  fluidDisplay04,
-}).map(([name, style]) => [kebab(name), style] as const);
+const styles = Object.entries<Style>(carbon.fluidType).map(
+  ([name, style]) => [kebab(name), style] as const,
+);
 
 describe("fluid type styles", () => {
   it("render @carbon/type's values at every breakpoint", async () => {
