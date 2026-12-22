@@ -26,6 +26,16 @@
       placeholder="mm/dd/yyyy"
     />
   </DatePicker>
+  <!-- Too short for the calendar, so it opens in place cut off unless it portals. -->
+  <div style="height: 6rem; overflow: auto;">
+    <DatePicker datePickerType="single">
+      <DatePickerInput
+        data-testid="dialog-date-picker-clipped-input"
+        labelText="Dialog date (clipped box)"
+        placeholder="mm/dd/yyyy"
+      />
+    </DatePicker>
+  </div>
 </dialog>
 
 <button
