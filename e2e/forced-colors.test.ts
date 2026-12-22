@@ -1857,3 +1857,67 @@ test("forced colors: a toolbar's overflow popover keeps an edge", async ({
   });
   await parity(page.locator(panel)).toHold("ring");
 });
+
+// Chromium grays a native control's own text and border. Labels, helper
+// text, list boxes and drawn controls need a rule, and one that loses the
+// cascade fails with no error, so this reads every visible part.
+test("every part of a disabled field reads GrayText", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/disabled-fields.html");
+  const { GrayText } = await systemColors(page);
+  const { fields, enabledLooking } = await page
+    .getByTestId("disabled")
+    .evaluate((column, gray) => {
+      const found: string[] = [];
+      const visible = (el: Element) => {
+        const { width, height } = el.getBoundingClientRect();
+        const { visibility } = getComputedStyle(el);
+        return width > 1 && height > 1 && visibility === "visible";
+      };
+      // An outline or border that shows, in any color but gray.
+      const lines = (s: CSSStyleDeclaration) => {
+        const parts: string[] = [];
+        if (
+          s.outlineStyle !== "none" &&
+          s.outlineWidth !== "0px" &&
+          s.outlineColor !== gray
+        )
+          parts.push("outline");
+        if (
+          s.borderBottomStyle !== "none" &&
+          s.borderBottomWidth !== "0px" &&
+          s.borderBottomColor !== gray
+        )
+          parts.push("border");
+        return parts;
+      };
+      const fields = [...column.querySelectorAll<HTMLElement>("[data-field]")];
+      for (const field of fields) {
+        for (const el of field.querySelectorAll("*")) {
+          if (!visible(el)) continue;
+          const s = getComputedStyle(el);
+          const parts = lines(s);
+          const hasText =
+            el.matches("input, textarea, select") ||
+            [...el.childNodes].some(
+              (node) =>
+                node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+            );
+          if (hasText && s.color !== gray) parts.push("text");
+          if (el.localName === "svg" && s.fill !== gray) parts.push("icon");
+          for (const pseudo of ["::before", "::after"]) {
+            const ps = getComputedStyle(el, pseudo);
+            if (ps.content !== "none" && ps.content !== "normal")
+              parts.push(...lines(ps).map((part) => `${pseudo} ${part}`));
+          }
+          for (const part of parts)
+            found.push(
+              `${field.dataset.field}: ${el.localName}.${el.getAttribute("class")} ${part}`,
+            );
+        }
+      }
+      return { fields: fields.length, enabledLooking: found };
+    }, GrayText);
+  expect(fields).toBe(22);
+  expect(enabledLooking).toEqual([]);
+});

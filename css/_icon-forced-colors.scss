@@ -89,6 +89,16 @@
     .#{$prefix}--number input[type="number"]:disabled ~ .#{$prefix}--number__controls svg,
     .#{$prefix}--number input[type="text"]:disabled ~ .#{$prefix}--number__controls svg,
     .#{$prefix}--progress-step--disabled svg,
+    .#{$prefix}--search--disabled .#{$prefix}--search-magnifier-icon,
+    .#{$prefix}--search--disabled.#{$prefix}--search--expandable
+      .#{$prefix}--search-magnifier-icon,
+    .#{$prefix}--search--disabled .#{$prefix}--search-close svg,
+    .#{$prefix}--text-input:disabled
+      + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger
+      svg,
+    .#{$prefix}--text-input:disabled
+      + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger
+      svg:hover,
     .#{$prefix}--select--readonly .#{$prefix}--select__arrow,
     .#{$prefix}--select-input:disabled ~ .#{$prefix}--select__arrow,
     .#{$prefix}--time-picker--readonly .#{$prefix}--select__arrow,
