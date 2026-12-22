@@ -21,3 +21,17 @@ test("a summary holds every detail to the right edge, past a wrapping term", asy
   );
   expect((await long.boundingBox())?.height).toBeGreaterThan(lineHeight);
 });
+
+test("a long term doesn't move its detail out of the column", async ({
+  page,
+}) => {
+  await page.goto("/description-list.html");
+  const starts = await page
+    .getByTestId("horizontal")
+    .locator("dd")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => Math.round(node.getBoundingClientRect().left)),
+    );
+  expect(starts).toHaveLength(2);
+  expect(new Set(starts).size).toBe(1);
+});
