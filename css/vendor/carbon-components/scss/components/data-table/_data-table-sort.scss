@@ -129,6 +129,7 @@
     .#{$prefix}--table-sort {
     display: inline-block;
     height: to-rem(64px);
+    vertical-align: top; // ccs: on the baseline, it made the header 84px high
   }
 
   // V11: remove tall
