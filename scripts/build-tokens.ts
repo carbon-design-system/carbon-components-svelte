@@ -7,20 +7,12 @@
  */
 import { mkdir } from "node:fs/promises";
 import { $ } from "bun";
-import { compileAsync } from "sass-embedded";
+import { compileSass } from "./lib/sass";
 import { extractTokens, renderTokens } from "./lib/tokens";
 
-const { css } = await compileAsync("css/all.scss", {
-  style: "expanded",
-  loadPaths: ["css/vendor"],
-  quietDeps: true,
-  silenceDeprecations: [
-    "import",
-    "global-builtin",
-    "color-functions",
-    "if-function",
-  ],
-  logger: { warn() {}, debug() {} },
+const { css } = await compileSass("css/all.scss", {
+  loadPath: "css/vendor",
+  quiet: true,
 });
 
 const { js, dts } = renderTokens(extractTokens(css));
