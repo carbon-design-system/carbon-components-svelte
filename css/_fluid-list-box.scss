@@ -52,6 +52,13 @@
     padding-inline-start: $carbon--spacing-05;
   }
 
+  // The field wrapper already adds the 1px that covers the list box's border.
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--combo-box
+    .#{$prefix}--list-box__field {
+    block-size: 100%;
+  }
+
   .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box__menu-icon {
     block-size: to-rem(16px);
     inline-size: to-rem(16px);
@@ -297,7 +304,19 @@
     z-index: 2;
   }
 
-  .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box__field:focus {
+  // The input paints over the ring. Clip its bottom border, which forced
+  // colors would paint even when transparent.
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--combo-box
+    .#{$prefix}--list-box__field--wrapper--input-focused
+    .#{$prefix}--text-input {
+    clip-path: inset(0 0 1px);
+  }
+
+  .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box__field:focus,
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--combo-box
+    .#{$prefix}--text-input:focus {
     outline: none;
     outline-offset: 0;
   }
