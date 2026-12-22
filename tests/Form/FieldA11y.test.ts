@@ -64,19 +64,24 @@ const CONTROLS = [
   '[role="searchbox"]',
 ].join(", ");
 
-/** Every combination of the status props, with and without FluidForm. */
+/**
+ * Which message a field draws, and where, depends on FluidForm, `readonly`,
+ * `invalid`, `warn` and `warnText` together, so those take every
+ * combination. The other two texts vary against them: all 128 combinations
+ * took 24 s in CI and caught no more.
+ */
 function combinations() {
-  return Array.from({ length: 128 }, (_, n) => {
+  return Array.from({ length: 32 }, (_, n) => {
     const bit = (i: number) => Boolean(n & (1 << i));
     return {
-      fluid: bit(6),
+      fluid: bit(4),
       props: {
         invalid: bit(0),
-        invalidText: bit(1) ? "ERR" : "",
-        warn: bit(2),
-        warnText: bit(3) ? "WRN" : "",
-        helperText: bit(4) ? "HLP" : "",
-        readonly: bit(5),
+        invalidText: bit(1) === bit(2) ? "" : "ERR",
+        warn: bit(1),
+        warnText: bit(2) ? "WRN" : "",
+        helperText: bit(2) === bit(3) ? "" : "HLP",
+        readonly: bit(3),
       },
     };
   });
