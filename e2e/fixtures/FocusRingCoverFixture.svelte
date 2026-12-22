@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
+    DataTable,
     HeaderNavItem,
+    Pagination,
     ProgressIndicator,
     ProgressStep,
     SideNav,
@@ -8,7 +10,21 @@
     SideNavLink,
     SideNavMenu,
     SideNavMenuItem,
+    Tile,
+    Toolbar,
+    ToolbarContent,
+    ToolbarSearch,
   } from "carbon-components-svelte";
+
+  const headers = [
+    { key: "name", value: "Name" },
+    { key: "region", value: "Region" },
+  ] as const;
+  const rows = Array.from({ length: 20 }, (_, i) => ({
+    id: i,
+    name: `orders-${i}`,
+    region: "eu-de",
+  }));
 </script>
 
 <!-- Controls with something drawn over an edge of their focus ring. -->
@@ -34,6 +50,15 @@
     <ProgressStep label="Down current" />
     <ProgressStep label="Down next" secondaryLabel="Optional" />
   </ProgressIndicator>
+
+  <Tile data-testid="table">
+    <DataTable title="Databases" stickyHeader {headers} {rows}>
+      <Toolbar>
+        <ToolbarContent><ToolbarSearch persistent /></ToolbarContent>
+      </Toolbar>
+    </DataTable>
+    <Pagination totalItems={20} />
+  </Tile>
 </div>
 
 <style>
