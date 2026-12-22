@@ -1,5 +1,19 @@
 [
   {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",
@@ -40,6 +54,13 @@
     "kind": "widens page",
     "path": "div[data-testid=\"skeleton-800\"]",
     "message": "div[data-testid=\"skeleton-800\"]: spans 16px to 816px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
   },
   {
     "variant": "672",

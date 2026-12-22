@@ -50,3 +50,13 @@ test("pagination skeleton shows the narrow layout's bars", async ({ page }) => {
   expect(await visibleBars(320)).toBe(2);
   expect(await visibleBars(800)).toBe(4);
 });
+
+test("the narrow layout's text starts at a table cell's padding", async ({
+  page,
+}) => {
+  await page.goto("/pagination-fit.html");
+  const box = page.getByTestId("pagination-320");
+  const outer = await box.boundingBox();
+  const text = await box.locator(".bx--pagination__items-count").boundingBox();
+  expect((text?.x ?? 0) - (outer?.x ?? 0)).toBe(16);
+});
