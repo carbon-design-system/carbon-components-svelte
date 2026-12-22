@@ -3,10 +3,9 @@ import { parseRules } from "crassus";
 import { compileEntry } from "./compile";
 
 describe("text-placeholder token", () => {
-  // Components draw placeholders in `text-helper` (v10 `text-05`);
-  // `text-placeholder` (and `.bx--type-text-placeholder`) names the same
-  // color. It was `text-03`, the gray v10 replaced for contrast: 2.3:1 on a
-  // white field.
+  // Components draw placeholders in `text-placeholder`, which holds
+  // `text-helper`'s color. It was `text-03`, the gray v10 replaced for
+  // contrast: 2.3:1 on a white field.
   it.each([
     ":root",
     ":root[theme=g10]",

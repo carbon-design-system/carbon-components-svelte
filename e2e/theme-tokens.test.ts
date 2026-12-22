@@ -18,4 +18,13 @@ test.describe("Theme tokens on contextual tokens", () => {
       "rgb(0, 128, 0)",
     );
   });
+
+  test("text-placeholder restyles field placeholders", async ({ page }) => {
+    for (const label of ["Field", "Tags"]) {
+      const color = await page
+        .getByLabel(label)
+        .evaluate((el) => getComputedStyle(el, "::placeholder").color);
+      expect.soft(color, label).toBe("rgb(0, 0, 255)");
+    }
+  });
 });
