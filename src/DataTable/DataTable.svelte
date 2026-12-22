@@ -789,7 +789,6 @@
     scrollListenerCleanup = null;
   }
 
-  // Set up scroll listener for sticky header container
   $: if (
     virtualConfig &&
     stickyHeader &&

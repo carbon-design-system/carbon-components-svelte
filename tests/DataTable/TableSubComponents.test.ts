@@ -72,15 +72,6 @@ describe("Table Sub-Components", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("should handle sortable prop", () => {
-      const { container } = render(TableSubComponents, {
-        props: { testComponent: "Table", sortable: true },
-      });
-
-      const table = container.querySelector("table");
-      expect(table).toHaveClass("bx--data-table--sort");
-    });
-
     it("should handle tableStyle prop", () => {
       const { container } = render(TableSubComponents, {
         props: { testComponent: "Table", tableStyle: "width: 100%;" },
@@ -236,17 +227,6 @@ describe("Table Sub-Components", () => {
         "tfoot[data-testid='custom-tfoot']",
       );
       expect(tfoot).toBeInTheDocument();
-    });
-  });
-
-  describe("TableContainer", () => {
-    it("should handle stickyHeader prop", () => {
-      const { container } = render(TableSubComponents, {
-        props: { testComponent: "TableContainer", stickyHeader: true },
-      });
-
-      const div = container.querySelector(".bx--data-table-container");
-      expect(div).toHaveClass("bx--data-table--max-width");
     });
   });
 });

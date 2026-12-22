@@ -257,7 +257,6 @@ describe("resolvePath", () => {
     const obj = {
       "key.with.dots": "value1",
     };
-    // Direct property access works
     expect(resolvePath(obj, "key.with.dots")).toBe("value1");
   });
 
@@ -340,14 +339,12 @@ describe("compareValues", () => {
   describe("null and undefined handling", () => {
     it("treats both null values as equal", () => {
       expect(compareValues(null, null, true)).toBe(0);
-      // Handle -0 case
       const result = compareValues(null, null, false);
       expect(result === 0).toBe(true);
     });
 
     it("treats both undefined values as equal", () => {
       expect(compareValues(undefined, undefined, true)).toBe(0);
-      // Handle -0 case
       const result = compareValues(undefined, undefined, false);
       expect(result === 0).toBe(true);
     });

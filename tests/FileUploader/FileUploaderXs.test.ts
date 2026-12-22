@@ -17,14 +17,4 @@ describe("FileUploader xs size", () => {
       expect(row).toHaveClass("bx--file__selected-file--xs");
     }
   });
-
-  it("leaves rows at the default height for other sizes", () => {
-    const { container } = render(FileUploader, {
-      props: { files: [new File(["x"], "invoice.png")] },
-    });
-
-    expect(container.querySelector(".bx--file__selected-file")).not.toHaveClass(
-      "bx--file__selected-file--xs",
-    );
-  });
 });

@@ -8,10 +8,8 @@
  * @returns {boolean} True if values are deeply equal, false otherwise
  */
 export function deepEqual(a, b, stack = new WeakMap()) {
-  // Fast path: reference equality.
   if (a === b) return true;
 
-  // Handle null/undefined.
   if (a == null || b == null) return a === b;
 
   // Handle NaN: NaN is the only value where NaN !== NaN is true in JavaScript

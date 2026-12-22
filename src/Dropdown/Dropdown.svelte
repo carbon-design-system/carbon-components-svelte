@@ -755,7 +755,6 @@
       menuWindow,
     });
 
-    // Set highlighted index to selected item when menu opens
     const wasJustOpened = open && !prevOpen;
     const selectedIndex =
       wasJustOpened && selectedId !== undefined && selectedItem
@@ -796,7 +795,6 @@
       });
     }
 
-    // Scroll to selected item when menu opens with virtualization
     if (wasJustOpened && shouldVirtualize && listRef) {
       tick().then(() => {
         if (!listRef) return;
@@ -812,7 +810,6 @@
 
     menuWindow?.sync();
 
-    // Reset scroll position when menu closes
     if (!open && shouldVirtualize) {
       listScrollTop = resetVirtualScrollOnClose();
     }

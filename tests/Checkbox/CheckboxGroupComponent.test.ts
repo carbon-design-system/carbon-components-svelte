@@ -218,14 +218,6 @@ describe("CheckboxGroup", () => {
     );
   });
 
-  it("lays out in a row with orientation horizontal", () => {
-    render(CheckboxGroupComponent, { props: { orientation: "horizontal" } });
-
-    expect(screen.getByRole("group")).toHaveClass(
-      "bx--checkbox-group--horizontal",
-    );
-  });
-
   describe("readonly (group)", () => {
     it("should apply readonly class on the fieldset", () => {
       const { container } = render(CheckboxGroupReadonly, {

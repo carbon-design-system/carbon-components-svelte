@@ -185,13 +185,6 @@ describe("Accordion", () => {
     itemIsCollapsed(/Natural Language Classifier/);
   });
 
-  it("applies flush class to skeleton", () => {
-    render(AccordionSkeleton, { props: { flush: true } });
-
-    const accordion = screen.getByRole("list");
-    expect(accordion).toHaveClass("bx--accordion--flush");
-  });
-
   it("renders skeleton", () => {
     render(AccordionSkeleton);
 

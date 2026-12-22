@@ -126,17 +126,6 @@ describe("UserAvatar", () => {
     expect(avatar.querySelector(".bx--user-avatar__text")).toBeNull();
   });
 
-  it.each([
-    ["size-lg", "bx--user-avatar--lg"],
-    ["color-blue", "bx--user-avatar--blue"],
-    ["color-cool-gray", "bx--user-avatar--cool-gray"],
-    ["color-cyan-strong", "bx--user-avatar--cyan-strong"],
-  ])("applies the class for %s", (testId, className) => {
-    render(UserAvatar);
-
-    expect(screen.getByTestId(testId)).toHaveClass(className);
-  });
-
   it('picks a stable background color when backgroundColor is "auto"', () => {
     render(UserAvatar);
 

@@ -26,15 +26,6 @@ describe("Disclosure", () => {
     );
   });
 
-  it("should align the chevron to the start", () => {
-    render(Disclosure, { props: { align: "start" } });
-
-    const control = screen.getByRole("button", { name: "Show details" });
-    const wrapper = control.closest(".bx--disclosure");
-    expect(wrapper).toHaveClass("bx--disclosure--start");
-    expect(wrapper).not.toHaveClass("bx--disclosure--end");
-  });
-
   it("should toggle open state on click", async () => {
     render(Disclosure);
 

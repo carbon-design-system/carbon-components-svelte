@@ -526,7 +526,6 @@
     // This prevents the input from staying empty when allowEmpty is false
     if (!allowEmpty && parsedValue === null && input.value === "") {
       parsedValue = getDefaultValue(stepStartValue, min);
-      // Update the input to show the default value
       if (useTextMode) {
         inputValue = formatter
           ? formatter.format(parsedValue)

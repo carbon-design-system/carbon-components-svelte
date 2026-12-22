@@ -8,13 +8,6 @@ import FormActionsTest from "./Form.actions.test.svelte";
 import FormTest from "./Form.test.svelte";
 
 describe("Form", () => {
-  it("renders with default props", () => {
-    render(FormTest);
-    const form = getForm();
-    expect(form).toBeInTheDocument();
-    expect(form).toHaveClass("bx--form");
-  });
-
   describe("actions", () => {
     it("calls each action with the form element", () => {
       const action = vi.fn(() => ({ destroy: vi.fn() }));

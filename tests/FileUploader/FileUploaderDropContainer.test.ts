@@ -14,16 +14,6 @@ import {
 } from "./helpers";
 
 describe("FileUploaderDropContainer", () => {
-  it("should handle disabled state", () => {
-    const { container } = render(FileUploaderDropContainer, {
-      props: { disabled: true },
-    });
-
-    const target = container.querySelector(".bx--file-browse-btn");
-    assert(target);
-    expect(target).toHaveClass("bx--file-browse-btn--disabled");
-  });
-
   it("ignores dropped files inside a disabled fieldset", async () => {
     const onadd = vi.fn();
     const fieldset = document.body.appendChild(

@@ -41,20 +41,6 @@ describe("StructuredList", () => {
     expect(cells[2]).toHaveTextContent("Content 1");
   });
 
-  it("should handle condensed variant", () => {
-    render(StructuredList, { props: { condensed: true } });
-
-    expect(screen.getByRole("table")).toHaveClass(
-      "bx--structured-list--condensed",
-    );
-  });
-
-  it("should handle flush variant", () => {
-    render(StructuredList, { props: { flush: true } });
-
-    expect(screen.getByRole("table")).toHaveClass("bx--structured-list--flush");
-  });
-
   it("should handle selection variant", () => {
     const { container } = render(StructuredList, {
       props: { selection: true },

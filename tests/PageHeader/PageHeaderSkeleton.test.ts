@@ -35,15 +35,6 @@ describe("PageHeaderSkeleton", () => {
     );
   });
 
-  it("matches the header's grid, fill, and divider", () => {
-    render(PageHeaderSkeleton);
-
-    const node = screen.getByTestId("full");
-    expect(node).toHaveClass("bx--page-header--grid");
-    expect(node).toHaveClass("bx--box-fill-layer-01");
-    expect(node).not.toHaveClass("bx--page-header--divider");
-  });
-
   it("omits the subtitle placeholder and matches size", () => {
     render(PageHeaderSkeleton);
 

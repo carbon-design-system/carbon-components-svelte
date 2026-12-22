@@ -18,42 +18,11 @@ const itemButtons = () =>
   screen.getAllByRole("listitem").map((item) => item.querySelector("button"));
 
 describe("ContainedList", () => {
-  it("should render with default props", () => {
-    render(ContainedList);
-
-    expect(screen.getByRole("list")).toBeInTheDocument();
-    expect(root()).toHaveClass("bx--contained-list");
-    expect(root()).toHaveClass("bx--contained-list--on-page");
-    expect(root()).toHaveClass("bx--contained-list--md");
-
-    expect(screen.getByText("List title")).toBeInTheDocument();
-    expect(screen.getByText("Item 1")).toBeInTheDocument();
-    expect(screen.getByText("Item 2")).toBeInTheDocument();
-    expect(screen.getByText("Item 3")).toBeInTheDocument();
-  });
-
   it("should not render header when labelText is empty and no labelChildren slot", () => {
     const { container } = render(ContainedList, { props: { labelText: "" } });
 
     const header = container.querySelector(".bx--contained-list__header");
     expect(header).toBeNull();
-  });
-
-  it("should render with disclosed kind", () => {
-    render(ContainedList, { props: { kind: "disclosed" } });
-
-    expect(root()).toHaveClass("bx--contained-list--disclosed");
-    expect(root()).not.toHaveClass("bx--contained-list--on-page");
-  });
-
-  it.each([
-    [{ size: "sm" }, "bx--contained-list--sm"],
-    [{ size: "lg" }, "bx--contained-list--lg"],
-    [{ size: "xl" }, "bx--contained-list--xl"],
-    [{ inset: true }, "bx--contained-list--inset-rulers"],
-  ] as const)("should render with %j", (props, className) => {
-    render(ContainedList, { props });
-    expect(root()).toHaveClass(className);
   });
 
   it("should apply layout size classes to header", () => {

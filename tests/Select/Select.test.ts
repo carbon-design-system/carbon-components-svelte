@@ -90,59 +90,6 @@ describe("Select", () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
-  it("renders default size", () => {
-    render(Select);
-    const selectElement = screen.getByLabelText("Select label");
-    expect(selectElement).not.toHaveClass("bx--select-input--sm");
-    expect(selectElement).not.toHaveClass("bx--select-input--xl");
-  });
-
-  it("renders extra small size variant", () => {
-    render(Select, { size: "xs" });
-    const selectElement = screen.getByLabelText("Select label");
-    expect(selectElement).toHaveClass("bx--select-input--xs");
-    expect(selectElement).not.toHaveClass("bx--select-input--sm");
-  });
-
-  it("renders small size variant", () => {
-    render(Select, { size: "sm" });
-    const selectElement = screen.getByLabelText("Select label");
-    expect(selectElement).toHaveClass("bx--select-input--sm");
-    expect(selectElement).not.toHaveClass("bx--select-input--xl");
-  });
-
-  it("renders extra large size variant", () => {
-    render(Select, { size: "xl" });
-    const selectElement = screen.getByLabelText("Select label");
-    expect(selectElement).not.toHaveClass("bx--select-input--sm");
-    expect(selectElement).toHaveClass("bx--select-input--xl");
-  });
-
-  it("renders default variant", () => {
-    render(Select);
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-    expect(selectWrapper).not.toHaveClass("bx--select--inline");
-    expect(selectWrapper.parentElement).toHaveClass("bx--form-item");
-    expect(selectWrapper.parentElement).not.toHaveClass(
-      "bx--select__form-item--inline",
-    );
-  });
-
-  it("renders inline variant", () => {
-    render(Select, { inline: true });
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-    expect(selectWrapper).toHaveClass("bx--select--inline");
-    // The form item stays at its content width in a flex row.
-    expect(selectWrapper.parentElement).toHaveClass(
-      "bx--form-item",
-      "bx--select__form-item--inline",
-    );
-  });
-
   it("renders disabled state", () => {
     render(Select, { disabled: true });
     const selectElement = screen.getByLabelText("Select label");

@@ -191,7 +191,6 @@ test.describe("TreeView multiselect", () => {
     // Plain click to clear selection
     await nodeLabel(page, "AI / Machine learning").click();
 
-    // Ctrl+click Analytics
     await nodeLabel(page, "Analytics", { exact: true }).click({
       modifiers: ["ControlOrMeta"],
     });

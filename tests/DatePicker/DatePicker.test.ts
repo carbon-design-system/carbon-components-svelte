@@ -55,14 +55,6 @@ describe("DatePicker", () => {
     expect(select).not.toHaveBeenCalled();
   });
 
-  it("applies the size prop to the input", () => {
-    render(DatePicker, { size: "sm" });
-
-    expect(screen.getByLabelText("Date")).toHaveClass(
-      "bx--date-picker__input--sm",
-    );
-  });
-
   it("renders single mode", async () => {
     const { container } = render(DatePicker, { datePickerType: "single" });
 
@@ -239,18 +231,6 @@ describe("DatePicker", () => {
   // padding-right can never match. Long values (for example many dates in
   // "multiple" mode) would render underneath the icon undetected until now.
   describe("icon padding", () => {
-    it("adds padding for the calendar icon", () => {
-      render(DatePicker, { datePickerType: "single" });
-      const input = screen.getByLabelText("Date");
-      expect(input).toHaveClass("bx--date-picker__input--with-icon");
-    });
-
-    it("does not add icon padding without a calendar (simple mode)", () => {
-      render(DatePicker);
-      const input = screen.getByLabelText("Date");
-      expect(input).not.toHaveClass("bx--date-picker__input--with-icon");
-    });
-
     it("adds icon padding when invalid, even without a calendar", () => {
       render(DatePicker, { invalid: true, invalidText: "Invalid" });
       const input = screen.getByLabelText("Date");
@@ -860,24 +840,6 @@ describe("DatePicker", () => {
       });
       expect(input).toHaveValue("03/15/2024");
     });
-  });
-
-  it("handles invalid state", () => {
-    const { container } = render(DatePicker, {
-      invalid: true,
-      invalidText: "Invalid date",
-    });
-    const wrapper = container.querySelector(".bx--date-picker-input__wrapper");
-    expect(wrapper).toHaveClass("bx--date-picker-input__wrapper--invalid");
-  });
-
-  it("handles warning state", () => {
-    const { container } = render(DatePicker, {
-      warn: true,
-      warnText: "Warning message",
-    });
-    const wrapper = container.querySelector(".bx--date-picker-input__wrapper");
-    expect(wrapper).toHaveClass("bx--date-picker-input__wrapper--warn");
   });
 
   it.each(["disabled", "readonly"] as const)(

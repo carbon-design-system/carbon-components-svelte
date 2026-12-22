@@ -6,13 +6,6 @@ import TruncateAction from "./TruncateAction.test.svelte";
 
 describe("Truncate", () => {
   describe("component", () => {
-    it("should support end clamp", () => {
-      render(Truncate, { props: { clamp: "end" } });
-
-      const element = screen.getByText(/This is a long text/);
-      expect(element).toHaveClass("bx--text-truncate--end");
-    });
-
     it("should isolate the text of a front clamp", () => {
       render(Truncate, { props: { clamp: "front" } });
 

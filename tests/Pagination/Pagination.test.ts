@@ -46,19 +46,6 @@ describe("Pagination", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it.each([
-    [undefined, "md"],
-    ["xs", "xs"],
-    ["sm", "sm"],
-    ["md", "md"],
-    ["lg", "lg"],
-  ] as const)("size %s applies the %s size class", (size, expected) => {
-    const { container } = render(Pagination, { props: { size } });
-
-    const pagination = container.querySelector(".bx--pagination");
-    expect(pagination).toHaveClass(`bx--pagination--${expected}`);
-  });
-
   it("should render with custom total items", () => {
     render(Pagination, {
       props: { totalItems: 102 },

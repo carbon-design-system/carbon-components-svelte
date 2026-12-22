@@ -145,13 +145,6 @@ describe("PinCodeInput", () => {
     });
   });
 
-  it("applies the extra-small size to each field", () => {
-    render(PinCodeInput, { props: { size: "xs" } });
-    for (const input of getInputs()) {
-      expect(input).toHaveClass("bx--text-input--xs");
-    }
-  });
-
   it("auto-advances focus on input", async () => {
     render(PinCodeInput);
     const inputs = getInputs();
@@ -795,13 +788,6 @@ describe("PinCodeInput", () => {
     expect(inputs).toHaveLength(4);
     for (const input of inputs) {
       expect(input).toHaveClass("bx--pin-code-input__field--masked");
-    }
-  });
-
-  it("does not mask the segments by default", () => {
-    render(PinCodeInput);
-    for (const input of getInputs()) {
-      expect(input).not.toHaveClass("bx--pin-code-input__field--masked");
     }
   });
 

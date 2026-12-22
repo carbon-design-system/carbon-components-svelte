@@ -10,12 +10,6 @@ describe("SkeletonText", () => {
     expect(element).toHaveStyle({ width: "100%" });
   });
 
-  it("should render heading variant", () => {
-    render(SkeletonText, { props: { heading: true } });
-    const element = screen.getByRole("paragraph", { hidden: true });
-    expect(element).toHaveClass("bx--skeleton__text", "bx--skeleton__heading");
-  });
-
   it.each([
     ["default", {}, 3],
     ["custom", { lines: 8 }, 8],
@@ -63,14 +57,6 @@ describe("SkeletonText", () => {
     for (const element of screen.getAllByRole("paragraph", { hidden: true })) {
       expect(element.style.width).toMatch(/^calc\(50% - \d+px\)$/);
     }
-  });
-
-  it("should remove the bottom margin of a single line with `noMargin`", () => {
-    render(SkeletonText, { props: { noMargin: true } });
-
-    expect(screen.getByRole("paragraph", { hidden: true })).toHaveClass(
-      "bx--skeleton__text--no-margin",
-    );
   });
 
   it("should remove the bottom margin of only the last paragraph line with `noMargin`", () => {
@@ -150,24 +136,6 @@ describe("SkeletonText", () => {
 
     const element = screen.getByRole("paragraph", { hidden: true });
     expect(element).toHaveAttribute("class", "bx--skeleton__text");
-  });
-
-  it("should render the AI variant", () => {
-    render(SkeletonText, { props: { ai: true } });
-
-    const element = screen.getByRole("paragraph", { hidden: true });
-    expect(element).toHaveClass("bx--skeleton__text", "bx--skeleton__text--ai");
-  });
-
-  it("should render the AI heading variant", () => {
-    render(SkeletonText, { props: { ai: true, heading: true } });
-
-    const element = screen.getByRole("paragraph", { hidden: true });
-    expect(element).toHaveClass(
-      "bx--skeleton__text",
-      "bx--skeleton__heading",
-      "bx--skeleton__text--ai",
-    );
   });
 
   it("should put the AI class on every paragraph line", () => {

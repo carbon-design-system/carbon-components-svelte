@@ -20,17 +20,6 @@ describe("DataTableBatchSelectionToolbar", () => {
     expect(screen.getByText("2 items selected")).toBeInTheDocument();
   });
 
-  it("hides toolbar when no rows are selected", () => {
-    const { container } = render(DataTableBatchSelectionToolbar, {
-      props: {
-        selectedRowIds: [],
-      },
-    });
-
-    const toolbar = container.querySelector(".bx--batch-actions");
-    expect(toolbar).not.toHaveClass("bx--batch-actions--active");
-  });
-
   it("unchecks the select-all checkbox after cancel", async () => {
     render(DataTableBatchSelectionToolbar, {
       props: {

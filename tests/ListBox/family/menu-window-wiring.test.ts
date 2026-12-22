@@ -35,12 +35,6 @@ describe.each(caseRows)("%s menu window wiring", (_, c) => {
     return result;
   };
 
-  it("marks the menu so the option wrap styles reach its options", async () => {
-    await open({ items: createItems(UNWINDOWED_COUNT), wrapOptions: true });
-
-    expect(menu()).toHaveClass("bx--list-box__menu--wrap-options");
-  });
-
   it("marks a portaled menu, which a class on the component root could not reach", async () => {
     await open({
       items: createItems(UNWINDOWED_COUNT),

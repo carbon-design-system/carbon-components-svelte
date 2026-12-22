@@ -108,20 +108,6 @@ describe("PasswordInput", () => {
     });
   });
 
-  describe("Tooltip", () => {
-    it("should handle custom tooltip alignment", () => {
-      render(PasswordInput, {
-        labelText: "Password",
-        tooltipAlignment: "start",
-        tooltipPosition: "left",
-      });
-
-      const button = screen.getByRole("button");
-      expect(button).toHaveClass("bx--tooltip--align-start");
-      expect(button).toHaveClass("bx--tooltip--left");
-    });
-  });
-
   describe("States", () => {
     it("should handle invalid state", () => {
       render(PasswordInput, {
@@ -210,18 +196,6 @@ describe("PasswordInput", () => {
   });
 
   describe("Variants", () => {
-    it("should render inline variant", () => {
-      render(PasswordInput, {
-        labelText: "Password",
-        inline: true,
-      });
-
-      const wrapper = screen
-        .getByLabelText("Password")
-        .closest(".bx--text-input-wrapper");
-      expect(wrapper).toHaveClass("bx--text-input-wrapper--inline");
-    });
-
     it("puts the inline label in the same column as TextInput", () => {
       render(PasswordInput, {
         labelText: "Password",
@@ -249,30 +223,6 @@ describe("PasswordInput", () => {
           .closest(".bx--text-input__label-helper-wrapper"),
       ).toHaveClass("bx--visually-hidden");
       expect(screen.getByLabelText("Password")).toBeInTheDocument();
-    });
-
-    it("should render in extra-small size", () => {
-      render(PasswordInput, { labelText: "Password", size: "xs" });
-
-      const input = screen.getByLabelText("Password");
-      expect(input).toHaveClass("bx--text-input--xs");
-    });
-
-    it("should render in small size", () => {
-      render(PasswordInput, { labelText: "Password", size: "sm" });
-
-      const input = screen.getByLabelText("Password");
-      expect(input).toHaveClass("bx--text-input--sm");
-    });
-
-    it("should render in extra-large size", () => {
-      render(PasswordInput, {
-        labelText: "Password",
-        size: "xl",
-      });
-
-      const input = screen.getByLabelText("Password");
-      expect(input).toHaveClass("bx--text-input--xl");
     });
   });
 

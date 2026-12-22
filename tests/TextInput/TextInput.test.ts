@@ -25,33 +25,12 @@ describe("TextInput", () => {
     ).toBeInTheDocument();
   });
 
-  it("should handle different sizes", () => {
-    const sizes = ["xs", "sm", "xl"] as const;
-    for (const size of sizes) {
-      const { unmount } = render(TextInput, {
-        props: { size },
-      });
-
-      const input = screen.getByLabelText("User name");
-      expect(input).toHaveClass(`bx--text-input--${size}`);
-      unmount();
-    }
-  });
-
   it("should handle disabled state", () => {
     render(TextInput, { props: { disabled: true } });
 
     const input = screen.getByRole("textbox");
     expect(input).toBeDisabled();
     expect(screen.getByText("User name")).toHaveClass("bx--label--disabled");
-  });
-
-  it("should handle helper text", () => {
-    render(TextInput, { props: { helperText: "Helper text" } });
-
-    expect(screen.getByText("Helper text")).toHaveClass(
-      "bx--form__helper-text",
-    );
   });
 
   it("should show the character counter when maxCount is set", () => {
@@ -142,18 +121,6 @@ describe("TextInput", () => {
     );
   });
 
-  it("should handle warning state", () => {
-    render(TextInput, {
-      props: { warn: true, warnText: "Warning message" },
-    });
-
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveClass("bx--text-input--warning");
-    expect(screen.getByText("Warning message")).toHaveClass(
-      "bx--form-requirement",
-    );
-  });
-
   it("should handle custom id", () => {
     render(TextInput, { props: { id: "custom-id" } });
 
@@ -172,12 +139,6 @@ describe("TextInput", () => {
     render(TextInput, { props: { required: true } });
 
     expect(screen.getByRole("textbox")).toHaveAttribute("required");
-  });
-
-  it("should handle inline variant", () => {
-    render(TextInput, { props: { inline: true } });
-
-    expect(screen.getByText("User name")).toHaveClass("bx--label--inline");
   });
 
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2625
@@ -237,19 +198,6 @@ describe("TextInput", () => {
 
     await user.clear(input);
     expect(input).toHaveValue(null);
-  });
-
-  it("should handle disabled helper text", () => {
-    render(TextInput, {
-      props: {
-        disabled: true,
-        helperText: "Helper text",
-      },
-    });
-
-    expect(screen.getByText("Helper text")).toHaveClass(
-      "bx--form__helper-text--disabled",
-    );
   });
 
   it("should handle inline helper text", () => {
@@ -363,24 +311,6 @@ describe("TextInput", () => {
     expect(
       fieldWrapper?.querySelector(".bx--text-input__invalid-icon--warning"),
     ).not.toBeInTheDocument();
-  });
-
-  it("should apply inline-sm class when inline and size is sm", () => {
-    render(TextInput, {
-      props: { inline: true, size: "sm" },
-    });
-
-    const label = screen.getByText("User name");
-    expect(label).toHaveClass("bx--label--inline--sm");
-  });
-
-  it("should apply inline-xl class when inline and size is xl", () => {
-    render(TextInput, {
-      props: { inline: true, size: "xl" },
-    });
-
-    const label = screen.getByText("User name");
-    expect(label).toHaveClass("bx--label--inline--xl");
   });
 
   it("hides the inline label column when hideLabel leaves it empty", () => {

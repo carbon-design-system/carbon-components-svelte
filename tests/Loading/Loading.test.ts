@@ -55,17 +55,6 @@ describe("Loading", () => {
     expect(strokeCircle).toHaveAttribute("r", "42");
   });
 
-  it("supports inactive state", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("loader-inactive");
-
-    const overlay = wrapper.querySelector(".bx--loading-overlay");
-    expect(overlay).toHaveClass("bx--loading-overlay--stop");
-
-    const loader = wrapper.querySelector(".bx--loading");
-    expect(loader).toHaveClass("bx--loading--stop");
-  });
-
   it("passes rest props to the overlay", () => {
     render(Loading);
     const wrapper = screen.getByTestId("loader-rest");

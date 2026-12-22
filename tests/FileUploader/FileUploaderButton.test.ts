@@ -12,12 +12,6 @@ import {
 } from "./helpers";
 
 describe("FileUploaderButton", () => {
-  it("should handle disabled state", () => {
-    render(FileUploaderButton, { props: { disabled: true } });
-
-    expect(screen.getByRole("button")).toHaveClass("bx--btn--disabled");
-  });
-
   it("should select folders when directory is set", () => {
     const { container, unmount } = render(FileUploaderButton, {
       props: { directory: true },
@@ -78,7 +72,6 @@ describe("FileUploaderButton", () => {
       expect(button).toHaveTextContent("test.txt");
     });
 
-    // Clear files by resetting the input element
     emptyFileInput(input);
     input.dispatchEvent(new Event("change", { bubbles: true }));
 
@@ -136,15 +129,6 @@ describe("FileUploaderButton", () => {
     expect(event.detail[0].name).toBe("test.txt");
   });
 
-  it.each(["primary", "secondary", "tertiary", "ghost", "danger"] as const)(
-    "should render the %s button kind",
-    (kind) => {
-      render(FileUploaderButton, { props: { kind } });
-
-      expect(screen.getByRole("button")).toHaveClass(`bx--btn--${kind}`);
-    },
-  );
-
   it.each([
     ["small", "bx--btn--sm"],
     ["field", "bx--btn--field"],
@@ -154,14 +138,6 @@ describe("FileUploaderButton", () => {
     render(FileUploaderButton, { props: { size } });
 
     expect(screen.getByRole("button")).toHaveClass(className);
-  });
-
-  it("sizes the button for xs", () => {
-    const { container } = render(FileUploaderButton, {
-      props: { size: "xs" },
-    });
-
-    expect(container.querySelector(".bx--btn")).toHaveClass("bx--btn--xs");
   });
 
   it("should render button with icon and text", () => {

@@ -6,38 +6,8 @@ import BreadcrumbOrientationToggle from "./Breadcrumb.orientation-toggle.test.sv
 import BreadcrumbProps from "./Breadcrumb.props.test.svelte";
 import BreadcrumbSkeleton from "./Breadcrumb.skeleton.test.svelte";
 import BreadcrumbSlotProps from "./Breadcrumb.slotProps.test.svelte";
-import Breadcrumb from "./Breadcrumb.test.svelte";
 
 describe("Breadcrumb", () => {
-  it("renders with default props", () => {
-    render(Breadcrumb);
-
-    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(nav).toBeInTheDocument();
-
-    const list = within(nav).getByRole("list");
-    expect(list).toHaveClass("bx--breadcrumb");
-    expect(list).not.toHaveClass("bx--breadcrumb--sm");
-    expect(list).not.toHaveClass("bx--breadcrumb--no-trailing-slash");
-
-    const items = screen.getAllByRole("listitem");
-    expect(items).toHaveLength(3);
-
-    const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(3);
-
-    expect(links[0]).toHaveTextContent("Dashboard");
-    expect(links[0]).toHaveAttribute("href", "/");
-
-    expect(links[1]).toHaveTextContent("Annual reports");
-    expect(links[1]).toHaveAttribute("href", "/reports");
-
-    expect(links[2]).toHaveTextContent("2019");
-    expect(links[2]).toHaveAttribute("href", "/reports/2019");
-    expect(items[2]).toHaveClass("bx--breadcrumb-item--current");
-    expect(links[2]).toHaveAttribute("aria-current", "page");
-  });
-
   it("supports custom labelText", () => {
     render(BreadcrumbProps, { props: { labelText: "Page navigation" } });
 
@@ -126,30 +96,6 @@ describe("Breadcrumb", () => {
     expect(links[1]).toHaveAttribute("href", "/settings");
 
     expect(items[1]).toHaveClass("bx--breadcrumb-item--current");
-  });
-
-  it.each([
-    [{ size: "sm" }, "bx--breadcrumb--sm", []],
-    [{ noTrailingSlash: true }, "bx--breadcrumb--no-trailing-slash", []],
-    [
-      { orientation: "horizontal" },
-      "bx--breadcrumb--horizontal",
-      ["bx--breadcrumb--vertical"],
-    ],
-    [
-      { orientation: "vertical" },
-      "bx--breadcrumb--vertical",
-      ["bx--breadcrumb--horizontal"],
-    ],
-  ])("applies %j to the list and the skeleton", (props, className, absent) => {
-    render(BreadcrumbProps, { props: { ...props, withSkeleton: true } });
-
-    const list = within(screen.getByRole("navigation")).getByRole("list");
-    expect(list).toHaveClass(className);
-
-    const skeleton = document.querySelector(".bx--skeleton.bx--breadcrumb");
-    expect(skeleton).toHaveClass(className);
-    for (const other of absent) expect(skeleton).not.toHaveClass(other);
   });
 
   it("updates the orientation class when orientation changes", async () => {

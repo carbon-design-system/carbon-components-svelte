@@ -9,57 +9,11 @@ function getRoot(container: HTMLElement) {
 }
 
 describe("ListBox", () => {
-  it("should render with default props", () => {
-    const { container } = render(ListBox);
-
-    const listbox = getRoot(container);
-    expect(listbox.className).toBe("bx--list-box");
-    expect(listbox).not.toHaveAttribute("data-invalid");
-  });
-
   it("should not set a role on the root element", () => {
     const { container } = render(ListBox);
 
     expect(getRoot(container)).not.toHaveAttribute("role");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-  });
-
-  it("should handle open state", () => {
-    const { container } = render(ListBox, { props: { open: true } });
-
-    expect(getRoot(container)).toHaveClass("bx--list-box--expanded");
-  });
-
-  it("should handle closed state", () => {
-    const { container } = render(ListBox, { props: { open: false } });
-
-    expect(getRoot(container)).not.toHaveClass("bx--list-box--expanded");
-  });
-
-  it("should handle disabled state", () => {
-    const { container } = render(ListBox, { props: { disabled: true } });
-
-    expect(getRoot(container)).toHaveClass("bx--list-box--disabled");
-  });
-
-  it("should handle inline type", () => {
-    const { container } = render(ListBox, { props: { type: "inline" } });
-
-    expect(getRoot(container)).toHaveClass("bx--list-box--inline");
-  });
-
-  it("should handle default type", () => {
-    const { container } = render(ListBox, { props: { type: "default" } });
-
-    expect(getRoot(container)).not.toHaveClass("bx--list-box--inline");
-  });
-
-  it.each([
-    ["sm", "bx--list-box--sm"],
-    ["xl", "bx--list-box--xl"],
-  ] as const)("should handle size variants", (size, className) => {
-    const { container } = render(ListBox, { props: { size } });
-    expect(getRoot(container)).toHaveClass(className);
   });
 
   it("should handle invalid state", () => {

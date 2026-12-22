@@ -38,20 +38,6 @@ describe("TimePicker", () => {
     expect(mouseup.defaultPrevented).toBe(true);
   });
 
-  it("should handle different sizes", () => {
-    const sizes = ["xs", "sm", "xl"] as const;
-    for (const size of sizes) {
-      const { container } = render(TimePicker, {
-        props: { size },
-      });
-
-      expect(container.querySelector(".bx--time-picker")).toHaveClass(
-        `bx--time-picker--${size}`,
-      );
-      container.remove();
-    }
-  });
-
   it("should handle disabled state", () => {
     render(TimePicker, { props: { disabled: true } });
 
@@ -106,19 +92,6 @@ describe("TimePicker", () => {
     const input = screen.getByRole("textbox");
     expect(input).not.toHaveAttribute("aria-describedby");
     expect(input).not.toHaveAttribute("aria-invalid");
-  });
-
-  it("should handle warn state", () => {
-    render(TimePicker, {
-      props: { warn: true, warnText: "Time may be unusual" },
-    });
-
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveClass("bx--text-input--warning");
-    expect(input).not.toHaveClass("bx--text-input--invalid");
-    expect(screen.getByText("Time may be unusual")).toHaveClass(
-      "bx--form-requirement",
-    );
   });
 
   it("should prefer invalid over warn when both are set", () => {

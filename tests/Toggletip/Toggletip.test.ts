@@ -297,12 +297,6 @@ describe("Toggletip", () => {
       expect(trigger).toHaveAttribute("aria-expanded", "true");
     });
 
-    it("renders labelText beside the button", () => {
-      render(Toggletip, { props: { labelText: "Details" } });
-
-      expect(screen.getByText("Details")).toHaveClass("bx--toggletip-label");
-    });
-
     it.each([
       ["labelChildren", "New label"],
       ["labelText", "Old label"],

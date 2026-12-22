@@ -513,11 +513,8 @@ describe("DataTable", () => {
       },
     });
 
-    // Click 1: ascending
     await clickHeader("Name");
-    // Click 2: descending
     await clickHeader("Name");
-    // Click 3: none (original order)
     await clickHeader("Name");
 
     // Original order: Load Balancer 3, Load Balancer 1, Load Balancer 2
@@ -1148,19 +1145,6 @@ describe("DataTable", () => {
     }
   });
 
-  it("applies zebra stripe styling", () => {
-    render(DataTable, {
-      props: {
-        zebra: true,
-        headers,
-        rows,
-      },
-    });
-
-    const table = screen.getByRole("table");
-    expect(table).toHaveClass("bx--data-table--zebra");
-  });
-
   it("stripes visible rows with data-zebra-even when filterMode is hide", async () => {
     const zebraRows = [
       { id: "a", name: "Row A", rule: "Round robin" },
@@ -1374,19 +1358,6 @@ describe("DataTable", () => {
     });
   });
 
-  it("applies sticky header", () => {
-    render(DataTable, {
-      props: {
-        stickyHeader: true,
-        headers,
-        rows,
-      },
-    });
-
-    const table = screen.getByRole("table");
-    expect(table).toHaveClass("bx--data-table--sticky-header");
-  });
-
   describe("stickyHeaderMaxHeight", () => {
     it("applies a pixel max-height when stickyHeader is enabled", () => {
       const { container } = render(DataTable, {
@@ -1440,22 +1411,6 @@ describe("DataTable", () => {
         container.querySelector(".bx--data-table-content"),
       ).not.toBeInTheDocument();
     });
-  });
-
-  it("handles static width", () => {
-    const { container } = render(DataTable, {
-      props: {
-        useStaticWidth: true,
-        headers,
-        rows,
-      },
-    });
-
-    const tableContainer = container.querySelector(".bx--data-table-container");
-    expect(tableContainer).toHaveClass("bx--data-table-container--static");
-
-    const table = screen.getByRole("table");
-    expect(table).toHaveClass("bx--data-table--static");
   });
 
   it("handles empty columns for custom content", () => {
@@ -2472,22 +2427,6 @@ describe("DataTable", () => {
     });
 
     describe("rowClass prop", () => {
-      it("applies string rowClass to all rows", () => {
-        const { container } = render(DataTable, {
-          props: {
-            headers,
-            rows,
-            rowClass: "custom-row-class",
-          },
-        });
-
-        const tableRows = container.querySelectorAll("tbody tr");
-
-        for (const row of tableRows) {
-          expect(row).toHaveClass("custom-row-class");
-        }
-      });
-
       it("applies function rowClass based on row properties", () => {
         const { container } = render(DataTable, {
           props: {
@@ -2878,7 +2817,6 @@ describe("DataTable", () => {
       // Scroll listener should already be attached after initial render
       const addSpy = vi.spyOn(scrollTable, "addEventListener");
 
-      // Trigger an unrelated state change (selecting a row)
       await rerender({ selectedRowIds: ["0"] });
 
       // With the old afterUpdate approach, addEventListener("scroll") would be

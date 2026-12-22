@@ -925,7 +925,6 @@
       menuWindow,
     });
 
-    // Set highlighted index to selected item when menu opens
     if (wasJustOpened && selectedId !== undefined && selectedItem) {
       const selectedIndex = filteredItems.findIndex(
         (item) => item.id === selectedId,
@@ -938,7 +937,6 @@
       }
     }
 
-    // Scroll to selected item when menu opens with virtualization
     if (wasJustOpened && shouldVirtualize && listRef) {
       tick().then(() => {
         if (!listRef) return;
@@ -969,7 +967,6 @@
         value = "";
       }
     } else {
-      // Reset scroll position when menu closes
       if (shouldVirtualize) {
         listScrollTop = resetVirtualScrollOnClose();
       }

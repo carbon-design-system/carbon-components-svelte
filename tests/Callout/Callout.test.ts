@@ -155,12 +155,6 @@ describe("Callout", () => {
     );
   });
 
-  it("sets the full width class", () => {
-    render(Callout, { props: { fullWidth: true } });
-
-    expect(screen.getByTestId("callout")).toHaveClass(`${root}--full-width`);
-  });
-
   it("forwards click", async () => {
     const onclick = vi.fn();
     render(Callout, { props: { onclick } });

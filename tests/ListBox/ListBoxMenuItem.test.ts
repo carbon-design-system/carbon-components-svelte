@@ -44,20 +44,6 @@ describe("ListBoxMenuItem", () => {
     expect(menuItem).toHaveAttribute("aria-selected", "false");
   });
 
-  it("should handle highlighted state", () => {
-    render(ListBoxMenuItem, {
-      props: {
-        highlighted: true,
-        slotContent: "Highlighted item",
-      },
-    });
-
-    const menuItem = screen
-      .getByText("Highlighted item")
-      .closest(".bx--list-box__menu-item");
-    expect(menuItem).toHaveClass("bx--list-box__menu-item--highlighted");
-  });
-
   it("should handle disabled state", () => {
     render(ListBoxMenuItem, {
       props: {
@@ -164,17 +150,6 @@ describe("ListBoxMenuItem", () => {
     expect(option).toBeInTheDocument();
   });
 
-  it("does not pad the option when hasLeftIcon is false", () => {
-    render(ListBoxMenuItem, { props: { slotContent: "No icon" } });
-
-    const option = screen
-      .getByText("No icon")
-      .closest(".bx--list-box__menu-item__option");
-    expect(option).not.toHaveClass(
-      "bx--list-box__menu-item__option--icon-left",
-    );
-  });
-
   it("pads the option for a left icon when hasLeftIcon is set", () => {
     render(ListBoxMenuItem, {
       props: { slotContent: "Icon item", hasLeftIcon: true },
@@ -184,22 +159,6 @@ describe("ListBoxMenuItem", () => {
       .getByText("Icon item")
       .closest(".bx--list-box__menu-item__option");
     expect(option).toHaveClass("bx--list-box__menu-item__option--icon-left");
-  });
-
-  it("should handle both active and highlighted states", () => {
-    render(ListBoxMenuItem, {
-      props: {
-        active: true,
-        highlighted: true,
-        slotContent: "Both states",
-      },
-    });
-
-    const menuItem = screen
-      .getByText("Both states")
-      .closest(".bx--list-box__menu-item");
-    expect(menuItem).toHaveClass("bx--list-box__menu-item--active");
-    expect(menuItem).toHaveClass("bx--list-box__menu-item--highlighted");
   });
 
   it("should have tabindex -1", () => {

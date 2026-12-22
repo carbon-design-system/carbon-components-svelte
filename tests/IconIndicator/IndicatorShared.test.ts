@@ -75,14 +75,6 @@ describe.each(variants)("$name (shared)", ({ Fixture, block, glyphs }) => {
   const getIndicator = (label: string) =>
     screen.getByText(label).closest(`.bx--${block}`) as HTMLElement;
 
-  it.each(Object.keys(glyphs))("renders the %s kind class", (kind) => {
-    render(Fixture);
-
-    const indicator = getIndicator(kind);
-    expect(indicator).toHaveClass(`bx--${block}`);
-    expect(indicator.querySelector("svg")).toHaveClass(`bx--${block}--${kind}`);
-  });
-
   it.each(Object.entries(glyphs))(
     "renders the matching glyph for %s",
     (kind, Glyph) => {

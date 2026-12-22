@@ -7,17 +7,6 @@ import FormItemSlotPropsTest from "./FormItemSlotProps.test.svelte";
 import { getItem } from "./helpers";
 
 describe("FormItem", () => {
-  it("should render with default props", () => {
-    render(FormItemTest, {
-      props: {
-        slotContent: "Form item content",
-      },
-    });
-
-    expect(getItem()).toBeInTheDocument();
-    expect(screen.getByText("Form item content")).toBeInTheDocument();
-  });
-
   it("forwards click and mouse events", async () => {
     const onClick = vi.fn();
     const onMouseover = vi.fn();

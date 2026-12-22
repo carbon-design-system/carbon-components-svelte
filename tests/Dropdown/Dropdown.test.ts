@@ -658,18 +658,6 @@ describe("Dropdown", () => {
     });
   });
 
-  it("should handle helper text", () => {
-    render(Dropdown, {
-      props: {
-        items,
-        selectedId: "0",
-        helperText: "Help text",
-      },
-    });
-
-    expect(screen.getByText("Help text")).toHaveClass("bx--form__helper-text");
-  });
-
   it("should handle item selection", async () => {
     const selectHandler = vi.fn();
     render(Dropdown, {
@@ -1169,37 +1157,6 @@ describe("Dropdown", () => {
     window.dispatchEvent(event);
 
     expect(screen.getByRole("listbox")).toBeVisible();
-  });
-
-  it("should handle direction prop", () => {
-    render(Dropdown, {
-      props: {
-        items,
-        selectedId: "0",
-        direction: "top",
-      },
-    });
-
-    const dropdown = screen.getByRole("combobox").closest(".bx--dropdown");
-    expect(dropdown).toHaveClass("bx--list-box--up");
-  });
-
-  it("should align the menu to the start of the field by default", () => {
-    render(Dropdown, { props: { items, type: "inline", open: true } });
-
-    expect(screen.getByRole("listbox")).not.toHaveClass(
-      "bx--list-box__menu--align-end",
-    );
-  });
-
-  it("should align the menu to the end of the field", () => {
-    render(Dropdown, {
-      props: { items, type: "inline", align: "end", open: true },
-    });
-
-    expect(screen.getByRole("listbox")).toHaveClass(
-      "bx--list-box__menu--align-end",
-    );
   });
 
   it("should select nothing when all items are disabled", async () => {

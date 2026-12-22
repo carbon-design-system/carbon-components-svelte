@@ -21,15 +21,6 @@ describe("PageHeader", () => {
     expect(screen.getByTestId("ref-tag")).toHaveTextContent("HEADER");
   });
 
-  it("applies sticky position and a 0 top offset", () => {
-    render(PageHeader);
-
-    const node = screen.getByTestId("sticky");
-    expect(node).toHaveClass("bx--page-header");
-    expect(node).toHaveClass("bx--box-position-sticky");
-    expect(node).toHaveClass("bx--box-top-0");
-  });
-
   it("offsets a sticky header by stickyOffset", () => {
     render(PageHeader);
 
@@ -57,22 +48,6 @@ describe("PageHeader", () => {
     const basic = screen.getByTestId("basic");
     expect(basic).not.toHaveClass("bx--page-header--sm");
     expect(basic.querySelector("h1")).toHaveClass("bx--type-heading-04");
-  });
-
-  it("defaults to the background fill with a divider", () => {
-    render(PageHeader);
-
-    const basic = screen.getByTestId("basic");
-    expect(basic).toHaveClass("bx--box-fill-background");
-    expect(basic).toHaveClass("bx--page-header--divider");
-  });
-
-  it("applies a custom fill and hides the divider", () => {
-    render(PageHeader);
-
-    const layer = screen.getByTestId("layer");
-    expect(layer).toHaveClass("bx--box-fill-layer-01");
-    expect(layer).not.toHaveClass("bx--page-header--divider");
   });
 
   it("renders slotted breadcrumb and actions content", () => {

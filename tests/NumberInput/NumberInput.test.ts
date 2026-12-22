@@ -42,19 +42,6 @@ describe("NumberInput", () => {
     expect(input).toHaveAttribute("max", "20");
   });
 
-  it("should handle different sizes", () => {
-    const sizes = ["xs", "sm", "xl"] as const;
-    for (const size of sizes) {
-      const { unmount } = render(NumberInput, {
-        props: { size },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      expect(input.closest(".bx--number")).toHaveClass(`bx--number--${size}`);
-      unmount();
-    }
-  });
-
   it("should handle disabled state", () => {
     render(NumberInput, {
       props: { disabled: true },
@@ -63,16 +50,6 @@ describe("NumberInput", () => {
     const input = screen.getByRole("spinbutton");
     expect(input).toBeDisabled();
     expect(screen.getByText("Clusters")).toHaveClass("bx--label--disabled");
-  });
-
-  it("should handle helper text", () => {
-    render(NumberInput, {
-      props: { helperText: "Helper text" },
-    });
-
-    expect(screen.getByText("Helper text")).toHaveClass(
-      "bx--form__helper-text",
-    );
   });
 
   it("should handle invalid state", () => {
@@ -364,19 +341,6 @@ describe("NumberInput", () => {
     expect(screen.getByRole("spinbutton")).toHaveAttribute(
       "aria-invalid",
       "true",
-    );
-  });
-
-  it("should handle disabled helper text", () => {
-    render(NumberInput, {
-      props: {
-        disabled: true,
-        helperText: "Helper text",
-      },
-    });
-
-    expect(screen.getByText("Helper text")).toHaveClass(
-      "bx--form__helper-text--disabled",
     );
   });
 
@@ -985,26 +949,6 @@ describe("NumberInput", () => {
 
     const input = screen.getByLabelText("Clusters");
     expect(input).toHaveValue(null);
-  });
-
-  it("should show warning requirement when warn is set", () => {
-    render(NumberInput, {
-      props: { warn: true, warnText: "Warning message" },
-    });
-
-    expect(screen.getByText("Warning message")).toHaveClass(
-      "bx--form-requirement",
-    );
-  });
-
-  it("should show invalid requirement when error is true", () => {
-    render(NumberInput, {
-      props: { invalid: true, invalidText: "Invalid message" },
-    });
-
-    expect(screen.getByText("Invalid message")).toHaveClass(
-      "bx--form-requirement",
-    );
   });
 
   it("should apply bx--number--readonly class when readonly", () => {

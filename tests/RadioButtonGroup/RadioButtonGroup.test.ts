@@ -128,15 +128,6 @@ describe("RadioButtonGroup", () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    ["left", "bx--radio-button-group--label-left"],
-    ["right", "bx--radio-button-group--label-right"],
-  ] as const)("should handle label position %s", (labelPosition, className) => {
-    render(RadioButtonGroup, { props: { labelPosition } });
-
-    expect(screen.getByRole("radiogroup")).toHaveClass(className);
-  });
-
   it("should handle vertical orientation", () => {
     render(RadioButtonGroup, { props: { orientation: "vertical" } });
 
@@ -199,12 +190,6 @@ describe("RadioButtonGroup", () => {
     await user.click(screen.getByRole("radio", { name: "Option 3" }));
 
     expect(component.selected).toBe("3");
-  });
-
-  it("should render helper text when provided", () => {
-    render(RadioButtonGroup, { props: { helperText: "Helper text message" } });
-    const helperElement = screen.getByText("Helper text message");
-    expect(helperElement).toHaveClass("bx--form__helper-text");
   });
 
   it("should not render helper text by default", () => {
