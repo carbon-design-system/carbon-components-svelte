@@ -46,3 +46,23 @@ test("wraps an item too long for a narrow trail", async ({ page }) => {
   expect(projects?.height).toBeLessThan(24);
   expect(sentence?.height).toBeGreaterThan(24);
 });
+
+test("the lines of a trail start 24px apart on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/breadcrumb.html");
+  const trail = page.getByTestId("breadcrumb");
+  await expect(trail).toBeVisible();
+  const steps = () =>
+    trail.evaluate((el) => {
+      const tops = [...el.querySelectorAll(".bx--breadcrumb-item")].map(
+        (item) => item.getBoundingClientRect().top,
+      );
+      return tops.slice(1).map((top, i) => Math.round(top - tops[i]));
+    });
+  expect(await steps()).toEqual([24, 24]);
+
+  await trail
+    .locator(".bx--breadcrumb")
+    .evaluate((el) => el.classList.add("bx--breadcrumb--sm"));
+  expect(await steps()).toEqual([24, 24]);
+});
