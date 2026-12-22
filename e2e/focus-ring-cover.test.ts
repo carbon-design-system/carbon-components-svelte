@@ -89,3 +89,11 @@ for (const dir of ["ltr", "rtl"] as const) {
     }
   });
 }
+
+test("draws every side of a sticky header table's ring", async ({ page }) => {
+  const region = page
+    .getByTestId("table")
+    .locator(".bx--data-table_inner-container");
+  await region.focus();
+  expect(await coveredSides(page, region, { outset: 2 })).toEqual([]);
+});
