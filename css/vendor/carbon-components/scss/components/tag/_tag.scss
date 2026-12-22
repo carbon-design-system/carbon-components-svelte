@@ -28,6 +28,8 @@
     );
 
     display: inline-flex;
+    // ccs: a flex column would stretch it to the cap below
+    width: fit-content;
     // ensures tag stays pill shaped;
     min-width: to-rem(32px);
     // restricts size of contained elements
