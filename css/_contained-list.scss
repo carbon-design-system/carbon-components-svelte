@@ -152,7 +152,7 @@
     .#{$prefix}--contained-list-item__content {
     @include button-reset($omit: (padding));
 
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     transition: background-color $duration--moderate-01;
   }
@@ -261,7 +261,7 @@
   .#{$prefix}--contained-list-item--selected
     .#{$prefix}--contained-list-item__content {
     background-color: $layer-selected;
-    box-shadow: inset 3px 0 0 $interactive;
+    box-shadow: inset calc(3px * var(--ccs-inline-sign, 1)) 0 0 $interactive;
   }
 
   // Forced colors drop the fill and the bar, so mark the item with the
@@ -312,7 +312,7 @@
 
   .#{$prefix}--contained-list-item--with-action
     .#{$prefix}--contained-list-item__content {
-    padding-right: $carbon--spacing-10;
+    padding-inline-end: $carbon--spacing-10;
   }
 
   .#{$prefix}--contained-list__action,
