@@ -675,21 +675,32 @@ jobs:
           bun-version-file: .bun-version
       - run: bun ci --ignore-scripts
 
-      # The key names WebKit's build, platform, OS and apt package list, so
-      # the cache outlives statius releases that change none of them.
+      # The key names WebKit's build, platform, OS and apt package list, then
+      # the runner image, since the cached files replace that image's own.
       - id: statius
-        run: echo "key=$(bunx statius install --cache-key webkit --with-deps)" >> "$GITHUB_OUTPUT"
+        run: echo "key=statius-files-$(bunx statius install --cache-key webkit --with-deps)-$ImageVersion" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/statius
-          key: statius-${{ steps.statius.outputs.key }}
+          key: ${{ steps.statius.outputs.key }}
 
-      # The browser cache holds the browser, not the system libraries it
-      # needs. Installing them took 22 s, so it runs in the background while
-      # the job builds the CSS, and statius test waits for it. With the
-      # cache restored, only the libraries install.
-      - name: Start installing WebKit and its system dependencies
-        run: bunx statius install webkit --with-deps --background
+      # The cache holds every file apt wrote, not the 180 packages, which take
+      # 15-40 s to install. Libraries alone aren't enough: WebKit starts, then
+      # hangs without the plugins and data files that install scripts set up.
+      - name: Set up WebKit
+        run: |
+          cache=~/.cache/statius
+          if [ -f "$cache/system.tar" ]; then
+            sudo tar -xf "$cache/system.tar" -C /
+          else
+            # Else statius's sudo creates it, and only root can write there.
+            mkdir -p "$cache"
+            touch "$RUNNER_TEMP/before-apt"
+            bunx statius install webkit --with-deps
+            sudo find /usr /etc ! -type d -cnewer "$RUNNER_TEMP/before-apt" -print0 |
+              sudo tar -cPf - --null -T - > "$cache/system.tar"
+            sudo rm -r "$cache/apt"
+          fi
 
       # The CSS build reads the Sass sources, its three scripts and two
       # packages, so the cache keys on those and survives a bump of any
