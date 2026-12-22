@@ -11,6 +11,8 @@
   // `?no-close` hides the close button, so nothing sits in the header's
   // corner.
   const hideCloseButton = params.has("no-close");
+  // `?size=sm` narrows the panel, which stacks its footer buttons.
+  const size = params.get("size") === "sm" ? "sm" : undefined;
   let open = true;
   let width;
 </script>
@@ -26,6 +28,7 @@
   resizable
   includeOverlay
   {hideCloseButton}
+  {size}
   currentStep={1}
   labelText="Production"
   titleText="Edit deployment"
