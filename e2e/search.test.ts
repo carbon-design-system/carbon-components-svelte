@@ -192,3 +192,28 @@ test("a hovered clear button adds no ring to the focused field", async ({
     }
   }
 });
+
+test("a small toolbar's search keeps 8px between its icon and text", async ({
+  page,
+}) => {
+  await page.goto("/toolbar-sizes.html");
+  const gaps = await page
+    .getByTestId("toolbar-sm")
+    .locator(".bx--search")
+    .evaluateAll((searches) =>
+      searches.map((search) => {
+        const icon = search.querySelector("svg.bx--search-magnifier-icon");
+        const input = search.querySelector("input");
+        if (!icon || !input) throw new Error("no icon or input");
+        const iconEnd =
+          icon.getBoundingClientRect().right -
+          Number.parseFloat(getComputedStyle(icon).paddingRight);
+        const textStart =
+          input.getBoundingClientRect().left +
+          Number.parseFloat(getComputedStyle(input).paddingLeft);
+        return textStart - iconEnd;
+      }),
+    );
+  // The persistent search, then the expandable one.
+  expect(gaps).toEqual([8, 8]);
+});
