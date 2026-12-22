@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { styleText } from "node:util";
-import { dim, formatTime } from "./report.ts";
+import { dim, formatCount, formatSize, formatTime } from "./report.ts";
 
 const DOCS = path.resolve(import.meta.dirname, "..");
 
@@ -42,6 +42,12 @@ await Promise.all([
 await run("generate-md-docs.ts");
 await run("build.ts");
 
+const DIST = path.join(DOCS, "dist");
+const files = [...new Bun.Glob("**/*").scanSync(DIST)];
+const size = files.reduce(
+  (sum, file) => sum + fs.statSync(path.join(DIST, file)).size,
+  0,
+);
 console.log(
-  `\n${styleText("green", "✓")} Built docs/dist/ in ${formatTime(performance.now())} ${dim("· bun run preview serves it")}`,
+  `\n${styleText("green", `✓ built in ${formatTime(performance.now())}`)}  ${dim(`docs/dist/ · ${formatCount(files.length, "file")} · ${formatSize(size)}`)}`,
 );
