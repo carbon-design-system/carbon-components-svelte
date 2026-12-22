@@ -1881,6 +1881,8 @@ Add a toolbar for batch actions when rows are selected. Override the "N items se
 
 <FileSource src="/framed/DataTable/DataTableBatchSelectionToolbar" />
 
+For an action that changes a value on every selected row, with a preview, errors, and Undo, see [Bulk edit](/bulk-edit).
+
 ### Controlled toolbar
 
 Control the batch actions toolbar with `active`. Prevent default cancel behavior with `on:cancel`.
