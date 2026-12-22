@@ -235,3 +235,35 @@ test("body text starts under the heading in RTL", async ({ page }) => {
   });
   expect(body).toBe(heading);
 });
+
+test("the footer grows with a button label of three lines", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/modal.html");
+  await page.getByTestId("open-modal").click();
+  const footer = page.getByTestId("modal").locator(".bx--modal-footer");
+  await expect(footer).toBeVisible();
+  const read = () =>
+    footer.evaluate((el) => {
+      const label = document.createRange();
+      label.selectNodeContents(el.querySelector(".bx--btn--primary") as Node);
+      const { bottom, height } = el.getBoundingClientRect();
+      const heights = [...el.querySelectorAll(".bx--btn")].map(
+        (button) => button.getBoundingClientRect().height,
+      );
+      return {
+        height,
+        heights,
+        room: bottom - label.getBoundingClientRect().bottom,
+      };
+    });
+  expect(await read()).toMatchObject({ height: 64, heights: [64, 64] });
+
+  await footer.locator(".bx--btn--primary").evaluate((button) => {
+    button.textContent = "Zugriff für zwei Personen freigeben";
+  });
+  const { height, heights, room } = await read();
+  expect(heights).toEqual([height, height]);
+  expect(room).toBeGreaterThanOrEqual(12);
+});

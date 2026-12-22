@@ -181,21 +181,19 @@
   }
 
   // Nested in ModalFooter, ActionSet is the sole flex owner. Fill the
-  // 64px footer so the set isn't shrink-wrapped to the trailing edge.
+  // footer so the set isn't shrink-wrapped to the trailing edge.
   .#{$prefix}--modal-footer > .#{$prefix}--action-set {
     flex: 1 1 auto;
     width: 100%;
     max-width: none;
-    height: 100%;
     min-width: 0;
   }
 
   // Same label line as a plain ModalFooter's buttons.
   .#{$prefix}--modal-footer > .#{$prefix}--action-set .#{$prefix}--btn {
-    height: 100%;
     align-items: baseline;
     padding-top: calc(#{$carbon--spacing-05} - 2px);
-    padding-bottom: $carbon--spacing-07;
+    padding-bottom: calc(#{$carbon--spacing-05} - 2px);
   }
 
   // Center the loading spinner vertically within the button; it is
