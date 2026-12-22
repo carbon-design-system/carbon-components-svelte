@@ -334,8 +334,7 @@
     .#{$prefix}--table-column--align-end
     .#{$prefix}--table-sort { // ccs: flatten
     flex-direction: row-reverse;
-    padding-right: $carbon--spacing-05;
-    padding-left: 0;
+    padding-inline: 0 $carbon--spacing-05;
   }
 }
 

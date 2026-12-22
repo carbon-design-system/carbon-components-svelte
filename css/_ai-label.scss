@@ -992,14 +992,14 @@ $ai-label-sizes: (
   // DataTable title
   .#{$prefix}--data-table-header--decorator {
     position: relative;
-    padding-right: to-rem(56px);
+    padding-inline-end: to-rem(56px);
   }
 
   .#{$prefix}--data-table-header__decorator {
     position: absolute;
     top: $carbon--spacing-05;
-    right: $carbon--spacing-05;
     display: flex;
+    @include ccs-inset-inline($end: $carbon--spacing-05);
   }
 
   // DataTable column headers
@@ -1010,8 +1010,8 @@ $ai-label-sizes: (
 
   .#{$prefix}--table-header-label--decorator-inner {
     display: flex;
-    padding-left: $carbon--spacing-03;
-    margin-left: auto;
+    padding-inline-start: $carbon--spacing-03;
+    margin-inline-start: auto;
   }
 
   // Table cells do not reliably position their children, so the sort button
@@ -1022,17 +1022,17 @@ $ai-label-sizes: (
   }
 
   .#{$prefix}--table-sort__header--decorator .#{$prefix}--table-header-label {
-    padding-right: $carbon--spacing-07;
+    padding-inline-end: $carbon--spacing-07;
   }
 
-  // Left of the sort icon
+  // Before the sort icon
   .#{$prefix}--table-sort__decorator {
     position: absolute;
     top: 0;
-    right: to-rem(44px);
     bottom: 0;
     display: flex;
     align-items: center;
+    @include ccs-inset-inline($end: to-rem(44px));
   }
 
   .#{$prefix}--table-header--ai-label,
@@ -1046,7 +1046,7 @@ $ai-label-sizes: (
   // fixed to the viewport so it runs across the row's cells unbroken.
   .#{$prefix}--data-table .#{$prefix}--table-column-decorator {
     width: $carbon--spacing-05;
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 
   .#{$prefix}--table-column-decorator__inner {
@@ -1070,7 +1070,8 @@ $ai-label-sizes: (
   }
 
   .#{$prefix}--data-table--ai-label-row .#{$prefix}--table-column-decorator {
-    box-shadow: inset 1px 0 0 0 ai-token("ai-border-strong");
+    box-shadow: inset calc(1px * var(--ccs-inline-sign, 1)) 0 0 0
+      ai-token("ai-border-strong");
   }
 }
 

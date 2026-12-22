@@ -29,12 +29,12 @@
     min-height: 100%;
     align-items: center;
     justify-content: space-between;
-    padding-left: $spacing-05;
+    padding-inline-start: $spacing-05;
     background-color: $layer-accent;
     color: $text-primary;
     font: inherit;
     line-height: 1;
-    text-align: left;
+    text-align: start;
     transition: background-color $duration--fast-01 motion(entrance, productive);
   }
 
