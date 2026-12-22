@@ -166,6 +166,21 @@
     color: $text-secondary;
   }
 
+  // ccs: the default size had no block padding, so text that wraps past the
+  // 48px row touched its borders. The other sizes, below, set their own.
+  .#{$prefix}--data-table td,
+  .#{$prefix}--data-table tbody > tr > th,
+  .#{$prefix}--table-header-label {
+    padding-top: to-rem(7px);
+    padding-bottom: to-rem(7px);
+  }
+
+  .#{$prefix}--data-table td:where(.#{$prefix}--table-column-menu),
+  .#{$prefix}--data-table td:where([data-child-row] > *) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   @supports (-moz-appearance: none) {
     .#{$prefix}--data-table td {
       // Fix to show borders in ff
