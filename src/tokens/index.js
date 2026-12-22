@@ -614,14 +614,14 @@ export const colorTokens = {
   "link-primary": {
     white: "#0f62fe",
     g10: "#0f62fe",
-    g80: "#78a9ff",
+    g80: "#a6c8ff",
     g90: "#78a9ff",
     g100: "#78a9ff",
   },
   "link-primary-hover": {
     white: "#0043ce",
     g10: "#0043ce",
-    g80: "#a6c8ff",
+    g80: "#d0e2ff",
     g90: "#a6c8ff",
     g100: "#a6c8ff",
   },
@@ -635,7 +635,7 @@ export const colorTokens = {
   "link-visited": {
     white: "#8a3ffc",
     g10: "#8a3ffc",
-    g80: "#be95ff",
+    g80: "#d4bbff",
     g90: "#be95ff",
     g100: "#be95ff",
   },

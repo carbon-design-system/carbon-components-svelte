@@ -84,7 +84,14 @@ const DARK = {
 const STEPS = {
   white: LIGHT,
   g10: LIGHT,
-  g80: { ...DARK, interactive: -20, "border-interactive": -20, highlight: 20 },
+  g80: {
+    ...DARK,
+    interactive: -20,
+    "border-interactive": -20,
+    "link-primary": -30,
+    "link-primary-hover": -40,
+    highlight: 20,
+  },
   g90: { ...DARK, highlight: 20 },
   g100: { ...DARK, highlight: 30 },
 };
