@@ -75,6 +75,7 @@ const controls: [name: string, role: "button" | "link" | "menuitem" | "tab"][] =
     ["Down current", "button"],
     ["Save", "button"],
     ["Usage", "tab"],
+    ["orders-nightly", "button"],
   ];
 
 for (const dir of ["ltr", "rtl"] as const) {

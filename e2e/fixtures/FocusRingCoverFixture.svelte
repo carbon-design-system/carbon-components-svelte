@@ -2,6 +2,8 @@
   import {
     CodeSnippet,
     ComboButton,
+    ContainedList,
+    ContainedListItem,
     DataTable,
     HeaderNavItem,
     MenuItem,
@@ -88,6 +90,10 @@
     <Tab label="Closable access" />
     <Tab label="Closable billing" />
   </Tabs>
+  <ContainedList labelText="Jobs">
+    <ContainedListItem interactive>orders-nightly</ContainedListItem>
+    <ContainedListItem interactive selected>orders-weekly</ContainedListItem>
+  </ContainedList>
 </div>
 
 <style>
