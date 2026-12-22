@@ -226,7 +226,7 @@
     compact: !fullNumber,
     percent: deltaPercentage ? "literal" : undefined,
     formatOptions,
-    format,
+    format: deltaPercentage ? undefined : format,
   });
   $: deltaColor = trend ? resolvedTrendColor : "neutral";
   // Each number sits in a `<bdi>` in its locale's direction. Without one, an
