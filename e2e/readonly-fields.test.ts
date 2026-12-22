@@ -108,3 +108,19 @@ test("read-only NumberInput keeps its steppers, inert, in place of the icon", as
     iconBox.x,
   );
 });
+
+test("a fluid read-only PasswordInput lines up its two icons", async ({
+  page,
+}) => {
+  await page.goto("/readonly-fields.html");
+  const centers = await page
+    .getByTestId("fluid-password-input")
+    .evaluate((node) =>
+      [...node.querySelectorAll("svg")].map((svg) => {
+        const { top, height } = svg.getBoundingClientRect();
+        return top + height / 2;
+      }),
+    );
+  expect(centers).toHaveLength(2);
+  expect(centers[0]).toBe(centers[1]);
+});
