@@ -48,6 +48,7 @@
 
   .#{$prefix}--progress-line {
     position: absolute;
+    z-index: -1; // ccs: below the button's focus ring
     left: 0;
     width: to-rem(128px);
     height: 1px;
@@ -59,9 +60,8 @@
     width: 100%;
   }
 
+  // ccs: not positioned, so it can't cover the focus ring
   .#{$prefix}--progress-step svg {
-    position: relative;
-    z-index: 1;
     width: $carbon--spacing-05;
     height: $carbon--spacing-05;
     flex-shrink: 0;
@@ -153,6 +153,7 @@
     @include button-reset($omit: (display));
 
     display: flex;
+    isolation: isolate; // ccs: keeps the line above the page's background
     // ccs: text-align start, not left
     text-align: start;
 
@@ -241,6 +242,12 @@
     min-width: initial;
     min-height: 3.625rem;
     align-content: flex-start;
+  }
+
+  // ccs: the button is as wide as its label, so the focus ring crossed the
+  // label's last letter
+  .#{$prefix}--progress--vertical .#{$prefix}--progress-step-button {
+    padding-inline-end: $carbon--spacing-03;
   }
 
   .#{$prefix}--progress--vertical .#{$prefix}--progress-step svg,
