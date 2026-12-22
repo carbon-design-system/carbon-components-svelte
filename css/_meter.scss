@@ -1,5 +1,6 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -35,6 +36,9 @@
     height: to-rem(8px);
     background: $layer-accent;
     overflow: hidden;
+
+    // The whole track, so the threshold markers mirror with the bar.
+    @include ccs-mirror-rtl;
   }
 
   .#{$prefix}--meter--sm .#{$prefix}--meter__track {

@@ -35,6 +35,9 @@
     min-width: to-rem(48px);
     height: to-rem(8px);
     background-color: $border-subtle; // ccs: v11's higher-contrast track
+
+    // ccs: the whole track, so the indeterminate segment mirrors too
+    @include ccs-mirror-rtl;
   }
 
   // ccs: clips the indeterminate segment, which slides past the track's ends

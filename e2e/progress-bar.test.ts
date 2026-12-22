@@ -83,3 +83,29 @@ test.describe("ProgressBar", () => {
     ).toHaveCSS("background-color", subtle);
   });
 });
+
+test("ProgressBar and Meter fill from the right in RTL", async ({ page }) => {
+  await page.goto("/progress-bar.html");
+  const insets = await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    // Distance from the track's right edge, as a share of its width.
+    const fromRight = (track: string, part: string) => {
+      const outer = document.querySelector(track)?.getBoundingClientRect();
+      const inner = document
+        .querySelector(`${track} ${part}`)
+        ?.getBoundingClientRect();
+      if (!outer || !inner) throw new Error(`no ${part}`);
+      return Math.round(((outer.right - inner.right) / outer.width) * 100);
+    };
+    const meter = "[data-testid=meter] .bx--meter__track";
+    return {
+      progress: fromRight(
+        "[data-testid=value-text] .bx--progress-bar__track",
+        ".bx--progress-bar__bar",
+      ),
+      meter: fromRight(meter, ".bx--meter__bar"),
+      threshold: fromRight(meter, ".bx--meter__threshold"),
+    };
+  });
+  expect(insets).toEqual({ progress: 0, meter: 0, threshold: 70 });
+});
