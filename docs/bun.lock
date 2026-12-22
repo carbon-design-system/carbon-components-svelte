@@ -6,10 +6,10 @@
       "devDependencies": {
         "bun-plugin-page": "^0.3.1",
         "carbon-icons-svelte": "^13.18.2",
-        "carbon-pictograms-svelte": "^13.21.1",
-        "carbon-preprocess-svelte": "^0.15.0",
+        "carbon-pictograms-svelte": "^13.22.0",
+        "carbon-preprocess-svelte": "^0.15.1",
         "svelte-ast": "^0.19.0",
-        "svelte-bun": "^0.10.0",
+        "svelte-bun": "^0.13.0",
       },
     },
   },
@@ -38,9 +38,9 @@
 
     "carbon-icons-svelte": ["carbon-icons-svelte@13.18.2", "", {}, "sha512-PrCD7TzKZNzGVBmUIy7tex/42tJ4mTRvqUpE5vpv3S1KL463dwiE6E3BnaBZVKaDMNLIp/NT4dIdAfnY7vTEGA=="],
 
-    "carbon-pictograms-svelte": ["carbon-pictograms-svelte@13.21.1", "", {}, "sha512-7tAkGmhfjEDTd60XWvaBxF+I42i9NOzDT7mi33gxLYY9A8ZVjmgwIEsqPExRKjTxq5ZDERHcqqNCyI64Y1pb4w=="],
+    "carbon-pictograms-svelte": ["carbon-pictograms-svelte@13.22.0", "", {}, "sha512-4rDKVZOPeumQkGb/EVL2S50+/pl/UO741Xb/zWW53h9NtGzLWq7sRSecwhXgJxupxtu4VnhwluHd4Sm5h8+/+w=="],
 
-    "carbon-preprocess-svelte": ["carbon-preprocess-svelte@0.15.0", "", { "bin": { "carbon-preprocess-svelte": "cli.js" } }, "sha512-sM8YdAspi5j0duCeaxRb8vTBIx2TFaebq5/RR1xxnnjiV4ZuAIp4mrKrktYE8n/bPMk7ciPParuPTE9OgWeiOg=="],
+    "carbon-preprocess-svelte": ["carbon-preprocess-svelte@0.15.1", "", { "bin": { "carbon-preprocess-svelte": "cli.js" } }, "sha512-VKKfZmL707Oo1PjWrFC+5GCycNJ37uLvhS1VmVIQ99FvrfsDxOgM9HKefQwJVPZOjInctwtlEcAqG6ovqzwKEQ=="],
 
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
@@ -60,7 +60,7 @@
 
     "svelte-ast": ["svelte-ast@0.19.0", "", {}, "sha512-AW0Vh3LlAUXkO401PeullFMwYfp8ymWJQINVR8Homl6v8u13EpRfZsqWqEXRveUJUIt4pRDBr1O8pzZE28MV+Q=="],
 
-    "svelte-bun": ["svelte-bun@0.10.0", "", { "peerDependencies": { "svelte": "^3.0.0 || ^4.0.0 || ^5.0.0" } }, "sha512-5oNstFm/CnFPdiI1KYnsnbd1xblvYGUmofAEuQfvnUyqpOr2ZsRcTAOTDm1XFuno6ro/uovOMtaILfvDmjTBVg=="],
+    "svelte-bun": ["svelte-bun@0.13.0", "", { "peerDependencies": { "svelte": "^3.0.0 || ^4.0.0 || ^5.0.0" } }, "sha512-gFJzdzqSEdtIdKmSUmIPf726ZzLhk88spN+7+M64xWF4+smTaJLxwO7GpOzxTNlgVZFkQBoXIZvgMKQf9U8Ndg=="],
 
     "zimmerframe": ["zimmerframe@1.1.5", "", {}, "sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA=="],
   }
