@@ -86,6 +86,8 @@
     Toggletip,
     Toolbar,
     ToolbarBatchActions,
+    ToolbarContent,
+    ToolbarSearch,
     TreeView,
     Truncate,
     UserAvatar,
@@ -609,5 +611,13 @@
   <div data-testid="search-variants">
     <SearchField size="sm" variant="fill" labelText="Fill search" />
     <SearchField size="sm" variant="ghost" labelText="Ghost search" />
+  </div>
+  <div data-testid="toolbar-search">
+    <Toolbar>
+      <ToolbarContent>
+        <ToolbarSearch />
+        <ToolbarSearch disabled />
+      </ToolbarContent>
+    </Toolbar>
   </div>
 </main>

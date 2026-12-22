@@ -1607,6 +1607,11 @@ test.describe("forced colors", () => {
       "[data-testid=fluid-fields] [data-testid=search] .bx--search-magnifier-icon",
       "ButtonText",
     ],
+    ["[data-testid=toolbar-search] .bx--search-magnifier-icon", "ButtonText"],
+    [
+      "[data-testid=toolbar-search] .bx--search--disabled .bx--search-magnifier-icon",
+      "GrayText",
+    ],
     [
       "[data-testid=fields] [data-testid=copy] .bx--snippet__icon",
       "ButtonText",

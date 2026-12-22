@@ -21,7 +21,7 @@
     .#{$prefix}--search--expandable .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--search--expandable.#{$prefix}--search--expanded
       .#{$prefix}--search-magnifier-icon,
-    .#{$prefix}--toolbar-search-container-expandable
+    .#{$prefix}--toolbar-search-container-expandable.#{$prefix}--search
       .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--snippet-btn--expand .#{$prefix}--icon-chevron--down,
     .#{$prefix}--copy-btn.#{$prefix}--copy-btn--ghost .#{$prefix}--snippet__icon,
@@ -91,6 +91,8 @@
     .#{$prefix}--progress-step--disabled svg,
     .#{$prefix}--search--disabled .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--search--disabled.#{$prefix}--search--expandable
+      .#{$prefix}--search-magnifier-icon,
+    .#{$prefix}--search--disabled.#{$prefix}--toolbar-search-container-expandable
       .#{$prefix}--search-magnifier-icon,
     .#{$prefix}--search--disabled .#{$prefix}--search-close svg,
     .#{$prefix}--text-input:disabled
