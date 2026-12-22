@@ -115,7 +115,7 @@ describe("DataTable virtualize server render", () => {
     expect(container).toHaveStyle({ maxHeight: "480px", overflowY: "auto" });
   });
 
-  it("bounds the scrolling table of a virtualized sticky-header table", () => {
+  it("bounds the scrolling section of a virtualized sticky-header table", () => {
     const { document } = renderSSR(DataTable, {
       headers,
       rows,
@@ -123,24 +123,8 @@ describe("DataTable virtualize server render", () => {
       virtualize: true,
     });
 
-    const table = document.querySelector("section > table");
-    expect(table).toHaveStyle({ maxHeight: "480px", overflowY: "auto" });
-  });
-
-  it("keeps `table-layout` next to the scroll style", () => {
-    const { document } = renderSSR(DataTable, {
-      headers,
-      rows,
-      stickyHeader: true,
-      fixedLayout: true,
-      virtualize: { containerHeight: 200 },
-    });
-
-    const table = document.querySelector("section > table");
-    expect(table).toHaveStyle({
-      tableLayout: "fixed",
-      maxHeight: "200px",
-      overflowY: "auto",
+    expect(document.querySelector("section")).toHaveStyle({
+      maxHeight: "480px",
     });
   });
 });

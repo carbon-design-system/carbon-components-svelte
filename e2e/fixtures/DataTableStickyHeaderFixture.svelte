@@ -21,8 +21,26 @@
     lastDeploy: "2026-09-01",
     incidents: 0,
   }));
+
+  const nodes = Array.from({ length: 500 }, (_, i) => ({
+    id: `node-${i}`,
+    node: `Node ${i}`,
+    zone: `Zone ${i % 3}`,
+  }));
 </script>
 
 <div data-testid="data-table-sticky-root" style="width: 400px;">
   <DataTable {headers} {rows} stickyHeader stickyHeaderMaxHeight={200} />
+</div>
+
+<div data-testid="data-table-sticky-virtual">
+  <DataTable
+    virtualize
+    stickyHeader
+    headers={[
+      { key: "node", value: "Node" },
+      { key: "zone", value: "Zone" },
+    ]}
+    rows={nodes}
+  />
 </div>
