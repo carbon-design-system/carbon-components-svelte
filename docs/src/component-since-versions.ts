@@ -66,6 +66,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   InputGroup: "0.114.0",
   InlineNotification: "0.2.0",
   InterstitialScreen: "0.112.0",
+  ItemLabel: "0.115.0",
   Kbd: "0.114.0",
   LanguagePicker: "0.115.0",
   Layer: "0.114.0",
