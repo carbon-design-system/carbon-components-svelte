@@ -1,7 +1,4 @@
-/**
- * Prints what the build wrote: what every page loads, the pages that add
- * the most to it, and `dist/` by file type.
- */
+/** Prints what every page loads, and the pages that add the most to it. */
 import fs from "node:fs";
 import path from "node:path";
 import type { BuildOutput } from "bun";
@@ -9,16 +6,14 @@ import { FRAMED_PREFIX } from "../src/routes.ts";
 import { loadedChunks, readOutputs } from "./metafile.ts";
 import { formatCount, logSizes, type SizeRow } from "./report.ts";
 
-const HEAVIEST = 5;
+const LARGEST = 10;
+/** Gzipped bytes a page may add before its size prints as a warning. */
+const LARGE_PAGE = 250_000;
 const SHEET_LINK = /<link rel="stylesheet" crossorigin href="\/([^"]+\.css)">/g;
 
-const FILE_TYPES: Record<string, string> = {
-  ".js": "JavaScript",
-  ".css": "CSS",
-  ".woff2": "Fonts",
-  ".md": "Markdown",
-  ".txt": "Text",
-};
+function byGzip(a: SizeRow, b: SizeRow): number {
+  return b.gzip - a.gzip;
+}
 
 export function logDist(options: {
   result: BuildOutput;
@@ -46,16 +41,28 @@ export function logDist(options: {
     return loadedChunks(outputs, chunk);
   };
 
-  const sizeOf = (file: string) => fs.statSync(path.join(outdir, file)).size;
-  const measure = (name: string, files: string[]): SizeRow => ({
-    name,
-    size: files.reduce((sum, file) => sum + sizeOf(file), 0),
-    gzip: files.reduce(
-      (sum, file) =>
-        sum + Bun.gzipSync(fs.readFileSync(path.join(outdir, file))).byteLength,
-      0,
-    ),
-  });
+  const sizes = new Map<string, { size: number; gzip: number }>();
+  const sizeOf = (file: string) => {
+    let sizesOfFile = sizes.get(file);
+    if (!sizesOfFile) {
+      const content = fs.readFileSync(path.join(outdir, file));
+      sizesOfFile = {
+        size: content.byteLength,
+        gzip: Bun.gzipSync(content).byteLength,
+      };
+      sizes.set(file, sizesOfFile);
+    }
+    return sizesOfFile;
+  };
+  const measure = (files: string[]) => {
+    const total = { size: 0, gzip: 0 };
+    for (const file of files) {
+      const { size, gzip } = sizeOf(file);
+      total.size += size;
+      total.gzip += gzip;
+    }
+    return total;
+  };
 
   const shared = new Set(shell.flatMap((module) => [...chunksOf(module)]));
   const html = fs.readFileSync(path.join(outdir, "index.html"), "utf8");
@@ -65,55 +72,42 @@ export function logDist(options: {
   ];
   const pages = Object.entries(routes)
     .filter(([route]) => !route.startsWith(FRAMED_PREFIX))
-    .map(([route, module]) => {
-      const files = [...chunksOf(module)].filter((file) => !shared.has(file));
+    .map(([route, module]): SizeRow => {
+      const total = measure(
+        [...chunksOf(module)].filter((file) => !shared.has(file)),
+      );
       return {
-        route,
-        files,
-        size: files.reduce((sum, file) => sum + sizeOf(file), 0),
+        name: route,
+        type: "js",
+        ...total,
+        large: total.gzip > LARGE_PAGE,
       };
     })
-    .sort((a, b) => b.size - a.size);
-
-  const types = new Map<string, { files: number; size: number }>();
-  const total = { files: 0, size: 0 };
-  for (const file of new Bun.Glob("**/*").scanSync(outdir)) {
-    const type = FILE_TYPES[path.extname(file)] ?? "Other";
-    const entry = types.get(type) ?? { files: 0, size: 0 };
-    const size = sizeOf(file);
-    for (const sum of [entry, total]) {
-      sum.files++;
-      sum.size += size;
-    }
-    types.set(type, entry);
-  }
+    .sort(byGzip);
 
   logSizes([
     {
-      title: "Every page loads",
+      title: "Shared by all pages",
       rows: [
-        measure("HTML", ["index.html"]),
-        measure(`CSS, ${formatCount(sheets.length, "file")}`, sheets),
-        measure(`JavaScript, ${formatCount(shared.size, "file")}`, [...shared]),
-      ],
+        { name: "HTML", type: "html" as const, ...measure(["index.html"]) },
+        {
+          name: "CSS",
+          note: formatCount(sheets.length, "file"),
+          type: "css" as const,
+          ...measure(sheets),
+        },
+        {
+          name: "JavaScript",
+          note: formatCount(shared.size, "file"),
+          type: "js" as const,
+          ...measure([...shared]),
+        },
+      ].sort(byGzip),
     },
     {
-      title: `Heaviest of ${formatCount(pages.length, "page")}, on top of that`,
-      rows: pages
-        .slice(0, HEAVIEST)
-        .map(({ route, files }) => measure(route, files)),
-    },
-    {
-      title: `dist/, ${formatCount(total.files, "file")}`,
-      rows: [
-        ...[...types]
-          .sort(([, a], [, b]) => b.size - a.size)
-          .map(([type, { files, size }]) => ({
-            name: `${type}, ${formatCount(files, "file")}`,
-            size,
-          })),
-        { name: "Total", size: total.size },
-      ],
+      title: "Largest pages",
+      note: `${LARGEST} of ${pages.length}, without the shared files`,
+      rows: pages.slice(0, LARGEST),
     },
   ]);
 }
