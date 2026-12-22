@@ -15,6 +15,7 @@
 /// @access private
 /// @group list
 @mixin lists {
+  // ccs: logical insets throughout, so the markers follow `dir`
   .#{$prefix}--list--nested,
   .#{$prefix}--list--unordered,
   .#{$prefix}--list--ordered,
@@ -29,12 +30,12 @@
   // list's box instead of hanging past its left edge, where a clipping
   // parent cut them off.
   .#{$prefix}--list--unordered:not(.#{$prefix}--list--nested) {
-    margin-left: $carbon--spacing-05;
+    margin-inline-start: $carbon--spacing-05;
   }
 
   .#{$prefix}--list--ordered:not(.#{$prefix}--list--nested),
   .#{$prefix}--list--ordered--native:not(.#{$prefix}--list--nested) {
-    padding-left: $carbon--spacing-06;
+    padding-inline-start: $carbon--spacing-06;
   }
 
   .#{$prefix}--list--expressive,
@@ -51,11 +52,11 @@
   }
 
   .#{$prefix}--list--nested {
-    margin-left: to-rem(32px);
+    margin-inline-start: to-rem(32px);
   }
 
   .#{$prefix}--list--nested .#{$prefix}--list__item {
-    padding-left: $carbon--spacing-02;
+    padding-inline-start: $carbon--spacing-02;
   }
 
   .#{$prefix}--list--ordered:not(.#{$prefix}--list--nested) {
@@ -70,7 +71,7 @@
   .#{$prefix}--list--ordered:not(.#{$prefix}--list--nested)
     > .#{$prefix}--list__item::before {
     position: absolute;
-    left: to-rem(-24px);
+    inset-inline-start: to-rem(-24px);
     content: counter(item) '.';
     counter-increment: item;
   }
@@ -85,7 +86,7 @@
 
     &::before {
       position: absolute;
-      left: -$carbon--spacing-05;
+      inset-inline-start: -$carbon--spacing-05;
       // – en dash
       content: '\002013';
     }
@@ -94,7 +95,7 @@
   .#{$prefix}--list--unordered.#{$prefix}--list--nested
     > .#{$prefix}--list__item::before {
     // offset to account for smaller ▪ vs –
-    left: -$carbon--spacing-04;
+    inset-inline-start: -$carbon--spacing-04;
     // ▪ square, in text presentation (iOS drew it as an emoji)
     content: '\0025AA\00FE0E'; // ccs: v11's variation selector
   }
