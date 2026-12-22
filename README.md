@@ -457,7 +457,6 @@ Documentation is available in LLM-friendly plain text for use with coding assist
 - [examples/rollup](examples/rollup/)
 - [examples/sveltekit](examples/sveltekit/)
 - [examples/vite](examples/vite/)
-- [examples/webpack](examples/webpack/)
 
 ## TypeScript support
 
