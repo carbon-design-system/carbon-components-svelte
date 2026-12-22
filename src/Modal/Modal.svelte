@@ -415,6 +415,8 @@
         ) {
           return;
         }
+        // Closing without a transition can return focus before Enter activates its target.
+        event.preventDefault();
         if (formId && primaryButtonRef) {
           primaryButtonRef.click();
         } else {
