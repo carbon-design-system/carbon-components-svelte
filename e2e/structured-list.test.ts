@@ -82,3 +82,25 @@ test.describe("StructuredList", () => {
     await expect(page.getByTestId("selected-many")).toHaveText("");
   });
 });
+
+test("headers line up with their cells in right-to-left", async ({ page }) => {
+  await page.goto("/structured-list.html");
+  const columns = await page
+    .getByTestId("structured-list-multiple")
+    .evaluate(async (list) => {
+      document.documentElement.dir = "rtl";
+      await document.fonts.ready;
+      const starts = (selector: string) =>
+        [...list.querySelectorAll(selector)].slice(0, 2).map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return Math.round(range.getBoundingClientRect().right);
+        });
+      return {
+        headers: starts(".bx--structured-list-th"),
+        cells: starts(".bx--structured-list-td"),
+      };
+    });
+  expect(columns.headers).toHaveLength(2);
+  expect(columns.headers).toEqual(columns.cells);
+});
