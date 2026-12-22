@@ -137,6 +137,33 @@
     if (covered > 0) scrollRef.scrollTop -= covered;
   }
 
+  // Chrome leaves a focused control where it is once 32px of it show, so a
+  // header at the edge kept its sort icon and a side of its ring out of view.
+  /** @param {FocusEvent} event */
+  function revealFocus(event) {
+    const target = event.target;
+    if (!scrollRef || !(target instanceof Element) || target === scrollRef) {
+      return;
+    }
+    // A press moves focus before it clicks. Scrolling then would slide the
+    // control out from under the pointer.
+    if (scrollRef.matches(":active")) return;
+
+    const region = scrollRef.getBoundingClientRect();
+    const left = region.left + scrollRef.clientLeft;
+    const right = left + scrollRef.clientWidth;
+    // The whole cell, unless it is wider than the region.
+    const cell = target.closest("th, td")?.getBoundingClientRect();
+    const rect =
+      cell && cell.width <= right - left
+        ? cell
+        : target.getBoundingClientRect();
+    if (rect.width > right - left) return;
+
+    if (rect.right > right) scrollRef.scrollLeft += rect.right - right;
+    else if (rect.left < left) scrollRef.scrollLeft -= left - rect.left;
+  }
+
   /**
    * @param {null | HTMLElement} content
    * @param {null | HTMLTableElement} table
@@ -172,6 +199,7 @@
     {...sectionProps}
     style={containerStyle}
     on:focusin={clearStickyHeader}
+    on:focusin={revealFocus}
   >
     <table
       bind:this={tableRef}
@@ -201,6 +229,7 @@
     tabindex={scrollable ? 0 : undefined}
     role={scrollable && ariaLabelledby ? "region" : undefined}
     aria-labelledby={scrollable ? ariaLabelledby : undefined}
+    on:focusin={revealFocus}
   >
     <table
       bind:this={tableRef}
