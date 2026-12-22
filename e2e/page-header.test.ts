@@ -19,4 +19,14 @@ test.describe("a narrow PageHeader", () => {
     expect(second).toMatchObject({ left: first.left, width: first.width });
     expect(second.top).toBeGreaterThanOrEqual(first.bottom);
   });
+
+  test("breaks a title that is one long word", async ({ page }) => {
+    const { scrollWidth, clientWidth } = await page
+      .getByTestId("long-word")
+      .evaluate((el) => ({
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      }));
+    expect(scrollWidth).toBe(clientWidth);
+  });
 });
