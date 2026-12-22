@@ -138,6 +138,22 @@ Place the component in a [`Layer`](/components/Layer) to put it on the next surf
   </Box>
 </Layer>
 
+## Helper text
+
+Set `helperText` to add context below the tiles.
+
+<TileGroup legendText="Service pricing tiers" name="plan-helper" selected="standard" helperText="You can change plans at any time">
+  <RadioTile value="lite">
+    Lite plan
+  </RadioTile>
+  <RadioTile value="standard">
+    Standard plan
+  </RadioTile>
+  <RadioTile value="plus">
+    Plus plan
+  </RadioTile>
+</TileGroup>
+
 ## Disabled
 
 Disable specific tiles, or the entire group, to prevent selection.
@@ -174,6 +190,38 @@ Disable every tile at once by setting `disabled` on `TileGroup`. The tiles take 
   </RadioTile>
 </TileGroup>
 
+## Invalid
+
+Set `invalid` to `true` and provide `invalidText` to show a validation error below the tiles. The error replaces the helper text.
+
+<TileGroup legendText="Service pricing tiers" name="plan-invalid" invalid invalidText="Choose a plan">
+  <RadioTile value="lite">
+    Lite plan
+  </RadioTile>
+  <RadioTile value="standard">
+    Standard plan
+  </RadioTile>
+  <RadioTile value="plus">
+    Plus plan
+  </RadioTile>
+</TileGroup>
+
+## Warning
+
+Set `warn` to `true` and provide `warnText` to show a warning below the tiles. `invalid` takes precedence over `warn` when both are set.
+
+<TileGroup legendText="Service pricing tiers" name="plan-warn" selected="plus" warn warnText="Billing for the Plus plan starts immediately">
+  <RadioTile value="lite">
+    Lite plan
+  </RadioTile>
+  <RadioTile value="standard">
+    Standard plan
+  </RadioTile>
+  <RadioTile value="plus">
+    Plus plan
+  </RadioTile>
+</TileGroup>
+
 ## Checkmark title
 
 The checkmark icon is hidden from screen readers; a tile's content is its accessible name. Set `iconDescription` to change the title shown when hovering the checkmark. Defaults to `"Tile checkmark"`.
@@ -194,7 +242,7 @@ The checkmark icon is hidden from screen readers; a tile's content is its access
 
 Set `required` on `TileGroup` to keep a surrounding form from submitting until a tile is selected. When a submit is blocked, the group shows a message below the tiles instead of the browser's error bubble, and the first tile takes focus. The message clears once a tile is selected or the form resets.
 
-Set `requiredInvalidText` to change the message, which defaults to "Select an option".
+Set `requiredInvalidText` to change the message, which defaults to "Select an option". Your own `invalid` and `invalidText` take precedence.
 
 <FileSource src="/framed/RadioTile/TileGroupRequired" />
 
