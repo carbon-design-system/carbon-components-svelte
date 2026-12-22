@@ -57,3 +57,11 @@ test("a sticky table's footer cells sit under their columns", async ({
     );
   expect(footer).toEqual(header);
 });
+
+test("a sortable tall header is as high as a tall row", async ({ page }) => {
+  const rows = page.getByTestId("tall-sort").locator("tr");
+  const [header, , row] = await rows.evaluateAll((trs) =>
+    trs.map((tr) => Math.floor(tr.getBoundingClientRect().height)),
+  );
+  expect(header).toBe(row);
+});
