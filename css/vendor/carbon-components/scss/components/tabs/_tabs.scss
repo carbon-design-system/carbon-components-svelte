@@ -107,7 +107,8 @@
     }
 
     + .#{$prefix}--tabs__nav-item.#{$prefix}--tabs__nav-item--selected,
-    &.#{$prefix}--tabs__nav-item--selected + .#{$prefix}--tabs__nav-item {
+    &.#{$prefix}--tabs__nav-item--selected + .#{$prefix}--tabs__nav-item,
+    &:focus-within + .#{$prefix}--tabs__nav-item { // ccs: the divider covers the focus ring
       box-shadow: none;
     }
   }
