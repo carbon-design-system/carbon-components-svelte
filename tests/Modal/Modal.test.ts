@@ -1031,6 +1031,21 @@ describe("Modal", () => {
       expect(formSubmitHandler).not.toHaveBeenCalled();
     });
 
+    it("lets Enter submit a form inside a passive modal", async () => {
+      const formSubmitHandler = vi.fn();
+      render(ModalFormIdTest, {
+        props: {
+          open: true,
+          passiveModal: true,
+          onFormSubmit: formSubmitHandler,
+        },
+      });
+
+      await user.type(screen.getByTestId("username-input"), "{Enter}");
+
+      expect(formSubmitHandler).toHaveBeenCalledTimes(1);
+    });
+
     it("should set form attribute on primary button when formId is provided", () => {
       render(ModalFormIdTest, {
         props: {
@@ -1102,9 +1117,15 @@ describe("Modal", () => {
       expect(clickPrimaryHandler).not.toHaveBeenCalled();
     });
 
-    it("still submits on a plain Enter", async () => {
+    it("submits and cancels a plain Enter so it cannot activate the opener", async () => {
       const { input, submitHandler } = renderWithInput();
-      await fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+      const enter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      await fireEvent(input, enter);
+      expect(enter.defaultPrevented).toBe(true);
 
       expect(submitHandler).toHaveBeenCalledTimes(1);
     });
