@@ -26,6 +26,14 @@
       $text-on-color-disabled;
   }
 
+  // The divider is drawn over the action, so it covers that side of the
+  // action's focus ring.
+  .#{$prefix}--combo-button
+    .#{$prefix}--combo-button__primary-action:focus
+    + .#{$prefix}--combo-button__trigger {
+    box-shadow: none;
+  }
+
   // As tall as the action beside it, whose label can wrap.
   .#{$prefix}--combo-button .#{$prefix}--combo-button__trigger {
     block-size: auto;
