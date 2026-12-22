@@ -352,25 +352,30 @@
     }
   }
 
-  // ccs: after both ghost kinds, whose size paddings these tie
+  // ccs: after both ghost kinds, whose size paddings these tie. The fixed
+  // height keeps the button square in a flex row, which stretches its items.
   .#{$prefix}--btn--icon-only {
+    block-size: to-rem(48px);
     padding-right: to-rem(15px);
     padding-left: to-rem(15px);
   }
 
   // V11: remove field
   .#{$prefix}--btn--field.#{$prefix}--btn--icon-only { // ccs: dropped unrendered --md alias
+    block-size: to-rem(40px);
     padding-right: to-rem(11px);
     padding-left: to-rem(11px);
   }
 
   .#{$prefix}--btn--sm.#{$prefix}--btn--icon-only {
+    block-size: to-rem(32px);
     padding-right: to-rem(7px);
     padding-left: to-rem(7px);
   }
 
   // ccs: xs size, a 24px square around the 16px icon
   .#{$prefix}--btn--xs.#{$prefix}--btn--icon-only {
+    block-size: to-rem(24px);
     padding: to-rem(3px);
   }
 
