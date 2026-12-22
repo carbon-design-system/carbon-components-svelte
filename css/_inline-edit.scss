@@ -187,7 +187,7 @@
   // md: default, lg: tall) fills the row without making it taller.
   // Each block margin is the cell's padding plus its 1px border.
   .#{$prefix}--data-table td .#{$prefix}--edit-in-place {
-    margin: -1px (-$carbon--spacing-05);
+    margin: to-rem(-8px) (-$carbon--spacing-05);
   }
 
   .#{$prefix}--data-table--compact td .#{$prefix}--edit-in-place {
