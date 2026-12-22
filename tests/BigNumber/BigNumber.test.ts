@@ -393,6 +393,22 @@ describe("BigNumber", () => {
       },
     );
 
+    it("shows deltaPercentage as percent when format is set", () => {
+      const { container } = render(BigNumberProps, {
+        props: {
+          options: {
+            value: 121360,
+            format: (value: number) => `$${value}`,
+            delta: 4.7,
+            deltaPercentage: true,
+          },
+        },
+      });
+      expect(
+        container.querySelector(".bx--big-number__delta-value"),
+      ).toHaveTextContent("+4.7%");
+    });
+
     it("renders a zero delta without a sign", () => {
       render(BigNumber);
 
