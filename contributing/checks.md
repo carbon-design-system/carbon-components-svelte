@@ -78,7 +78,7 @@ Other runs that pass in CI but fail locally are stale local state too:
 
 The `changes` job picks the tests once, from the same graph as `bun run test:changed`, without installing dependencies. A `css/` change is the exception: it installs and compiles CSS, about 8 s, cached for reruns and for later pushes that leave `css/` alone. The other jobs start from its selection.
 
-CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs. bivium splits the E2E tests into up to three shards by each file's recorded duration, which the `e2e-timings` job records from every push to `master`; the unit shards split the same way through `bun test --timings`. On a push to `master`, an E2E test that passes only on a retry fails the run.
+CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs. bivium splits the E2E tests into up to three shards by each file's recorded duration, which the `e2e-timings` job records from every push to `master`; the unit shards split the same way through `bun test --timings`.
 
 A push to `master` plans against the last push whose run passed, not the commit before it, so a test that failed or was cancelled since then runs again. With no green push to plan against, and on a manual run, everything runs. A push cancels the master run still in progress, since the newer run covers its commits too. A PR that only touches `docs/**` or Markdown skips the workflow.
 
