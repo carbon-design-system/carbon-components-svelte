@@ -136,6 +136,12 @@
     color: $text-disabled;
   }
 
+  // ccs: a form item aligns its children to the start, which sized the rows
+  // to the longest file name
+  .#{$prefix}--file-container {
+    width: 100%;
+  }
+
   .#{$prefix}--btn ~ .#{$prefix}--file-container {
     margin-top: $carbon--spacing-05;
   }
