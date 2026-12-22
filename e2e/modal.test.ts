@@ -214,3 +214,24 @@ test.describe("Modal", { tag: "@webkit" }, () => {
     await expect(page.locator(".bx--modal")).not.toHaveClass(/is-visible/);
   });
 });
+
+test("body text starts under the heading in RTL", async ({ page }) => {
+  await page.goto("/modal.html");
+  await page.getByTestId("open-modal").click();
+  await expect(page.getByTestId("modal-body")).toBeVisible();
+  const { heading, body } = await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+    const textRight = (selector: string) => {
+      const el = document.querySelector(`[data-testid=modal] ${selector}`);
+      if (!el) throw new Error(`no ${selector}`);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Math.round(range.getBoundingClientRect().right);
+    };
+    return {
+      heading: textRight(".bx--modal-header__heading"),
+      body: textRight("[data-testid=modal-body]"),
+    };
+  });
+  expect(body).toBe(heading);
+});
