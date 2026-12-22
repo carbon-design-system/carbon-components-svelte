@@ -92,6 +92,7 @@
   .#{$prefix}--edit-in-place__text-input {
     flex: 1;
     block-size: var(--#{$prefix}--edit-in-place--size);
+    text-overflow: ellipsis;
   }
 
   .#{$prefix}--edit-in-place--inherit-type .#{$prefix}--edit-in-place__text-input {
