@@ -92,3 +92,21 @@ test("the first header lines up with its cells beside expand and checkbox column
   expect(starts).toHaveLength(2);
   for (const [header, cell] of starts) expect(header).toBeCloseTo(cell, 0);
 });
+
+test("a wrapped sortable header keeps its line height", async ({ page }) => {
+  const tops = await page
+    .getByTestId("expand-select")
+    .getByRole("button", { name: "Approved plan for the year" })
+    .locator(".bx--table-header-label")
+    .evaluate((el) => {
+      const text = document.createRange();
+      text.selectNodeContents(el);
+      return [
+        ...new Set(
+          [...text.getClientRects()].map(({ top }) => Math.round(top)),
+        ),
+      ];
+    });
+  expect(tops.length).toBeGreaterThan(1);
+  expect(tops[1] - tops[0]).toBe(18);
+});
