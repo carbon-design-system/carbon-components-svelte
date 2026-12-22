@@ -350,6 +350,21 @@ test.describe("right-to-left layout", () => {
     ).toBe(12);
   });
 
+  test("keeps a Latin product name in reading order", async ({ page }) => {
+    await setDirection(page, "rtl");
+    const [company, name] = await page
+      .locator(".bx--header__name")
+      .evaluate((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const prefix = link.querySelector(".bx--header__name--prefix");
+        return [prefix, range].map((part) =>
+          Math.round(part?.getBoundingClientRect().left ?? Number.NaN),
+        );
+      });
+    expect(company).toBe(name);
+  });
+
   // As upstream's decorator in CardHeader: 8px inside the header's top
   // inline-end corner, below top media and clear of media at the end.
   test("keeps Card decorators at the header's corner, off the media", async ({

@@ -210,12 +210,21 @@
       {...linkProps}
       on:click
     >
-      {#if companyName || $$slots.company}
-        <span class:bx--header__name--prefix={true}
-          ><slot name="company">{companyName}&nbsp;</slot></span
+      {#if $$slots.company || $$slots.platform}
+        {#if companyName || $$slots.company}
+          <span class:bx--header__name--prefix={true}
+            ><slot name="company">{companyName}&nbsp;</slot></span
+          >
+        {/if}
+        <slot name="platform">{platformName}</slot>
+      {:else}
+        <!-- One flex item, so a name in Latin letters keeps its order in RTL. -->
+        <span
+          >{#if companyName}<span class:bx--header__name--prefix={true}
+              >{companyName}&nbsp;</span
+            >{/if}{platformName}</span
         >
       {/if}
-      <slot name="platform">{platformName}</slot>
     </a>
   {/if}
   <slot />
