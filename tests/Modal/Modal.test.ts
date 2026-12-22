@@ -1046,6 +1046,18 @@ describe("Modal", () => {
       expect(formSubmitHandler).toHaveBeenCalledTimes(1);
     });
 
+    it("leaves Enter to a form that formId does not link", async () => {
+      render(ModalFormIdTest, { props: { open: true } });
+      const enter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      await fireEvent(screen.getByTestId("username-input"), enter);
+
+      expect(enter.defaultPrevented).toBe(false);
+    });
+
     it("should set form attribute on primary button when formId is provided", () => {
       render(ModalFormIdTest, {
         props: {

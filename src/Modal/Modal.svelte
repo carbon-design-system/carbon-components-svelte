@@ -401,8 +401,9 @@
           return;
         }
         // Closing without a transition can return focus before Enter activates
-        // its target. A form in a passive modal needs Enter to submit itself.
-        if (!passiveModal) event.preventDefault();
+        // its target. A form the modal doesn't submit still needs its Enter.
+        const form = /** @type {HTMLInputElement | null} */ (target)?.form;
+        if (!form || (formId && form.id === formId)) event.preventDefault();
         if (formId && primaryButtonRef) {
           primaryButtonRef.click();
         } else {
