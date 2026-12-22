@@ -199,3 +199,5 @@ $ccs-theme-switching: false !default;
 @import "./field-focus-forced-colors";
 @import "./icon-forced-colors";
 @import "./side-panel";
+// Last: ties with the disabled rules of the fields above.
+@import "./field-disabled-forced-colors";

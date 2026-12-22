@@ -1,0 +1,88 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Disabled fields in forced-colors mode. The browser grays only what it
+/// knows is disabled: a native control's own text and border, and in Chrome
+/// not even those for an `<input>` with no `type`. Labels, helper text, list
+/// boxes and drawn controls became `CanvasText`, the same as an enabled
+/// field. They read `GrayText`, as a disabled Button and Checkbox do.
+///
+/// Each selector repeats the disabled rule it replaces. A partial, not one
+/// vendored patch per field, for the reason in `field-focus-forced-colors`.
+/// Icons are in `icon-forced-colors`.
+/// @access private
+/// @group components
+@mixin field-disabled-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--label--disabled,
+    .#{$prefix}--form__helper-text--disabled,
+    fieldset[disabled] .#{$prefix}--label,
+    fieldset[disabled] .#{$prefix}--form__helper-text,
+    .#{$prefix}--select--disabled .#{$prefix}--label,
+    .#{$prefix}--select--disabled .#{$prefix}--form__helper-text,
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__label,
+    .#{$prefix}--list-box--disabled.#{$prefix}--list-box--inline
+      .#{$prefix}--list-box__label,
+    .#{$prefix}--radio-button:disabled + .#{$prefix}--radio-button__label,
+    .#{$prefix}--toggle-input:disabled + .#{$prefix}--toggle-input__label,
+    .#{$prefix}--label--disabled
+      ~ .#{$prefix}--slider-container
+      > .#{$prefix}--slider__range-label,
+    .#{$prefix}--label--disabled
+      ~ .#{$prefix}--slider-container
+      .#{$prefix}--slider__mark-label {
+      color: GrayText;
+    }
+
+    .#{$prefix}--text-input:disabled,
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field .#{$prefix}--text-input {
+      border-color: GrayText;
+      color: GrayText;
+      outline-color: GrayText;
+      -webkit-text-fill-color: GrayText;
+    }
+
+    .#{$prefix}--list-box--disabled,
+    .#{$prefix}--dropdown--disabled,
+    .#{$prefix}--tag-input--disabled {
+      border-color: GrayText;
+      outline-color: GrayText;
+    }
+
+    .#{$prefix}--radio-button:disabled
+      + .#{$prefix}--radio-button__label
+      .#{$prefix}--radio-button__appearance,
+    .#{$prefix}--radio-button:disabled:checked
+      + .#{$prefix}--radio-button__label
+      .#{$prefix}--radio-button__appearance {
+      border-color: GrayText;
+    }
+
+    .#{$prefix}--radio-button:disabled:checked
+      + .#{$prefix}--radio-button__label
+      .#{$prefix}--radio-button__appearance::before {
+      background-color: GrayText;
+    }
+
+    .#{$prefix}--toggle-input:disabled
+      + .#{$prefix}--toggle-input__label
+      > .#{$prefix}--toggle__switch::before,
+    .#{$prefix}--toggle-input:disabled
+      + .#{$prefix}--toggle-input__label
+      > .#{$prefix}--toggle__switch::after,
+    .#{$prefix}--slider--disabled .#{$prefix}--slider__thumb,
+    .#{$prefix}--slider--disabled .#{$prefix}--slider__track {
+      outline-color: GrayText;
+    }
+
+    .#{$prefix}--toggle-input:disabled
+      + .#{$prefix}--toggle-input__label
+      > .#{$prefix}--toggle__switch::after {
+      background-color: GrayText;
+    }
+  }
+}
+
+@include exports("field-disabled-forced-colors") {
+  @include field-disabled-forced-colors;
+}
