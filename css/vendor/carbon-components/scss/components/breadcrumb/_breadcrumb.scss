@@ -20,11 +20,13 @@
     @include reset;
     @include type-style('body-compact-01');
 
-    display: inline;
+    display: flex;
+    flex-direction: column;
+    // ccs: lines start 24px apart, the smallest target WCAG 2.2 allows
+    row-gap: to-rem(6px);
 
     @include carbon--breakpoint(md) {
-      display: flex;
-      flex-wrap: wrap;
+      flex-flow: row wrap;
     }
   }
 
@@ -189,6 +191,8 @@
 @mixin breadcrumb-sm {
   .#{$prefix}--breadcrumb--sm {
     @include type-style('label-01');
+
+    row-gap: $carbon--spacing-03;
   }
 
   .#{$prefix}--breadcrumb--sm .#{$prefix}--link {
@@ -228,20 +232,18 @@
 }
 
 /// Pin the breadcrumb to one layout regardless of viewport. The base
-/// `.#{$prefix}--breadcrumb` stacks items below `md` (inline list of flex
-/// items) and switches to a wrapping row at `md`; these modifiers emit after
-/// it at equal specificity, so they win at every breakpoint.
+/// `.#{$prefix}--breadcrumb` stacks items below `md` and switches to a
+/// wrapping row at `md`; these modifiers emit after it at equal specificity,
+/// so they win at every breakpoint.
 /// @access private
 /// @group components
 @mixin breadcrumb-orientation {
   .#{$prefix}--breadcrumb--horizontal {
-    display: flex;
-    flex-wrap: wrap;
+    flex-flow: row wrap;
   }
 
   .#{$prefix}--breadcrumb--vertical {
-    display: flex;
-    flex-direction: column;
+    flex-flow: column nowrap;
   }
 }
 
