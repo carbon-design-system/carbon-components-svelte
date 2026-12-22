@@ -310,3 +310,13 @@ test("a loading button's spinner shows a full ring", async ({ page }) => {
     expect.soft(Math.min(...steps), theme).toBeGreaterThanOrEqual(6);
   }
 });
+
+test("the room for the icon grows with the text", async ({ page }) => {
+  await page.goto("/button.html");
+  const button = page.getByTestId("button-primary");
+  await expect(button).toHaveCSS("padding-inline-end", "63px");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await expect(button).toHaveCSS("padding-inline-end", "126px");
+});
