@@ -380,7 +380,12 @@ $carbon--aspect-ratios: (
     @include carbon--make-row();
   }
 
-  .#{$prefix}--row-padding [class*='#{$prefix}--col'],
+  // ccs: `Grid` and `Row` both set the class, and neither pads the columns
+  // of a row nested in one of its columns
+  .#{$prefix}--row-padding > [class*='#{$prefix}--col'],
+  .#{$prefix}--row-padding
+    > .#{$prefix}--row
+    > [class*='#{$prefix}--col'],
   .#{$prefix}--col-padding {
     padding-top: $grid-gutter * 0.5;
     padding-bottom: $grid-gutter * 0.5;
