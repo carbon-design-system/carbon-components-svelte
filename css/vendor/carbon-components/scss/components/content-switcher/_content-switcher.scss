@@ -59,7 +59,7 @@
     margin: 0;
     background-color: transparent;
     color: $text-secondary;
-    text-align: left;
+    text-align: start; // ccs: logical, as are the edges below
     text-decoration: none;
     // ccs: hover/selected/disabled change background-color and color.
     // Omit border-color/box-shadow so the :focus ring snaps on; avoid
@@ -124,15 +124,15 @@
   }
 
   .#{$prefix}--content-switcher-btn:first-child {
-    border-left: to-rem(1px) solid $border-inverse;
-    border-bottom-left-radius: to-rem(4px);
-    border-top-left-radius: to-rem(4px);
+    border-inline-start: to-rem(1px) solid $border-inverse;
+    border-end-start-radius: to-rem(4px);
+    border-start-start-radius: to-rem(4px);
   }
 
   .#{$prefix}--content-switcher-btn:last-child {
-    border-right: to-rem(1px) solid $border-inverse;
-    border-bottom-right-radius: to-rem(4px);
-    border-top-right-radius: to-rem(4px);
+    border-inline-end: to-rem(1px) solid $border-inverse;
+    border-end-end-radius: to-rem(4px);
+    border-start-end-radius: to-rem(4px);
   }
 
   // `border-color: transparent` (not `border: 0`) keeps the 1px border-width
@@ -148,7 +148,7 @@
   .#{$prefix}--content-switcher-btn::before {
     position: absolute;
     z-index: 2;
-    left: 0;
+    @include ccs-inset-inline($start: 0);
     display: block;
     width: to-rem(1px);
     height: to-rem(16px);

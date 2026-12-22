@@ -90,3 +90,29 @@ test.describe("ContentSwitcher", () => {
     await expect(third).toHaveCSS("outline-width", "2px");
   });
 });
+
+test("right-to-left: the outer edges are drawn and rounded, not the inner ones", async ({
+  page,
+}) => {
+  await page.goto("/content-switcher.html");
+  const switches = page.getByTestId("content-switcher").getByRole("tab");
+  await expect(switches).toHaveCount(3);
+  await page.evaluate(() => {
+    document.documentElement.dir = "rtl";
+  });
+  const edges = await switches.evaluateAll((nodes) =>
+    [nodes[0], nodes[2]].map((node) => {
+      const s = getComputedStyle(node);
+      return {
+        left: [s.borderLeftWidth, s.borderTopLeftRadius],
+        right: [s.borderRightWidth, s.borderTopRightRadius],
+      };
+    }),
+  );
+  const outer = ["1px", "4px"];
+  const inner = ["0px", "0px"];
+  expect(edges).toEqual([
+    { left: inner, right: outer },
+    { left: outer, right: inner },
+  ]);
+});
