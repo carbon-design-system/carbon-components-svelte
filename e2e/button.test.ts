@@ -1,6 +1,5 @@
-
-import { contrastOf, contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
+import { pixels } from "./helpers/pixels";
 
 test.describe("Button", () => {
   test.beforeEach(async ({ page }) => {
@@ -257,7 +256,13 @@ test("a disabled button has no edge around its fill", async ({ page }) => {
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((a) => a.finished)),
   );
-  const image = await pixels(page.getByTestId("button-disabled"));
+  const button = page.getByTestId("button-disabled");
+  // On a fractional x, the first column mixes the edge with the page.
+  await button.evaluate((node: HTMLElement) => {
+    const { x } = node.getBoundingClientRect();
+    node.style.marginInlineStart = `${Math.ceil(x) - x}px`;
+  });
+  const image = await pixels(page, button);
   expect(image.at(0, 20)).toEqual(image.at(4, 20));
 });
 
@@ -289,7 +294,7 @@ test("a loading button's spinner shows a full ring", async ({ page }) => {
           .map((a) => a.finished),
       ).then(() => {});
     }, theme);
-    const image = await pixels(button);
+    const image = await pixels(page, button);
     const red = (x: number, y: number) =>
       Number(image.at(x, y).match(/\d+/)?.[0]);
     const fill = red(4, 20);

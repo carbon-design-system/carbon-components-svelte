@@ -1,5 +1,5 @@
-import { pixels } from "plautus";
 import { expect, test } from "./helpers/host";
+import { pixels } from "./helpers/pixels";
 
 // A collapsed expandable ToolbarSearch is a 32px square in a small
 // toolbar. Beside a persistent search that asks for the full width, it
@@ -55,6 +55,7 @@ test("an expandable table draws one even line under every row", async ({
   expect(bottoms).toHaveLength(3);
   // Three extra pixels show anything drawn past the table's edge.
   const image = await pixels(
+    page,
     await page.screenshot({ clip: { ...box, height: box.height + 3 } }),
   );
   const linesAt = (x: number, bottom: number) =>

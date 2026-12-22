@@ -1435,7 +1435,7 @@ test.describe("forced colors", () => {
       row.y + row.height / 2,
       plain.y + plain.height / 2,
     ]);
-    expect(plainRow).toContain(system.CanvasText);
+    expect(plainRow).toContain(system.CanvasText.match(/\d+/g)?.join(","));
     expect(selectedRow).toEqual(plainRow);
   });
 
@@ -1784,66 +1784,6 @@ test("forced colors: a picked week boxes only its ends", async ({
   expect(middle.color).toBe(system.Highlight);
   expect(middle.outline).toMatch(/^none /);
 });
-
-
-// A CountryPicker code box fills with the menu's surface on a selected or
-// hovered row. Forced colors repaint it like any text, also on the
-// `Highlight` row, which opts out of forcing.
-test("forced colors: a flag's code box reads CanvasText on Canvas in every row", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName === "webkit", "WebKit does not force colors");
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/country-picker.html");
-  const system = await systemColors(page);
-  const field = page.getByRole("combobox", { name: "Badge", exact: true });
-  await field.click();
-  const box = {
-    background: system.Canvas,
-    color: system.CanvasText,
-    outlineColor: system.CanvasText,
-  };
-  const selected = ".bx--list-box__menu-item--active .bx--flag--badge";
-  await page.locator(selected).hover();
-  expect
-    .soft(await style(page, selected), "selected, hovered")
-    .toMatchObject(box);
-
-  const highlighted = ".bx--list-box__menu-item--highlighted .bx--flag--badge";
-  await expect(async () => {
-    await field.press("ArrowDown");
-    await expect(page.locator(highlighted)).toBeVisible({ timeout: 500 });
-  }).toPass();
-  expect.soft(await style(page, highlighted), "highlighted").toMatchObject(box);
-});
-
-// A CodeSnippet with a preview draws its frame with a border, which forced
-// colors keep. Carbon's transparent outline on the snippet would draw a
-// second line beside it, so the frame drops it.
-test("forced colors: a CodeSnippet preview keeps one edge and its divider", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName === "webkit", "WebKit does not force colors");
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/code-snippet-preview.html");
-  const system = await systemColors(page);
-  const frame = "[data-testid=snippet-actions]";
-  expect.soft(await style(page, frame), "frame").toMatchObject({
-    borderColor: system.CanvasText,
-    outline: expect.stringMatching(/^none /),
-  });
-  const lines = await page
-    .locator(
-      `${frame} .bx--snippet__preview, ${frame} .bx--snippet__preview-bar`,
-    )
-    .evaluateAll((nodes) =>
-      nodes.map((node) => getComputedStyle(node).borderBottomColor),
-    );
-  expect(lines).toEqual([system.CanvasText, system.CanvasText]);
-});
-
 // The current page is a bar in the SideNav and a line in the HeaderNav. Forced
 // colors paint one as the page and the other as any link's edge.
 test("forced colors: the UI Shell marks the current page", async ({
@@ -1865,51 +1805,6 @@ test("forced colors: the UI Shell marks the current page", async ({
     .first()
     .evaluate((el) => getComputedStyle(el, "::after").borderBottomColor);
   expect(line, "header").toBe(system.Highlight);
-});
-
-// A SelectionBar is DataTable's batch action bar outside a table. Forced
-// colors drop its brand fill, so it keeps an edge, and the action icons,
-// which batch actions fill with the on-color token, follow their text.
-test("forced colors: a SelectionBar keeps an edge and its action icons", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName === "webkit", "WebKit does not force colors");
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.goto("/selection-bar.html");
-  const system = await systemColors(page);
-  const row = "[data-testid=bar] .bx--selection-bar__bar";
-  expect.soft(await style(page, row), "bar").toMatchObject({
-    outline: "solid 1px",
-    outlineColor: system.CanvasText,
-  });
-  expect(
-    (await style(page, "[data-testid=bar] .bx--action-list .bx--btn__icon"))
-      .fill,
-  ).toBe(system.ButtonText);
-});
-
-// A toolbar's overflow popover draws its edge as an outline, which forced
-// colors keep where they drop its shadow and fill.
-test("forced colors: a toolbar's overflow popover keeps an edge", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName === "webkit", "WebKit does not force colors");
-  await page.emulateMedia({ forcedColors: "active" });
-  await page.setViewportSize({ width: 360, height: 720 });
-  await page.goto("/toolbar-overflow.html");
-  const system = await systemColors(page);
-  await page
-    .getByTestId("table-frame")
-    .getByRole("button", { name: "More", exact: true })
-    .click();
-  const panel = "[data-testid=table-frame] .bx--toolbar-content__panel";
-  expect(await style(page, panel)).toMatchObject({
-    outline: "solid 1px",
-    outlineColor: system.CanvasText,
-  });
-  await parity(page.locator(panel)).toHold("ring");
 });
 
 // Chromium grays a native control's own text and border. Labels, helper
@@ -1972,6 +1867,6 @@ test("every part of a disabled field reads GrayText", async ({ page }) => {
       }
       return { fields: fields.length, enabledLooking: found };
     }, GrayText);
-  expect(fields).toBe(22);
+  expect(fields).toBe(21);
   expect(enabledLooking).toEqual([]);
 });

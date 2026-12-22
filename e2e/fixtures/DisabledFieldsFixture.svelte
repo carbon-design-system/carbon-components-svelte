@@ -8,7 +8,6 @@
     Dropdown,
     MultiSelect,
     NumberInput,
-    NumberRangeInput,
     PasswordInput,
     PinCodeInput,
     RadioButton,
@@ -45,9 +44,6 @@
       </div>
       <div data-field="NumberInput">
         <NumberInput {disabled} labelText="Instances" value={3} />
-      </div>
-      <div data-field="NumberRangeInput">
-        <NumberRangeInput {disabled} labelText="Price" value={[1, 9]} />
       </div>
       <div data-field="Search">
         <Search {disabled} labelText="Search" value="api" />

@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
   import { Button } from "carbon-components-svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
 
