@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { BASE_URL, SITEMAP_PATH } from "./constants";
+import { formatCount, logStep } from "./report.ts";
 import { getComponentNames } from "./utils";
 
 const urls: string[] = [];
@@ -41,4 +42,4 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 
 fs.writeFileSync(SITEMAP_PATH, sitemap);
 
-console.log(`Sitemap generated with ${urls.length} URLs`);
+logStep("Sitemap", formatCount(urls.length, "URL"));

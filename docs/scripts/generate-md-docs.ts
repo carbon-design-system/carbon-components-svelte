@@ -26,6 +26,7 @@ import {
   renderGuideMarkdown,
   shiftMarkdownHeadings,
 } from "./render-markdown.ts";
+import { formatCount, logStep } from "./report.ts";
 import { getComponentNames, getGuideNames } from "./utils";
 
 const componentApiByModuleName = new Map(
@@ -370,4 +371,9 @@ fs.writeFileSync(
   path.join("./public", "llms-full.txt"),
   asciiNormalizeGeneratedMarkdown(fullParts.join("\n\n")),
   "utf8",
+);
+
+logStep(
+  "Markdown",
+  `${formatCount(componentNames.length, "component")}, ${formatCount(generatedGuides.length, "guide")}, llms.txt`,
 );

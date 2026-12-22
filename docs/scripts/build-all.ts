@@ -1,0 +1,47 @@
+/** Runs the docs build: what the site reads first, then the site. */
+import fs from "node:fs";
+import path from "node:path";
+import { styleText } from "node:util";
+import { dim, formatTime } from "./report.ts";
+
+const DOCS = path.resolve(import.meta.dirname, "..");
+
+/** What the root's scripts write, by the script that writes it. */
+const REQUIRED = [
+  { file: "docs/src/COMPONENT_API.json", script: "build:docs" },
+  { file: "css/all.css", script: "build:css" },
+];
+
+function fail(message: string): never {
+  console.error(
+    `${styleText("red", "✗", { stream: process.stderr })} ${message}`,
+  );
+  process.exit(1);
+}
+
+/** Each script prints its own result, or its own error. */
+async function run(script: string): Promise<void> {
+  const child = Bun.spawn([process.execPath, `scripts/${script}`], {
+    cwd: DOCS,
+    stdio: ["inherit", "inherit", "inherit"],
+  });
+  if ((await child.exited) !== 0) fail(`scripts/${script} failed`);
+}
+
+for (const { file, script } of REQUIRED) {
+  if (!fs.existsSync(path.join(DOCS, "..", file))) {
+    fail(`${file} is missing: run \`bun run ${script}\` in the repo root`);
+  }
+}
+
+await Promise.all([
+  run("format-component-api.ts"),
+  run("index-docs.ts"),
+  run("generate-sitemap.ts"),
+]);
+await run("generate-md-docs.ts");
+await run("build.ts");
+
+console.log(
+  `\n${styleText("green", "✓")} Built docs/dist/ in ${formatTime(performance.now())} ${dim("· bun run preview serves it")}`,
+);
