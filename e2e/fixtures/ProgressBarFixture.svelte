@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ProgressBar } from "carbon-components-svelte";
+  import { Meter, ProgressBar } from "carbon-components-svelte";
 </script>
 
 <div style="width: 400px; display: grid; gap: 2rem;">
@@ -20,3 +20,13 @@
     valueText="1 of 4 complete"
   />
 </div>
+
+<section style="max-width: 400px">
+  <Meter
+    data-testid="meter"
+    labelText="Storage used"
+    value={30}
+    thresholds={{ warning: 70 }}
+    showThresholds
+  />
+</section>
