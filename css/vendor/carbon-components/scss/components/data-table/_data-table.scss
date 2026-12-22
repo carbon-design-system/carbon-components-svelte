@@ -727,3 +727,156 @@
 @include exports("data-table-loading") {
   @include data-table-loading;
 }
+
+// carbon-components-svelte patch (data-table-header-groups)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `DataTable` headers with a `group`: a second header row above the columns,
+/// with one heading for each run of neighbors in the same group.
+/// @access private
+/// @group components
+@mixin data-table-header-groups {
+  .#{$prefix}--table-head--grouped {
+    --ccs-table-header-row: #{to-rem(48px)};
+  }
+
+  .#{$prefix}--data-table--compact .#{$prefix}--table-head--grouped {
+    --ccs-table-header-row: #{to-rem(24px)};
+  }
+
+  .#{$prefix}--data-table--short .#{$prefix}--table-head--grouped {
+    --ccs-table-header-row: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--data-table--md .#{$prefix}--table-head--grouped {
+    --ccs-table-header-row: #{to-rem(40px)};
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-head--grouped {
+    --ccs-table-header-row: #{to-rem(64px)};
+  }
+
+  .#{$prefix}--data-table colgroup + .#{$prefix}--table-column-group,
+  .#{$prefix}--table-column-group + colgroup {
+    // Not `$border-subtle`, which is a selected row's own color.
+    border-inline-start: 1px solid $border-subtle-selected;
+  }
+
+  // The same line through the header, from the group's first cell in each row.
+  .#{$prefix}--data-table .#{$prefix}--table-head--grouped .#{$prefix}--table-header--group-start {
+    border-inline-start: 1px solid $border-subtle-selected;
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group {
+    position: relative;
+    padding: 0 $carbon--spacing-05;
+    vertical-align: middle;
+  }
+
+  // Keeps the name in view while the columns under it scroll sideways.
+  .#{$prefix}--table-header-group__label {
+    position: sticky;
+    right: $carbon--spacing-05;
+    left: $carbon--spacing-05;
+    width: fit-content;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  // A cell that spans both rows lines up with the bottom one.
+  .#{$prefix}--data-table .#{$prefix}--table-head--grouped th[rowspan] {
+    padding-block: 0;
+    vertical-align: bottom;
+  }
+
+  .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-sort {
+    align-items: flex-end;
+  }
+
+  .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-header-label,
+  .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--checkbox--inline {
+    display: flex;
+    min-height: var(--ccs-table-header-row);
+    align-items: center;
+  }
+
+  .#{$prefix}--table-head--grouped .#{$prefix}--table-column--align-end[rowspan] .#{$prefix}--table-header-label {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-sort > svg {
+    margin-block: calc((var(--ccs-table-header-row) - #{to-rem(20px)}) / 2);
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-head--grouped .#{$prefix}--table-expand[rowspan] .#{$prefix}--table-expand__button {
+    height: var(--ccs-table-header-row);
+  }
+
+  // Tall headers hold their text at the top of the row.
+  .#{$prefix}--data-table--tall.#{$prefix}--data-table--sort .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-sort {
+    display: flex;
+    height: 100%;
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-header-label {
+    align-items: flex-start;
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--checkbox--inline {
+    align-items: flex-start;
+    padding-top: to-rem(13px);
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-head--grouped .#{$prefix}--table-expand[rowspan] .#{$prefix}--table-expand__button {
+    align-items: flex-start;
+    padding-top: to-rem(18px);
+  }
+
+  // Pins both rows together. Each cell pins itself otherwise, and the bottom
+  // row would slide under the top one.
+  .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+  }
+
+  .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped th {
+    position: relative;
+    top: auto;
+  }
+
+  .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group {
+    border-bottom-color: $layer-accent;
+  }
+
+  // A stuck header leaves its collapsed borders behind, so its cells draw the
+  // line between groups and fill the gap between the two header rows.
+  .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header--group-start {
+    border-inline-start-color: $layer-accent;
+  }
+
+  .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header--group-start::before {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    width: 1px;
+    background-color: $border-subtle-selected;
+    content: "";
+    @include ccs-inset-inline($start: -1px);
+  }
+
+  .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background-color: $layer-accent;
+    content: "";
+  }
+}
+
+@include exports("data-table-header-groups") {
+  @include data-table-header-groups;
+}

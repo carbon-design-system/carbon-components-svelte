@@ -148,6 +148,7 @@
    * @property {boolean} [sortAlways] - Override table-level sortAlways for this column
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
@@ -165,6 +166,7 @@
    * @property {boolean} [sortAlways] - Override table-level sortAlways for this column
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
@@ -185,6 +187,7 @@
    * @property {false} sort - A computed column has no value to sort by.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
@@ -218,6 +221,7 @@
    * @slot {{ expanded: boolean; row: Row | undefined; props: { "aria-hidden": "true" | "false"; class: string; }; }} expandIcon
    * @slot {{ row: Row; rowSelected: boolean; }} expandedRow
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} cellHeader
+   * @slot {{ group: string; headers: ReadonlyArray<DataTableHeader<Row>>; }} headerGroup - Replaces the name of a column group.
    * @slot {{ row: Row; cell: DataTableCell<Row>; rowIndex: number; cellIndex: number; rowSelected: boolean; rowExpanded: boolean; }} cell
    * @slot {{ header: DataTableHeader<Row>; index: number; }} footerCell
    * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
@@ -584,7 +588,7 @@
    */
   export let sortStatusText = function sortStatusText(header, direction) {
     if (direction === "none" || !header) return "Not sorted";
-    return `Sorted by ${header.value ?? header.key}, ${direction}`;
+    return `Sorted by ${headerText(header)}, ${direction}`;
   };
 
   /**
@@ -840,7 +844,9 @@
     flattenGroups,
     formatHeaderWidth,
     getDisplayedRows,
+    groupHeaders,
     groupRows,
+    headerText,
     resolvePath,
     RowGroup,
     shouldIgnoreRowClick,
@@ -988,6 +994,83 @@
   // A columnHidden header stays in `headers`, the column definition, and is
   // skipped everywhere the rendered column set is meant.
   $: visibleHeaders = stableHeaders.filter((header) => !header.columnHidden);
+  $: headerRuns = groupHeaders(visibleHeaders);
+  $: hasHeaderGroups = headerRuns.some((run) => run.group !== undefined);
+  $: headerRowSpan = hasHeaderGroups ? 2 : undefined;
+  $: cellHeaderIds = buildCellHeaderIds(headerRuns, id);
+
+  /** @typedef {{ key: string; startsGroup: boolean; header?: any; group?: { id: string; text: string; headers: ReadonlyArray<any> } }} HeaderCell */
+
+  /**
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {string} tableId
+   */
+  function headerGroupId(headers, tableId) {
+    return `${tableId}-group-${headers[0].key}`;
+  }
+
+  /**
+   * The cells of each header row. A header outside a group spans both rows,
+   * so it is in the top one.
+   * @param {ReturnType<typeof groupHeaders<DataTableHeader<Row>>>} runs
+   * @param {boolean} grouped
+   * @param {boolean} hasLeadingColumns
+   * @param {string} tableId
+   * @returns {Array<{ id: "top" | "bottom"; rowSpan: number | undefined; cells: HeaderCell[] }>}
+   */
+  function buildHeaderRows(runs, grouped, hasLeadingColumns, tableId) {
+    /** @type {HeaderCell[]} */
+    const top = [];
+    /** @type {HeaderCell[]} */
+    const bottom = [];
+    for (const [index, { group, headers }] of runs.entries()) {
+      // A line sets a group apart from the columns on both sides, except at
+      // the table's edge.
+      const startsGroup =
+        index > 0 || (hasLeadingColumns && group !== undefined);
+      const cells = headers.map((header, position) => ({
+        key: header.key,
+        header,
+        startsGroup: startsGroup && position === 0,
+      }));
+      if (group === undefined) {
+        top.push(...cells);
+      } else {
+        const groupId = headerGroupId(headers, tableId);
+        top.push({
+          key: groupId,
+          startsGroup,
+          group: { id: groupId, text: group, headers },
+        });
+        bottom.push(...cells);
+      }
+    }
+    if (!grouped) return [{ id: "top", rowSpan: undefined, cells: top }];
+    return [
+      { id: "top", rowSpan: 2, cells: top },
+      { id: "bottom", rowSpan: undefined, cells: bottom },
+    ];
+  }
+
+  /**
+   * The `headers` attribute of each column's cells: its group, then itself.
+   * @param {ReturnType<typeof groupHeaders<DataTableHeader<Row>>>} runs
+   * @param {string} tableId
+   */
+  function buildCellHeaderIds(runs, tableId) {
+    /** @type {Record<string, string>} */
+    const ids = {};
+    for (const { group, headers } of runs) {
+      for (const { key } of headers) {
+        const columnId = `${tableId}-${key}`;
+        ids[key] =
+          group === undefined
+            ? columnId
+            : `${headerGroupId(headers, tableId)} ${columnId}`;
+      }
+    }
+    return ids;
+  }
 
   // A single stable reference that only moves when `rows` genuinely differs
   // by value, shared by the filter-replay block and the cell cache block
@@ -1413,7 +1496,7 @@
       wide: options.wide ?? "split",
       partText: printPartText,
       columns: columns.map((header) => ({
-        label: String(header.value ?? ""),
+        label: header.group ? headerText(header) : String(header.value ?? ""),
         width: header.print ?? 104,
         end: header.columnAlign === "end",
       })),
@@ -2001,11 +2084,19 @@
   );
 
   // Calculate total columns for spacer rows and expanded row cells
-  $: totalColumns =
+  $: leadingColumns =
     (hasRowDecorator ? 1 : 0) +
     (expandable || groupsCollapse ? 1 : 0) +
-    (isSelectionEnabled ? 1 : 0) +
-    visibleHeaders.length;
+    (isSelectionEnabled ? 1 : 0);
+  $: totalColumns = leadingColumns + visibleHeaders.length;
+  // Declared after `leadingColumns`: above it, Svelte would run that and what
+  // it reads early, before the statements that compare `rows` with the last.
+  $: headerRows = buildHeaderRows(
+    headerRuns,
+    hasHeaderGroups,
+    leadingColumns > 0,
+    id,
+  );
 
   // No rows are displayed: `rows` is empty, or a filter left nothing. Which
   // of the two picks the slot and text.
@@ -2257,7 +2348,18 @@
         ? `max-height: ${stickyMaxHeight}`
         : undefined}
     >
-      {#if hasCustomHeaderWidth}
+      {#if hasHeaderGroups}
+        {#if leadingColumns > 0}
+          <colgroup span={leadingColumns}></colgroup>
+        {/if}
+        {#each headerRuns as run (run.headers[0].key)}
+          <colgroup class:bx--table-column-group={run.group !== undefined}>
+            {#each run.headers as header (header.key)}
+              <col style={formatHeaderWidth(header)} />
+            {/each}
+          </colgroup>
+        {/each}
+      {:else if hasCustomHeaderWidth}
         <colgroup>
           {#if hasRowDecorator}
             <col />
@@ -2274,201 +2376,250 @@
         </colgroup>
       {/if}
       <TableHead
+        class={hasHeaderGroups ? "bx--table-head--grouped" : undefined}
         style={virtualScrollContainer
           ? "position: sticky; top: 0; z-index: 1;"
           : undefined}
       >
-        <TableRow>
-          {#if hasRowDecorator}
-            <th scope="col" class:bx--table-column-decorator={true}>
-              <span class:bx--visually-hidden={true}
-                >{rowDecoratorDescription}</span
-              >
-            </th>
-          {/if}
-          {#if expandable || groupsCollapse}
-            <th
-              scope="col"
-              id="{id}-expand"
-              class:bx--table-expand={true}
-              data-previous-value={(
-                batchExpansion
-                  ? expanded
-                  : groupsCollapse && !allGroupsCollapsed
-              )
-                ? "collapsed"
-                : undefined}
-            >
-              {#if batchExpansion}
-                <button
-                  type="button"
-                  class:bx--table-expand__button={true}
-                  aria-label={translateWithId(
-                    expanded ? "collapseAll" : "expandAll",
-                  )}
-                  aria-expanded={expanded}
-                  aria-controls={expandableRowIds
-                    .map((rid) => `${id}-expandable-row-${rid}`)
-                    .join(" ")}
-                  on:click={() => {
-                    expanded = !expanded;
-                    if (expanded) {
-                      const next = new Set(expandedRowIds);
-                      for (const rid of expandableRowIds) next.add(rid);
-                      expandedRowIds = [...next];
-                    } else {
-                      const scope = new Set(expandableRowIds);
-                      expandedRowIds = expandedRowIds.filter(
-                        (rid) => !scope.has(rid),
-                      );
-                    }
-
-                    dispatch("click:header--expand", { expanded });
-                  }}
-                >
-                  <slot
-                    name="expandIcon"
-                    {expanded}
-                    row={undefined}
-                    props={expandIconProps}
-                  >
-                    <ChevronRight {...expandIconProps} />
-                  </slot>
-                </button>
-              {:else if groupsCollapse}
-                <button
-                  type="button"
-                  class:bx--table-expand__button={true}
-                  aria-label={translateWithId(
-                    allGroupsCollapsed
-                      ? "expandAllGroups"
-                      : "collapseAllGroups",
-                  )}
-                  aria-expanded={!allGroupsCollapsed}
-                  on:click={toggleAllGroups}
-                >
-                  <ChevronRight {...expandIconProps} />
-                </button>
-              {:else}
-                <span class:bx--visually-hidden={true}
-                  >{translateWithId("expandColumn")}</span
-                >
-              {/if}
-            </th>
-          {/if}
-          {#if isSelectionEnabled && (radio || !batchSelection)}
-            <th
-              scope="col"
-              class:bx--table-column-checkbox={true}
-              class:bx--table-column-radio={radio}
-            >
-              <span class:bx--visually-hidden={true}
-                >{translateWithId("selectRow")}</span
-              >
-            </th>
-          {/if}
-          {#if batchSelection && !radio}
-            <th scope="col" class:bx--table-column-checkbox={true}>
-              <InlineCheckbox
-                id="{id}-select-all"
-                aria-label={translateWithId("selectAll")}
-                name="{id}-select-all"
-                value="all"
-                checked={selectAll}
-                {indeterminate}
-                aria-disabled={selectionLocked ? "true" : undefined}
-                on:click={(event) => {
-                  if (selectionLocked) event.preventDefault();
-                }}
-                on:change={(event) => {
-                  dispatch("click:header--select", {
-                    indeterminate,
-                    selected:
-                      !indeterminate &&
-                      /** @type {HTMLInputElement} */ (event.target).checked,
-                  });
-
-                  if (indeterminate) {
-                    /** @type {HTMLInputElement} */ (event.target).checked =
-                      false;
-                  }
-
-                  if (/** @type {HTMLInputElement} */ (event.target).checked) {
-                    const next = new Set(selectedRowIds);
-                    for (const id of selectableRowIds) next.add(id);
-                    selectedRowIds = [...next];
-                  } else {
-                    const scope = new Set(selectableRowIds);
-                    selectedRowIds = selectedRowIds.filter(
-                      (id) => !scope.has(id),
-                    );
-                  }
-                }}
-              />
-            </th>
-          {/if}
-          {#each visibleHeaders as header (header.key)}
-            {#if header.empty}
-              {#if header.columnMenu}
+        {#each headerRows as headerRow (headerRow.id)}
+          <TableRow>
+            {#if headerRow.id === "top"}
+              {#if hasRowDecorator}
                 <th
                   scope="col"
-                  class:bx--table-column-menu={true}
-                  style={formatHeaderWidth(header)}
-                  >{#if header.value}<span class:bx--visually-hidden={true}
-                      >{header.value}</span
-                    >{/if}</th
+                  rowspan={headerRowSpan}
+                  class:bx--table-column-decorator={true}
                 >
-              {:else}
-                <th scope="col" style={formatHeaderWidth(header)}>
-                  <div class:bx--table-header-label={true}>
-                    {#if header.value}<span class:bx--visually-hidden={true}
-                        >{header.value}</span
-                      >{/if}
-                  </div>
+                  <span class:bx--visually-hidden={true}
+                    >{rowDecoratorDescription}</span
+                  >
                 </th>
               {/if}
-            {:else}
-              {#if $$slots.headerDecorator}
-                <TableHeader
-                  id="{id}-{header.key}"
-                  class={formatAlignClass(header.columnAlign)}
-                  style={formatHeaderWidth(header)}
-                  sortable={isHeaderSortable(header)}
-                  sortDirection={sortKey === header.key
-                    ? sortDirection
-                    : "none"}
-                  active={sortKey === header.key}
-                  {...tableHeaderTranslateWithId
-                    ? { translateWithId: tableHeaderTranslateWithId }
-                    : {}}
-                  on:click={(event) => handleHeaderClick(event, header)}
+              {#if expandable || groupsCollapse}
+                <th
+                  scope="col"
+                  rowspan={headerRowSpan}
+                  id="{id}-expand"
+                  class:bx--table-expand={true}
+                  data-previous-value={(
+                    batchExpansion
+                      ? expanded
+                      : groupsCollapse && !allGroupsCollapsed
+                  )
+                    ? "collapsed"
+                    : undefined}
                 >
-                  <slot name="cellHeader" {header}>{header.value}</slot>
-                  <svelte:fragment slot="decorator">
-                    <slot name="headerDecorator" {header} />
-                  </svelte:fragment>
-                </TableHeader>
-              {:else}
-                <TableHeader
-                  id="{id}-{header.key}"
-                  class={formatAlignClass(header.columnAlign)}
-                  style={formatHeaderWidth(header)}
-                  sortable={isHeaderSortable(header)}
-                  sortDirection={sortKey === header.key
-                    ? sortDirection
-                    : "none"}
-                  active={sortKey === header.key}
-                  {...tableHeaderTranslateWithId
-                    ? { translateWithId: tableHeaderTranslateWithId }
-                    : {}}
-                  on:click={(event) => handleHeaderClick(event, header)}
+                  {#if batchExpansion}
+                    <button
+                      type="button"
+                      class:bx--table-expand__button={true}
+                      aria-label={translateWithId(
+                        expanded ? "collapseAll" : "expandAll",
+                      )}
+                      aria-expanded={expanded}
+                      aria-controls={expandableRowIds
+                        .map((rid) => `${id}-expandable-row-${rid}`)
+                        .join(" ")}
+                      on:click={() => {
+                        expanded = !expanded;
+                        if (expanded) {
+                          const next = new Set(expandedRowIds);
+                          for (const rid of expandableRowIds) next.add(rid);
+                          expandedRowIds = [...next];
+                        } else {
+                          const scope = new Set(expandableRowIds);
+                          expandedRowIds = expandedRowIds.filter(
+                            (rid) => !scope.has(rid),
+                          );
+                        }
+
+                        dispatch("click:header--expand", { expanded });
+                      }}
+                    >
+                      <slot
+                        name="expandIcon"
+                        {expanded}
+                        row={undefined}
+                        props={expandIconProps}
+                      >
+                        <ChevronRight {...expandIconProps} />
+                      </slot>
+                    </button>
+                  {:else if groupsCollapse}
+                    <button
+                      type="button"
+                      class:bx--table-expand__button={true}
+                      aria-label={translateWithId(
+                        allGroupsCollapsed
+                          ? "expandAllGroups"
+                          : "collapseAllGroups",
+                      )}
+                      aria-expanded={!allGroupsCollapsed}
+                      on:click={toggleAllGroups}
+                    >
+                      <ChevronRight {...expandIconProps} />
+                    </button>
+                  {:else}
+                    <span class:bx--visually-hidden={true}
+                      >{translateWithId("expandColumn")}</span
+                    >
+                  {/if}
+                </th>
+              {/if}
+              {#if isSelectionEnabled && (radio || !batchSelection)}
+                <th
+                  scope="col"
+                  rowspan={headerRowSpan}
+                  class:bx--table-column-checkbox={true}
+                  class:bx--table-column-radio={radio}
                 >
-                  <slot name="cellHeader" {header}>{header.value}</slot>
-                </TableHeader>
+                  <span class:bx--visually-hidden={true}
+                    >{translateWithId("selectRow")}</span
+                  >
+                </th>
+              {/if}
+              {#if batchSelection && !radio}
+                <th
+                  scope="col"
+                  rowspan={headerRowSpan}
+                  class:bx--table-column-checkbox={true}
+                >
+                  <InlineCheckbox
+                    id="{id}-select-all"
+                    aria-label={translateWithId("selectAll")}
+                    name="{id}-select-all"
+                    value="all"
+                    checked={selectAll}
+                    {indeterminate}
+                    aria-disabled={selectionLocked ? "true" : undefined}
+                    on:click={(event) => {
+                      if (selectionLocked) event.preventDefault();
+                    }}
+                    on:change={(event) => {
+                      dispatch("click:header--select", {
+                        indeterminate,
+                        selected:
+                          !indeterminate &&
+                          /** @type {HTMLInputElement} */ (event.target)
+                            .checked,
+                      });
+
+                      if (indeterminate) {
+                        /** @type {HTMLInputElement} */ (event.target).checked =
+                          false;
+                      }
+
+                      if (
+                        /** @type {HTMLInputElement} */ (event.target).checked
+                      ) {
+                        const next = new Set(selectedRowIds);
+                        for (const id of selectableRowIds) next.add(id);
+                        selectedRowIds = [...next];
+                      } else {
+                        const scope = new Set(selectableRowIds);
+                        selectedRowIds = selectedRowIds.filter(
+                          (id) => !scope.has(id),
+                        );
+                      }
+                    }}
+                  />
+                </th>
               {/if}
             {/if}
-          {/each}
-        </TableRow>
+            {#each headerRow.cells as { key, header, group, startsGroup } (key)}
+              {#if group}
+                <th
+                  scope="colgroup"
+                  id={group.id}
+                  colspan={group.headers.length}
+                  class:bx--table-header-group={true}
+                  class:bx--table-header--group-start={startsGroup}
+                >
+                  <div class:bx--table-header-group__label={true}>
+                    <slot
+                      name="headerGroup"
+                      group={group.text}
+                      headers={group.headers}>{group.text}</slot
+                    >
+                  </div>
+                </th>
+              {:else if header.empty}
+                {#if header.columnMenu}
+                  <th
+                    scope="col"
+                    rowspan={headerRow.rowSpan}
+                    class:bx--table-column-menu={true}
+                    class:bx--table-header--group-start={startsGroup}
+                    style={formatHeaderWidth(header)}
+                    >{#if header.value}<span class:bx--visually-hidden={true}
+                        >{header.value}</span
+                      >{/if}</th
+                  >
+                {:else}
+                  <th
+                    scope="col"
+                    rowspan={headerRow.rowSpan}
+                    class:bx--table-header--group-start={startsGroup}
+                    style={formatHeaderWidth(header)}
+                  >
+                    <div class:bx--table-header-label={true}>
+                      {#if header.value}<span class:bx--visually-hidden={true}
+                          >{header.value}</span
+                        >{/if}
+                    </div>
+                  </th>
+                {/if}
+              {:else}
+                {#if $$slots.headerDecorator}
+                  <TableHeader
+                    rowspan={headerRow.rowSpan}
+                    id="{id}-{header.key}"
+                    class={joinClasses(
+                      formatAlignClass(header.columnAlign),
+                      startsGroup ? "bx--table-header--group-start" : undefined,
+                    )}
+                    style={formatHeaderWidth(header)}
+                    sortable={isHeaderSortable(header)}
+                    sortDirection={sortKey === header.key
+                      ? sortDirection
+                      : "none"}
+                    active={sortKey === header.key}
+                    {...tableHeaderTranslateWithId
+                      ? { translateWithId: tableHeaderTranslateWithId }
+                      : {}}
+                    on:click={(event) => handleHeaderClick(event, header)}
+                  >
+                    <slot name="cellHeader" {header}>{header.value}</slot>
+                    <svelte:fragment slot="decorator">
+                      <slot name="headerDecorator" {header} />
+                    </svelte:fragment>
+                  </TableHeader>
+                {:else}
+                  <TableHeader
+                    rowspan={headerRow.rowSpan}
+                    id="{id}-{header.key}"
+                    class={joinClasses(
+                      formatAlignClass(header.columnAlign),
+                      startsGroup ? "bx--table-header--group-start" : undefined,
+                    )}
+                    style={formatHeaderWidth(header)}
+                    sortable={isHeaderSortable(header)}
+                    sortDirection={sortKey === header.key
+                      ? sortDirection
+                      : "none"}
+                    active={sortKey === header.key}
+                    {...tableHeaderTranslateWithId
+                      ? { translateWithId: tableHeaderTranslateWithId }
+                      : {}}
+                    on:click={(event) => handleHeaderClick(event, header)}
+                  >
+                    <slot name="cellHeader" {header}>{header.value}</slot>
+                  </TableHeader>
+                {/if}
+              {/if}
+            {/each}
+          </TableRow>
+        {/each}
       </TableHead>
       <tbody
         use:focusHandoff={{
@@ -2530,8 +2681,8 @@
             {#if row instanceof RowGroup}
               <DataTableGroupRow
                 group={row}
-                {id}
                 headers={visibleHeaders}
+                headerIds={cellHeaderIds}
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
@@ -2843,7 +2994,7 @@
                       class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
                         `${id}-${cell.key}`,
                       )}
-                      headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                      headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
                       on:click={(event) => clickCell(event, row, cell)}
                     >
                       <slot
@@ -2910,8 +3061,8 @@
             {#if row instanceof RowGroup}
               <DataTableGroupRow
                 group={row}
-                {id}
                 headers={visibleHeaders}
+                headerIds={cellHeaderIds}
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
@@ -3226,7 +3377,7 @@
                       class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
                         `${id}-${cell.key}`,
                       )}
-                      headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                      headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
                       on:click={(event) => clickCell(event, row, cell)}
                     >
                       <slot

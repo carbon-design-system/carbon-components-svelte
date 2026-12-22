@@ -691,7 +691,7 @@
       "component": "DataTable",
       "prop": "sortStatusText",
       "type": "(header: DataTableHeader<Row> | undefined, direction: \"none\" | \"ascending\" | \"descending\") => string",
-      "default": "function sortStatusText(header, direction) {\n  if (direction === \"none\" || !header) return \"Not sorted\";\n  return `Sorted by ${header.value ?? header.key}, ${direction}`;\n}",
+      "default": "function sortStatusText(header, direction) {\n  if (direction === \"none\" || !header) return \"Not sorted\";\n  return `Sorted by ${headerText(header)}, ${direction}`;\n}",
       "defaultKind": "function"
     },
     {

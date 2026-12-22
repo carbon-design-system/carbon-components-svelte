@@ -4,14 +4,14 @@
   /** @type {import("./data-table-utils.js").RowGroup<any>} */
   export let group;
 
-  /**
-   * The id of the table.
-   * @type {string}
-   */
-  export let id;
-
   /** @type {ReadonlyArray<any>} */
   export let headers = [];
+
+  /**
+   * The ids of the headings above each column, by header key.
+   * @type {Record<string, string>}
+   */
+  export let headerIds = {};
 
   /**
    * The group's totals by header key.
@@ -124,7 +124,9 @@
         `bx--table-column--align-${header.columnAlign}`}
       class:bx--table-cell={true}
       class:bx--table-column-menu={header.empty && header.columnMenu}
-      headers={header.empty ? undefined : `${id}-${header.key} ${group.id}`}
+      headers={header.empty
+        ? undefined
+        : `${headerIds[header.key]} ${group.id}`}
     >
       {#if header.key in totals}
         <slot name="cell" {header} value={totals[header.key]} />
