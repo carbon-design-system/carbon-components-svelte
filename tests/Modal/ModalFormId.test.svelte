@@ -5,6 +5,7 @@
   export let open = false;
   export let formId: ComponentProps<Modal>["formId"] = undefined;
   export let shouldSubmitOnEnter = true;
+  export let passiveModal = false;
   export let onFormSubmit: (e: SubmitEvent) => void = () => {};
 </script>
 
@@ -16,6 +17,7 @@
   hasForm
   {formId}
   {shouldSubmitOnEnter}
+  {passiveModal}
   on:open
   on:close
   on:submit
@@ -24,5 +26,8 @@
   <form id="test-form" on:submit|preventDefault={onFormSubmit}>
     <input name="username" type="text" data-testid="username-input" />
     <input name="email" type="email" data-testid="email-input" />
+    {#if passiveModal}
+      <button type="submit">Sign in</button>
+    {/if}
   </form>
 </Modal>
