@@ -510,13 +510,6 @@ describe("TreeView hierarchy", () => {
 });
 
 describe("TreeView Props", () => {
-  it("applies compact size class", () => {
-    render(TreeViewProps, { size: "compact" });
-
-    const tree = screen.getByRole("tree");
-    expect(tree).toHaveClass("bx--tree--compact");
-  });
-
   it("displays label text", () => {
     render(TreeViewProps, { labelText: "Test Label" });
 

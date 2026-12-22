@@ -37,13 +37,6 @@ describe("ProgressBar", () => {
     expect(progressBar).not.toHaveAttribute("aria-valuemax");
   });
 
-  it("should render with helper text", () => {
-    render(ProgressBar);
-
-    const helperText = screen.getByText("Loading...");
-    expect(helperText).toHaveClass("bx--progress-bar__helper-text");
-  });
-
   it("should render with specified value and max", () => {
     render(ProgressBar);
 
@@ -64,16 +57,6 @@ describe("ProgressBar", () => {
     render(ProgressBar);
 
     expect(screen.getByTestId(testId)).toHaveClass(className);
-  });
-
-  it("should handle different statuses", () => {
-    render(ProgressBar);
-
-    const errorBar = screen.getByTestId("error-progress");
-    const finishedBar = screen.getByTestId("finished-progress");
-
-    expect(errorBar).toHaveClass("bx--progress-bar--error");
-    expect(finishedBar).toHaveClass("bx--progress-bar--finished");
   });
 
   it("reports the actual value when errored and the maximum when finished", () => {

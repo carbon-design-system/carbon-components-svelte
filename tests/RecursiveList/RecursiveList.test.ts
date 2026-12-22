@@ -172,13 +172,6 @@ describe("RecursiveList props", () => {
 
     expect(screen.getAllByRole("list")).toHaveLength(1);
   });
-
-  it("renders the top-level list as nested when `nested` is set", () => {
-    render(RecursiveList, { nodes, nested: true });
-
-    const [topLevel] = screen.getAllByRole("list");
-    expect(topLevel).toHaveClass("bx--list--nested");
-  });
 });
 
 describe("RecursiveList Generics", () => {

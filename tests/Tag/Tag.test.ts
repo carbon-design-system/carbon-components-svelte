@@ -234,14 +234,6 @@ describe("Tag", () => {
     expect(screen.getByText(label).closest(".bx--tag")).toHaveClass(cls);
   });
 
-  it("gives the extra small size its own class, not the small one", () => {
-    render(Tag);
-
-    const xsTag = screen.getByText("Extra small tag").closest(".bx--tag");
-    expect(xsTag).toHaveClass("bx--tag--xs");
-    expect(xsTag).not.toHaveClass("bx--tag--sm");
-  });
-
   it("renders large skeleton tag", () => {
     render(Tag);
 

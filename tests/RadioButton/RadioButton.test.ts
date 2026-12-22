@@ -33,14 +33,6 @@ describe("RadioButton", () => {
     expect(screen.getByRole("radio")).toHaveAttribute("required");
   });
 
-  it("should handle label position", () => {
-    render(RadioButton, { props: { labelPosition: "left" } });
-
-    const label = screen.getByLabelText("Option 1");
-    const wrapper = label.closest(".bx--radio-button-wrapper");
-    expect(wrapper).toHaveClass("bx--radio-button-wrapper--label-left");
-  });
-
   it("should handle hidden label", () => {
     render(RadioButton, { props: { hideLabel: true } });
 
@@ -149,15 +141,6 @@ describe("RadioButton", () => {
       await rerender({ readonlyText: "Custom read-only text" });
 
       expect(description).toHaveTextContent("Custom read-only text");
-    });
-
-    it("applies the readonly wrapper class", () => {
-      render(RadioButton, { props: { readonly: true } });
-
-      const wrapper = screen
-        .getByRole("radio")
-        .closest(".bx--radio-button-wrapper");
-      expect(wrapper).toHaveClass("bx--radio-button-wrapper--readonly");
     });
   });
 

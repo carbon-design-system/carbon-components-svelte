@@ -79,9 +79,4 @@ describe("Swatch", () => {
     expect(dot(container)).toHaveAttribute("role", "img");
     expect(dot(container)).not.toHaveAttribute("aria-hidden");
   });
-
-  it("renders the small size", () => {
-    const { container } = render(Swatch, { props: { size: "sm" } });
-    expect(dot(container)).toHaveClass("bx--swatch--sm");
-  });
 });

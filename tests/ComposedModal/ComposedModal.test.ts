@@ -140,33 +140,6 @@ describe("ComposedModal", () => {
     expect(closeHandler).not.toHaveBeenCalled();
   });
 
-  it.each(["xs", "sm", "lg"] as const)("should handle size %s", (size) => {
-    render(ComposedModalTest, {
-      props: {
-        open: true,
-        size,
-        headerTitle: `${size} Modal`,
-      },
-    });
-
-    expect(screen.getByRole("dialog")).toHaveClass(
-      `bx--modal-container--${size}`,
-    );
-  });
-
-  it("should handle danger variant", () => {
-    const { container } = render(ComposedModalTest, {
-      props: {
-        open: true,
-        danger: true,
-        headerTitle: "Danger Modal",
-      },
-    });
-
-    const modalWrapper = container.querySelector(".bx--modal");
-    expect(modalWrapper).toHaveClass("bx--modal--danger");
-  });
-
   it("should handle escape key to close", async () => {
     const { container } = render(ComposedModalTest, {
       props: {

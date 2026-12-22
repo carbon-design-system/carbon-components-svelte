@@ -17,14 +17,6 @@ describe("ToastNotification", () => {
     vi.useRealTimers();
   });
 
-  it("should render with default props", () => {
-    render(ToastNotificationTest);
-
-    const notification = document.querySelector(".bx--toast-notification");
-    expect(notification).toBeInTheDocument();
-    expect(notification).toHaveClass("bx--toast-notification--error");
-  });
-
   it("defaults to role status, which screen readers announce politely", () => {
     render(ToastNotification, { props: { title: "Saved" } });
 

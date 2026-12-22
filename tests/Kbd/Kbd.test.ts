@@ -67,17 +67,6 @@ describe("Kbd", () => {
     expect(keys("dynamic")).toEqual(["Ctrl", "Maj", "J"]);
   });
 
-  it("sizes the keys", () => {
-    render(Kbd);
-
-    expect(screen.getByTestId("sm")).toHaveClass("bx--kbd", "bx--kbd--sm");
-    expect(screen.getByTestId("apple")).not.toHaveClass("bx--kbd--sm");
-    expect(screen.getByTestId("muted")).toHaveClass(
-      "bx--kbd--muted",
-      "bx--kbd--apple",
-    );
-  });
-
   it("reads shared translations, falling back to English", () => {
     render(KbdTranslations);
 

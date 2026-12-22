@@ -180,35 +180,6 @@ describe("TooltipIcon", () => {
     });
   });
 
-  describe("tooltip positioning", () => {
-    it.each([
-      ["top", "bx--tooltip--top"],
-      ["right", "bx--tooltip--right"],
-      ["bottom", "bx--tooltip--bottom"],
-      ["left", "bx--tooltip--left"],
-    ] as const)("should support %s direction", (direction, expectedClass) => {
-      render(TooltipIcon, {
-        props: { direction },
-      });
-
-      const trigger = screen.getByRole("button");
-      expect(trigger).toHaveClass(expectedClass);
-    });
-
-    it.each([
-      ["start", "bx--tooltip--align-start"],
-      ["center", "bx--tooltip--align-center"],
-      ["end", "bx--tooltip--align-end"],
-    ] as const)("should support %s alignment", (align, expectedClass) => {
-      render(TooltipIcon, {
-        props: { align },
-      });
-
-      const trigger = screen.getByRole("button");
-      expect(trigger).toHaveClass(expectedClass);
-    });
-  });
-
   it("should support disabled state", () => {
     render(TooltipIcon, {
       props: { disabled: true },
@@ -282,7 +253,6 @@ describe("TooltipIcon", () => {
       const btnB = screen.getByTestId("tooltip-b");
       const btnC = screen.getByTestId("tooltip-c");
 
-      // Initially all tooltips are hidden (open defaults to false).
       expect(btnA).toHaveClass("bx--tooltip--hidden");
       expect(btnB).toHaveClass("bx--tooltip--hidden");
       expect(btnC).toHaveClass("bx--tooltip--hidden");

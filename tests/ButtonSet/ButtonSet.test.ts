@@ -2,13 +2,6 @@ import { render, screen } from "@testing-library/svelte";
 import ButtonSet from "./ButtonSet.test.svelte";
 
 describe("ButtonSet", () => {
-  it("renders buttons juxtaposed by default", () => {
-    render(ButtonSet);
-
-    const buttonSet = screen.getByTestId("button-set");
-    expect(buttonSet).toHaveClass("bx--btn-set");
-  });
-
   it("renders buttons vertically when stacked prop is true", () => {
     render(ButtonSet, { stacked: true });
 

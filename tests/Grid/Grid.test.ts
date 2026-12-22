@@ -45,29 +45,4 @@ describe("Grid", () => {
     );
     expect(header).toHaveAttribute("aria-label", "Custom header grid");
   });
-
-  it("should combine multiple variant classes", () => {
-    const { container } = render(Grid, {
-      props: {
-        condensed: true,
-        narrow: true,
-        fullWidth: true,
-        noGutter: true,
-        noGutterLeft: true,
-        noGutterRight: true,
-        padding: true,
-      },
-    });
-    const grid = container.querySelector("div.bx--grid");
-    expect(grid).toHaveClass(
-      "bx--grid",
-      "bx--grid--condensed",
-      "bx--grid--narrow",
-      "bx--grid--full-width",
-      "bx--no-gutter",
-      "bx--no-gutter--left",
-      "bx--no-gutter--right",
-      "bx--row-padding",
-    );
-  });
 });

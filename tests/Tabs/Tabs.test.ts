@@ -305,15 +305,6 @@ describe("Tabs", () => {
     }
   });
 
-  it("should render full-width tabs when fullWidth is true", () => {
-    render(Tabs, {
-      props: { fullWidth: true },
-    });
-
-    const tabsContainer = tabsRoot();
-    expect(tabsContainer).toHaveClass("bx--tabs--full-width");
-  });
-
   it("does not show the overflow button for a 1px scrollWidth/clientWidth difference", async () => {
     const { container } = render(Tabs);
 

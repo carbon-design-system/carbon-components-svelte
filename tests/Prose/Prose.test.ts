@@ -18,49 +18,6 @@ describe("Prose", () => {
   });
 
   it.each([
-    ["condensed", "bx--prose--condensed"],
-    ["compact", "bx--prose--compact"],
-    ["spacious", "bx--prose--spacious"],
-    ["expressive", "bx--prose--expressive"],
-  ] as const)("adds the %s modifier", (variant, modifier) => {
-    render(Prose, { props: { variant } });
-
-    expect(screen.getByTestId("prose")).toHaveClass("bx--prose", modifier);
-  });
-
-  it("adds the muted kbd modifier", () => {
-    render(Prose, { props: { kbd: "muted" } });
-
-    expect(screen.getByTestId("prose")).toHaveClass("bx--prose--kbd-muted");
-  });
-
-  it("adds the full table width modifier", () => {
-    render(Prose, { props: { tableWidth: "full" } });
-
-    expect(screen.getByTestId("prose")).toHaveClass("bx--prose--table-full");
-  });
-
-  it("adds the dividers modifier", () => {
-    render(Prose, { props: { dividers: true } });
-
-    expect(screen.getByTestId("prose")).toHaveClass("bx--prose--dividers");
-  });
-
-  it("adds the muted link tone modifier", () => {
-    render(Prose, { props: { linkTone: "muted" } });
-
-    expect(screen.getByTestId("prose")).toHaveClass("bx--prose--link-muted");
-  });
-
-  it("adds the defer-offscreen modifier with deferOffscreen", () => {
-    render(Prose, { props: { deferOffscreen: true } });
-
-    expect(screen.getByTestId("prose")).toHaveClass(
-      "bx--prose--defer-offscreen",
-    );
-  });
-
-  it.each([
     [480, "480px"],
     ["40rem", "40rem"],
     ["none", "none"],

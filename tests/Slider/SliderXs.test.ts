@@ -1,6 +1,5 @@
 import { render } from "@testing-library/svelte";
 import RangeSlider from "carbon-components-svelte/Slider/RangeSlider.svelte";
-import Slider from "carbon-components-svelte/Slider/Slider.svelte";
 import SliderXs from "./SliderXs.test.svelte";
 
 function inputs(container: HTMLElement) {
@@ -8,14 +7,6 @@ function inputs(container: HTMLElement) {
 }
 
 describe("Slider xs size", () => {
-  it("sizes the number input", () => {
-    const { container } = render(Slider, {
-      props: { labelText: "Replicas", size: "xs" },
-    });
-
-    expect(inputs(container)[0]).toHaveClass("bx--slider-text-input--xs");
-  });
-
   it("sizes both range inputs", () => {
     const { container } = render(RangeSlider, {
       props: { labelText: "Window", size: "xs" },

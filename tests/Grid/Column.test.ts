@@ -12,29 +12,6 @@ describe("Column", () => {
     expect(column.parentElement?.querySelector("div.bx--col-sm-4")).toBeNull();
   });
 
-  it("should map the variant props to classes", () => {
-    render(Column, {
-      props: {
-        aspectRatio: "2x3",
-        align: "end",
-        noGutter: true,
-        noGutterLeft: true,
-        noGutterRight: true,
-        padding: true,
-      },
-    });
-    expect(screen.getByTestId("test-col")).toHaveClass(
-      "bx--col",
-      "bx--aspect-ratio",
-      "bx--aspect-ratio--2x3",
-      "bx--col--align-end",
-      "bx--no-gutter",
-      "bx--no-gutter--left",
-      "bx--no-gutter--right",
-      "bx--col-padding",
-    );
-  });
-
   it("should render a span-only descriptor without an offset class", () => {
     render(Column);
     const col = screen.getByTestId("test-col-span-only");

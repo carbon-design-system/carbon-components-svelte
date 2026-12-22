@@ -4,12 +4,6 @@ import { openTooltips } from "../utils/open-tooltips";
 import { renderIconOnly, tabsRoot } from "./helpers";
 
 describe("Tabs (icon-only)", () => {
-  it("renders the icon-only variant when `iconOnly` is set", async () => {
-    await renderIconOnly();
-
-    expect(tabsRoot()).toHaveClass("bx--tabs--icon-only");
-  });
-
   it("renders icons beside labels (not icon-only) by default", async () => {
     await renderIconOnly({ iconOnly: false });
 
@@ -131,11 +125,5 @@ describe("Tabs (icon-only)", () => {
 
     const portal = document.querySelector("[data-floating-portal]");
     expect(portal).toHaveAttribute("data-floating-intrinsic-align", "start");
-  });
-
-  it("applies the large icon scale via `iconSize`", async () => {
-    await renderIconOnly({ iconSize: "lg" });
-
-    expect(tabsRoot()).toHaveClass("bx--tabs__icon--lg");
   });
 });

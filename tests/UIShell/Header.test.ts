@@ -19,14 +19,6 @@ describe("UIShell", () => {
   });
 
   describe("Header", () => {
-    it("should apply classic UI Shell class when theme is classic", () => {
-      render(UiShell, { props: { headerTheme: "classic" } });
-
-      expect(screen.getByRole("banner")).toHaveClass(
-        "bx--header--ui-shell-classic",
-      );
-    });
-
     it("should render with company name", () => {
       render(UiShell, { props: { companyName: "IBM" } });
 

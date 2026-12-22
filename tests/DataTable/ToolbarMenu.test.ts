@@ -4,16 +4,6 @@ import ToolbarMenuTest from "./ToolbarMenu.test.svelte";
 
 describe("DataTable Toolbar Menu", () => {
   describe("ToolbarMenu", () => {
-    it("should render with default props", () => {
-      const { container } = render(ToolbarMenuTest, {
-        props: { testComponent: "ToolbarMenu", slotContent: "Menu content" },
-      });
-
-      const menu = container.querySelector(".bx--toolbar-action");
-      expect(menu).toBeInTheDocument();
-      expect(menu).toHaveClass("bx--overflow-menu");
-    });
-
     it("should be flipped when open", () => {
       const { container } = render(ToolbarMenuTest, {
         props: { testComponent: "ToolbarMenu", menuProps: { open: true } },

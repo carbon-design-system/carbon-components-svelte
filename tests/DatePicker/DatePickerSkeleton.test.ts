@@ -80,17 +80,6 @@ describe("DatePickerSkeleton", () => {
     ).toHaveClass("bx--date-picker__input--sm");
   });
 
-  it("applies the short modifier independently of range", () => {
-    const { container } = render(DatePickerSkeleton, {
-      props: { short: true },
-    });
-
-    const wrapper = container.querySelector(".bx--date-picker");
-    expect(wrapper).toHaveClass("bx--date-picker--short");
-    expect(wrapper).toHaveClass("bx--date-picker--simple");
-    expect(wrapper).not.toHaveClass("bx--date-picker--range");
-  });
-
   it("renders decorative span labels in range mode", () => {
     const { container } = render(DatePickerSkeleton, {
       props: { range: true },

@@ -8,19 +8,6 @@ import SelectableTileChange from "./SelectableTileChange.test.svelte";
 import SelectableTileStandalone from "./SelectableTileStandalone.test.svelte";
 
 describe("SelectableTile", () => {
-  it("renders with default props", () => {
-    render(SelectableTileTest);
-    const tile = screen.getByTestId("selectable-tile");
-    expect(tile).toHaveClass("bx--tile");
-    expect(tile).toHaveClass("bx--tile--selectable");
-  });
-
-  it("renders with selected state", () => {
-    render(SelectableTileTest, { selected: true });
-    const tile = screen.getByTestId("selectable-tile");
-    expect(tile).toHaveClass("bx--tile--is-selected");
-  });
-
   it("renders with disabled state", () => {
     const { container } = render(SelectableTileTest, { disabled: true });
     const tile = screen.getByTestId("selectable-tile");

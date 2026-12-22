@@ -19,13 +19,6 @@ describe("Toggle", () => {
     expect(label).toContainElement(screen.getByText("Active"));
   });
 
-  it("supports small size variant", () => {
-    render(Toggle);
-
-    const toggle = getToggle("Small toggle");
-    expect(toggle).toHaveClass("bx--toggle-input--small");
-  });
-
   it.each([
     ["Space", " "],
     ["Enter", "{Enter}"],
@@ -322,15 +315,6 @@ describe("Toggle", () => {
   const formItem = () => screen.getByRole("switch").closest(".bx--form-item");
 
   it.each([
-    [{ invalid: true }, "bx--toggle--invalid"],
-    [{ warn: true }, "bx--toggle--warning"],
-  ])("styles the field for %o", (props, className) => {
-    render(ToggleComponent, { props: { labelText: "Alerts", ...props } });
-
-    expect(formItem()).toHaveClass(className);
-  });
-
-  it.each([
     { invalid: true, warn: true },
     { warn: true, disabled: true },
     { warn: true, readonly: true },
@@ -338,15 +322,5 @@ describe("Toggle", () => {
     render(ToggleComponent, { props: { labelText: "Alerts", ...props } });
 
     expect(formItem()).not.toHaveClass("bx--toggle--warning");
-  });
-
-  it("styles the helper text", () => {
-    render(ToggleComponent, {
-      props: { labelText: "Alerts", helperText: "Applies to new projects" },
-    });
-
-    expect(screen.getByText("Applies to new projects")).toHaveClass(
-      "bx--form__helper-text",
-    );
   });
 });

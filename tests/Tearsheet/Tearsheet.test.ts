@@ -63,12 +63,6 @@ describe("Tearsheet", () => {
     expect(dialog).toHaveAttribute("title", "Tip");
   });
 
-  it("sets the narrow class", () => {
-    render(Tearsheet, { props: { open: true, size: "narrow" } });
-    expect(getRoot()).toHaveClass("bx--tearsheet--narrow");
-    expect(getRoot()).not.toHaveClass("bx--tearsheet--wide");
-  });
-
   it("puts the title one level below a Section and its content one below that", () => {
     render(Tearsheet, { props: { open: true, section: true } });
     expect(

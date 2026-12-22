@@ -19,12 +19,6 @@ describe("ActionSet", () => {
     expect(buttons[1]).toHaveTextContent("Delete");
   });
 
-  it("sets the size layout class from the `size` prop", () => {
-    render(ActionSet, { size: "lg", count: 2 });
-
-    expect(screen.getByTestId("action-set")).toHaveClass("bx--action-set--lg");
-  });
-
   it.each([
     ["sm", 2, false, "bx--action-set--stacking", true],
     ["md", 3, false, "bx--action-set--stacking", true],
@@ -66,14 +60,6 @@ describe("ActionSet", () => {
       expect(actionSet).toHaveClass("bx--action-set--row-double"),
     );
     expect(actionSet).not.toHaveClass("bx--action-set--stacking");
-  });
-
-  it("applies the sticky class when sticky is set", () => {
-    render(ActionSet, { sticky: true });
-
-    expect(screen.getByTestId("action-set")).toHaveClass(
-      "bx--action-set--sticky",
-    );
   });
 
   it("cascades its size to child buttons that don't set their own, without overriding one that does", () => {

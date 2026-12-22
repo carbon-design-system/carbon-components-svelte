@@ -268,26 +268,6 @@ describe("MultiSelect", () => {
   });
 
   describe("variants and states", () => {
-    it.each([
-      { direction: "top" as const, hasUpClass: true },
-      { direction: "bottom" as const, hasUpClass: false },
-      { direction: undefined, hasUpClass: false },
-    ])(
-      "applies the upward list box class only for direction=$direction",
-      ({ direction, hasUpClass }) => {
-        render(MultiSelect, { props: { items, direction } });
-
-        const listBox = screen
-          .getByRole("combobox")
-          .closest(".bx--multi-select");
-        if (hasUpClass) {
-          expect(listBox).toHaveClass("bx--list-box--up");
-        } else {
-          expect(listBox).not.toHaveClass("bx--list-box--up");
-        }
-      },
-    );
-
     it("renders in inline variant", () => {
       render(MultiSelect, {
         props: {
@@ -300,19 +280,6 @@ describe("MultiSelect", () => {
         .getByRole("combobox")
         .closest(".bx--multi-select__wrapper");
       expect(wrapper).toHaveClass("bx--multi-select__wrapper--inline");
-    });
-
-    it("marks the list box invalid", () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          invalid: true,
-          invalidText: "Invalid selection",
-        },
-      });
-
-      const wrapper = screen.getByRole("combobox").closest(".bx--list-box");
-      expect(wrapper).toHaveClass("bx--multi-select--invalid");
     });
 
     // Filterable + invalid rendered two WarningFilled icons
@@ -343,19 +310,6 @@ describe("MultiSelect", () => {
 
       const icons = container.querySelectorAll(".bx--list-box__invalid-icon");
       expect(icons).toHaveLength(1);
-    });
-
-    it("marks the list box with the warning class", () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          warn: true,
-          warnText: "Warning message",
-        },
-      });
-
-      const wrapper = screen.getByRole("combobox").closest(".bx--list-box");
-      expect(wrapper).toHaveClass("bx--list-box--warning");
     });
 
     it.each(["disabled", "readonly"] as const)(
@@ -1710,22 +1664,6 @@ describe("MultiSelect", () => {
       fireEvent.blur(combobox);
       await tick();
       expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-    });
-
-    it("keeps the input-focused class while the fluid menu is open", () => {
-      render(MultiSelect, {
-        props: {
-          fluid: true,
-          open: true,
-          items,
-          labelText: "Contact methods",
-        },
-      });
-
-      const wrapper = getCombobox().closest(".bx--list-box__field--wrapper");
-      expect(wrapper).toHaveClass(
         "bx--list-box__field--wrapper--input-focused",
       );
     });

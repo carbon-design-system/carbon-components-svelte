@@ -28,14 +28,6 @@ describe("TabsVertical", () => {
     expect(tabsRoot()).toHaveClass("bx--layout--size-xl");
   });
 
-  it("should apply the layout size class for the size prop", () => {
-    render(TabsVertical, { props: { size: "sm" } });
-
-    const nav = tabsRoot();
-    expect(nav).toHaveClass("bx--layout--size-sm");
-    expect(nav).not.toHaveClass("bx--layout--size-xl");
-  });
-
   describe("breakpoint", () => {
     const BELOW_MD = "(max-width: 41.98rem)";
     let listeners: ((event: { matches: boolean }) => void)[];

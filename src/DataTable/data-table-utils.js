@@ -30,7 +30,6 @@ export function rowsEqual(a, b) {
     const rowA = a[i];
     const rowB = b[i];
 
-    // Fast path: same reference
     if (rowA === rowB) continue;
 
     // Deep comparison to handle nested objects and arrays
@@ -155,11 +154,9 @@ export function compareValues(itemA, itemB, ascending, customSort) {
 
   let result;
 
-  // Fast path: numeric comparison
   if (typeof itemA === "number" && typeof itemB === "number") {
     result = itemA - itemB;
   } else {
-    // Handle null/undefined values
     if ([itemA, itemB].every((item) => !item && item !== 0)) {
       result = 0;
     } else if (!itemA && itemA !== 0) {

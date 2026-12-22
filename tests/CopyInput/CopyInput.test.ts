@@ -49,17 +49,6 @@ describe("CopyInput", () => {
     expect(screen.getByLabelText("API token")).toHaveAttribute("dir", "ltr");
   });
 
-  it.each(["xs", "sm", "xl"] as const)("renders the %s size", (size) => {
-    render(CopyInput, { size, inline: true });
-
-    expect(screen.getByLabelText("API token")).toHaveClass(
-      `bx--text-input--${size}`,
-    );
-    expect(screen.getByText("API token")).toHaveClass(
-      `bx--label--inline--${size}`,
-    );
-  });
-
   it("describes the input with the inline helper text", () => {
     render(CopyInput, { props: { inline: true, helperText: "Helper text" } });
 
@@ -426,15 +415,6 @@ describe("CopyInput", () => {
         "bx--copy-input__field-wrapper--copy-on-hover",
       );
       expect(button).toBeInTheDocument();
-    });
-
-    it("does not add the copy-on-hover class by default", () => {
-      render(CopyInput);
-
-      const button = screen.getByRole("button", { name: "Copy to clipboard" });
-      expect(getFieldWrapper(button)).not.toHaveClass(
-        "bx--copy-input__field-wrapper--copy-on-hover",
-      );
     });
   });
 

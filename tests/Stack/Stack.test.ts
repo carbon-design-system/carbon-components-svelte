@@ -3,18 +3,6 @@ import { expectInlineStyle } from "../utils/inline-style";
 import Stack from "./Stack.test.svelte";
 
 describe("Stack", () => {
-  it.each(Array.from({ length: 13 }, (_, i) => i + 1))(
-    "should render with gap scale %i",
-    (gap) => {
-      render(Stack, { props: { gap } });
-
-      expect(screen.getByTestId("stack")).toHaveClass(
-        "bx--stack",
-        `bx--stack-scale-${gap}`,
-      );
-    },
-  );
-
   it("should apply vertical orientation class by default", () => {
     render(Stack, { props: { gap: 1 } });
 

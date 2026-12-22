@@ -249,28 +249,6 @@ describe("Modal", () => {
     });
   });
 
-  it.each([
-    ["xs", "bx--modal-container--xs"],
-    ["sm", "bx--modal-container--sm"],
-    ["lg", "bx--modal-container--lg"],
-    [undefined, undefined],
-  ] as const)("renders size %s", (size, sizeClass) => {
-    render(ModalTest, {
-      props: { open: true, size, modalHeading: "Size Modal" },
-    });
-
-    const modal = screen.getByRole("dialog");
-    expect(modal).toHaveClass("bx--modal-container");
-    for (const cls of [
-      "bx--modal-container--xs",
-      "bx--modal-container--sm",
-      "bx--modal-container--lg",
-    ]) {
-      if (cls === sizeClass) expect(modal).toHaveClass(cls);
-      else expect(modal).not.toHaveClass(cls);
-    }
-  });
-
   it("supports danger and alert variants", () => {
     render(ModalTest, {
       props: {

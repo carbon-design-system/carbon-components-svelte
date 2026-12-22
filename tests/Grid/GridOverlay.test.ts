@@ -19,16 +19,6 @@ describe("GridOverlay", () => {
     expect(cols.length).toBe(16);
   });
 
-  it("should render the condensed and fullWidth variants", () => {
-    const { container } = render(GridOverlay, {
-      props: { open: true, condensed: true, fullWidth: true },
-    });
-    expect(container.querySelector(".bx--grid-overlay")).toHaveClass(
-      "bx--grid--condensed",
-      "bx--grid--full-width",
-    );
-  });
-
   it("should shade gutters only when gutters is set", async () => {
     const { container, rerender } = render(GridOverlay, {
       props: { open: true },

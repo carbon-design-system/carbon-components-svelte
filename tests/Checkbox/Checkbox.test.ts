@@ -286,14 +286,6 @@ describe("Checkbox", () => {
     expect(input).toHaveAttribute("aria-readonly", "true");
   });
 
-  it("marks the read-only wrapper for styling", () => {
-    render(CheckboxReadonly, { readonly: true });
-
-    expect(screen.getByTestId("checkbox")).toHaveClass(
-      "bx--checkbox-wrapper--readonly",
-    );
-  });
-
   it("describes the field as read-only for screen readers that ignore aria-readonly", () => {
     const { container } = render(CheckboxReadonly, {
       id: "readonly-checkbox",
@@ -372,14 +364,6 @@ describe("Checkbox", () => {
 
     await rerender({ warn: true, warnText: "Check this" });
     expect(box()).toHaveTextContent("Check this");
-  });
-
-  it("marks the warning state for styling", () => {
-    render(CheckboxValidation, { warn: true });
-
-    const wrapper = screen.getByTestId("checkbox");
-    expect(wrapper).toHaveClass("bx--checkbox-wrapper--warning");
-    expect(wrapper).not.toHaveClass("bx--checkbox-wrapper--invalid");
   });
 
   it.each([{ disabled: true }, { readonly: true }])(

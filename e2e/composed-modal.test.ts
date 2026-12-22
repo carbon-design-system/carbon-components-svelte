@@ -132,7 +132,6 @@ test.describe("ComposedModal", () => {
       throw new Error("expected modal bounding box");
     }
 
-    // click directly on the backdrop (outside the container)
     await page.mouse.click(modalBox.x + 5, modalBox.y + 5);
     await expect(modal).not.toHaveClass(/is-visible/);
     await expect(page.getByTestId("close-events")).toHaveText("outside-click");

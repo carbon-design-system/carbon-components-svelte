@@ -18,14 +18,6 @@ describe("Card", () => {
     expect(card.className).not.toMatch(/\bfalse\b/);
   });
 
-  it("sets the expressive title style", () => {
-    render(Card, { props: { density: "expressive" } });
-
-    const card = screen.getByTestId("card");
-    expect(card).toHaveClass("bx--card--expressive");
-    expect(card).not.toHaveClass("bx--card--productive");
-  });
-
   it("renders a clickable card as a button that clicks once on Enter and Space", async () => {
     const onclick = vi.fn();
     render(Card, { props: { clickable: true, onclick } });

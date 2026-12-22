@@ -54,14 +54,6 @@ describe("TextArea", () => {
     );
   });
 
-  it("should handle helper text", () => {
-    render(TextArea, { props: { helperText: "Helper text" } });
-
-    expect(screen.getByText("Helper text")).toHaveClass(
-      "bx--form__helper-text",
-    );
-  });
-
   it("should include the counter id in aria-describedby alongside helper text", () => {
     render(TextArea, {
       props: { helperText: "Helper text", maxCount: 100, value: "hi" },

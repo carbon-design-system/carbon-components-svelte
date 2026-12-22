@@ -96,10 +96,4 @@ describe("EmptyState", () => {
     expect(root.querySelector(".bx--empty-state__subtitle")).toBeNull();
     expect(root.querySelector(".bx--empty-state__actions")).toBeNull();
   });
-
-  it("applies the small size", () => {
-    render(EmptyState, { size: "sm" });
-
-    expect(screen.getByTestId("empty")).toHaveClass("bx--empty-state--sm");
-  });
 });

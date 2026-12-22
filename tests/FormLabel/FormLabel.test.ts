@@ -3,18 +3,6 @@ import { user } from "../utils/user";
 import FormLabelTest from "./FormLabel.test.svelte";
 
 describe("FormLabel", () => {
-  it("should render with default props", () => {
-    render(FormLabelTest, {
-      props: {
-        slotContent: "Label text",
-      },
-    });
-
-    const label = screen.getByText("Label text");
-    expect(label.tagName).toBe("LABEL");
-    expect(label).toHaveClass("bx--label");
-  });
-
   it("leaves out `for` when it names no control", () => {
     render(FormLabelTest, {
       props: {

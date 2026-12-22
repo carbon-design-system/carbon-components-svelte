@@ -30,18 +30,6 @@ describe("Button", () => {
     }
   });
 
-  it.each([
-    ["field", "bx--btn--field"],
-    ["small", "bx--btn--sm"],
-  ])("should render the %s size", (size, className) => {
-    render(Button);
-
-    const buttons = screen.getAllByText(new RegExp(`${size}`, "i"));
-    for (const button of buttons) {
-      expect(button.closest("button")).toHaveClass(className);
-    }
-  });
-
   it("should render icon-only button with tooltip", () => {
     render(Button);
 

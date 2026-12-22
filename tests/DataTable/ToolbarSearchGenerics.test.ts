@@ -141,7 +141,6 @@ describe("ToolbarSearch Generics", () => {
         expect(filteredIds).toEqual(["prod-2"]);
       });
 
-      // Search by ID prefix
       await user.clear(thirdSearchInput);
       await user.type(thirdSearchInput, "prod");
 

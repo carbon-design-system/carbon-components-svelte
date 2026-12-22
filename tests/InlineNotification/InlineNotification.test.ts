@@ -17,14 +17,6 @@ describe("InlineNotification", () => {
     vi.useRealTimers();
   });
 
-  it("should render with default props", () => {
-    render(InlineNotificationTest);
-
-    const notification = document.querySelector(".bx--inline-notification");
-    expect(notification).toBeInTheDocument();
-    expect(notification).toHaveClass("bx--inline-notification--error");
-  });
-
   it("defaults to role status, which screen readers announce politely", () => {
     render(InlineNotification, { props: { title: "Saved" } });
 

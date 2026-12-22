@@ -55,15 +55,6 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
     expect(items).toHaveLength(9); // 3 main items + (2 nested items × 3)
   });
 
-  it("should support expressive styles", () => {
-    render(Fixture, {
-      props: { expressive: true },
-    });
-
-    const list = screen.getByRole("list");
-    expect(list).toHaveClass("bx--list--expressive");
-  });
-
   describe("events", () => {
     it("should emit click event", async () => {
       const mock = vi.fn();

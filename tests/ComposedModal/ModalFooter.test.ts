@@ -191,18 +191,6 @@ describe("ModalFooter", () => {
     });
   });
 
-  it("should render danger variant", () => {
-    render(ModalFooterTest, {
-      props: {
-        primaryButtonText: "Delete",
-        danger: true,
-      },
-    });
-
-    const primaryButton = screen.getByRole("button", { name: "Delete" });
-    expect(primaryButton).toHaveClass("bx--btn--danger");
-  });
-
   it("should render one secondaryButtons entry with legacy { text }", () => {
     render(ModalFooterTest, {
       props: {

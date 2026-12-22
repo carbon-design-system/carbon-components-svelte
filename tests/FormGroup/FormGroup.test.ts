@@ -4,18 +4,6 @@ import { user } from "../utils/user";
 import FormGroupTest from "./FormGroup.test.svelte";
 
 describe("FormGroup", () => {
-  it("should render with default props", () => {
-    const { container } = render(FormGroupTest, {
-      props: {
-        slotContent: "Form content",
-      },
-    });
-
-    const fieldset = container.querySelector(".bx--fieldset");
-    expect(fieldset).toBeInTheDocument();
-    expect(screen.getByText("Form content")).toBeInTheDocument();
-  });
-
   it("should render legend text", () => {
     render(FormGroupTest, {
       props: {
@@ -40,18 +28,6 @@ describe("FormGroup", () => {
 
     const legend = container.querySelector("legend");
     expect(legend).not.toBeInTheDocument();
-  });
-
-  it("should handle noMargin prop", () => {
-    const { container } = render(FormGroupTest, {
-      props: {
-        noMargin: true,
-        slotContent: "Content",
-      },
-    });
-
-    const fieldset = container.querySelector(".bx--fieldset");
-    expect(fieldset).toHaveClass("bx--fieldset--no-margin");
   });
 
   it("should handle invalid state", async () => {

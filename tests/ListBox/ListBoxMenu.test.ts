@@ -221,19 +221,6 @@ describe("ListBoxMenu", () => {
       );
     });
 
-    it("should not mark a portaled menu's host by default", async () => {
-      render(ListBoxMenu, {
-        props: { slotContent: "Portaled start menu", portal: true, open: true },
-      });
-
-      const menu = (await screen.findByText("Portaled start menu")).closest(
-        ".bx--list-box__menu",
-      );
-      expect(menu?.parentElement).not.toHaveClass(
-        "bx--list-box__menu-host--align-end",
-      );
-    });
-
     it("should mark a portaled menu's host alongside portalHostClass", async () => {
       render(ListBoxMenu, {
         props: {

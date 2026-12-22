@@ -536,7 +536,6 @@ describe("ComboBox", () => {
     expect(onClear).toHaveBeenCalledOnce();
     expect(onClear.mock.calls[0][0].type).toBe("clear");
     expect(onSelect).not.toHaveBeenCalled();
-    // Wait for binding updates to complete
     await tick();
     expect(getInput()).toHaveValue("");
   });

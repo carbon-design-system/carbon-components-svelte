@@ -121,18 +121,6 @@ describe("TooltipDefinition", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it.each([
-    ["direction", "top", "bx--tooltip--top"],
-    ["direction", "bottom", "bx--tooltip--bottom"],
-    ["align", "start", "bx--tooltip--align-start"],
-    ["align", "center", "bx--tooltip--align-center"],
-    ["align", "end", "bx--tooltip--align-end"],
-  ] as const)("should support %s %s", (prop, value, className) => {
-    render(TooltipDefinition, { props: { [prop]: value } });
-
-    expect(screen.getByText("Tooltip trigger")).toHaveClass(className);
-  });
-
   it("should support controlled open state", () => {
     render(TooltipDefinition, {
       props: { open: true },

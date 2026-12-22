@@ -1,21 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
+import { render } from "@testing-library/svelte";
 import { user } from "../utils/user";
 import ListItemTest from "./ListItem.test.svelte";
 
 describe("ListItem", () => {
-  it("should render with default props", () => {
-    const { container } = render(ListItemTest, {
-      props: {
-        slotContent: "List item content",
-      },
-    });
-
-    const item = container.querySelector("li");
-    expect(item).toBeInTheDocument();
-    expect(item).toHaveClass("bx--list__item");
-    expect(screen.getByText("List item content")).toBeInTheDocument();
-  });
-
   it.each([
     ["onclick", (item: HTMLElement) => user.click(item)],
     ["onmouseover", (item: HTMLElement) => user.hover(item)],

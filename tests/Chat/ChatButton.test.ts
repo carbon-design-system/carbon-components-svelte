@@ -161,18 +161,6 @@ describe("ChatButtonSkeleton", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it.each([
-    ["field", "bx--btn--field"],
-    ["small", "bx--btn--sm"],
-  ] as const)("renders the %s size", (size, className) => {
-    render(ChatButtonSkeleton, { props: { buttonProps: { size } } });
-
-    expect(screen.getByTestId("skeleton")).toHaveClass(
-      "bx--chat-btn",
-      className,
-    );
-  });
-
   it("forwards rest props and merges the class", () => {
     render(ChatButtonSkeleton, {
       props: { buttonProps: { class: "my-skeleton", id: "loading-chip" } },

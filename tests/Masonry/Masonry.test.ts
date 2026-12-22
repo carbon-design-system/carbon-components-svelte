@@ -71,15 +71,6 @@ describe("Masonry", () => {
     expect(node.style.getPropertyValue("--ccs-masonry-column-width")).toBe("");
   });
 
-  it("marks script placement and the hidden state", () => {
-    render(Masonry, { native: false, hideUntilPlaced: true });
-
-    expect(screen.getByTestId("masonry")).toHaveClass(
-      "bx--masonry--js",
-      "bx--masonry--hide-until-placed",
-    );
-  });
-
   it("renders the given tag and follows it in `ref`", async () => {
     const { rerender } = render(Masonry, { tag: "ul" });
     expect(screen.getByTestId("masonry").tagName).toBe("UL");

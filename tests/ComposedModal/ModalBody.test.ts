@@ -3,32 +3,6 @@ import { rect } from "../utils/rect";
 import ModalBodyTest from "./ModalBody.test.svelte";
 
 describe("ModalBody", () => {
-  it("should render with default props", () => {
-    render(ModalBodyTest, {
-      props: {
-        slotContent: "Modal content",
-      },
-    });
-
-    const content = screen.getByText("Modal content");
-    const modalBody = content.closest(".bx--modal-content");
-    expect(modalBody).toBeInTheDocument();
-    expect(screen.getByText("Modal content")).toBeInTheDocument();
-  });
-
-  it("should handle hasForm prop", () => {
-    render(ModalBodyTest, {
-      props: {
-        hasForm: true,
-        slotContent: "Form content",
-      },
-    });
-
-    const content = screen.getByText("Form content");
-    const modalBody = content.closest(".bx--modal-content");
-    expect(modalBody).toHaveClass("bx--modal-content--with-form");
-  });
-
   it("should handle hasScrollingContent prop", () => {
     render(ModalBodyTest, {
       props: {

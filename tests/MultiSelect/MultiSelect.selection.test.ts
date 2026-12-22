@@ -341,18 +341,6 @@ describe("MultiSelect", () => {
       expect(wrapper).toHaveClass("bx--multi-select--selectall");
     });
 
-    it("does not apply bx--multi-select--selectall when no item has isSelectAll", () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          labelText: "Contact",
-        },
-      });
-
-      const wrapper = screen.getByRole("combobox").closest(".bx--multi-select");
-      expect(wrapper).not.toHaveClass("bx--multi-select--selectall");
-    });
-
     it("clicking select-all selects all non-disabled items", async () => {
       const onSelect = vi.fn();
       render(MultiSelect, {

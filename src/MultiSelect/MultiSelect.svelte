@@ -1231,7 +1231,6 @@
 
     menuWindow?.sync();
 
-    // Reset scroll position when menu closes
     if (justClosed && shouldVirtualize) {
       listScrollTop = resetVirtualScrollOnClose();
       if (listRef) {

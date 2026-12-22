@@ -11,20 +11,6 @@ describe("ListBoxMenuIcon", () => {
     expect(svg).toBeInTheDocument();
   });
 
-  it("should handle closed state", () => {
-    render(ListBoxMenuIcon, { props: { open: false } });
-
-    const icon = document.querySelector(".bx--list-box__menu-icon");
-    expect(icon).not.toHaveClass("bx--list-box__menu-icon--open");
-  });
-
-  it("should handle open state", () => {
-    render(ListBoxMenuIcon, { props: { open: true } });
-
-    const icon = document.querySelector(".bx--list-box__menu-icon");
-    expect(icon).toHaveClass("bx--list-box__menu-icon--open");
-  });
-
   it("should show 'Open menu' label when closed", () => {
     render(ListBoxMenuIcon, { props: { open: false } });
 

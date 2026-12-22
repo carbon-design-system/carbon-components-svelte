@@ -278,7 +278,6 @@ describe("Menu", () => {
 
     await user.click(screen.getByRole("button", { name: "Trigger" }));
     const items = screen.getAllByRole("menuitem");
-    // Focus starts on the first (non-disabled) item.
     expect(items[0]).toHaveFocus();
 
     await user.click(items[1]);
