@@ -48,6 +48,27 @@ test.describe("DataTable sticky header", () => {
 
     expect(Math.abs(scrolledHeaderTop - containerTop)).toBeLessThan(2);
   });
+
+  test("draws the rows at the scroll position when virtualized", async ({
+    page,
+  }) => {
+    const container = page
+      .getByTestId("data-table-sticky-virtual")
+      .locator(".bx--data-table_inner-container");
+    await container.evaluate((el) => {
+      el.scrollTop = 200 * 48;
+    });
+
+    await expect(
+      page.getByRole("cell", { name: "Node 200", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Node 209", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Node 0", exact: true }),
+    ).toHaveCount(0);
+  });
 });
 
 // A browser scrolls a focused control just into the scroll region, which
