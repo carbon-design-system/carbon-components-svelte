@@ -152,6 +152,22 @@ Place the component in a [`Layer`](/components/Layer) to put it on the next surf
   </Box>
 </Layer>
 
+## Helper text
+
+Set `helperText` to add context below the tiles.
+
+<SelectableTileGroup legendText="Deployment regions" name="options-helper" selected={["us-east-1", "us-west-2"]} helperText="Choose at least two regions">
+  <SelectableTile value="us-east-1">
+    US East (N. Virginia)
+  </SelectableTile>
+  <SelectableTile value="us-west-2">
+    US West (Oregon)
+  </SelectableTile>
+  <SelectableTile value="eu-central-1">
+    EU Central (Frankfurt)
+  </SelectableTile>
+</SelectableTileGroup>
+
 ## Disabled
 
 Disable specific tiles, or the entire group, to prevent selection.
@@ -177,6 +193,38 @@ Disable specific tiles to prevent interaction.
 Disable every tile at once by setting `disabled` on `SelectableTileGroup`. The underlying `fieldset` prevents selection, and each tile takes the disabled styling.
 
 <SelectableTileGroup legendText="Deployment regions" name="options-disabled-group" selected={["us-east-1", "us-west-2"]} disabled>
+  <SelectableTile value="us-east-1">
+    US East (N. Virginia)
+  </SelectableTile>
+  <SelectableTile value="us-west-2">
+    US West (Oregon)
+  </SelectableTile>
+  <SelectableTile value="eu-central-1">
+    EU Central (Frankfurt)
+  </SelectableTile>
+</SelectableTileGroup>
+
+## Invalid
+
+Set `invalid` to `true` and provide `invalidText` to show a validation error below the tiles. The error replaces the helper text.
+
+<SelectableTileGroup legendText="Deployment regions" name="options-invalid" selected={["us-east-1"]} invalid invalidText="Choose one more region">
+  <SelectableTile value="us-east-1">
+    US East (N. Virginia)
+  </SelectableTile>
+  <SelectableTile value="us-west-2">
+    US West (Oregon)
+  </SelectableTile>
+  <SelectableTile value="eu-central-1">
+    EU Central (Frankfurt)
+  </SelectableTile>
+</SelectableTileGroup>
+
+## Warning
+
+Set `warn` to `true` and provide `warnText` to show a warning below the tiles. `invalid` takes precedence over `warn` when both are set.
+
+<SelectableTileGroup legendText="Deployment regions" name="options-warn" selected={["us-east-1", "us-west-2"]} warn warnText="Both regions are in the same country">
   <SelectableTile value="us-east-1">
     US East (N. Virginia)
   </SelectableTile>
