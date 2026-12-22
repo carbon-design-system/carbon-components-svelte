@@ -325,9 +325,11 @@
     position: relative;
     background-color: $layer-selected; // ccs: matches the current link
     color: $text-primary;
+    isolation: isolate; // ccs: see the current link
 
     &::before {
       position: absolute;
+      z-index: -1; // ccs
       top: 0;
       bottom: 0;
       width: 3px; // ccs: matches the current link's accent
@@ -429,6 +431,9 @@
   .#{$prefix}--side-nav__link--current { // ccs: flatten
     background-color: $layer-selected; // ccs
     font-weight: 600;
+    // ccs: an outline paints below positioned children, so the bar goes
+    // behind the content, or it covers a side of the focus ring
+    isolation: isolate;
   }
 
   .#{$prefix}--side-nav__link[aria-current='page']
@@ -440,6 +445,7 @@
   .#{$prefix}--side-nav__link[aria-current='page']::before,
   .#{$prefix}--side-nav__link--current::before { // ccs: flatten
     position: absolute;
+    z-index: -1; // ccs
     top: 0;
     bottom: 0;
     width: 3px; // ccs
@@ -510,6 +516,7 @@
   .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current {
     background-color: $layer-selected;
     color: $text-primary;
+    isolation: isolate;
   }
 
   .#{$prefix}--side-nav
@@ -517,6 +524,7 @@
   .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after {
     // Offset by the item's 2px transparent border so the bar lines up with
     // `SideNavLink`'s at the panel edge.
+    z-index: -1;
     top: -2px;
     bottom: -2px;
     width: 3px;

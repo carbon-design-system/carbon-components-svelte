@@ -1,0 +1,89 @@
+import { pixels } from "plautus";
+import type { Locator, Page } from "statius/test";
+import { expect, test } from "./helpers/host";
+
+// A browser paints an element's outline below its positioned children and
+// below what comes after it, so a bar, a divider or a pinned header can hide
+// a side of a focus ring that computed styles report as whole.
+
+const FOCUS = "rgb(255, 255, 255)";
+
+/**
+ * The sides of the 2px ring on `box`'s edge that something covers. The ring
+ * is `outset` px outside the box.
+ */
+async function coveredSides(
+  page: Page,
+  box: Locator,
+  { outset = 0, after = "" } = {},
+) {
+  const clip = await box.evaluate(
+    (el, { outset, after }) => {
+      el.scrollIntoView({ block: "center" });
+      const rect = el.getBoundingClientRect();
+      const above = after && el.querySelector(after);
+      const x = Math.round(rect.left) - outset;
+      const y = above
+        ? Math.round(above.getBoundingClientRect().bottom)
+        : Math.round(rect.top) - outset;
+      return {
+        x,
+        y,
+        width: Math.round(rect.right) + outset - x,
+        height: Math.round(rect.bottom) + outset - y,
+      };
+    },
+    { outset, after },
+  );
+  const image = await pixels(await page.screenshot({ clip }));
+  const { width, height } = image;
+  const strips = {
+    top: [0, 0, width, 2],
+    right: [width - 2, 0, width, height],
+    bottom: [0, height - 2, width, height],
+    left: [0, 0, 2, height],
+  };
+  return Object.entries(strips)
+    .filter(([, [left, top, right, bottom]]) => {
+      let ring = 0;
+      for (let y = top; y < bottom; y++) {
+        for (let x = left; x < right; x++) {
+          if (image.at(x, y) === FOCUS) ring++;
+        }
+      }
+      return ring / ((right - left) * (bottom - top)) < 0.95;
+    })
+    .map(([side]) => side);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/focus-ring-cover.html");
+  // The current page's bar and the ring are the same blue in the white theme.
+  await page.evaluate(() =>
+    document.documentElement.setAttribute("theme", "g100"),
+  );
+});
+
+const controls: [name: string, role: "button" | "link" | "menuitem" | "tab"][] =
+  [
+    ["Current link", "link"],
+    ["Closed menu", "button"],
+    ["Current item", "link"],
+    ["Header item", "menuitem"],
+  ];
+
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`draws every side of a control's ring in ${dir}`, async ({ page }) => {
+    await page.evaluate((dir) => {
+      document.documentElement.dir = dir;
+    }, dir);
+    // A menu opens for its current page. Closed, it shows the bar itself.
+    await page.getByRole("button", { name: "Closed menu" }).click();
+    for (const [name, role] of controls) {
+      const control = page.getByRole(role, { name, exact: true });
+      await control.focus();
+      expect.soft(await coveredSides(page, control), name).toEqual([]);
+    }
+  });
+}
