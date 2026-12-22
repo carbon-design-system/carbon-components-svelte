@@ -127,6 +127,11 @@
     margin-top: -1px;
   }
 
+  // The next row overlaps this one by 1px and covers its focus ring.
+  .#{$prefix}--contained-list-item--clickable:focus-within {
+    z-index: 1;
+  }
+
   .#{$prefix}--contained-list-item__content {
     box-sizing: border-box;
   }
