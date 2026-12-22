@@ -37,3 +37,12 @@
     />
   </div>
 {/each}
+
+<div data-testid="narrow-invalid" style="width: 232px">
+  <TagInput
+    labelText="Reviewers"
+    value={["platform-reliability-engineering@example.com"]}
+    invalid
+    invalidText="Remove the address outside your company"
+  />
+</div>
