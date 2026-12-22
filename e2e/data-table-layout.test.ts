@@ -15,3 +15,10 @@ test("a scrolled table's hidden text doesn't widen the page", async ({
   }));
   expect(scrollWidth).toBe(clientWidth);
 });
+
+test("the checkbox column keeps its width in a narrow table", async ({
+  page,
+}) => {
+  const cell = page.getByTestId("narrow").locator("tbody td").first();
+  expect((await cell.boundingBox())?.width).toBe(40);
+});
