@@ -1844,6 +1844,29 @@ test("forced colors: a CodeSnippet preview keeps one edge and its divider", asyn
   expect(lines).toEqual([system.CanvasText, system.CanvasText]);
 });
 
+// The current page is a bar in the SideNav and a line in the HeaderNav. Forced
+// colors paint one as the page and the other as any link's edge.
+test("forced colors: the UI Shell marks the current page", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/uishell-variants.html");
+  const system = await systemColors(page);
+  const link = ".bx--side-nav__link[aria-current=page]";
+  await expect(page.locator(link).first()).toBeVisible();
+  expect
+    .soft((await style(page, link, "::before")).background, "side nav")
+    .toBe(system.Highlight);
+  const line = await page
+    .locator(".bx--header__nav .bx--header__menu-item[aria-current=page]")
+    .first()
+    .evaluate((el) => getComputedStyle(el, "::after").borderBottomColor);
+  expect(line, "header").toBe(system.Highlight);
+});
+
 // A SelectionBar is DataTable's batch action bar outside a table. Forced
 // colors drop its brand fill, so it keeps an edge, and the action icons,
 // which batch actions fill with the on-color token, follow their text.

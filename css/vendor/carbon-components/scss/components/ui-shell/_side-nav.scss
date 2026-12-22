@@ -639,6 +639,29 @@
   @include side-nav-rail-focus;
 }
 
+// carbon-components-svelte patch (side-nav-forced-colors)
+/// The current page's bar in forced-colors mode, which replaces its
+/// background with `Canvas`.
+/// @access private
+/// @group ui-shell
+@mixin side-nav-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--side-nav__item--active
+      > .#{$prefix}--side-nav__submenu[aria-expanded='false']::before,
+    .#{$prefix}--side-nav__link[aria-current='page']::before,
+    .#{$prefix}--side-nav__link--current::before,
+    .#{$prefix}--side-nav
+      .#{$prefix}--header__menu-item[aria-current='page']::after,
+    .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after {
+      background-color: Highlight;
+    }
+  }
+}
+
+@include exports('side-nav-forced-colors') {
+  @include side-nav-forced-colors;
+}
+
 // carbon-components-svelte patch
 /// Position a badge slot as a layout sibling to the link/submenu text,
 /// not nested inside it — nesting it in `bx--side-nav__link-text` would
