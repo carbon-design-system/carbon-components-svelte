@@ -107,7 +107,7 @@ export default {
   // (scripts/lib/carbon-alias.ts).
   alias: { "carbon-components-svelte": "src" },
   // Installed by a dependency, imported without being declared.
-  external: ["axe-core", "dom-accessibility-api", "@carbon/colors"],
+  external: ["axe-core", "dom-accessibility-api"],
   // Tools CI runs on its own: a bump that only reaches them selects nothing.
   inert: ["ostia", "@types/*"],
   edges: { "css/*.css": ["css/**", "scripts/build-css.ts"] },
