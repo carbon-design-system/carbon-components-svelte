@@ -1,5 +1,6 @@
 <script>
   /**
+   * @restProps {fieldset}
    * @template {string} [T=string]
    * @event {T} select
    */
@@ -19,15 +20,16 @@
   /**
    * Set to `true` to require the selection of a radio button. A wrapping
    * `<form>` blocks submission while none is selected, and the group shows
-   * `requiredInvalidText` below the tiles instead of the browser's error
-   * bubble.
+   * its invalid state with `requiredInvalidText` instead of the browser's
+   * error bubble.
    * @type {boolean | undefined}
    */
   export let required = undefined;
 
   /**
    * Specify the invalid state text shown when a required group blocks
-   * submission. Cleared once a tile is selected.
+   * submission. Cleared once a tile is selected. `invalid` and
+   * `invalidText` take precedence.
    */
   export let requiredInvalidText = "Select an option";
 
@@ -62,6 +64,21 @@
   /** Set to `true` to visually hide the legend */
   export let hideLegend = false;
 
+  /** Specify the helper text */
+  export let helperText = "";
+
+  /** Set to `true` to indicate an invalid state */
+  export let invalid = false;
+
+  /** Specify the invalid state text */
+  export let invalidText = "";
+
+  /** Set to `true` to indicate a warning state */
+  export let warn = false;
+
+  /** Specify the warning state text */
+  export let warnText = "";
+
   /**
    * Set the size of every tile in the group: `"sm"` for compact tiles,
    * such as rows in a list of choices.
@@ -71,13 +88,29 @@
 
   import { createEventDispatcher, setContext } from "svelte";
   import { get, readonly, writable } from "svelte/store";
-  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { splitAriaNaming } from "../utils/aria-naming.js";
+  import {
+    buildFieldIds,
+    joinDescribedBy,
+    resolveStatusDescribedBy,
+    resolveValidationVisibility,
+  } from "../utils/field-status.js";
+  import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { formReset } from "../utils/form-reset.js";
-  import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { requiredInvalid } from "../utils/required-invalid.js";
+  import TileGroupMessage from "./TileGroupMessage.svelte";
 
-  const { WarningFilled = BuiltinWarningFilled } = getIconContext();
+  // A disabled `<fieldset>` around the component disables it too.
+  let inDisabledFieldset = false;
+  $: effectiveDisabled = disabled || inDisabledFieldset;
+
+  $: ({
+    ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
+    rest: fieldsetProps,
+  } = splitAriaNaming($$restProps));
 
   const dispatch = createEventDispatcher();
   /** @type {HTMLFieldSetElement | undefined} */
@@ -200,10 +233,17 @@
     update,
   });
 
-  const errorId = `${fallbackName}-error`;
+  const ids = buildFieldIds(fallbackName);
   /** Set when the group, required and empty, blocked form submission. */
   let requiredError = false;
   $: if (!required || $selectedValue != null) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
+  $: ({ showInvalid, showWarn } = resolveValidationVisibility({
+    invalid: invalid || requiredError,
+    warn,
+    disabled: effectiveDisabled,
+  }));
 
   $: selected = $selectedValue;
   $: selectedValue.set(selected);
@@ -220,12 +260,27 @@
     enabled: !!required,
     onChange: (missing) => (requiredError = missing),
   }}
+  use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
   {disabled}
   {form}
-  aria-describedby={requiredError ? errorId : undefined}
+  role="radiogroup"
+  aria-invalid={showInvalid ? "true" : undefined}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledBy}
+  aria-describedby={joinDescribedBy(
+    resolveStatusDescribedBy({
+      showInvalid,
+      showWarn,
+      invalidText: shownInvalidText,
+      warnText,
+      helperText,
+      ...ids,
+    }),
+    ariaDescribedBy,
+  )}
   class:bx--tile-group={true}
-  class:bx--tile-group--invalid={requiredError}
-  {...$$restProps}
+  class:bx--tile-group--invalid={showInvalid}
+  {...fieldsetProps}
 >
   {#if legendText || $$slots.legendChildren}
     <legend class:bx--label={true} class:bx--visually-hidden={hideLegend}>
@@ -233,12 +288,13 @@
     </legend>
   {/if}
   <div><slot /></div>
-  {#if requiredError}
-    <div class:bx--tile-group__validation-msg={true}>
-      <WarningFilled class="bx--tile-group__invalid-icon" />
-      <div id={errorId} class:bx--form-requirement={true}>
-        {requiredInvalidText}
-      </div>
-    </div>
-  {/if}
+  <TileGroupMessage
+    {showInvalid}
+    {showWarn}
+    invalidText={shownInvalidText}
+    {warnText}
+    {helperText}
+    disabled={effectiveDisabled}
+    {ids}
+  />
 </fieldset>

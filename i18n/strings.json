@@ -2292,7 +2292,28 @@
     },
     {
       "component": "SelectableTileGroup",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SelectableTileGroup",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SelectableTileGroup",
       "prop": "legendText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SelectableTileGroup",
+      "prop": "warnText",
       "type": "string",
       "default": "",
       "defaultKind": "text"
@@ -2824,6 +2845,20 @@
     },
     {
       "component": "TileGroup",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGroup",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGroup",
       "prop": "legendText",
       "type": "string",
       "default": "",
@@ -2834,6 +2869,13 @@
       "prop": "requiredInvalidText",
       "type": "string",
       "default": "Select an option",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TileGroup",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
       "defaultKind": "text"
     },
     {

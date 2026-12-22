@@ -84,24 +84,26 @@ describe.each(stateCases)("%s field state", (_, c) => {
     expect(screen.queryByText("Careful")).toBeNull();
   });
 
-  it.each([{ disabled: true }, { readonly: true }])(
-    "suppresses invalid and warning states when %o",
-    (state) => {
-      renderField(c, {
-        invalid: true,
-        invalidText: "Bad",
-        warn: true,
-        warnText: "Careful",
-        ...state,
-      });
+  const inert =
+    c.state?.readonly === false
+      ? [{ disabled: true }]
+      : [{ disabled: true }, { readonly: true }];
 
-      expect(screen.queryByText("Bad")).toBeNull();
-      expect(screen.queryByText("Careful")).toBeNull();
-      for (const control of controls(c)) {
-        expect(control).not.toHaveAttribute("aria-invalid");
-      }
-    },
-  );
+  it.each(inert)("suppresses invalid and warning states when %o", (state) => {
+    renderField(c, {
+      invalid: true,
+      invalidText: "Bad",
+      warn: true,
+      warnText: "Careful",
+      ...state,
+    });
+
+    expect(screen.queryByText("Bad")).toBeNull();
+    expect(screen.queryByText("Careful")).toBeNull();
+    for (const control of controls(c)) {
+      expect(control).not.toHaveAttribute("aria-invalid");
+    }
+  });
 
   it("clears the invalid state when invalid turns off", async () => {
     const { rerender } = renderField(c, { invalid: true, invalidText: "Bad" });

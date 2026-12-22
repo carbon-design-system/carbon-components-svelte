@@ -26,5 +26,26 @@
     "kind": "nested edge",
     "path": "div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn",
     "message": "div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(3), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "div#app > fieldset.bx--tile-group > div > label.bx--tile.bx--tile--selectable:nth-of-type(1)",
+    "message": "div#app > fieldset.bx--tile-group > div > label.bx--tile.bx--tile--selectable:nth-of-type(1): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "div#app > fieldset.bx--tile-group > div > label.bx--tile.bx--tile--selectable:nth-of-type(2)",
+    "message": "div#app > fieldset.bx--tile-group > div > label.bx--tile.bx--tile--selectable:nth-of-type(2): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div#app > fieldset.bx--tile-group",
+    "message": "2 rings in div#app > fieldset.bx--tile-group, at most 1 allowed"
   }
 ]

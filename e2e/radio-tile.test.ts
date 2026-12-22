@@ -7,7 +7,9 @@ test.describe("RadioTile", () => {
 
   test("renders radio tiles", async ({ page }) => {
     await expect(page.getByTestId("radio-tile-group")).toBeVisible();
-    await expect(page.getByRole("group", { name: "Choose one" })).toBeVisible();
+    await expect(
+      page.getByRole("radiogroup", { name: "Choose one" }),
+    ).toBeVisible();
     await expect(page.getByTestId("radio-tile-a")).toContainText("Option A");
     await expect(page.getByTestId("radio-tile-b")).toContainText("Option B");
   });

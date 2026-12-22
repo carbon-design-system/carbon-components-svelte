@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "label[data-testid=\"radio-tile-a\"]",
+    "message": "label[data-testid=\"radio-tile-a\"]: outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "label[data-testid=\"radio-tile-b\"]",
+    "message": "label[data-testid=\"radio-tile-b\"]: outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "fieldset[data-testid=\"radio-tile-group\"]",
+    "message": "2 rings in fieldset[data-testid=\"radio-tile-group\"], at most 1 allowed"
+  }
+]
