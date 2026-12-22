@@ -129,8 +129,8 @@
 
   // text/p gets 20% right padding
   .#{$prefix}--modal-content > p {
-    // ccs: v11 takes the content's side padding into account.
-    padding-right: calc(20% - #{$spacing-07});
+    // ccs: v11 takes the content's side padding into account; logical
+    padding-inline-end: calc(20% - #{$spacing-07});
     @include type-style('body-01');
   }
 
@@ -171,7 +171,7 @@
     //text always spans full width in xs modals
     .#{$prefix}--modal-content > p {
       //.#{$prefix}--modal-content already has 16px padding so this doesn't need any
-      padding-right: 0;
+      padding-inline-end: 0;
     }
 
     @include carbon--breakpoint(md) {
@@ -192,7 +192,7 @@
     //text spans full width in sm modals below 1056
     .#{$prefix}--modal-content > p {
       //.#{$prefix}--modal-content already has 16px padding so this doesn't need any
-      padding-right: 0;
+      padding-inline-end: 0;
     }
 
     @include carbon--breakpoint(md) {
@@ -204,7 +204,7 @@
       max-height: 72%;
 
       .#{$prefix}--modal-content > p {
-        padding-right: 20%;
+        padding-inline-end: 20%;
       }
     }
 
@@ -241,7 +241,7 @@
     }
 
     .#{$prefix}--modal-container--sm .#{$prefix}--modal-content > p {
-      padding-right: 0;
+      padding-inline-end: 0;
     }
   }
 
@@ -261,7 +261,7 @@
       width: 60%;
 
       .#{$prefix}--modal-content > p {
-        padding-right: 0;
+        padding-inline-end: 0;
       }
     }
 
@@ -288,7 +288,7 @@
       max-height: 72%;
 
       .#{$prefix}--modal-content > p {
-        padding-right: 20%;
+        padding-inline-end: 20%;
       }
     }
 
