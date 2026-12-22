@@ -13,6 +13,8 @@
     SideNavLink,
     SideNavMenu,
     SideNavMenuItem,
+    Tab,
+    Tabs,
     Tile,
     Toolbar,
     ToolbarContent,
@@ -76,6 +78,16 @@
   <ComboButton labelText="Save">
     <MenuItem labelText="Save as" />
   </ComboButton>
+  <Tabs type="container" selected={2}>
+    <Tab label="Usage" />
+    <Tab label="Access" />
+    <Tab label="Billing" />
+  </Tabs>
+  <Tabs type="container" dismissible selected={2}>
+    <Tab label="Closable usage" />
+    <Tab label="Closable access" />
+    <Tab label="Closable billing" />
+  </Tabs>
 </div>
 
 <style>
