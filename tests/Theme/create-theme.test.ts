@@ -1,6 +1,4 @@
 // @vitest-environment node
-import { colors, hoverColors } from "@carbon/colors";
-import { buttonTokens, g10, g90, g100, white } from "@carbon/themes";
 import { carbonPalette } from "carbon-components-svelte/Theme/carbon-palette.js";
 import { createTheme } from "carbon-components-svelte/Theme/create-theme.js";
 import { colorTokens, componentTokens } from "carbon-components-svelte/tokens";
@@ -9,27 +7,20 @@ import {
   parseHex,
   relativeLuminance,
 } from "carbon-components-svelte/utils/color-contrast.js";
+import carbon from "../../scripts/lib/carbon-v11.json";
+import reference from "../css/carbon-themes-v11.json";
 
-const CARBON_THEMES = { white, g10, g90, g100 };
-const BUTTON_THEME_KEYS = {
-  white: "whiteTheme",
-  g10: "g10",
-  g90: "g90",
-  g100: "g100",
-} as const;
+const { colors, hoverColors } = carbon;
+const CARBON_THEMES = ["white", "g10", "g90", "g100"] as const;
 const GRADES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const;
 
-function camelCase(token: string) {
-  return token.replace(/-([a-z0-9])/g, (_, char: string) => char.toUpperCase());
-}
-
-/** A token's value in a Carbon v11 theme from @carbon/themes. */
-function carbonValue(theme: keyof typeof CARBON_THEMES, token: string) {
-  const name = camelCase(token);
-  const buttons: Record<string, Record<string, string>> = buttonTokens;
-  if (name in buttons) return buttons[name][BUTTON_THEME_KEYS[theme]];
-  const values: Record<string, unknown> = CARBON_THEMES[theme];
-  return values[name];
+/** A token's value in a Carbon v11 theme. */
+function carbonValue(theme: (typeof CARBON_THEMES)[number], token: string) {
+  const tokens: Record<string, (string | null)[]> = {
+    ...reference.theme,
+    ...reference.component,
+  };
+  return tokens[token]?.[CARBON_THEMES.indexOf(theme)];
 }
 
 function luminance(hex: string) {
@@ -63,7 +54,7 @@ describe("carbonPalette", () => {
 });
 
 describe("createTheme", () => {
-  it.each(["white", "g10", "g90", "g100"] as const)(
+  it.each(CARBON_THEMES)(
     "derives Carbon's own %s tokens from blue 60",
     (theme) => {
       const { tokens, warnings } = createTheme({ theme, brand: "#0f62fe" });

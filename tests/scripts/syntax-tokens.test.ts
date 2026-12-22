@@ -10,7 +10,7 @@ import {
 } from "../../scripts/lib/syntax-tokens";
 
 describe("syntax tokens", () => {
-  it("css/syntax/_carbon-tokens.scss matches the installed @carbon/themes", () => {
+  it("css/syntax/_carbon-tokens.scss matches scripts/lib/carbon-v11.json", () => {
     // Regenerate with `bun run build:syntax-tokens`.
     expect(readFileSync(SYNTAX_TOKENS_FILE, "utf8")).toBe(syntaxTokensScss());
   });
