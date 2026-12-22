@@ -203,3 +203,17 @@ test("a drop container does not widen a 320 px page", async ({ page }) => {
   await expect(page.locator(".bx--file-input")).toBeAttached();
   await parity(page).toHold("overflow");
 });
+
+test("file rows fill the container, whatever the names are", async ({
+  page,
+}) => {
+  await page.goto("/file-uploader-advanced.html");
+  const rows = page
+    .getByTestId("section-width")
+    .locator(".bx--file__selected-file");
+  await expect(rows).toHaveCount(2);
+  const widths = await rows.evaluateAll((els) =>
+    els.map((el) => el.getBoundingClientRect().width),
+  );
+  expect(widths).toEqual([312, 312]);
+});
