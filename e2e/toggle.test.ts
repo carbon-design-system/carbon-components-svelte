@@ -144,3 +144,26 @@ test.describe("Toggle", () => {
     ).toBeChecked();
   });
 });
+
+test("the status icon lines up with the switch and its message", async ({
+  page,
+}) => {
+  await page.goto("/toggle.html");
+  const toggle = page.getByTestId("toggle-invalid");
+  await expect(toggle).toBeVisible();
+  const boxes = await toggle.evaluate((el) => {
+    const box = (selector: string) => {
+      const node = el.querySelector(selector);
+      if (!node) throw new Error(`no ${selector}`);
+      const { left, top, height } = node.getBoundingClientRect();
+      return { left, middle: top + height / 2 };
+    };
+    return {
+      control: box(".bx--toggle__switch"),
+      icon: box(".bx--toggle__invalid-icon"),
+      message: box(".bx--form-requirement"),
+    };
+  });
+  expect(boxes.icon.left).toBeCloseTo(boxes.control.left, 0);
+  expect(boxes.icon.middle).toBeCloseTo(boxes.message.middle, 0);
+});

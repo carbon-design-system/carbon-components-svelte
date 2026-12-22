@@ -30,3 +30,10 @@
   />
   <span data-testid="toggle-row-neighbor">Updated 2 min ago</span>
 </div>
+<div data-testid="toggle-invalid">
+  <Toggle
+    labelText="Automatic backups"
+    invalid
+    invalidText="Turn on backups to continue"
+  />
+</div>
