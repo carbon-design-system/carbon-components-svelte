@@ -1127,6 +1127,21 @@ describe("Modal", () => {
       expect(formSubmitHandler).not.toHaveBeenCalled();
     });
 
+    it("lets Enter submit a form inside a passive modal", async () => {
+      const formSubmitHandler = vi.fn();
+      render(ModalFormIdTest, {
+        props: {
+          open: true,
+          passiveModal: true,
+          onFormSubmit: formSubmitHandler,
+        },
+      });
+
+      await user.type(screen.getByTestId("username-input"), "{Enter}");
+
+      expect(formSubmitHandler).toHaveBeenCalledTimes(1);
+    });
+
     it("should set form attribute on primary button when formId is provided", () => {
       render(ModalFormIdTest, {
         props: {
