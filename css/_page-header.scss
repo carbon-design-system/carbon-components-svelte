@@ -202,16 +202,23 @@
   // and an OverflowMenu (or icon buttons and a primary) read as one group.
   .#{$prefix}--page-header__actions {
     display: flex;
-    flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
   }
 
   // ButtonSet/ActionSet buttons are `width: 100%; flex: 1 1 0`, which sizes
   // the shrink-to-fit actions column too narrow and wraps button labels.
-  // Size each button to its own label instead.
-  .#{$prefix}--page-header__actions .#{$prefix}--btn-set .#{$prefix}--btn {
+  // Size each button to its own label instead. A row too narrow for them
+  // wraps, and each line of buttons then fills it.
+  .#{$prefix}--page-header__actions .#{$prefix}--btn-set {
     flex: 0 1 auto;
+    flex-wrap: wrap;
+  }
+
+  .#{$prefix}--page-header__actions .#{$prefix}--btn-set .#{$prefix}--btn {
+    flex: 1 0 auto;
     width: auto;
+    max-width: 100%;
   }
 
   // Tabs sit flush on the header's bottom edge.
