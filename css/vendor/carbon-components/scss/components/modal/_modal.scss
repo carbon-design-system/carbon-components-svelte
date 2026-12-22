@@ -335,7 +335,7 @@
 
   .#{$prefix}--modal-footer {
     display: flex;
-    height: to-rem(64px);
+    min-height: to-rem(64px); // ccs: grows with a label of three lines
     justify-content: flex-end;
     margin-top: auto;
     grid-column: 1/-1;
@@ -344,12 +344,13 @@
 
   .#{$prefix}--modal-footer > .#{$prefix}--btn {
     max-width: none;
-    height: to-rem(64px);
+    height: auto;
+    min-height: to-rem(64px);
     flex: 0 1 50%;
     // ccs: v11 aligns the label on its baseline, 2px higher.
     align-items: baseline;
     padding-top: calc(#{$spacing-05} - 2px);
-    padding-bottom: $spacing-07;
+    padding-bottom: calc(#{$spacing-05} - 2px);
     margin: 0;
   }
 
