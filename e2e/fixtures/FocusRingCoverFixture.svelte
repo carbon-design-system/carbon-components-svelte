@@ -6,6 +6,7 @@
     ContainedListItem,
     DataTable,
     HeaderNavItem,
+    InlineNotification,
     MenuItem,
     Pagination,
     ProgressIndicator,
@@ -94,6 +95,12 @@
     <ContainedListItem interactive>orders-nightly</ContainedListItem>
     <ContainedListItem interactive selected>orders-weekly</ContainedListItem>
   </ContainedList>
+  <InlineNotification
+    lowContrast
+    kind="info"
+    title="Maintenance on Sunday"
+    closeButtonDescription="Close notice"
+  />
 </div>
 
 <style>

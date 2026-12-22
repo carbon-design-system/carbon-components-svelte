@@ -17,6 +17,13 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(9) > button.bx--inline-notification__close-button",
+    "message": "div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(9) > button.bx--inline-notification__close-button: 2px outline inside 1px outline div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(9), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "section.bx--table-toolbar.bx--table-toolbar--normal > div.bx--toolbar-content > div.bx--toolbar-search-container-persistent.bx--search > input.bx--search-input",
     "message": "section.bx--table-toolbar.bx--table-toolbar--normal > div.bx--toolbar-content > div.bx--toolbar-search-container-persistent.bx--search > input.bx--search-input: 2px outline inside 2px outline div[data-testid=\"table\"], both on rgb(255, 255, 255)"
   }
