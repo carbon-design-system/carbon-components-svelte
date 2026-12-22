@@ -1500,6 +1500,9 @@ export function createCalendarEngine(element, userConfig = {}) {
       config.static,
     );
     if (config.static) {
+      // A `position` callback may have set `fixed`, which hides the clip from
+      // the next open.
+      container.style.removeProperty("position");
       container.style.removeProperty("top");
       container.style.removeProperty("left");
       container.style.removeProperty("right");
