@@ -109,3 +109,13 @@ test("ProgressBar and Meter fill from the right in RTL", async ({ page }) => {
   });
   expect(insets).toEqual({ progress: 0, meter: 0, threshold: 70 });
 });
+
+test("a Meter's value stays on one line beside a label that wraps", async ({
+  page,
+}) => {
+  await page.goto("/progress-bar.html");
+  const value = page
+    .getByTestId("meter-narrow")
+    .locator(".bx--meter__value-text");
+  expect((await value.boundingBox())?.height).toBeLessThan(17);
+});
