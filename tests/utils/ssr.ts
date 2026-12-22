@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
+import "./setup-jest-dom";
 
 /**
  * Svelte's hydration markers: every comment (components author none, so these
