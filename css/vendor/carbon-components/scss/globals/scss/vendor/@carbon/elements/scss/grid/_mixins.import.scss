@@ -365,6 +365,8 @@ $carbon--aspect-ratios: (
   $condensed-gutter: $carbon--grid-gutter--condensed
 ) {
   .#{$prefix}--grid {
+    // ccs: its auto margins stop a flex column from stretching it
+    width: 100%;
     @include carbon--make-container($breakpoints);
   }
 
