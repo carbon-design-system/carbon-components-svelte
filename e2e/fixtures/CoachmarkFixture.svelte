@@ -78,6 +78,7 @@
     >
       <p>Select rows, then use the toolbar to export them together.</p>
       <svelte:fragment slot="actions">
+        <Button size="sm" kind="ghost">Not now</Button>
         <Button size="sm" data-modal-primary-focus>Try it</Button>
       </svelte:fragment>
     </Coachmark>
