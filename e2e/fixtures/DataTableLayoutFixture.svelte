@@ -15,6 +15,14 @@
     },
     { id: "b", name: "Payments", region: "Madrid", cost: 1966 },
   ];
+  const sortHeaders = [
+    { key: "name", value: "Name" },
+    { key: "cost", value: "Approved plan for the year", width: "8rem" },
+  ] as const;
+  const fixedFirstHeaders = [
+    { key: "name", value: "Name", sort: false },
+    { key: "cost", value: "Cost" },
+  ] as const;
   const wideHeaders = [
     ...headers,
     { key: "id", value: "Reference of the service" },
@@ -40,4 +48,12 @@
 
 <div data-testid="tall-sort" style="max-width: 600px">
   <DataTable size="tall" sortable {headers} {rows} />
+</div>
+
+<div data-testid="expand-select" style="max-width: 600px">
+  {#each [sortHeaders, fixedFirstHeaders] as headers}
+    <DataTable sortable expandable batchSelection fixedLayout {headers} {rows}>
+      <svelte:fragment slot="expandedRow" let:row>{row.region}</svelte:fragment>
+    </DataTable>
+  {/each}
 </div>
