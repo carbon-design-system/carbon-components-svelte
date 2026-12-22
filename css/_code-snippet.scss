@@ -73,11 +73,11 @@
     }
   }
 
-  // The tab panel takes focus so the keyboard can scroll the code. Ring it
-  // only for the keyboard, so a click on the code leaves it plain. A browser
-  // without `:focus-visible` drops this rule and keeps the ring.
+  // The code takes focus so the keyboard can scroll it. Ring it only for the
+  // keyboard, so a click on the code leaves it plain. A browser without
+  // `:focus-visible` drops this rule and keeps the ring.
   .#{$prefix}--snippet--multi
-    .#{$prefix}--snippet-container[role="tabpanel"]:focus:not(:focus-visible) {
+    .#{$prefix}--snippet-container:focus:not(:focus-visible) {
     outline: none;
   }
 

@@ -208,7 +208,15 @@
     &:focus {
       @include focus-outline('outline', $omit: (outline-offset));
 
-      outline-offset: 0;
+      // ccs: at the snippet's edge, past the copy and "Show more" buttons,
+      // which cover the edge of the code itself
+      outline-offset: calc(#{$carbon--spacing-05} - 2px);
+    }
+
+    // ccs: "Show more" fills the snippet's corner, so it gives up the ring's
+    // width there, and 1px more for a snippet at a fractional offset
+    &:focus-visible ~ .#{$prefix}--snippet-btn--expand {
+      clip-path: inset(0 3px 3px);
     }
   }
 
