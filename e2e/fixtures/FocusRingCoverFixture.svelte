@@ -1,8 +1,10 @@
 <script lang="ts">
   import {
     CodeSnippet,
+    ComboButton,
     DataTable,
     HeaderNavItem,
+    MenuItem,
     Pagination,
     ProgressIndicator,
     ProgressStep,
@@ -70,6 +72,10 @@
   <CodeSnippet data-testid="snippet-preview" type="multi" {code}>
     <svelte:fragment slot="preview">Preview</svelte:fragment>
   </CodeSnippet>
+
+  <ComboButton labelText="Save">
+    <MenuItem labelText="Save as" />
+  </ComboButton>
 </div>
 
 <style>
