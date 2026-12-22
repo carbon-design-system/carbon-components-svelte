@@ -215,12 +215,16 @@ test("disabled ghost buttons share one gray with or without a label", async ({
 test("icon-only buttons are square at every size", async ({ page }) => {
   await page.goto("/button-icon-sizes.html");
   for (const kind of ["primary", "ghost", "danger-ghost"]) {
-    const boxes = await page.getByTestId(`icon-only-${kind}`).evaluate((root) =>
-      [...root.querySelectorAll("button")].map((button) => {
-        const { width, height } = button.getBoundingClientRect();
-        return [width, height];
-      }),
-    );
+    const boxes = await page
+      .getByTestId(`icon-only-${kind}`)
+      .evaluate((root: HTMLElement) => {
+        // A flex row stretches its items to the tallest one.
+        root.style.display = "flex";
+        return [...root.querySelectorAll("button")].map((button) => {
+          const { width, height } = button.getBoundingClientRect();
+          return [width, height];
+        });
+      });
     expect.soft(boxes, kind).toEqual([
       [24, 24],
       [32, 32],

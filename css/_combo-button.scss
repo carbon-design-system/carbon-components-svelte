@@ -26,6 +26,11 @@
       $text-on-color-disabled;
   }
 
+  // As tall as the action beside it, whose label can wrap.
+  .#{$prefix}--combo-button .#{$prefix}--combo-button__trigger {
+    block-size: auto;
+  }
+
   .#{$prefix}--combo-button__trigger .#{$prefix}--btn__icon {
     transition: transform $duration--fast-01 motion(standard, productive);
   }
@@ -44,8 +49,8 @@
   }
 
   .#{$prefix}--combo-button--xs .#{$prefix}--btn--icon-only {
-    padding-right: to-rem(4px);
-    padding-left: to-rem(4px);
+    padding-right: to-rem(3px);
+    padding-left: to-rem(3px);
   }
 }
 
