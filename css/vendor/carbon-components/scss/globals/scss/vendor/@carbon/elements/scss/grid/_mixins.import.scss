@@ -185,30 +185,31 @@
 /// @access private
 /// @group @carbon/grid
 @mixin carbon--no-gutter {
+  // ccs: `>`, so a nested row keeps the gutters its own margins offset
   .#{$prefix}--no-gutter,
-  .#{$prefix}--row.#{$prefix}--no-gutter [class*='#{$prefix}--col'] {
+  .#{$prefix}--row.#{$prefix}--no-gutter > [class*='#{$prefix}--col'] {
     padding-right: 0;
     padding-left: 0;
   }
 
   .#{$prefix}--no-gutter--start,
-  .#{$prefix}--row.#{$prefix}--no-gutter--start [class*='#{$prefix}--col'] {
+  .#{$prefix}--row.#{$prefix}--no-gutter--start > [class*='#{$prefix}--col'] {
     padding-left: 0;
   }
 
   .#{$prefix}--no-gutter--end,
-  .#{$prefix}--row.#{$prefix}--no-gutter--end [class*='#{$prefix}--col'] {
+  .#{$prefix}--row.#{$prefix}--no-gutter--end > [class*='#{$prefix}--col'] {
     padding-right: 0;
   }
 
   // Deprecated ☠️
   .#{$prefix}--no-gutter--left,
-  .#{$prefix}--row.#{$prefix}--no-gutter--left [class*='#{$prefix}--col'] {
+  .#{$prefix}--row.#{$prefix}--no-gutter--left > [class*='#{$prefix}--col'] {
     padding-left: 0;
   }
 
   .#{$prefix}--no-gutter--right,
-  .#{$prefix}--row.#{$prefix}--no-gutter--right [class*='#{$prefix}--col'] {
+  .#{$prefix}--row.#{$prefix}--no-gutter--right > [class*='#{$prefix}--col'] {
     padding-right: 0;
   }
 }
