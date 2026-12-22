@@ -1,8 +1,7 @@
 // @depends-on css/*.scss
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { defineConfig, type Stylesheets } from "crassus";
-import { initAsyncCompiler, type Options } from "sass-embedded";
+import { compileSass } from "./scripts/lib/sass";
 
 // `bun run check:css` (crassus diff) and `bun run check:css:overrides`
 // (crassus dead) compile the theme entries here, expanded and with a source
@@ -23,42 +22,25 @@ export default defineConfig({
   // cache each build by that tree.
   inputs: "css",
   async compile(root, options) {
-    const compiler = await initAsyncCompiler();
-    try {
-      const compile = async (name: string) => {
-        const file = path.join(root, "css", `${name}.scss`);
-        // A theme entry imports the shared carbon.css as plain CSS. Read
-        // it the way an app gets it, with the shared sheet in place:
-        // importing the carbon partial instead lets Sass inline it, so the
-        // one source map still points each rule at its .scss line.
-        const source = await Bun.file(file).text();
-        const shared = source.includes(SHARED_IMPORT);
-        const options = {
-          style: "expanded",
-          sourceMap: true,
-          loadPaths: [path.join(root, "css/vendor")],
-          quietDeps: true,
-          silenceDeprecations: [
-            "import",
-            "global-builtin",
-            "color-functions",
-            "if-function",
-          ],
-        } satisfies Options<"async">;
-        const { css, sourceMap } = shared
-          ? await compiler.compileStringAsync(
-              source.replace(SHARED_IMPORT, '@import "./carbon";'),
-              { ...options, url: pathToFileURL(file) },
-            )
-          : await compiler.compileAsync(file, options);
-        return [name, { css, map: sourceMap }] as const;
-      };
-      return Object.fromEntries(
-        await Promise.all((options?.entries ?? ENTRIES).map(compile)),
-      ) as Stylesheets;
-    } finally {
-      await compiler.dispose();
-    }
+    const compile = async (name: string) => {
+      const file = path.join(root, "css", `${name}.scss`);
+      // A theme entry imports the shared carbon.css as plain CSS. Read
+      // it the way an app gets it, with the shared sheet in place:
+      // importing the carbon partial instead lets Sass inline it, so the
+      // one source map still points each rule at its .scss line.
+      const source = await Bun.file(file).text();
+      const { css, sourceMap } = await compileSass(file, {
+        loadPath: path.join(root, "css/vendor"),
+        sourceMap: true,
+        source: source.includes(SHARED_IMPORT)
+          ? source.replace(SHARED_IMPORT, '@import "./carbon";')
+          : undefined,
+      });
+      return [name, { css, map: sourceMap }] as const;
+    };
+    return Object.fromEntries(
+      await Promise.all((options?.entries ?? ENTRIES).map(compile)),
+    ) as Stylesheets;
   },
   // Every theme imports the shared partials, so `dead --fix` proves an edit
   // against all of them, not just the two it reports on.

@@ -66,13 +66,14 @@ function version(pkg: string): string {
 // What else decides a size besides the sources: the compile options, the
 // measure and its browser targets, and the compiler versions.
 const TOOLCHAIN = createHash("sha1")
-  .update(version("sass-embedded"))
+  .update(version(`sass-embedded-${process.platform}-${process.arch}`))
   .update(version("lightningcss"))
   .update(
     [
       "crassus.config.ts",
       "scripts/lib/css-size.ts",
       "scripts/lib/css-targets.ts",
+      "scripts/lib/sass.ts",
     ]
       .map((file) => readFileSync(join(ROOT, file), "utf-8"))
       .join("\0"),

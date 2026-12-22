@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { compileAsync } from "sass-embedded";
+import { compileSass } from "../../scripts/lib/sass";
 import { scssFiles } from "./scss-files";
 
 export const CSS_DIR = join(__dirname, "../../css");
@@ -88,17 +88,9 @@ async function compileSheet(entry: string): Promise<string> {
   if (existsSync(cached)) return readFileSync(cached, "utf8");
 
   try {
-    const { css } = await compileAsync(join(CSS_DIR, entry), {
-      style: "expanded",
-      loadPaths: [join(CSS_DIR, "vendor")],
-      quietDeps: true,
-      silenceDeprecations: [
-        "import",
-        "global-builtin",
-        "color-functions",
-        "if-function",
-      ],
-      logger: { warn() {}, debug() {} },
+    const { css } = await compileSass(join(CSS_DIR, entry), {
+      loadPath: join(CSS_DIR, "vendor"),
+      quiet: true,
     });
     const partial = `${cached}.${process.pid}.tmp`;
     writeFileSync(partial, css);

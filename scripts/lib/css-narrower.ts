@@ -3,8 +3,14 @@ import type { CompiledAt } from "crassus/git";
 
 const BUILT_CSS = /^css\/([^/]+)\.css$/;
 // What a compile reads: the Sass (with the vendored Carbon SCSS), the
-// crassus config that compiles it, and the lockfile that pins sass-embedded.
-const COMPILE_INPUTS = ["css/**", "crassus.config.ts", "bun.lock"];
+// crassus config and Sass runner that compile it, and the lockfile that pins
+// Dart Sass.
+const COMPILE_INPUTS = [
+  "css/**",
+  "crassus.config.ts",
+  "scripts/lib/sass.ts",
+  "bun.lock",
+];
 // Where the classes a fixture page renders are spelled.
 const PAGE_SOURCE = /^(?:src|e2e)\//;
 

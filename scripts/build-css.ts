@@ -5,8 +5,8 @@ import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Glob } from "bun";
 import { transform } from "lightningcss";
-import { initAsyncCompiler } from "sass-embedded";
 import { targets } from "./lib/css-targets";
+import { compileSass } from "./lib/sass";
 
 const PARTIAL_FILE_REGEX = /^_/;
 const CACHE_DIR = ".cache/build-css";
@@ -44,17 +44,9 @@ function postprocessCss(css: string, outFile: string): Uint8Array {
 
 const SASS_OPTIONS = {
   style: "compressed" as const,
-  sourceMap: false,
   // Resolves `@import "carbon-components/..."` to the vendored tree in
   // css/vendor (inlined from carbon-components@10.58.15).
-  loadPaths: ["css/vendor"],
-  quietDeps: true,
-  silenceDeprecations: [
-    "import",
-    "global-builtin",
-    "color-functions",
-    "if-function",
-  ],
+  loadPath: "css/vendor",
 };
 
 function themeEntries() {
@@ -136,9 +128,7 @@ function ms(started: number): string {
   return `${Math.round(performance.now() - started)}ms`;
 }
 
-type Compiler = Awaited<ReturnType<typeof initAsyncCompiler>>;
-
-async function build(compiler: Compiler): Promise<void> {
+async function build(): Promise<void> {
   const started = performance.now();
   await mkdir(CACHE_DIR, { recursive: true });
 
@@ -174,7 +164,7 @@ async function build(compiler: Compiler): Promise<void> {
       console.log("[build-css]", file, "-->", outFile);
       compiled += 1;
 
-      const { css } = await compiler.compileAsync(file, SASS_OPTIONS);
+      const { css } = await compileSass(file, SASS_OPTIONS);
       const code = postprocessCss(css, outFile);
 
       await Bun.write(outFile, code);
@@ -213,54 +203,36 @@ function isScssChange(filename: string | null): boolean {
   return filename.endsWith(".scss");
 }
 
-const compiler = await initAsyncCompiler();
-let keepAlive = false;
+await build();
 
-try {
-  await build(compiler);
+if (WATCH) {
+  console.log("[build-css] watching css/**/*.scss");
+  let pending: ReturnType<typeof setTimeout> | undefined;
+  let running = false;
+  let rerun = false;
 
-  if (WATCH) {
-    keepAlive = true;
-    console.log("[build-css] watching css/**/*.scss");
-    let pending: ReturnType<typeof setTimeout> | undefined;
-    let running = false;
-    let rerun = false;
+  const kick = () => {
+    if (running) {
+      rerun = true;
+      return;
+    }
+    running = true;
+    build()
+      .catch((error: unknown) => {
+        console.error(error);
+      })
+      .finally(() => {
+        running = false;
+        if (rerun) {
+          rerun = false;
+          kick();
+        }
+      });
+  };
 
-    const kick = () => {
-      if (running) {
-        rerun = true;
-        return;
-      }
-      running = true;
-      build(compiler)
-        .catch((error: unknown) => {
-          console.error(error);
-        })
-        .finally(() => {
-          running = false;
-          if (rerun) {
-            rerun = false;
-            kick();
-          }
-        });
-    };
-
-    watch("css", { recursive: true }, (_event, filename) => {
-      if (!isScssChange(filename)) return;
-      clearTimeout(pending);
-      pending = setTimeout(kick, 150);
-    });
-
-    await new Promise<void>((resolve) => {
-      const stop = () => {
-        compiler.dispose().finally(() => resolve());
-      };
-      process.once("SIGINT", stop);
-      process.once("SIGTERM", stop);
-    });
-  }
-} finally {
-  if (!keepAlive) {
-    await compiler.dispose();
-  }
+  watch("css", { recursive: true }, (_event, filename) => {
+    if (!isScssChange(filename)) return;
+    clearTimeout(pending);
+    pending = setTimeout(kick, 150);
+  });
 }
