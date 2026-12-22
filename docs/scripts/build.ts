@@ -35,23 +35,21 @@ import { options } from "./svelte.ts";
 const DOCS = path.resolve(import.meta.dirname, "..");
 const PAGES = path.join(DOCS, "src/pages");
 const OUTDIR = path.join(DOCS, "dist");
-const NODE_MODULES = path.join(DOCS, "node_modules");
 /**
  * Writes the theme sheets as one hashed file, and a trimmed sheet per
  * framed page, then links the one a path needs ahead of the bundle's
  * sheet. `document.write` keeps the link render-blocking, as a static one
  * is; a framed page's name must be letters and digits to reach it.
  */
-async function linkCarbonSheets(indexFile: string) {
+function linkCarbonSheets(indexFile: string) {
   const [all, ...rest] = readCarbonSheets();
   const css = [all, ...rest].join("\n");
   const name = `/assets/carbon-${Bun.hash(css).toString(36).slice(0, 8)}.css`;
   fs.writeFileSync(path.join(OUTDIR, name), css);
-  const framed = await writeFramedSheets({
+  const framed = writeFramedSheets({
     result,
     outdir: OUTDIR,
     repo: path.resolve(DOCS, ".."),
-    cacheDir: path.join(NODE_MODULES, ".cache/ccs-docs-framed-css"),
     carbonCss: all,
     shared: rest.join("\n"),
   });
@@ -131,7 +129,7 @@ fs.cpSync(path.join(DOCS, "public"), OUTDIR, { recursive: true });
 const indexFile = path.join(OUTDIR, "index.html");
 const fonts = checkPlexFonts(OUTDIR, [
   indexFile,
-  await linkCarbonSheets(indexFile),
+  linkCarbonSheets(indexFile),
   ...result.outputs.map((output) => output.path),
 ]);
 

@@ -11,6 +11,7 @@ on:
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
       - "docs/scripts/cache-prune.ts"
+      - "docs/scripts/filter-sheet.ts"
   push:
     branches: [master]
     paths:
@@ -21,6 +22,7 @@ on:
       - "docs/src/pages/framed/DatePicker/**"
       - "docs/src/code-view-height.ts"
       - "docs/scripts/cache-prune.ts"
+      - "docs/scripts/filter-sheet.ts"
   workflow_dispatch:
 
 # Key on the PR number, not the branch name: two fork PRs can both come

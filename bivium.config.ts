@@ -82,6 +82,7 @@ export default {
     "docs/src/pages/framed/History",
     "docs/src/code-view-height.ts",
     "docs/scripts/cache-prune.ts",
+    "docs/scripts/filter-sheet.ts",
     "crassus.config.ts",
     "codemods",
     "i18n",
