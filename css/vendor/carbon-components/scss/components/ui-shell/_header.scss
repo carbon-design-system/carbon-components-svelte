@@ -220,7 +220,7 @@
     bottom: -2px;
     left: 0;
     width: 100%;
-    border-bottom: 3px solid $support-info-inverse;
+    border-bottom: 3px solid $border-interactive; // ccs: an inverse token is for the opposite theme
     content: '';
   }
 
