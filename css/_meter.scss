@@ -26,7 +26,10 @@
     @include type-style("label-01");
   }
 
+  // Only the label wraps, unless the value alone would crowd it out.
   .#{$prefix}--meter__value-text {
+    flex-shrink: 0;
+    max-width: 75%;
     color: $text-secondary;
   }
 
