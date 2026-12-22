@@ -46,8 +46,7 @@
   }
 
   .#{$prefix}--description-list--horizontal .#{$prefix}--description-list-item dt {
-    flex: 0 0 auto;
-    min-width: 30%;
+    flex: 0 0 30%;
   }
 
   // Summary: a term that wraps, and its detail held to the right edge in
