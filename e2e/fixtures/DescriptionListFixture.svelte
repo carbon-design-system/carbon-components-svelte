@@ -16,3 +16,12 @@
     <DescriptionListItem term="Total" total>$1,368.00</DescriptionListItem>
   </DescriptionList>
 </div>
+
+<div data-testid="horizontal" style="width: 312px">
+  <DescriptionList layout="horizontal">
+    <DescriptionListItem term="Primary contact address">
+      Ana Silva
+    </DescriptionListItem>
+    <DescriptionListItem term="Region">Frankfurt</DescriptionListItem>
+  </DescriptionList>
+</div>
