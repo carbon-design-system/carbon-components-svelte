@@ -26,6 +26,13 @@ test.describe("DataTable a11y", () => {
     await parity(page).toHold("axe", { include: "#app" });
   });
 
+  test("a skeleton wider than its box has no violations", async ({ page }) => {
+    await page.goto("/data-table-skeleton.html");
+    await expect(page.locator("table")).toBeVisible();
+
+    await parity(page).toHold("axe", { include: "#app" });
+  });
+
   test("has no violations with the toolbar's content in its popover", async ({
     page,
   }) => {

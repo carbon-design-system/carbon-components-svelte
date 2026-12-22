@@ -39,6 +39,13 @@
     }
   }
 
+  // ccs: clip a wide skeleton. A scroll region needs a tab stop, and this
+  // one would vanish with the focus on it once the table loads.
+  .#{$prefix}--data-table-container.#{$prefix}--skeleton
+    .#{$prefix}--data-table-content {
+    overflow-x: hidden;
+  }
+
   .#{$prefix}--data-table.#{$prefix}--skeleton th span {
     background: $skeleton-element;
   }

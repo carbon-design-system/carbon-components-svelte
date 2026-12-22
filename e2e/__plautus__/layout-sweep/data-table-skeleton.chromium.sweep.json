@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 4.92px"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 26.92px"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 4.92px"
+  }
+]
