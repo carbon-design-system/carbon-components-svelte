@@ -40,7 +40,8 @@
   }
 
   .#{$prefix}--data-table-header {
-    padding: $spacing-05 0 $spacing-06 $spacing-05;
+    padding-block: $spacing-05 $spacing-06;
+    padding-inline: $spacing-05 0;
     background: $layer;
   }
 
@@ -114,7 +115,7 @@
 
   .#{$prefix}--data-table th,
   .#{$prefix}--data-table td {
-    text-align: left;
+    text-align: start; // ccs: logical, as the paddings below, so columns mirror in RTL
     vertical-align: middle;
   }
 
@@ -149,7 +150,7 @@
     border-bottom: 1px solid $border-subtle;
 
     + td:first-of-type {
-      padding-left: $spacing-04;
+      padding-inline-start: $spacing-04;
     }
   }
 
@@ -353,8 +354,7 @@
   .#{$prefix}--data-table .#{$prefix}--table-column-checkbox { // ccs: flatten
     width: 2.5rem;
     // spacing between checkbox / chevron and next cell should be 8px / 0.5rem
-    padding-right: to-rem(4px);
-    padding-left: 1rem;
+    padding-inline: 1rem to-rem(4px);
   }
 
   .#{$prefix}--data-table .#{$prefix}--table-expand { // ccs: flatten
@@ -362,29 +362,31 @@
     height: to-rem(32px);
     // Moved here from _data-table-expandable so the size variants below
     // refine it by order rather than by `thead th` / `tbody td` weight.
-    padding: 0.5rem; // ccs: moved
-    padding-right: 0; // ccs: moved
+    padding-block: 0.5rem; // ccs: moved
+    padding-inline: 0.5rem 0; // ccs: moved
   }
 
   // V11: Remove compact
   .#{$prefix}--data-table--compact .#{$prefix}--table-expand { // ccs: flatten
     width: to-rem(24px);
     height: to-rem(24px);
-    padding: 0 0 0 0.5rem;
+    padding-block: 0;
+    padding-inline: 0.5rem 0;
   }
 
   // V11: remove short
   .#{$prefix}--data-table--short .#{$prefix}--table-expand { // ccs: flatten
     width: to-rem(32px);
     height: to-rem(32px);
-    padding: 0;
-    padding-left: 0.5rem;
+    padding-block: 0;
+    padding-inline: 0.5rem 0;
   }
 
   .#{$prefix}--data-table--md .#{$prefix}--table-expand { // ccs: flatten
     width: to-rem(40px);
     height: to-rem(40px);
-    padding: to-rem(4px) 0 to-rem(4px) to-rem(8px);
+    padding-block: to-rem(4px);
+    padding-inline: to-rem(8px) 0;
   }
 
   // V11: remove tall
@@ -434,7 +436,7 @@
   }
 
   .#{$prefix}--table-column-radio .#{$prefix}--radio-button__appearance {
-    margin-right: to-rem(-2px);
+    margin-inline-end: to-rem(-2px);
   }
 
   .#{$prefix}--data-table--zebra

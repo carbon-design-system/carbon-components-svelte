@@ -74,6 +74,8 @@ In RTL, these components mirror their layout. The links go to examples on the [L
 | Navigation | [Tabs](/components/LayoutDirection#tabs), TabsVertical rows, Breadcrumb, Pagination, PaginationNav, ProgressIndicator, ContentSwitcher, Carousel |
 | Trees and tags | [TreeView](/components/LayoutDirection#treeview), Tag, TagSet, Checkbox |
 | Inputs | [Slider and RangeSlider](/components/LayoutDirection#slider), [DatePicker and DateCalendar](/components/LayoutDirection#date-picker) |
+| Data and content | DataTable, StructuredList, UnorderedList, OrderedList, Accordion, ProgressBar |
+| Messages and dialogs | InlineNotification, ToastNotification, Modal |
 | Layout | [CssGrid](/components/CssGrid#right-to-left), [SidePanel](/components/SidePanel#right-to-left), [Splitter](/components/LayoutDirection#resizing), Card, the ClickableTile icon, the UserAvatar badge |
 
 Some components still keep parts of their left-to-right layout. See [Known limits](#known-limits).
@@ -207,13 +209,6 @@ These parts still keep their left-to-right layout in RTL.
 
 | Component | In RTL |
 | :--- | :--- |
-| InlineNotification, ToastNotification | The color bar stays on the left edge. |
-| Modal | The close button stays in the top-right corner. |
-| Accordion | Titles stay at the left. |
-| DataTable | Cells align left. Set `columnAlign: "start"` in `headers` to align them right. Sortable headers and expanded rows keep their left padding. |
-| StructuredList | Header cells align left. |
-| UnorderedList, OrderedList | Markers stay at the left edge. |
-| ProgressBar | The bar fills from the left. |
 | Grid | A `Column` offset stays on the left. Use [CssGrid](/components/CssGrid#right-to-left), which mirrors. |
 | Box, Bleed | Side props such as `paddingLeft`, `marginRight`, `left`, and `right` are physical. |
 

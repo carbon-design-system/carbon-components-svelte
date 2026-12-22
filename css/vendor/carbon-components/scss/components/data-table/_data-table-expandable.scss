@@ -47,7 +47,7 @@
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row + tr[data-child-row] > td { // ccs: flatten
-    padding-left: 3.5rem;
+    padding-inline-start: 3.5rem;
     transition: padding-bottom $duration--fast-02 motion(standard, productive),
       transform $duration--fast-02 motion(standard, productive),
       background-color $duration--fast-02 motion(standard, productive);
@@ -59,7 +59,7 @@
   .#{$prefix}--parent-row.#{$prefix}--expandable-row.#{$prefix}--expandable-row--with-selection
     + tr[data-child-row]
     > td { // ccs: flatten
-    padding-left: 5.5rem;
+    padding-inline-start: 5.5rem;
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row
@@ -170,7 +170,7 @@
     .#{$prefix}--table-expand
     + .#{$prefix}--table-column-checkbox
     + td { // ccs: flatten
-    padding-left: to-rem(8px);
+    padding-inline-start: to-rem(8px);
   }
 
   .#{$prefix}--data-table
