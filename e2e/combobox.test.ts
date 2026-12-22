@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 import { dismissArmed } from "./helpers/timers";
 
@@ -209,5 +210,35 @@ test.describe("ComboBox", () => {
         selectionEnd: 5,
         valueLength: 5,
       });
+  });
+
+  test("a focused fluid field draws one ring, inside its box", async ({
+    page,
+  }) => {
+    const field = page.getByTestId("combobox-fluid-neutral");
+    await field.getByRole("combobox").focus();
+    const wrapper = field.locator(".bx--list-box__field--wrapper");
+    await expect(wrapper).toHaveCSS("outline-style", "solid");
+    const rings = await field.evaluate((el) =>
+      [...el.querySelectorAll("*")]
+        .filter((node) => {
+          const { outlineStyle, outlineColor } = getComputedStyle(node);
+          return outlineStyle !== "none" && outlineColor !== "rgba(0, 0, 0, 0)";
+        })
+        .map((node) => node.className),
+    );
+    expect(rings).toHaveLength(1);
+
+    // The input's bottom border doesn't show through or below the ring.
+    const box = await wrapper.boundingBox();
+    if (!box) throw new Error("No field wrapper");
+    const shot = await pixels(wrapper);
+    const middle = Math.round(box.width / 2);
+    const bottom = [box.height - 1, box.height - 2].map((y) =>
+      shot.at(middle, y),
+    );
+    const side = shot.at(0, Math.round(box.height / 2));
+    expect(bottom).toEqual([side, side]);
+    expect(await field.getByRole("combobox").boundingBox()).toEqual(box);
   });
 });
