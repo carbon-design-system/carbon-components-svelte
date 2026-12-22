@@ -547,7 +547,7 @@ export const forms: AriaEntry[] = [
     name: "TileGroup",
     render: (attrs) =>
       render(TileGroup, { props: { legendText: "Plans", ...attrs } }),
-    target: () => screen.getByRole("group"),
+    target: () => screen.getByRole("radiogroup"),
   },
   {
     name: "InputGroup",

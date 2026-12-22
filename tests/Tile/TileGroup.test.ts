@@ -13,7 +13,7 @@ describe("TileGroup", () => {
   it("should render with default props", () => {
     render(TileGroup);
 
-    const fieldset = screen.getByRole("group");
+    const fieldset = screen.getByRole("radiogroup");
     expect(fieldset).toHaveClass("bx--tile-group");
     expect(fieldset).not.toBeDisabled();
 
@@ -32,7 +32,9 @@ describe("TileGroup", () => {
     render(TileGroup, { props: { legendText: "Legend", hideLegend: true } });
 
     expect(screen.getByText("Legend")).toHaveClass("bx--visually-hidden");
-    expect(screen.getByRole("group", { name: "Legend" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("radiogroup", { name: "Legend" }),
+    ).toBeInTheDocument();
   });
 
   it("should render legendChildren slot", () => {
@@ -44,7 +46,7 @@ describe("TileGroup", () => {
   it("should handle disabled state", () => {
     render(TileGroup, { props: { disabled: true } });
 
-    const fieldset = screen.getByRole("group");
+    const fieldset = screen.getByRole("radiogroup");
     expect(fieldset).toBeDisabled();
 
     // Native `<fieldset disabled>` propagates to nested inputs; individual

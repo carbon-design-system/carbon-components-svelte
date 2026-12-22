@@ -491,11 +491,11 @@
 }
 
 // carbon-components-svelte patch (tile-group-invalid)
-// Carbon has no invalid tile group. A required `TileGroup` with no selection
-// shows a message below its tiles that mirrors the radio button group's: an
-// error icon beside `bx--form-requirement` text.
+// Carbon has no messages for a tile group. They mirror the radio button
+// group's: an icon beside `bx--form-requirement` text, or helper text. The
+// tiles get no red outline, which would compete with a selected tile's border.
 
-/// Invalid message below a required `TileGroup`.
+/// Error, warning and helper text below a tile group.
 /// @access private
 /// @group tile
 @mixin tile-group-invalid {
@@ -513,6 +513,18 @@
     min-inline-size: to-rem(16px);
   }
 
+  .#{$prefix}--tile-group__invalid-icon--warning {
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--tile-group__invalid-icon--warning path:first-of-type {
+    fill: $carbon__black-100;
+  }
+
+  .#{$prefix}--tile-group > .#{$prefix}--form__helper-text {
+    margin-block-start: $carbon--spacing-03;
+  }
+
   .#{$prefix}--tile-group__validation-msg .#{$prefix}--form-requirement {
     display: block;
     overflow: visible;
@@ -520,6 +532,11 @@
     margin-inline-start: $carbon--spacing-03;
     color: $text-error;
     max-block-size: 100%;
+  }
+
+  .#{$prefix}--tile-group__validation-msg--warning
+    .#{$prefix}--form-requirement {
+    color: $text-primary;
   }
 }
 

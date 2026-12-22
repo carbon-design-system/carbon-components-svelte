@@ -50,6 +50,8 @@ export type FieldCase = {
      * always sits on the controls, next to `aria-invalid`.
      */
     described?: () => HTMLElement | HTMLElement[];
+    /** Set to `false` when the component has no read-only variant. */
+    readonly?: false;
   };
   /** Takes part in the form reset contract. */
   reset?: {

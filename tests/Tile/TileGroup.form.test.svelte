@@ -7,12 +7,14 @@
   export let values = ["a", "b"];
   export let onSelect: (event: CustomEvent) => void = () => {};
   export let required: ComponentProps<TileGroup>["required"] = undefined;
+  export let groupProps: Partial<ComponentProps<TileGroup>> = {};
 </script>
 
 <form data-testid="form">
   <TileGroup
     bind:selected
     {required}
+    {...groupProps}
     legendText="Pick one"
     on:select={onSelect}
   >

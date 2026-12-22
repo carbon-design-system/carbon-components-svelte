@@ -34,6 +34,7 @@ import InlineEditField from "../fixtures/InlineEditField.test.svelte";
 import LikertMatrixField from "../fixtures/LikertMatrixField.test.svelte";
 import RadioButtonGroupField from "../fixtures/RadioButtonGroupField.test.svelte";
 import SurveyScaleField from "../fixtures/SurveyScaleField.test.svelte";
+import TileGroupField from "../fixtures/TileGroupField.test.svelte";
 
 const textInputSkeleton = {
   className: "bx--text-input--fluid__skeleton",
@@ -399,6 +400,13 @@ export const cases: FieldCase[] = [
     control: () => screen.getByRole("group"),
     state: { errorAttribute: "aria-describedby" },
   },
+  {
+    name: "TileGroup",
+    component: TileGroupField,
+    // The group is marked invalid and carries every message.
+    control: () => screen.getByRole("radiogroup"),
+    state: { errorAttribute: "aria-describedby", readonly: false },
+  },
 ];
 
 const NOT_A_TEXT_FIELD = "not a text field; covered by its own form tests";
@@ -412,6 +420,8 @@ export const exempt: Exemptions = {
     InputGroup: NOT_AUDITED,
     ListBox: "a wrapper with no control of its own",
     StarRating: NOT_AUDITED,
+    TileGroupMessage:
+      "draws the messages of TileGroup and SelectableTileGroup, which each have a case",
   },
   reset: {
     LikertMatrix: NOT_A_TEXT_FIELD,
