@@ -163,7 +163,8 @@ $ccs-v11-new-tokens: (
       $theme: map-merge($theme, ($token: map-get($theme, $source)));
     }
   }
-  // Placeholders draw in text-helper: text-03 is 2.3:1 on a white field.
+  // text-placeholder takes text-helper's value: text-03 is 2.3:1 on a white
+  // field.
   // Read text-helper, not its v10 twin text-05: on a second import the theme
   // already holds the v11 text-helper, and a v10 text-placeholder would stop
   // $carbon--theme matching its own theme map in component token lookups.

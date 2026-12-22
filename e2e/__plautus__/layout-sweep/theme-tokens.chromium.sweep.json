@@ -5,5 +5,12 @@
     "kind": "faint focus",
     "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
     "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(2) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: focus shows an outline 2px #0f62fe over #008000, 1.03:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--focused > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--focused > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #008000 on its wrapper 3, 1.03:1, under 3:1"
   }
 ]
