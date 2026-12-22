@@ -111,6 +111,7 @@
   const groupName = ctx?.groupName ?? readable(undefined);
   const groupForm = ctx?.groupForm ?? readable(undefined);
   const groupDisabled = ctx?.groupDisabled ?? readable(false);
+  const groupInvalid = ctx?.groupInvalid ?? readable(false);
   const groupSize = ctx?.groupSize ?? readable(undefined);
   $: effectiveSize = size ?? $groupSize;
 
@@ -195,6 +196,7 @@
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledBy}
     aria-describedby={ariaDescribedBy}
+    aria-invalid={$groupInvalid && !effectiveDisabled ? "true" : undefined}
     on:click={(event) => {
       pendingShiftKey = event.shiftKey;
     }}

@@ -33,6 +33,7 @@ import DatePickerField from "../fixtures/DatePickerField.test.svelte";
 import InlineEditField from "../fixtures/InlineEditField.test.svelte";
 import LikertMatrixField from "../fixtures/LikertMatrixField.test.svelte";
 import RadioButtonGroupField from "../fixtures/RadioButtonGroupField.test.svelte";
+import SelectableTileGroupField from "../fixtures/SelectableTileGroupField.test.svelte";
 import SurveyScaleField from "../fixtures/SurveyScaleField.test.svelte";
 import TileGroupField from "../fixtures/TileGroupField.test.svelte";
 
@@ -406,6 +407,18 @@ export const cases: FieldCase[] = [
     // The group is marked invalid and carries every message.
     control: () => screen.getByRole("radiogroup"),
     state: { errorAttribute: "aria-describedby", readonly: false },
+  },
+  {
+    name: "SelectableTileGroup",
+    component: SelectableTileGroupField,
+    // Each checkbox is marked invalid; the fieldset carries the messages.
+    control: () => screen.getAllByRole("checkbox"),
+    root: () => screen.getByRole("group"),
+    state: {
+      errorAttribute: "aria-describedby",
+      described: () => screen.getByRole("group"),
+      readonly: false,
+    },
   },
 ];
 

@@ -1,5 +1,6 @@
 <script>
   /**
+   * @restProps {fieldset}
    * @template {string} [T=string]
    * @event {T} select
    * @event {T} deselect
@@ -44,6 +45,21 @@
   /** Set to `true` to visually hide the legend */
   export let hideLegend = false;
 
+  /** Specify the helper text */
+  export let helperText = "";
+
+  /** Set to `true` to indicate an invalid state */
+  export let invalid = false;
+
+  /** Specify the invalid state text */
+  export let invalidText = "";
+
+  /** Set to `true` to indicate a warning state */
+  export let warn = false;
+
+  /** Specify the warning state text */
+  export let warnText = "";
+
   /**
    * Set the size of every tile in the group: `"sm"` for compact tiles,
    * such as rows in a list of choices.
@@ -53,9 +69,35 @@
 
   import { createEventDispatcher, setContext } from "svelte";
   import { get, readonly, writable } from "svelte/store";
+  import { splitAriaNaming } from "../utils/aria-naming.js";
   import { sameArrayItems } from "../utils/array-set-ops.js";
+  import {
+    buildFieldIds,
+    joinDescribedBy,
+    resolveStatusDescribedBy,
+    resolveValidationVisibility,
+  } from "../utils/field-status.js";
+  import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { rangeSlice } from "../utils/range-slice.js";
+  import TileGroupMessage from "./TileGroupMessage.svelte";
+
+  // A disabled `<fieldset>` around the component disables it too.
+  let inDisabledFieldset = false;
+  $: effectiveDisabled = disabled || inDisabledFieldset;
+
+  $: ({
+    ariaLabel,
+    ariaLabelledBy,
+    ariaDescribedBy,
+    rest: fieldsetProps,
+  } = splitAriaNaming($$restProps));
+
+  $: ({ showInvalid, showWarn } = resolveValidationVisibility({
+    invalid,
+    warn,
+    disabled: effectiveDisabled,
+  }));
 
   const dispatch = createEventDispatcher();
   /**
@@ -78,6 +120,11 @@
    * @type {import("svelte/store").Writable<boolean>}
    */
   const groupDisabled = writable(disabled);
+  /**
+   * @type {import("svelte/store").Writable<boolean>}
+   */
+  const groupInvalid = writable(false);
+  $: groupInvalid.set(showInvalid);
 
   /** @type {HTMLFieldSetElement | null} */
   let fieldsetRef = null;
@@ -245,7 +292,9 @@
   const groupSize = writable(size);
   $: groupSize.set(size);
 
-  createIdScope($$restProps.id, "selectable-tile-group");
+  const ids = buildFieldIds(
+    createIdScope($$restProps.id, "selectable-tile-group"),
+  );
 
   setContext("carbon:SelectableTileGroup", {
     groupSize: readonly(groupSize),
@@ -253,6 +302,7 @@
     groupName: groupNameReadonly,
     groupForm: readonly(groupForm),
     groupDisabled: readonly(groupDisabled),
+    groupInvalid: readonly(groupInvalid),
     add,
     remove,
     update,
@@ -284,10 +334,26 @@
 
 <fieldset
   bind:this={fieldsetRef}
+  use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
   {disabled}
   {form}
+  data-invalid={showInvalid || undefined}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabelledBy}
+  aria-describedby={joinDescribedBy(
+    resolveStatusDescribedBy({
+      showInvalid,
+      showWarn,
+      invalidText,
+      warnText,
+      helperText,
+      ...ids,
+    }),
+    ariaDescribedBy,
+  )}
   class:bx--tile-group={true}
-  {...$$restProps}
+  class:bx--tile-group--invalid={showInvalid}
+  {...fieldsetProps}
   on:mousedown|capture={(event) => {
     shiftMouseActive = event.shiftKey;
   }}
@@ -304,4 +370,13 @@
     </legend>
   {/if}
   <div><slot /></div>
+  <TileGroupMessage
+    {showInvalid}
+    {showWarn}
+    {invalidText}
+    {warnText}
+    {helperText}
+    disabled={effectiveDisabled}
+    {ids}
+  />
 </fieldset>
