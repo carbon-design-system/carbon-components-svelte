@@ -36,3 +36,10 @@
 <div data-testid="toggle-label-end-sm">
   <Toggle size="sm" labelPosition="end" labelText="Simulate loading" />
 </div>
+<div data-testid="toggle-invalid">
+  <Toggle
+    labelText="Automatic backups"
+    invalid
+    invalidText="Turn on backups to continue"
+  />
+</div>
