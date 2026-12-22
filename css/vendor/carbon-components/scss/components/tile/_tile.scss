@@ -159,14 +159,14 @@
 
   .#{$prefix}--tile__chevron {
     position: absolute;
-    right: $carbon--spacing-05;
     bottom: $carbon--spacing-05;
     display: flex;
     height: 1rem;
     align-items: flex-end;
+    @include ccs-inset-inline($end: $carbon--spacing-05); // ccs: mirrors in RTL
 
     svg {
-      margin-left: $carbon--spacing-03;
+      margin-inline-start: $carbon--spacing-03; // ccs: logical
       fill: $layer-selected-inverse;
       transform-origin: center;
       transition: transform $duration--fast-02 motion(standard, productive); // ccs
@@ -198,7 +198,7 @@
     border: 0;
     color: inherit;
     font-size: inherit;
-    text-align: left;
+    text-align: start; // ccs: a <button> centers its text by default
     transition: max-height $duration--moderate-01 motion(standard, productive);
   }
 
@@ -336,7 +336,8 @@
   // plus even padding, and pull its offsets in by that padding so the label
   // stays on the tile's padding edge.
   .#{$prefix}--tile--expandable--interactive .#{$prefix}--tile__chevron {
-    right: $carbon--spacing-04;
+    @include ccs-inset-inline($end: $carbon--spacing-04);
+
     bottom: to-rem(14px);
     height: auto;
     align-items: center;

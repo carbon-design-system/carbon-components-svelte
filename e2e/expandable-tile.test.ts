@@ -121,3 +121,32 @@ test.describe("ExpandableTile", () => {
     });
   });
 });
+
+test("the text and the chevron mirror in RTL", async ({ page }) => {
+  await page.goto("/expandable-tile.html");
+  for (const id of ["expandable-tile", "interactive-tile"]) {
+    const tile = page.getByTestId(id);
+    const insets = (dir: "ltr" | "rtl") =>
+      tile.evaluate(async (tile, dir) => {
+        document.documentElement.dir = dir;
+        await document.fonts.ready;
+        const box = tile.getBoundingClientRect();
+        const start = (rect: DOMRect) =>
+          Math.round(
+            dir === "ltr" ? rect.left - box.left : box.right - rect.right,
+          );
+        const text = document.createRange();
+        const above = tile.querySelector(
+          ".bx--tile-content__above-the-fold > *",
+        );
+        const chevron = tile.querySelector(".bx--tile__chevron svg");
+        if (!above || !chevron) throw new Error("no text or chevron");
+        text.selectNodeContents(above);
+        return {
+          text: start(text.getBoundingClientRect()),
+          chevron: start(chevron.getBoundingClientRect()),
+        };
+      }, dir);
+    expect(await insets("rtl"), id).toEqual(await insets("ltr"));
+  }
+});
