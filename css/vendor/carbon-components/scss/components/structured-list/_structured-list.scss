@@ -53,7 +53,7 @@
     .#{$prefix}--structured-list-td:first-of-type,
   .#{$prefix}--structured-list-row
     .#{$prefix}--structured-list-th:first-of-type { // ccs: flatten
-    padding-left: 1rem;
+    padding-inline-start: 1rem;
     // specs require 16px spacing between columns
     // 8px side padding between col creates 16 px, with exception of 1st col, which needs an override to be 16px
   }
@@ -70,8 +70,8 @@
   .#{$prefix}--structured-list--flush
     .#{$prefix}--structured-list-row
     .#{$prefix}--structured-list-th:first-of-type { // ccs: flatten
-    padding-right: 1rem;
-    padding-left: 0;
+    padding-inline-end: 1rem;
+    padding-inline-start: 0;
   }
 
   // ccs: a top border on each row and a bottom border on the last body row,
@@ -158,7 +158,7 @@
     height: to-rem(40px);
     color: $text-primary;
     font-weight: 600;
-    text-align: left;
+    text-align: start;
     text-transform: $structured-list-text-transform;
     vertical-align: top;
   }
@@ -356,7 +356,7 @@
     background: none;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
 
@@ -370,13 +370,13 @@
   .#{$prefix}--structured-list
     .#{$prefix}--structured-list-row
     .#{$prefix}--structured-list-th--sortable:first-of-type {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   .#{$prefix}--structured-list-row
     .#{$prefix}--structured-list-th--sortable:first-of-type
     .#{$prefix}--structured-list-sort {
-    padding-left: to-rem(16px);
+    padding-inline-start: to-rem(16px);
   }
 
   // Same specificity concern for the condensed and flush variants: their
@@ -403,8 +403,8 @@
   .#{$prefix}--structured-list.#{$prefix}--structured-list--flush
     .#{$prefix}--structured-list-row
     .#{$prefix}--structured-list-sort {
-    padding-right: to-rem(16px);
-    padding-left: 0;
+    padding-inline-end: to-rem(16px);
+    padding-inline-start: 0;
   }
 
   .#{$prefix}--structured-list-sort:hover,
