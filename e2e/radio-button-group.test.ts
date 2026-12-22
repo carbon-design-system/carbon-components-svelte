@@ -211,3 +211,33 @@ test.describe("RadioButtonGroup", () => {
     });
   }
 });
+
+test("the gaps mirror in right-to-left", async ({ page }) => {
+  await page.goto("/radio-button-group.html");
+  const group = page.getByTestId("radio-group-choice");
+  await expect(group).toBeVisible();
+  const gaps = (dir: string) =>
+    group.evaluate(async (el, dir) => {
+      document.documentElement.dir = dir;
+      await document.fonts.ready;
+      const box = (selector: string, nth = 0) => {
+        const node = el.querySelectorAll(selector)[nth];
+        if (!node) throw new Error(`no ${selector}`);
+        const { left, right } = node.getBoundingClientRect();
+        return dir === "rtl"
+          ? { start: innerWidth - right, end: innerWidth - left }
+          : { start: left, end: right };
+      };
+      const circle = box(".bx--radio-button__appearance");
+      const text = box(".bx--radio-button__label-text");
+      const next = box(".bx--radio-button__appearance", 1);
+      return {
+        inset: Math.round(circle.start - box("legend").start),
+        toLabel: Math.round(text.start - circle.end),
+        toNext: Math.round(next.start - text.end),
+      };
+    }, dir);
+  const ltr = await gaps("ltr");
+  expect(ltr.toLabel).toBeGreaterThan(0);
+  expect(await gaps("rtl")).toEqual(ltr);
+});

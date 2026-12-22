@@ -48,7 +48,7 @@
     }
 
     .#{$prefix}--radio-button__label {
-      margin-right: 0;
+      margin-inline-end: 0;
       line-height: carbon--mini-units(2.5);
     }
 
@@ -71,7 +71,7 @@
     display: flex;
     width: fit-content;
     align-items: center;
-    margin-right: $carbon--spacing-05;
+    margin-inline-end: $carbon--spacing-05;
     cursor: pointer;
   }
 
@@ -82,7 +82,9 @@
     height: to-rem(18px);
     flex-shrink: 0;
     border: $radio-border-width solid $icon-primary;
-    margin: to-rem(1px) $carbon--spacing-03 to-rem(2px) to-rem(2px);
+    // ccs: logical margins here and below, so the gaps mirror in RTL
+    margin-block: to-rem(1px) to-rem(2px);
+    margin-inline: to-rem(2px) $carbon--spacing-03;
     background-color: transparent;
     border-radius: 50%;
   }
@@ -163,12 +165,12 @@
   }
 
   .#{$prefix}--radio-button-wrapper:not(:last-of-type) {
-    margin-right: $carbon--spacing-05;
+    margin-inline-end: $carbon--spacing-05;
   }
 
   .#{$prefix}--radio-button-group--vertical
     .#{$prefix}--radio-button-wrapper:not(:last-of-type) {
-    margin-right: 0;
+    margin-inline-end: 0;
     margin-bottom: $carbon--spacing-03;
   }
 
@@ -186,8 +188,8 @@
     .#{$prefix}--radio-button__appearance,
   .#{$prefix}--radio-button-wrapper.#{$prefix}--radio-button-wrapper--label-left
     .#{$prefix}--radio-button__appearance {
-    margin-right: 0;
-    margin-left: $carbon--spacing-03;
+    margin-inline-end: 0;
+    margin-inline-start: $carbon--spacing-03;
   }
 }
 
