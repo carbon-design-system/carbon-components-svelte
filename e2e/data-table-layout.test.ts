@@ -65,3 +65,30 @@ test("a sortable tall header is as high as a tall row", async ({ page }) => {
   );
   expect(header).toBe(row);
 });
+
+test("the first header lines up with its cells beside expand and checkbox columns", async ({
+  page,
+}) => {
+  const starts = await page
+    .getByTestId("expand-select")
+    .locator("table")
+    .evaluateAll((tables) =>
+      (tables as HTMLTableElement[]).map((table) =>
+        [table.rows[0], table.tBodies[0].rows[0]].map((row) => {
+          const walker = document.createTreeWalker(
+            row.cells[2],
+            NodeFilter.SHOW_TEXT,
+            (node) =>
+              node.textContent?.trim()
+                ? NodeFilter.FILTER_ACCEPT
+                : NodeFilter.FILTER_SKIP,
+          );
+          const text = document.createRange();
+          text.selectNodeContents(walker.nextNode() as Text);
+          return text.getBoundingClientRect().left;
+        }),
+      ),
+    );
+  expect(starts).toHaveLength(2);
+  for (const [header, cell] of starts) expect(header).toBeCloseTo(cell, 0);
+});

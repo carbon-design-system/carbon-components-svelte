@@ -173,6 +173,31 @@
     padding-inline-start: to-rem(8px);
   }
 
+  // ccs: in a sortable table the header's padding is on its button or label
+  .#{$prefix}--data-table
+    .#{$prefix}--table-expand
+    + .#{$prefix}--table-column-checkbox
+    + th[aria-sort],
+  .#{$prefix}--data-table--sort
+    .#{$prefix}--table-expand
+    + .#{$prefix}--table-column-checkbox
+    + th {
+    padding-inline-start: 0;
+  }
+
+  .#{$prefix}--data-table
+    .#{$prefix}--table-expand
+    + .#{$prefix}--table-column-checkbox
+    + th
+    .#{$prefix}--table-sort,
+  .#{$prefix}--data-table--sort
+    .#{$prefix}--table-expand
+    + .#{$prefix}--table-column-checkbox
+    + th
+    > .#{$prefix}--table-header-label {
+    padding-inline-start: to-rem(8px);
+  }
+
   .#{$prefix}--data-table
     .#{$prefix}--table-expand[data-previous-value='collapsed'] { // ccs: flatten
     border-bottom: 1px solid transparent;
