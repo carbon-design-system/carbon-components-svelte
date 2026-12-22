@@ -25,6 +25,9 @@
   }
 
   .#{$prefix}--data-table-content {
+    // ccs: clips absolutely positioned content, such as visually hidden
+    // text, which otherwise widens the page
+    position: relative;
     overflow-x: auto;
   }
 
