@@ -302,6 +302,7 @@
   }
 
   .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox-label {
+    min-width: to-rem(20px); // ccs: the box is a pseudo-element, so without this a narrow table shrinks the column to its padding
     min-height: $carbon--spacing-06; // ccs: v11 keeps the 24px label here
     padding-inline-start: 0;
   }
