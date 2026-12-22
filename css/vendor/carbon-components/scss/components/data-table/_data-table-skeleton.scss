@@ -12,7 +12,7 @@
 @include exports('data-table-skeleton') {
   .#{$prefix}--data-table.#{$prefix}--skeleton {
     th {
-      padding-left: 1rem;
+      padding-inline-start: 1rem;
       vertical-align: middle;
     }
 
