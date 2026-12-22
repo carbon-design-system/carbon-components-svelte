@@ -74,6 +74,28 @@ test.describe("DataTable virtualization", () => {
     expect(header?.y).toBeCloseTo(container?.y ?? Number.NaN, 0);
   });
 
+  test("header covers the checkboxes of rows that scroll under it", async ({
+    page,
+  }) => {
+    const covering = await page
+      .getByTestId("data-table-virtual-root")
+      .locator(".bx--data-table-virtual")
+      .evaluate((el) => {
+        // One row, so a row's checkbox is where the header's is.
+        el.scrollTop = 48;
+        const head = el.querySelector("thead");
+        const cell = head?.querySelector("th");
+        if (!head || !cell) throw new Error("no header cell");
+        const { left, top, width, height } = cell.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          left + width / 2,
+          top + height / 2,
+        );
+        return head.contains(hit);
+      });
+    expect(covering).toBe(true);
+  });
+
   test("virtual scroll container is height-limited and scrollable", async ({
     page,
   }) => {

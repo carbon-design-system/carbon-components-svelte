@@ -15,6 +15,7 @@
 
 <div data-testid="data-table-virtual-root">
   <DataTable
+    batchSelection
     {headers}
     {rows}
     stickyHeader={false}
