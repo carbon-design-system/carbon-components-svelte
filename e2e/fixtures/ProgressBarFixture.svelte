@@ -30,3 +30,12 @@
     showThresholds
   />
 </section>
+
+<section style="max-width: 144px; word-break: break-word;">
+  <Meter
+    data-testid="meter-narrow"
+    labelText="Answers match the reviewed ones"
+    value={92}
+    valueText="92%"
+  />
+</section>
