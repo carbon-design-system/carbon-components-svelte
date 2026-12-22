@@ -461,17 +461,17 @@ describe("Tooltip", () => {
     }
 
     it.each([
-      ["bottom", false, "-16px", "5px"],
-      ["right", false, "46px", "-28px"],
-      ["left", false, "-80px", "-47px"],
-      ["top", false, "-17px", "-75px"],
+      ["bottom", false, "-16px", "5px", ""],
+      ["right", false, "46px", "0px", "-20px"],
+      ["left", false, "-80px", "0px", "-20px"],
+      ["top", false, "-17px", "-75px", ""],
       // Without an icon, the icon box falls back to 16 x 16.
-      ["bottom", true, "-30px", "8px"],
-      ["left", true, "-107px", "-47px"],
-      ["top", true, "-30px", "-77px"],
+      ["bottom", true, "-30px", "8px", ""],
+      ["left", true, "-107px", "0px", "-15px"],
+      ["top", true, "-30px", "-77px", ""],
     ] as const)(
-      "offsets a %s tooltip (hideIcon: %s) to left %s and margin-top %s",
-      async (direction, hideIcon, left, marginTop) => {
+      "offsets a %s tooltip (hideIcon: %s) to left %s, margin-top %s and top %s",
+      async (direction, hideIcon, left, marginTop, top) => {
         mockSizes();
         render(Tooltip, {
           props: { open: true, direction, hideIcon, iconDescription: "Info" },
@@ -484,6 +484,7 @@ describe("Tooltip", () => {
           .closest<HTMLElement>(".bx--tooltip");
         expect(tooltip?.style.left).toBe(left);
         expect(tooltip?.style.marginTop).toBe(marginTop);
+        expect(tooltip?.style.top).toBe(top);
       },
     );
 

@@ -439,7 +439,6 @@
         break;
       case "right":
         offsetX = iconRight + 6;
-        offsetY = -1 * (tooltip.height / 2 + iconWidth / 2 - 3);
         break;
       case "left":
         if (hideIcon) {
@@ -447,7 +446,6 @@
         } else {
           offsetX = -1 * (tooltip.width - iconRight + iconWidth + 8);
         }
-        offsetY = -1 * (tooltip.height / 2 + button.height) - 2;
         break;
       case "top":
         if (hideIcon) {
@@ -465,13 +463,23 @@
     // `left` is from the containing block, which starts where the label
     // does only in LTR.
     const container = refTooltip.offsetParent;
-    if (container) {
-      offsetX +=
-        button.left -
-        container.getBoundingClientRect().left -
-        container.clientLeft;
+    const origin = container?.getBoundingClientRect();
+    if (container && origin) {
+      offsetX += button.left - origin.left - container.clientLeft;
     }
 
+    let top = "";
+    if (direction === "left" || direction === "right") {
+      const trigger = (
+        refIcon && !hideIcon ? refIcon : ref
+      ).getBoundingClientRect();
+      const center = trigger.top + trigger.height / 2;
+      const originTop =
+        origin && container ? origin.top + container.clientTop : 0;
+      top = `${center - tooltip.height / 2 - originTop}px`;
+    }
+
+    refTooltip.style.top = top;
     refTooltip.style.left = `${offsetX}px`;
     refTooltip.style.marginTop = `${offsetY}px`;
 
@@ -802,8 +810,6 @@
     gapBottom={10}
     horizontalGapLeft={16}
     horizontalGapRight={6}
-    verticalAlignOffsetLeft={-10}
-    verticalAlignOffsetRight={4}
     bind:ref={refFloating}
     let:direction={actualDirection}
   >
