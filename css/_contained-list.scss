@@ -309,6 +309,11 @@
     pointer-events: none;
   }
 
+  .#{$prefix}--contained-list__action {
+    bottom: 0;
+    align-items: center;
+  }
+
   .#{$prefix}--contained-list__action > *,
   .#{$prefix}--contained-list-item__action > * {
     pointer-events: all;

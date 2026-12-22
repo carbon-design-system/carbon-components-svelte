@@ -1,5 +1,9 @@
 <script>
-  import { ContainedList, ContainedListItem } from "carbon-components-svelte";
+  import {
+    Button,
+    ContainedList,
+    ContainedListItem,
+  } from "carbon-components-svelte";
 
   let clickedItem = null;
 </script>
@@ -18,3 +22,8 @@
   </ContainedList>
 </div>
 <div data-testid="clicked-item">{clickedItem ?? "none"}</div>
+
+<ContainedList data-testid="small-action" labelText="New since Friday">
+  <Button slot="action" kind="ghost" size="small">See all</Button>
+  <ContainedListItem>orders-nightly stopped</ContainedListItem>
+</ContainedList>

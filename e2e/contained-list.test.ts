@@ -54,3 +54,16 @@ test("clickable rows start under the title in right-to-left", async ({
   });
   expect(rows).toEqual([title, title, title]);
 });
+
+test("a small header action is centered on the label", async ({ page }) => {
+  await page.goto("/contained-list.html");
+  const list = page.getByTestId("small-action");
+  const middle = async (selector: string) => {
+    const box = await list.locator(selector).boundingBox();
+    if (!box) throw new Error(`no ${selector}`);
+    return box.y + box.height / 2;
+  };
+  expect(await middle(".bx--btn")).toBe(
+    await middle(".bx--contained-list__label"),
+  );
+});
