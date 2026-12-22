@@ -74,6 +74,7 @@ const controls: [name: string, role: "button" | "link" | "menuitem" | "tab"][] =
     ["Across current", "button"],
     ["Down current", "button"],
     ["Save", "button"],
+    ["Usage", "tab"],
   ];
 
 for (const dir of ["ltr", "rtl"] as const) {
@@ -90,6 +91,13 @@ for (const dir of ["ltr", "rtl"] as const) {
     }
   });
 }
+
+test("draws every side of a dismissible tab's ring", async ({ page }) => {
+  const tab = page.getByRole("tab", { name: "Closable usage" });
+  await tab.focus();
+  const item = page.locator(".bx--tabs__nav-item", { has: tab });
+  expect(await coveredSides(page, item)).toEqual([]);
+});
 
 test("draws every side of a sticky header table's ring", async ({ page }) => {
   const region = page
