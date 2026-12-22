@@ -41,6 +41,13 @@
       pointer-events: none;
     }
   }
+
+  // The dot is only a background, which forced colors replace with `Canvas`.
+  @media (forced-colors: active) {
+    .#{$prefix}--badge-indicator:not(.#{$prefix}--badge-indicator--count) {
+      background: CanvasText;
+    }
+  }
 }
 
 @include exports("badge-indicator") {
