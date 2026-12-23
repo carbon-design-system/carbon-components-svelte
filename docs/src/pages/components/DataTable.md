@@ -1430,6 +1430,25 @@ For a long table, set [`virtualize`](#virtualization) instead of `pageSize`. Pag
 
 Use the `groupHeading` and `groupCell` slots to change what a heading shows. The table has one level of groups.
 
+## Reorder rows
+
+Use `reorderable` where the order is the data, such as the steps of a runbook or a list of priorities. Each row gets a handle. Drag it, or press it for a menu with every move, which works with touch, a keyboard and a screen reader.
+
+The table doesn't change `rows` itself. Handle `row:move` and set `rows` to `detail.rows`. To save the order first, set it once the request is done. The table announces a move when the new order arrives. `detail.ids` and `detail.index` say what moved where, for an API that takes only that.
+
+<FileSource src="/framed/DataTable/DataTableReorder" />
+
+Drag a selected row to move the whole selection. A selection always lands together. With `groupBy`, a row stays in its group.
+
+A search or a page shows a part of the rows. "Move up" then goes past the next row in view, and "Move to position" also reaches the rows on other pages. While the table is sorted, a row can't be moved, and the menu offers to clear the sort.
+
+A row is named by its [row header](#row-headers), else by its first column. Set `translateWithId` for the texts.
+
+| Key | Does |
+| --- | --- |
+| `Enter` or `Space` on a handle | Opens the menu |
+| `Escape` while dragging | Puts the row back |
+
 ## Compare rows
 
 To choose between a few rows with many fields, show them as columns with the fields as rows. This recipe turns two to four selected rows into a second table with `rowHeader` and `groupBy`.
