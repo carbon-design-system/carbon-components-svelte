@@ -58,6 +58,12 @@ export const LOADING_DELAY_MS = 300;
 export const LOADING_MIN_DURATION_MS = 500;
 
 /**
+ * How long `DataTable` loads before a screen reader hears about it, so only
+ * a wait that could seem stuck interrupts.
+ */
+export const LOADING_ANNOUNCE_DELAY_MS = 1000;
+
+/**
  * How long `NotificationQueue` waits before it removes the empty space a
  * closed toast held under the pointer. It matches the collapse transition
  * (Carbon moderate-01), and the space is already zero under reduced motion.

@@ -697,3 +697,33 @@
 @include exports("data-table-row-groups") {
   @include data-table-row-groups;
 }
+
+// carbon-components-svelte patch (data-table-loading)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `DataTable` `loading`: skeleton rows before the first rows.
+/// @access private
+/// @group components
+@mixin data-table-loading {
+  .#{$prefix}--data-table--skeleton-row span {
+    @include skeleton;
+
+    display: inline-block;
+    width: to-rem(64px);
+    height: to-rem(16px);
+    vertical-align: middle;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--data-table .#{$prefix}--data-table--skeleton-row:hover > .#{$prefix}--table-cell {
+      border-color: $border-subtle;
+      background-color: $layer;
+    }
+  }
+}
+
+@include exports("data-table-loading") {
+  @include data-table-loading;
+}
