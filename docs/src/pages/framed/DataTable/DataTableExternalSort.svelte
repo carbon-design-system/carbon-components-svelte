@@ -49,7 +49,8 @@
 </script>
 
 <DataTable
-  aria-busy={loading}
+  {loading}
+  skeletonCount={3}
   headers={[
     { key: "name", value: "Name" },
     { key: "port", value: "Port" },

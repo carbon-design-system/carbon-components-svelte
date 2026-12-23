@@ -1145,6 +1145,36 @@ Type a search that matches nothing, then use the action in each state.
 | Say why the search found nothing ("No results for ...") | Tells no data apart from no match |
 | Offer one action | More than one competes for attention |
 
+## Loading
+
+Set `loading` to `true` while the table's rows are requested, such as after a `sort` event with `externalSort` or a page change. The current rows stay readable, and the table is marked busy for screen readers.
+
+The table shows no indicator of its own over existing rows. Add one where it fits, such as an [`InlineLoading`](/components/InlineLoading) in the toolbar. Give it a `delay`, so a fast answer doesn't flicker, and `aria-live="off"`, since the table announces the wait.
+
+Sort, search and page while a request runs, and let the newest request win. After 300 ms the checkboxes and radio buttons can't be changed, since the rows are about to be replaced. They keep their focus and their values in a form.
+
+<FileSource src="/framed/DataTable/DataTableLoading" />
+
+### First load
+
+Before the first rows arrive, `loading` shows skeleton rows under the real header. Set `skeletonCount` to the page size to keep the table's height. Columns take their width from their content, so set a `width` on each header to keep them from moving when the rows arrive. The `loading` slot replaces the skeleton rows.
+
+<DataTable
+  loading
+  skeletonCount={3}
+  headers="{[
+    { key: "name", value: "Name", width: "40%" },
+    { key: "region", value: "Region", width: "30%" },
+    { key: "status", value: "Status", width: "30%" }
+  ]}"
+/>
+
+### Announcements
+
+With `externalSort`, screen readers hear the sort when its rows arrive, not when the header is pressed. A request that takes longer than a second also announces `loadingText`, then `loadedText` when new rows arrive. If the request fails and `rows` stays the same, the table announces nothing. Show the error in a [notification](/components/InlineNotification) and leave the rows from before.
+
+Don't set `loading` for a refresh nobody asked for, such as polling. It locks the selection and announces the wait.
+
 ## Row styling
 
 Apply alternating colors or custom row classes.
@@ -2560,7 +2590,7 @@ Show a loading state with `DataTableSkeleton`.
 
 ### Loading state
 
-Use the data table skeleton to show a loading state.
+Use the data table skeleton in place of a table whose headers are not known yet. When they are, set [`loading`](#loading) on the table instead.
 
 <DataTableSkeleton />
 
