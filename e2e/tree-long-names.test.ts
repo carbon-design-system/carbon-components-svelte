@@ -31,7 +31,8 @@ async function expectTruncatedNames(page: Page, testId: string) {
     }));
   });
   for (const g of geometry) {
-    expect(g.right, testId).toBeLessThanOrEqual(g.edge + 0.5);
+    // The same 16px that a row has at its start.
+    expect(g.right, testId).toBeLessThanOrEqual(g.edge - 15.5);
     expect(g.ellipsis, testId).toBe("ellipsis");
   }
   expect(

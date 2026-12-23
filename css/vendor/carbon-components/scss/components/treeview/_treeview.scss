@@ -476,6 +476,10 @@
     min-width: 0;
   }
 
+  .#{$prefix}--tree .#{$prefix}--tree-node__label {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
   .#{$prefix}--tree .#{$prefix}--tree-node__label__text {
     overflow: hidden;
     min-width: 0;
