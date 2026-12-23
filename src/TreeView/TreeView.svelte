@@ -488,6 +488,11 @@
    */
 
   /**
+   * @event level - Going into a branch or back up, with `levelsBelow`. `id` is the branch whose children show, or `null` at the top.
+   * @type {{ id: Node["id"] | null }}
+   */
+
+  /**
    * Provide an array of nodes to render.
    * @type {ReadonlyArray<Node>}
    */
@@ -833,6 +838,34 @@
   export let scrollContainerRef = null;
 
   /**
+   * Show one level at a time below this breakpoint, with rows of 48px, a
+   * button that goes back up and a menu of the levels above. The tree shows
+   * at the breakpoint and above. A tree with `multiselect` or checkboxes
+   * stays a tree, since its rows are compared across branches.
+   * @type {"sm" | "md" | "lg" | "xlg" | "max" | undefined}
+   */
+  export let levelsBelow = undefined;
+
+  /**
+   * The branch whose children show while `levelsBelow` applies, or `null` for
+   * the top. It starts at the level that holds the active node.
+   * @type {Node["id"] | null | undefined}
+   */
+  export let levelId = undefined;
+
+  /** Specify the label of the button that picks the branch whose children show */
+  export let detailsText = "Details";
+
+  /**
+   * Specify the accessible name of the button that goes up one level.
+   * @type {(name: string) => string}
+   */
+  export let backText = (name) => `Back to ${name}`;
+
+  /** Specify the accessible name of the menu of the levels above */
+  export let levelsText = "All levels above";
+
+  /**
    * Programmatically expand all expandable nodes (those with loaded children
    * or `hasChildren: true`). Leaf ids are omitted — they do not affect
    * expansion.
@@ -988,8 +1021,15 @@
       }
     }
 
+    if (levels) levelId = parentLevelOf(id);
+
     if (focus) {
       tick().then(async () => {
+        if (levels) {
+          await tick();
+          levelsView?.focusRow(id);
+          return;
+        }
         if (virtualConfig && scrollContainerRef) {
           focusVirtualRowById(id);
           return;
@@ -1034,7 +1074,8 @@
   /**
    * Programmatically start renaming a node by `id`.
    * Ancestors are expanded first so a collapsed target scrolls into view.
-   * No-op if the node is disabled, links elsewhere, or opts out of `editable`.
+   * No-op if the node is disabled, links elsewhere, or opts out of `editable`,
+   * and while `levelsBelow` shows one level.
    * @type {(id: Node["id"]) => void}
    * @example
    * ```svelte
@@ -1046,7 +1087,7 @@
    */
   export function editNode(id) {
     const node = getNode(id);
-    if (!isNodeEditable(node)) return;
+    if (levels || !isNodeEditable(node)) return;
     showNode(id, { focus: false });
     startEdit(node);
     if (virtualConfig) tick().then(() => scrollVirtualRowIntoView(id));
@@ -1057,6 +1098,7 @@
    * the branch with this `id`, or of the branch the node with this `id` is
    * in. `null` adds to the top level. The `add` event has the name.
    * `fields`, such as an `icon`, are part of the new node.
+   * No-op while `levelsBelow` shows one level.
    * @type {(id: Node["id"] | null, fields?: Partial<Omit<Node, "id" | "text">>) => void}
    * @example
    * ```svelte
@@ -1065,6 +1107,7 @@
    * ```
    */
   export function addNode(id, fields = {}) {
+    if (levels) return;
     const target = id === null ? null : getNode(id);
     if (id !== null && !target) return;
     let parentId = rootId;
@@ -1228,6 +1271,8 @@
     tick,
   } from "svelte";
   import { writable } from "svelte/store";
+  import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
+  import { breakpoints } from "../Breakpoint/breakpoints.js";
   import { TYPEAHEAD_RESET_MS } from "../constants/timing.js";
   import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
@@ -1289,6 +1334,7 @@
   import TreeViewNodeVirtual from "./TreeViewNodeVirtual.svelte";
   import TreeViewSkeleton from "./TreeViewSkeleton.svelte";
   import TreeViewStickyParents from "./TreeViewStickyParents.svelte";
+  import { lazyTreeViewLevels } from "./lazy-tree-view-levels.js";
 
   const dispatch = createEventDispatcher();
   const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
@@ -1411,6 +1457,16 @@
 
   /** @type {TreeWalker | null} */
   let treeWalker = null;
+  /** Whether `levelsBelow` shows one level in place of the tree. */
+  let levels = false;
+  // The `<ul>` is a new one after `levelsBelow` or `virtualize` took its place.
+  $: syncTreeWalker(ref);
+
+  /** @param {null | HTMLElement} root */
+  function syncTreeWalker(root) {
+    if (root === (treeWalker?.root ?? null)) return;
+    treeWalker = root && createTreeWalkerInstance(root);
+  }
 
   /**
    * What `loadChildren` and `loadNodes` loaded, by node id.
@@ -1449,7 +1505,7 @@
   $: branchText.set(translateWithId);
 
   const branchStatus = createAnnouncerChannel(
-    () => scrollContainerRef ?? ref ?? topRef,
+    () => scrollContainerRef ?? ref ?? levelsRef ?? topRef,
   );
 
   /**
@@ -1495,6 +1551,7 @@
 
   /** @param {Node["id"]} id */
   function isInOpenBranch(id) {
+    if (id === levelBranch?.id) return true;
     return [...shownAncestorIds(id), id].every((pathId) =>
       expandedIdsSet.has(pathId),
     );
@@ -1506,6 +1563,8 @@
   let syncedExpandedIds = null;
   /** @type {Node["id"] | null} */
   let syncedRootId = null;
+  /** @type {Node["id"] | undefined} */
+  let syncedLevelId;
 
   /** Loads the branches that opened, and stops those that closed. */
   function syncBranches() {
@@ -1513,6 +1572,7 @@
     if (
       syncedNodes === stableNodes &&
       syncedRootId === rootId &&
+      syncedLevelId === levelBranch?.id &&
       syncedExpandedIds !== null &&
       sameArrayItems(expandedIds, syncedExpandedIds)
     ) {
@@ -1520,6 +1580,7 @@
     }
     syncedNodes = stableNodes;
     syncedRootId = rootId;
+    syncedLevelId = levelBranch?.id;
     syncedExpandedIds = expandedIds.slice();
 
     for (const [id, job] of jobs) {
@@ -1534,7 +1595,10 @@
           : undefined,
       );
     }
-    for (const id of expandedIds) {
+    const openIds = levelBranch
+      ? [...expandedIds, levelBranch.id]
+      : expandedIds;
+    for (const id of openIds) {
       // `views`, not the node: a new node's name field is a child already.
       if (branches.has(id) || !views.has(id)) continue;
       if (isInOpenBranch(id)) loadBranch(id);
@@ -1644,6 +1708,10 @@
 
   /** @param {Node["id"]} id */
   function focusRow(id) {
+    if (levels) {
+      levelsView?.focusRow(id);
+      return;
+    }
     if (virtualConfig) {
       focusVirtualRowById(id);
       return;
@@ -1667,6 +1735,7 @@
   }
 
   $: topView = views.get(ROOT_BRANCH);
+  $: isTopEmpty = topView !== undefined && stableNodes.length === 0;
   $: topKind = topView?.rows[0]?.branchRow;
   $: topEmptyText = emptyText ?? $branchText("empty", {});
   $: treeName = labelText || $$restProps["aria-label"] || "";
@@ -2227,9 +2296,9 @@
   const searchOpenedIds = new Set();
   /**
    * What the reader saw before the search.
-   * @type {{ activeId: Node["id"]; scroller: Element | null; top: number }}
+   * @type {{ activeId: Node["id"]; levelId: Node["id"] | null | undefined; scroller: Element | null; top: number }}
    */
-  let beforeSearch = { activeId, scroller: null, top: 0 };
+  let beforeSearch = { activeId, levelId, scroller: null, top: 0 };
 
   /**
    * @param {string} text
@@ -2259,18 +2328,23 @@
   }
 
   function currentView() {
-    const root = virtualize ? scrollContainerRef : ref;
+    const root = levels ? levelsRef : virtualize ? scrollContainerRef : ref;
     const scroller = virtualize
       ? root
       : root && getScrollableAncestors(root)[0];
     return scroller instanceof Element
-      ? { activeId, scroller, top: scroller.scrollTop }
-      : { activeId, scroller: null, top: 0 };
+      ? { activeId, levelId, scroller, top: scroller.scrollTop }
+      : { activeId, levelId, scroller: null, top: 0 };
   }
 
   /** Leaves the tree as it was before the search. */
   function endSearch() {
-    const { activeId: prevActiveId, scroller, top } = beforeSearch;
+    const {
+      activeId: prevActiveId,
+      levelId: prevLevelId,
+      scroller,
+      top,
+    } = beforeSearch;
     const hadFocus = focusedRowId() !== undefined;
     prevSearchText = "";
     prevSearchNodes = null;
@@ -2280,6 +2354,7 @@
     currentMatchId = null;
     openOnlyTo(null);
     searchOpenedIds.clear();
+    if (levels && activeId === prevActiveId) levelId = prevLevelId;
     if (hadFocus) return;
     tick().then(() => {
       if (activeId !== prevActiveId) scrollToRow(activeId);
@@ -2296,6 +2371,7 @@
   function showMatch(id, movesFocus = false) {
     shownMatchId.set(id);
     openOnlyTo(id, movesFocus);
+    if (levels && id !== null) levelId = parentLevelOf(id);
     if (id !== null) scrollToRow(id);
   }
 
@@ -2391,14 +2467,18 @@
   /** @param {Node["id"]} id */
   async function scrollToRow(id) {
     await tick();
+    if (levels) {
+      levelsView?.scrollToRow(id);
+      return;
+    }
     if (virtualConfig) {
       scrollVirtualRowIntoView(id);
       return;
     }
-    const levels = getAncestorIds(id, cachedParentIdById).length;
+    const depth = getAncestorIds(id, cachedParentIdById).length;
     const selector = treeRowIdSelector(id);
     let row = ref?.querySelector(selector);
-    for (let i = 0; !row && i < levels * 2; i++) {
+    for (let i = 0; !row && i < depth * 2; i++) {
       // eslint-disable-next-line no-await-in-loop -- each tick waits for the next reveal flush
       await tick();
       row = ref?.querySelector(selector);
@@ -3145,6 +3225,8 @@
 
   /** @type {ReadonlyArray<Node> | null} */
   let prevNodesForFirstTab = null;
+  /** @type {null | HTMLElement} */
+  let prevRefForFirstTab = null;
 
   /**
    * A connected roving tab stop already exists — either the first node from
@@ -3174,8 +3256,11 @@
 
   afterUpdate(() => {
     if (!ref) return;
-    if (shownNodes === prevNodesForFirstTab) return;
+    if (shownNodes === prevNodesForFirstTab && ref === prevRefForFirstTab) {
+      return;
+    }
     prevNodesForFirstTab = shownNodes;
+    prevRefForFirstTab = ref;
 
     if (rovingTabStops.size === 0) {
       // Nothing tracked yet (initial render, most commonly): no existing
@@ -3201,11 +3286,8 @@
       loadChildren || loadNodes ? branchStatus.connect() : noop;
     if (loadNodes) loadBranch(ROOT_BRANCH);
 
-    if (ref && !treeWalker) {
-      treeWalker = createTreeWalkerInstance(ref);
-    }
-
     return () => {
+      stopObservingBreakpoint();
       setMultiselectKeyListeners(false);
       resetTypeAheadBuffer.cancel();
       stopObserving();
@@ -3294,6 +3376,7 @@
     if (nextRootId === prevRootId) return;
     const target = nextRootId ?? prevRootId;
     prevRootId = nextRootId;
+    if (levels && nextRootId !== null) levelId = nextRootId;
     const tree = virtualConfig ? scrollContainerRef : ref;
     const hadFocus = tree?.contains(document.activeElement);
     tick().then(() => {
@@ -4096,6 +4179,122 @@
 
   let prevActiveIdForAutoCollapse = activeId;
 
+  let stopObservingBreakpoint = noop;
+  /** @type {import("../Breakpoint/breakpoints.js").BreakpointSize | undefined} */
+  let breakpoint;
+  /** @type {{ focusRow: (id: Node["id"]) => void; scrollToRow: (id: Node["id"]) => void } | null} */
+  let levelsView = null;
+  /** @type {HTMLDivElement | null} */
+  let levelsRef = null;
+  /**
+   * From the top down to the level that shows, to find what is left of it.
+   * @type {ReadonlyArray<Node["id"]>}
+   */
+  let levelPathIds = [];
+  let wasLevels = false;
+  let activeIdAtLeave = activeId;
+
+  // After mount, so hydration starts from the server's tree. Not in a reactive
+  // statement: Svelte 3 and 4 can run those that read `breakpoint` before it.
+  afterUpdate(() => observeLevels(levelsBelow !== undefined));
+
+  $: levelsFit =
+    levelsBelow !== undefined &&
+    breakpoint !== undefined &&
+    breakpoints[breakpoint] < breakpoints[levelsBelow] &&
+    !isMultiselect &&
+    !isCheckboxMode;
+  $: if (levelsFit) lazyTreeViewLevels.load();
+  $: levels = levelsFit && $lazyTreeViewLevels !== null;
+  $: if (levels !== wasLevels) {
+    wasLevels = levels;
+    if (levels) {
+      closeEdit();
+      if (levelId === undefined || activeId !== activeIdAtLeave) {
+        levelId = parentLevelOf($shownMatchId ?? activeId);
+      }
+      if (rootId !== null && !isInRoot(levelId)) levelId = rootId;
+    } else {
+      activeIdAtLeave = activeId;
+      scrollTop = 0;
+    }
+  }
+  $: levelPath = levels ? resolveLevelPath(levelId, editedNodes) : [];
+  /** @type {Node | undefined} */
+  let levelBranch;
+  $: levelBranch = levelPath[levelPath.length - 1];
+  $: levelView = levels
+    ? views.get(levelBranch ? levelBranch.id : ROOT_BRANCH)
+    : undefined;
+
+  /** @param {boolean} enabled */
+  function observeLevels(enabled) {
+    if (enabled === (stopObservingBreakpoint !== noop)) return;
+    stopObservingBreakpoint();
+    stopObservingBreakpoint = enabled
+      ? observeBreakpoint((size) => (breakpoint = size))
+      : noop;
+  }
+
+  /** @param {Node["id"] | null} id */
+  function isInRoot(id) {
+    if (rootId === null || id === rootId) return true;
+    return (
+      id !== null && getAncestorIds(id, cachedParentIdById).includes(rootId)
+    );
+  }
+
+  /**
+   * @param {Node["id"]} id
+   * @returns {Node["id"] | null}
+   */
+  function parentLevelOf(id) {
+    return getAncestorIds(id, cachedParentIdById).pop() ?? null;
+  }
+
+  /**
+   * The branches down to the level. A level that `nodes` no longer has gives
+   * way to the nearest branch above it that is left.
+   * @param {Node["id"] | null | undefined} id
+   * @param {ReadonlyArray<Node>} _nodes
+   * @returns {Node[]}
+   */
+  function resolveLevelPath(id, _nodes) {
+    let levelNodeId = id ?? null;
+    if (levelNodeId !== null && !cachedNodeMap?.has(levelNodeId)) {
+      const left = levelPathIds.filter((item) => cachedNodeMap?.has(item));
+      if (levelPathIds.includes(levelNodeId)) {
+        levelId = left[left.length - 1] ?? null;
+      }
+      levelNodeId = left[left.length - 1] ?? null;
+    }
+    levelPathIds =
+      levelNodeId === null
+        ? []
+        : [...getAncestorIds(levelNodeId, cachedParentIdById), levelNodeId];
+    return getNodes(levelPathIds);
+  }
+
+  /** @param {CustomEvent<{ id: string | number | null }>} event */
+  function handleLevel({ detail: { id } }) {
+    levelId = id;
+    // Up from a branch on its own, to the rest of the tree.
+    if (!isInRoot(id)) rootId = null;
+    const node = id === null ? null : getNode(id);
+    if (node) {
+      for (const ancestorId of getAncestorIds(node.id, cachedParentIdById)) {
+        if (!expandedIdsSet.has(ancestorId)) {
+          expandNode(/** @type {Node} */ (getNode(ancestorId)), true);
+        }
+      }
+      if (!expandedIdsSet.has(node.id)) {
+        expandNode(node, true);
+        toggleNode(node);
+      }
+    }
+    dispatch("level", { id });
+  }
+
   $: {
     if (!sameArrayItems(expandedIds, prevExpandedIds)) {
       expandedIdsSet = new Set(expandedIds);
@@ -4174,16 +4373,37 @@
       });
     }
   }
+
+  /**
+   * @param {ReadonlyArray<Node>} nodes
+   * @param {...unknown} _state What `withLiveState` reads
+   */
+  function toLevelNodes(nodes, ..._state) {
+    return nodes.map((node) => ({
+      ...withLiveState(node),
+      leaf: !isExpandableNode(node),
+    }));
+  }
+
+  $: levelNodes = levels
+    ? toLevelNodes(
+        levelBranch
+          ? /** @type {Node[]} */ (levelBranch.nodes ?? [])
+          : editedNodes,
+        expandedIds,
+        selectedIds,
+      )
+    : [];
 </script>
 
-{#if !hideLabel}
+{#if !hideLabel && !(levels && !isTopEmpty && !$$slots.labelChildren)}
   <label id={labelId} class:bx--label={true}>
     <slot name="labelChildren">{labelText}</slot>
   </label>
 {/if}
 
 <!-- `virtualIndex` and `virtualData` are set whenever `virtualConfig` is. -->
-{#if topView && stableNodes.length === 0}
+{#if isTopEmpty && topView}
   <div
     {...$$restProps}
     {id}
@@ -4215,6 +4435,42 @@
       <TreeViewSkeleton hideLabel size={effectiveSize} />
     {/if}
   </div>
+{:else if levels}
+  <svelte:component
+    this={$lazyTreeViewLevels}
+    {...$$restProps}
+    bind:this={levelsView}
+    bind:ref={levelsRef}
+    {id}
+    path={levelPath}
+    nodes={levelNodes}
+    {activeId}
+    {labelText}
+    hideLabel={hideLabel || $$slots.labelChildren}
+    {badgeSlot}
+    {detailsText}
+    {backText}
+    {levelsText}
+    emptyText={levelBranch
+      ? (levelBranch.emptyText ?? $branchText("empty", {}))
+      : topEmptyText}
+    rows={levelView?.rows ?? []}
+    total={levelView?.total ?? 0}
+    pick={clickNode}
+    on:level={handleLevel}
+    let:node
+  >
+    <slot {node} match={matchOf($search, $shownMatchId, { id: node.id })}
+      >{#if $search?.ranges.has(node.id)}<TreeViewMark
+          text={node.text}
+          range={$search.ranges.get(node.id)}
+          current={node.id === $shownMatchId}
+        />{:else}{node.text}{/if}</slot
+    >
+    <svelte:fragment slot="badgeChildren" let:node>
+      <slot name="badgeChildren" {node} />
+    </svelte:fragment>
+  </svelte:component>
 {:else if virtualConfig && virtualIndex && virtualData}
   <ul
     {...$$restProps}
