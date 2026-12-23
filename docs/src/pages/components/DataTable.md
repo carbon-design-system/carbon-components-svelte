@@ -178,6 +178,10 @@ The table's content scrolls, so it cuts off anything that opens past its edges. 
 
 <FileSource src="/framed/DataTable/DataTableCellOverlays" />
 
+### Small graphics
+
+[CellGraphic](/components/CellGraphic) puts a line or a bar next to a number, on one scale for the whole column.
+
 ## Title and description
 
 Add a title and description above the table.
