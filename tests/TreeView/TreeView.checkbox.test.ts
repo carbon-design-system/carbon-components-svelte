@@ -1,4 +1,4 @@
-import { render } from "@testing-library/svelte";
+import { render, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
@@ -80,6 +80,15 @@ describe("TreeView selectionMode=checkbox", () => {
     expect(treeItemById("spark")).toHaveAttribute("aria-checked", "true");
     expect(treeItemById("hadoop")).toHaveAttribute("aria-checked", "true");
     expect(treeItemById("analytics")).not.toHaveAttribute("aria-selected");
+  });
+
+  it("checks only the row with focus on Space, not its parents", async () => {
+    const { component } = render(TreeViewCheckbox);
+    component.showNode("spark", { select: false });
+    await waitFor(() => expect(treeItemById("spark")).toHaveFocus());
+    await user.keyboard(" ");
+
+    expect(component.checkedIds).toEqual(["spark"]);
   });
 
   it("skips disabled descendants without blocking the branch", async () => {
