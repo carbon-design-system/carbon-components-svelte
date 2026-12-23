@@ -33,6 +33,9 @@
     expandColumn: "Zeilen erweitern",
     selectAll: "Alle Zeilen auswählen",
     selectRow: "Zeile auswählen",
+    expandAllGroups: "Alle Gruppen erweitern",
+    collapseAllGroups: "Alle Gruppen reduzieren",
+    noGroup: "Ohne Gruppe",
   } as const;
 </script>
 

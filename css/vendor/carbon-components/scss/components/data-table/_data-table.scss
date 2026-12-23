@@ -431,3 +431,73 @@
 @include exports("data-table-empty") {
   @include data-table-empty;
 }
+
+// carbon-components-svelte patch (DataTable row groups)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The heading row of a group (`groupBy`), banded like the header and the
+/// footer, with the group's totals. Carbon has none.
+/// @access private
+/// @group components
+@mixin data-table-row-groups {
+  .#{$prefix}--data-table
+    tbody
+    > .#{$prefix}--table-row-group
+    > .#{$prefix}--table-cell {
+    border-top-color: $layer-accent;
+    border-bottom: 1px solid $layer-active;
+    background-color: $layer-accent;
+    // Not a border: with collapsed borders, the row above wins.
+    box-shadow: inset 0 1px $border-strong;
+    color: $text-primary;
+    font-weight: 600;
+  }
+
+  // As the cells below it, next to a checkbox.
+  .#{$prefix}--data-table
+    .#{$prefix}--table-expand
+    + .#{$prefix}--table-column-checkbox
+    + .#{$prefix}--table-row-group__heading {
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  // The empty cell below a chevron ends in the line of its selected row.
+  .#{$prefix}--data-table
+    .#{$prefix}--data-table--selected:where(:not(.#{$prefix}--parent-row))
+    > .#{$prefix}--table-expand {
+    border-bottom-color: $layer-active;
+  }
+
+  .#{$prefix}--table-row-group--collapsible {
+    cursor: pointer;
+  }
+
+  // In a table that scrolls sideways, the name stays in view.
+  .#{$prefix}--table-row-group__label {
+    position: sticky;
+    display: inline-block;
+    max-width: 100%;
+    inset-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--table-row-group__count {
+    margin-inline-start: $carbon--spacing-02;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--data-table
+      tbody
+      > .#{$prefix}--table-row-group--collapsible:hover
+      > .#{$prefix}--table-cell {
+      background-color: $layer-accent-hover;
+    }
+  }
+}
+
+@include exports("data-table-row-groups") {
+  @include data-table-row-groups;
+}

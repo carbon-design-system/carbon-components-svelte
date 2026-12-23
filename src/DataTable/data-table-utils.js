@@ -292,3 +292,114 @@ export function toCsv(headers, rows, options = {}) {
 
   return lines.join(newline);
 }
+
+/**
+ * A heading among the rendered rows. It has an `id`, like a row, so the row
+ * blocks can iterate both.
+ * @template Row
+ */
+export class RowGroup {
+  /**
+   * @param {string} id
+   * @param {string} name
+   */
+  constructor(id, name) {
+    this.id = id;
+    this.name = name;
+    /** @type {Row[]} */
+    this.rows = [];
+  }
+}
+
+/**
+ * Puts rows in groups. The groups follow the order in which `order` first
+ * names them, and rows keep their order in `rows`.
+ * @template {Record<string, unknown>} Row
+ * @param {ReadonlyArray<Row>} rows
+ * @param {string | ((row: Row) => string)} groupBy - A column key, or a function that names the group
+ * @param {ReadonlyArray<Row>} order
+ * @param {(name: string) => string} idOf - The id for a group's heading
+ * @returns {Array<RowGroup<Row>>} Groups with one row or more
+ */
+export function groupRows(rows, groupBy, order, idOf) {
+  /** @param {Row} row */
+  const nameOf = (row) =>
+    String(
+      (typeof groupBy === "function"
+        ? groupBy(row)
+        : resolvePath(row, groupBy)) ?? "",
+    );
+  /** @type {Map<string, RowGroup<Row>>} */
+  const groups = new Map();
+  /** @param {Row} row */
+  const groupOf = (row) => {
+    const name = nameOf(row);
+    let group = groups.get(name);
+    if (!group) {
+      group = new RowGroup(idOf(name), name);
+      groups.set(name, group);
+    }
+    return group;
+  };
+
+  if (order !== rows) order.forEach(groupOf);
+  for (const row of rows) groupOf(row).rows.push(row);
+  return [...groups.values()].filter((group) => group.rows.length > 0);
+}
+
+/**
+ * Headings and rows in the order they render. Pages count rows, not
+ * headings, and a group that continues on a page repeats its heading.
+ * @template Row
+ * @param {ReadonlyArray<RowGroup<Row>>} groups
+ * @param {ReadonlySet<string>} collapsed - Names of the collapsed groups
+ * @param {number} from - Index of the first row
+ * @param {number} to - Index after the last row
+ * @returns {Array<RowGroup<Row> | Row>}
+ */
+export function flattenGroups(groups, collapsed, from, to) {
+  /** @type {Array<RowGroup<Row> | Row>} */
+  const list = [];
+  let start = 0;
+  for (const group of groups) {
+    const rows = group.rows.slice(
+      Math.max(0, from - start),
+      Math.max(0, to - start),
+    );
+    start += group.rows.length;
+    if (rows.length === 0) continue;
+    list.push(group);
+    if (collapsed.has(group.name)) continue;
+    for (const row of rows) list.push(row);
+  }
+  return list;
+}
+
+/**
+ * A column's total. Only numbers count.
+ * @template {Record<string, unknown>} Row
+ * @param {string} key
+ * @param {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => any)} summary
+ * @param {ReadonlyArray<Row>} rows
+ * @returns {any} `undefined` when no row has a number
+ */
+export function summarizeColumn(key, summary, rows) {
+  if (typeof summary === "function") return summary(rows);
+  let count = 0;
+  let sum = 0;
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const row of rows) {
+    const value = resolvePath(row, key);
+    if (typeof value !== "number" || Number.isNaN(value)) continue;
+    count += 1;
+    sum += value;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  if (count === 0) return undefined;
+  if (summary === "average") return sum / count;
+  if (summary === "min") return min;
+  if (summary === "max") return max;
+  return sum;
+}
