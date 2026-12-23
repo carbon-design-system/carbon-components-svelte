@@ -471,6 +471,13 @@
       "defaultKind": "none"
     },
     {
+      "component": "ComparisonBar",
+      "prop": "deltaDescription",
+      "type": "string | ((change: { direction: \"up\" | \"down\" | \"flat\" | \"none\"; amount: string }) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "ConfirmModal",
       "prop": "cancelText",
       "type": "string",
