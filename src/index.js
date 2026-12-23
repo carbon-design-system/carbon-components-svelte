@@ -406,6 +406,7 @@ export {
 } from "./utils/row-selection.js";
 export { safeUrl } from "./utils/safe-url.js";
 export { sticky } from "./utils/sticky.js";
+export { putRowsBack, takeRows } from "./utils/take-rows.js";
 export { toHierarchy } from "./utils/to-hierarchy.js";
 export { setTranslateContext } from "./utils/translate-context.js";
 export { trapFocus } from "./utils/trap-focus.js";
