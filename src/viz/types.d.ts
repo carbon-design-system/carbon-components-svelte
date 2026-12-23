@@ -1,3 +1,4 @@
+export type { Threshold, ThresholdInput } from "./utils/thresholds.js";
 export type {
   VizColor,
   VizColorToken,
