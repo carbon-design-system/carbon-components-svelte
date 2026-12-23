@@ -1146,6 +1146,21 @@ Pass a function to `shouldFilterRows` to implement custom filtering logic.
 
 <FileSource src="/framed/DataTable/DataTableFilterCustom" />
 
+### By column
+
+Set `filters` to a list of filters. A row shows when it matches every filter, and the search if there is one. The list is plain data, so you can save it, send it to a server or put it in a URL.
+
+| `op` | Matches |
+| --- | --- |
+| `"eq"` | Any of the `values`. `""` matches an empty cell |
+| `"contains"` | Text with any of the `values`, in upper or lower case |
+| `"gte"`, `"lte"` | Numbers and dates from the value on, or up to it |
+| `"between"` | Numbers and dates from the first value up to the second. An end that is `""` has no limit |
+
+Write a date as `"2026-12-18"`. It counts the whole day, also when the cells have a time. A time with a zone, such as `"2026-12-18T23:30:00Z"`, counts on the day it is for the reader. `negated: true` leaves out what the filter matches. A filter without `values` leaves every row, and so does one with an unknown `op`, which the table warns about in the console. For a column with objects, set `matches` in its header.
+
+<FileSource src="/framed/DataTable/DataTableFilterColumns" />
+
 ### Debounced
 
 Set `debounce` on `ToolbarSearch` to the number of milliseconds to wait after typing stops before rows are filtered, which keeps large tables responsive. The `value` still updates on every keystroke, and clearing the search filters immediately. The default of `0` filters on every keystroke.
