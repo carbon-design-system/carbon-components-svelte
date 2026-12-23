@@ -315,6 +315,13 @@
         }
       }
 
+      // Space from a child row bubbles up through its parent rows.
+      const row =
+        event.target instanceof Element
+          ? event.target.closest("[role='treeitem']")
+          : null;
+      if (row !== event.currentTarget) return;
+
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (disabled) return;
