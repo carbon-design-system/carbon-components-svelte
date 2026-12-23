@@ -196,6 +196,24 @@ A tree changes in many small steps, so offer a way back rather than ask first. H
 
 <FileSource src="/framed/TreeView/TreeViewAddDelete" />
 
+### Moving nodes
+
+Set `movable` to let the reader move nodes with everything inside them. Drag one with a mouse or a pen onto a branch, or onto a node inside it for the same branch. A closed branch opens when the pointer rests on it. <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="X" /> and <DocKbd label="V" /> do the same from the keyboard, and + <DocKbd label="Z" /> takes a move back.
+
+`move` reports the node, its new `parentId` and `index`, and the place it left. The tree doesn't change `nodes`: pass the detail to `applyTreeMove`, or call `detail.waitUntil` with a promise when a server answers first. The focus then goes to the node in its new place.
+
+A name that is taken, a disabled branch, and a branch inside the node itself are refused. `canMove` adds your own rules: return the reason, which shows next to the pointer. `move:refused` has it too, for a message after a paste.
+
+`TreeView.cutNode`, `TreeView.pasteNode`, `TreeView.moveNode` and `TreeView.undoMove` do the same from a [row menu](#row-menu) or a toast. A finger scrolls the tree and doesn't drag, so offer a menu on touch screens.
+
+<FileSource src="/framed/TreeView/TreeViewMove" />
+
+#### In the reader's order
+
+A node goes where its name is among its new siblings. When the order is the reader's own, as in a table of contents, set `ordered`. The top and bottom edge of a row then mean next to it, and a line shows the place. At the end of a branch, move the pointer sideways to leave it. <DocKbd label="Alt" /> + <DocKbd label="Up" /> or <DocKbd label="Down" /> moves the focused node by one.
+
+<FileSource src="/framed/TreeView/TreeViewMoveOrdered" />
+
 ### Programmatic rename
 
 Use `TreeView.editNode` to start an edit from elsewhere in the interface, such as a toolbar or context menu. A collapsed target expands into view first.
@@ -266,6 +284,10 @@ The tree is one tab stop; arrow keys move focus between visible rows, skipping d
 | <DocKbd label="F2" /> | With `editable`, starts [renaming](#inline-editing) the focused row. |
 | <DocKbd label="Enter" /> or <DocKbd label="Tab" />, in the name field | Saves the name. The focus goes to its row. |
 | <DocKbd label="Escape" />, in the name field | Drops the change. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="X" /> | With `movable`, cuts the focused row to [move](#moving-nodes) it. <DocKbd label="Escape" /> forgets it. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="V" /> | Moves the row that was cut into the focused branch, or next to the focused row. |
+| <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Z" /> | With `movable`, takes back the last move. |
+| <DocKbd label="Alt" /> + <DocKbd label="Up" /> / <DocKbd label="Down" /> | With `movable` and `ordered`, moves the focused row up or down in its branch. |
 | <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
 | <DocKbd label="F8" /> | Moves focus to the next node with a failed or caution [status](#status); on a closed branch, to the first one in the state it shows. <DocKbd label="Shift" /> + <DocKbd label="F8" /> goes back. |
 | <DocKbd label="F3" />, or <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="G" /> | During a [search](#search), goes to the next match. With <DocKbd label="Shift" />, goes to the previous one. |
