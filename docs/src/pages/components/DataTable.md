@@ -1231,6 +1231,24 @@ To choose between a few rows with many fields, show them as columns with the fie
 
 <FileSource src="/framed/DataTable/DataTableCompareRows" />
 
+## Totals that open
+
+A table of totals always raises the same question: what is in this number? Make each total a link that opens the rows it is made of, in the same place, down to the single record.
+
+| Do | Why |
+| :--- | :--- |
+| Make every total a [Link](/components/Link), also in the footer, underlined in the text color | It opens in a new tab like any other link. Forty blue numbers would be louder than the data |
+| Don't link the total of everything shown | It would open the same rows |
+| Say in the title what is shown, with the number of rows and the sum | The sum equals the total that was opened, so people see that nothing is missing |
+| Show the time of the data next to the sum, and ask the server for the rows as of that time | New records that arrive in between would make the rows and the total disagree |
+| Keep the path in the address | Back, Forward and a copied link work |
+| Going in, focus the title | A screen reader says what opened |
+| Going back, focus the total that was opened | People continue where they were, also after two steps |
+
+The example splits regions into services and services into charges, and a year into quarters and months. It keeps the path with `queryParam`, whose `replace` option adds a history entry here. Select an amount to open it.
+
+<FileSource src="/framed/DataTable/DataTableOpenTotal" />
+
 ## Sizes
 
 Set `size` to control row height. The default is 48px.
