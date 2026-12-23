@@ -51,6 +51,20 @@
   </DataTable>
 </div>
 
+<div data-testid="footer-sizes" style="max-width: 600px">
+  {#each ["compact", "short", "medium", undefined, "tall"] as const as size}
+    <DataTable
+      {size}
+      headers={[{ key: "region", value: "Region" }, headers[2]]}
+      {rows}
+    >
+      <svelte:fragment slot="footerCell" let:header>
+        {header.key === "cost" ? "2,034" : "Total"}
+      </svelte:fragment>
+    </DataTable>
+  {/each}
+</div>
+
 <div data-testid="tall-sort" style="max-width: 600px">
   <DataTable
     size="tall"

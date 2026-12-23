@@ -268,6 +268,24 @@
     color: $text-primary;
   }
 
+  // A row is 48px high without a size, and only body and header rows get
+  // the height of theirs.
+  .#{$prefix}--data-table--compact tfoot tr {
+    height: to-rem(24px);
+  }
+
+  .#{$prefix}--data-table--short tfoot tr {
+    height: to-rem(32px);
+  }
+
+  .#{$prefix}--data-table--md tfoot tr {
+    height: to-rem(40px);
+  }
+
+  .#{$prefix}--data-table--tall tfoot tr {
+    height: to-rem(64px);
+  }
+
   .#{$prefix}--data-table--compact tfoot td {
     padding-top: to-rem(2px);
     padding-bottom: to-rem(2px);
