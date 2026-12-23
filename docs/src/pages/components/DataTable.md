@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -1160,6 +1160,18 @@ Set `filters` to a list of filters. A row shows when it matches every filter, an
 Write a date as `"2026-12-18"`. It counts the whole day, also when the cells have a time. A time with a zone, such as `"2026-12-18T23:30:00Z"`, counts on the day it is for the reader. `negated: true` leaves out what the filter matches. A filter without `values` leaves every row, and so does one with an unknown `op`, which the table warns about in the console. For a column with objects, set `matches` in its header.
 
 <FileSource src="/framed/DataTable/DataTableFilterColumns" />
+
+### Active filters
+
+Add `TableFilters` below the toolbar to show a tag for each filter and the number of rows. A tag removes its filter, also when the column is hidden. Bind `filters`, because the table changes them. A header's `display` formats the values. Set `filterText` for a column with objects.
+
+The table dispatches `filter` before it changes the list. Call `preventDefault()` to keep the list as it is. With `pageSize`, set `page` to 1 there.
+
+<FileSource src="/framed/DataTable/DataTableActiveFilters" />
+
+### Filter on a server
+
+Set `externalFilter` when a server applies the filters. The table then shows `rows` as given. Read `detail.filters` in `on:filter` to build the request, and set `loading` until the rows arrive. If the server returns one page, set the `filteredRows` and `allRows` texts of `TableFilters` in `translateWithId`, since the table counts only the rows it has.
 
 ### Debounced
 
