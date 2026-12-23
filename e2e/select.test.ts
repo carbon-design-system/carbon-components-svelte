@@ -25,6 +25,13 @@ test.describe("Select", () => {
     await page.goto("/select.html");
   });
 
+  test("ends an option that doesn't fit in an ellipsis", async ({ page }) => {
+    const overflow = await page
+      .getByLabel("Country")
+      .evaluate((node) => getComputedStyle(node).textOverflow);
+    expect(overflow).toBe("ellipsis");
+  });
+
   test("renders with label", async ({ page }) => {
     await expect(page.getByLabel("Country")).toBeVisible();
   });

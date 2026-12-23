@@ -54,6 +54,7 @@
     font-family: inherit;
     // reset disabled <select> opacity
     opacity: 1;
+    text-overflow: ellipsis; // ccs: clip cuts a long option mid-letter
 
     &:hover {
       background-color: $field-hover;

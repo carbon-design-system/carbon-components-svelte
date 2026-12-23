@@ -34,7 +34,6 @@
     padding-inline-end: to-rem(32px);
     min-block-size: to-rem(64px);
     outline: none;
-    text-overflow: ellipsis;
   }
 
   .#{$prefix}--select--fluid .#{$prefix}--select__arrow {
