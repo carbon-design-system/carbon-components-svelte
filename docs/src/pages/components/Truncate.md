@@ -3,7 +3,14 @@ description: Truncate handles single-line and multiline text overflow, as a comp
 ---
 
 <script>
-  import { Box, Text, Truncate, truncate } from "carbon-components-svelte";
+  import { Box, sharedStart, Stack, Text, Truncate, truncate } from "carbon-components-svelte";
+
+  const files = [
+    "statements-september.parquet",
+    "statements-october.parquet",
+    "statements-november.parquet",
+  ];
+  const start = sharedStart(files);
 </script>
 
 ## Component
@@ -28,6 +35,39 @@ Set `clamp` to `"front"` to keep the end of the text visible. `clamp` only takes
   <Truncate clamp="front">
     /var/log/kubernetes/production/payments-api/pods/payments-api-7f9c8d6b4d-x2kql/container.log
   </Truncate>
+</Box>
+
+### Clamp middle
+
+Set `clamp` to `"middle"` for text that says the most at its end, such as a file name. It keeps the file ending and a few characters before it. Copying the text, find in page and screen readers still get all of it.
+
+<Box maxWidth="12rem">
+  <Truncate clamp="middle">chargeback-dispute-evidence.pdf</Truncate>
+</Box>
+
+The slot takes plain text: with an element in it, the text is clipped at the end. Don't use it for numbers, amounts, dates, ids and errors. Without its middle, a number looks like another number.
+
+### Clamp from a separator
+
+Set `clampFrom` to the separator before the part that matters. What follows its last occurrence stays, and the start gives way: `"/"` keeps the last part of a path, and `"@"` the domain of an email address.
+
+<Box maxWidth="14rem">
+  <Stack gap={3}>
+    <Truncate clamp="middle" clampFrom="/">/logs/openshift/payments-core/settlement.log</Truncate>
+    <Truncate clamp="middle" clampFrom="@">wilhelmina.vandenberg@ibm.com</Truncate>
+  </Stack>
+</Box>
+
+### Names that start the same
+
+Files next to each other often share a beginning and an ending, so a plain cut in the middle makes them look the same. `sharedStart` takes the names in a list and returns a function that gives the `clampFrom` of each one: the index where it begins to differ.
+
+<Box maxWidth="11rem">
+  <Stack gap={3}>
+    {#each files as file (file)}
+      <Truncate clamp="middle" clampFrom={start(file)}>{file}</Truncate>
+    {/each}
+  </Stack>
 </Box>
 
 ### Multiline
@@ -100,6 +140,14 @@ Pass `clamp: "front"` to keep the end of the text visible. Wrap the text in `<bd
   <h4 use:truncate={{ clamp: "front" }}>
     <bdi>/var/log/kubernetes/production/payments-api/pods/payments-api-7f9c8d6b4d-x2kql/container.log</bdi>
   </h4>
+</Box>
+
+### Clamp middle
+
+Pass `clamp: "middle"`, with `clampFrom` for the part to keep.
+
+<Box maxWidth="14rem">
+  <p use:truncate={{ clamp: "middle", clampFrom: "/" }}>https://cloud.ibm.com/observe/logs/eu-de/payments</p>
 </Box>
 
 ### Multiline
