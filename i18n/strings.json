@@ -163,6 +163,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "CellGraphic",
+      "prop": "overText",
+      "type": "string",
+      "default": "over budget",
+      "defaultKind": "text"
+    },
+    {
       "component": "ChatLog",
       "prop": "labelText",
       "type": "string",

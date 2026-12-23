@@ -5,6 +5,8 @@ import "carbon-components-svelte/css/all.css";
 // any other fixture is mounted. Two fixtures import prose.css, so the second
 // one lost it. Load it here, for every fixture; it only styles `.bx--prose`.
 import "carbon-components-svelte/css/prose.css";
+// The same for viz.css, which only styles the `viz` components.
+import "carbon-components-svelte/css/viz.css";
 
 /**
  * One page per Playwright worker that swaps fixtures in place, so a test
