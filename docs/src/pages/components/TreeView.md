@@ -421,6 +421,14 @@ Row height is fixed and comes from `size` (32px default, 24px compact). Rows do 
 
 <FileSource src="/framed/TreeView/TreeViewVirtualize" />
 
+#### Parents in view
+
+With `virtualize`, set `stickyParents` to keep the nearest parents of the first row at the top while the tree scrolls. `true` keeps three; a number changes that. One line above them counts the rest, and `levelsAboveText` translates it.
+
+Press a parent to go to its row, or its caret to close the branch. The lines are copies for the pointer: with the keyboard, <DocKbd label="Left" /> goes to the parent, and the lines never cover the row with focus.
+
+<FileSource src="/framed/TreeView/TreeViewStickyParents" />
+
 #### With lazy loading
 
 [`loadChildren`](#lazy-loading) works in a virtualized tree as it does elsewhere. To load children in the `toggle` event instead, combine `virtualize` with `hasChildren`. This example starts with the same project-folder roots as [Virtualization](#virtualization), but each subtree loads on demand (including nested folders). The virtualized path does not render the `childNodes` slot, so the demo inserts a temporary disabled "Loading…" child while the request is in flight, then replaces it with the fetched nodes.
