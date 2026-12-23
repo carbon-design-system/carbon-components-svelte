@@ -1,0 +1,37 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The cut in the middle of a line, for `clamp="middle"` of the Truncate
+/// component and the `truncate` action. A script measures which part to
+/// hide; until then, the text ends in the dots of `text-truncate--end`.
+/// @access private
+/// @group components
+@mixin text-truncate-middle {
+  // The dots are in the middle, and `__rest` runs over the edge.
+  .#{$prefix}--text-truncate--end[data-ccs-cut] {
+    text-overflow: clip;
+  }
+
+  // Not `display: none`, so copying and find in page still get it.
+  .#{$prefix}--text-truncate__cut {
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  .#{$prefix}--text-truncate__dots::after {
+    content: "…";
+
+    // Keeps the dots out of the accessible name.
+    @supports (content: "…" / "") {
+      content: "…" / "";
+    }
+  }
+
+  .#{$prefix}--text-truncate__rest {
+    display: inline-block;
+  }
+}
+
+@include exports("text-truncate-middle") {
+  @include text-truncate-middle;
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "p[data-testid=\"markup\"]",
+    "message": "p[data-testid=\"markup\"]: truncated \"settlement-worker-7f9c5d.log\" (223px in 160px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "p[data-testid=\"markup\"]",
+    "message": "p[data-testid=\"markup\"]: truncated \"settlement-worker-7f9c5d.log\" (223px in 160px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "p[data-testid=\"markup\"]",
+    "message": "p[data-testid=\"markup\"]: truncated \"settlement-worker-7f9c5d.log\" (223px in 160px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]
