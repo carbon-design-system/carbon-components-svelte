@@ -1883,6 +1883,32 @@ Add a toolbar for batch actions when rows are selected. Override the "N items se
 
 For an action that changes a value on every selected row, with a preview, errors, and Undo, see [Bulk edit](/bulk-edit).
 
+### Select every row on a server
+
+When a server sends one page of rows at a time, the header checkbox selects that page only. Offer the rest in the batch actions once the page is full: a "Select all 620" button. The table never has the ids of those rows, so keep a selection that the server can read. It is one of two objects, both safe to send as JSON:
+
+- `{ mode: "some", ids }`: the rows people checked, on any page.
+- `{ mode: "all", filters, except, total }`: every row the filters match, except the ones people cleared. `total` lets the server notice that the list has changed since.
+
+Four functions work with it:
+
+| Function | Returns |
+| :--- | :--- |
+| `selectAllRows(filters, total)` | A selection of every match |
+| `countSelectedRows(selection)` | The number of selected rows, for `totalSelected` on `ToolbarBatchActions` |
+| `getSelectedRowIds(selection, rows)` | The selected ids on this page, for `selectedRowIds` |
+| `updateSelectedRows(selection, rows, selectedRowIds)` | The next selection after people check or clear rows on this page |
+
+| Do | Why |
+| :--- | :--- |
+| Hide the offer when no more rows match than are on the page | It would select nothing new |
+| End a selection of every match when a filter changes | It belongs to the filters it was made with. Rows checked by hand can stay |
+| Move focus to the first action after "Select all" | The button leaves with its offer |
+| Ask before the action runs, with the number of rows | Most of them are on other pages |
+| Report the number of rows the server changed | It can differ from the number the page showed |
+
+<FileSource src="/framed/DataTable/DataTableSelectAllMatching" />
+
 ### Controlled toolbar
 
 Control the batch actions toolbar with `active`. Prevent default cancel behavior with `on:cancel`.
