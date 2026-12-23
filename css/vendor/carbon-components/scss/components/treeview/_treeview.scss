@@ -542,6 +542,22 @@
     unicode-bidi: plaintext;
   }
 
+  // Helper text has too little contrast on a selected or hovered row.
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--selected
+    > .#{$prefix}--tree-node__label
+    .#{$prefix}--tree-node__badge {
+    color: $text-secondary;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree
+      .#{$prefix}--tree-node__label:hover
+      .#{$prefix}--tree-node__badge {
+      color: $text-secondary;
+    }
+  }
+
   .#{$prefix}--tree
     .#{$prefix}--tree-node--disabled
     > .#{$prefix}--tree-node__label

@@ -16,6 +16,8 @@ test.describe("TreeView a11y", () => {
       page.getByRole("treeitem", { name: "Child 1-1" }),
     ).toBeVisible();
 
+    // axe skips a badge of one character, and a selected row for its bar.
+    await page.getByText("Parent 1").hover();
     await parity(page).toHold("axe", { include: "#app" });
   });
 });
