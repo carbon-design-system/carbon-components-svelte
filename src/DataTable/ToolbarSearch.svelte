@@ -44,7 +44,7 @@
   export let shouldFilterRows = false;
 
   /**
-   * The filtered row ids.
+   * The ids of the rows that match the search, and the table's `filters`.
    * @type {ReadonlyArray<Row["id"]>}
    * @bindable readonly
    */
@@ -91,6 +91,7 @@
   export let selectTextOnFocus = false;
 
   import { getContext, onMount, tick } from "svelte";
+  import { readable } from "svelte/store";
   import Search from "../Search/Search.svelte";
   import { debounce as debounceFn } from "../utils/debounce.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
@@ -103,6 +104,11 @@
   // toolbar), not the 40px of a field on its own.
   const toolbarSize = getContext("carbon:Toolbar")?.toolbarSize;
   $: searchSize = $$restProps.size ?? ($toolbarSize === "sm" ? "sm" : "xl");
+
+  // The table's filters can change the rows without a new search.
+  /** @type {import("svelte/store").Readable<ReadonlyArray<Row["id"]> | undefined>} */
+  const matchedRowIds = ctx.matchedRowIds ?? readable(undefined);
+  $: if (shouldFilterRows && $matchedRowIds) filteredRowIds = $matchedRowIds;
 
   /** @type {null | ReadonlyArray<Row>} */
   let rows = null;

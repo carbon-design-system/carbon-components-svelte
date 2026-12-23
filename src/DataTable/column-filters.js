@@ -1,0 +1,152 @@
+// @ts-check
+import { resolvePath } from "./data-table-utils.js";
+
+/**
+ * @typedef {object} DataTableFilter
+ * @property {string} key - Key of the column; supports nested paths like "contact.company"
+ * @property {"eq" | "contains" | "gte" | "lte" | "between"} op - "eq" matches any of the values, and "contains" any text among them, in upper or lower case. "between" includes both of its ends, and an end that is "" has no limit.
+ * @property {ReadonlyArray<string | number>} values
+ * @property {boolean} [negated] - Whether the filter leaves out what it matches
+ */
+
+/**
+ * @typedef {object} FilterableHeader
+ * @property {string} key
+ * @property {(value: any, filter: DataTableFilter, row: any) => boolean} [matches]
+ */
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_LENGTH = 10;
+const ZONED_TIME =
+  /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+/** @param {number} part */
+const twoDigits = (part) => String(part).padStart(2, "0");
+
+/** @param {Date} date */
+const toDay = (date) =>
+  `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+
+/**
+ * A time with a zone counts on the reader's day, as a `Date` does.
+ * @param {string} text
+ */
+function dayOf(text) {
+  const time = ZONED_TIME.test(text) ? Date.parse(text) : Number.NaN;
+  return Number.isNaN(time)
+    ? text.slice(0, DATE_LENGTH)
+    : toDay(new Date(time));
+}
+
+/**
+ * The value of a cell in the type of a filter's value, so that numbers and
+ * dates from a URL compare as such. A time is left out next to a date alone,
+ * or the last day of a range would end as it starts.
+ * @param {unknown} cell
+ * @param {string | number} value
+ * @returns {[cell: string | number, value: string | number]}
+ */
+function comparable(cell, value) {
+  if (typeof cell === "number") return [cell, Number(value)];
+  if (cell instanceof Date) {
+    if (typeof value === "number") return [cell.getTime(), value];
+    if (!DATE.test(value)) return [cell.getTime(), Date.parse(value)];
+    return [toDay(cell), value];
+  }
+  const text = String(cell ?? "");
+  if (typeof value === "number") {
+    return [text === "" ? Number.NaN : Number(text), value];
+  }
+  return [DATE.test(value) ? dayOf(text) : text, value];
+}
+
+/** @type {Record<DataTableFilter["op"], (cell: unknown, values: ReadonlyArray<string | number>) => boolean>} */
+const TESTS = {
+  eq: (cell, values) =>
+    values.some((value) => {
+      const [a, b] = comparable(cell, value);
+      return a === b;
+    }),
+  contains: (cell, values) => {
+    const text = String(cell ?? "").toLowerCase();
+    return values.some((value) =>
+      text.includes(String(value).trim().toLowerCase()),
+    );
+  },
+  gte: (cell, [from]) => isAtLeast(cell, from),
+  lte: (cell, [to]) => isAtMost(cell, to),
+  between: (cell, [from, to]) => isAtLeast(cell, from) && isAtMost(cell, to),
+};
+
+/** What a filter's `op` can be. */
+export const FILTER_OPS = Object.keys(TESTS);
+
+/** @param {unknown} cell */
+const isBlank = (cell) => cell === undefined || cell === null || cell === "";
+
+/**
+ * @param {unknown} cell
+ * @param {string | number} from
+ */
+function isAtLeast(cell, from) {
+  if (isBlank(cell)) return false;
+  const [a, b] = comparable(cell, from);
+  return a >= b;
+}
+
+/**
+ * @param {unknown} cell
+ * @param {string | number} to
+ */
+function isAtMost(cell, to) {
+  if (isBlank(cell)) return false;
+  const [a, b] = comparable(cell, to);
+  return a <= b;
+}
+
+/**
+ * Whether a filter has something to match. An empty list, text or range, as
+ * from a field without a value, leaves every row. So does an unknown `op`, as
+ * from an old address.
+ * @param {DataTableFilter} filter
+ */
+export function isFilterActive({ op, values }) {
+  if (!FILTER_OPS.includes(op)) return false;
+  if (op === "eq") return values.length > 0;
+  return values.some((value) => String(value ?? "").trim() !== "");
+}
+
+/**
+ * A range without a limit on one end, as the filter for its other end.
+ * @param {DataTableFilter} filter
+ * @returns {DataTableFilter}
+ */
+export function closeRange(filter) {
+  const [from, to] = filter.values;
+  if (filter.op !== "between" || isBlank(from) === isBlank(to)) return filter;
+  return isBlank(from)
+    ? { ...filter, op: "lte", values: [to] }
+    : { ...filter, op: "gte", values: [from] };
+}
+
+/**
+ * Whether a row matches every filter.
+ * @param {Record<string, unknown>} row
+ * @param {ReadonlyArray<DataTableFilter>} filters
+ * @param {ReadonlyArray<FilterableHeader>} [headers] - The table's headers, for a column with `matches`
+ * @returns {boolean}
+ */
+export function matchesFilters(row, filters, headers = []) {
+  return filters.every((filter) => {
+    if (!isFilterActive(filter)) return true;
+    const value = resolvePath(row, filter.key);
+    const matches = headers.find(({ key }) => key === filter.key)?.matches;
+    const { op, values } = closeRange(filter);
+    const matched = matches
+      ? matches(value, filter, row)
+      : (Array.isArray(value) && value.length > 0 ? value : [value]).some(
+          (cell) => TESTS[op](cell, values),
+        );
+    return matched !== Boolean(filter.negated);
+  });
+}
