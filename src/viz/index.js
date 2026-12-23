@@ -7,6 +7,11 @@ export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
 export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
+export { default as HeatStrip } from "./HeatStrip/HeatStrip.svelte";
+export { default as LiveSparkline } from "./LiveSparkline/LiveSparkline.svelte";
+export { default as MicroDonut } from "./MicroDonut/MicroDonut.svelte";
+export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
+export { default as MicroHistogram } from "./MicroHistogram/MicroHistogram.svelte";
 export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelte";
 export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
 export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
@@ -25,4 +30,6 @@ export {
   VIZ_SEQUENTIAL_STEPS,
   vizColor,
 } from "./utils/tokens.js";
+export { default as UptimeBar } from "./UptimeBar/UptimeBar.svelte";
 export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";
+export { default as WinLoss } from "./WinLoss/WinLoss.svelte";
