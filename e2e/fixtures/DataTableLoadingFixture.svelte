@@ -1,5 +1,8 @@
 <script lang="ts">
   import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
+  import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
+  import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
+  import InlineLoading from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 
   const headers = [
     { key: "order", value: "Order" },
@@ -47,7 +50,13 @@
     selectedRowIds={["po-1"]}
     {headers}
     {rows}
-  />
+  >
+    <Toolbar>
+      <ToolbarContent>
+        <InlineLoading description="Updating" aria-live="off" />
+      </ToolbarContent>
+    </Toolbar>
+  </DataTable>
   <DataTable
     data-testid="radio"
     title="Refresh with radio buttons"
