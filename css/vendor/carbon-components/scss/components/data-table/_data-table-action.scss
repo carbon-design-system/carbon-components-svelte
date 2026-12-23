@@ -32,6 +32,16 @@
       clip-path $duration--fast-02 motion(standard, productive);
   }
 
+  // ccs: a status sits beside the actions at their height. Its own full width
+  // put it at the table's other edge, with no padding.
+  .#{$prefix}--toolbar-content > .#{$prefix}--inline-loading,
+  .#{$prefix}--toolbar-content__items > .#{$prefix}--inline-loading {
+    width: auto;
+    min-height: 0;
+    flex: none;
+    padding-inline: $carbon--spacing-05;
+  }
+
   .#{$prefix}--batch-actions ~ .#{$prefix}--toolbar-content {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }

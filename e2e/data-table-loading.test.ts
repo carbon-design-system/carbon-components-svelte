@@ -13,3 +13,15 @@ test("a loading DataTable has no detectable accessibility violations", async ({
   ).toBeVisible();
   await parity(page).toHold("axe", { include: "#app" });
 });
+
+test("an InlineLoading sits at the end of the toolbar", async ({ page }) => {
+  const gap = await page.getByTestId("refresh").evaluate((el) => {
+    const toolbar = el.querySelector(".bx--toolbar-content");
+    const text = el.querySelector(".bx--inline-loading__text");
+    if (!toolbar || !text) throw new Error("missing node");
+    return (
+      toolbar.getBoundingClientRect().right - text.getBoundingClientRect().right
+    );
+  });
+  expect(gap).toBe(16);
+});
