@@ -958,6 +958,11 @@ $list-box-width: 100%;
     height: $carbon--spacing-05;
     background-color: $border-subtle;
     content: "";
+
+    // Forced colors repaint a background as `Canvas`, which hid the line.
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 
   // Midway to the chevron, 9px to the right.

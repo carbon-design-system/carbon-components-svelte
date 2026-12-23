@@ -44,6 +44,10 @@
       -webkit-text-fill-color: GrayText;
     }
 
+    .#{$prefix}--list-box--disabled .#{$prefix}--list-box__selection::after {
+      background-color: GrayText;
+    }
+
     .#{$prefix}--list-box--disabled,
     .#{$prefix}--dropdown--disabled,
     .#{$prefix}--tag-input--disabled {
