@@ -864,7 +864,25 @@ describe("toCsv", () => {
     );
   });
 
-  it.each(["+", "-", "@", "\t"])(
+  it.each([-1200, -0.5, "-1200.00", "-4.2%", -1e-7])(
+    "keeps %j a number when escaping formulas",
+    (change) => {
+      expect(toCsv([{ key: "change" }], [{ id: "a", change }])).toBe(
+        `change\r\n${change}`,
+      );
+    },
+  );
+
+  it.each(["-2+cmd", "-1200-300", "-A1", Number.NEGATIVE_INFINITY])(
+    "prefixes %j, which is not only a number",
+    (change) => {
+      expect(toCsv([{ key: "change" }], [{ id: "a", change }])).toBe(
+        `change\r\n'${change}`,
+      );
+    },
+  );
+
+  it.each(["+", "@", "\t"])(
     "prefixes values starting with %j when escaping formulas",
     (prefix) => {
       expect(
