@@ -406,6 +406,51 @@
   @include data-table-virtual;
 }
 
+// carbon-components-svelte patch (DataTable header that sticks to the page)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `stickyHeader="page"`. `overflow-x: auto` on `.bx--data-table-content`
+/// makes it a scroll box on both axes, so a sticky header inside never meets
+/// the page. A table that fits needs no scroll box. A wider one scrolls
+/// sideways only: `auto clip`, which a browser without single-axis scroll
+/// containers computes to `auto hidden`.
+/// @access private
+/// @group components
+@mixin data-table-page-head {
+  .#{$prefix}--data-table-content--page-head {
+    overflow: auto clip;
+  }
+
+  .#{$prefix}--data-table-content--page-head-fits {
+    overflow: visible;
+  }
+
+  .#{$prefix}--data-table-content--page-head-sticks
+    > .#{$prefix}--data-table
+    > thead {
+    position: sticky;
+    // Above a positioned control in a cell.
+    z-index: 2;
+    top: 0;
+  }
+
+  .#{$prefix}--data-table-content--page-head-stuck
+    > .#{$prefix}--data-table
+    > thead
+    th {
+    box-shadow: inset 0 -1px 0 $border-subtle;
+
+    @media (forced-colors: active) {
+      border-block-end: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("data-table-page-head") {
+  @include data-table-page-head;
+}
+
 // carbon-components-svelte patch (small tag in a cell)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
