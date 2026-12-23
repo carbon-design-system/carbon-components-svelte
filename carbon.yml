@@ -253,6 +253,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Carousel
+  cell-graphic:
+    name: Cell graphic
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/cell-graphic.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CellGraphic
   chat-button:
     name: Chat button
     status: stable

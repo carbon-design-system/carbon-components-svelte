@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cell-graphic</title>
+    <g id="cell-graphic" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="number-1" fill="var(--cds-text-disabled, #c6c6c6)" x="76" y="66" width="40" height="8"></rect>
+        <rect id="track-1" fill="var(--cds-border-subtle, #e0e0e0)" x="132" y="66" width="112" height="8"></rect>
+        <rect id="bar-1" fill="var(--cds-background-brand, #0f62fe)" x="132" y="66" width="84" height="8"></rect>
+        <rect id="number-2" fill="var(--cds-text-disabled, #c6c6c6)" x="76" y="86" width="40" height="8"></rect>
+        <rect id="track-2" fill="var(--cds-border-subtle, #e0e0e0)" x="132" y="86" width="112" height="8"></rect>
+        <rect id="bar-2" fill="var(--cds-background-brand, #0f62fe)" x="132" y="86" width="52" height="8"></rect>
+        <rect id="number-3" fill="var(--cds-text-disabled, #c6c6c6)" x="76" y="106" width="40" height="8"></rect>
+        <rect id="track-3" fill="var(--cds-border-subtle, #e0e0e0)" x="132" y="106" width="112" height="8"></rect>
+        <rect id="bar-3" fill="var(--cds-background-brand, #0f62fe)" x="132" y="106" width="24" height="8"></rect>
+    </g>
+</svg>
