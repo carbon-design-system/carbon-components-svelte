@@ -78,7 +78,6 @@
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
   import { getIconContext } from "../utils/icon-context.js";
-  import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
   import TreeViewNode, {
     computeTreeLeafDepth,
@@ -381,7 +380,6 @@
         <span
           id="{$treeId}-{id}__label"
           class:bx--tree-node__label__text={true}
-          use:titleWhenTruncated
           on:dblclick={() => {
             if (canEdit) startEdit(node);
           }}

@@ -27,7 +27,6 @@
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
-  import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
@@ -146,7 +145,7 @@
         style:padding-inline-start="{indentRem}rem"
       >
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <span class:bx--tree-node__label__text={true} use:titleWhenTruncated
+        <span class:bx--tree-node__label__text={true}
           ><slot node={mergedNode}>{node.text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
@@ -249,7 +248,7 @@
               on:blur={handleEditBlur}
             />
           {:else}
-            <span class:bx--tree-node__label__text={true} use:titleWhenTruncated
+            <span class:bx--tree-node__label__text={true}
               ><slot node={mergedNode}>{node.text}</slot></span
             >
           {/if}
@@ -267,7 +266,7 @@
             on:blur={handleEditBlur}
           />
         {:else}
-          <span class:bx--tree-node__label__text={true} use:titleWhenTruncated
+          <span class:bx--tree-node__label__text={true}
             ><slot node={mergedNode}>{node.text}</slot></span
           >{/if}{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}

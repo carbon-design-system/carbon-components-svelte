@@ -723,7 +723,7 @@ describe("TreeView (virtualize) long labels", () => {
   ];
 
   it.each(["services", "leaf", "link"])(
-    "truncates the %s row's label and titles it on hover",
+    "shows the full name of the %s row on hover while it is cut off",
     async (id) => {
       render(TreeView, {
         props: {
@@ -740,10 +740,15 @@ describe("TreeView (virtualize) long labels", () => {
       assert(label);
       Object.defineProperty(label, "clientWidth", { value: 100 });
       Object.defineProperty(label, "scrollWidth", { value: 400 });
-      await fireEvent.mouseEnter(label);
+      await fireEvent.mouseOver(label);
 
       const text = nodes[0].nodes.find((node) => node.id === id)?.text;
-      expect(label).toHaveAttribute("title", text ?? nodes[0].text);
+      await waitFor(() =>
+        expect(
+          document.querySelector(".bx--tooltip-portal__content"),
+        ).toHaveTextContent(text ?? nodes[0].text),
+      );
+      expect(label).not.toHaveAttribute("title");
     },
   );
 });
