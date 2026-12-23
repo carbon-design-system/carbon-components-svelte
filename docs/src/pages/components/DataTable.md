@@ -1963,9 +1963,17 @@ Set `externalSort`, so that the table doesn't sort by itself. The `createLiveRow
 
 ## Highlighted row
 
-Pass row ids in `highlightedRowIds` to keep a row visually highlighted. Bind each overflow menu open state to track which row is open. Highlighted rows use the `bx--data-table--highlighted-row` class, styled with the same theme tokens as row hover. This is purely cosmetic — no `aria-*` attribute is added, so it isn't announced to screen readers. For a selection state that's also exposed to assistive technology, see [Selectable rows](#selectable-rows).
+Pass row ids in `highlightedRowIds` to keep a row visually highlighted. Bind each overflow menu open state to track which row is open. Highlighted rows use the `bx--data-table--highlighted-row` class, filled with the same color as a selected row, so it still stands out under the pointer. This is purely cosmetic — no `aria-*` attribute is added, so it isn't announced to screen readers. For a selection state that's also exposed to assistive technology, see [Selectable rows](#selectable-rows).
 
 <FileSource src="/framed/DataTable/DataTableHighlightedRow" />
+
+## Row details
+
+Open a row's details beside the table in a slide-in [SidePanel](/components/SidePanel#slide-in), and highlight the open row. Bind `displayedRowIds` to know which row is next: it holds the ids of all rows after sorting and filtering, in order and on every page.
+
+Mark the open row's name with `aria-current="true"` in the `cell` slot, because a highlight alone isn't announced. Give the name a link so it opens from the keyboard and in a new tab. On small screens, leave `slideIn` off so the panel covers the page and takes focus.
+
+<FileSource src="/framed/DataTable/DataTableRowDetails" />
 
 ## Selection
 
