@@ -44,3 +44,14 @@ test.describe("DataTable overflow menu listener pooling", () => {
     expect(await netClickListeners(page)).toBe(baseline);
   });
 });
+
+test("a row's menu shows without the pointer over the row", async ({
+  page,
+}) => {
+  await page.goto("/data-table-overflow-menu.html");
+  const icon = page
+    .locator("td.bx--table-column-menu .bx--overflow-menu__icon")
+    .first();
+  await expect(icon).toBeAttached();
+  await expect(icon).toHaveCSS("opacity", "1");
+});

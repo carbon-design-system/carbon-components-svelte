@@ -10,7 +10,13 @@
 
   const headers = [
     { key: "name", value: "Name" },
-    { key: "overflow", empty: true, value: "Actions", width: "72px" },
+    {
+      key: "overflow",
+      empty: true,
+      columnMenu: true,
+      value: "Actions",
+      width: "72px",
+    },
   ] as const;
 
   const rows = Array.from({ length: ROW_COUNT }, (_, i) => ({
