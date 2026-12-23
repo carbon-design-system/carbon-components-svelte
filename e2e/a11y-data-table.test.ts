@@ -36,9 +36,10 @@ test.describe("DataTable a11y", () => {
   });
 });
 
-  test("a skeleton wider than its box has no violations", async ({ page }) => {
-    await page.goto("/data-table-skeleton.html");
-    await expect(page.locator("table")).toBeVisible();
+test("a skeleton wider than its box has no violations", async ({ page }) => {
+  await page.goto("/data-table-skeleton.html");
+  await expect(page.locator("table")).toBeVisible();
 
-    await parity(page).toHold("axe", { include: "#app" });
-  });
+  const results = await new AxeBuilder({ page }).include("#app").analyze();
+  expect(results.violations).toEqual([]);
+});

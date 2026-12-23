@@ -1,5 +1,5 @@
-import { pixels } from "plautus";
 import { expect, test } from "./helpers/host";
+import { pixels } from "./helpers/pixels";
 
 test.describe("ComboBox", () => {
   test.beforeEach(async ({ page }) => {
@@ -230,13 +230,19 @@ test.describe("ComboBox", () => {
     // The input's bottom border doesn't show through or below the ring.
     const box = await wrapper.boundingBox();
     if (!box) throw new Error("No field wrapper");
-    const shot = await pixels(wrapper);
+    const shot = await pixels(page, wrapper);
     const middle = Math.round(box.width / 2);
     const bottom = [box.height - 1, box.height - 2].map((y) =>
       shot.at(middle, y),
     );
     const side = shot.at(0, Math.round(box.height / 2));
     expect(bottom).toEqual([side, side]);
-    expect(await field.getByRole("combobox").boundingBox()).toEqual(box);
+    // Read together, as the page can still shift while its fonts load.
+    const [outer, inner] = await wrapper.evaluate((el) =>
+      [el, el.querySelector("input")].map((node) =>
+        node?.getBoundingClientRect().toJSON(),
+      ),
+    );
+    expect(inner).toEqual(outer);
   });
 });

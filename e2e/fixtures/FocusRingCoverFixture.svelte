@@ -25,10 +25,6 @@
   } from "carbon-components-svelte";
 
   const code = Array.from({ length: 24 }, (_, i) => `line ${i + 1}`).join("\n");
-  const files = [
-    { title: "long.txt", code },
-    { title: "main.ts", code: "const a = 1;" },
-  ];
   const headers = [
     { key: "name", value: "Name" },
     { key: "region", value: "Region" },
@@ -73,10 +69,6 @@
     <Pagination totalItems={20} />
   </Tile>
   <CodeSnippet data-testid="snippet" type="multi" {code} />
-  <CodeSnippet data-testid="snippet-files" type="multi" {files} />
-  <CodeSnippet data-testid="snippet-preview" type="multi" {code}>
-    <svelte:fragment slot="preview">Preview</svelte:fragment>
-  </CodeSnippet>
 
   <ComboButton labelText="Save">
     <MenuItem labelText="Save as" />

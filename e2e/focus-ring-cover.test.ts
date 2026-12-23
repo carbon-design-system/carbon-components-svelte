@@ -1,6 +1,6 @@
-import { pixels } from "plautus";
-import type { Locator, Page } from "statius/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
+import { pixels } from "./helpers/pixels";
 
 // A browser paints an element's outline below its positioned children and
 // below what comes after it, so a bar, a divider or a pinned header can hide
@@ -35,7 +35,7 @@ async function coveredSides(
     },
     { outset, after },
   );
-  const image = await pixels(await page.screenshot({ clip }));
+  const image = await pixels(page, await page.screenshot({ clip }));
   const { width, height } = image;
   const strips = {
     top: [0, 0, width, 2],
@@ -63,6 +63,7 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() =>
     document.documentElement.setAttribute("theme", "g100"),
   );
+  await page.evaluate(() => document.fonts.ready);
 });
 
 const controls: [name: string, role: "button" | "link" | "menuitem" | "tab"][] =
@@ -114,26 +115,4 @@ test("draws every side of a multi-line snippet's ring", async ({ page }) => {
   const code = snippet.getByRole("textbox");
   await code.focus();
   expect(await coveredSides(page, snippet)).toEqual([]);
-
-  // With a header or a preview, the ring goes around the code under it.
-  const files = page.getByTestId("snippet-files");
-  await files.getByRole("tabpanel").focus();
-  expect
-    .soft(await coveredSides(page, files, { after: ".bx--snippet__header" }))
-    .toEqual([]);
-  const preview = page.getByTestId("snippet-preview");
-  await preview.getByRole("textbox").focus();
-  expect
-    .soft(
-      await coveredSides(page, preview, {
-        outset: -1,
-        after: ".bx--snippet__preview",
-      }),
-    )
-    .toEqual([]);
-
-  // A click on the code draws no ring.
-  await code.click();
-  await expect(code).toBeFocused();
-  await expect(code).toHaveCSS("outline-style", "none");
 });

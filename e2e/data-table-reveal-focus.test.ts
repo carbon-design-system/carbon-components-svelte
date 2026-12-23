@@ -1,4 +1,4 @@
-import type { Locator } from "statius/test";
+import type { Locator } from "@playwright/test";
 import { expect, test } from "./helpers/host";
 
 // Chrome doesn't scroll to a focused control that already shows 32px, so the
