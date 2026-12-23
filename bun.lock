@@ -22,7 +22,7 @@
         "jsdom": "^30.1.3",
         "lightningcss": "^1.33.0",
         "ostia": "^0.2.12",
-        "plautus": "^0.10.0",
+        "plautus": "^0.10.1",
         "sass-embedded-darwin-arm64": "^1.107.1",
         "sass-embedded-darwin-x64": "^1.107.1",
         "sass-embedded-linux-arm64": "^1.107.1",
@@ -205,7 +205,7 @@
 
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
-    "plautus": ["plautus@0.10.0", "", { "peerDependencies": { "statius": ">=0.8.0 <1.0.0" }, "optionalPeers": ["statius"], "bin": { "plautus": "src/cli.ts" } }, "sha512-RfyrH8P99sNc7u0NTnBCx57TizKj3+DsLBP98hq4qnesTD+o/fqixUnGPulueEjJeUrDTob3O5sQLV9Da1AOpQ=="],
+    "plautus": ["plautus@0.10.1", "", { "peerDependencies": { "statius": ">=0.8.0 <1.0.0" }, "optionalPeers": ["statius"], "bin": { "plautus": "src/cli.ts" } }, "sha512-8VI5RJD5MA2CKJCFh5SqieVNvgXgpAsvWYdYdMBJskKHK/OqL98sfj6IZ/g75v1U/KRTX1IQFFYD9OXAyIc1fQ=="],
 
     "pretty-format": ["pretty-format@27.5.1", "", { "dependencies": { "ansi-regex": "^5.0.1", "ansi-styles": "^5.0.0", "react-is": "^17.0.1" } }, "sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ=="],
 
