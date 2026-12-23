@@ -2023,3 +2023,19 @@ test("forced colors: dividers between items keep their lines", async ({
       .toBe(system.CanvasText);
   }
 });
+
+test("forced colors: two pressed neighbors keep a line between them", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/toggle-button-group.html");
+  await page.getByRole("button", { name: "Italic" }).click();
+  const { HighlightText } = await systemColors(page);
+  const second = ".bx--toggle-button--pressed + .bx--toggle-button--pressed";
+  await expect(page.locator(second)).toBeAttached();
+  expect((await style(page, second, "::before")).background).toBe(
+    HighlightText,
+  );
+});

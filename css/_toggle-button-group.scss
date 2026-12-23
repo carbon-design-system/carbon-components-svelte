@@ -167,6 +167,12 @@
       background-color: Highlight;
     }
 
+    // Two pressed neighbors would otherwise merge into one fill.
+    .#{$prefix}--toggle-button--pressed:not(:focus)
+      + .#{$prefix}--toggle-button--pressed:not(:disabled)::before {
+      background-color: HighlightText;
+    }
+
     .#{$prefix}--toggle-button.#{$prefix}--toggle-button--pressed:not(:disabled)
       svg {
       fill: HighlightText;
