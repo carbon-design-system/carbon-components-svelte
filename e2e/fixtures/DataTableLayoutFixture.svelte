@@ -47,7 +47,14 @@
 </div>
 
 <div data-testid="tall-sort" style="max-width: 600px">
-  <DataTable size="tall" sortable {headers} {rows} />
+  <DataTable
+    size="tall"
+    sortable
+    sortKey="cost"
+    sortDirection="ascending"
+    {headers}
+    {rows}
+  />
 </div>
 
 <div data-testid="expand-select" style="max-width: 600px">
