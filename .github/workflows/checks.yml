@@ -677,32 +677,17 @@ jobs:
           bun-version-file: .bun-version
       - run: bun ci --ignore-scripts
 
-      # The key names WebKit's build, platform, OS and apt package list, then
-      # the runner image, since the cached files replace that image's own.
+      # The key names WebKit's build, platform, apt package list and the
+      # runner image. The cache keeps the files apt wrote, so with it
+      # restored the install unpacks those and never calls apt.
       - id: statius
-        run: echo "key=statius-files-$(bunx statius install --cache-key webkit --with-deps)-$ImageVersion" >> "$GITHUB_OUTPUT"
+        run: echo "key=$(bunx statius install --cache-key webkit --with-deps)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/statius
-          key: ${{ steps.statius.outputs.key }}
-
-      # The cache holds every file apt wrote, not the 180 packages, which take
-      # 15-40 s to install. Libraries alone aren't enough: WebKit starts, then
-      # hangs without the plugins and data files that install scripts set up.
-      - name: Set up WebKit
-        run: |
-          cache=~/.cache/statius
-          if [ -f "$cache/system.tar" ]; then
-            sudo tar -xf "$cache/system.tar" -C /
-          else
-            # Else statius's sudo creates it, and only root can write there.
-            mkdir -p "$cache"
-            touch "$RUNNER_TEMP/before-apt"
-            bunx statius install webkit --with-deps
-            sudo find /usr /etc ! -type d -cnewer "$RUNNER_TEMP/before-apt" -print0 |
-              sudo tar -cPf - --null -T - > "$cache/system.tar"
-            sudo rm -r "$cache/apt"
-          fi
+          key: statius-${{ steps.statius.outputs.key }}
+      - name: Install WebKit and its system dependencies
+        run: bunx statius install webkit --with-deps
 
       # The CSS build reads the Sass sources, its three scripts and two
       # packages, so the cache keys on those and survives a bump of any
