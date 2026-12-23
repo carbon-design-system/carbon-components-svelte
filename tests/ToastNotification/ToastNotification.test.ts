@@ -31,6 +31,13 @@ describe("ToastNotification", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  it("keeps the title out of the page's headings", () => {
+    render(ToastNotification, { props: { title: "Saved" } });
+
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+    expect(screen.queryByRole("heading")).not.toBeInTheDocument();
+  });
+
   it("does not listen for visibilitychange with the default timeout", () => {
     const add = vi.spyOn(document, "addEventListener");
     render(ToastNotification);
