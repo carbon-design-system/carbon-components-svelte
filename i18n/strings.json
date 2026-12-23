@@ -1220,6 +1220,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "KpiCard",
+      "prop": "deltaDescription",
+      "type": "string | ((change: { direction: \"up\" | \"down\" | \"flat\" | \"none\"; amount: string }) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "KpiCard",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this metric",
+      "defaultKind": "text"
+    },
+    {
       "component": "LanguagePicker",
       "prop": "emptyText",
       "type": "string",
