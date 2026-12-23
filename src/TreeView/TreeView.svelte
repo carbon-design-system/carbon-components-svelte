@@ -3092,9 +3092,18 @@
     return true;
   }
 
+  /**
+   * Keeps the keys of the tree from what is around it. A dialog closes on
+   * Escape, and keeps Tab inside.
+   * @param {KeyboardEvent} event
+   */
+  function stopTreeKey(event) {
+    if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
-    event.stopPropagation();
+    stopTreeKey(event);
 
     if (
       event.key === "ArrowUp" ||
@@ -3962,6 +3971,7 @@
 
   /** @param {KeyboardEvent} event */
   function handleVirtualKeydown(event) {
+    stopTreeKey(event);
     if (!virtualConfig || !virtualIndex) return;
 
     // When focus sits on the scroll container after a row unmounted, resume
@@ -4503,7 +4513,7 @@
     on:scroll={handleVirtualScroll}
     on:contextmenu={handleContextMenu}
     on:keydown
-    on:keydown|stopPropagation={handleVirtualKeydown}
+    on:keydown={handleVirtualKeydown}
   >
     {#if sticky && sticky.lines > 0}
       <TreeViewStickyParents
@@ -4588,7 +4598,7 @@
     on:selectstart|capture={handleMultiselectSelectStart}
     on:contextmenu={handleContextMenu}
     on:keydown
-    on:keydown|stopPropagation={handleKeydown}
+    on:keydown={handleKeydown}
   >
     <TreeViewNodeList root nodes={shownNodes} let:node>
       <slot {node} match={matchOf($search, $shownMatchId, node)}
