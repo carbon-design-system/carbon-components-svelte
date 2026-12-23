@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./helpers/host";
 
 // The menu fits its alignment a frame after it opens (`fitIntrinsicAlign`),
@@ -30,6 +30,16 @@ async function openMenu(page: Page, id: string) {
   if (!g || !m) throw new Error("no layout");
   return { g, m, width };
 }
+
+/** Longer than the tooltip's enter and leave delays. */
+const TOOLTIP_DELAYS_MS = 400;
+
+/** `clip` of the trigger's tooltip text: `auto` while it shows. */
+const tooltipClip = (trigger: Locator) =>
+  trigger.evaluate(
+    (el) =>
+      getComputedStyle(el.querySelector(".bx--assistive-text") as Element).clip,
+  );
 
 test.describe("ComboButton", () => {
   test.beforeEach(async ({ page }) => {
@@ -88,6 +98,67 @@ test.describe("ComboButton", () => {
     await page.keyboard.press("Escape");
 
     await expect(trigger).toBeFocused();
+  });
+
+  const closes: Record<string, (page: Page) => Promise<void>> = {
+    "Escape with the pointer away": async (page) => {
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Escape");
+    },
+    "Escape with the pointer on the trigger": (page) =>
+      page.keyboard.press("Escape"),
+    "a menu item": (page) =>
+      page.getByRole("menuitem", { name: "Save a copy" }).click(),
+    "a click on the trigger": (page) =>
+      page.getByRole("button", { name: "Additional actions" }).click(),
+  };
+
+  for (const [name, close] of Object.entries(closes)) {
+    test(`keeps the tooltip closed after ${name} closes the menu`, async ({
+      page,
+    }) => {
+      const trigger = page.getByRole("button", { name: "Additional actions" });
+      await trigger.hover();
+      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await trigger.click();
+      await expect(
+        page.getByRole("menuitem", { name: "Save as" }),
+      ).toBeFocused();
+      // The menu's window listeners register a macrotask after it opens.
+      await page.waitForTimeout(50);
+
+      await close(page);
+      await expect(page.getByRole("menu")).toBeHidden();
+      await page.waitForTimeout(TOOLTIP_DELAYS_MS);
+      expect(await tooltipClip(trigger)).not.toBe("auto");
+
+      await page.mouse.move(0, 0);
+      await trigger.hover();
+      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await page.mouse.move(0, 0);
+      await expect.poll(() => tooltipClip(trigger)).not.toBe("auto");
+    });
+  }
+
+  test("keeps the tooltip closed when the keyboard closes the menu", async ({
+    page,
+  }) => {
+    const trigger = page.getByRole("button", { name: "Additional actions" });
+    await trigger.focus();
+    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Save as" })).toBeFocused();
+    await page.waitForTimeout(50);
+
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.waitForTimeout(TOOLTIP_DELAYS_MS);
+    expect(await tooltipClip(trigger)).not.toBe("auto");
+
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
   });
 });
 
