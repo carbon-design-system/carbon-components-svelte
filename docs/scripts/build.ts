@@ -26,7 +26,6 @@ import {
   importMetaGlob,
 } from "./bun-plugins.ts";
 import { noCarbonSheetImports, readCarbonSheets } from "./carbon-sheets.ts";
-import { importDirectly, indexHash } from "./direct-imports.ts";
 import { writeFramedSheets } from "./framed-css.ts";
 import { logDist } from "./log-dist.ts";
 import { formatCount, formatNumber, logProgress, logStep } from "./report.ts";
@@ -100,7 +99,7 @@ const siteOptions = {
   cacheKey(file: string, source: string) {
     progress.read++;
     showProgress();
-    return `${options.cacheKey(file, source)}\0${indexHash}`;
+    return options.cacheKey(file, source);
   },
   preprocess: [
     {
@@ -110,11 +109,6 @@ const siteOptions = {
       },
     },
     ...options.preprocess,
-    {
-      script({ content }: { content: string }) {
-        return { code: importDirectly(content) };
-      },
-    },
   ],
 };
 
