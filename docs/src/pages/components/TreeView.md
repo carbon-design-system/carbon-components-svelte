@@ -84,9 +84,21 @@ Show a count at the end of a row by defining a `badge` property, such as the num
 
 A badge can also be a short string, such as a source control status letter (`badge: "M"` with `badgeDescription: "Modified"`).
 
+### Status
+
+Set `status` on a node to one of the kinds of [IconIndicator](/components/IconIndicator). While a branch is closed, it shows the worst status inside it and how many nodes have it, such as "2 failed". Open, it leaves that to the rows that have the problem. "failed", "caution-major", "caution-minor" and "in-progress" rise, in this order.
+
+<DocKbd label="F8" /> on a closed branch, or a press on its status, goes to the cause and opens what is in the way. Elsewhere it goes to the next problem. For a button that does the same, call `TreeView.nextProblem`.
+
+A branch that loads its children on demand has nothing to count, so give it `holds`, such as `{ failed: 2 }`. `statusText` sets the words, and `statusInsideText` what screen readers hear for a closed branch.
+
+Prefer one thing at the end of a row: a status, a badge or a checked count. In a narrow row the count goes away first, then the word of the status.
+
+<FileSource src="/framed/TreeView/TreeViewStatus" />
+
 ### Status badges
 
-Use the `badgeChildren` slot to show a status icon or a tag at the end of each row. It renders in the badge's place, with `let:node`, and replaces the `badge` property. Screen readers hear the slot content after the node text, so set `hideLabel` on an `IconIndicator` instead of removing its label. Keep the content short and not interactive: a tree item can't contain a button or a link. A `Tag` on every row competes with the node text; save it for a few rows, such as a "New" item.
+Use the `badgeChildren` slot to show a status icon or a tag at the end of each row. It renders in the badge's place, with `let:node`, and replaces the `badge` and `status` properties. Screen readers hear the slot content after the node text, so set `hideLabel` on an `IconIndicator` instead of removing its label. Keep the content short and not interactive: a tree item can't contain a button or a link. A `Tag` on every row competes with the node text; save it for a few rows, such as a "New" item.
 
 <FileSource src="/framed/TreeView/TreeViewBadgeStatus" />
 
@@ -218,6 +230,7 @@ The tree is one tab stop; arrow keys move focus between visible rows, skipping d
 | <DocKbd label="Enter" /> or <DocKbd label="Tab" />, in the name field | Saves the name. The focus goes to its row. |
 | <DocKbd label="Escape" />, in the name field | Drops the change. |
 | <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
+| <DocKbd label="F8" /> | Moves focus to the next node with a failed or caution [status](#status); on a closed branch, to the first one in the state it shows. <DocKbd label="Shift" /> + <DocKbd label="F8" /> goes back. |
 | Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
 
 In a right-to-left layout, <DocKbd label="Left" /> and <DocKbd label="Right" /> swap, and a collapsed caret points left, toward where its children indent. See [LayoutDirection](/components/LayoutDirection#treeview).
