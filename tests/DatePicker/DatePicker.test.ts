@@ -569,6 +569,35 @@ describe("DatePicker", () => {
     expect(fp.config.clickOpens).toBe(true);
   });
 
+  it.each([
+    { leave: "Enter", act: () => user.keyboard("{Enter}") },
+    { leave: "a click elsewhere", act: () => user.click(document.body) },
+  ])(
+    "applies the text typed in both fields of an inline range after $leave",
+    async ({ act }) => {
+      render(DatePickerRange, { inline: true });
+      await screen.findByLabelText(/^Choose a /);
+      const start = screen.getByLabelText<HTMLInputElement>("Start date");
+      const end = screen.getByLabelText<HTMLInputElement>("End date");
+
+      await user.type(end, "12/20/2026");
+      await user.type(start, "12/10/2026");
+      await act();
+      expect(screen.getByText("12/10/2026 to 12/20/2026")).toBeInTheDocument();
+      expect([start, end].map((input) => input.value)).toEqual([
+        "12/10/2026",
+        "12/20/2026",
+      ]);
+
+      await user.clear(end);
+      await user.click(start);
+      await user.clear(start);
+      await act();
+      expect(screen.getByText("to")).toBeInTheDocument();
+      expect([start, end].map((input) => input.value)).toEqual(["", ""]);
+    },
+  );
+
   describe("a range with only an end", () => {
     const fields = () => [
       screen.getByLabelText("Start date"),
