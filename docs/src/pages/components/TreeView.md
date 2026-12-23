@@ -328,7 +328,25 @@ Scale to large trees by loading, rendering, and measuring only what's needed.
 
 ### Lazy loading
 
-Set `hasChildren` on a node to render it as an expandable branch before its `nodes` are known. Expanding it fires `toggle` as usual; the handler can fetch and assign `nodes` asynchronously.
+Set `hasChildren` on a node whose children are on a server, and pass `loadChildren` to load them when the node opens. It gets the node and `{ offset, limit, signal }`, and returns `{ nodes, total }`. If `total` is more than `pageSize`, a "Show 50 more" row asks for the next page. If the promise rejects, a "Try again" row asks again.
+
+While a node loads, placeholder rows keep its room. Set `count` on a node to keep room for that many children, so the rows below don't move when they arrive. Set `emptyText` on a node to say what is missing when it has no children.
+
+Closing a node aborts the `signal` of its request, and opening it asks again. Pass a `translateWithId` to translate the texts.
+
+<FileSource src="/framed/TreeView/TreeViewLoadChildren" />
+
+The tree keeps the nodes it loads, so `nodes` doesn't change. After you rename, add or delete one on the server, call `reloadNode(id)` on the component to load its parent again.
+
+### Lazy loading (top level)
+
+Pass `loadNodes` in place of `nodes` to load the top level when the tree mounts. The tree shows a skeleton, then its nodes, an error with "Try again", or `emptyText`. Call `reloadNode()` without an id to load it again.
+
+<FileSource src="/framed/TreeView/TreeViewLoadNodes" />
+
+### Lazy loading (manual)
+
+To keep the loaded nodes in your own `nodes`, leave out `loadChildren`. Expanding a node with `hasChildren` fires `toggle` as usual; the handler can fetch and assign `nodes` asynchronously.
 
 While `hasChildren` is `true` and `nodes` is empty, the `childNodes` slot renders in place of the (empty) subtree, receiving the same `node` as the default slot. TreeView has no built-in concept of "loading" or "error" — the slot is generic, so you decide what to render (a spinner, an error message with retry, or nothing) based on whatever fields you put on the node yourself.
 
@@ -356,7 +374,7 @@ Row height is fixed and comes from `size` (32px default, 24px compact). Rows do 
 
 #### With lazy loading
 
-Combine `virtualize` with `hasChildren` to fetch children on expand. This example starts with the same project-folder roots as [Virtualization](#virtualization), but each subtree loads on demand (including nested folders). The virtualized path does not render the `childNodes` slot, so the demo inserts a temporary disabled "Loading…" child while the request is in flight, then replaces it with the fetched nodes.
+[`loadChildren`](#lazy-loading) works in a virtualized tree as it does elsewhere. To load children in the `toggle` event instead, combine `virtualize` with `hasChildren`. This example starts with the same project-folder roots as [Virtualization](#virtualization), but each subtree loads on demand (including nested folders). The virtualized path does not render the `childNodes` slot, so the demo inserts a temporary disabled "Loading…" child while the request is in flight, then replaces it with the fetched nodes.
 
 <FileSource src="/framed/TreeView/TreeViewVirtualizeLazy" />
 
