@@ -1,0 +1,104 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Moving the nodes of a tree, for `TreeView`'s `movable`. Carbon has none.
+/// @access private
+/// @group components
+@mixin tree-move {
+  .#{$prefix}--tree--movable .#{$prefix}--tree-node__label {
+    user-select: none;
+  }
+
+  .#{$prefix}--tree--dragging {
+    cursor: grabbing;
+  }
+
+  // The label at the pointer has the name in full.
+  .#{$prefix}--tree-node__label[data-tree-dragged]
+    .#{$prefix}--tree-node__label__text {
+    opacity: 0.5;
+  }
+
+  // Also over a row that is selected or under the pointer.
+  .#{$prefix}--tree--movable
+    .#{$prefix}--tree-node
+    > .#{$prefix}--tree-node__label[data-tree-drop] {
+    background-color: $highlight;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--tree-node__label[data-tree-cut]::after {
+    @include type-style("label-01");
+
+    flex-shrink: 0;
+    order: 1;
+    margin-inline-start: auto;
+    padding-inline-start: $carbon--spacing-03;
+    content: attr(data-tree-cut);
+  }
+
+  // Clear of the menu button.
+  .#{$prefix}--tree--menu
+    .#{$prefix}--tree-node__label[data-tree-cut]::after {
+    padding-inline-end: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--tree-move__line {
+    position: fixed;
+    z-index: z("floating");
+    height: 2px;
+    background-color: $border-interactive;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--tree-move__label {
+    @include type-style("body-compact-01");
+
+    position: fixed;
+    z-index: z("floating");
+    display: grid;
+    max-width: to-rem(256px);
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    background-color: $layer;
+    box-shadow: 0 2px 6px $shadow;
+    color: $text-primary;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+
+    > strong {
+      font-weight: 600;
+    }
+
+    > span {
+      color: $text-secondary;
+    }
+  }
+
+  .#{$prefix}--tree-move__label--refused > span {
+    color: $text-error;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--tree-move__line {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--tree-move__label {
+      border: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--tree--movable
+      .#{$prefix}--tree-node
+      > .#{$prefix}--tree-node__label[data-tree-drop] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("tree-move") {
+  @include tree-move;
+}
