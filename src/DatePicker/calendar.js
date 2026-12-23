@@ -233,6 +233,16 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.input = element;
   self.isOpen = false;
   self.selectedDates = [];
+  // A range's only selected date is its start, unless this is set.
+  let endOnly = false;
+
+  /** The first and last selected date. Outside a range, only the first. */
+  function rangeEnds() {
+    const [first, second] = self.selectedDates;
+    return endOnly ? [undefined, first] : [first, second];
+  }
+  self.rangeEnds = rangeEnds;
+
   self.now = new Date();
 
   // The calendar's parts, built by `fillContents()` and read only here.
@@ -339,9 +349,11 @@ export function createCalendarEngine(element, userConfig = {}) {
     return (/** @type {unknown} */ date) => {
       config[`_${type}Date`] = self.parseDate(date, config.dateFormat);
       if (built) {
+        const [, end] = rangeEnds();
         self.selectedDates = self.selectedDates.filter(
           (/** @type {Date} */ d) => isEnabled(d),
         );
+        endOnly = !!end && self.selectedDates[0] === end;
         updateValue();
       }
       if (daysRef) {
@@ -517,6 +529,10 @@ export function createCalendarEngine(element, userConfig = {}) {
     self.selectedDates = config.allowInvalidPreload
       ? dates
       : dates.filter((d) => d instanceof Date && isEnabled(d, false));
+    endOnly =
+      isRange &&
+      self.selectedDates.length === 1 &&
+      self.selectedDates[0] === dates[1];
     if (isRange) {
       self.selectedDates.sort(
         (/** @type {Date} */ a, /** @type {Date} */ b) =>
@@ -532,7 +548,10 @@ export function createCalendarEngine(element, userConfig = {}) {
   if (preloaded) setSelectedDate(preloaded, config.dateFormat);
   if (secondInput?.value) {
     const second = self.parseDate(secondInput.value);
-    if (second) self.selectedDates.push(second);
+    if (second) {
+      endOnly = self.selectedDates.length === 0;
+      self.selectedDates.push(second);
+    }
   }
 
   const { minDate, maxDate } = config;
@@ -628,8 +647,8 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (secondInput) {
       // A range reflects each end into its own input.
       const format = config.altInput ? config.altFormat : config.dateFormat;
-      const [from = "", to = ""] = self.selectedDates.map(
-        (/** @type {Date} */ d) => self.formatDate(d, format),
+      const [from, to] = rangeEnds().map((/** @type {Date | undefined} */ d) =>
+        d ? self.formatDate(d, format) : "",
       );
       self._input.value = from;
       secondInput.value = to;
@@ -1686,6 +1705,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         self.selectedDates = next;
       } else {
         if (self.selectedDates.length === 2) clear(false, false);
+        endOnly = false;
         self.selectedDates.push(selected);
         if (compareDays(selected, self.selectedDates[0]) !== 0) {
           self.selectedDates.sort(
@@ -1786,6 +1806,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (self.altInput) self.altInput.value = "";
     if (secondInput) secondInput.value = "";
     self.selectedDates = [];
+    endOnly = false;
     halfRangePicked = false;
     latestSelectedDate = undefined;
     multipleAnchor = undefined;
@@ -1928,9 +1949,10 @@ export function createCalendarEngine(element, userConfig = {}) {
         open();
       });
       bindInput(secondInput, () => {
-        if (self.selectedDates[1]) {
-          latestSelectedDate = self.selectedDates[1];
-          jumpToDate(self.selectedDates[1]);
+        const [, end] = rangeEnds();
+        if (end) {
+          latestSelectedDate = end;
+          jumpToDate(end);
         }
         secondFocused = true;
         self.isOpen = false;
@@ -2514,17 +2536,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     const format = config.altInput ? config.altFormat : config.dateFormat;
     if (secondInput) {
       if (input === secondInput) {
-        self.setDate(
-          [self.selectedDates[0], secondInput.value],
-          notify,
-          format,
-        );
+        self.setDate([rangeEnds()[0], secondInput.value], notify, format);
       } else {
-        self.setDate(
-          [self._input.value, self.selectedDates[1]],
-          notify,
-          format,
-        );
+        self.setDate([self._input.value, rangeEnds()[1]], notify, format);
       }
     } else {
       self.setDate(
@@ -2543,7 +2557,7 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @param {HTMLInputElement} input
    */
   function commitIfEdited(input) {
-    const date = self.selectedDates[input === secondInput ? 1 : 0];
+    const date = rangeEnds()[input === secondInput ? 1 : 0];
     const format = config.altInput ? config.altFormat : config.dateFormat;
     const text = date ? self.formatDate(date, format) : "";
     if (input.value.trimEnd() !== text) commitTypedValue(input, false);
