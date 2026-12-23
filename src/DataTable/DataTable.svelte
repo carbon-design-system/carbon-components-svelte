@@ -311,6 +311,15 @@
    */
 
   /**
+   * A filter was changed or removed from the table, such as in `TableFilters`.
+   * The event is cancelable: call `preventDefault()` to keep `filters` as it
+   * is. With `externalFilter`, request the rows of `detail.filters` here.
+   * @event filter
+   * @type {object}
+   * @property {ReadonlyArray<DataTableFilter>} filters - Every filter after the change
+   */
+
+  /**
    * @event click:cell
    * @type {object}
    * @property {DataTableCell<Row>} cell
@@ -713,8 +722,16 @@
    * `ToolbarSearch` value if there is one. The list is plain data, so it can
    * be saved, sent to a server or put in a URL.
    * @type {ReadonlyArray<DataTableFilter>}
+   * @bindable writable
    */
   export let filters = [];
+
+  /**
+   * Set to `true` when `rows` already match `filters`, for example from a
+   * server. The table still shows and changes the filters and dispatches
+   * `filter`, but leaves the rows as given. `header.matches` is not called.
+   */
+  export let externalFilter = false;
 
   /**
    * Set the filtering strategy used by `ToolbarSearch` and `filters`.
@@ -908,6 +925,18 @@
    * @type {import("svelte/store").Writable<ReadonlyArray<Row["id"]> | undefined>}
    */
   const matchedRowIds = writable(undefined);
+  /**
+   * The filters and the number of rows they leave, for `TableFilters`.
+   * @type {import("svelte/store").Writable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<DataTableHeader<Row>>; shown: number; total: number }>}
+   */
+  const tableFilters = writable({ filters, headers, shown: 0, total: 0 });
+
+  /** @param {ReadonlyArray<DataTableFilter>} next */
+  function setFilters(next) {
+    if (dispatch("filter", { filters: next }, { cancelable: true })) {
+      filters = next;
+    }
+  }
   /**
    * Exposes the table size to slotted content (e.g. `Toolbar`)
    * so it can derive a matching size unless explicitly overridden.
@@ -1231,8 +1260,9 @@
    * Compares by value: an inline list is a new one on every update, and a
    * list can be changed in place.
    * @param {ReadonlyArray<DataTableFilter>} next
+   * @param {boolean} external
    */
-  function syncFilters(next) {
+  function syncFilters(next, external) {
     for (const { key, op } of next) {
       if (FILTER_OPS.includes(op) || warnedOps.has(op)) continue;
       warnedOps.add(op);
@@ -1240,7 +1270,7 @@
         `[DataTable.svelte] left out the filter on "${key}" with the unknown op "${op}". Value must be one of: ${JSON.stringify(FILTER_OPS)}`,
       );
     }
-    const active = next.filter(isFilterActive);
+    const active = external ? [] : next.filter(isFilterActive);
     if (deepEqual(active, activeFilters)) return;
     activeFilters = active.map((filter) => ({
       ...filter,
@@ -1249,7 +1279,7 @@
     applyFilters();
   }
 
-  $: syncFilters(filters);
+  $: syncFilters(filters, externalFilter);
 
   $: if (stableRows !== prevFilterRows) {
     originalRows = [...stableRows];
@@ -1396,6 +1426,8 @@
     batchSelectedIds,
     tableRows,
     matchedRowIds,
+    tableFilters,
+    setFilters,
     tableSize,
     resetSelectedRowIds,
     filterRows,
@@ -1428,6 +1460,12 @@
     ? $tableRows.filter((row) => matchedRowIdsSet.has(row.id))
     : $tableRows;
   $: rowIds = matchedRows.map((row) => row.id);
+  $: tableFilters.set({
+    filters,
+    headers: stableHeaders,
+    shown: matchedRows.length,
+    total: rows.length,
+  });
 
   // Use Sets for faster row lookups.
   $: selectedRowIdsSet = new Set(selectedRowIds);
@@ -2206,7 +2244,7 @@
     rowsToVirtualize.length === 0 || (hideMode && matchedRowIdsSet.size === 0);
   /** @type {null | "empty" | "noResults"} */
   $: emptyKind = noRowsShown
-    ? rows.length === 0
+    ? rows.length === 0 && !(externalFilter && filters.some(isFilterActive))
       ? "empty"
       : "noResults"
     : null;

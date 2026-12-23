@@ -5,6 +5,7 @@ export { default as TableBody } from "./TableBody.svelte";
 export { default as TableCell } from "./TableCell.svelte";
 export { default as TableColumnMenu } from "./TableColumnMenu.svelte";
 export { default as TableContainer } from "./TableContainer.svelte";
+export { default as TableFilters } from "./TableFilters.svelte";
 export { default as TableFoot } from "./TableFoot.svelte";
 export { default as TableHead } from "./TableHead.svelte";
 export { default as TableHeader } from "./TableHeader.svelte";
