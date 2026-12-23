@@ -1984,6 +1984,8 @@
 
     virtualFocusedId = targetId;
 
+    // The event of a scroll comes a frame later, and would hide the row.
+    scrollTop = scrollContainerRef.scrollTop;
     const nextScrollTop = scrollHighlightedIntoView({
       highlightedIndex: index,
       currentScrollTop: scrollTop,
