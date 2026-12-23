@@ -947,6 +947,8 @@
     if (fromCalendar) return;
 
     if (type === "change") {
+      // A popup reads the fields as it opens and closes.
+      if (usesInline) syncRangeValues();
       if (engine) {
         dispatch("change", buildCalendarDetail());
       } else {
