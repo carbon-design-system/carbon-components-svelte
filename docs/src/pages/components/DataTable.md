@@ -1880,6 +1880,24 @@ Set `empty: true` in a header to create an empty column—for overflow menus wit
 
 <FileSource src="/framed/DataTable/DataTableAppendColumns" />
 
+## Live rows
+
+A page that adds rows to `rows` as they arrive moves the whole table down, often just as someone clicks. A changed value in the sorted column makes its row jump. Hold the rows still instead, and let people decide when they move.
+
+| Do | Why |
+| :--- | :--- |
+| Change values in place, at most once a second | People can read them, however fast they arrive |
+| Hold new rows behind a "Show 3 new" button in the toolbar | The rows don't move under the pointer. A row above the header would move them once |
+| Hold the order, and offer "Sort again" when it's out of date | A value that changes doesn't make its row jump |
+| Mark the rows that came in with a "New" tag until the next time | People can find them after the sort |
+| Add a pause button that also says since when | [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) asks for a way to pause content that updates by itself |
+| Move focus to the pause button after "Show" | The button that had focus is gone |
+| Announce the number of new rows at most every 30 seconds, and never a changed value | A screen reader would otherwise talk without a pause |
+
+Set `externalSort`, so that the table doesn't sort by itself. The `createLiveRows` function in this example does all of the above and has no dependencies, so copy it into your app. The example simulates a socket with `setInterval`.
+
+<FileSource src="/framed/DataTable/DataTableLiveRows" />
+
 ## Highlighted row
 
 Pass row ids in `highlightedRowIds` to keep a row visually highlighted. Bind each overflow menu open state to track which row is open. Highlighted rows use the `bx--data-table--highlighted-row` class, styled with the same theme tokens as row hover. This is purely cosmetic — no `aria-*` attribute is added, so it isn't announced to screen readers. For a selection state that's also exposed to assistive technology, see [Selectable rows](#selectable-rows).
