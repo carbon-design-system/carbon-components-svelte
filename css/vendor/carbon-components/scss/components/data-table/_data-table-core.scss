@@ -176,6 +176,13 @@
     padding-bottom: to-rem(7px);
   }
 
+  // ccs: a word wider than its column breaks instead of covering the next one.
+  // Not `anywhere`, which would also make columns narrower.
+  .#{$prefix}--table-header-label {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
   .#{$prefix}--data-table td:where(.#{$prefix}--table-column-menu),
   .#{$prefix}--data-table td:where([data-child-row] > *) {
     padding-top: 0;
