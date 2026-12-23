@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -477,6 +477,20 @@ Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It 
 `headers` can carry functions in `display` and `sort`, so persisting the array itself through `LocalStorage` would silently drop them on the next page load. `toColumnSettings` converts a header array into a small `{ order, hidden }` object instead, safe to serialize; `applyColumnSettings` converts it back onto the original header array, keeping the functions intact. Store the settings object, not the headers, and derive `headers` from it on every change.
 
 <FileSource src="/framed/DataTable/DataTableToolbarColumnVisibilityPersist" />
+
+## Column menu
+
+Fill the `headerMenu` slot to put a menu in each column header. It renders for each header with `let:header`. The button shows while the header is hovered or focused, and always on a touch screen. A click on the name still sorts.
+
+`TableColumnMenu` is a ready-made menu for the slot. It leaves out what a column can't do, and a column with nothing to offer has no button.
+
+- **Sort** shows for a sortable column. The names of the directions fit its values, such as "Smallest first" for numbers. Set `type` if the first value doesn't tell, as with dates in strings. The table's `sort` event fires as it does for a click on the name.
+- **Group by** shows with `groupable`. Bind the `groupBy` you pass to the table.
+- **Hide column** shows with a bound `headers`, for every column but the first. Add a [visibility menu](#visibility-menu) so that a hidden column can come back.
+
+Items in the default slot follow the sort directions.
+
+<FileSource src="/framed/DataTable/DataTableColumnMenu" />
 
 ## Column groups
 
