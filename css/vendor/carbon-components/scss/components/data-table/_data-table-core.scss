@@ -132,7 +132,9 @@
     text-align: center;
   }
 
-  .#{$prefix}--data-table th {
+  // ccs: a row header (`rowHeader`) carries `bx--table-cell` and takes the
+  // rules of a `td` instead, at their specificity, so a row's state shows.
+  .#{$prefix}--data-table th:where(:not(.#{$prefix}--table-cell)) {
     padding-right: $spacing-05;
     padding-left: $spacing-05;
     background-color: $layer-accent;
@@ -145,24 +147,20 @@
     width: auto;
   }
 
-  .#{$prefix}--data-table td,
-  .#{$prefix}--data-table tbody > tr > th {
+  .#{$prefix}--data-table :is(td, th:where(.#{$prefix}--table-cell)),
+  .#{$prefix}--data-table tbody > tr > th:where(:not(.#{$prefix}--table-cell)) {
     padding-right: $spacing-05;
     padding-left: $spacing-05;
     border-top: 1px solid $layer;
     border-bottom: 1px solid $border-subtle;
-
-    + td:first-of-type {
-      padding-inline-start: $spacing-04;
-    }
   }
 
   // ccs: flatten. Cells the library renders carry `bx--table-cell`, so a
   // single consumer class (`cellClass`, a utility like `bx--type-text-error`)
-  // overrides `color` and `background` by source order. Row headers stay on
-  // the element selector; consumers render those.
+  // overrides `color` and `background` by source order. A hand-written row
+  // header stays on the element selector.
   .#{$prefix}--table-cell,
-  .#{$prefix}--data-table tbody > tr > th {
+  .#{$prefix}--data-table tbody > tr > th:where(:not(.#{$prefix}--table-cell)) {
     background: $layer;
     color: $text-secondary;
   }
@@ -190,7 +188,8 @@
   }
 
   @supports (-moz-appearance: none) {
-    .#{$prefix}--data-table td {
+    .#{$prefix}--data-table td,
+    .#{$prefix}--data-table tbody > tr > th {
       // Fix to show borders in ff
       background-clip: padding-box;
     }
@@ -265,14 +264,14 @@
   .#{$prefix}--data-table--zebra
     > tbody
     > tr:not(.#{$prefix}--parent-row):nth-child(odd)
-    > td {
+    > :is(td, th) {
     border-bottom: 1px solid $layer;
   }
 
   .#{$prefix}--data-table--zebra
     > tbody
     > tr:not(.#{$prefix}--parent-row):nth-child(even)
-    > td {
+    > :is(td, th) {
     border-top: 1px solid $data-table-zebra-color;
     border-bottom: 1px solid $data-table-zebra-color;
     background-color: $data-table-zebra-color;
@@ -282,7 +281,7 @@
     .#{$prefix}--data-table--zebra
       > tbody
       > tr:not(.#{$prefix}--parent-row):hover
-      > td {
+      > :is(td, th) {
       border-top: 1px solid $layer-hover;
       border-bottom: 1px solid $layer-hover;
       background-color: $layer-hover;
@@ -433,8 +432,8 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:nth-child(odd).#{$prefix}--data-table--selected
-    td,
-  .#{$prefix}--data-table--selected td { // ccs: flatten
+    :is(td, th),
+  .#{$prefix}--data-table--selected :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-selected;
     // Bottom border acts as separator from other rows
     border-bottom: 1px solid $layer-active;
@@ -445,8 +444,8 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:first-of-type:nth-child(odd).#{$prefix}--data-table--selected
-    td,
-  .#{$prefix}--data-table--selected:first-of-type td { // ccs: flatten
+    :is(td, th),
+  .#{$prefix}--data-table--selected:first-of-type :is(td, th) { // ccs: flatten
     // Top border acts as separator from thead
     border-top: 1px solid $border-subtle-selected;
   }
@@ -454,12 +453,12 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:last-of-type:nth-child(odd).#{$prefix}--data-table--selected
-    td,
+    :is(td, th),
   .#{$prefix}--data-table--zebra
     tbody
     tr:last-of-type:nth-child(even).#{$prefix}--data-table--selected
-    td,
-  .#{$prefix}--data-table--selected:last-of-type td { // ccs: flatten
+    :is(td, th),
+  .#{$prefix}--data-table--selected:last-of-type :is(td, th) { // ccs: flatten
     // Doesn't need separators
     border-top: 1px solid $layer-selected;
     border-bottom: 1px solid $layer-selected;
@@ -468,7 +467,7 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:nth-child(even).#{$prefix}--data-table--selected
-    td {
+    :is(td, th) {
     border-bottom: 1px solid $layer-active;
   }
 
@@ -476,15 +475,15 @@
     .#{$prefix}--data-table--zebra
       tbody
       tr:nth-child(even).#{$prefix}--data-table--selected:hover
-      td {
+      :is(td, th) {
       border-bottom: 1px solid $data-table-column-hover;
     }
 
     .#{$prefix}--data-table--zebra
       tbody
       tr:nth-child(odd).#{$prefix}--data-table--selected:hover
-      td,
-    .#{$prefix}--data-table tbody .#{$prefix}--data-table--selected:hover td {
+      :is(td, th),
+    .#{$prefix}--data-table tbody .#{$prefix}--data-table--selected:hover :is(td, th) {
       border-top: 1px solid $data-table-column-hover;
       border-bottom: 1px solid $data-table-column-hover;
       background: $data-table-column-hover;

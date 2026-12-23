@@ -132,7 +132,8 @@
     const target = event.target;
     if (!(target instanceof Element) || !head || !scrollRef) return;
     if (!target.closest("tbody")) return;
-    const top = (target.closest("td") ?? target).getBoundingClientRect().top;
+    const top = (target.closest("td, th") ?? target).getBoundingClientRect()
+      .top;
     const covered = head.getBoundingClientRect().bottom - top;
     if (covered > 0) scrollRef.scrollTop -= covered;
   }

@@ -13,7 +13,7 @@
 /// @access private
 /// @group data-table
 @mixin data-table-sort {
-  .#{$prefix}--data-table--sort th,
+  .#{$prefix}--data-table--sort th:where(:not(.#{$prefix}--table-cell)),
   .#{$prefix}--data-table th[aria-sort] {
     height: $spacing-09;
     padding: 0;

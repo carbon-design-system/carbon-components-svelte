@@ -186,27 +186,27 @@
   // and a field whose size matches the row (xs: compact, sm: medium,
   // md: default, lg: tall) fills the row without making it taller.
   // Each block margin is the cell's padding plus its 1px border.
-  .#{$prefix}--data-table td .#{$prefix}--edit-in-place {
+  .#{$prefix}--data-table :is(td, th) .#{$prefix}--edit-in-place {
     margin: to-rem(-8px) (-$carbon--spacing-05);
   }
 
-  .#{$prefix}--data-table--compact td .#{$prefix}--edit-in-place {
+  .#{$prefix}--data-table--compact :is(td, th) .#{$prefix}--edit-in-place {
     margin-top: to-rem(-3px);
     margin-bottom: to-rem(-3px);
   }
 
   // A short row (32px) has no matching size, so xs sits centered in it.
-  .#{$prefix}--data-table--short td .#{$prefix}--edit-in-place {
+  .#{$prefix}--data-table--short :is(td, th) .#{$prefix}--edit-in-place {
     margin-top: to-rem(-4px);
     margin-bottom: to-rem(-3px);
   }
 
-  .#{$prefix}--data-table--md td .#{$prefix}--edit-in-place {
+  .#{$prefix}--data-table--md :is(td, th) .#{$prefix}--edit-in-place {
     margin-top: to-rem(-8px);
     margin-bottom: to-rem(-7px);
   }
 
-  .#{$prefix}--data-table--tall td .#{$prefix}--edit-in-place {
+  .#{$prefix}--data-table--tall :is(td, th) .#{$prefix}--edit-in-place {
     margin-top: to-rem(-17px);
     margin-bottom: to-rem(-17px);
   }

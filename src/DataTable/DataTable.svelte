@@ -362,6 +362,13 @@
   export let groupBy = undefined;
 
   /**
+   * Specify the key of the column that names each row. Its cells are row
+   * headers, so a screen reader says the name along with a cell's value.
+   * @type {DataTableKey<Row> | undefined}
+   */
+  export let rowHeader = undefined;
+
+  /**
    * Specify the names of the collapsed groups. With `pageSize`, groups
    * don't collapse; use `virtualize` for a long table.
    * @type {ReadonlyArray<string>}
@@ -741,6 +748,7 @@
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
   import DataTableGroupRow from "./DataTableGroupRow.svelte";
+  import DataTableRowCells from "./DataTableRowCells.svelte";
   import Table from "./Table.svelte";
   import TableContainer from "./TableContainer.svelte";
   import TableFoot from "./TableFoot.svelte";
@@ -1855,6 +1863,34 @@
     return row ? cellClass({ row, ...args }) : undefined;
   }
 
+  /**
+   * @param {DataTableCellClass<Row> | undefined} cellClass
+   * @param {{ row: Row | undefined; rowIndex: number; selected: boolean; expanded: boolean }} args
+   * @returns {(cell: DataTableCell<Row> & { columnAlign?: string }, cellIndex: number) => string | undefined}
+   */
+  function cellClassOf(cellClass, args) {
+    return (cell, cellIndex) =>
+      joinClasses(
+        formatAlignClass(cell.columnAlign),
+        resolveCellClass(cellClass, { ...args, cell, cellIndex }),
+      );
+  }
+
+  /**
+   * @param {MouseEvent & { currentTarget: EventTarget & HTMLTableCellElement }} event
+   * @param {Row | undefined} row
+   * @param {DataTableCell<Row> & { empty?: boolean }} cell
+   */
+  function clickCell(event, row, cell) {
+    if (cell.empty || !row) return;
+    dispatch("click", { row, cell });
+    dispatch("click:cell", {
+      cell,
+      target: event.target,
+      currentTarget: event.currentTarget,
+    });
+  }
+
   /** @param {Row["id"]} rowId */
   function rowAILabelState(rowId) {
     let setter = rowAILabelSetters.get(rowId);
@@ -2436,43 +2472,29 @@
                     {/if}
                   </td>
                 {/if}
-                {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                  {@const cellClassValue = resolveCellClass(cellClass, {
-                    row,
-                    cell,
-                    rowIndex,
-                    cellIndex: j,
-                    selected: isSelected,
-                    expanded: isExpanded,
-                  })}
-                  {@const cellClasses = joinClasses(
-                    formatAlignClass(cell.columnAlign),
-                    cellClassValue,
-                  )}
-                  <td
-                    class={cellClasses}
-                    class:bx--table-cell={true}
-                    class:bx--table-column-menu={cell.empty && cell.columnMenu}
-                    class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                      `${id}-${cell.key}`,
-                    )}
-                    headers={cell.empty ? undefined : `${id}-${cell.key}`}
-                    on:click={(event) => {
-                      if (cell.empty) return;
-                      dispatch("click", { row, cell });
-                      dispatch("click:cell", {
-                        cell,
-                        target: event.target,
-                        currentTarget: event.currentTarget,
-                      });
-                    }}
+                {#if rowHeader !== undefined}
+                  <DataTableRowCells
+                    {id}
+                    {rowHeader}
+                    cells={tableCellsByRowId[row.id]}
+                    aiLabelColumns={$aiLabelColumns}
+                    getClass={cellClassOf(cellClass, {
+                      row,
+                      rowIndex,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })}
+                    let:cell
+                    let:cellIndex
+                    on:select={({ detail }) =>
+                      clickCell(detail.event, row, detail.cell)}
                   >
                     <slot
                       name="cell"
                       {row}
                       {cell}
                       {rowIndex}
-                      cellIndex={j}
+                      {cellIndex}
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
@@ -2480,8 +2502,48 @@
                         ? cell.display(cell.value, row)
                         : cell.value}
                     </slot>
-                  </td>
-                {/each}
+                  </DataTableRowCells>
+                {:else}
+                  {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
+                    {@const cellClassValue = resolveCellClass(cellClass, {
+                      row,
+                      cell,
+                      rowIndex,
+                      cellIndex: j,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })}
+                    {@const cellClasses = joinClasses(
+                      formatAlignClass(cell.columnAlign),
+                      cellClassValue,
+                    )}
+                    <td
+                      class={cellClasses}
+                      class:bx--table-cell={true}
+                      class:bx--table-column-menu={cell.empty &&
+                        cell.columnMenu}
+                      class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
+                        `${id}-${cell.key}`,
+                      )}
+                      headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                      on:click={(event) => clickCell(event, row, cell)}
+                    >
+                      <slot
+                        name="cell"
+                        {row}
+                        {cell}
+                        {rowIndex}
+                        cellIndex={j}
+                        rowSelected={isSelected}
+                        rowExpanded={isExpanded}
+                      >
+                        {cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}
+                      </slot>
+                    </td>
+                  {/each}
+                {/if}
               </tr>
 
               {#if expandable}
@@ -2783,43 +2845,29 @@
                     {/if}
                   </td>
                 {/if}
-                {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                  {@const cellClassValue = resolveCellClass(cellClass, {
-                    row,
-                    cell,
-                    rowIndex,
-                    cellIndex: j,
-                    selected: isSelected,
-                    expanded: isExpanded,
-                  })}
-                  {@const cellClasses = joinClasses(
-                    formatAlignClass(cell.columnAlign),
-                    cellClassValue,
-                  )}
-                  <td
-                    class={cellClasses}
-                    class:bx--table-cell={true}
-                    class:bx--table-column-menu={cell.empty && cell.columnMenu}
-                    class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                      `${id}-${cell.key}`,
-                    )}
-                    headers={cell.empty ? undefined : `${id}-${cell.key}`}
-                    on:click={(event) => {
-                      if (cell.empty) return;
-                      dispatch("click", { row, cell });
-                      dispatch("click:cell", {
-                        cell,
-                        target: event.target,
-                        currentTarget: event.currentTarget,
-                      });
-                    }}
+                {#if rowHeader !== undefined}
+                  <DataTableRowCells
+                    {id}
+                    {rowHeader}
+                    cells={tableCellsByRowId[row.id]}
+                    aiLabelColumns={$aiLabelColumns}
+                    getClass={cellClassOf(cellClass, {
+                      row,
+                      rowIndex,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })}
+                    let:cell
+                    let:cellIndex
+                    on:select={({ detail }) =>
+                      clickCell(detail.event, row, detail.cell)}
                   >
                     <slot
                       name="cell"
                       {row}
                       {cell}
                       {rowIndex}
-                      cellIndex={j}
+                      {cellIndex}
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
@@ -2827,8 +2875,48 @@
                         ? cell.display(cell.value, row)
                         : cell.value}
                     </slot>
-                  </td>
-                {/each}
+                  </DataTableRowCells>
+                {:else}
+                  {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
+                    {@const cellClassValue = resolveCellClass(cellClass, {
+                      row,
+                      cell,
+                      rowIndex,
+                      cellIndex: j,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })}
+                    {@const cellClasses = joinClasses(
+                      formatAlignClass(cell.columnAlign),
+                      cellClassValue,
+                    )}
+                    <td
+                      class={cellClasses}
+                      class:bx--table-cell={true}
+                      class:bx--table-column-menu={cell.empty &&
+                        cell.columnMenu}
+                      class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
+                        `${id}-${cell.key}`,
+                      )}
+                      headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                      on:click={(event) => clickCell(event, row, cell)}
+                    >
+                      <slot
+                        name="cell"
+                        {row}
+                        {cell}
+                        {rowIndex}
+                        cellIndex={j}
+                        rowSelected={isSelected}
+                        rowExpanded={isExpanded}
+                      >
+                        {cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}
+                      </slot>
+                    </td>
+                  {/each}
+                {/if}
               </tr>
 
               {#if expandable}

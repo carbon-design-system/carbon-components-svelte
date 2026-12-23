@@ -427,6 +427,7 @@ export const exempt: Exemptions = {
   "DataTable.nonExpandableRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonSelectableRowIds": NO_REFERENCE_CHECK,
   "DataTableGroupRow.headers": INTERNAL,
+  "DataTableRowCells.cells": INTERNAL,
   "DataTableSkeleton.headers": NO_REFERENCE_CHECK,
   "DatePicker.keepOpenFor": NO_REFERENCE_CHECK,
   "Dropdown.items": NO_REFERENCE_CHECK,
