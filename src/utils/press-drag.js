@@ -32,8 +32,8 @@ export function edgeSpeed(at, start, end) {
 /**
  * Svelte action: a press on something in `node` that becomes a drag.
  *
- * With a mouse or a pen only, since a finger scrolls. Until the pointer has
- * moved 4px it's a click. Then `onMove` runs in every frame, because what is
+ * With a mouse or a pen only, since a finger scrolls, unless `touch` is set.
+ * Until the pointer has moved 4px it's a click. Then `onMove` runs in every frame, because what is
  * under a still pointer changes as the area around it scrolls. `node` holds
  * the pointer for the drag, so the thing pressed may leave the page.
  *
@@ -54,7 +54,8 @@ export function pressDrag(node, options) {
 
   /** @param {PointerEvent} event */
   function handlePointerdown(event) {
-    if (press || event.button !== 0 || event.pointerType === "touch") return;
+    if (press || event.button !== 0) return;
+    if (event.pointerType === "touch" && !current.touch) return;
     const item = current.onPress(event);
     if (item == null) return;
     ({ clientX: x, clientY: y } = event);

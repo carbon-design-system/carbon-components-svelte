@@ -50,6 +50,7 @@ const RE_IGNORE_ROW_CLICK = /^bx--(overflow-menu|checkbox|radio-button)/;
 export function shouldIgnoreRowClick(target) {
   if (!target || !("classList" in target)) return false;
   const element = /** @type {HTMLElement} */ (target);
+  if (element.closest(".bx--table-reorder")) return true;
   return [...element.classList].some((name) => RE_IGNORE_ROW_CLICK.test(name));
 }
 
@@ -376,6 +377,17 @@ export class RowGroup {
 }
 
 /**
+ * @template {Record<string, unknown>} Row
+ * @param {Row} row
+ * @param {string | ((row: Row) => string)} groupBy
+ */
+export function groupNameOf(row, groupBy) {
+  const name =
+    typeof groupBy === "function" ? groupBy(row) : resolvePath(row, groupBy);
+  return String(name ?? "");
+}
+
+/**
  * Puts rows in groups. The groups follow the order in which `order` first
  * names them, and rows keep their order in `rows`.
  * @template {Record<string, unknown>} Row
@@ -386,18 +398,11 @@ export class RowGroup {
  * @returns {Array<RowGroup<Row>>} Groups with one row or more
  */
 export function groupRows(rows, groupBy, order, idOf) {
-  /** @param {Row} row */
-  const nameOf = (row) =>
-    String(
-      (typeof groupBy === "function"
-        ? groupBy(row)
-        : resolvePath(row, groupBy)) ?? "",
-    );
   /** @type {Map<string, RowGroup<Row>>} */
   const groups = new Map();
   /** @param {Row} row */
   const groupOf = (row) => {
-    const name = nameOf(row);
+    const name = groupNameOf(row, groupBy);
     let group = groups.get(name);
     if (!group) {
       group = new RowGroup(idOf(name), name);

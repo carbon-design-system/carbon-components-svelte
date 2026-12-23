@@ -25,7 +25,7 @@
     | "Search"
     | "Tabs";
 
-  const dataTable = {
+  const dataTable: Record<string, string> = {
     expandAll: "Alle Zeilen erweitern",
     collapseAll: "Alle Zeilen reduzieren",
     expandRow: "Zeile erweitern",
@@ -36,7 +36,7 @@
     expandAllGroups: "Alle Gruppen erweitern",
     collapseAllGroups: "Alle Gruppen reduzieren",
     noGroup: "Ohne Gruppe",
-  } as const;
+  };
 </script>
 
 {#if example === "BigNumber"}
