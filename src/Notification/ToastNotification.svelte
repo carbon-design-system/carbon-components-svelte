@@ -223,9 +223,9 @@
     />
     <div class:bx--toast-notification__details={true}>
       {#if hasTitle}
-        <h3 id={titleId} class:bx--toast-notification__title={true}>
+        <p id={titleId} class:bx--toast-notification__title={true}>
           <slot name="titleChildren">{title}</slot>
-        </h3>
+        </p>
       {/if}
       {#if hasSubtitle}
         <div
