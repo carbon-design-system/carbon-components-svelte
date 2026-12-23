@@ -214,6 +214,41 @@ Use `on:toggle:change`, `on:select:change`, and `on:check:change` to track every
 
 <FileSource src="/framed/TreeView/TreeViewEvents" />
 
+## Narrow screens
+
+On a phone, the rows of a tree are small targets, and each level takes room from the names. Set `levelsBelow` to show one level at a time below a [breakpoint](/components/Breakpoint), with rows of 48px. The tree shows at the breakpoint and above, and both share `activeId` and `expandedIds`, so the same branches are open after the phone turns.
+
+A tap on a branch goes into it, and "Details" next to its name picks the branch itself. The button at the top goes back to the row it came from. From the third level on, a menu next to it lists every level above.
+
+A tree with `multiselect` or checkboxes stays a tree, since its rows are compared across branches. Rows can't be renamed in a level, and a level isn't virtualized. The `menu` slot isn't shown in a level yet, so offer its actions in the details of the node.
+
+Make this window narrower than 672px to see the levels.
+
+<FileSource src="/framed/TreeView/TreeViewLevels" />
+
+### Browser history
+
+Going into a level doesn't add to the browser history. For a back gesture that goes up one level, add an entry on the `level` event and set `levelId` when the page goes back.
+
+```svelte
+<script>
+  import { TreeView } from "carbon-components-svelte";
+
+  export let nodes;
+
+  let levelId;
+</script>
+
+<svelte:window on:popstate={({ state }) => (levelId = state?.levelId ?? null)} />
+
+<TreeView
+  {nodes}
+  levelsBelow="md"
+  bind:levelId
+  on:level={({ detail }) => history.pushState({ levelId: detail.id }, "")}
+/>
+```
+
 ## Keyboard
 
 The tree is one tab stop; arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
