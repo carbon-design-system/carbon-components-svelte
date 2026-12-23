@@ -1183,6 +1183,22 @@ Compute totals, averages, and counts yourself; the table does not aggregate. The
 
 <FileSource src="/framed/DataTable/DataTableFooter" />
 
+## Row groups
+
+Set `groupBy` to a column key, or to a function that names a group, to put rows under a heading with their number. Set `summary` on a header to `"sum"`, `"average"`, `"min"` or `"max"` to show the total of that column on each heading. For a total that can't be added up, such as a percentage, set it to a function that gets the group's rows. `display` formats totals too, and is then called without a row.
+
+A click on a heading collapses its group. Bind to `collapsedGroups` to read or set which groups are collapsed, by name.
+
+- **Sorting** moves rows inside their group. Sorting by the grouped column moves the groups.
+- **Searching** updates the counts and totals. A group with no match goes away.
+- **Selecting** a group with `batchSelection` selects all its rows.
+
+<FileSource src="/framed/DataTable/DataTableRowGroups" />
+
+For a long table, set [`virtualize`](#virtualization) instead of `pageSize`. Pages count rows and not headings, a group that goes on repeats its heading, and groups don't collapse, since the rows of a collapsed group would leave a page almost empty.
+
+Use the `groupHeading` and `groupCell` slots to change what a heading shows. The table has one level of groups.
+
 ## Sizes
 
 Set `size` to control row height. The default is 48px.
@@ -2315,6 +2331,9 @@ Replace the names of the expand and select controls with `translateWithId`. Sort
     expandColumn: "Expandir filas",
     selectAll: "Seleccionar todas las filas",
     selectRow: "Seleccionar fila",
+    expandAllGroups: "Expandir todos los grupos",
+    collapseAllGroups: "Contraer todos los grupos",
+    noGroup: "Sin grupo",
   })[id]}
   headers="{[
     { key: "name", value: "Nombre" },
