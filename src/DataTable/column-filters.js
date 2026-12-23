@@ -5,7 +5,7 @@ import { resolvePath } from "./data-table-utils.js";
  * @typedef {object} DataTableFilter
  * @property {string} key - Key of the column; supports nested paths like "contact.company"
  * @property {"eq" | "contains" | "gte" | "lte" | "between"} op - "eq" matches any of the values, and "contains" any text among them, in upper or lower case. "between" includes both of its ends, and an end that is "" has no limit.
- * @property {ReadonlyArray<string | number>} values
+ * @property {ReadonlyArray<string | number | boolean>} values
  * @property {boolean} [negated] - Whether the filter leaves out what it matches
  */
 
@@ -43,10 +43,11 @@ function dayOf(text) {
  * dates from a URL compare as such. A time is left out next to a date alone,
  * or the last day of a range would end as it starts.
  * @param {unknown} cell
- * @param {string | number} value
+ * @param {string | number | boolean} value
  * @returns {[cell: string | number, value: string | number]}
  */
 function comparable(cell, value) {
+  if (typeof value === "boolean") return [String(cell), String(value)];
   if (typeof cell === "number") return [cell, Number(value)];
   if (cell instanceof Date) {
     if (typeof value === "number") return [cell.getTime(), value];
@@ -60,7 +61,7 @@ function comparable(cell, value) {
   return [DATE.test(value) ? dayOf(text) : text, value];
 }
 
-/** @type {Record<DataTableFilter["op"], (cell: unknown, values: ReadonlyArray<string | number>) => boolean>} */
+/** @type {Record<DataTableFilter["op"], (cell: unknown, values: ReadonlyArray<string | number | boolean>) => boolean>} */
 const TESTS = {
   eq: (cell, values) =>
     values.some((value) => {
@@ -86,7 +87,7 @@ const isBlank = (cell) => cell === undefined || cell === null || cell === "";
 
 /**
  * @param {unknown} cell
- * @param {string | number} from
+ * @param {string | number | boolean} from
  */
 function isAtLeast(cell, from) {
   if (isBlank(cell)) return false;
@@ -96,7 +97,7 @@ function isAtLeast(cell, from) {
 
 /**
  * @param {unknown} cell
- * @param {string | number} to
+ * @param {string | number | boolean} to
  */
 function isAtMost(cell, to) {
   if (isBlank(cell)) return false;
@@ -130,6 +131,16 @@ export function closeRange(filter) {
 }
 
 /**
+ * The items of a list, and one blank item for an empty list.
+ * @param {unknown} value
+ * @returns {ReadonlyArray<unknown>}
+ */
+const cellsOf = (value) =>
+  Array.isArray(value) && value.length > 0
+    ? value
+    : [Array.isArray(value) ? undefined : value];
+
+/**
  * Whether a row matches every filter.
  * @param {Record<string, unknown>} row
  * @param {ReadonlyArray<DataTableFilter>} filters
@@ -144,9 +155,88 @@ export function matchesFilters(row, filters, headers = []) {
     const { op, values } = closeRange(filter);
     const matched = matches
       ? matches(value, filter, row)
-      : (Array.isArray(value) && value.length > 0 ? value : [value]).some(
-          (cell) => TESTS[op](cell, values),
-        );
+      : cellsOf(value).some((cell) => TESTS[op](cell, values));
     return matched !== Boolean(filter.negated);
   });
+}
+
+/**
+ * A cell's value as a filter holds it.
+ * @param {unknown} cell
+ * @returns {string | number | boolean}
+ */
+function toFilterValue(cell) {
+  if (cell === undefined || cell === null) return "";
+  if (cell instanceof Date) return toDay(cell);
+  return typeof cell === "number" || typeof cell === "boolean"
+    ? cell
+    : String(cell);
+}
+
+/**
+ * Blank last, numbers by size and text by name.
+ * @param {{ value: string | number | boolean }} a
+ * @param {{ value: string | number | boolean }} b
+ */
+function byValue({ value: a }, { value: b }) {
+  if (a === "" || b === "") return Number(a === "") - Number(b === "");
+  if (typeof a === "number" && typeof b === "number") return a - b;
+  return String(a).localeCompare(String(b), undefined, { numeric: true });
+}
+
+/**
+ * The values of a column, each with the number of rows it has when only the
+ * filters of the other columns are on.
+ * @param {ReadonlyArray<Record<string, unknown>>} rows
+ * @param {string} key
+ * @param {ReadonlyArray<DataTableFilter>} filters
+ * @param {ReadonlyArray<FilterableHeader>} [headers]
+ * @returns {Array<{ value: string | number | boolean; count: number }>}
+ */
+export function countValues(rows, key, filters, headers = []) {
+  const others = filters.filter((filter) => filter.key !== key);
+  /** @type {Map<string | number | boolean, number>} */
+  const counts = new Map();
+  for (const row of rows) {
+    const count = matchesFilters(row, others, headers) ? 1 : 0;
+    const values = new Set(cellsOf(resolvePath(row, key)).map(toFilterValue));
+    for (const value of values) {
+      counts.set(value, (counts.get(value) ?? 0) + count);
+    }
+  }
+  return [...counts].map(([value, count]) => ({ value, count })).sort(byValue);
+}
+
+/**
+ * Give a column one filter in place of those it had, or none.
+ * @param {ReadonlyArray<DataTableFilter>} filters
+ * @param {string} key
+ * @param {DataTableFilter | null} next
+ * @returns {ReadonlyArray<DataTableFilter>}
+ */
+export function setColumnFilter(filters, key, next) {
+  const at = filters.findIndex((filter) => filter.key === key);
+  const others = filters.filter((filter) => filter.key !== key);
+  if (next) others.splice(at < 0 ? others.length : at, 0, next);
+  return others;
+}
+
+/**
+ * A filter from one value up to another. Either can be blank.
+ * @param {string} key
+ * @param {string | number | null | undefined} from
+ * @param {string | number | null | undefined} to
+ * @returns {DataTableFilter | null}
+ */
+export function rangeFilter(key, from, to) {
+  const start = from ?? "";
+  const end = to ?? "";
+  if (start === "" && end === "") return null;
+  if (end === "") return { key, op: "gte", values: [start] };
+  if (start === "") return { key, op: "lte", values: [end] };
+  return {
+    key,
+    op: "between",
+    values: start <= end ? [start, end] : [end, start],
+  };
 }

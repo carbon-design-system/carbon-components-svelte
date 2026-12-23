@@ -5,7 +5,7 @@
    */
 
   /**
-   * @typedef {"columnMenu" | "columnSort" | "sortTextAscending" | "sortTextDescending" | "sortNumberAscending" | "sortNumberDescending" | "sortDateAscending" | "sortDateDescending" | "notSorted" | "groupByColumn" | "stopGrouping" | "hideColumn"} TableColumnMenuTranslationId
+   * @typedef {"columnMenu" | "columnMenuFiltered" | "filterColumn" | "changeFilter" | "columnSort" | "sortTextAscending" | "sortTextDescending" | "sortNumberAscending" | "sortNumberDescending" | "sortDateAscending" | "sortDateDescending" | "notSorted" | "groupByColumn" | "stopGrouping" | "hideColumn"} TableColumnMenuTranslationId
    */
 
   /**
@@ -24,6 +24,10 @@
 
   /**
    * @slot {{}} - Your own items, such as `MenuItem`. They follow the sort directions.
+   */
+
+  /**
+   * @slot {{}} filter - A `TableColumnFilter`. The menu offers it for a header with `filter`.
    */
 
   /**
@@ -74,6 +78,9 @@
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
     columnMenu: "columnMenu",
+    columnMenuFiltered: "columnMenuFiltered",
+    filterColumn: "filterColumn",
+    changeFilter: "changeFilter",
     columnSort: "columnSort",
     sortTextAscending: "sortTextAscending",
     sortTextDescending: "sortTextDescending",
@@ -103,19 +110,29 @@
     );
   };
 
-  import { createEventDispatcher, getContext, tick } from "svelte";
-  import { readable } from "svelte/store";
+  import { createEventDispatcher, getContext, setContext, tick } from "svelte";
+  import { readable, writable } from "svelte/store";
   import MenuDivider from "../Menu/MenuDivider.svelte";
   import MenuItem from "../Menu/MenuItem.svelte";
   import MenuItemRadioGroup from "../Menu/MenuItemRadioGroup.svelte";
   import MenuButton from "../MenuButton/MenuButton.svelte";
+  import BuiltinFilter from "../icons/Filter.svelte";
+  import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
   import {
     setColumnHidden,
     toColumnSettings,
   } from "../utils/column-settings.js";
+  import { returnFocus } from "../utils/focus.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { idToken } from "../utils/id-token.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+  import { isFilterActive } from "./column-filters.js";
   import { columnType, headerText } from "./data-table-utils.js";
+
+  const {
+    Filter = BuiltinFilter,
+    OverflowMenuVertical = BuiltinOverflowMenuVertical,
+  } = getIconContext();
 
   const translate = getTranslateContext();
   const dispatch = createEventDispatcher();
@@ -123,6 +140,9 @@
   /** @type {Record<TableColumnMenuTranslationId, string>} */
   const defaultTranslations = {
     [translationIds.columnMenu]: "{name} column",
+    [translationIds.columnMenuFiltered]: "{name} column, filtered",
+    [translationIds.filterColumn]: "Filter",
+    [translationIds.changeFilter]: "Change filter",
     [translationIds.columnSort]: "Sort",
     [translationIds.sortTextAscending]: "A to Z",
     [translationIds.sortTextDescending]: "Z to A",
@@ -158,7 +178,36 @@
   const tableRows = table?.tableRows ?? readable([]);
   const tableSort = table?.tableSort ?? readable(undefined);
 
+  /** @type {import("svelte/store").Readable<undefined | { filters: ReadonlyArray<import("./column-filters.js").DataTableFilter> }>} */
+  const tableFilters = table?.tableFilters ?? readable(undefined);
+
+  const filterHeader = writable(header);
+  $: filterHeader.set(header);
+  /** Whether the `filter` slot shows its form. */
+  const filterOpen = writable(false);
+
+  /** Focus returns to the button, unless a click outside moved it. */
+  async function closeFilter() {
+    filterOpen.set(false);
+    await tick();
+    returnFocus(ref);
+  }
+
+  setContext("carbon:TableColumnMenu", {
+    header: filterHeader,
+    filterOpen,
+    closeFilter,
+  });
+
   $: name = headerText(header);
+  $: filterable =
+    Boolean($$slots.filter) &&
+    /** @type {{ filter?: string }} */ (header).filter !== undefined;
+  $: filtered = Boolean(
+    $tableFilters?.filters.some(
+      (filter) => filter.key === header.key && isFilterActive(filter),
+    ),
+  );
   $: sortable = $tableSort?.isSortable(header) ?? false;
   $: sorted =
     $tableSort && $tableSort.sortKey === header.key
@@ -214,12 +263,16 @@
   }
 </script>
 
-{#if sortable || groupable || hideable || $$slots.default}
+{#if sortable || filterable || groupable || hideable || $$slots.default}
   <MenuButton
     size="sm"
     intrinsicAlign={header.columnAlign === "end" ? "start" : "end"}
-    labelText={translateWithId("columnMenu", { name })}
+    icon={filtered ? Filter : OverflowMenuVertical}
+    labelText={translateWithId(filtered ? "columnMenuFiltered" : "columnMenu", {
+      name,
+    })}
     {...$$restProps}
+    data-filtered={filtered || $filterOpen ? "" : undefined}
     iconOnly
     bind:ref
     bind:open
@@ -243,8 +296,15 @@
       </MenuItemRadioGroup>
     {/if}
     <slot />
+    {#if sortable && (filterable || groupable)}<MenuDivider />{/if}
+    {#if filterable}
+      <MenuItem on:click={() => filterOpen.set(true)}
+        >{translateWithId(filtered ? "changeFilter" : "filterColumn", {
+          name,
+        })}</MenuItem
+      >
+    {/if}
     {#if groupable}
-      {#if sortable}<MenuDivider />{/if}
       <MenuItem
         on:click={() => {
           groupBy = grouped
@@ -259,10 +319,11 @@
       >
     {/if}
     {#if hideable}
-      {#if sortable || groupable}<MenuDivider />{/if}
+      {#if sortable || filterable || groupable}<MenuDivider />{/if}
       <MenuItem on:click={hide}
         >{translateWithId("hideColumn", { name })}</MenuItem
       >
     {/if}
   </MenuButton>
+  <slot name="filter" />
 {/if}
