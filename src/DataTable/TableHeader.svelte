@@ -1,5 +1,9 @@
 <script>
   /**
+   * @slot {{}} menu - A menu for the column, such as an icon-only `MenuButton`, across from the name.
+   */
+
+  /**
    * @typedef {"columnSortAscending" | "columnSortDescending"} TableHeaderTranslationId
    */
 
@@ -14,6 +18,13 @@
 
   /** Set to `true` if the column sorting */
   export let active = false;
+
+  /**
+   * Set to `false` to leave out the `menu` slot. Unset, the header has a
+   * menu when the slot is filled.
+   * @type {boolean | undefined}
+   */
+  export let menu = undefined;
 
   /**
    * Specify the `scope` attribute
@@ -60,6 +71,7 @@
       "Sort rows by this header in descending order",
   };
 
+  $: hasMenu = menu ?? $$slots.menu;
   $: translationId = active
     ? sortDirection === "descending"
       ? translationIds.columnSortAscending
@@ -92,6 +104,7 @@
     {scope}
     data-header={id}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
+    class:bx--table-header--menu={hasMenu}
     {...$$restProps}
     on:mouseover
     on:mouseenter
@@ -149,6 +162,9 @@
         />
       </button>
     {/if}
+    {#if hasMenu}
+      <div class:bx--table-header__menu={true}><slot name="menu" /></div>
+    {/if}
   </th>
 {:else}
   <th
@@ -156,6 +172,7 @@
     {scope}
     data-header={id}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
+    class:bx--table-header--menu={hasMenu}
     {...$$restProps}
     on:click
     on:mouseover
@@ -174,5 +191,8 @@
         </Decorator>
       {/if}
     </div>
+    {#if hasMenu}
+      <div class:bx--table-header__menu={true}><slot name="menu" /></div>
+    {/if}
   </th>
 {/if}

@@ -160,6 +160,24 @@ export function headerText(header) {
 }
 
 /**
+ * What a column holds, from its first value. An empty column, or one with
+ * formatted text, holds numbers when it is aligned to the end.
+ * @param {ReadonlyArray<Record<string, unknown>>} rows
+ * @param {{ key: string; columnAlign?: "start" | "end" }} header
+ * @returns {"text" | "number" | "date"}
+ */
+export function columnType(rows, header) {
+  for (const row of rows) {
+    const value = resolvePath(row, header.key);
+    if (value === undefined || value === null || value === "") continue;
+    if (typeof value === "number") return "number";
+    if (value instanceof Date) return "date";
+    break;
+  }
+  return header.columnAlign === "end" ? "number" : "text";
+}
+
+/**
  * Splits headers into runs of neighbors with the same `group`, so hiding or
  * moving a column can't leave a heading over the wrong columns.
  * @template {{ group?: string }} Header
