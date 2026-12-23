@@ -88,6 +88,7 @@ export type ToCsvOptions = {
   /**
    * Prefix a field starting with `=`, `+`, `-`, `@`, tab, or carriage return
    * with a single quote so spreadsheets do not evaluate it as a formula.
+   * A negative number, such as `-1200` or `-4.2%`, is left as it is.
    * @default true
    */
   escapeFormulas?: boolean;

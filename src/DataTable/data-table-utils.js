@@ -178,6 +178,10 @@ export function compareValues(itemA, itemB, ascending, customSort) {
 // Leading characters a spreadsheet interprets as the start of a formula.
 const FORMULA_PREFIX_REGEX = /^[=+\-@\t\r]/;
 
+// Not a formula. A leading "+" is left out: it is often a phone number,
+// which a spreadsheet would turn into a plain number.
+const NEGATIVE_NUMBER_REGEX = /^-(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/i;
+
 /**
  * Stringifies a cell value for CSV output.
  * @param {unknown} value - The resolved cell value
@@ -199,7 +203,11 @@ function stringifyCsvValue(value) {
  */
 function escapeCsvField(field, delimiter, escapeFormulas) {
   const value =
-    escapeFormulas && FORMULA_PREFIX_REGEX.test(field) ? `'${field}` : field;
+    escapeFormulas &&
+    FORMULA_PREFIX_REGEX.test(field) &&
+    !NEGATIVE_NUMBER_REGEX.test(field)
+      ? `'${field}`
+      : field;
 
   if (
     value.includes(delimiter) ||
@@ -226,7 +234,7 @@ function escapeCsvField(field, delimiter, escapeFormulas) {
  * @typedef {object} ToCsvOptions
  * @property {string} [delimiter] - Field delimiter. Defaults to ","
  * @property {boolean} [includeHeaders] - Whether to emit the header row. Defaults to true
- * @property {boolean} [escapeFormulas] - Whether to prefix fields starting with "=", "+", "-", "@", tab, or carriage return with a single quote. Defaults to true
+ * @property {boolean} [escapeFormulas] - Whether to prefix fields starting with "=", "+", "-", "@", tab, or carriage return with a single quote. Negative numbers are left as they are. Defaults to true
  * @property {string} [newline] - Line ending. Defaults to "\r\n"
  */
 
