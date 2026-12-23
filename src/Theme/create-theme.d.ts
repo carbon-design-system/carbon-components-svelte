@@ -1,4 +1,4 @@
-import type { CarbonTheme, CarbonToken } from "./Theme.svelte";
+import type { CarbonTheme, CarbonToken } from "./Theme.svelte.js";
 
 export interface CreateThemeOptions {
   /**

@@ -119,7 +119,8 @@ Don't add the `{#if skeleton}` early-return pattern to new code. Follow it only 
 1. Helper files are `kebab-case.js` with a mirrored `kebab-case.d.ts`; components stay
    `PascalCase.svelte`.
 2. Named exports only; no `export default` in helpers.
-3. Relative imports carry their extension.
+3. Relative imports carry their extension. A `.d.ts` imports a component as
+   `./Button.svelte.js`, which TypeScript reads as `Button.svelte.d.ts`.
 4. Functions are declared with `function`; arrows only inline as arguments/property values.
 5. Handlers are `handle<Event>` with DOM casing.
 6. Component-level DOM refs end in `Ref`; no `El`/`Element` suffix; never `*Ref` for non-DOM values.

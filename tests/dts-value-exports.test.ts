@@ -87,3 +87,18 @@ describe(".d.ts value exports", () => {
     expect(missing).toEqual([]);
   });
 });
+
+// With TypeScript 7.1's content mappers, `./Button.svelte` is the component's
+// source, whose published copy has no types, so a wrong prop passes.
+// `./Button.svelte.js` is `Button.svelte.d.ts` in every version. sveld writes
+// it in the files it generates.
+const COMPONENT_SOURCE = /["']\.{1,2}\/[^"']*\.svelte["']/g;
+
+it(".d.ts files import components as `.svelte.js`", () => {
+  const imports = globSync("src/**/*.d.ts", { cwd: root }).flatMap((dts) =>
+    (
+      readFileSync(path.join(root, dts), "utf8").match(COMPONENT_SOURCE) ?? []
+    ).map((specifier) => `${dts}: ${specifier}`),
+  );
+  expect(imports).toEqual([]);
+});

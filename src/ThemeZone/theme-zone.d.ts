@@ -1,5 +1,5 @@
 import type { Readable } from "svelte/store";
-import type { CarbonTheme } from "../Theme/Theme.svelte";
+import type { CarbonTheme } from "../Theme/Theme.svelte.js";
 
 /**
  * The class that gives an element a theme's full token set in `all.css`.

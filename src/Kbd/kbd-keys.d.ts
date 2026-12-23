@@ -1,4 +1,4 @@
-import type { KbdTranslationId } from "./Kbd.svelte";
+import type { KbdTranslationId } from "./Kbd.svelte.js";
 
 /** The English key names, by translation id. */
 export const KBD_TRANSLATIONS: Record<KbdTranslationId, string>;
