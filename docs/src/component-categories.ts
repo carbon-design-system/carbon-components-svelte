@@ -182,6 +182,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "BigNumber",
       "CellGraphic",
+      "HeatCell",
       "Meter",
       "ShareOfTotal",
       "Sparkline",
