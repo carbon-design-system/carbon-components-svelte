@@ -1924,6 +1924,25 @@ Set `empty: true` in a header to create an empty column—for overflow menus wit
 
 <FileSource src="/framed/DataTable/DataTableAppendColumns" />
 
+## Delete with undo
+
+Asking "Are you sure?" before every delete slows people down, and they soon press Delete without reading. If the server can put a row back, delete at once and offer Undo in a toast. Keep a [ConfirmModal](/components/ConfirmModal) for what can't come back.
+
+`takeRows(rows, ids)` returns the rows that are `left`, and the `removed` ones with their places. `putRowsBack(rows, removed)` puts them back where they were, also when other rows arrived in the meantime.
+
+| Do | Why |
+| :--- | :--- |
+| Move focus to the same control in the row that takes the deleted one's place | The control that had focus is gone. After the last row, use the row above it; in an empty table, a button that adds a row |
+| Undo with <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="Z" /> too, one delete at a time | The toast is far from the row in the tab order. In a text field, the shortcut still undoes typing |
+| Restore the checkboxes of the rows, and move focus to the first one | People continue where they were |
+| Keep the toast until it's closed or something else is deleted | A timer can remove it before people reach it ([WCAG 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html)) |
+| Put the rows back when the server says no, and say why | The page showed a delete that didn't happen |
+| Fade a row and close its gap, and skip both with reduced motion | People see which row left. When many rows leave, only fade them |
+
+In the example, the server refuses to delete PO-48203.
+
+<FileSource src="/framed/DataTable/DataTableDeleteUndo" />
+
 ## Live rows
 
 A page that adds rows to `rows` as they arrive moves the whole table down, often just as someone clicks. A changed value in the sorted column makes its row jump. Hold the rows still instead, and let people decide when they move.
