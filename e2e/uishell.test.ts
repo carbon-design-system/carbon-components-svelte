@@ -12,6 +12,27 @@ test.describe("UIShell", () => {
     await expect(page.locator("#main-content")).toBeFocused();
   });
 
+  test("prints the content alone, from the corner of the page", async ({
+    page,
+  }) => {
+    // The width of A4, where an open side nav has an overlay.
+    await page.setViewportSize({ width: 794, height: 1123 });
+    const content = page.locator(".bx--content");
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.locator(".bx--side-nav__overlay")).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.locator(".bx--side-nav__overlay")).toBeHidden();
+    await expect(page.locator(".bx--side-nav")).toBeHidden();
+    await expect(page.locator(".bx--header")).toBeHidden();
+    expect(await content.boundingBox()).toMatchObject({ x: 0, y: 0 });
+
+    // A rail gives the content an inline margin.
+    await page.goto("/uishell-variants.html");
+    await expect(page.locator(".bx--side-nav")).toBeHidden();
+    expect(await content.boundingBox()).toMatchObject({ x: 0, y: 0 });
+  });
+
   test("opens and closes side nav from hamburger on narrow viewport", async ({
     page,
   }) => {
