@@ -1,4 +1,5 @@
 import barrel from "../../src/index.js?raw";
+import vizBarrel from "../../src/viz/index.js?raw";
 import { parseComponent } from "../utils/component-source";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
@@ -28,10 +29,12 @@ const exempt: Record<string, string> = {
 };
 
 const exported = new Map(
-  [...barrel.matchAll(BARREL_EXPORT)].map(([, name, path]) => [
-    name,
-    `../../src/${path}`,
-  ]),
+  Object.entries({ "../../src/": barrel, "../../src/viz/": vizBarrel }).flatMap(
+    ([dir, source]) =>
+      [...source.matchAll(BARREL_EXPORT)].map(
+        ([, name, path]): [string, string] => [name, `${dir}${path}`],
+      ),
+  ),
 );
 
 const components = [...exported]

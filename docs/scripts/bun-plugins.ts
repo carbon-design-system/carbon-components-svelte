@@ -22,6 +22,7 @@ const CARBON_ALIASES: [RegExp, string][] = [
   [/^carbon-components-svelte\/flags$/, "src/flags/index.js"],
   [/^carbon-components-svelte\/flags\/all$/, "src/flags/all.js"],
   [/^carbon-components-svelte\/tokens$/, "src/tokens/index.js"],
+  [/^carbon-components-svelte\/viz$/, "src/viz/index.js"],
 ];
 
 /** Resolves `carbon-components-svelte` to this repo's source. */

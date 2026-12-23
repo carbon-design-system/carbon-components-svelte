@@ -25,6 +25,7 @@ const CARBON_SHEETS = [
   "prose.css",
   "syntax-tokens.css",
   "syntax.css",
+  "viz.css",
 ].map((file) => path.join(CARBON_CSS, file));
 
 /** Where the dev server serves them; `src/theme-sheets.ts` links the same URL. */

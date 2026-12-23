@@ -1,5 +1,9 @@
+import { rm } from "node:fs/promises";
 import { $ } from "bun";
 import { sveld } from "sveld";
+
+const API_FILE = "docs/src/COMPONENT_API.json";
+const VIZ_API_FILE = "docs/src/.COMPONENT_API_VIZ.json";
 
 const SVELD_OPTIONS = {
   // Parse each `@example`'s markup, so a broken one fails static-checks
@@ -8,7 +12,7 @@ const SVELD_OPTIONS = {
   glob: true,
   json: true,
   jsonOptions: {
-    outFile: "docs/src/COMPONENT_API.json",
+    outFile: API_FILE,
   },
   typesOptions: {
     outDir: "src",
@@ -46,9 +50,50 @@ const SVELD_OPTIONS = {
   },
 };
 
+// `carbon-components-svelte/viz` is a barrel of its own, so it needs its own
+// `index.d.ts`.
+const SVELD_VIZ_OPTIONS = {
+  checkExamples: "syntax" as const,
+  entry: "src/viz/index.js",
+  glob: true,
+  json: true,
+  jsonOptions: {
+    outFile: VIZ_API_FILE,
+  },
+  typesOptions: {
+    outDir: "src/viz",
+  },
+};
+
+type ComponentApi = {
+  total: number;
+  components: { moduleName: string }[];
+};
+
+/** Adds the `viz` components to the one API file the docs read. */
+async function mergeVizApi() {
+  const api: ComponentApi = await Bun.file(API_FILE).json();
+  const viz: ComponentApi = await Bun.file(VIZ_API_FILE).json();
+  await rm(VIZ_API_FILE);
+
+  const names = new Set(api.components.map((c) => c.moduleName));
+  const clash = viz.components.find((c) => names.has(c.moduleName));
+  if (clash) {
+    throw new Error(
+      `[build-docs] ${clash.moduleName} is exported from both src/index.js and src/viz/index.js`,
+    );
+  }
+
+  api.components = [...api.components, ...viz.components].sort((a, b) =>
+    a.moduleName.localeCompare(b.moduleName),
+  );
+  api.total = api.components.length;
+  await Bun.write(API_FILE, `${JSON.stringify(api, null, 2)}\n`);
+}
+
 console.time("[build-docs]");
 
-await $`rm -f src/index.d.ts && find src -name "*.svelte.d.ts" -delete`;
+await $`rm -f src/index.d.ts src/viz/index.d.ts && find src -name "*.svelte.d.ts" -delete`;
 // `strict` fails the build on any sveld diagnostic, like a type that fell
 // back to `any` or a JSDoc tag with nothing to attach to. CI's test jobs
 // pass `--no-strict` because they only need the types; static-checks is the
@@ -58,6 +103,8 @@ const strict = !process.argv.includes("--no-strict");
 // the PR diff.
 const format = process.env.GITHUB_ACTIONS ? "github" : "text";
 const { exitCode } = await sveld({ ...SVELD_OPTIONS, strict, format });
+const viz = await sveld({ ...SVELD_VIZ_OPTIONS, strict, format });
+await mergeVizApi();
 
 console.timeEnd("[build-docs]");
-process.exitCode = exitCode;
+process.exitCode = exitCode || viz.exitCode;

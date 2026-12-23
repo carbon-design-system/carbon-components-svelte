@@ -3,6 +3,7 @@ import { JSDOM } from "jsdom";
 import type { ComponentType, SvelteComponent } from "svelte";
 import { render } from "svelte/server";
 import barrel from "../src/index.js?raw";
+import vizBarrel from "../src/viz/index.js?raw";
 import { RANDOM_ID, renderSSR } from "./utils/ssr";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
@@ -47,10 +48,15 @@ const NEEDS_PARENT = new Set([
   "ToolbarMenuItem", // ToolbarMenu
 ]);
 
-const components = [...barrel.matchAll(BARREL_EXPORT)].map(([, name, file]) => {
-  const path = `../src/${file}`;
-  return { name, path, open: OPEN_PROP.test(sources[path] ?? "") };
-});
+const components = Object.entries({
+  "../src/": barrel,
+  "../src/viz/": vizBarrel,
+}).flatMap(([dir, source]) =>
+  [...source.matchAll(BARREL_EXPORT)].map(([, name, file]) => {
+    const path = `${dir}${file}`;
+    return { name, path, open: OPEN_PROP.test(sources[path] ?? "") };
+  }),
+);
 
 /** Attribute values and text that a missing or wrong prop renders. */
 function findBadValues(document: Document) {

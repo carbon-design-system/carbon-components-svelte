@@ -8,6 +8,7 @@
       "carbon-components-svelte/flags": ["../src/flags/index.d.ts"],
       "carbon-components-svelte/flags/all": ["../src/flags/all.d.ts"],
       "carbon-components-svelte/tokens": ["../src/tokens/index.d.ts"],
+      "carbon-components-svelte/viz": ["../src/viz/index.d.ts"],
       "carbon-components-svelte/*": ["../*"],
       "*": ["./*"]
     }

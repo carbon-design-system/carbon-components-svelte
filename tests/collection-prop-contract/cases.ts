@@ -445,6 +445,7 @@ export const exempt: Exemptions = {
   "MultiSelect.sortedItems": OUTPUT,
   "PinCodeInput.code": NO_REFERENCE_CHECK,
   "RecursiveList.nodes": NO_REFERENCE_CHECK,
+  "Sparkline.values": NO_REFERENCE_CHECK,
   "Stepper.steps": NO_REFERENCE_CHECK,
   "TagInput.value": NO_REFERENCE_CHECK,
   "TagSetAllTags.tags": INTERNAL,

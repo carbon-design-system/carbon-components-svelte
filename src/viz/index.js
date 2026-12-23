@@ -1,0 +1,18 @@
+// `carbon-components-svelte/viz`. Its styles are in css/viz.css.
+// It may import from the rest of src/, which must never import from here.
+export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
+export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
+export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";
+// eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
+export * from "./types.js";
+export {
+  categoricalColors,
+  onColor,
+  VIZ_CATEGORICAL_COUNT,
+  VIZ_DIVERGING_STEPS,
+  VIZ_GROUP_OPTIONS,
+  VIZ_SEMANTIC_COLORS,
+  VIZ_SEQUENTIAL_STEPS,
+  vizColor,
+} from "./utils/tokens.js";
+export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";

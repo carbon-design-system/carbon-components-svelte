@@ -1,0 +1,43 @@
+// Styles and color tokens for `carbon-components-svelte/viz`, kept out of
+// the theme sheets. Reads the tokens a theme sheet declares on `:root`. With
+// all.css the palettes follow `<html theme>` and ThemeZone; with a
+// single-theme stylesheet, load the matching `viz-<theme>.css`.
+@import "./viz/config";
+@import "./viz/tokens";
+@import "./viz/styles";
+
+// Aliases of theme tokens, so each theme zone declares them again to take
+// its own theme's values.
+:root,
+.bx--white,
+.bx--g10,
+.bx--g80,
+.bx--g90,
+.bx--g100,
+.bx--system {
+  @include viz-semantic-tokens;
+}
+
+// Default: white. g10 shares the light palettes.
+:root,
+.bx--white,
+.bx--g10,
+.bx--system {
+  @include viz-tokens(light);
+}
+
+:root[theme="g80"],
+:root[theme="g90"],
+:root[theme="g100"],
+.bx--g80,
+.bx--g90,
+.bx--g100 {
+  @include viz-tokens(dark);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[theme="system"],
+  .bx--system {
+    @include viz-tokens(dark);
+  }
+}
