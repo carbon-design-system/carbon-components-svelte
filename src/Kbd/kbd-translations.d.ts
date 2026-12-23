@@ -1,4 +1,4 @@
-import type { KbdTranslationId } from "./Kbd.svelte";
+import type { KbdTranslationId } from "./Kbd.svelte.js";
 
 /**
  * Translate the key names of every `Kbd` in this component and below it,
