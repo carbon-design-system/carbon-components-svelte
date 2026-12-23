@@ -210,8 +210,8 @@
   function handleTooltipFocus() {
     // A click's focus leaves the tooltip to the pointer.
     if (isPointerFocus(ref)) return;
-    focused = true;
-    dismissed = !tooltipHandoff.claimFocus(ref);
+    focused = tooltipHandoff.claimFocus(ref);
+    dismissed = !focused;
   }
 
   // Escape hides whatever the tooltip surface shows: the description, or

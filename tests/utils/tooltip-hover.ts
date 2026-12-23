@@ -22,8 +22,10 @@ function portalTooltip() {
 /**
  * Pointer and focus contract for an icon tooltip (WCAG 1.4.13): it waits
  * out the leave delay, stays while the pointer is on a portalled tooltip,
- * and stays closed for focus the library moves itself. An inline tooltip
- * sits inside its trigger, so the pointer on it never leaves the trigger.
+ * and follows the pointer alone for focus from a click, or that the library
+ * moves itself, such as back to the trigger of a closing menu. An inline
+ * tooltip sits inside its trigger, so the pointer on it never leaves the
+ * trigger.
  */
 export function describeTooltipHover(
   name: string,
@@ -75,6 +77,27 @@ export function describeTooltipHover(
         await vi.advanceTimersByTimeAsync(TOOLTIP_ICON_LEAVE_DELAY_MS - 1);
         expect(shown()).toBe(true);
         await vi.advanceTimersByTimeAsync(1);
+        expect(shown()).toBe(false);
+      },
+    );
+
+    it.each(["the library", "a click"])(
+      "closes when the pointer leaves a trigger %s focused",
+      async (by) => {
+        const { trigger, shown } = setup();
+
+        if (by === "a click") {
+          await fireEvent.mouseDown(trigger);
+          trigger.focus();
+        } else {
+          focusQuietly(trigger);
+        }
+        await hover(trigger);
+        expect(shown()).toBe(true);
+
+        await fireEvent.mouseLeave(trigger);
+        await vi.advanceTimersByTimeAsync(TOOLTIP_ICON_LEAVE_DELAY_MS);
+        expect(trigger).toHaveFocus();
         expect(shown()).toBe(false);
       },
     );
