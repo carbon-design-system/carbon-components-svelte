@@ -226,6 +226,7 @@
    * @slot {{ row: Row; }} rowDecorator
    * @slot {{}} empty - Replaces `emptyText` in the row shown when `rows` is empty.
    * @slot {{}} noResults - Replaces `noResultsText` in the row shown when a filter matches no rows.
+   * @slot {{}} loading - Replaces the skeleton rows shown until the first rows arrive.
    */
 
   /**
@@ -387,6 +388,35 @@
    * @bindable writable
    */
   export let collapsedGroups = [];
+
+  /**
+   * Set to `true` while the rows are requested, such as after a `sort` event
+   * with `externalSort`. Before the first rows arrive, skeleton rows show, or
+   * the `loading` slot. After that the current rows stay readable, and can't
+   * be selected once a request takes longer than 300 ms. The table shows no
+   * other sign of a refresh, so add one, such as an `InlineLoading` in the
+   * toolbar.
+   */
+  export let loading = false;
+
+  /**
+   * Specify the text that screen readers hear when a request takes longer
+   * than a second. An empty string announces nothing.
+   */
+  export let loadingText = "Loading rows";
+
+  /**
+   * Specify the text that screen readers hear when the new rows of a request
+   * longer than a second arrive. A sort announces its own text instead, and
+   * an empty result `emptyText`. An empty string announces nothing.
+   */
+  export let loadedText = "Rows updated";
+
+  /**
+   * Specify the number of skeleton rows. Set it to the page size to keep the
+   * table's height when the first rows arrive.
+   */
+  export let skeletonCount = 5;
 
   /**
    * Set the size of the data table.
@@ -777,9 +807,11 @@
   import Decorator from "../AILabel/Decorator.svelte";
   import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
   import { createStatusAnnouncer } from "../ListBox/menu-status.js";
+  import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { toCssLength } from "../utils/css-length.js";
+  import { createLoadingDelay } from "../utils/delayed-loading.js";
   import { focusHandoff } from "../utils/focus-handoff.js";
   import { formReset } from "../utils/form-reset.js";
   import { forwardShiftClick } from "../utils/forward-shift-click.js";
@@ -902,6 +934,8 @@
   onMount(() => {
     return () => {
       if (scrollListenerCleanup) scrollListenerCleanup();
+      updateLoadingIsSlow.cancel();
+      clearTimeout(loadingTextTimer);
     };
   });
 
@@ -1157,6 +1191,7 @@
    * @type {(row: Row, event: MouseEvent) => void}
    */
   function handleRadioColumnClick(row, event) {
+    if (selectionLocked) return;
     if (!radio || !allowDeselect || !selectedRowIdsSet.has(row.id)) return;
 
     event.preventDefault();
@@ -1487,7 +1522,7 @@
     return next;
   }
 
-  // One status region announces sorts and the empty row.
+  // One status region announces sorts, loading and the empty row.
   let statusText = "";
   const announceStatus = createStatusAnnouncer((text) => (statusText = text));
   let prevSortKey = sortKey;
@@ -1499,13 +1534,73 @@
     const statusKey = sortDirection === "none" ? prevSortKey : sortKey;
     prevSortKey = sortKey;
     prevSortDirection = sortDirection;
-    announceStatus(
+    announceSort(
       sortStatusText(
         headers.find((header) => header.key === statusKey),
         sortDirection,
       ),
     );
   }
+
+  let loadingIsSlow = false;
+  const updateLoadingIsSlow = createLoadingDelay((slow) => {
+    loadingIsSlow = slow;
+  });
+  let wasLoading = false;
+  let hasLoaded = false;
+  let loadingAnnounced = false;
+  /** The text of a sort whose rows have not arrived. */
+  let pendingSortText = "";
+  /** @type {undefined | ReadonlyArray<Row>} */
+  let rowsBeforeLoading;
+  /** @type {undefined | ReturnType<typeof setTimeout>} */
+  let loadingTextTimer;
+
+  /**
+   * Announce a sort once its rows are in the table. With `externalSort` they
+   * arrive when `loading` ends. The `sort` handler that sets `loading` runs
+   * after this, so wait for its value.
+   * @param {string} text
+   */
+  async function announceSort(text) {
+    if (externalSort) {
+      await tick();
+      if (loading) {
+        pendingSortText = text;
+        return;
+      }
+    }
+    announceStatus(text);
+  }
+
+  /** @param {boolean} loading */
+  function trackLoading(loading) {
+    updateLoadingIsSlow(loading);
+    if (loading === wasLoading) return;
+    wasLoading = loading;
+    clearTimeout(loadingTextTimer);
+    if (loading) {
+      rowsBeforeLoading = rows;
+      if (typeof window === "undefined") return;
+      loadingTextTimer = setTimeout(() => {
+        loadingAnnounced = true;
+        if (loadingText) announceStatus(loadingText);
+      }, LOADING_ANNOUNCE_DELAY_MS);
+      return;
+    }
+    const text = pendingSortText || (loadingAnnounced ? loadedText : "");
+    // A request that failed leaves the same rows.
+    if (text && rows !== rowsBeforeLoading) announceStatus(text);
+    else if (loadingAnnounced && statusText === loadingText) statusText = "";
+    pendingSortText = "";
+    loadingAnnounced = false;
+    hasLoaded = true;
+  }
+
+  $: trackLoading(Boolean(loading));
+  $: if (rows.length > 0) hasLoaded = true;
+  $: firstLoad = Boolean(loading) && !hasLoaded;
+  $: selectionLocked = Boolean(loading) && loadingIsSlow;
 
   $: ascending = sortDirection === "ascending";
   $: sortingHeader = stableHeaders.find((header) => header.key === sortKey);
@@ -1924,10 +2019,11 @@
     : null;
   // An empty text with no slot renders no row.
   $: emptyRowShown =
-    emptyKind === "empty"
+    !firstLoad &&
+    (emptyKind === "empty"
       ? Boolean($$slots.empty) || emptyText !== ""
       : emptyKind === "noResults" &&
-        (Boolean($$slots.noResults) || noResultsText !== "");
+        (Boolean($$slots.noResults) || noResultsText !== ""));
 
   /** @type {null | HTMLElement} */
   let emptyRef = null;
@@ -2155,6 +2251,7 @@
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
+      aria-busy={loading ? "true" : undefined}
       tableStyle={fixedLayout ? "table-layout: fixed" : undefined}
       containerStyle={stickyMaxHeight
         ? `max-height: ${stickyMaxHeight}`
@@ -2279,6 +2376,10 @@
                 value="all"
                 checked={selectAll}
                 {indeterminate}
+                aria-disabled={selectionLocked ? "true" : undefined}
+                on:click={(event) => {
+                  if (selectionLocked) event.preventDefault();
+                }}
                 on:change={(event) => {
                   dispatch("click:header--select", {
                     indeterminate,
@@ -2376,6 +2477,31 @@
           enabled: !virtualData?.isVirtualized,
         }}
       >
+        {#if firstLoad && $$slots.loading}
+          <tr class:bx--data-table--empty-row={true}>
+            <td colspan={totalColumns} class:bx--table-cell={true}>
+              <div class:bx--data-table--empty={true}>
+                <slot name="loading" />
+              </div>
+            </td>
+          </tr>
+        {:else if firstLoad}
+          {#each Array.from({ length: skeletonCount }, (_, i) => i) as item (item)}
+            <tr aria-hidden="true" class:bx--data-table--skeleton-row={true}>
+              {#each Array.from({ length: totalColumns - visibleHeaders.length }, (_, i) => i) as item (item)}
+                <td class:bx--table-cell={true}></td>
+              {/each}
+              {#each visibleHeaders as header (header.key)}
+                <td
+                  class={formatAlignClass(header.columnAlign)}
+                  class:bx--table-cell={true}
+                >
+                  {#if !header.empty}<span></span>{/if}
+                </td>
+              {/each}
+            </tr>
+          {/each}
+        {/if}
         {#if emptyRowShown}
           <tr class:bx--data-table--empty-row={true}>
             <td colspan={totalColumns} class:bx--table-cell={true}>
@@ -2412,6 +2538,7 @@
                 {hasRowDecorator}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
+                {selectionLocked}
                 selectLabel={translateWithId("selectAll")}
                 selectableCount={radio ? 0 : selectableIdsIn(row).length}
                 selectedCount={selectableIdsIn(row).filter((rowId) =>
@@ -2577,6 +2704,10 @@
                             form={inputForm}
                             checked={selectedRowIdsSet.has(row.id)}
                             value={row.id}
+                            aria-disabled={selectionLocked ? "true" : undefined}
+                            on:click={(event) => {
+                              if (selectionLocked) event.preventDefault();
+                            }}
                             on:change={() => {
                               selectedRowIds = [row.id];
                               dispatch("click:row--select", {
@@ -2609,8 +2740,13 @@
                             value={row.id}
                             checked={selectedRowIdsSet.has(row.id)}
                             aria-checked={selectedRowIdsSet.has(row.id)}
+                            aria-disabled={selectionLocked ? "true" : undefined}
                             class:bx--checkbox={true}
                             on:click={(event) => {
+                              if (selectionLocked) {
+                                event.preventDefault();
+                                return;
+                              }
                               const checked = /** @type {HTMLInputElement} */ (
                                 event.target
                               ).checked;
@@ -2782,6 +2918,7 @@
                 {hasRowDecorator}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
+                {selectionLocked}
                 selectLabel={translateWithId("selectAll")}
                 selectableCount={radio ? 0 : selectableIdsIn(row).length}
                 selectedCount={selectableIdsIn(row).filter((rowId) =>
@@ -2950,6 +3087,10 @@
                             form={inputForm}
                             checked={isSelected}
                             value={row.id}
+                            aria-disabled={selectionLocked ? "true" : undefined}
+                            on:click={(event) => {
+                              if (selectionLocked) event.preventDefault();
+                            }}
                             on:change={() => {
                               selectedRowIds = [row.id];
                               dispatch("click:row--select", {
@@ -2982,8 +3123,13 @@
                             value={row.id}
                             checked={isSelected}
                             aria-checked={isSelected}
+                            aria-disabled={selectionLocked ? "true" : undefined}
                             class:bx--checkbox={true}
                             on:click={(event) => {
+                              if (selectionLocked) {
+                                event.preventDefault();
+                                return;
+                              }
                               const checked = /** @type {HTMLInputElement} */ (
                                 event.target
                               ).checked;

@@ -114,15 +114,17 @@
     }
   }
 
-  .#{$prefix}--radio-button:disabled + .#{$prefix}--radio-button__label {
+  // ccs: a loading DataTable locks its radios without `disabled`, which
+  // would drop focus and the form value.
+  .#{$prefix}--radio-button:is(:disabled, [aria-disabled='true']) + .#{$prefix}--radio-button__label {
     color: $disabled;
     cursor: not-allowed;
   }
 
-  .#{$prefix}--radio-button:disabled
+  .#{$prefix}--radio-button:is(:disabled, [aria-disabled='true'])
     + .#{$prefix}--radio-button__label
     .#{$prefix}--radio-button__appearance,
-  .#{$prefix}--radio-button:disabled:checked
+  .#{$prefix}--radio-button:is(:disabled, [aria-disabled='true']):checked
     + .#{$prefix}--radio-button__label
     .#{$prefix}--radio-button__appearance {
     border-color: $disabled;

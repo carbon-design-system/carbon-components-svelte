@@ -654,6 +654,20 @@
     },
     {
       "component": "DataTable",
+      "prop": "loadedText",
+      "type": "string",
+      "default": "Rows updated",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataTable",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading rows",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataTable",
       "prop": "noResultsText",
       "type": "string",
       "default": "No results",

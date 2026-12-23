@@ -31,6 +31,9 @@
   export let selectableCount = 0;
   export let selectedCount = 0;
 
+  /** Set to `true` to keep the selection as it is. */
+  export let selectionLocked = false;
+
   import { createEventDispatcher } from "svelte";
   import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
@@ -91,6 +94,10 @@
           aria-labelledby="{group.id}-select {group.id}"
           checked={selectedCount === selectableCount}
           indeterminate={isMixed}
+          aria-disabled={selectionLocked ? "true" : undefined}
+          on:click={(event) => {
+            if (selectionLocked) event.preventDefault();
+          }}
           on:change={(event) => {
             const input = /** @type {HTMLInputElement} */ (event.target);
             // As for select all, a partly selected group clears.
