@@ -33,3 +33,21 @@ test("an inline notification keeps its width in a parent that sizes to it", asyn
   expect(notification?.width).toBeGreaterThanOrEqual(288);
   expect(notification?.width).toBeLessThanOrEqual(294);
 });
+
+test("a toast with only a title has the same space above and below it", async ({
+  page,
+}) => {
+  await page.goto("/notification-fit.html");
+  const toast = page
+    .getByTestId("toast-title")
+    .locator(".bx--toast-notification");
+  const outer = await toast.boundingBox();
+  const title = await toast
+    .locator(".bx--toast-notification__title")
+    .boundingBox();
+  if (!outer || !title) throw new Error("no toast");
+  const above = title.y - outer.y;
+  const below = outer.y + outer.height - title.y - title.height;
+  expect(title.height).toBeGreaterThan(18);
+  expect(below).toBe(above);
+});
