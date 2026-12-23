@@ -110,6 +110,44 @@ export function toCsv<Row extends Record<string, unknown>>(
   options?: ToCsvOptions,
 ): string;
 
+/** A heading among the rendered rows. */
+export class RowGroup<Row> {
+  constructor(id: string, name: string);
+  id: string;
+  name: string;
+  rows: Row[];
+}
+
+/**
+ * Puts rows in groups. The groups follow the order in which `order` first
+ * names them, and rows keep their order in `rows`.
+ */
+export function groupRows<Row extends Record<string, unknown>>(
+  rows: ReadonlyArray<Row>,
+  groupBy: string | ((row: Row) => string),
+  order: ReadonlyArray<Row>,
+  idOf: (name: string) => string,
+): Array<RowGroup<Row>>;
+
+/**
+ * Headings and rows in the order they render, for the rows from `from` up
+ * to `to`.
+ */
+export function flattenGroups<Row>(
+  groups: ReadonlyArray<RowGroup<Row>>,
+  collapsed: ReadonlySet<string>,
+  from: number,
+  to: number,
+): Array<RowGroup<Row> | Row>;
+
+/** A column's total for `rows`. `undefined` when no row has a number. */
+export function summarizeColumn<Row extends Record<string, unknown>>(
+  key: string,
+  summary:
+    "sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => any),
+  rows: ReadonlyArray<Row>,
+): any;
+
 type PathDepth = [never, 0, 1, 2, ...0[]];
 
 type Join<K, P> = K extends string | number

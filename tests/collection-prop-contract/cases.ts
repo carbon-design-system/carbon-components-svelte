@@ -422,9 +422,11 @@ const INTERNAL = "internal, not exported; covered through its parent";
 export const exempt: Exemptions = {
   "BreadcrumbOverflow.items": INTERNAL,
   "ComboBox.items": NO_REFERENCE_CHECK,
+  "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
   "DataTable.highlightedRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonExpandableRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonSelectableRowIds": NO_REFERENCE_CHECK,
+  "DataTableGroupRow.headers": INTERNAL,
   "DataTableSkeleton.headers": NO_REFERENCE_CHECK,
   "DatePicker.keepOpenFor": NO_REFERENCE_CHECK,
   "Dropdown.items": NO_REFERENCE_CHECK,

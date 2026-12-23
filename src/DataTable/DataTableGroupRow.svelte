@@ -1,0 +1,127 @@
+<script>
+  /** The heading row of a group in a `DataTable` with `groupBy`. */
+
+  /** @type {import("./data-table-utils.js").RowGroup<any>} */
+  export let group;
+
+  /**
+   * The id of the table.
+   * @type {string}
+   */
+  export let id;
+
+  /** @type {ReadonlyArray<any>} */
+  export let headers = [];
+
+  /**
+   * The group's totals by header key.
+   * @type {Record<string, any>}
+   */
+  export let totals = {};
+
+  export let collapsible = true;
+  export let collapsed = false;
+  export let hasRowDecorator = false;
+  export let hasExpandColumn = false;
+  export let hasSelectionColumn = false;
+
+  /** The name of the checkbox, before the group's own. */
+  export let selectLabel = "";
+
+  export let selectableCount = 0;
+  export let selectedCount = 0;
+
+  import { createEventDispatcher } from "svelte";
+  import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
+  import BuiltinChevronRight from "../icons/ChevronRight.svelte";
+  import { getIconContext } from "../utils/icon-context.js";
+
+  const { ChevronRight = BuiltinChevronRight } = getIconContext();
+  const dispatch = createEventDispatcher();
+
+  const OWN_CLICK =
+    "a, button, input, label, select, textarea, .bx--table-column-checkbox";
+
+  /** @type {(event: MouseEvent) => void} */
+  function handleClick({ target }) {
+    if (!collapsible || !(target instanceof Element)) return;
+    if (!target.closest(OWN_CLICK)) dispatch("toggle");
+  }
+
+  $: firstTotal = headers.findIndex((header) => header.key in totals);
+  // The heading spans the columns before the first total.
+  $: span = firstTotal === -1 ? headers.length : Math.max(1, firstTotal);
+  $: isMixed = selectedCount > 0 && selectedCount < selectableCount;
+</script>
+
+<tr
+  class:bx--table-row-group={true}
+  class:bx--table-row-group--collapsible={collapsible}
+  on:click={handleClick}
+>
+  {#if hasRowDecorator}
+    <td class:bx--table-cell={true} class:bx--table-column-decorator={true}
+    ></td>
+  {/if}
+  {#if hasExpandColumn}
+    <td
+      class:bx--table-expand={true}
+      class:bx--table-cell={true}
+      data-previous-value={collapsible && !collapsed ? "collapsed" : undefined}
+    >
+      {#if collapsible}
+        <button
+          type="button"
+          class:bx--table-expand__button={true}
+          aria-labelledby={group.id}
+          aria-expanded={!collapsed}
+          on:click={() => dispatch("toggle")}
+        >
+          <ChevronRight aria-hidden="true" class="bx--table-expand__svg" />
+        </button>
+      {/if}
+    </td>
+  {/if}
+  {#if hasSelectionColumn}
+    <td class:bx--table-cell={true} class:bx--table-column-checkbox={true}>
+      {#if selectableCount > 0}
+        <InlineCheckbox
+          id="{group.id}-select"
+          aria-label={selectLabel}
+          aria-labelledby="{group.id}-select {group.id}"
+          checked={selectedCount === selectableCount}
+          indeterminate={isMixed}
+          on:change={(event) => {
+            const input = /** @type {HTMLInputElement} */ (event.target);
+            // As for select all, a partly selected group clears.
+            if (isMixed) input.checked = false;
+            dispatch("select", { selected: input.checked });
+          }}
+        />
+      {/if}
+    </td>
+  {/if}
+  <th
+    id={group.id}
+    colspan={span}
+    class:bx--table-cell={true}
+    class:bx--table-row-group__heading={true}
+  >
+    <div class:bx--table-row-group__label={true}>
+      <slot name="heading" />
+    </div>
+  </th>
+  {#each headers.slice(span) as header (header.key)}
+    <td
+      class={header.columnAlign &&
+        `bx--table-column--align-${header.columnAlign}`}
+      class:bx--table-cell={true}
+      class:bx--table-column-menu={header.empty && header.columnMenu}
+      headers={header.empty ? undefined : `${id}-${header.key} ${group.id}`}
+    >
+      {#if header.key in totals}
+        <slot name="cell" {header} value={totals[header.key]} />
+      {/if}
+    </td>
+  {/each}
+</tr>

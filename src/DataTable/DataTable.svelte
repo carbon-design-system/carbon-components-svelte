@@ -112,7 +112,7 @@
 
   /** @typedef {any} DataTableValue */
 
-  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow"} DataTableTranslationId */
+  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup"} DataTableTranslationId */
 
   /**
    * @template [Id=any]
@@ -167,6 +167,7 @@
    * @property {string} [width]
    * @property {string} [minWidth]
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
+   * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
 
   /**
@@ -185,6 +186,7 @@
    * @property {string} [width]
    * @property {string} [minWidth]
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
+   * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
 
   /**
@@ -206,6 +208,8 @@
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} cellHeader
    * @slot {{ row: Row; cell: DataTableCell<Row>; rowIndex: number; cellIndex: number; rowSelected: boolean; rowExpanded: boolean; }} cell
    * @slot {{ header: DataTableHeader<Row>; index: number; }} footerCell
+   * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
+   * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerDecorator
    * @slot {{ row: Row; }} rowDecorator
    * @slot {{}} empty - Replaces `emptyText` in the row shown when `rows` is empty.
@@ -267,6 +271,14 @@
    * @type {object}
    * @property {boolean} selected
    * @property {Row} row
+   */
+
+  /**
+   * A group was collapsed or expanded from its heading.
+   * @event click:group
+   * @type {object}
+   * @property {string} group
+   * @property {boolean} collapsed
    */
 
   /**
@@ -339,6 +351,23 @@
    * renders no row.
    */
   export let noResultsText = "No results";
+
+  /**
+   * Group rows by a column key, or by the name a function returns. Each
+   * group starts with a heading: its name, the number of rows and the totals
+   * of the columns with a `summary`. Groups follow the order of their first
+   * row in `rows`, and a sort by the same key sorts them.
+   * @type {DataTableKey<Row> | ((row: Row) => string) | undefined}
+   */
+  export let groupBy = undefined;
+
+  /**
+   * Specify the names of the collapsed groups. With `pageSize`, groups
+   * don't collapse; use `virtualize` for a long table.
+   * @type {ReadonlyArray<string>}
+   * @bindable writable
+   */
+  export let collapsedGroups = [];
 
   /**
    * Set the size of the data table.
@@ -592,7 +621,7 @@
    * - `"hide"`: keep all rows mounted and hide non-matching rows with the `hidden`
    *   attribute, preserving focus, inputs, and open menus.
    *
-   * `"hide"` falls back to `"remove"` when `pageSize` is set or `virtualize` is enabled.
+   * `"hide"` falls back to `"remove"` with `pageSize`, `virtualize` or `groupBy`.
    *
    * Because `"hide"` keeps every row mounted, each keystroke re-renders all
    * rows, not just matching ones. For large row counts (hundreds or more),
@@ -654,7 +683,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow" }}
+   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow"; expandAllGroups: "expandAllGroups"; collapseAllGroups: "collapseAllGroups"; noGroup: "noGroup" }}
    */
   export const translationIds = {
     expandAll: "expandAll",
@@ -664,6 +693,9 @@
     expandColumn: "expandColumn",
     selectAll: "selectAll",
     selectRow: "selectRow",
+    expandAllGroups: "expandAllGroups",
+    collapseAllGroups: "collapseAllGroups",
+    noGroup: "noGroup",
   };
 
   const translate = getTranslateContext();
@@ -676,6 +708,9 @@
     [translationIds.expandColumn]: "Expand rows",
     [translationIds.selectAll]: "Select all rows",
     [translationIds.selectRow]: "Select row",
+    [translationIds.expandAllGroups]: "Expand all groups",
+    [translationIds.collapseAllGroups]: "Collapse all groups",
+    [translationIds.noGroup]: "No group",
   };
 
   import {
@@ -705,6 +740,7 @@
     DEFAULT_VIRTUAL_LIST_CONFIG,
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
+  import DataTableGroupRow from "./DataTableGroupRow.svelte";
   import Table from "./Table.svelte";
   import TableContainer from "./TableContainer.svelte";
   import TableFoot from "./TableFoot.svelte";
@@ -713,10 +749,14 @@
   import TableRow from "./TableRow.svelte";
   import {
     compareValues,
+    flattenGroups,
     formatHeaderWidth,
     getDisplayedRows,
+    groupRows,
     resolvePath,
+    RowGroup,
     shouldIgnoreRowClick,
+    summarizeColumn,
   } from "./data-table-utils.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
@@ -1035,6 +1075,7 @@
       anchorIndex,
       targetIndex,
       (row) =>
+        !(row instanceof RowGroup) &&
         !nonSelectableRowIdsSet.has(row.id) &&
         // "hide" mode keeps filtered-out rows mounted (and in `rowsToVirtualize`).
         (!hideMode || matchedRowIdsSet.has(row.id)),
@@ -1217,6 +1258,7 @@
   export function refreshRow(id) {
     const row = rows.find((row) => row.id === id);
     if (!row) return;
+    refreshCount += 1;
     tableCellsByRowId = {
       ...tableCellsByRowId,
       [id]: computeRowCells(row),
@@ -1234,6 +1276,7 @@
    * ```
    */
   export function refreshCells() {
+    refreshCount += 1;
     tableCellsByRowId = buildCellsForPaintedRows(rowsToRender ?? [], {});
   }
 
@@ -1247,6 +1290,7 @@
     /** @type {Record<string, ReturnType<typeof computeRowCells>>} */
     const next = {};
     for (const row of paintedRows) {
+      if (row instanceof RowGroup) continue;
       const prevCells = cache[row.id];
       const newCells = computeRowCells(row);
 
@@ -1342,7 +1386,8 @@
   // "hide" filtering keeps every row mounted; it is incompatible with strategies that
   // already render a bounded subset (pagination, virtualization), so fall back to
   // "remove" when either is active.
-  $: hideMode = filterMode === "hide" && !virtualConfig && !(pageSize > 0);
+  $: hideMode =
+    filterMode === "hide" && !virtualConfig && !(pageSize > 0) && !hasGroups;
 
   $: calculatedContainerHeight = virtualConfig
     ? (virtualConfig.containerHeight ??
@@ -1366,7 +1411,136 @@
     ? sortedRows
     : getDisplayedRows(sortedRows, page, pageSize);
 
-  $: rowsToVirtualize = sorting ? displayedSortedRows : displayedRows;
+  $: hasGroups = groupBy !== undefined;
+  $: isPaged = !virtualConfig && page > 0 && pageSize > 0;
+  // On a page, a collapsed group would still take up the room of its rows.
+  $: groupsCollapse = hasGroups && !isPaged;
+  $: collapsedGroupsSet = new Set(groupsCollapse ? collapsedGroups : []);
+
+  /** @type {ReadonlyArray<RowGroup<Row>>} */
+  const NO_GROUPS = [];
+  // A sort moves rows inside their group, or the groups when it sorts by them.
+  $: groups =
+    groupBy === undefined
+      ? NO_GROUPS
+      : groupRows(
+          sortedRows,
+          groupBy,
+          sorting && sortKey === groupBy ? sortedRows : stableRows,
+          (name) => groupId(id, name),
+        );
+  $: allGroupsCollapsed =
+    groups.length > 0 &&
+    groups.every((group) => collapsedGroupsSet.has(group.name));
+
+  /**
+   * A number for each group name, so a heading keeps its element, and the
+   * focus in it, when the groups change places.
+   * @type {Map<string, number>}
+   */
+  const groupNumbers = new Map();
+
+  /**
+   * @param {string} tableId
+   * @param {string} name
+   */
+  function groupId(tableId, name) {
+    const number = groupNumbers.get(name) ?? groupNumbers.size;
+    groupNumbers.set(name, number);
+    return `${tableId}-group-${number}`;
+  }
+
+  /** Counts `refreshRow` and `refreshCells`, which can change a total. */
+  let refreshCount = 0;
+  $: groupTotals = totalsByGroup(groups, visibleHeaders, refreshCount);
+
+  /**
+   * @param {ReadonlyArray<RowGroup<Row>>} groups
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {number} _refreshCount
+   * @returns {Map<string, Record<string, DataTableValue>>}
+   */
+  function totalsByGroup(groups, headers, _refreshCount) {
+    return new Map(
+      groups.map((group) => {
+        /** @type {Record<string, DataTableValue>} */
+        const totals = {};
+        for (const header of headers) {
+          if (header.empty || header.summary === undefined) continue;
+          totals[header.key] = summarizeColumn(
+            header.key,
+            header.summary,
+            group.rows,
+          );
+        }
+        return [group.id, totals];
+      }),
+    );
+  }
+
+  /** @param {RowGroup<Row>} group */
+  function toggleGroup({ name }) {
+    const collapsed = !collapsedGroupsSet.has(name);
+    collapsedGroups = collapsed
+      ? [...collapsedGroups, name]
+      : collapsedGroups.filter((group) => group !== name);
+    dispatch("click:group", { group: name, collapsed });
+  }
+
+  function toggleAllGroups() {
+    collapsedGroups = allGroupsCollapsed
+      ? []
+      : groups.map((group) => group.name);
+  }
+
+  $: selectableIdsIn = selectableIdsWithout(nonSelectableRowIdsSet);
+
+  /** @param {Set<Row["id"]>} nonSelectableIds */
+  function selectableIdsWithout(nonSelectableIds) {
+    return /** @param {RowGroup<Row>} group */ (group) =>
+      group.rows.map((row) => row.id).filter((id) => !nonSelectableIds.has(id));
+  }
+
+  /**
+   * @param {RowGroup<Row>} group
+   * @param {boolean} selected
+   */
+  function selectGroup(group, selected) {
+    const next = new Set(selectedRowIds);
+    for (const rowId of selectableIdsIn(group)) {
+      if (selected) next.add(rowId);
+      else next.delete(rowId);
+    }
+    selectedRowIds = [...next];
+  }
+
+  /**
+   * Headings render in the same list as rows. `RowGroup` tells them apart.
+   * @type {ReadonlyArray<Row>}
+   */
+  $: rowsToVirtualize = hasGroups
+    ? /** @type {ReadonlyArray<Row>} */ (
+        /** @type {unknown} */ (
+          flattenGroups(
+            groups,
+            collapsedGroupsSet,
+            isPaged ? (page - 1) * pageSize : 0,
+            isPaged ? page * pageSize : Number.POSITIVE_INFINITY,
+          )
+        )
+      )
+    : sorting
+      ? displayedSortedRows
+      : displayedRows;
+
+  // Headings don't count in the index a row's slots and classes get.
+  $: rowIndexById = hasGroups
+    ? new Map(
+        rowsToVirtualize
+          .filter((row) => !(row instanceof RowGroup))
+          .map((row, index) => [row.id, index]),
+      )
+    : null;
   $: virtualData = virtualConfig
     ? virtualizeUtil({
         items: rowsToVirtualize,
@@ -1415,11 +1589,16 @@
   /**
    * Every id a live row block renders comes from these rows, so `get` finds it.
    * @param {ReadonlyArray<Row>} rows
+   * @param {ReadonlyArray<RowGroup<Row>>} groups
    * @returns {{ get(id: Row["id"]): Row } & Map<Row["id"], Row>}
    */
-  function indexRowsById(rows) {
+  function indexRowsById(rows, groups) {
+    const index = new Map(rows.map((row) => [row.id, row]));
+    for (const group of groups) {
+      index.set(group.id, /** @type {Row} */ (/** @type {unknown} */ (group)));
+    }
     return /** @type {{ get(id: Row["id"]): Row } & Map<Row["id"], Row>} */ (
-      new Map(rows.map((row) => [row.id, row]))
+      index
     );
   }
 
@@ -1437,6 +1616,8 @@
   let retiredRowById;
   /** @type {undefined | ReadonlyArray<Row>} */
   let indexedRows;
+  /** @type {undefined | ReadonlyArray<RowGroup<Row>>} */
+  let indexedGroups;
   /** @type {ReadonlyArray<Row["id"]>} */
   let rowIdsToRender = [];
 
@@ -1451,12 +1632,17 @@
    * page change, but `stableRows` missed them. Those are indexed too.
    * @param {ReadonlyArray<Row>} painted
    * @param {ReadonlyArray<Row>} rows `stableRows`
+   * @param {ReadonlyArray<RowGroup<Row>>} groups
    */
-  function indexRenderedRows(painted, rows) {
-    let next = rows === indexedRows ? rowById : indexRowsById(rows);
+  function indexRenderedRows(painted, rows, groups) {
+    let next =
+      rows === indexedRows && groups === indexedGroups
+        ? rowById
+        : indexRowsById(rows, groups);
     indexedRows = rows;
+    indexedGroups = groups;
     if (!painted.every((row) => next.get(row.id) === row)) {
-      next = indexRowsById(rows);
+      next = indexRowsById(rows, groups);
       for (const row of painted) next.set(row.id, row);
     }
     if (next !== rowById) {
@@ -1466,7 +1652,7 @@
     rowIdsToRender = painted.map((row) => row.id);
   }
 
-  $: indexRenderedRows(rowsToRender, stableRows);
+  $: indexRenderedRows(rowsToRender, stableRows, groups);
 
   /**
    * Both lookups are arguments so the row blocks track them.
@@ -1509,13 +1695,15 @@
 
   // In "hide" mode hidden rows still occupy `:nth-child` positions, which breaks
   // Carbon's CSS zebra striping. Recompute parity over the visible (matched) rows and
-  // drive striping with a data attribute the stylesheet keys off instead.
+  // drive striping with a data attribute the stylesheet keys off instead. Group
+  // headings do the same, and the stripes start again after each.
   $: zebraVisibleEvenIds =
-    hideMode && zebra
+    (hideMode || hasGroups) && zebra
       ? (() => {
           const set = new Set();
           let visibleIndex = 0;
-          for (const row of rowsToRender) {
+          for (const row of rowsToVirtualize) {
+            if (row instanceof RowGroup) visibleIndex = 0;
             if (!matchedRowIdsSet.has(row.id)) continue;
             visibleIndex += 1;
             if (visibleIndex % 2 === 0) set.add(row.id);
@@ -1531,7 +1719,7 @@
   // Calculate total columns for spacer rows and expanded row cells
   $: totalColumns =
     (hasRowDecorator ? 1 : 0) +
-    (expandable ? 1 : 0) +
+    (expandable || groupsCollapse ? 1 : 0) +
     (isSelectionEnabled ? 1 : 0) +
     visibleHeaders.length;
 
@@ -1738,7 +1926,7 @@
   >
     <Table
       bind:ref={tableRef}
-      zebra={zebra && !hideMode}
+      zebra={zebra && !hideMode && !hasGroups}
       size={effectiveSize}
       {stickyHeader}
       {sortable}
@@ -1759,7 +1947,7 @@
           {#if hasRowDecorator}
             <col />
           {/if}
-          {#if expandable}
+          {#if expandable || groupsCollapse}
             <col />
           {/if}
           {#if isSelectionEnabled}
@@ -1783,12 +1971,18 @@
               >
             </th>
           {/if}
-          {#if expandable}
+          {#if expandable || groupsCollapse}
             <th
               scope="col"
               id="{id}-expand"
               class:bx--table-expand={true}
-              data-previous-value={expanded ? "collapsed" : undefined}
+              data-previous-value={(
+                batchExpansion
+                  ? expanded
+                  : groupsCollapse && !allGroupsCollapsed
+              )
+                ? "collapsed"
+                : undefined}
             >
               {#if batchExpansion}
                 <button
@@ -1825,6 +2019,20 @@
                   >
                     <ChevronRight {...expandIconProps} />
                   </slot>
+                </button>
+              {:else if groupsCollapse}
+                <button
+                  type="button"
+                  class:bx--table-expand__button={true}
+                  aria-label={translateWithId(
+                    allGroupsCollapsed
+                      ? "expandAllGroups"
+                      : "collapseAllGroups",
+                  )}
+                  aria-expanded={!allGroupsCollapsed}
+                  on:click={toggleAllGroups}
+                >
+                  <ChevronRight {...expandIconProps} />
                 </button>
               {:else}
                 <span class:bx--visually-hidden={true}
@@ -1975,279 +2183,334 @@
           {#each rowIdsToRender as rowId, index (rowId)}
             {@const row = lookUpRow(rowId, rowById, retiredRowById)}
             {@const actualIndex = virtualData.startIndex + index}
-            {@const isSelected = selectedRowIdsSet.has(row.id)}
-            {@const isExpanded = expandedRowIdsSet.has(row.id)}
-            {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
-            {@const rowClassValue =
-              typeof rowClass === "function"
-                ? rowClass({
-                    row,
-                    rowIndex: actualIndex,
-                    selected: isSelected,
-                    expanded: isExpanded,
-                  })
-                : rowClass}
-            <tr
-              data-row={row.id}
-              data-parent-row={expandable ? true : undefined}
-              class="{isSelected ? 'bx--data-table--selected' : ''} {isExpanded
-                ? 'bx--expandable-row'
-                : ''} {expandable ? 'bx--parent-row' : ''} {expandable &&
-              parentRowId === row.id
-                ? 'bx--expandable-row--hover'
-                : ''} {isHighlighted
-                ? 'bx--data-table--highlighted-row'
-                : ''} {expandable && isSelectionEnabled
-                ? 'bx--expandable-row--with-selection'
-                : ''} {$rowAILabelStates.get(row.id) === 'active'
-                ? 'bx--data-table--ai-label-row'
-                : ''} {rowClassValue ?? ''}"
-              on:click={(event) => {
-                // forgo "click", "click:row" events if target
-                // resembles an overflow menu, a checkbox, or radio button
-                if (shouldIgnoreRowClick(event.target)) {
-                  return;
-                }
-                dispatch("click", { row });
-                dispatch("click:row", {
-                  row,
-                  target: event.target,
-                  currentTarget: event.currentTarget,
-                });
-              }}
-              on:mouseenter={() => {
-                dispatch("mouseenter:row", row);
-              }}
-              on:mouseleave={() => {
-                dispatch("mouseleave:row", row);
-              }}
-            >
-              {#if hasRowDecorator}
-                <td
-                  class="bx--table-column-decorator"
-                  class:bx--table-cell={true}
-                >
-                  <Decorator
-                    class="bx--table-column-decorator__inner"
-                    state={rowAILabelState(row.id)}
-                    labelAlign="start"
+            {#if row instanceof RowGroup}
+              <DataTableGroupRow
+                group={row}
+                {id}
+                headers={visibleHeaders}
+                totals={groupTotals.get(row.id)}
+                collapsible={groupsCollapse}
+                collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
+                {hasRowDecorator}
+                hasExpandColumn={expandable || groupsCollapse}
+                hasSelectionColumn={isSelectionEnabled}
+                selectLabel={translateWithId("selectAll")}
+                selectableCount={radio ? 0 : selectableIdsIn(row).length}
+                selectedCount={selectableIdsIn(row).filter((rowId) =>
+                  selectedRowIdsSet.has(rowId),
+                ).length}
+                on:toggle={() => toggleGroup(row)}
+                on:select={({ detail }) => selectGroup(row, detail.selected)}
+              >
+                <svelte:fragment slot="heading">
+                  <slot name="groupHeading" group={row.name} rows={row.rows}
+                    ><bdi>{row.name || translateWithId("noGroup")}</bdi>
+                    <span class:bx--table-row-group__count={true}
+                      >{row.rows.length}</span
+                    ></slot
                   >
-                    <slot name="rowDecorator" {row} />
-                  </Decorator>
-                </td>
-              {/if}
-              {#if expandable}
-                <td
-                  class="bx--table-expand"
-                  class:bx--table-cell={true}
-                  headers="{id}-expand"
-                  data-previous-value={!nonExpandableRowIdsSet.has(row.id) &&
-                  expandedRowIdsSet.has(row.id)
-                    ? "collapsed"
-                    : undefined}
-                >
-                  {#if !nonExpandableRowIdsSet.has(row.id)}
-                    <button
-                      type="button"
-                      class:bx--table-expand__button={true}
-                      aria-controls="{id}-expandable-row-{row.id}"
-                      aria-label={expandedRowIdsSet.has(row.id)
-                        ? translateWithId("collapseRow")
-                        : translateWithId("expandRow")}
-                      aria-expanded={expandedRowIdsSet.has(row.id)}
-                      on:click|stopPropagation={() => {
-                        const rowExpanded = expandedRowIdsSet.has(row.id);
-
-                        expandedRowIds = rowExpanded
-                          ? expandedRowIds.filter((id) => id !== row.id)
-                          : [...expandedRowIds, row.id];
-
-                        dispatch("click:row--expand", {
-                          row,
-                          expanded: !rowExpanded,
-                        });
-                      }}
-                    >
-                      <slot
-                        name="expandIcon"
-                        expanded={expandedRowIdsSet.has(row.id)}
-                        {row}
-                        props={expandIconProps}
-                      >
-                        <ChevronRight {...expandIconProps} />
-                      </slot>
-                    </button>
-                  {/if}
-                </td>
-              {/if}
-              {#if isSelectionEnabled}
-                <td
-                  class:bx--table-cell={true}
-                  class:bx--table-column-checkbox={true}
-                  class:bx--table-column-radio={radio}
-                  on:click={(event) => handleRadioColumnClick(row, event)}
-                >
-                  {#if !nonSelectableRowIdsSet.has(row.id)}
-                    {@const inputId = `${id}-${row.id}`}
-                    {#if radio}
-                      <div class:bx--radio-button-wrapper={true}>
-                        <input
-                          type="radio"
-                          class:bx--radio-button={true}
-                          id={inputId}
-                          name={selectionName}
-                          form={inputForm}
-                          checked={selectedRowIdsSet.has(row.id)}
-                          value={row.id}
-                          on:change={() => {
-                            selectedRowIds = [row.id];
-                            dispatch("click:row--select", {
-                              row,
-                              selected: true,
-                            });
-                          }}
-                        />
-                        <label
-                          class:bx--radio-button__label={true}
-                          for={inputId}
-                        >
-                          <span class:bx--radio-button__appearance={true}
-                          ></span>
-                          <span
-                            class:bx--radio-button__label-text={true}
-                            class:bx--visually-hidden={true}
-                            >{translateWithId("selectRow")}</span
-                          >
-                        </label>
-                      </div>
-                    {:else}
-                      <div class:bx--checkbox--inline={true}>
-                        <input
-                          type="checkbox"
-                          id={inputId}
-                          name={selectionName}
-                          form={inputForm}
-                          aria-label={translateWithId("selectRow")}
-                          value={row.id}
-                          checked={selectedRowIdsSet.has(row.id)}
-                          aria-checked={selectedRowIdsSet.has(row.id)}
-                          class:bx--checkbox={true}
-                          on:click={(event) => {
-                            const checked = /** @type {HTMLInputElement} */ (
-                              event.target
-                            ).checked;
-                            const usedRange =
-                              event.shiftKey &&
-                              rangeAnchorRowId !== null &&
-                              selectRowRange(actualIndex, checked);
-
-                            if (!usedRange) {
-                              const next = new Set(selectedRowIds);
-                              if (checked) {
-                                next.add(row.id);
-                              } else {
-                                next.delete(row.id);
-                              }
-                              selectedRowIds = [...next];
-                            }
-
-                            rangeAnchorRowId = row.id;
-                            dispatch("click:row--select", {
-                              row,
-                              selected: checked,
-                            });
-                          }}
-                        />
-                        <!-- svelte-ignore a11y-click-events-have-key-events -->
-                        <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-                        <label
-                          for={inputId}
-                          class:bx--checkbox-label={true}
-                          on:click={(event) =>
-                            forwardShiftClick(
-                              event,
-                              /** @type {HTMLInputElement} */ (
-                                event.currentTarget.previousElementSibling
-                              ),
-                            )}
-                        ></label>
-                      </div>
-                    {/if}
-                  {/if}
-                </td>
-              {/if}
-              {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                {@const cellClassValue = resolveCellClass(cellClass, {
-                  row,
-                  cell,
-                  rowIndex: actualIndex,
-                  cellIndex: j,
-                  selected: isSelected,
-                  expanded: isExpanded,
-                })}
-                {@const cellClasses = joinClasses(
-                  formatAlignClass(cell.columnAlign),
-                  cellClassValue,
-                )}
-                <td
-                  class={cellClasses}
-                  class:bx--table-cell={true}
-                  class:bx--table-column-menu={cell.empty && cell.columnMenu}
-                  class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                    `${id}-${cell.key}`,
-                  )}
-                  headers={cell.empty ? undefined : `${id}-${cell.key}`}
-                  on:click={(event) => {
-                    if (cell.empty) return;
-                    dispatch("click", { row, cell });
-                    dispatch("click:cell", {
-                      cell,
-                      target: event.target,
-                      currentTarget: event.currentTarget,
-                    });
-                  }}
-                >
+                </svelte:fragment>
+                <svelte:fragment slot="cell" let:header let:value>
                   <slot
-                    name="cell"
-                    {row}
-                    {cell}
-                    rowIndex={actualIndex}
-                    cellIndex={j}
-                    rowSelected={isSelected}
-                    rowExpanded={isExpanded}
+                    name="groupCell"
+                    {header}
+                    {value}
+                    group={row.name}
+                    rows={row.rows}
+                    >{value === undefined
+                      ? ""
+                      : header.display
+                        ? header.display(value)
+                        : value}</slot
                   >
-                    {cell.display ? cell.display(cell.value, row) : cell.value}
-                  </slot>
-                </td>
-              {/each}
-            </tr>
-
-            {#if expandable}
+                </svelte:fragment>
+              </DataTableGroupRow>
+            {:else}
+              {@const rowIndex = rowIndexById?.get(rowId) ?? actualIndex}
+              {@const isSelected = selectedRowIdsSet.has(row.id)}
+              {@const isExpanded = expandedRowIdsSet.has(row.id)}
+              {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
+              {@const rowClassValue =
+                typeof rowClass === "function"
+                  ? rowClass({
+                      row,
+                      rowIndex,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })
+                  : rowClass}
               <tr
-                id="{id}-expandable-row-{row.id}"
-                data-child-row
-                class:bx--expandable-row={true}
+                data-row={row.id}
+                data-parent-row={expandable ? true : undefined}
+                data-zebra-even={zebraVisibleEvenIds?.has(row.id)
+                  ? ""
+                  : undefined}
+                class="{isSelected
+                  ? 'bx--data-table--selected'
+                  : ''} {isExpanded ? 'bx--expandable-row' : ''} {expandable
+                  ? 'bx--parent-row'
+                  : ''} {expandable && parentRowId === row.id
+                  ? 'bx--expandable-row--hover'
+                  : ''} {isHighlighted
+                  ? 'bx--data-table--highlighted-row'
+                  : ''} {expandable && isSelectionEnabled
+                  ? 'bx--expandable-row--with-selection'
+                  : ''} {$rowAILabelStates.get(row.id) === 'active'
+                  ? 'bx--data-table--ai-label-row'
+                  : ''} {rowClassValue ?? ''}"
+                on:click={(event) => {
+                  // forgo "click", "click:row" events if target
+                  // resembles an overflow menu, a checkbox, or radio button
+                  if (shouldIgnoreRowClick(event.target)) {
+                    return;
+                  }
+                  dispatch("click", { row });
+                  dispatch("click:row", {
+                    row,
+                    target: event.target,
+                    currentTarget: event.currentTarget,
+                  });
+                }}
                 on:mouseenter={() => {
-                  if (nonExpandableRowIdsSet.has(row.id)) return;
-                  parentRowId = row.id;
+                  dispatch("mouseenter:row", row);
                 }}
                 on:mouseleave={() => {
-                  if (nonExpandableRowIdsSet.has(row.id)) return;
-                  parentRowId = null;
+                  dispatch("mouseleave:row", row);
                 }}
               >
-                {#if expandedRowIdsSet.has(row.id) && !nonExpandableRowIdsSet.has(row.id)}
-                  <td colspan={totalColumns} class:bx--table-cell={true}>
-                    <div class:bx--child-row-inner-container={true}>
-                      <slot
-                        name="expandedRow"
-                        {row}
-                        rowSelected={selectedRowIdsSet.has(row.id)}
-                      />
-                    </div>
+                {#if hasRowDecorator}
+                  <td
+                    class="bx--table-column-decorator"
+                    class:bx--table-cell={true}
+                  >
+                    <Decorator
+                      class="bx--table-column-decorator__inner"
+                      state={rowAILabelState(row.id)}
+                      labelAlign="start"
+                    >
+                      <slot name="rowDecorator" {row} />
+                    </Decorator>
                   </td>
                 {/if}
+                {#if expandable}
+                  <td
+                    class="bx--table-expand"
+                    class:bx--table-cell={true}
+                    headers="{id}-expand"
+                    data-previous-value={!nonExpandableRowIdsSet.has(row.id) &&
+                    expandedRowIdsSet.has(row.id)
+                      ? "collapsed"
+                      : undefined}
+                  >
+                    {#if !nonExpandableRowIdsSet.has(row.id)}
+                      <button
+                        type="button"
+                        class:bx--table-expand__button={true}
+                        aria-controls="{id}-expandable-row-{row.id}"
+                        aria-label={expandedRowIdsSet.has(row.id)
+                          ? translateWithId("collapseRow")
+                          : translateWithId("expandRow")}
+                        aria-expanded={expandedRowIdsSet.has(row.id)}
+                        on:click|stopPropagation={() => {
+                          const rowExpanded = expandedRowIdsSet.has(row.id);
+
+                          expandedRowIds = rowExpanded
+                            ? expandedRowIds.filter((id) => id !== row.id)
+                            : [...expandedRowIds, row.id];
+
+                          dispatch("click:row--expand", {
+                            row,
+                            expanded: !rowExpanded,
+                          });
+                        }}
+                      >
+                        <slot
+                          name="expandIcon"
+                          expanded={expandedRowIdsSet.has(row.id)}
+                          {row}
+                          props={expandIconProps}
+                        >
+                          <ChevronRight {...expandIconProps} />
+                        </slot>
+                      </button>
+                    {/if}
+                  </td>
+                {/if}
+                {#if groupsCollapse && !expandable}
+                  <td class:bx--table-expand={true} class:bx--table-cell={true}
+                  ></td>
+                {/if}
+                {#if isSelectionEnabled}
+                  <td
+                    class:bx--table-cell={true}
+                    class:bx--table-column-checkbox={true}
+                    class:bx--table-column-radio={radio}
+                    on:click={(event) => handleRadioColumnClick(row, event)}
+                  >
+                    {#if !nonSelectableRowIdsSet.has(row.id)}
+                      {@const inputId = `${id}-${row.id}`}
+                      {#if radio}
+                        <div class:bx--radio-button-wrapper={true}>
+                          <input
+                            type="radio"
+                            class:bx--radio-button={true}
+                            id={inputId}
+                            name={selectionName}
+                            form={inputForm}
+                            checked={selectedRowIdsSet.has(row.id)}
+                            value={row.id}
+                            on:change={() => {
+                              selectedRowIds = [row.id];
+                              dispatch("click:row--select", {
+                                row,
+                                selected: true,
+                              });
+                            }}
+                          />
+                          <label
+                            class:bx--radio-button__label={true}
+                            for={inputId}
+                          >
+                            <span class:bx--radio-button__appearance={true}
+                            ></span>
+                            <span
+                              class:bx--radio-button__label-text={true}
+                              class:bx--visually-hidden={true}
+                              >{translateWithId("selectRow")}</span
+                            >
+                          </label>
+                        </div>
+                      {:else}
+                        <div class:bx--checkbox--inline={true}>
+                          <input
+                            type="checkbox"
+                            id={inputId}
+                            name={selectionName}
+                            form={inputForm}
+                            aria-label={translateWithId("selectRow")}
+                            value={row.id}
+                            checked={selectedRowIdsSet.has(row.id)}
+                            aria-checked={selectedRowIdsSet.has(row.id)}
+                            class:bx--checkbox={true}
+                            on:click={(event) => {
+                              const checked = /** @type {HTMLInputElement} */ (
+                                event.target
+                              ).checked;
+                              const usedRange =
+                                event.shiftKey &&
+                                rangeAnchorRowId !== null &&
+                                selectRowRange(actualIndex, checked);
+
+                              if (!usedRange) {
+                                const next = new Set(selectedRowIds);
+                                if (checked) {
+                                  next.add(row.id);
+                                } else {
+                                  next.delete(row.id);
+                                }
+                                selectedRowIds = [...next];
+                              }
+
+                              rangeAnchorRowId = row.id;
+                              dispatch("click:row--select", {
+                                row,
+                                selected: checked,
+                              });
+                            }}
+                          />
+                          <!-- svelte-ignore a11y-click-events-have-key-events -->
+                          <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+                          <label
+                            for={inputId}
+                            class:bx--checkbox-label={true}
+                            on:click={(event) =>
+                              forwardShiftClick(
+                                event,
+                                /** @type {HTMLInputElement} */ (
+                                  event.currentTarget.previousElementSibling
+                                ),
+                              )}
+                          ></label>
+                        </div>
+                      {/if}
+                    {/if}
+                  </td>
+                {/if}
+                {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
+                  {@const cellClassValue = resolveCellClass(cellClass, {
+                    row,
+                    cell,
+                    rowIndex,
+                    cellIndex: j,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })}
+                  {@const cellClasses = joinClasses(
+                    formatAlignClass(cell.columnAlign),
+                    cellClassValue,
+                  )}
+                  <td
+                    class={cellClasses}
+                    class:bx--table-cell={true}
+                    class:bx--table-column-menu={cell.empty && cell.columnMenu}
+                    class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
+                      `${id}-${cell.key}`,
+                    )}
+                    headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                    on:click={(event) => {
+                      if (cell.empty) return;
+                      dispatch("click", { row, cell });
+                      dispatch("click:cell", {
+                        cell,
+                        target: event.target,
+                        currentTarget: event.currentTarget,
+                      });
+                    }}
+                  >
+                    <slot
+                      name="cell"
+                      {row}
+                      {cell}
+                      {rowIndex}
+                      cellIndex={j}
+                      rowSelected={isSelected}
+                      rowExpanded={isExpanded}
+                    >
+                      {cell.display
+                        ? cell.display(cell.value, row)
+                        : cell.value}
+                    </slot>
+                  </td>
+                {/each}
               </tr>
+
+              {#if expandable}
+                <tr
+                  id="{id}-expandable-row-{row.id}"
+                  data-child-row
+                  class:bx--expandable-row={true}
+                  on:mouseenter={() => {
+                    if (nonExpandableRowIdsSet.has(row.id)) return;
+                    parentRowId = row.id;
+                  }}
+                  on:mouseleave={() => {
+                    if (nonExpandableRowIdsSet.has(row.id)) return;
+                    parentRowId = null;
+                  }}
+                >
+                  {#if expandedRowIdsSet.has(row.id) && !nonExpandableRowIdsSet.has(row.id)}
+                    <td colspan={totalColumns} class:bx--table-cell={true}>
+                      <div class:bx--child-row-inner-container={true}>
+                        <slot
+                          name="expandedRow"
+                          {row}
+                          rowSelected={selectedRowIdsSet.has(row.id)}
+                        />
+                      </div>
+                    </td>
+                  {/if}
+                </tr>
+              {/if}
             {/if}
           {/each}
 
@@ -2264,284 +2527,340 @@
           <!-- Non-virtualized: render all rows normally -->
           {#each rowIdsToRender as rowId, index (rowId)}
             {@const row = lookUpRow(rowId, rowById, retiredRowById)}
-            {@const isSelected = selectedRowIdsSet.has(row.id)}
-            {@const isExpanded = expandedRowIdsSet.has(row.id)}
-            {@const isExpandable = !nonExpandableRowIdsSet.has(row.id)}
-            {@const isSelectable = !nonSelectableRowIdsSet.has(row.id)}
-            {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
-            {@const rowClassValue =
-              typeof rowClass === "function"
-                ? rowClass({
-                    row,
-                    rowIndex: index,
-                    selected: isSelected,
-                    expanded: isExpanded,
-                  })
-                : rowClass}
-            <tr
-              data-row={row.id}
-              data-parent-row={expandable ? true : undefined}
-              hidden={hideMode && !matchedRowIdsSet.has(row.id)
-                ? true
-                : undefined}
-              data-zebra-even={zebraVisibleEvenIds?.has(row.id)
-                ? ""
-                : undefined}
-              class="{isSelected ? 'bx--data-table--selected' : ''} {isExpanded
-                ? 'bx--expandable-row'
-                : ''} {expandable ? 'bx--parent-row' : ''} {expandable &&
-              parentRowId === row.id
-                ? 'bx--expandable-row--hover'
-                : ''} {isHighlighted
-                ? 'bx--data-table--highlighted-row'
-                : ''} {expandable && isSelectionEnabled
-                ? 'bx--expandable-row--with-selection'
-                : ''} {$rowAILabelStates.get(row.id) === 'active'
-                ? 'bx--data-table--ai-label-row'
-                : ''} {rowClassValue ?? ''}"
-              on:click={(event) => {
-                // forgo "click", "click:row" events if target
-                // resembles an overflow menu, a checkbox, or radio button
-                if (shouldIgnoreRowClick(event.target)) {
-                  return;
-                }
-                dispatch("click", { row });
-                dispatch("click:row", {
-                  row,
-                  target: event.target,
-                  currentTarget: event.currentTarget,
-                });
-              }}
-              on:mouseenter={() => {
-                dispatch("mouseenter:row", row);
-              }}
-              on:mouseleave={() => {
-                dispatch("mouseleave:row", row);
-              }}
-            >
-              {#if hasRowDecorator}
-                <td
-                  class="bx--table-column-decorator"
-                  class:bx--table-cell={true}
-                >
-                  <Decorator
-                    class="bx--table-column-decorator__inner"
-                    state={rowAILabelState(row.id)}
-                    labelAlign="start"
+            {#if row instanceof RowGroup}
+              <DataTableGroupRow
+                group={row}
+                {id}
+                headers={visibleHeaders}
+                totals={groupTotals.get(row.id)}
+                collapsible={groupsCollapse}
+                collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
+                {hasRowDecorator}
+                hasExpandColumn={expandable || groupsCollapse}
+                hasSelectionColumn={isSelectionEnabled}
+                selectLabel={translateWithId("selectAll")}
+                selectableCount={radio ? 0 : selectableIdsIn(row).length}
+                selectedCount={selectableIdsIn(row).filter((rowId) =>
+                  selectedRowIdsSet.has(rowId),
+                ).length}
+                on:toggle={() => toggleGroup(row)}
+                on:select={({ detail }) => selectGroup(row, detail.selected)}
+              >
+                <svelte:fragment slot="heading">
+                  <slot name="groupHeading" group={row.name} rows={row.rows}
+                    ><bdi>{row.name || translateWithId("noGroup")}</bdi>
+                    <span class:bx--table-row-group__count={true}
+                      >{row.rows.length}</span
+                    ></slot
                   >
-                    <slot name="rowDecorator" {row} />
-                  </Decorator>
-                </td>
-              {/if}
-              {#if expandable}
-                <td
-                  class="bx--table-expand"
-                  class:bx--table-cell={true}
-                  headers="{id}-expand"
-                  data-previous-value={isExpandable && isExpanded
-                    ? "collapsed"
-                    : undefined}
-                >
-                  {#if isExpandable}
-                    <button
-                      type="button"
-                      class:bx--table-expand__button={true}
-                      aria-controls="{id}-expandable-row-{row.id}"
-                      aria-label={isExpanded
-                        ? translateWithId("collapseRow")
-                        : translateWithId("expandRow")}
-                      aria-expanded={isExpanded}
-                      on:click|stopPropagation={() => {
-                        const next = new Set(expandedRowIds);
-                        if (isExpanded) next.delete(row.id);
-                        else next.add(row.id);
-                        expandedRowIds = [...next];
-
-                        dispatch("click:row--expand", {
-                          row,
-                          expanded: !isExpanded,
-                        });
-                      }}
-                    >
-                      <slot
-                        name="expandIcon"
-                        expanded={isExpanded}
-                        {row}
-                        props={expandIconProps}
-                      >
-                        <ChevronRight {...expandIconProps} />
-                      </slot>
-                    </button>
-                  {/if}
-                </td>
-              {/if}
-              {#if isSelectionEnabled}
-                <td
-                  class:bx--table-cell={true}
-                  class:bx--table-column-checkbox={true}
-                  class:bx--table-column-radio={radio}
-                  on:click={(event) => handleRadioColumnClick(row, event)}
-                >
-                  {#if isSelectable}
-                    {@const inputId = `${id}-${row.id}`}
-                    {#if radio}
-                      <div class:bx--radio-button-wrapper={true}>
-                        <input
-                          type="radio"
-                          class:bx--radio-button={true}
-                          id={inputId}
-                          name={selectionName}
-                          form={inputForm}
-                          checked={isSelected}
-                          value={row.id}
-                          on:change={() => {
-                            selectedRowIds = [row.id];
-                            dispatch("click:row--select", {
-                              row,
-                              selected: true,
-                            });
-                          }}
-                        />
-                        <label
-                          class:bx--radio-button__label={true}
-                          for={inputId}
-                        >
-                          <span class:bx--radio-button__appearance={true}
-                          ></span>
-                          <span
-                            class:bx--radio-button__label-text={true}
-                            class:bx--visually-hidden={true}
-                            >{translateWithId("selectRow")}</span
-                          >
-                        </label>
-                      </div>
-                    {:else}
-                      <div class:bx--checkbox--inline={true}>
-                        <input
-                          type="checkbox"
-                          id={inputId}
-                          name={selectionName}
-                          form={inputForm}
-                          aria-label={translateWithId("selectRow")}
-                          value={row.id}
-                          checked={isSelected}
-                          aria-checked={isSelected}
-                          class:bx--checkbox={true}
-                          on:click={(event) => {
-                            const checked = /** @type {HTMLInputElement} */ (
-                              event.target
-                            ).checked;
-                            const usedRange =
-                              event.shiftKey &&
-                              rangeAnchorRowId !== null &&
-                              selectRowRange(index, checked);
-
-                            if (!usedRange) {
-                              const next = new Set(selectedRowIds);
-                              if (checked) {
-                                next.add(row.id);
-                              } else {
-                                next.delete(row.id);
-                              }
-                              selectedRowIds = [...next];
-                            }
-
-                            rangeAnchorRowId = row.id;
-                            dispatch("click:row--select", {
-                              row,
-                              selected: checked,
-                            });
-                          }}
-                        />
-                        <!-- svelte-ignore a11y-click-events-have-key-events -->
-                        <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-                        <label
-                          for={inputId}
-                          class:bx--checkbox-label={true}
-                          on:click={(event) =>
-                            forwardShiftClick(
-                              event,
-                              /** @type {HTMLInputElement} */ (
-                                event.currentTarget.previousElementSibling
-                              ),
-                            )}
-                        ></label>
-                      </div>
-                    {/if}
-                  {/if}
-                </td>
-              {/if}
-              {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                {@const cellClassValue = resolveCellClass(cellClass, {
-                  row,
-                  cell,
-                  rowIndex: index,
-                  cellIndex: j,
-                  selected: isSelected,
-                  expanded: isExpanded,
-                })}
-                {@const cellClasses = joinClasses(
-                  formatAlignClass(cell.columnAlign),
-                  cellClassValue,
-                )}
-                <td
-                  class={cellClasses}
-                  class:bx--table-cell={true}
-                  class:bx--table-column-menu={cell.empty && cell.columnMenu}
-                  class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                    `${id}-${cell.key}`,
-                  )}
-                  headers={cell.empty ? undefined : `${id}-${cell.key}`}
-                  on:click={(event) => {
-                    if (cell.empty) return;
-                    dispatch("click", { row, cell });
-                    dispatch("click:cell", {
-                      cell,
-                      target: event.target,
-                      currentTarget: event.currentTarget,
-                    });
-                  }}
-                >
+                </svelte:fragment>
+                <svelte:fragment slot="cell" let:header let:value>
                   <slot
-                    name="cell"
-                    {row}
-                    {cell}
-                    rowIndex={index}
-                    cellIndex={j}
-                    rowSelected={isSelected}
-                    rowExpanded={isExpanded}
+                    name="groupCell"
+                    {header}
+                    {value}
+                    group={row.name}
+                    rows={row.rows}
+                    >{value === undefined
+                      ? ""
+                      : header.display
+                        ? header.display(value)
+                        : value}</slot
                   >
-                    {cell.display ? cell.display(cell.value, row) : cell.value}
-                  </slot>
-                </td>
-              {/each}
-            </tr>
-
-            {#if expandable}
+                </svelte:fragment>
+              </DataTableGroupRow>
+            {:else}
+              {@const rowIndex = rowIndexById?.get(rowId) ?? index}
+              {@const isSelected = selectedRowIdsSet.has(row.id)}
+              {@const isExpanded = expandedRowIdsSet.has(row.id)}
+              {@const isExpandable = !nonExpandableRowIdsSet.has(row.id)}
+              {@const isSelectable = !nonSelectableRowIdsSet.has(row.id)}
+              {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
+              {@const rowClassValue =
+                typeof rowClass === "function"
+                  ? rowClass({
+                      row,
+                      rowIndex,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })
+                  : rowClass}
               <tr
-                id="{id}-expandable-row-{row.id}"
-                data-child-row
+                data-row={row.id}
+                data-parent-row={expandable ? true : undefined}
                 hidden={hideMode && !matchedRowIdsSet.has(row.id)
                   ? true
                   : undefined}
-                class:bx--expandable-row={true}
+                data-zebra-even={zebraVisibleEvenIds?.has(row.id)
+                  ? ""
+                  : undefined}
+                class="{isSelected
+                  ? 'bx--data-table--selected'
+                  : ''} {isExpanded ? 'bx--expandable-row' : ''} {expandable
+                  ? 'bx--parent-row'
+                  : ''} {expandable && parentRowId === row.id
+                  ? 'bx--expandable-row--hover'
+                  : ''} {isHighlighted
+                  ? 'bx--data-table--highlighted-row'
+                  : ''} {expandable && isSelectionEnabled
+                  ? 'bx--expandable-row--with-selection'
+                  : ''} {$rowAILabelStates.get(row.id) === 'active'
+                  ? 'bx--data-table--ai-label-row'
+                  : ''} {rowClassValue ?? ''}"
+                on:click={(event) => {
+                  // forgo "click", "click:row" events if target
+                  // resembles an overflow menu, a checkbox, or radio button
+                  if (shouldIgnoreRowClick(event.target)) {
+                    return;
+                  }
+                  dispatch("click", { row });
+                  dispatch("click:row", {
+                    row,
+                    target: event.target,
+                    currentTarget: event.currentTarget,
+                  });
+                }}
                 on:mouseenter={() => {
-                  if (!isExpandable) return;
-                  parentRowId = row.id;
+                  dispatch("mouseenter:row", row);
                 }}
                 on:mouseleave={() => {
-                  if (!isExpandable) return;
-                  parentRowId = null;
+                  dispatch("mouseleave:row", row);
                 }}
               >
-                {#if isExpanded && isExpandable}
-                  <td colspan={totalColumns} class:bx--table-cell={true}>
-                    <div class:bx--child-row-inner-container={true}>
-                      <slot name="expandedRow" {row} rowSelected={isSelected} />
-                    </div>
+                {#if hasRowDecorator}
+                  <td
+                    class="bx--table-column-decorator"
+                    class:bx--table-cell={true}
+                  >
+                    <Decorator
+                      class="bx--table-column-decorator__inner"
+                      state={rowAILabelState(row.id)}
+                      labelAlign="start"
+                    >
+                      <slot name="rowDecorator" {row} />
+                    </Decorator>
                   </td>
                 {/if}
+                {#if expandable}
+                  <td
+                    class="bx--table-expand"
+                    class:bx--table-cell={true}
+                    headers="{id}-expand"
+                    data-previous-value={isExpandable && isExpanded
+                      ? "collapsed"
+                      : undefined}
+                  >
+                    {#if isExpandable}
+                      <button
+                        type="button"
+                        class:bx--table-expand__button={true}
+                        aria-controls="{id}-expandable-row-{row.id}"
+                        aria-label={isExpanded
+                          ? translateWithId("collapseRow")
+                          : translateWithId("expandRow")}
+                        aria-expanded={isExpanded}
+                        on:click|stopPropagation={() => {
+                          const next = new Set(expandedRowIds);
+                          if (isExpanded) next.delete(row.id);
+                          else next.add(row.id);
+                          expandedRowIds = [...next];
+
+                          dispatch("click:row--expand", {
+                            row,
+                            expanded: !isExpanded,
+                          });
+                        }}
+                      >
+                        <slot
+                          name="expandIcon"
+                          expanded={isExpanded}
+                          {row}
+                          props={expandIconProps}
+                        >
+                          <ChevronRight {...expandIconProps} />
+                        </slot>
+                      </button>
+                    {/if}
+                  </td>
+                {/if}
+                {#if groupsCollapse && !expandable}
+                  <td class:bx--table-expand={true} class:bx--table-cell={true}
+                  ></td>
+                {/if}
+                {#if isSelectionEnabled}
+                  <td
+                    class:bx--table-cell={true}
+                    class:bx--table-column-checkbox={true}
+                    class:bx--table-column-radio={radio}
+                    on:click={(event) => handleRadioColumnClick(row, event)}
+                  >
+                    {#if isSelectable}
+                      {@const inputId = `${id}-${row.id}`}
+                      {#if radio}
+                        <div class:bx--radio-button-wrapper={true}>
+                          <input
+                            type="radio"
+                            class:bx--radio-button={true}
+                            id={inputId}
+                            name={selectionName}
+                            form={inputForm}
+                            checked={isSelected}
+                            value={row.id}
+                            on:change={() => {
+                              selectedRowIds = [row.id];
+                              dispatch("click:row--select", {
+                                row,
+                                selected: true,
+                              });
+                            }}
+                          />
+                          <label
+                            class:bx--radio-button__label={true}
+                            for={inputId}
+                          >
+                            <span class:bx--radio-button__appearance={true}
+                            ></span>
+                            <span
+                              class:bx--radio-button__label-text={true}
+                              class:bx--visually-hidden={true}
+                              >{translateWithId("selectRow")}</span
+                            >
+                          </label>
+                        </div>
+                      {:else}
+                        <div class:bx--checkbox--inline={true}>
+                          <input
+                            type="checkbox"
+                            id={inputId}
+                            name={selectionName}
+                            form={inputForm}
+                            aria-label={translateWithId("selectRow")}
+                            value={row.id}
+                            checked={isSelected}
+                            aria-checked={isSelected}
+                            class:bx--checkbox={true}
+                            on:click={(event) => {
+                              const checked = /** @type {HTMLInputElement} */ (
+                                event.target
+                              ).checked;
+                              const usedRange =
+                                event.shiftKey &&
+                                rangeAnchorRowId !== null &&
+                                selectRowRange(index, checked);
+
+                              if (!usedRange) {
+                                const next = new Set(selectedRowIds);
+                                if (checked) {
+                                  next.add(row.id);
+                                } else {
+                                  next.delete(row.id);
+                                }
+                                selectedRowIds = [...next];
+                              }
+
+                              rangeAnchorRowId = row.id;
+                              dispatch("click:row--select", {
+                                row,
+                                selected: checked,
+                              });
+                            }}
+                          />
+                          <!-- svelte-ignore a11y-click-events-have-key-events -->
+                          <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+                          <label
+                            for={inputId}
+                            class:bx--checkbox-label={true}
+                            on:click={(event) =>
+                              forwardShiftClick(
+                                event,
+                                /** @type {HTMLInputElement} */ (
+                                  event.currentTarget.previousElementSibling
+                                ),
+                              )}
+                          ></label>
+                        </div>
+                      {/if}
+                    {/if}
+                  </td>
+                {/if}
+                {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
+                  {@const cellClassValue = resolveCellClass(cellClass, {
+                    row,
+                    cell,
+                    rowIndex,
+                    cellIndex: j,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })}
+                  {@const cellClasses = joinClasses(
+                    formatAlignClass(cell.columnAlign),
+                    cellClassValue,
+                  )}
+                  <td
+                    class={cellClasses}
+                    class:bx--table-cell={true}
+                    class:bx--table-column-menu={cell.empty && cell.columnMenu}
+                    class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
+                      `${id}-${cell.key}`,
+                    )}
+                    headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                    on:click={(event) => {
+                      if (cell.empty) return;
+                      dispatch("click", { row, cell });
+                      dispatch("click:cell", {
+                        cell,
+                        target: event.target,
+                        currentTarget: event.currentTarget,
+                      });
+                    }}
+                  >
+                    <slot
+                      name="cell"
+                      {row}
+                      {cell}
+                      {rowIndex}
+                      cellIndex={j}
+                      rowSelected={isSelected}
+                      rowExpanded={isExpanded}
+                    >
+                      {cell.display
+                        ? cell.display(cell.value, row)
+                        : cell.value}
+                    </slot>
+                  </td>
+                {/each}
               </tr>
+
+              {#if expandable}
+                <tr
+                  id="{id}-expandable-row-{row.id}"
+                  data-child-row
+                  hidden={hideMode && !matchedRowIdsSet.has(row.id)
+                    ? true
+                    : undefined}
+                  class:bx--expandable-row={true}
+                  on:mouseenter={() => {
+                    if (!isExpandable) return;
+                    parentRowId = row.id;
+                  }}
+                  on:mouseleave={() => {
+                    if (!isExpandable) return;
+                    parentRowId = null;
+                  }}
+                >
+                  {#if isExpanded && isExpandable}
+                    <td colspan={totalColumns} class:bx--table-cell={true}>
+                      <div class:bx--child-row-inner-container={true}>
+                        <slot
+                          name="expandedRow"
+                          {row}
+                          rowSelected={isSelected}
+                        />
+                      </div>
+                    </td>
+                  {/if}
+                </tr>
+              {/if}
             {/if}
           {/each}
         {/if}
@@ -2556,7 +2875,7 @@
                 class:bx--table-column-decorator={true}
               ></td>
             {/if}
-            {#if expandable}
+            {#if expandable || groupsCollapse}
               <td
                 aria-hidden="true"
                 class:bx--table-cell={true}

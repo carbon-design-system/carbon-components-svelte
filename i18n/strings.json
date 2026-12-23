@@ -3197,7 +3197,10 @@
         "collapseRow": "Collapse current row",
         "expandColumn": "Expand rows",
         "selectAll": "Select all rows",
-        "selectRow": "Select row"
+        "selectRow": "Select row",
+        "expandAllGroups": "Expand all groups",
+        "collapseAllGroups": "Collapse all groups",
+        "noGroup": "No group"
       }
     },
     {
@@ -3384,6 +3387,7 @@
     "clearSelection": "Clear selected item",
     "close": "Close menu",
     "collapseAll": "Collapse all rows",
+    "collapseAllGroups": "Collapse all groups",
     "collapseRow": "Collapse current row",
     "columnSortAscending": "Sort rows by this header in ascending order",
     "columnSortDescending": "Sort rows by this header in descending order",
@@ -3402,6 +3406,7 @@
     "escape": "Esc",
     "escapeName": "Escape",
     "expandAll": "Expand all rows",
+    "expandAllGroups": "Expand all groups",
     "expandColumn": "Expand rows",
     "expandRow": "Expand current row",
     "extremelyLikely": "Extremely likely",
@@ -3412,6 +3417,7 @@
     "meta": "Meta",
     "neitherAgreeNorDisagree": "Neither agree nor disagree",
     "neutral": "Neutral",
+    "noGroup": "No group",
     "notAtAllLikely": "Not at all likely",
     "open": "Open menu",
     "option": "Option",
