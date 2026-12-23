@@ -424,6 +424,7 @@ export const exempt: Exemptions = {
   "CellGraphic.values": NO_REFERENCE_CHECK,
   "ComboBox.items": NO_REFERENCE_CHECK,
   "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
+  "DataTable.displayedRowIds": OUTPUT,
   "DataTable.highlightedRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonExpandableRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonSelectableRowIds": NO_REFERENCE_CHECK,

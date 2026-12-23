@@ -601,6 +601,16 @@
   export let highlightedRowIds = [];
 
   /**
+   * The ids of all rows after sorting and filtering, in order and on every
+   * page. Use it to find the next or previous row. The rows of a collapsed
+   * group are left out. Derived from the table; writes to this prop are
+   * overwritten.
+   * @type {ReadonlyArray<Row["id"]>}
+   * @bindable readonly
+   */
+  export let displayedRowIds = [];
+
+  /**
    * Set to `true` to keep the header in view in a scroll box around the
    * table, or to `"page"` to stick it to the page, below the UI Shell
    * `Header` and any sticky bar above the table. A table wider than its
@@ -1403,6 +1413,15 @@
   $: hideMode =
     filterMode === "hide" && !virtualConfig && !(pageSize > 0) && !hasGroups;
 
+  /**
+   * Keeps the array when its ids did not change, so a page that binds it
+   * isn't invalidated by every cell edit.
+   * @param {ReadonlyArray<Row["id"]>} ids
+   */
+  function syncDisplayedRowIds(ids) {
+    if (!sameArrayItems(displayedRowIds, ids)) displayedRowIds = ids;
+  }
+
   $: calculatedContainerHeight = virtualConfig
     ? (virtualConfig.containerHeight ??
       (boxHeader && typeof stickyHeaderMaxHeight === "number"
@@ -1443,6 +1462,16 @@
           sorting && sortKey === groupBy ? sortedRows : stableRows,
           (name) => groupId(id, name),
         );
+  $: syncDisplayedRowIds(
+    (hasGroups
+      ? groups.flatMap(({ name, rows }) =>
+          collapsedGroupsSet.has(name) ? [] : rows,
+        )
+      : hideMode
+        ? sortedRows.filter((row) => matchedRowIdsSet.has(row.id))
+        : sortedRows
+    ).map((row) => row.id),
+  );
   $: allGroupsCollapsed =
     groups.length > 0 &&
     groups.every((group) => collapsedGroupsSet.has(group.name));
