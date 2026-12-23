@@ -80,6 +80,7 @@
     size === "sm" && "bx--tile--sm",
     fullHeight && "bx--tile--full-height",
     noPadding && "bx--tile--no-padding",
+    icon && !noPadding && "bx--tile--with-icon",
     $$slots.decorator && "bx--tile--decorator",
     rounded && $$slots.decorator && "bx--tile--decorator-rounded",
     $aiLabelState === "active" && "bx--tile--ai-label",

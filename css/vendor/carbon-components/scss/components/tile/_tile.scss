@@ -428,6 +428,11 @@
     @include ccs-mirror-rtl;
   }
 
+  // Room for the icon, so the text's last line can't run under it.
+  .#{$prefix}--tile--clickable.#{$prefix}--tile--with-icon {
+    padding-inline-end: $carbon--spacing-08;
+  }
+
   .#{$prefix}--tile--clickable.#{$prefix}--link--disabled
     .#{$prefix}--tile--icon {
     fill: $icon-disabled;
