@@ -1,0 +1,136 @@
+import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
+
+test.describe("viz small graphics", () => {
+  for (const theme of ["white", "g100"]) {
+    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
+      await page.goto("/viz-small-graphics.html");
+      await page.evaluate(
+        (theme) => document.documentElement.setAttribute("theme", theme),
+        theme,
+      );
+      await expect(page.getByTestId("kpi")).toBeVisible();
+
+      await parity(page).toHold("axe", { include: "#app" });
+    });
+  }
+
+  test("right to left, texts with a sign, a unit or a range keep their order", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html");
+    await page.evaluate(() => {
+      document.dir = "rtl";
+    });
+    // Texts whose characters aren't painted from left to right.
+    const flipped = await page.evaluate(() => {
+      const bad: string[] = [];
+      let seen = 0;
+      const walker = document.createTreeWalker(
+        document.querySelector("#app") ?? document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      while (walker.nextNode()) {
+        const node = walker.currentNode as Text;
+        const text = node.data;
+        const parent = node.parentElement;
+        if (!/\d/.test(text) || parent?.closest(".bx--visually-hidden")) {
+          continue;
+        }
+        seen++;
+        const lefts = [...text].flatMap((char, i) => {
+          if (/\s/.test(char)) return [];
+          const range = document.createRange();
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          return [range.getBoundingClientRect().left];
+        });
+        if (lefts.some((left, i) => i > 0 && left < lefts[i - 1])) {
+          bad.push(text);
+        }
+      }
+      return { bad, seen };
+    });
+    expect(flipped.bad).toEqual([]);
+    expect(flipped.seen).toBeGreaterThan(12);
+  });
+
+  test("right to left, a step under way fills from its start", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html");
+    const gap = () =>
+      page.evaluate(() => {
+        const step = document.querySelector(
+          ".bx--viz-segments__segment--partial",
+        );
+        if (!step) throw new Error("no partial step");
+        const fill = getComputedStyle(step, "::before");
+        return {
+          share: Number.parseFloat(fill.width) / step.clientWidth,
+          direction: fill.direction,
+        };
+      });
+    expect((await gap()).share).toBeCloseTo(0.5, 1);
+    await page.evaluate(() => {
+      document.dir = "rtl";
+    });
+    expect(await gap()).toEqual({
+      share: expect.closeTo(0.5, 1),
+      direction: "rtl",
+    });
+  });
+
+  // The fixture loads viz.css before all.css, whose Tile styles come last.
+  test("lays a card out whichever stylesheet loads first", async ({ page }) => {
+    await page.goto("/viz-small-graphics.html");
+    await expect(page.getByTestId("kpi")).toHaveCSS("display", "flex");
+  });
+
+  test("a linked card's content is as wide as a plain card's", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html");
+    const rowWidth = (id: string) =>
+      page
+        .getByTestId(id)
+        .locator(".bx--viz-kpi__row")
+        .evaluate((el) => el.getBoundingClientRect().width);
+    expect(await rowWidth("kpi-link")).toBe(await rowWidth("kpi"));
+  });
+
+  test("under forced colors, keeps a partial step and tells focus from selection", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/viz-small-graphics.html");
+    const colors = await page.evaluate(() => {
+      const probe = document.createElement("div");
+      document.body.append(probe);
+      const resolve = (name: string) => {
+        probe.style.backgroundColor = name;
+        return getComputedStyle(probe).backgroundColor;
+      };
+      const out = {
+        text: resolve("CanvasText"),
+        highlight: resolve("Highlight"),
+      };
+      probe.remove();
+      return out;
+    });
+    expect(
+      await page
+        .locator(".bx--viz-segments__segment--partial")
+        .evaluate((el) => getComputedStyle(el, "::before").backgroundColor),
+    ).toBe(colors.text);
+
+    const periods = page.getByTestId("uptime").getByRole("button");
+    const outline = (at: number) =>
+      periods.nth(at).evaluate((el) => getComputedStyle(el).outlineColor);
+    await periods.nth(3).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(periods.nth(4)).toBeFocused();
+    expect(await outline(4)).toBe(colors.highlight);
+    expect(await outline(3)).toBe(colors.text);
+  });
+});

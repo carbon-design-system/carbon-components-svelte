@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"kpi\"] > div.bx--viz-kpi__footer:nth-of-type(5) > div.bx--viz-bullet.bx--viz-bullet--sm > span.bx--viz-bullet__track",
+    "message": "div[data-testid=\"kpi\"] > div.bx--viz-kpi__footer:nth-of-type(5) > div.bx--viz-bullet.bx--viz-bullet--sm > span.bx--viz-bullet__track: bordered box inside 2px outline div[data-testid=\"kpi\"], both on rgb(255, 255, 255)"
+  }
+]
