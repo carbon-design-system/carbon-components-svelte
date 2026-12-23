@@ -59,7 +59,7 @@ for (const mode of ["recursive", "virtual"]) {
     await expect(last(page)).toHaveText("delete schedule");
 
     await page.keyboard.press("F2");
-    await page.keyboard.type("keys.yaml");
+    await page.keyboard.type("keys");
     await page.keyboard.press("Enter");
     await expect(last(page)).toHaveText("rename secrets keys.yaml");
   });

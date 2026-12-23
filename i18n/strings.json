@@ -3103,6 +3103,13 @@
       "defaultKind": "function"
     },
     {
+      "component": "TreeView",
+      "prop": "newNodeText",
+      "type": "(parent: Node | null) => string",
+      "default": "(parent) => parent?.text ? `New item in ${parent.text}` : \"New item\"",
+      "defaultKind": "function"
+    },
+    {
       "component": "UnsavedChangesPrompt",
       "prop": "cancelText",
       "type": "string",

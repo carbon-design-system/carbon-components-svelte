@@ -120,6 +120,7 @@
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
   /** @type {null | HTMLAnchorElement | HTMLLIElement} */
@@ -138,12 +139,8 @@
     selectionMode,
     editable,
     editingNodeId,
-    renameLabel,
     isNodeEditable,
     startEdit,
-    initEditInput,
-    handleEditKeyDown,
-    handleEditBlur,
     clickNode,
     selectNode,
     focusNode,
@@ -395,16 +392,7 @@
       {/if}
       <svelte:component this={icon} class="bx--tree-node__icon" />
       {#if isEditing}
-        <input
-          class:bx--tree-node__rename={true}
-          aria-label={$renameLabel}
-          value={text}
-          use:initEditInput
-          on:click|stopPropagation
-          on:dblclick|stopPropagation
-          on:keydown|stopPropagation={handleEditKeyDown}
-          on:blur={handleEditBlur}
-        />
+        <TreeViewNodeInput {text} />
       {:else}
         <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
