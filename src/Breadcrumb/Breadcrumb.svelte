@@ -233,6 +233,7 @@
 {:else}
   <nav
     aria-label={labelText}
+    class:bx--breadcrumb-container--overflow-menu={overflow === "menu"}
     {...$$restProps}
     on:click
     on:mouseover

@@ -94,6 +94,31 @@ for (const dir of ["ltr", "rtl"]) {
   });
 }
 
+test("a flex row shows the hidden items again when it grows", async ({
+  page,
+}) => {
+  await page.goto("/breadcrumb.html");
+  const trail = page.getByTestId("overflow-menu");
+  const trigger = trail.getByRole("button", { name: "Show hidden levels" });
+  const resize = (css: string) =>
+    trail.evaluate((node, style) => {
+      node.style.cssText = style;
+    }, css);
+
+  await resize("display: flex; width: 15rem");
+  await expect(trigger).toBeVisible();
+  await expect(trail.getByRole("link", { name: "Q4 close" })).toBeHidden();
+
+  await resize("display: flex; width: 40rem");
+  await expect(trail.getByRole("link", { name: "Finance team" })).toBeVisible();
+  await expect(trigger).toBeHidden();
+
+  // A tall column doesn't stretch the trail.
+  await resize("display: flex; flex-direction: column; height: 20rem");
+  const nav = await trail.getByRole("navigation").boundingBox();
+  expect(nav?.height).toBeLessThan(40);
+});
+
 test("the lines of a trail start 24px apart on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/breadcrumb.html");
