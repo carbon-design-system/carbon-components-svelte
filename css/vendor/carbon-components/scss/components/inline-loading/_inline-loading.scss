@@ -16,11 +16,15 @@
 /// @access private
 /// @group inline-loading
 @mixin inline-loading {
+  // ccs: a grid centers the text in the minimum height and keeps the icon
+  // on its first line. In a flex row, the icon centered on all the lines.
   .#{$prefix}--inline-loading {
-    display: flex;
+    display: grid;
     width: 100%;
     min-height: 2rem;
-    align-items: center;
+    align-content: center;
+    align-items: start;
+    grid-template-columns: max-content auto;
   }
 
   .#{$prefix}--inline-loading__text {
@@ -54,6 +58,15 @@
     justify-content: center;
     // ccs: the gap to the text, on the text's side in RTL too.
     margin-inline-end: $carbon--spacing-03;
+  }
+
+  // ccs: a 16px icon in an 18px line. The small text's line is 16px.
+  .#{$prefix}--inline-loading__animation:not(:last-child) {
+    margin-block-start: 1px;
+  }
+
+  .#{$prefix}--inline-loading--sm .#{$prefix}--inline-loading__animation {
+    margin-block-start: 0;
   }
 
   .#{$prefix}--inline-loading__checkmark-container {

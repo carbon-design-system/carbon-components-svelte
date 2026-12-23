@@ -33,13 +33,18 @@
     color: $text-secondary;
   }
 
+  // As high as a line of the label, so it sits on the first one.
   .#{$prefix}--shape-indicator svg {
+    flex: none;
     margin-inline-end: $carbon--spacing-03;
-    align-self: center;
   }
 
   .#{$prefix}--shape-indicator--14 {
     @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--shape-indicator--14 svg {
+    margin-block-start: 1px;
   }
 
   .#{$prefix}--shape-indicator--failed,

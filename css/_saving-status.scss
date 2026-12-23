@@ -44,6 +44,10 @@
   .#{$prefix}--saving-status--sm .#{$prefix}--icon-indicator {
     @include type-style("label-01");
   }
+
+  .#{$prefix}--saving-status--sm .#{$prefix}--icon-indicator svg {
+    margin-block-start: 0;
+  }
 }
 
 @include exports("saving-status") {

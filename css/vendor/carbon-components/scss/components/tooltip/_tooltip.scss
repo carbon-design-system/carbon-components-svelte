@@ -58,6 +58,8 @@
   }
 
   .#{$prefix}--tooltip__label .#{$prefix}--tooltip__trigger {
+    // ccs: on the first line of a label that wraps
+    align-self: flex-start;
     // Override `margin: 0` from button-reset mixin
     margin-inline-start: $carbon--spacing-03; // ccs: the icon follows the label in RTL too
   }

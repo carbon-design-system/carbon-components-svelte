@@ -141,9 +141,12 @@ $link-focus-text-color: var(--cds-link-focus-text-color, #{$focus});
 
   // ccs: the link's gap replaces upstream's `margin-left`, which stayed on
   // the left in RTL.
+  // The icon is 2px smaller than the text's line at every size, so 1px
+  // centers it on the first line when the text wraps.
   .#{$prefix}--link__icon {
     display: inline-flex;
-    align-self: center;
+    align-self: flex-start;
+    margin-block-start: 1px;
   }
 }
 
