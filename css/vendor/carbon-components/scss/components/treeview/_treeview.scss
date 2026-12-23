@@ -508,6 +508,9 @@
     overflow: hidden;
     min-width: 0;
     text-overflow: ellipsis;
+    // A name reads in its own direction on a page of the other one, with
+    // the ellipsis at its own end.
+    unicode-bidi: plaintext;
     white-space: nowrap;
   }
 }
