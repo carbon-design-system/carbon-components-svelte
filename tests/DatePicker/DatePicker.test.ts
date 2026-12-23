@@ -569,6 +569,52 @@ describe("DatePicker", () => {
     expect(fp.config.clickOpens).toBe(true);
   });
 
+  describe("a range with only an end", () => {
+    const fields = () => [
+      screen.getByLabelText("Start date"),
+      screen.getByLabelText("End date"),
+    ];
+
+    it.each([
+      { leave: "Enter", act: () => user.keyboard("{Enter}") },
+      { leave: "a click elsewhere", act: () => user.click(document.body) },
+    ])("keeps a typed end in its field after $leave", async ({ act }) => {
+      const onchange = vi.fn();
+      render(DatePickerRange, { onchange });
+      await screen.findByLabelText(/^Choose a /);
+      const [start, end] = fields();
+
+      await user.type(end, "12/20/2026");
+      await act();
+
+      expect(start).toHaveValue("");
+      expect(end).toHaveValue("12/20/2026");
+      expect(onchange.mock.lastCall?.[0].detail.dateStr).toEqual({
+        from: "",
+        to: "12/20/2026",
+      });
+
+      await user.type(start, "12/10/2026{Enter}");
+
+      expect(start).toHaveValue("12/10/2026");
+      expect(end).toHaveValue("12/20/2026");
+    });
+
+    it("shows a `valueTo` without a `valueFrom` in the end field", async () => {
+      const { rerender } = render(DatePickerRange, { valueTo: "12/20/2026" });
+      await screen.findByLabelText(/^Choose a /);
+      const [start, end] = fields();
+
+      expect(start).toHaveValue("");
+      expect(end).toHaveValue("12/20/2026");
+
+      await rerender({ valueTo: "12/22/2026" });
+
+      expect(start).toHaveValue("");
+      expect(end).toHaveValue("12/22/2026");
+    });
+  });
+
   describe("leaving a range after typing", () => {
     /** Types over the whole text, as a user who selects it first does. */
     const selectAll = (input: HTMLElement) => {
