@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "TableFilters", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -1169,9 +1169,28 @@ The table dispatches `filter` before it changes the list. Call `preventDefault()
 
 <FileSource src="/framed/DataTable/DataTableActiveFilters" />
 
+### From the column menu
+
+Put a `TableColumnFilter` in the `filter` slot of `TableColumnMenu`, and set `filter` in the header of each column to filter. The menu then opens a form for that column.
+
+| `filter` | Form |
+| --- | --- |
+| `"list"` | A check box for each value, with the number of rows it has while the other filters are on |
+| `"number"` | From and To. Either can be empty |
+| `"date"` | From and To, with a calendar. Use dates such as `"2026-12-18"` or `Date` objects in the rows |
+| `"text"` | Text that the cell contains |
+
+<kbd>Enter</kbd> or Apply sets the filter. <kbd>Escape</kbd> or a click outside leaves it as it was. A filtered column shows a filter icon in place of its menu's dots.
+
+The form can't edit a filter with `negated`. It shows one as a tag, such as "Is not Draft", with a button to remove it. Apply keeps it until you choose something else.
+
+<FileSource src="/framed/DataTable/DataTableColumnFilter" />
+
 ### Filter on a server
 
 Set `externalFilter` when a server applies the filters. The table then shows `rows` as given. Read `detail.filters` in `on:filter` to build the request, and set `loading` until the rows arrive. If the server returns one page, set the `filteredRows` and `allRows` texts of `TableFilters` in `translateWithId`, since the table counts only the rows it has.
+
+The values in a list also come from the table's rows. For a table with one page of them, pass `options` to `TableColumnFilter`, such as `[{ value: "Approved", count: 120 }]`. Leave out `count` to show none.
 
 ### Debounced
 
