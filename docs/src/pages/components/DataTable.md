@@ -470,7 +470,7 @@ Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It 
 
 ## Sticky header
 
-Set `stickyHeader` to fix the header in place while the body scrolls.
+Set `stickyHeader` to keep the header in view while the rows scroll, in a box of their own or with the page.
 
 ### Scrolling
 
@@ -532,6 +532,16 @@ A header with `empty: true` shows no label, but body cells can still render cont
 By default, stickyHeader caps the table height at 300px. Override the cap with `stickyHeaderMaxHeight`. Pass a number (interpreted as px) or a CSS length string such as `"24rem"`.
 
 <FileSource src="/framed/DataTable/StickyHeaderMaxHeight" />
+
+### Stick to the page
+
+Set `stickyHeader` to `"page"` when the page is mostly one long table. The table gets no scroll box, so the page keeps one scrollbar. The header sticks below the UI Shell `Header` and any sticky bar above the table, such as a sticky `Toolbar`.
+
+A table wider than its container still scrolls sideways. Its header sticks only in browsers with single-axis scroll containers (`overflow: auto clip`), such as current versions of Chrome. In others, such as Safari, it scrolls away as it does without `stickyHeader`.
+
+`"page"` has no effect with `virtualize`, which scrolls the rows in a box and keeps the header in view there.
+
+<FileSource src="/framed/DataTable/DataTableStickyPageHeader" />
 
 ## Virtualization
 
