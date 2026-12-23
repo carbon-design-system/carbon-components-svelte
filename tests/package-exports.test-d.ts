@@ -98,6 +98,13 @@ import type {
   TypeToken,
   typeTokens,
 } from "carbon-components-svelte/tokens";
+import {
+  categoricalColors,
+  onColor,
+  type Sparkline as VizSparkline,
+  type VizColor,
+  vizColor,
+} from "carbon-components-svelte/viz";
 
 import "carbon-components-svelte/css/all.css";
 import "carbon-components-svelte/css/g100.css";
@@ -109,6 +116,8 @@ import "carbon-components-svelte/css/prose.css";
 import "carbon-components-svelte/css/syntax-tokens-g100.css";
 import "carbon-components-svelte/css/syntax-tokens.css";
 import "carbon-components-svelte/css/syntax.css";
+import "carbon-components-svelte/css/viz-g100.css";
+import "carbon-components-svelte/css/viz.css";
 import "carbon-components-svelte/css/white.css";
 
 type _BarrelButton = BarrelButton;
@@ -210,6 +219,13 @@ const _transitionProps: TransitionProp<SlideParams>[] = [
   {},
   { duration: "slow01", axis: "x" },
   { fn: fly, y: 8 },
+];
+type _VizSparkline = VizSparkline;
+const _vizName: VizColor = "cat-03";
+const _vizColors: (string | undefined)[] = [
+  vizColor(_vizName),
+  onColor(_vizName),
+  ...categoricalColors(3),
 ];
 const _flag: FlagData = JP;
 const _flagByCode: FlagData | undefined = getFlag("JP");

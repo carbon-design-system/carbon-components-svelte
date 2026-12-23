@@ -23,6 +23,9 @@ const SHEETS: Record<string, { floor: number; ceiling?: Size }> = {
   // min 58,762 and gzip 4,890 measured 2026-11-26, after the baseline
   // moved to Chrome 105 and the `:where()` guards stopped emitting twins
   "prose.scss": { floor: 47_000, ceiling: { min: 64_600, gzip: 5_400 } },
+  // The data visualization sheet is opt-in too: palettes, and four components.
+  // min 27,775 and gzip 3,362 measured 2026-12-23
+  "viz.scss": { floor: 22_000, ceiling: { min: 30_600, gzip: 3_700 } },
 };
 
 describe("css size", () => {

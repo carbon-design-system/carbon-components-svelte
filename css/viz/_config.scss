@@ -1,0 +1,16 @@
+// The settings viz.scss compiles with. The theme sheet it pairs with already
+// has the reset, the fonts and the type styles.
+$feature-flags: (
+  enable-css-custom-properties: true,
+);
+// Every theme sheet declares its tokens on `:root`, so `var()` needs no
+// fallback.
+$ccs-omit-token-fallbacks: true;
+
+$css--font-face: false;
+$css--helpers: false;
+$css--body: false;
+$css--use-layer: false;
+$css--reset: false;
+$css--default-type: false;
+$css--plex: false;

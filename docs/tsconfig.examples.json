@@ -24,6 +24,7 @@
       "carbon-components-svelte/motion": ["../src/motion"],
       "carbon-components-svelte/syntax": ["../src/syntax"],
       "carbon-components-svelte/tokens": ["../src/tokens"],
+      "carbon-components-svelte/viz": ["../src/viz"],
       "carbon-components-svelte/src/*": ["../src/*"]
     }
   },

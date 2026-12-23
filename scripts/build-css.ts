@@ -21,6 +21,7 @@ const DEFAULT_ENTRIES = [
   "prose",
   "syntax",
   "syntax-tokens",
+  "viz",
 ];
 
 // `BUILD_CSS_MINIFY=0` keeps the output readable for debugging.
@@ -96,6 +97,7 @@ async function sharedInputs(): Promise<string> {
   return [
     await hashGlob("_*.scss", "css"),
     await hashGlob("syntax/**/*.scss", "css"),
+    await hashGlob("viz/**/*.scss", "css"),
     await hashGlob("vendor/**/*.scss", "css"),
     packageJson.devDependencies?.lightningcss ?? "",
     JSON.stringify(targets),

@@ -1,0 +1,9 @@
+// Data visualization styles for the Gray 100 theme sheet: viz.css with the
+// dark palettes on `:root`.
+@import "./viz.css";
+
+@import "./viz/tokens";
+
+:root {
+  @include viz-tokens(dark);
+}
