@@ -441,12 +441,11 @@
       <div class:bx--menu-option__info={true}>
         <slot name="shortcutChildren">
           <slot name="shortcutText">
-            {#if shortcutText || !shortcut}
-              {shortcutText}
-            {:else if parsable}
+            {#if parsable && !shortcutText}
               <Kbd {shortcut} variant="muted" aria-hidden="true" />
-            {:else}
-              {shortcut}
+            {:else if shortcutText || shortcut}
+              <!-- "⌘X" has no direction of its own, so RTL would reverse it. -->
+              <span dir="ltr">{shortcutText || shortcut}</span>
             {/if}
           </slot>
         </slot>

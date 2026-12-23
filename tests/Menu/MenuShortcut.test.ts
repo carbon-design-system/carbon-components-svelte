@@ -40,6 +40,15 @@ describe("Menu item shortcuts", () => {
     }
   });
 
+  it("keep the order of free-text keys in right-to-left", async () => {
+    render(MenuShortcut);
+    await tick();
+
+    for (const text of ["F5", "⌘C", "Paste key", "⌘X", "⌘D"]) {
+      expect(screen.getByText(text)).toHaveAttribute("dir", "ltr");
+    }
+  });
+
   it("show a shortcut that doesn't parse as written", async () => {
     render(MenuShortcut);
     await tick();

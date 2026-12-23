@@ -225,7 +225,7 @@
           {#if parsable}
             <Kbd {shortcut} variant="muted" aria-hidden="true" />
           {:else}
-            {shortcut}
+            <span dir="ltr">{shortcut}</span>
           {/if}
         </span>
       {/if}
@@ -265,7 +265,7 @@
           {#if parsable}
             <Kbd {shortcut} variant="muted" aria-hidden="true" />
           {:else}
-            {shortcut}
+            <span dir="ltr">{shortcut}</span>
           {/if}
         </span>
       {/if}
