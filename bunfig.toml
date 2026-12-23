@@ -133,10 +133,27 @@ rules = { "no-restricted-imports" = [
 # Rules for the markup of `.svelte` files, which `bun lint` can't read:
 # svelte-lint (`bun lint:svelte`) lints their scripts and markup expressions
 # with the rules above, and their markup with these.
-[svelte-lint]
-# `svelte/compiler`: the compiler's own warnings, such as a scoped selector
-# that matches nothing, which Svelte drops from the CSS without a word.
-rules = { "svelte/require-each-key" = "off", "svelte/compiler" = "error", "svelte/no-at-html-tags" = "off" }
+[svelte-lint.rules]
+"svelte/require-each-key" = "off"
+"svelte/no-at-html-tags" = "off"
+# The compiler's own warnings, such as a scoped selector that matches
+# nothing, which Svelte drops from the CSS without a word.
+"svelte/compiler" = "error"
+# Svelte 5.62 warns on the legacy syntax the library keeps for Svelte 3
+# and 4. `svelte.config.ts` leaves out the same codes.
+"svelte/action_deprecated" = "off"
+"svelte/class_directive_deprecated" = "off"
+"svelte/event_directive_deprecated" = "off"
+"svelte/legacy_mode_deprecated" = "off"
+"svelte/let_directive_deprecated" = "off"
+"svelte/options_deprecated_accessors" = "off"
+"svelte/script_context_deprecated" = "off"
+"svelte/slot_attribute_deprecated" = "off"
+"svelte/slot_element_deprecated" = "off"
+"svelte/slots_deprecated" = "off"
+"svelte/svelte_component_deprecated" = "off"
+"svelte/svelte_fragment_deprecated" = "off"
+"svelte/svelte_self_deprecated" = "off"
 
 [[svelte-lint.overrides]]
 files = ["src/**/*.svelte"]
