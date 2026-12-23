@@ -150,6 +150,7 @@
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [width]
    * @property {string} [minWidth]
+   * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    */
 
@@ -166,6 +167,7 @@
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [width]
    * @property {string} [minWidth]
+   * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
@@ -185,6 +187,7 @@
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [width]
    * @property {string} [minWidth]
+   * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
@@ -192,6 +195,15 @@
   /**
    * @template [Row=DataTableRow]
    * @typedef {DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row> | DataTableEmptyHeader<Row>} DataTableHeader
+   */
+
+  /**
+   * @template [Row=DataTableRow]
+   * @typedef {object} DataTablePrintOptions
+   * @property {string} [title] - Title on every page. Defaults to the `title` of the table.
+   * @property {string} [about] - What the reader needs to know about the rows, such as the filters and the date. Shown after the title.
+   * @property {"split" | "turn"} [wide] - What to do with a table that is wider than the page. "split" prints it in parts that each start with the first column, and "turn" prints it on landscape pages. Defaults to "split".
+   * @property {() => ReadonlyArray<Row> | Promise<ReadonlyArray<Row>>} [rows] - Return the rows to print, for a table that has only one page of them. `printRows()` waits for a promise. The browser's own print command can't, and prints the rows that the table has.
    */
 
   /**
@@ -435,6 +447,22 @@
    * @type {DataTableCellClass<Row> | undefined}
    */
   export let cellClass = undefined;
+
+  /**
+   * Set to `true` or to options to print every row and column. While the
+   * page prints, a plain table takes the place of this one: all the rows
+   * that match the filters, in the table's order, not only the current page,
+   * with the column names on each page. Cells print the text of `display`,
+   * not the `cell` slot.
+   * @type {boolean | DataTablePrintOptions<Row>}
+   */
+  export let print = false;
+
+  /**
+   * Override the text that names a part of a wide table on paper.
+   * @type {(part: number, total: number) => string}
+   */
+  export let printPartText = (part, total) => `Part ${part} of ${total}`;
 
   /**
    * Specify a name attribute for the input elements
@@ -758,6 +786,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
@@ -765,6 +794,7 @@
     DEFAULT_VIRTUAL_LIST_CONFIG,
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
+  import { addPooledListener } from "../utils/window-listener-pool.js";
   import DataTableGroupRow from "./DataTableGroupRow.svelte";
   import DataTableRowCells from "./DataTableRowCells.svelte";
   import Table from "./Table.svelte";
@@ -784,6 +814,7 @@
     shouldIgnoreRowClick,
     summarizeColumn,
   } from "./data-table-utils.js";
+  import { createPrintView } from "./print-view.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
 
@@ -1285,6 +1316,121 @@
       [id]: computeRowCells(row),
     };
   }
+
+  /** @type {HTMLElement | null} */
+  let printView = null;
+  /** @type {ReadonlyArray<Row> | null} */
+  let loadedPrintRows = null;
+
+  /**
+   * Print the page. With a `print.rows` function, wait for its rows first.
+   * The table needs `print`.
+   * @type {() => Promise<void>}
+   * @example
+   * ```svelte
+   * <DataTable bind:this={dataTable} print {headers} {rows} />
+   * <Button on:click={() => dataTable.printRows()}>Print</Button>
+   * ```
+   */
+  export async function printRows() {
+    const load = typeof print === "object" ? print.rows : undefined;
+    loadedPrintRows = load ? await load() : null;
+    window.print();
+  }
+
+  function showPrintView() {
+    const container = scrollContainerRef?.closest(".bx--data-table-container");
+    if (!print || printView || !container) return;
+
+    const options = print === true ? {} : print;
+    const given = loadedPrintRows ?? options.rows?.();
+    if (given instanceof Promise) given.catch(noop);
+    const columns = visibleHeaders.filter((header) => !header.empty);
+    // The last one: an expanded row can hold a table with its own footer.
+    const footerCells = $$slots.footerCell
+      ? [...container.querySelectorAll("tfoot td")].slice(
+          -visibleHeaders.length,
+        )
+      : null;
+
+    const printedRows = Array.isArray(given)
+      ? given
+      : hideMode
+        ? sortedRows.filter((row) => matchedRowIdsSet.has(row.id))
+        : sortedRows;
+    // Collapsed groups print their rows too.
+    const items =
+      groupBy === undefined
+        ? printedRows
+        : flattenGroups(
+            printedRows === sortedRows
+              ? groups
+              : groupRows(printedRows, groupBy, printedRows, (name) => name),
+            new Set(),
+            0,
+            Number.POSITIVE_INFINITY,
+          );
+
+    printView = createPrintView({
+      className: "bx--data-table-print",
+      title: options.title ?? title,
+      about: options.about ?? "",
+      wide: options.wide ?? "split",
+      partText: printPartText,
+      columns: columns.map((header) => ({
+        label: String(header.value ?? ""),
+        width: header.print ?? 104,
+        end: header.columnAlign === "end",
+      })),
+      rows: items,
+      isGroup: (row) => row instanceof RowGroup,
+      getText: (row, index) => {
+        const { key, display, summary } = columns[index];
+        if (row instanceof RowGroup) {
+          if (index === 0) {
+            const name = row.name || translateWithId("noGroup");
+            return `${name} (${row.rows.length})`;
+          }
+          const total =
+            summary && summarizeColumn(String(key), summary, row.rows);
+          const format =
+            /** @type {((value: unknown) => unknown) | undefined} */ (display);
+          return String(
+            (format && total != null ? format(total) : total) ?? "",
+          );
+        }
+        const value = resolvePath(row, key);
+        return String((display ? display(value, row) : value) ?? "");
+      },
+      totals:
+        footerCells &&
+        columns.map((header) =>
+          readableText(
+            /** @type {HTMLElement} */ (
+              footerCells[visibleHeaders.indexOf(header)]
+            ),
+          ),
+        ),
+    });
+    container.after(printView);
+  }
+
+  function hidePrintView() {
+    printView?.remove();
+    printView = null;
+    loadedPrintRows = null;
+  }
+
+  onMount(() => {
+    const stops = [
+      addPooledListener("beforeprint", showPrintView),
+      addPooledListener("afterprint", hidePrintView),
+    ];
+    return () => {
+      for (const stop of stops) stop();
+      hidePrintView();
+    };
+  });
 
   /**
    * Rebuild cells for currently painted rows after batch in-place edits to
