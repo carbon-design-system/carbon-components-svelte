@@ -522,6 +522,22 @@ describe("TreeView (virtualize)", () => {
     expect(screen.getByRole("tree").scrollTop).toBe(0);
   });
 
+  it("showNode scrolls back to a row before the scroll event arrives", async () => {
+    render(TreeViewVirtualize, {
+      totalRoots: 500,
+      childrenPerRoot: 3,
+      showNodeId: 4,
+    });
+
+    const ul = screen.getByRole("tree");
+    ul.scrollTop = 3200;
+    await user.click(screen.getByTestId("show-node"));
+    ul.dispatchEvent(new Event("scroll"));
+
+    await waitFor(() => expect(treeItemById(4)).toHaveFocus());
+    expect(ul.scrollTop).toBeLessThanOrEqual(32);
+  });
+
   it("showNode scrolls a deep, offscreen node into view and focuses it", async () => {
     // root #300's id = 1200; target one of its children (id 1201).
     render(TreeViewVirtualize, {

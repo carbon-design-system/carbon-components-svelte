@@ -3856,6 +3856,8 @@
     const index = virtualIndex.findIndexById(targetId);
     if (index < 0) return false;
 
+    // The event of a scroll comes a frame later, and would hide the row.
+    scrollTop = scrollContainerRef.scrollTop;
     const nextScrollTop = scrollHighlightedIntoView({
       highlightedIndex: index,
       currentScrollTop: scrollTop,
