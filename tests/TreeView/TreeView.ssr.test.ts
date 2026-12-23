@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { renderSSR } from "../utils/ssr";
+import TreeViewLoadChildren from "./TreeView.loadChildren.test.svelte";
 import TreeViewSsr from "./TreeViewSsr.test.svelte";
 
 describe("TreeView server render", () => {
@@ -21,5 +22,18 @@ describe("TreeView server render", () => {
 
     expect(stops).toHaveLength(1);
     expect(stops[0]).toHaveAttribute("data-tree-row-id", "b");
+  });
+
+  it("renders an open branch as loading, without asking for it", () => {
+    const loadChildren = vi.fn();
+    const { document } = renderSSR(TreeViewLoadChildren, {
+      loadChildren,
+      expandedIds: ["logs"],
+    });
+
+    expect(loadChildren).not.toHaveBeenCalled();
+    expect(
+      document.querySelectorAll(".bx--tree-node--placeholder"),
+    ).toHaveLength(1);
   });
 });

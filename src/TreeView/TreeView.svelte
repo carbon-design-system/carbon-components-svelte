@@ -1,6 +1,12 @@
 <script context="module">
   import { deepEqual } from "../utils/deep-equal.js";
   import {
+    appendPage,
+    branchRowId,
+    mergeBranches,
+    ROOT_BRANCH,
+  } from "../utils/tree-branches.js";
+  import {
     fingerprintTree,
     matchesFingerprint,
   } from "../utils/tree-fingerprint.js";
@@ -22,8 +28,9 @@
       acceptNode: (node) => {
         if (!(node instanceof Element)) return NodeFilter.FILTER_SKIP;
         if (
-          node.classList.contains("bx--tree-node--disabled") ||
-          node.classList.contains("bx--tree-node--hidden")
+          node.matches(
+            ".bx--tree-node--disabled, .bx--tree-node--hidden, .bx--tree-node--placeholder, .bx--tree-node--empty",
+          )
         ) {
           return NodeFilter.FILTER_REJECT;
         }
@@ -304,8 +311,36 @@
    * @property {string | number} [badge] - Optional count or short value shown at the row's trailing edge (e.g., the number of items in a folder)
    * @property {string} [badgeDescription] - Text screen readers hear for the badge, after the node text (e.g., "4 items"). Defaults to the badge value
    * @property {boolean} [hasChildren] - Whether the node has children that have not been loaded yet. Renders an expander even without a `nodes` array; expanding fires `toggle` so children can be loaded lazily.
+   * @property {number} [count] - With `loadChildren`, the number of children the node will load, if known. The node keeps room for them while they load, so the rows below don't move
+   * @property {string} [emptyText] - With `loadChildren`, the text for a node that turns out to have no children (e.g., "No backups yet")
    * @property {boolean} [editable] - Whether the node can be renamed inline. Defaults to the tree-level `editable` value; set `false` to opt a single node out.
    * @property {TreeNode<Id>[]} [nodes]
+   */
+
+  /**
+   * @typedef {object} TreeViewPage
+   * @property {number} offset - The number of nodes already loaded
+   * @property {number} limit - The most nodes to return, from `pageSize`
+   * @property {AbortSignal} signal - Aborted when the branch closes or the tree unmounts
+   */
+
+  /**
+   * @template [Node=TreeNode<any>]
+   * @typedef {object} TreeViewPageResult
+   * @property {ReadonlyArray<Node>} nodes - The nodes of this page
+   * @property {number} [total] - The number of nodes on all pages. Without it, this page is the last one
+   */
+
+  /**
+   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed"} TreeViewTranslationId
+   */
+
+  /**
+   * @typedef {object} TreeViewTranslationParams
+   * @property {number} [count] - For `loadingMore`, `showMore` and `itemsLeft`
+   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree
+   * @property {number} [loaded] - For `branchLoaded`, the number of nodes loaded
+   * @property {number} [total] - For `branchLoaded`, the number of nodes in all
    */
 
   /**
@@ -595,6 +630,70 @@
   export let menuText = (node) => `Actions for ${node.text}`;
 
   /**
+   * Load the children of each node that has `hasChildren` and no `nodes`
+   * when it opens, a page at a time. The tree shows the loading, failed,
+   * long and empty states as rows of the branch, and keeps the nodes it
+   * loads: `nodes` doesn't change. A rejected promise is a failed branch.
+   * Without it, load children in the `toggle` event.
+   * @type {undefined | ((node: Node, page: TreeViewPage) => Promise<TreeViewPageResult<Node>>)}
+   */
+  export let loadChildren = undefined;
+
+  /**
+   * Load the top level when the tree mounts, a page at a time, in place of
+   * `nodes`.
+   * @type {undefined | ((page: TreeViewPage) => Promise<TreeViewPageResult<Node>>)}
+   */
+  export let loadNodes = undefined;
+
+  /** Specify how many nodes `loadChildren` and `loadNodes` ask for at a time */
+  export let pageSize = 50;
+
+  /**
+   * Specify the text of a tree for which `loadNodes` finds no nodes, such
+   * as "No resources yet". Defaults to the `empty` translation.
+   * @type {string | undefined}
+   */
+  export let emptyText = undefined;
+
+  /**
+   * Override the texts of branches that load. Unset, it uses
+   * `setTranslateContext`, which receives the same id and `params`, then
+   * English.
+   * @type {(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string}
+   */
+  export let translateWithId = function translateWithId(id, params) {
+    return (
+      translate?.(id, params) ??
+      defaultTranslations[id].replace(/\{(\w+)\}/g, (_, key) => {
+        const value =
+          params[/** @type {keyof TreeViewTranslationParams} */ (key)];
+        return typeof value === "number"
+          ? value.toLocaleString("en-US")
+          : (value ?? "");
+      })
+    );
+  };
+
+  /**
+   * Default translation ids.
+   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed" }}
+   */
+  export const translationIds = {
+    loadFailed: "loadFailed",
+    tryAgain: "tryAgain",
+    loading: "loading",
+    loadingMore: "loadingMore",
+    showMore: "showMore",
+    itemsLeft: "itemsLeft",
+    empty: "empty",
+    branchEmpty: "branchEmpty",
+    branchLoaded: "branchLoaded",
+    branchLoadFailed: "branchLoadFailed",
+    treeLoadFailed: "treeLoadFailed",
+  };
+
+  /**
    * Reference to the scrollable container when `virtualize` is enabled.
    * `null` otherwise.
    * @type {null | HTMLUListElement}
@@ -739,7 +838,7 @@
       activeId = id;
       if (selectionMode === "checkbox") {
         setCheckedIds(
-          toggleCheckboxNode(nodes, checkedIds, id, true, {
+          toggleCheckboxNode(treeNodes, checkedIds, id, true, {
             cascade: checkMode !== "node",
           }),
         );
@@ -898,6 +997,37 @@
     );
   }
 
+  /**
+   * Load a node's children again from the first page, such as after one was
+   * renamed or deleted on the server. A closed node loads when it opens
+   * next. Without an `id`, load the top level again.
+   * Only nodes that `loadChildren` or `loadNodes` loaded are affected.
+   * @type {(id?: Node["id"]) => void}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} {loadChildren} />
+   * <button on:click={() => treeView.reloadNode('logs')}>
+   *   Refresh Logs
+   * </button>
+   * ```
+   */
+  export function reloadNode(id) {
+    const key = id ?? ROOT_BRANCH;
+    const branch = branches.get(key);
+    if (!branch) return;
+    jobs.get(key)?.abort();
+    jobs.delete(key);
+    // The known total keeps room for the rows that come back.
+    const tree = virtualConfig ? scrollContainerRef : ref;
+    const hadFocus = tree?.contains(document.activeElement);
+    setBranch(key, { status: "loading", nodes: [], total: branch.total });
+    loadBranch(key);
+    if (!hadFocus || id === undefined) return;
+    tick().then(() => {
+      if (!tree?.contains(document.activeElement)) focusRow(id);
+    });
+  }
+
   import {
     afterUpdate,
     createEventDispatcher,
@@ -907,9 +1037,12 @@
   } from "svelte";
   import { writable } from "svelte/store";
   import { TYPEAHEAD_RESET_MS } from "../constants/timing.js";
+  import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
+  import { createAnnouncerChannel } from "../utils/announcer.js";
   import { sameArrayItems, sameItemSet } from "../utils/array-set-ops.js";
   import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { focusQuietly } from "../utils/focus.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import {
@@ -921,6 +1054,7 @@
   import { rangeSlice } from "../utils/range-slice.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { normalizeTreeViewSize } from "../utils/size-aliases.js";
+  import { getTranslateContext } from "../utils/translate-context.js";
   import {
     resolveCheckboxState,
     toggleCheckboxNode,
@@ -936,12 +1070,30 @@
     scrollHighlightedIntoView,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import TreeViewBranchRow from "./TreeViewBranchRow.svelte";
   import TreeViewMenu from "./TreeViewMenu.svelte";
   import TreeViewNameTooltip from "./TreeViewNameTooltip.svelte";
   import TreeViewNodeList from "./TreeViewNodeList.svelte";
   import TreeViewNodeVirtual from "./TreeViewNodeVirtual.svelte";
+  import TreeViewSkeleton from "./TreeViewSkeleton.svelte";
 
   const dispatch = createEventDispatcher();
+  const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
+  const translate = getTranslateContext();
+
+  const defaultTranslations = {
+    [translationIds.loadFailed]: "Load failed",
+    [translationIds.tryAgain]: "Try again",
+    [translationIds.loading]: "Loading",
+    [translationIds.loadingMore]: "Loading {count} more",
+    [translationIds.showMore]: "Show {count} more",
+    [translationIds.itemsLeft]: "{count} left",
+    [translationIds.empty]: "Empty",
+    [translationIds.branchEmpty]: "{name} is empty",
+    [translationIds.branchLoaded]: "{name}: {loaded} of {total} loaded",
+    [translationIds.branchLoadFailed]: "{name}: couldn't load",
+    [translationIds.treeLoadFailed]: "Couldn't load {name}",
+  };
   $: effectiveSize = normalizeTreeViewSize(size);
 
   /** @type {import("svelte/store").Writable<string>} */
@@ -1045,6 +1197,247 @@
   let treeWalker = null;
 
   /**
+   * What `loadChildren` and `loadNodes` loaded, by node id.
+   * @type {ReadonlyMap<import("../utils/tree-branches.js").BranchId, import("../utils/tree-branches.js").Branch>}
+   */
+  let branches = new Map(
+    loadNodes
+      ? [[ROOT_BRANCH, { status: "loading", nodes: [], total: 0 }]]
+      : [],
+  );
+
+  /**
+   * Requests on their way, by node id.
+   * @type {Map<import("../utils/tree-branches.js").BranchId, AbortController>}
+   */
+  const jobs = new Map();
+
+  /** @type {Map<import("../utils/tree-branches.js").BranchId, import("../utils/tree-branches.js").BranchView>} */
+  const NO_VIEWS = new Map();
+  $: loadsChildren = loadChildren !== undefined;
+  let merged = mergeLoaded(
+    nodes,
+    branches,
+    pageSize,
+    loadChildren !== undefined,
+  );
+  $: merged = mergeLoaded(nodes, branches, pageSize, loadsChildren);
+  $: ({ nodes: treeNodes, views } = merged);
+
+  /** @type {import("svelte/store").Writable<Map<import("../utils/tree-branches.js").BranchId, import("../utils/tree-branches.js").BranchView>>} */
+  const branchViews = writable(merged.views);
+  $: branchViews.set(shownViews);
+
+  /** @type {import("svelte/store").Writable<(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string>} */
+  const branchText = writable(translateWithId);
+  $: branchText.set(translateWithId);
+
+  const branchStatus = createAnnouncerChannel(
+    () => scrollContainerRef ?? ref ?? topRef,
+  );
+
+  /**
+   * The rows of the top level while `loadNodes` has none to show.
+   * @type {HTMLElement | null}
+   */
+  let topRef = null;
+
+  /**
+   * @param {ReadonlyArray<Node>} nodes
+   * @param {ReadonlyMap<import("../utils/tree-branches.js").BranchId, import("../utils/tree-branches.js").Branch>} branches
+   * @param {number} pageSize
+   * @param {boolean} loadsChildren
+   */
+  function mergeLoaded(nodes, branches, pageSize, loadsChildren) {
+    if (!loadsChildren && branches.size === 0) {
+      return { nodes, views: NO_VIEWS };
+    }
+    return mergeBranches(nodes, branches, pageSize, loadsChildren);
+  }
+
+  /**
+   * @param {import("../utils/tree-branches.js").BranchId} id
+   * @param {import("../utils/tree-branches.js").Branch | undefined} branch
+   */
+  function setBranch(id, branch) {
+    const next = new Map(branches);
+    if (branch) next.set(id, branch);
+    else next.delete(id);
+    branches = next;
+  }
+
+  /** @param {Node["id"]} id */
+  function isInOpenBranch(id) {
+    const path = [...getAncestorIds(id, cachedParentIdById), id];
+    // The parents of a branch on its own can be closed.
+    const top = rootId === null ? 0 : Math.max(path.indexOf(rootId), 0);
+    return path.slice(top).every((pathId) => expandedIdsSet.has(pathId));
+  }
+
+  /** @type {ReadonlyArray<Node> | null} */
+  let syncedNodes = null;
+  /** @type {ReadonlyArray<Node["id"]> | null} */
+  let syncedExpandedIds = null;
+  /** @type {Node["id"] | null} */
+  let syncedRootId = null;
+
+  /** Loads the branches that opened, and stops those that closed. */
+  function syncBranches() {
+    if (!loadChildren) return;
+    if (
+      syncedNodes === stableNodes &&
+      syncedRootId === rootId &&
+      syncedExpandedIds !== null &&
+      sameArrayItems(expandedIds, syncedExpandedIds)
+    ) {
+      return;
+    }
+    syncedNodes = stableNodes;
+    syncedRootId = rootId;
+    syncedExpandedIds = expandedIds.slice();
+
+    for (const [id, job] of jobs) {
+      if (id === ROOT_BRANCH || isInOpenBranch(id)) continue;
+      job.abort();
+      jobs.delete(id);
+      const branch = branches.get(id);
+      setBranch(
+        id,
+        branch && branch.nodes.length > 0
+          ? { ...branch, status: "loaded" }
+          : undefined,
+      );
+    }
+    for (const id of expandedIds) {
+      // `views`, not the node: a new node's name field is a child already.
+      if (branches.has(id) || !views.has(id)) continue;
+      if (isInOpenBranch(id)) loadBranch(id);
+    }
+  }
+
+  /**
+   * Asks for the next page of a branch, or its first.
+   * @param {import("../utils/tree-branches.js").BranchId} id
+   */
+  async function loadBranch(id) {
+    if (jobs.has(id)) return;
+    const node = id === ROOT_BRANCH ? undefined : cachedNodeMap?.get(id);
+    const before = branches.get(id);
+    const loaded = before?.nodes ?? [];
+    const job = new AbortController();
+    jobs.set(id, job);
+    setBranch(id, {
+      status: "loading",
+      nodes: loaded,
+      total: before?.total ?? 0,
+      retry: before?.status === "failed" || before?.retry,
+    });
+
+    /** @type {import("../utils/tree-branches.js").Branch} */
+    let branch;
+    try {
+      const page = {
+        offset: loaded.length,
+        limit: pageSize,
+        signal: job.signal,
+      };
+      branch = appendPage(
+        loaded,
+        await (node ? loadChildren?.(node, page) : loadNodes?.(page)),
+      );
+    } catch {
+      branch = {
+        status: "failed",
+        nodes: loaded,
+        total: before?.total ?? 0,
+      };
+    }
+    if (jobs.get(id) !== job) return;
+    jobs.delete(id);
+    await settleBranch(id, node, branch);
+  }
+
+  /**
+   * Shows what a request brought: keeps the rows in view where they are,
+   * moves focus off a row that went away, and says the result.
+   * @param {import("../utils/tree-branches.js").BranchId} id
+   * @param {Node | undefined} node
+   * @param {import("../utils/tree-branches.js").Branch} branch
+   */
+  async function settleBranch(id, node, branch) {
+    const active = document.activeElement;
+    const hadFocus =
+      active instanceof Element &&
+      (active === topRef ||
+        active.getAttribute(TREE_ROW_ID_ATTR) === branchRowId(id));
+    const offset = branches.get(id)?.nodes.length ?? 0;
+    const itemHeight = virtualConfig?.itemHeight ?? 0;
+    const topIndex = itemHeight > 0 ? Math.floor(scrollTop / itemHeight) : 0;
+    const topRow = topIndex > 0 ? virtualIndex?.getRowAt(topIndex) : null;
+
+    setBranch(id, branch);
+    await tick();
+
+    if (topRow && !topRow.node.branchRow) {
+      const index = virtualIndex?.findIndexById(topRow.node.id) ?? -1;
+      if (index >= 0 && index !== topIndex) {
+        virtualSetScrollTop(scrollTop + (index - topIndex) * itemHeight);
+      }
+    }
+
+    const name = node ? String(node.text) : treeName;
+    if (branch.status === "failed") {
+      branchStatus.announce(
+        translateWithId(node ? "branchLoadFailed" : "treeLoadFailed", { name }),
+      );
+      if (hadFocus && topRef) topRef.querySelector("button")?.focus();
+      return;
+    }
+    branchStatus.announce(
+      branch.nodes.length === 0
+        ? translateWithId("branchEmpty", { name })
+        : translateWithId("branchLoaded", {
+            name,
+            loaded: branch.nodes.length,
+            total: branch.total,
+          }),
+    );
+    if (!hadFocus) return;
+    const first = branch.nodes.slice(offset).find((child) => !child.disabled);
+    if (first) focusRow(first.id);
+    else if (node) focusRow(node.id);
+  }
+
+  /** @param {Node["id"]} id */
+  function focusRow(id) {
+    if (virtualConfig) {
+      focusVirtualRowById(id);
+      return;
+    }
+    const row = ref?.querySelector(treeRowIdSelector(id));
+    if (!(row instanceof HTMLElement)) return;
+    resetNodeTabIndices();
+    setRovingTabStop(row);
+    row.focus();
+  }
+
+  /** @param {import("../utils/tree-branches.js").BranchRow} row */
+  function activateBranchRow(row) {
+    if (row.branchRow !== "more" && row.branchRow !== "failed") return;
+    loadBranch(row.branch === null ? ROOT_BRANCH : row.branch.id);
+  }
+
+  /** @param {import("../utils/tree-branches.js").BranchRow} row */
+  function focusBranchRow(row) {
+    if (virtualConfig) virtualFocusedId = row.id;
+  }
+
+  $: topView = views.get(ROOT_BRANCH);
+  $: topKind = topView?.rows[0]?.branchRow;
+  $: topEmptyText = emptyText ?? $branchText("empty", {});
+  $: treeName = labelText || $$restProps["aria-label"] || "";
+
+  /**
    * `nodes`, but kept at the SAME reference across a "new but equal" update
    * (same tree by value, every node at every depth a different object) so
    * the markup and every derived block below skip their update entirely.
@@ -1053,13 +1446,13 @@
    * mutated in place). See `sameTreeDifferentObjects`.
    * @type {ReadonlyArray<Node>}
    */
-  let stableNodes = nodes;
+  let stableNodes = merged.nodes;
 
   /**
    * The `nodes` array `stableNodes` holds, or was copied from.
    * @type {ReadonlyArray<Node>}
    */
-  let nodesSource = nodes;
+  let nodesSource = merged.nodes;
 
   /**
    * Snapshot of `stableNodes`, refreshed every time `stableNodes` is set.
@@ -1122,7 +1515,7 @@
    */
   function ensureFlatIndex() {
     if (cachedFlattenedNodes != null) return;
-    cachedFlattenedNodes = traverse(nodes);
+    cachedFlattenedNodes = traverse(treeNodes);
   }
 
   /** @type {Node["id"] | null} */
@@ -1356,7 +1749,7 @@
       const checked = !checkedIdsSet.has(node.id);
       if (!checked && checkMode !== "node") markUncheckedUnloaded([node]);
       setCheckedIds(
-        toggleCheckboxNode(nodes, checkedIds, node.id, checked, {
+        toggleCheckboxNode(treeNodes, checkedIds, node.id, checked, {
           cascade: checkMode !== "node",
         }),
       );
@@ -1487,7 +1880,7 @@
 
   /** @type {(node: Node | null) => node is Node} */
   function isNodeEditable(node) {
-    if (!editable || node == null) return false;
+    if (!editable || node == null || "branchRow" in node) return false;
     if (node.disabled || node.href) return false;
     return node.editable !== false;
   }
@@ -1547,16 +1940,6 @@
     editingNodeId.set(null);
   }
 
-  /** @param {Node["id"]} id */
-  function focusRow(id) {
-    if (virtualConfig) {
-      focusVirtualRowById(id);
-      return;
-    }
-    const row = ref?.querySelector(treeRowIdSelector(id));
-    if (row instanceof HTMLElement) row.focus();
-  }
-
   /** Whether the focus is in the tree, or went away with a row. */
   function holdsFocus() {
     const root = virtualConfig ? scrollContainerRef : ref;
@@ -1591,7 +1974,7 @@
   /** @param {Node["id"] | null} id */
   function childrenOf(id) {
     return id === null
-      ? (cachedNodes ?? nodes)
+      ? (cachedNodes ?? treeNodes)
       : /** @type {ReadonlyArray<any>} */ (getNode(id)?.nodes ?? []);
   }
 
@@ -1840,7 +2223,9 @@
    * @returns {boolean} Whether the menu took the key
    */
   function handleMenuKey(event, row, node) {
-    if (!hasMenu || !row || !node || node.disabled) return false;
+    if (!hasMenu || !row || !node || node.disabled || "branchRow" in node) {
+      return false;
+    }
     if (
       event.key === "ContextMenu" ||
       (event.key === "F10" && event.shiftKey)
@@ -1860,6 +2245,10 @@
     menuText: sharedMenuText,
     openRowMenu,
     badgeSlot,
+    branchViews,
+    branchText,
+    activateBranchRow,
+    focusBranchRow,
     treeId,
     serverTabStopId,
     activeNodeId,
@@ -1982,7 +2371,9 @@
 
     const query = pushTypeAheadChar(event);
 
-    const items = collectVisibleTreeItems();
+    const items = collectVisibleTreeItems().filter(
+      (item) => !item.classList.contains("bx--tree-node--branch-row"),
+    );
     if (items.length === 0) return true;
 
     const startIndex = Math.max(items.indexOf(treeItem), 0);
@@ -2176,8 +2567,13 @@
     tick().then(assignFirstTabStopIfNeeded);
   });
 
+  afterUpdate(syncBranches);
+
   onMount(() => {
     initialRenderComplete = true;
+    const disconnect =
+      loadChildren || loadNodes ? branchStatus.connect() : noop;
+    if (loadNodes) loadBranch(ROOT_BRANCH);
 
     if (ref && !treeWalker) {
       treeWalker = createTreeWalkerInstance(ref);
@@ -2187,6 +2583,9 @@
       setMultiselectKeyListeners(false);
       resetTypeAheadBuffer.cancel();
       stopObserving();
+      for (const job of jobs.values()) job.abort();
+      jobs.clear();
+      disconnect();
     };
   });
 
@@ -2207,16 +2606,16 @@
   // rebuilding the node maps `getNode` and `showNode` read. `nodesSource`
   // remembers the array the copy came from, so its next `nodes = nodes`
   // still takes the fingerprint path.
-  $: if (nodes === nodesSource) {
-    if (!matchesFingerprint(stableNodesFingerprint, nodes)) {
-      stableNodes = [...nodes];
-      stableNodesFingerprint = fingerprintTree(nodes);
+  $: if (treeNodes === nodesSource) {
+    if (!matchesFingerprint(stableNodesFingerprint, treeNodes)) {
+      stableNodes = [...treeNodes];
+      stableNodesFingerprint = fingerprintTree(treeNodes);
     }
   } else {
-    nodesSource = nodes;
-    if (!sameTreeDifferentObjects(stableNodes, nodes)) {
-      stableNodes = nodes;
-      stableNodesFingerprint = fingerprintTree(nodes);
+    nodesSource = treeNodes;
+    if (!sameTreeDifferentObjects(stableNodes, treeNodes)) {
+      stableNodes = treeNodes;
+      stableNodesFingerprint = fingerprintTree(treeNodes);
     }
   }
 
@@ -2253,6 +2652,12 @@
     const node = rootId === null ? undefined : nodeMap?.get(rootId);
     return node ? [node] : nodes;
   }
+
+  // "Show 50 more" of the top level isn't part of a branch on its own.
+  $: shownViews =
+    shownNodes === editedNodes || !views.has(ROOT_BRANCH)
+      ? views
+      : new Map([...views].filter(([id]) => id !== ROOT_BRANCH));
 
   let prevRootId = rootId;
 
@@ -2459,6 +2864,8 @@
   let prevVirtualIndexNodes = null;
   /** @type {ReadonlyArray<Node["id"]> | null} */
   let prevVirtualIndexExpandedIds = null;
+  /** @type {typeof NO_VIEWS | null} */
+  let prevVirtualIndexViews = null;
   /** @type {ReturnType<typeof createTreeVirtualIndex<any>> | null} */
   let virtualIndex = null;
   $: {
@@ -2468,13 +2875,19 @@
       prevVirtualIndexExpandedIds = null;
     } else if (
       shownNodes !== prevVirtualIndexNodes ||
+      shownViews !== prevVirtualIndexViews ||
       prevVirtualIndexExpandedIds === null ||
       !sameArrayItems(expandedIds, prevVirtualIndexExpandedIds)
     ) {
       const expandedArg = sameArrayItems(expandedIds, prevExpandedIds)
         ? expandedIdsSet
         : new Set(expandedIds);
-      virtualIndex = createTreeVirtualIndex(shownNodes, expandedArg);
+      virtualIndex = createTreeVirtualIndex(
+        shownNodes,
+        expandedArg,
+        shownViews,
+      );
+      prevVirtualIndexViews = shownViews;
       prevVirtualIndexNodes = shownNodes;
       prevVirtualIndexExpandedIds = expandedIds.slice();
     }
@@ -2788,6 +3201,16 @@
       return;
     }
 
+    if (
+      item.node.branchRow &&
+      (event.key === "Enter" || event.key === " " || event.key === "ArrowRight")
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key !== "ArrowRight") activateBranchRow(item.node);
+      return;
+    }
+
     /** @param {number} from @param {1 | -1} dir */
     function nextEnabled(from, dir) {
       let i = from;
@@ -2833,7 +3256,9 @@
           const to = Math.max(activeIdx, targetIdx);
           for (let i = from; i <= to; i++) {
             const row = virtualIndex.getRowAt(i);
-            if (row && !row.node.disabled) nodeIds.push(row.node.id);
+            if (row && !row.node.disabled && !row.node.branchRow) {
+              nodeIds.push(row.node.id);
+            }
           }
           setSelectedIds([...new Set(selectedIds.concat(nodeIds))]);
         }
@@ -2846,7 +3271,9 @@
         event.stopPropagation();
         for (let i = 0; i < virtualIndex.totalCount; i++) {
           const row = virtualIndex.getRowAt(i);
-          if (row && !row.node.disabled) nodeIds.push(row.node.id);
+          if (row && !row.node.disabled && !row.node.branchRow) {
+            nodeIds.push(row.node.id);
+          }
         }
         setSelectedIds([...new Set(selectedIds.concat(nodeIds))]);
         return;
@@ -2862,7 +3289,7 @@
           virtualMoveTo(next);
           if (isShiftArrowSelect(event)) {
             const row = virtualIndex.getRowAt(next);
-            if (row) shiftArrowToggle(row.node);
+            if (row && !row.node.branchRow) shiftArrowToggle(row.node);
           }
         }
         break;
@@ -2875,7 +3302,7 @@
           virtualMoveTo(prev);
           if (isShiftArrowSelect(event)) {
             const row = virtualIndex.getRowAt(prev);
-            if (row) shiftArrowToggle(row.node);
+            if (row && !row.node.branchRow) shiftArrowToggle(row.node);
           }
         }
         break;
@@ -2885,9 +3312,12 @@
         event.preventDefault();
         event.stopPropagation();
         if ($expandedIdSet.has(item.node.id)) {
-          // Already expanded: focus first child (next row).
+          // Already expanded: focus the first child. A branch that is empty
+          // or still loading has none.
           const next = nextEnabled(activeIdx + 1, 1);
-          if (next >= 0) virtualMoveTo(next);
+          if (virtualIndex.getRowAt(next)?.parentId === item.node.id) {
+            virtualMoveTo(next);
+          }
         } else {
           expandNode(item.node, true);
           toggleNode(item.node);
@@ -3023,7 +3453,39 @@
 {/if}
 
 <!-- `virtualIndex` and `virtualData` are set whenever `virtualConfig` is. -->
-{#if virtualConfig && virtualIndex && virtualData}
+{#if topView && stableNodes.length === 0}
+  <div
+    {...$$restProps}
+    {id}
+    bind:this={topRef}
+    tabindex="-1"
+    aria-busy={topView.busy ? "true" : undefined}
+    class:bx--tree__top={true}
+    class:bx--tree__top--message={topKind !== "placeholder" &&
+      topKind !== "loading"}
+  >
+    {#if topKind === "failed"}
+      <p>
+        <ErrorFilled class="bx--tree-node__fault-icon" />
+        {$branchText("treeLoadFailed", { name: treeName })}
+      </p>
+      <button
+        type="button"
+        class:bx--link={true}
+        on:click={() => {
+          topRef?.focus();
+          loadBranch(ROOT_BRANCH);
+        }}
+      >
+        {$branchText("tryAgain", {})}
+      </button>
+    {:else if topKind === "empty"}
+      <p>{topEmptyText}</p>
+    {:else}
+      <TreeViewSkeleton hideLabel size={effectiveSize} />
+    {/if}
+  </div>
+{:else if virtualConfig && virtualIndex && virtualData}
   <ul
     {...$$restProps}
     {id}
@@ -3039,6 +3501,7 @@
     class:bx--tree--multiselect-modifier={isMultiselect &&
       multiselectModifierActive}
     style="height: {containerHeightStyle}; overflow-y: auto;"
+    style:overflow-anchor={views.size > 0 ? "none" : undefined}
     aria-label={$$restProps["aria-label"] ??
       (hideLabel ? labelText : undefined)}
     aria-labelledby={$$restProps["aria-labelledby"] ??
@@ -3055,17 +3518,26 @@
       <li aria-hidden="true" style:height="{virtualData.offsetY}px"></li>
     {/if}
     {#each virtualData.visibleItems as row (row.node.id)}
-      <TreeViewNodeVirtual
-        item={row}
-        itemHeight={virtualConfig.itemHeight}
-        isTabAnchor={row.node.id === virtualTabAnchorId}
-        let:node
-      >
-        <slot {node}>{node.text}</slot>
-        <svelte:fragment slot="badgeChildren" let:node>
-          <slot name="badgeChildren" {node} />
-        </svelte:fragment>
-      </TreeViewNodeVirtual>
+      {#if row.node.branchRow}
+        <TreeViewBranchRow
+          row={row.node}
+          level={row.depth + 1}
+          itemHeight={virtualConfig.itemHeight}
+          isTabAnchor={row.node.id === virtualTabAnchorId}
+        />
+      {:else}
+        <TreeViewNodeVirtual
+          item={row}
+          itemHeight={virtualConfig.itemHeight}
+          isTabAnchor={row.node.id === virtualTabAnchorId}
+          let:node
+        >
+          <slot {node}>{node.text}</slot>
+          <svelte:fragment slot="badgeChildren" let:node>
+            <slot name="badgeChildren" {node} />
+          </svelte:fragment>
+        </TreeViewNodeVirtual>
+      {/if}
     {/each}
     {#if virtualData.endIndex < virtualIndex.totalCount}
       <li

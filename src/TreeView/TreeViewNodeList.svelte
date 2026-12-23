@@ -8,6 +8,10 @@
   function firstTreeItemInGroup(groupUl) {
     const row = groupUl.firstElementChild;
     if (!(row instanceof HTMLElement)) return null;
+    // A branch that is empty or still loading has no row to go to.
+    if (row.matches(".bx--tree-node--placeholder, .bx--tree-node--empty")) {
+      return null;
+    }
     if (row.classList.contains("bx--tree-node")) return row;
     const nested = row.querySelector(".bx--tree-node");
     return nested instanceof HTMLElement ? nested : null;
@@ -79,6 +83,8 @@
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import { ROOT_BRANCH } from "../utils/tree-branches.js";
+  import TreeViewBranchRow from "./TreeViewBranchRow.svelte";
   import TreeViewNode, {
     computeTreeLeafDepth,
     findParentTreeNode,
@@ -122,6 +128,7 @@
     badgeSlot,
     hasMenu,
     openMenuId,
+    branchViews,
   } = getContext("carbon:TreeView");
 
   let subtreeRendered = isInitialRender() && $expandedIdSet.has(id);
@@ -143,7 +150,11 @@
     return depth + 2.5;
   }
 
-  $: parent = Array.isArray(nodes);
+  // A node that loses its `nodes` passes `undefined`, not the default.
+  $: children = nodes === undefined ? [] : nodes;
+  $: parent = Array.isArray(children);
+  $: branchView = $branchViews.get(root ? ROOT_BRANCH : id);
+  $: childCount = Math.max(children.length, branchView?.total ?? 0);
   $: expanded = $expandedIdSet.has(id);
   const SYNC_REVEAL_LEVELS = 16;
   $: if (expanded && !subtreeRendered) {
@@ -208,13 +219,13 @@
 </script>
 
 {#if root}
-  {#each nodes as child, index (child.id)}
+  {#each children as child, index (child.id)}
     {#if Array.isArray(child.nodes) || child.hasChildren}
       <Self
         {...child}
         level={1}
         posinset={index + 1}
-        setsize={nodes.length}
+        setsize={childCount}
         let:node
       >
         <slot {node} />
@@ -231,7 +242,7 @@
         {...child}
         level={1}
         posinset={index + 1}
-        setsize={nodes.length}
+        setsize={childCount}
         let:node
       >
         <slot {node} />
@@ -240,6 +251,9 @@
         </svelte:fragment>
       </TreeViewNode>
     {/if}
+  {/each}
+  {#each branchView?.rows ?? [] as row (row.id)}
+    <TreeViewBranchRow {row} level={1} />
   {/each}
 {:else}
   <li
@@ -263,6 +277,7 @@
     class:bx--tree-node--disabled={disabled}
     class:bx--tree-node--with-icon={icon}
     aria-expanded={expanded}
+    aria-busy={(expanded && branchView?.busy) || undefined}
     aria-owns="{$treeId}-{id}-subtree"
     aria-level={level}
     aria-posinset={posinset}
@@ -416,16 +431,16 @@
       class:bx--tree-node--hidden={!expanded}
     >
       {#if subtreeRendered}
-        {#if hasChildren && nodes.length === 0}
+        {#if hasChildren && children.length === 0 && !branchView}
           <slot name="childNodes" {node} />
         {:else}
-          {#each nodes as child, index (child.id)}
+          {#each children as child, index (child.id)}
             {#if Array.isArray(child.nodes) || child.hasChildren}
               <Self
                 {...child}
                 level={level + 1}
                 posinset={index + 1}
-                setsize={nodes.length}
+                setsize={childCount}
                 let:node
               >
                 <slot {node} />
@@ -442,7 +457,7 @@
                 {...child}
                 level={level + 1}
                 posinset={index + 1}
-                setsize={nodes.length}
+                setsize={childCount}
                 let:node
               >
                 <slot {node}>{node.text}</slot>
@@ -451,6 +466,9 @@
                 </svelte:fragment>
               </TreeViewNode>
             {/if}
+          {/each}
+          {#each branchView?.rows ?? [] as row (row.id)}
+            <TreeViewBranchRow {row} level={level + 1} />
           {/each}
         {/if}
       {/if}

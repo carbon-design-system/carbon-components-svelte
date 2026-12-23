@@ -53,6 +53,7 @@
     badgeSlot,
     hasMenu,
     openMenuId,
+    branchViews,
   } = getContext("carbon:TreeView");
 
   /** @type {string | number | undefined} */
@@ -185,6 +186,7 @@
     aria-posinset={posInSet}
     aria-setsize={setSize}
     aria-expanded={hasChildren ? expanded : undefined}
+    aria-busy={(expanded && $branchViews.get(id)?.busy) || undefined}
     aria-current={id === $activeNodeId || undefined}
     aria-selected={isCheckboxMode || disabled ? undefined : selected}
     aria-checked={isCheckboxMode

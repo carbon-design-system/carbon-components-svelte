@@ -3139,6 +3139,13 @@
     },
     {
       "component": "TreeView",
+      "prop": "emptyText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "TreeView",
       "prop": "labelText",
       "type": "string",
       "default": "",
@@ -3420,6 +3427,24 @@
         "columnSortAscending": "Sort rows by this header in ascending order",
         "columnSortDescending": "Sort rows by this header in descending order"
       }
+    },
+    {
+      "component": "TreeView",
+      "prop": "translateWithId",
+      "type": "(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string",
+      "ids": {
+        "loadFailed": "Load failed",
+        "tryAgain": "Try again",
+        "loading": "Loading",
+        "loadingMore": "Loading {count} more",
+        "showMore": "Show {count} more",
+        "itemsLeft": "{count} left",
+        "empty": "Empty",
+        "branchEmpty": "{name} is empty",
+        "branchLoaded": "{name}: {loaded} of {total} loaded",
+        "branchLoadFailed": "{name}: couldn't load",
+        "treeLoadFailed": "Couldn't load {name}"
+      }
     }
   ],
   "ids": {
@@ -3432,6 +3457,9 @@
     "arrowUp": "Up Arrow",
     "backspace": "Backspace",
     "belowMin": "Enter {limit} or more.",
+    "branchEmpty": "{name} is empty",
+    "branchLoaded": "{name}: {loaded} of {total} loaded",
+    "branchLoadFailed": "{name}: couldn't load",
     "clearAll": "Clear all selected items",
     "clearSelection": "Clear selected item",
     "close": "Close menu",
@@ -3450,6 +3478,7 @@
     "delete": "Delete",
     "disagree": "Disagree",
     "dissatisfied": "Dissatisfied",
+    "empty": "Empty",
     "end": "End",
     "enter": "Enter",
     "escape": "Esc",
@@ -3463,6 +3492,10 @@
     "forwardDelete": "Forward Delete",
     "home": "Home",
     "increment": "Increment number",
+    "itemsLeft": "{count} left",
+    "loadFailed": "Load failed",
+    "loading": "Loading",
+    "loadingMore": "Loading {count} more",
     "meta": "Meta",
     "neitherAgreeNorDisagree": "Neither agree nor disagree",
     "neutral": "Neutral",
@@ -3479,6 +3512,7 @@
     "selectAll": "Select all rows",
     "selectRow": "Select row",
     "shift": "Shift",
+    "showMore": "Show {count} more",
     "somewhatAgree": "Somewhat agree",
     "somewhatDisagree": "Somewhat disagree",
     "space": "Space",
@@ -3486,6 +3520,8 @@
     "stronglyAgree": "Strongly agree",
     "stronglyDisagree": "Strongly disagree",
     "tab": "Tab",
+    "treeLoadFailed": "Couldn't load {name}",
+    "tryAgain": "Try again",
     "veryDissatisfied": "Very dissatisfied",
     "verySatisfied": "Very satisfied"
   }
