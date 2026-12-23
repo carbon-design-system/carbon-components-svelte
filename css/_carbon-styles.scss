@@ -245,6 +245,7 @@ $ccs-theme-switching: false !default;
 @import "./token-search";
 @import "./condition-builder";
 @import "./tree-levels";
+@import "./table-reorder";
 @import "./tree-move";
 @import "./nastaliq";
 // Last: ties with the disabled rules of the fields above.

@@ -21,6 +21,7 @@
 
   export let collapsible = true;
   export let collapsed = false;
+  export let reorderable = false;
   export let hasRowDecorator = false;
   export let hasExpandColumn = false;
   export let hasSelectionColumn = false;
@@ -78,6 +79,14 @@
   class:bx--table-row-group--collapsible={collapsible}
   on:click={handleClick}
 >
+  {#if reorderable}
+    <td
+      class:bx--table-cell={true}
+      class:bx--table-reorder={true}
+      class:bx--table-column--pinned-start={startPinned}
+      style={pins?.leading["#reorder"]}
+    ></td>
+  {/if}
   {#if hasRowDecorator}
     <td
       class:bx--table-cell={true}

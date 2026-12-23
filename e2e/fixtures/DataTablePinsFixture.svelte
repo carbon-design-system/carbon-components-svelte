@@ -43,6 +43,7 @@
     title="Purchase orders"
     sortable
     resizable={params.has("resizable")}
+    reorderable={params.has("reorderable")}
     fixedLayout={!params.has("auto")}
     headers={[
       {
