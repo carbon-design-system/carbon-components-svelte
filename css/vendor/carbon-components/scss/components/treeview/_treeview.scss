@@ -667,7 +667,7 @@
 @mixin treeview-menu {
   $label: ".#{$prefix}--tree-node__label";
   $menu: ".#{$prefix}--tree-node__menu";
-  $row: ".#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled, .#{$prefix}--tree-node--branch-row)";
+  $row: ".#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled, .#{$prefix}--tree-node--branch-row, .#{$prefix}--tree-sticky *)";
   $held: ":is(:focus, .#{$prefix}--tree-node--active, .#{$prefix}--tree-node--menu-open)";
 
   .#{$prefix}--tree--menu #{$label} {
@@ -1085,4 +1085,55 @@
 
 @include exports("treeview-search") {
   @include treeview-search;
+}
+
+// carbon-components-svelte patch (treeview-sticky-parents)
+// With `stickyParents`, copies of the parents of the first row stay at the
+// top of the scrolled tree. Carbon has none.
+
+/// Tree parents that stay in view.
+/// @access private
+/// @group treeview
+@mixin treeview-sticky-parents {
+  // No height of its own, so the rows don't move when a parent joins.
+  .#{$prefix}--tree-sticky {
+    position: sticky;
+    z-index: 1;
+    height: 0;
+    inset-block-start: 0;
+  }
+
+  .#{$prefix}--tree-sticky__rows {
+    border-block-end: 1px solid $border-strong;
+    background-color: $layer;
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-sticky .#{$prefix}--tree-node__label {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--tree-sticky__more {
+    @include type-style("label-01");
+
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    color: $text-secondary;
+    cursor: pointer;
+    padding-inline: $carbon--spacing-05;
+    // "2 levels above" keeps its order on a page of the other direction.
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree-sticky__more:hover {
+      background-color: $layer-hover;
+      color: $text-primary;
+    }
+  }
+}
+
+@include exports("treeview-sticky-parents") {
+  @include treeview-sticky-parents;
 }

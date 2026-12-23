@@ -10,6 +10,9 @@
   /** Set to `true` when the rows of the node's children show their own. */
   export let open = false;
 
+  /** Set to `true` in a copy of a row, for its text to have no `id`. */
+  export let isCopy = false;
+
   import { getContext } from "svelte";
   import IconIndicator from "../IconIndicator/IconIndicator.svelte";
   import {
@@ -47,7 +50,7 @@
 </script>
 
 {#if kind}<span
-    id="{$treeId}-{node.id}__status"
+    id={isCopy ? undefined : `${$treeId}-${node.id}__status`}
     class:bx--visually-hidden={true}>, {spoken}</span
   >
   <span

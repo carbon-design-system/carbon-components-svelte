@@ -464,5 +464,6 @@ export const exempt: Exemptions = {
   "TreeView.indeterminateIds": OUTPUT,
   "TreeView.matchIds": OUTPUT,
   "TreeViewNodeList.nodes": INTERNAL,
+  "TreeViewStickyParents.rows": INTERNAL,
   "VirtualList.items": NO_REFERENCE_CHECK,
 };

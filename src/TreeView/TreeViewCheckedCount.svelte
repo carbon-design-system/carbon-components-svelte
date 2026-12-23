@@ -4,6 +4,9 @@
   /** @type {string | number} */
   export let id;
 
+  /** Set to `true` in a copy of a row, for its text to have no `id`. */
+  export let isCopy = false;
+
   import { getContext } from "svelte";
 
   const { treeId, checkTallies, branchText } = getContext("carbon:TreeView");
@@ -17,7 +20,9 @@
     : "";
 </script>
 
-{#if tally}<span id="{$treeId}-{id}__count" class:bx--visually-hidden={true}
+{#if tally}<span
+    id={isCopy ? undefined : `${$treeId}-${id}__count`}
+    class:bx--visually-hidden={true}
     >, {$branchText("checkedCountLabel", { value })}</span
   ><span class:bx--tree-node__count={true} aria-hidden="true"
     ><span>{value}</span></span

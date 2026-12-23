@@ -810,6 +810,21 @@
   };
 
   /**
+   * Keep the nearest parents of the first row at the top while the tree
+   * scrolls. `true` keeps three, and a number changes that. One line above
+   * them counts the rest. Needs `virtualize`.
+   * @type {boolean | number}
+   */
+  export let stickyParents = false;
+
+  /**
+   * Specify the text for the parents that `stickyParents` has no room for
+   * @type {(count: number) => string}
+   */
+  export let levelsAboveText = (count) =>
+    `${count} ${count === 1 ? "level" : "levels"} above`;
+
+  /**
    * Reference to the scrollable container when `virtualize` is enabled.
    * `null` otherwise.
    * @type {null | HTMLUListElement}
@@ -1253,6 +1268,10 @@
     risingStatuses,
   } from "../utils/tree-status.js";
   import {
+    getStickyParents,
+    stickyLines,
+  } from "../utils/tree-sticky-parents.js";
+  import {
     createTreeVirtualIndex,
     isExpandableNode,
   } from "../utils/tree-virtual-index.js";
@@ -1269,6 +1288,7 @@
   import TreeViewNodeList from "./TreeViewNodeList.svelte";
   import TreeViewNodeVirtual from "./TreeViewNodeVirtual.svelte";
   import TreeViewSkeleton from "./TreeViewSkeleton.svelte";
+  import TreeViewStickyParents from "./TreeViewStickyParents.svelte";
 
   const dispatch = createEventDispatcher();
   const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
@@ -3623,6 +3643,65 @@
     }
   }
 
+  // Rows that stay free below the parents, however short the tree is.
+  const MIN_ROWS_BELOW_STICKY = 3;
+
+  /**
+   * @param {boolean | number} stickyParents
+   * @param {{ itemHeight: number } | null} virtualConfig
+   */
+  function resolveStickyMax(stickyParents, virtualConfig) {
+    if (!stickyParents || !virtualConfig) return 0;
+    const rows = Math.floor(
+      getVirtualContainerHeight() / virtualConfig.itemHeight,
+    );
+    return Math.min(
+      stickyParents === true ? 3 : stickyParents,
+      // One more line counts the parents that don't fit.
+      rows - MIN_ROWS_BELOW_STICKY - 1,
+    );
+  }
+
+  $: stickyMax = resolveStickyMax(stickyParents, virtualConfig);
+  $: sticky =
+    virtualConfig && virtualIndex && stickyMax > 0
+      ? getStickyParents({
+          getPathAt: virtualIndex.getPathAt,
+          scrollTop,
+          itemHeight: virtualConfig.itemHeight,
+          max: stickyMax,
+        })
+      : null;
+  $: stickyHeight = sticky
+    ? sticky.lines * (virtualConfig?.itemHeight ?? 0)
+    : 0;
+
+  /**
+   * The highest position that keeps a row clear of the parents above it.
+   * @param {number} index
+   */
+  function topBelowSticky(index) {
+    if (!virtualConfig) return 0;
+    const depth =
+      stickyMax > 0 ? (virtualIndex?.getRowAt(index)?.depth ?? 0) : 0;
+    return Math.max(
+      0,
+      (index - stickyLines(depth, stickyMax)) * virtualConfig.itemHeight,
+    );
+  }
+
+  /**
+   * Goes to the row of a parent at the top of the tree.
+   * @param {Node} node
+   */
+  function showStickyParent(node) {
+    if (!virtualIndex) return;
+    const index = virtualIndex.findIndexById(node.id);
+    if (index < 0) return;
+    virtualSetScrollTop(topBelowSticky(index));
+    if (!node.disabled) focusVirtualRowById(node.id);
+  }
+
   $: virtualTabAnchorId = resolveVirtualTabAnchorId(
     virtualConfig,
     virtualIndex,
@@ -3703,7 +3782,14 @@
       // Overscan rows are mounted but offscreen, so require true visibility.
       overscan: 0,
     });
-    if (nextScrollTop !== null) virtualSetScrollTop(nextScrollTop);
+    const top = index * virtualConfig.itemHeight;
+    if (top < scrollTop + stickyHeight || nextScrollTop !== null) {
+      virtualSetScrollTop(
+        stickyMax > 0
+          ? Math.min(nextScrollTop ?? scrollTop, topBelowSticky(index))
+          : (nextScrollTop ?? scrollTop),
+      );
+    }
     return true;
   }
 
@@ -3742,8 +3828,8 @@
     // Match non-virtual arrows: move focus only, do not mutate activeId.
     virtualFocusedId = target.node.id;
     const top = index * virtualConfig.itemHeight;
-    if (top < scrollTop) {
-      virtualSetScrollTop(top);
+    if (top < scrollTop + stickyHeight) {
+      virtualSetScrollTop(topBelowSticky(index));
     } else if (
       top + virtualConfig.itemHeight >
       scrollTop + getVirtualContainerHeight()
@@ -4146,6 +4232,9 @@
       multiselectModifierActive}
     style="height: {containerHeightStyle}; overflow-y: auto;"
     style:overflow-anchor={views.size > 0 ? "none" : undefined}
+    style:scroll-padding-block-start={stickyHeight > 0
+      ? `${stickyHeight}px`
+      : undefined}
     aria-label={$$restProps["aria-label"] ??
       (hideLabel ? labelText : undefined)}
     aria-labelledby={$$restProps["aria-labelledby"] ??
@@ -4158,6 +4247,27 @@
     on:keydown
     on:keydown|stopPropagation={handleVirtualKeydown}
   >
+    {#if sticky && sticky.lines > 0}
+      <TreeViewStickyParents
+        rows={sticky.rows}
+        hiddenText={sticky.hidden > 0 ? levelsAboveText(sticky.hidden) : ""}
+        hiddenParent={cachedNodeMap?.get(sticky.rows[0].parentId)}
+        itemHeight={virtualConfig.itemHeight}
+        show={showStickyParent}
+        let:node
+      >
+        <slot {node} match={matchOf($search, $shownMatchId, node)}
+          >{#if $search?.ranges.has(node.id)}<TreeViewMark
+              text={node.text}
+              range={$search.ranges.get(node.id)}
+              current={node.id === $shownMatchId}
+            />{:else}{node.text}{/if}</slot
+        >
+        <svelte:fragment slot="badgeChildren" let:node>
+          <slot name="badgeChildren" {node} />
+        </svelte:fragment>
+      </TreeViewStickyParents>
+    {/if}
     {#if virtualData.offsetY > 0}
       <li aria-hidden="true" style:height="{virtualData.offsetY}px"></li>
     {/if}
