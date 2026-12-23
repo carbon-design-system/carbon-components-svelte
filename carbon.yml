@@ -188,6 +188,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/Breakpoint
     tags:
       - shell
+  bullet-chart:
+    name: Bullet chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/bullet-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/BulletChart
   button:
     status: stable
     externalDocsUrl: https://www.carbondesignsystem.com/components/button/usage
@@ -356,6 +368,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ComboButton
+  comparison-bar:
+    name: Comparison bar
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/comparison-bar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ComparisonBar
   composed-modal:
     name: Composed modal
     status: stable
@@ -517,6 +541,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/TooltipDefinition
+  delta-indicator:
+    name: Delta indicator
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/delta-indicator.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DeltaIndicator
   description-list:
     name: Description list
     status: stable
@@ -719,6 +755,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/HeatCell
+  heat-strip:
+    name: Heat strip
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/heat-strip.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/HeatStrip
   history:
     name: History
     status: stable
@@ -870,6 +918,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Kbd
+  kpi-card:
+    name: KPI card
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/kpi-card.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/KpiCard
   language-picker:
     name: Language picker
     status: stable
@@ -952,6 +1012,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/LinkifiedText
+  live-sparkline:
+    name: Live sparkline
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/live-sparkline.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/LiveSparkline
   loading:
     status: stable
     framework: svelte
@@ -1024,6 +1096,42 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Meter
+  micro-donut:
+    name: Micro donut
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/micro-donut.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/MicroDonut
+  micro-funnel:
+    name: Micro funnel
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/micro-funnel.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/MicroFunnel
+  micro-histogram:
+    name: Micro histogram
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/micro-histogram.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/MicroHistogram
   modal:
     status: stable
     framework: svelte
@@ -1258,6 +1366,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/QRCode
+  radial-progress:
+    name: Radial progress
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/radial-progress.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RadialProgress
   radio-button:
     status: stable
     framework: svelte
@@ -1282,6 +1402,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/RadioTile
     tags:
       - input-control
+  range-indicator:
+    name: Range indicator
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/range-indicator.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RangeIndicator
   recursive-list:
     name: Recursive list
     status: stable
@@ -1354,6 +1486,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/SearchMenu
+  segmented-progress:
+    name: Segmented progress
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/segmented-progress.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SegmentedProgress
   select:
     status: stable
     framework: svelte
@@ -1957,6 +2101,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/UnsavedChanges
     tags:
       - input-control
+  uptime-bar:
+    name: Uptime bar
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/uptime-bar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/UptimeBar
   user-avatar:
     name: User avatar
     status: stable
@@ -2005,3 +2161,15 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/VirtualList
+  win-loss:
+    name: Win loss
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/win-loss.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/WinLoss
