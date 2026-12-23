@@ -1,0 +1,41 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/layout";
+
+/// TableFilters component
+/// @access private
+/// @group components
+@mixin table-filters {
+  .#{$prefix}--table-filters {
+    display: flex;
+    min-height: $carbon--spacing-09;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    background-color: $layer;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--table-filters--sm {
+    min-height: $carbon--spacing-07;
+    padding-block: $carbon--spacing-02;
+    row-gap: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--table-filters__count {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
+  }
+}
+
+@include exports("table-filters") {
+  @include table-filters;
+}

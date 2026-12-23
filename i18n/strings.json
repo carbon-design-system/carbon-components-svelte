@@ -3033,6 +3033,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "TableFilters",
+      "prop": "filterText",
+      "type": "((filter: DataTableFilter) => string | undefined) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "TableOfContents",
       "prop": "labelText",
       "type": "string",
@@ -4027,6 +4034,26 @@
       }
     },
     {
+      "component": "TableFilters",
+      "prop": "translateWithId",
+      "type": "(id: TableFiltersTranslationId, params: TableFiltersTranslationParams) => string",
+      "ids": {
+        "activeFilters": "Active filters",
+        "removeFilter": "Remove filter",
+        "clearFilters": "Clear filters",
+        "columnFilter": "{name}: {value}",
+        "filterContains": "contains “{value}”",
+        "filterFrom": "from {from}",
+        "filterUpTo": "up to {to}",
+        "filterRange": "{from} to {to}",
+        "filterMore": "{value} and {count} more",
+        "filterNot": "not {value}",
+        "filterBlank": "blank",
+        "filteredRows": "{shown} of {total} rows",
+        "allRows": "{total} rows"
+      }
+    },
+    {
       "component": "TableHeader",
       "prop": "translateWithId",
       "type": "(id: TableHeaderTranslationId) => string",
@@ -4059,7 +4086,9 @@
   ],
   "ids": {
     "aboveMax": "Enter {limit} or less.",
+    "activeFilters": "Active filters",
     "agree": "Agree",
+    "allRows": "{total} rows",
     "alt": "Alt",
     "arrowDown": "Down Arrow",
     "arrowLeft": "Left Arrow",
@@ -4074,11 +4103,13 @@
     "checkedCountLabel": "{value} checked",
     "checkedCountMore": "{checked} of {total}+",
     "clearAll": "Clear all selected items",
+    "clearFilters": "Clear filters",
     "clearSelection": "Clear selected item",
     "close": "Close menu",
     "collapseAll": "Collapse all rows",
     "collapseAllGroups": "Collapse all groups",
     "collapseRow": "Collapse current row",
+    "columnFilter": "{name}: {value}",
     "columnMenu": "{name} column",
     "columnSort": "Sort",
     "columnSortAscending": "Sort rows by this header in ascending order",
@@ -4103,6 +4134,14 @@
     "expandColumn": "Expand rows",
     "expandRow": "Expand current row",
     "extremelyLikely": "Extremely likely",
+    "filterBlank": "blank",
+    "filterContains": "contains “{value}”",
+    "filteredRows": "{shown} of {total} rows",
+    "filterFrom": "from {from}",
+    "filterMore": "{value} and {count} more",
+    "filterNot": "not {value}",
+    "filterRange": "{from} to {to}",
+    "filterUpTo": "up to {to}",
     "forwardDel": "Fwd Del",
     "forwardDelete": "Forward Delete",
     "groupByColumn": "Group by {name}",
@@ -4123,6 +4162,7 @@
     "option": "Option",
     "pageDown": "Page Down",
     "pageUp": "Page Up",
+    "removeFilter": "Remove filter",
     "requiredMax": "Enter a maximum.",
     "requiredMin": "Enter a minimum.",
     "return": "Return",
