@@ -69,6 +69,15 @@ describe("TreeView levelsBelow", () => {
     await waitFor(() => expect(heading()).toHaveTextContent("Resources 2"));
   });
 
+  it("goes up a level when the menu deletes its branch", async () => {
+    await mount();
+    await user.click(button("Frankfurt , 1 failed inside"));
+    await user.click(button("Actions for Frankfurt"));
+    await user.click(screen.getByRole("menuitem", { name: "Delete" }));
+    await waitFor(() => expect(heading()).toHaveTextContent("Resources 1"));
+    expect(button("Logs")).toHaveFocus();
+  });
+
   it("opens no name field where there is no row for it", async () => {
     const { component } = await mount();
     component.addNode();

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ContextMenuOption from "carbon-components-svelte/ContextMenu/ContextMenuOption.svelte";
   import type { TreeNode } from "carbon-components-svelte/TreeView/TreeView.svelte";
   import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
   import type { ComponentProps } from "svelte";
@@ -11,14 +12,8 @@
 
   let treeView: TreeView<TreeNode<string>>;
   export const addNode = () => treeView.addNode(null);
-</script>
 
-<TreeView
-  bind:this={treeView}
-  labelText="Resources"
-  levelsBelow="md"
-  pageSize={2}
-  nodes={[
+  let nodes: TreeNode<string>[] = [
     { id: "logs", text: "Logs", hasChildren: true },
     {
       id: "frankfurt",
@@ -31,9 +26,25 @@
         },
       ],
     },
-  ]}
+  ];
+</script>
+
+<TreeView
+  bind:this={treeView}
+  labelText="Resources"
+  levelsBelow="md"
+  pageSize={2}
+  {nodes}
   {loadChildren}
   {searchText}
   bind:rootId
-/>
+  on:delete={() => (nodes = nodes.slice(0, 1))}
+>
+  <svelte:fragment slot="menu" let:node>
+    <ContextMenuOption
+      labelText="Delete"
+      on:click={() => treeView.deleteNode(node.id)}
+    />
+  </svelte:fragment>
+</TreeView>
 <output data-testid="root">{rootId ?? "none"}</output>

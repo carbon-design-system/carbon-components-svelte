@@ -9,6 +9,9 @@
   /** Set to `true` on the row that is the tree's tab stop. */
   export let isTabStop = false;
 
+  /** Set to `true` where `levelsBelow` shows one level. */
+  export let isLevel = false;
+
   import { getContext } from "svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
   import { getIconContext } from "../utils/icon-context.js";
@@ -21,7 +24,8 @@
 
 <button
   type="button"
-  class:bx--tree-node__menu={true}
+  class:bx--tree-node__menu={!isLevel}
+  class:bx--tree-levels__menu={isLevel}
   tabindex={isTabStop ? 0 : -1}
   aria-label={$menuText(node)}
   aria-haspopup="menu"

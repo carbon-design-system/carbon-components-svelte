@@ -113,6 +113,87 @@
     flex-shrink: 0;
   }
 
+  .#{$prefix}--tree-levels__menu {
+    display: flex;
+    width: to-rem(48px);
+    height: to-rem(48px);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+
+    svg {
+      fill: $icon-primary;
+    }
+
+    &:active,
+    &[aria-expanded="true"] {
+      background-color: $layer-active;
+    }
+
+    @media (any-hover: hover) {
+      &:hover:not([aria-expanded="true"], :active) {
+        background-color: $layer-hover;
+      }
+    }
+  }
+
+  // The slot for the button is there in each row, also without a menu.
+  .#{$prefix}--tree-levels .#{$prefix}--contained-list-item__content {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--tree-levels--menu {
+    // The room of the button, whose icon has 16px on each side.
+    .#{$prefix}--tree-levels__row {
+      padding-inline-end: to-rem(32px);
+    }
+
+    // A branch has its arrow after the button.
+    &.#{$prefix}--tree-levels--branches {
+      .#{$prefix}--tree-levels__row {
+        padding-inline-end: 0;
+      }
+
+      .#{$prefix}--tree-levels__row > svg,
+      .#{$prefix}--tree-levels__gap {
+        margin-inline-start: to-rem(32px);
+      }
+
+      .#{$prefix}--contained-list-item__action {
+        inset-inline-end: to-rem(32px);
+      }
+    }
+
+    // The name comes first: a badge with no room beside it wraps out of its
+    // one line. It grows far more than the name, to take all the free room.
+    .#{$prefix}--tree-levels__text {
+      flex: 1 1 auto;
+    }
+
+    .#{$prefix}--tree-levels__badge {
+      overflow: hidden;
+      min-width: 0;
+      height: to-rem(24px);
+      flex: 9999 1 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-block: to-rem(-3px);
+
+      &::before {
+        height: to-rem(24px);
+        content: "";
+      }
+    }
+  }
+
   .#{$prefix}--tree-levels__back > .#{$prefix}--btn > svg,
   .#{$prefix}--tree-levels__row > svg {
     flex-shrink: 0;
