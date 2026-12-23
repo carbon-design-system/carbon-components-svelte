@@ -392,6 +392,38 @@
     "message": "div[data-testid=\"OverflowMenu\"]: spans 16px to 496px"
   },
   {
+    "fixture": "data-table-reveal-focus.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside 1px outline div[data-testid=\"plain\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "fixture": "data-table-skeleton.html",
+    "variant": "1280",
+    "check": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 4.92px"
+  },
+  {
+    "fixture": "data-table-skeleton.html",
+    "variant": "320",
+    "check": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 26.92px"
+  },
+  {
+    "fixture": "data-table-skeleton.html",
+    "variant": "672",
+    "check": "fits",
+    "kind": "cut by ancestor",
+    "path": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4)",
+    "message": "table.bx--skeleton.bx--data-table > thead > tr > th:nth-of-type(4): text is cut by div#app > div > div.bx--skeleton.bx--data-table-container > div.bx--data-table-content by 4.92px"
+  },
+  {
     "fixture": "data-table-sticky-header.html",
     "variant": "320",
     "check": "overflow",
@@ -696,6 +728,14 @@
     "message": "div[data-testid=\"date-picker-fluid-invalid-range\"] > div.bx--form-item.bx--date-picker--fluid > div.bx--date-picker.bx--date-picker--range > div.bx--date-picker-container.bx--date-picker--fluid--invalid:nth-of-type(2): 2px outline inside 2px outline div[data-testid=\"date-picker-fluid-invalid-range\"] > div.bx--form-item.bx--date-picker--fluid, both on rgb(244, 244, 244)"
   },
   {
+    "fixture": "disabled-fields.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
     "fixture": "fluid-date-picker.html",
     "variant": "1280",
     "check": "borders",
@@ -798,6 +838,38 @@
     "kind": "nested edge",
     "path": "div[data-testid=\"fluid-text-area-in-modal\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2)",
     "message": "div[data-testid=\"fluid-text-area-in-modal\"] > div.bx--form-item.bx--text-area--fluid > div.bx--text-area__wrapper:nth-of-type(2): bordered box inside bordered box div#app > div.bx--modal.bx--layer-one:nth-of-type(4) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "fixture": "focus-ring-cover.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--pagination.bx--pagination--md:nth-of-type(2) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(1)",
+    "message": "div.bx--pagination.bx--pagination--md:nth-of-type(2) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(1): 1px outline inside 2px outline div[data-testid=\"table\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "fixture": "focus-ring-cover.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--pagination.bx--pagination--md:nth-of-type(2) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(2)",
+    "message": "div.bx--pagination.bx--pagination--md:nth-of-type(2) > div.bx--pagination__right:nth-of-type(2) > div.bx--pagination__control-buttons:nth-of-type(2) > button.bx--btn.bx--btn--ghost:nth-of-type(2): 1px outline inside 2px outline div[data-testid=\"table\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "fixture": "focus-ring-cover.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(7) > button.bx--inline-notification__close-button",
+    "message": "div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(7) > button.bx--inline-notification__close-button: 2px outline inside 1px outline div#app > div.cases > div.bx--inline-notification.bx--inline-notification--low-contrast:nth-of-type(7), both on rgb(255, 255, 255)"
+  },
+  {
+    "fixture": "focus-ring-cover.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "section.bx--table-toolbar.bx--table-toolbar--normal > div.bx--toolbar-content > div.bx--toolbar-search-container-persistent.bx--search > input.bx--search-input",
+    "message": "section.bx--table-toolbar.bx--table-toolbar--normal > div.bx--toolbar-content > div.bx--toolbar-search-container-persistent.bx--search > input.bx--search-input: 2px outline inside 2px outline div[data-testid=\"table\"], both on rgb(255, 255, 255)"
   },
   {
     "fixture": "focus-ring.html",
@@ -1489,6 +1561,22 @@
   },
   {
     "fixture": "pagination-fit.html",
+    "variant": "1280",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "fixture": "pagination-fit.html",
+    "variant": "320",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "fixture": "pagination-fit.html",
     "variant": "320",
     "check": "overflow",
     "kind": "scrolls sideways",
@@ -1534,6 +1622,14 @@
     "kind": "widens page",
     "path": "div[data-testid=\"skeleton-800\"]",
     "message": "div[data-testid=\"skeleton-800\"]: spans 16px to 816px"
+  },
+  {
+    "fixture": "pagination-fit.html",
+    "variant": "672",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination-200\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
   },
   {
     "fixture": "pagination-fit.html",
@@ -2360,6 +2456,14 @@
     "message": "div#app > div > div:nth-of-type(8): spans 972px to 1272px"
   },
   {
+    "fixture": "tag-input-sizes.html",
+    "variant": "1280-forced",
+    "check": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside 2px outline div[data-testid=\"narrow-invalid\"] > div.bx--form-item > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
     "fixture": "tag-input.html",
     "variant": "1280-forced",
     "check": "borders",
@@ -2553,6 +2657,22 @@
   },
   {
     "fixture": "truncated-titles.html",
+    "variant": "1280",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "fixture": "truncated-titles.html",
+    "variant": "320",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "fixture": "truncated-titles.html",
     "variant": "320",
     "check": "overflow",
     "kind": "scrolls sideways",
@@ -2570,6 +2690,14 @@
   {
     "fixture": "truncated-titles.html",
     "variant": "672",
+    "check": "fits",
+    "kind": "cuts a number",
+    "path": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count",
+    "message": "div[data-testid=\"pagination\"] > div.bx--pagination.bx--pagination--md > div.bx--pagination__left:nth-of-type(1) > span.bx--pagination__text.bx--pagination__items-count: cuts a number: shows \"21–30 of 1\", hides \"20 items\""
+  },
+  {
+    "fixture": "truncated-titles.html",
+    "variant": "672",
     "check": "overflow",
     "kind": "scrolls sideways",
     "path": "page",
@@ -2582,6 +2710,38 @@
     "kind": "widens page",
     "path": "div[data-testid=\"fits\"]",
     "message": "div[data-testid=\"fits\"]: spans 0px to 960px"
+  },
+  {
+    "fixture": "uishell-variants.html",
+    "variant": "1280-forced",
+    "check": "ring",
+    "kind": "ring",
+    "path": "header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar > li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4)",
+    "message": "header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar > li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4): ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "fixture": "uishell-variants.html",
+    "variant": "1280-forced",
+    "check": "ring",
+    "kind": "ring",
+    "path": "li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4) > ul.bx--header__menu > li:nth-of-type(2) > a.bx--header__menu-item.bx--header__menu-item--current",
+    "message": "li.bx--header__submenu.bx--header__submenu--current:nth-of-type(4) > ul.bx--header__menu > li:nth-of-type(2) > a.bx--header__menu-item.bx--header__menu-item--current: ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "fixture": "uishell-variants.html",
+    "variant": "1280-forced",
+    "check": "ring",
+    "kind": "ring",
+    "path": "nav.bx--header__nav > ul.bx--header__menu-bar > li:nth-of-type(1) > a.bx--header__menu-item.bx--header__menu-item--current",
+    "message": "nav.bx--header__nav > ul.bx--header__menu-bar > li:nth-of-type(1) > a.bx--header__menu-item.bx--header__menu-item--current: ::after border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "fixture": "uishell-variants.html",
+    "variant": "1280-forced",
+    "check": "ring",
+    "kind": "rings",
+    "path": "div#app > header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar",
+    "message": "3 rings in div#app > header.bx--header > nav.bx--header__nav > ul.bx--header__menu-bar, at most 1 allowed"
   },
   {
     "fixture": "user-avatar.html",
