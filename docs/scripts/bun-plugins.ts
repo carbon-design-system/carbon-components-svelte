@@ -32,7 +32,13 @@ export const carbonAlias: BunPlugin = {
       const alias = CARBON_ALIASES.find(([re]) => re.test(args.path));
       const file =
         alias?.[1] ?? args.path.slice("carbon-components-svelte/".length);
-      return { path: path.join(CARBON, file) };
+      // Bun reads package.json's `sideEffects` only for paths it resolves
+      // itself. A file imported both ways got the answer of whichever
+      // import came first, so each build could split the pages differently.
+      return {
+        path: path.join(CARBON, file),
+        sideEffects: file.endsWith(".css"),
+      };
     });
   },
 };
