@@ -1,0 +1,110 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The handles that move rows, for `DataTable`'s `reorderable`. Carbon has
+/// none.
+/// @access private
+/// @group components
+@mixin table-reorder {
+  .#{$prefix}--data-table .#{$prefix}--table-reorder {
+    width: to-rem(40px);
+    min-width: to-rem(40px);
+    padding-block: 0;
+    padding-inline: $carbon--spacing-03 0;
+  }
+
+  .#{$prefix}--table-reorder__button {
+    display: flex;
+    width: to-rem(32px);
+    height: to-rem(32px);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    appearance: none;
+    background-color: transparent;
+    color: $icon-secondary;
+    cursor: grab;
+    // The browser would scroll with the finger that drags.
+    touch-action: none;
+    transition: background-color $duration--fast-01 motion(entrance, productive);
+  }
+
+  .#{$prefix}--table-reorder__button--sorted {
+    cursor: pointer;
+    touch-action: auto;
+  }
+
+  .#{$prefix}--table-reorder__button[aria-expanded="true"] {
+    background-color: $layer-accent-hover;
+    color: $icon-primary;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--table-reorder__button:hover {
+      background-color: $layer-accent-hover;
+      color: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--table-reorder__button:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--data-table--compact .#{$prefix}--table-reorder {
+    padding-inline-start: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--data-table--compact .#{$prefix}--table-reorder__button {
+    width: to-rem(24px);
+    height: to-rem(22px);
+  }
+
+  .#{$prefix}--data-table--short .#{$prefix}--table-reorder__button {
+    height: to-rem(30px);
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-reorder {
+    padding-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--table-reorder--dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  // Also over a row that is striped, selected or under the pointer.
+  .#{$prefix}--data-table
+    .#{$prefix}--table-reorder--dragging
+    > tr[data-row-dragged]
+    > .#{$prefix}--table-cell {
+    background-color: $layer-selected;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--table-reorder__line {
+    position: fixed;
+    z-index: z("floating");
+    height: 2px;
+    background-color: $border-interactive;
+    pointer-events: none;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--table-reorder__line {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--table-reorder--dragging > tr[data-row-dragged] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("table-reorder") {
+  @include table-reorder;
+}

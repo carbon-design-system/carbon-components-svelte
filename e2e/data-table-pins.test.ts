@@ -30,6 +30,7 @@ for (const [query, start] of [
   ["amount", 2],
   ["amount&batch&expandable&auto", 4],
   ["amount&rtl&batch", 3],
+  ["amount&reorderable&batch", 4],
   ["amount&sticky&rows=20", 2],
   ["amount&virtual&rows=60", 2],
   ["amount&columnGroups&sticky&rows=20", 2],
