@@ -143,6 +143,14 @@ Set `editable` to `false` on a node to opt it out, as the first node here does. 
 
 <FileSource src="/framed/TreeView/TreeViewInlineEditing" />
 
+### Row menu
+
+Fill the `menu` slot with `ContextMenuOption`s to give every row the same menu. It opens from a button at the end of the row, a right-click, or <DocKbd label="Shift" /> + <DocKbd label="F10" />. The button shows on hover, on focus and on the active row, and always on a touch screen. `let:node` is the row's node, so an option can be disabled or left out for some of them.
+
+An option with a `shortcut` also runs from the keyboard, for the row with focus, without opening the menu. <DocKbd label="CMD" /> + <DocKbd label="Backspace" /> runs a `"Delete"` shortcut too. `menuText` translates the name of the button and the menu.
+
+<FileSource src="/framed/TreeView/TreeViewMenu" />
+
 ### Programmatic rename
 
 Use `TreeView.editNode` to start an edit from elsewhere in the interface, such as a toolbar or context menu. A collapsed target expands into view first.
@@ -174,6 +182,7 @@ The tree is one tab stop; arrow keys move focus between visible rows, skipping d
 | <DocKbd label="Enter" /> | Selects the row; on a parent, also expands or collapses it. In `selectionMode="checkbox"`, checks or unchecks the row instead. On a [link node](#links), follows the link. |
 | <DocKbd label="Space" /> | Selects the row without expanding or collapsing it. In checkbox mode, checks or unchecks the row. |
 | <DocKbd label="F2" /> | With `editable`, starts [renaming](#inline-editing) the focused row. |
+| <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
 | Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
 
 In a right-to-left layout, <DocKbd label="Left" /> and <DocKbd label="Right" /> swap, and a collapsed caret points left, toward where its children indent. See [LayoutDirection](/components/LayoutDirection#treeview).
