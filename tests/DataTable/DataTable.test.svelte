@@ -87,6 +87,8 @@
   export let highlightedRowIds: ComponentProps<DataTable>["highlightedRowIds"] =
     [];
   export let inputForm: ComponentProps<DataTable>["inputForm"] = undefined;
+  export let groupBy: ComponentProps<DataTable>["groupBy"] = undefined;
+  export let collapsedGroups: ComponentProps<DataTable>["collapsedGroups"] = [];
   export let pageSize = 0;
   export let page = 0;
   export let sortKey: ComponentProps<DataTable>["sortKey"] = undefined;
@@ -113,10 +115,17 @@
   export let onselectedrowids:
     | ((selectedRowIds: ComponentProps<DataTable>["selectedRowIds"]) => void)
     | undefined = undefined;
+  /** Receives `displayedRowIds` whenever it changes. */
+  export let ondisplayedrowids:
+    | ((displayedRowIds: ComponentProps<DataTable>["displayedRowIds"]) => void)
+    | undefined = undefined;
   export let onevent: ((name: string, detail: unknown) => void) | undefined =
     undefined;
 
+  let displayedRowIds: ComponentProps<DataTable>["displayedRowIds"] = [];
+
   $: onselectedrowids?.(selectedRowIds);
+  $: ondisplayedrowids?.(displayedRowIds);
 </script>
 
 <DataTable
@@ -144,7 +153,10 @@
   bind:selectedRowIds
   {expandedRowIds}
   {highlightedRowIds}
+  bind:displayedRowIds
   {inputForm}
+  {groupBy}
+  {collapsedGroups}
   {pageSize}
   {page}
   {rowClass}
