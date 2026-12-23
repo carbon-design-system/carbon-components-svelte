@@ -80,6 +80,7 @@
   import { getScrollableAncestors } from "../utils/get-scrollable-ancestors.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
   import TreeViewNodeStatus from "./TreeViewNodeStatus.svelte";
   import { treeRowIdSelector } from "./tree-row-id.js";
 
@@ -92,6 +93,7 @@
   const {
     activateBranchRow,
     branchText,
+    hasMenu,
     matchesInsideText,
     search,
     statusCounts,
@@ -216,6 +218,8 @@
   {...$$restProps}
   bind:this={ref}
   class:bx--tree-levels={true}
+  class:bx--tree-levels--menu={hasMenu}
+  class:bx--tree-levels--branches={hasBranches}
 >
   {#if branch}
     <div class:bx--tree-levels__back={true}>
@@ -265,6 +269,9 @@
             >
               {detailsText}
             </Button>
+            {#if hasMenu && !branch.disabled}
+              <TreeViewNodeMenu node={branch} isTabStop isLevel />
+            {/if}
           {/if}
         </div>
       {/if}
@@ -316,6 +323,11 @@
                 <span class:bx--tree-levels__gap={true}></span>
               {/if}
             </span>
+            <svelte:fragment slot="action">
+              {#if hasMenu && !node.disabled}
+                <TreeViewNodeMenu {node} isTabStop isLevel />
+              {/if}
+            </svelte:fragment>
           </ContainedListItem>
         {/each}
         {#if row && !loading && rowKind !== "empty"}

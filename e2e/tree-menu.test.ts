@@ -103,3 +103,46 @@ test("the button isn't part of the row's name", async ({ page }) => {
     }),
   ).toHaveCount(1);
 });
+
+for (const query of ["", "&rtl"]) {
+  test(`one level at a time has a button on each row and its branch${query}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 640 });
+    await page.goto(`/tree-menu.html?levels${query}`);
+    const heading = page.locator(".bx--tree-levels__heading");
+    await expect(heading).toHaveText("accounts 4");
+    await button(page, "accounts").click();
+    await page.getByRole("menuitem", { name: "Move to" }).click();
+    await expect(last(page)).toHaveText("move accounts");
+
+    // The badge goes away before the name wraps.
+    const text = await page.evaluate(() =>
+      ["config", "schedule"].map((id) => {
+        const row = document.querySelector(`[data-tree-row-id="${id}"]`);
+        const name = row?.querySelector("bdi")?.getClientRects().length;
+        const badge = row?.querySelector(".bx--tree-levels__badge");
+        if (!badge?.lastChild) return null;
+        const range = document.createRange();
+        range.selectNodeContents(badge);
+        const isShown =
+          range.getBoundingClientRect().top <
+          badge.getBoundingClientRect().bottom;
+        return { name, isShown };
+      }),
+    );
+    expect(text).toEqual([
+      { name: 1, isShown: true },
+      { name: 1, isShown: false },
+    ]);
+
+    await page.getByRole("button", { name: "Back to Resources" }).click();
+    await button(page, "accounts").click();
+    await expect(menu(page, "accounts")).toBeVisible();
+    await expect(heading).toHaveText("Resources 3");
+    await parity(page).toHold("axe", { include: "#app" });
+    await page.keyboard.press("Escape");
+    await expect(button(page, "accounts")).toBeFocused();
+    await expect(button(page, "legacy")).toHaveCount(0);
+  });
+}

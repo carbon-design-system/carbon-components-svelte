@@ -38,6 +38,7 @@
     editable
     activeId="config"
     expandedIds={["accounts"]}
+    levelsBelow={params.has("levels") ? "md" : undefined}
     size={params.has("compact") ? "compact" : "default"}
     virtualize={params.get("mode") === "virtual" ? true : undefined}
     on:rename={({ detail }) => (last = `rename ${detail.id} ${detail.text}`)}
