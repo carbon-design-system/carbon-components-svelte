@@ -151,3 +151,33 @@ test("a drag at the edge scrolls the box around the tree", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.mouse.up();
 });
+
+test("the dialog moves a node, and gives the focus back to it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/tree-move.html");
+  const open = async () => {
+    await row(page, "map").focus();
+    await page.keyboard.press("Shift+F10");
+    await page.keyboard.press("Enter");
+  };
+  const dialog = page.getByRole("dialog", { name: "Move config-map.yaml" });
+
+  await open();
+  await expect(dialog.getByRole("treeitem").first()).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(row(page, "map")).toBeFocused();
+
+  await open();
+  await dialog.getByText("Secrets").click();
+  await dialog.getByRole("button", { name: "Move" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row(page, "map")).toBeFocused();
+  expect((await levels(page)).slice(2, 6)).toEqual([
+    "3 policy",
+    "3 schedule",
+    "2 secrets",
+    "3 map",
+  ]);
+});

@@ -43,6 +43,7 @@
   } from "../utils/layout-direction.js";
   import { pressDrag } from "../utils/press-drag.js";
   import { dropOnRow, indexByName, isBranch } from "../utils/tree-move.js";
+  import { lazyTreeViewMoveDialog } from "./lazy-tree-view-move.js";
   import { TREE_ROW_ID_ATTR, treeRowIdSelector } from "./tree-row-id.js";
 
   /** How long the pointer rests on a closed branch before it opens. */
@@ -181,6 +182,23 @@
     return true;
   }
 
+  /** @type {string | number | null} */
+  let dialogId = null;
+  // Most trees never open it, so the first open mounts it.
+  let dialogOpened = false;
+
+  /**
+   * Opens the dialog that asks for a branch.
+   * @param {string | number} id
+   */
+  export function openDialog(id) {
+    const node = model.getNode(id);
+    if (!node || node.disabled) return;
+    lazyTreeViewMoveDialog.load();
+    dialogOpened = true;
+    dialogId = id;
+  }
+
   /** @param {string | number} id */
   export function cut(id) {
     const node = model.getNode(id);
@@ -233,6 +251,8 @@
       return false;
     }
     event.preventDefault();
+    // Escape would also close a dialog around the tree.
+    event.stopPropagation();
     return true;
   }
 
@@ -519,4 +539,25 @@
       >
     </div>
   </Portal>
+{/if}
+
+{#if dialogOpened && $lazyTreeViewMoveDialog}
+  <svelte:component
+    this={$lazyTreeViewMoveDialog}
+    id={dialogId}
+    {model}
+    {rootId}
+    {whyNot}
+    {text}
+    {treeName}
+    on:close={() => {
+      dialogId = null;
+    }}
+    on:move={async ({ detail: { id, parentId } }) => {
+      dialogId = null;
+      // The dialog gives the focus back first.
+      await tick();
+      move(id, parentId);
+    }}
+  />
 {/if}
