@@ -438,6 +438,7 @@ export { putRowsBack, takeRows } from "./utils/take-rows.js";
 export { toHierarchy } from "./utils/to-hierarchy.js";
 export { setTranslateContext } from "./utils/translate-context.js";
 export { trapFocus } from "./utils/trap-focus.js";
+export { applyTreeMove } from "./utils/tree-move.js";
 export {
   resolveCheckboxState,
   toggleCheckboxNode,
