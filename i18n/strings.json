@@ -3139,6 +3139,20 @@
     },
     {
       "component": "TreeView",
+      "prop": "backText",
+      "type": "(name: string) => string",
+      "default": "(name) => `Back to ${name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
+      "prop": "detailsText",
+      "type": "string",
+      "default": "Details",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeView",
       "prop": "emptyText",
       "type": "string | undefined",
       "default": null,
@@ -3157,6 +3171,13 @@
       "type": "(count: number) => string",
       "default": "(count) => `${count} ${count === 1 ? \"level\" : \"levels\"} above`",
       "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
+      "prop": "levelsText",
+      "type": "string",
+      "default": "All levels above",
+      "defaultKind": "text"
     },
     {
       "component": "TreeView",

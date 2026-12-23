@@ -1,0 +1,148 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/motion";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// One level of a tree at a time, for `TreeView`'s `levelsBelow`. Carbon has
+/// none. The rows are a contained list.
+/// @access private
+/// @group components
+@mixin tree-levels {
+  .#{$prefix}--tree-levels {
+    // The level slides in from the side.
+    overflow-x: clip;
+    // Below the header of a UI shell.
+    scroll-margin-block-start: to-rem(48px);
+  }
+
+  .#{$prefix}--tree-levels__back {
+    display: flex;
+    background-color: $background;
+
+    // The name of the level above wraps, and the whole row takes the tap.
+    > .#{$prefix}--btn {
+      min-width: 0;
+      max-width: none;
+      flex: 1;
+      justify-content: flex-start;
+      padding-inline: $carbon--spacing-05;
+      column-gap: $carbon--spacing-03;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .#{$prefix}--tree-levels__header {
+    display: flex;
+    min-height: to-rem(48px);
+    align-items: center;
+    border-block-end: 1px solid $border-subtle;
+    background-color: $layer-background;
+
+    > .#{$prefix}--btn {
+      flex-shrink: 0;
+    }
+  }
+
+  .#{$prefix}--tree-levels__heading {
+    @include type-style("heading-compact-01");
+
+    min-width: 0;
+    flex: 1;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    color: $text-primary;
+    overflow-wrap: anywhere;
+
+    // Going into a level puts the focus here, which a tap needn't show.
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  .#{$prefix}--tree-levels__count {
+    margin-inline-start: $carbon--spacing-02;
+    color: $text-secondary;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--tree-levels__row {
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--tree-levels__text {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--tree-levels__badge {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--tree-levels__action {
+    color: $link-primary;
+  }
+
+  .#{$prefix}--tree-levels__fault {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+
+    > svg {
+      flex-shrink: 0;
+      fill: $support-error;
+    }
+  }
+
+  // As wide as the arrow of a branch, so the badges line up.
+  .#{$prefix}--tree-levels__gap {
+    width: to-rem(16px);
+    flex-shrink: 0;
+  }
+
+  .#{$prefix}--tree-levels__back > .#{$prefix}--btn > svg,
+  .#{$prefix}--tree-levels__row > svg {
+    flex-shrink: 0;
+    fill: currentColor;
+    transform: scaleX(var(--ccs-inline-sign, 1));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .#{$prefix}--tree-levels__level--in,
+    .#{$prefix}--tree-levels__level--out {
+      animation: tree-level-in $duration--fast-02 motion(entrance, productive);
+    }
+
+    .#{$prefix}--tree-levels__level--in {
+      --ccs-tree-level-from: calc(#{to-rem(16px)} * var(--ccs-inline-sign, 1));
+    }
+
+    .#{$prefix}--tree-levels__level--out {
+      --ccs-tree-level-from: calc(#{to-rem(-16px)} * var(--ccs-inline-sign, 1));
+    }
+  }
+
+  @keyframes tree-level-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--ccs-tree-level-from));
+    }
+  }
+}
+
+@include exports("tree-levels") {
+  @include tree-levels;
+}

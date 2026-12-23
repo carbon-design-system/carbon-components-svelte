@@ -953,7 +953,8 @@
 /// @access private
 /// @group treeview
 @mixin treeview-status {
-  .#{$prefix}--tree .#{$prefix}--tree-node__status {
+  :is(.#{$prefix}--tree, .#{$prefix}--tree-levels)
+    .#{$prefix}--tree-node__status {
     @include type-style("label-01");
 
     display: flex;
@@ -974,6 +975,12 @@
     .#{$prefix}--tree-node__count
     ~ .#{$prefix}--tree-node__status {
     flex: 0 1 auto;
+  }
+
+  // There the name wraps, so the status has its room.
+  .#{$prefix}--tree-levels .#{$prefix}--tree-levels__row
+    > .#{$prefix}--tree-node__status {
+    flex: none;
   }
 
   .#{$prefix}--tree-node__status > .#{$prefix}--icon-indicator {
@@ -1039,12 +1046,12 @@
 /// @access private
 /// @group treeview
 @mixin treeview-search {
-  .#{$prefix}--tree .#{$prefix}--tree-node__match mark {
+  :is(.#{$prefix}--tree, .#{$prefix}--tree-levels) .#{$prefix}--tree-node__match mark {
     background-color: $highlight;
     color: $text-primary;
   }
 
-  .#{$prefix}--tree .#{$prefix}--tree-node__match--current mark {
+  :is(.#{$prefix}--tree, .#{$prefix}--tree-levels) .#{$prefix}--tree-node__match--current mark {
     background-color: $background-inverse;
     color: $text-inverse;
   }
@@ -1070,12 +1077,12 @@
   }
 
   @media screen and (-ms-high-contrast: active), (forced-colors: active) {
-    .#{$prefix}--tree .#{$prefix}--tree-node__match mark {
+    :is(.#{$prefix}--tree, .#{$prefix}--tree-levels) .#{$prefix}--tree-node__match mark {
       background-color: Mark;
       color: MarkText;
     }
 
-    .#{$prefix}--tree .#{$prefix}--tree-node__match--current mark {
+    :is(.#{$prefix}--tree, .#{$prefix}--tree-levels) .#{$prefix}--tree-node__match--current mark {
       background-color: Highlight;
       color: HighlightText;
       forced-color-adjust: none;
