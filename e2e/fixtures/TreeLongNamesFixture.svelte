@@ -28,3 +28,13 @@
     virtualize
   />
 </div>
+
+<div data-testid="tree-rtl" dir="rtl" style="width: 14rem">
+  <TreeView
+    labelText="Right-to-left files"
+    nodes={[
+      { id: "latin", text: "settlement-schedule-frankfurt.yaml" },
+      { id: "arabic", text: "جدول التسويات الشهرية لفرع فرانكفورت الرئيسي" },
+    ]}
+  />
+</div>
