@@ -1,0 +1,97 @@
+<script lang="ts">
+  import "carbon-components-svelte/css/viz.css";
+  import { DataTable } from "carbon-components-svelte";
+  import { HeatCell, HeatLegend } from "carbon-components-svelte/viz";
+
+  const rows = [
+    { id: "a", site: "Dallas", low: 48, some: 50, mid: 65, high: 80, top: 97 },
+    {
+      id: "b",
+      site: "Madrid",
+      low: null,
+      some: 55,
+      mid: 70,
+      high: 89,
+      top: 90,
+    },
+  ];
+  const keys = ["low", "some", "mid", "high", "top"] as const;
+  const headers = [
+    { key: "site" as const, value: "Data center" },
+    ...keys.map((key) => ({ key, value: key, columnAlign: "end" as const })),
+  ];
+  const changes = [-8, -2, 0, 3, 11].map((change) => ({
+    id: String(change),
+    site: `Site ${change}`,
+    change,
+  }));
+  const steps = [
+    "Under 50%",
+    "50 to 64%",
+    "65 to 79%",
+    "80 to 89%",
+    "90% and over",
+  ];
+</script>
+
+{#each ["blue", "teal", "warning"] as const as scale}
+  <div data-testid={scale}>
+    <HeatLegend
+      {scale}
+      labelText="Capacity used, {scale}"
+      steps={scale === "warning" ? steps.slice(-1) : steps}
+    />
+    <DataTable
+      batchSelection
+      sortable
+      size="short"
+      selectedRowIds={["b"]}
+      {headers}
+      {rows}
+    >
+      <svelte:fragment slot="cell" let:cell>
+        {#if cell.key === "site"}
+          {cell.value}
+        {:else}
+          <HeatCell
+            {scale}
+            value={cell.value}
+            edges={scale === "warning" ? [90] : [50, 65, 80, 90]}
+          >
+            {cell.value}%
+          </HeatCell>
+        {/if}
+      </svelte:fragment>
+    </DataTable>
+  </div>
+{/each}
+
+<div data-testid="change">
+  <HeatLegend
+    scale="change"
+    labelText="Change in points"
+    steps={[
+      "6 or more down",
+      "1 to 5 down",
+      "No change",
+      "1 to 5 up",
+      "6 or more up",
+    ]}
+  />
+  <DataTable
+    size="compact"
+    headers={[
+      { key: "site" as const, value: "Data center" },
+      { key: "change", value: "Since May", columnAlign: "end" },
+    ]}
+    rows={changes}
+  >
+    <svelte:fragment slot="cell" let:cell>
+      {#if cell.key === "change"}
+        <HeatCell scale="change" value={cell.value} edges={[1, 6]} />
+      {:else}
+        {cell.value}
+      {/if}
+    </svelte:fragment>
+  </DataTable>
+</div>

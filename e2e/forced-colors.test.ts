@@ -1885,6 +1885,39 @@ test("forced colors: a SelectionBar keeps an edge and its action icons", async (
   ).toBe(system.ButtonText);
 });
 
+// The number says what a heat color does, so the color goes. A warning is
+// the page's own mark, so it keeps its icon and gets an outline. A selected
+// row opts out of forcing, which would bring its cells' own colors back.
+test("forced colors: heat cells drop their fill and a warning gets an outline", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/heat-cell.html");
+  const system = await systemColors(page);
+  const cell = (scale: string, row: string) =>
+    page
+      .locator(`[data-testid=${scale}] tbody tr${row} .bx--heat-cell--filled`)
+      .last()
+      .evaluate((el) => {
+        const { color, outlineStyle } = getComputedStyle(el);
+        const { boxShadow } = getComputedStyle(el.closest("td") as Element);
+        return { color, outlineStyle, boxShadow };
+      });
+  const selected = ".bx--data-table--selected";
+  expect.soft(await cell("blue", selected), "selected").toEqual({
+    color: system.HighlightText,
+    outlineStyle: "none",
+    boxShadow: "none",
+  });
+  expect.soft(await cell("warning", ":first-child"), "warning").toEqual({
+    color: system.CanvasText,
+    outlineStyle: "solid",
+    boxShadow: "none",
+  });
+});
+
 // A toolbar's overflow popover draws its edge as an outline, which forced
 // colors keep where they drop its shadow and fill.
 test("forced colors: a toolbar's overflow popover keeps an edge", async ({
