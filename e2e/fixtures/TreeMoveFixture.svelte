@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     applyTreeMove,
+    ContextMenuOption,
     NotificationQueue,
     TreeView,
   } from "carbon-components-svelte";
@@ -85,7 +86,14 @@
           subtitle: detail.reason,
         });
       }}
-    />
+    >
+      <svelte:fragment slot="menu" let:node>
+        <ContextMenuOption
+          labelText="Move to"
+          on:click={() => treeView.openMoveDialog(node.id)}
+        />
+      </svelte:fragment>
+    </TreeView>
   </div>
 </main>
 <NotificationQueue bind:this={queue} />

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewMove from "./TreeView.move.test.svelte";
@@ -15,9 +15,10 @@ const rows = () =>
     .filter((row) => !row.closest(".bx--tree-node--hidden"))
     .map((row) => row.dataset.treeRowId);
 
-// The first import compiles it, which can take longer than `waitFor` waits.
+// The first import compiles them, which can take longer than `waitFor` waits.
 beforeAll(async () => {
   await import("carbon-components-svelte/TreeView/TreeViewMove.svelte");
+  await import("carbon-components-svelte/TreeView/TreeViewMoveDialog.svelte");
 });
 
 describe.each([undefined, true])(
@@ -157,6 +158,91 @@ describe.each([undefined, true])(
       await user.keyboard("{Alt>}{ArrowUp}{/Alt}");
       await press("policy", "{Alt>}{ArrowDown}{/Alt}");
       expect(onEvent).not.toHaveBeenCalled();
+    });
+
+    describe("the dialog", () => {
+      const nodes = [
+        {
+          id: "config",
+          text: "Configuration",
+          nodes: [
+            { id: "map", text: "config-map.yaml" },
+            { id: "old", text: "Old", nodes: [] },
+          ],
+        },
+        {
+          id: "deploy",
+          text: "Deployments",
+          nodes: [{ id: "map-2", text: "config-map.yaml" }],
+        },
+        { id: "secrets", text: "Secrets", nodes: [] },
+        { id: "locked", text: "production", nodes: [] },
+        { id: "readme", text: "README" },
+      ];
+      const canMove = (_: unknown, parent: { id: string } | null) =>
+        parent?.id === "locked" ? "production is locked" : true;
+
+      it("moves a node to the branch that's picked", async () => {
+        const { component, onEvent } = await mount({ nodes, canMove });
+        treeItemById("map").focus();
+        component.openMoveDialog("map");
+
+        const dialog = within(
+          await screen.findByRole("dialog", { name: "Move config-map.yaml" }),
+        );
+        expect(
+          dialog.getAllByRole("treeitem").map((row) => row.dataset.treeRowId),
+        ).toEqual([
+          "ccs-tree-top",
+          "config",
+          "old",
+          "deploy",
+          "secrets",
+          "locked",
+        ]);
+        const submit = dialog.getByRole("button", { name: "Move" });
+        expect(submit).toBeDisabled();
+
+        await user.click(dialog.getByText("Secrets"));
+        expect(dialog.getByText("Goes to Secrets.")).toBeInTheDocument();
+        await user.click(submit);
+
+        await focused("map");
+        expect(onEvent.mock.calls).toEqual([
+          ["move", expect.objectContaining({ id: "map", parentId: "secrets" })],
+        ]);
+      });
+
+      it.each([
+        ["Configuration", "Now here", "Now here"],
+        ["Deployments", "Name taken", "config-map.yaml is already there"],
+        ["production", "Can't go here", "production is locked"],
+      ])("says why not %s", async (name, note, reason) => {
+        const { component } = await mount({ nodes, canMove });
+        component.openMoveDialog("map");
+        const dialog = within(await screen.findByRole("dialog"));
+        const branch = dialog.getByText(name);
+        expect(branch.parentElement?.parentElement).toHaveTextContent(note);
+
+        await user.click(branch);
+        const hint = document.querySelector(".bx--tree-move__hint");
+        expect(hint).toHaveTextContent(reason);
+        expect(dialog.getByRole("button", { name: "Move" })).toBeDisabled();
+      });
+
+      it("moves a node to the top level", async () => {
+        const { component, onEvent } = await mount({ nodes });
+        component.openMoveDialog("map");
+        const dialog = within(await screen.findByRole("dialog"));
+        await user.click(dialog.getByText("Resources"));
+        await user.click(dialog.getByRole("button", { name: "Move" }));
+        await waitFor(() =>
+          expect(onEvent).toHaveBeenCalledWith(
+            "move",
+            expect.objectContaining({ id: "map", parentId: null }),
+          ),
+        );
+      });
     });
 
     it("waits for a server before it says that a node moved", async () => {
