@@ -73,3 +73,17 @@
 <div data-testid="tag-input" style="width: 480px">
   <TagInput labelText="Regions" value={regions} />
 </div>
+
+<div data-testid="narrow" style="width: 160px">
+  <Tag data-testid="narrow-static">{long}</Tag>
+  <Tag data-testid="narrow-filter" filter>{long}</Tag>
+  <Tag data-testid="narrow-interactive" interactive>{long}</Tag>
+  <OperationalTag data-testid="narrow-operational">{long}</OperationalTag>
+  <SelectableTag data-testid="narrow-selectable">{long}</SelectableTag>
+</div>
+
+<div>
+  <div data-testid="shrink-wrapped" style="display: inline-block">
+    <Tag>{long}</Tag>
+  </div>
+</div>
