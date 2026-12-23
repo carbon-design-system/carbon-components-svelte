@@ -152,6 +152,7 @@
     selectNode,
     focusNode,
     serverTabStopId,
+    shownMatchId,
     treeKey,
     badgeSlot,
     hasMenu,
@@ -245,6 +246,7 @@
       class:bx--tree-leaf-node={true}
       class:bx--tree-node--active={id === $activeNodeId}
       class:bx--tree-node--selected={selected}
+      class:bx--tree-node--current-match={id === $shownMatchId}
       class:bx--tree-node--disabled={disabled}
       class:bx--tree-node--with-icon={icon}
       on:click|stopPropagation={(event) => {
@@ -335,6 +337,7 @@
     class:bx--tree-leaf-node={true}
     class:bx--tree-node--active={id === $activeNodeId}
     class:bx--tree-node--selected={isCheckboxMode ? checked : selected}
+    class:bx--tree-node--current-match={id === $shownMatchId}
     class:bx--tree-node--disabled={disabled}
     class:bx--tree-node--with-icon={icon}
     on:click|stopPropagation={(event) => {

@@ -424,7 +424,14 @@
    */
 
   /**
-   * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }}
+   * @typedef {object} TreeViewMatch
+   * @property {[start: number, end: number] | null} range - Where the match is in the node's text, or `null` without one
+   * @property {number} inside - The number of matches inside a closed branch, otherwise `0`
+   * @property {boolean} current - `true` for the match in `currentMatchId`
+   */
+
+  /**
+   * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; }; match: TreeViewMatch | null }}
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} childNodes
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} badgeChildren - Render each node's badge, such as a status `IconIndicator` or a `Tag`, at the row's trailing edge. Replaces the `badge` and `status` fields. The content is part of the node's accessible name; it must not be interactive.
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} menu - The actions of a node, as `ContextMenuOption`s. Adds a button at the end of each row, and opens on a right-click and Shift+F10. An option's `shortcut` also runs it for the row with focus.
@@ -675,6 +682,36 @@
   export let checkedOnly = false;
 
   /**
+   * Mark the nodes with this in their `text`, without a change to the tree.
+   * Case and accents don't matter. The first match from the active node
+   * becomes the current one. Only its branch opens, and closes again after.
+   */
+  export let searchText = "";
+
+  /**
+   * The match the reader is at. Set it to go to another one.
+   * @type {Node["id"] | null}
+   * @bindable writable
+   */
+  export let currentMatchId = null;
+
+  /**
+   * The node ids that match `searchText`, from top to bottom.
+   * Writes to this prop are overwritten.
+   * @type {ReadonlyArray<Node["id"]>}
+   * @bindable readonly
+   */
+  export let matchIds = [];
+
+  /**
+   * Specify the text screen readers hear for the number of matches at the
+   * end of a closed branch.
+   * @type {(count: number) => string}
+   */
+  export let matchesInsideText = (count) =>
+    count === 1 ? "1 match inside" : `${count} matches inside`;
+
+  /**
    * Enable virtualization for large trees. Virtualization renders only the
    * rows currently visible in the viewport, improving performance for large
    * datasets.
@@ -799,6 +836,7 @@
     for (const node of /** @type {Node[]} */ (cachedFlattenedNodes)) {
       if (isExpandableNode(node)) expandableIds.push(node.id);
     }
+    searchOpenedIds.clear();
     expandedIdsSet = new Set(expandableIds);
     expandedIds = expandableIds;
     prevExpandedIds = expandedIds.slice();
@@ -814,6 +852,7 @@
    * ```
    */
   export function collapseAll() {
+    searchOpenedIds.clear();
     expandedIdsSet.clear();
     expandedIds = [];
     prevExpandedIds = expandedIds.slice();
@@ -843,6 +882,7 @@
           )),
     );
     for (const node of nodesToExpand) {
+      searchOpenedIds.delete(node.id);
       expandedIdsSet.add(node.id);
     }
     expandedIds = Array.from(expandedIdsSet);
@@ -916,6 +956,7 @@
     keepShown(id);
 
     if (select) {
+      keepOpenTo(id);
       activeId = id;
       if (hasCheckRules) {
         setRule(targetNode, true);
@@ -1073,6 +1114,34 @@
   }
 
   /**
+   * Programmatically go to the next match of `searchText`, and from the last
+   * one to the first.
+   * @type {() => void}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} {searchText} />
+   * <button on:click={() => treeView.nextMatch()}>Next match</button>
+   * ```
+   */
+  export function nextMatch() {
+    stepMatch(1);
+  }
+
+  /**
+   * Programmatically go to the previous match of `searchText`, and from the
+   * first one to the last.
+   * @type {() => void}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} {searchText} />
+   * <button on:click={() => treeView.previousMatch()}>Previous match</button>
+   * ```
+   */
+  export function previousMatch() {
+    stepMatch(-1);
+  }
+
+  /**
    * Look up a node by `id` without re-implementing tree traversal.
    * Returns `null` if no node with the given `id` exists.
    * @type {(id: Node["id"]) => Node | null}
@@ -1150,6 +1219,7 @@
   import { sameArrayItems, sameItemSet } from "../utils/array-set-ops.js";
   import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { focusQuietly } from "../utils/focus.js";
+  import { getScrollableAncestors } from "../utils/get-scrollable-ancestors.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -1176,6 +1246,7 @@
     toggleCheckboxNode,
   } from "../utils/tree-checkbox-state.js";
   import { applyTreeEdits } from "../utils/tree-edits.js";
+  import { searchTree } from "../utils/tree-search.js";
   import {
     countStatuses,
     findProblem,
@@ -1192,6 +1263,7 @@
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import TreeViewBranchRow from "./TreeViewBranchRow.svelte";
+  import TreeViewMark from "./TreeViewMark.svelte";
   import TreeViewMenu from "./TreeViewMenu.svelte";
   import TreeViewNameTooltip from "./TreeViewNameTooltip.svelte";
   import TreeViewNodeList from "./TreeViewNodeList.svelte";
@@ -1390,12 +1462,22 @@
     branches = next;
   }
 
+  /**
+   * The branches a node is in. For a branch on its own, the ones above it,
+   * which can be closed, don't count.
+   * @param {Node["id"]} id
+   */
+  function shownAncestorIds(id) {
+    const ids = getAncestorIds(id, cachedParentIdById);
+    if (id === rootId) return [];
+    return rootId === null ? ids : ids.slice(Math.max(ids.indexOf(rootId), 0));
+  }
+
   /** @param {Node["id"]} id */
   function isInOpenBranch(id) {
-    const path = [...getAncestorIds(id, cachedParentIdById), id];
-    // The parents of a branch on its own can be closed.
-    const top = rootId === null ? 0 : Math.max(path.indexOf(rootId), 0);
-    return path.slice(top).every((pathId) => expandedIdsSet.has(pathId));
+    return [...shownAncestorIds(id), id].every((pathId) =>
+      expandedIdsSet.has(pathId),
+    );
   }
 
   /** @type {ReadonlyArray<Node> | null} */
@@ -1962,6 +2044,7 @@
 
   /** @type {(node: Node, event?: Event) => void} */
   function clickNode(node, event) {
+    keepOpenTo(node.id);
     activeId = node.id;
     gestureActiveId = node.id;
 
@@ -2100,10 +2183,224 @@
         : [...expandedIds, node.id];
     } else {
       if (!expandedIdsSet.has(node.id)) return;
+      searchOpenedIds.delete(node.id);
       expandedIdsSet.delete(node.id);
       expandedIds = expandedIds.filter((id) => id !== node.id);
     }
     prevExpandedIds = expandedIds.slice();
+  }
+
+  /** @type {import("svelte/store").Writable<import("../utils/tree-search.js").TreeSearch | null>} */
+  const search = writable(null);
+  /** @type {import("svelte/store").Writable<Node["id"] | null>} */
+  const shownMatchId = writable(null);
+  const sharedMatchesInsideText = writable(matchesInsideText);
+  $: sharedMatchesInsideText.set(matchesInsideText);
+
+  let prevSearchText = "";
+  /** @type {ReadonlyArray<Node> | null} */
+  let prevSearchNodes = null;
+  /**
+   * The branches open only for the current match.
+   * @type {Set<Node["id"]>}
+   */
+  const searchOpenedIds = new Set();
+  /**
+   * What the reader saw before the search.
+   * @type {{ activeId: Node["id"]; scroller: Element | null; top: number }}
+   */
+  let beforeSearch = { activeId, scroller: null, top: 0 };
+
+  /**
+   * @param {string} text
+   * @param {ReadonlyArray<Node>} nodes
+   * @param {Node["id"] | null} matchId
+   */
+  function updateSearch(text, nodes, matchId) {
+    if (text === "") {
+      if ($search) endSearch();
+      return;
+    }
+    const typed = text !== prevSearchText;
+    if (typed || nodes !== prevSearchNodes) {
+      const isFirst = $search === null;
+      if (isFirst) beforeSearch = currentView();
+      prevSearchText = text;
+      prevSearchNodes = nodes;
+      const found = searchTree(nodes, text, activeId);
+      search.set(found);
+      matchIds = found.ids;
+      const keep = matchId !== null && found.ranges.has(matchId);
+      if (!keep || (typed && !isFirst)) {
+        currentMatchId = found.firstId;
+      }
+    }
+    if (currentMatchId !== $shownMatchId) showMatch(currentMatchId);
+  }
+
+  function currentView() {
+    const root = virtualize ? scrollContainerRef : ref;
+    const scroller = virtualize
+      ? root
+      : root && getScrollableAncestors(root)[0];
+    return scroller instanceof Element
+      ? { activeId, scroller, top: scroller.scrollTop }
+      : { activeId, scroller: null, top: 0 };
+  }
+
+  /** Leaves the tree as it was before the search. */
+  function endSearch() {
+    const { activeId: prevActiveId, scroller, top } = beforeSearch;
+    const hadFocus = focusedRowId() !== undefined;
+    prevSearchText = "";
+    prevSearchNodes = null;
+    search.set(null);
+    shownMatchId.set(null);
+    matchIds = [];
+    currentMatchId = null;
+    openOnlyTo(null);
+    searchOpenedIds.clear();
+    if (hadFocus) return;
+    tick().then(() => {
+      if (activeId !== prevActiveId) scrollToRow(activeId);
+      else if (scroller && scroller === scrollContainerRef) {
+        virtualSetScrollTop(top);
+      } else if (scroller) scroller.scrollTop = top;
+    });
+  }
+
+  /**
+   * @param {Node["id"] | null} id
+   * @param {boolean} [movesFocus]
+   */
+  function showMatch(id, movesFocus = false) {
+    shownMatchId.set(id);
+    openOnlyTo(id, movesFocus);
+    if (id !== null) scrollToRow(id);
+  }
+
+  /** @param {1 | -1} step */
+  function stepMatch(step, movesFocus = false) {
+    const count = matchIds.length;
+    if (count === 0) return;
+    const index =
+      currentMatchId === null ? -1 : matchIds.indexOf(currentMatchId);
+    const from = index === -1 && step === -1 ? 0 : index;
+    const id = matchIds[(from + step + count) % count];
+    currentMatchId = id;
+    showMatch(id, movesFocus);
+  }
+
+  /**
+   * F3 and Cmd or Ctrl+G go to the next match, as in a browser.
+   * @param {KeyboardEvent} event
+   * @returns {boolean} Whether it was one of them
+   */
+  function handleSearchKey(event) {
+    if (!$search) return false;
+    const isFindNext =
+      event.key === "F3" ||
+      (event.key.toLowerCase() === "g" && (event.metaKey || event.ctrlKey));
+    if (!isFindNext) return false;
+    event.preventDefault();
+    stepMatch(event.shiftKey ? -1 : 1, true);
+    if (currentMatchId !== null) {
+      showNode(currentMatchId, { expand: false, select: false });
+    }
+    return true;
+  }
+
+  /** @returns {Node["id"] | undefined} */
+  function focusedRowId() {
+    if (typeof document === "undefined") return undefined;
+    const root = virtualConfig ? scrollContainerRef : ref;
+    const active = document.activeElement;
+    if (!root?.contains(active)) return undefined;
+    const row = getTreeItemFromTarget(active);
+    return row ? nodeIdFromTreeItem(row) : undefined;
+  }
+
+  /**
+   * Opens the branches this node is in, and closes the ones the search
+   * opened before.
+   * @param {Node["id"] | null} id
+   * @param {boolean} [movesFocus]
+   */
+  function openOnlyTo(id, movesFocus = false) {
+    const way = id === null ? [] : shownAncestorIds(id);
+    const keep = new Set(way);
+    const focusedId = focusedRowId();
+    // A branch with the focus in it stays, unless the focus moves too.
+    if (
+      focusedId !== undefined &&
+      (!movesFocus || (id !== null && getNode(id)?.disabled))
+    ) {
+      for (const parentId of getAncestorIds(focusedId, cachedParentIdById)) {
+        keep.add(parentId);
+      }
+    }
+    const next = new Set(expandedIds);
+    let changed = false;
+    for (const openedId of searchOpenedIds) {
+      if (keep.has(openedId)) continue;
+      searchOpenedIds.delete(openedId);
+      if (next.delete(openedId)) changed = true;
+    }
+    for (const parentId of way) {
+      if (next.has(parentId)) continue;
+      next.add(parentId);
+      searchOpenedIds.add(parentId);
+      changed = true;
+    }
+    if (!changed) return;
+    expandedIdsSet = next;
+    expandedIds = Array.from(next);
+    prevExpandedIds = expandedIds.slice();
+  }
+
+  /**
+   * The branches a picked node is in stay open after the search.
+   * @param {Node["id"]} id
+   */
+  function keepOpenTo(id) {
+    for (const parentId of getAncestorIds(id, cachedParentIdById)) {
+      searchOpenedIds.delete(parentId);
+    }
+  }
+
+  /** @param {Node["id"]} id */
+  async function scrollToRow(id) {
+    await tick();
+    if (virtualConfig) {
+      scrollVirtualRowIntoView(id);
+      return;
+    }
+    const levels = getAncestorIds(id, cachedParentIdById).length;
+    const selector = treeRowIdSelector(id);
+    let row = ref?.querySelector(selector);
+    for (let i = 0; !row && i < levels * 2; i++) {
+      // eslint-disable-next-line no-await-in-loop -- each tick waits for the next reveal flush
+      await tick();
+      row = ref?.querySelector(selector);
+    }
+    row
+      ?.querySelector(".bx--tree-node__label")
+      ?.scrollIntoView?.({ block: "nearest" });
+  }
+
+  /**
+   * @param {import("../utils/tree-search.js").TreeSearch | null} found
+   * @param {Node["id"] | null} matchId
+   * @param {{ id: any; expanded?: boolean }} node
+   * @returns {TreeViewMatch | null}
+   */
+  function matchOf(found, matchId, node) {
+    if (!found) return null;
+    return {
+      range: found.ranges.get(node.id) ?? null,
+      inside: node.expanded ? 0 : (found.inside.get(node.id) ?? 0),
+      current: node.id === matchId,
+    };
   }
 
   /** @type {(node: Node) => void} */
@@ -2296,11 +2593,6 @@
     await tick();
     // The row may have moved to the place of its new name.
     if (hadFocus && focusedRowId() !== id) focusRow(id);
-  }
-
-  function focusedRowId() {
-    const row = getTreeItemFromTarget(document.activeElement);
-    return row ? nodeIdFromTreeItem(row) : undefined;
   }
 
   /**
@@ -2579,6 +2871,9 @@
     expandNode,
     focusNode,
     toggleNode,
+    search,
+    shownMatchId,
+    matchesInsideText: sharedMatchesInsideText,
     treeKey,
     /** @type {() => boolean} */
     isInitialRender: () => !initialRenderComplete,
@@ -2722,6 +3017,8 @@
       const menuNode = menuId === undefined ? null : getNode(menuId);
       if (handleMenuKey(event, treeItem, menuNode)) return;
     }
+
+    if (handleSearchKey(event)) return;
 
     if (event.key === "F2") {
       const rowId = nodeIdFromTreeItem(treeItem);
@@ -2990,16 +3287,6 @@
 
   $: handleRootChange(rootId);
 
-  $: menuNode =
-    hasMenu && menuNodeId !== null
-      ? resolveMenuNode(
-          cachedNodeMap?.get(menuNodeId),
-          expandedIds,
-          selectedIds,
-          checkedIds,
-        )
-      : null;
-
   /**
    * @param {Node | undefined} node
    * @param {ReadonlyArray<Node["id"]>} _expandedIds
@@ -3150,6 +3437,20 @@
   /** @type {ReadonlyArray<Node>} */
   let shownNodes = stableNodes;
   $: shownNodes = checkedOnly ? onlyNodes(rootNodes, shownIds) : rootNodes;
+
+  // Before each statement that reads `expandedIds`: Svelte puts the block that
+  // sends them to the rows ahead of those.
+  $: updateSearch(searchText.trim(), shownNodes, currentMatchId);
+
+  $: menuNode =
+    hasMenu && menuNodeId !== null
+      ? resolveMenuNode(
+          cachedNodeMap?.get(menuNodeId),
+          expandedIds,
+          selectedIds,
+          checkedIds,
+        )
+      : null;
 
   let scrollTop = 0;
 
@@ -3522,6 +3823,8 @@
 
     if (handleMenuKey(event, rowTarget, item.node)) return;
 
+    if (handleSearchKey(event)) return;
+
     if (event.key === "F2") {
       if (isNodeEditable(item.node)) {
         event.preventDefault();
@@ -3873,7 +4176,13 @@
           isTabAnchor={row.node.id === virtualTabAnchorId}
           let:node
         >
-          <slot {node}>{node.text}</slot>
+          <slot {node} match={matchOf($search, $shownMatchId, node)}
+            >{#if $search?.ranges.has(node.id)}<TreeViewMark
+                text={node.text}
+                range={$search.ranges.get(node.id)}
+                current={node.id === $shownMatchId}
+              />{:else}{node.text}{/if}</slot
+          >
           <svelte:fragment slot="badgeChildren" let:node>
             <slot name="badgeChildren" {node} />
           </svelte:fragment>
@@ -3914,7 +4223,13 @@
     on:keydown|stopPropagation={handleKeydown}
   >
     <TreeViewNodeList root nodes={shownNodes} let:node>
-      <slot {node}>{node.text}</slot>
+      <slot {node} match={matchOf($search, $shownMatchId, node)}
+        >{#if $search?.ranges.has(node.id)}<TreeViewMark
+            text={node.text}
+            range={$search.ranges.get(node.id)}
+            current={node.id === $shownMatchId}
+          />{:else}{node.text}{/if}</slot
+      >
       <svelte:fragment slot="childNodes" let:node>
         <slot name="childNodes" {node} />
       </svelte:fragment>

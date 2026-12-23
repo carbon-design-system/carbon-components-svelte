@@ -131,6 +131,9 @@
     expandNode,
     focusNode,
     toggleNode,
+    search,
+    shownMatchId,
+    matchesInsideText,
     isInitialRender,
     serverTabStopId,
     treeKey,
@@ -183,6 +186,7 @@
   $: indeterminate = isCheckboxMode && $indeterminateIdSet.has(id);
   $: canEdit = $editable && isNodeEditable(node);
   $: isEditing = $editingNodeId === id;
+  $: matchesInside = expanded ? undefined : $search?.inside.get(id);
   // Merge all props (including custom properties) with computed properties
   // Explicitly reference text and disabled to avoid Svelte warning and ensure they're included
   // `level`/`posinset`/`setsize` are layout-only (drive `aria-*` attributes) and excluded from `node`.
@@ -291,6 +295,7 @@
     class:bx--tree-parent-node={true}
     class:bx--tree-node--active={id === $activeNodeId}
     class:bx--tree-node--selected={isCheckboxMode ? checked : selected}
+    class:bx--tree-node--current-match={id === $shownMatchId}
     class:bx--tree-node--disabled={disabled}
     class:bx--tree-node--with-icon={icon}
     aria-expanded={expanded}
@@ -433,7 +438,13 @@
         />{/if}{#if !isEditing && !slottedBadge && (status || $statusCounts?.has(id))}<TreeViewNodeStatus
           {node}
           open={expanded && parent}
-        />{/if}{#if isEditing}{:else if slottedBadge}<span
+        />{/if}{#if isEditing}{:else if matchesInside}<span
+          id="{$treeId}-{id}__badge"
+          class:bx--visually-hidden={true}
+          >, {$matchesInsideText(matchesInside)}</span
+        ><span class:bx--tree-node__badge={true} aria-hidden="true"
+          >{matchesInside}</span
+        >{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
           id="{$treeId}-{id}__badge"><slot name="badgeChildren" {node} /></span

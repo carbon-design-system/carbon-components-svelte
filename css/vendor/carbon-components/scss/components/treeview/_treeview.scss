@@ -1030,3 +1030,59 @@
 @include exports("treeview-status") {
   @include treeview-status;
 }
+
+// carbon-components-svelte patch (treeview-search)
+// `searchText` marks its matches in the whole tree. Blue on a row still
+// only means active, so the current match has the inverse colors.
+
+/// Tree node search matches.
+/// @access private
+/// @group treeview
+@mixin treeview-search {
+  .#{$prefix}--tree .#{$prefix}--tree-node__match mark {
+    background-color: $highlight;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-node__match--current mark {
+    background-color: $background-inverse;
+    color: $text-inverse;
+  }
+
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--current-match:not(.#{$prefix}--tree-node--selected)
+    > .#{$prefix}--tree-node__label {
+    background-color: $layer-hover;
+    color: $text-primary;
+  }
+
+  // The match is in the part of the text that is cut off, so its start is
+  // cut instead.
+  .#{$prefix}--tree-node__match--late::before {
+    content: "…";
+  }
+
+  .#{$prefix}--tree-node__match--late .#{$prefix}--tree-node__match-lead {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 0;
+    vertical-align: bottom;
+  }
+
+  @media screen and (-ms-high-contrast: active), (forced-colors: active) {
+    .#{$prefix}--tree .#{$prefix}--tree-node__match mark {
+      background-color: Mark;
+      color: MarkText;
+    }
+
+    .#{$prefix}--tree .#{$prefix}--tree-node__match--current mark {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("treeview-search") {
+  @include treeview-search;
+}
