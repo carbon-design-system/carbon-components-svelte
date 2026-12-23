@@ -1,0 +1,128 @@
+/// UptimeBar: one mark for each period, where status changes the shape of the
+/// mark as well as its color.
+/// @access private
+/// @group viz
+@mixin viz-uptime-bar {
+  .#{$prefix}--viz-uptime {
+    --bx-viz-size: #{to-rem(24px)};
+
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    min-inline-size: to-rem(64px);
+  }
+
+  .#{$prefix}--viz-uptime--sm {
+    --bx-viz-size: #{to-rem(16px)};
+  }
+
+  .#{$prefix}--viz-uptime--lg {
+    --bx-viz-size: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--viz-uptime__track {
+    display: flex;
+    isolation: isolate;
+    flex: 1 1 auto;
+    align-items: flex-end;
+    block-size: var(--bx-viz-size);
+    gap: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-uptime__period {
+    flex: 1 1 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: to-rem(2px);
+    appearance: none;
+    background: $support-success;
+    block-size: 50%;
+  }
+
+  // Up is half as high as a day with trouble. Degraded is striped, with a
+  // dark stripe in every theme, as yellow is the same in all of them.
+  .#{$prefix}--viz-uptime__period--degraded {
+    block-size: 100%;
+    background: repeating-linear-gradient(
+        -45deg,
+        #{$carbon--gray-100} 0,
+        #{$carbon--gray-100} to-rem(1px),
+        transparent to-rem(1px),
+        transparent to-rem(4px)
+      ),
+      $support-warning;
+  }
+
+  // Down: full.
+  .#{$prefix}--viz-uptime__period--down {
+    background: $support-error;
+    block-size: 100%;
+  }
+
+  // No data: a stub on the baseline.
+  .#{$prefix}--viz-uptime__period--none {
+    background: $border-strong;
+    block-size: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-uptime--selectable .#{$prefix}--viz-uptime__period {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--viz-uptime--selectable .#{$prefix}--viz-uptime__period:hover {
+    opacity: 0.7;
+  }
+
+  .#{$prefix}--viz-uptime__period--selected {
+    // Above the neighbors, which are closer than the outline is wide.
+    position: relative;
+    z-index: 1;
+    outline: 2px solid $border-inverse;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-uptime--selectable
+    .#{$prefix}--viz-uptime__period:focus-visible {
+    position: relative;
+    z-index: 2;
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-uptime__value {
+    flex: none;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("label-01");
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-uptime__period {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-uptime__period--selected {
+      outline-color: CanvasText;
+    }
+
+    .#{$prefix}--viz-uptime--selectable
+      .#{$prefix}--viz-uptime__period:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .#{$prefix}--viz-uptime__period--degraded {
+      border: 1px dashed CanvasText;
+      background: none;
+    }
+
+    .#{$prefix}--viz-uptime__period--down {
+      background: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-uptime-bar") {
+  @include viz-uptime-bar;
+}

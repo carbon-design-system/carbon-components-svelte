@@ -418,6 +418,7 @@ export const NO_REFERENCE_CHECK =
   "recomputed from the prop on every update, with no copy or reference check to go stale";
 const OUTPUT = "an output the component writes, not read back";
 const INTERNAL = "internal, not exported; covered through its parent";
+const STARTING_VALUE = "read once, for the first render";
 
 export const exempt: Exemptions = {
   "BreadcrumbOverflow.items": INTERNAL,
@@ -446,8 +447,13 @@ export const exempt: Exemptions = {
   "HeaderSearchRichMenuContent.skeletonWidths": INTERNAL,
   "HeatCell.edges": NO_REFERENCE_CHECK,
   "HeatLegend.steps": NO_REFERENCE_CHECK,
+  "HeatStrip.values": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
+  "LiveSparkline.seed": STARTING_VALUE,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,
+  "MicroDonut.data": NO_REFERENCE_CHECK,
+  "MicroFunnel.stages": NO_REFERENCE_CHECK,
+  "MicroHistogram.values": NO_REFERENCE_CHECK,
   "Modal.secondaryButtons": NO_REFERENCE_CHECK,
   "ModalFooter.secondaryButtons": NO_REFERENCE_CHECK,
   "MultiSelect.sortedItems": OUTPUT,
@@ -469,5 +475,7 @@ export const exempt: Exemptions = {
   "TreeViewLevels.rows": INTERNAL,
   "TreeViewNodeList.nodes": INTERNAL,
   "TreeViewStickyParents.rows": INTERNAL,
+  "UptimeBar.data": NO_REFERENCE_CHECK,
   "VirtualList.items": NO_REFERENCE_CHECK,
+  "WinLoss.data": NO_REFERENCE_CHECK,
 };
