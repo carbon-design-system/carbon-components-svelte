@@ -112,6 +112,8 @@
 
   /** @typedef {any} DataTableValue */
 
+  /** @typedef {import("./column-filters.js").DataTableFilter} DataTableFilter */
+
   /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup"} DataTableTranslationId */
 
   /**
@@ -146,6 +148,7 @@
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {boolean | ((a: DataTableSortValue<Row>, b: DataTableSortValue<Row>) => number)} [sort] - `false` disables sorting for this column even when the table is sortable; `true` enables it even when the table is not; a comparator both enables sorting and provides it. Unset inherits the table-level `sortable`.
    * @property {boolean} [sortAlways] - Override table-level sortAlways for this column
+   * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
@@ -164,6 +167,7 @@
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {boolean | ((a: DataTableSortValue<Row>, b: DataTableSortValue<Row>) => number)} [sort] - `false` disables sorting for this column even when the table is sortable; `true` enables it even when the table is not; a comparator both enables sorting and provides it. Unset inherits the table-level `sortable`.
    * @property {boolean} [sortAlways] - Override table-level sortAlways for this column
+   * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
@@ -185,6 +189,7 @@
    * @property {DataTableValue} value
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {false} sort - A computed column has no value to sort by.
+   * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
@@ -704,7 +709,15 @@
   export let fixedLayout = false;
 
   /**
-   * Set the filtering strategy used by `ToolbarSearch`.
+   * Filter rows by column. A row shows when it matches every filter, and the
+   * `ToolbarSearch` value if there is one. The list is plain data, so it can
+   * be saved, sent to a server or put in a URL.
+   * @type {ReadonlyArray<DataTableFilter>}
+   */
+  export let filters = [];
+
+  /**
+   * Set the filtering strategy used by `ToolbarSearch` and `filters`.
    * - `"remove"`: remove non-matching rows from the DOM and recreate them when the
    *   filter clears.
    * - `"hide"`: keep all rows mounted and hide non-matching rows with the `hidden`
@@ -846,6 +859,11 @@
   import TableHeader from "./TableHeader.svelte";
   import TableRow from "./TableRow.svelte";
   import {
+    FILTER_OPS,
+    isFilterActive,
+    matchesFilters,
+  } from "./column-filters.js";
+  import {
     clampPage,
     compareValues,
     flattenGroups,
@@ -885,6 +903,11 @@
     sortAlways,
     isSortable: isHeaderSortable,
   });
+  /**
+   * The ids that match the search and the filters, once either applied.
+   * @type {import("svelte/store").Writable<ReadonlyArray<Row["id"]> | undefined>}
+   */
+  const matchedRowIds = writable(undefined);
   /**
    * Exposes the table size to slotted content (e.g. `Toolbar`)
    * so it can derive a matching size unless explicitly overridden.
@@ -1139,6 +1162,11 @@
   let prevSearchValue = "";
   /** @type {undefined | ((row: Row, value: string) => boolean)} */
   let prevCustomFilter;
+  /**
+   * The filters last applied, without the ones that match everything.
+   * @type {ReadonlyArray<DataTableFilter>}
+   */
+  let activeFilters = [];
 
   /**
    * @type {(searchValue: number | string, customFilter?: (row: Row, value: string) => boolean) => ReadonlyArray<Row["id"]>}
@@ -1148,26 +1176,26 @@
     // search as text so later row or filter-mode changes use the same query.
     prevSearchValue = String(searchValue ?? "");
     prevCustomFilter = customFilter;
+    return applyFilters();
+  }
+
+  /**
+   * Find the rows that match the search and every column filter.
+   * @returns {ReadonlyArray<Row["id"]>}
+   */
+  function applyFilters() {
     const value = prevSearchValue.trim().toLowerCase();
+    const customFilter = prevCustomFilter;
+    let filteredRows = originalRows;
 
-    if (value.length === 0) {
-      // Reset to original rows.
-      const ids = originalRows.map((row) => row.id);
-      matchedRowIdsSet = new Set(ids);
-      tableRows.set(originalRows);
-      return ids;
-    }
-
-    let filteredRows = [];
-
-    if (typeof customFilter === "function") {
+    if (value.length > 0 && typeof customFilter === "function") {
       // Apply custom filter if provided.
-      filteredRows = originalRows.filter((row) => customFilter(row, value));
-    } else {
+      filteredRows = filteredRows.filter((row) => customFilter(row, value));
+    } else if (value.length > 0) {
       // Default filter checks fields defined in headers
       // for a basic, case-insensitive match (non-fuzzy).
       // This supports nested keys like "contact.company".
-      filteredRows = originalRows.filter((row) => {
+      filteredRows = filteredRows.filter((row) => {
         return searchableKeys.some((searchKey) => {
           const cellValue = resolvePath(row, searchKey);
           if (typeof cellValue === "string" || typeof cellValue === "number") {
@@ -1178,19 +1206,56 @@
       });
     }
 
+    if (activeFilters.length > 0) {
+      filteredRows = filteredRows.filter((row) =>
+        matchesFilters(row, activeFilters, headers),
+      );
+    }
+
     const ids = filteredRows.map((row) => row.id);
     matchedRowIdsSet = new Set(ids);
     // "hide" mode keeps every row mounted and drives visibility via `matchedRowIdsSet`;
     // otherwise shrink the rendered set as before.
     tableRows.set(hideMode ? originalRows : filteredRows);
+    matchedRowIds.set(ids);
     return ids;
   }
+
+  const isFiltering = () =>
+    activeFilters.length > 0 || prevSearchValue.trim() !== "";
+
+  /** @type {Set<string>} */
+  const warnedOps = new Set();
+
+  /**
+   * Compares by value: an inline list is a new one on every update, and a
+   * list can be changed in place.
+   * @param {ReadonlyArray<DataTableFilter>} next
+   */
+  function syncFilters(next) {
+    for (const { key, op } of next) {
+      if (FILTER_OPS.includes(op) || warnedOps.has(op)) continue;
+      warnedOps.add(op);
+      console.warn(
+        `[DataTable.svelte] left out the filter on "${key}" with the unknown op "${op}". Value must be one of: ${JSON.stringify(FILTER_OPS)}`,
+      );
+    }
+    const active = next.filter(isFilterActive);
+    if (deepEqual(active, activeFilters)) return;
+    activeFilters = active.map((filter) => ({
+      ...filter,
+      values: [...filter.values],
+    }));
+    applyFilters();
+  }
+
+  $: syncFilters(filters);
 
   $: if (stableRows !== prevFilterRows) {
     originalRows = [...stableRows];
     prevFilterRows = stableRows;
-    if (prevSearchValue.trim().length > 0) {
-      filterRows(prevSearchValue, prevCustomFilter);
+    if (isFiltering()) {
+      applyFilters();
     } else {
       matchedRowIdsSet = new Set(stableRows.map((row) => row.id));
       $tableRows = stableRows;
@@ -1205,9 +1270,7 @@
   let prevHideMode;
   $: if (hideMode !== prevHideMode) {
     prevHideMode = hideMode;
-    if (prevSearchValue.trim().length > 0) {
-      filterRows(prevSearchValue, prevCustomFilter);
-    }
+    if (isFiltering()) applyFilters();
   }
 
   /**
@@ -1332,6 +1395,7 @@
   setContext("carbon:DataTable", {
     batchSelectedIds,
     tableRows,
+    matchedRowIds,
     tableSize,
     resetSelectedRowIds,
     filterRows,
