@@ -180,7 +180,7 @@ The table's content scrolls, so it cuts off anything that opens past its edges. 
 
 ### Small graphics
 
-[CellGraphic](/components/CellGraphic) puts a line or a bar next to a number, on one scale for the whole column.
+[CellGraphic](/components/CellGraphic) puts a line or a bar next to a number, on one scale for the whole column. [HeatCell](/components/HeatCell) fills the cells with steps of a color, so a pattern across many columns shows first.
 
 ## Title and description
 
