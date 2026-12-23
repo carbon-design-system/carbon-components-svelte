@@ -47,6 +47,9 @@ export function createAnchoredTooltip({
   const entered = writable(false);
   const hovered = writable(false);
   const focused = writable(false);
+  // Focus that did not ask for the tooltip: from a click, or moved by the
+  // library. The tooltip follows the pointer alone.
+  const passiveFocus = writable(false);
   const dismissed = writable(false);
 
   /**
@@ -62,13 +65,14 @@ export function createAnchoredTooltip({
   /**
    * `true` while the tooltip must not show: another tooltip has the active
    * slot, or the anchor has the pointer or focus but the tooltip is closed
-   * (waiting out the delay, or hidden by Escape). A tooltip that CSS shows
+   * (waiting out the delay, hidden by Escape, or focused by a click or the
+   * library). A tooltip that CSS shows
    * on `:hover` and `:focus` needs this to stay hidden.
    */
   const hidden = derived(
-    [entered, focused, open, handoff.hidden],
-    ([$entered, $focused, $open, $othersActive]) =>
-      $othersActive || (($entered || $focused) && !$open),
+    [entered, focused, passiveFocus, open, handoff.hidden],
+    ([$entered, $focused, $passiveFocus, $open, $othersActive]) =>
+      $othersActive || (($entered || $focused || $passiveFocus) && !$open),
   );
 
   function handleMouseenter() {
@@ -91,9 +95,14 @@ export function createAnchoredTooltip({
     if (!enabled()) return;
     const node = /** @type {Element} */ (event.currentTarget);
     // A click's focus leaves the tooltip to the pointer.
-    if (isPointerFocus(node)) return;
-    focused.set(true);
-    dismissed.set(!handoff.claimFocus(node));
+    if (isPointerFocus(node)) {
+      passiveFocus.set(true);
+      return;
+    }
+    const claimed = handoff.claimFocus(node);
+    focused.set(claimed);
+    passiveFocus.set(!claimed);
+    dismissed.set(!claimed);
   }
 
   /**
@@ -108,6 +117,7 @@ export function createAnchoredTooltip({
 
   function handleBlur() {
     focused.set(false);
+    passiveFocus.set(false);
     if (!get(hovered)) handoff.release();
   }
 
@@ -129,7 +139,9 @@ export function createAnchoredTooltip({
   function handleKeydown(event) {
     if (event.key !== "Escape" || !get(open)) return;
     if (isImeComposition(event)) return;
-    const pass = passEscape() || (passEscapeWhenFocused && get(focused));
+    const pass =
+      passEscape() ||
+      (passEscapeWhenFocused && (get(focused) || get(passiveFocus)));
     if (!pass) {
       // Preventing the default keeps a native modal `<dialog>` open, since
       // closing is Escape's default action there.
@@ -162,6 +174,7 @@ export function createAnchoredTooltip({
     entered.set(false);
     hovered.set(false);
     focused.set(false);
+    passiveFocus.set(false);
     handoff.release();
   }
 

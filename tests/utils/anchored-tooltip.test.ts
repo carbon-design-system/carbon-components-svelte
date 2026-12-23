@@ -341,6 +341,17 @@ describe("createAnchoredTooltip", () => {
     expect(open()).toBe(true);
   });
 
+  it("marks the anchor hidden while it keeps a click's focus", () => {
+    const { node, hidden } = setup({ dismissOnClick: false }, "button");
+
+    node.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    node.focus();
+    expect(hidden()).toBe(true);
+
+    node.blur();
+    expect(hidden()).toBe(false);
+  });
+
   it("keeps a click on an inline tooltip from reaching the anchor", () => {
     const { node } = setup({ dismissOnClick: false }, "button");
     const tip = document.createElement("span");
