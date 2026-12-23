@@ -220,7 +220,9 @@ On a phone, the rows of a tree are small targets, and each level takes room from
 
 A tap on a branch goes into it, and "Details" next to its name picks the branch itself. The button at the top goes back to the row it came from. From the third level on, a menu next to it lists every level above.
 
-A tree with `multiselect` or checkboxes stays a tree, since its rows are compared across branches. Rows can't be renamed in a level, and a level isn't virtualized. The `menu` slot isn't shown in a level yet, so offer its actions in the details of the node.
+A tree with `multiselect` or checkboxes stays a tree, since its rows are compared across branches. Rows can't be renamed in a level, and a level isn't virtualized.
+
+With the `menu` slot, each row has its menu button, and the branch whose children show has one after "Details". The menu opens only from its button there: its shortcuts and a right click need the tree.
 
 Make this window narrower than 672px to see the levels.
 
