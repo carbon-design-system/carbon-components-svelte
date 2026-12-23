@@ -28,6 +28,8 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import { repeatsTotal } from "../utils/tree-check-rules.js";
+  import TreeViewCheckedCount from "./TreeViewCheckedCount.svelte";
   import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
@@ -53,6 +55,7 @@
     badgeSlot,
     hasMenu,
     openMenuId,
+    checkTallies,
     branchViews,
   } = getContext("carbon:TreeView");
 
@@ -72,12 +75,15 @@
   $: indeterminate = isCheckboxMode && $indeterminateIdSet.has(id);
   $: icon = node.icon;
   $: badge = node.badge;
-  $: hasBadge = badge != null && badge !== "";
+  $: hasBadge =
+    badge != null &&
+    badge !== "" &&
+    !(indeterminate && repeatsTotal($checkTallies?.get(id), node));
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__badge`
     : undefined;
   $: isLinkLeaf = href !== undefined && !hasChildren;
 
@@ -274,7 +280,9 @@
             id="{$treeId}-{id}__label"
             class:bx--tree-node__label__text={true}
             ><slot node={mergedNode}>{node.text}</slot></span
-          >{/if}{/if}{#if isEditing}{:else if slottedBadge}<span
+          >{/if}{/if}{#if indeterminate && !isEditing}<TreeViewCheckedCount
+          {id}
+        />{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
           id="{$treeId}-{id}__badge"
