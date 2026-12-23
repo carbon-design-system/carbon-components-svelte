@@ -42,30 +42,35 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// Highlighted row styling for DataTable `highlightedRowIds`.
-/// Mirrors row hover styling so a row (e.g. overflow menu open)
-/// stays visually highlighted without pointer hover.
+/// Fills the row as a selected one, so it still stands out when the pointer
+/// is over it or over the row next to it.
 /// @access private
 /// @group components
 @mixin data-table-highlighted-row {
   .#{$prefix}--data-table tbody tr.#{$prefix}--data-table--highlighted-row { // ccs: element
-    background: $layer-hover;
+    background: $layer-selected;
   }
 
   .#{$prefix}--data-table tbody tr.#{$prefix}--data-table--highlighted-row td,
   .#{$prefix}--data-table tbody tr.#{$prefix}--data-table--highlighted-row th { // ccs: element
-    border-top: 1px solid $layer-hover;
-    border-bottom: 1px solid $layer-hover;
-    background: $layer-hover;
+    border-top: 1px solid $layer-selected;
+    border-bottom: 1px solid $layer-selected;
+    background: $layer-selected;
     color: $text-primary;
+  }
+
+  .#{$prefix}--data-table--highlighted-row
+    .#{$prefix}--link:not(.#{$prefix}--link--disabled) {
+    color: $link-secondary;
   }
 
   .#{$prefix}--data-table--zebra
     tbody
     tr:not(.#{$prefix}--parent-row).#{$prefix}--data-table--highlighted-row
     :is(td, th) {
-    border-top: 1px solid $layer-hover;
-    border-bottom: 1px solid $layer-hover;
-    background-color: $layer-hover;
+    border-top: 1px solid $layer-selected;
+    border-bottom: 1px solid $layer-selected;
+    background-color: $layer-selected;
   }
 
   .#{$prefix}--data-table--zebra
