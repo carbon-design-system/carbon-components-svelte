@@ -484,6 +484,11 @@ $ai-label-sizes: (
     background-color: $border-subtle;
     content: "";
     @include ccs-inset-inline($end: to-rem(-8px));
+
+    // Forced colors repaint a background as `Canvas`, which hid the line.
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 
   .#{$prefix}--select-input__wrapper--decorator .#{$prefix}--select-input {
