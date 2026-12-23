@@ -1046,6 +1046,31 @@ Serialize headers and rows to a CSV string with `toCsv`. It applies each column'
 
 <FileSource src="/framed/DataTable/DataTableExport" />
 
+## Print
+
+Set `print` to print every row and column. Without it, a printed page has only the rows on screen and cuts off the last columns. While the page prints, a plain table takes the place of this one. The browser's print command and `print()` both work.
+
+| What | On paper |
+| :--- | :--- |
+| Rows | All that match the filters, in the table's order, not only the current page |
+| Each page | The title, the text in `about`, and the column names |
+| Columns that don't fit | Print as a second part, which starts with the first column again. Set `wide` to `"turn"` for landscape pages instead, a good choice for up to 11 columns |
+| Cells | The text of `display`, not the `cell` slot |
+| Groups | Every heading with its number of rows and its totals, and all its rows, also when it is collapsed |
+| Left out | The toolbar, checkboxes, menus, expanded rows, and a [Pagination](/components/Pagination) after the table |
+
+Set `print` in a header to the column's width on paper, in pixels. The default is 104, and a portrait page has room for 691.
+
+The rest of your page prints too. Hide what doesn't belong on paper with `@media print`, and number the pages with `@page { @bottom-right { content: counter(page); } }`.
+
+<FileSource src="/framed/DataTable/DataTablePrint" />
+
+### Rows from a server
+
+A table that loads one page at a time doesn't have the other rows. Give `print` a `rows` function that returns all of them, and call the table's `printRows` method from a button. It waits for the rows, then prints. The browser's own print command can't wait, so it prints the rows that the table has.
+
+<FileSource src="/framed/DataTable/DataTablePrintServer" />
+
 ## Filtering
 
 Filter rows with `shouldFilterRows`.
