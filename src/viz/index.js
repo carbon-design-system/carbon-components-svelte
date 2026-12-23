@@ -8,6 +8,7 @@ export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelt
 export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
 export { default as HeatStrip } from "./HeatStrip/HeatStrip.svelte";
+export { default as KpiCard } from "./KpiCard/KpiCard.svelte";
 export { default as LiveSparkline } from "./LiveSparkline/LiveSparkline.svelte";
 export { default as MicroDonut } from "./MicroDonut/MicroDonut.svelte";
 export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
