@@ -135,9 +135,11 @@ Combine `size="compact"` with `selectionMode="checkbox"`.
 
 ### Inline editing
 
-Set `editable` to rename nodes in place. Press <DocKbd label="F2" /> or double-click a node to start editing. <DocKbd label="Enter" /> commits the new name, as does clicking away from the input; <DocKbd label="Escape" /> restores the original name.
+Set `editable` to rename nodes in place. Press <DocKbd label="F2" /> or double-click a node to start editing. <DocKbd label="Enter" /> or <DocKbd label="Tab" /> commits the new name, as does clicking away from the input; <DocKbd label="Escape" /> restores the original name. A file's ending isn't selected at first, so typing replaces only what comes before it.
 
-Nodes stay yours to manage: `rename` reports the node id, the committed text, and the previous text, and your handler applies it. An unchanged or empty name reports nothing.
+Nodes stay yours to manage: `rename` reports the node id, the committed text, and the previous text, and your handler applies it. An unchanged or empty name reports nothing. Give `detail.waitUntil` the promise of your request to show the new name at once, and the old one again if the request fails.
+
+Use `validateName` to check a name while it is typed. The message it returns shows below the field, and <DocKbd label="Enter" /> doesn't commit. Clicking away then drops the change. It gets the node, its `parent` and its `siblings`, so it can refuse a name that is taken.
 
 Set `editable` to `false` on a node to opt it out, as the first node here does. Disabled nodes and link nodes are never editable.
 
@@ -150,6 +152,18 @@ Fill the `menu` slot with `ContextMenuOption`s to give every row the same menu. 
 An option with a `shortcut` also runs from the keyboard, for the row with focus, without opening the menu. <DocKbd label="CMD" /> + <DocKbd label="Backspace" /> runs a `"Delete"` shortcut too. `menuText` translates the name of the button and the menu.
 
 <FileSource src="/framed/TreeView/TreeViewMenu" />
+
+### Adding and deleting
+
+Call `TreeView.addNode` with a branch's id to open an empty field at its top, with the id of a node inside it for the same branch, or with `null` for the top level. `add` then reports the `parentId` and the new node, which has no `id` yet. Without a name, nothing is added and the focus goes back to where it was. `newNodeText` translates the name of the field.
+
+Call `TreeView.deleteNode` to delete a node with everything inside it. `delete` reports its id, and the focus goes to the next row in the branch, the one before, or the branch.
+
+Both work with `detail.waitUntil`: a new node keeps its field until the request ends, and a deleted one comes back if the request fails.
+
+A tree changes in many small steps, so offer a way back rather than ask first. Here, the toast and <DocKbd label="CMD" /> or <DocKbd label="Ctrl" /> + <DocKbd label="Z" /> undo the last change. If a delete can't be undone, ask with a [danger modal](/components/Modal#danger-modal) before you call `deleteNode`.
+
+<FileSource src="/framed/TreeView/TreeViewAddDelete" />
 
 ### Programmatic rename
 
@@ -182,6 +196,8 @@ The tree is one tab stop; arrow keys move focus between visible rows, skipping d
 | <DocKbd label="Enter" /> | Selects the row; on a parent, also expands or collapses it. In `selectionMode="checkbox"`, checks or unchecks the row instead. On a [link node](#links), follows the link. |
 | <DocKbd label="Space" /> | Selects the row without expanding or collapsing it. In checkbox mode, checks or unchecks the row. |
 | <DocKbd label="F2" /> | With `editable`, starts [renaming](#inline-editing) the focused row. |
+| <DocKbd label="Enter" /> or <DocKbd label="Tab" />, in the name field | Saves the name. The focus goes to its row. |
+| <DocKbd label="Escape" />, in the name field | Drops the change. |
 | <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
 | Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
 
