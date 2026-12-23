@@ -342,6 +342,15 @@
 /// @access private
 /// @group components
 @mixin breadcrumb-overflow-menu {
+  // The items are fitted to the list's width. As a flex item that would be
+  // the width of the items on show, so hidden ones never came back.
+  .#{$prefix}--breadcrumb-container--overflow-menu {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    // In a column, `flex` would grow the height.
+    max-block-size: max-content;
+  }
+
   .#{$prefix}--breadcrumb--overflow-menu {
     position: relative;
     display: flex;
