@@ -235,6 +235,11 @@
       color: $text-primary;
     }
 
+    // ccs: a title on its own ends as far from the edge as it begins.
+    .#{$prefix}--toast-notification__title:last-child {
+      margin-bottom: $carbon--spacing-05;
+    }
+
     // The title is omitted when empty; keep its top spacing.
     .#{$prefix}--toast-notification__subtitle:first-child,
     .#{$prefix}--toast-notification__caption:first-child {

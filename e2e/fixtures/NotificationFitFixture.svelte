@@ -31,3 +31,12 @@
     subtitle="billing-api is live in 3 regions."
   />
 </div>
+
+<div data-testid="toast-title" style="width: 288px; margin: 1rem;">
+  <ToastNotification
+    kind="error"
+    title="The certificate for billing-api expired on Dec 21"
+    hideCloseButton
+    timeout={0}
+  />
+</div>
