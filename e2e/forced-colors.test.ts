@@ -2039,3 +2039,28 @@ test("forced colors: two pressed neighbors keep a line between them", async ({
     HighlightText,
   );
 });
+
+test("forced colors: the lines beside a list box's buttons show", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/ai-label-list-box.html");
+  const clear = ".bx--list-box__selection";
+  const invalid = `[data-testid="combobox-invalid"] ${clear}`;
+  await expect(page.locator(invalid)).toBeAttached();
+  const { CanvasText, GrayText } = await systemColors(page);
+  const line = async (selector: string, pseudo: string) =>
+    (await style(page, selector, pseudo)).background;
+  expect.soft(await line(invalid, "::before")).toBe(CanvasText);
+  expect.soft(await line(invalid, "::after")).toBe(CanvasText);
+  expect
+    .soft(await line(".bx--list-box__inner-wrapper--decorator", "::after"))
+    .toBe(CanvasText);
+
+  await page.goto("/disabled-fields.html");
+  const disabled = `.bx--list-box--disabled ${clear}`;
+  await expect(page.locator(disabled).first()).toBeAttached();
+  expect(await line(disabled, "::after")).toBe(GrayText);
+});
