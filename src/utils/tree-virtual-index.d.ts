@@ -21,6 +21,7 @@ export type VisibleTreeRow<T extends TreeNodeLike = TreeNodeLike> = {
 export type TreeVirtualIndex<T extends TreeNodeLike = TreeNodeLike> = {
   totalCount: number;
   getRowAt: (index: number) => VisibleTreeRow<T> | null;
+  getPathAt: (index: number) => VisibleTreeRow<T>[];
   collectRows: (startIndex: number, endIndex: number) => VisibleTreeRow<T>[];
   findIndexById: (id: string | number) => number;
 };

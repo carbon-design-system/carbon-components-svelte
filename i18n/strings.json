@@ -3153,6 +3153,13 @@
     },
     {
       "component": "TreeView",
+      "prop": "levelsAboveText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"level\" : \"levels\"} above`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
       "prop": "matchesInsideText",
       "type": "(count: number) => string",
       "default": "(count) => count === 1 ? \"1 match inside\" : `${count} matches inside`",

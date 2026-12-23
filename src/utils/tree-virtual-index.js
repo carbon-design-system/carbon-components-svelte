@@ -34,6 +34,7 @@ export { isExpandableNode };
  *   getRowAt: (index: number) => { node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean } | null,
  *   collectRows: (startIndex: number, endIndex: number) => Array<{ node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean }>,
  *   findIndexById: (id: string | number) => number,
+ *   getPathAt: (index: number) => Array<{ node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean }>,
  * }}
  */
 export function createTreeVirtualIndex(nodes, expandedIdsSet, branches) {
@@ -110,33 +111,36 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet, branches) {
    * @param {string | number | null} parentId
    * @param {number} targetIndex
    * @param {number} indexOffset
+   * @param {Array<{ node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean }>} [path]
+   * Filled with the parents of the row, from the top level down.
    * @returns {{ node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean } | null}
    */
-  function rowAtInList(list, depth, parentId, targetIndex, indexOffset) {
+  function rowAtInList(list, depth, parentId, targetIndex, indexOffset, path) {
     let offset = indexOffset;
     const setSize = setSizeOf(parentId ?? ROOT_BRANCH, list);
     for (let i = 0; i < list.length; i++) {
       const node = list[i];
       const size = sizeById.get(node.id) ?? 1;
       if (targetIndex < offset + size) {
-        if (targetIndex === offset) {
-          return {
-            node,
-            depth,
-            parentId,
-            posInSet: i + 1,
-            setSize,
-            hasChildren: isExpandableNode(node),
-          };
-        }
+        const row = {
+          node,
+          depth,
+          parentId,
+          posInSet: i + 1,
+          setSize,
+          hasChildren: isExpandableNode(node),
+        };
+        if (targetIndex === offset) return row;
         const children = openList(node);
         if (children) {
+          path?.push(row);
           return rowAtInList(
             children,
             depth + 1,
             node.id,
             targetIndex,
             offset + 1,
+            path,
           );
         }
         return null;
@@ -152,6 +156,20 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet, branches) {
   function getRowAt(index) {
     if (index < 0 || index >= totalCount) return null;
     return rowAtInList(topList, 0, null, index, 0);
+  }
+
+  /**
+   * The parents of a row, from the top level down, then the row.
+   * Empty for an index out of range.
+   * @param {number} index
+   */
+  function getPathAt(index) {
+    if (index < 0 || index >= totalCount) return [];
+    /** @type {Array<{ node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean }>} */
+    const path = [];
+    const row = rowAtInList(topList, 0, null, index, 0, path);
+    if (row) path.push(row);
+    return path;
   }
 
   /**
@@ -254,5 +272,5 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet, branches) {
     return findInList(topList, 0);
   }
 
-  return { totalCount, getRowAt, collectRows, findIndexById };
+  return { totalCount, getRowAt, getPathAt, collectRows, findIndexById };
 }
