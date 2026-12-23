@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "main > fieldset.bx--tile-group:nth-of-type(2) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(1)",
+    "message": "main > fieldset.bx--tile-group:nth-of-type(2) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(1): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "main > fieldset.bx--tile-group:nth-of-type(2) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(2)",
+    "message": "main > fieldset.bx--tile-group:nth-of-type(2) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(2): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(1)",
+    "message": "main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(1): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(2)",
+    "message": "main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1) > div:nth-of-type(1) > label.bx--tile.bx--tile--selectable:nth-of-type(2): outline 2px rgb(0, 0, 0)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div#app > main > fieldset.bx--tile-group:nth-of-type(2)",
+    "message": "2 rings in div#app > main > fieldset.bx--tile-group:nth-of-type(2), at most 1 allowed"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div#app > main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1)",
+    "message": "2 rings in div#app > main > fieldset.bx--tile-group.bx--tile-group--invalid:nth-of-type(1), at most 1 allowed"
+  }
+]

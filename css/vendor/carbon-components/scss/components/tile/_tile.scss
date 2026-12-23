@@ -506,9 +506,6 @@
   }
 
   .#{$prefix}--tile-group__invalid-icon {
-    margin-block-start: to-rem(1px);
-    margin-inline-end: to-rem(1px);
-    margin-inline-start: to-rem(3px);
     fill: $support-error;
     min-inline-size: to-rem(16px);
   }
