@@ -134,3 +134,25 @@ test.describe("Truncate reveal", () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+test("a tap shows the full text, and a tap elsewhere hides it", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 600, height: 800 },
+    baseURL: info.project.use.baseURL,
+  });
+  const page = await context.newPage();
+  await page.goto("/truncate-reveal.html");
+  const text = page.getByTestId("clipped");
+  await expect(text).toHaveAttribute("tabindex", "0");
+
+  await text.tap();
+  await expect(page.locator(tooltip)).toHaveText(/production namespace\.$/);
+
+  // The tooltip covers the buttons, so tap the empty side of the page.
+  await page.locator("html").tap({ position: { x: 560, y: 20 } });
+  await expect(page.locator(tooltip)).toHaveCount(0);
+  await context.close();
+});

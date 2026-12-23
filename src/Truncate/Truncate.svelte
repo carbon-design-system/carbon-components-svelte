@@ -177,5 +177,6 @@
     enabled={truncated}
     direction={effectiveTooltipPosition}
     align={effectiveTooltipAlignment}
+    dismissOnClick={false}
   />
 {/if}
