@@ -231,6 +231,7 @@ The tree is one tab stop; arrow keys move focus between visible rows, skipping d
 | <DocKbd label="Escape" />, in the name field | Drops the change. |
 | <DocKbd label="Shift" /> + <DocKbd label="F10" /> | With a [row menu](#row-menu), opens it for the focused row. <DocKbd label="Tab" /> goes to the row's button. |
 | <DocKbd label="F8" /> | Moves focus to the next node with a failed or caution [status](#status); on a closed branch, to the first one in the state it shows. <DocKbd label="Shift" /> + <DocKbd label="F8" /> goes back. |
+| <DocKbd label="F3" />, or <DocKbd label="Ctrl" /> or <DocKbd label="CMD" /> + <DocKbd label="G" /> | During a [search](#search), goes to the next match. With <DocKbd label="Shift" />, goes to the previous one. |
 | Letters | Moves focus to the next row whose text starts with the typed characters. Repeating one letter cycles through rows that start with it. The typed text resets after a short pause. |
 
 In a right-to-left layout, <DocKbd label="Left" /> and <DocKbd label="Right" /> swap, and a collapsed caret points left, toward where its children indent. See [LayoutDirection](/components/LayoutDirection#treeview).
@@ -353,6 +354,22 @@ Use `TreeView.getNode` to resolve a node's text or metadata from its id, useful 
 Use `TreeView.getNodes` to resolve multiple ids at once, such as `selectedIds`. Unmatched ids are omitted from the result.
 
 <FileSource src="/framed/TreeView/TreeViewGetNode" />
+
+## Search
+
+Set `searchText` to mark the nodes with that text in their name. The rest of the tree stays, so readers see what is around a match. To show only the matches, [filter the nodes](#filtering) instead.
+
+Case and accents don't matter: "sao" finds "São Paulo". The first match from the active node becomes the current one, in `bind:currentMatchId`. Only the branches it is in open, and they close again when the reader goes to another match or clears the search. They are in `expandedIds` until then. A match that the reader selects keeps its branches open.
+
+A closed branch shows how many matches it has inside. `matchesInsideText` translates what a screen reader hears for it. In a tree that [loads its branches](#lazy-loading) on demand, only the loaded nodes count.
+
+The search field is yours. `bind:matchIds` has every match, and `TreeView.nextMatch` and `TreeView.previousMatch` step through them. In the example, <DocKbd label="Enter" /> and <DocKbd label="Shift" /> + <DocKbd label="Enter" /> do so from the field, <DocKbd label="Down" /> goes to the match in the tree, and <DocKbd label="Escape" /> goes back to the field.
+
+<FileSource src="/framed/TreeView/TreeViewSearch" />
+
+With your own content in the default slot, mark the text yourself with `let:match`. It has the `range` of the match in the node's `text`, the number `inside` a closed branch, and whether it is the `current` one.
+
+Give a long tree its own scroll container, or [virtualize](#virtualization) it, so that the field stays in view while the tree scrolls to a match.
 
 ## Performance
 
