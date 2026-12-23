@@ -31,6 +31,14 @@ export function getSparklineDomain(
 ): SparklineDomain;
 
 /**
+ * The range of a line without an axis: its own, but at least a quarter of its
+ * middle value, so that a change of 1% looks like one.
+ */
+export function getTrendDomain(
+  values: ReadonlyArray<number | null>,
+): SparklineDomain;
+
+/**
  * Plot `values` as points inside a `width` x `height` viewBox. A `null` value
  * yields a `null` point at the same index.
  */

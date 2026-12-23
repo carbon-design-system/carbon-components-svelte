@@ -1,0 +1,99 @@
+/// CellGraphic and ScaleHeader: a number in a table cell with a small graphic
+/// beside it, and the scale of the column under its name.
+/// @access private
+/// @group viz
+@mixin viz-cell-graphic {
+  .#{$prefix}--cell-graphic {
+    // The height of a line, by the row size of the table.
+    --bx-cell-line: #{to-rem(24px)};
+
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--data-table--compact .#{$prefix}--cell-graphic {
+    --bx-cell-line: #{to-rem(16px)};
+  }
+
+  .#{$prefix}--data-table--short .#{$prefix}--cell-graphic {
+    --bx-cell-line: #{to-rem(20px)};
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--cell-graphic {
+    --bx-cell-line: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--cell-graphic__number {
+    font-variant-numeric: tabular-nums;
+    min-inline-size: var(--bx-cell-number);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--cell-graphic--over .#{$prefix}--cell-graphic__number {
+    color: $text-error;
+  }
+
+  // As high as a line of text: a taller graphic overflows it, and the row
+  // keeps its height.
+  .#{$prefix}--cell-graphic__graphic {
+    display: flex;
+    flex: none;
+    align-items: center;
+    block-size: to-rem(18px);
+    inline-size: to-rem(96px);
+
+    > * {
+      flex: none;
+      inline-size: 100%;
+    }
+
+    > .#{$prefix}--sparkline {
+      block-size: var(--bx-cell-line);
+    }
+  }
+
+  .#{$prefix}--scale-header {
+    display: block;
+    text-align: start;
+  }
+
+  .#{$prefix}--scale-header__name {
+    display: block;
+  }
+
+  .#{$prefix}--scale-header__scale {
+    display: block;
+    color: $text-secondary;
+    inline-size: to-rem(96px);
+    margin-block-start: $carbon--spacing-02;
+    margin-inline-start: calc(var(--bx-cell-number) + #{$carbon--spacing-05});
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--scale-header__ends {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .#{$prefix}--scale-header__mark {
+    position: absolute;
+    inset-inline-start: calc(var(--bx-viz-pct) * 1%);
+    transform: translateX(calc(-50% * var(--ccs-inline-sign, 1)));
+  }
+
+  @media (width < #{to-rem(672px)}) {
+    .#{$prefix}--cell-graphic__graphic,
+    .#{$prefix}--scale-header__scale {
+      display: none;
+    }
+  }
+}
+
+@include exports("viz-cell-graphic") {
+  @include viz-cell-graphic;
+}

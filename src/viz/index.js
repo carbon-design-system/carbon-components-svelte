@@ -1,5 +1,7 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
+export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
+export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
 export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";

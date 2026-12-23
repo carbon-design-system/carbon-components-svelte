@@ -2,6 +2,7 @@ import {
   getSparklineBars,
   getSparklineDomain,
   getSparklinePoints,
+  getTrendDomain,
   normalizeSparklineValues,
   toAreaPath,
   toLinePath,
@@ -177,5 +178,15 @@ describe("getSparklineBars", () => {
     const bars = getSparklineBars([1, null, 3], { width: 30, height: 10 });
     expect(bars[1]).toBeNull();
     expect(bars[2]?.x).toBe(20);
+  });
+});
+
+describe("getTrendDomain", () => {
+  test("a small change takes a quarter of the middle value", () => {
+    expect(getTrendDomain([990, null, 1010])).toEqual({ min: 875, max: 1125 });
+  });
+
+  test("a large change takes its own range", () => {
+    expect(getTrendDomain([100, 500, 300])).toEqual({ min: 100, max: 500 });
   });
 });

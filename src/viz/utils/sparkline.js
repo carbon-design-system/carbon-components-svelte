@@ -88,6 +88,20 @@ export function getSparklineDomain(
 }
 
 /**
+ * The range of a line without an axis: its own, but at least a quarter of its
+ * middle value, so that a change of 1% looks like one.
+ *
+ * @param {ReadonlyArray<number | null>} values
+ * @returns {SparklineDomain}
+ */
+export function getTrendDomain(values) {
+  const { min, max } = getDataExtent(values);
+  const middle = (min + max) / 2;
+  const half = Math.max(max - min, Math.abs(middle) / 4) / 2;
+  return { min: middle - half, max: middle + half };
+}
+
+/**
  * Plot `values` as points inside a `width` x `height` viewBox. `x` spreads
  * evenly across `[padding, width - padding]`; a single value sits centered at
  * `width / 2`. `y` maps the domain to `[height - padding, padding]` (low to
