@@ -248,6 +248,10 @@
     margin: 0;
     background-color: $border-subtle;
     border: none;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 }
 

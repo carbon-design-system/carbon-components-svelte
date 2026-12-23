@@ -1889,3 +1889,36 @@ test("the FullPageError illustration takes the system colors", async ({
     ]);
   expect(paths).toEqual([`${Canvas} ${CanvasText}`]);
 });
+
+// These lines are 1px backgrounds, which forced colors repaint as Canvas.
+test("forced colors: dividers between items keep their lines", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const menu = async () => {
+    await page.goto("/menu-button.html");
+    await page.getByRole("button", { name: "Actions" }).click();
+  };
+  const profile = () => page.goto("/profile-menu.html");
+  const shell = () => page.goto("/uishell-variants.html");
+  const list = () => page.goto("/contained-list.html");
+  const lines = [
+    [menu, ".bx--menu-divider"],
+    [profile, ".bx--profile-menu__divider"],
+    [shell, ".bx--side-nav__divider"],
+    [shell, ".bx--side-nav__header-divider", "::after"],
+    [shell, ".bx--switcher__item--divider"],
+    [list, ".bx--contained-list-item", "::before"],
+  ] as const;
+  for (const [open, line, pseudo] of lines) {
+    await open();
+    await expect(page.locator(line).first()).toBeAttached();
+    const system = await systemColors(page);
+    expect
+      .soft((await style(page, line, pseudo)).background, line)
+      .toBe(system.CanvasText);
+  }
+});

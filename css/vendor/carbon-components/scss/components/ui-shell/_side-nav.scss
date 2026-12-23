@@ -648,8 +648,8 @@
 }
 
 // carbon-components-svelte patch (side-nav-forced-colors)
-/// The current page's bar in forced-colors mode, which replaces its
-/// background with `Canvas`.
+/// The current page's bar and the dividers in forced-colors mode, which
+/// replaces their background with `Canvas`.
 /// @access private
 /// @group ui-shell
 @mixin side-nav-forced-colors {
@@ -662,6 +662,11 @@
       .#{$prefix}--header__menu-item[aria-current='page']::after,
     .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after {
       background-color: Highlight;
+    }
+
+    .#{$prefix}--side-nav__divider,
+    .#{$prefix}--side-nav__header-divider::after {
+      background-color: CanvasText;
     }
   }
 }

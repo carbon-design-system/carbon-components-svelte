@@ -194,6 +194,10 @@
     bottom: 0;
     left: 0;
     right: 0;
+
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
   }
 
   .#{$prefix}--contained-list--inset-rulers
