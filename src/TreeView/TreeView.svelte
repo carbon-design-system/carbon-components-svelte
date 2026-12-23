@@ -346,6 +346,30 @@
    * @property {Id} id - Id of the renamed node
    * @property {string} text - The committed text, trimmed
    * @property {string} previousText - The text before the edit
+   * @property {(promise: Promise<unknown>) => void} waitUntil - Shows the new name while the promise is pending, and puts the old one back when it rejects. Call it before the handler returns.
+   */
+
+  /**
+   * @template [Id=(string|number)]
+   * @typedef {object} TreeViewAdd
+   * @property {Id | null} parentId - Id of the branch the node belongs to, or `null` for the top level
+   * @property {{ text: string; [key: string]: any }} node - The new name, trimmed, and the fields passed to `addNode`. It has no `id` yet.
+   * @property {(promise: Promise<unknown>) => void} waitUntil - Keeps the field while the promise is pending, and takes it away when it rejects. Call it before the handler returns.
+   */
+
+  /**
+   * @template [Id=(string|number)]
+   * @typedef {object} TreeViewDelete
+   * @property {Id} id - Id of the node to delete, along with everything inside it
+   * @property {(promise: Promise<unknown>) => void} waitUntil - Hides the node while the promise is pending, and puts it back when it rejects. Call it before the handler returns.
+   */
+
+  /**
+   * @template [Node=TreeNode<any>]
+   * @typedef {object} TreeViewNameContext
+   * @property {Node | null} node - The node to rename, or `null` for a new one
+   * @property {Node | null} parent - Its branch, or `null` at the top level
+   * @property {ReadonlyArray<Node>} siblings - The other nodes in that branch
    */
 
   /**
@@ -393,6 +417,16 @@
   /**
    * @event rename
    * @type {TreeViewRename<Node["id"]>}
+   */
+
+  /**
+   * @event add
+   * @type {TreeViewAdd<Node["id"]>}
+   */
+
+  /**
+   * @event delete
+   * @type {TreeViewDelete<Node["id"]>}
    */
 
   /**
@@ -477,10 +511,24 @@
 
   /**
    * Set to `true` to rename nodes inline.
-   * F2 or a double-click starts an edit; Enter and blur commit it, Escape cancels.
+   * F2 or a double-click starts an edit; Enter, Tab and blur commit it, Escape cancels.
    * Set `editable` to `false` on a node to opt it out.
    */
   export let editable = false;
+
+  /**
+   * Check a name while it is typed. Return a message to show below the field
+   * and not accept the name. Leaving the field then drops the change.
+   * @type {((name: string, context: TreeViewNameContext<Node>) => string | null | undefined) | undefined}
+   */
+  export let validateName = undefined;
+
+  /**
+   * Specify the label of the name field for a new node.
+   * @type {(parent: Node | null) => string}
+   */
+  export let newNodeText = (parent) =>
+    parent?.text ? `New item in ${parent.text}` : "New item";
 
   /**
    * Specify how a selection is presented.
@@ -743,6 +791,81 @@
   }
 
   /**
+   * Programmatically start adding a node: opens a name field at the top of
+   * the branch with this `id`, or of the branch the node with this `id` is
+   * in. `null` adds to the top level. The `add` event has the name.
+   * `fields`, such as an `icon`, are part of the new node.
+   * @type {(id: Node["id"] | null, fields?: Partial<Omit<Node, "id" | "text">>) => void}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} on:add={add} />
+   * <button on:click={() => treeView.addNode(null)}>New item</button>
+   * ```
+   */
+  export function addNode(id, fields = {}) {
+    const target = id === null ? null : getNode(id);
+    if (id !== null && !target) return;
+    let parentId = rootId;
+    if (target) {
+      const isBranch = Array.isArray(target.nodes) || target.hasChildren;
+      parentId = isBranch ? target.id : parentIdOf(target.id);
+    }
+    const parent = parentId === null ? null : getNode(parentId);
+    if (parent) {
+      showNode(parent.id, { select: false, focus: false });
+      expandNode(parent, true);
+    }
+    openEdit(DRAFT_ID, "");
+    draft = {
+      parentId,
+      node: /** @type {Node} */ (
+        /** @type {unknown} */ ({ ...fields, id: DRAFT_ID, text: "" })
+      ),
+      from: id,
+    };
+    renameLabel.set(newNodeText(parent));
+    if (virtualConfig) tick().then(() => scrollVirtualRowIntoView(DRAFT_ID));
+  }
+
+  /**
+   * Programmatically delete a node: fires `delete`, whose handler takes it
+   * out of `nodes`, and moves the focus to the next row.
+   * No-op if the node is disabled.
+   * @type {(id: Node["id"]) => Promise<void>}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} on:delete={remove} />
+   * <button on:click={() => treeView.deleteNode('node-123')}>Delete</button>
+   * ```
+   */
+  export async function deleteNode(id) {
+    const node = getNode(id);
+    if (!node || node.disabled) return;
+    const parentId = parentIdOf(id);
+    const siblings = childrenOf(parentId);
+    const index = siblings.findIndex((item) => item.id === id);
+    const next =
+      siblings.slice(index + 1).find((item) => !item.disabled) ??
+      siblings
+        .slice(0, index)
+        .reverse()
+        .find((item) => !item.disabled);
+    const nextId = next ? next.id : parentId;
+    const saved = sendEdit("delete", { id });
+    if (saved) pendingDeletes = new Set(pendingDeletes).add(id);
+    await tick();
+    if (nextId !== null && !getNode(id) && holdsFocus()) focusRow(nextId);
+    if (!saved) return;
+
+    const deleted = await saved;
+    const rest = new Set(pendingDeletes);
+    rest.delete(id);
+    pendingDeletes = rest;
+    await tick();
+    if (!deleted && holdsFocus()) focusRow(id);
+  }
+
+  /**
    * Look up a node by `id` without re-implementing tree traversal.
    * Returns `null` if no node with the given `id` exists.
    * @type {(id: Node["id"]) => Node | null}
@@ -788,6 +911,7 @@
   import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { focusQuietly } from "../utils/focus.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import {
     getLayoutDirection,
     inlineKey,
@@ -801,6 +925,7 @@
     resolveCheckboxState,
     toggleCheckboxNode,
   } from "../utils/tree-checkbox-state.js";
+  import { applyTreeEdits } from "../utils/tree-edits.js";
   import {
     createTreeVirtualIndex,
     isExpandableNode,
@@ -1367,55 +1492,235 @@
     return node.editable !== false;
   }
 
+  /** @type {import("svelte/store").Writable<string | null>} */
+  const editError = writable(null);
+  const editBusy = writable(false);
+
+  /** Stands for a node in `addNode`, until the app adds it. */
+  const DRAFT_ID = "ccs-new-node";
+
+  /**
+   * The new node, and the one `addNode` was called with.
+   * @type {{ parentId: Node["id"] | null; node: Node; from: Node["id"] | null } | null}
+   */
+  let draft = null;
+
+  /**
+   * What had the focus before the name field, after a menu gave it back.
+   * @type {Element | null}
+   */
+  let editOpener = null;
+
+  /**
+   * Names and deletions that wait for `waitUntil`.
+   * @type {ReadonlyMap<Node["id"], string>}
+   */
+  let pendingTexts = new Map();
+  /** @type {ReadonlySet<Node["id"]>} */
+  let pendingDeletes = new Set();
+
   /** @type {(node: Node) => void} */
   function startEdit(node) {
     if (!isNodeEditable(node)) return;
-    editingId = node.id;
-    editingText = String(node.text ?? "");
-    editingNodeId.set(editingId);
-  }
-
-  /** Leaves edit mode and hands focus back to the row the input replaced. */
-  function endEdit() {
-    const id = editingId;
-    editingId = null;
-    editingNodeId.set(null);
-    if (id === null) return;
-    tick().then(() => {
-      const root = virtualConfig ? scrollContainerRef : ref;
-      const row = root?.querySelector(treeRowIdSelector(id));
-      if (row instanceof HTMLElement) row.focus();
-    });
-  }
-
-  /** @type {(text: string) => void} */
-  function commitEdit(text) {
-    if (editingId === null) return;
-    const id = editingId;
-    const previousText = editingText;
-    const nextText = text.trim();
-    endEdit();
-    if (nextText === "" || nextText === previousText) return;
-    dispatch("rename", { id, text: nextText, previousText });
-  }
-
-  function cancelEdit() {
-    if (editingId === null) return;
-    endEdit();
+    draft = null;
+    openEdit(node.id, String(node.text ?? ""));
+    renameLabel.set(labelText ? `Rename ${labelText}` : "Rename");
   }
 
   /**
-   * Action for the rename input: typing replaces the current name.
-   * @param {HTMLInputElement} input
+   * @param {Node["id"]} id
+   * @param {string} text
    */
-  function initEditInput(input) {
-    input.focus();
-    input.select();
+  function openEdit(id, text) {
+    editingId = id;
+    editingText = text;
+    editError.set(null);
+    editBusy.set(false);
+    editingNodeId.set(id);
+  }
+
+  function closeEdit() {
+    editingId = null;
+    draft = null;
+    editError.set(null);
+    editBusy.set(false);
+    editingNodeId.set(null);
+  }
+
+  /** @param {Node["id"]} id */
+  function focusRow(id) {
+    if (virtualConfig) {
+      focusVirtualRowById(id);
+      return;
+    }
+    const row = ref?.querySelector(treeRowIdSelector(id));
+    if (row instanceof HTMLElement) row.focus();
+  }
+
+  /** Whether the focus is in the tree, or went away with a row. */
+  function holdsFocus() {
+    const root = virtualConfig ? scrollContainerRef : ref;
+    const active = document.activeElement;
+    return (
+      active === null || active === document.body || !!root?.contains(active)
+    );
+  }
+
+  /**
+   * Dispatches an event with a `waitUntil` that takes a promise.
+   * @param {"rename" | "add" | "delete"} type
+   * @param {Record<string, unknown>} detail
+   * @returns {Promise<boolean> | null} Resolves to whether it was saved
+   */
+  function sendEdit(type, detail) {
+    /** @type {Promise<boolean> | null} */
+    let saved = null;
+    dispatch(type, {
+      ...detail,
+      /** @param {Promise<unknown>} promise */
+      waitUntil(promise) {
+        saved = Promise.resolve(promise).then(
+          () => true,
+          () => false,
+        );
+      },
+    });
+    return saved;
+  }
+
+  /** @param {Node["id"] | null} id */
+  function childrenOf(id) {
+    return id === null
+      ? (cachedNodes ?? nodes)
+      : /** @type {ReadonlyArray<any>} */ (getNode(id)?.nodes ?? []);
+  }
+
+  /** @param {Node["id"]} id */
+  function parentIdOf(id) {
+    const parentId = cachedParentIdById?.get(id);
+    return parentId === undefined || parentId === ROOT_PARENT_ID
+      ? null
+      : /** @type {Node["id"]} */ (parentId);
+  }
+
+  /**
+   * Why the name in the field can't be used. An empty or unchanged one
+   * cancels instead.
+   * @param {string} name
+   */
+  function findNameError(name) {
+    if (editingId === null || name === "" || name === editingText) return null;
+    const id = editingId;
+    const parentId = draft ? draft.parentId : parentIdOf(id);
+    return (
+      validateName?.(name, {
+        node: draft ? null : getNode(id),
+        parent: parentId === null ? null : getNode(parentId),
+        siblings: childrenOf(parentId).filter((node) => node.id !== id),
+      }) || null
+    );
+  }
+
+  /**
+   * @param {string} value
+   * @param {boolean} [refocus] `false` when the reader left the field
+   */
+  async function commitEdit(value, refocus = true) {
+    if (editingId === null || $editBusy) return;
+    const id = editingId;
+    const text = value.trim();
+    const error = findNameError(text);
+    if (error && refocus) {
+      editError.set(error);
+      return;
+    }
+    if (error || text === "" || text === editingText) {
+      cancelEdit(refocus);
+      return;
+    }
+    if (draft) {
+      commitDraft(draft, text, refocus);
+      return;
+    }
+    const previousText = editingText;
+    closeEdit();
+    const saved = sendEdit("rename", { id, text, previousText });
+    if (saved) pendingTexts = new Map(pendingTexts).set(id, text);
+    await tick();
+    if (refocus) focusRow(id);
+    if (!saved) return;
+
+    await saved;
+    const hadFocus = holdsFocus() && focusedRowId() === id;
+    if (pendingTexts.get(id) === text) {
+      const rest = new Map(pendingTexts);
+      rest.delete(id);
+      pendingTexts = rest;
+    }
+    await tick();
+    // The row may have moved to the place of its new name.
+    if (hadFocus && focusedRowId() !== id) focusRow(id);
+  }
+
+  function focusedRowId() {
+    const row = getTreeItemFromTarget(document.activeElement);
+    return row ? nodeIdFromTreeItem(row) : undefined;
+  }
+
+  /**
+   * @param {NonNullable<typeof draft>} added
+   * @param {string} text
+   * @param {boolean} refocus
+   */
+  async function commitDraft(added, text, refocus) {
+    const { parentId, from } = added;
+    const { id: _id, ...fields } = added.node;
+    const before = new Set(childrenOf(parentId).map((node) => node.id));
+    const saved = sendEdit("add", { parentId, node: { ...fields, text } });
+    let moveFocus = refocus;
+    if (saved) {
+      editBusy.set(true);
+      await saved;
+      if (draft !== added) return;
+      moveFocus = holdsFocus();
+    }
+    closeEdit();
+    await tick();
+    if (!moveFocus) return;
+    const made = childrenOf(parentId).filter((node) => !before.has(node.id));
+    const node = made.find((item) => item.text === text) ?? made[0];
+    if (node) focusRow(node.id);
+    else restoreFocus(from);
+  }
+
+  /** @param {Node["id"] | null} id */
+  function restoreFocus(id) {
+    if (id !== null) focusRow(id);
+    else if (editOpener instanceof HTMLElement) editOpener.focus();
+  }
+
+  async function cancelEdit(refocus = true) {
+    if (editingId === null || $editBusy) return;
+    const from = draft ? draft.from : editingId;
+    closeEdit();
+    await tick();
+    if (refocus) restoreFocus(from);
+  }
+
+  /** @param {Element | null} opener */
+  function handleEditOpen(opener) {
+    editOpener = opener;
+  }
+
+  /** @param {Event & { currentTarget: HTMLInputElement }} event */
+  function handleEditInput(event) {
+    editError.set(findNameError(event.currentTarget.value.trim()));
   }
 
   /** @param {KeyboardEvent & { currentTarget: HTMLInputElement }} event */
   function handleEditKeyDown(event) {
-    if (event.key === "Enter") {
+    if (isImeComposition(event)) return;
+    if (event.key === "Enter" || event.key === "Tab") {
       event.preventDefault();
       commitEdit(event.currentTarget.value);
     } else if (event.key === "Escape") {
@@ -1426,7 +1731,9 @@
 
   /** @param {FocusEvent & { currentTarget: HTMLInputElement }} event */
   function handleEditBlur(event) {
-    commitEdit(event.currentTarget.value);
+    // The window lost the focus, not the field.
+    if (document.activeElement === event.currentTarget) return;
+    commitEdit(event.currentTarget.value, false);
   }
 
   let initialRenderComplete = false;
@@ -1569,7 +1876,10 @@
     renameLabel,
     isNodeEditable,
     startEdit,
-    initEditInput,
+    editError,
+    editBusy,
+    handleEditOpen,
+    handleEditInput,
     handleEditKeyDown,
     handleEditBlur,
     clickNode,
@@ -1910,9 +2220,18 @@
     }
   }
 
-  $: if (stableNodes !== cachedNodes) {
-    cachedNodes = stableNodes;
-    const maps = buildTreeMaps(stableNodes);
+  $: editedNodes =
+    draft || pendingTexts.size > 0 || pendingDeletes.size > 0
+      ? applyTreeEdits(stableNodes, {
+          draft,
+          texts: pendingTexts,
+          deletedIds: pendingDeletes,
+        })
+      : stableNodes;
+
+  $: if (editedNodes !== cachedNodes) {
+    cachedNodes = editedNodes;
+    const maps = buildTreeMaps(editedNodes);
     cachedNodeMap = maps.nodeMap;
     cachedParentIdById = maps.parentIdById;
     cachedChildIdsByParentId = maps.childIdsByParentId;
@@ -1923,7 +2242,7 @@
 
   /** @type {ReadonlyArray<Node>} */
   let shownNodes = stableNodes;
-  $: shownNodes = branchNodes(stableNodes, rootId, cachedNodeMap);
+  $: shownNodes = branchNodes(editedNodes, rootId, cachedNodeMap);
 
   /**
    * @param {ReadonlyArray<Node>} nodes
@@ -1984,7 +2303,6 @@
   $: sharedMultiselect.set(isMultiselect);
   $: sharedSelectionMode.set(selectionMode);
   $: sharedEditable.set(editable);
-  $: renameLabel.set(labelText ? `Rename ${labelText}` : "Rename");
 
   /** @type {ReadonlyArray<Node["id"]>} */
   let prevIndeterminateIdsPushed = indeterminateIds.slice();
@@ -2002,13 +2320,14 @@
   // state below (it's part of a larger reactive statement that also syncs
   // `selectedIds`/`expandedIds` mirrors), so gate the `resolveCheckboxState`
   // call itself on its actual inputs, not just on the block re-running.
-  // The fallback reads `stableNodes`, not `nodes`: referencing the raw prop
+  // It reads `stableNodes`, not `nodes`: referencing the raw prop
   // would make the block a dependent of it, re-running (and creating a
   // "changed" `checkboxInputNodes` reading) on every `nodes` identity
-  // change even when `stableNodes` (and therefore `cachedNodes`) did not.
+  // change even when `stableNodes` did not. A node without a name yet isn't
+  // part of what is checked.
   $: {
     if (selectionMode === "checkbox") {
-      const checkboxInputNodes = cachedNodes ?? stableNodes;
+      const checkboxInputNodes = stableNodes;
       if (
         checkboxInputNodes !== prevCheckboxInputNodes ||
         prevCheckboxCheckedIds === null ||

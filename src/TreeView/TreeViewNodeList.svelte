@@ -83,6 +83,7 @@
     computeTreeLeafDepth,
     findParentTreeNode,
   } from "./TreeViewNode.svelte";
+  import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   // `<svelte:fragment>` (used to forward the `childNodes` slot without adding
   // a DOM wrapper) can only target a `Component`, not `<svelte:self>` — so
   // this recurses via a self-import instead.
@@ -108,12 +109,8 @@
     selectionMode,
     editable,
     editingNodeId,
-    renameLabel,
     isNodeEditable,
     startEdit,
-    initEditInput,
-    handleEditKeyDown,
-    handleEditBlur,
     clickNode,
     selectNode,
     expandNode,
@@ -385,29 +382,20 @@
       </span>
       <span class:bx--tree-node__label__details={true}>
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <!-- svelte-ignore a11y-no-static-element-interactions -->
-        <span
-          id="{$treeId}-{id}__label"
-          class:bx--tree-node__label__text={true}
-          on:dblclick={() => {
-            if (canEdit) startEdit(node);
-          }}
-        >
-          {#if isEditing}
-            <input
-              class:bx--tree-node__rename={true}
-              aria-label={$renameLabel}
-              value={text}
-              use:initEditInput
-              on:click|stopPropagation
-              on:dblclick|stopPropagation
-              on:keydown|stopPropagation={handleEditKeyDown}
-              on:blur={handleEditBlur}
-            />
-          {:else}
+        {#if isEditing}
+          <TreeViewNodeInput {text} isBranch />
+        {:else}
+          <!-- svelte-ignore a11y-no-static-element-interactions -->
+          <span
+            id="{$treeId}-{id}__label"
+            class:bx--tree-node__label__text={true}
+            on:dblclick={() => {
+              if (canEdit) startEdit(node);
+            }}
+          >
             <slot {node} />
-          {/if}
-        </span>
+          </span>
+        {/if}
       </span>{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}

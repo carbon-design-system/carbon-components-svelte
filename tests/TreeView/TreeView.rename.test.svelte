@@ -40,5 +40,5 @@
   editable
   {nodes}
   {virtualize}
-  on:rename={({ detail }) => onRename(detail)}
+  on:rename={({ detail: { waitUntil: _, ...detail } }) => onRename(detail)}
 />

@@ -99,25 +99,31 @@
 
     .#{$prefix}--tree-node__label__details {
       display: flex;
+      flex: 1 1 auto;
       align-items: center;
     }
 
-    // ccs: inline rename input, rendered in place of a node's label text
-    // while editing. The row already draws the focus outline on its label.
+    // ccs: the name field, in place of a node's label text while editing.
     .#{$prefix}--tree-node__rename {
+      @include focus-outline('outline');
+
       min-width: 0;
+      height: to-rem(32px);
       flex: 1 1 auto;
-      padding: 0;
+      padding: 0 $spacing-03;
       border: 0;
-      margin: 0;
-      background-color: transparent;
-      color: inherit;
+      border-radius: 0;
+      // The text stays where the name was, with 8px of field around it.
+      margin-block: 0;
+      margin-inline: calc(-1 * #{$spacing-03});
+      background-color: $field;
+      color: $text-primary;
       font: inherit;
       letter-spacing: inherit;
+    }
 
-      &:focus {
-        outline: none;
-      }
+    .#{$prefix}--tree-node__rename--invalid {
+      outline-color: $support-error;
     }
 
     .#{$prefix}--tree-node--with-icon .#{$prefix}--tree-parent-node__toggle {
@@ -245,6 +251,26 @@
 
   .#{$prefix}--tree--compact .#{$prefix}--tree-node__label {
     min-height: to-rem(24px);
+  }
+
+  .#{$prefix}--tree--compact .#{$prefix}--tree-node__rename {
+    height: to-rem(24px);
+  }
+
+  // In a portal, outside the tree.
+  .#{$prefix}--tree-node__name-error {
+    @include type-style('label-01');
+
+    padding: $spacing-03;
+    background-color: $layer;
+    box-shadow: 0 2px 6px $shadow;
+    color: $text-error;
+    overflow-wrap: anywhere;
+  }
+
+  // Over the place of the menu button, which a row has no use for now.
+  .#{$prefix}--tree--menu .#{$prefix}--tree-node__rename {
+    margin-inline-end: calc(-1 * #{$spacing-06});
   }
 }
 

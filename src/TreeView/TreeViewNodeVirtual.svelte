@@ -28,6 +28,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
@@ -42,12 +43,8 @@
     selectionMode,
     editable,
     editingNodeId,
-    renameLabel,
     isNodeEditable,
     startEdit,
-    initEditInput,
-    handleEditKeyDown,
-    handleEditBlur,
     clickNode,
     selectNode,
     expandNode,
@@ -255,16 +252,7 @@
         <span class:bx--tree-node__label__details={true}>
           <svelte:component this={icon} class="bx--tree-node__icon" />
           {#if isEditing}
-            <input
-              class:bx--tree-node__rename={true}
-              aria-label={$renameLabel}
-              value={node.text}
-              use:initEditInput
-              on:click|stopPropagation
-              on:dblclick|stopPropagation
-              on:keydown|stopPropagation={handleEditKeyDown}
-              on:blur={handleEditBlur}
-            />
+            <TreeViewNodeInput text={node.text} isBranch />
           {:else}
             <span
               id="{$treeId}-{id}__label"
@@ -275,15 +263,9 @@
         </span>{:else}
         <svelte:component this={icon} class="bx--tree-node__icon" />
         {#if isEditing}
-          <input
-            class:bx--tree-node__rename={true}
-            aria-label={$renameLabel}
-            value={node.text}
-            use:initEditInput
-            on:click|stopPropagation
-            on:dblclick|stopPropagation
-            on:keydown|stopPropagation={handleEditKeyDown}
-            on:blur={handleEditBlur}
+          <TreeViewNodeInput
+            text={node.text}
+            isBranch={Array.isArray(node.nodes)}
           />
         {:else}
           <span
