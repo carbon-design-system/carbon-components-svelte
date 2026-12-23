@@ -41,6 +41,20 @@ async function pickDay20() {
   await user.click(day);
 }
 
+it("applies a typed date on Enter without submitting the form", async () => {
+  render(DatePickerForm, { datePickerType: "range" });
+  await screen.findByLabelText(/^Choose a /);
+  const onsubmit = vi.fn((event: Event) => event.preventDefault());
+  getForm().addEventListener("submit", onsubmit);
+  // Without a submit button, a form with two fields ignores Enter.
+  getForm().append(document.createElement("button"));
+
+  await user.type(screen.getByLabelText("Start date"), "2024-03-20{Enter}");
+
+  expect(getValueFrom()).toBe("2024-03-20");
+  expect(onsubmit).not.toHaveBeenCalled();
+});
+
 describe("DatePicker form reset", () => {
   describe("range mode", () => {
     it("clears both sides after both are edited", async () => {

@@ -2356,9 +2356,11 @@ export function createCalendarEngine(element, userConfig = {}) {
 
     if (code === 13 && isInput) {
       if (allowInput) {
+        // Enter applies the date. It must not also submit the form.
+        event.preventDefault();
         commitTypedValue(target);
         self.close();
-        return target.blur();
+        return;
       }
       open();
     } else if (inCalendar || allowKeydown || allowInlineKeydown) {

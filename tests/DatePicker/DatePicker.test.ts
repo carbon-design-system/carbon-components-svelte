@@ -2009,6 +2009,27 @@ describe("DatePicker", () => {
     await vi.waitFor(() => expect(input.value).not.toBe(""));
   });
 
+  it.each([
+    ["single", () => render(DatePicker, { datePickerType: "single" }), "Date"],
+    ["range", () => render(DatePickerRange), "Start date"],
+    [
+      "inline",
+      () => render(DatePicker, { datePickerType: "single", inline: true }),
+      "Date",
+    ],
+  ])(
+    "keeps focus in a %s field after Enter",
+    async (_, renderPicker, label) => {
+      renderPicker();
+      const input = screen.getByLabelText(label);
+      await user.click(input);
+      await user.type(input, "02/15/2026{Enter}");
+
+      expect(input).toHaveValue("02/15/2026");
+      expect(input).toHaveFocus();
+    },
+  );
+
   it("moves focus to an outside element on the first click after Enter on the end date input", async () => {
     render(DatePickerRange);
     const outside = document.createElement("input");
