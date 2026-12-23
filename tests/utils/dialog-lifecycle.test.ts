@@ -43,7 +43,8 @@ function createHarness(
 describe("createDialogLifecycle", () => {
   describe("close()", () => {
     it("dispatches a cancelable close and sets open false when not prevented", () => {
-      const { lifecycle, dispatch, setOpen } = createHarness();
+      const { lifecycle, dispatch, setOpen, setLiveOpen } = createHarness();
+      setLiveOpen(true);
 
       lifecycle.close("escape-key");
 

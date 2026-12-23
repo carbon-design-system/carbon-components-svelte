@@ -247,7 +247,8 @@
         passive: true,
       });
     }
-    open = false;
+    // See `close` in dialog-lifecycle.js: a second write would keep it closed.
+    if (open) open = false;
     if (dismissId) dismissed = true;
     prevFocus = null;
     // The banner unmounts with its close button focused. Send focus back

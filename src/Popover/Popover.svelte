@@ -340,7 +340,8 @@
     ) {
       dispatch("click:outside", { target: event.target });
       if (closeOnOutsideClick) {
-        open = false;
+        // See `close` in dialog-lifecycle.js: a second write would keep it closed.
+        if (open) open = false;
         dispatch("close", { trigger: "outside-click" });
       }
     }
