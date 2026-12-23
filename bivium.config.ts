@@ -116,7 +116,11 @@ export default {
   ],
   // Tools CI runs on its own: a bump that only reaches them selects nothing.
   inert: ["ostia", "@types/*"],
-  edges: { "css/*.css": ["css/**", "scripts/build-css.ts"] },
+  edges: {
+    "css/*.css": ["css/**", "scripts/build-css.ts"],
+    // How a `.d.ts` names a component: TypeScript reads `Button.svelte.d.ts`.
+    "src/*/*.svelte.js": "src/$1/$2.svelte",
+  },
   self: [
     "bivium.config.ts",
     "scripts/lib/css-narrower.ts",
