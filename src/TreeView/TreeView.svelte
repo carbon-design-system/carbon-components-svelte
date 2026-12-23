@@ -416,6 +416,16 @@
   export let selectedIds = [];
 
   /**
+   * Show one branch on its own: its node becomes the first row, at the
+   * first level. `null` shows the whole tree. The node expands when the
+   * value changes. `expandedIds` and the selection of other nodes stay.
+   * `showNode` resets it to `null` for a node outside the branch.
+   * @type {Node["id"] | null}
+   * @bindable writable
+   */
+  export let rootId = null;
+
+  /**
    * Set the node ids to be expanded.
    * @type {ReadonlyArray<Node["id"]>}
    * @bindable writable
@@ -654,6 +664,14 @@
     if (!targetNode) return;
 
     const ancestorIds = expand ? getAncestorIds(id, cachedParentIdById) : [];
+    if (rootId !== null && id !== rootId) {
+      const inBranch = getAncestorIds(id, cachedParentIdById).includes(rootId);
+      if (!inBranch) {
+        rootId = null;
+        // The focus goes to `id`, not to the branch.
+        if (focus) prevRootId = null;
+      }
+    }
     if (expand) {
       for (const ancestorId of ancestorIds) {
         expandedIdsSet.add(ancestorId);
@@ -781,6 +799,7 @@
     scrollHighlightedIntoView,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import TreeViewNameTooltip from "./TreeViewNameTooltip.svelte";
   import TreeViewNodeList from "./TreeViewNodeList.svelte";
   import TreeViewNodeVirtual from "./TreeViewNodeVirtual.svelte";
 
@@ -1220,7 +1239,7 @@
       if (isMeta && !isShift) {
         toggleSelectionUnit(node);
       } else if (isShift && anchorId != null) {
-        const visibleIds = traverseVisible(nodes, expandedIdsSet)
+        const visibleIds = traverseVisible(shownNodes, expandedIdsSet)
           .filter((n) => !n.disabled)
           .map((n) => n.id);
         const anchorIndex = visibleIds.indexOf(anchorId);
@@ -1399,7 +1418,7 @@
    */
   const serverTabStopId =
     typeof window === "undefined"
-      ? nodes.find((node) => !node.disabled)?.id
+      ? (rootId ?? nodes.find((node) => !node.disabled)?.id)
       : undefined;
 
   // In RTL, child rows indent toward the left, so Left expands and Right
@@ -1710,8 +1729,8 @@
 
   afterUpdate(() => {
     if (!ref) return;
-    if (nodes === prevNodesForFirstTab) return;
-    prevNodesForFirstTab = nodes;
+    if (shownNodes === prevNodesForFirstTab) return;
+    prevNodesForFirstTab = shownNodes;
 
     if (rovingTabStops.size === 0) {
       // Nothing tracked yet (initial render, most commonly): no existing
@@ -1783,6 +1802,44 @@
     cachedFlattenedNodes = null;
     cachedIdByDomId = null;
   }
+
+  /** @type {ReadonlyArray<Node>} */
+  let shownNodes = stableNodes;
+  $: shownNodes = branchNodes(stableNodes, rootId, cachedNodeMap);
+
+  /**
+   * @param {ReadonlyArray<Node>} nodes
+   * @param {Node["id"] | null} rootId
+   * @param {Map<Node["id"], Node> | null} nodeMap
+   */
+  function branchNodes(nodes, rootId, nodeMap) {
+    const node = rootId === null ? undefined : nodeMap?.get(rootId);
+    return node ? [node] : nodes;
+  }
+
+  let prevRootId = rootId;
+
+  /**
+   * Focus that was in the tree goes to the new branch, or back to the one
+   * that was shown on its own.
+   * @param {Node["id"] | null} nextRootId
+   */
+  function handleRootChange(nextRootId) {
+    if (nextRootId === prevRootId) return;
+    const target = nextRootId ?? prevRootId;
+    prevRootId = nextRootId;
+    const tree = virtualConfig ? scrollContainerRef : ref;
+    const hadFocus = tree?.contains(document.activeElement);
+    tick().then(() => {
+      const node = nextRootId === null ? null : getNode(nextRootId);
+      if (node && isExpandableNode(node)) expandNode(node, true);
+      if (hadFocus && target !== null) {
+        showNode(target, { expand: nextRootId === null, select: false });
+      }
+    });
+  }
+
+  $: handleRootChange(rootId);
 
   $: sharedMultiselect.set(isMultiselect);
   $: sharedSelectionMode.set(selectionMode);
@@ -1951,15 +2008,15 @@
       prevVirtualIndexNodes = null;
       prevVirtualIndexExpandedIds = null;
     } else if (
-      stableNodes !== prevVirtualIndexNodes ||
+      shownNodes !== prevVirtualIndexNodes ||
       prevVirtualIndexExpandedIds === null ||
       !sameArrayItems(expandedIds, prevVirtualIndexExpandedIds)
     ) {
       const expandedArg = sameArrayItems(expandedIds, prevExpandedIds)
         ? expandedIdsSet
         : new Set(expandedIds);
-      virtualIndex = createTreeVirtualIndex(stableNodes, expandedArg);
-      prevVirtualIndexNodes = stableNodes;
+      virtualIndex = createTreeVirtualIndex(shownNodes, expandedArg);
+      prevVirtualIndexNodes = shownNodes;
       prevVirtualIndexExpandedIds = expandedIds.slice();
     }
   }
@@ -2578,7 +2635,7 @@
     on:keydown
     on:keydown|stopPropagation={handleKeydown}
   >
-    <TreeViewNodeList root nodes={stableNodes} let:node>
+    <TreeViewNodeList root nodes={shownNodes} let:node>
       <slot {node}>{node.text}</slot>
       <svelte:fragment slot="childNodes" let:node>
         <slot name="childNodes" {node} />
@@ -2589,3 +2646,5 @@
     </TreeViewNodeList>
   </ul>
 {/if}
+
+<TreeViewNameTooltip tree={virtualConfig ? scrollContainerRef : ref} />

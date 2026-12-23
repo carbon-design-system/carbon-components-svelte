@@ -119,7 +119,6 @@
   import { getContext } from "svelte";
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import { resolveLinkRel } from "../utils/link-rel.js";
-  import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
 
   /** @type {null | HTMLAnchorElement | HTMLLIElement} */
@@ -281,7 +280,7 @@
         style:padding-inline-start="{inset}rem"
       >
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <span class:bx--tree-node__label__text={true} use:titleWhenTruncated
+        <span class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
@@ -393,7 +392,7 @@
           on:blur={handleEditBlur}
         />
       {:else}
-        <span class:bx--tree-node__label__text={true} use:titleWhenTruncated
+        <span class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}

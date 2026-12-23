@@ -2,10 +2,10 @@ import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 // A node's name too long for its row ends in an ellipsis inside the tree,
-// with the full name as a title on hover; a short name has no title.
+// with the full name in a tooltip on hover; a short name has none.
 // Virtualized rows have a fixed height, so a wrapped name would also spill
 // out of its row.
-test("a long node name ends in an ellipsis, titled on hover", async ({
+test("a long node name ends in an ellipsis, in full on hover", async ({
   page,
 }) => {
   await page.goto("/tree-long-names.html");
@@ -40,13 +40,13 @@ async function expectTruncatedNames(page: Page, testId: string) {
     testId,
   ).toEqual([true, true, false]);
 
+  const tooltip = page.locator(".bx--tooltip-portal__content");
   await names.nth(0).hover();
-  await expect(names.nth(0)).toHaveAttribute(
-    "title",
+  await expect(tooltip).toHaveText(
     "Datenschutzgrundverordnungskonformitätsprüfung",
   );
   await names.nth(2).hover();
-  await expect(names.nth(2)).not.toHaveAttribute("title");
+  await expect(tooltip).toHaveCount(0);
 }
 
 test("a long name keeps its start in the other direction's tree", async ({
