@@ -37,10 +37,8 @@ const WIDTH_CHECKS: RuleName[] = ["overflow", "borders", "fits"];
 /**
  * Every rule but the stepped ones runs first whatever the order here,
  * and `focus` and `touch` check every Tab stop and hidden control.
- * `touch` goes first: `focus` mounts each date picker's calendar, whose
- * hundreds of hidden days `touch` would then hover one by one.
  */
-const SWEEP_RULES: RuleName[] = [...WIDTH_CHECKS, "ring", "touch", "focus"];
+const SWEEP_RULES: RuleName[] = [...WIDTH_CHECKS, "ring", "focus", "touch"];
 
 /**
  * Each fixture is mounted again for each variant, so a component that
