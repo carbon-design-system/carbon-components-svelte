@@ -256,7 +256,8 @@
     background-color: $layer-accent;
   }
 
-  .#{$prefix}--data-table tfoot td {
+  .#{$prefix}--data-table tfoot td,
+  .#{$prefix}--data-table tfoot .#{$prefix}--table-expand {
     border-top: 1px solid $layer-active;
     border-bottom: 0;
     background-color: $layer-accent;
