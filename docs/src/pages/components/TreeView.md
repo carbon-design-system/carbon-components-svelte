@@ -149,6 +149,10 @@ Use `TreeView.editNode` to start an edit from elsewhere in the interface, such a
 
 <FileSource src="/framed/TreeView/TreeViewEditNode" />
 
+## Long names
+
+A name too long for its row ends in an ellipsis. Its full text shows in a tooltip on keyboard focus, on hover and on tap, next to the tree when there's room and above the row when there isn't. <DocKbd label="Escape" /> closes it. To show more of every name at once, see [One branch on its own](#one-branch-on-its-own).
+
 ## Events
 
 Use `on:select`, `on:toggle`, `on:check`, and `on:focus` for user-driven selection, expansion, checking, and focus. Each detail is the affected node after the gesture, with the same shape as the [Custom (slot)](#custom-slot) node. `on:check` fires only in `selectionMode="checkbox"`, when the checkbox itself is toggled; link nodes (which render no checkbox) fire `on:select` instead.
@@ -276,6 +280,14 @@ Use `TreeView.showNode` to expand, select, and focus a specific node.
 Configure `TreeView.showNode` behavior using optional parameters. By default, all three actions occur (`expand`, `select`, `focus`), but you can disable any combination. This is useful for expanding nodes without selecting them, or selecting without expanding.
 
 <FileSource src="/framed/TreeView/TreeViewShowNodeOptions" />
+
+### One branch on its own
+
+Bind `rootId` to show one branch as the first level, which gives deep names in a narrow panel the room of the levels above. Set it to `null` to show the whole tree again. The open branches and the selection stay as they are, and `showNode` for a node outside the branch shows the whole tree.
+
+The command that sets it, and the path back, are yours. This example uses a button for the active node and a [Breadcrumb](/components/Breadcrumb) with `overflow="menu"`.
+
+<FileSource src="/framed/TreeView/TreeViewRootId" />
 
 ### Node lookup
 
