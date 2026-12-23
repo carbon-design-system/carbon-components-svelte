@@ -58,6 +58,20 @@ test("a sticky table's footer cells sit under their columns", async ({
   expect(footer).toEqual(header);
 });
 
+test("a footer row is as high as the rows of each size", async ({ page }) => {
+  const heights = await page
+    .getByTestId("footer-sizes")
+    .locator("table")
+    .evaluateAll((tables) =>
+      tables.map((table) =>
+        ["tbody tr", "tfoot tr"].map(
+          (row) => table.querySelector(row)?.getBoundingClientRect().height,
+        ),
+      ),
+    );
+  expect(heights).toEqual([24, 32, 40, 48, 64].map((h) => [h, h]));
+});
+
 test("a sortable tall header is as high as a tall row", async ({ page }) => {
   const rows = page.getByTestId("tall-sort").locator("tr");
   const [header, , row] = await rows.evaluateAll((trs) =>
