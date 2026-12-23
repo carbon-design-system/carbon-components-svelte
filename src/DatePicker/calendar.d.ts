@@ -130,6 +130,8 @@ export interface CalendarInstance {
   selectedDateElem?: HTMLElement;
   todayDateElem?: HTMLElement;
   selectedDates: Date[];
+  /** A range's start and end. `selectedDates` can hold only the end. */
+  rangeEnds(): [start: Date | undefined, end: Date | undefined];
   currentYear: number;
   currentMonth: number;
   isOpen: boolean;

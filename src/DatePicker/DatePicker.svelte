@@ -458,7 +458,8 @@
 
   /**
    * Bind to the selected dates as `Date` objects, in the same order as
-   * `calendar.selectedDates` (range: start, then end). Setting it selects
+   * `calendar.selectedDates` (range: start, then end). A range with only an
+   * end has that one date; `valueFrom` is then empty. Setting it selects
    * those dates and updates `value` (or `valueFrom`/`valueTo`). At mount, a
    * non-empty `value` takes precedence. Reassign the array to update; do not
    * mutate it.
@@ -758,6 +759,16 @@
       .join(conjunction);
   }
 
+  /** The strings the calendar writes to the start and end inputs. */
+  function formatRangeEnds() {
+    const instance = /** @type {NonNullable<typeof engine>} */ (engine);
+    return instance
+      .rangeEnds()
+      .map((date) =>
+        date ? instance.formatDate(date, instance.config.dateFormat) : "",
+      );
+  }
+
   /**
    * Whether the calendar already holds exactly this range, as it does right
    * after the user picks one.
@@ -765,14 +776,7 @@
    * @param {string} to
    */
   function isRangePicked(from, to) {
-    const [start = "", end = ""] = /** @type {NonNullable<typeof engine>} */ (
-      engine
-    ).selectedDates.map((date) =>
-      /** @type {NonNullable<typeof engine>} */ (engine).formatDate(
-        date,
-        /** @type {NonNullable<typeof engine>} */ (engine).config.dateFormat,
-      ),
-    );
+    const [start, end] = formatRangeEnds();
     return from === start && to === end;
   }
 
@@ -1020,14 +1024,7 @@
    */
   function writeSelectionToValue() {
     if ($range) {
-      const [from = "", to = ""] = /** @type {NonNullable<typeof engine>} */ (
-        engine
-      ).selectedDates.map((date) =>
-        /** @type {NonNullable<typeof engine>} */ (engine).formatDate(
-          date,
-          /** @type {NonNullable<typeof engine>} */ (engine).config.dateFormat,
-        ),
-      );
+      const [from, to] = formatRangeEnds();
       prevValueFrom = from;
       prevValueTo = to;
       inputValueFrom.set(from);
