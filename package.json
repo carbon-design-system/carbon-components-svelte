@@ -144,7 +144,7 @@
     "svelte-ast": "^0.19.0",
     "svelte-bun": "^0.14.0",
     "svelte-lint": "^0.10.0",
-    "svelte-typecheck": "^0.9.1"
+    "svelte-typecheck": "^0.9.2"
   },
   "overrides": {
     "bun-types": "1.4.5-canary.20261129T141056"
