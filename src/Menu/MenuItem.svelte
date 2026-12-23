@@ -357,9 +357,11 @@
         <CaretRight />
       </div>
     {:else if shortcutText || $$slots.shortcutChildren || $$slots.shortcutText}
+      <!-- "⌘X" has no direction of its own, so RTL would reverse it. -->
       <div class:bx--menu-option__info={true}>
         <slot name="shortcutChildren"
-          ><slot name="shortcutText">{shortcutText}</slot></slot
+          ><slot name="shortcutText"><span dir="ltr">{shortcutText}</span></slot
+          ></slot
         >
       </div>
     {:else if shortcut}
@@ -367,7 +369,7 @@
         {#if parsable}
           <Kbd {shortcut} variant="muted" aria-hidden="true" />
         {:else}
-          {shortcut}
+          <span dir="ltr">{shortcut}</span>
         {/if}
       </div>
     {/if}
