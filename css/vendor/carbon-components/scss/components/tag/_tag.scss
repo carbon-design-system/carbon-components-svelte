@@ -33,8 +33,9 @@
     // ensures tag stays pill shaped;
     min-width: to-rem(32px);
     // restricts size of contained elements
-    // ccs: v11 caps a tag at 208px; a longer label truncates
-    max-width: to-rem(208px);
+    // ccs: v11 caps a tag at 208px; a longer label truncates, also where
+    // the container is narrower
+    max-width: min(#{to-rem(208px)}, 100%);
     min-height: to-rem(24px);
     align-items: center;
     justify-content: center;
@@ -158,7 +159,9 @@
     // ccs: v11; also clips inside the truncation tooltip's trigger
     display: block;
     overflow: hidden;
-    max-width: 100%;
+    // A percentage cap doesn't count when a table cell or an inline box
+    // sizes to the tag, so the full label would widen it.
+    max-width: to-rem(208px);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -474,6 +477,10 @@
     min-width: 0;
   }
 
+  .#{$prefix}--tag--truncate .#{$prefix}--tag__label {
+    max-width: 100%;
+  }
+
   .#{$prefix}--tag__label-tooltip {
     display: block;
     min-width: 0;
@@ -592,6 +599,7 @@
   .#{$prefix}--operational-tag {
     position: relative;
     display: inline-flex;
+    max-width: 100%;
   }
 
   // A 1px border in the type's `tag-border-*` color marks it as a trigger.

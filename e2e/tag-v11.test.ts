@@ -63,6 +63,27 @@ test.describe("Tag (Carbon v11)", () => {
     expect.soft((await style(page, "long-fit")).width).toBeGreaterThan(208);
   });
 
+  test("stays inside a container narrower than the cap", async ({ page }) => {
+    const ids = [
+      "narrow-static",
+      "narrow-filter",
+      "narrow-interactive",
+      "narrow-operational",
+      "narrow-selectable",
+    ];
+    const styles = await Promise.all(ids.map((id) => style(page, id)));
+    for (const [i, { width, truncated }] of styles.entries()) {
+      expect.soft(width, ids[i]).toBeLessThanOrEqual(160);
+      expect.soft(truncated, ids[i]).toBe(true);
+    }
+
+    // A container that sizes to the tag takes the cap, not the full label.
+    const wrapper = await page
+      .getByTestId("shrink-wrapped")
+      .evaluate((node) => node.getBoundingClientRect().width);
+    expect(wrapper).toBeLessThan(240);
+  });
+
   test("draws v11 borders, disabled colors and icon padding", async ({
     page,
   }) => {
