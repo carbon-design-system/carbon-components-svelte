@@ -50,6 +50,21 @@ test.describe("HeaderAction", () => {
     expect(await tooltipShown(notifications)).toBe(false);
   });
 
+  test("closes the tooltip when the pointer leaves a clicked action", async ({
+    page,
+  }) => {
+    const help = page.getByRole("button", { name: "Help" });
+
+    await help.click();
+    await expect.poll(() => tooltipShown(help)).toBe(true);
+    await page.mouse.move(700, 600);
+    await expect.poll(() => tooltipShown(help)).toBe(false);
+
+    await page.keyboard.press("Escape");
+    await expect(help).toBeFocused();
+    expect(await tooltipShown(help)).toBe(false);
+  });
+
   test("panel width follows --ccs-header-panel-width on an ancestor", async ({
     page,
   }) => {
