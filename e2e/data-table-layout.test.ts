@@ -129,3 +129,20 @@ test("a sorted tall header's arrow is on the name's line", async ({ page }) => {
     });
   expect(Math.abs(name - arrow)).toBeLessThan(1);
 });
+
+test("a long word in a header stays in its column", async ({ page }) => {
+  const outside = await page
+    .getByTestId("long-word")
+    .locator("th:last-child")
+    .evaluateAll((cells) =>
+      cells.map((cell) => {
+        const { left, right } = cell.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(cell);
+        return [...text.getClientRects()].filter(
+          (box) => box.width > 0 && (box.left < left || box.right > right),
+        ).length;
+      }),
+    );
+  expect(outside).toEqual([0, 0]);
+});

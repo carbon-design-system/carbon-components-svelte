@@ -23,6 +23,11 @@
     { key: "name", value: "Name", sort: false },
     { key: "cost", value: "Cost" },
   ] as const;
+  const longWordHeaders = [
+    { key: "name", value: "Name" },
+    { key: "region", value: "Region", columnAlign: "end" },
+    { key: "cost", value: "Unterschiedsbetragsberechnung", columnAlign: "end" },
+  ] as const;
   const wideHeaders = [
     ...headers,
     { key: "id", value: "Reference of the service" },
@@ -55,6 +60,19 @@
     {headers}
     {rows}
   />
+</div>
+
+<div data-testid="long-word" style="width: 300px">
+  {#each [true, false] as sortable}
+    <DataTable
+      fixedLayout
+      {sortable}
+      sortKey={sortable ? "cost" : undefined}
+      sortDirection={sortable ? "descending" : undefined}
+      headers={longWordHeaders}
+      {rows}
+    />
+  {/each}
 </div>
 
 <div data-testid="expand-select" style="max-width: 600px">
