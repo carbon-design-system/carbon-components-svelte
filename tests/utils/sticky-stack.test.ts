@@ -100,6 +100,32 @@ describe("joinStack", () => {
     expect(published(container)).toBe("");
   });
 
+  it("looks past an ancestor that only scrolls sideways", () => {
+    const content = document.createElement("div");
+    content.style.overflowX = "auto";
+    content.style.overflowY = "clip";
+    document.body.append(content);
+
+    expect(stickyContainer(bar(content, 48))).toBe(root());
+  });
+
+  it("leaves no room for an entry that doesn't cover", async () => {
+    const first = bar(document.body, 48);
+    const second = bar(document.body, 48);
+    const onFirst = vi.fn();
+    const onSecond = vi.fn();
+    const handles = [
+      joinStack(first, true, onFirst, { covers: false }),
+      joinStack(second, true, onSecond, { covers: false }),
+    ];
+    await settle();
+
+    expect(onFirst).toHaveBeenLastCalledWith(0);
+    expect(onSecond).toHaveBeenLastCalledWith(0);
+    expect(published(root())).toBe("");
+    for (const handle of handles) handle.leave();
+  });
+
   it("moves stacked bars when the Header mounts", async () => {
     const toolbar = bar(document.body, 48);
     const onTop = vi.fn();

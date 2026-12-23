@@ -103,7 +103,7 @@
   <TableContainer
     {title}
     {description}
-    {stickyHeader}
+    stickyHeader={!!stickyHeader}
     {useStaticWidth}
     {...$$restProps}
   >

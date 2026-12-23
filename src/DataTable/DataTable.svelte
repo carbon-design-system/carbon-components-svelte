@@ -564,7 +564,15 @@
    */
   export let highlightedRowIds = [];
 
-  /** Set to `true` to enable a sticky header */
+  /**
+   * Set to `true` to keep the header in view in a scroll box around the
+   * table, or to `"page"` to stick it to the page, below the UI Shell
+   * `Header` and any sticky bar above the table. A table wider than its
+   * container needs a browser with single-axis scroll containers for
+   * `"page"`; in others its header scrolls away. `"page"` has no effect with
+   * `virtualize`, which scrolls the rows in a box.
+   * @type {boolean | "page"}
+   */
   export let stickyHeader = false;
 
   /**
@@ -784,17 +792,12 @@
   }
 
   // Clean up scroll listener when virtualization or sticky header is disabled
-  $: if ((!virtualConfig || !stickyHeader) && scrollListenerCleanup) {
+  $: if ((!virtualConfig || !boxHeader) && scrollListenerCleanup) {
     scrollListenerCleanup();
     scrollListenerCleanup = null;
   }
 
-  $: if (
-    virtualConfig &&
-    stickyHeader &&
-    tableRef &&
-    calculatedContainerHeight
-  ) {
+  $: if (virtualConfig && boxHeader && tableRef && calculatedContainerHeight) {
     if (scrollListenerCleanup) {
       scrollListenerCleanup();
       scrollListenerCleanup = null;
@@ -1325,6 +1328,9 @@
           return compareValues(itemA, itemB, ascending);
         })
       : $tableRows;
+  // `"page"` sticks the header to the page instead of a box around the table.
+  $: boxHeader = !!stickyHeader && stickyHeader !== "page";
+
   $: defaultRowHeight =
     (effectiveSize && ROW_HEIGHTS[effectiveSize]) ?? DEFAULT_ROW_HEIGHT;
   $: virtualConfig = virtualize
@@ -1346,15 +1352,15 @@
 
   $: calculatedContainerHeight = virtualConfig
     ? (virtualConfig.containerHeight ??
-      (stickyHeader && typeof stickyHeaderMaxHeight === "number"
+      (boxHeader && typeof stickyHeaderMaxHeight === "number"
         ? stickyHeaderMaxHeight
         : virtualConfig.itemHeight * virtualConfig.maxVisibleRows))
     : null;
 
-  $: virtualScrollContainer = virtualConfig && !stickyHeader;
+  $: virtualScrollContainer = virtualConfig && !boxHeader;
 
   // With `stickyHeader`, the `<section>` around the table scrolls.
-  $: stickyMaxHeight = stickyHeader
+  $: stickyMaxHeight = boxHeader
     ? toCssLength(stickyHeaderMaxHeight ?? calculatedContainerHeight)
     : undefined;
 
@@ -1383,7 +1389,7 @@
   $: if (virtualConfig && prevExpandedRowIds.length !== expandedRowIds.length) {
     prevExpandedRowIds = [...expandedRowIds];
     tick().then(() => {
-      const scrollContainer = stickyHeader ? tableRef : scrollContainerRef;
+      const scrollContainer = boxHeader ? tableRef : scrollContainerRef;
       if (scrollContainer) {
         tableBodyScrollTop = scrollContainer.scrollTop || 0;
       }
@@ -1740,7 +1746,8 @@
       bind:ref={tableRef}
       zebra={zebra && !hideMode}
       size={effectiveSize}
-      {stickyHeader}
+      stickyHeader={boxHeader ||
+        (stickyHeader === "page" && !virtualConfig && "page")}
       {sortable}
       {useStaticWidth}
       {fixedLayout}

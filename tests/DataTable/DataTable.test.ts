@@ -1393,6 +1393,19 @@ describe("DataTable", () => {
   });
 
   describe("horizontal scroll wrapper", () => {
+    it('scrolls the rows in a box with virtualize, not with stickyHeader="page"', () => {
+      const { container } = render(DataTable, {
+        props: { headers, rows, stickyHeader: "page", virtualize: true },
+      });
+
+      expect(container.querySelector(".bx--data-table-virtual")).toHaveStyle({
+        "overflow-y": "auto",
+      });
+      expect(
+        container.querySelector(".bx--data-table-content--page-head"),
+      ).not.toBeInTheDocument();
+    });
+
     it("wraps the table in a bx--data-table-content element", () => {
       render(DataTable, { props: { headers, rows } });
 

@@ -15,7 +15,11 @@
   /** Set to `true` for the sortable variant */
   export let sortable = false;
 
-  /** Set to `true` to enable a sticky header */
+  /**
+   * Set to `true` to enable a sticky header in a scroll box of its own, or
+   * to `"page"` to stick the header to the page.
+   * @type {boolean | "page"}
+   */
   export let stickyHeader = false;
 
   /**
@@ -63,6 +67,7 @@
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { noop } from "../utils/noop.js";
+  import { pageTableHead } from "../utils/page-table-head.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
 
@@ -70,6 +75,16 @@
   // composition: an explicit `labelledBy`/`describedBy` prop (set by
   // `DataTable`, which renders its own title/description markup) always wins.
   $: effectiveSize = normalizeDataTableSize(size);
+  $: pageHead = stickyHeader === "page";
+  $: boxHead = !!stickyHeader && !pageHead;
+
+  /** @type {import("../utils/page-table-head.js").PageTableHeadState} */
+  let head = { fits: false, sticks: false, stuck: false };
+
+  /** @param {import("../utils/page-table-head.js").PageTableHeadState} state */
+  function handleHead(state) {
+    head = state;
+  }
 
   const tableContainerCtx = getContext("carbon:TableContainer");
   const hasContextTitle = tableContainerCtx?.hasTitle ?? writable(false);
@@ -184,12 +199,12 @@
     };
   }
 
-  $: observeOverflow(stickyHeader ? ref : contentRef, tableRef);
+  $: observeOverflow(boxHead ? ref : contentRef, tableRef);
 
   onMount(() => () => stopObserving());
 </script>
 
-{#if stickyHeader}
+{#if boxHead}
   <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
   <section
     class:bx--data-table_inner-container={true}
@@ -214,7 +229,7 @@
       class:bx--data-table--sort={sortable}
       class:bx--data-table--zebra={zebra}
       class:bx--data-table--static={useStaticWidth}
-      class:bx--data-table--sticky-header={stickyHeader}
+      class:bx--data-table--sticky-header={true}
       class:bx--data-table--fixed-layout={fixedLayout}
       style={tableStyle}
     >
@@ -226,6 +241,11 @@
   <div
     bind:this={contentRef}
     class:bx--data-table-content={true}
+    class:bx--data-table-content--page-head={pageHead}
+    class:bx--data-table-content--page-head-fits={pageHead && head.fits}
+    class:bx--data-table-content--page-head-sticks={pageHead && head.sticks}
+    class:bx--data-table-content--page-head-stuck={pageHead && head.stuck}
+    use:pageTableHead={{ enabled: pageHead, onChange: handleHead }}
     tabindex={scrollable ? 0 : undefined}
     role={scrollable && ariaLabelledby ? "region" : undefined}
     aria-labelledby={scrollable ? ariaLabelledby : undefined}
@@ -241,7 +261,6 @@
       class:bx--data-table--sort={sortable}
       class:bx--data-table--zebra={zebra}
       class:bx--data-table--static={useStaticWidth}
-      class:bx--data-table--sticky-header={stickyHeader}
       class:bx--data-table--fixed-layout={fixedLayout}
       {...$$restProps}
       aria-labelledby={ariaLabelledby}

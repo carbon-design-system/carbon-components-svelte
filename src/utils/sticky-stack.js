@@ -12,6 +12,7 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
  * @typedef {object} StackEntry
  * @property {HTMLElement} node
  * @property {boolean} stacked Whether the stack sets the entry's `top`.
+ * @property {boolean} covers Whether later entries stick below this one.
  * @property {(top: number) => void} onTop Called with a stacked entry's `top` in pixels.
  */
 
@@ -29,8 +30,9 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
 const stacks = new Map();
 
 /**
- * The element `node` sticks within: its nearest ancestor that clips
- * overflow, or the root element when the page scrolls.
+ * The element `node` sticks within at its top edge: its nearest ancestor
+ * that clips overflow vertically, or the root element when the page scrolls.
+ * An ancestor that only scrolls sideways (`overflow: auto clip`) is not one.
  *
  * @param {HTMLElement} node
  * @returns {HTMLElement}
@@ -43,8 +45,9 @@ export function stickyContainer(node) {
     element && element !== body && element !== root;
     element = element.parentElement
   ) {
-    const { overflowX, overflowY } = getComputedStyle(element);
-    if (CLIPPING_OVERFLOW.test(overflowX + overflowY)) return element;
+    if (CLIPPING_OVERFLOW.test(getComputedStyle(element).overflowY)) {
+      return element;
+    }
   }
   return root;
 }
@@ -62,12 +65,13 @@ function layout(stack) {
   stack.entries.forEach((entry, index) => {
     const top = entry.stacked ? bottom : fixed[index] || 0;
     if (entry.stacked) stackedTops.push([entry, top]);
+    if (!entry.covers) return;
     bottom = Math.max(bottom, top + (stack.heights.get(entry.node) ?? 0));
   });
   for (const [entry, top] of stackedTops) entry.onTop(top);
   // Only a stack publishes, so a page whose bars keep their own offsets
   // reads as it did, in a `TableOfContents` too.
-  if (stackedTops.length > 0) {
+  if (stackedTops.some(([entry]) => entry.covers)) {
     stack.container.style.setProperty("--ccs-sticky-offset", `${bottom}px`);
   } else {
     stack.container.style.removeProperty("--ccs-sticky-offset");
@@ -94,10 +98,19 @@ function schedule(stack) {
  * @param {HTMLElement} node
  * @param {boolean} stacked
  * @param {(top: number) => void} onTop
+ * @param {{ within?: HTMLElement, covers?: boolean }} [options] `within`:
+ * look for the scroll container from this element up. `covers: false`: the
+ * entry leaves no room for itself, such as a table's header, which leaves
+ * with its table.
  * @returns {{ update: (stacked: boolean) => void, leave: () => void }}
  */
-export function joinStack(node, stacked, onTop) {
-  const container = stickyContainer(node);
+export function joinStack(
+  node,
+  stacked,
+  onTop,
+  { within = node, covers = true } = {},
+) {
+  const container = stickyContainer(within);
   let stack = stacks.get(container);
   if (!stack) {
     const created = /** @type {Stack} */ ({
@@ -120,7 +133,7 @@ export function joinStack(node, stacked, onTop) {
   const current = stack;
 
   /** @type {StackEntry} */
-  const entry = { node, stacked, onTop };
+  const entry = { node, stacked, covers, onTop };
   current.entries = insertByDomOrder(current.entries, entry);
   const stopResize = observeResize(node, (resized) => {
     current.heights.set(

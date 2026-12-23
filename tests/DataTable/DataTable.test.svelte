@@ -67,7 +67,7 @@
   export let sortable = false;
   export let sortAlways = false;
   export let sort: ComponentProps<DataTable>["sort"] = undefined;
-  export let stickyHeader = false;
+  export let stickyHeader: ComponentProps<DataTable>["stickyHeader"] = false;
   export let stickyHeaderMaxHeight: ComponentProps<DataTable>["stickyHeaderMaxHeight"] =
     undefined;
   export let useStaticWidth = false;
