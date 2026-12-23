@@ -3096,6 +3096,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "TreeView",
+      "prop": "menuText",
+      "type": "(node: Node) => string",
+      "default": "(node) => `Actions for ${node.text}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "UnsavedChangesPrompt",
       "prop": "cancelText",
       "type": "string",

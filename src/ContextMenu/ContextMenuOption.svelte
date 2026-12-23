@@ -81,7 +81,8 @@
    * Command on Apple platforms and Ctrl elsewhere. The keys show where
    * `shortcutText` goes, and the item gets `aria-keyshortcuts`. Display only:
    * bind the command itself with `onShortcut`, since the menu is usually
-   * closed. `shortcutText` and its slot take precedence. A value that isn't
+   * closed. In the `menu` slot of a TreeView, the tree runs it for the row
+   * with focus. `shortcutText` and its slot take precedence. A value that isn't
    * a shortcut, such as `"Ctrl C"`, shows as written.
    */
   export let shortcut = "";
@@ -202,7 +203,13 @@
     }
   }
 
+  const menuShortcuts = getContext("carbon:MenuShortcuts");
+  const shortcutOption = { shortcut, disabled, run: handleClick };
+  $: shortcutOption.shortcut = shortcut;
+  $: shortcutOption.disabled = disabled;
+
   onMount(() => {
+    menuShortcuts?.add(shortcutOption);
     if (selected === true) selectable = true;
 
     if (ctxGroup) {
@@ -222,6 +229,7 @@
     }
 
     return () => {
+      menuShortcuts?.delete(shortcutOption);
       unsubPosition();
       if (unsubCurrentIds) unsubCurrentIds();
       if (unsubCurrentId) unsubCurrentId();

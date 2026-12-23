@@ -28,6 +28,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
 
@@ -53,6 +54,8 @@
     focusNode,
     toggleNode,
     badgeSlot,
+    hasMenu,
+    openMenuId,
   } = getContext("carbon:TreeView");
 
   /** @type {string | number | undefined} */
@@ -74,6 +77,10 @@
   $: hasBadge = badge != null && badge !== "";
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
+  // Without the menu button, which is in the row as well.
+  $: rowLabelledBy = hasMenu
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    : undefined;
   $: isLinkLeaf = href !== undefined && !hasChildren;
 
   // Flattened-row indent that matches what the recursive TreeViewNodeList
@@ -127,7 +134,9 @@
       aria-setsize={setSize}
       aria-current={id === $activeNodeId ? "page" : undefined}
       aria-disabled={disabled}
+      aria-labelledby={rowLabelledBy}
       class:bx--tree-node={true}
+      class:bx--tree-node--menu-open={$openMenuId === id}
       class:bx--tree-leaf-node={true}
       class:bx--tree-node--active={id === $activeNodeId}
       class:bx--tree-node--selected={selected}
@@ -145,17 +154,24 @@
         style:padding-inline-start="{indentRem}rem"
       >
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <span class:bx--tree-node__label__text={true}
+        <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot node={mergedNode}>{node.text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
+            id="{$treeId}-{id}__badge"
             ><slot name="badgeChildren" node={mergedNode} /></span
-          >{:else if hasBadge}<span class:bx--visually-hidden={true}
+          >{:else if hasBadge}<span
+            id="{$treeId}-{id}__badge"
+            class:bx--visually-hidden={true}
             >, {node.badgeDescription ?? badge}</span
           ><span class:bx--tree-node__badge={true} aria-hidden="true"
             >{badge}</span
           >{/if}
+        {#if hasMenu && !disabled}<TreeViewNodeMenu
+            node={mergedNode}
+            isTabStop={isTabAnchor}
+          />{/if}
       </div>
     </a>
   </li>
@@ -178,7 +194,9 @@
       ? toAriaChecked(checked, indeterminate)
       : undefined}
     aria-disabled={disabled}
+    aria-labelledby={rowLabelledBy}
     class:bx--tree-node={true}
+    class:bx--tree-node--menu-open={$openMenuId === id}
     class:bx--tree-parent-node={hasChildren}
     class:bx--tree-leaf-node={!hasChildren}
     class:bx--tree-node--active={id === $activeNodeId}
@@ -248,7 +266,9 @@
               on:blur={handleEditBlur}
             />
           {:else}
-            <span class:bx--tree-node__label__text={true}
+            <span
+              id="{$treeId}-{id}__label"
+              class:bx--tree-node__label__text={true}
               ><slot node={mergedNode}>{node.text}</slot></span
             >
           {/if}
@@ -266,17 +286,26 @@
             on:blur={handleEditBlur}
           />
         {:else}
-          <span class:bx--tree-node__label__text={true}
+          <span
+            id="{$treeId}-{id}__label"
+            class:bx--tree-node__label__text={true}
             ><slot node={mergedNode}>{node.text}</slot></span
           >{/if}{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
+          id="{$treeId}-{id}__badge"
           ><slot name="badgeChildren" node={mergedNode} /></span
-        >{:else if hasBadge}<span class:bx--visually-hidden={true}
+        >{:else if hasBadge}<span
+          id="{$treeId}-{id}__badge"
+          class:bx--visually-hidden={true}
           >, {node.badgeDescription ?? badge}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
           >{badge}</span
         >{/if}
+      {#if hasMenu && !disabled && !isEditing}<TreeViewNodeMenu
+          node={mergedNode}
+          isTabStop={isTabAnchor}
+        />{/if}
     </div>
   </li>
 {/if}

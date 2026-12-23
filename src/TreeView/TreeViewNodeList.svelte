@@ -87,6 +87,7 @@
   // a DOM wrapper) can only target a `Component`, not `<svelte:self>` — so
   // this recurses via a self-import instead.
   import Self from "./TreeViewNodeList.svelte";
+  import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
 
@@ -122,6 +123,8 @@
     serverTabStopId,
     treeKey,
     badgeSlot,
+    hasMenu,
+    openMenuId,
   } = getContext("carbon:TreeView");
 
   let subtreeRendered = isInitialRender() && $expandedIdSet.has(id);
@@ -201,6 +204,10 @@
   $: hasBadge = badge != null && badge !== "";
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
+  // Without the menu button, which is in the row as well.
+  $: rowLabelledBy = hasMenu
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    : undefined;
 </script>
 
 {#if root}
@@ -250,7 +257,9 @@
       ? toAriaChecked(checked, indeterminate)
       : undefined}
     aria-disabled={disabled}
+    aria-labelledby={rowLabelledBy}
     class:bx--tree-node={true}
+    class:bx--tree-node--menu-open={$openMenuId === id}
     class:bx--tree-parent-node={true}
     class:bx--tree-node--active={id === $activeNodeId}
     class:bx--tree-node--selected={isCheckboxMode ? checked : selected}
@@ -402,12 +411,14 @@
       </span>{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
-          ><slot name="badgeChildren" {node} /></span
-        >{:else if hasBadge}<span class:bx--visually-hidden={true}
-          >, {badgeDescription ?? badge}</span
+          id="{$treeId}-{id}__badge"><slot name="badgeChildren" {node} /></span
+        >{:else if hasBadge}<span
+          id="{$treeId}-{id}__badge"
+          class:bx--visually-hidden={true}>, {badgeDescription ?? badge}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
           >{badge}</span
         >{/if}
+      {#if hasMenu && !disabled && !isEditing}<TreeViewNodeMenu {node} />{/if}
     </div>
     <ul
       id="{$treeId}-{id}-subtree"
