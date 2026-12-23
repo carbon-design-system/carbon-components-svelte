@@ -450,6 +450,16 @@
       color: HighlightText;
     }
   }
+
+  // Paper is narrower than `lg`, so an open side nav's overlay covered the
+  // page, and fixed elements repeat on every sheet.
+  @media print {
+    .#{$prefix}--header,
+    .#{$prefix}--side-nav,
+    .#{$prefix}--side-nav__overlay.#{$prefix}--side-nav__overlay-active {
+      display: none;
+    }
+  }
 }
 
 @include exports('ccs-ui-shell') {

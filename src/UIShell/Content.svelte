@@ -20,10 +20,11 @@
    *
    * The rail stays visible on mobile, so keep its `3rem` margin there.
    * Pin it so an expanded rail overlays content instead of pushing it.
+   * The custom property drops it in print, where the rail is hidden.
    */
   $: marginInlineStart = $isSideNavRail
     ? $isSideNavMobile
-      ? "3rem"
+      ? "var(--ccs-side-nav-rail-margin, 3rem)"
       : undefined
     : $isSideNavCollapsed || $isSideNavMobile
       ? 0
