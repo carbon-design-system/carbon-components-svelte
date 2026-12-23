@@ -84,7 +84,9 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
   import { ROOT_BRANCH } from "../utils/tree-branches.js";
+  import { repeatsTotal } from "../utils/tree-check-rules.js";
   import TreeViewBranchRow from "./TreeViewBranchRow.svelte";
+  import TreeViewCheckedCount from "./TreeViewCheckedCount.svelte";
   import TreeViewNode, {
     computeTreeLeafDepth,
     findParentTreeNode,
@@ -128,6 +130,7 @@
     badgeSlot,
     hasMenu,
     openMenuId,
+    checkTallies,
     branchViews,
   } = getContext("carbon:TreeView");
 
@@ -209,12 +212,18 @@
   // indented; then from the DOM, for nodes placed by hand.
   $: depth = refLabel ? computeTreeLeafDepth(refLabel) - 1 : level - 1;
   $: inset = offset(depth, isCheckboxMode, parent, icon);
-  $: hasBadge = badge != null && badge !== "";
+  $: hasBadge =
+    badge != null &&
+    badge !== "" &&
+    !(
+      indeterminate &&
+      repeatsTotal($checkTallies?.get(id), { badge, badgeDescription })
+    );
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__badge`
     : undefined;
 </script>
 
@@ -411,7 +420,9 @@
             <slot {node} />
           </span>
         {/if}
-      </span>{#if isEditing}{:else if slottedBadge}<span
+      </span>{#if indeterminate && !isEditing}<TreeViewCheckedCount
+          {id}
+        />{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
           id="{$treeId}-{id}__badge"><slot name="badgeChildren" {node} /></span

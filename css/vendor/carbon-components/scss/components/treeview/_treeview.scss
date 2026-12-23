@@ -99,8 +99,12 @@
 
     .#{$prefix}--tree-node__label__details {
       display: flex;
-      flex: 1 1 auto;
       align-items: center;
+
+      // Otherwise the count after the name needs the free room.
+      &:has(> .#{$prefix}--tree-node__rename) {
+        flex: 1 1 auto;
+      }
     }
 
     // ccs: the name field, in place of a node's label text while editing.
@@ -639,6 +643,11 @@
     }
   }
 
+  // The checked count takes the room between the two.
+  > .#{$prefix}--tree-node__count ~ .#{$prefix}--tree-node__badge {
+    flex: 0 1 auto;
+  }
+
   > .#{$prefix}--tree-node__badge--slot {
     height: to-rem(24px);
     flex-wrap: wrap;
@@ -747,6 +756,55 @@
 
 @include exports("treeview-menu") {
   @include treeview-menu;
+}
+
+// carbon-components-svelte patch (treeview-checked-count)
+// With `showCheckedCount`, a partly checked branch says how much of it is
+// checked, before its badge. Carbon has none.
+
+/// Checked counts of tree branches.
+/// @access private
+/// @group treeview
+@mixin treeview-checked-count {
+  // The name comes first: a count with no room wraps out of its one line.
+  .#{$prefix}--tree .#{$prefix}--tree-node__count {
+    @include type-style("label-01");
+
+    overflow: hidden;
+    min-width: 0;
+    height: to-rem(16px);
+    flex: 1 1 0;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(right, left);
+    }
+
+    &::before {
+      display: inline-block;
+      content: "";
+    }
+
+    > span {
+      display: inline-block;
+      padding-inline-start: $carbon--spacing-03;
+      unicode-bidi: plaintext;
+      white-space: nowrap;
+    }
+  }
+
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--disabled
+    > .#{$prefix}--tree-node__label
+    .#{$prefix}--tree-node__count {
+    color: $text-disabled;
+  }
+}
+
+@include exports("treeview-checked-count") {
+  @include treeview-checked-count;
 }
 
 // carbon-components-svelte patch (treeview-branch-rows)

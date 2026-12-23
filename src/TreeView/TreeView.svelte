@@ -332,7 +332,7 @@
    */
 
   /**
-   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed"} TreeViewTranslationId
+   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel"} TreeViewTranslationId
    */
 
   /**
@@ -340,7 +340,16 @@
    * @property {number} [count] - For `loadingMore`, `showMore` and `itemsLeft`
    * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree
    * @property {number} [loaded] - For `branchLoaded`, the number of nodes loaded
-   * @property {number} [total] - For `branchLoaded`, the number of nodes in all
+   * @property {number} [total] - For `branchLoaded`, the number of nodes in all. For `checkedCount` and `checkedCountMore`, the number of nodes in the branch
+   * @property {number} [checked] - For `checkedCount` and `checkedCountMore`, how many of them are checked
+   * @property {string} [value] - For `checkedCountLabel`, the count as the row shows it (e.g., "5 of 24")
+   */
+
+  /**
+   * @typedef {object} TreeViewCheckedCount
+   * @property {number} checked - The number of checked nodes
+   * @property {number} total - The number of nodes in all
+   * @property {boolean} known - `false` when a branch that isn't loaded has no `count`, so there are more nodes than `total`
    */
 
   /**
@@ -599,6 +608,37 @@
   export let indeterminateIds = [];
 
   /**
+   * What is checked with `checkMode="deep"`, as a short value to save: the
+   * nearest rule at or above a node decides. All of a branch without one
+   * node is `{ branch: true, node: false }`. A rule also holds for nodes
+   * that are added or loaded later. Start from `{}`; `checkedIds` then
+   * follows from the rules.
+   * @type {undefined | Readonly<Record<string, boolean>>}
+   * @bindable writable
+   */
+  export let checkRules = undefined;
+
+  /**
+   * Set to `true` to show how much of each partly checked branch is
+   * checked, such as "5 of 24". It counts nodes without children, and uses
+   * `count` for a branch that isn't loaded.
+   */
+  export let showCheckedCount = false;
+
+  /**
+   * How much of the whole tree is checked, counted as for `showCheckedCount`.
+   * @type {TreeViewCheckedCount}
+   * @bindable readonly
+   */
+  export let checkedCount = { checked: 0, total: 0, known: true };
+
+  /**
+   * Set to `true` to show only the nodes that are checked, and their
+   * parents. A node that is cleared after that stays until this is `false`.
+   */
+  export let checkedOnly = false;
+
+  /**
    * Enable virtualization for large trees. Virtualization renders only the
    * rows currently visible in the viewport, improving performance for large
    * datasets.
@@ -657,7 +697,7 @@
   export let emptyText = undefined;
 
   /**
-   * Override the texts of branches that load. Unset, it uses
+   * Override the texts of branches that load and of the checked counts. Unset, it uses
    * `setTranslateContext`, which receives the same id and `params`, then
    * English.
    * @type {(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string}
@@ -677,7 +717,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed" }}
+   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel" }}
    */
   export const translationIds = {
     loadFailed: "loadFailed",
@@ -691,6 +731,9 @@
     branchLoaded: "branchLoaded",
     branchLoadFailed: "branchLoadFailed",
     treeLoadFailed: "treeLoadFailed",
+    checkedCount: "checkedCount",
+    checkedCountMore: "checkedCountMore",
+    checkedCountLabel: "checkedCountLabel",
   };
 
   /**
@@ -834,9 +877,13 @@
       prevExpandedIds = expandedIds.slice();
     }
 
+    keepShown(id);
+
     if (select) {
       activeId = id;
-      if (selectionMode === "checkbox") {
+      if (hasCheckRules) {
+        setRule(targetNode, true);
+      } else if (selectionMode === "checkbox") {
         setCheckedIds(
           toggleCheckboxNode(treeNodes, checkedIds, id, true, {
             cascade: checkMode !== "node",
@@ -922,6 +969,7 @@
       ),
       from: id,
     };
+    keepShown(DRAFT_ID);
     renameLabel.set(newNodeText(parent));
     if (virtualConfig) tick().then(() => scrollVirtualRowIntoView(DRAFT_ID));
   }
@@ -1056,6 +1104,14 @@
   import { normalizeTreeViewSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import {
+    dropUnsureRules,
+    onlyNodes,
+    ruleFor,
+    setCheckRule,
+    settleUnloadedRules,
+    tallyChecks,
+  } from "../utils/tree-check-rules.js";
+  import {
     resolveCheckboxState,
     toggleCheckboxNode,
   } from "../utils/tree-checkbox-state.js";
@@ -1093,6 +1149,9 @@
     [translationIds.branchLoaded]: "{name}: {loaded} of {total} loaded",
     [translationIds.branchLoadFailed]: "{name}: couldn't load",
     [translationIds.treeLoadFailed]: "Couldn't load {name}",
+    [translationIds.checkedCount]: "{checked} of {total}",
+    [translationIds.checkedCountMore]: "{checked} of {total}+",
+    [translationIds.checkedCountLabel]: "{value} checked",
   };
   $: effectiveSize = normalizeTreeViewSize(size);
 
@@ -1408,6 +1467,14 @@
     else if (node) focusRow(node.id);
   }
 
+  /**
+   * Shows a node that isn't checked in a tree with `checkedOnly`.
+   * @param {Node["id"]} id
+   */
+  function keepShown(id) {
+    if (checkedOnly && !shownIds.has(id)) shownIds = new Set(shownIds).add(id);
+  }
+
   /** @param {Node["id"]} id */
   function focusRow(id) {
     if (virtualConfig) {
@@ -1663,6 +1730,120 @@
     prevCheckedIds = next.slice();
   }
 
+  /** @type {(next: ReadonlyArray<Node["id"]>) => void} */
+  function setIndeterminateIds(next) {
+    if (sameArrayItems(next, indeterminateIds)) return;
+    indeterminateIds = next;
+    indeterminateIdsSet = new Set(next);
+    prevIndeterminateIds = next.slice();
+  }
+
+  $: hasCheckRules =
+    selectionMode === "checkbox" &&
+    checkMode !== "node" &&
+    checkRules !== undefined;
+
+  /**
+   * Copy of the last `checkRules`, which the page may change in place.
+   * @type {Readonly<Record<string, boolean>>}
+   */
+  let prevCheckRules = {};
+
+  /**
+   * Rules for nodes that aren't loaded, by the branches that were checked or
+   * cleared as a whole since. In one of those they no longer count.
+   * @type {Map<string, Set<string>>}
+   */
+  const unsureRules = new Map();
+
+  /**
+   * How much of each node is checked, while rows show it.
+   * @type {import("svelte/store").Writable<ReadonlyMap<Node["id"], import("../utils/tree-check-rules.js").CheckTally> | null>}
+   */
+  const checkTallies = writable(null);
+
+  /**
+   * Checks or clears a node with everything in it.
+   * @param {Node} node
+   * @param {boolean} checked
+   */
+  function setRule(node, checked) {
+    const tree = stableNodes;
+    checkRules = settleUnloadedRules(
+      tree,
+      setCheckRule(tree, checkRules ?? {}, node.id, checked),
+      node.id,
+      unsureRules,
+      views,
+    );
+    prevCheckRules = { ...checkRules };
+    applyCheckRules(tree);
+  }
+
+  /** @param {ReadonlyArray<Node>} tree */
+  function applyCheckRules(tree) {
+    const rules = checkRules ?? {};
+    const { byId, sum } = tallyChecks(
+      tree,
+      (node, inherited) => ruleFor(rules, node.id, inherited),
+      views,
+    );
+    /** @type {Array<Node["id"]>} */
+    const checked = [];
+    /** @type {Array<Node["id"]>} */
+    const partly = [];
+    for (const [id, { state }] of byId) {
+      if (state === true) checked.push(id);
+      else if (state === "mixed") partly.push(id);
+    }
+    if (!sameItemSet(checked, new Set(checkedIds))) setCheckedIds(checked);
+    setIndeterminateIds(partly);
+    setTallies(byId, sum);
+  }
+
+  /**
+   * Follows a change of the rules by the page, or of the nodes.
+   * @param {ReadonlyArray<Node>} tree
+   * @param {typeof checkRules} rules
+   * @param {boolean} recount
+   */
+  function syncCheckRules(tree, rules, recount) {
+    const changed = !deepEqual({ ...rules }, prevCheckRules);
+    if (changed) unsureRules.clear();
+    if (unsureRules.size > 0) {
+      const kept = dropUnsureRules(tree, rules ?? {}, unsureRules);
+      if (kept !== rules) checkRules = kept;
+    }
+    prevCheckRules = { ...checkRules };
+    if (
+      recount ||
+      changed ||
+      prevCheckboxCheckedIds === null ||
+      !sameArrayItems(checkedIds, prevCheckboxCheckedIds)
+    ) {
+      applyCheckRules(tree);
+    }
+  }
+
+  /** @param {ReadonlyArray<Node>} tree */
+  function countCheckedIds(tree) {
+    const { byId, sum } = tallyChecks(
+      tree,
+      (node) => checkedIdsSet.has(node.id),
+      views,
+    );
+    setTallies(byId, sum);
+  }
+
+  /**
+   * @param {ReadonlyMap<Node["id"], import("../utils/tree-check-rules.js").CheckTally>} byId
+   * @param {TreeViewCheckedCount} sum
+   */
+  function setTallies(byId, sum) {
+    checkTallies.set(showCheckedCount ? byId : null);
+    if (!deepEqual(sum, checkedCount)) checkedCount = sum;
+  }
+
   /**
    * The `activeId` a user gesture (`clickNode`) last set. Rows auto-select a
    * node when it becomes active, for a programmatic `activeId`. A gesture has
@@ -1747,12 +1928,18 @@
       if (!clickedCheckbox) return;
 
       const checked = !checkedIdsSet.has(node.id);
-      if (!checked && checkMode !== "node") markUncheckedUnloaded([node]);
-      setCheckedIds(
-        toggleCheckboxNode(treeNodes, checkedIds, node.id, checked, {
-          cascade: checkMode !== "node",
-        }),
-      );
+      if (hasCheckRules) {
+        setRule(node, checked);
+      } else {
+        if (!checked && checkMode !== "node") {
+          markUncheckedUnloaded([cachedNodeMap?.get(node.id) ?? node]);
+        }
+        setCheckedIds(
+          toggleCheckboxNode(treeNodes, checkedIds, node.id, checked, {
+            cascade: checkMode !== "node",
+          }),
+        );
+      }
       dispatch("check", withLiveState(node));
       return;
     }
@@ -2069,9 +2256,13 @@
     }
     closeEdit();
     await tick();
-    if (!moveFocus) return;
     const made = childrenOf(parentId).filter((node) => !before.has(node.id));
     const node = made.find((item) => item.text === text) ?? made[0];
+    if (node) {
+      keepShown(node.id);
+      await tick();
+    }
+    if (!moveFocus) return;
     if (node) focusRow(node.id);
     else restoreFocus(from);
   }
@@ -2247,6 +2438,7 @@
     badgeSlot,
     branchViews,
     branchText,
+    checkTallies,
     activateBranchRow,
     focusBranchRow,
     treeId,
@@ -2639,10 +2831,7 @@
     cachedIdByDomId = null;
   }
 
-  /** @type {ReadonlyArray<Node>} */
-  let shownNodes = stableNodes;
-  $: shownNodes = branchNodes(editedNodes, rootId, cachedNodeMap);
-
+  $: rootNodes = branchNodes(editedNodes, rootId, cachedNodeMap);
   /**
    * @param {ReadonlyArray<Node>} nodes
    * @param {Node["id"] | null} rootId
@@ -2655,7 +2844,7 @@
 
   // "Show 50 more" of the top level isn't part of a branch on its own.
   $: shownViews =
-    shownNodes === editedNodes || !views.has(ROOT_BRANCH)
+    rootNodes === editedNodes || !views.has(ROOT_BRANCH)
       ? views
       : new Map([...views].filter(([id]) => id !== ROOT_BRANCH));
 
@@ -2720,6 +2909,9 @@
   let prevCheckboxCheckedIds = null;
   /** @type {'node' | 'deep' | undefined} */
   let prevCheckboxCheckMode;
+  /** @type {typeof NO_VIEWS | null} */
+  let prevCheckboxViews = null;
+  let prevShowCheckedCount = false;
 
   // This block also runs on updates unrelated to any of the checkbox
   // state below (it's part of a larger reactive statement that also syncs
@@ -2733,8 +2925,19 @@
   $: {
     if (selectionMode === "checkbox") {
       const checkboxInputNodes = stableNodes;
-      if (
+      const recount =
         checkboxInputNodes !== prevCheckboxInputNodes ||
+        views !== prevCheckboxViews ||
+        showCheckedCount !== prevShowCheckedCount;
+      prevCheckboxViews = views;
+      prevShowCheckedCount = showCheckedCount;
+      if (hasCheckRules) {
+        syncCheckRules(checkboxInputNodes, checkRules, recount);
+        prevCheckboxInputNodes = checkboxInputNodes;
+        prevCheckboxCheckedIds = checkedIds.slice();
+        prevCheckboxCheckMode = undefined;
+      } else if (
+        recount ||
         prevCheckboxCheckedIds === null ||
         !sameArrayItems(checkedIds, prevCheckboxCheckedIds) ||
         checkMode !== prevCheckboxCheckMode
@@ -2761,21 +2964,18 @@
         if (!sameItemSet(nextCheckedIds, new Set(checkedIds))) {
           setCheckedIds(nextCheckedIds);
         }
-        if (!sameArrayItems(checkboxState.indeterminateIds, indeterminateIds)) {
-          indeterminateIds = checkboxState.indeterminateIds;
-          indeterminateIdsSet = new Set(indeterminateIds);
-          prevIndeterminateIds = indeterminateIds.slice();
-        }
+        setIndeterminateIds(checkboxState.indeterminateIds);
         prevCheckboxInputNodes = checkboxInputNodes;
         // Re-read `checkedIds`: `setCheckedIds` above may have just
         // reassigned it, and this should snapshot the settled value.
         prevCheckboxCheckedIds = checkedIds.slice();
         prevCheckboxCheckMode = checkMode;
+        checkedIdsSet = new Set(checkedIds);
+        prevCheckedIds = checkedIds.slice();
+        countCheckedIds(checkboxInputNodes);
       }
-    } else if (indeterminateIds.length > 0) {
-      indeterminateIds = [];
-      indeterminateIdsSet = new Set();
-      prevIndeterminateIds = indeterminateIds.slice();
+    } else {
+      setIndeterminateIds([]);
     }
 
     // External `bind:checkedIds` / `bind:indeterminateIds` updates that
@@ -2815,6 +3015,23 @@
       });
     }
   }
+
+  /**
+   * With `checkedOnly`, the nodes that were checked at any time since.
+   * @type {Set<Node["id"]>}
+   */
+  let shownIds = new Set();
+  $: if (!checkedOnly) {
+    if (shownIds.size > 0) shownIds = new Set();
+  } else if (
+    [...checkedIds, ...indeterminateIds].some((id) => !shownIds.has(id))
+  ) {
+    shownIds = new Set([...shownIds, ...checkedIds, ...indeterminateIds]);
+  }
+
+  /** @type {ReadonlyArray<Node>} */
+  let shownNodes = stableNodes;
+  $: shownNodes = checkedOnly ? onlyNodes(rootNodes, shownIds) : rootNodes;
 
   let scrollTop = 0;
 

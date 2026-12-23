@@ -3443,7 +3443,10 @@
         "branchEmpty": "{name} is empty",
         "branchLoaded": "{name}: {loaded} of {total} loaded",
         "branchLoadFailed": "{name}: couldn't load",
-        "treeLoadFailed": "Couldn't load {name}"
+        "treeLoadFailed": "Couldn't load {name}",
+        "checkedCount": "{checked} of {total}",
+        "checkedCountMore": "{checked} of {total}+",
+        "checkedCountLabel": "{value} checked"
       }
     }
   ],
@@ -3460,6 +3463,9 @@
     "branchEmpty": "{name} is empty",
     "branchLoaded": "{name}: {loaded} of {total} loaded",
     "branchLoadFailed": "{name}: couldn't load",
+    "checkedCount": "{checked} of {total}",
+    "checkedCountLabel": "{value} checked",
+    "checkedCountMore": "{checked} of {total}+",
     "clearAll": "Clear all selected items",
     "clearSelection": "Clear selected item",
     "close": "Close menu",
