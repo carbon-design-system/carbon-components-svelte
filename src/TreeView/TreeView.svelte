@@ -300,6 +300,11 @@
   /** @template {TreeNode<any>} [Node=TreeNode<any>] */
 
   /**
+   * The kinds of `IconIndicator`.
+   * @typedef {"failed" | "caution-major" | "caution-minor" | "undefined" | "succeeded" | "normal" | "in-progress" | "incomplete" | "not-started" | "pending" | "unknown" | "informative"} TreeNodeStatus
+   */
+
+  /**
    * @template [Id=(string|number)]
    * @typedef {object} TreeNode
    * @property {Id} id
@@ -310,6 +315,8 @@
    * @property {string} [target] - Optional link target (e.g., "_blank")
    * @property {string | number} [badge] - Optional count or short value shown at the row's trailing edge (e.g., the number of items in a folder)
    * @property {string} [badgeDescription] - Text screen readers hear for the badge, after the node text (e.g., "4 items"). Defaults to the badge value
+   * @property {TreeNodeStatus | (string & {}) | object} [status] - Status, a kind of `IconIndicator`, shown as an icon and a word at the row's trailing edge. While a branch is closed, it shows the worst of "failed", "caution-major", "caution-minor" and "in-progress" inside it, and how many. Other values are ignored
+   * @property {Partial<Record<TreeNodeStatus, number>>} [holds] - The number of nodes with each status inside a branch whose children aren't loaded
    * @property {boolean} [hasChildren] - Whether the node has children that have not been loaded yet. Renders an expander even without a `nodes` array; expanding fires `toggle` so children can be loaded lazily.
    * @property {number} [count] - With `loadChildren`, the number of children the node will load, if known. The node keeps room for them while they load, so the rows below don't move
    * @property {string} [emptyText] - With `loadChildren`, the text for a node that turns out to have no children (e.g., "No backups yet")
@@ -419,7 +426,7 @@
   /**
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }}
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} childNodes
-   * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} badgeChildren - Render each node's badge, such as a status `IconIndicator` or a `Tag`, at the row's trailing edge. Replaces the `badge` field. The content is part of the node's accessible name; it must not be interactive.
+   * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} badgeChildren - Render each node's badge, such as a status `IconIndicator` or a `Tag`, at the row's trailing edge. Replaces the `badge` and `status` fields. The content is part of the node's accessible name; it must not be interactive.
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} menu - The actions of a node, as `ContextMenuOption`s. Adds a button at the end of each row, and opens on a right-click and Shift+F10. An option's `shortcut` also runs it for the row with focus.
    */
 
@@ -503,6 +510,35 @@
    * @bindable writable
    */
   export let rootId = null;
+
+  /**
+   * Specify the word for a status. With a `count`, it follows the number of
+   * nodes inside a closed branch, as in "3 failed".
+   * @type {(status: TreeNodeStatus, count?: number) => string}
+   */
+  export let statusText = (status, count) => {
+    const word = {
+      failed: "failed",
+      "caution-major": "major caution",
+      "caution-minor": "minor caution",
+      undefined: "undefined",
+      succeeded: "succeeded",
+      normal: "normal",
+      "in-progress": "running",
+      incomplete: "incomplete",
+      "not-started": "not started",
+      pending: "pending",
+      unknown: "unknown",
+      informative: "information",
+    }[status];
+    return count === undefined ? word[0].toUpperCase() + word.slice(1) : word;
+  };
+
+  /**
+   * Specify what screen readers hear for the statuses inside a closed branch
+   * @type {(statuses: string) => string}
+   */
+  export let statusInsideText = (statuses) => `${statuses} inside`;
 
   /**
    * Set the node ids to be expanded.
@@ -916,6 +952,30 @@
   }
 
   /**
+   * Go to the next node with a "failed", "caution-major" or "caution-minor"
+   * status, as F8 does, and open what is in the way. On a closed branch, it
+   * goes to the first node in the state that the branch shows.
+   * @type {() => void}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} />
+   * <button on:click={() => treeView.nextProblem()}>Next problem</button>
+   * ```
+   */
+  export function nextProblem() {
+    goToProblem(1);
+  }
+
+  /**
+   * Go to the previous node with a "failed", "caution-major" or
+   * "caution-minor" status, as Shift+F8 does.
+   * @type {() => void}
+   */
+  export function previousProblem() {
+    goToProblem(-1);
+  }
+
+  /**
    * Programmatically start renaming a node by `id`.
    * Ancestors are expanded first so a collapsed target scrolls into view.
    * No-op if the node is disabled, links elsewhere, or opts out of `editable`.
@@ -1116,6 +1176,11 @@
     toggleCheckboxNode,
   } from "../utils/tree-checkbox-state.js";
   import { applyTreeEdits } from "../utils/tree-edits.js";
+  import {
+    countStatuses,
+    findProblem,
+    risingStatuses,
+  } from "../utils/tree-status.js";
   import {
     createTreeVirtualIndex,
     isExpandableNode,
@@ -2043,6 +2108,7 @@
 
   /** @type {(node: Node) => void} */
   function focusNode(node) {
+    lastFocusedId = node.id;
     if (virtualConfig) virtualFocusedId = node.id;
     if (hasMenu) {
       menuNodeId = node.id;
@@ -2430,6 +2496,48 @@
     return true;
   }
 
+  /**
+   * The statuses inside each branch.
+   * @type {import("svelte/store").Writable<Map<Node["id"], Record<string, number>>>}
+   */
+  const statusCounts = writable(new Map());
+  /**
+   * @type {import("svelte/store").Writable<{
+   *   statusText: (status: TreeNodeStatus, count?: number) => string;
+   *   statusInsideText: (statuses: string) => string;
+   * }>}
+   */
+  const statusTexts = writable({ statusText, statusInsideText });
+  $: statusTexts.set({ statusText, statusInsideText });
+
+  /**
+   * The row that had focus last.
+   * @type {Node["id"] | undefined}
+   */
+  let lastFocusedId;
+
+  /**
+   * @param {1 | -1} step
+   * @param {Node["id"] | undefined} [from]
+   * @returns {boolean} Whether there is a problem to go to
+   */
+  function goToProblem(step, from = lastFocusedId ?? activeId) {
+    // A branch on its own keeps to the nodes in it.
+    const { nodeMap, parentIdById } = buildTreeMaps(rootNodes);
+    const closed = !expandedIdsSet.has(from);
+    const [shown] = closed ? risingStatuses($statusCounts.get(from)) : [];
+    const id = findProblem({
+      nodeMap,
+      parentIdById,
+      from,
+      step,
+      inside: shown?.[0],
+    });
+    if (id === undefined) return false;
+    showNode(id, { select: false });
+    return true;
+  }
+
   setContext("carbon:TreeView", {
     hasMenu,
     openMenuId,
@@ -2441,6 +2549,9 @@
     checkTallies,
     activateBranchRow,
     focusBranchRow,
+    statusCounts,
+    statusTexts,
+    goToProblem,
     treeId,
     serverTabStopId,
     activeNodeId,
@@ -2619,6 +2730,12 @@
         event.preventDefault();
         startEdit(rowNode);
       }
+      return;
+    }
+
+    if (event.key === "F8") {
+      const from = nodeIdFromTreeItem(treeItem);
+      if (goToProblem(event.shiftKey ? -1 : 1, from)) event.preventDefault();
       return;
     }
 
@@ -2829,6 +2946,7 @@
     // Flat list stays null until expandAll / expandNodes / collapseNodes / Ctrl+A.
     cachedFlattenedNodes = null;
     cachedIdByDomId = null;
+    statusCounts.set(countStatuses(maps.nodeMap, maps.parentIdById, views));
   }
 
   $: rootNodes = branchNodes(editedNodes, rootId, cachedNodeMap);
@@ -3409,6 +3527,12 @@
         event.preventDefault();
         startEdit(item.node);
       }
+      return;
+    }
+
+    if (event.key === "F8") {
+      const from = item.node.branchRow ? undefined : item.node.id;
+      if (goToProblem(event.shiftKey ? -1 : 1, from)) event.preventDefault();
       return;
     }
 

@@ -116,12 +116,19 @@
    */
   export let badgeDescription = undefined;
 
+  /**
+   * Specify the status to show at the row's trailing edge.
+   * @type {"failed" | "caution-major" | "caution-minor" | "undefined" | "succeeded" | "normal" | "in-progress" | "incomplete" | "not-started" | "pending" | "unknown" | "informative" | undefined}
+   */
+  export let status = undefined;
+
   import { getContext } from "svelte";
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
   import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
+  import TreeViewNodeStatus from "./TreeViewNodeStatus.svelte";
 
   /** @type {null | HTMLAnchorElement | HTMLLIElement} */
   let ref = null;
@@ -149,6 +156,7 @@
     badgeSlot,
     hasMenu,
     openMenuId,
+    statusCounts,
   } = getContext("carbon:TreeView");
 
   /**
@@ -210,7 +218,7 @@
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__status ${$treeId}-${id}__badge`
     : undefined;
 </script>
 
@@ -288,7 +296,9 @@
         <svelte:component this={icon} class="bx--tree-node__icon" />
         <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
-        >{#if slottedBadge}<span
+        >{#if !slottedBadge && (status || $statusCounts?.has(id))}<TreeViewNodeStatus
+            {node}
+          />{/if}{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
             id="{$treeId}-{id}__badge"
@@ -396,7 +406,9 @@
       {:else}
         <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
-        >{#if slottedBadge}<span
+        >{#if !slottedBadge && (status || $statusCounts?.has(id))}<TreeViewNodeStatus
+            {node}
+          />{/if}{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
             id="{$treeId}-{id}__badge"

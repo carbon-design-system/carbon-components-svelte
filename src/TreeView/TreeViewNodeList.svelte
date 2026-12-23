@@ -78,6 +78,12 @@
    */
   export let badgeDescription = undefined;
 
+  /**
+   * Specify the status to show at the row's trailing edge.
+   * @type {"failed" | "caution-major" | "caution-minor" | "undefined" | "succeeded" | "normal" | "in-progress" | "incomplete" | "not-started" | "pending" | "unknown" | "informative" | undefined}
+   */
+  export let status = undefined;
+
   import { getContext, tick } from "svelte";
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
@@ -97,6 +103,7 @@
   // this recurses via a self-import instead.
   import Self from "./TreeViewNodeList.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
+  import TreeViewNodeStatus from "./TreeViewNodeStatus.svelte";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
 
@@ -132,6 +139,7 @@
     openMenuId,
     checkTallies,
     branchViews,
+    statusCounts,
   } = getContext("carbon:TreeView");
 
   let subtreeRendered = isInitialRender() && $expandedIdSet.has(id);
@@ -223,7 +231,7 @@
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__badge`
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__status ${$treeId}-${id}__badge`
     : undefined;
 </script>
 
@@ -422,6 +430,9 @@
         {/if}
       </span>{#if indeterminate && !isEditing}<TreeViewCheckedCount
           {id}
+        />{/if}{#if !isEditing && !slottedBadge && (status || $statusCounts?.has(id))}<TreeViewNodeStatus
+          {node}
+          open={expanded && parent}
         />{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
