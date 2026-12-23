@@ -39,6 +39,7 @@
   export const moveNode = (id: Id, parentId: Id | null, index?: number) =>
     tree.moveNode(id, parentId, index);
   export const undoMove = () => tree.undoMove();
+  export const openMoveDialog = (id: Id) => tree.openMoveDialog(id);
 </script>
 
 <TreeView
