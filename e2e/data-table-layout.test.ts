@@ -110,3 +110,22 @@ test("a wrapped sortable header keeps its line height", async ({ page }) => {
   expect(tops.length).toBeGreaterThan(1);
   expect(tops[1] - tops[0]).toBe(18);
 });
+
+test("a sorted tall header's arrow is on the name's line", async ({ page }) => {
+  const { name, arrow } = await page
+    .getByTestId("tall-sort")
+    .getByRole("button", { name: "Cost" })
+    .evaluate((button) => {
+      const middle = (box: DOMRect) => box.top + box.height / 2;
+      const text = document.createRange();
+      const label = button.querySelector(".bx--table-header-label");
+      const icon = button.querySelector(".bx--table-sort__icon");
+      if (!label || !icon) throw new Error("missing node");
+      text.selectNodeContents(label);
+      return {
+        name: middle(text.getBoundingClientRect()),
+        arrow: middle(icon.getBoundingClientRect()),
+      };
+    });
+  expect(Math.abs(name - arrow)).toBeLessThan(1);
+});
