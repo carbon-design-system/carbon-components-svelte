@@ -3153,6 +3153,13 @@
     },
     {
       "component": "TreeView",
+      "prop": "matchesInsideText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 match inside\" : `${count} matches inside`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
       "prop": "menuText",
       "type": "(node: Node) => string",
       "default": "(node) => `Actions for ${node.text}`",
@@ -3164,6 +3171,13 @@
       "type": "(parent: Node | null) => string",
       "default": "(parent) => parent?.text ? `New item in ${parent.text}` : \"New item\"",
       "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
+      "prop": "searchText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
     },
     {
       "component": "TreeView",

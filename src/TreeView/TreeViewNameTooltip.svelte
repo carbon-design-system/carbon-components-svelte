@@ -46,7 +46,11 @@
    */
   function cutName(label) {
     const name = label?.querySelector(".bx--tree-node__label__text");
-    if (!(name instanceof HTMLElement) || !isTruncated(name)) return "";
+    if (!(name instanceof HTMLElement)) return "";
+    // The current match of a search can cut the start of its name.
+    const isCut =
+      isTruncated(name) || name.querySelector(".bx--tree-node__match--late");
+    if (!isCut) return "";
     return name.textContent?.trim() ?? "";
   }
 
