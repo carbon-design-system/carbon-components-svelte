@@ -146,6 +146,12 @@ Use the `cell` slot to customize cell content. Access row and cell data through 
   </svelte:fragment>
 </DataTable>
 
+### Row headers
+
+Set `rowHeader` to the key of the column that names each row. Its cells become row headers. A screen reader then says the row's name with each value, such as "Q-2287, Arrives in, 6 weeks". The cells look the same.
+
+See [Compare rows](#compare-rows) for an example.
+
 ### Row state
 
 The `cell` slot provides rowSelected and rowExpanded to conditionally render content based on row state.
@@ -1198,6 +1204,18 @@ A click on a heading collapses its group. Bind to `collapsedGroups` to read or s
 For a long table, set [`virtualize`](#virtualization) instead of `pageSize`. Pages count rows and not headings, a group that goes on repeats its heading, and groups don't collapse, since the rows of a collapsed group would leave a page almost empty.
 
 Use the `groupHeading` and `groupCell` slots to change what a heading shows. The table has one level of groups.
+
+## Compare rows
+
+To choose between a few rows with many fields, show them as columns with the fields as rows. This recipe turns two to four selected rows into a second table with `rowHeader` and `groupBy`.
+
+| Do | Why |
+| :-- | :-- |
+| Say on the button what is missing, such as "Select 1 more to compare" | A disabled button alone doesn't say how to enable it |
+| Set the values that differ in heavier text | A fill looks like selected rows, and covers most of the table when most fields differ |
+| Compare again when a row is removed, and move focus to the next remove button | The button that had focus is gone |
+
+<FileSource src="/framed/DataTable/DataTableCompareRows" />
 
 ## Sizes
 
