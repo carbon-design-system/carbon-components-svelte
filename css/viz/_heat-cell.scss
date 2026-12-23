@@ -1,0 +1,141 @@
+/// The light and dark fill of each step. Text is dark on all the light ones
+/// and white on all the dark ones: axe doesn't see a shadow, and would compare
+/// dark text with the row behind it.
+/// @access private
+/// @group viz
+$viz-heat-fills: (
+  blue: (
+    1: (seq-blue-02, seq-blue-01),
+    2: (seq-blue-03, seq-blue-02),
+    3: (seq-blue-04, seq-blue-03),
+    4: (seq-blue-05, seq-blue-04),
+    5: (seq-blue-06, seq-blue-05),
+  ),
+  teal: (
+    1: (seq-teal-02, seq-teal-01),
+    2: (seq-teal-03, seq-teal-02),
+    3: (seq-teal-04, seq-teal-03),
+    4: (seq-teal-05, seq-teal-04),
+    5: (seq-teal-06, seq-teal-05),
+  ),
+  change: (
+    1: (div-red-cyan-05, div-red-cyan-06),
+    2: (div-red-cyan-07, div-red-cyan-08),
+    4: (div-red-cyan-11, div-red-cyan-10),
+    5: (div-red-cyan-13, div-red-cyan-12),
+  ),
+);
+
+/// HeatCell fills its table cell with a step of a color, and HeatLegend names
+/// the steps.
+/// @access private
+/// @group viz
+@mixin viz-heat-cell {
+  @each $scale, $steps in $viz-heat-fills {
+    @each $step, $fill in $steps {
+      $match: '[data-scale="#{$scale}"][data-step="#{$step}"]';
+
+      td:has(> .#{$prefix}--heat-cell#{$match}),
+      .#{$prefix}--heat-legend__swatch#{$match} {
+        --bx-viz-color: light-dark(
+          var(--cds-viz-#{nth($fill, 1)}),
+          var(--cds-viz-#{nth($fill, 2)})
+        );
+      }
+    }
+  }
+
+  // The palettes have no yellow.
+  td:has(> .#{$prefix}--heat-cell[data-scale="warning"]),
+  .#{$prefix}--heat-legend__swatch[data-scale="warning"] {
+    --bx-viz-color: light-dark(#{$yellow-20}, #{$yellow-70});
+  }
+
+  // A shadow and not a background: a hovered or selected row sets the
+  // background of its cells, and a color has to keep its meaning. It also
+  // ends at the border, so the line between two rows stays.
+  td:has(> .#{$prefix}--heat-cell--filled) {
+    box-shadow: inset 0 0 0 100vmax var(--bx-viz-color);
+  }
+
+  .#{$prefix}--heat-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--heat-cell--filled {
+    color: light-dark($gray-100, $white-0);
+  }
+
+  .#{$prefix}--heat-cell__icon {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .#{$prefix}--heat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    background-color: $layer;
+    color: $text-secondary;
+    gap: $carbon--spacing-03 $carbon--spacing-05;
+    min-block-size: to-rem(48px);
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--heat-legend__steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $carbon--spacing-02 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--heat-legend__step {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--heat-legend__swatch {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bx-viz-color, transparent);
+    block-size: to-rem(16px);
+    box-shadow: inset 0 0 0 1px $border-subtle;
+    color: light-dark($gray-100, $white-0);
+    fill: currentColor;
+    inline-size: to-rem(16px);
+  }
+
+  // Only a warning says something that its number doesn't.
+  @media (forced-colors: active) {
+    td:has(> .#{$prefix}--heat-cell--filled) {
+      box-shadow: none;
+    }
+
+    .#{$prefix}--heat-cell--filled {
+      color: inherit;
+    }
+
+    .#{$prefix}--heat-cell[data-scale="warning"] {
+      outline: 1px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .#{$prefix}--heat-legend__swatch:not([data-scale="warning"]) {
+      display: none;
+    }
+  }
+}
+
+@include exports("viz-heat-cell") {
+  @include viz-heat-cell;
+}

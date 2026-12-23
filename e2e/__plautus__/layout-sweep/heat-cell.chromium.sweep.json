@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tbody > tr:nth-of-type(1) > td.bx--table-column--align-end.bx--table-cell:nth-of-type(7) > span.bx--heat-cell.bx--heat-cell--filled",
+    "message": "tbody > tr:nth-of-type(1) > td.bx--table-column--align-end.bx--table-cell:nth-of-type(7) > span.bx--heat-cell.bx--heat-cell--filled: 1px outline inside 1px outline div[data-testid=\"warning\"] > div.bx--data-table-container:nth-of-type(2) > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]

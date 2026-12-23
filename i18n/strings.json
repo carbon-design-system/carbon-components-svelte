@@ -1003,6 +1003,27 @@
       "defaultKind": "text"
     },
     {
+      "component": "HeatCell",
+      "prop": "iconDescription",
+      "type": "string",
+      "default": "Warning",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeatCell",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "HeatLegend",
+      "prop": "labelText",
+      "type": "string",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "HoverCard",
       "prop": "errorText",
       "type": "string",

@@ -443,6 +443,8 @@ export const exempt: Exemptions = {
   "HeaderSearch.results": NO_REFERENCE_CHECK,
   "HeaderSearchResults.results": INTERNAL,
   "HeaderSearchRichMenuContent.skeletonWidths": INTERNAL,
+  "HeatCell.edges": NO_REFERENCE_CHECK,
+  "HeatLegend.steps": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,
   "Modal.secondaryButtons": NO_REFERENCE_CHECK,
