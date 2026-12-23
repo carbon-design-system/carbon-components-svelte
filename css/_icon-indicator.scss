@@ -25,15 +25,18 @@
     color: $text-secondary;
   }
 
-  // The icon keeps its size beside a label long enough to wrap.
+  // Beside a label that wraps, the icon keeps its size and centers on the
+  // first line, which is 2px taller at both sizes.
   .#{$prefix}--icon-indicator svg {
     flex: none;
+    margin-block-start: 1px;
     margin-inline-end: $carbon--spacing-03;
-    align-self: center;
   }
 
   .#{$prefix}--icon-indicator--hide-label svg {
+    margin-block-start: 0;
     margin-inline-end: 0;
+    align-self: center;
   }
 
   .#{$prefix}--icon-indicator--20 {
