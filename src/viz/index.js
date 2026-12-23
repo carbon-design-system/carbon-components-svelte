@@ -1,11 +1,15 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
+export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
 export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
+export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelte";
+export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
+export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
 export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";
