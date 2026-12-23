@@ -657,6 +657,7 @@
 @mixin treeview-menu {
   $label: ".#{$prefix}--tree-node__label";
   $menu: ".#{$prefix}--tree-node__menu";
+  $row: ".#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled, .#{$prefix}--tree-node--branch-row)";
   $held: ":is(:focus, .#{$prefix}--tree-node--active, .#{$prefix}--tree-node--menu-open)";
 
   .#{$prefix}--tree--menu #{$label} {
@@ -698,7 +699,7 @@
   }
 
   .#{$prefix}--tree--menu
-    .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+    #{$row}
     > #{$label}:is(.#{$prefix}--tree-node#{$held} > *, :focus-within) {
     @include treeview-menu-label;
   }
@@ -713,7 +714,7 @@
     }
 
     .#{$prefix}--tree--menu
-      .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+      #{$row}
       > #{$label}:hover {
       @include treeview-menu-label;
     }
@@ -725,7 +726,7 @@
     }
 
     .#{$prefix}--tree--menu
-      .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+      #{$row}
       > #{$label} {
       @include treeview-menu-label;
     }
@@ -746,4 +747,141 @@
 
 @include exports("treeview-menu") {
   @include treeview-menu;
+}
+
+// carbon-components-svelte patch (treeview-branch-rows)
+// With `loadChildren`, a branch adds a row after its children: placeholders
+// while it loads, "Show 50 more", "Load failed" or its empty text. Carbon
+// has none. The names start where the names of leaves do.
+
+/// Rows a tree branch adds while its children load, and the whole tree's
+/// states.
+/// @access private
+/// @group treeview
+@mixin treeview-branch-rows {
+  @keyframes tree-placeholder {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-node--branch-row {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--branch-row
+    > .#{$prefix}--tree-node__label {
+    gap: $carbon--spacing-03;
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-node__action {
+    flex-shrink: 0;
+    color: $link-primary;
+    white-space: nowrap;
+  }
+
+  // The words of the error and the count wrap out of their one line when
+  // they don't fit, so the action is never cut.
+  .#{$prefix}--tree .#{$prefix}--tree-node__fault,
+  .#{$prefix}--tree .#{$prefix}--tree-node__left {
+    display: flex;
+    overflow: hidden;
+    min-width: 0;
+    height: to-rem(18px);
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    line-height: to-rem(18px);
+  }
+
+  // "226 left" keeps its order on a page of the other direction.
+  .#{$prefix}--tree .#{$prefix}--tree-node__action,
+  .#{$prefix}--tree .#{$prefix}--tree-node__fault > span,
+  .#{$prefix}--tree .#{$prefix}--tree-node__left > span {
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--tree-node__fault-icon {
+    flex-shrink: 0;
+    fill: $support-error;
+    margin-block: to-rem(1px);
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-node__left {
+    @include type-style("label-01");
+
+    justify-content: flex-end;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &::before {
+      height: to-rem(18px);
+      content: "";
+    }
+  }
+
+  .#{$prefix}--tree .#{$prefix}--tree-node--empty,
+  .#{$prefix}--tree .#{$prefix}--tree-node--placeholder {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  // A fast answer shows no gray bars; their room is there at once.
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--placeholder
+    .#{$prefix}--tree-node__skeleton {
+    animation: tree-placeholder 0s $duration--moderate-01 backwards;
+  }
+
+  .#{$prefix}--tree__top--message {
+    @include type-style("body-compact-01");
+
+    display: grid;
+    padding: $carbon--spacing-05;
+    background-color: $layer;
+    color: $text-primary;
+    gap: $carbon--spacing-03;
+    justify-items: start;
+  }
+
+  .#{$prefix}--tree__top--message > p {
+    display: flex;
+    align-items: flex-start;
+    font: inherit;
+    gap: $carbon--spacing-03;
+    letter-spacing: inherit;
+  }
+
+  .#{$prefix}--tree__top > .#{$prefix}--link {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .#{$prefix}--tree__top:focus {
+    outline: none;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree
+      .#{$prefix}--tree-node--branch-row:hover
+      .#{$prefix}--tree-node__action {
+      text-decoration: underline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--tree .#{$prefix}--tree-node__action {
+      color: LinkText;
+    }
+  }
+}
+
+@include exports("treeview-branch-rows") {
+  @include treeview-branch-rows;
 }

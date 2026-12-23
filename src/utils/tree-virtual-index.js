@@ -14,16 +14,10 @@
  *   O(width × window) from independent getRowAt calls
  */
 
-export { isExpandableNode } from "./is-expandable-node.js";
+import { isExpandableNode } from "./is-expandable-node.js";
+import { ROOT_BRANCH } from "./tree-branches.js";
 
-/**
- * @template {{ id: string | number; nodes?: T[]; hasChildren?: boolean }} T
- * @param {T} node
- * @returns {node is T & { nodes: T[] }}
- */
-function hasLoadedChildren(node) {
-  return Array.isArray(node.nodes) && node.nodes.length > 0;
-}
+export { isExpandableNode };
 
 /**
  * Build a size cache and row lookup for virtualized trees.
@@ -33,6 +27,8 @@ function hasLoadedChildren(node) {
  * @template {{ id: string | number; nodes?: T[]; disabled?: boolean; hasChildren?: boolean }} T
  * @param {ReadonlyArray<T>} nodes
  * @param {Set<string | number>} expandedIdsSet
+ * @param {ReadonlyMap<string | number | symbol, { rows: ReadonlyArray<any>; total: number }>} [branches] -
+ *   Rows to add after a branch's children, and how many children it has in all.
  * @returns {{
  *   totalCount: number,
  *   getRowAt: (index: number) => { node: T; depth: number; parentId: string | number | null; posInSet: number; setSize: number; hasChildren: boolean } | null,
@@ -40,9 +36,51 @@ function hasLoadedChildren(node) {
  *   findIndexById: (id: string | number) => number,
  * }}
  */
-export function createTreeVirtualIndex(nodes, expandedIdsSet) {
+export function createTreeVirtualIndex(nodes, expandedIdsSet, branches) {
   /** @type {Map<string | number, number>} */
   const sizeById = new Map();
+
+  /** @type {Map<string | number | symbol, ReadonlyArray<T>>} */
+  const listById = new Map();
+
+  /**
+   * `children` followed by the extra rows of the branch `id`.
+   * @param {string | number | symbol} id
+   * @param {ReadonlyArray<T>} children
+   * @returns {ReadonlyArray<T>}
+   */
+  function listOf(id, children) {
+    const rows = branches?.get(id)?.rows;
+    if (!rows || rows.length === 0) return children;
+    let list = listById.get(id);
+    if (!list) {
+      list = [...children, ...rows];
+      listById.set(id, list);
+    }
+    return list;
+  }
+
+  /**
+   * @param {T} node
+   * @returns {ReadonlyArray<T> | null} The rows under an open node, if any.
+   */
+  function openList(node) {
+    if (!expandedIdsSet.has(node.id)) return null;
+    const list = listOf(node.id, node.nodes ?? []);
+    return list.length > 0 ? list : null;
+  }
+
+  /**
+   * @param {string | number | symbol} id
+   * @param {ReadonlyArray<T>} list
+   */
+  function setSizeOf(id, list) {
+    const branch = branches?.get(id);
+    if (!branch) return list.length;
+    return Math.max(branch.total, list.length - branch.rows.length);
+  }
+
+  const topList = listOf(ROOT_BRANCH, nodes);
 
   /**
    * Visible row count for `node` including itself.
@@ -54,17 +92,15 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
     if (cached != null) return cached;
 
     let size = 1;
-    if (hasLoadedChildren(node) && expandedIdsSet.has(node.id)) {
-      for (const child of node.nodes) {
-        size += visibleSize(child);
-      }
+    for (const child of openList(node) ?? []) {
+      size += visibleSize(child);
     }
     sizeById.set(node.id, size);
     return size;
   }
 
   let totalCount = 0;
-  for (const node of nodes) {
+  for (const node of topList) {
     totalCount += visibleSize(node);
   }
 
@@ -78,13 +114,11 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
    */
   function rowAtInList(list, depth, parentId, targetIndex, indexOffset) {
     let offset = indexOffset;
-    const setSize = list.length;
+    const setSize = setSizeOf(parentId ?? ROOT_BRANCH, list);
     for (let i = 0; i < list.length; i++) {
       const node = list[i];
       const size = sizeById.get(node.id) ?? 1;
       if (targetIndex < offset + size) {
-        const loaded = hasLoadedChildren(node);
-        const hasChildren = loaded || node.hasChildren === true;
         if (targetIndex === offset) {
           return {
             node,
@@ -92,12 +126,13 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
             parentId,
             posInSet: i + 1,
             setSize,
-            hasChildren,
+            hasChildren: isExpandableNode(node),
           };
         }
-        if (loaded && expandedIdsSet.has(node.id)) {
+        const children = openList(node);
+        if (children) {
           return rowAtInList(
-            node.nodes,
+            children,
             depth + 1,
             node.id,
             targetIndex,
@@ -116,7 +151,7 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
    */
   function getRowAt(index) {
     if (index < 0 || index >= totalCount) return null;
-    return rowAtInList(nodes, 0, null, index, 0);
+    return rowAtInList(topList, 0, null, index, 0);
   }
 
   /**
@@ -134,7 +169,7 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
 
     /** @type {Array<{ list: ReadonlyArray<T>; depth: number; parentId: string | number | null; index: number; offset: number }>} */
     const stack = [
-      { list: nodes, depth: 0, parentId: null, index: 0, offset: 0 },
+      { list: topList, depth: 0, parentId: null, index: 0, offset: 0 },
     ];
 
     while (stack.length > 0 && rows.length < end - start) {
@@ -159,17 +194,14 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
 
       if (nodeStart >= end) break;
 
-      const loaded = hasLoadedChildren(node);
-      const hasChildren = loaded || node.hasChildren === true;
-
       if (nodeStart >= start && nodeStart < end) {
         rows.push({
           node,
           depth: frame.depth,
           parentId: frame.parentId,
           posInSet: i + 1,
-          setSize: frame.list.length,
-          hasChildren,
+          setSize: setSizeOf(frame.parentId ?? ROOT_BRANCH, frame.list),
+          hasChildren: isExpandableNode(node),
         });
       }
 
@@ -177,14 +209,11 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
       frame.offset = nodeEnd;
 
       // Descend when the window still needs rows inside this expanded subtree.
-      if (
-        loaded &&
-        expandedIdsSet.has(node.id) &&
-        nodeStart + 1 < end &&
-        nodeEnd > start
-      ) {
+      const children =
+        nodeStart + 1 < end && nodeEnd > start ? openList(node) : null;
+      if (children) {
         stack.push({
-          list: node.nodes,
+          list: children,
           depth: frame.depth + 1,
           parentId: node.id,
           index: 0,
@@ -213,19 +242,16 @@ export function createTreeVirtualIndex(nodes, expandedIdsSet) {
         const node = list[i];
         if (String(node.id) === needle) return offset;
         const size = sizeById.get(node.id) ?? 1;
-        if (
-          hasLoadedChildren(node) &&
-          expandedIdsSet.has(node.id) &&
-          size > 1
-        ) {
-          const found = findInList(node.nodes, offset + 1);
+        const children = size > 1 ? openList(node) : null;
+        if (children) {
+          const found = findInList(children, offset + 1);
           if (found >= 0) return found;
         }
         offset += size;
       }
       return -1;
     }
-    return findInList(nodes, 0);
+    return findInList(topList, 0);
   }
 
   return { totalCount, getRowAt, collectRows, findIndexById };

@@ -1,4 +1,5 @@
 import { isExpandableNode } from "./is-expandable-node.js";
+import type { BranchId, BranchView } from "./tree-branches.js";
 
 type TreeNodeLike = {
   id: string | number;
@@ -35,4 +36,5 @@ export { isExpandableNode };
 export function createTreeVirtualIndex<T extends TreeNodeLike>(
   nodes: readonly T[],
   expandedIdsSet: Set<string | number>,
+  branches?: ReadonlyMap<BranchId, BranchView>,
 ): TreeVirtualIndex<T>;
