@@ -969,7 +969,7 @@
 
   // `opacity` keeps the button in the tab order.
   @media (any-hover: hover) {
-    th:not(:hover, :focus-within) > .#{$prefix}--table-header__menu > :not([aria-expanded="true"]) {
+    th:not(:hover, :focus-within) > .#{$prefix}--table-header__menu > :not([aria-expanded="true"], [data-filtered]) {
       opacity: 0;
     }
   }

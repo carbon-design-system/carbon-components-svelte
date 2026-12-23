@@ -31,6 +31,7 @@ import ProgressStepFixture from "../fixtures/ProgressStep.test.svelte";
 import SideNavFixture from "../fixtures/SideNav.test.svelte";
 import StructuredListFixture from "../fixtures/StructuredList.test.svelte";
 import TableFixture from "../fixtures/Table.test.svelte";
+import TableColumnFilterFixture from "../fixtures/TableColumnFilter.test.svelte";
 import TableFiltersFixture from "../fixtures/TableFilters.test.svelte";
 import TableHeaderFixture from "../fixtures/TableHeader.test.svelte";
 import TableOfContentsGroupFixture from "../fixtures/TableOfContentsGroup.test.svelte";
@@ -475,6 +476,11 @@ export const navigation: AriaEntry[] = [
     name: "TableOfContentsItem",
     render: (attrs) => render(TableOfContentsItemFixture, { props: attrs }),
     target: () => screen.getByRole("link"),
+  },
+  {
+    name: "TableColumnFilter",
+    render: (attrs) => render(TableColumnFilterFixture, { props: attrs }),
+    target: () => screen.getByRole("form"),
   },
   {
     name: "TableColumnMenu",

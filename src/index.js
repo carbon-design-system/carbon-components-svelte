@@ -84,6 +84,7 @@ export { showAs } from "./DataTable/show-as.js";
 export { default as Table } from "./DataTable/Table.svelte";
 export { default as TableBody } from "./DataTable/TableBody.svelte";
 export { default as TableCell } from "./DataTable/TableCell.svelte";
+export { default as TableColumnFilter } from "./DataTable/TableColumnFilter.svelte";
 export { default as TableColumnMenu } from "./DataTable/TableColumnMenu.svelte";
 export { default as TableContainer } from "./DataTable/TableContainer.svelte";
 export { default as TableFilters } from "./DataTable/TableFilters.svelte";

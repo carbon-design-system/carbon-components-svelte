@@ -167,6 +167,7 @@
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {boolean | ((a: DataTableSortValue<Row>, b: DataTableSortValue<Row>) => number)} [sort] - `false` disables sorting for this column even when the table is sortable; `true` enables it even when the table is not; a comparator both enables sorting and provides it. Unset inherits the table-level `sortable`.
    * @property {boolean} [sortAlways] - Override table-level sortAlways for this column
+   * @property {"list" | "number" | "date" | "text"} [filter] - The form that a `TableColumnFilter` in the column's menu shows: check boxes with the column's values, a range of numbers or dates, or a text field.
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
@@ -189,6 +190,7 @@
    * @property {DataTableValue} value
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {false} sort - A computed column has no value to sort by.
+   * @property {"list" | "number" | "date" | "text"} [filter] - The form that a `TableColumnFilter` in the column's menu shows: check boxes with the column's values, a range of numbers or dates, or a text field.
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
@@ -926,10 +928,11 @@
    */
   const matchedRowIds = writable(undefined);
   /**
-   * The filters and the number of rows they leave, for `TableFilters`.
-   * @type {import("svelte/store").Writable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<DataTableHeader<Row>>; shown: number; total: number }>}
+   * The filters and the number of rows they leave, for `TableFilters` and
+   * `TableColumnFilter`. `rows` has every row.
+   * @type {import("svelte/store").Writable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<DataTableHeader<Row>>; rows: ReadonlyArray<Row>; shown: number }>}
    */
-  const tableFilters = writable({ filters, headers, shown: 0, total: 0 });
+  const tableFilters = writable({ filters, headers, rows, shown: 0 });
 
   /** @param {ReadonlyArray<DataTableFilter>} next */
   function setFilters(next) {
@@ -1463,8 +1466,8 @@
   $: tableFilters.set({
     filters,
     headers: stableHeaders,
+    rows: stableRows,
     shown: matchedRows.length,
-    total: rows.length,
   });
 
   // Use Sets for faster row lookups.

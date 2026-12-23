@@ -7,7 +7,7 @@ export interface DataTableFilter {
    * is "" has no limit.
    */
   op: "eq" | "contains" | "gte" | "lte" | "between";
-  values: ReadonlyArray<string | number>;
+  values: ReadonlyArray<string | number | boolean>;
   /** Whether the filter leaves out what it matches */
   negated?: boolean;
 }
@@ -36,3 +36,28 @@ export function matchesFilters(
   filters: ReadonlyArray<DataTableFilter>,
   headers?: ReadonlyArray<FilterableHeader>,
 ): boolean;
+
+/**
+ * The values of a column, each with the number of rows it has when only the
+ * filters of the other columns are on.
+ */
+export function countValues(
+  rows: ReadonlyArray<Record<string, unknown>>,
+  key: string,
+  filters: ReadonlyArray<DataTableFilter>,
+  headers?: ReadonlyArray<FilterableHeader>,
+): Array<{ value: string | number | boolean; count: number }>;
+
+/** Give a column one filter in place of those it had, or none. */
+export function setColumnFilter(
+  filters: ReadonlyArray<DataTableFilter>,
+  key: string,
+  next: DataTableFilter | null,
+): ReadonlyArray<DataTableFilter>;
+
+/** A filter from one value up to another. Either can be blank. */
+export function rangeFilter(
+  key: string,
+  from: string | number | null | undefined,
+  to: string | number | null | undefined,
+): DataTableFilter | null;

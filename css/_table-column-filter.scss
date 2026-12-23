@@ -1,0 +1,102 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/layout";
+
+/// TableColumnFilter component
+/// @access private
+/// @group components
+@mixin table-column-filter {
+  // As wide as the calendar
+  .#{$prefix}--table-column-filter {
+    width: to-rem(288px);
+    max-width: 100vw;
+    text-align: start;
+  }
+
+  .#{$prefix}--table-column-filter__negated {
+    padding: $carbon--spacing-05 $carbon--spacing-05 0;
+  }
+
+  .#{$prefix}--table-column-filter__fields {
+    display: flex;
+    padding: $carbon--spacing-05;
+    gap: $carbon--spacing-05;
+
+    > * {
+      min-width: 0;
+      flex: 1 1 0;
+    }
+  }
+
+  .#{$prefix}--table-column-filter__fields:has(> .#{$prefix}--table-column-filter__list) {
+    flex-direction: column;
+  }
+
+  .#{$prefix}--table-column-filter__list {
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  // The scrollbar is at the form's edge.
+  .#{$prefix}--table-column-filter__options {
+    max-height: to-rem(240px);
+    margin-inline: -$carbon--spacing-05;
+    overflow-y: auto;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--table-column-filter__option {
+    display: flex;
+    min-height: $carbon--spacing-07;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--table-column-filter__count,
+  .#{$prefix}--table-column-filter__none {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // The calendar spans the form and is always open, so the fields have no
+  // icon, and the padding ends above it.
+  .#{$prefix}--table-column-filter__fields--date {
+    padding-block-end: 0;
+
+    .#{$prefix}--date-picker__icon {
+      display: none;
+    }
+
+    .#{$prefix}--date-picker__input {
+      padding-inline-end: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--date-picker__calendar {
+      box-shadow: none;
+      margin-inline: -$carbon--spacing-05;
+    }
+  }
+
+  .#{$prefix}--table-column-filter__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    > .#{$prefix}--btn {
+      width: 100%;
+      max-width: none;
+    }
+  }
+}
+
+@include exports("table-column-filter") {
+  @include table-column-filter;
+}

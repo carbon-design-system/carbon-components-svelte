@@ -97,10 +97,10 @@
   const SHORTEN_FROM = 3;
 
   const table = getContext("carbon:DataTable");
-  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; shown: number; total: number }>} */
+  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<unknown>; shown: number }>} */
   const tableFilters =
     table?.tableFilters ??
-    readable({ filters: [], headers: [], shown: 0, total: 0 });
+    readable({ filters: [], headers: [], rows: [], shown: 0 });
   const tableSize = table?.tableSize ?? readable(undefined);
 
   /** @type {null | HTMLDivElement} */
@@ -109,7 +109,8 @@
   let clearRef = null;
 
   $: small = $tableSize === "compact" || $tableSize === "short";
-  $: ({ filters, headers, shown, total } = $tableFilters);
+  $: ({ filters, headers, shown } = $tableFilters);
+  $: total = $tableFilters.rows.length;
   $: tags = describeFilters(filters, headers, filterText, translateWithId);
   $: countText = translateWithId(shown === total ? "allRows" : "filteredRows", {
     shown,
@@ -152,7 +153,7 @@
     const display = /** @type {((value: unknown) => unknown) | undefined} */ (
       header?.display
     );
-    /** @param {string | number} value */
+    /** @param {string | number | boolean} value */
     const show = (value) =>
       value === ""
         ? translate("filterBlank", {})
