@@ -128,7 +128,7 @@
 // the real `$shell-panel-focus` outline, which would not contrast with the
 // Highlight fill, so the focus ring is forced to a system colour.
 
-/// Selected header panel link in forced-colors mode.
+/// Selected header panel link and dividers in forced-colors mode.
 /// @access private
 /// @group ui-shell
 @mixin switcher-forced-colors {
@@ -143,6 +143,10 @@
     .#{$prefix}--switcher__item-link.#{$prefix}--switcher__item-link--selected:focus {
       outline: 2px solid HighlightText;
       outline-offset: -2px;
+    }
+
+    .#{$prefix}--switcher__item--divider {
+      background-color: CanvasText;
     }
   }
 }

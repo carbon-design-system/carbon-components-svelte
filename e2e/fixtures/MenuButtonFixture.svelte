@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { Button, MenuButton, MenuItem } from "carbon-components-svelte";
+  import {
+    Button,
+    MenuButton,
+    MenuDivider,
+    MenuItem,
+  } from "carbon-components-svelte";
 
   let open = false;
   let selectedAction = "";
@@ -13,6 +18,7 @@
   <MenuItem on:click={() => (selectedAction = "Cut")}>Cut</MenuItem>
   <MenuItem on:click={() => (selectedAction = "Copy")}>Copy</MenuItem>
   <MenuItem on:click={() => (selectedAction = "Paste")}>Paste</MenuItem>
+  <MenuDivider />
   <MenuItem labelText="Export as">
     <MenuItem on:click={() => (selectedAction = "PDF")}>PDF</MenuItem>
     <MenuItem on:click={() => (selectedAction = "JPG")}>JPG</MenuItem>

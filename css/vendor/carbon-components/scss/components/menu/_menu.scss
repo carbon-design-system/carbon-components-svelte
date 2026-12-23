@@ -247,7 +247,7 @@
 // `GrayText`. The selectors repeat the disabled rules above, which set
 // `color`, and win on order.
 
-/// Menu surface edge and disabled items in forced-colors mode.
+/// Menu surface edge, dividers and disabled items in forced-colors mode.
 /// @access private
 /// @group menu
 @mixin menu-forced-colors {
@@ -260,6 +260,13 @@
   .#{$prefix}--menu-option__content--disabled .#{$prefix}--menu-option__info,
   .#{$prefix}--menu-option__content--disabled .#{$prefix}--menu-option__icon {
     @include high-contrast-mode("disabled");
+  }
+
+  // The line is a background, which forced colors repaint as `Canvas`.
+  @media (forced-colors: active) {
+    .#{$prefix}--menu-divider {
+      background-color: CanvasText;
+    }
   }
 }
 
