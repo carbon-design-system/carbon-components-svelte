@@ -109,7 +109,8 @@
     );
     if (!shouldContinue) return;
 
-    open = false;
+    // See `close` in dialog-lifecycle.js: a second write would keep it closed.
+    if (open) open = false;
     progStep.set(0);
   }
 

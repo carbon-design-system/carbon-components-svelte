@@ -115,7 +115,10 @@ export function createDialogLifecycle({
     closeDispatched = true;
     const shouldContinue = dispatch("close", { trigger }, { cancelable: true });
     if (shouldContinue) {
-      setOpen(false);
+      // With `open={item !== null}`, the listener may have closed the dialog
+      // by now. Svelte 5 loses the page's next change to a prop that is
+      // written again here, so the dialog would never reopen.
+      if (getOpen()) setOpen(false);
     } else {
       closeDispatched = false;
     }

@@ -241,7 +241,8 @@
     const cancelable = trigger !== "programmatic";
     if (!dispatch("close", { trigger }, { cancelable })) return;
     closeDispatched = true;
-    open = false;
+    // See `close` in dialog-lifecycle.js: a second write would keep it closed.
+    if (open) open = false;
     // An outside click leaves focus where the user put it.
     if (trigger === "outside-click" || trigger === "programmatic") return;
     const region = ref;

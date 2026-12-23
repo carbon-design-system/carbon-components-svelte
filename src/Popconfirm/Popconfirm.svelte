@@ -252,7 +252,8 @@
     if (busy) return;
     dispatch("cancel", { trigger });
     keepFocus = trigger === "outside-click";
-    open = false;
+    // See `close` in dialog-lifecycle.js: a second write would keep it closed.
+    if (open) open = false;
   }
 
   function toggle() {
@@ -327,13 +328,13 @@
         /** @type {PromiseLike<unknown> | undefined} */ (result)?.then
       ) !== "function"
     ) {
-      open = false;
+      if (open) open = false;
       return;
     }
     pending = true;
     try {
       await result;
-      if (current === session) open = false;
+      if (current === session && open) open = false;
     } catch (error) {
       if (current === session) fail(error);
     } finally {
