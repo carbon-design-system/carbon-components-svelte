@@ -396,6 +396,12 @@ export { linkify } from "./utils/linkify.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";
 export { queryParam } from "./utils/query-param.js";
 export { rovingFocus } from "./utils/roving-focus.js";
+export {
+  countSelectedRows,
+  getSelectedRowIds,
+  selectAllRows,
+  updateSelectedRows,
+} from "./utils/row-selection.js";
 export { safeUrl } from "./utils/safe-url.js";
 export { sticky } from "./utils/sticky.js";
 export { toHierarchy } from "./utils/to-hierarchy.js";

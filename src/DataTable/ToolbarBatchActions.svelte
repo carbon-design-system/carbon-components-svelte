@@ -12,6 +12,15 @@
     return `${totalSelected} item${totalSelected === 1 ? "" : "s"} selected`;
   };
 
+  /**
+   * Specify the number of selected rows, when it isn't the number of
+   * selected ids: for example, when rows on other pages of a server are
+   * selected too. It is passed to `formatTotalSelected` and shows the bar
+   * when it's above `0`.
+   * @type {number | undefined}
+   */
+  export let totalSelected = undefined;
+
   /** Specify the text of the cancel button. The `cancel` slot replaces it. */
   export let cancelText = "Cancel";
 
@@ -68,7 +77,8 @@
     batchSelectedIds = selectedIds;
   }
 
-  $: showActions = active ?? batchSelectedIds.length > 0;
+  $: count = totalSelected ?? batchSelectedIds.length;
+  $: showActions = active ?? count > 0;
   $: inertProps = showActions ? {} : { inert: true };
 
   let overflowVisible = false;
@@ -128,7 +138,7 @@
         aria-live="polite"
         aria-atomic="true"
       >
-        <span> {formatTotalSelected(batchSelectedIds.length)} </span>
+        <span> {formatTotalSelected(count)} </span>
       </p>
     </div>
     <div class:bx--action-list={true} {...inertProps}>

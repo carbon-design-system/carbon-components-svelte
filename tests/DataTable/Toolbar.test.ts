@@ -213,6 +213,28 @@ describe("DataTable Toolbar", () => {
       expect(screen.getByText("3 chosen")).toBeInTheDocument();
     });
 
+    it("counts totalSelected instead of the selected ids", async () => {
+      const { container, rerender } = render(Toolbar, {
+        props: {
+          testComponent: "ToolbarBatchActions",
+          selectedIds: [1, 2, 3],
+          totalSelected: 620,
+        },
+      });
+      expect(screen.getByText("620 items selected")).toBeInTheDocument();
+
+      // The number of ids stays 3.
+      await rerender({ totalSelected: 619 });
+      expect(screen.getByText("619 items selected")).toBeInTheDocument();
+
+      await rerender({ selectedIds: [], totalSelected: 616 });
+      const bar = container.querySelector(".bx--batch-actions");
+      expect(bar).toHaveClass("bx--batch-actions--active");
+
+      await rerender({ totalSelected: 0 });
+      expect(bar).not.toHaveClass("bx--batch-actions--active");
+    });
+
     it("should render the cancel slot in place of the default text", () => {
       render(Toolbar, {
         props: {
