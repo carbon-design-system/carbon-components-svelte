@@ -492,6 +492,21 @@ Items in the default slot follow the sort directions.
 
 <FileSource src="/framed/DataTable/DataTableColumnMenu" />
 
+### Show as
+
+Use `showAs` to show a number column as a share of its total, a rank, a running total or a change from another column. It works out the numbers and leaves the rows as they are. Show them in the `cell` and `footerCell` slots.
+
+```js
+const { shown, total } = showAs(foundRows, { key: "december" }, "share", rows);
+shown.get(row.id); // 0.301
+```
+
+Pass every row as the last argument, so that a search doesn't turn one service into 100%. A row without a value isn't in `shown`, and a change is `null` without an earlier value. Its total counts only the rows with both numbers.
+
+Say what a changed column shows under its name, and in the names of an export. To sort by the change, set `externalSort` and sort the rows yourself, as here.
+
+<FileSource src="/framed/DataTable/DataTableShowAs" />
+
 ## Column groups
 
 Give neighboring headers the same `group` to put one heading above them, such as a quarter over its plan and actual figures. Sorting stays on the columns. A header with no `group` spans both rows, and a group whose columns are all [hidden](#column-visibility) is gone.
