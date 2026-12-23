@@ -80,6 +80,7 @@ export { default as CountryPicker } from "./CountryPicker/CountryPicker.svelte";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
 export { default as DataTableSkeleton } from "./DataTable/DataTableSkeleton.svelte";
 export { toCsv } from "./DataTable/data-table-utils.js";
+export { showAs } from "./DataTable/show-as.js";
 export { default as Table } from "./DataTable/Table.svelte";
 export { default as TableBody } from "./DataTable/TableBody.svelte";
 export { default as TableCell } from "./DataTable/TableCell.svelte";
