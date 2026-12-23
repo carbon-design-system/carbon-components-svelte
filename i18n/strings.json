@@ -3166,6 +3166,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "TreeView",
+      "prop": "statusInsideText",
+      "type": "(statuses: string) => string",
+      "default": "(statuses) => `${statuses} inside`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeView",
+      "prop": "statusText",
+      "type": "(status: TreeNodeStatus, count?: number) => string",
+      "default": "(status, count) => {\n  const word = {\n    failed: \"failed\",\n    \"caution-major\": \"major caution\",\n    \"caution-minor\": \"minor caution\",\n    undefined: \"undefined\",\n    succeeded: \"succeeded\",\n    normal: \"normal\",\n    \"in-progress\": \"running\",\n    incomplete: \"incomplete\",\n    \"not-started\": \"not started\",\n    pending: \"pending\",\n    unknown: \"unknown\",\n    informative: \"information\",\n  }[status];\n  return count === undefined ? word[0].toUpperCase() + word.slice(1) : word;\n}",
+      "defaultKind": "function"
+    },
+    {
       "component": "UnsavedChangesPrompt",
       "prop": "cancelText",
       "type": "string",

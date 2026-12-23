@@ -643,8 +643,9 @@
     }
   }
 
-  // The checked count takes the room between the two.
-  > .#{$prefix}--tree-node__count ~ .#{$prefix}--tree-node__badge {
+  // A count or a status takes the room between the two.
+  > :is(.#{$prefix}--tree-node__count, .#{$prefix}--tree-node__status)
+    ~ .#{$prefix}--tree-node__badge {
     flex: 0 1 auto;
   }
 
@@ -942,4 +943,90 @@
 
 @include exports("treeview-branch-rows") {
   @include treeview-branch-rows;
+}
+
+// carbon-components-svelte patch (treeview-status)
+// A node's `status`, or on a closed branch the worst inside it, before the
+// badge. Carbon has none.
+
+/// Tree node statuses.
+/// @access private
+/// @group treeview
+@mixin treeview-status {
+  .#{$prefix}--tree .#{$prefix}--tree-node__status {
+    @include type-style("label-01");
+
+    display: flex;
+    // The digits, the gaps and the icon: the name shrinks before them.
+    min-width: calc(
+      var(--ccs-tree-status-digits, 0) * (1ch + 0.32px) + #{to-rem(32px)}
+    );
+    flex: 1 1 0;
+    align-items: center;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    gap: $carbon--spacing-03;
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  // The checked count takes the room between the two.
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node__count
+    ~ .#{$prefix}--tree-node__status {
+    flex: 0 1 auto;
+  }
+
+  .#{$prefix}--tree-node__status > .#{$prefix}--icon-indicator {
+    flex-shrink: 0;
+  }
+
+  // The word wraps out of the one line when it doesn't fit, so the number
+  // and the icon stay. The text has its own direction, for "2 failed" to
+  // keep its order, and ends at the icon on either page.
+  .#{$prefix}--tree-node__status__text {
+    overflow: hidden;
+    min-width: 0;
+    height: to-rem(16px);
+    flex: 1 1 0;
+    text-align: right;
+    unicode-bidi: plaintext;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(right, left);
+    }
+
+    // A word alone needs something before it to wrap from.
+    &::before {
+      display: inline-block;
+      content: "";
+    }
+  }
+
+  .#{$prefix}--tree-node__status__word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--tree-node__status--inside {
+    cursor: pointer;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree .#{$prefix}--tree-node__status--inside:hover {
+      color: $text-primary;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--tree
+      .#{$prefix}--tree-node--selected
+      > .#{$prefix}--tree-node__label
+      > .#{$prefix}--tree-node__status {
+      color: HighlightText;
+    }
+  }
+}
+
+@include exports("treeview-status") {
+  @include treeview-status;
 }

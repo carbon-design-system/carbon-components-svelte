@@ -5,7 +5,7 @@
    * selection / expansion / focus / checkbox callbacks behave identically.
    *
    * @typedef {object} Row
-   * @property {{ id: string | number; text?: any; icon?: any; disabled?: boolean; href?: string; target?: string; badge?: string | number; badgeDescription?: string; nodes?: any[] }} node
+   * @property {{ id: string | number; text?: any; icon?: any; disabled?: boolean; href?: string; target?: string; badge?: string | number; badgeDescription?: string; status?: any; nodes?: any[] }} node
    * @property {number} depth
    * @property {string | number | null} parentId
    * @property {number} posInSet
@@ -32,6 +32,7 @@
   import TreeViewCheckedCount from "./TreeViewCheckedCount.svelte";
   import TreeViewNodeInput from "./TreeViewNodeInput.svelte";
   import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
+  import TreeViewNodeStatus from "./TreeViewNodeStatus.svelte";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
 
@@ -57,6 +58,7 @@
     openMenuId,
     checkTallies,
     branchViews,
+    statusCounts,
   } = getContext("carbon:TreeView");
 
   /** @type {string | number | undefined} */
@@ -83,7 +85,7 @@
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__badge`
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__status ${$treeId}-${id}__badge`
     : undefined;
   $: isLinkLeaf = href !== undefined && !hasChildren;
 
@@ -160,7 +162,9 @@
         <svelte:component this={icon} class="bx--tree-node__icon" />
         <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot node={mergedNode}>{node.text}</slot></span
-        >{#if slottedBadge}<span
+        >{#if !slottedBadge && (node.status || $statusCounts.has(id))}<TreeViewNodeStatus
+            node={mergedNode}
+          />{/if}{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
             id="{$treeId}-{id}__badge"
@@ -282,6 +286,9 @@
             ><slot node={mergedNode}>{node.text}</slot></span
           >{/if}{/if}{#if indeterminate && !isEditing}<TreeViewCheckedCount
           {id}
+        />{/if}{#if !isEditing && !slottedBadge && (node.status || $statusCounts.has(id))}<TreeViewNodeStatus
+          node={mergedNode}
+          open={expanded}
         />{/if}{#if isEditing}{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
