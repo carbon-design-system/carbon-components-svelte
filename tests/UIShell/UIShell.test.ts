@@ -510,7 +510,7 @@ describe("UIShell", () => {
           "bx--side-nav--expanded",
         );
         expectInlineStyle(container.querySelector(".bx--content"), {
-          marginInlineStart: "3rem",
+          marginInlineStart: "var(--ccs-side-nav-rail-margin, 3rem)",
         });
       });
     });
