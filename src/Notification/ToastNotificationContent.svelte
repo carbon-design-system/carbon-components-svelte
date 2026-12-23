@@ -48,10 +48,9 @@
 />
 <div class:bx--toast-notification__details={true}>
   {#if hasTitle}
-    <!-- biome-ignore lint/a11y/useHeadingContent: the parent forwards the title slot, with `title` as its fallback -->
-    <h3 id={titleId} class:bx--toast-notification__title={true}>
+    <p id={titleId} class:bx--toast-notification__title={true}>
       <slot name="titleChildren" />
-    </h3>
+    </p>
   {/if}
   {#if hasSubtitle}
     <div id={subtitleId} class:bx--toast-notification__subtitle={true}>
