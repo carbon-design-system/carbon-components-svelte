@@ -1,5 +1,6 @@
-import type { Page } from "statius/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { dismissArmed, settled, trackTimers } from "./helpers/timers";
 
 // The menu fits its alignment a frame after it opens (`fitIntrinsicAlign`),
 // and the portal moves a frame after that. Read the boxes once the menu has
@@ -31,9 +32,17 @@ async function openMenu(page: Page, id: string) {
   return { g, m, width };
 }
 
+/** `clip` of the trigger's tooltip text: `auto` while it shows. */
+const tooltipClip = (trigger: Locator) =>
+  trigger.evaluate(
+    (el) =>
+      getComputedStyle(el.querySelector(".bx--assistive-text") as Element).clip,
+  );
+
 test.describe("ComboButton", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/combo-button.html");
+    await trackTimers(page);
   });
 
   test("fires the primary action independently of the menu trigger", async ({
@@ -84,10 +93,72 @@ test.describe("ComboButton", () => {
     // so the menu already being visible isn't enough - that happens
     // synchronously, before the deferred registration runs. Wait past that
     // macrotask boundary, or Escape can race the registration and be dropped.
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+    await dismissArmed(page);
     await page.keyboard.press("Escape");
 
     await expect(trigger).toBeFocused();
+  });
+
+  const closes: Record<string, (page: Page) => Promise<void>> = {
+    "Escape with the pointer away": async (page) => {
+      await page.mouse.move(0, 0);
+      await page.keyboard.press("Escape");
+    },
+    "Escape with the pointer on the trigger": (page) =>
+      page.keyboard.press("Escape"),
+    "a menu item": (page) =>
+      page.getByRole("menuitem", { name: "Save a copy" }).click(),
+    "a click on the trigger": (page) =>
+      page.getByRole("button", { name: "Additional actions" }).click(),
+  };
+
+  for (const [name, close] of Object.entries(closes)) {
+    test(`keeps the tooltip closed after ${name} closes the menu`, async ({
+      page,
+    }) => {
+      const trigger = page.getByRole("button", { name: "Additional actions" });
+      await trigger.hover();
+      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await trigger.click();
+      await expect(
+        page.getByRole("menuitem", { name: "Save as" }),
+      ).toBeFocused();
+      // The menu's window listeners register a macrotask after it opens.
+      await dismissArmed(page);
+
+      await close(page);
+      await expect(page.getByRole("menu")).toBeHidden();
+      // Past the tooltip's enter and leave delays.
+      await settled(page);
+      expect(await tooltipClip(trigger)).not.toBe("auto");
+
+      await page.mouse.move(0, 0);
+      await trigger.hover();
+      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await page.mouse.move(0, 0);
+      await expect.poll(() => tooltipClip(trigger)).not.toBe("auto");
+    });
+  }
+
+  test("keeps the tooltip closed when the keyboard closes the menu", async ({
+    page,
+  }) => {
+    const trigger = page.getByRole("button", { name: "Additional actions" });
+    await trigger.focus();
+    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("menuitem", { name: "Save as" })).toBeFocused();
+    await dismissArmed(page);
+
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await settled(page);
+    expect(await tooltipClip(trigger)).not.toBe("auto");
+
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(trigger).toBeFocused();
+    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
   });
 });
 
