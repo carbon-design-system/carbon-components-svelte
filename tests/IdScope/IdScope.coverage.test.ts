@@ -34,6 +34,8 @@ const EXEMPT: Record<string, string> = {
   "Menu/MenuItemGroup": "inside Menu",
   "Menu/MenuItemRadioGroup": "inside Menu",
   "SearchMenu/SearchMenuGroup": "inside SearchMenu or HeaderSearch",
+  // Its ContextMenu starts the scope.
+  "TreeView/TreeViewMenu": "around ContextMenu",
   // The OverflowMenu that reads this context starts its own scope.
   "Breadcrumb/BreadcrumbItem": "child scopes itself",
   // MultiSelect passes its own id to the field it renders.

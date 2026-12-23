@@ -582,3 +582,142 @@
 @include exports("treeview-badge") {
   @include treeview-badge;
 }
+
+// carbon-components-svelte patch (treeview-menu)
+// With the `menu` slot, a row has a button at its end on hover, on focus,
+// while it's the active row or its menu is open, and always on a touch
+// screen. Carbon has none.
+
+/// The end of a row's label while its menu button shows.
+/// @access private
+/// @group treeview
+@mixin treeview-menu-label {
+  padding-inline-end: to-rem(32px);
+
+  // The name comes first: a badge with no room wraps out of its one line.
+  > .#{$prefix}--tree-node__badge {
+    overflow: hidden;
+    min-width: 0;
+    height: to-rem(16px);
+    flex: 1 1 0;
+    margin-inline-start: 0;
+    text-align: right;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(right, left);
+    }
+
+    &::before {
+      display: inline-block;
+      content: "";
+    }
+  }
+
+  > .#{$prefix}--tree-node__badge--slot {
+    height: to-rem(24px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+
+    &::before {
+      height: to-rem(24px);
+      margin-inline-end: -$carbon--spacing-03;
+    }
+  }
+}
+
+/// Tree row menu buttons.
+/// @access private
+/// @group treeview
+@mixin treeview-menu {
+  $label: ".#{$prefix}--tree-node__label";
+  $menu: ".#{$prefix}--tree-node__menu";
+  $held: ":is(:focus, .#{$prefix}--tree-node--active, .#{$prefix}--tree-node--menu-open)";
+
+  .#{$prefix}--tree--menu #{$label} {
+    position: relative;
+  }
+
+  #{$menu} {
+    position: absolute;
+    display: flex;
+    width: to-rem(32px);
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    inset-block: 0;
+    inset-inline-end: 0;
+    // Not `display: none`: on Tab the row loses its focus first, and the
+    // button would be gone before it gets it.
+    opacity: 0;
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+  }
+
+  #{$menu} svg {
+    fill: $icon-secondary;
+  }
+
+  #{$menu}:is(:focus, [aria-expanded="true"]) svg {
+    fill: $icon-primary;
+  }
+
+  .#{$prefix}--tree-node#{$held} > #{$label} > #{$menu},
+  #{$label}:focus-within > #{$menu} {
+    opacity: 1;
+  }
+
+  .#{$prefix}--tree--menu
+    .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+    > #{$label}:is(.#{$prefix}--tree-node#{$held} > *, :focus-within) {
+    @include treeview-menu-label;
+  }
+
+  @media (any-hover: hover) {
+    #{$menu}:hover svg {
+      fill: $icon-primary;
+    }
+
+    #{$label}:hover > #{$menu} {
+      opacity: 1;
+    }
+
+    .#{$prefix}--tree--menu
+      .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+      > #{$label}:hover {
+      @include treeview-menu-label;
+    }
+  }
+
+  @media (hover: none) {
+    #{$menu} {
+      opacity: 1;
+    }
+
+    .#{$prefix}--tree--menu
+      .#{$prefix}--tree-node:not(.#{$prefix}--tree-node--disabled)
+      > #{$label} {
+      @include treeview-menu-label;
+    }
+  }
+
+  // The row stays marked while its menu is open and has the focus.
+  .#{$prefix}--tree
+    .#{$prefix}--tree-node--menu-open:not(.#{$prefix}--tree-node--selected)
+    > #{$label} {
+    background-color: $layer-hover;
+    color: $text-primary;
+
+    .#{$prefix}--tree-node__badge {
+      color: $text-secondary;
+    }
+  }
+}
+
+@include exports("treeview-menu") {
+  @include treeview-menu;
+}

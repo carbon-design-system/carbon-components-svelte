@@ -120,6 +120,7 @@
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
+  import TreeViewNodeMenu from "./TreeViewNodeMenu.svelte";
 
   /** @type {null | HTMLAnchorElement | HTMLLIElement} */
   let ref = null;
@@ -149,6 +150,8 @@
     serverTabStopId,
     treeKey,
     badgeSlot,
+    hasMenu,
+    openMenuId,
   } = getContext("carbon:TreeView");
 
   /**
@@ -208,6 +211,10 @@
   $: hasBadge = badge != null && badge !== "";
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
+  // Without the menu button, which is in the row as well.
+  $: rowLabelledBy = hasMenu
+    ? `${$treeId}-${id}__label ${$treeId}-${id}__badge`
+    : undefined;
 </script>
 
 {#if href}
@@ -227,7 +234,9 @@
       aria-level={level}
       aria-posinset={posinset}
       aria-setsize={setsize}
+      aria-labelledby={rowLabelledBy}
       class:bx--tree-node={true}
+      class:bx--tree-node--menu-open={$openMenuId === id}
       class:bx--tree-leaf-node={true}
       class:bx--tree-node--active={id === $activeNodeId}
       class:bx--tree-node--selected={selected}
@@ -280,17 +289,20 @@
         style:padding-inline-start="{inset}rem"
       >
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <span class:bx--tree-node__label__text={true}
+        <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
+            id="{$treeId}-{id}__badge"
             ><slot name="badgeChildren" {node} /></span
-          >{:else if hasBadge}<span class:bx--visually-hidden={true}
-            >, {badgeDescription ?? badge}</span
+          >{:else if hasBadge}<span
+            id="{$treeId}-{id}__badge"
+            class:bx--visually-hidden={true}>, {badgeDescription ?? badge}</span
           ><span class:bx--tree-node__badge={true} aria-hidden="true"
             >{badge}</span
           >{/if}
+        {#if hasMenu && !disabled}<TreeViewNodeMenu {node} />{/if}
       </div>
     </a>
   </li>
@@ -310,7 +322,9 @@
     aria-level={level}
     aria-posinset={posinset}
     aria-setsize={setsize}
+    aria-labelledby={rowLabelledBy}
     class:bx--tree-node={true}
+    class:bx--tree-node--menu-open={$openMenuId === id}
     class:bx--tree-leaf-node={true}
     class:bx--tree-node--active={id === $activeNodeId}
     class:bx--tree-node--selected={isCheckboxMode ? checked : selected}
@@ -392,18 +406,21 @@
           on:blur={handleEditBlur}
         />
       {:else}
-        <span class:bx--tree-node__label__text={true}
+        <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
           ><slot {node}>{text}</slot></span
         >{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
+            id="{$treeId}-{id}__badge"
             ><slot name="badgeChildren" {node} /></span
-          >{:else if hasBadge}<span class:bx--visually-hidden={true}
-            >, {badgeDescription ?? badge}</span
+          >{:else if hasBadge}<span
+            id="{$treeId}-{id}__badge"
+            class:bx--visually-hidden={true}>, {badgeDescription ?? badge}</span
           ><span class:bx--tree-node__badge={true} aria-hidden="true"
             >{badge}</span
           >{/if}
       {/if}
+      {#if hasMenu && !disabled && !isEditing}<TreeViewNodeMenu {node} />{/if}
     </div>
   </li>
 {/if}

@@ -352,6 +352,7 @@
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }}
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} childNodes
    * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} badgeChildren - Render each node's badge, such as a status `IconIndicator` or a `Tag`, at the row's trailing edge. Replaces the `badge` field. The content is part of the node's accessible name; it must not be interactive.
+   * @slot {{ node: Node & { expanded: boolean; leaf: boolean; selected: boolean; checked: boolean; indeterminate: boolean; } }} menu - The actions of a node, as `ContextMenuOption`s. Adds a button at the end of each row, and opens on a right-click and Shift+F10. An option's `shortcut` also runs it for the row with focus.
    */
 
   /**
@@ -538,6 +539,12 @@
    * }}
    */
   export let virtualize = undefined;
+
+  /**
+   * Specify the accessible name of a row's menu button, and of its menu
+   * @type {(node: Node) => string}
+   */
+  export let menuText = (node) => `Actions for ${node.text}`;
 
   /**
    * Reference to the scrollable container when `virtualize` is enabled.
@@ -779,8 +786,13 @@
   import { TYPEAHEAD_RESET_MS } from "../constants/timing.js";
   import { sameArrayItems, sameItemSet } from "../utils/array-set-ops.js";
   import { createDelayedSetter } from "../utils/delayed-setter.js";
+  import { focusQuietly } from "../utils/focus.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
-  import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
+  import {
+    getLayoutDirection,
+    inlineKey,
+    resolveLayoutDirection,
+  } from "../utils/layout-direction.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
   import { observeResize } from "../utils/shared-observer.js";
@@ -799,6 +811,7 @@
     scrollHighlightedIntoView,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import TreeViewMenu from "./TreeViewMenu.svelte";
   import TreeViewNameTooltip from "./TreeViewNameTooltip.svelte";
   import TreeViewNodeList from "./TreeViewNodeList.svelte";
   import TreeViewNodeVirtual from "./TreeViewNodeVirtual.svelte";
@@ -1326,6 +1339,14 @@
   /** @type {(node: Node) => void} */
   function focusNode(node) {
     if (virtualConfig) virtualFocusedId = node.id;
+    if (hasMenu) {
+      menuNodeId = node.id;
+      const row = document.activeElement;
+      if (!virtualConfig && row instanceof HTMLElement) {
+        resetNodeTabIndices();
+        setRovingTabStop(row);
+      }
+    }
     dispatch("focus", withLiveState(node));
   }
 
@@ -1448,7 +1469,89 @@
    */
   const badgeSlot = Boolean($$slots.badgeChildren);
 
+  /**
+   * Whether the consumer filled `menu`, so the rows have a button.
+   * @type {boolean}
+   */
+  const hasMenu = Boolean($$slots.menu);
+
+  /** @type {TreeViewMenu | null} */
+  let rowMenu = null;
+
+  /**
+   * The node the menu is for: the one it's open on, or the row with focus,
+   * whose shortcuts work.
+   * @type {Node["id"] | null}
+   */
+  let menuNodeId = null;
+
+  /** @type {import("svelte/store").Writable<Node["id"] | null>} */
+  const openMenuId = writable(null);
+  const sharedMenuText = writable(menuText);
+  $: sharedMenuText.set(menuText);
+
+  /**
+   * @param {Node["id"]} id
+   * @param {Element} opener
+   * @param {MouseEvent} [event] The right-click
+   */
+  async function openRowMenu(id, opener, event) {
+    if (event === undefined && $openMenuId === id) return;
+    menuNodeId = id;
+    openMenuId.set(id);
+    // Its options are the new node's, and with them its size.
+    await tick();
+    if (event) {
+      rowMenu?.show({ x: event.clientX, y: event.clientY, pointer: true });
+      return;
+    }
+    const { left, right, bottom } = opener.getBoundingClientRect();
+    const rtl = resolveLayoutDirection($layoutDirection, opener) === "rtl";
+    rowMenu?.show({ x: rtl ? right : left, y: bottom });
+  }
+
+  /** @param {MouseEvent} event */
+  function handleContextMenu(event) {
+    if (!hasMenu || !(event.target instanceof Element)) return;
+    if (event.target.closest("input")) return;
+    const label = event.target.closest(".bx--tree-node__label");
+    const row = getTreeItemFromTarget(label);
+    const id = row ? nodeIdFromTreeItem(row) : undefined;
+    if (!(row instanceof HTMLElement) || id === undefined) return;
+    if (getNode(id)?.disabled) return;
+    event.preventDefault();
+    // Not selected: the menu gives the focus back to the row.
+    focusQuietly(row, { preventScroll: true });
+    openRowMenu(id, row, event);
+  }
+
+  /**
+   * Opens the menu, or runs the option with this shortcut.
+   * @param {KeyboardEvent} event
+   * @param {Element | null} row
+   * @param {Node | null | undefined} node
+   * @returns {boolean} Whether the menu took the key
+   */
+  function handleMenuKey(event, row, node) {
+    if (!hasMenu || !row || !node || node.disabled) return false;
+    if (
+      event.key === "ContextMenu" ||
+      (event.key === "F10" && event.shiftKey)
+    ) {
+      event.preventDefault();
+      openRowMenu(node.id, row.querySelector(".bx--tree-node__label") ?? row);
+      return true;
+    }
+    if (menuNodeId !== node.id || !rowMenu?.runShortcut(event)) return false;
+    event.preventDefault();
+    return true;
+  }
+
   setContext("carbon:TreeView", {
+    hasMenu,
+    openMenuId,
+    menuText: sharedMenuText,
+    openRowMenu,
     badgeSlot,
     treeId,
     serverTabStopId,
@@ -1499,6 +1602,15 @@
   function setRovingTabStop(node) {
     node.tabIndex = 0;
     rovingTabStops.add(node);
+    if (!hasMenu) return;
+    // Tab goes from the row to its button.
+    /** @type {HTMLElement | null} */
+    const button = node.querySelector(
+      ":scope > .bx--tree-node__label > .bx--tree-node__menu",
+    );
+    if (!button) return;
+    button.tabIndex = 0;
+    rovingTabStops.add(button);
   }
 
   /** @param {EventTarget | null} target */
@@ -1600,6 +1712,12 @@
 
     const treeItem = getTreeItemFromTarget(event.target);
     if (!treeItem) return;
+
+    if (hasMenu) {
+      const menuId = nodeIdFromTreeItem(treeItem);
+      const menuNode = menuId === undefined ? null : getNode(menuId);
+      if (handleMenuKey(event, treeItem, menuNode)) return;
+    }
 
     if (event.key === "F2") {
       const rowId = nodeIdFromTreeItem(treeItem);
@@ -1840,6 +1958,28 @@
   }
 
   $: handleRootChange(rootId);
+
+  $: menuNode =
+    hasMenu && menuNodeId !== null
+      ? resolveMenuNode(
+          cachedNodeMap?.get(menuNodeId),
+          expandedIds,
+          selectedIds,
+          checkedIds,
+        )
+      : null;
+
+  /**
+   * @param {Node | undefined} node
+   * @param {ReadonlyArray<Node["id"]>} _expandedIds
+   * @param {ReadonlyArray<Node["id"]>} _selectedIds
+   * @param {ReadonlyArray<Node["id"]>} _checkedIds
+   */
+  function resolveMenuNode(node, _expandedIds, _selectedIds, _checkedIds) {
+    return node
+      ? { ...withLiveState(node), leaf: !isExpandableNode(node) }
+      : null;
+  }
 
   $: sharedMultiselect.set(isMultiselect);
   $: sharedSelectionMode.set(selectionMode);
@@ -2313,6 +2453,8 @@
     const item = virtualIndex.getRowAt(activeIdx);
     if (!item) return;
 
+    if (handleMenuKey(event, rowTarget, item.node)) return;
+
     if (event.key === "F2") {
       if (isNodeEditable(item.node)) {
         event.preventDefault();
@@ -2570,6 +2712,7 @@
     bind:this={scrollContainerRef}
     tabindex="-1"
     class:bx--tree={true}
+    class:bx--tree--menu={hasMenu}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
     class:bx--tree--multiselect={isMultiselect}
@@ -2585,6 +2728,7 @@
     on:mousedown|capture={syncModifierFromEvent}
     on:selectstart|capture={handleMultiselectSelectStart}
     on:scroll={handleVirtualScroll}
+    on:contextmenu={handleContextMenu}
     on:keydown
     on:keydown|stopPropagation={handleVirtualKeydown}
   >
@@ -2619,6 +2763,7 @@
     role="tree"
     bind:this={ref}
     class:bx--tree={true}
+    class:bx--tree--menu={hasMenu}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
     class:bx--tree--multiselect={isMultiselect}
@@ -2632,6 +2777,7 @@
     aria-multiselectable={isMultiselect || isCheckboxMode ? "true" : undefined}
     on:mousedown|capture={syncModifierFromEvent}
     on:selectstart|capture={handleMultiselectSelectStart}
+    on:contextmenu={handleContextMenu}
     on:keydown
     on:keydown|stopPropagation={handleKeydown}
   >
@@ -2645,6 +2791,18 @@
       </svelte:fragment>
     </TreeViewNodeList>
   </ul>
+{/if}
+
+{#if hasMenu}
+  <TreeViewMenu
+    bind:this={rowMenu}
+    labelText={menuNode ? menuText(menuNode) : ""}
+    on:close={() => openMenuId.set(null)}
+  >
+    {#if menuNode}
+      <slot name="menu" node={menuNode} />
+    {/if}
+  </TreeViewMenu>
 {/if}
 
 <TreeViewNameTooltip tree={virtualConfig ? scrollContainerRef : ref} />
