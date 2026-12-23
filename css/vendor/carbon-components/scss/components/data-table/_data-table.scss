@@ -880,3 +880,101 @@
 @include exports("data-table-header-groups") {
   @include data-table-header-groups;
 }
+
+// carbon-components-svelte patch (data-table-header-menu)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The `headerMenu` slot of `DataTable`: a menu button in each column header,
+/// across from the values. It takes the place of the icon that shows a column
+/// can be sorted. The `:has()` leaves out a column whose slot is empty.
+/// @access private
+/// @group components
+@mixin data-table-header-menu {
+  // A sticky header positions its own cells.
+  .#{$prefix}--data-table:not(.#{$prefix}--data-table--sticky-header) .#{$prefix}--table-header--menu {
+    position: relative;
+  }
+
+  .#{$prefix}--table-header__menu {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    @include ccs-inset-inline($end: 0);
+  }
+
+  .#{$prefix}--table-column--align-end > .#{$prefix}--table-header__menu {
+    @include ccs-inset-inline($start: 0);
+  }
+
+  // Next to the bottom row's names
+  .#{$prefix}--table-head--grouped th[rowspan="2"] > .#{$prefix}--table-header__menu {
+    top: auto;
+    height: var(--ccs-table-header-row);
+  }
+
+  .#{$prefix}--table-header__menu > .#{$prefix}--overflow-menu {
+    height: 100%;
+  }
+
+  .#{$prefix}--table-header__menu > .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open {
+    box-shadow: none;
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-header__menu > .#{$prefix}--overflow-menu {
+    align-items: flex-start;
+    padding-top: to-rem(17px); // centered on the name's first line
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-header--menu:where(:has(> .#{$prefix}--table-header__menu > *)) {
+    .#{$prefix}--table-sort {
+      padding-inline-end: $carbon--spacing-07;
+    }
+
+    > .#{$prefix}--table-header-label {
+      padding-inline-end: $carbon--spacing-05;
+    }
+
+    // Hidden from view only: it still tells a screen reader what a click does.
+    .#{$prefix}--table-sort__icon-unsorted {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .#{$prefix}--table-sort__icon {
+      width: $carbon--spacing-05;
+      margin-inline: 0;
+    }
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-column--align-end:where(:has(> .#{$prefix}--table-header__menu > *)) {
+    .#{$prefix}--table-sort {
+      padding-inline: $carbon--spacing-07 $carbon--spacing-05;
+    }
+
+    > .#{$prefix}--table-header-label {
+      padding-inline: $carbon--spacing-05 0;
+    }
+  }
+
+  // A sortable table's cells have no padding of their own.
+  .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-header--menu:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
+    padding-inline: $carbon--spacing-05 $carbon--spacing-07;
+  }
+
+  .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-column--align-end:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
+    padding-inline: $carbon--spacing-07 $carbon--spacing-05;
+  }
+
+  // `opacity` keeps the button in the tab order.
+  @media (any-hover: hover) {
+    th:not(:hover, :focus-within) > .#{$prefix}--table-header__menu > :not([aria-expanded="true"]) {
+      opacity: 0;
+    }
+  }
+}
+
+@include exports("data-table-header-menu") {
+  @include data-table-header-menu;
+}

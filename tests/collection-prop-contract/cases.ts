@@ -513,6 +513,7 @@ export const exempt: Exemptions = {
   "StackedBar.data": NO_REFERENCE_CHECK,
   "Stepper.steps": NO_REFERENCE_CHECK,
   "TagInput.value": NO_REFERENCE_CHECK,
+  "TableColumnMenu.headers": NO_REFERENCE_CHECK,
   "TagSetAllTags.tags": INTERNAL,
   "TagSetOverflow.tags": INTERNAL,
   "ToggleButtonGroup.selected": NO_REFERENCE_CHECK,

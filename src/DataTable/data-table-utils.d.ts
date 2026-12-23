@@ -56,6 +56,15 @@ export function formatHeaderWidth<
 >(header: Header): string | undefined;
 
 /**
+ * What a column holds, from its first value. An empty column, or one with
+ * formatted text, holds numbers when it is aligned to the end.
+ */
+export function columnType(
+  rows: ReadonlyArray<Record<string, unknown>>,
+  header: { key: string; columnAlign?: "start" | "end" },
+): "text" | "number" | "date";
+
+/**
  * A column's name away from its group's heading: "Q1 Plan" for the column
  * "Plan" in the group "Q1".
  */

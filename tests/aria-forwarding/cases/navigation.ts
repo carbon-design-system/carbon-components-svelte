@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
+import TableColumnMenu from "carbon-components-svelte/DataTable/TableColumnMenu.svelte";
 import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
 import PaginationNav from "carbon-components-svelte/PaginationNav/PaginationNav.svelte";
 import RecursiveList from "carbon-components-svelte/RecursiveList/RecursiveList.svelte";
@@ -468,6 +469,18 @@ export const navigation: AriaEntry[] = [
     name: "TableOfContentsItem",
     render: (attrs) => render(TableOfContentsItemFixture, { props: attrs }),
     target: () => screen.getByRole("link"),
+  },
+  {
+    name: "TableColumnMenu",
+    render: (attrs) =>
+      render(TableColumnMenu, {
+        props: {
+          header: { key: "role", value: "Role" },
+          groupable: true,
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("button"),
   },
   {
     name: "ToolbarColumnVisibility",

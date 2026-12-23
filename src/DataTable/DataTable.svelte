@@ -227,6 +227,7 @@
    * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
    * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerDecorator
+   * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerMenu - A menu for each column, such as `TableColumnMenu`. It shows while the header is hovered, focused or open, and always on a touch screen.
    * @slot {{ row: Row; }} rowDecorator
    * @slot {{}} empty - Replaces `emptyText` in the row shown when `rows` is empty.
    * @slot {{}} noResults - Replaces `noResultsText` in the row shown when a filter matches no rows.
@@ -874,6 +875,17 @@
    */
   const tableRows = writable(rows);
   /**
+   * The table's sort, for the menu of a column header.
+   * @type {import("svelte/store").Writable<{ sortKey: DataTableKey<Row> | null; sortDirection: "none" | "ascending" | "descending"; sortable: boolean; sortAlways: boolean; isSortable: (header: DataTableHeader<Row>) => boolean }>}
+   */
+  const tableSort = writable({
+    sortKey,
+    sortDirection,
+    sortable,
+    sortAlways,
+    isSortable: isHeaderSortable,
+  });
+  /**
    * Exposes the table size to slotted content (e.g. `Toolbar`)
    * so it can derive a matching size unless explicitly overridden.
    * @type {import("svelte/store").Writable<"compact" | "short" | "medium" | "tall" | undefined>}
@@ -1327,6 +1339,8 @@
     refreshRow,
     refreshCells,
     setColumnAILabel,
+    tableSort,
+    sortColumn,
   });
 
   let expanded = false;
@@ -1402,6 +1416,14 @@
     }
     return sortable;
   }
+
+  $: tableSort.set({
+    sortKey,
+    sortDirection,
+    sortable,
+    sortAlways,
+    isSortable: isHeaderSortable,
+  });
 
   /**
    * Build cell objects for one row. Always new objects so `display` columns re-run.
@@ -2168,11 +2190,37 @@
   } = splitAriaNaming($$restProps));
 
   /**
+   * Dispatch `sort`, and sort unless a handler cancels it.
+   * @param {DataTableKey<Row>} key
+   * @param {"none" | "ascending" | "descending"} direction
+   */
+  function sortColumn(key, direction) {
+    const nextSortKey = direction === "none" ? null : key;
+    const applySort = dispatch(
+      "sort",
+      { key: nextSortKey, direction },
+      { cancelable: true },
+    );
+    if (applySort) {
+      sortDirection = direction;
+      sortKey = nextSortKey;
+    }
+  }
+
+  /**
    * Sort on a header click and dispatch the header click events.
    * @param {Event} event
    * @param {DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>} header
    */
   function handleHeaderClick(event, header) {
+    // The header menu's own clicks, which a header that can't sort also gets.
+    if (
+      event.target instanceof Element &&
+      event.target.closest(".bx--table-header__menu")
+    ) {
+      return;
+    }
+
     dispatch("click", { header });
 
     // A computed column never sorts: it has no value to sort by.
@@ -2193,16 +2241,7 @@
             descending: "none",
           };
       const nextSortDirection = sortDirectionMap[currentSortDirection];
-      const nextSortKey = nextSortDirection === "none" ? null : header.key;
-      const applySort = dispatch(
-        "sort",
-        { key: nextSortKey, direction: nextSortDirection },
-        { cancelable: true },
-      );
-      if (applySort) {
-        sortDirection = nextSortDirection;
-        sortKey = nextSortKey;
-      }
+      sortColumn(header.key, nextSortDirection);
       dispatch("click:header", {
         header,
         sortDirection: nextSortDirection,
@@ -2603,9 +2642,11 @@
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
+                    menu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
                   >
                     <slot name="cellHeader" {header}>{header.value}</slot>
+                    <slot name="headerMenu" slot="menu" {header} />
                     <svelte:fragment slot="decorator">
                       <slot name="headerDecorator" {header} />
                     </svelte:fragment>
@@ -2627,9 +2668,11 @@
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
+                    menu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
                   >
                     <slot name="cellHeader" {header}>{header.value}</slot>
+                    <slot name="headerMenu" slot="menu" {header} />
                   </TableHeader>
                 {/if}
               {/if}
