@@ -30,10 +30,15 @@ export default {
       // same unit tests with bunfig.toml files of their own. Bun reads
       // tests/tsconfig.json to transform the tests.
       wiring: ["bunfig.toml", "tests-svelte{3,4}/**", "tests/tsconfig.json"],
-      // `bun test` preloads them before every test file, so every test
-      // depends on them and on what they import: tests/bun/ compiles the
-      // components.
-      setup: ["tests/bun/*.ts", "tests/setup-tests.ts"],
+      // `bun test` loads them before every test file, so every test depends
+      // on them and on what they import. bunfig.toml names the packages: its
+      // preload compiles the components, and its `environment` is jsdom.
+      setup: [
+        "pkg:svelte-bun",
+        "pkg:jsdom",
+        "tests/bun/*.ts",
+        "tests/setup-tests.ts",
+      ],
       // `bun test` runs the code; `test:types` checks the types on its own.
       types: false,
     },
