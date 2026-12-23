@@ -472,6 +472,134 @@
   @include data-table-tag-sm;
 }
 
+// carbon-components-svelte patch (data-table-print)
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/colors/colors";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The plain table that DataTable's `print` puts next to its container
+/// while the page prints. Palette colors and not theme tokens: ink is the
+/// same on paper from a dark theme.
+/// @access private
+/// @group components
+@mixin data-table-print {
+  .#{$prefix}--data-table-print {
+    display: none;
+  }
+
+  @media print {
+    .#{$prefix}--data-table-container:has(+ .#{$prefix}--data-table-print),
+    .#{$prefix}--data-table-print ~ .#{$prefix}--pagination {
+      display: none;
+    }
+
+    .#{$prefix}--data-table-print {
+      display: block;
+      background-color: $carbon__white-0;
+      color: $carbon__gray-100;
+
+      @include type-style("label-01");
+    }
+
+    .#{$prefix}--data-table-print[data-wide="turn"] {
+      page: ccs-landscape;
+    }
+
+    .#{$prefix}--data-table-print table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .#{$prefix}--data-table-print table + table {
+      break-before: page;
+    }
+
+    .#{$prefix}--data-table-print thead {
+      display: table-header-group;
+    }
+
+    .#{$prefix}--data-table-print tr {
+      break-inside: avoid;
+    }
+
+    .#{$prefix}--data-table-print th,
+    .#{$prefix}--data-table-print td {
+      border-block-end: 0.5px solid $carbon__gray-40;
+      overflow-wrap: break-word;
+      padding-block: $carbon--spacing-02;
+      padding-inline: $carbon--spacing-03;
+      text-align: start;
+      vertical-align: top;
+    }
+
+    .#{$prefix}--data-table-print th {
+      border-block-end: 1px solid $carbon__gray-100;
+      font-weight: 600;
+      vertical-align: bottom;
+    }
+
+    .#{$prefix}--data-table-print :is(th, td):first-child {
+      padding-inline-start: 0;
+    }
+
+    .#{$prefix}--data-table-print :is(th, td):last-child {
+      padding-inline-end: 0;
+    }
+
+    .#{$prefix}--data-table-print [data-align="end"] {
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+
+    .#{$prefix}--data-table-print [data-row="title"] th {
+      border-width: 0;
+      font-weight: 400;
+      padding-block: 0 $carbon--spacing-04;
+    }
+
+    .#{$prefix}--data-table-print [data-row="title"] strong {
+      font-weight: 600;
+    }
+
+    .#{$prefix}--data-table-print [data-row="title"] span {
+      float: right;
+
+      [dir="rtl"] & {
+        float: ccs-dir(right, left);
+      }
+    }
+
+    .#{$prefix}--data-table-print [data-row="group"] {
+      break-after: avoid;
+    }
+
+    .#{$prefix}--data-table-print [data-row="group"] th {
+      border-block-end: 0.5px solid $carbon__gray-40;
+      padding-block-start: $carbon--spacing-04;
+    }
+
+    // Never alone on the last page.
+    .#{$prefix}--data-table-print [data-row="total"] {
+      break-before: avoid;
+    }
+
+    .#{$prefix}--data-table-print [data-row="total"] td {
+      border-block: 1px solid $carbon__gray-100;
+      font-weight: 600;
+    }
+  }
+
+  @page ccs-landscape {
+    size: landscape;
+  }
+}
+
+@include exports("data-table-print") {
+  @include data-table-print;
+}
+
 // carbon-components-svelte patch (DataTable empty row)
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";

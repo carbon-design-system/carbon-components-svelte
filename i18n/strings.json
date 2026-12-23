@@ -661,6 +661,13 @@
     },
     {
       "component": "DataTable",
+      "prop": "printPartText",
+      "type": "(part: number, total: number) => string",
+      "default": "(part, total) => `Part ${part} of ${total}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataTable",
       "prop": "rowDecoratorDescription",
       "type": "string",
       "default": "AI label",
