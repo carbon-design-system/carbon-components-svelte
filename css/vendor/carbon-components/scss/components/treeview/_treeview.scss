@@ -500,6 +500,10 @@
     min-width: 0;
   }
 
+  .#{$prefix}--tree .#{$prefix}--tree-node__label {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
   .#{$prefix}--tree .#{$prefix}--tree-node__label__text {
     overflow: hidden;
     min-width: 0;
@@ -525,7 +529,7 @@
     @include type-style("label-01");
 
     flex-shrink: 0;
-    padding-inline: $carbon--spacing-03 $carbon--spacing-05;
+    padding-inline-start: $carbon--spacing-03;
     margin-inline-start: auto;
     color: $text-helper;
     font-variant-numeric: tabular-nums;
