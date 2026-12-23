@@ -178,7 +178,14 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
   },
   {
     label: "Data visualization",
-    components: ["BigNumber", "Meter"],
+    components: [
+      "BigNumber",
+      "Meter",
+      "ShareOfTotal",
+      "Sparkline",
+      "TargetIndicator",
+      "VarianceIndicator",
+    ],
   },
   {
     label: "Loading",

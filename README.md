@@ -165,6 +165,25 @@ Import components from `carbon-components-svelte` in the `script` tag of your Sv
 
 **Refer to the [documentation site](https://svelte.carbondesignsystem.com) for component API documentation.**
 
+### Data visualization
+
+Small inline graphics ship from a separate entry point, so they add nothing to your bundle or your CSS unless you use them. Import them from `carbon-components-svelte/viz` and load `viz.css` after `all.css`.
+
+```js
+import "carbon-components-svelte/css/all.css";
+import "carbon-components-svelte/css/viz.css";
+```
+
+```html
+<script>
+  import { Sparkline } from "carbon-components-svelte/viz";
+</script>
+
+<Sparkline values={[4, 7, 3, 9, 5, 12]} label="Requests per minute" />
+```
+
+With a single-theme StyleSheet such as "g100.css", load the matching "viz-g100.css" instead.
+
 ## Preprocessors & Plugins
 
 [carbon-preprocess-svelte](https://github.com/carbon-design-system/carbon-preprocess-svelte) is a collection of Svelte preprocessors and build plugins for Carbon. It trims build times and bundle size with three drop-in tools: faster compiles in development, leaner CSS and leaner JavaScript when you ship. Each works on its own.

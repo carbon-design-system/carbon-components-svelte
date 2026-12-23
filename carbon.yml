@@ -1379,6 +1379,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ShapeIndicator
+  share-of-total:
+    name: Share of total
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/share-of-total.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ShareOfTotal
   side-panel:
     name: Side panel
     description: A panel that docks to the edge of the page for details, edits or a short flow, over the content or beside it.
@@ -1455,6 +1467,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Slider
+  sparkline:
+    name: Sparkline
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/sparkline.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Sparkline
   splitter:
     name: Splitter
     status: stable
@@ -1605,6 +1629,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/TagSet
+  target-indicator:
+    name: Target indicator
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/target-indicator.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TargetIndicator
   tearsheet:
     name: Tearsheet
     description: A panel that slides up from the bottom for a focused task that outgrows a modal but should not become a page.
@@ -1909,6 +1945,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/UserAvatarGroup
+  variance-indicator:
+    name: Variance indicator
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/variance-indicator.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/VarianceIndicator
   virtual-list:
     name: Virtual list
     status: stable
