@@ -13,7 +13,7 @@
 /// @access private
 /// @group data-table
 @mixin data-table-expandable {
-  .#{$prefix}--data-table .#{$prefix}--parent-row:first-of-type td { // ccs: flatten
+  .#{$prefix}--data-table .#{$prefix}--parent-row:first-of-type :is(td, th) { // ccs: flatten
     border-top: 1px solid $border-subtle;
   }
 
@@ -80,7 +80,7 @@
     background-color: $layer-accent;
   }
 
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row > td,
+  .#{$prefix}--parent-row.#{$prefix}--expandable-row > :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--expandable-row + tr[data-child-row] > td {
     border-bottom: 1px solid $border-subtle;
     box-shadow: 0 1px $border-subtle;
@@ -97,20 +97,20 @@
     box-shadow: none;
   }
 
-  .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row) td,
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row td,
+  .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row) :is(td, th),
+  .#{$prefix}--parent-row.#{$prefix}--expandable-row :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--expandable-row { // ccs: flatten
     transition: height $duration--moderate-02 motion(standard, productive),
       background-color $duration--fast-02 motion(standard, productive);
   }
 
   .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row):first-of-type:hover
-    td { // ccs: flatten
+    :is(td, th) { // ccs: flatten
     border-top: 1px solid $border-subtle;
     border-bottom: 1px solid $border-subtle;
   }
 
-  .#{$prefix}--parent-row.#{$prefix}--expandable-row:hover td { // ccs: flatten
+  .#{$prefix}--parent-row.#{$prefix}--expandable-row:hover :is(td, th) { // ccs: flatten
     border-top: 1px solid $border-subtle;
     border-bottom: 1px solid $border-subtle;
     background-color: $layer-hover;
@@ -138,7 +138,7 @@
     background-color: $layer-hover;
   }
 
-  .#{$prefix}--expandable-row--hover td { // ccs: flatten
+  .#{$prefix}--expandable-row--hover :is(td, th) { // ccs: flatten
     border-top: 1px solid $border-subtle;
     border-bottom: 1px solid $border-subtle;
     background-color: $layer-hover;
@@ -179,6 +179,7 @@
     + .#{$prefix}--table-column-checkbox
     + th[aria-sort],
   .#{$prefix}--data-table--sort
+    :where(thead)
     .#{$prefix}--table-expand
     + .#{$prefix}--table-column-checkbox
     + th {
@@ -240,19 +241,19 @@
   }
 
   // ccs: v11 stripes the second pair, as flat tables stripe the second row
-  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 1) td,
+  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 1) :is(td, th),
   .#{$prefix}--data-table--zebra tbody tr[data-child-row]:nth-child(4n + 2) > td {
     border-bottom: 1px solid $layer;
   }
 
-  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 3) td,
+  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 3) :is(td, th),
   .#{$prefix}--data-table--zebra tbody tr[data-child-row]:nth-child(4n + 4) > td {
     border-top: 1px solid $data-table-zebra-color;
     border-bottom: 1px solid $data-table-zebra-color;
     background-color: $data-table-zebra-color;
   }
 
-  .#{$prefix}--data-table--zebra .#{$prefix}--parent-row td,
+  .#{$prefix}--data-table--zebra .#{$prefix}--parent-row :is(td, th),
   .#{$prefix}--data-table--zebra
     .#{$prefix}--parent-row.#{$prefix}--expandable-row
     + tr[data-child-row]
@@ -262,7 +263,7 @@
       border-top $duration--moderate-01 motion(standard, productive);
   }
 
-  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:hover td,
+  .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:hover :is(td, th),
   .#{$prefix}--data-table--zebra
     tbody
     tr[data-parent-row]:hover
@@ -276,34 +277,34 @@
 
   .#{$prefix}--data-table--zebra
     .#{$prefix}--parent-row.#{$prefix}--expandable-row.#{$prefix}--expandable-row--hover
-    td { // ccs: flatten
+    :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-hover;
     border-bottom: 1px solid $layer-hover;
     background: $layer-hover;
   }
 
-  .#{$prefix}--parent-row.#{$prefix}--data-table--selected:first-of-type td { // ccs: flatten
+  .#{$prefix}--parent-row.#{$prefix}--data-table--selected:first-of-type :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-active;
     border-bottom: 1px solid $border-subtle;
     background: $layer-selected;
     box-shadow: 0 1px $layer-active;
   }
 
-  .#{$prefix}--parent-row.#{$prefix}--data-table--selected td { // ccs: flatten
+  .#{$prefix}--parent-row.#{$prefix}--data-table--selected :is(td, th) { // ccs: flatten
     border-bottom: 1px solid transparent;
     background: $layer-selected;
     box-shadow: 0 1px $layer-active;
     color: $text-primary;
   }
 
-  .#{$prefix}--parent-row.#{$prefix}--data-table--selected:last-of-type td { // ccs: flatten
+  .#{$prefix}--parent-row.#{$prefix}--data-table--selected:last-of-type :is(td, th) { // ccs: flatten
     border-bottom: 1px solid transparent;
     background: $layer-selected;
     box-shadow: 0 1px $border-subtle;
   }
 
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected:not(.#{$prefix}--expandable-row):hover
-    td { // ccs: flatten
+    :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-selected-hover;
     border-bottom: 1px solid $border-subtle;
     background: $layer-selected-hover;
@@ -311,7 +312,7 @@
   }
 
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row
-    td,
+    :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row
     td:first-of-type { // ccs: flatten
     border-bottom: 1px solid transparent;
@@ -320,11 +321,11 @@
   }
 
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row:hover
-    td,
+    :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row:hover
     td:first-of-type,
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row--hover
-    td,
+    :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected.#{$prefix}--expandable-row--hover
     td:first-of-type { // ccs: flatten
     border-top: 1px solid $layer-selected-hover;

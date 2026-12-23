@@ -1059,7 +1059,7 @@ $ai-label-sizes: (
   }
 
 
-  .#{$prefix}--data-table--ai-label-row td {
+  .#{$prefix}--data-table--ai-label-row :is(td, th) {
     @include ai-table-gradient;
 
     background-attachment: fixed;

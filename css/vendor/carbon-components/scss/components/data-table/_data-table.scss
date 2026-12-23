@@ -26,7 +26,7 @@
     display: none;
   }
 
-  .#{$prefix}--data-table tbody tr[data-zebra-even] td {
+  .#{$prefix}--data-table tbody tr[data-zebra-even] :is(td, th) {
     border-top: 1px solid $data-table-zebra-color;
     border-bottom: 1px solid $data-table-zebra-color;
     background-color: $data-table-zebra-color;
@@ -62,7 +62,7 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:not(.#{$prefix}--parent-row).#{$prefix}--data-table--highlighted-row
-    td {
+    :is(td, th) {
     border-top: 1px solid $layer-hover;
     border-bottom: 1px solid $layer-hover;
     background-color: $layer-hover;
@@ -71,18 +71,18 @@
   .#{$prefix}--data-table--zebra
     tbody
     tr:nth-child(even).#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
-    td {
+    :is(td, th) {
     border-bottom: 1px solid $data-table-column-hover;
   }
 
   .#{$prefix}--data-table--zebra
     tbody
     tr:nth-child(odd).#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
-    td,
+    :is(td, th),
   .#{$prefix}--data-table
     tbody
     tr.#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
-    td { // ccs: element
+    :is(td, th) { // ccs: element
     border-top: 1px solid $data-table-column-hover;
     border-bottom: 1px solid $data-table-column-hover;
     background: $data-table-column-hover;
@@ -140,11 +140,11 @@
     .#{$prefix}--data-table
       tbody
       .#{$prefix}--data-table--selected
-      td,
+      :is(td, th),
     .#{$prefix}--data-table
       tbody
       .#{$prefix}--data-table--selected:hover
-      td {
+      :is(td, th) {
       forced-color-adjust: none;
       border-block-color: Highlight;
       background-color: Highlight;
