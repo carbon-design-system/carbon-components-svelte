@@ -84,6 +84,10 @@
 >
   <svelte:fragment slot="menu" let:node>
     <ContextMenuOption
+      labelText="Move to"
+      on:click={() => treeView.openMoveDialog(node.id)}
+    />
+    <ContextMenuOption
       labelText="Cut"
       on:click={() => treeView.cutNode(node.id)}
     />

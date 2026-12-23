@@ -204,7 +204,7 @@ Set `movable` to let the reader move nodes with everything inside them. Drag one
 
 A name that is taken, a disabled branch, and a branch inside the node itself are refused. `canMove` adds your own rules: return the reason, which shows next to the pointer. `move:refused` has it too, for a message after a paste.
 
-`TreeView.cutNode`, `TreeView.pasteNode`, `TreeView.moveNode` and `TreeView.undoMove` do the same from a [row menu](#row-menu) or a toast. A finger scrolls the tree and doesn't drag, so offer a menu on touch screens.
+`TreeView.openMoveDialog` opens a dialog with the branches of the tree, and says which of them can't take the node. Offer it in a [row menu](#row-menu): a finger scrolls the tree and doesn't drag, and a long tree is hard to drag through. `TreeView.cutNode`, `TreeView.pasteNode`, `TreeView.moveNode` and `TreeView.undoMove` do the rest from a menu or a toast.
 
 <FileSource src="/framed/TreeView/TreeViewMove" />
 
