@@ -1,9 +1,19 @@
 <script>
   /**
-   * Specify `"end"` or `"front"`. `"front"` only works when `lines` is `1`.
-   * @type {"end" | "front"}
+   * Specify which part of the text gives way.
+   * `"front"` and `"middle"` only work when `lines` is `1`.
+   * `"middle"` takes plain text, such as a file name, a path or an email address, and keeps a file ending.
+   * @type {"end" | "front" | "middle"}
    */
   export let clamp = "end";
+
+  /**
+   * Specify where the part of the text that matters begins: an index, or a separator, whose last occurrence counts.
+   * The start of the text gives way before that part does.
+   * Only applies when `clamp` is `"middle"`.
+   * @type {number | string | undefined}
+   */
+  export let clampFrom = undefined;
 
   /**
    * Number of visible lines before truncating. Values above `1` use multiline mode (end clamp only).
@@ -71,6 +81,7 @@
 
   import { onMount } from "svelte";
   import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
+  import { clampMiddle } from "../utils/clamp-middle.js";
   import { useId } from "../utils/id-scope.js";
   import { noop } from "../utils/noop.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
@@ -87,6 +98,7 @@
   $: multiline = lines > 1;
   // Kept while expanded, so toggling doesn't remount the slot.
   $: front = !multiline && clamp === "front";
+  $: middle = !multiline && clamp === "middle";
   $: clamped = !(reveal === "expand" && expanded);
   $: style = multiline
     ? `--ccs-truncate-lines: ${lines};${
@@ -142,7 +154,8 @@
 <svelte:element
   this={tag}
   bind:this={textRef}
-  class:bx--text-truncate--end={clamped && !multiline && clamp === "end"}
+  use:clampMiddle={{ enabled: clamped && middle, from: clampFrom }}
+  class:bx--text-truncate--end={clamped && !multiline && !front}
   class:bx--text-truncate--front={clamped && front}
   class:bx--text-truncate--multiline={clamped && multiline}
   class:bx--text-truncate--focusable={focusable}
@@ -152,8 +165,9 @@
   {style}
 >
   <!-- The front clamp sets `direction: rtl`, which would move a leading
-    slash or a trailing period to the other end. -->
-  {#if front}
+    slash or a trailing period to the other end. So does a right-to-left
+    page. -->
+  {#if front || middle}
     <bdi><slot /></bdi>
   {:else}
     <slot />

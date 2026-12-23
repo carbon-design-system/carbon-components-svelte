@@ -320,6 +320,7 @@ export { default as TooltipIcon } from "./TooltipIcon/TooltipIcon.svelte";
 export { default as TreeView } from "./TreeView/TreeView.svelte";
 export { default as TreeViewSkeleton } from "./TreeView/TreeViewSkeleton.svelte";
 export { default as Truncate } from "./Truncate/Truncate.svelte";
+export { sharedStart } from "./Truncate/shared-start.js";
 export { truncate } from "./Truncate/truncate.js";
 export { default as Content } from "./UIShell/Content.svelte";
 export { default as Header } from "./UIShell/Header.svelte";

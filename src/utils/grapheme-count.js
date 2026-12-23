@@ -51,6 +51,19 @@ export function graphemeCount(value) {
 }
 
 /**
+ * Split `value` into user-perceived characters (grapheme clusters).
+ *
+ * @param {string} value
+ * @returns {string[]}
+ */
+export function toGraphemes(value) {
+  if (isOneUnitPerGrapheme(value)) return value.split("");
+  const segmenter = getSegmenter();
+  if (!segmenter) return [...value];
+  return Array.from(segmenter.segment(value), ({ segment }) => segment);
+}
+
+/**
  * Truncate `value` to at most `max` grapheme clusters.
  * Returns `value` unchanged if `max` is not a finite, non-negative number.
  *
