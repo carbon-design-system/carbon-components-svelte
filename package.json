@@ -142,7 +142,7 @@
     "sass-embedded-linux-x64": "^1.107.1",
     "sass-embedded-win32-arm64": "^1.107.1",
     "sass-embedded-win32-x64": "^1.107.1",
-    "statius": "^0.12.1",
+    "statius": "^0.14.0",
     "sveld": "^0.41.3",
     "svelte": "^5.62.0",
     "svelte-ast": "^0.19.0",

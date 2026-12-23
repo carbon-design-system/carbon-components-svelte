@@ -29,7 +29,7 @@
         "sass-embedded-linux-x64": "^1.107.1",
         "sass-embedded-win32-arm64": "^1.107.1",
         "sass-embedded-win32-x64": "^1.107.1",
-        "statius": "^0.12.1",
+        "statius": "^0.14.0",
         "sveld": "^0.41.3",
         "svelte": "^5.62.0",
         "svelte-ast": "^0.19.0",
@@ -233,7 +233,7 @@
 
     "source-map-js": ["source-map-js@1.2.2", "", {}, "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="],
 
-    "statius": ["statius@0.12.1", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-2QsMgv6UR3OYoaUtM7PJPP1j28D85cFdgqPQ+NS2NsDshK0JXkaJS0YRznIHAau+8clY0zRm7hJ2jH0ZT0RV8A=="],
+    "statius": ["statius@0.14.0", "", { "peerDependencies": { "axe-core": "^4.0.0" }, "optionalPeers": ["axe-core"], "bin": { "statius": "src/cli.ts" } }, "sha512-yEaMKiIbBsZ2JScKKWCH/Ng1scLvJNHoqUyNiCGRrHK9yya7qDHPzWNVXH6KRAe+GhLp/isZrVDCMqncpCCqag=="],
 
     "strip-indent": ["strip-indent@3.0.0", "", { "dependencies": { "min-indent": "^1.0.0" } }, "sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ=="],
 
