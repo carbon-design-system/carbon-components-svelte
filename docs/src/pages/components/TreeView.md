@@ -121,6 +121,25 @@ Bind to `checkedIds` to read and set which nodes are checked. That is separate f
 
 <FileSource src="/framed/TreeView/TreeViewCheckbox" />
 
+### Checkbox (large trees)
+
+In a large tree, a dash on a closed branch doesn't say how much of it is checked. Set `showCheckedCount` to show "5 of 24" on each branch that is checked in part, and bind to `checkedCount` to show the same for the whole tree. Only nodes without children count. For a branch that isn't loaded, the tree uses the node's `count`. While the count shows, a `badge` with the same total goes away.
+
+`checkedIds` lists every checked node, so it can't say "all of Frankfurt, also what is added later". Bind to `checkRules` to save that instead, and start from `{}`. The nearest rule at or above a node decides:
+
+```js
+// All of Frankfurt, without one file
+checkRules = { frankfurt: true, "frankfurt/accounts/secrets.yaml": false };
+```
+
+A rule also holds for nodes that load later. With `checkRules`, `checkedIds` is derived and writes to it are overwritten.
+
+Set `checkedOnly` to show only the checked nodes and their parents. A node that is cleared after that stays in view until `checkedOnly` is `false`, so a mistake is easy to undo. It can only show nodes that are loaded.
+
+A branch whose files were all checked one by one looks the same as a branch that was checked as a whole, but only the second takes in files that are added later. This example says which one it is in words.
+
+<FileSource src="/framed/TreeView/TreeViewCheckRules" />
+
 ### Checkbox (independent)
 
 Set `checkMode` to `"node"` to check each node on its own. Parents and children no longer follow each other, and no node is indeterminate.
