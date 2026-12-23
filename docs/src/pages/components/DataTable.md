@@ -1203,6 +1203,22 @@ Compute totals, averages, and counts yourself; the table does not aggregate. The
 
 <FileSource src="/framed/DataTable/DataTableFooter" />
 
+## Missing and estimated values
+
+Numbers that look the same aren't always equally sure: one is missing, one is an estimate until the invoice comes, one is three days old. Mark these values, and let the total say what it leaves out.
+
+| Do | Why |
+| :--- | :--- |
+| Put a mark next to the value it is about | A column for notes makes people match a note to a column |
+| Keep the marks apart from the rows | Sorting and sums still work with plain numbers |
+| Use shapes, not colors | An estimate isn't an error, and red or yellow would be the loudest thing in the table |
+| Show a dash for a missing value, and 0 for zero | A zero is a value |
+| Give the reason in a [Toggletip](/components/Toggletip), with the row and column in its `iconDescription` | It opens on a press, so it works with touch, a keyboard and a screen reader |
+| Write what is missing or estimated under the total | People know that the total will change. A late or unusual value is a real value, so the total doesn't mention it |
+| Count the marks above the table, as filters | People find the marked rows in a long table. The total then counts only the rows shown |
+
+<FileSource src="/framed/DataTable/DataTableValueMarks" />
+
 ## Row groups
 
 Set `groupBy` to a column key, or to a function that names a group, to put rows under a heading with their number. Set `summary` on a header to `"sum"`, `"average"`, `"min"` or `"max"` to show the total of that column on each heading. For a total that can't be added up, such as a percentage, set it to a function that gets the group's rows. `display` formats totals too, and is then called without a row.
