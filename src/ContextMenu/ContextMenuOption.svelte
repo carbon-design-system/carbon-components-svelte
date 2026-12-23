@@ -357,6 +357,8 @@
     }
 
     if (event.key === " " || event.key === "Enter") {
+      // Closing returns focus to the opener, which Enter would then press.
+      event.preventDefault();
       handleClick(event, {
         fromKeyboard: true,
         id: /** @type {Element} */ (event.target).getAttribute("data-id"),

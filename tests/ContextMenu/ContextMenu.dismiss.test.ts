@@ -148,6 +148,26 @@ describe("ContextMenu focus return", () => {
     expect(iconHost).toHaveFocus();
   });
 
+  it.each(["{Enter}", " "])(
+    "should not press the button it opened from when %j picks an option",
+    async (key) => {
+      render(ContextMenuFocusReturn);
+      const host = screen.getByRole("button", { name: "Host" });
+      const onclick = vi.fn();
+      host.addEventListener("click", onclick);
+      host.focus();
+      await rightClick(host);
+      onclick.mockClear();
+      await user.keyboard("{ArrowDown}");
+      expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
+
+      await user.keyboard(key);
+
+      expect(host).toHaveFocus();
+      expect(onclick).not.toHaveBeenCalled();
+    },
+  );
+
   it("should return focus to the button that opened the menu programmatically", async () => {
     render(ContextMenuFocusReturn);
 
