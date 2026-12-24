@@ -1257,6 +1257,9 @@ const FIELD_CASES = [
   "fluid-time-picker-invalid",
   "fluid-time-picker-selects",
   "fluid-pin-code-invalid",
+  "file-item",
+  "file-uploader",
+  "file-download",
 ];
 
 const FIELD_PARTS = [
@@ -1287,6 +1290,10 @@ const FIELD_PARTS = [
   ".bx--list-box__invalid-icon",
   ".bx--time-picker__icon",
   ".bx--pin-code-input__icon",
+  ".bx--file-filename",
+  ".bx--file-size",
+  ".bx--file__state-container > *",
+  ".bx--file-download-item__icon",
 ];
 
 // Parts whose content box matters: the text stops short of the icons.
@@ -1409,6 +1416,40 @@ test.describe("right-to-left text fields", () => {
         : [];
     });
     expect(unmirrored).toEqual([]);
+  });
+
+  test("cuts a long file name at its end and keeps its size in order", async ({
+    page,
+  }) => {
+    await setDirection(page, "rtl");
+    const item = page.getByTestId("file-item");
+
+    const cut = await item.locator(".bx--file-filename").evaluate((el) => {
+      const range = document.createRange();
+      range.setStart(el.firstChild as Text, 0);
+      range.setEnd(el.firstChild as Text, 1);
+      const box = el.getBoundingClientRect();
+      return {
+        overflows: el.scrollWidth > el.clientWidth,
+        firstLetter: Math.round(range.getBoundingClientRect().left - box.left),
+      };
+    });
+    expect(cut).toEqual({ overflows: true, firstLetter: 0 });
+
+    const unitAfterNumber = await item
+      .locator(".bx--file-size")
+      .evaluate((el) => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const text = walker.nextNode() as Text;
+        const left = (index: number) => {
+          const range = document.createRange();
+          range.setStart(text, index);
+          range.setEnd(text, index + 1);
+          return range.getBoundingClientRect().left;
+        };
+        return left(text.data.indexOf("M")) > left(0);
+      });
+    expect(unitAfterNumber).toBe(true);
   });
 
   test("draws the fluid NumberInput focus edge at the inline end", async ({
