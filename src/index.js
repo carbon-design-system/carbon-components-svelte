@@ -45,6 +45,8 @@ export { default as ChatDivider } from "./Chat/ChatDivider.svelte";
 export { default as ChatLog } from "./Chat/ChatLog.svelte";
 export { default as ChatMessage } from "./Chat/ChatMessage.svelte";
 export { default as ChatVersions } from "./Chat/ChatVersions.svelte";
+export { fakeChatStream, sseStream, textStream } from "./Chat/chat-adapters.js";
+export { createChatSession } from "./Chat/chat-session.js";
 export { default as Checkbox } from "./Checkbox/Checkbox.svelte";
 export { default as CheckboxGroup } from "./Checkbox/CheckboxGroup.svelte";
 export { default as CheckboxSkeleton } from "./Checkbox/CheckboxSkeleton.svelte";
