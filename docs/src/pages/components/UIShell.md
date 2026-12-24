@@ -262,6 +262,16 @@ Create a header with a persistent hamburger menu state.
 </SideNav>
 ```
 
+Below the breakpoint, the open side nav covers the page. A press on a link closes it, moves focus to `Content` and scrolls the page to its top. A press that opens a new tab keeps it open. To keep it open for the others too, such as beside a preview, cancel the `close` event:
+
+```svelte
+<SideNav bind:isOpen on:close={(event) => event.preventDefault()}>
+  <SideNavItems>...</SideNavItems>
+</SideNav>
+```
+
+`preventDefault` has no effect on the other ways to close the nav: the menu button, <DocKbd label="Escape" /> and the overlay. If your app moves focus itself after a page change, such as to the page's heading, its focus stays.
+
 ### Scroll gradient
 
 When the side nav's content overflows, wrap `SideNavItems` in [ScrollGradient](/components/ScrollGradient) to fade its top and bottom edges as a scroll affordance, hiding each edge's gradient once it's scrolled into view. The side nav's background uses the `background` token rather than `layer`, so pass `color="background"` to match it — otherwise `ScrollGradient` fades to the wrong color.
