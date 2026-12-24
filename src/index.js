@@ -208,6 +208,7 @@ export { default as ListItem } from "./ListItem/ListItem.svelte";
 export { default as Loading } from "./Loading/Loading.svelte";
 export { default as LocalStorage } from "./LocalStorage/LocalStorage.svelte";
 export { default as Masonry } from "./Masonry/Masonry.svelte";
+export { default as Markdown } from "./Markdown/Markdown.svelte";
 export { default as Menu } from "./Menu/Menu.svelte";
 export { default as MenuDivider } from "./Menu/MenuDivider.svelte";
 export { default as MenuItem } from "./Menu/MenuItem.svelte";
@@ -446,6 +447,7 @@ export {
 } from "./utils/keyboard-shortcut.js";
 export { getLayoutDirection } from "./utils/layout-direction.js";
 export { linkSegments } from "./utils/link-segments.js";
+export { createMarkdownParser, parseMarkdown } from "./Markdown/markdown.js";
 export { linkify } from "./utils/linkify.js";
 export { matchWords } from "./utils/match-words.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";
