@@ -21,6 +21,11 @@
     outline-offset: -1px;
   }
 
+  // The arrow keys reach a disabled option too, and it drops its outline.
+  .#{$prefix}--list-box__menu-item.#{$prefix}--list-box__menu-item--highlighted[disabled] {
+    @include focus-outline("outline");
+  }
+
   .#{$prefix}--list-box--option-highlighted
     .#{$prefix}--list-box__menu-item--highlighted:first-child {
     @include focus-outline("reset");
@@ -49,7 +54,8 @@
   // unforced values, so a just-highlighted row flashed `HighlightText` on the
   // page background.
   @media (forced-colors: active) {
-    .#{$prefix}--list-box__menu-item.#{$prefix}--list-box__menu-item--highlighted {
+    .#{$prefix}--list-box__menu-item.#{$prefix}--list-box__menu-item--highlighted,
+    .#{$prefix}--list-box__menu-item.#{$prefix}--list-box__menu-item--highlighted[disabled] {
       forced-color-adjust: none;
       outline: none;
       background-color: Highlight;
