@@ -797,6 +797,10 @@ export const interactive: AriaEntry[] = [
     exempt: "container; its button is named by the line that it shows",
   },
   {
+    name: "ChatTask",
+    exempt: "a section named by labelText",
+  },
+  {
     name: "FileDownloadItem",
     render: (attrs) =>
       render(FileDownloadItem, {

@@ -574,6 +574,7 @@ export const exempt: Exemptions = {
   "Chart.selection":
     "compared before and after one key press, never kept to go stale",
   "ChatSteps.steps": NO_REFERENCE_CHECK,
+  "ChatTask.steps": NO_REFERENCE_CHECK,
   "ComboBox.items": NO_REFERENCE_CHECK,
   "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
   "DataTable.displayedRowIds": OUTPUT,
