@@ -227,6 +227,28 @@
     outline-offset: -2px;
   }
 
+  // The other header controls leave no room for a field on a phone, so the
+  // open search covers the header. Above them: they are `position: relative`.
+  @include carbon--breakpoint-down("md") {
+    .#{$prefix}--header__search.#{$prefix}--header__search--active {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      max-width: none;
+      margin: 0;
+      @include ccs-inset-inline(0, 0);
+    }
+
+    // A menu that leaves with a transition would shrink to the button.
+    .#{$prefix}--header__search:not(.#{$prefix}--header__search--active)
+      > :is(
+        .#{$prefix}--header-search-menu,
+        .#{$prefix}--header__search-menu-rich
+      ) {
+      display: none;
+    }
+  }
+
   .#{$prefix}--header__search-menu {
     display: flex;
     flex-grow: 1;
