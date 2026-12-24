@@ -21,7 +21,11 @@
    */
   export let files = [];
 
-  /** Set to `true` to allow multiple files */
+  /**
+   * Set to `true` to allow multiple files.
+   * When `false`, only the first valid file is kept; additional files are
+   * reported via the `rejected` event with `reason: 'count'`.
+   */
   export let multiple = false;
 
   /**
@@ -171,10 +175,15 @@
     ];
 
     // Count check runs after validateFiles. In multiple mode, slots are
-    // relative to files already attached; in single mode, the selection replaces.
-    if (maxFiles !== undefined) {
+    // relative to files already attached; in single mode, the selection
+    // replaces and only the first file fits, so any further files are
+    // rejected with "count" instead of being dropped silently.
+    if (maxFiles !== undefined || !multiple) {
       const existingCount = multiple ? files.length : 0;
-      const slots = Math.max(0, maxFiles - existingCount);
+      const capacity = multiple
+        ? (maxFiles ?? Infinity)
+        : Math.min(maxFiles ?? 1, 1);
+      const slots = Math.max(0, capacity - existingCount);
       if (validated.length > slots) {
         const excess = validated.slice(slots);
         rejected.push(
