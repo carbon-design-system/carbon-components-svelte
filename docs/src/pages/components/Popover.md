@@ -131,7 +131,7 @@ By default, the caret aligns to top. See [Alignment](#alignment) for all valid v
 
 ### Stay in view
 
-An open popover that would run past the window takes the other side, or the other start or end alignment, when it fits better there. One that a container would cut off, such as a box with `overflow: hidden` or a scroll area, opens in a portal for that open.
+An open popover that would run past the window takes the other side, or the other start or end alignment, when it fits better there. Above or below its trigger, one that still runs past the side of the window slides back in, and the caret stays on the trigger. One that a container would cut off, such as a box with `overflow: hidden` or a scroll area, opens in a portal for that open.
 
 Set `portalPopover` to `true` to always render the popover in a portal, or to `false` to keep it in place. A portalled popover leaves its container in the DOM, so CSS that targets it as a descendant of the container does not match it.
 
