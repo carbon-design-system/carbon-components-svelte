@@ -49,10 +49,12 @@ export declare function hoistWithinGroups<Item extends Groupable>(
  * item positions and row positions.
  *
  * Header keys are cached per label across calls so a keyed `{#each}` keeps
- * the same header node when the list rebuilds.
+ * the same header node when the list rebuilds. `getGroup` puts items under
+ * another header than their own `group`.
  */
 export declare function createGroupRows<Item extends Groupable>(): (
   items: ReadonlyArray<Item>,
+  getGroup?: (item: Item) => string | undefined,
 ) => GroupRows<Item>;
 
 /**

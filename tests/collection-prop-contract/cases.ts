@@ -584,6 +584,7 @@ export const exempt: Exemptions = {
   "HeaderSearchRichMenuContent.skeletonWidths": INTERNAL,
   "SearchMenuStatus.skeletonWidths": INTERNAL,
   "HeatCell.edges": NO_REFERENCE_CHECK,
+  "ListBoxMatch.indices": INTERNAL,
   "HeatLegend.steps": NO_REFERENCE_CHECK,
   "DotStrip.ticks": NO_REFERENCE_CHECK,
   "DotStrip.values": NO_REFERENCE_CHECK,

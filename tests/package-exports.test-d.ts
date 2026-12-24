@@ -18,6 +18,7 @@ import type {
   getAvatarBackgroundColor,
   getInitials,
   getLayoutDirection,
+  matchWords,
   preserveFocusSelection,
   queryParam,
   rovingFocus,
@@ -148,6 +149,7 @@ type _SetTranslateContext = Parameters<typeof setTranslateContext>[0];
 type _SetIconContext = Parameters<typeof setIconContext>[0];
 const _icons: IconContext = { ChevronDown: undefined };
 type _LayoutDirection = LayoutDirection;
+type _MatchWords = ReturnType<typeof matchWords>;
 type _LayoutDirectionProps = LayoutDirectionProps<"section">["dir"];
 type _MultiSelectSkeleton = MultiSelectSkeleton;
 type _QueryParam = ReturnType<typeof queryParam<string>>;
