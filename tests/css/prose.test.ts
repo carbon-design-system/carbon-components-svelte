@@ -166,6 +166,8 @@ describe("prose", () => {
         !s.startsWith(".bx--prose-flow") &&
         // Copy after a component: a rhythm rule between the root's children.
         !s.startsWith(".bx--prose>:where(") &&
+        // Overlays, which take no part in the rhythm.
+        !/^\.bx--prose>\.bx--[\w-]+$/.test(s) &&
         // Prose's own classes, such as the heading anchor.
         !s.includes("bx--prose__"),
     );

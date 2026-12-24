@@ -1,22 +1,71 @@
 <script>
   import "carbon-components-svelte/css/prose.css";
   import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
+  import ComposedModal from "carbon-components-svelte/ComposedModal/ComposedModal.svelte";
+  import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
+  import InterstitialScreen from "carbon-components-svelte/InterstitialScreen/InterstitialScreen.svelte";
   import Layer from "carbon-components-svelte/Layer/Layer.svelte";
   import Link from "carbon-components-svelte/Link/Link.svelte";
   import ListItem from "carbon-components-svelte/ListItem/ListItem.svelte";
+  import Loading from "carbon-components-svelte/Loading/Loading.svelte";
+  import Modal from "carbon-components-svelte/Modal/Modal.svelte";
   import InlineNotification from "carbon-components-svelte/Notification/InlineNotification.svelte";
+  import NotificationQueue from "carbon-components-svelte/Notification/NotificationQueue.svelte";
   import Prose from "carbon-components-svelte/Prose/Prose.svelte";
+  import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
   import Tab from "carbon-components-svelte/Tabs/Tab.svelte";
   import TabContent from "carbon-components-svelte/Tabs/TabContent.svelte";
   import Tabs from "carbon-components-svelte/Tabs/Tabs.svelte";
   import Text from "carbon-components-svelte/Text/Text.svelte";
   import UnorderedList from "carbon-components-svelte/UnorderedList/UnorderedList.svelte";
 
-  const variant =
-    new URLSearchParams(location.search).get("variant") ?? "default";
+  const params = new URLSearchParams(location.search);
+  const variant = params.get("variant") ?? "default";
+
+  // `?overlay=modal` opens that overlay between two paragraphs.
+  const overlay = params.get("overlay");
+
+  let queue;
+  $: queue?.add({ id: "moved", title: "Volume moved", timeout: 0 });
 </script>
 
 <div style="padding: 2rem">
+  {#if overlay}
+    <Prose>
+      <p>Requests keep their order. Nothing is lost.</p>
+      {#if overlay === "modal"}
+        <Modal passiveModal open modalHeading="Plan for 11 January">
+          <p>From 22:00 to 02:00 UTC, one volume at a time.</p>
+        </Modal>
+      {:else if overlay === "composed-modal"}
+        <ComposedModal open aria-label="Plan for 11 January">
+          <p>From 22:00 to 02:00 UTC, one volume at a time.</p>
+        </ComposedModal>
+      {:else if overlay === "side-panel"}
+        <SidePanel
+          open
+          includeOverlay
+          titleText="Plan for 11 January"
+          style="--ccs-side-panel-top: 0px"
+        >
+          <p>From 22:00 to 02:00 UTC, one volume at a time.</p>
+        </SidePanel>
+      {:else if overlay === "dialog"}
+        <Dialog open modal aria-label="Plan for 11 January">
+          <p>From 22:00 to 02:00 UTC, one volume at a time.</p>
+        </Dialog>
+      {:else if overlay === "interstitial-screen"}
+        <InterstitialScreen open isFullScreen>
+          <p>From 22:00 to 02:00 UTC, one volume at a time.</p>
+        </InterstitialScreen>
+      {:else if overlay === "loading"}
+        <Loading />
+      {:else if overlay === "notification-queue"}
+        <NotificationQueue bind:this={queue} offsetTop="0px" />
+      {/if}
+      <p>The window stays open for both volumes.</p>
+    </Prose>
+  {/if}
   <Prose {variant} data-testid="prose">
     <h1>Reporting API</h1>
     <p data-testid="raw-p">

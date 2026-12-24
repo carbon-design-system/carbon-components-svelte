@@ -496,6 +496,34 @@ test.describe("Prose", () => {
     await expect.poll(() => rendered("deferred-pre")).toBe(true);
   });
 
+  for (const [overlay, root] of [
+    ["modal", ".bx--modal"],
+    ["composed-modal", ".bx--modal"],
+    ["side-panel", ".bx--side-panel"],
+    ["side-panel", ".bx--side-panel__overlay"],
+    ["interstitial-screen", ".bx--interstitial-screen"],
+    ["loading", ".bx--loading-overlay"],
+    ["notification-queue", ".bx--notification-queue"],
+  ] as const)
+    test(`${root} of an open ${overlay} starts at the top of the window`, async ({
+      page,
+    }) => {
+      await page.goto(`/prose.html?overlay=${overlay}`);
+      const box = await page.locator(root).boundingBox();
+      expect(box?.y).toBe(0);
+    });
+
+  test("a Dialog stays in the middle of the window", async ({ page }) => {
+    await page.goto("/prose.html?overlay=dialog");
+    const { above, below } = await page
+      .getByRole("dialog")
+      .evaluate((el: HTMLElement) => ({
+        above: el.offsetTop,
+        below: window.innerHeight - el.offsetTop - el.offsetHeight,
+      }));
+    expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+  });
+
   test("compact uses 14px copy and smaller headings", async ({ page }) => {
     await page.goto("/prose.html?variant=compact");
 
