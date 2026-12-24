@@ -2,8 +2,19 @@
   // Internal: HeaderSearch's rich menu content, shared by its animated and
   // static menu elements. The parent forwards its slots.
 
+  /** Id of the listbox. */
+  export let id = "";
+
+  /** Id of the element that names the listbox. */
+  export let labelId = "";
+
+  /** Whether there are options to choose from, so the listbox shows. */
+  export let showList = false;
+
   /** Set to `true` to render the loading skeleton. */
   export let loading = false;
+
+  export let loadingText = "";
 
   /** @type {string[]} */
   export let skeletonWidths = [];
@@ -17,28 +28,31 @@
    */
   export let hasLoadingSlot = false;
 
-  import SkeletonText from "../SkeletonText/SkeletonText.svelte";
+  /** Whether Escape closed the menu, so its status goes too. */
+  export let dismissed = false;
+
+  import SearchMenuStatus from "../SearchMenu/SearchMenuStatus.svelte";
 </script>
 
-{#if loading}
-  {#if hasLoadingSlot}
-    <slot name="loading" />
-  {:else}
-    <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
-    {#each skeletonWidths as width, i (i)}
-      <div
-        class:bx--search-menu-item={true}
-        class:bx--search-menu-item--skeleton={true}
-      >
-        <SkeletonText {width} />
-      </div>
-    {/each}
+<div
+  {id}
+  role="listbox"
+  tabindex="-1"
+  aria-labelledby={labelId}
+  hidden={!showList}
+>
+  {#if !loading}
+    <slot name="menu" />
   {/if}
-{:else}
-  <slot name="menu" />
-  {#if showNoResults}
-    <div class:bx--search-menu__no-results={true}>
-      <slot name="noResults" />
-    </div>
-  {/if}
-{/if}
+</div>
+<SearchMenuStatus
+  loading={loading && !dismissed}
+  {loadingText}
+  showSkeleton={loading && !dismissed}
+  {skeletonWidths}
+  {hasLoadingSlot}
+  showNoResults={showNoResults && !dismissed}
+>
+  <slot name="loading" slot="loading" />
+  <slot name="noResults" slot="noResults" />
+</SearchMenuStatus>

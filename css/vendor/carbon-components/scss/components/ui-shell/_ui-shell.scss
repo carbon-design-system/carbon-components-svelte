@@ -415,6 +415,14 @@
     }
   }
 
+  // Not `display: none`: the status inside has to be in the page before its
+  // text, or screen readers don't read it.
+  .#{$prefix}--header__search-menu-rich--empty {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
   // Row density per size. Text alignment is fixed (above); only the row height
   // changes so smaller sizes fit more results.
   .#{$prefix}--header__search-menu-rich--sm .#{$prefix}--search-menu-item {

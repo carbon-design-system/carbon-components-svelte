@@ -1010,6 +1010,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "HeaderSearch",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading results",
+      "defaultKind": "text"
+    },
+    {
       "component": "HeaderSwitcher",
       "prop": "iconDescription",
       "type": "string",
@@ -2267,6 +2274,13 @@
       "prop": "labelText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SearchMenu",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading results",
       "defaultKind": "text"
     },
     {

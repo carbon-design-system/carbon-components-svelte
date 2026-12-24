@@ -208,13 +208,17 @@ describe("SearchMenu", () => {
     expect(input).toHaveAttribute("aria-activedescendant", active.id);
   });
 
-  it("shows the noResults slot and keeps the menu open when nothing matches", async () => {
+  it("says that nothing matches, outside the list", async () => {
     render(SearchMenuNoResults);
     const input = screen.getByRole("combobox");
+    await user.click(input);
+    const status = screen.getByRole("status");
+    expect(status.textContent?.trim()).toBe("");
     await user.type(input, "zzz");
 
-    expect(screen.getByText("Nothing matches")).toBeVisible();
-    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(status).toHaveTextContent("Nothing matches");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(input).not.toHaveAttribute("aria-controls");
   });
 
   it("does not select a disabled item on click", async () => {
