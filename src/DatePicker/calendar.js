@@ -260,7 +260,16 @@ export function createCalendarEngine(element, userConfig = {}) {
     } else {
       unread.set(input, text);
     }
-    config.onUnread?.(input, text);
+    const closed =
+      text === undefined ? undefined : closedDate(parseTyped(text));
+    config.onUnread?.(
+      input,
+      text,
+      closed && {
+        reason: /** @type {string} */ (closedBy(closed)?.reason),
+        next: findDay(closed, 1, isOpenDay),
+      },
+    );
   }
 
   function clearUnread() {
@@ -359,7 +368,12 @@ export function createCalendarEngine(element, userConfig = {}) {
           return {
             from: self.parseDate(rule.from),
             to: self.parseDate(rule.to),
+            reason: rule.reason,
           };
+        }
+        if (typeof rule?.match === "string") {
+          const match = self.parseDate(rule.match, undefined, true);
+          return match && { ...rule, match };
         }
         return rule;
       })
@@ -609,25 +623,62 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!config._enable && config._disable.length === 0) return true;
     if (target === undefined) return false;
     const allow = !!config._enable;
-    for (const rule of config._enable ?? config._disable) {
-      if (typeof rule === "function" && rule(target)) return allow;
-      if (rule instanceof Date && rule.getTime() === target.getTime()) {
-        return allow;
-      }
-      if (
-        rule &&
-        typeof rule === "object" &&
-        rule.from &&
-        rule.to &&
-        target.getTime() >= rule.from.getTime() &&
-        target.getTime() <= rule.to.getTime()
-      ) {
-        return allow;
-      }
-    }
-    return !allow;
+    return (config._enable ?? config._disable).some((/** @type {any} */ rule) =>
+      matchRule(rule, target),
+    )
+      ? allow
+      : !allow;
   }
   self.isEnabled = isEnabled;
+
+  /**
+   * @param {any} rule
+   * @param {Date} date
+   * @returns {boolean}
+   */
+  function matchRule(rule, date) {
+    if (typeof rule === "function") return !!rule(date);
+    if (rule?.match) return matchRule(rule.match, date);
+    const time = date.getTime();
+    if (rule instanceof Date) return rule.getTime() === time;
+    return (
+      !!rule?.from &&
+      !!rule.to &&
+      time >= rule.from.getTime() &&
+      time <= rule.to.getTime()
+    );
+  }
+
+  /**
+   * Why `date` can't be picked, and the days that share the reason.
+   * `undefined` for a day no rule gives a reason for.
+   *
+   * @param {Date} date
+   * @returns {undefined | { reason: string; from?: Date; to?: Date }}
+   */
+  function closedBy(date) {
+    const { _minDate: min, _maxDate: max } = config;
+    if (
+      config._enable ||
+      (min && compareDays(date, min) < 0) ||
+      (max && compareDays(date, max) > 0)
+    ) {
+      return undefined;
+    }
+    return config._disable.find(
+      (/** @type {any} */ rule) => rule.reason && matchRule(rule, date),
+    );
+  }
+  self.closedBy = closedBy;
+
+  /**
+   * The first of typed dates that a rule gives a reason against.
+   * @param {Date[] | undefined} dates
+   */
+  function closedDate(dates) {
+    if (config.allowInvalidPreload) return undefined;
+    return dates?.find((date) => closedBy(date));
+  }
 
   /**
    * Whether `date` can be picked or focused. `isDayBlocked` is for limits
@@ -639,6 +690,16 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function isOpenDay(date) {
     return isEnabled(date) && !config.isDayBlocked?.(date, self);
+  }
+
+  /**
+   * Whether the arrow keys stop at `date`: also at a closed day that can say
+   * why it is closed.
+   *
+   * @param {Date} date
+   */
+  function isReachableDay(date) {
+    return isOpenDay(date) || !!closedBy(date);
   }
 
   /** @param {Date} date */
@@ -878,6 +939,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       else button.removeAttribute("aria-disabled");
     }
     announceView();
+    config.onNavigate?.(new Date(self.currentYear, self.currentMonth, 1));
   }
 
   /** Puts the shown month(s), year, or decade into the live region. */
@@ -952,15 +1014,17 @@ export function createCalendarEngine(element, userConfig = {}) {
     day.$outside = outside;
     const label = self.formatDate(date, config.ariaDateFormat);
     const description = config.dayDescription?.(date);
+    const reason = closedBy(date)?.reason;
     day.setAttribute(
       "aria-label",
-      description ? `${label}, ${description}` : label,
+      `${label}${description ? `, ${description}` : ""}${reason ? `. ${reason}` : ""}`,
     );
     if (description) day.classList.add("bx--date-picker__day--described");
     const extraClass = config.dayClass?.(date);
     if (extraClass)
       day.classList.add(...extraClass.split(WHITESPACE).filter(Boolean));
     const state = applyDayState(day, context, true);
+    if (reason) day.tabIndex = -1;
     if (!hidden && state.today) {
       self.todayDateElem = day;
       day.classList.add("bx--date-picker__day--today");
@@ -2230,13 +2294,14 @@ export function createCalendarEngine(element, userConfig = {}) {
   }
 
   /**
-   * The first open day `offset` days from `from`, then on one day at a time
-   * in the same direction. Gives up after a year.
+   * The first day `offset` days from `from` that `fits`, then on one day at a
+   * time in the same direction. Gives up after a year.
    *
    * @param {Date} from
    * @param {number} offset
+   * @param {(date: Date) => boolean} fits
    */
-  function findOpenDay(from, offset) {
+  function findDay(from, offset, fits) {
     const step = Math.sign(offset);
     for (let days = offset; Math.abs(days) <= 366; days += step) {
       const date = new Date(
@@ -2244,7 +2309,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         from.getMonth(),
         from.getDate() + days,
       );
-      if (isOpenDay(date)) return date;
+      if (fits(date)) return date;
     }
     return undefined;
   }
@@ -2353,7 +2418,7 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   /** @param {any} current @param {number} delta */
   function nextAvailableDay(current, delta) {
-    const target = findOpenDay(current.dateObj, delta);
+    const target = findDay(current.dateObj, delta, isReachableDay);
     if (target) focusDate(target);
   }
 
@@ -2603,14 +2668,16 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function commitTypedValue(input, always = true) {
     const text = input.value;
-    const dates = parseTyped(text);
+    const typed = parseTyped(text);
+    const closed = closedDate(typed);
+    const dates = closed ? undefined : typed;
     const wasUnread = unread.has(input);
     const before = rangeEnds().map(Number);
     if (dates) {
       setUnread(input);
     } else {
       setUnread(input, text);
-      report(`Invalid date provided: ${text}`);
+      report(`${closed ? "Disabled" : "Invalid"} date provided: ${text}`);
     }
     if (!secondInput) {
       const same =

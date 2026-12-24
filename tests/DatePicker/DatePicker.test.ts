@@ -1963,7 +1963,11 @@ describe("DatePicker", () => {
       type Rule =
         | string
         | Date
-        | { from: string | Date; to: string | Date }
+        | { from: string | Date; to: string | Date; reason?: string }
+        | {
+            match: string | Date | ((date: Date) => boolean);
+            reason?: string;
+          }
         | ((date: Date) => boolean);
 
       expectTypeOf<Props["disabledDates"]>().toEqualTypeOf<
