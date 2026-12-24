@@ -56,6 +56,42 @@ function style(page: Page, selector: string, pseudo?: string) {
   );
 }
 
+type Side = "top" | "right" | "bottom" | "left";
+
+// A border triangle has a painted edge and two transparent edges of nonzero
+// width. Forced colors must not paint over the transparent edges.
+function triangleEdges(page: Page, selector: string, pseudo?: string) {
+  return page.evaluate(
+    ([selector, pseudo]) => {
+      const el = document.querySelector(selector);
+      if (!el) throw new Error(`no ${selector}`);
+      const computed = getComputedStyle(el, pseudo);
+      return Object.fromEntries(
+        ["top", "right", "bottom", "left"]
+          .filter(
+            (side) =>
+              parseFloat(computed.getPropertyValue(`border-${side}-width`)) > 0,
+          )
+          .map((side) => [
+            side,
+            computed.getPropertyValue(`border-${side}-color`),
+          ]),
+      );
+    },
+    [selector, pseudo ?? null] as const,
+  );
+}
+
+function triangleColors(side: Side, color: string) {
+  const perpendicular =
+    side === "top" || side === "bottom" ? ["right", "left"] : ["top", "bottom"];
+  return {
+    [side]: color,
+    [perpendicular[0]]: "rgba(0, 0, 0, 0)",
+    [perpendicular[1]]: "rgba(0, 0, 0, 0)",
+  };
+}
+
 // Share of the most common color in a screenshot of an element's first line
 // of text: 1 when the text doesn't show. Forced text sits on a `Canvas`
 // backplate, which getComputedStyle doesn't report.
@@ -143,6 +179,65 @@ test.describe("forced colors", () => {
     await page.goto("/forced-colors.html");
     await expect(page.locator(".bx--tree-node").first()).toBeVisible();
     system = await systemColors(page);
+  });
+
+  test("year steppers keep distinct triangles", async ({ page }) => {
+    await page
+      .getByTestId("fields")
+      .getByTestId("date")
+      .locator("input")
+      .click();
+    const year = page.locator(
+      ".bx--date-picker__calendar--open .bx--date-picker__year",
+    );
+    await year.hover();
+    for (const [direction, side] of [
+      ["up", "bottom"],
+      ["down", "top"],
+    ] as const) {
+      const step = `.bx--date-picker__calendar--open .bx--date-picker__year-step--${direction}`;
+      await page.locator(step).hover();
+      expect
+        .soft(await triangleEdges(page, step, "::after"), step)
+        .toEqual(triangleColors(side, system.CanvasText));
+    }
+  });
+
+  test("tooltip caret keeps its triangle", async ({ page }) => {
+    const caret = "#fc-tooltip .bx--tooltip__caret";
+    await page.locator(caret).scrollIntoViewIfNeeded();
+    expect(await triangleEdges(page, caret)).toEqual(
+      triangleColors("bottom", system.CanvasText),
+    );
+  });
+
+  test("inline and portal icon tooltips keep each caret direction", async ({
+    page,
+  }) => {
+    for (const direction of ["top", "right", "bottom", "left"] as const) {
+      const icon = `[data-testid="fc-icon-${direction}"]`;
+      await page.locator(icon).hover();
+      await expect(page.locator(icon)).toHaveClass(/bx--tooltip--visible/);
+      expect
+        .soft(await triangleEdges(page, icon, "::before"), icon)
+        .toEqual(triangleColors(direction, system.CanvasText));
+
+      await page.getByTestId(`fc-portal-${direction}`).hover();
+      const caret = `[data-floating-direction="${direction}"] .bx--tooltip-portal__caret`;
+      await expect(page.locator(caret)).toBeVisible();
+      expect
+        .soft(await triangleEdges(page, caret), caret)
+        .toEqual(triangleColors(direction, system.CanvasText));
+    }
+  });
+
+  test("definition tooltip keeps its triangle", async ({ page }) => {
+    const trigger = '[data-testid="fc-definition"] .bx--tooltip__trigger';
+    await page.locator(trigger).hover();
+    await expect(page.locator(trigger)).toHaveClass(/bx--tooltip--visible/);
+    expect(await triangleEdges(page, trigger, "::before")).toEqual(
+      triangleColors("bottom", system.CanvasText),
+    );
   });
 
   const selected = [
