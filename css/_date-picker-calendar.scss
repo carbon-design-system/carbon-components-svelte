@@ -677,6 +677,100 @@
     background-color: $text-on-color;
   }
 
+  // `monthSelect`: the heading opens the months, in the place of the days.
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__body,
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__month ~ .#{$prefix}--date-picker__month {
+    display: none;
+  }
+
+  .#{$prefix}--date-picker__month-select {
+    display: none;
+  }
+
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__month-select {
+    display: grid;
+    align-self: stretch;
+    // As high as the weekdays and six weeks.
+    block-size: to-rem(286px);
+    grid-auto-rows: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .#{$prefix}--date-picker__calendar--open.#{$prefix}--date-picker__calendar--multi-month
+    .#{$prefix}--date-picker__month {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .#{$prefix}--date-picker__heading-button,
+  .#{$prefix}--date-picker__month-option {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-primary;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--date-picker__heading-button {
+    @include type-style("heading-compact-01");
+
+    column-gap: $carbon--spacing-02;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-04;
+
+    svg {
+      fill: $icon-primary;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .#{$prefix}--date-picker__month-option {
+    @include type-style("body-compact-01");
+
+    &[aria-current] {
+      color: $link-primary;
+      font-weight: 600;
+    }
+
+    &[aria-pressed="true"] {
+      background-color: $background-brand;
+      color: $text-on-color;
+      font-weight: 600;
+
+      &:focus-visible {
+        outline: to-rem(1px) solid $layer-02;
+        outline-offset: to-rem(-3px);
+      }
+    }
+
+    &[aria-disabled="true"] {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--date-picker__heading-button:hover,
+    .#{$prefix}--date-picker__month-option:not([aria-pressed="true"], [aria-disabled="true"]):hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--date-picker__month-option[aria-pressed="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+
   // The line for the day under the pointer or the focus, below the days.
   // The calendar grows by it, whatever height its grid gives it.
   .#{$prefix}--date-picker__calendar--footer.#{$prefix}--date-picker__calendar--open,

@@ -352,6 +352,14 @@
   export let monthLabel = "long";
 
   /**
+   * Set to `true` to make the name of the month a button that opens the twelve
+   * months of the year, and from there twelve years. It takes the place of the
+   * field for the year.
+   * Not supported with the "month", "quarter", and "year" types.
+   */
+  export let monthSelect = false;
+
+  /**
    * Where a portalled calendar opens relative to its field: below, above,
    * or whichever fits.
    * @type {"auto" | "bottom" | "top"}
@@ -830,6 +838,7 @@
   let prevDatePickerType = datePickerType;
   let prevUsesInline = inline;
   let prevUsesWeekNumbers = weekNumbers;
+  let prevMonthSelect = monthSelect;
   let prevDisplayFormat = displayFormat;
   let prevUsesDisplayFormat = !!displayFormat && datePickerType !== "range";
   let calendarUsesFixedPositioning = false;
@@ -1815,7 +1824,12 @@
       console.warn(message);
     }
   }
-  // An inline calendar and the week number column are built at creation only.
+  // An inline calendar, the week number column and the button of
+  // `monthSelect` are built at creation only.
+  $: if (monthSelect !== prevMonthSelect) {
+    prevMonthSelect = monthSelect;
+    recreateCalendar();
+  }
   $: if (usesInline !== prevUsesInline) {
     prevUsesInline = usesInline;
     recreateCalendar();
@@ -1848,6 +1862,7 @@
       ...(usesDisplayFormat && { altInput: true, altFormat: displayFormat }),
       ...(usesInline && { inline: true }),
       ...(weekNumbers && { weekNumbers: true }),
+      ...(monthSelect && { monthSelect: true }),
       ...(firstDayOfWeek !== undefined && { firstDayOfWeek }),
     })
       .then(() => {})

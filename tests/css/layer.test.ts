@@ -33,6 +33,11 @@ describe("Layer tokens", () => {
     [/^\.bx--data-table \S/, "field-02", "fields in a table"],
     [/--inline\.bx--list-box--expanded:hover$/, "field-02", "v11: transparent"],
     [/^\.bx--date-picker__day\S*--selected:focus/, "layer-02", "focus inset"],
+    [
+      /^\.bx--date-picker__month-option\S*:focus-visible$/,
+      "layer-02",
+      "focus inset",
+    ],
     [/^\.bx--toggle-input:(focus|active)\+/, "layer-02", "v11: no gap"],
     [/^\.bx--modal-container$/, "border-subtle-01", "modal edge"],
   ];
