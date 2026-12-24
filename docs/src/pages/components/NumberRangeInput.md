@@ -220,7 +220,7 @@ Display a non-editable range with `readonly`.
 
 Set `minName` for the minimum and `maxName` for the maximum. An open end submits an empty string. Set `form` to the id of a form the range sits outside of.
 
-A form does not submit while `valid` is `false`: a crossed pair, an end outside the bounds or between steps, or an empty end with `allowOpen` set to `false`. Each field with a problem shows its error instead of the browser's error bubble, and the first one takes focus.
+A form does not submit while `valid` is `false`: a crossed pair, an end outside the bounds or between steps, or an empty end with `allowOpen` set to `false`. Each field with a problem shows its error instead of the browser's error bubble, and the first one takes focus. There is no `required` prop: set `allowOpen` to `false` to require both ends.
 
 <FileSource src="/framed/NumberRangeInput/NumberRangeInputForm" />
 

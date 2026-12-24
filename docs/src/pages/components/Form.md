@@ -24,7 +24,7 @@ description: Forms provide a structured way to collect user input, working with 
 
 Group related controls with `FormGroup`, and give every field a `name` so it
 submits. The placeholder option has an empty value and the select is
-`required`, so the browser asks for a plan before it submits.
+`required`, so the form asks for a plan before it submits.
 
 <Form on:submit={(e) => e.preventDefault()}>
   <FormGroup legendText="Security settings">
@@ -47,6 +47,12 @@ submits. The placeholder option has an empty value and the select is
     <Button type="submit">Submit</Button>
   </Stack>
 </Form>
+
+## Required fields
+
+Set `required` on each field that needs a value. When a submit is blocked, every empty field shows its own message at once, and the first one takes focus. A message clears once its field has a value or the form resets.
+
+<FileSource src="/framed/Form/FormRequired" />
 
 ## Sizes
 

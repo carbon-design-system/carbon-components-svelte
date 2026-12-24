@@ -305,6 +305,10 @@ Indicate an invalid value by setting `invalid` to `true`. This example shows a v
 
 <NumberInput invalid invalidText="Enter a valid cluster count" labelText="Clusters" value={0} />
 
+### Required
+
+Set `required` to keep a surrounding form from submitting while the field is empty. A number field can only be empty with `allowEmpty`, or while its `value` is `null`. When a submit is blocked, the field shows its invalid state with `requiredInvalidText`, which defaults to "Enter a number". See [Required fields](/components/Form#required-fields).
+
 ### Warning
 
 Indicate a warning state by setting `warn` to `true`. This example shows a warning about the input value.

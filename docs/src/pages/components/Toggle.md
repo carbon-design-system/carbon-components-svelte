@@ -129,6 +129,8 @@ the server with `formData.has(name)` or compare against `value`.
 </Form>
 ```
 
+A toggle always has a value, on or off, so it has no `required` prop. For something a person must agree to before the form submits, use a `Checkbox` with `required`.
+
 ## Skeleton
 
 Show a loading state with the skeleton component.

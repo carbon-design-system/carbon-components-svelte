@@ -178,6 +178,10 @@ Display an error message when the input is invalid.
 
 <PasswordInput invalid invalidText="Incorrect user name or password." labelText="Password" placeholder="Enter password..." />
 
+### Required
+
+Set `required` to keep a surrounding form from submitting while the field is empty. When a submit is blocked, the field shows its invalid state with `requiredInvalidText`, which defaults to "Enter a value". See [Required fields](/components/Form#required-fields).
+
 ### Warning
 
 Show a warning message for non-critical issues.

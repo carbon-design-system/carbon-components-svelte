@@ -140,7 +140,7 @@ An empty tag input is a labelled field the height of a text input, so `TextInput
 
 ## Forms
 
-Set `name` to submit each tag as its own form value under that name. The text still being typed is not submitted. A form reset restores the tags the field started with. Set `required` to require at least one tag; text that isn't a tag yet doesn't count. Set `requiredText` to change the message.
+Set `name` to submit each tag as its own form value under that name. The text still being typed is not submitted. A form reset restores the tags the field started with. Set `required` to require at least one tag; text that isn't a tag yet doesn't count. When a submit is blocked, the field shows its invalid state with `requiredText`.
 
 <FileSource src="/framed/TagInput/TagInputForm" />
 
