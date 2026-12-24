@@ -216,4 +216,21 @@ describe("NotificationQueue with messages", () => {
       screen.getByText("B").closest(".bx--toast-notification"),
     ).toHaveClass("bx--toast-notification--high-contrast");
   });
+
+  it("has a spinner for a job without a known end", async () => {
+    const messages = setup();
+    const id = messages.add({
+      title: "Importing",
+      progress: { text: "Reading the file" },
+    });
+    await tick();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(document.querySelector(".bx--loading")).toBeInTheDocument();
+    expect(screen.getByText("Reading the file")).toBeInTheDocument();
+
+    messages.update(id, { progress: { value: 40 } });
+    await tick();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
+    expect(document.querySelector(".bx--loading")).not.toBeInTheDocument();
+  });
 });

@@ -1,6 +1,7 @@
 <script>
   /**
    * @restProps {div}
+   * @slot {{}} icon - Replaces the status icon.
    * @event close
    * @property {boolean} timeout
    * @property {"close-button" | "escape-key" | "timeout"} trigger
@@ -134,6 +135,7 @@
   import { createDismissibleNotification } from "../utils/dismissible-notification.js";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { useId } from "../utils/id-scope.js";
+  import NotificationIcon from "./NotificationIcon.svelte";
   import ToastNotificationContent from "./ToastNotificationContent.svelte";
   import { statusIconLabel } from "./status-icon-label.js";
 
@@ -302,6 +304,13 @@
         {closeButtonDescription}
         on:close={() => close()}
       >
+        <slot name="icon" slot="icon">
+          <NotificationIcon
+            {kind}
+            {lowContrast}
+            iconDescription={statusIconDescription || statusIconLabel(kind)}
+          />
+        </slot>
         <slot name="titleChildren" slot="titleChildren">{title}</slot>
         <slot name="subtitleChildren" slot="subtitleChildren">{subtitle}</slot>
         <slot name="captionChildren" slot="captionChildren">{caption}</slot>
@@ -370,6 +379,13 @@
         {closeButtonDescription}
         on:close={() => close()}
       >
+        <slot name="icon" slot="icon">
+          <NotificationIcon
+            {kind}
+            {lowContrast}
+            iconDescription={statusIconDescription || statusIconLabel(kind)}
+          />
+        </slot>
         <slot name="titleChildren" slot="titleChildren">{title}</slot>
         <slot name="subtitleChildren" slot="subtitleChildren">{subtitle}</slot>
         <slot name="captionChildren" slot="captionChildren">{caption}</slot>

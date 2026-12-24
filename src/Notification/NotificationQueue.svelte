@@ -247,7 +247,6 @@
   import { onMount, setContext, tick } from "svelte";
   import { writable } from "svelte/store";
   import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
-  import ProgressBar from "../ProgressBar/ProgressBar.svelte";
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { getMotionDefault } from "../motion/context.js";
   import { fly } from "../motion/transitions.js";
@@ -256,8 +255,11 @@
   import { returnFocus } from "../utils/focus.js";
   import { isBehindDialog, openDialogs } from "../utils/open-dialogs.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
+  import NotificationQueueIcon from "./NotificationQueueIcon.svelte";
   import NotificationQueueMore from "./NotificationQueueMore.svelte";
+  import NotificationQueueProgress from "./NotificationQueueProgress.svelte";
   import ToastNotification from "./ToastNotification.svelte";
+  import { statusIconLabel } from "./status-icon-label.js";
 
   /**
    * @typedef {import("./messages.js").Message} Message
@@ -477,6 +479,15 @@
       ...props,
       "data-queue-entry": id,
       "data-queue-overflow": overflow.has(id) ? "" : undefined,
+    };
+  }
+
+  /** @param {NotificationData} notification */
+  function iconProps({ kind = "error", lowContrast, statusIconDescription }) {
+    return {
+      kind,
+      lowContrast,
+      iconDescription: statusIconDescription || statusIconLabel(kind),
     };
   }
 
@@ -948,6 +959,7 @@
         {@const action = entry.action}
         {@const progress = entry.message?.progress}
         {@const timeout = resolveTimeout(entry)}
+        {@const icon = iconProps({ ...toastProps, ...entry })}
         {@const motion = toastTransition(
           entry.transition ?? queueTransition,
           position,
@@ -960,17 +972,13 @@
             on:close={() => remove(id)}
             on:outroend={() => releasePlaceholder(id)}
           >
+            <NotificationQueueIcon
+              slot="icon"
+              {...icon}
+              loading={!!progress && progress.value === undefined}
+            />
             {#if progress}
-              <div class:bx--notification-queue__progress={true}>
-                <ProgressBar
-                  size="sm"
-                  hideLabel
-                  labelText={entry.title}
-                  value={progress.value}
-                  max={progress.max}
-                  helperText={progress.text}
-                />
-              </div>
+              <NotificationQueueProgress {progress} title={entry.title} />
             {/if}
             <svelte:fragment slot="actions">
               <NotificationActionButton
@@ -989,17 +997,13 @@
             on:close={() => remove(id)}
             on:outroend={() => releasePlaceholder(id)}
           >
+            <NotificationQueueIcon
+              slot="icon"
+              {...icon}
+              loading={!!progress && progress.value === undefined}
+            />
             {#if progress}
-              <div class:bx--notification-queue__progress={true}>
-                <ProgressBar
-                  size="sm"
-                  hideLabel
-                  labelText={entry.title}
-                  value={progress.value}
-                  max={progress.max}
-                  helperText={progress.text}
-                />
-              </div>
+              <NotificationQueueProgress {progress} title={entry.title} />
             {/if}
           </ToastNotification>
         {/if}

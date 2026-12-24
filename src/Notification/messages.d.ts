@@ -80,6 +80,28 @@ export interface Message extends Omit<MessageData, "item"> {
 
 export type MessagePatch = Partial<Omit<MessageData, "id" | "item">>;
 
+/** A title, or more of the message. */
+export type MessageText = string | Partial<Omit<MessageData, "id" | "item">>;
+
+export interface UndoableMessage extends Omit<
+  MessageData,
+  "key" | "action" | "progress"
+> {
+  /**
+   * Do it, for example tell the server. It runs at once and not when the
+   * toast is gone, so nothing is lost when the page closes.
+   */
+  commit: () => unknown;
+  /** Take it back. It runs after `commit` has ended. */
+  undo: () => unknown;
+  /** @default "Undo" */
+  undoText?: string;
+  /** What the message says when `commit` fails. Without it, the message goes. */
+  error?: MessageText | ((reason: unknown) => MessageText);
+  /** What the message says when `undo` fails. It keeps its button, to try again. */
+  undoError?: MessageText | ((reason: unknown) => MessageText);
+}
+
 export interface Messages extends Readable<Message[]> {
   /** How many need somebody. Reading a message doesn't change it, solving it does. For the red number on a bell. */
   attention: Readable<number>;
@@ -104,6 +126,27 @@ export interface Messages extends Readable<Message[]> {
   resolve: (id: string, patch?: MessagePatch & { by?: string }) => boolean;
   /** Remove a message. Call what it returns to put the message back. */
   remove: (id: string) => () => void;
+  /**
+   * Follow a job from start to end in one message. Its toast shows for 5
+   * seconds, and again when the job ends. Returns `task`.
+   *
+   * Give `loading` an `id` so that a job that runs again takes over the
+   * message of the last time.
+   */
+  promise: <T>(
+    task: Promise<T>,
+    texts: {
+      loading: string | Omit<MessageData, "item">;
+      success?: MessageText | ((value: T) => MessageText);
+      error?: MessageText | ((reason: unknown) => MessageText);
+    },
+  ) => Promise<T>;
+  /**
+   * Do something that can be taken back, and add a message with an Undo
+   * button. The button stays in the list after the toast is gone. Returns
+   * what `commit` does, so you can put things back when that fails.
+   */
+  undoable: (message: UndoableMessage) => Promise<unknown>;
   /**
    * Replace the whole list, for example with the one of your server. New
    * messages show no toast. Toasts that are open stay.

@@ -1,6 +1,7 @@
 // @ts-check
 
 import { derived, get, writable } from "svelte/store";
+import { createMessageTasks } from "./message-tasks.js";
 
 /**
  * @typedef {import("./messages.d.ts").Message} Message
@@ -214,6 +215,7 @@ export function createMessages(initial = []) {
     update,
     resolve,
     remove,
+    ...createMessageTasks({ add, update, remove }),
     set,
     markRead(id, read = true) {
       const message = find(id);

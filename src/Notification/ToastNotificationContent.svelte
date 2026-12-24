@@ -41,11 +41,13 @@
   const dispatch = createEventDispatcher();
 </script>
 
-<NotificationIcon
-  {kind}
-  {lowContrast}
-  iconDescription={statusIconDescription}
-/>
+<slot name="icon">
+  <NotificationIcon
+    {kind}
+    {lowContrast}
+    iconDescription={statusIconDescription}
+  />
+</slot>
 <div class:bx--toast-notification__details={true}>
   {#if hasTitle}
     <p id={titleId} class:bx--toast-notification__title={true}>

@@ -32,6 +32,7 @@
 
   import { createEventDispatcher } from "svelte";
   import Button from "../Button/Button.svelte";
+  import Loading from "../Loading/Loading.svelte";
   import NotificationIcon from "../Notification/NotificationIcon.svelte";
   import { statusIconLabel } from "../Notification/status-icon-label.js";
   import OverflowMenu from "../OverflowMenu/OverflowMenu.svelte";
@@ -59,7 +60,9 @@
   class:bx--notifications-panel__icon={true}
   class:bx--notifications-panel__icon--running={running}
 >
-  {#if running}
+  {#if running && progress?.value === undefined}
+    <Loading small decorative withOverlay={false} />
+  {:else if running}
     <InProgress size={16} />
   {:else}
     <NotificationIcon
@@ -91,7 +94,7 @@
         {subtitle}
       </div>
     {/if}
-    {#if progress}
+    {#if progress?.value !== undefined}
       <ProgressBar
         size="sm"
         hideLabel
@@ -100,6 +103,8 @@
         max={progress.max}
         helperText={progress.text}
       />
+    {:else if progress?.text}
+      <div class:bx--progress-bar__helper-text={true}>{progress.text}</div>
     {/if}
     <div class:bx--notifications-panel__caption={true}>
       {#if message.resolved}

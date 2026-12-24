@@ -113,6 +113,20 @@ describe("NotificationsPanel", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("moves the focus to the next message when Undo takes one away", async () => {
+    const { messages } = setup();
+    messages.undoable({
+      title: "Deleted: Sales",
+      timestamp: now - 1500,
+      commit: () => {},
+      undo: () => {},
+    });
+    await tick();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(titles()).not.toContain("Deleted: Sales");
+    expect(open(/^New: You have access/)).toHaveFocus();
+  });
+
   it("removes with Delete, up to the last message", async () => {
     setup({}, list.slice(1, 3));
     open(/^New: You have access/).focus();

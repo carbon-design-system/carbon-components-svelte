@@ -1,7 +1,8 @@
 // @ts-check
 import { getAnnouncer } from "./announcer.js";
 
-const skipped = 'button, [aria-hidden="true"], .bx--progress-bar';
+const skipped =
+  'button, [aria-hidden="true"], .bx--progress-bar, .bx--notification-queue__progress';
 
 let count = 0;
 

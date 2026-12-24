@@ -326,10 +326,19 @@
    * @param {Message} message
    * @param {MouseEvent} event
    */
-  function act(message, event) {
+  async function act(message, event) {
+    const index = rows().findIndex((row) => row.dataset.id === message.id);
     message.action?.onClick?.(event);
     messages.markRead(message.id);
     if (message.action?.href && !event.defaultPrevented) host?.select();
+    await tick();
+    // An Undo takes its message away. The app can have moved the focus to
+    // what came back.
+    const left = rows();
+    const isGone = left.every((row) => row.dataset.id !== message.id);
+    if (ref && isGone && document.activeElement === document.body) {
+      focusRow(left[index] ?? left[index - 1]);
+    }
   }
 
   /**
