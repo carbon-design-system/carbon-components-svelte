@@ -151,7 +151,7 @@ Message text rendered with `{text}` is escaped, so it can't inject markup, but i
 | --- | --- |
 | Render message text with `{text}`, or with `linkSegments` for clickable URLs. | Both treat the message as text, so nothing in it can run as markup. |
 | Never pass a message, or a model's reply, to `{@html}` as it is. | Svelte doesn't sanitize `{@html}`, and an assistant can repeat HTML injected into a page it read. |
-| Sanitize Markdown or rich text with a library such as DOMPurify before `{@html}`, allowing only the tags you need. | Which tags are safe depends on what your app shows. |
+| Draw Markdown with [Markdown](/components/Markdown). Sanitize other rich text with a library such as DOMPurify before `{@html}`, allowing only the tags you need. | Which tags are safe depends on what your app shows. |
 | Check a link's scheme before putting user text in `href`. | Svelte doesn't block `javascript:` URLs in attributes; `linkSegments` does this for you. |
 | Set `rel="noopener noreferrer"` on links that open a new tab. | The new page can't reach back into yours or see where it came from. |
 
