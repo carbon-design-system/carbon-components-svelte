@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/svelte";
+import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
@@ -25,6 +26,7 @@ import ContextMenuGroupHost from "./fixtures/ContextMenuGroupHost.test.svelte";
 
 const NAME_HEADER = /Name/;
 const PORT_HEADER = /Port/;
+const SOURCE_BUTTON = /^Source/;
 
 const statusFacets = (values: string[]) => [
   {
@@ -510,6 +512,20 @@ export const cases: CollectionCase[] = [
       expect(screen.getByText("Delta")).toBeInTheDocument();
       await user.click(screen.getByRole("button", { name: "1 more" }));
       expect(screen.getByText("Charlie")).toBeInTheDocument();
+    },
+  },
+  {
+    name: "Citation",
+    component: Citation,
+    prop: "sources",
+    initial: () => [1, 2],
+    replacement: () => [3, 4],
+    check: () => {
+      expect(
+        screen
+          .getAllByRole("button", { name: SOURCE_BUTTON })
+          .map((number) => number.textContent),
+      ).toEqual(["3", "4"]);
     },
   },
   {
