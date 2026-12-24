@@ -278,6 +278,7 @@
   import { formButtonSize } from "../utils/form-button-size.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { useId } from "../utils/id-scope.js";
+  import { isEditableTarget } from "../utils/is-editable-target.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { normalizeButtonSize } from "../utils/size-aliases.js";
   import FileUploaderButton from "./FileUploaderButton.svelte";
@@ -367,29 +368,6 @@
 
   /** @type {EventTarget | null} */
   let pasteListenNode = null;
-
-  /**
-   * Whether the paste landed in a field that handles it itself: a text
-   * input, textarea, or contenteditable region.
-   * @param {EventTarget | null} target
-   */
-  function isEditableTarget(target) {
-    if (!(target instanceof Element)) return false;
-    if (target.closest("textarea")) return true;
-    const input = target.closest("input");
-    if (input)
-      return ![
-        "file",
-        "checkbox",
-        "radio",
-        "button",
-        "submit",
-        "reset",
-        "image",
-      ].includes(input.type);
-    const editable = target.closest("[contenteditable]");
-    return !!editable && editable.getAttribute("contenteditable") !== "false";
-  }
 
   /** @param {Event} event A `paste` event, typed as `Event` for `addEventListener` on any target. */
   function handlePaste(event) {
