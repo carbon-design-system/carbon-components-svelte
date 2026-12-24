@@ -13,6 +13,13 @@ function getQueue(
   return queue;
 }
 
+const getToasts = () =>
+  Array.from(document.querySelectorAll<HTMLElement>(".bx--toast-notification"));
+const getToast = () => {
+  const [toast, ...others] = getToasts();
+  assert(toast && others.length === 0);
+  return toast;
+};
 const shellTop = "calc(var(--ccs-shell-offset, 0px) + 3rem)";
 
 describe("NotificationQueue", () => {
@@ -59,7 +66,7 @@ describe("NotificationQueue", () => {
     getQueue(component.queue).add({ id: "save", title: "Saved" });
     await tick();
 
-    expect(screen.getByRole("status")).not.toHaveAttribute("id");
+    expect(getToast()).not.toHaveAttribute("id");
   });
 
   it("should deduplicate notifications by id", async () => {
@@ -81,7 +88,7 @@ describe("NotificationQueue", () => {
     expect(id).toBe("duplicate-id");
     expect(id2).toBe("duplicate-id");
 
-    const notifications = screen.getAllByRole("status");
+    const notifications = getToasts();
     expect(notifications).toHaveLength(1);
     expect(screen.getByText("First notification")).toBeInTheDocument();
     expect(screen.queryByText("Second notification")).not.toBeInTheDocument();
@@ -172,7 +179,7 @@ describe("NotificationQueue", () => {
     expect(screen.queryByText("0%")).not.toBeInTheDocument();
     expect(screen.getByText("Upload complete")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(screen.getAllByRole("status")).toHaveLength(1);
+    expect(getToasts()).toHaveLength(1);
   });
 
   it("should merge patch into existing notification on update", async () => {
@@ -186,16 +193,12 @@ describe("NotificationQueue", () => {
     });
     await tick();
 
-    expect(screen.getByRole("status")).toHaveClass(
-      "bx--toast-notification--info",
-    );
+    expect(getToast()).toHaveClass("bx--toast-notification--info");
 
     getQueue(component.queue).update(id, { kind: "success" });
     await tick();
 
-    expect(screen.getByRole("status")).toHaveClass(
-      "bx--toast-notification--success",
-    );
+    expect(getToast()).toHaveClass("bx--toast-notification--success");
     expect(screen.getByText("Title")).toBeInTheDocument();
     expect(screen.getByText("Subtitle")).toBeInTheDocument();
     expect(screen.getByText("Subtitle")).toBeInTheDocument();
@@ -206,12 +209,12 @@ describe("NotificationQueue", () => {
 
     const id = getQueue(component.queue).add({ title: "Uploading" });
     await tick();
-    const toast = screen.getByRole("status");
+    const toast = getToast();
 
     getQueue(component.queue).update(id, { title: "Done" });
     await tick();
 
-    expect(screen.getByRole("status")).toBe(toast);
+    expect(getToast()).toBe(toast);
   });
 
   it("should not restart the timeout when updating a toast", async () => {
@@ -519,7 +522,7 @@ describe("NotificationQueue", () => {
     getQueue(component.queue).add({ title: "Second" });
     await tick();
 
-    const secondToast = screen.getAllByRole("status")[1];
+    const secondToast = getToasts()[1];
     expect(secondToast).toHaveTextContent("Second");
     await user.click(
       within(secondToast).getByRole("button", { name: "Close notification" }),
@@ -558,7 +561,7 @@ describe("NotificationQueue", () => {
     });
     await tick();
 
-    await fireEvent.mouseEnter(screen.getByRole("status"));
+    await fireEvent.mouseEnter(getToast());
     getQueue(component.queue).update(id, { timeout: 2000 });
     await tick();
     vi.advanceTimersByTime(3000);
@@ -637,7 +640,7 @@ describe("NotificationQueue", () => {
       });
       await tick();
 
-      const notifications = screen.getAllByRole("status");
+      const notifications = getToasts();
       expect(notifications[0]).toHaveTextContent("Second");
       expect(notifications[1]).toHaveTextContent("First");
     },
@@ -664,7 +667,7 @@ describe("NotificationQueue", () => {
       });
       await tick();
 
-      const notifications = screen.getAllByRole("status");
+      const notifications = getToasts();
       expect(notifications[0]).toHaveTextContent("First");
       expect(notifications[1]).toHaveTextContent("Second");
     },
@@ -689,7 +692,7 @@ describe("NotificationQueue", () => {
       });
       await tick();
 
-      const toast = screen.getByRole("status");
+      const toast = getToast();
       const retry = within(toast).getByRole("button", { name: "Retry" });
       expect(retry).toHaveClass(
         "bx--toast-notification__action-button",
@@ -777,7 +780,7 @@ describe("NotificationQueue", () => {
       await tick();
       await tick();
 
-      expect(screen.getByRole("status")).toBeInTheDocument();
+      expect(getToast()).toBeInTheDocument();
       expect(before).toHaveFocus();
     });
 
@@ -924,7 +927,9 @@ describe("NotificationQueue", () => {
       });
       await tick();
 
-      const saved = screen.getByText("Saved").closest('[role="status"]');
+      const saved = screen
+        .getByText("Saved")
+        .closest(".bx--toast-notification");
       assert(saved instanceof HTMLElement);
       const close = within(saved).getByRole("button", {
         name: "Close notification",

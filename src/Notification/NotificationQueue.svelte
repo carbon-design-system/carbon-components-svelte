@@ -158,6 +158,7 @@
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { getMotionDefault } from "../motion/context.js";
   import { fly } from "../motion/transitions.js";
+  import { getAnnouncer } from "../utils/announcer.js";
   import { focusActionableNotification } from "../utils/dismissible-notification.js";
   import { returnFocus } from "../utils/focus.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
@@ -214,7 +215,14 @@
   }
   $: paused.set(hovered || focused);
 
-  onMount(() => () => clearTimeout(collapseTimer));
+  onMount(() => {
+    // The region has to be there before the first toast.
+    const release = getAnnouncer().acquire();
+    return () => {
+      release();
+      clearTimeout(collapseTimer);
+    };
+  });
 
   function generateId() {
     return `notification-${idCounter++}`;
@@ -354,8 +362,8 @@
 
     // The newest toast goes at the screen edge. While the pointer or focus
     // is in the queue, it goes at the other end instead, so the toasts
-    // already there stay in place, and none drops out. It is still a live
-    // region, so a screen reader announces it now.
+    // already there stay in place, and none drops out. It is announced now
+    // all the same.
     const held = hovered || focused;
     notifications =
       isTopPosition(position) === held
