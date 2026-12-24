@@ -94,11 +94,11 @@ Set `divider` to rule an item off from the items above without enlarging it, suc
 
 ### Discounts and original prices
 
-Write a discount with the minus sign (−, U+2212) and name it in the term. Screen readers don't announce strikethrough, so give a struck-through price visually hidden text.
+Write a discount with the minus sign (−, U+2212) and name it in the term. Put the original price before the new one, in gray and with the word "Was". Don't cross it out: a line makes it hard to read, and screen readers don't announce it.
 
 <DescriptionList layout="summary" gap={3}>
   <DescriptionListItem term="Annual plan">
-    <s><span class="bx--visually-hidden">Was </span>$160.00</s> $128.00
+    <span style:color="var(--cds-text-secondary)">Was $160.00</span> $128.00
   </DescriptionListItem>
   <DescriptionListItem term="Promo SPRING10">−$12.80</DescriptionListItem>
   <DescriptionListItem term="Total" total>$115.20</DescriptionListItem>
