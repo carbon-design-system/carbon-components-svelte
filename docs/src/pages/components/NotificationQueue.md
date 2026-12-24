@@ -71,6 +71,8 @@ The queue tracks notifications by id, so `add`, `update`, `remove`, and the `max
 
 Since each queued notification renders as a [ToastNotification](/components/ToastNotification), `add` also accepts that component's `pauseOnHover`, `role`, `fullWidth`, `statusIconDescription`, and `actionable` props.
 
+Each toast is announced once, also while a modal dialog is open, and again when `update` changes its text. The message comes from a live region that is in the page before the first toast, so the toast itself has no `status` role. For an urgent error, set `role` to `"alert"`.
+
 ### Deduplication
 
 By default, id is optional; a unique id is generated for each notification. The queue [keys](https://svelte.dev/docs/svelte/each#Keyed-each-blocks) notifications by id for performance.
