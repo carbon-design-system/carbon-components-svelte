@@ -44,7 +44,7 @@ The default `offsetTop` clears the UI Shell header, and an above-header [ShellBa
 
 ### Z-index
 
-Specify the stacking order of the queue with `zIndex`. Defaults to `9000`, matching the z-index used by [Modal](/components/Modal), so notifications render above dialog content by default.
+Specify the stacking order of the queue with `zIndex`. Defaults to `9000`, matching the z-index used by [Modal](/components/Modal).
 
 ```svelte
 <NotificationQueue zIndex={2000} />
@@ -102,6 +102,10 @@ Customize the limit with `maxNotifications`.
 Use `remove(id)` to programmatically remove a specific notification, or `clear()` to remove all notifications at once.
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueRemove" />
+
+## With an open dialog
+
+While a [Modal](/components/Modal) or another modal dialog is open, toasts wait behind it. They are hidden, their `timeout` stops, and they show and are announced once the dialog has closed. For a message about the dialog itself, use an [InlineNotification](/components/InlineNotification) in it, or put a `NotificationQueue` inside the dialog.
 
 ## Actions
 
