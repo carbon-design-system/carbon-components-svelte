@@ -59,6 +59,20 @@
     "variant": "1280",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge > span.bx--user-avatar__status.bx--user-avatar__status--away",
     "message": "div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge, both on rgb(255, 255, 255)"
   },
@@ -122,6 +136,20 @@
     "variant": "320",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge > span.bx--user-avatar__status.bx--user-avatar__status--away",
     "message": "div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div[data-testid=\"names\"] > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge, both on rgb(255, 255, 255)"
   },
@@ -180,6 +208,20 @@
     "kind": "nested edge",
     "path": "div.row:nth-of-type(4) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
     "message": "div.row:nth-of-type(4) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(4) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(2) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline",
+    "message": "div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--offline: bordered box inside 2px box-shadow ring div[data-testid=\"statuses\"] > div.row:nth-of-type(5) > span.bx--user-avatar__badge-wrapper:nth-of-type(4) > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
   },
   {
     "variant": "672",
