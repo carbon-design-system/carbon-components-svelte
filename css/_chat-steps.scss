@@ -1,0 +1,216 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ChatSteps: one line in an answer that says what an assistant does, and
+/// opens to all the steps. The line keeps its height from the first step to
+/// the last, so the answer below doesn't move.
+/// @access private
+/// @group components
+@mixin chat-steps {
+  .#{$prefix}--chat-steps {
+    @include type-style("body-compact-01");
+
+    min-width: 0;
+    margin-block-end: $carbon--spacing-04;
+    color: $text-primary;
+  }
+
+  // Only while running, since plain text after the steps doesn't count as
+  // the last child.
+  .#{$prefix}--chat-steps--running:last-child {
+    margin-block-end: 0;
+  }
+
+  // The spinner says that more is coming, so the caret waits for the text.
+  .#{$prefix}--chat-message__bubble:has(> .#{$prefix}--chat-steps--running)::after {
+    display: none;
+  }
+
+  .#{$prefix}--chat-steps__line,
+  .#{$prefix}--chat-steps__step {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: flex-start;
+    border: 0;
+    background: none;
+    color: inherit;
+    gap: $carbon--spacing-03;
+    text-align: start;
+  }
+
+  .#{$prefix}--chat-steps__line:not(:disabled),
+  .#{$prefix}--chat-steps__step[aria-expanded] {
+    cursor: pointer;
+  }
+
+  .#{$prefix}--chat-steps__line:focus-visible,
+  .#{$prefix}--chat-steps__step:focus-visible,
+  .#{$prefix}--chat-steps__more:focus-visible {
+    @include focus-outline("outline");
+  }
+
+  // The hover area starts before the icon, which lines up with the text of
+  // the answer.
+  .#{$prefix}--chat-steps__line {
+    max-width: calc(100% + #{$carbon--spacing-05});
+    min-height: to-rem(32px);
+    padding: to-rem(7px) $carbon--spacing-03;
+    margin-inline: -$carbon--spacing-03;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--chat-steps__line .#{$prefix}--chat-steps__text {
+    overflow: hidden;
+    flex: 0 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // As high as a line of text, so that they stay on the first line.
+  .#{$prefix}--chat-steps__icon,
+  .#{$prefix}--chat-steps__chevron {
+    width: to-rem(16px);
+    height: to-rem(18px);
+    flex: none;
+    fill: currentColor;
+  }
+
+  .#{$prefix}--chat-steps__icon {
+    display: flex;
+    align-items: center;
+  }
+
+  .#{$prefix}--chat-steps__icon--warning {
+    fill: $support-warning;
+  }
+
+  // The mark in the triangle.
+  .#{$prefix}--chat-steps__icon--warning path:first-of-type {
+    fill: $carbon__black-100;
+    opacity: 1;
+  }
+
+  .#{$prefix}--chat-steps__icon--error {
+    fill: $support-error;
+  }
+
+  .#{$prefix}--chat-steps__text {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--chat-steps__name {
+    display: block;
+  }
+
+  .#{$prefix}--chat-steps__note {
+    @include type-style("label-01");
+
+    display: block;
+    margin-block-start: $carbon--spacing-01;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--chat-steps__duration {
+    @include type-style("label-01");
+
+    flex: none;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    // Its line is 2px lower than the text's.
+    padding-block-start: 1px;
+  }
+
+  .#{$prefix}--chat-steps__chevron {
+    transition: transform $duration--fast-02 motion(standard, productive);
+  }
+
+  [aria-expanded="true"] > .#{$prefix}--chat-steps__chevron {
+    transform: rotate(180deg);
+  }
+
+  .#{$prefix}--chat-steps__list,
+  .#{$prefix}--chat-steps__members {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .#{$prefix}--chat-steps__list {
+    border-block-start: 1px solid $border-subtle;
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--chat-steps__item {
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--chat-steps__step {
+    width: 100%;
+    padding: to-rem(11px) 0;
+  }
+
+  .#{$prefix}--chat-steps__detail {
+    padding-block-end: $carbon--spacing-05;
+    padding-inline-start: $carbon--spacing-06;
+  }
+
+  // The line runs below the middle of the group's icon.
+  .#{$prefix}--chat-steps__members {
+    border-inline-start: 1px solid $border-subtle;
+    margin-inline-start: calc(#{$carbon--spacing-03} - #{$carbon--spacing-06});
+    padding-inline-start: to-rem(15px);
+  }
+
+  .#{$prefix}--chat-steps__member {
+    display: flex;
+    align-items: flex-start;
+    color: $text-secondary;
+    gap: $carbon--spacing-03;
+    padding-block: $carbon--spacing-01;
+    // In line with the durations of the steps, which have a chevron.
+    padding-inline-end: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--chat-steps__member:focus-visible {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--chat-steps__more {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    border: 0;
+    background: none;
+    color: $link-primary;
+    cursor: pointer;
+    padding: $carbon--spacing-02 0;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--chat-steps__line:not(:disabled):hover,
+    .#{$prefix}--chat-steps__step[aria-expanded]:hover {
+      background-color: $background-hover;
+    }
+
+    .#{$prefix}--chat-steps__more:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--chat-steps__chevron {
+      transition: none;
+    }
+  }
+}
+
+@include exports("chat-steps") {
+  @include chat-steps;
+}
