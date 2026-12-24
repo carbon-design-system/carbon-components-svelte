@@ -368,6 +368,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
    * @param {"xs" | "sm" | "md" | "lg" | "xl"} [options.size]
    * @param {boolean} [options.fluid] Whether menu items render at the fluid
    * height.
+   * @param {boolean} [options.twoLine] Whether the options have two lines.
    * @param {number} options.scrollTop The menu's current scroll position.
    * @param {number} [options.containerHeight] The viewport height in pixels
    * when the consumer's `maxHeight` sets it. A `containerHeight` on
@@ -392,6 +393,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
     wrapOptions = false,
     size = "md",
     fluid = false,
+    twoLine = false,
     scrollTop,
     containerHeight = undefined,
   }) {
@@ -410,7 +412,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
         shouldVirtualize,
         virtualize: withoutMeasured(virtualizeProp),
         defaults: {
-          itemHeight: getMenuItemHeight(size, { fluid }),
+          itemHeight: getMenuItemHeight(size, { fluid, twoLine }),
           measured: wrapOptions,
           ...(containerHeight && containerHeight > 0
             ? { containerHeight }
@@ -434,7 +436,7 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
         totalHeight: state.data?.totalHeight ?? 0,
         menuMaxHeight: config
           ? `${config.containerHeight}px`
-          : getMenuMaxHeight(size),
+          : getMenuMaxHeight(size, { twoLine }),
         isWindowed: Boolean(config),
         isMeasured: measured,
         isPinned:
@@ -574,16 +576,17 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
  *
  * @param {ReadonlyArray<Record<string, unknown>>} items
  * @param {"xs" | "sm" | "md" | "lg" | "xl"} [size]
+ * @param {boolean} [twoLine] Whether the options have two lines.
  * @returns {import("./menu-window.js").MenuWindowState}
  */
-export function unwindowedMenuState(items, size = "md") {
+export function unwindowedMenuState(items, size = "md", twoLine = false) {
   return {
     itemsToRender: /** @type {Record<string, unknown>[]} */ (items),
     isVirtualized: false,
     startIndex: 0,
     offsetY: 0,
     totalHeight: 0,
-    menuMaxHeight: getMenuMaxHeight(size),
+    menuMaxHeight: getMenuMaxHeight(size, { twoLine }),
     isWindowed: false,
     isMeasured: false,
     isPinned: false,

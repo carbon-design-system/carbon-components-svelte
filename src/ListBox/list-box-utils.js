@@ -21,12 +21,19 @@ export const MENU_MAX_HEIGHT = Object.freeze({
 });
 
 /**
+ * Max height of a menu whose options have two lines, for every size: 5.5
+ * options, as in `MENU_MAX_HEIGHT`. Matches css/_list-box-two-line.scss.
+ */
+export const TWO_LINE_MENU_MAX_HEIGHT = "19.25rem";
+
+/**
  * Get the max height for a listbox/dropdown menu based on size.
  * @param {"xs" | "sm" | "md" | "lg" | "xl"} [size] - The size variant
+ * @param {{ twoLine?: boolean }} [options] - Pass `twoLine: true` when the options have two lines
  * @returns {string} The max height in rem units
  */
-export function getMenuMaxHeight(size = "md") {
-  return MENU_MAX_HEIGHT[size];
+export function getMenuMaxHeight(size = "md", { twoLine = false } = {}) {
+  return twoLine ? TWO_LINE_MENU_MAX_HEIGHT : MENU_MAX_HEIGHT[size];
 }
 
 /**
@@ -50,13 +57,23 @@ export const MENU_ITEM_HEIGHT = Object.freeze({
 export const FLUID_MENU_ITEM_HEIGHT = 64;
 
 /**
+ * Height of an option in a menu whose options have two lines (px), for every
+ * size. Matches css/_list-box-two-line.scss.
+ */
+export const TWO_LINE_MENU_ITEM_HEIGHT = 56;
+
+/**
  * Get the menu item height in pixels for a listbox/dropdown.
  * @param {"xs" | "sm" | "md" | "lg" | "xl"} [size] - The size variant
- * @param {{ fluid?: boolean }} [options] - Pass `fluid: true` for FLUID_MENU_ITEM_HEIGHT
+ * @param {{ fluid?: boolean, twoLine?: boolean }} [options] - Pass `fluid: true` for FLUID_MENU_ITEM_HEIGHT, or `twoLine: true` for TWO_LINE_MENU_ITEM_HEIGHT
  * @returns {number} The item height in pixels
  */
-export function getMenuItemHeight(size = "md", { fluid = false } = {}) {
+export function getMenuItemHeight(
+  size = "md",
+  { fluid = false, twoLine = false } = {},
+) {
   if (fluid) return FLUID_MENU_ITEM_HEIGHT;
+  if (twoLine) return TWO_LINE_MENU_ITEM_HEIGHT;
   return MENU_ITEM_HEIGHT[size] ?? MENU_ITEM_HEIGHT.md;
 }
 

@@ -46,6 +46,7 @@ export type IconName =
   | "InformationFilled"
   | "InformationSquareFilled"
   | "Launch"
+  | "Locked"
   | "LowSeverity"
   | "Menu"
   | "OverflowMenuHorizontal"

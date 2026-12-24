@@ -68,6 +68,13 @@
   export let wrapOptions = false;
 
   /**
+   * Set to `true` when an option has a second line, which gives every option
+   * the height of two.
+   * @type {boolean}
+   */
+  export let twoLine = false;
+
+  /**
    * DOM id of the highlighted option (`{instanceId}-{item.id}`).
    * Applied as a two-node class change so `{#each}` does not re-run
    * every `ListBoxMenuItem` on ArrowDown.
@@ -145,6 +152,7 @@
         {id}
         alignEnd={align === "end"}
         {wrapOptions}
+        {twoLine}
         positionStatic
         {animated}
         {transitionFn}
@@ -167,6 +175,7 @@
     {id}
     alignEnd={align === "end"}
     {wrapOptions}
+    {twoLine}
     {animated}
     {transitionFn}
     {transitionParams}

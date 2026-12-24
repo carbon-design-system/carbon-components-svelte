@@ -1,0 +1,90 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Options with a second line, in `Dropdown`, `ComboBox`, and `MultiSelect`.
+/// One option with a second line gives every option of the menu the same
+/// height, so a windowed menu needs no measuring. The heights match
+/// `TWO_LINE_MENU_ITEM_HEIGHT` and `TWO_LINE_MENU_MAX_HEIGHT` in
+/// src/ListBox/list-box-utils.js.
+///
+/// The class sits on the menu, which can be in a portal.
+/// @access private
+/// @group list-box
+@mixin list-box-two-line {
+  .#{$prefix}--list-box--expanded
+    .#{$prefix}--list-box__menu.#{$prefix}--list-box__menu--two-line {
+    // 56px item height * 5.5 items shown
+    max-block-size: to-rem(308px);
+  }
+
+  .#{$prefix}--list-box__menu--two-line .#{$prefix}--list-box__menu-item {
+    block-size: to-rem(56px);
+  }
+
+  .#{$prefix}--list-box__menu--two-line
+    .#{$prefix}--list-box__menu-item__option {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    block-size: 100%;
+    padding-block: 0;
+  }
+
+  // As a block, the padding that keeps the text off the checkbox is on both
+  // lines. An inline box has it on the first one only.
+  .#{$prefix}--list-box__menu--two-line
+    .#{$prefix}--list-box__menu-item
+    .#{$prefix}--checkbox-label-text {
+    display: block;
+  }
+
+  .#{$prefix}--list-box__option-text,
+  .#{$prefix}--list-box__option-description {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--list-box__option-text {
+    line-height: to-rem(18px);
+  }
+
+  .#{$prefix}--list-box__option-description {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  // Ties the rule that grays out everything in a disabled option, and wins on
+  // order: the reason is the part to read.
+  .#{$prefix}--list-box__menu-item[disabled]
+    .#{$prefix}--list-box__option-description--reason {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--list-box__menu-item[disabled]
+    .#{$prefix}--list-box__menu-item__icon--locked
+    svg {
+    fill: $icon-primary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--list-box__menu-item--highlighted
+      .#{$prefix}--list-box__menu-item__option
+      .#{$prefix}--list-box__option-description {
+      color: HighlightText;
+    }
+
+    .#{$prefix}--list-box__menu-item--highlighted[disabled]
+      .#{$prefix}--list-box__menu-item__icon--locked
+      svg {
+      fill: HighlightText;
+    }
+  }
+}
+
+@include exports("list-box-two-line") {
+  @include list-box-two-line;
+}
