@@ -508,6 +508,32 @@ $ccs-prose-variants: (
     margin-block-start: calc(2 * var(--ccs-prose-heading-after));
   }
 
+  // An overlay is placed from the window's edges, so a margin would move it.
+  // It has a class more than any rule above.
+  $overlays: ();
+  $dialogs: ();
+
+  @each $f in $flows {
+    @each $overlay in ("modal", "side-panel", "side-panel__overlay", "tearsheet", "interstitial-screen--full-screen", "loading-overlay", "notification-queue") {
+      $overlays: append(
+        $overlays,
+        "#{$f} > .#{$prefix}--#{$overlay}",
+        comma
+      );
+    }
+
+    $dialogs: append($dialogs, "#{$f} > .#{$prefix}--dialog", comma);
+  }
+
+  #{$overlays} {
+    margin-block-start: 0;
+  }
+
+  // Centered by its margins.
+  #{$dialogs} {
+    margin-block-start: auto;
+  }
+
   @each $h in $headings {
     #{$p} #{$h}#{$x} {
       text-wrap: balance;
