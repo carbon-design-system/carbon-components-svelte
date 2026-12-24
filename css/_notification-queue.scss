@@ -68,6 +68,29 @@
     margin-block: $carbon--spacing-03 $carbon--spacing-05;
   }
 
+  // In the box of the status icon.
+  .#{$prefix}--notification-queue__spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: to-rem(20px);
+    inline-size: to-rem(20px);
+  }
+
+  // No token has the spinner's color on an inverse background.
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--notification-queue__spinner
+    .#{$prefix}--loading__stroke {
+    stroke: $support-info-inverse;
+  }
+
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--notification-queue__spinner
+    .#{$prefix}--loading__background {
+    opacity: 0.3;
+    stroke: $text-inverse;
+  }
+
   .#{$prefix}--toast-notification--high-contrast
     .#{$prefix}--progress-bar__helper-text {
     color: $text-inverse;
