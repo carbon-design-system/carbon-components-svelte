@@ -15,6 +15,8 @@ async function setup(props: Partial<ComponentProps<DataTableResize>> = {}) {
     function (this: Element) {
       const at = this instanceof HTMLTableCellElement ? this.cellIndex : -1;
       if (at < 0) return rect({ width: 0 });
+      const table = this.closest("table");
+      if (table?.style.width === "max-content") return rect({ width: 236.4 });
       const width = /^(\d+)px$/.exec(cols()[at] ?? "")?.[1] ?? 100;
       const x = at * 300 * (document.body.dir === "rtl" ? -1 : 1);
       return rect({ left: x, width: Number(width) });
@@ -118,6 +120,32 @@ describe("DataTable resizable", () => {
     await fireEvent.keyDown(region, { key: "ArrowRight", altKey: true });
     await fireEvent.keyDown(region, { key: "Home" });
     expect(onEvent).toHaveBeenCalledTimes(5);
+  });
+
+  it("fits a column to its content by a double click or Enter", async () => {
+    const onEvent = await setup({ columnWidths: { name: 90 } });
+    const [name, region] = handles();
+    const table = document.querySelector("table");
+    const style = table?.getAttribute("style");
+
+    // A captured pointer's click and double click leave the handle.
+    await fireEvent.pointerDown(name, { clientX: 200, pointerId: 1 });
+    await drop(name);
+    await fireEvent.dblClick(
+      document.querySelector("[data-header]")?.closest("div") as HTMLElement,
+    );
+    expect(onEvent.mock.lastCall?.[1]).toMatchObject({
+      key: "name",
+      width: 237,
+    });
+
+    await fireEvent.keyDown(region, { key: "Enter" });
+    expect(onEvent.mock.lastCall?.[1]).toMatchObject({
+      key: "region",
+      width: 200,
+    });
+    expect(table).toHaveAttribute("style", style);
+    expect(cols().slice(0, 2)).toEqual(["237px", "200px"]);
   });
 
   it("goes the other way in right-to-left", async () => {
