@@ -57,6 +57,7 @@
    * @property {Item[]} selected
    * @property {Item[]} unselected
    * @event {KeyboardEvent | MouseEvent} clear
+   * @event {string} create - The typed text, when the user chooses the "create" row or presses Enter on text no item has. Requires `allowCustomValue`. Add the new item to `items`, and its id to `selectedIds`.
    * @event {FocusEvent | CustomEvent<FocusEvent>} blur
    * @event {{ trigger: "click" | "keydown" | "input" | "focus" | "programmatic" }} open
    * @event {{ trigger: "escape-key" | "outside-click" }} close
@@ -217,6 +218,28 @@
 
   /** Specify the header above the items that have no group and are not recent */
   export let allText = "All";
+
+  /**
+   * Set to `true` to show a trailing "Create …" row for typed text that no
+   * item has as its name. Only applies when `filterable` is `true`. Listen to
+   * `create` to add the item. Hidden at `maxSelectedItems`.
+   */
+  export let allowCustomValue = false;
+
+  /**
+   * @param {string} query
+   * @returns {string}
+   */
+  function defaultCreateOptionText(query) {
+    return `Create "${query}"`;
+  }
+
+  /**
+   * Label for the trailing create row when `allowCustomValue` is enabled.
+   * Pass a string for a fixed label, or a function of the typed text.
+   * @type {string | ((query: string) => string)}
+   */
+  export let createOptionText = defaultCreateOptionText;
 
   /**
    * Set to `true` to select all text in the filter input when it receives
@@ -611,6 +634,7 @@
     FORM_SIZE_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
+  import BuiltinAdd from "../icons/Add.svelte";
   import BuiltinLocked from "../icons/Locked.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
@@ -649,6 +673,7 @@
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
 
   const {
+    Add = BuiltinAdd,
     Locked = BuiltinLocked,
     WarningAltFilled = BuiltinWarningAltFilled,
     WarningFilled = BuiltinWarningFilled,
@@ -769,6 +794,9 @@
       },
     });
 
+  /** Stable sentinel so the create row never collides with a real item id. */
+  const CREATE_OPTION_ID = "__ccs-multi-select-create-option__";
+
   const typeahead = createTypeaheadBuffer();
   const buildGroupRows =
     /** @type {typeof createGroupRows<Item & { checked: boolean }>} */ (
@@ -865,6 +893,11 @@
    * @param {boolean} shiftKey
    */
   function selectHighlightedItem(index, shiftKey) {
+    // Enter with no highlight creates the typed item, as in ComboBox.
+    if (showCreateOption && (index === createOptionIndex || index < 0)) {
+      commitCreate();
+      return;
+    }
     if (highlightOrigin !== "keyboard" || index < 0) return;
     const item = itemsToUse[index];
     if (!item) return;
@@ -878,20 +911,27 @@
     prevSelectedItemId = item.id;
   }
 
+  /**
+   * How many options the highlight can reach, counting the create row.
+   *
+   * `filteredItems` is gated on `open` and recomputes reactively, so it can
+   * still be stale/empty here immediately after synchronously flipping
+   * `open` to `true` in the same keydown handler (before the reactive
+   * statement re-runs). Fall back to `sortedItems` in that case.
+   * @returns {number}
+   */
+  function navigableCount() {
+    if (showCreateOption) return filteredItems.length + 1;
+    return filteredItems.length || sortedItems.length;
+  }
+
   /** @param {number} step */
   function change(step) {
     // Disabled options stay in the keyboard navigation sequence (APG:
     // "Focusability of disabled controls") so assistive-tech users can
     // discover them; selectItem and the option click handlers refuse the
     // actual selection.
-    //
-    const navigableItems = filteredItems.length ? filteredItems : sortedItems;
-    // `filteredItems` is gated on `open` and recomputes reactively, so it can
-    // still be stale/empty here immediately after synchronously flipping
-    // `open` to `true` in the same keydown handler (before the reactive
-    // statement re-runs). Fall back to `sortedItems` in that case.
-    const navigableItems = filteredItems.length ? filteredItems : sortedItems;
-    highlightedIndex = moveIndex(highlightedIndex, step, navigableItems.length);
+    highlightedIndex = moveIndex(highlightedIndex, step, navigableCount());
     highlightOrigin = "keyboard";
   }
 
@@ -904,7 +944,7 @@
     highlightedIndex = clampIndex(
       highlightedIndex,
       direction * MENU_PAGE_STEP,
-      navigableItems.length,
+      navigableCount(),
     );
     highlightOrigin = "keyboard";
   }
@@ -929,6 +969,17 @@
       index: highlightedIndex,
     });
     highlightOrigin = "keyboard";
+  }
+
+  /**
+   * Dispatch `create` for the typed text and clear it. The menu stays open to
+   * pick more. Does not change `items`; the consumer adds the new item.
+   */
+  function commitCreate() {
+    dispatch("create", query);
+    value = "";
+    highlightedIndex = -1;
+    highlightOrigin = null;
   }
 
   /**
@@ -1702,8 +1753,28 @@
   $: filterResultCount = filteredItems.filter(
     (item) => !item.isSelectAll,
   ).length;
+  $: showCreateOption =
+    allowCustomValue &&
+    open &&
+    !readonly &&
+    query !== "" &&
+    !isAtSelectionCap &&
+    !items.some(
+      (item) =>
+        String(itemToString(item)).toLowerCase() === query.toLowerCase(),
+    );
+  $: createOptionIndex = showCreateOption ? itemsToUse.length : -1;
+  $: createOptionLabel =
+    typeof createOptionText === "function"
+      ? createOptionText(query)
+      : createOptionText;
+  // The create row is an option too, so it counts toward the set size.
+  $: optionSetSize = itemsToUse.length + (showCreateOption ? 1 : 0);
   $: if (filterable && open && value?.length > 0) {
-    announceFilterResults(filterResultCount, similarMessage);
+    announceFilterResults(
+      filterResultCount + (showCreateOption ? 1 : 0),
+      similarMessage,
+    );
   } else {
     announceFilterResults.cancel();
   }
@@ -1725,7 +1796,8 @@
       : (emptyText ?? (filterable ? "No results" : "No options"))
     : "";
   // A row after the options, not an option, so arrow keys never reach it.
-  $: showEmpty = hasNoMatches && ($$slots.empty || emptyMessage !== "");
+  $: showEmpty =
+    hasNoMatches && !showCreateOption && ($$slots.empty || emptyMessage !== "");
   // The row is hidden from assistive tech. Filtering announces its result
   // count; without a filter, the live region carries the message instead.
   $: if (hasNoMatches && !filterable && emptyMessage) {
@@ -1734,7 +1806,11 @@
   $: highlightedId =
     highlightedIndex > -1 ? (itemsToUse[highlightedIndex]?.id ?? null) : null;
   $: activeDescendantId =
-    highlightedId == null ? null : `${id}-${highlightedId}`;
+    showCreateOption && highlightedIndex === createOptionIndex
+      ? `${id}-${CREATE_OPTION_ID}`
+      : highlightedId == null
+        ? null
+        : `${id}-${highlightedId}`;
 
   $: shouldVirtualize = shouldVirtualizeMenu({ items, virtualize });
 
@@ -1753,7 +1829,8 @@
   $: if (search && open && query !== prevQuery) {
     prevQuery = query;
     highlightedIndex =
-      query === ""
+      // Enter creates the typed item rather than take a similar one.
+      query === "" || (similarMessage && showCreateOption)
         ? -1
         : itemsToUse.findIndex((item) => !item.isSelectAll && !item.disabled);
     highlightOrigin = highlightedIndex >= 0 ? "keyboard" : null;
@@ -1835,7 +1912,7 @@
     selectionCount > 0 && "bx--multi-select--selected",
     hasSelectAll && "bx--multi-select--selectall",
     // Thins the field's focus ring while an option holds the highlight.
-    open && highlightedId != null && "bx--list-box--option-highlighted",
+    open && activeDescendantId != null && "bx--list-box--option-highlighted",
   ]
     .filter(Boolean)
     .join(" ");
@@ -2423,7 +2500,7 @@
                           ? "mixed"
                           : allSelected
                         : item.checked}
-                      aria-setsize={itemsToUse.length}
+                      aria-setsize={optionSetSize}
                       aria-posinset={actualIndex + 1}
                       data-virtual-index={isMeasured ? rowIndex : undefined}
                       active={item.isSelectAll ? false : item.checked}
@@ -2677,6 +2754,30 @@
               {/each}
             </ListBoxMenuGroup>
           {/each}
+        {/if}
+        {#if showCreateOption}
+          <ListBoxMenuItem
+            id="{id}-{CREATE_OPTION_ID}"
+            aria-setsize={shouldVirtualize && isVirtualized
+              ? optionSetSize
+              : undefined}
+            aria-posinset={shouldVirtualize && isVirtualized
+              ? optionSetSize
+              : undefined}
+            on:click={commitCreate}
+            on:mousedown={(event) => {
+              // Keep focus on the field so screen readers don't
+              // re-announce it on every option click.
+              event.preventDefault();
+            }}
+          >
+            <span class:bx--multi-select__create-option={true}>
+              <Add />
+              <span class:bx--multi-select__create-option-text={true}>
+                {createOptionLabel}
+              </span>
+            </span>
+          </ListBoxMenuItem>
         {/if}
         {#if showEmpty}
           <!-- Svelte 3 leaks the forwarded default slot's props into every
