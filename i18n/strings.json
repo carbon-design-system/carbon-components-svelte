@@ -4154,7 +4154,8 @@
       "type": "((id: import(\"./TableHeader.svelte\").TableHeaderTranslationId) => string) | undefined",
       "ids": {
         "columnSortAscending": "Sort rows by this header in ascending order",
-        "columnSortDescending": "Sort rows by this header in descending order"
+        "columnSortDescending": "Sort rows by this header in descending order",
+        "columnResize": "Resize column"
       }
     },
     {
@@ -4438,7 +4439,8 @@
       "type": "(id: TableHeaderTranslationId) => string",
       "ids": {
         "columnSortAscending": "Sort rows by this header in ascending order",
-        "columnSortDescending": "Sort rows by this header in descending order"
+        "columnSortDescending": "Sort rows by this header in descending order",
+        "columnResize": "Resize column"
       }
     },
     {
@@ -4531,6 +4533,7 @@
     "columnFilter": "{name}: {value}",
     "columnMenu": "{name} column",
     "columnMenuFiltered": "{name} column, filtered",
+    "columnResize": "Resize column",
     "columnSort": "Sort",
     "columnSortAscending": "Sort rows by this header in ascending order",
     "columnSortDescending": "Sort rows by this header in descending order",
