@@ -72,6 +72,13 @@
     background-color: transparent;
   }
 
+  // ccs: one surface with the panel that hangs below it.
+  .#{$prefix}--header__global
+    .#{$prefix}--header__action--anchored:not(.#{$prefix}--header-search-button) {
+    border-inline-color: $shell-panel-border;
+    background-color: $layer;
+  }
+
   .#{$prefix}--header__global
     .#{$prefix}--header__action:not(.#{$prefix}--header-search-button):hover {
     background-color: $background-hover;
