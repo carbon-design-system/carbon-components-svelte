@@ -1,12 +1,28 @@
 <script>
   /**
+   * @typedef {object} ShellBannerItem
+   * @property {string} [id] - Tells the banner from the others. Defaults to its `dismissId`, then its `title`.
+   * @property {"error" | "info" | "info-square" | "success" | "warning" | "warning-alt"} [kind] - Defaults to `"info"`.
+   * @property {string} title
+   * @property {string} [subtitle]
+   * @property {boolean} [dismissible] - Defaults to the `dismissible` prop.
+   * @property {string} [dismissId]
+   * @property {string} [statusIconDescription] - Label of its status icon for screen readers. Defaults to the kind, such as "Warning".
+   */
+
+  /**
+   * @template {ShellBannerItem} [Item=ShellBannerItem]
+   */
+
+  /**
    * @event close
    * @property {string | undefined} dismissId
+   * @property {Item} [item] - The closed banner, with `items`.
    * @restProps {section}
    * @slot {{}} - Extra content under the subtitle.
    * @slot {{}} titleChildren
    * @slot {{}} subtitleChildren
-   * @slot {{}} actions - An action, such as a `NotificationActionButton`.
+   * @slot {{ item?: Item }} actions - An action, such as a `NotificationActionButton`. With `items`, it renders in each banner, with its `item`.
    */
 
   /**
@@ -26,6 +42,23 @@
    * Alternatively, use the named slot "subtitleChildren".
    */
   export let subtitle = "";
+
+  /**
+   * Specify more than one banner. The worst shows (error, then warning, then
+   * info, then success), and a button opens the others below it. Two of the
+   * same kind keep their order. Replaces `kind`, `title`, `subtitle` and
+   * `dismissId`, which each item has of its own, and `thin`.
+   * @type {ReadonlyArray<Item> | undefined}
+   */
+  export let items = undefined;
+
+  /**
+   * Specify the text of the button that shows the other banners of `items`.
+   * `count` is how many there are.
+   * @type {(count: number, expanded: boolean) => string}
+   */
+  export let moreText = (count, expanded) =>
+    expanded ? "Show one" : `${count} more`;
 
   /**
    * Specify where the banner sits. `"above-header"` is fixed to the top of
@@ -108,11 +141,9 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, onMount, setContext, tick } from "svelte";
-  import { writable } from "svelte/store";
+  import { createEventDispatcher, onMount, tick } from "svelte";
   import StorageBinding from "../LocalStorage/StorageBinding.svelte";
-  import NotificationButton from "../Notification/NotificationButton.svelte";
-  import NotificationIcon from "../Notification/NotificationIcon.svelte";
+  import NotificationActionButton from "../Notification/NotificationActionButton.svelte";
   import { statusIconLabel } from "../Notification/status-icon-label.js";
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { announce as announceMessage } from "../utils/announcer.js";
@@ -121,6 +152,8 @@
   import { useId } from "../utils/id-scope.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import ShellBannerBody from "./ShellBannerBody.svelte";
+  import { orderBanners } from "./shell-banner-items.js";
 
   const dispatch = createEventDispatcher();
   const owner = useId("shell-banner-owner");
@@ -128,11 +161,6 @@
   // A single-line banner is 2.5rem (a thin one 0.25rem), so the server
   // markup reserves that much before the page measures the real height.
   const estimate = { fat: "2.5rem", thin: "0.25rem" };
-
-  /** @type {import("svelte/store").Writable<string | undefined>} */
-  const describedBy = writable(undefined);
-
-  setContext("carbon:NotificationAction", { describedBy, toast: false });
 
   let mounted = false;
   let dismissed = false;
@@ -152,13 +180,49 @@
 
   $: aboveHeader = placement === "above-header";
   $: titled = Boolean(title || $$slots.titleChildren);
-  $: describedBy.set(titled ? titleId : undefined);
   $: ({ ariaLabel, ariaLabelledBy, ariaDescribedBy, rest } =
     splitAriaNaming($$restProps));
   $: if (dismissed) open = false;
-  $: syncOffset(mounted && (open || held) && aboveHeader ? ref : null);
-  $: if (open && held) release();
-  $: syncAnnounce(mounted && open);
+
+  let expanded = false;
+  /** Rows closed without a `dismissId`, until they leave `items`. */
+  let closedKeys = /** @type {Set<string>} */ (new Set());
+  /** @type {Record<string, unknown>} */
+  let dismissedIds = {};
+  /** What a held banner keeps its space with. */
+  let heldRows = /** @type {Array<{ key: string, item: Item }>} */ ([]);
+
+  $: listed = items != null;
+  $: rows = orderBanners(items ?? []);
+  $: syncRows(rows);
+  $: openRows = rows.filter(
+    ({ key, item }) =>
+      !closedKeys.has(key) &&
+      !(item.dismissId !== undefined && dismissedIds[item.dismissId]),
+  );
+  $: if (openRows.length < 2) expanded = false;
+  $: shownRows = held ? heldRows : expanded ? openRows : openRows.slice(0, 1);
+  $: visible = open && (!listed || openRows.length > 0);
+
+  $: syncOffset(mounted && (visible || held) && aboveHeader ? ref : null);
+  $: if (visible && held) release();
+  $: syncAnnounce(mounted && visible && !listed);
+  $: syncAnnounceRows(mounted && visible && listed ? openRows : []);
+
+  /** @param {Array<{ key: string, item: Item }>} rows */
+  function syncRows(rows) {
+    const unseen = rows.flatMap(({ item: { dismissId } }) =>
+      dismissId !== undefined && !(dismissId in dismissedIds)
+        ? [[dismissId, false]]
+        : [],
+    );
+    if (unseen.length > 0) {
+      dismissedIds = { ...dismissedIds, ...Object.fromEntries(unseen) };
+    }
+    if (closedKeys.size === 0) return;
+    const keys = new Set(rows.map(({ key }) => key));
+    closedKeys = new Set([...closedKeys].filter((key) => keys.has(key)));
+  }
 
   // Said once for each time the banner opens, and never for one that is
   // there at load unless `announce` is set.
@@ -181,6 +245,26 @@
     announceMessage(`${kindLabel}: ${text.replace(/\s+/g, " ").trim()}`, {
       channel: "shell-banner",
       source: ref,
+    });
+  }
+
+  /** @type {Set<string>} */
+  let announcedKeys = new Set();
+
+  /** @param {Array<{ key: string, item: Item }>} rows */
+  function syncAnnounceRows(rows) {
+    const fresh = rows.filter(({ key }) => !announcedKeys.has(key));
+    announcedKeys = new Set(rows.map(({ key }) => key));
+    if (!announce || fresh.length === 0) return;
+    const text = fresh
+      .map(({ item }) => {
+        const kindLabel =
+          item.statusIconDescription || statusIconLabel(item.kind ?? "info");
+        return `${kindLabel}: ${[item.title, item.subtitle].filter(Boolean).join(" ")}`;
+      })
+      .join(" ");
+    tick().then(() => {
+      if (ref) announceMessage(text, { channel: "shell-banner", source: ref });
     });
   }
 
@@ -216,6 +300,7 @@
 
   /** @param {FocusEvent} event */
   function handleFocusIn(event) {
+    if (movingFocus) return;
     const from = event.relatedTarget;
     if (!(from instanceof Node && ref?.contains(from))) {
       prevFocus = from instanceof HTMLElement ? from : null;
@@ -235,25 +320,35 @@
     releaseTimer = setTimeout(release, NOTIFICATION_QUEUE_COLLAPSE_MS);
   }
 
-  function close() {
-    if (!dispatch("close", { dismissId }, { cancelable: true })) return;
-    const hadFocus = !!ref?.contains(document.activeElement);
-    const target = prevFocus;
-    // Touch has no hover, and a keyboard close has no pointer to protect.
+  // Touch has no hover, and a keyboard close has no pointer to protect.
+  function holdSpace() {
     if (pointerType && pointerType !== "touch" && ref?.matches(":hover")) {
+      heldRows = shownRows;
       held = true;
       stopScrollRelease = addPooledListener("scroll", release, {
         capture: true,
         passive: true,
       });
     }
+  }
+
+  function close() {
+    if (!dispatch("close", { dismissId }, { cancelable: true })) return;
+    const hadFocus = !!ref?.contains(document.activeElement);
+    holdSpace();
     // See `close` in dialog-lifecycle.js: a second write would keep it closed.
     if (open) open = false;
     if (dismissId) dismissed = true;
+    leave(hadFocus);
+  }
+
+  // The banner unmounts with its close button focused. Send focus back
+  // to where it came from, else to `Content`, which takes focus when it
+  // has a `tabindex`, as a skip link's target does.
+  /** @param {boolean} hadFocus */
+  function leave(hadFocus) {
+    const target = prevFocus;
     prevFocus = null;
-    // The banner unmounts with its close button focused. Send focus back
-    // to where it came from, else to `Content`, which takes focus when it
-    // has a `tabindex`, as a skip link's target does.
     if (!hadFocus) return;
     tick().then(() => {
       returnFocus(
@@ -262,6 +357,62 @@
           : document.querySelector("main.bx--content[tabindex]"),
       );
     });
+  }
+
+  // Focus that goes from a closed row to the next one still came from where
+  // `prevFocus` says.
+  let movingFocus = false;
+
+  /**
+   * @param {{ key: string, item: Item }} row
+   * @param {number} index
+   * @param {MouseEvent} event
+   */
+  function closeRow({ key, item }, index, event) {
+    // The next banner is under the pointer now, so the second press of a
+    // double click would close that one too.
+    if (event.detail > 1) return;
+    const detail = { dismissId: item.dismissId, item };
+    if (!dispatch("close", detail, { cancelable: true })) return;
+    const hadFocus = !!ref?.contains(document.activeElement);
+    const last = openRows.length === 1;
+    if (last) holdSpace();
+    if (item.dismissId === undefined) {
+      closedKeys = new Set(closedKeys).add(key);
+    } else {
+      dismissedIds = { ...dismissedIds, [item.dismissId]: true };
+    }
+    if (last) {
+      leave(hadFocus);
+      return;
+    }
+    if (!hadFocus) return;
+    tick().then(() => {
+      const nodes = ref?.querySelectorAll(".bx--shell-banner__item") ?? [];
+      const next = nodes[Math.min(index, nodes.length - 1)];
+      const button =
+        next?.querySelector(".bx--inline-notification__close-button") ??
+        next?.querySelector("button, a[href]");
+      movingFocus = true;
+      if (button instanceof HTMLElement) returnFocus(button);
+      movingFocus = false;
+    });
+  }
+
+  /**
+   * @param {{ key: string, item: Item }} row
+   * @param {number} index
+   * @returns {(event: MouseEvent) => void}
+   */
+  function closeHandler(row, index) {
+    return (event) => closeRow(row, index, event);
+  }
+
+  /** @param {string | undefined} kind */
+  function accent(kind) {
+    if (kind === "warning-alt") return "warning";
+    if (kind === undefined || kind === "info-square") return "info";
+    return kind;
   }
 
   onMount(() => {
@@ -274,7 +425,7 @@
   });
 </script>
 
-{#if dismissId}
+{#if dismissId && !listed}
   <StorageBinding
     storageType="localStorage"
     key="ccs-shell-banner:{dismissId}"
@@ -282,18 +433,26 @@
   />
 {/if}
 
+{#each Object.keys(dismissedIds) as id (id)}
+  <StorageBinding
+    storageType="localStorage"
+    key="ccs-shell-banner:{id}"
+    bind:value={dismissedIds[id]}
+  />
+{/each}
+
 <svelte:head>
-  {#if open && aboveHeader}
+  {#if visible && aboveHeader}
     <!-- {@html} exemption: the only `{@html}` in this component. It writes a
     `<style>` that holds the offset's estimate for the server markup, before
     the page can measure the banner and set `--ccs-shell-offset` on `<html>`.
     The value is one of two constants (`estimate`), never consumer input, so
     nothing here is sanitized or needs to be. -->
-    {@html `<style>:root{--ccs-shell-offset:${thin ? estimate.thin : estimate.fat}}</style>`}
+    {@html `<style>:root{--ccs-shell-offset:${thin && !listed ? estimate.thin : estimate.fat}}</style>`}
   {/if}
 </svelte:head>
 
-{#if open || held}
+{#if visible || held}
   <section
     bind:this={ref}
     aria-hidden={held ? "true" : undefined}
@@ -304,15 +463,17 @@
     class:bx--shell-banner--above-header={aboveHeader}
     class:bx--shell-banner--content={!aboveHeader}
     class:bx--shell-banner--sticky={sticky && !aboveHeader}
-    class:bx--shell-banner--thin={thin}
+    class:bx--shell-banner--list={listed}
+    class:bx--shell-banner--thin={thin && !listed}
     class:bx--shell-banner--held={held}
     class:bx--shell-banner--low-contrast={lowContrast && !held}
     class:bx--shell-banner--high-contrast={!lowContrast && !held}
-    class:bx--shell-banner--error={kind === "error"}
-    class:bx--shell-banner--info={kind === "info" || kind === "info-square"}
-    class:bx--shell-banner--success={kind === "success"}
-    class:bx--shell-banner--warning={kind === "warning" ||
-      kind === "warning-alt"}
+    class:bx--shell-banner--error={!listed && kind === "error"}
+    class:bx--shell-banner--info={!listed &&
+      (kind === "info" || kind === "info-square")}
+    class:bx--shell-banner--success={!listed && kind === "success"}
+    class:bx--shell-banner--warning={!listed &&
+      (kind === "warning" || kind === "warning-alt")}
     {...rest}
     on:click
     on:focusin={handleFocusIn}
@@ -322,54 +483,73 @@
     on:pointerenter={() => clearTimeout(releaseTimer)}
     on:pointerleave={handlePointerLeave}
   >
-    <div class:bx--shell-banner__body={true}>
-      <div class:bx--shell-banner__details={true}>
-        <!-- A thin banner shows the icon in its tab too, so the kind does
-        not rest on the strip's color alone. -->
-        <NotificationIcon
-          notificationType="inline"
-          {kind}
-          {lowContrast}
-          iconDescription={statusIconDescription || statusIconLabel(kind)}
-        />
-        <!-- The action follows the text in one wrapping row, so in a narrow
-        banner it moves under the text instead of squeezing it. -->
-        <div class:bx--shell-banner__content={true}>
-          <div class:bx--shell-banner__text={true}>
-            {#if titled}
-              <p
-                id={titleId}
-                class:bx--shell-banner__title={true}
-                title={aboveHeader && title ? title : undefined}
-              >
-                <slot name="titleChildren">{title}</slot>
-              </p>
-            {/if}
-            {#if !thin}
-              {#if subtitle || $$slots.subtitleChildren}
-                <div
-                  class:bx--shell-banner__subtitle={true}
-                  title={aboveHeader && subtitle ? subtitle : undefined}
+    {#if listed}
+      {#each shownRows as row, index (row.key)}
+        {@const item = row.item}
+        <div
+          class:bx--shell-banner__item={true}
+          class:bx--shell-banner--low-contrast={lowContrast && !held}
+          class:bx--shell-banner--high-contrast={!lowContrast && !held}
+          class:bx--shell-banner--error={accent(item.kind) === "error"}
+          class:bx--shell-banner--info={accent(item.kind) === "info"}
+          class:bx--shell-banner--success={accent(item.kind) === "success"}
+          class:bx--shell-banner--warning={accent(item.kind) === "warning"}
+        >
+          <ShellBannerBody
+            kind={item.kind ?? "info"}
+            title={item.title}
+            subtitle={item.subtitle}
+            titled={!!item.title}
+            subtitled={!!item.subtitle}
+            titleId="{titleId}-{index}"
+            {lowContrast}
+            {aboveHeader}
+            statusIconDescription={item.statusIconDescription}
+            dismissible={item.dismissible ?? dismissible}
+            {closeButtonDescription}
+            describeClose
+            onClose={closeHandler(row, index)}
+          >
+            <svelte:fragment slot="actions">
+              {#if index === 0 && openRows.length > 1}
+                <NotificationActionButton
+                  aria-expanded={expanded}
+                  on:click={() => (expanded = !expanded)}
                 >
-                  <slot name="subtitleChildren">{subtitle}</slot>
-                </div>
+                  {moreText(openRows.length - 1, expanded)}
+                </NotificationActionButton>
               {/if}
-              <slot />
-            {/if}
-          </div>
-          {#if !thin}
-            <slot name="actions" />
-          {/if}
+              <slot name="actions" {item} />
+            </svelte:fragment>
+          </ShellBannerBody>
         </div>
-      </div>
-      {#if dismissible}
-        <NotificationButton
-          notificationType="inline"
-          {lowContrast}
-          iconDescription={closeButtonDescription}
-          on:click={close}
-        />
-      {/if}
-    </div>
+      {/each}
+    {:else}
+      <ShellBannerBody
+        {kind}
+        {title}
+        {subtitle}
+        {titled}
+        subtitled={Boolean(subtitle || $$slots.subtitleChildren)}
+        {titleId}
+        {thin}
+        {lowContrast}
+        {aboveHeader}
+        {statusIconDescription}
+        {dismissible}
+        {closeButtonDescription}
+        onClose={close}
+      >
+        <svelte:fragment slot="title">
+          <slot name="titleChildren">{title}</slot>
+        </svelte:fragment>
+        <svelte:fragment slot="subtitle">
+          <slot name="subtitleChildren">{subtitle}</slot>
+        </svelte:fragment>
+        <slot />
+        <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment
+        >
+      </ShellBannerBody>
+    {/if}
   </section>
 {/if}

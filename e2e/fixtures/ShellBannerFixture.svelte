@@ -34,6 +34,30 @@
   const panelOpen = params.has("panel");
   const resizable = params.has("resizable");
 
+  // The worst comes last.
+  const items = params.has("items")
+    ? [
+        {
+          kind: "info",
+          title: "Reports have a new address.",
+          dismissible: true,
+          dismissId: "reports",
+        },
+        {
+          kind: "warning",
+          title: "Billing is read-only on Saturday, December 26.",
+          subtitle: "From 02:00 to 04:00 UTC.",
+          dismissible: true,
+        },
+        {
+          kind: "error",
+          title: "Frankfurt is slow since 08:55.",
+          subtitle: "We work on it. Backups wait until it is solved.",
+          href: "#status",
+        },
+      ]
+    : undefined;
+
   let isSideNavOpen = false;
   let open = true;
   /** @type {NotificationQueue} */
@@ -67,7 +91,17 @@
   </HeaderUtilities>
 </Header>
 
-{#if placement === "above-header"}
+{#if items && placement === "above-header"}
+  <ShellBanner placement="above-header" lowContrast={!highContrast} {items}>
+    <svelte:fragment slot="actions" let:item>
+      {#if item?.href}
+        <NotificationActionButton href={item.href}
+          >Status</NotificationActionButton
+        >
+      {/if}
+    </svelte:fragment>
+  </ShellBanner>
+{:else if placement === "above-header"}
   <ShellBanner
     placement="above-header"
     {kind}

@@ -10,6 +10,7 @@ import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
+import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import { Chart } from "carbon-components-svelte/viz";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
 import DatePickerSelectedDates from "../DatePicker/DatePickerSelectedDates.test.svelte";
@@ -474,6 +475,22 @@ export const cases: CollectionCase[] = [
       await user.click(screen.getByRole("button", { name: "Charlie" }));
       await user.keyboard("{ArrowRight}");
       expect(screen.getByRole("button", { name: "Delta" })).toHaveFocus();
+    },
+  },
+  {
+    name: "ShellBanner",
+    component: ShellBanner,
+    prop: "items",
+    initial: () => [{ title: "Alpha" }, { title: "Bravo" }],
+    replacement: () => [
+      { title: "Charlie" },
+      { title: "Delta", kind: "error" },
+    ],
+    check: async () => {
+      expect(screen.queryByText("Alpha")).toBeNull();
+      expect(screen.getByText("Delta")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "1 more" }));
+      expect(screen.getByText("Charlie")).toBeInTheDocument();
     },
   },
   {

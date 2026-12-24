@@ -208,6 +208,26 @@ $-kind-accents-inverse: (
     }
   }
 
+  // More than one banner: each has its own color and accent.
+  .#{$prefix}--shell-banner--list {
+    border-inline-start: 0;
+  }
+
+  .#{$prefix}--shell-banner__item {
+    border-inline-start: 3px solid transparent;
+  }
+
+  .#{$prefix}--shell-banner__item + .#{$prefix}--shell-banner__item {
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  // The header follows the height, so many open banners must not push it
+  // off the screen.
+  .#{$prefix}--shell-banner--list.#{$prefix}--shell-banner--above-header {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
   .#{$prefix}--shell-banner--high-contrast
     .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {
     color: $link-inverse;

@@ -2831,6 +2831,13 @@
     },
     {
       "component": "ShellBanner",
+      "prop": "moreText",
+      "type": "(count: number, expanded: boolean) => string",
+      "default": "(count, expanded) => expanded ? \"Show one\" : `${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ShellBanner",
       "prop": "statusIconDescription",
       "type": "string | undefined",
       "default": null,
