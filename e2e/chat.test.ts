@@ -103,6 +103,29 @@ test.describe("ChatLog", () => {
     await expect.poll(() => distanceFromEnd(log)).toBeLessThan(2);
   });
 
+  for (const from of [0, 200]) {
+    test(`keeps the reader's place when older messages load (from ${from}px)`, async ({
+      page,
+    }) => {
+      const log = page.getByTestId("log");
+      await log.evaluate((node, top) => {
+        node.scrollTop = top;
+        node.dispatchEvent(new Event("scroll"));
+      }, from);
+      const place = () =>
+        log
+          .getByText("Message 5", { exact: true })
+          .evaluate((node) => node.getBoundingClientRect().top);
+      const before = await place();
+
+      await page.getByTestId("older").click();
+      await expect(log.getByText("Older 20")).toBeAttached();
+
+      const moved = async () => Math.abs((await place()) - before);
+      await expect.poll(moved).toBeLessThanOrEqual(1);
+    });
+  }
+
   test("has no detectable accessibility violations", async ({ page }) => {
     const results = await new AxeBuilder({ page })
       .include('[data-testid="log"]')
