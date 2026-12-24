@@ -79,8 +79,8 @@ export default {
       types: false,
     },
   },
-  // The framed DatePicker and History pages are examples an e2e test renders
-  // from `src`. `tests/scripts/strings.test.ts` reads `i18n/strings.json`.
+  // The framed DatePicker, History and ResourceExplorer pages are examples an
+  // e2e test renders from `src`. `tests/scripts/strings.test.ts` reads `i18n/strings.json`.
   roots: [
     "src",
     "tests",
@@ -89,6 +89,7 @@ export default {
     "scripts",
     "docs/src/pages/framed/DatePicker",
     "docs/src/pages/framed/History",
+    "docs/src/pages/framed/ResourceExplorer",
     "docs/src/code-view-height.ts",
     "docs/scripts/cache-prune.ts",
     "docs/scripts/filter-sheet.ts",

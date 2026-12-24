@@ -430,6 +430,8 @@ With your own content in the default slot, mark the text yourself with `let:matc
 
 Give a long tree its own scroll container, or [virtualize](#virtualization) it, so that the field stays in view while the tree scrolls to a match.
 
+For a tree next to a table and the details of one node, see [Resource explorer](/resource-explorer).
+
 ## Performance
 
 Scale to large trees by loading, rendering, and measuring only what's needed.
