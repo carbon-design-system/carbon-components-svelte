@@ -57,6 +57,16 @@ export function parseDate(
 ): Date | undefined;
 
 /**
+ * Reads a date as a person typed it. The whole text has to be a date in
+ * `format` or an ISO date; anything else is `undefined`.
+ */
+export function parseTypedDate(
+  value: string,
+  context: Pick<ParseContext, "l10n" | "parseDate">,
+  format: string,
+): Date | undefined;
+
+/**
  * Day ordering ignoring time of day: negative, zero, or positive. The
  * magnitude is not a day count.
  */

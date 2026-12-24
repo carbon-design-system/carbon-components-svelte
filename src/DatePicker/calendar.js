@@ -12,11 +12,13 @@ import {
   isMonthFirst,
   isoWeek,
   parseDate,
+  parseTypedDate,
   yearSuffix,
 } from "./calendar-dates.js";
 import {
   attachCalendar,
   detachCalendar,
+  isCalendarEvent,
   markCalendarEvent,
 } from "./calendar-registry.js";
 import { DAY_STATE_CLASSES, dayState } from "./day-state.js";
@@ -244,6 +246,28 @@ export function createCalendarEngine(element, userConfig = {}) {
     return endOnly ? [undefined, first] : [first, second];
   }
   self.rangeEnds = rangeEnds;
+
+  /**
+   * Typed text that isn't a date, by the field it stays in.
+   * @type {Map<HTMLInputElement, string>}
+   */
+  const unread = new Map();
+  self.unreadText = (/** @type {HTMLInputElement} */ input) =>
+    unread.get(input);
+
+  /** @param {HTMLInputElement} input @param {string} [text] */
+  function setUnread(input, text) {
+    if (text === undefined) {
+      if (!unread.delete(input)) return;
+    } else {
+      unread.set(input, text);
+    }
+    config.onUnread?.(input, text);
+  }
+
+  function clearUnread() {
+    for (const input of [...unread.keys()]) setUnread(input);
+  }
 
   self.now = new Date();
 
@@ -656,9 +680,11 @@ export function createCalendarEngine(element, userConfig = {}) {
       const [from, to] = rangeEnds().map((/** @type {Date | undefined} */ d) =>
         d ? self.formatDate(d, format) : "",
       );
-      self._input.value = from;
-      secondInput.value = to;
+      if (!unread.has(self._input)) self._input.value = from;
+      if (!unread.has(secondInput)) secondInput.value = to;
       if (self.altInput) self.input.value = dateString(config.dateFormat);
+    } else if (unread.has(self._input)) {
+      self.input.value = self._input.value;
     } else {
       self.input.value = dateString(config.dateFormat);
       if (self.altInput) self.altInput.value = dateString(config.altFormat);
@@ -1754,9 +1780,17 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   /** @param {boolean} [notify] @param {boolean} [toInitial] */
   function clear(notify = true, toInitial = true) {
+    clearUnread();
+    emptySelection(toInitial);
     self.input.value = "";
     if (self.altInput) self.altInput.value = "";
     if (secondInput) secondInput.value = "";
+    if (notify) triggerEvent("onChange");
+  }
+  self.clear = clear;
+
+  /** @param {boolean} [toInitial] */
+  function emptySelection(toInitial = true) {
     self.selectedDates = [];
     endOnly = false;
     halfRangePicked = false;
@@ -1766,9 +1800,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       self.currentMonth = initialDate.getMonth();
     }
     redraw();
-    if (notify) triggerEvent("onChange");
   }
-  self.clear = clear;
 
   /**
    * @param {unknown} date
@@ -1776,6 +1808,17 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @param {string} [format]
    */
   function setDate(date, notify = false, format = config.dateFormat) {
+    clearUnread();
+    applyDate(date, notify, format);
+  }
+  self.setDate = setDate;
+
+  /**
+   * @param {unknown} date
+   * @param {boolean} notify
+   * @param {string} [format]
+   */
+  function applyDate(date, notify, format) {
     if ((date !== 0 && !date) || (Array.isArray(date) && date.length === 0)) {
       return clear(notify);
     }
@@ -1784,11 +1827,10 @@ export function createCalendarEngine(element, userConfig = {}) {
     latestSelectedDate = self.selectedDates[self.selectedDates.length - 1];
     // Redraws the grid, at the selection's month.
     jumpToDate(undefined, notify);
-    if (self.selectedDates.length === 0) clear(false);
+    if (self.selectedDates.length === 0) emptySelection();
     updateValue();
     if (notify) triggerEvent("onChange");
   }
-  self.setDate = setDate;
 
   // --- Options ----------------------------------------------------------
 
@@ -2013,18 +2055,12 @@ export function createCalendarEngine(element, userConfig = {}) {
     );
     if (lostFocus && !ignored) {
       if (config.allowInput) {
-        if (secondInput) {
-          // Leaving doesn't say which input was edited, and applying one
-          // input's text as the whole range would drop the other end.
-          commitIfEdited(self._input);
-          commitIfEdited(secondInput);
-        } else {
-          self.setDate(
-            self._input.value,
-            false,
-            config.altInput ? config.altFormat : config.dateFormat,
-          );
-        }
+        // Leaving doesn't say which input was edited.
+        commitIfEdited(self._input);
+        if (secondInput) commitIfEdited(secondInput);
+        // The next open starts at the selection's month.
+        else if (self.selectedDates.length > 0) jumpToDate();
+        else emptySelection();
       }
       close("outside-click");
       if (halfRangePicked && self.selectedDates.length === 1) clear(false);
@@ -2493,58 +2529,111 @@ export function createCalendarEngine(element, userConfig = {}) {
   }
 
   /**
-   * Applies what was typed in an input. Range inputs each edit one end.
+   * The dates typed in an input. `undefined` if any of it isn't a date.
    *
-   * @param {HTMLInputElement} input
-   * @param {boolean} [notify]
+   * @param {string} text
+   * @returns {Date[] | undefined}
    */
-  function commitTypedValue(input, notify = true) {
+  function parseTyped(text) {
     const format = config.altInput ? config.altFormat : config.dateFormat;
-    if (secondInput) {
-      if (input === secondInput) {
-        self.setDate([rangeEnds()[0], secondInput.value], notify, format);
-      } else {
-        self.setDate([self._input.value, rangeEnds()[1]], notify, format);
-      }
-    } else {
-      self.setDate(
-        input.value,
-        notify,
-        input === self.altInput ? config.altFormat : config.dateFormat,
-      );
+    const separator = isMultiple
+      ? config.conjunction
+      : isRange && !secondInput && self.l10n.rangeSeparator;
+    const dates = [];
+    for (const part of separator ? text.split(separator) : [text]) {
+      if (part.trim() === "") continue;
+      const date = parseTypedDate(part, parseContext, format);
+      if (!date) return undefined;
+      dates.push(date);
     }
+    return dates;
   }
 
   /**
-   * Silently applies a range input's text when it no longer matches the
-   * end it edits. Silent as leaving the picker always was: the input's
-   * native `change` on blur reports the edit.
+   * Applies what was typed in an input. Range inputs each edit one end.
+   * Text that isn't a date stays, with nothing selected for it.
+   *
+   * @param {HTMLInputElement} input
+   * @param {boolean} [always] Report a change even to the same date.
+   */
+  function commitTypedValue(input, always = true) {
+    const text = input.value;
+    const dates = parseTyped(text);
+    const wasUnread = unread.has(input);
+    const before = rangeEnds().map(Number);
+    if (dates) {
+      setUnread(input);
+    } else {
+      setUnread(input, text);
+      report(`Invalid date provided: ${text}`);
+    }
+    if (!secondInput) {
+      const same =
+        !!dates &&
+        !wasUnread &&
+        dates.length === self.selectedDates.length &&
+        dates.every((date, i) => +date === +self.selectedDates[i]);
+      if (dates?.length) return applyDate(dates, always || !same);
+      emptySelection();
+      updateValue();
+      if (always || !same) triggerEvent("onChange");
+      return;
+    }
+    const [date] = dates ?? [];
+    const isEnd = input === secondInput;
+    const [start, end] = rangeEnds();
+    const same =
+      !!dates && !wasUnread && Number(date) === before[isEnd ? 1 : 0];
+    applyDate(isEnd ? [start, date] : [date, end], always || !same);
+  }
+
+  /**
+   * Applies an input's text when it no longer matches the end it edits.
    *
    * @param {HTMLInputElement} input
    */
   function commitIfEdited(input) {
+    const text = input.value.trimEnd();
+    const kept = unread.get(input);
+    // Typing hid the error, and the text is the same again.
+    if (kept !== undefined && kept.trimEnd() === text) {
+      return setUnread(input, kept);
+    }
+    if (kept === undefined && text === fieldText(input)) return;
+    commitTypedValue(input, false);
+  }
+  self.commitIfEdited = commitIfEdited;
+
+  /** The text of the date an input holds. @param {HTMLInputElement} input */
+  function fieldText(input) {
+    if (!secondInput) return dateString();
     const date = rangeEnds()[input === secondInput ? 1 : 0];
-    const format = config.altInput ? config.altFormat : config.dateFormat;
-    const text = date ? self.formatDate(date, format) : "";
-    if (input.value.trimEnd() !== text) commitTypedValue(input, false);
+    return date
+      ? self.formatDate(
+          date,
+          config.altInput ? config.altFormat : config.dateFormat,
+        )
+      : "";
+  }
+
+  /**
+   * The error goes while the text is being corrected.
+   * @param {Event} event
+   */
+  function hideUnread(event) {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (unread.has(input) && !isCalendarEvent(event)) {
+      config.onUnread?.(input, undefined);
+    }
   }
 
   /** @param {FocusEvent} event */
   function onBlur(event) {
-    const target = eventTarget(event);
-    if (target !== self._input || secondInput) return;
-    const changed = self._input.value.trimEnd() !== dateString();
     const related = event.relatedTarget;
-    if (
-      changed &&
-      !(related instanceof Node && self.calendarContainer.contains(related))
-    ) {
-      self.setDate(
-        self._input.value,
-        true,
-        target === self.altInput ? config.altFormat : config.dateFormat,
-      );
+    if (related instanceof Node && self.calendarContainer.contains(related)) {
+      return;
     }
+    commitIfEdited(/** @type {HTMLInputElement} */ (event.target));
   }
 
   /**
@@ -2619,7 +2708,10 @@ export function createCalendarEngine(element, userConfig = {}) {
       on(secondInput, "pointerenter", fillContents);
     }
     on(self.calendarContainer, "keydown", onKeyDown);
-    if (config.allowInput) on(self._input, "blur", onBlur);
+    for (const input of [self._input, secondInput]) {
+      on(input, "input", hideUnread);
+      if (config.allowInput) on(input, "blur", onBlur);
+    }
     bindOpenTriggers();
     if (secondInput) {
       on(self._input, "focus", () => {
