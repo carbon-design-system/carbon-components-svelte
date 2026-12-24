@@ -180,6 +180,19 @@
   /** Specify the helper text */
   export let helperText = "";
 
+  /**
+   * Specify text before the value, inside the field, such as a currency sign.
+   * It isn't part of `value`.
+   */
+  export let prefix = "";
+
+  /**
+   * Specify text after the value, inside the field, such as a unit.
+   * It isn't part of `value`.
+   * The number ends at it, so a column of them lines up.
+   */
+  export let suffix = "";
+
   /** Specify the label text */
   export let labelText = "";
 
@@ -225,6 +238,7 @@
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
+  import FieldAffix from "../FieldAffix/FieldAffix.svelte";
   import {
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
@@ -238,6 +252,7 @@
   import BuiltinSubtract from "../icons/Subtract.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { estimateTextWidth } from "../utils/estimate-text-width.js";
   import {
     buildFieldIds,
     joinDescribedBy,
@@ -726,6 +741,13 @@
 
   onMount(() => stopRepeat);
 
+  $: prefixId = `prefix-${id}`;
+  $: suffixId = `suffix-${id}`;
+  /** @type {undefined | string} */
+  let prefixWidth;
+  /** @type {undefined | string} */
+  let suffixWidth;
+
   // A consumer class and style go on the root, so a margin moves the whole
   // field. The other rest props go on the input. The class falls back to "",
   // since Svelte 3 and 4 render an unset class as "undefined" on the server.
@@ -782,6 +804,20 @@
       class:bx--number__input-wrapper={true}
       class:bx--number__input-wrapper--warning={showWarn}
       class:bx--number__input-wrapper--ai-label={$aiLabelState === "active"}
+      style:--ccs-prefix-width={prefix
+        ? (prefixWidth ?? estimateTextWidth(prefix))
+        : undefined}
+      style:--ccs-suffix-width={suffix
+        ? (suffixWidth ?? estimateTextWidth(suffix))
+        : undefined}
+      class:bx--field--prefix={!!prefix}
+      class:bx--field--suffix={!!suffix}
+      class:bx--field--suffix-decorator={!!suffix &&
+        $$slots.decorator &&
+        !isFluid}
+      class:bx--field--suffix-icon={!!suffix &&
+        !isFluid &&
+        (readonly ? hideSteppers : showInvalid || showWarn)}
     >
       {#if useTextMode}
         {#if name}
@@ -821,6 +857,8 @@
           {required}
           {...controlProps}
           aria-describedby={joinDescribedBy(
+            prefix && prefixId,
+            suffix && suffixId,
             resolveStatusDescribedBy({
               showInvalid,
               showWarn,
@@ -878,6 +916,8 @@
           {required}
           {...controlProps}
           aria-describedby={joinDescribedBy(
+            prefix && prefixId,
+            suffix && suffixId,
             resolveStatusDescribedBy({
               showInvalid,
               showWarn,
@@ -919,6 +959,23 @@
             class="bx--number__invalid bx--number__invalid--warning"
           />
         {/if}
+      {/if}
+      {#if prefix}
+        <FieldAffix
+          id={prefixId}
+          text={prefix}
+          disabled={effectiveDisabled}
+          onMeasure={(width) => (prefixWidth = width)}
+        />
+      {/if}
+      {#if suffix}
+        <FieldAffix
+          end
+          id={suffixId}
+          text={suffix}
+          disabled={effectiveDisabled}
+          onMeasure={(width) => (suffixWidth = width)}
+        />
       {/if}
       {#if $$slots.decorator}
         <Decorator

@@ -45,7 +45,9 @@
     // field can put it back on the page's inline end (number-input-plaintext).
     --ccs-number-input-start: #{$carbon--spacing-05};
     --ccs-number-input-end: #{to-rem(128px)};
-    padding-inline: var(--ccs-number-input-start) var(--ccs-number-input-end);
+    // A `prefix` or `suffix` sets the `--ccs-field-*` pair (_field-affix.scss).
+    padding-inline: var(--ccs-field-start, var(--ccs-number-input-start))
+      var(--ccs-field-end, var(--ccs-number-input-end));
     border: 0;
     border-bottom: to-rem(1px) solid $border-strong;
 
@@ -629,10 +631,13 @@
   [dir="rtl"] .#{$prefix}--number input[type="text"] {
     direction: ltr;
     padding-inline: ccs-dir(
-        var(--ccs-number-input-start),
-        var(--ccs-number-input-end)
+        var(--ccs-field-start, var(--ccs-number-input-start)),
+        var(--ccs-field-end, var(--ccs-number-input-end))
       )
-      ccs-dir(var(--ccs-number-input-end), var(--ccs-number-input-start));
+      ccs-dir(
+        var(--ccs-field-end, var(--ccs-number-input-end)),
+        var(--ccs-field-start, var(--ccs-number-input-start))
+      );
     text-align: ccs-dir(left, right);
   }
 
