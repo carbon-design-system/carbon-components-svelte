@@ -113,6 +113,7 @@ export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export { collectFormErrors } from "./ErrorSummary/collect-form-errors.js";
 export { default as ErrorSummary } from "./ErrorSummary/ErrorSummary.svelte";
 export { focusField } from "./ErrorSummary/focus-field.js";
+export { default as Figure } from "./Figure/Figure.svelte";
 export { default as FileDownloadItem } from "./FileUploader/FileDownloadItem.svelte";
 export { default as Filename } from "./FileUploader/Filename.svelte";
 export { default as FileUploader } from "./FileUploader/FileUploader.svelte";

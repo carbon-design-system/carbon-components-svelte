@@ -898,6 +898,76 @@
       "defaultKind": "text"
     },
     {
+      "component": "Figure",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "copiedText",
+      "type": "string",
+      "default": "Copied!",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "copyButtonText",
+      "type": "string",
+      "default": "Copy",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "copyErrorText",
+      "type": "string",
+      "default": "Failed to copy",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "copyText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "Figure",
+      "prop": "descriptionText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "expandedDescriptionText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "Figure",
+      "prop": "moreText",
+      "type": "string",
+      "default": "More",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "openText",
+      "type": "string",
+      "default": "Open",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Figure",
+      "prop": "titleText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "FileDownloadItem",
       "prop": "iconDescription",
       "type": "string",

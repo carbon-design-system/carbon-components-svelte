@@ -19,6 +19,7 @@ import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
 import Disclosure from "carbon-components-svelte/Disclosure/Disclosure.svelte";
 import Divider from "carbon-components-svelte/Divider/Divider.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
+import Figure from "carbon-components-svelte/Figure/Figure.svelte";
 import FileDownloadItem from "carbon-components-svelte/FileUploader/FileDownloadItem.svelte";
 import FullPageError from "carbon-components-svelte/FullPageError/FullPageError.svelte";
 import HoverCard from "carbon-components-svelte/HoverCard/HoverCard.svelte";
@@ -515,6 +516,12 @@ export const interactive: AriaEntry[] = [
         props: { open: true, portalPopover: true, role: "dialog", ...attrs },
       }),
     target: () => screen.getByRole("dialog"),
+  },
+  {
+    name: "Figure",
+    render: (attrs) =>
+      render(Figure, { props: { titleText: "Peak memory", ...attrs } }),
+    target: () => screen.getByRole("figure"),
   },
   {
     name: "ProgressBar",
