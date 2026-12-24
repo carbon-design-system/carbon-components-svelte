@@ -123,6 +123,7 @@
   } from "../utils/layout-direction.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import { trapFocus } from "../utils/trap-focus.js";
   import {
     EXPANSION_BREAKPOINT,
@@ -159,6 +160,8 @@
     $hamburgerMenuRef?.focus();
   }
 
+  // `mini-units(6)` in _side-nav.scss.
+  const RAIL_WIDTH_REM = 3;
   const RESIZE_KEYBOARD_STEP = 16;
   const RESIZE_KEYBOARD_LARGE_STEP = 64;
 
@@ -275,22 +278,21 @@
   const sharedExpansionBreakpoint = writable(expansionBreakpoint);
   /** @type {import("svelte/store").Writable<number | undefined>} */
   const sharedWinWidth = writable(undefined);
-  const sharedRail = writable(rail);
-  const collapsed = writable(false);
+  // Whether the nav is a rail at its narrow width. The server can't measure,
+  // so it goes by the props.
+  const narrow = writable(rail && !isOpen);
 
   // `HeaderSideNavItems` reads these to switch at a custom `expansionBreakpoint`.
-  // `SideNavMenu` reads the rail state here, so another `SideNav` on the page
-  // can't collapse its menus.
+  // `SideNavMenu` reads `narrow` to leave no gap for links that a narrow rail
+  // can't show.
   setContext("carbon:SideNav", {
     expansionBreakpoint: sharedExpansionBreakpoint,
     winWidth: sharedWinWidth,
-    rail: sharedRail,
-    collapsed,
+    narrow,
   });
 
   $: $sharedExpansionBreakpoint = expansionBreakpoint;
   $: $sharedWinWidth = winWidth;
-  $: $sharedRail = rail;
   let prevIsOpen = isOpen;
   // Double-clicking the handle restores the width the side nav started at.
   const initialWidth = width;
@@ -313,7 +315,6 @@
   // During SSR, defer to Carbon CSS media queries to handle visibility
   // to avoid a flash when JS sets isOpen after hydration.
   $: if (winWidth !== undefined) {
-    $collapsed = !isOpen;
     $isSideNavCollapsed = !isOpen;
   }
   $: $isSideNavRail = rail;
@@ -377,11 +378,38 @@
     activeItemFrame = requestAnimationFrame(scrollToActiveItem);
   }
 
+  // A rail widens on `:hover` and `:focus-within` after a CSS delay, so only
+  // its width tells which state it is in.
+  /** @type {undefined | (() => void)} */
+  let stopObservingRail;
+
+  /** @param {boolean} isRail */
+  function observeRail(isRail) {
+    stopObservingRail?.();
+    stopObservingRail = undefined;
+    if (isRail && navRef && typeof ResizeObserver !== "undefined") {
+      stopObservingRail = observeResize(navRef, updateNarrow);
+    } else {
+      narrow.set(false);
+    }
+  }
+
+  function updateNarrow() {
+    const width = navRef?.offsetWidth ?? 0;
+    const rem = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize,
+    );
+    narrow.set(width > 0 && width <= RAIL_WIDTH_REM * rem + 1);
+  }
+
+  $: if (mounted) observeRail(rail);
+
   onMount(() => {
     shouldRenderHamburgerMenu.set(!fixed);
     mounted = true;
     return () => {
       cancelAnimationFrame(activeItemFrame);
+      stopObservingRail?.();
       if (holdsBodyLock) {
         holdsBodyLock = false;
         releaseBodyScrollLock();

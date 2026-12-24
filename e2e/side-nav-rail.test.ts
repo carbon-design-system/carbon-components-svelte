@@ -3,6 +3,7 @@ import { expect, test } from "./helpers/host";
 
 const RAIL_WIDTH = 48;
 const EXPANDED_WIDTH = 256;
+const ROW_HEIGHT = 32;
 
 const width = (nav: Locator) =>
   nav.evaluate((el) => el.getBoundingClientRect().width);
@@ -91,6 +92,43 @@ test.describe("SideNav rail", () => {
 
     await page.getByRole("link", { name: "Dashboard" }).focus();
     await expect.poll(() => width(nav)).toBe(EXPANDED_WIDTH);
+  });
+
+  test("shows an open menu as one row while narrow", async ({ page }) => {
+    const nav = page.getByRole("navigation", { name: "Side navigation" });
+    const kubernetes = page.getByRole("button", { name: "Kubernetes" });
+    const storage = page.getByRole("button", { name: "Storage" });
+    const rowHeight = (menu: Locator) =>
+      menu.evaluate((el) => el.parentElement?.getBoundingClientRect().height);
+
+    const expectNarrow = async () => {
+      await expect.poll(() => rowHeight(kubernetes)).toBe(ROW_HEIGHT);
+      expect(await rowHeight(storage)).toBe(ROW_HEIGHT);
+      await expect(kubernetes).toHaveAttribute("aria-expanded", "false");
+      await expect(storage.locator("..")).toHaveClass(
+        /bx--side-nav__item--active/,
+      );
+    };
+
+    await expectNarrow();
+
+    await nav.hover();
+    await expect.poll(() => rowHeight(kubernetes)).toBe(3 * ROW_HEIGHT);
+    expect(await rowHeight(storage)).toBe(3 * ROW_HEIGHT);
+    await expect(page.getByRole("link", { name: "Volumes" })).toBeVisible();
+
+    await page.mouse.move(800, 400);
+    await expectNarrow();
+  });
+
+  test("opens a menu pressed before the rail widens", async ({ page }) => {
+    const nav = page.getByRole("navigation", { name: "Side navigation" });
+    const kubernetes = page.getByRole("button", { name: "Kubernetes" });
+
+    await kubernetes.click();
+    expect(await width(nav)).toBe(RAIL_WIDTH);
+    await expect.poll(() => width(nav)).toBe(EXPANDED_WIDTH);
+    await expect(kubernetes).toHaveAttribute("aria-expanded", "true");
   });
 });
 
