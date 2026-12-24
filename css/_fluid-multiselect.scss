@@ -18,6 +18,12 @@
     margin-block-start: to-rem(20px);
   }
 
+  // The names line up with the text of a field that isn't filterable.
+  .#{$prefix}--list-box__wrapper--fluid
+    .#{$prefix}--multi-select__names--overlay {
+    inset-block-start: to-rem(20px);
+  }
+
   // Filterable + selected: reset padding-inline-start so text follows the tag.
   .#{$prefix}--list-box__wrapper--fluid
     .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected

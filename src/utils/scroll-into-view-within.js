@@ -43,10 +43,13 @@ export function scrollIntoViewWithin(
       (containerRect.top + containerRect.height / 2);
   } else if (itemRect.top < containerRect.top) {
     container.scrollTop -= containerRect.top - itemRect.top;
-  } else if (itemRect.bottom > containerRect.bottom) {
-    container.scrollTop += itemRect.bottom - containerRect.bottom;
   } else {
-    return;
+    // A sticky last line covers the end of the container.
+    const covered =
+      Number.parseFloat(getComputedStyle(container).scrollPaddingBottom) || 0;
+    const past = itemRect.bottom - (containerRect.bottom - covered);
+    if (past <= 0) return;
+    container.scrollTop += past;
   }
 
   syncPinnedWindow(container, container.scrollTop);

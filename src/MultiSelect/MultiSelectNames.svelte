@@ -1,0 +1,53 @@
+<script>
+  /**
+   * Internal. The names of the selected items in the closed field: as many as
+   * fit on the line, then "+N". Hidden from assistive tech, which reads them
+   * from the field's description.
+   */
+
+  /** @type {ReadonlyArray<string>} */
+  export let names = [];
+
+  /** Lies over the filter input, which shows nothing itself */
+  export let overlay = false;
+
+  import { onMount } from "svelte";
+  import { createTextMeasure } from "../utils/clamp-middle.js";
+  import { observeResize } from "../utils/shared-observer.js";
+  import { countFittingNames } from "./fit-names.js";
+
+  /** @type {null | HTMLSpanElement} */
+  let ref = null;
+  let room = 0;
+
+  onMount(() => {
+    if (!ref) return;
+    return observeResize(ref, ({ contentRect }) => {
+      room = contentRect.width;
+    });
+  });
+
+  // The first name stays when it doesn't fit, cut by an ellipsis.
+  $: fitting =
+    ref && room > 0
+      ? Math.max(1, countFittingNames(names, room, createTextMeasure(ref)))
+      : 1;
+  $: shown = names.slice(0, fitting).map((name, index) => ({ index, name }));
+  $: hiddenCount = names.length - shown.length;
+</script>
+
+<span
+  bind:this={ref}
+  aria-hidden="true"
+  class:bx--multi-select__names={true}
+  class:bx--multi-select__names--overlay={overlay}
+>
+  <span class:bx--multi-select__names-text={true}
+    >{#each shown as { index, name } (index)}{index > 0 ? ", " : ""}<bdi
+        >{name}</bdi
+      >{/each}</span
+  >
+  {#if hiddenCount > 0}
+    <span class:bx--multi-select__names-more={true}>+{hiddenCount}</span>
+  {/if}
+</span>

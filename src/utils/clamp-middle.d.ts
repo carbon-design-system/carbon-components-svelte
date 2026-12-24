@@ -5,6 +5,9 @@ interface ClampMiddleOptions {
   from?: string | number;
 }
 
+/** Measures text as `node` would show it, on one line. */
+export function createTextMeasure(node: HTMLElement): (text: string) => number;
+
 /**
  * Hides the middle of a single line of text that doesn't fit, with dots in
  * its place. All of the text stays in the page once, so copying it, find in

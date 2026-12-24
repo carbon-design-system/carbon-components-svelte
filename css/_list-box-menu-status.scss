@@ -1,6 +1,7 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/functions";
 @import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// Status row after a list box menu's options: the empty filter result and
@@ -40,6 +41,48 @@
 
   .#{$prefix}--list-box--inline .#{$prefix}--list-box__menu-status {
     padding: 0 $carbon--spacing-03;
+  }
+
+  // `MultiSelect`'s last line stays in view while the options scroll. The
+  // padding keeps the highlighted option above it.
+  .#{$prefix}--list-box__menu--summary {
+    scroll-padding-block-end: to-rem(40px);
+  }
+
+  .#{$prefix}--list-box__menu-summary {
+    @include type-style("helper-text-01");
+
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-block-start: 1px solid $border-subtle;
+    background-color: $field;
+    block-size: to-rem(40px);
+    color: $text-secondary;
+    column-gap: $carbon--spacing-05;
+    cursor: default;
+    inset-block-end: 0;
+    padding-inline-start: $carbon--spacing-05;
+    white-space: normal;
+  }
+
+  .#{$prefix}--list-box__menu-summary-clear {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex-shrink: 0;
+    align-self: stretch;
+    color: $link-primary;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--list-box__menu-summary-clear:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
   }
 }
 
