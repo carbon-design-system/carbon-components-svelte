@@ -98,6 +98,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "ItemLabel",
       "ValueChange",
       "TextChange",
+      "Figure",
       "Flag",
       "Tag",
       "TagSet",
