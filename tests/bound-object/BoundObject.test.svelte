@@ -13,6 +13,7 @@
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
   import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
   import ToolbarSearch from "carbon-components-svelte/DataTable/ToolbarSearch.svelte";
+  import DateRangePicker from "carbon-components-svelte/DateRangePicker/DateRangePicker.svelte";
   import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
   import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
   import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
@@ -41,6 +42,7 @@
     { id: "0", text: "Slack" },
     { id: "1", text: "Email" },
   ];
+  const MAY: [Date, Date] = [new Date(2026, 4, 1), new Date(2026, 4, 31)];
   const headers = [{ key: "name", value: "Name" }] as const;
   const rows = [
     { id: "a", name: "Load balancer 1" },
@@ -100,6 +102,13 @@
       {rows}
       bind:expandable={state[key]}
       bind:expandedRowIds={state[`${key}Ids`]}
+    />
+  {:else if component === "DateRangePicker"}
+    <DateRangePicker
+      labelText={key}
+      presets={[{ id: "may", label: state[key], value: () => MAY }]}
+      bind:value={state[`${key}Value`]}
+      bind:dates={state[`${key}Dates`]}
     />
   {:else if component === "DurationInput"}
     <DurationInput labelText={key} bind:value={state[key]} />

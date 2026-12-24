@@ -459,7 +459,10 @@ const NOT_AUDITED =
   "covered by its own tests; not audited against the contract yet";
 
 export const exempt: Exemptions = {
-  fluid: {},
+  fluid: {
+    DateRangePicker:
+      "a button that opens a dialog, with its error below it in both variants",
+  },
   state: {
     FileField:
       "a button takes no aria-invalid; its own tests cover the messages",

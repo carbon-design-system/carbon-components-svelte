@@ -51,6 +51,11 @@ describe("components bound to one object", () => {
     ],
     ["DurationInput", { a: 60_000, b: null }],
     [
+      "DateRangePicker",
+      { a: "May", aValue: { preset: "may" }, b: "May", bValue: null },
+      { aDates: { from: new Date(2026, 4, 1), to: new Date(2026, 4, 31) } },
+    ],
+    [
       "FileUploaderButton",
       { a: "Add file", b: "Upload", aFiles: [], bFiles: [] },
     ],
