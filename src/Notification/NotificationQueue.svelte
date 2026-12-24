@@ -110,6 +110,7 @@
 <script>
   /**
    * @restProps {div} Rest props are spread to the queue's region, which renders while it holds a notification. A consumer `aria-label` replaces `labelText`.
+   * @slot {{}} - The page, whose components can then call `getNotificationQueue`.
    */
 
   /**
@@ -255,6 +256,7 @@
   import { returnFocus } from "../utils/focus.js";
   import { isBehindDialog, openDialogs } from "../utils/open-dialogs.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
+  import NotificationQueueContent from "./NotificationQueueContent.svelte";
   import NotificationQueueIcon from "./NotificationQueueIcon.svelte";
   import NotificationQueueMore from "./NotificationQueueMore.svelte";
   import NotificationQueueProgress from "./NotificationQueueProgress.svelte";
@@ -324,6 +326,15 @@
   const waiting = writable(false);
 
   setContext("carbon:NotificationQueue", { paused, waiting });
+  setContext("carbon:NotificationQueueApi", {
+    add,
+    update,
+    remove,
+    clear,
+    get messages() {
+      return messages;
+    },
+  });
 
   // Above the statements that read `notifications`, which this changes.
   $: showMessages($messages ?? []);
@@ -879,6 +890,9 @@
   }
 </script>
 
+{#if $$slots.default}
+  <NotificationQueueContent><slot /></NotificationQueueContent>
+{/if}
 <svelte:window on:keydown={handleWindowKeydown} />
 
 {#if notifications.length > 0}
