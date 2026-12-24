@@ -19,6 +19,13 @@ export const FORM_SIZE_CONTEXT_KEY = "carbon:FormSize";
  */
 export const FORM_ITEM_CONTEXT_KEY = "carbon:FormItem";
 
+/**
+ * Set by `HeaderGlobalAction`; written by the `BadgeIndicator` in its `badge`
+ * slot, so `HeaderUtilities` can show it when the action is in the "More"
+ * menu. Holds a writable store of the count.
+ */
+export const HEADER_BADGE_CONTEXT_KEY = "carbon:HeaderBadge";
+
 /** Set by `Modal` and `ComposedModal`; read by overlays inside them. */
 export const MODAL_CONTEXT_KEY = "carbon:Modal";
 

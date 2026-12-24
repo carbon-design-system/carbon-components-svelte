@@ -37,7 +37,10 @@ export function overflowTitle(node, options = {}) {
     if (measured.offsetWidth < measured.scrollWidth) {
       // `textContent` reads the DOM text without forcing layout, unlike
       // `innerText`, which resolves rendered text and triggers a reflow.
-      node.setAttribute("title", measured.textContent?.trim() ?? "");
+      node.setAttribute(
+        "title",
+        measured.textContent?.trim().replace(/\s+/g, " ") ?? "",
+      );
     } else {
       node.removeAttribute("title");
     }

@@ -1017,6 +1017,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "HeaderUtilities",
+      "prop": "moreText",
+      "type": "string",
+      "default": "More",
+      "defaultKind": "text"
+    },
+    {
       "component": "HeatCell",
       "prop": "iconDescription",
       "type": "string",

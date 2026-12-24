@@ -5,6 +5,9 @@ export declare const isSideNavCollapsed: Writable<boolean>;
 export declare const isSideNavRail: Writable<boolean>;
 export declare const isSideNavMobile: Writable<boolean>;
 
+/** Whether the links of `HeaderNav` are too wide for the header. */
+export declare const isHeaderNavCrowded: Writable<boolean>;
+
 /**
  * The resizable `SideNav`'s rendered width in pixels, or `undefined` when
  * it isn't resizable.

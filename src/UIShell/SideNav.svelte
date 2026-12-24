@@ -130,6 +130,7 @@
   } from "./expansion-breakpoint.js";
   import {
     hamburgerMenuRef,
+    isHeaderNavCrowded,
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
@@ -288,7 +289,10 @@
     collapsed,
   });
 
-  $: $sharedExpansionBreakpoint = expansionBreakpoint;
+  $: breakpoint = $isHeaderNavCrowded
+    ? Number.POSITIVE_INFINITY
+    : expansionBreakpoint;
+  $: $sharedExpansionBreakpoint = breakpoint;
   $: $sharedWinWidth = winWidth;
   $: $sharedRail = rail;
   let prevIsOpen = isOpen;
@@ -324,7 +328,7 @@
   // The handle unmounts with `resizeEnabled`, taking its pointer capture
   // (and any `pointerup`) with it; end the drag instead of leaving it on.
   $: if (!resizeEnabled) stopResizing();
-  $: wide = isExpansionWidth(winWidth, expansionBreakpoint);
+  $: wide = isExpansionWidth(winWidth, breakpoint);
   $: $isSideNavMobile = winWidth !== undefined && !wide && !fixed;
   // Escape closes the nav wherever the menu button can reopen it. Above the
   // breakpoint a rail's width follows hover and focus, not `isOpen`, and a

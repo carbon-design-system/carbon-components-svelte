@@ -42,6 +42,12 @@
     }
   }
 
+  // At the end of a row in the "More" menu of a header.
+  .#{$prefix}--menu-option__info .#{$prefix}--badge-indicator {
+    position: static;
+    margin: 0;
+  }
+
   // The dot is only a background, which forced colors replace with `Canvas`.
   @media (forced-colors: active) {
     .#{$prefix}--badge-indicator:not(.#{$prefix}--badge-indicator--count) {

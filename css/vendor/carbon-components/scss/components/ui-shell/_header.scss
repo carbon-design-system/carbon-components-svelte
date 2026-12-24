@@ -42,6 +42,7 @@
     display: flex; // ccs: centre the icon
     width: mini-units(6);
     height: mini-units(6);
+    flex-shrink: 0; // ccs: the menu button gave way in a full header
     align-items: center; // ccs
     justify-content: center; // ccs
     padding-bottom: $spacing-01; // ccs: optical centring
@@ -92,6 +93,9 @@
     );
 
     display: flex;
+    overflow: clip; // ccs: not `hidden`, whose automatic minimum width is 0
+    // ccs: `HeaderUtilities` sets 0 when the header has no other room to give
+    min-width: var(--ccs-header-brand-min-width, auto);
     height: 100%;
     align-items: center;
     padding-block: 0;
@@ -103,6 +107,11 @@
     outline: none;
     text-decoration: none;
     user-select: none;
+  }
+
+  .#{$prefix}--header__name > span { // ccs
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .#{$prefix}--header__name:focus { // ccs: flatten
