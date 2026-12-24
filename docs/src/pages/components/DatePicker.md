@@ -400,11 +400,29 @@ A typed date whose day and month could be read either way, such as 04/11/2026, s
 | The picker is fluid | Fluid fields have no helper text |
 | Invalid or warning text shows | That text takes the helper's place |
 
-Set `readBack` to `"none"` to turn the words off. Set `readBackText` to write them yourself; it receives the date and `locale`.
+Set `readBack` to `"none"` to turn the words off. Set `readBackText` to write them yourself; it receives the date and `locale`. For every date in words, see [weekday and distance](#weekday-and-distance).
 
 <DatePicker datePickerType="single" dateFormat="d/m/Y" readBack="none">
   <DatePickerInput labelText="Departure date" placeholder="dd/mm/yyyy" />
 </DatePicker>
+
+## Weekday and distance
+
+Digits don't say the weekday, which is how people check a date. Set `readBack` to `"always"` to say it with the distance from today, such as "Monday, in 12 days". The line takes the helper text's place once a date is set, and an error takes the place of both. It changes when the field is left, on <DocKbd label="Enter" />, or after a press in the calendar.
+
+A typed date with two readings offers the other one. In this example, type 04/11/2027.
+
+<DatePicker datePickerType="single" readBack="always">
+  <DatePickerInput labelText="Start" helperText="The first day the rule is on" placeholder="mm/dd/yyyy" />
+</DatePicker>
+
+Days are counted by the calendar, up to 30, then months, then years. Leave the line off for a date where the distance says nothing, such as a date of birth.
+
+In a range, each field has its own line. With `fluid`, the line is beside the label, without the offer, and it only shows in a field at least 14rem wide.
+
+<FileSource src="/framed/DatePicker/DatePickerReadBackFluid" />
+
+The weekday and the distance follow `locale`. A `locale` object has no words for the distance, so it gives only the weekday. Set `otherReadingText` to translate the question: it receives the date, which is the part to press. Set `readBackText` to replace the first part.
 
 ## Select on focus
 
