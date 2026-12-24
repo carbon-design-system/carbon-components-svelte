@@ -110,6 +110,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "ChatApproval",
       "ChatSession",
       "ChatSteps",
+      "ChatTask",
       "ChatButton",
       "Countdown",
       "QRCode",
