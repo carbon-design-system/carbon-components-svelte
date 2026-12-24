@@ -1,5 +1,5 @@
 ---
-components: ["Form", "FormGroup", "FormItem", "FormLabel", "FormHelperText", "FormRequirement"]
+components: ["Form", "FormGroup", "FormItem", "FormLabel", "FormHelperText", "FormRequirement", "FormRow", "FormSection"]
 description: Forms provide a structured way to collect user input, working with controls like checkboxes, radio buttons, and selects.
 ---
 
@@ -81,6 +81,44 @@ button's own `size` takes precedence.
     <Button type="submit">Deploy</Button>
   </Stack>
 </Form>
+
+## Fields side by side
+
+Put short fields that belong together in a `FormRow`, such as a host and its
+port. The row has one line for the labels, one for the fields and one for the
+messages, so a label that wraps or an error under one field moves no other
+field. A checkbox, a toggle or a slider sits level with the fields.
+
+By default each field is a column. Set `columns` to a number for columns of one
+width, or to a list: a number is a share of the row, and a string is any CSS
+width. A row under 26rem wide has one column, also when it is in a narrow panel
+on a wide page.
+
+<FileSource src="/framed/Form/FormRows" />
+
+| Do | Why |
+| --- | --- |
+| Give each unrelated field its own line | People miss fields in a second column. |
+| Wrap a button, or your own control, in a `FormItem` | It then takes the line of the fields. |
+| Give a radio group, checkbox group or file uploader its own line | Its label and its options can't share the lines of a one-line field. |
+
+## Sections
+
+Use `FormSection` for the parts of a long form. It sets the space between the
+title and the fields, between the fields, and between the sections, and keeps
+the fields at a width that is easy to read. Its title names the group for
+screen readers.
+
+On a settings page, set `layout="side"` on `Form` to put each title beside its
+fields. A section under 52rem wide keeps the title above. Put the buttons in a
+section with no title, so they line up with the fields.
+
+<FileSource src="/framed/Form/FormSections" />
+
+| Component | Use it for |
+| --- | --- |
+| `FormSection` | A part of the form with a heading, and the space between its fields |
+| [FormGroup](#form-group) | A few controls that answer one question, such as checkboxes, or fields to disable together |
 
 ## Form group
 
