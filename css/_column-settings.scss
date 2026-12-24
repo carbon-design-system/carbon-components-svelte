@@ -28,7 +28,6 @@
   .#{$prefix}--column-settings__header {
     display: flex;
     align-items: center;
-    gap: $carbon--spacing-03;
     margin-block-end: $carbon--spacing-03;
     margin-inline-end: -$carbon--spacing-03;
   }
@@ -42,6 +41,7 @@
 
     flex: 1;
     color: $text-secondary;
+    margin-inline-start: $carbon--spacing-03;
     font-variant-numeric: tabular-nums;
   }
 
