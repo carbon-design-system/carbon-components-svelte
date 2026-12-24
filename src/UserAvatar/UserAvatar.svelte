@@ -12,7 +12,8 @@
   /**
    * Specify the size of the avatar.
    * Defaults to `"md"`, or to the `size` of a parent `UserAvatarGroup`.
-   * @type {"sm" | "md" | "lg" | "xl" | undefined}
+   * `"xs"` is for a tag or a closed field, and shows one initial of `name`.
+   * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
   export let size = undefined;
 
@@ -254,9 +255,10 @@
     rest: avatarProps,
   } = splitAriaNaming($$restProps));
 
-  const glyphSize = { sm: 16, md: 20, lg: 24, xl: 32 };
+  const glyphSize = { xs: 12, sm: 16, md: 20, lg: 24, xl: 32 };
 
-  $: avatarInitials = initials ?? getInitials(name);
+  $: avatarInitials =
+    initials ?? getInitials(name, { max: resolvedSize === "xs" ? 1 : 2 });
   $: resolvedBackgroundColor =
     backgroundColor === "auto"
       ? getAvatarBackgroundColor(name ?? initials ?? "")

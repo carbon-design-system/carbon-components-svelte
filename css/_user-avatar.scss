@@ -47,6 +47,11 @@
     object-fit: cover;
   }
 
+  .#{$prefix}--user-avatar--xs {
+    width: to-rem(20px);
+    height: to-rem(20px);
+  }
+
   .#{$prefix}--user-avatar--sm {
     width: $carbon--spacing-06;
     height: $carbon--spacing-06;
@@ -67,6 +72,7 @@
     height: $carbon--spacing-10;
   }
 
+  .#{$prefix}--user-avatar--xs .#{$prefix}--user-avatar__text,
   .#{$prefix}--user-avatar--sm .#{$prefix}--user-avatar__text {
     @include type-style("label-01");
   }

@@ -25,6 +25,16 @@ describe("UserAvatar", () => {
     expect(avatar).toHaveTextContent("JD");
   });
 
+  it("has room for one initial of the name at xs, and shows given initials", () => {
+    render(UserAvatarComponent, { props: { name: "Jane Doe", size: "xs" } });
+    render(UserAvatarComponent, {
+      props: { name: "Jane Doe", initials: "J2", size: "xs" },
+    });
+
+    expect(screen.getByText("J")).toBeInTheDocument();
+    expect(screen.getByText("J2")).toBeInTheDocument();
+  });
+
   it("uses the initials prop over initials derived from name", () => {
     render(UserAvatar);
 

@@ -91,14 +91,16 @@ Pass HTML attributes to the image with `imageAttributes`. Use this for values su
 
 ## Sizes
 
-Set `size` to control avatar size. The default is `"md"`. The sizes are 24, 32, 48 and 64 pixels, as in Carbon. The size applies to any content; the image fills the frame at every size, and initials step up the type scale.
+Set `size` to control avatar size. The default is `"md"`. The sizes are 20, 24, 32, 48 and 64 pixels. `"xs"` is not in Carbon: it fits a [Tag](/components/Tag) or a closed field, and shows one initial of the name. The size applies to any content; the image fills the frame at every size, and initials step up the type scale.
 
+<UserAvatar size="xs" image="https://i.pravatar.cc/300?img=12" imageDescription="Richard Hendricks" />
 <UserAvatar size="sm" image="https://i.pravatar.cc/300?img=12" imageDescription="Richard Hendricks" />
 <UserAvatar size="md" image="https://i.pravatar.cc/300?img=12" imageDescription="Richard Hendricks" />
 <UserAvatar size="lg" image="https://i.pravatar.cc/300?img=12" imageDescription="Richard Hendricks" />
 <UserAvatar size="xl" image="https://i.pravatar.cc/300?img=12" imageDescription="Richard Hendricks" />
 
 <Stack orientation="horizontal" gap={3} align="center">
+  <UserAvatar size="xs" name="Richard Hendricks" />
   <UserAvatar size="sm" name="Richard Hendricks" />
   <UserAvatar size="md" name="Richard Hendricks" />
   <UserAvatar size="lg" name="Richard Hendricks" />

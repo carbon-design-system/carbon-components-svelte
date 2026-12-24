@@ -1913,6 +1913,195 @@
       "defaultKind": "text"
     },
     {
+      "component": "PeoplePicker",
+      "prop": "addedText",
+      "type": "(people: Person[], count: number) => string",
+      "default": "(people, count) => `${people.length === 1 ? people[0].name : peopleCount(people.length)} added. ${count} picked.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "duplicateText",
+      "type": "string",
+      "default": "This person is here already",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "instructionsText",
+      "type": "string",
+      "default": "Type to search. Use the up and down arrow keys to choose, and Enter to add. Press Backspace in an empty field to move to the people added, then Delete to remove one.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "inviteHintText",
+      "type": "string",
+      "default": "Type a whole email address to invite somebody.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "inviteOptionText",
+      "type": "(email: string) => string",
+      "default": "(email) => `Invite “${email}”`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "inviteText",
+      "type": "(people: Person[]) => string",
+      "default": "(people) => people.length === 1\n  ? `${people[0].email} gets an invitation by email.`\n  : `${people.length} people get an invitation by email.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "leaveOutText",
+      "type": "string",
+      "default": "Leave out",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "maxText",
+      "type": "string",
+      "default": "No more people can be added",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "membersErrorText",
+      "type": "string",
+      "default": "Could not load the people in this group",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "membersText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"person\" : \"people\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "notFoundText",
+      "type": "string",
+      "default": "Not found",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "removedText",
+      "type": "(person: Person, count: number) => string",
+      "default": "(person, count) => `${person.name} removed. ${count} picked.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "removeText",
+      "type": "string",
+      "default": "Remove",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "requiredText",
+      "type": "string",
+      "default": "Add at least one person",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "resultsText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"result\" : \"results\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "similarPersonText",
+      "type": "(person: Person) => string",
+      "default": "(person) => `Did you mean ${person.email}?`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "similarText",
+      "type": "(query: string) => string",
+      "default": "(query) => `Nothing for “${query}”. Similar names:`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "suggestionsText",
+      "type": "string",
+      "default": "Suggested",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "unresolvedText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 wasn't found\" : `${count} weren't found`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "useSimilarText",
+      "type": "string",
+      "default": "Use it",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PeoplePicker",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "PinCodeInput",
       "prop": "helperText",
       "type": "string",
