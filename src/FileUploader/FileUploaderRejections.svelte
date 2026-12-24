@@ -1,0 +1,150 @@
+<script>
+  /**
+   * @typedef {{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }} FileRejection
+   * @typedef {{ accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }} FileLimits
+   * @event {null} close
+   * @restProps {div}
+   */
+
+  /**
+   * Specify the files that were refused, as the `rejected` event reports
+   * them. Nothing shows without one, and closing the message empties it.
+   * @type {ReadonlyArray<FileRejection>}
+   * @bindable writable
+   */
+  export let rejected = [];
+
+  /**
+   * Specify how many files were added along with them, so that the title
+   * says "3 of 12 files not added".
+   */
+  export let added = 0;
+
+  /**
+   * Specify the accepted file types, so that the reason can name them.
+   * @type {string | ReadonlyArray<string>}
+   */
+  export let accept = [];
+
+  /**
+   * Specify the minimum file size in bytes.
+   * @type {number | undefined}
+   */
+  export let minFileSize = undefined;
+
+  /**
+   * Specify the maximum file size in bytes.
+   * @type {number | undefined}
+   */
+  export let maxFileSize = undefined;
+
+  /**
+   * Specify the maximum number of files.
+   * @type {number | undefined}
+   */
+  export let maxFiles = undefined;
+
+  /**
+   * Override the title.
+   * @type {(rejected: number, added: number) => string}
+   */
+  export let titleText = (rejected, added) => {
+    const total = rejected + added;
+    const files = total === 1 ? "File" : `${total} files`;
+    return added > 0
+      ? `${rejected} of ${files} not added`
+      : `${files} not added`;
+  };
+
+  /**
+   * Say why a file was refused and what to do instead.
+   * @type {(file: File, reason: FileRejection["reason"], limits: FileLimits) => string}
+   */
+  export let reasonText = fileRejectionReason;
+
+  /**
+   * Specify the text of the button that shows all files. More than three are
+   * folded.
+   * @type {(count: number) => string}
+   */
+  export let showMoreText = (count) => `Show all ${count}`;
+
+  /** Specify the text of the button that folds the files again */
+  export let showLessText = "Show fewer";
+
+  /** Specify the ARIA label for the close button */
+  export let closeButtonDescription = "Close notification";
+
+  import { createEventDispatcher } from "svelte";
+  import InlineNotification from "../Notification/InlineNotification.svelte";
+  import { clampMiddle } from "../utils/clamp-middle.js";
+  import { useId } from "../utils/id-scope.js";
+  import { overflowTitle } from "../utils/overflow-title.js";
+  import { fileRejectionReason } from "./rejection-text.js";
+
+  const MAX_ROWS = 3;
+  const FOLDED_ROWS = 2;
+
+  const dispatch = createEventDispatcher();
+  const listId = useId("file-uploader-rejections");
+
+  let expanded = false;
+
+  $: folds = rejected.length > MAX_ROWS;
+  $: shown = folds && !expanded ? rejected.slice(0, FOLDED_ROWS) : rejected;
+  $: limits = { accept, minFileSize, maxFileSize, maxFiles };
+
+  function close() {
+    rejected = [];
+    expanded = false;
+    dispatch("close");
+  }
+</script>
+
+{#if rejected.length > 0}
+  <InlineNotification
+    role="alert"
+    lowContrast
+    fullWidth
+    title={titleText(rejected.length, added)}
+    {closeButtonDescription}
+    {...$$restProps}
+    class={["bx--file-rejections-message", $$restProps.class]
+      .filter(Boolean)
+      .join(" ")}
+    on:close={close}
+  >
+    <div slot="subtitleChildren" class:bx--file-rejections={true}>
+      <ul id={listId} class:bx--file-rejections__list={true}>
+        {#each shown as { file, reason }, index (`${file.name}-${index}`)}
+          <li>
+            <span
+              dir="auto"
+              use:overflowTitle
+              use:clampMiddle
+              class:bx--file-rejections__name={true}
+              >{file.webkitRelativePath || file.name}</span
+            >
+            <span class:bx--file-rejections__reason={true}
+              >{reasonText(file, reason, limits)}</span
+            >
+          </li>
+        {/each}
+      </ul>
+      {#if folds}
+        <button
+          type="button"
+          class:bx--link={true}
+          class:bx--file-rejections__toggle={true}
+          aria-expanded={expanded}
+          aria-controls={listId}
+          on:click={() => {
+            expanded = !expanded;
+          }}
+        >
+          {expanded ? showLessText : showMoreText(rejected.length)}
+        </button>
+      {/if}
+    </div>
+  </InlineNotification>
+{/if}

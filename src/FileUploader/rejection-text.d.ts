@@ -9,3 +9,10 @@ export function fileRejectionText(
   reason: FileRejection["reason"],
   limits: FileLimits,
 ): string;
+
+/** Say why one file was refused, for a list that shows its name. */
+export function fileRejectionReason(
+  file: File,
+  reason: FileRejection["reason"],
+  limits: FileLimits,
+): string;

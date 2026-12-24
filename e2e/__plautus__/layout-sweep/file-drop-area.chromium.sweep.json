@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 347px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > main > div:nth-of-type(1) > button.bx--btn.bx--btn--primary",
+    "message": "div#app > main > div:nth-of-type(1) > button.bx--btn.bx--btn--primary: spans 210.72px to 347.03px"
+  }
+]
