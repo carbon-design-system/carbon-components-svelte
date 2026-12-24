@@ -159,6 +159,55 @@ For a toast that doesn't belong in the list, such as "Copied", call `add()` on t
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueMessages" />
 
+### Undo
+
+Use `undoable` for something that can be taken back, such as deleting a row. It adds a message with an Undo button, which stays in the list after the toast is gone.
+
+`commit` runs at once and not when the toast is gone, so nothing is lost when the page closes. `undo` runs after `commit` has ended. It removes the message.
+
+| When it fails | Message | You do |
+| :--- | :--- | :--- |
+| `commit` | Says `error`. Without `error`, it goes. | Put the row back. `undoable` rejects with the reason. |
+| `undo` | Says `undoError` and keeps its button. | Nothing |
+
+After you delete a row, move the focus to the next one. After Undo, move it to the row that came back.
+
+<FileSource src="/framed/NotificationQueue/NotificationQueueUndoable" />
+
+### Follow a job
+
+Use `promise` for a job with one message from start to end. Its toast shows for 5 seconds, and again when the job ends. In between, a [NotificationsPanel](/components/NotificationsPanel) has it under "Running". `loading`, `success` and `error` are a title or more of the message, and the last two can be functions of the result.
+
+`promise` returns the promise you pass, so it still rejects when the job fails. Give `loading` an `id`, so that a job that runs again takes over the message and leaves no error behind.
+
+A job without a `progress.value` has a spinner. If you know how far it is, call `update` with the same `id`.
+
+<FileSource src="/framed/NotificationQueue/NotificationQueuePromise" />
+
+## Use the queue in other components
+
+Put the page inside the queue, and call `getNotificationQueue()` in any component of it. It returns `add`, `update`, `remove` and `clear`, and the `messages` of the queue. It throws outside of a queue. With server-side rendering, this gives each request its own list.
+
+```svelte
+<!-- App.svelte -->
+<NotificationQueue messages={createMessages()} position="bottom-end">
+  <Page />
+</NotificationQueue>
+```
+
+```svelte
+<!-- Page.svelte -->
+<script>
+  import { Button, getNotificationQueue } from "carbon-components-svelte";
+
+  const { add, messages } = getNotificationQueue();
+</script>
+
+<Button on:click={() => add({ kind: "success", title: "Copied" })}>
+  Copy
+</Button>
+```
+
 ## With an open dialog
 
 While a [Modal](/components/Modal) or another modal dialog is open, toasts wait behind it. They are hidden, their `timeout` stops, and they show and are announced once the dialog has closed. For a message about the dialog itself, use an [InlineNotification](/components/InlineNotification) in it, or put a `NotificationQueue` inside the dialog.
