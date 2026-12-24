@@ -135,6 +135,20 @@
     }
   }
 
+  // The space above is on the items, so that the row has no height while the
+  // slot is empty.
+  .#{$prefix}--prompt-input__context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--prompt-input__context > * {
+    margin-block-start: $carbon--spacing-03;
+  }
+
   .#{$prefix}--prompt-input__attachments {
     display: flex;
     flex-wrap: wrap;

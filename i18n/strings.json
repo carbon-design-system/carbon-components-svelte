@@ -2803,6 +2803,13 @@
     },
     {
       "component": "PromptInput",
+      "prop": "contextLabelText",
+      "type": "string",
+      "default": "What the assistant can see",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PromptInput",
       "prop": "dropText",
       "type": "string",
       "default": "Drop files to attach",
