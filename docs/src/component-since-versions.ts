@@ -23,6 +23,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   CellGraphic: "0.115.0",
   Chart: "0.115.0",
   ChatButton: "0.114.0",
+  ChatApproval: "0.115.0",
   ChatDivider: "0.114.0",
   ChatLog: "0.114.0",
   ChatMessage: "0.114.0",
