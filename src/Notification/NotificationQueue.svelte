@@ -20,6 +20,14 @@
   }
 
   /**
+   * `0` without a unit is not a length inside `calc()`.
+   * @param {string} offset
+   */
+  function length(offset) {
+    return Number(offset) === 0 ? "0px" : offset;
+  }
+
+  /**
    * A toast that holds an action, or that is an `alertdialog`, persists
    * until the user acts on it or closes it, as in Carbon's usage guidance
    * and React Spectrum's toast queue. A timer could remove it before a
@@ -104,7 +112,10 @@
   /** Specify the bottom offset (CSS value) */
   export let offsetBottom = "1rem";
 
-  /** Specify the left offset (CSS value) */
+  /**
+   * Specify the left offset (CSS value). Below 672px, toasts take the width
+   * between both offsets in every position.
+   */
   export let offsetLeft = "1rem";
 
   /** Specify the right offset (CSS value) */
@@ -595,6 +606,9 @@
       ? "translateX(-50%)"
       : undefined}
     style:z-index={zIndex}
+    style:--ccs-notification-queue-offsets="{length(offsetLeft)} + {length(
+      offsetRight,
+    )}"
     on:pointerenter={(event) => {
       // Touch has no hover. A tap would leave the queue paused.
       if (event.pointerType === "touch") return;
