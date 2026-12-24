@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import FileUploaderDropContainerSlot from "./FileUploaderDropContainer.slot.test.svelte";
 import FileUploaderDropContainer from "./FileUploaderDropContainer.test.svelte";
@@ -677,5 +678,99 @@ describe("FileUploaderDropContainer", () => {
     expect(target).toHaveClass("bx--file-browse-btn--disabled");
     expect(target).toHaveAttribute("aria-disabled", "true");
     expect(target).toHaveAttribute("tabindex", "-1");
+  });
+
+  describe("dropped folders", () => {
+    const fileEntry = (fullPath: string, content = "content") => ({
+      isDirectory: false,
+      name: fullPath.split("/").at(-1),
+      fullPath,
+      file: (resolve: (file: File) => void) =>
+        resolve(new File([content], fullPath.split("/").at(-1) ?? "")),
+    });
+
+    const folderEntry = (fullPath: string, children: object[] | Error) => ({
+      isDirectory: true,
+      name: fullPath.split("/").at(-1),
+      fullPath,
+      createReader: () => {
+        let read = false;
+        return {
+          readEntries: (
+            resolve: (entries: object[]) => void,
+            reject: (error: Error) => void,
+          ) => {
+            if (children instanceof Error) return reject(children);
+            resolve(read ? [] : children);
+            read = true;
+          },
+        };
+      },
+    });
+
+    /** Drops `entries`, whose items are gone once the event is over. */
+    const dropEntries = (container: HTMLElement, entries: object[]) => {
+      const event = createDragEvent("drop");
+      let items = entries.map((entry) => ({
+        kind: "file",
+        getAsFile: () => new File([], "ignored"),
+        webkitGetAsEntry: () => entry,
+      }));
+      Object.defineProperty(event, "dataTransfer", {
+        value: {
+          files: [new File([], "Contracts")],
+          get items() {
+            return items;
+          },
+        },
+      });
+      getDropZone(container).dispatchEvent(event);
+      items = [];
+    };
+
+    const paths = (files: ReadonlyArray<File>) =>
+      files.map((file) => file.webkitRelativePath);
+
+    it("reports a folder that can't be read and adds the rest", async () => {
+      const rejectedHandler = vi.fn();
+      const changeHandler = vi.fn();
+      const { container } = render(FileUploaderDropContainer, {
+        props: {
+          multiple: true,
+          onrejected: rejectedHandler,
+          onchange: changeHandler,
+        },
+      });
+
+      dropEntries(container, [
+        folderEntry("/Contracts", [
+          folderEntry("/Contracts/private", new Error("NotReadableError")),
+          fileEntry("/Contracts/lease.pdf"),
+        ]),
+      ]);
+
+      await vi.waitFor(() => expect(changeHandler).toHaveBeenCalledOnce());
+      expect(paths(changeHandler.mock.calls[0][0].detail)).toEqual([
+        "Contracts/lease.pdf",
+      ]);
+      const [rejection, ...others] = rejectedHandler.mock.calls[0][0].detail;
+      expect(others).toEqual([]);
+      expect(rejection.reason).toBe("folder");
+      expect(rejection.file.webkitRelativePath).toBe("Contracts/private");
+    });
+
+    it("keeps the current file when an empty folder is dropped", async () => {
+      const changeHandler = vi.fn();
+      const current = makeFile("lease.pdf");
+      const { container, component } = render(FileUploaderDropContainer, {
+        props: { files: [current], onchange: changeHandler },
+      });
+
+      dropEntries(container, [folderEntry("/Contracts", [])]);
+      await flushMacrotask();
+
+      expect(changeHandler).not.toHaveBeenCalled();
+      expect(component.files).toEqual([current]);
+    });
   });
 });

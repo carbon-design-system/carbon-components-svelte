@@ -1,5 +1,11 @@
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+
+// The only files it reads are the ones it writes to drop.
+// @reads e2e/fixtures/file-uploader-drop-container.html
 
 test.describe("FileUploader", () => {
   test.beforeEach(async ({ page }) => {
@@ -216,4 +222,58 @@ test("file rows fill the container, whatever the names are", async ({
     els.map((el) => el.getBoundingClientRect().width),
   );
   expect(widths).toEqual([312, 312]);
+});
+
+// An event made in the page has no folder entries, so this drops from disk.
+test("adds the files of a dropped folder with their path", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "drops from disk over CDP");
+  const dir = await mkdtemp(join(tmpdir(), "ccs-drop-"));
+  try {
+    // Chrome lists a folder 100 entries at a time.
+    const scans = Array.from({ length: 120 }, (_, i) => `scan-${i}.pdf`);
+    await mkdir(join(dir, "Contracts/2026"), { recursive: true });
+    await Promise.all(
+      [
+        ...scans.map((name) => `Contracts/${name}`),
+        "Contracts/notes.txt",
+        "Contracts/2026/lease.pdf",
+        "invoice.pdf",
+      ].map((path) => writeFile(join(dir, path), "content")),
+    );
+
+    await page.goto("/file-uploader-drop-container.html?folders");
+    const box = await page.getByRole("button").boundingBox();
+    if (!box) throw new Error("drop target has no box");
+    const cdp = await page.context().newCDPSession(page);
+    for (const type of ["dragEnter", "dragOver", "drop"] as const) {
+      await cdp.send("Input.dispatchDragEvent", {
+        type,
+        x: box.x + 40,
+        y: box.y + 40,
+        data: {
+          items: [],
+          files: [join(dir, "Contracts"), join(dir, "invoice.pdf")],
+          dragOperationsMask: 1,
+        },
+      });
+    }
+
+    const files = page.getByTestId("files").locator("li");
+    await expect(files).toHaveCount(122);
+    expect((await files.allTextContents()).sort()).toEqual(
+      [
+        ...scans.map((name) => `Contracts/${name}`),
+        "Contracts/2026/lease.pdf",
+        "invoice.pdf",
+      ].sort(),
+    );
+    await expect(page.getByTestId("rejected")).toHaveText(
+      "Contracts/notes.txt: type",
+    );
+  } finally {
+    await rm(dir, { recursive: true });
+  }
 });
