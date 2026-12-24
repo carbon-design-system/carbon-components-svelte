@@ -385,6 +385,22 @@ Set `fixedLayout` to `true` to take each header's `width` as the column's exact 
 
 <FileSource src="/framed/DataTable/DataTableHeaderWidth" />
 
+### Resizing
+
+Set `resizable` to `true` for a handle at the end of each column header. Drag it to make the column wider or narrower. Columns keep the widths above until the first change. After it, each column has a width in pixels, and the table is as wide as its columns.
+
+| Key, on a handle | Change |
+| --- | --- |
+| `Left arrow`, `Right arrow` | 10px, or 40px with `Shift` |
+| `Home`, `End` | The narrowest and the widest |
+| `Escape` | Cancels a drag |
+
+A header's `minWidth` and `maxWidth` are the limits, in `px` or `rem`. No column gets narrower than 64px. Set `columnResizable` in a header to override `resizable` for its column.
+
+Bind `columnWidths` to save the widths, and set it to `{}` for the columns' own widths. It changes when a drag ends, after the `resize` event. Call `preventDefault()` on the event to keep the old widths.
+
+<FileSource src="/framed/DataTable/DataTableResizable" />
+
 ### Alignment
 
 Set `columnAlign` in `headers` to align a column's header and cells. Values are logical: `end` is the right edge in left-to-right text and the left edge in right-to-left text; the default, `start`, is the left edge. For numbers, see [Numbers](#numbers). Sortable columns keep their sort affordance.
