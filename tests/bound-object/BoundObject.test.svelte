@@ -18,6 +18,7 @@
   import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
   import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
   import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
+  import PeoplePicker from "carbon-components-svelte/PeoplePicker/PeoplePicker.svelte";
   import PinCodeInput from "carbon-components-svelte/PinCodeInput/PinCodeInput.svelte";
   import ProgressIndicator from "carbon-components-svelte/ProgressIndicator/ProgressIndicator.svelte";
   import ProgressStep from "carbon-components-svelte/ProgressIndicator/ProgressStep.svelte";
@@ -131,6 +132,12 @@
       {items}
       bind:value={state[key]}
       bind:highlightedId={state[`${key}Id`]}
+    />
+  {:else if component === "PeoplePicker"}
+    <PeoplePicker
+      labelText={key}
+      bind:value={state[key]}
+      bind:unresolved={state[`${key}Unresolved`]}
     />
   {:else if component === "MultiSelect sortedItems"}
     <MultiSelect labelText={key} {items} bind:sortedItems={state[key]} />

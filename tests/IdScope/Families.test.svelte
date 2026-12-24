@@ -25,6 +25,7 @@
   import OverflowMenu from "carbon-components-svelte/OverflowMenu/OverflowMenu.svelte";
   import OverflowMenuItem from "carbon-components-svelte/OverflowMenu/OverflowMenuItem.svelte";
   import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
+  import PeoplePicker from "carbon-components-svelte/PeoplePicker/PeoplePicker.svelte";
   import ProgressIndicator from "carbon-components-svelte/ProgressIndicator/ProgressIndicator.svelte";
   import ProgressStep from "carbon-components-svelte/ProgressIndicator/ProgressStep.svelte";
   import RadioButton from "carbon-components-svelte/RadioButton/RadioButton.svelte";
@@ -227,6 +228,8 @@
   <Dropdown id="fixed" labelText="Pick" {items} selectedId="a" />
 {:else if family === "ComboBox"}
   <ComboBox id="fixed" labelText="Pick" {items} selectedId="a" />
+{:else if family === "PeoplePicker"}
+  <PeoplePicker id="fixed" labelText="Pick" value={[{ id: 1, name: "Ada" }]} />
 {:else if family === "MultiSelect"}
   <MultiSelect id="fixed" labelText="Pick" {items} selectedIds={["a"]} />
 {:else if family === "Select"}

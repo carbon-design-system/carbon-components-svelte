@@ -62,6 +62,7 @@ describe("components bound to one object", () => {
     ["ImageLoader", {}, { a: true, b: true }],
     ["MultiSelect", { a: "", b: "" }, { aId: null, bId: null }],
     ["MultiSelect sortedItems", {}],
+    ["PeoplePicker", { a: [{ id: 1, name: "Ada" }], b: [] }],
     [
       "PinCodeInput",
       { aCode: ["1", "2", "3", "4"], bCode: ["1"] },

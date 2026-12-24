@@ -80,7 +80,7 @@ function findWord(text, word) {
  * @param {number} max
  * @returns {number}
  */
-function mistakes(word, text, max) {
+export function mistakes(word, text, max) {
   if (text.length < word.length - max) return max + 1;
   const width = Math.min(text.length, word.length + max);
   /** @type {number[]} */
