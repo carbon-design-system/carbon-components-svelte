@@ -223,6 +223,25 @@ $-kind-accents-inverse: (
     outline-color: $focus;
   }
 
+  // So does the background of its hover, which stayed dark.
+  .#{$prefix}--shell-banner--low-contrast
+    .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:active {
+    background-color: get-token-value(
+      $notification-colors,
+      "notification-action-hover"
+    );
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--shell-banner--low-contrast
+      .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:hover {
+      background-color: get-token-value(
+        $notification-colors,
+        "notification-action-hover"
+      );
+    }
+  }
+
   // A 4px strip in the kind's color. The title hangs below it in a tab
   // centered on the viewport, over the header.
   .#{$prefix}--shell-banner--thin {
