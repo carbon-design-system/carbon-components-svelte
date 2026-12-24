@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import axe from "axe-core";
 import { tick } from "svelte";
 import { get } from "svelte/store";
@@ -13,6 +13,7 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
 import SideNavDividerTest from "./SideNavDivider.test.svelte";
+import SideNavLinkCloseTest from "./SideNavLinkClose.test.svelte";
 import SideNavMobileFocusTrapTest from "./SideNavMobileFocusTrap.test.svelte";
 import SideNavUnmountTest from "./SideNavUnmount.test.svelte";
 import UiShell from "./UIShell.test.svelte";
@@ -67,6 +68,100 @@ describe("SideNav mobile focus trap", () => {
       expect(first).not.toHaveFocus();
     },
   );
+});
+
+describe("SideNav link press", () => {
+  const scrollTo = vi.fn();
+
+  beforeEach(() => {
+    setViewportWidth(390);
+    vi.stubGlobal("scrollTo", scrollTo.mockClear());
+  });
+
+  afterEach(() => {
+    setViewportWidth(1024);
+    vi.unstubAllGlobals();
+    location.hash = "";
+  });
+
+  const nextFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(resolve));
+
+  it("closes the nav that covers the page and shows the page from its top", async () => {
+    const onClose = vi.fn();
+    const { container } = render(SideNavLinkCloseTest, { onClose });
+    const nav = screen.getByRole("navigation");
+
+    await user.click(screen.getByRole("button", { name: "Storage" }));
+    expect(nav).toHaveAttribute("aria-hidden", "false");
+
+    await user.click(screen.getByRole("link", { name: "Buckets" }));
+    await nextFrame();
+    expect(nav).toHaveAttribute("aria-hidden", "true");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(container.querySelector("main")).toHaveFocus();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(location.hash).toBe("#/buckets");
+  });
+
+  it.each([
+    { name: "Images", init: { metaKey: true }, why: "Cmd" },
+    { name: "Images", init: { ctrlKey: true }, why: "Ctrl" },
+    { name: "Docs", init: {}, why: 'target="_blank"' },
+  ])("stays open for a new tab with $why", async ({ name, init }) => {
+    render(SideNavLinkCloseTest);
+
+    const nav = screen.getByRole("navigation");
+
+    await fireEvent.click(screen.getByRole("link", { name }), init);
+    await nextFrame();
+    expect(nav).toHaveAttribute("aria-hidden", "false");
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("link", { name: "Images" }));
+    await nextFrame();
+    expect(nav).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("stays open when the close event is canceled", async () => {
+    const onClose = vi.fn();
+    render(SideNavLinkCloseTest, { keepOpen: true, onClose });
+
+    await user.click(screen.getByRole("link", { name: "Images" }));
+    await nextFrame();
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("navigation")).toHaveAttribute(
+      "aria-hidden",
+      "false",
+    );
+  });
+
+  it("leaves the focus that the app moved", async () => {
+    render(SideNavLinkCloseTest, { focusHeading: true });
+
+    await user.click(screen.getByRole("link", { name: "Images" }));
+    await nextFrame();
+    expect(screen.getByRole("navigation", { hidden: true })).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(screen.getByRole("heading", { name: "Page" })).toHaveFocus();
+  });
+
+  it.each([
+    { name: "Section", why: "a part of this page" },
+    { name: "Loading", why: "a page that the router still loads" },
+  ])("leaves the scroll position for $why", async ({ name }) => {
+    render(SideNavLinkCloseTest);
+
+    await user.click(screen.getByRole("link", { name }));
+    await nextFrame();
+    expect(screen.getByRole("navigation", { hidden: true })).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
 });
 
 describe("SideNav unmount", () => {

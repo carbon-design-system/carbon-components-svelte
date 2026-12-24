@@ -1,7 +1,7 @@
 <script>
   /**
    * @event {null} open
-   * @event {null} close
+   * @event {null} close - Fires when the side nav closes. Cancelable when a press on a link closes the nav that covers the page: call `preventDefault()` to keep it open.
    * @event {null} click:overlay
    * @event {{ width: number }} resize - Fires once the user finishes resizing the side nav (drag release, key press or double click) and the width changed.
    */
@@ -109,12 +109,14 @@
   } from "svelte";
   import { writable } from "svelte/store";
   import { SEPARATOR_HOVER_DELAY_MS } from "../constants/timing.js";
+  import { focusSection } from "../utils/active-section.js";
   import {
     acquireBodyScrollLock,
     releaseBodyScrollLock,
   } from "../utils/body-scroll-lock.js";
   import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { dismiss } from "../utils/dismiss.js";
+  import { focusIsFree } from "../utils/focus.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import {
     getLayoutDirection,
@@ -130,6 +132,7 @@
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
   import {
+    contentRef,
     hamburgerMenuRef,
     isHeaderNavCrowded,
     isSideNavCollapsed,
@@ -159,6 +162,59 @@
     }
     isOpen = false;
     $hamburgerMenuRef?.focus();
+  }
+
+  /** @param {MouseEvent} event */
+  function handleClick(event) {
+    if (!isOpen || fixed || !$isSideNavMobile) return;
+    const link =
+      event.target instanceof Element && event.target.closest("a[href]");
+    if (!(link instanceof HTMLAnchorElement)) return;
+    // The trigger of a `HeaderNavMenu` is a link that opens a menu.
+    if (link.hasAttribute("aria-haspopup")) return;
+    // These leave the page where it is.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey) return;
+    if (event.shiftKey || event.altKey || link.hasAttribute("download")) return;
+    if (link.target && link.target !== "_self") return;
+
+    if (!dispatch("close", null, { cancelable: true })) return;
+    // The event for this change is out.
+    prevIsOpen = false;
+    isOpen = false;
+    if (rail) collapseRailNow();
+    // A router gets the click after the nav does.
+    requestAnimationFrame(() => showPage(event, link));
+  }
+
+  /**
+   * @param {MouseEvent} event
+   * @param {HTMLAnchorElement} link
+   */
+  function showPage(event, link) {
+    // The browser jumps to a part of this page, and Tab goes on from there.
+    if (
+      !event.defaultPrevented &&
+      link.hash &&
+      document.getElementById(decodeHash(link.hash))
+    ) {
+      return;
+    }
+    // Focus that the app moved, such as to a heading, stays.
+    if ($contentRef && focusIsFree(navRef)) focusSection($contentRef);
+    // A router that is still loading the page keeps the old one's scroll
+    // position for the Back button, and scrolls by itself.
+    if (!event.defaultPrevented || location.href === link.href) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }
+
+  /** @param {string} hash */
+  function decodeHash(hash) {
+    try {
+      return decodeURIComponent(hash.slice(1));
+    } catch {
+      return hash.slice(1);
+    }
   }
 
   // `mini-units(6)` in _side-nav.scss.
@@ -458,6 +514,7 @@
     type: "keydown",
     handler: handleEscape,
   }}
+  on:click={handleClick}
   on:keydown={(event) => {
     if (isOpen && !fixed && $isSideNavMobile && event.key === "Tab") {
       trapFocus({ container: event.currentTarget, event });

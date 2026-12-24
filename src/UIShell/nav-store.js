@@ -56,3 +56,10 @@ export function trackHeaderRendered() {
  * @type {import("svelte/store").Writable<HTMLButtonElement | null>}
  */
 export const hamburgerMenuRef = writable(null);
+
+/**
+ * The most recently mounted `Content`, so `SideNav` can move focus to the
+ * page when a press on a link closes the overlay.
+ * @type {import("svelte/store").Writable<HTMLElement | null>}
+ */
+export const contentRef = writable(null);

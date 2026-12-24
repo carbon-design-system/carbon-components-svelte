@@ -64,6 +64,21 @@ test.describe("UIShell", () => {
     ).toBeHidden();
   });
 
+  test("a link closes the mobile side nav and Tab goes on in the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const sideNav = page.getByRole("navigation", { name: "Side navigation" });
+
+    await page.getByRole("link", { name: "Side item B" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(sideNav).toBeHidden();
+    await expect(page.locator("#main-content")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("outside-header-search")).toBeFocused();
+  });
+
   test("Escape closes the innermost open layer, then the mobile side nav", async ({
     page,
   }) => {
