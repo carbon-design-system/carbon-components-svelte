@@ -179,7 +179,8 @@ $ai-label-sizes: (
 
   .#{$prefix}--ai-label-popover .#{$prefix}--toggletip-content {
     min-width: to-rem(280px);
-    max-width: to-rem(320px);
+    // With its edge, narrower than a phone by the margin a popover keeps.
+    max-width: min(#{to-rem(320px)}, calc(100vw - #{to-rem(18px)}));
     padding: $carbon--spacing-06;
   }
 
