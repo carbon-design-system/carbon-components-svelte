@@ -56,6 +56,12 @@
     padding-bottom: 2px;
   }
 
+  // In the "More" menu of `HeaderUtilities`.
+  .#{$prefix}--header__global .#{$prefix}--header__action--collapsed,
+  .#{$prefix}--header__search.#{$prefix}--header__search--collapsed {
+    display: none;
+  }
+
   .#{$prefix}--header__global
     .#{$prefix}--header__action:not(.#{$prefix}--header-search-button) {
     position: relative;
@@ -225,6 +231,12 @@
   .#{$prefix}--header__search.#{$prefix}--header__search--active {
     outline: 2px solid $focus;
     outline-offset: -2px;
+  }
+
+  // What `HeaderUtilities` makes room for when the header is full.
+  .#{$prefix}--header__global--overflow
+    .#{$prefix}--header__search.#{$prefix}--header__search--active {
+    min-width: to-rem(240px);
   }
 
   // The other header controls leave no room for a field on a phone, so the

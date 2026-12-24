@@ -114,8 +114,19 @@
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { noop } from "../utils/noop.js";
   import { getTooltipGroup } from "../utils/tooltip-group.js";
+  import { joinHeaderOverflow } from "./header-overflow.js";
 
   const dispatch = createEventDispatcher();
+
+  const overflow = joinHeaderOverflow();
+  const { collapsed } = overflow;
+
+  $: overflow.update({
+    node: ref,
+    label: text || iconDescription,
+    icon: $$slots.icon ? undefined : icon,
+    disabled: $$restProps.disabled,
+  });
 
   /** @type {null | HTMLDivElement} */
   let refPanel = null;
@@ -200,7 +211,8 @@
       if (isImeComposition(/** @type {KeyboardEvent} */ (event))) return;
       isOpen = false;
       dispatch("close", { trigger: "escape-key" });
-      if (ref) focusQuietly(ref);
+      const trigger = overflow.focusTarget(ref);
+      if (trigger) focusQuietly(trigger);
     }
   }
 
@@ -217,7 +229,7 @@
   // Closing unmounts the panel, so focus inside it (e.g. on an item whose
   // handler set `isOpen` to false) would fall to <body>.
   const syncFocusReturn = returnFocusOnClose(
-    () => ref,
+    () => overflow.focusTarget(ref),
     () => refPanel,
   );
   $: syncFocusReturn(isOpen);
@@ -239,6 +251,7 @@
   class:bx--header__action={true}
   class:bx--header__action--active={isOpen}
   class:bx--header__action--text={text}
+  class:bx--header__action--collapsed={$collapsed}
   {...$$restProps}
   class={buttonClass}
   on:click

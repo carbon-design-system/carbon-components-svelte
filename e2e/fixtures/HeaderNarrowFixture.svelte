@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    BadgeIndicator,
     Content,
     Header,
     HeaderGlobalAction,
@@ -15,6 +16,7 @@
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
   import Settings from "carbon-icons-svelte/lib/Settings.svelte";
 
+  let unread = new URLSearchParams(location.search).has("badge") ? 4 : 0;
   let isSideNavOpen = false;
 
   const results = [
@@ -26,9 +28,21 @@
 <Header companyName="IBM" platformName="Cloud" bind:isSideNavOpen>
   <HeaderUtilities>
     <HeaderSearch {results} />
-    <HeaderGlobalAction iconDescription="Settings" icon={Settings} />
+    <HeaderGlobalAction iconDescription="Settings" icon={Settings}>
+      <svelte:fragment slot="badge">
+        {#if unread}<BadgeIndicator />{/if}
+      </svelte:fragment>
+    </HeaderGlobalAction>
     <HeaderGlobalAction iconDescription="Help" icon={Help} />
-    <HeaderGlobalAction iconDescription="Notifications" icon={Notification} />
+    <HeaderGlobalAction
+      iconDescription="Notifications"
+      icon={Notification}
+      on:click={() => (unread = 0)}
+    >
+      <svelte:fragment slot="badge">
+        {#if unread}<BadgeIndicator count={unread} />{/if}
+      </svelte:fragment>
+    </HeaderGlobalAction>
     <ProfileMenu>
       <ProfileMenuHeader name="Elena Fischer" />
     </ProfileMenu>

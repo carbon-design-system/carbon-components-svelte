@@ -7,6 +7,13 @@ export const isSideNavRail = writable(false);
 export const isSideNavMobile = writable(false);
 
 /**
+ * Whether the links of `HeaderNav` are too wide for the header, with every
+ * action that can go already in the "More" menu of `HeaderUtilities`. The
+ * header and side nav then act as below their breakpoint.
+ */
+export const isHeaderNavCrowded = writable(false);
+
+/**
  * The resizable `SideNav`'s rendered width in pixels, so `Content` can
  * offset its left margin by it. `undefined` when the side nav isn't
  * resizable (or is a rail), leaving Carbon's fixed-width offset in place.

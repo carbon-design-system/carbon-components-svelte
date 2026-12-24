@@ -208,6 +208,10 @@ export const navigation: AriaEntry[] = [
     target: () => screen.getByRole("button"),
   },
   {
+    name: "HeaderUtilities",
+    exempt: "container of the header's actions; moreText names its menu",
+  },
+  {
     name: "ProfileMenu",
     render: (attrs) => render(ProfileMenu, { props: attrs }),
     target: () => screen.getByRole("button"),

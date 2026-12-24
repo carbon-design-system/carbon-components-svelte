@@ -55,23 +55,33 @@
   import { get } from "svelte/store";
   import UserAvatar from "../UserAvatar/UserAvatar.svelte";
   import { PROFILE_MENU_CONTEXT_KEY } from "../constants/context-keys.js";
+  import BuiltinUser from "../icons/User.svelte";
   import { getMotionDefault } from "../motion/context.js";
   import { resolveTransition } from "../motion/resolve-transition.js";
   import { slide } from "../motion/transitions.js";
   import { dismiss } from "../utils/dismiss.js";
   import { createDomNodeRegistry } from "../utils/dom-node-registry.js";
   import { returnFocusOnClose } from "../utils/focus.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { pickEdgeMenuItem } from "../utils/pick-edge-menu-item.js";
   import { verticalListFocus } from "../utils/vertical-list-focus.js";
+  import { joinHeaderOverflow } from "./header-overflow.js";
 
   const dispatch = createEventDispatcher();
 
   // Slotted `ProfileMenuDetail`s draw their ids from this scope.
   const scopeId = createIdScope(id, "profile-menu");
   $: menuId = `${id ?? scopeId}-menu`;
+
+  const { User = BuiltinUser } = getIconContext();
+
+  const overflow = joinHeaderOverflow();
+  const { collapsed } = overflow;
+
+  $: overflow.update({ node: ref, label: iconDescription, icon: User });
 
   /** @type {null | HTMLDivElement} */
   let refMenu = null;
@@ -131,7 +141,7 @@
       // Escape that cancels an IME composition is not a close.
       if (isImeComposition(/** @type {KeyboardEvent} */ (event))) return;
       close("escape-key");
-      ref?.focus();
+      overflow.focusTarget(ref)?.focus();
     }
   }
 
@@ -152,7 +162,7 @@
   // Closing unmounts the panel, so focus inside it (e.g. on an item whose
   // handler set `isOpen` to false) would fall to <body>.
   const syncFocusReturn = returnFocusOnClose(
-    () => ref,
+    () => overflow.focusTarget(ref),
     () => refMenu,
   );
   $: syncFocusReturn(isOpen);
@@ -175,6 +185,7 @@
   class:bx--header__action={true}
   class:bx--header__action--active={isOpen}
   class:bx--profile-menu__trigger={true}
+  class:bx--header__action--collapsed={$collapsed}
   {...$$restProps}
   on:click
   on:click={async (event) => {

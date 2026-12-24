@@ -105,18 +105,22 @@
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
+  import { overflowTitle } from "../utils/overflow-title.js";
   import HamburgerMenu from "./HamburgerMenu.svelte";
   import {
     EXPANSION_BREAKPOINT,
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
   import {
+    isHeaderNavCrowded,
     shouldRenderHamburgerMenu,
     trackHeaderRendered,
   } from "./nav-store.js";
 
   onMount(() => trackHeaderRendered());
 
+  /** @type {null | HTMLSpanElement} */
+  let nameRef = null;
   /** @type {undefined | number} */
   let winWidth;
   /** @type {boolean | undefined} */
@@ -133,11 +137,14 @@
     winWidth: sharedWinWidth,
   });
 
-  $: $sharedExpansionBreakpoint = expansionBreakpoint;
+  $: breakpoint = $isHeaderNavCrowded
+    ? Number.POSITIVE_INFINITY
+    : expansionBreakpoint;
+  $: $sharedExpansionBreakpoint = breakpoint;
   $: $sharedWinWidth = winWidth;
   let userExplicitlySet = false;
 
-  $: isAboveBreakpoint = isExpansionWidth(winWidth, expansionBreakpoint);
+  $: isAboveBreakpoint = isExpansionWidth(winWidth, breakpoint);
 
   // Only auto-set isSideNavOpen on initial mount or when crossing the breakpoint threshold.
   // This prevents mobile browser scroll events (which cause minor width changes
@@ -211,6 +218,11 @@
       rel={resolveLinkRel(linkProps.target, linkProps.rel)}
       class:bx--header__name={true}
       bind:this={ref}
+      use:overflowTitle={{
+        measure: nameRef,
+        lazy: true,
+        title: linkProps.title,
+      }}
       {...linkProps}
       on:click
     >
@@ -223,7 +235,7 @@
         <slot name="platform">{platformName}</slot>
       {:else}
         <!-- One flex item, so a name in Latin letters keeps its order in RTL. -->
-        <span
+        <span bind:this={nameRef}
           >{#if companyName}<span class:bx--header__name--prefix={true}
               >{companyName}&nbsp;</span
             >{/if}{platformName}</span

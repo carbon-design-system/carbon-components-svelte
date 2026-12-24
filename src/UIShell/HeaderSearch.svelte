@@ -157,7 +157,7 @@
   export let id = useId("header-search");
 
   import { createEventDispatcher, onMount, setContext, tick } from "svelte";
-  import { writable } from "svelte/store";
+  import { get, writable } from "svelte/store";
   import Kbd from "../Kbd/Kbd.svelte";
   import ShortcutBinding from "../Kbd/ShortcutBinding.svelte";
   import BuiltinClose from "../icons/Close.svelte";
@@ -182,6 +182,7 @@
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import HeaderSearchResults from "./HeaderSearchResults.svelte";
   import HeaderSearchRichMenuContent from "./HeaderSearchRichMenuContent.svelte";
+  import { joinHeaderOverflow } from "./header-overflow.js";
 
   const dispatch = createEventDispatcher();
 
@@ -212,6 +213,20 @@
   /** @type {null | HTMLButtonElement} */
   let searchButtonRef = null;
 
+  const overflow = joinHeaderOverflow();
+  const { collapsed, hintless } = overflow;
+
+  $: overflow.update({
+    node: refSearch,
+    label: labelText,
+    icon,
+    rem: active ? 15 : 3,
+    hint: Boolean(hintShortcut) && !active,
+    pinned: active,
+    priority: 1,
+    activate: () => searchButtonRef?.click(),
+  });
+
   // Pressing the shortcut opens the search and focuses it, as a click on
   // the search button does.
   /** @param {KeyboardEvent} event */
@@ -225,7 +240,7 @@
   // several.
   $: hintShortcut =
     typeof shortcut === "string" ? shortcut : (shortcut?.find(Boolean) ?? "");
-  $: hasShortcutHint = Boolean(hintShortcut) && !active;
+  $: hasShortcutHint = Boolean(hintShortcut) && !active && !$hintless;
 
   /** @type {boolean | undefined} */
   let prevActive;
@@ -405,7 +420,9 @@
   // a consumer that moved focus elsewhere (e.g. an `on:select` handler opening
   // a modal): only take focus if it was dropped or is still inside the search.
   function focusSearchButton() {
-    tick().then(() => returnFocus(searchButtonRef, refSearch));
+    tick().then(() =>
+      returnFocus(overflow.focusTarget(searchButtonRef), refSearch),
+    );
   }
 
   function reset() {
@@ -443,7 +460,13 @@
     focusSearchButton();
   }
 
-  $: if (active && ref) ref.focus();
+  function focusInput() {
+    ref?.focus();
+    // Opened from the "More" menu, the search shows after the next update.
+    if (get(collapsed)) tick().then(() => ref?.focus());
+  }
+
+  $: if (active && ref) focusInput();
   $: if (!active && ref) ref.blur();
   $: {
     if (prevActive !== undefined) {
@@ -518,6 +541,7 @@
   class:bx--header__search--shortcut={hasShortcutHint}
   role="search"
   class:bx--header__search--active={active}
+  class:bx--header__search--collapsed={$collapsed && !active}
   on:focusout={handleFocusout}
 >
   <label class:bx--header__search-label={true} for={inputId} id={labelId}

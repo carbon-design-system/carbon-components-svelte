@@ -15,6 +15,8 @@
   .#{$prefix}--header-switcher {
     position: relative;
     display: inline-flex;
+    // `HeaderUtilities` sets 0 when the header has no other room to give.
+    min-width: var(--ccs-header-brand-min-width, auto);
   }
 
   // Sized to match `UserAvatar` `size="sm"` exactly (both `$carbon--spacing-06`) so a
@@ -91,6 +93,8 @@
     // from the page's color scheme, which on the classic UI Shell's dark
     // header in a light page is black on dark.
     color: inherit;
+    min-width: 0;
+    flex-shrink: 1;
     border-width: $button-border-width;
     border-color: transparent;
     // Offset the reserved border so the avatar lands at the same inset as
