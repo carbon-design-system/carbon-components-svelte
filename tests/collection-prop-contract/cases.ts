@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/svelte";
+import Citation from "carbon-components-svelte/Citation/Citation.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
@@ -19,6 +20,7 @@ import ContextMenuGroupHost from "./fixtures/ContextMenuGroupHost.test.svelte";
 
 const NAME_HEADER = /Name/;
 const PORT_HEADER = /Port/;
+const SOURCE_BUTTON = /^Source/;
 
 const bodyRowTexts = () =>
   screen
@@ -376,6 +378,20 @@ export const cases: CollectionCase[] = [
       await user.click(screen.getByRole("button", { name: "Charlie" }));
       await user.keyboard("{ArrowRight}");
       expect(screen.getByRole("button", { name: "Delta" })).toHaveFocus();
+    },
+  },
+  {
+    name: "Citation",
+    component: Citation,
+    prop: "sources",
+    initial: () => [1, 2],
+    replacement: () => [3, 4],
+    check: () => {
+      expect(
+        screen
+          .getAllByRole("button", { name: SOURCE_BUTTON })
+          .map((number) => number.textContent),
+      ).toEqual(["3", "4"]);
     },
   },
   {

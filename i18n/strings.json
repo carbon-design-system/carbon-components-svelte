@@ -296,6 +296,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "Citation",
+      "prop": "labelText",
+      "type": "(source: number) => string",
+      "default": "(source) => `Source ${source}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Coachmark",
       "prop": "beaconDescription",
       "type": "string",

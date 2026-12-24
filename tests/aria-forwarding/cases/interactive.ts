@@ -579,6 +579,10 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("dialog"),
   },
   {
+    name: "Citation",
+    exempt: "wrapper of a sentence; its numbers are named by labelText",
+  },
+  {
     name: "HoverCard",
     render: (attrs) => render(HoverCard, { props: { open: true, ...attrs } }),
     target: () => screen.getByRole("dialog"),
