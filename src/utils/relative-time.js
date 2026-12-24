@@ -1,5 +1,14 @@
 // @ts-check
-import { getRelativeTimeFormatter } from "./intl-formatter-cache.js";
+import {
+  getDateTimeFormatter,
+  getRelativeTimeFormatter,
+} from "./intl-formatter-cache.js";
+import {
+  diffCalendarDays,
+  endOf,
+  resolveWeekStart,
+  zonedParts,
+} from "./zoned-time.js";
 
 /** @typedef {"second" | "minute" | "hour" | "day" | "week" | "month" | "year"} RelativeTimeUnit */
 /** @typedef {"nearest" | "floor" | "ceil"} RelativeTimeRound */
@@ -91,11 +100,86 @@ function getRelativeTimeParts(diffMs, round = "nearest") {
   return { value: diffMs < 0 ? -count : count, unit: UNITS[index].unit };
 }
 
+/** From the cache, since `hostTimeZone` builds a formatter on each call. */
+function localTimeZone() {
+  return getDateTimeFormatter(undefined).resolvedOptions().timeZone || "UTC";
+}
+
+/** `UNITS` from here on are counted on a calendar. */
+const DAY_INDEX = UNITS.findIndex(({ unit }) => unit === "day");
+
+/**
+ * How many days, weeks, months or years the calendar is apart, whatever the
+ * hours between: 1 for any time tomorrow, or in next week.
+ *
+ * @param {RelativeTimeUnit} unit
+ * @param {number} now
+ * @param {number} timestamp
+ * @param {string} timeZone
+ * @param {string | undefined} locale
+ * @returns {number}
+ */
+function calendarDistance(unit, now, timestamp, timeZone, locale) {
+  if (unit === "day") return diffCalendarDays(now, timestamp, timeZone);
+  const from = zonedParts(now, timeZone);
+  if (unit === "week") {
+    const weekStart = resolveWeekStart(
+      locale ?? getRelativeTimeFormatter(locale).resolvedOptions().locale,
+    );
+    const dayOfWeek = (from.weekday - weekStart + 7) % 7;
+    const days = diffCalendarDays(now, timestamp, timeZone);
+    return Math.floor((dayOfWeek + days) / 7);
+  }
+  const to = zonedParts(timestamp, timeZone);
+  const years = to.year - from.year;
+  return unit === "year" ? years : years * 12 + to.month - from.month;
+}
+
+/**
+ * The parts for `numeric: "auto"`. `Intl` has words for some counts, such as
+ * "tomorrow", "next week" and, in German, "übermorgen". They name a place on
+ * the calendar, so they are only right when the calendar is as far apart as
+ * the count. Else one week, month or year is counted in the unit below: "in
+ * 10 days" for a date in the week after next.
+ *
+ * @param {number} timestamp
+ * @param {{ now: number, locale?: string, round: RelativeTimeRound, timeZone?: string }} options
+ * @returns {{ value: number, unit: RelativeTimeUnit, numeric: "always" | "auto" }}
+ */
+function getCalendarParts(timestamp, options) {
+  const { now, locale, round, timeZone = localTimeZone() } = options;
+  const diffMs = timestamp - now;
+  const { value, unit } = getRelativeTimeParts(diffMs, round);
+  const index = UNITS.findIndex((entry) => entry.unit === unit);
+  if (index < DAY_INDEX) return { value, unit, numeric: "auto" };
+
+  // The nearest whole day is the one on the calendar. `"floor"` and `"ceil"`
+  // are about the time that is left, so they keep their count.
+  const nearest = round !== "floor" && round !== "ceil";
+  const distance = calendarDistance(unit, now, timestamp, timeZone, locale);
+  if (value === distance || (nearest && unit === "day")) {
+    return { value: distance, unit, numeric: "auto" };
+  }
+  if (Math.abs(value) !== 1 || unit === "day") {
+    return { value, unit, numeric: "always" };
+  }
+  const smaller = UNITS[index - 1];
+  if (nearest && smaller.unit === "day") {
+    const days = diffCalendarDays(now, timestamp, timeZone);
+    return { value: days, unit: "day", numeric: "always" };
+  }
+  const count = ROUND[round](Math.abs(diffMs) / smaller.ms);
+  return { value: value * count, unit: smaller.unit, numeric: "always" };
+}
+
 /**
  * Format `target` relative to `now` using `Intl.RelativeTimeFormat`.
  *
+ * `timeZone` is the zone whose calendar decides when `numeric: "auto"` says
+ * "tomorrow" or "next week". The host's when unset.
+ *
  * @param {Date | number | string} target
- * @param {{ now?: number, locale?: string, numeric?: "always" | "auto", style?: "long" | "short" | "narrow", minUnit?: "second" | "minute", round?: RelativeTimeRound }} [options]
+ * @param {{ now?: number, locale?: string, numeric?: "always" | "auto", style?: "long" | "short" | "narrow", minUnit?: "second" | "minute", round?: RelativeTimeRound, timeZone?: string }} [options]
  * @returns {string} `""` when `target` is invalid.
  */
 export function formatRelativeTime(target, options = {}) {
@@ -106,6 +190,7 @@ export function formatRelativeTime(target, options = {}) {
     style = "long",
     minUnit = "second",
     round = "nearest",
+    timeZone,
   } = options;
   const timestamp = toTimestamp(target);
   if (Number.isNaN(timestamp)) return "";
@@ -119,11 +204,14 @@ export function formatRelativeTime(target, options = {}) {
     );
   }
 
-  const { value, unit } = getRelativeTimeParts(timestamp - now, round);
-  return getRelativeTimeFormatter(locale, { numeric, style }).format(
-    value,
-    unit,
-  );
+  const parts =
+    numeric === "auto"
+      ? getCalendarParts(timestamp, { now, locale, round, timeZone })
+      : { ...getRelativeTimeParts(timestamp - now, round), numeric };
+  return getRelativeTimeFormatter(locale, {
+    numeric: parts.numeric,
+    style,
+  }).format(parts.value, parts.unit);
 }
 
 /**
@@ -138,17 +226,62 @@ function waitFor(dt, inclusive) {
 }
 
 /**
+ * Milliseconds, at least 1, until `getRelativeTimeNextChange`'s text can
+ * change because the calendar does: at the next midnight, or when the count
+ * in the unit below the one of `index` does.
+ *
+ * @param {number} diffMs
+ * @param {{ index: number, now: number, round: RelativeTimeRound, timeZone?: string }} options
+ */
+function waitForCalendar(diffMs, options) {
+  const { index, now, round, timeZone = localTimeZone() } = options;
+  const midnight = endOf("day", now, timeZone) + 1 - now;
+  if (index === DAY_INDEX) return midnight;
+  const { ms } = UNITS[index - 1];
+  const roundCount = ROUND[round] ?? Math.round;
+  const count = roundCount(Math.abs(diffMs) / ms);
+  return Math.min(midnight, waitForCount(diffMs, { count, ms, round }));
+}
+
+/**
+ * Milliseconds until a distance that reads `count` units of `ms` reads one
+ * more, when it is behind, or one fewer, when it is ahead.
+ *
+ * @param {number} diffMs
+ * @param {{ count: number, ms: number, round: RelativeTimeRound }} options
+ */
+function waitForCount(diffMs, { count, ms, round }) {
+  const abs = Math.abs(diffMs);
+  const offset = ROUND_OFFSET[round] ?? ROUND_OFFSET.nearest;
+  // `"ceil"` reaches a count just past a whole unit, the others on a point.
+  const ceil = round === "ceil";
+  if (diffMs < 0) return waitFor((count + 1 - offset) * ms - abs, !ceil);
+  return count - offset >= 0
+    ? waitFor(abs - (count - offset) * ms, ceil)
+    : Number.POSITIVE_INFINITY;
+}
+
+/**
  * Milliseconds, at least 1, until the text `formatRelativeTime` returns for
- * a difference of `diffMs` first changes as time passes. It holds until
+ * a difference of `diffMs` can next change as time passes. It holds until
  * then. In a few cases it reads the same after, as "now" does on both sides
  * of the present.
  *
+ * `numeric: "auto"` also changes with the calendar, so it needs the `now`
+ * that `diffMs` is from, and the `timeZone`, the host's when unset.
+ *
  * @param {number} diffMs - `target - now`; negative for the past.
- * @param {{ round?: RelativeTimeRound, minUnit?: "second" | "minute" }} [options]
+ * @param {{ round?: RelativeTimeRound, minUnit?: "second" | "minute", numeric?: "always" | "auto", now?: number, timeZone?: string }} [options]
  * @returns {number}
  */
 export function getRelativeTimeNextChange(diffMs, options = {}) {
-  const { round = "nearest", minUnit = "second" } = options;
+  const {
+    round = "nearest",
+    minUnit = "second",
+    numeric = "auto",
+    now = Date.now(),
+    timeZone,
+  } = options;
   const abs = Math.abs(diffMs);
 
   // "now" holds until the instant is a minute behind.
@@ -156,27 +289,24 @@ export function getRelativeTimeNextChange(diffMs, options = {}) {
     return Math.max(1, waitFor(diffMs + MINUTE, true));
   }
 
-  const offset = ROUND_OFFSET[round] ?? ROUND_OFFSET.nearest;
-  // `"ceil"` reaches a count just past a whole unit, the others on a point.
-  const ceil = round === "ceil";
   const { index, count } = pickUnit(abs, round);
   const { ms } = UNITS[index];
-
-  // Behind: the distance grows until it rounds to one more.
-  if (diffMs < 0) {
-    return Math.max(1, waitFor((count + 1 - offset) * ms - abs, !ceil));
+  let wait = waitForCount(diffMs, { count, ms, round });
+  if (numeric === "auto" && index >= DAY_INDEX) {
+    const options = { index, now, round, timeZone };
+    wait = Math.min(wait, waitForCalendar(diffMs, options));
   }
 
-  // Ahead: the distance shrinks until it rounds to one fewer, the unit below
-  // takes over, or the instant passes. Each is a distance under `abs`.
-  let wait = waitFor(abs, false);
-  if (count - offset >= 0) {
-    wait = Math.min(wait, waitFor(abs - (count - offset) * ms, ceil));
-  }
+  // Behind: the distance only grows.
+  if (diffMs < 0) return Math.max(1, wait);
+
+  // Ahead: it shrinks until the unit below takes over or the instant passes.
+  wait = Math.min(wait, waitFor(abs, false));
   if (index > 0) {
+    const offset = ROUND_OFFSET[round] ?? ROUND_OFFSET.nearest;
     const smaller = UNITS[index - 1];
     const start = (smaller.max + 1 - offset) * smaller.ms;
-    wait = Math.min(wait, waitFor(abs - start, ceil));
+    wait = Math.min(wait, waitFor(abs - start, round === "ceil"));
   }
   if (minUnit === "minute") wait = Math.min(wait, waitFor(abs - MINUTE, false));
   return Math.max(1, wait);

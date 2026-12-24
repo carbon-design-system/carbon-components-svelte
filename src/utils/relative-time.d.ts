@@ -21,14 +21,26 @@ export function formatRelativeTime(
     style?: "long" | "short" | "narrow";
     minUnit?: "second" | "minute";
     round?: RelativeTimeRound;
+    /**
+     * The zone whose calendar decides when `numeric: "auto"` says "tomorrow"
+     * or "next week". The host's when unset.
+     */
+    timeZone?: string;
   },
 ): string;
 
 /**
  * Milliseconds, at least 1, until the text `formatRelativeTime` returns for
  * a difference of `diffMs` (`target - now`) can next change as time passes.
+ * `numeric: "auto"` also changes with the calendar, so it needs `now` too.
  */
 export function getRelativeTimeNextChange(
   diffMs: number,
-  options?: { round?: RelativeTimeRound; minUnit?: "second" | "minute" },
+  options?: {
+    round?: RelativeTimeRound;
+    minUnit?: "second" | "minute";
+    numeric?: "always" | "auto";
+    now?: number;
+    timeZone?: string;
+  },
 ): number;
