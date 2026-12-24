@@ -304,6 +304,32 @@
   export let formatDate = undefined;
 
   /**
+   * Which typed dates to show in words below their input, after any helper
+   * text, once the input loses focus or Enter is pressed. The words hide when
+   * the user types again.
+   * - `"ambiguous"`: dates whose day and month could be read either way, such
+   *   as 04/11/2026.
+   * - `"none"`: no dates.
+   *
+   * Only with a numeric `dateFormat` such as `"m/d/Y"` or `"d.m.Y"`, and the
+   * "simple", "single", and "range" types. Not with a spelled month (`M`,
+   * `F`), a leading year (`"Y-m-d"`), or a `displayFormat`, nor in the fluid
+   * variant, which has no helper text.
+   * @type {"ambiguous" | "none"}
+   */
+  export let readBack = "ambiguous";
+
+  /**
+   * The text that reads back an ambiguous typed date. Receives the date and
+   * `locale`. Defaults to the date in the locale's long style, such as
+   * "April 11, 2026", or "11. April 2026" for `"de"`.
+   * @type {(date: Date, locale: string | Partial<import("./calendar-dates.js").CalendarLocale>) => string}
+   */
+  export let readBackText = function readBackText(date, locale) {
+    return formatDateInWords(date, locale);
+  };
+
+  /**
    * Number of months the calendar shows side by side. A window with room for
    * one shows one.
    * Not supported with the "week", "month", "quarter", and "year" types.
@@ -516,6 +542,11 @@
     getTopLayerAncestor,
     positionCalendarFixed,
   } from "./date-picker-top-layer.js";
+  import {
+    createReadBack,
+    formatDateInWords,
+    hasNumericDayAndMonth,
+  } from "./date-readback.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
 
   // The sizes in `_date-picker-calendar.scss`.
@@ -585,6 +616,10 @@
   const unreadTexts = writable([undefined, undefined]);
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
+  /**
+   * @type {import("svelte/store").Writable<null | ((typed: string, committed: string) => string)>}
+   */
+  const sharedReadBack = writable(null);
   /**
    * @type {import("svelte/store").Readable<boolean>}
    */
@@ -1287,6 +1322,7 @@
     clearable: sharedClearable,
     clearButtonLabelText: sharedClearButtonLabelText,
     clear,
+    readBack: sharedReadBack,
     isFluid: sharedFluid,
     add,
     setReadonly,
@@ -1701,6 +1737,25 @@
   }
   $: sharedClearable.set(clearable);
   $: sharedClearButtonLabelText.set(clearButtonLabelText);
+  // One date typed into each input, in a format that doesn't say which
+  // number is the day. Once built, the calendar says whether the swapped
+  // date could be picked.
+  $: sharedReadBack.set(
+    readBack === "ambiguous" &&
+      (datePickerType === "simple" ||
+        datePickerType === "single" ||
+        datePickerType === "range") &&
+      !displayFormat &&
+      hasNumericDayAndMonth(dateFormat)
+      ? createReadBack({
+          dateFormat,
+          locale,
+          parseDate,
+          text: readBackText,
+          isEnabled: engine?.isEnabled,
+        })
+      : null,
+  );
   $: inputValue.set(value);
   $: value = $inputValue;
   $: inputValueFrom.set(valueFrom);

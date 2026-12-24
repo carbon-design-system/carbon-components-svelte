@@ -237,3 +237,17 @@
     </DatePickerInput>
   </DatePicker>
 </div>
+
+<!-- Day-first formats with no bounds, so a typed 04/11 reads both ways. -->
+<div data-testid="date-picker-readback">
+  <DatePicker datePickerType="single" dateFormat="d/m/Y">
+    <DatePickerInput
+      labelText="Arrival date"
+      placeholder="dd/mm/yyyy"
+      helperText="Day first"
+    />
+  </DatePicker>
+  <DatePicker datePickerType="simple" dateFormat="d/m/Y">
+    <DatePickerInput labelText="Departure date" placeholder="dd/mm/yyyy" />
+  </DatePicker>
+</div>
