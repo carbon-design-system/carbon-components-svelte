@@ -86,6 +86,15 @@ test("the tooltip shows the whole name", async ({ page }) => {
   await expect(page.locator(".bx--tooltip-portal__content")).toHaveText(FILE);
 });
 
+// The page puts no letter spacing between joined letters.
+test("a box as wide as its Arabic name shows all of it", async ({ page }) => {
+  await page.goto("/truncate-middle.html");
+  await expect(page.getByTestId("shrink")).toHaveAttribute("data-ccs-cut", "");
+  await expect(page.getByTestId("shrink-arabic")).not.toHaveAttribute(
+    "data-ccs-cut",
+  );
+});
+
 test("follows a new width and a new name", async ({ page }) => {
   await page.goto("/truncate-middle.html");
   const shrink = page.getByTestId("shrink");

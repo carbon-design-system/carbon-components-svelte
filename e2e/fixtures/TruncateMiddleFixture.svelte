@@ -40,5 +40,10 @@
   <div style="display: inline-flex; max-width: 100%">
     <Truncate clamp="middle" tag="span" data-testid="shrink">{name}</Truncate>
   </div>
+  <div style="display: inline-flex; max-width: 100%">
+    <Truncate clamp="middle" tag="span" dir="auto" data-testid="shrink-arabic">
+      عقد.pdf
+    </Truncate>
+  </div>
   <button type="button" on:click={() => (name = "readme.md")}>Rename</button>
 </main>

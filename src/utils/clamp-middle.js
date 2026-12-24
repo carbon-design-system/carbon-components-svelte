@@ -12,6 +12,7 @@ const MOVED = "\n";
 // The page rounds widths to 1/64px and the canvas doesn't, so a box as wide
 // as its text could come out too narrow for it.
 const ROUNDING = 0.25;
+const PAGE_ROUNDING = 1 / 32;
 
 /** @type {CanvasRenderingContext2D | null | undefined} */
 let pen;
@@ -114,6 +115,8 @@ function createSpan(className, text = "") {
 export function clampMiddle(node, options = {}) {
   let { enabled = true, from } = options;
   let room = 0;
+  /** Whether the page shows all of the text now. */
+  let fitsNow = false;
   /** @type {Font} */
   let font = { font: "", spacing: 0 };
   /** What the cut copy shows now. */
@@ -184,15 +187,14 @@ export function clampMiddle(node, options = {}) {
         (sum, piece) => sum + measure(piece),
         dots * (pieces.length - 1),
       );
-    const cuts = cutText(
-      text,
-      (pieces) => widthOf(pieces) <= room + ROUNDING,
-      from,
-    );
+    const cuts = fitsNow
+      ? []
+      : cutText(text, (pieces) => widthOf(pieces) <= room + ROUNDING, from);
 
     if (!texts || cuts.length === 0) {
       restore();
     } else {
+      fitsNow = false;
       for (const node of texts) {
         if (node.data === MOVED) continue;
         moved.set(node, node.data);
@@ -229,8 +231,18 @@ export function clampMiddle(node, options = {}) {
     mutations?.takeRecords();
   }
 
+  // The canvas gives Arabic letters the spacing that the page leaves out, so
+  // a box as wide as its text would look too narrow for it.
+  function readFits() {
+    if (moved.size > 0) return false;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect().width <= room + PAGE_ROUNDING;
+  }
+
   function update() {
     font = readFont(node);
+    fitsNow = readFits();
     schedule(render);
   }
 
