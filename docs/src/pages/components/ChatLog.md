@@ -81,6 +81,20 @@ Set `streaming` on a message while it is still arriving, such as an assistant's 
 <ChatMessage author="Assistant" streaming={!reply.done}>{reply.text}</ChatMessage>
 ```
 
+## Assistant answers
+
+An assistant's answer is often a page, with headings, a table or code. Set `variant="plain"` on it: the message has no bubble and no avatar, and takes the full width. People keep the bubble, so the questions stand out and nobody mistakes one for the other. Set `showAuthor` to name the assistant above its text, with an [AILabel](/components/AILabel) in the `decorator` slot, and the model and the time in `meta`.
+
+Put the text in [Prose](/components/Prose). Set `maxWidth` on ChatLog to center the messages in a column while the scrollbar stays at the edge, and give the composer below the same width. The log's `compact` slot prop is `true` while it is narrower than 480px, such as in a panel or on a phone. Give Prose its compact variant then.
+
+The `footer` slot is a row under the message that is always visible, on a message of either variant. In an [ActionBar](/components/ActionBar), the actions of an answer are one tab stop. While the answer streams, leave them out.
+
+When an answer breaks off, keep the text that arrived and set `status="failed"`, with the reason in `statusText` and `retryText="Continue"`. The line sits under the text.
+
+<FileSource src="/framed/Chat/AssistantAnswer" />
+
+An answer out of view isn't rendered again while others change, so a long conversation stays quick. The browser's own search still finds its text.
+
 ## Delivery status
 
 Set `status` on your own message to `"sending"`, `"sent"`, `"delivered"`, `"read"` or `"failed"`, on the last message of a group. Each shows an icon and a word, which `statusText` can translate. A failed message adds a Retry button that dispatches `retry`.
@@ -157,7 +171,7 @@ Message text rendered with `{text}` is escaped, so it can't inject markup, but i
 
 ## Meta and actions
 
-The `meta` slot sits under a message, such as for the time, and the `actions` slot beside it, such as for a reply button. Actions that don't fit beside a message go under it, so they don't make it narrower. Show the time on the last message of a group, as `groupChatMessages` marks it. Actions appear on hover or focus where the device can hover, and always on touch screens.
+The `meta` slot sits under a message, such as for the time, and the `actions` slot beside it, such as for a reply button. For several actions, or ones that are always visible, use the [`footer` slot](#assistant-answers). Actions that don't fit beside a message go under it, so they don't make it narrower. Show the time on the last message of a group, as `groupChatMessages` marks it. Actions appear on hover or focus where the device can hover, and always on touch screens.
 
 <ChatLog labelText="Conversation with Sam">
   <ChatMessage author="Sam">
