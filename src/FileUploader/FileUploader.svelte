@@ -608,9 +608,11 @@
         class:bx--file__selected-file--full-width={fullWidth}
       >
         <span class:bx--file-filename-group={true}>
-          <p class:bx--file-filename={true} use:overflowTitle>{rowName}</p>
+          <p class:bx--file-filename={true} dir="auto" use:overflowTitle>
+            {rowName}
+          </p>
           {#if rowFileSize}
-            <p class:bx--file-size={true}>{rowFileSize}</p>
+            <p class:bx--file-size={true}><bdi>{rowFileSize}</bdi></p>
           {/if}
         </span>
         <span class:bx--file__state-container={true}>
