@@ -403,6 +403,7 @@
   let yScrollable = false;
   let atTop = true;
   let atBottom = true;
+  let showRightFade = false;
 
   /**
    * A row is the code's line height, 1rem, so the row-count props follow
@@ -505,6 +506,11 @@
     if (!containerRef) return;
     yScrollable = containerRef.scrollHeight > containerRef.clientHeight;
     atTop = containerRef.scrollTop <= 0;
+    // Code stays physically left-to-right even in an RTL page.
+    showRightFade =
+      type === "multi" &&
+      containerRef.scrollLeft + containerRef.clientWidth <
+        containerRef.scrollWidth - 1;
     // `isScrollNearEnd` itself returns false when the content doesn't
     // overflow (`scrollHeight <= clientHeight`); the original inline
     // formula didn't guard that case and always came out `true` there
@@ -601,13 +607,19 @@
     stopObserving();
     /** @type {Array<() => void>} */
     const stops = [];
-    if (type === "multi" && showMoreLess && ref) {
-      // Row-count props change the overflow threshold without a resize, so
-      // observe again to queue a fresh measurement.
-      maxCollapsedNumberOfRows;
-      maxExpandedNumberOfRows;
-      stops.push(observeResize(ref, onResize));
-    } else {
+    if (type === "multi" && ref) {
+      // Observe content width even without an expand button, so a changed
+      // line updates the horizontal fade when the container doesn't resize.
+      if (showMoreLess) {
+        // Row-count props change the overflow threshold without a resize.
+        maxCollapsedNumberOfRows;
+        maxExpandedNumberOfRows;
+        stops.push(observeResize(ref, onResize));
+      } else {
+        stops.push(observeResize(ref, updateScrollState));
+      }
+    }
+    if (type !== "multi" || !showMoreLess || !ref) {
       exceedsThreshold = false;
     }
     if (type === "multi" && containerRef) {
@@ -618,6 +630,7 @@
       yScrollable = false;
       atTop = true;
       atBottom = true;
+      showRightFade = false;
     }
     stopObserving = () => {
       for (const stop of stops) stop();
@@ -879,6 +892,7 @@
       class:bx--snippet-container={true}
       class:bx--snippet-container--fade-top={showTopFade}
       class:bx--snippet-container--fade-bottom={showBottomFade}
+      class:bx--snippet-container--fade-right={showRightFade}
       style:width="100%"
       style:min-height={minHeight}
       style:max-height={maxHeight}

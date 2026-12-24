@@ -18,6 +18,8 @@
   let hiddenShown = false;
 
   let dynamicExpanded = false;
+  let longLine = false;
+  const longLineCode = `${"abcdefghij".repeat(18)}END`;
   $: dynamicLines = dynamicExpanded ? 24 : 3;
   $: dynamicCode = Array.from(
     { length: dynamicLines },
@@ -117,4 +119,41 @@
       data-testid="snippet-multi-wraps-past-cap"
     />
   </div>
+</div>
+
+<div style="inline-size: 600px">
+  <CodeSnippet
+    type="multi"
+    code={longLineCode}
+    data-testid="snippet-long-line-copy"
+  />
+  <CodeSnippet
+    type="multi"
+    hideCopyButton
+    code={longLineCode}
+    data-testid="snippet-long-line-no-copy"
+  />
+  <CodeSnippet
+    type="multi"
+    wrapText
+    code={longLineCode}
+    data-testid="snippet-long-line-wrapped"
+  />
+  <CodeSnippet
+    type="multi"
+    code="Short line"
+    data-testid="snippet-no-horizontal-overflow"
+  />
+  <button
+    type="button"
+    on:click={() => (longLine = !longLine)}
+    data-testid="toggle-long-line">Toggle long line</button
+  >
+  <CodeSnippet
+    type="multi"
+    showMoreLess={false}
+    hideCopyButton
+    code={longLine ? longLineCode : "Short line"}
+    data-testid="snippet-dynamic-long-line"
+  />
 </div>

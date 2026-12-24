@@ -248,6 +248,15 @@
     }
   }
 
+  // ccs: the padding for the copy button must follow the longest line,
+  // not stop at the viewport edge. Wrapped snippets still use the viewport.
+  .#{$prefix}--snippet--multi:not(.#{$prefix}--snippet--wraptext)
+    > .#{$prefix}--snippet-container
+    pre {
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
   .#{$prefix}--snippet--multi.#{$prefix}--snippet--no-copy
     > .#{$prefix}--snippet-container
     pre {
@@ -470,12 +479,9 @@
   .#{$prefix}--snippet--multi > .#{$prefix}--snippet-container {
     --snippet-scroll-fade-top: #{$black-100}, #{$black-100};
     --snippet-scroll-fade-bottom: #{$black-100}, #{$black-100};
+    --ccs-snippet-scroll-fade-right: #{$black-100}, #{$black-100};
 
-    mask-image: linear-gradient(
-        90deg,
-        $black-100 calc(100% - #{$carbon--spacing-07}),
-        transparent 100%
-      ),
+    mask-image: linear-gradient(90deg, var(--ccs-snippet-scroll-fade-right)),
       linear-gradient(var(--snippet-scroll-fade-top)),
       linear-gradient(to top, var(--snippet-scroll-fade-bottom));
     mask-composite: intersect;
@@ -483,6 +489,12 @@
     &:focus {
       mask-image: none;
     }
+  }
+
+  .#{$prefix}--snippet--multi
+    > .#{$prefix}--snippet-container.#{$prefix}--snippet-container--fade-right {
+    --ccs-snippet-scroll-fade-right: #{$black-100}
+      calc(100% - #{$carbon--spacing-07}), transparent 100%;
   }
 
   .#{$prefix}--snippet--multi
