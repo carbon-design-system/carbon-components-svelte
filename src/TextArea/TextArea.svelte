@@ -262,7 +262,10 @@
   /** @param {ReturnType<typeof readSizing>} sizing */
   function collapse(sizing) {
     if (!ref || !sizing) return;
-    ref.style.height = "auto";
+    // Svelte takes `ref.style.x = y` for a change of `ref`, and `afterUpdate`
+    // would schedule the next measurement, in every frame.
+    const node = ref;
+    node.style.height = "auto";
     return sizing;
   }
 
@@ -275,6 +278,7 @@
   /** @param {ReturnType<typeof measureContent>} measured */
   function applyHeight(measured) {
     if (!ref || !measured) return;
+    const node = ref;
 
     const { sizing, scrollHeight } = measured;
     const { paddingTop, paddingBottom, borderTop, borderBottom } = sizing;
@@ -292,11 +296,11 @@
       maxContentAndPaddingHeight !== undefined &&
       scrollHeight > maxContentAndPaddingHeight
     ) {
-      ref.style.height = `${toStyleHeight(maxContentAndPaddingHeight)}px`;
-      ref.style.overflowY = "auto";
+      node.style.height = `${toStyleHeight(maxContentAndPaddingHeight)}px`;
+      node.style.overflowY = "auto";
     } else {
-      ref.style.height = `${toStyleHeight(scrollHeight)}px`;
-      ref.style.overflowY = "hidden";
+      node.style.height = `${toStyleHeight(scrollHeight)}px`;
+      node.style.overflowY = "hidden";
     }
   }
 
@@ -309,12 +313,13 @@
 
   afterUpdate(() => {
     if (!ref) return;
+    const node = ref;
 
     if (grow) {
       resizeJob.schedule();
     } else {
-      ref.style.height = "";
-      ref.style.overflowY = "";
+      node.style.height = "";
+      node.style.overflowY = "";
     }
   });
 
