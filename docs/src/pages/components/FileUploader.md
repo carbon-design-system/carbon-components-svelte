@@ -648,6 +648,11 @@ filtering; files it removes are reported with `reason: "invalid"`. Dispatches
 `FileUploader`, its `add` carries the whole list after each drop or pick, not
 only the added files, and fires even when every file is rejected.
 
+A dropped folder is opened: every file inside it and its subfolders goes through
+the same checks and is added with its path in `file.webkitRelativePath`, as with
+[`directory`](#folder-upload) on `FileUploader`. A folder that can't be read is
+reported with `reason: "folder"`.
+
 This example rejects files over 1 kB and duplicates of already-selected files.
 
 <FileSource src="/framed/FileUploader/FileUploaderDropContainerValidation" />

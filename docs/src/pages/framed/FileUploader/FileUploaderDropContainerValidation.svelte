@@ -24,7 +24,7 @@
   {#each files as file, i (`${file.name}-${file.lastModified}-${i}`)}
     <FileUploaderItem
       id={`accepted-${i}`}
-      name={file.name}
+      name={file.webkitRelativePath || file.name}
       fileSize={file.size}
       status="edit"
       on:delete={() => {
@@ -37,18 +37,22 @@
     <FileUploaderItem
       invalid
       id={`rejected-${i}`}
-      name={file.name}
+      name={file.webkitRelativePath || file.name}
       fileSize={file.size}
       errorSubject={reason === "size"
         ? "File exceeds 1 kB limit"
         : reason === "duplicate"
           ? "Duplicate file"
-          : "File rejected"}
+          : reason === "folder"
+            ? "Folder can't be read"
+            : "File rejected"}
       errorBody={reason === "size"
         ? "Please select a smaller file."
         : reason === "duplicate"
           ? "This file is already in the list."
-          : "The file did not pass validation."}
+          : reason === "folder"
+            ? "Check its permissions, or drop the files themselves."
+            : "The file did not pass validation."}
       status="edit"
       on:delete={() => {
         rejectedFiles = rejectedFiles.filter((r) => r.file !== file);
