@@ -295,7 +295,7 @@ A Prose inside another sets its own copy: each element takes its type from the n
 
 ## Markdown output
 
-Prose styles what Markdown renderers produce for GitHub-flavored Markdown, so rendered pages need no components.
+Prose styles what Markdown renderers produce for GitHub-flavored Markdown, so rendered pages need no components. To draw text that people or a model wrote, use [Markdown](/components/Markdown), which passes no HTML through.
 
 ### Aligned table columns
 
