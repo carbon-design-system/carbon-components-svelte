@@ -356,6 +356,22 @@
   /** Set an id for the list box component */
   export let id = useId("multi-select");
 
+  /**
+   * Set to `true` to open the menu over the whole screen on a phone: a window
+   * below 672px that is used with a finger. The label is the title, and the
+   * keyboard opens with a press on the search.
+   */
+  export let fullScreen = false;
+
+  /** With `fullScreen`, the text of the button that closes the menu */
+  export let closeText = "Close";
+
+  /** With `fullScreen`, the text of the button that clears the search */
+  export let clearSearchText = "Clear search input";
+
+  /** With `fullScreen`, the text of the button below the options */
+  export let doneText = "Done";
+
   /** Set to `true` to use the read-only variant */
   export let readonly = false;
 
@@ -614,6 +630,12 @@
   import ListBoxOptionText from "../ListBox/ListBoxOptionText.svelte";
   import ListBoxRequiredInput from "../ListBox/ListBoxRequiredInput.svelte";
   import {
+    fullScreen as fullScreenAction,
+    isPhone,
+    SHEET_TOP_HEIGHT,
+    watchPhone,
+  } from "../ListBox/full-screen.js";
+  import {
     ListBox,
     ListBoxField,
     ListBoxMenu,
@@ -662,6 +684,8 @@
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
   import BuiltinAdd from "../icons/Add.svelte";
+  import BuiltinClose from "../icons/Close.svelte";
+  import BuiltinIconSearch from "../icons/IconSearch.svelte";
   import BuiltinLocked from "../icons/Locked.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
@@ -702,7 +726,9 @@
 
   const {
     Add = BuiltinAdd,
+    Close = BuiltinClose,
     Locked = BuiltinLocked,
+    Search: IconSearch = BuiltinIconSearch,
     WarningAltFilled = BuiltinWarningAltFilled,
     WarningFilled = BuiltinWarningFilled,
   } = getIconContext();
@@ -716,7 +742,13 @@
   const formContext = getContext(FORM_CONTEXT_KEY);
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
-  $: effectiveSize = size ?? $formSize;
+  // Read on each open: turning the phone doesn't change an open menu.
+  $: sheet = open && fullScreen && filterable && isPhone();
+  // While it is closed on a phone, the field takes focus without the keyboard.
+  let phone = false;
+  $: quiet = phone && fullScreen && !sheet;
+
+  $: effectiveSize = sheet ? "xl" : (size ?? $formSize);
 
   /**
    * Starts active for a filled slot, so the server renders the AI surface.
@@ -733,7 +765,7 @@
   $: if (!open) portalWhenClipped = false;
 
   $: effectivePortalMenu =
-    portalMenu === undefined ? !!insideModal || portalWhenClipped : portalMenu;
+    !sheet && (portalMenu ?? (!!insideModal || portalWhenClipped));
 
   // In place, the menu opens on `direction`'s side unless it doesn't fit
   // there and the other side has more room; a portalled menu flips itself.
@@ -741,7 +773,7 @@
   /** @type {"top" | "bottom" | null} */
   let measuredSide = null;
   $: placement = measuredSide ?? direction;
-  $: if (open && !effectivePortalMenu) {
+  $: if (open && !effectivePortalMenu && !sheet) {
     void direction;
     tick().then(placeMenu);
   } else {
@@ -1303,7 +1335,7 @@
   function clearWithEvent(event) {
     if (readonly || selectionCount === 0) return;
     dispatch("clear", event);
-    clear({ open: openOnClear });
+    clear(sheet ? { open: true, focus: false } : { open: openOnClear });
   }
 
   /** Filter result count last announced; null when the menu is closed so reopening announces again. */
@@ -1333,9 +1365,11 @@
   onMount(() => {
     const disconnect = status.connect();
     const disconnectMenu = menuStatus.connect();
+    const stopWatching = watchPhone((matches) => (phone = matches));
     return () => {
       disconnect();
       disconnectMenu();
+      stopWatching();
       announceFilterResults.cancel();
       typeahead.clear();
       menuWindow?.destroy();
@@ -1637,13 +1671,13 @@
     selectionCount > 0
       ? `${readonlyText}, ${selectionDescription}`
       : readonlyText;
-  $: inline = type === "inline";
-  $: isFluid = !inline && (fluid || !!formContext?.isFluid);
+  $: inline = type === "inline" && !sheet;
+  $: isFluid = !inline && !sheet && (fluid || !!formContext?.isFluid);
   // Keep the focus outline on the field while the menu is open, not just while
   // the field itself is focused: selecting an item bounces focus to the option
   // and back, which would otherwise drop the outline mid-interaction.
   $: showFluidFieldFocus = isFluid && (fieldFocused || open);
-  $: showFieldFocus = !isFluid && (fieldFocused || open);
+  $: showFieldFocus = !isFluid && (fieldFocused || (open && !sheet));
   // Fluid (non-condensed) menu items are 64px tall (see css/_fluid-list-box.scss).
   // Portaled menus render outside the fluid wrapper, so they keep default heights.
   $: hasFluidMenuItems = isFluid && !condensed && !effectivePortalMenu;
@@ -1768,7 +1802,7 @@
   // The filter input shows the typed text, and it is where the menu's
   // placeholder reads.
   $: showsNamesOverFilter = showsNames && !open && !value;
-  $: hasSummary = selectionDisplay === "names";
+  $: hasSummary = selectionDisplay === "names" || sheet;
   // The summary takes no room from the options, windowed ones included.
   $: menuRoom = hasSummary
     ? `calc(${menuMaxHeight} + ${SUMMARY_HEIGHT / 16}rem)`
@@ -1908,8 +1942,9 @@
 
   // Windowing needs the viewport in pixels. A string resolves on each open,
   // so a viewport length follows the window between opens.
-  $: maxHeightPx =
-    typeof maxHeight === "number"
+  $: maxHeightPx = sheet
+    ? window.innerHeight - SHEET_TOP_HEIGHT
+    : typeof maxHeight === "number"
       ? maxHeight
       : open && shouldVirtualize
         ? resolveCssLength(maxHeight)
@@ -1963,7 +1998,7 @@
     showInvalid && "bx--multi-select--invalid",
     inline && "bx--multi-select--inline",
     readonly && "bx--multi-select--readonly",
-    selectionCount > 0 && !showsNames && "bx--multi-select--selected",
+    selectionCount > 0 && !showsNames && !sheet && "bx--multi-select--selected",
     hasSelectAll && "bx--multi-select--selectall",
     // Thins the field's focus ring while an option holds the highlight.
     open && activeDescendantId != null && "bx--list-box--option-highlighted",
@@ -2041,9 +2076,15 @@
   bind:this={multiSelectRef}
   use:formReset={handleOptionFormReset}
   use:dismiss={{
-    enabled: open,
+    enabled: open && !sheet,
     type: ["click", "focusin"],
     handler: handleOutsideInteraction,
+  }}
+  use:fullScreenAction={{
+    enabled: sheet,
+    onClose: () => close("outside-click"),
+    keepFocus: value !== "",
+    getFocusTarget: () => inputRef,
   }}
   class:bx--multi-select__wrapper={true}
   class:bx--list-box__wrapper={true}
@@ -2059,6 +2100,7 @@
   class:bx--list-box__wrapper--fluid--readonly={isFluid && readonly}
   class:bx--list-box__wrapper--fluid--condensed={isFluid && condensed}
   class:bx--multi-select--filterable__wrapper={isFluid && filterable}
+  class:bx--list-box__wrapper--sheet={sheet}
   class={rootClass ?? ""}
   style={rootStyle}
 >
@@ -2077,12 +2119,22 @@
       for={id}
       class:bx--label={true}
       class:bx--label--disabled={effectiveDisabled}
-      class:bx--visually-hidden={hideLabel}
+      class:bx--visually-hidden={hideLabel && !sheet}
       class:bx--label--slotted={isFluid && $$slots.labelChildren}
       use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
     >
       <slot name="labelChildren">{labelText}</slot>
     </label>
+  {/if}
+  {#if sheet}
+    <button
+      type="button"
+      aria-label={closeText}
+      class:bx--list-box__sheet-close={true}
+      on:click={() => close("outside-click")}
+    >
+      <Close size={20} />
+    </button>
   {/if}
   <ListBox
     id={comboId}
@@ -2120,15 +2172,22 @@
         class:bx--list-box__field--wrapper={isFluid}
         class:bx--list-box__field--wrapper--input-focused={showFluidFieldFocus}
       >
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
         <div
           bind:this={filterFieldRef}
+          on:mousedown={(event) => {
+            if (quiet) event.preventDefault();
+          }}
           class:bx--list-box__field={true}
           class:bx--list-box__field--wrapper--input-focused={!isFluid &&
             showFieldFocus}
         >
+          {#if sheet}
+            <IconSearch size={20} class="bx--list-box__sheet-search" />
+          {/if}
           {#if showsNamesOverFilter}
             <MultiSelectNames overlay names={selectedNames} />
-          {:else if selectionCount > 0 && !showsNames}
+          {:else if selectionCount > 0 && !showsNames && !sheet}
             <ListBoxSelection
               {selectionCount}
               on:clear
@@ -2147,6 +2206,7 @@
             aria-invalid={showInvalid ? "true" : undefined}
             aria-required={required ? "true" : undefined}
             {...controlProps}
+            inputmode={quiet ? "none" : controlProps.inputmode}
             role="combobox"
             tabindex="0"
             autocomplete="off"
@@ -2264,7 +2324,8 @@
             <ListBoxSelection
               on:clear={() => {
                 value = "";
-                open = false;
+                if (sheet) inputRef?.focus();
+                else open = false;
                 // `bind:value` writes the DOM value without firing "input",
                 // so the `on:input` below would miss this clear. Set the
                 // node first, then dispatch. Svelte's `bind:value` listener
@@ -2275,7 +2336,9 @@
                   inputRef.dispatchEvent(new Event("input", { bubbles: true }));
                 }
               }}
-              translateWithId={translateWithIdSelection}
+              translateWithId={sheet
+                ? () => clearSearchText
+                : translateWithIdSelection}
               disabled={effectiveDisabled}
               {readonly}
             />
@@ -2457,7 +2520,7 @@
         aria-label={ariaLabel}
         {id}
         portal={effectivePortalMenu}
-        {transition}
+        transition={sheet ? false : transition}
         portalHostClass="bx--multi-select bx--list-box--expanded"
         {open}
         anchor={menuAnchor}
@@ -2472,13 +2535,15 @@
         on:scroll
         on:scroll={handleMenuScroll}
         bind:ref={listRef}
-        style={isWindowed
-          ? `max-height: ${menuRoom}; overflow-y: auto;`
-          : maxHeight === undefined
-            ? effectivePortalMenu || hasSummary
-              ? `max-height: ${menuRoom};`
-              : undefined
-            : `max-height: ${toCssLength(maxHeight)};`}
+        style={sheet
+          ? undefined
+          : isWindowed
+            ? `max-height: ${menuRoom}; overflow-y: auto;`
+            : maxHeight === undefined
+              ? effectivePortalMenu || hasSummary
+                ? `max-height: ${menuRoom};`
+                : undefined
+              : `max-height: ${toCssLength(maxHeight)};`}
       >
         <!-- `isVirtualized` comes out of the window state, which a build-time
              specializer can't run. `shouldVirtualize` lets it drop VirtualWindow
@@ -2863,14 +2928,16 @@
               hasMaxSelectedItems ? maxSelectedItems : undefined,
             )}
             clearText={selectionCount > 0 && !readonly ? clearText : ""}
+            doneText={sheet ? doneText : ""}
             on:clear
-            on:clear={() => clear({ open: true })}
+            on:clear={() => clear({ open: true, focus: !sheet })}
+            on:done={() => close("outside-click")}
           />
         {/if}
       </ListBoxMenu>
     {/if}
   </ListBox>
-  {#if showsNames && !readonly && !effectiveDisabled}
+  {#if (showsNames || (sheet && selectionCount > 0)) && !readonly && !effectiveDisabled}
     <!-- A touch screen reader has no Delete key, and the button in the menu is
          hidden from it. -->
     <button

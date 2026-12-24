@@ -437,6 +437,20 @@
     },
     {
       "component": "ComboBox",
+      "prop": "clearSearchText",
+      "type": "string",
+      "default": "Clear search input",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
       "prop": "createOptionText",
       "type": "string | ((query: string) => string)",
       "default": "(query) => `Create \"${query}\"`",
@@ -1809,6 +1823,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "clearSearchText",
+      "type": "string",
+      "default": "Clear search input",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "clearSelectionText",
       "type": "string",
       "default": "To clear the selection, press Delete or Backspace",
@@ -1823,10 +1844,24 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "createOptionText",
       "type": "string | ((query: string) => string)",
       "default": "(query) => `Create \"${query}\"`",
       "defaultKind": "function"
+    },
+    {
+      "component": "MultiSelect",
+      "prop": "doneText",
+      "type": "string",
+      "default": "Done",
+      "defaultKind": "text"
     },
     {
       "component": "MultiSelect",

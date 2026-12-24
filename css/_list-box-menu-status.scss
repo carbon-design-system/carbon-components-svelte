@@ -78,6 +78,10 @@
     padding-inline: $carbon--spacing-05;
   }
 
+  .#{$prefix}--list-box__menu-summary > span {
+    flex: 1;
+  }
+
   @media (any-hover: hover) {
     .#{$prefix}--list-box__menu-summary-clear:hover {
       color: $link-primary-hover;

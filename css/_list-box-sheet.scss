@@ -1,0 +1,191 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `ComboBox` and `MultiSelect` over the whole screen of a phone: the label
+/// and a button to close, the search field, and the options below it.
+///
+/// `src/ListBox/full-screen.js` sets the height and the offset to the part of
+/// the page that the on-screen keyboard leaves. The first two rows are 96px,
+/// `SHEET_TOP_HEIGHT` in that file.
+/// @access private
+/// @group list-box
+@mixin list-box-sheet {
+  .#{$prefix}--list-box__wrapper.#{$prefix}--list-box__wrapper--sheet {
+    position: fixed;
+    z-index: z("floating");
+    display: grid;
+    box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background-color: $layer;
+    block-size: var(--ccs-sheet-height, 100%);
+    color: $text-primary;
+    grid-template-columns: minmax(0, 1fr) to-rem(48px);
+    grid-template-rows: to-rem(48px) minmax(0, 1fr);
+    inline-size: 100%;
+    inset: var(--ccs-sheet-top, 0) 0 auto;
+    max-block-size: none;
+    max-inline-size: none;
+    outline: none;
+  }
+
+  // The message, the tags, and what else is below the closed field.
+  .#{$prefix}--list-box__wrapper--sheet
+    > :not(
+      label,
+      .#{$prefix}--list-box,
+      .#{$prefix}--list-box__sheet-close,
+      .#{$prefix}--visually-hidden
+    ) {
+    display: none;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet > .#{$prefix}--label {
+    @include type-style("heading-compact-02");
+
+    overflow: hidden;
+    align-self: center;
+    margin: 0;
+    color: $text-primary;
+    grid-area: 1 / 1;
+    padding-inline-start: $carbon--spacing-05;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--list-box__sheet-close {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-area: 1 / 2;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--list-box__sheet-close svg {
+    fill: $icon-primary;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet > .#{$prefix}--list-box {
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    background-color: transparent;
+    block-size: auto;
+    grid-area: 2 / 1 / auto / span 2;
+    inline-size: 100%;
+    max-block-size: none;
+    max-inline-size: none;
+    min-block-size: 0;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__field {
+    flex-shrink: 0;
+    border-block-end: 1px solid $border-subtle;
+    background-color: $background;
+    block-size: to-rem(48px);
+  }
+
+  // Text below 16px makes iOS zoom into the page.
+  .#{$prefix}--list-box__wrapper--sheet
+    .#{$prefix}--list-box
+    .#{$prefix}--list-box__field
+    .#{$prefix}--text-input {
+    @include type-style("body-compact-02");
+
+    border: 0;
+    background-color: transparent;
+    padding-inline-start: to-rem(48px);
+  }
+
+  .#{$prefix}--list-box__sheet-search {
+    position: absolute;
+    fill: $icon-primary;
+    inset-inline-start: $carbon--spacing-05;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__menu-icon {
+    display: none;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__selection {
+    block-size: to-rem(48px);
+    inline-size: to-rem(48px);
+    inset-inline-end: 0;
+
+    // The line between it and the chevron.
+    &::after,
+    &::before {
+      content: none;
+    }
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet
+    .#{$prefix}--list-box--expanded
+    .#{$prefix}--list-box__menu {
+    position: static;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    background-color: transparent;
+    box-shadow: none;
+    inline-size: 100%;
+    max-block-size: none;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__menu > * {
+    flex-shrink: 0;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet
+    .#{$prefix}--list-box__menu--summary {
+    scroll-padding-block-end: to-rem(64px);
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet
+    .#{$prefix}--list-box__menu-summary {
+    @include type-style("body-compact-01");
+
+    background-color: $layer;
+    block-size: to-rem(64px);
+    column-gap: 0;
+    margin-block-start: auto;
+  }
+
+  .#{$prefix}--list-box__menu-summary-done {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex-shrink: 0;
+    align-self: stretch;
+    background-color: $button-primary;
+    color: $text-on-color;
+    inline-size: 43%;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+
+    &:active {
+      background-color: $button-primary-active;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--list-box__menu-summary-done {
+      border: 1px solid ButtonBorder;
+    }
+  }
+}
+
+@include exports("list-box-sheet") {
+  @include list-box-sheet;
+}
