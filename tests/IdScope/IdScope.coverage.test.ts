@@ -42,6 +42,8 @@ const EXEMPT: Record<string, string> = {
   "MultiSelect/MultiSelect": "passes its id",
   // Toasts are pushed in the browser, never rendered on the server.
   "Notification/NotificationQueue": "browser only",
+  // Only hides the queue's own context from the page inside it.
+  "Notification/NotificationQueueContent": "holds the page of the consumer",
   // Re-provides the header's Tabs context; panels take the claimed tab's id.
   "PageHeader/PageHeaderBody": "ids come from Tabs",
 };
