@@ -99,7 +99,7 @@ The hamburger menu is automatically rendered when the side nav component is used
 
 Group related links behind a dropdown with `SideNavMenu`, wrapping `SideNavMenuItem` children, as shown in the "Kubernetes" menu in the example above. Set `expanded` to open the dropdown by default, and `icon` to render a leading icon on the trigger. Separate groups of items with `SideNavDivider`.
 
-In the [rail](#rail) variant, an expanded `SideNavMenu` automatically collapses when the rail returns to its narrow state.
+In the [rail](#rail) variant, an expanded `SideNavMenu` shows as a single row while the rail is narrow, marked as active if it holds the current page. It is open again when the rail widens on hover or focus.
 
 ### Nested menus
 
@@ -179,7 +179,7 @@ Set `fixed` on the side nav to keep it always visible, regardless of viewport wi
 
 ### Rail
 
-Set `rail` on the side nav to use the rail variant. Expanded side nav menu items automatically collapse when the rail is in its narrow state.
+Set `rail` on the side nav to use the rail variant. Open side nav menus show as a single row while the rail is narrow, and are open again when it widens.
 
 <FileSource src="/framed/UIShell/HeaderNavRail" />
 
