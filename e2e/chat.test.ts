@@ -116,7 +116,11 @@ test.describe("ChatLog", () => {
       const place = () =>
         log
           .getByText("Message 5", { exact: true })
-          .evaluate((node) => node.getBoundingClientRect().top);
+          .evaluate(
+            (node) =>
+              node.getBoundingClientRect().top -
+              (node.closest("[role=log]")?.getBoundingClientRect().top ?? 0),
+          );
       const before = await place();
 
       await page.getByTestId("older").click();
