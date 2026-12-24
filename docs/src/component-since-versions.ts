@@ -106,6 +106,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Modal: "0.2.0",
   MultiSelect: "0.2.0",
   NotificationQueue: "0.94.0",
+  NotificationsPanel: "0.115.0",
   NumberInput: "0.2.0",
   NumberRangeInput: "0.115.0",
   OrderedList: "0.2.0",
