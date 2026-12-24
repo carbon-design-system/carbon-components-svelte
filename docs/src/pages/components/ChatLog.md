@@ -85,6 +85,8 @@ Set `streaming` on a message while it is still arriving, such as an assistant's 
 <ChatMessage author="Assistant" streaming={!reply.done}>{reply.text}</ChatMessage>
 ```
 
+[ChatSession](/components/ChatSession) is a store that reads the reply, stops it, and keeps the conversation.
+
 ## Assistant answers
 
 An assistant's answer is often a page, with headings, a table or code. Set `variant="plain"` on it: the message has no bubble and no avatar, and takes the full width. People keep the bubble, so the questions stand out and nobody mistakes one for the other. Set `showAuthor` to name the assistant above its text, with an [AILabel](/components/AILabel) in the `decorator` slot, and the model and the time in `meta`.
