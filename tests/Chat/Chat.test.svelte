@@ -8,8 +8,13 @@
   export let typing = false;
   export let streaming = false;
   export let status:
-    "sending" | "sent" | "delivered" | "read" | "failed" | undefined =
-    undefined;
+    | "sending"
+    | "sent"
+    | "delivered"
+    | "read"
+    | "stopped"
+    | "failed"
+    | undefined = undefined;
   export let retries = 0;
 </script>
 
