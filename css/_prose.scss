@@ -1214,6 +1214,38 @@ $ccs-prose-variants: (
   #{$flow-root} > #{$p} > h3#{$x}:first-child {
     margin-block-start: var(--ccs-prose-heading-before-3);
   }
+
+  // An answer in a `ChatMessage`. The log's column sets the line length.
+  $chat: ".#{$prefix}--chat-message__bubble";
+  $streaming: ".#{$prefix}--chat-message--streaming #{$chat}";
+  $caret: "#{$streaming} > #{$p} > :is(p, h1, h2, h3, h4, h5, h6):last-child::after, #{$streaming} > #{$p} > :is(ul, ol):last-child > li:last-child::after";
+
+  .#{$prefix}--chat-message--plain #{$chat} > #{$p} {
+    max-width: none;
+  }
+
+  // The message's caret would take a line of its own after the last block,
+  // so it follows the last text instead. Same look and motion as there.
+  #{$streaming}:has(> #{$p})::after {
+    content: none;
+  }
+
+  #{$caret} {
+    display: inline-block;
+    height: 1em;
+    margin-inline-start: $carbon--spacing-01;
+    // A border, unlike a background, keeps a color in forced colors.
+    border-inline-start: 0.5em solid $icon-secondary;
+    animation: chat-caret 1s steps(1) infinite;
+    content: "";
+    vertical-align: -0.2em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{$caret} {
+      animation: none;
+    }
+  }
 }
 
 @include exports("prose") {

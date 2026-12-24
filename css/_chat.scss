@@ -45,6 +45,23 @@
     list-style: none;
   }
 
+  // Centered in the log's full width, scrollbar included, so the column lines
+  // up with a composer of the same width below and doesn't move when the
+  // scrollbar appears.
+  .#{$prefix}--chat-log--column .#{$prefix}--chat-log__list {
+    --ccs-chat-log-column: calc(
+      var(--ccs-chat-log-max-width) + 2 * #{$carbon--spacing-05}
+    );
+
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--ccs-chat-log-column);
+    margin-inline-start: max(
+      0px,
+      (100% + var(--ccs-chat-log-scrollbar, 0px) - var(--ccs-chat-log-column)) / 2
+    );
+  }
+
   .#{$prefix}--chat-message {
     display: flex;
     align-items: flex-start;
@@ -141,6 +158,90 @@
     color: ccs-token("chat-bubble-user-text");
   }
 
+  // A plain message, such as an assistant's answer: no bubble, no column for
+  // an avatar, and the full width. Answers are long, so one out of view isn't
+  // rendered once its height is known. That clips it to its box, so the
+  // padding makes room for focus rings and for the actions, which stick out to
+  // line their icons up with the text. The margins take the padding back.
+  .#{$prefix}--chat-message--plain {
+    padding: $carbon--spacing-02 $carbon--spacing-03;
+    margin: calc(#{$carbon--spacing-06} - #{$carbon--spacing-02})
+      calc(-1 * #{$carbon--spacing-03}) calc(-1 * #{$carbon--spacing-02});
+    contain-intrinsic-size: auto none auto to-rem(128px);
+  }
+
+  .#{$prefix}--chat-message--measured {
+    content-visibility: var(--ccs-chat-message-visibility, auto);
+  }
+
+  .#{$prefix}--chat-message--plain:first-child,
+  .#{$prefix}--chat-divider + .#{$prefix}--chat-message--plain {
+    margin-top: calc(-1 * #{$carbon--spacing-02});
+  }
+
+  .#{$prefix}--chat-message--plain.#{$prefix}--chat-message--continued {
+    margin-top: calc(#{$carbon--spacing-05} - #{$carbon--spacing-02});
+  }
+
+  // The next question stands further from the answer above it than from its
+  // own answer.
+  .#{$prefix}--chat-message--plain + .#{$prefix}--chat-message--me {
+    margin-top: $carbon--spacing-09;
+  }
+
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__main {
+    max-width: none;
+    flex: 1;
+    align-items: stretch;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-message__head {
+    display: flex;
+    min-height: $carbon--spacing-06;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-message__head .#{$prefix}--chat-message__author {
+    @include type-style("heading-compact-01");
+
+    color: $text-primary;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__bubble {
+    @include type-style("body-02");
+
+    flex: 1 1 100%;
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--chat-log--compact
+    .#{$prefix}--chat-message--plain
+    .#{$prefix}--chat-message__bubble {
+    @include type-style("body-01");
+  }
+
+  .#{$prefix}--chat-message__footer {
+    max-width: 100%;
+  }
+
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__footer {
+    margin-top: $carbon--spacing-03;
+  }
+
+  // The icon in a 32px button starts 8px in.
+  .#{$prefix}--chat-message--plain
+    .#{$prefix}--chat-message__footer
+    > .#{$prefix}--action-bar {
+    margin-inline: calc(-1 * #{$carbon--spacing-03});
+  }
+
   // Links flow as text: a long URL wraps with the message, punctuation
   // after a link stays on its line, and they are underlined, so they don't
   // rely on color alone. Carbon's Link is otherwise an unbreakable
@@ -212,7 +313,7 @@
 
   .#{$prefix}--chat-message__status {
     display: inline-flex;
-    align-items: center;
+    align-items: flex-start;
     gap: $carbon--spacing-02;
   }
 
@@ -244,7 +345,9 @@
   // A slot whose content is conditional, such as a time shown only on the
   // last of a run, takes no space when it renders nothing.
   .#{$prefix}--chat-message__actions:empty,
-  .#{$prefix}--chat-message__meta:empty {
+  .#{$prefix}--chat-message__meta:empty,
+  .#{$prefix}--chat-message__head:empty,
+  .#{$prefix}--chat-message__footer:empty {
     display: none;
   }
 
@@ -267,6 +370,10 @@
     align-items: center;
     gap: $carbon--spacing-02;
     padding: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__bubble--typing {
+    min-height: $carbon--spacing-06;
   }
 
   .#{$prefix}--chat-message__dot {
@@ -342,8 +449,16 @@
       outline-offset: -1px;
     }
 
-    .#{$prefix}--chat-message--me .#{$prefix}--chat-message__bubble {
+    .#{$prefix}--chat-message--me .#{$prefix}--chat-message__bubble,
+    .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__bubble {
       outline: none;
+    }
+
+    // Beside plain answers, your own message is the one with an outline.
+    .#{$prefix}--chat-log__list:has(> .#{$prefix}--chat-message--plain)
+      .#{$prefix}--chat-message--me
+      .#{$prefix}--chat-message__bubble {
+      outline: 1px solid transparent;
     }
 
     .#{$prefix}--chat-message__dot,

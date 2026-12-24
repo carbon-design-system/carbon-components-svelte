@@ -168,7 +168,9 @@ describe("prose", () => {
         // Overlays, which take no part in the rhythm.
         !/^\.bx--prose>\.bx--[\w-]+$/.test(s) &&
         // Prose's own classes, such as the heading anchor.
-        !s.includes("bx--prose__"),
+        !s.includes("bx--prose__") &&
+        // The root and the caret of an answer in a chat.
+        !s.includes("bx--chat-message"),
     );
 
     expect(elementRules.length).toBeGreaterThan(20);

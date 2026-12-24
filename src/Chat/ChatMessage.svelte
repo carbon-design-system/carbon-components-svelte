@@ -2,11 +2,13 @@
   /**
    * @restProps {li}
    * @slot {{}} - The message content.
-   * @slot {{}} avatar - Shown beside messages from others, such as a UserAvatar of size "sm".
+   * @slot {{}} avatar - Shown beside messages from others, such as a UserAvatar of size "sm". A plain message has none.
+   * @slot {{}} decorator - Beside the name of a plain message, such as an AILabel of size "2xs".
    * @event {null} retry
-   * @slot {{}} meta - Under the message, such as the time. Show it on the last message of a group.
+   * @slot {{}} meta - Under the message, such as the time, or beside the name of a plain message. Show it on the last message of a group.
    * @slot {{}} actions - Beside the message, such as a reply button, or under it when there is no room.
    * @slot {{}} attachments - Under the message, outside its bubble, such as an image, a file, a link card or a code block.
+   * @slot {{}} footer - A row under the message that is always visible, such as an ActionBar to copy or rate an answer.
    */
 
   /**
@@ -15,6 +17,14 @@
    * @type {"me" | "them"}
    */
   export let from = "them";
+
+  /**
+   * Specify how the message looks. `"plain"` has no bubble and takes the
+   * full width of the log, for an assistant whose answers have headings,
+   * tables and code. People keep the bubble.
+   * @type {"bubble" | "plain"}
+   */
+  export let variant = "bubble";
 
   /**
    * Specify who sent the message, such as "Sam", or "You" for your own.
@@ -65,9 +75,10 @@
   export let typingText = "Typing";
 
   /**
-   * Set the delivery status of your own message, shown with the meta line.
-   * Show it on the last message of a group. `"failed"` adds a Retry button
-   * that dispatches `retry`.
+   * Set the delivery status of your own message, shown under it with the
+   * meta. Show it on the last message of a group. `"failed"` adds a Retry
+   * button that dispatches `retry`. Use it also for an answer that broke
+   * off, with the reason in `statusText`.
    * @type {undefined | "sending" | "sent" | "delivered" | "read" | "failed"}
    */
   export let status = undefined;
@@ -88,32 +99,9 @@
   /** Specify the text of the Retry button for a failed message */
   export let retryText = "Retry";
 
-  import { createEventDispatcher, onMount } from "svelte";
-  import BuiltinCheckmark from "../icons/Checkmark.svelte";
-  import BuiltinCheckmarkFilled from "../icons/CheckmarkFilled.svelte";
-  import BuiltinCheckmarkOutline from "../icons/CheckmarkOutline.svelte";
-  import BuiltinCircleDash from "../icons/CircleDash.svelte";
-  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { onMount } from "svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
-  import { getIconContext } from "../utils/icon-context.js";
-
-  const {
-    Checkmark = BuiltinCheckmark,
-    CheckmarkFilled = BuiltinCheckmarkFilled,
-    CheckmarkOutline = BuiltinCheckmarkOutline,
-    CircleDash = BuiltinCircleDash,
-    WarningFilled = BuiltinWarningFilled,
-  } = getIconContext();
-
-  const dispatch = createEventDispatcher();
-
-  const STATUS_ICONS = {
-    sending: CircleDash,
-    sent: Checkmark,
-    delivered: CheckmarkOutline,
-    read: CheckmarkFilled,
-    failed: WarningFilled,
-  };
+  import ChatMessageMeta from "./ChatMessageMeta.svelte";
 
   /** @type {null | HTMLLIElement} */
   let element = null;
@@ -145,25 +133,47 @@
 
   $: announceEdge(streaming);
 
+  $: plain = variant === "plain";
+  $: authorShown = !!author && showAuthor && !continued;
+  $: metaShown = $$slots.meta && !typing;
+  $: statusShown = !!status && !typing;
+
+  // The browser may skip a plain message out of view once it has drawn it and
+  // so knows its height. Skipped from the start, it would have a wrong
+  // height, and in Safari what is being read jumped when it came into view.
+  let measured = false;
+
   onMount(() => {
     mounted = true;
     if (streamed) disconnect = channel.connect();
-    return () => disconnect?.();
+    let frame = 0;
+    if (plain)
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          measured = true;
+        });
+      });
+    return () => {
+      cancelAnimationFrame(frame);
+      disconnect?.();
+    };
   });
 </script>
 
 <li
   class:bx--chat-message={true}
   class:bx--chat-message--me={from === "me"}
+  class:bx--chat-message--plain={plain}
+  class:bx--chat-message--measured={plain && measured}
   class:bx--chat-message--continued={continued}
-  class:bx--chat-message--with-author={!!author && showAuthor && !continued}
+  class:bx--chat-message--with-author={authorShown}
   class:bx--chat-message--streaming={streaming}
-  class:bx--chat-message--with-status={!!status && !typing}
+  class:bx--chat-message--with-status={statusShown}
   aria-busy={streaming ? "true" : undefined}
   {...$$restProps}
   bind:this={element}
 >
-  {#if from === "them"}
+  {#if from === "them" && !plain}
     <span class:bx--chat-message__avatar={true}>
       {#if !continued}
         <slot name="avatar" />
@@ -171,10 +181,25 @@
     </span>
   {/if}
   <div class:bx--chat-message__main={true}>
-    {#if author}
+    {#if plain}
+      {#if author && !authorShown}
+        <span class:bx--visually-hidden={true}>{author}</span>
+      {/if}
+      {#if authorShown || $$slots.decorator || metaShown}
+        <div class:bx--chat-message__head={true}>
+          {#if authorShown}
+            <span class:bx--chat-message__author={true}>{author}</span>
+          {/if}
+          <slot name="decorator" />
+          {#if metaShown}
+            <div class:bx--chat-message__meta={true}><slot name="meta" /></div>
+          {/if}
+        </div>
+      {/if}
+    {:else if author}
       <span
         class:bx--chat-message__author={true}
-        class:bx--visually-hidden={!showAuthor || continued}>{author}</span
+        class:bx--visually-hidden={!authorShown}>{author}</span
       >
     {/if}
     <div class:bx--chat-message__line={true}>
@@ -194,6 +219,7 @@
       {:else}
         <div
           class:bx--chat-message__bubble={true}
+          dir="auto"
           aria-live={streamed ? "off" : undefined}
         >
           <slot />
@@ -210,30 +236,18 @@
         <slot name="attachments" />
       </div>
     {/if}
-    {#if ($$slots.meta || status) && !typing}
-      <div class:bx--chat-message__meta={true}>
+    {#if plain}
+      {#if statusShown}
+        <ChatMessageMeta {status} {statusText} {retryText} on:retry />
+      {/if}
+    {:else if metaShown || statusShown}
+      <ChatMessageMeta {status} {statusText} {retryText} on:retry>
         <slot name="meta" />
-        {#if status}
-          <span
-            class:bx--chat-message__status={true}
-            class:bx--chat-message__status--failed={status === "failed"}
-          >
-            <svelte:component
-              this={STATUS_ICONS[status]}
-              class="bx--chat-message__status-icon"
-            />
-            {statusText(status)}
-            {#if status === "failed"}
-              <button
-                type="button"
-                class:bx--chat-message__retry={true}
-                on:click={() => dispatch("retry")}
-              >
-                {retryText}
-              </button>
-            {/if}
-          </span>
-        {/if}
+      </ChatMessageMeta>
+    {/if}
+    {#if $$slots.footer && !typing}
+      <div class:bx--chat-message__footer={true}>
+        <slot name="footer" />
       </div>
     {/if}
   </div>
