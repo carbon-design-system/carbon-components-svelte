@@ -7,6 +7,7 @@ import type { ComponentProps } from "svelte";
 import { flushDismiss } from "../utils/flush-dismiss";
 import { user } from "../utils/user";
 import HeaderActionSlot from "./HeaderAction.slot.test.svelte";
+import HeaderActionBadge from "./HeaderActionBadge.test.svelte";
 import HeaderActionClose from "./HeaderActionClose.test.svelte";
 import HeaderActionTooltipGroup from "./HeaderActionTooltipGroup.test.svelte";
 import HeaderGlobalActionBadge from "./HeaderGlobalAction.badge.test.svelte";
@@ -177,6 +178,13 @@ describe("HeaderAction close event", () => {
     await user.click(screen.getByTestId("outside"));
     expect(getActionButton()).toHaveClass("bx--header__action--active");
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("shows its badge, and adds it to its name, until the panel opens", async () => {
+    render(HeaderActionBadge);
+    const button = screen.getByRole("button", { name: /^Notifications\s*2$/ });
+    await user.click(button);
+    expect(button).toHaveAccessibleName("Notifications");
   });
 });
 

@@ -43,6 +43,28 @@
     border-right: 1px solid $shell-panel-border;
     border-left: 1px solid $shell-panel-border;
   }
+
+  // ccs: a panel as tall as its content that hangs below its button. Its
+  // shadow falls to the sides and below, so the two are one surface.
+  .#{$prefix}--header-panel--anchored {
+    position: absolute;
+    top: 100%;
+    bottom: auto;
+    overflow: hidden;
+    max-height: min(#{to-rem(640px)}, 100vh - #{to-rem(64px)} - var(--ccs-shell-offset, 0px));
+    border-bottom: 1px solid $shell-panel-border;
+    background-color: $layer;
+    box-shadow: 0 6px 6px -2px rgba(0, 0, 0, 0.3);
+
+    inset-inline: auto var(--ccs-header-panel-end, 0);
+
+    @include carbon--breakpoint-down(md) {
+      width: 100%;
+      max-height: calc(100vh - #{to-rem(48px)} - var(--ccs-shell-offset, 0px));
+      border-inline: 0;
+      inset-inline: 0;
+    }
+  }
 }
 
 @include exports('carbon-header-panel') {

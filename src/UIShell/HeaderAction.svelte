@@ -1,5 +1,8 @@
 <script>
-  /** @template {import("../utils/icon-component.js").IconComponent} [Icon=any] */
+  /**
+   * @template {import("../utils/icon-component.js").IconComponent} [Icon=any]
+   * @slot {{}} badge - A `BadgeIndicator` over the icon while the panel is closed.
+   */
 
   /**
    * @event open
@@ -94,12 +97,21 @@
   export let preventCloseOnClickOutside = false;
 
   /**
+   * Set to `true` to hang the panel below the button, as tall as its content.
+   * By default, it takes the whole height at the side of the window. Below
+   * 672px, an anchored panel is as wide as the window.
+   */
+  export let anchored = false;
+
+  /**
    * Set an id for the trigger button element. Also used to label the panel.
    * The panel's id derives from it as `{id}-panel`.
    */
   export let id = useId("header-action");
 
   import { createEventDispatcher, onMount, setContext } from "svelte";
+  import { writable } from "svelte/store";
+  import { HEADER_BADGE_CONTEXT_KEY } from "../constants/context-keys.js";
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinSwitcher from "../icons/Switcher.svelte";
   import { getMotionDefault } from "../motion/context.js";
@@ -109,23 +121,30 @@
   import { dismiss } from "../utils/dismiss.js";
   import { focusQuietly, returnFocusOnClose } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
-  import { useId } from "../utils/id-scope.js";
+  import { createIdScope, useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { noop } from "../utils/noop.js";
   import { getTooltipGroup } from "../utils/tooltip-group.js";
+  import { anchorPanel } from "./anchor-panel.js";
   import { joinHeaderOverflow } from "./header-overflow.js";
 
   const dispatch = createEventDispatcher();
 
+  createIdScope(id);
+
   const overflow = joinHeaderOverflow();
   const { collapsed } = overflow;
+  /** @type {import("svelte/store").Writable<undefined | { count: number | string | undefined }>} */
+  const badge = writable(undefined);
+  setContext(HEADER_BADGE_CONTEXT_KEY, badge);
 
   $: overflow.update({
     node: ref,
     label: text || iconDescription,
     icon: $$slots.icon ? undefined : icon,
     disabled: $$restProps.disabled,
+    badge: $badge,
   });
 
   /** @type {null | HTMLDivElement} */
@@ -250,6 +269,7 @@
   {id}
   class:bx--header__action={true}
   class:bx--header__action--active={isOpen}
+  class:bx--header__action--anchored={anchored && isOpen}
   class:bx--header__action--text={text}
   class:bx--header__action--collapsed={$collapsed}
   {...$$restProps}
@@ -271,6 +291,7 @@
     </slot>
   {:else}
     <slot name="icon"><svelte:component this={icon} size={20} /></slot>
+    <slot name="badge" />
   {/if}
   <slot name="textChildren">
     {#if text}
@@ -281,11 +302,13 @@
 {#if isOpen && animated}
   <div
     bind:this={refPanel}
+    use:anchorPanel={anchored ? overflow.focusTarget(ref) : null}
     id="{id}-panel"
     role="region"
     aria-labelledby={id}
     class:bx--header-panel={true}
     class:bx--header-panel--expanded={true}
+    class:bx--header-panel--anchored={anchored}
     transition:transitionFn|local={transitionParams}
   >
     <slot />
@@ -293,11 +316,13 @@
 {:else if isOpen}
   <div
     bind:this={refPanel}
+    use:anchorPanel={anchored ? overflow.focusTarget(ref) : null}
     id="{id}-panel"
     role="region"
     aria-labelledby={id}
     class:bx--header-panel={true}
     class:bx--header-panel--expanded={true}
+    class:bx--header-panel--anchored={anchored}
   >
     <slot />
   </div>
