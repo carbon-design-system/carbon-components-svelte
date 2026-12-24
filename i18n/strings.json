@@ -1557,6 +1557,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "createOptionText",
+      "type": "string | ((query: string) => string)",
+      "default": "(query) => `Create \"${query}\"`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "emptyText",
       "type": "undefined | string | ((value: string) => string)",
       "default": null,

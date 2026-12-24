@@ -106,6 +106,25 @@
     color: $text-primary;
   }
 
+  // ccs: The icon and the text line up with the checkbox and the text of an
+  // option.
+  .#{$prefix}--multi-select__create-option {
+    display: flex;
+    align-items: center;
+    column-gap: to-rem(19px);
+    padding-inline-start: to-rem(3px);
+  }
+
+  .#{$prefix}--multi-select__create-option svg {
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
+  .#{$prefix}--multi-select__create-option-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .#{$prefix}--multi-select--filterable {
     transition: outline-color $duration--fast-01 motion(standard, productive);
   }
