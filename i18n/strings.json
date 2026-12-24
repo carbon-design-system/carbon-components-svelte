@@ -864,6 +864,13 @@
     },
     {
       "component": "DatePicker",
+      "prop": "otherReadingText",
+      "type": "(date: string) => string",
+      "default": "(date) => `Or did you mean ${date}?`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DatePicker",
       "prop": "previousLabelText",
       "type": "string | undefined",
       "default": null,
@@ -873,7 +880,7 @@
       "component": "DatePicker",
       "prop": "readBackText",
       "type": "(date: Date, locale: string | Partial<import(\"./calendar-dates.js\").CalendarLocale>) => string",
-      "default": "(date, locale) => formatDateInWords(date, locale)",
+      "default": "(date, locale) => readBack === \"always\"\n  ? formatWeekdayAndDistance(date, locale)\n  : formatDateInWords(date, locale)",
       "defaultKind": "function"
     },
     {

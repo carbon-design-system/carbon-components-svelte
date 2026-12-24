@@ -304,30 +304,43 @@
   export let formatDate = undefined;
 
   /**
-   * Which typed dates to show in words below their input, after any helper
-   * text, once the input loses focus or Enter is pressed. The words hide when
-   * the user types again.
-   * - `"ambiguous"`: dates whose day and month could be read either way, such
-   *   as 04/11/2026.
+   * Which dates to show in words with their input, once it loses focus or
+   * Enter is pressed. The words hide when the user types again.
+   * - `"ambiguous"`: typed dates whose day and month could be read either
+   *   way, such as 04/11/2026, in words after any helper text. Only with a
+   *   numeric `dateFormat` such as `"m/d/Y"` or `"d.m.Y"`, not with a spelled
+   *   month (`M`, `F`), a leading year (`"Y-m-d"`), or a `displayFormat`, nor
+   *   in the fluid variant.
+   * - `"always"`: every date, as its weekday and how far away it is, such as
+   *   "Monday, in 12 days". It takes the place of the helper text. A typed
+   *   date that could be read either way offers the other one.
    * - `"none"`: no dates.
    *
-   * Only with a numeric `dateFormat` such as `"m/d/Y"` or `"d.m.Y"`, and the
-   * "simple", "single", and "range" types. Not with a spelled month (`M`,
-   * `F`), a leading year (`"Y-m-d"`), or a `displayFormat`, nor in the fluid
-   * variant, which has no helper text.
-   * @type {"ambiguous" | "none"}
+   * Only for the "simple", "single", and "range" types.
+   * @type {"ambiguous" | "always" | "none"}
    */
   export let readBack = "ambiguous";
 
   /**
-   * The text that reads back an ambiguous typed date. Receives the date and
-   * `locale`. Defaults to the date in the locale's long style, such as
-   * "April 11, 2026", or "11. April 2026" for `"de"`.
+   * The text that reads back a date. Receives the date and `locale`. Defaults
+   * to the weekday and the distance with `readBack="always"`, else to the
+   * date in the locale's long style, such as "April 11, 2026", or
+   * "11. April 2026" for `"de"`.
    * @type {(date: Date, locale: string | Partial<import("./calendar-dates.js").CalendarLocale>) => string}
    */
   export let readBackText = function readBackText(date, locale) {
-    return formatDateInWords(date, locale);
+    return readBack === "always"
+      ? formatWeekdayAndDistance(date, locale)
+      : formatDateInWords(date, locale);
   };
+
+  /**
+   * The question that offers the other reading of a typed date with
+   * `readBack="always"`. Receives that date, such as "Nov 4, 2027", which is
+   * the part to press.
+   * @type {(date: string) => string}
+   */
+  export let otherReadingText = (date) => `Or did you mean ${date}?`;
 
   /**
    * Number of months the calendar shows side by side. A window with room for
@@ -545,6 +558,8 @@
   import {
     createReadBack,
     formatDateInWords,
+    formatWeekdayAndDistance,
+    hasDay,
     hasNumericDayAndMonth,
   } from "./date-readback.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
@@ -617,7 +632,7 @@
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
   /**
-   * @type {import("svelte/store").Writable<null | ((typed: string, committed: string) => string)>}
+   * @type {import("svelte/store").Writable<null | import("./date-readback.js").ReadBack>}
    */
   const sharedReadBack = writable(null);
   /**
@@ -1195,6 +1210,18 @@
     (engine?.altInput ?? inputRef)?.focus();
   }
 
+  /**
+   * Focus alone opens the calendar, which would cover the text that a press
+   * on it has just changed.
+   *
+   * @type {(input: HTMLInputElement) => void}
+   */
+  function focusWithoutOpening(input) {
+    engine?.set("clickOpens", false);
+    input.focus();
+    engine?.set("clickOpens", interactive.clickOpens);
+  }
+
   // A form reset restores each input's DOM value without firing any event,
   // and the calendar's own `selectedDates` (and any `altInput` text) are
   // untouched by the browser entirely — neither the input DOM value change
@@ -1323,6 +1350,7 @@
     clearButtonLabelText: sharedClearButtonLabelText,
     clear,
     readBack: sharedReadBack,
+    focusWithoutOpening,
     isFluid: sharedFluid,
     add,
     setReadonly,
@@ -1737,21 +1765,26 @@
   }
   $: sharedClearable.set(clearable);
   $: sharedClearButtonLabelText.set(clearButtonLabelText);
-  // One date typed into each input, in a format that doesn't say which
-  // number is the day. Once built, the calendar says whether the swapped
-  // date could be picked.
+  // A format that doesn't say which number is the day, in the input that is
+  // typed into. Once built, the calendar says whether the swapped date could
+  // be picked.
+  $: hasTwoReadings = !displayFormat && hasNumericDayAndMonth(dateFormat);
+  $: hasOneDatePerInput =
+    datePickerType === "simple" ||
+    datePickerType === "single" ||
+    datePickerType === "range";
   $: sharedReadBack.set(
-    readBack === "ambiguous" &&
-      (datePickerType === "simple" ||
-        datePickerType === "single" ||
-        datePickerType === "range") &&
-      !displayFormat &&
-      hasNumericDayAndMonth(dateFormat)
+    hasOneDatePerInput &&
+      ((readBack === "ambiguous" && hasTwoReadings) ||
+        (readBack === "always" && hasDay(dateFormat)))
       ? createReadBack({
           dateFormat,
           locale,
           parseDate,
+          always: readBack === "always",
+          swappable: hasTwoReadings,
           text: readBackText,
+          otherText: otherReadingText,
           isEnabled: engine?.isEnabled,
         })
       : null,

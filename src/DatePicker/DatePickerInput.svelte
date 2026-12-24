@@ -178,6 +178,7 @@
     formatExample,
     setFieldError,
     readBack,
+    focusWithoutOpening,
   } = getContext("carbon:DatePicker");
 
   add({ id, labelText });
@@ -302,10 +303,29 @@
   // hides them until the next commit, so they are never read mid-edit.
   let typedText = "";
   let editing = false;
-  let readBackText = "";
+  /** @type {ReturnType<import("./date-readback.js").ReadBack["read"]>} */
+  let reading = null;
   $: readBackId = `readback-${id}`;
+  $: replacesHelper = !!$readBack?.replacesHelper;
+  // Fluid has no helper text. Its line is beside the label, so it only shows
+  // the short text that is about every date.
   $: showReadBack =
-    !$isFluid && !showInvalid && !showWarn && readBackText !== "";
+    !!reading?.text &&
+    !showInvalid &&
+    !showWarn &&
+    (!$isFluid || replacesHelper);
+  $: otherReading =
+    $isFluid || readonly || effectiveDisabled ? undefined : reading?.other;
+  // Room for the line beside a fluid label, which ends in an ellipsis there.
+  /** @type {null | HTMLElement} */
+  let readBackRef = null;
+  /** @type {string | undefined} */
+  let readBackWidth;
+  $: readBackWidth =
+    $isFluid && showReadBack && readBackRef && reading
+      ? `${readBackRef.scrollWidth}px`
+      : undefined;
+  $: helperShown = showReadBack && replacesHelper ? "" : helperText;
   $: readBackDir = showReadBack ? readBackDirection($locale) : undefined;
   $: (currentValue, $readBack, refreshReadBack());
 
@@ -314,7 +334,7 @@
     if (isCalendarEvent(event)) return;
     typedText = /** @type {HTMLInputElement} */ (event.target).value;
     editing = true;
-    readBackText = "";
+    reading = null;
   }
 
   function handleCommit() {
@@ -326,14 +346,26 @@
   // its text in `dateFormat`, and a range writes its inputs after `$:`.
   function refreshReadBack() {
     if (!$readBack) {
-      readBackText = "";
+      reading = null;
       return;
     }
-    if (editing || typedText === "") return;
+    if (editing || (typedText === "" && !$readBack.replacesHelper)) return;
     tick().then(() => {
       if (editing || !ref) return;
-      readBackText = $readBack ? $readBack(typedText, ref.value) : "";
+      reading = $readBack ? $readBack.read(typedText, ref.value) : null;
     });
+  }
+
+  // Goes through the input's events, as if the other date had been typed, so
+  // the calendar and the consumer hear about it the same way.
+  function takeOtherReading() {
+    if (!ref || !otherReading) return;
+    ref.value = otherReading.value;
+    ref.dispatchEvent(new Event("input", { bubbles: true }));
+    ref.dispatchEvent(new Event("change", { bubbles: true }));
+    // The date is settled now, so don't offer the first one again.
+    typedText = "";
+    focusWithoutOpening(ref);
   }
 
   // Fluid fields render no helper text, as with the other fluid fields.
@@ -343,7 +375,7 @@
     isFluid: $isFluid,
     invalidText: shownInvalidText,
     warnText,
-    helperText,
+    helperText: helperShown,
     errorId,
     warnId,
     helperId,
@@ -380,6 +412,7 @@
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
   class:bx--date-picker-container={true}
+  class:bx--date-picker-container--read-back={$isFluid && showReadBack}
   class:bx--date-picker--fluid--invalid={$isFluid && showInvalid}
   class:bx--date-picker--fluid--warn={$isFluid && showWarn}
   class:bx--date-picker--fluid--neutral={$isFluid && !showInvalid && !showWarn}
@@ -389,6 +422,7 @@
     !showWarn}
   class={rootClass ?? ""}
   style={rootStyle}
+  style:--ccs-read-back-width={readBackWidth}
 >
   {#if labelText || $$slots.labelChildren}
     <label
@@ -494,6 +528,8 @@
       on:blur
       on:blur={() => {
         focused = false;
+        // No `change` fires for text that was typed back to what it was.
+        if (editing) handleCommit();
       }}
       on:paste
     />
@@ -564,23 +600,36 @@
   {#if showWarn && warnText}
     <div class:bx--form-requirement={true} id={warnId}>{warnText}</div>
   {/if}
-  {#if !$isFluid && !showInvalid && !showWarn && helperText}
+  {#if !$isFluid && !showInvalid && !showWarn && helperShown}
     <div
       class:bx--form__helper-text={true}
       class:bx--form__helper-text--disabled={effectiveDisabled}
       id={helperId}
     >
-      {helperText}
+      {helperShown}
     </div>
   {/if}
   {#if showReadBack}
-    <!-- Its own line after the consumer's helper text, which stays. -->
     <div
-      class:bx--form__helper-text={true}
-      class:bx--form__helper-text--disabled={effectiveDisabled}
+      class:bx--form__helper-text={!$isFluid}
+      class:bx--form__helper-text--disabled={!$isFluid && effectiveDisabled}
+      class:bx--date-picker__read-back--below={!$isFluid}
+      class:bx--date-picker__read-back--beside={$isFluid}
       id={readBackId}
     >
-      <bdi dir={readBackDir}>{readBackText}</bdi>
+      <!-- prettier-ignore -->
+      <bdi
+        bind:this={readBackRef}
+        dir={readBackDir}
+        >{reading?.text}{#if otherReading}{otherReading.before}<span
+            class:bx--date-picker__other-reading={true}
+            ><button
+              type="button"
+              aria-label={otherReading.question}
+              on:click={takeOtherReading}>{otherReading.label}</button
+            >{otherReading.after}</span
+          >{/if}</bdi
+      >
     </div>
   {/if}
 </div>

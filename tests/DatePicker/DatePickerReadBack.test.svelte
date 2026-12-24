@@ -8,13 +8,15 @@
   export let datePickerType: "simple" | "single" | "range" = "simple";
   export let dateFormat = "d/m/Y";
   export let locale: Props["locale"] = "en";
-  export let readBack: "ambiguous" | "none" = "ambiguous";
+  export let readBack: Props["readBack"] = "ambiguous";
   export let customText = false;
   export let maxDate: Props["maxDate"] = null;
   export let value = "";
   export let helperText = "";
   export let invalid = false;
   export let fluid = false;
+  export let onChange: (() => void) | undefined = undefined;
+  export let onOpen: (() => void) | undefined = undefined;
 
   function customReadBackText(date: Date) {
     return `Read as ${date.getDate()}`;
@@ -32,6 +34,8 @@
   {fluid}
   bind:value
   {...textProps}
+  on:change={() => onChange?.()}
+  on:open={() => onOpen?.()}
 >
   <DatePickerInput
     labelText="Date"
