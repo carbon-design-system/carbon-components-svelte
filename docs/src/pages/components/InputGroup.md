@@ -47,7 +47,7 @@ An icon-only button is square at the field's height.
 
 ## Field set
 
-When several fields make up one value, set `legendText` to name the set, and give each field its own hidden label. Fields share the row; to give one a fixed width, such as a currency beside an amount, wrap it in a Box with that width.
+When several fields make up one value, set `legendText` to name the set, and give each field its own hidden label. Fields share the row; to give one a fixed width, such as a currency beside an amount, wrap it in a Box with that width. For a unit that never changes, set `suffix` on the [NumberInput](/components/NumberInput#prefix-and-suffix) instead.
 
 <InputGroup legendText="Price">
   <NumberInput hideLabel labelText="Amount" value={1200} hideSteppers />
