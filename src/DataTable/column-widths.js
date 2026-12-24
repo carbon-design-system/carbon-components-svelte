@@ -56,3 +56,27 @@ export function columnWidth({ key, width, minWidth }, widths) {
   const declared = width ?? minWidth;
   return declared && !declared.includes("%") ? declared : DEFAULT_WIDTH;
 }
+
+/**
+ * Share the room that the columns leave between them, in whole pixels. A
+ * column takes no more than its limit.
+ * @template {{ width: number; max: number }} Column
+ * @param {ReadonlyArray<Column>} columns
+ * @param {number} room - The width of all of them together
+ * @returns {number[]}
+ */
+export function shareRoom(columns, room) {
+  const widths = columns.map(({ width }) => width);
+  let left = Math.floor(room - widths.reduce((sum, width) => sum + width, 0));
+  let open = columns.map((_, i) => i).filter((i) => widths[i] < columns[i].max);
+  while (left > 0 && open.length > 0) {
+    const part = Math.max(Math.floor(left / open.length), 1);
+    for (const i of open) {
+      const more = Math.min(part, columns[i].max - widths[i], left);
+      widths[i] += more;
+      left -= more;
+    }
+    open = open.filter((i) => widths[i] < columns[i].max);
+  }
+  return widths;
+}

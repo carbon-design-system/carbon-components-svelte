@@ -16,12 +16,18 @@
     undefined;
   export let lockedKeys: ComponentProps<ToolbarColumnSettings>["lockedKeys"] =
     [];
+  export let resizable = false;
+  export let columnWidths: Record<string, number> = {};
+  export let resize: (event: CustomEvent) => void = () => {};
   export let change: (event: CustomEvent) => void = () => {};
   export let close: (event: CustomEvent) => void = () => {};
 </script>
 
 <DataTable
   {headers}
+  {resizable}
+  bind:columnWidths
+  on:resize={resize}
   rows={[{ id: "PO-1", supplier: "Halden", owner: "Ana Silva", site: "Oslo" }]}
 >
   <Toolbar>

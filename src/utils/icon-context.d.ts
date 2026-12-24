@@ -43,6 +43,7 @@ export type IconName =
   | "EditOff"
   | "ErrorFilled"
   | "Filter"
+  | "FitToWidth"
   | "ImageCopy"
   | "ImageDownload"
   | "InProgress"
