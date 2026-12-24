@@ -169,37 +169,50 @@ describe("HeaderSearch (menu slot)", () => {
     expect(input).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("shows a busy skeleton menu while loading", async () => {
-    const { container } = render(HeaderSearchMenu, {
-      props: { active: true, loading: true },
+  it("says that results are loading, with a skeleton in place of the list", async () => {
+    const { container, rerender } = render(HeaderSearchMenu, {
+      props: { active: true },
     });
+    const status = screen.getByRole("status");
+    expect(status.textContent?.trim()).toBe("");
 
-    expect(await screen.findByRole("listbox")).toHaveAttribute(
-      "aria-busy",
-      "true",
+    await rerender({ loading: true });
+
+    expect(status).toHaveTextContent("Loading results");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "aria-expanded",
+      "false",
     );
-    expect(screen.queryAllByRole("option")).toHaveLength(0);
     expect(
       container.querySelectorAll(".bx--search-menu-item--skeleton"),
     ).toHaveLength(4);
   });
 
-  it("renders skeletonCount skeleton rows while loading", async () => {
+  it("renders skeletonCount skeleton rows while loading", () => {
     const { container } = render(HeaderSearchMenu, {
       props: { active: true, loading: true, skeletonCount: 2 },
     });
-    await screen.findByRole("listbox");
 
     expect(
       container.querySelectorAll(".bx--search-menu-item--skeleton"),
     ).toHaveLength(2);
   });
 
-  it("renders the noResults slot when nothing matches", async () => {
+  it("says that nothing matches, without a list", async () => {
     render(HeaderSearchMenu, { props: { active: true, footer: false } });
-    await user.type(screen.getByRole("combobox"), "zzzznomatch");
+    const input = screen.getByRole("combobox");
+    const status = screen.getByRole("status");
+    await user.type(input, "zzzznomatch");
 
-    expect(screen.getByText("No results")).toBeVisible();
+    expect(status).toHaveTextContent("No results");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(input).not.toHaveAttribute("aria-controls");
+
+    await user.keyboard("{Escape}");
+    expect(status.textContent?.trim()).toBe("");
+    expect(input).toHaveValue("zzzznomatch");
   });
 
   it("keeps non-matching items when shouldFilter is false", async () => {

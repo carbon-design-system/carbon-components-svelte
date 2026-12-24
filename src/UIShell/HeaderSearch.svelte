@@ -105,6 +105,12 @@
    */
   export let loading = false;
 
+  /**
+   * Specify the text a screen reader reads while `loading`. Requires the
+   * `menu` slot.
+   */
+  export let loadingText = "Loading results";
+
   /** Number of skeleton rows while `loading`. Requires the `menu` slot. */
   export let skeletonCount = 4;
 
@@ -139,7 +145,7 @@
   import { writable } from "svelte/store";
   import Kbd from "../Kbd/Kbd.svelte";
   import ShortcutBinding from "../Kbd/ShortcutBinding.svelte";
-  import SkeletonText from "../SkeletonText/SkeletonText.svelte";
+  import SearchMenuStatus from "../SearchMenu/SearchMenuStatus.svelte";
   import Close from "../icons/Close.svelte";
   import IconSearch from "../icons/IconSearch.svelte";
   import { debounce as debounceFn } from "../utils/debounce.js";
@@ -162,9 +168,9 @@
   $: inputId = `${id}-input`;
   $: labelId = `${id}-label`;
   $: menuId = `${id}-menu`;
-  // Whether the menu is in the page, for the attributes that name it: the
-  // rich menu while active, the results menu while active with results.
-  $: menuRendered = active && (richMenu || results.length > 0);
+  // Whether there is a list or a menu to choose from, for the attributes
+  // that name it.
+  $: menuRendered = richMenu ? richListVisible : active && results.length > 0;
 
   /** @type {null | HTMLDivElement} */
   let refSearch = null;
@@ -242,11 +248,10 @@
     filterableIds.size === 0 &&
     itemCount === 0 &&
     $$slots.noResults;
+  $: richMenuOpen = richMenu && active && !menuDismissed;
+  $: richListVisible = richMenuOpen && !loading && itemCount > 0;
   $: richMenuVisible =
-    richMenu &&
-    active &&
-    !menuDismissed &&
-    (loading || itemCount > 0 || showNoResults);
+    richListVisible || (richMenuOpen && Boolean(loading || showNoResults));
 
   setContext("carbon:SearchMenu", {
     query,
@@ -505,11 +510,7 @@
       role={richMenu ? "combobox" : undefined}
       aria-autocomplete="list"
       aria-controls={menuRendered ? menuId : undefined}
-      aria-expanded={richMenu
-        ? richMenuVisible
-          ? "true"
-          : "false"
-        : undefined}
+      aria-expanded={richMenu ? richListVisible : undefined}
       aria-activedescendant={active
         ? richMenu
           ? ($highlightedId ?? undefined)
@@ -606,39 +607,38 @@
   </div>
 
   {#if richMenu && active}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       bind:this={menuRef}
-      id={menuId}
-      role="listbox"
-      tabindex="-1"
-      aria-labelledby={labelId}
-      aria-busy={loading || undefined}
-      hidden={!richMenuVisible}
       class:bx--header__search-menu-rich={true}
+      class:bx--header__search-menu-rich--empty={!richMenuVisible}
       class:bx--header__search-menu-rich--sm={size === "sm"}
       class:bx--header__search-menu-rich--lg={size === "lg"}
       class:bx--header__search-menu-rich--xl={size === "xl"}
       on:mousedown={handleMenuPointerDown}
     >
-      {#if loading}
-        <slot name="loading">
-          {#each skeletonWidths as width, i (i)}
-            <div
-              class:bx--search-menu-item={true}
-              class:bx--search-menu-item--skeleton={true}
-            >
-              <SkeletonText {width} />
-            </div>
-          {/each}
-        </slot>
-      {:else}
-        <slot name="menu" />
-        {#if showNoResults}
-          <div class:bx--search-menu__no-results={true}>
-            <slot name="noResults" />
-          </div>
+      <div
+        id={menuId}
+        role="listbox"
+        tabindex="-1"
+        aria-labelledby={labelId}
+        hidden={!richListVisible}
+      >
+        {#if !loading}
+          <slot name="menu" />
         {/if}
-      {/if}
+      </div>
+      <SearchMenuStatus
+        loading={loading && !menuDismissed}
+        {loadingText}
+        showSkeleton={loading && !menuDismissed}
+        {skeletonWidths}
+        showNoResults={showNoResults && !menuDismissed}
+        hasLoadingSlot={Boolean($$slots.loading)}
+      >
+        <slot name="loading" slot="loading" />
+        <slot name="noResults" slot="noResults" />
+      </SearchMenuStatus>
     </div>
   {:else if active && results.length > 0}
     <ul
