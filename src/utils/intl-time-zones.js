@@ -1,9 +1,10 @@
 // @ts-check
 // Time zones from the browser's own `Intl` data: the list, the names, the
 // offsets and the abbreviations. Nothing here is shipped data, bar the few
-// renamed cities below.
+// renamed cities below and the places in time-zone-places.js.
 import { BoundedFifoCache } from "./bounded-fifo-cache.js";
-import { searchText } from "./intl-search.js";
+import { matchesTokens, parseQuery, searchText } from "./intl-search.js";
+import { zoneCities, zoneCountry } from "./time-zone-places.js";
 
 /**
  * Engines list the zones under the names their ICU build knows, and some
@@ -127,6 +128,29 @@ function getFormatter(locale, zone, kind) {
 }
 
 /**
+ * @param {string} locale
+ * @param {string} zone
+ * @returns {Intl.DateTimeFormat | null}
+ */
+function getClockFormatter(locale, zone) {
+  const key = `clock|${locale}|${zone}`;
+  let formatter = formatterCache.get(key);
+  if (formatter === undefined) {
+    try {
+      formatter = new Intl.DateTimeFormat(locale, {
+        timeZone: zone,
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    } catch {
+      formatter = null;
+    }
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
+
+/**
  * @param {Intl.DateTimeFormat | null} formatter
  * @param {Date} date
  * @returns {string}
@@ -165,6 +189,19 @@ export function formatOffset(minutes) {
   const hh = String(Math.floor(abs / 60)).padStart(2, "0");
   const mm = String(abs % 60).padStart(2, "0");
   return `UTC${minutes < 0 ? "-" : "+"}${hh}:${mm}`;
+}
+
+/**
+ * An offset to read, not to search by: "UTC+1", "UTC+5:30" and "UTC−6", with
+ * a minus sign, which a screen reader says.
+ * @param {number} minutes Minutes east of UTC.
+ * @returns {string}
+ */
+export function formatShortOffset(minutes) {
+  const abs = Math.abs(minutes);
+  const rest = abs % 60;
+  const mm = rest ? `:${String(rest).padStart(2, "0")}` : "";
+  return `UTC${minutes < 0 ? "\u2212" : "+"}${Math.floor(abs / 60)}${mm}`;
 }
 
 /**
@@ -246,6 +283,7 @@ function areaLabel(area, regionName) {
  * @property {string} [group] The area, localized.
  * @property {string} area The IANA area.
  * @property {string} search Folded text the query is matched against.
+ * @property {string} places The city, the country and the other cities, folded.
  */
 
 /**
@@ -263,6 +301,16 @@ function areaLabel(area, regionName) {
  */
 
 /**
+ * @typedef {object} TimeZonePlace What a row says about a zone.
+ * @property {string} country In the UI locale, `""` for UTC.
+ * @property {string} otherCity The large city that `query` found, `""` if it
+ * found the zone by its own city or in another way.
+ * @property {string} time The time there at the source's date.
+ * @property {string} offsetText "UTC+1".
+ * @property {boolean} own Whether it is the browser's zone.
+ */
+
+/**
  * @typedef {object} TimeZoneSourceOptions
  * @property {string} locale The locale the names are written in.
  * @property {ReadonlyArray<string>} [values] Zones to list instead of every
@@ -274,7 +322,9 @@ function areaLabel(area, regionName) {
  * @property {(area: string, label: string) => string} [groupText] Replaces an
  * area's heading.
  * @property {(code: string) => string | undefined} [regionName] Names an
- * area, as `Intl.DisplayNames` does for a region.
+ * area or a country, as `Intl.DisplayNames` does for a region.
+ * @property {boolean} [showOffset] Whether the field shows the offset after
+ * the city.
  */
 
 /**
@@ -290,7 +340,12 @@ function areaLabel(area, regionName) {
  * @param {TimeZoneSourceOptions} options
  */
 export function createTimeZoneSource(options) {
-  const { locale, groupText, regionName = () => undefined } = options;
+  const {
+    locale,
+    groupText,
+    regionName = () => undefined,
+    showOffset = false,
+  } = options;
   const fixedDate = options.date;
   const clock = fixedDate !== null;
   const getDate = () => fixedDate ?? new Date();
@@ -308,15 +363,31 @@ export function createTimeZoneSource(options) {
   const items = zones.map((zone) => {
     const { area, city } = splitTimeZone(zone);
     const heading = area ? areaLabel(area, regionName) : "";
+    const places = [city, countryName(zone), ...zoneCities(cityZone(zone))];
     return {
       id: zone,
       text: city,
       group: heading ? (groupText?.(area, heading) ?? heading) : undefined,
       area,
       // The other spelling too, so "calcutta" finds Kolkata in any engine.
-      search: searchText([city, zone, otherSpelling(zone) ?? "", heading]),
+      search: searchText([...places, zone, otherSpelling(zone) ?? "", heading]),
+      places: `${searchText(places)} `,
     };
   });
+
+  /**
+   * The spelling of `zone` that time-zone-places.js has.
+   * @param {string} zone
+   */
+  function cityZone(zone) {
+    return zoneCountry(zone) ? zone : (otherSpelling(zone) ?? zone);
+  }
+
+  /** @param {string} zone */
+  function countryName(zone) {
+    const code = zoneCountry(cityZone(zone));
+    return (code && regionName(code)) || "";
+  }
   if (!options.values) {
     const collator = new Intl.Collator("en");
     items.sort(
@@ -500,11 +571,80 @@ export function createTimeZoneSource(options) {
     };
   }
 
+  /**
+   * The items for a query, with those that a whole word finds first: "India"
+   * is Kolkata before Indianapolis.
+   * @param {string} query
+   * @returns {TimeZoneItem[]}
+   */
+  function rank(query) {
+    const words = parseQuery(query).map((token) => `${token} `);
+    if (words.length === 0) return items;
+    const first = items.filter((item) => matchesTokens(item.places, words));
+    if (first.length === 0) return items;
+    const rest = new Set(first);
+    return [...first, ...items.filter((item) => !rest.has(item))];
+  }
+
+  /**
+   * @param {string} zone
+   * @param {string} query
+   * @returns {TimeZonePlace}
+   */
+  function place(zone, query) {
+    const tokens = parseQuery(query);
+    const country = countryName(zone);
+    const named = searchText([splitTimeZone(zone).city, country]);
+    const otherCity =
+      tokens.length > 0 && !matchesTokens(named, tokens)
+        ? zoneCities(cityZone(zone)).find((city) =>
+            matchesTokens(searchText([city, country]), tokens),
+          )
+        : undefined;
+    return {
+      country,
+      otherCity: otherCity ?? "",
+      time: clock ? timeIn(zone) : "",
+      offsetText: clock ? shortOffset(zone) : "",
+      own: clock && zone === ownZone(),
+    };
+  }
+
+  /** @type {string | undefined} */
+  let own;
+  function ownZone() {
+    own ??= browserTimeZone();
+    return own;
+  }
+
+  /** @param {string} zone */
+  function timeIn(zone) {
+    return getClockFormatter(locale, zone)?.format(getDate()) ?? "";
+  }
+
+  /** @param {string} zone */
+  function shortOffset(zone) {
+    return formatShortOffset(offsetNow(zone));
+  }
+
   return {
     items,
     ensure,
     warm,
     detail,
+    rank,
+    place,
+    /**
+     * What the field shows for an item: its city, and with `showOffset`
+     * "Berlin, UTC+1".
+     * @param {TimeZoneItem} item
+     * @returns {string}
+     */
+    label({ id, text }) {
+      return showOffset && clock && id !== "UTC"
+        ? `${text}, ${shortOffset(id)}`
+        : text;
+    },
     /**
      * The id the list uses for `value`, or `value` itself if it is not a zone.
      * @param {string} value

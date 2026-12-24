@@ -73,6 +73,16 @@
   export let date = undefined;
 
   /**
+   * Set to `true` to show the offset at `date` after the city, "Berlin,
+   * UTC+1", and to give each row of the menu the country and the time there.
+   * The time is the one at `date` too, or now without it.
+   */
+  export let showOffset = false;
+
+  /** Specify what the row of the browser's own zone says, with `showOffset` */
+  export let ownZoneText = "Your time zone";
+
+  /**
    * Replace an area's heading, which is its name in the UI locale, such as
    * "Americas". Areas that no region names, such as "Atlantic", arrive in
    * English.
@@ -196,7 +206,13 @@
   let prevGroupText = groupText;
   /** @type {import("../utils/intl-time-zones.js").TimeZoneSource} */
   let source;
-  $: rebuild(locale, values, mounted ? date : (date ?? null), groupText);
+  $: rebuild(
+    locale,
+    values,
+    mounted ? date : (date ?? null),
+    groupText,
+    showOffset,
+  );
 
   /**
    * A new source for a change that matters. A `values` array or a `date` that
@@ -206,9 +222,16 @@
    * @param {ReadonlyArray<string> | undefined} nextValues
    * @param {Date | null | undefined} nextDate `null` until mount.
    * @param {typeof groupText} nextGroupText
+   * @param {boolean} nextShowOffset
    */
-  function rebuild(nextLocale, nextValues, nextDate, nextGroupText) {
-    const key = `${nextLocale}\n${nextValues ? nextValues.join("\n") : ""}\n${nextDate === null ? "pending" : nextDate ? nextDate.getTime() : ""}`;
+  function rebuild(
+    nextLocale,
+    nextValues,
+    nextDate,
+    nextGroupText,
+    nextShowOffset,
+  ) {
+    const key = `${nextShowOffset}\n${nextLocale}\n${nextValues ? nextValues.join("\n") : ""}\n${nextDate === null ? "pending" : nextDate ? nextDate.getTime() : ""}`;
     if (key === sourceKey && nextGroupText === prevGroupText) return;
     sourceKey = key;
     prevGroupText = nextGroupText;
@@ -218,6 +241,7 @@
       date: nextDate,
       groupText: nextGroupText,
       regionName: (code) => regionName(nextLocale, code),
+      showOffset: nextShowOffset,
     });
   }
 
@@ -228,6 +252,8 @@
     locale,
     detect,
     metadata,
+    twoLine: showOffset,
+    ownZoneText,
     labelText,
     hideLabel,
     placeholder,
