@@ -104,6 +104,12 @@
 
 <script>
   /**
+   * The line below the days, for the day under the pointer or the focus.
+   * Hidden from screen readers, which read `note` with the day.
+   * @slot {{ date: Date; note: string }} note
+   */
+
+  /**
    * @event {string | { selectedDates: [dateFrom: Date, dateTo?: Date]; dateStr: string | { from: string; to: string; } }} change
    */
 
@@ -416,6 +422,17 @@
    * @type {undefined | ((date: Date) => string | undefined)}
    */
   export let dayDescription = undefined;
+
+  /**
+   * A note for a day, such as "Two other windows". The day gets a mark, a
+   * circle, or a diamond with `kind: "warning"`. The calendar has a line below
+   * the days with the note of the day under the pointer or the focus, and
+   * screen readers read it with the day. The line also shows a day's
+   * `dayDescription` when it has no note.
+   * Only works with the "single", "range", and "multiple" date picker types.
+   * @type {undefined | ((date: Date) => string | { text: string; kind?: "warning" } | undefined)}
+   */
+  export let dayNote = undefined;
 
   /**
    * Add a class to a day, such as for holidays.
@@ -1949,6 +1966,7 @@
       ? [datePickerRef, ...keepOpenFor]
       : keepOpenFor,
     dayDescription,
+    dayNote,
     dayClass,
     prevLabel: previousLabelText,
     nextLabel: nextLabelText,
@@ -1981,13 +1999,16 @@
   let hoveredDay;
   /** @type {Date | undefined} */
   let focusedDay;
-  $: hasDayLine =
-    DAY_MODES.has(datePickerType) &&
+  $: hasReasons =
     enabledDates.length === 0 &&
     disabledDates.some((rule) => isObjectRule(rule) && !!rule.reason);
+  $: hasDayLine =
+    DAY_MODES.has(datePickerType) && (hasReasons || dayNote !== undefined);
   $: lineDay = hoveredDay ?? focusedDay ?? selectedDates[0];
   $: lineText =
-    hasDayLine && lineDay ? describeDay(engine, lineDay, rulesEpoch) : "";
+    hasDayLine && lineDay
+      ? describeDay(engine, lineDay, dayNote, rulesEpoch)
+      : "";
   $: showsToday = (() => {
     if (!engine || !shownMonth) return true;
     const { now, config } = engine;
@@ -1999,11 +2020,14 @@
   /**
    * @param {typeof engine} instance
    * @param {Date} date
+   * @param {unknown} _note
    * @param {number} _epoch
    */
-  function describeDay(instance, date, _epoch) {
+  function describeDay(instance, date, _note, _epoch) {
     const closed = instance?.closedBy(date);
-    if (!closed) return "";
+    if (!closed) {
+      return instance?.noteOf(date)?.text ?? dayDescription?.(date) ?? "";
+    }
     const { reason, from, to } = closed;
     return from && to && dayTime(from) !== dayTime(to)
       ? `${reason}, ${daysInWords(from, to, locale)}`
@@ -2146,7 +2170,9 @@
           {/if}
           <!-- The day's own name has the same text. -->
           <span class:bx--date-picker__day-line-text={true} aria-hidden="true">
-            {lineText}
+            {#if lineText}
+              <slot name="note" date={lineDay} note={lineText}>{lineText}</slot>
+            {/if}
           </span>
         </div>
       </div>
