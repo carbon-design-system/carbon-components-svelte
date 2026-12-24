@@ -9,7 +9,7 @@ test.describe("NotificationQueue a11y", () => {
     await parity(page).toHold("axe", { include: "#app" });
 
     await page.getByTestId("nq-add").click();
-    await expect(page.getByText("Toast A")).toBeVisible();
+    await expect(page.locator(".bx--toast-notification")).toBeVisible();
 
     await parity(page).toHold("axe", { include: "#app" });
   });

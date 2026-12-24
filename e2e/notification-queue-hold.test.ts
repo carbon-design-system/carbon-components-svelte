@@ -68,8 +68,8 @@ for (const position of ["top-right", "bottom-right"]) {
       await page.mouse.move(before.x, before.y);
 
       await addToasts(page, 1);
-      // A live region, so it is announced as it arrives.
-      await expect(toast(page, "Toast 3")).toHaveAttribute("role", "status");
+      // Announced as it arrives.
+      await expect(page.locator("[data-announcer]")).toContainText("Toast 3");
       const after = await center(closeButton(page, "Toast 1"));
       expect(after.y).toBeCloseTo(before.y, 0);
 

@@ -33,7 +33,9 @@
 
   /**
    * Specify the ARIA `role` for the notification container.
-   * `actionable` overrides it with `alertdialog`.
+   * `actionable` overrides it with `alertdialog`. A notification that opens
+   * after the page did has no `log` or `status` role, since a region that
+   * was there before announces it.
    * @type {"alert" | "log" | "status"}
    */
   export let role = "status";
@@ -119,6 +121,8 @@
   import { getMotionDefault } from "../motion/context.js";
   import { resolveTransition } from "../motion/resolve-transition.js";
   import { slide } from "../motion/transitions.js";
+  import { announceNotification } from "../utils/announce-notification.js";
+  import { getAnnouncer } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { createDismissibleNotification } from "../utils/dismissible-notification.js";
   import { joinDescribedBy } from "../utils/field-status.js";
@@ -185,7 +189,28 @@
   // notification is a dialog named by its title, so the action skips it.
   $: describedBy.set(hasTitle && !actionable ? titleId : undefined);
 
-  onMount(() => dispose);
+  // One that is open from the start is part of the page, and keeps its live
+  // role. One that opens later is announced through the shared region. An
+  // alert is heard either way, and a dialog when it takes focus.
+  let appeared = false;
+  let wasOpen = open;
+  $: if (open !== wasOpen) {
+    wasOpen = open;
+    appeared = true;
+  }
+  $: announced = appeared && (actionable ? !focusOnOpen : role !== "alert");
+  // A name needs a role to belong to.
+  $: silentRole = ariaLabel || ariaLabelledBy ? "group" : undefined;
+  $: liveRole = announced ? silentRole : role;
+
+  onMount(() => {
+    // The region has to be there before the first message.
+    const release = open ? undefined : getAnnouncer().acquire();
+    return () => {
+      release?.();
+      dispose();
+    };
+  });
 </script>
 
 {#if open}
@@ -194,7 +219,8 @@
     <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
     <div
       bind:this={notificationRef}
-      role={actionable ? "alertdialog" : role}
+      use:announceNotification={announced}
+      role={actionable ? "alertdialog" : liveRole}
       tabindex={actionable ? -1 : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? builtInLabelledBy}
@@ -264,7 +290,8 @@
     <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
     <div
       bind:this={notificationRef}
-      role={actionable ? "alertdialog" : role}
+      use:announceNotification={announced}
+      role={actionable ? "alertdialog" : liveRole}
       tabindex={actionable ? -1 : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? builtInLabelledBy}

@@ -259,12 +259,13 @@ describe.each(["inline", "toast"] as const)("actionable (%s)", (type) => {
     });
 
     const trigger = await openFromTrigger();
-    // Accept either live region role, so this holds whether the default
-    // is `alert` or `status`.
-    const region = screen.getByText(TITLE).closest("[role]");
+    const region = screen
+      .getByText(TITLE)
+      .closest(".bx--toast-notification, .bx--inline-notification");
 
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(region?.getAttribute("role")).toMatch(/^(alert|status)$/);
+    // The shared region announces it.
+    expect(region).not.toHaveAttribute("role");
     expect(region).not.toHaveAttribute("tabindex");
     expect(region).not.toHaveAttribute("aria-labelledby");
     expect(region).not.toHaveAttribute("aria-describedby");
