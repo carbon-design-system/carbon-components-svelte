@@ -14,6 +14,7 @@ description: File uploaders handle file uploads with a button trigger, drag-and-
 
 Create a simple file upload button using the file uploader button. By default, it
 accepts a single file. Set `multiple` to `true` to allow multiple file selection.
+For a file among the other fields of a form, use a [FileField](/components/FileField).
 
 <FileUploaderButton labelText="Add file" />
 
