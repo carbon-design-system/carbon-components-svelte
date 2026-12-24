@@ -3,8 +3,9 @@
    * An interactive card that opens when the pointer rests on a trigger or
    * keyboard focus reaches it. Use it for supplementary detail: a person, an
    * issue, a link preview. The same information must stay reachable another
-   * way, because there is no hover on touch screens, where the card never
-   * opens and the trigger behaves as it would without one.
+   * way, because there is no hover on touch screens. There the card doesn't
+   * open and the trigger behaves as it would without one, unless `openOnTap`
+   * is set.
    *
    * Put a focusable element in the `trigger` slot, such as a link or a
    * button. It keeps its own role. Use `Toggletip` for content that opens on
@@ -62,6 +63,13 @@
    * moving toward the card holds it open past this time.
    */
   export let closeDelay = HOVER_CARD_CLOSE_DELAY_MS;
+
+  /**
+   * Set to `true` to open the card with a tap or a press too, for a trigger
+   * that does nothing else, such as the number of a source. A second press,
+   * or a press elsewhere, closes it.
+   */
+  export let openOnTap = false;
 
   /**
    * Set to `true` to keep the card from opening.
@@ -221,6 +229,8 @@
   // Escape or a click closed the card: it stays closed until the pointer
   // and focus have both left the trigger and come back.
   let dismissed = false;
+  // With `openOnTap`, a press opened the card.
+  let pressed = false;
 
   $: cardId = `${id}-card`;
   $: triggerId = `${id}-trigger`;
@@ -333,7 +343,7 @@
     // Focus moving between the trigger and the card keeps the card open. A
     // `null` target is a click on something that cannot take focus.
     if (isInside(/** @type {Node | null} */ (event.relatedTarget))) return;
-    if (!focused) return;
+    if (!focused && !pressed) return;
     focused = false;
     settle();
     intent.scheduleClose();
@@ -391,10 +401,22 @@
     }
   }
 
-  // A click on the trigger acts on it, so the card steps aside.
+  // A click on the trigger acts on it, so the card steps aside. With
+  // `openOnTap` the card is what it does. One that hover or focus opened
+  // stays, since a click right after that isn't meant to close it.
   function handleTriggerClick() {
     intent.cancel();
-    if (open) dismissCard();
+    if (openOnTap && !open) {
+      dismissed = false;
+      show();
+      pressed = open;
+    } else if (open && (!openOnTap || pressed)) dismissCard();
+  }
+
+  // Not `pointerdown`: a finger that scrolls the page keeps the card.
+  /** @param {Event} event */
+  function handleWindowPointerup(event) {
+    if (!isInside(/** @type {Node | null} */ (event.target))) close();
   }
 
   // Escape works with focus elsewhere, for a card the pointer opened. The
@@ -423,6 +445,7 @@
     releaseHoverCard(card);
     hovered = false;
     focused = false;
+    pressed = false;
   }
   $: notifyOpenChange(open);
 
@@ -446,20 +469,22 @@
   // card as its details. Unlike `aria-describedby`, that keeps the card's
   // links and buttons as structure. Unlike `aria-expanded` or
   // `aria-haspopup`, it does not promise that activating the trigger
-  // toggles the card.
+  // toggles the card. With `openOnTap` it does.
   /**
    * @param {boolean} isOpen
    * @param {string} detailsId
    * @param {HTMLElement | null} root
+   * @param {boolean} toggles
    */
-  function syncDetails(isOpen, detailsId, root) {
+  function syncDetails(isOpen, detailsId, root, toggles) {
     const target = root?.querySelector(selectorTabbable);
     if (!target) return;
+    if (toggles) target.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) target.setAttribute("aria-details", detailsId);
     else if (target.getAttribute("aria-details") === detailsId)
       target.removeAttribute("aria-details");
   }
-  $: syncDetails(open, cardId, triggerRef);
+  $: syncDetails(open, cardId, triggerRef, openOnTap);
 
   /** @type {"idle" | "loading" | "loaded" | "error"} */
   let status = "idle";
@@ -565,6 +590,9 @@ pointer's path from the trigger to the card stays within it. -->
         handler: handleWindowKeydown,
         options: { capture: true },
       },
+      ...(pressed
+        ? [{ type: "pointerup", handler: handleWindowPointerup }]
+        : []),
     ],
   }}
   {...wrapperProps}

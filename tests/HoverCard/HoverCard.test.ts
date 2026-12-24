@@ -88,6 +88,55 @@ describe("HoverCard", () => {
       expect(card()).toBeNull();
     });
 
+    it("opens with a tap, and closes with a second one or one elsewhere", async () => {
+      render(HoverCard, { props: { openOnTap: true } });
+      const tap = async (el: HTMLElement) => {
+        if (el === trigger()) await hover(el, "touch");
+        await fireEvent.pointerDown(el, { pointerType: "touch" });
+        await fireEvent.pointerUp(el, { pointerType: "touch" });
+        await fireEvent.click(el);
+        await advance(2000);
+      };
+      expect(trigger()).toHaveAttribute("aria-expanded", "false");
+      await tap(trigger());
+      expect(card()).toBeInTheDocument();
+      expect(trigger()).toHaveAttribute("aria-expanded", "true");
+      await tap(screen.getByTestId("body"));
+      expect(card()).toBeInTheDocument();
+
+      await tap(trigger());
+      expect(card()).toBeNull();
+
+      await tap(trigger());
+      expect(card()).toBeInTheDocument();
+      await tap(screen.getByTestId("after"));
+      expect(card()).toBeNull();
+    });
+
+    it("with openOnTap, a click doesn't close a card that hover opened", async () => {
+      render(HoverCard, { props: { openOnTap: true } });
+      await hover(trigger());
+      await advance(500);
+      await user.click(trigger());
+      expect(card()).toBeInTheDocument();
+      await unhover(trigger());
+      await advance(2000);
+      expect(card()).toBeNull();
+    });
+
+    it("with openOnTap, Enter opens a card that Escape closed", async () => {
+      render(HoverCard, { props: { openOnTap: true } });
+      await user.tab();
+      await advance(150);
+      await user.keyboard("{Escape}");
+      expect(card()).toBeNull();
+      await user.keyboard("{Enter}");
+      expect(card()).toBeInTheDocument();
+      await user.tab({ shift: true });
+      await advance(300);
+      expect(card()).toBeNull();
+    });
+
     it("does not open while disabled", async () => {
       render(HoverCard, { props: { disabled: true } });
       await hover(trigger());

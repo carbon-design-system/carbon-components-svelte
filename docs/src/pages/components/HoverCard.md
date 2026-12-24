@@ -32,6 +32,13 @@ Name the card with `aria-label`. Without one, the card takes the trigger's text 
 
 The card is supplementary. There is no hover on a touch screen, so the card never opens there, and the trigger does what it would do without a card: a link follows its `href`, and a button runs its handler. A screen reader's virtual cursor reads the trigger without focusing it, so the card doesn't open for it either. Put what a person needs on the trigger's own destination, and treat the card as a shortcut for those with a pointer or a keyboard.
 
+When the trigger does nothing else, such as the number of a source, set `openOnTap`. A tap or a press then opens the card, and a second one or one elsewhere closes it. The trigger gets `aria-expanded`.
+
+<HoverCard openOnTap aria-label="How uptime is measured">
+  <Button slot="trigger" kind="ghost" size="small">99.95% uptime</Button>
+  Measured every minute from three regions, over the last 30 days.
+</HoverCard>
+
 The WAI-ARIA Authoring Practices have no pattern for a hover card. This one is a non-modal dialog: the [Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) pattern without its modality. The card is `role="dialog"` with no focus trap, and while it is open the trigger points to it with `aria-details`. The trigger keeps its own role and gets no `aria-expanded` or `aria-haspopup`, because activating it follows the link instead of toggling the card.
 
 ## Content
