@@ -352,6 +352,22 @@
   export let monthLabel = "long";
 
   /**
+   * @typedef {{ label: string; value: Date | ((context: { today: Date }) => Date); disabled?: boolean }} DatePickerPreset
+   */
+
+  /**
+   * Shortcuts to a day in a row below the calendar, such as "Tomorrow". A
+   * function for `value` is called each time the calendar opens, so it can
+   * count from `today`. A shortcut to a day that can't be picked is disabled.
+   * Only works with the "single" date picker type.
+   * @type {ReadonlyArray<DatePickerPreset>}
+   */
+  export let presets = [];
+
+  /** The accessible name of the row of `presets`. */
+  export let presetsLabelText = "Shortcuts";
+
+  /**
    * Set to `true` to make the name of the month a button that opens the twelve
    * months of the year, and from there twelve years. It takes the place of the
    * field for the year.
@@ -1964,6 +1980,41 @@
   /** @param {Date} date */
   const dayTime = (date) => new Date(date).setHours(0, 0, 0, 0);
 
+  $: shortcuts =
+    engine && datePickerType === "single"
+      ? resolvePresets(
+          engine,
+          presets,
+          minDate,
+          maxDate,
+          rulesEpoch,
+          calendarOpen,
+        )
+      : [];
+
+  /**
+   * @param {NonNullable<typeof engine>} instance
+   * @param {typeof presets} list
+   * @param {unknown[]} _changes
+   */
+  function resolvePresets(instance, list, ..._changes) {
+    const today = new Date(new Date().setHours(0, 0, 0, 0));
+    return list.map(({ label, value, disabled }) => {
+      const date = typeof value === "function" ? value({ today }) : value;
+      return { label, date, disabled: disabled || !instance.isEnabled(date) };
+    });
+  }
+
+  /** @param {Date} date */
+  function pickPreset(date) {
+    if (!engine) return;
+    engine.setDate(date, true);
+    if (!closeOnSelect || usesInline) return;
+    // Before the close: an input that takes focus opens the calendar.
+    (engine.altInput ?? inputRef)?.focus();
+    engine.close();
+  }
+
   function goToToday() {
     if (!engine) return;
     engine.jumpToDate(engine.now, true);
@@ -2074,7 +2125,7 @@
     class:bx--date-picker--inline={usesInline && $hasCalendar}
   >
     <slot />
-    {#if engine && hasDayLine}
+    {#if engine && (hasDayLine || shortcuts.length > 0)}
       <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
         use:inCalendar={engine.calendarContainer}
@@ -2084,24 +2135,49 @@
           if (event.key === "Enter") event.stopPropagation();
         }}
       >
-        <div class:bx--date-picker__day-line={true}>
-          {#if !showsToday}
-            <button
-              type="button"
-              class:bx--date-picker__footer-button={true}
-              disabled={interactionBlocked}
-              on:click={goToToday}
-            >
-              {todayText}
-            </button>
-          {/if}
-          <!-- The day's own name has the same text. -->
-          <span class:bx--date-picker__day-line-text={true} aria-hidden="true">
-            {#if lineText}
-              <slot name="note" date={lineDay} note={lineText}>{lineText}</slot>
+        {#if hasDayLine}
+          <div class:bx--date-picker__day-line={true}>
+            {#if !showsToday && shortcuts.length === 0}
+              <button
+                type="button"
+                class:bx--date-picker__footer-button={true}
+                disabled={interactionBlocked}
+                on:click={goToToday}
+              >
+                {todayText}
+              </button>
             {/if}
-          </span>
-        </div>
+            <!-- The day's own name has the same text. -->
+            <span
+              class:bx--date-picker__day-line-text={true}
+              aria-hidden="true"
+            >
+              {#if lineText}
+                <slot name="note" date={lineDay} note={lineText}
+                  >{lineText}</slot
+                >
+              {/if}
+            </span>
+          </div>
+        {/if}
+        {#if shortcuts.length > 0}
+          <div
+            role="group"
+            aria-label={presetsLabelText}
+            class:bx--date-picker__presets={true}
+          >
+            {#each shortcuts as { label, date, disabled } (label)}
+              <button
+                type="button"
+                class:bx--date-picker__footer-button={true}
+                disabled={disabled || interactionBlocked}
+                on:click={() => pickPreset(date)}
+              >
+                {label}
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
     {/if}
   </div>

@@ -738,6 +738,13 @@
     },
     {
       "component": "DatePicker",
+      "prop": "disabledDateText",
+      "type": "(reason: string, nextDay: string | undefined) => string",
+      "default": "(reason, nextDay) => nextDay ? `${reason}. The next free day is ${nextDay}` : reason",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DatePicker",
       "prop": "nextLabelText",
       "type": "string | undefined",
       "default": null,
@@ -745,10 +752,24 @@
     },
     {
       "component": "DatePicker",
+      "prop": "presetsLabelText",
+      "type": "string",
+      "default": "Shortcuts",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DatePicker",
       "prop": "previousLabelText",
       "type": "string | undefined",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "DatePicker",
+      "prop": "todayText",
+      "type": "string",
+      "default": "Today",
+      "defaultKind": "text"
     },
     {
       "component": "DatePickerInput",

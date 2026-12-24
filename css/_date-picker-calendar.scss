@@ -538,6 +538,12 @@
     .#{$prefix}--date-picker__grid-cell--disabled:hover {
       background: none;
     }
+
+    .#{$prefix}--date-picker__heading-button:hover,
+    .#{$prefix}--date-picker__footer-button:hover:not(:disabled),
+    .#{$prefix}--date-picker__month-option:not([aria-pressed="true"], [aria-disabled="true"]):hover {
+      background-color: $layer-hover;
+    }
   }
 
   // Windows HCM fix
@@ -678,9 +684,15 @@
   }
 
   // `monthSelect`: the heading opens the months, in the place of the days.
-  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__body,
   .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__month ~ .#{$prefix}--date-picker__month {
     display: none;
+  }
+
+  // Without its height only: two months set the width of the calendar.
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__body {
+    overflow: hidden;
+    block-size: 0;
+    visibility: hidden;
   }
 
   .#{$prefix}--date-picker__month-select {
@@ -691,9 +703,10 @@
     display: grid;
     align-self: stretch;
     // As high as the weekdays and six weeks.
-    block-size: to-rem(286px);
+    block-size: to-rem(282px);
     grid-auto-rows: 1fr;
     grid-template-columns: repeat(3, 1fr);
+    margin-block-end: $carbon--spacing-02;
   }
 
   .#{$prefix}--date-picker__calendar--open.#{$prefix}--date-picker__calendar--multi-month
@@ -757,13 +770,6 @@
     }
   }
 
-  @media (any-hover: hover) {
-    .#{$prefix}--date-picker__heading-button:hover,
-    .#{$prefix}--date-picker__month-option:not([aria-pressed="true"], [aria-disabled="true"]):hover {
-      background-color: $layer-hover;
-    }
-  }
-
   @media (forced-colors: active) {
     .#{$prefix}--date-picker__month-option[aria-pressed="true"] {
       outline: 1px solid Highlight;
@@ -805,6 +811,13 @@
     white-space: nowrap;
   }
 
+  .#{$prefix}--date-picker__presets {
+    display: flex;
+    flex-wrap: wrap;
+    border-block-start: 1px solid $border-subtle;
+    padding-inline: $carbon--spacing-02;
+  }
+
   .#{$prefix}--date-picker__footer-button {
     @include button-reset($width: false);
     @include type-style("body-compact-01");
@@ -812,6 +825,7 @@
     flex-shrink: 0;
     align-self: stretch;
     color: $link-primary;
+    min-block-size: to-rem(40px);
     padding-inline: $carbon--spacing-05;
 
     &:focus-visible {
@@ -824,10 +838,8 @@
     }
   }
 
-  @media (any-hover: hover) {
-    .#{$prefix}--date-picker__footer-button:hover:not(:disabled) {
-      background-color: $layer-hover;
-    }
+  .#{$prefix}--date-picker__presets .#{$prefix}--date-picker__footer-button {
+    padding-inline: $carbon--spacing-04;
   }
 
   .#{$prefix}--date-picker__footer-button + .#{$prefix}--date-picker__day-line-text {
