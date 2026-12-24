@@ -35,6 +35,66 @@
     overscroll-behavior: contain;
   }
 
+  // An edge with more behind it fades to the page, so a gray table that is cut
+  // there doesn't run into a gray composer. Sticky and taking no room, so the
+  // fades stay at the edges, move nothing and leave out the scrollbar.
+  .#{$prefix}--chat-log--scrollable::before,
+  .#{$prefix}--chat-log--scrollable::after {
+    position: sticky;
+    z-index: 1;
+    flex: none;
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $duration--fast-02 motion(standard, productive);
+  }
+
+  // The fades have the color of what the log stands on.
+  .#{$prefix}--side-panel,
+  .#{$prefix}--tearsheet__container,
+  .#{$prefix}--modal-container,
+  .#{$prefix}--dialog,
+  .#{$prefix}--popover-contents,
+  .#{$prefix}--card,
+  .#{$prefix}--tile {
+    --ccs-chat-log-background: #{$layer};
+  }
+
+  // As high as the gap above a question.
+  .#{$prefix}--chat-log--scrollable::before {
+    top: 0;
+    height: $carbon--spacing-05;
+    margin-bottom: -$carbon--spacing-05;
+    background-image: linear-gradient(
+      to bottom,
+      var(--ccs-chat-log-background, #{$background}),
+      transparent
+    );
+  }
+
+  // As high as the button to the latest message with its gaps.
+  .#{$prefix}--chat-log--scrollable::after {
+    bottom: 0;
+    height: $carbon--spacing-10;
+    margin-top: -$carbon--spacing-10;
+    background-image: linear-gradient(
+      to top,
+      var(--ccs-chat-log-background, #{$background}) $carbon--spacing-03,
+      transparent
+    );
+  }
+
+  .#{$prefix}--chat-log--more-above::before,
+  .#{$prefix}--chat-log--more-below::after {
+    opacity: 1;
+  }
+
+  // The focus ring stays whole.
+  .#{$prefix}--chat-log--scrollable:focus-visible::before,
+  .#{$prefix}--chat-log--scrollable:focus-visible::after {
+    opacity: 0;
+  }
+
   // Padding inside the scrolling area, so messages clear the edges of the
   // panel that holds the log.
   .#{$prefix}--chat-log__list {
@@ -49,7 +109,7 @@
   // that takes no height, so it moves nothing when it shows.
   .#{$prefix}--chat-log__jump {
     position: sticky;
-    z-index: 1;
+    z-index: 2;
     bottom: $carbon--spacing-03;
     display: flex;
     height: 0;
@@ -61,7 +121,7 @@
 
   .#{$prefix}--chat-log__jump-button {
     display: flex;
-    background-color: $background;
+    background-color: var(--ccs-chat-log-background, #{$background});
   }
 
   // Centered in the log's full width, scrollbar included, so the column lines
@@ -440,6 +500,11 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--chat-log--scrollable::before,
+    .#{$prefix}--chat-log--scrollable::after {
+      transition: none;
+    }
+
     .#{$prefix}--chat-message__dot,
     .#{$prefix}--chat-message--streaming .#{$prefix}--chat-message__bubble::after {
       animation: none;
@@ -477,6 +542,16 @@
   // The doubled message class outranks the caret's `currentColor` in your
   // own message.
   @media (forced-colors: active) {
+    .#{$prefix}--chat-log--scrollable::before {
+      border-top: 1px solid CanvasText;
+      background-image: none;
+    }
+
+    .#{$prefix}--chat-log--scrollable::after {
+      border-bottom: 1px solid CanvasText;
+      background-image: none;
+    }
+
     .#{$prefix}--chat-message__bubble {
       outline: 1px solid transparent;
       outline-offset: -1px;
