@@ -22,6 +22,7 @@
    * @slot {{}} tools - After the attach button, such as a model or mode selector.
    * @slot {{}} end - Before the hint and the send button, such as a voice input button.
    * @event {{ text: string, attachments: ReadonlyArray<PromptAttachment> }} submit
+   * @event {{ text: string, attachments: ReadonlyArray<PromptAttachment> }} queue - Dispatched in place of `submit` while `status` isn't `"ready"`, when `queueable` is set.
    * @event {null} stop
    * @event {{ items: ReadonlyArray<PromptAttachment> }} attach
    * @event {{ attachment: PromptAttachment }} remove
@@ -41,6 +42,13 @@
    * @type {"ready" | "submitted" | "streaming"}
    */
   export let status = "ready";
+
+  /**
+   * Set to `true` to take the next message while `status` isn't `"ready"`.
+   * The keys that send then dispatch `queue`. Send the message once the
+   * response has ended.
+   */
+  export let queueable = false;
 
   /**
    * Specify the keys that send. `"enter"` sends on Enter and starts a new
@@ -256,7 +264,8 @@
   $: uploading = attachments.some((item) => item.status === "uploading");
   $: failed = attachments.some((item) => item.status === "error");
   $: filled = (value ?? "").trim() !== "" || attachments.length > 0;
-  $: canSend = !disabled && !busy && filled && !uploading && !failed && !over;
+  $: complete = !disabled && filled && !uploading && !failed && !over;
+  $: canSend = complete && !busy;
   $: hintId = `${id}-hint`;
   $: hint =
     typeof hintText === "function"
@@ -285,7 +294,7 @@
   }
 
   function send() {
-    if (!canSend) return;
+    if (!complete || (busy && !queueable)) return;
     const text = (value ?? "").trim();
     if (text && history[history.length - 1] !== text) {
       history = [...history, text].slice(-historyLimit);
@@ -296,7 +305,7 @@
       value = "";
       attachments = [];
     }
-    dispatch("submit", detail);
+    dispatch(busy ? "queue" : "submit", detail);
     ref?.focus();
   }
 

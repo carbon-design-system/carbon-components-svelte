@@ -529,3 +529,30 @@ describe("PromptInput context", () => {
     await waitFor(() => expect(field()).toHaveFocus());
   });
 });
+
+describe("PromptInput queue", () => {
+  it("dispatches queue instead of submit while busy, and clears the field", async () => {
+    render(PromptInput, { status: "streaming", queueable: true });
+
+    await user.type(field(), "And in November?{Enter}");
+
+    expect(log()).toBe('queue "And in November?" []');
+    expect(field()).toHaveValue("");
+  });
+
+  it("holds a queued message until its files are uploaded", async () => {
+    const file = { id: "1", name: "plan.pdf" };
+    const { rerender } = render(PromptInput, {
+      status: "streaming",
+      queueable: true,
+      attachments: [{ ...file, status: "uploading" }],
+    });
+
+    await user.type(field(), "Read this{Enter}");
+    expect(log()).toBe("");
+
+    await rerender({ attachments: [{ ...file, status: "complete" }] });
+    await user.keyboard("{Enter}");
+    expect(log()).toBe('queue "Read this" [plan.pdf]');
+  });
+});
