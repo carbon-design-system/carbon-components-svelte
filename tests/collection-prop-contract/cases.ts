@@ -637,6 +637,7 @@ export const exempt: Exemptions = {
   "TreeViewNodeList.nodes": INTERNAL,
   "TreeViewStickyParents.rows": INTERNAL,
   "UptimeBar.data": NO_REFERENCE_CHECK,
+  "UploadList.tasks": NO_REFERENCE_CHECK,
   "VirtualList.items": NO_REFERENCE_CHECK,
   "WaffleChart.data": NO_REFERENCE_CHECK,
   "WinLoss.data": NO_REFERENCE_CHECK,

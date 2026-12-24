@@ -60,6 +60,7 @@ import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
 import TooltipIcon from "carbon-components-svelte/TooltipIcon/TooltipIcon.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import Truncate from "carbon-components-svelte/Truncate/Truncate.svelte";
+import UploadList from "carbon-components-svelte/UploadList/UploadList.svelte";
 import UserAvatar from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
 import VirtualList from "carbon-components-svelte/VirtualList/VirtualList.svelte";
 import Add from "carbon-icons-svelte/lib/Add.svelte";
@@ -969,6 +970,26 @@ export const interactive: AriaEntry[] = [
     name: "Countdown",
     render: (attrs) => render(Countdown, { props: { seconds: 90, ...attrs } }),
     target: () => screen.getByRole("timer"),
+  },
+  {
+    name: "UploadList",
+    render: (attrs) =>
+      render(UploadList, {
+        props: {
+          tasks: [
+            {
+              id: "a",
+              file: new File(["a"], "a.txt"),
+              status: "waiting",
+              progress: undefined,
+              error: undefined,
+              canRetry: false,
+            },
+          ],
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("region"),
   },
   {
     name: "SavingStatus",

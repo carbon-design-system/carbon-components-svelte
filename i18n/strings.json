@@ -4174,6 +4174,153 @@
       "defaultKind": "text"
     },
     {
+      "component": "UploadList",
+      "prop": "activeText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} on the way`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "cancelText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Cancel ${file.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "completeText",
+      "type": "string",
+      "default": "Uploaded",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "completeToggleText",
+      "type": "(count: number, expanded: boolean) => string",
+      "default": "(count, expanded) => `${expanded ? \"Hide\" : \"Show\"} ${count === 1 ? \"the uploaded file\" : `the ${count} uploaded files`}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "failedText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} ${count === 1 ? \"file needs\" : \"files need\"} your attention`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "foldText",
+      "type": "string",
+      "default": "Hide files",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Uploads",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "moreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `and ${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "offlineText",
+      "type": "string",
+      "default": "No connection. The upload goes on when it is back.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "pausedFileText",
+      "type": "string",
+      "default": "paused",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "pausedText",
+      "type": "string",
+      "default": "Paused",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "pauseText",
+      "type": "string",
+      "default": "Pause all",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "progressText",
+      "type": "(sent: string, total: string, secondsLeft: number | undefined) => string",
+      "default": "(sent, total, secondsLeft) => `${sent} of ${total}${secondsLeft === undefined ? \"\" : `, ${timeLeftText(secondsLeft)}`}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "removeText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Remove ${file.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "resumeText",
+      "type": "string",
+      "default": "Resume all",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "retryAllText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Try ${count} files again`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "retryText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Try ${file.name} again`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "titleText",
+      "type": "(complete: number, total: number) => string",
+      "default": "(complete, total) => `${complete === total ? \"\" : `${complete} of `}${total} ${total === 1 ? \"file\" : \"files\"} uploaded`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "UploadList",
+      "prop": "unfoldText",
+      "type": "string",
+      "default": "Show files",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UploadList",
+      "prop": "waitingFileText",
+      "type": "string",
+      "default": "waiting",
+      "defaultKind": "text"
+    },
+    {
       "component": "UserAvatar",
       "prop": "imageDescription",
       "type": "string | undefined",
