@@ -8,6 +8,7 @@
   export let history: string[] = [];
   export let historyLimit: ComponentProps<PromptInput>["historyLimit"] = 50;
   export let status: "ready" | "submitted" | "streaming" = "ready";
+  export let queueable = false;
   export let sees: string[] = [];
   export let submitOn: "enter" | "mod-enter" = "enter";
   export let disabled = false;
@@ -30,6 +31,7 @@
   {historyLimit}
   {status}
   {submitOn}
+  {queueable}
   {disabled}
   {maxCount}
   {hintText}
@@ -40,6 +42,10 @@
   on:submit={(event) =>
     record(
       `submit ${JSON.stringify(event.detail.text)} [${event.detail.attachments.map((a) => a.name)}]`,
+    )}
+  on:queue={(event) =>
+    record(
+      `queue ${JSON.stringify(event.detail.text)} [${event.detail.attachments.map((a) => a.name)}]`,
     )}
   on:stop={() => record("stop")}
   on:attach={(event) =>
