@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>chat-versions</title>
+    <g id="chat-versions" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="line-1" fill="var(--cds-text-secondary, #525252)" x="60" y="56" width="200" height="4"></rect>
+        <rect id="line-2" fill="var(--cds-text-secondary, #525252)" x="60" y="68" width="184" height="4"></rect>
+        <rect id="line-3" fill="var(--cds-text-secondary, #525252)" x="60" y="80" width="120" height="4"></rect>
+        <polyline id="back" stroke="var(--cds-icon-primary, #161616)" stroke-width="2" points="69 104 63 110 69 116"></polyline>
+        <rect id="number" fill="var(--cds-text-primary, #161616)" x="82" y="108" width="32" height="4"></rect>
+        <polyline id="forward" stroke="var(--cds-icon-primary, #161616)" stroke-width="2" points="127 104 133 110 127 116"></polyline>
+        <rect id="note" fill="var(--cds-text-secondary, #525252)" x="148" y="108" width="56" height="4"></rect>
+    </g>
+</svg>
