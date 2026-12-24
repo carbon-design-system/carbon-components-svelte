@@ -48,10 +48,65 @@ describe("formatRelativeTime", () => {
   });
 
   it.each([
-    [23 * HOUR + 40 * MINUTE, "tomorrow"],
-    [-(23 * HOUR + 40 * MINUTE), "yesterday"],
-  ])("reads %d ms as %s with numeric auto", (diff, expected) => {
-    expect(formatRelativeTime(diff, { now, locale: "en" })).toBe(expected);
+    // Days are counted from midnight to midnight.
+    ["2026-12-02T20:00", "2026-12-04T01:00", "in 2 days"],
+    ["2026-12-02T01:00", "2026-11-30T20:00", "2 days ago"],
+    ["2026-12-02T20:00", "2026-12-03T20:00", "tomorrow"],
+    ["2026-12-02T00:05", "2026-12-01T00:10", "yesterday"],
+    ["2026-12-02T00:05", "2026-12-02T23:50", "today"],
+    ["2026-12-02T23:00", "2026-12-03T01:00", "in 2 hours"],
+    // From a Friday: the week starts on Sunday in "en".
+    ["2026-12-04T09:00", "2026-12-12T09:00", "next week"],
+    ["2026-12-04T09:00", "2026-12-14T09:00", "in 10 days"],
+    ["2026-12-06T09:00", "2026-11-28T09:00", "8 days ago"],
+    ["2026-12-06T09:00", "2026-12-12T22:00", "in 6 days"],
+    ["2026-12-04T09:00", "2026-12-18T09:00", "in 2 weeks"],
+    ["2026-12-20T09:00", "2027-01-25T09:00", "next month"],
+    ["2026-12-20T09:00", "2027-02-03T09:00", "in 6 weeks"],
+    ["2026-01-01T09:00", "2026-12-20T09:00", "in 12 months"],
+    ["2026-12-20T09:00", "2028-01-20T09:00", "in 13 months"],
+    ["2026-06-01T09:00", "2027-06-01T09:00", "next year"],
+  ])("from %s, reads %s as %s with numeric auto", (from, to, expected) => {
+    const options = { now: Date.parse(`${from}Z`), locale: "en" };
+    expect(formatRelativeTime(`${to}Z`, { ...options, timeZone: "UTC" })).toBe(
+      expected,
+    );
+  });
+
+  it.each([
+    ["America/New_York", "in 2 days"],
+    ["Asia/Tokyo", "tomorrow"],
+  ])("goes by the calendar in %s", (timeZone, expected) => {
+    // 20:00 on Wednesday to 01:00 on Friday in New York; both 14 hours on
+    // in Tokyo.
+    const now = Date.parse("2026-12-03T01:00:00Z");
+    const target = Date.parse("2026-12-04T06:00:00Z");
+    expect(formatRelativeTime(target, { now, locale: "en", timeZone })).toBe(
+      expected,
+    );
+  });
+
+  it.each([
+    ["en-US", "in 6 days"],
+    ["en-GB", "next week"],
+  ])("goes by the week of %s", (locale, expected) => {
+    // Sunday to the next Saturday night, which is in one week in the US.
+    const now = Date.parse("2026-12-06T00:30:00Z");
+    const target = Date.parse("2026-12-12T23:30:00Z");
+    expect(formatRelativeTime(target, { now, locale, timeZone: "UTC" })).toBe(
+      expected,
+    );
+  });
+
+  it.each([
+    ["2026-12-04T07:00", "floor", "in 1 day"],
+    ["2026-12-03T21:00", "floor", "tomorrow"],
+    ["2026-12-15T07:00", "floor", "in 12 days"],
+    ["2026-12-03T21:00", "ceil", "in 2 days"],
+  ] as const)("keeps the count to %s with %s", (to, round, expected) => {
+    const now = Date.parse("2026-12-02T20:00Z");
+    const options = { now, locale: "en", timeZone: "UTC", round };
+    expect(formatRelativeTime(`${to}Z`, options)).toBe(expected);
   });
 
   // The past reads the same count as the future: rounding applies to the
@@ -147,7 +202,9 @@ describe("getRelativeTimeNextChange", () => {
     ["now, to 1 minute ago", 30 * SECOND, "nearest", "minute", 90_000],
     ["in 1 minute, to now", 70 * SECOND, "nearest", "minute", 10_001],
   ] as const)("waits for %s", (_, diff, round, minUnit, wait) => {
-    expect(getRelativeTimeNextChange(diff, { round, minUnit })).toBe(wait);
+    expect(
+      getRelativeTimeNextChange(diff, { round, minUnit, numeric: "always" }),
+    ).toBe(wait);
   });
 
   // For differences across every unit, the text holds until 1 ms before
@@ -171,7 +228,7 @@ describe("getRelativeTimeNextChange", () => {
       minUnit,
     } as const;
     for (const diff of diffs) {
-      const wait = getRelativeTimeNextChange(diff, { round, minUnit });
+      const wait = getRelativeTimeNextChange(diff, options);
       const text = formatRelativeTime(diff, { ...options, now: 0 });
       expect(wait).toBeGreaterThanOrEqual(1);
       expect(formatRelativeTime(diff, { ...options, now: wait - 1 })).toBe(
@@ -182,4 +239,29 @@ describe("getRelativeTimeNextChange", () => {
       );
     }
   });
+
+  it.each([
+    ["nearest", "UTC"],
+    ["floor", "Asia/Kathmandu"],
+    ["ceil", "America/New_York"],
+    ["nearest", "America/New_York"],
+  ] as const)(
+    "with numeric auto, the text holds until then with %s in %s",
+    (round, timeZone) => {
+      // The day before the clocks go forward in New York.
+      const now = Date.parse("2026-03-07T21:17:00Z");
+      const options = { locale: "en", round, timeZone } as const;
+      for (const diff of diffs) {
+        const target = now + diff;
+        const wait = getRelativeTimeNextChange(diff, { ...options, now });
+        const text = formatRelativeTime(target, { ...options, now });
+        for (const part of [0.25, 0.5, 0.75, 1]) {
+          const later = now + Math.floor((wait - 1) * part);
+          expect(formatRelativeTime(target, { ...options, now: later })).toBe(
+            text,
+          );
+        }
+      }
+    },
+  );
 });

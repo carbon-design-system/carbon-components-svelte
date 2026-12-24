@@ -98,6 +98,8 @@ describe("RelativeTime", () => {
       ["in 3 hours", 3 * 60 * 60_000, 30 * 60_000 + 1, "in 2 hours"],
       ["1 minute ago", -60_000, 30_000, "2 minutes ago"],
       ["in 1 minute", 61_000, 1501, "in 59 seconds"],
+      // At midnight, 12 hours from now.
+      ["in 2 days", 37 * 60 * 60_000, 12 * 60 * 60_000, "tomorrow"],
     ])(
       "refreshes %s when the text changes",
       async (before, offset, wait, after) => {

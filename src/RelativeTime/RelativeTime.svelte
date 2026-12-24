@@ -23,15 +23,18 @@
   export let locale = undefined;
 
   /**
-   * IANA time zone for the absolute time in `title`. Runtime time zone when
-   * unset. Set a fixed value so the server and the client print the same
-   * `title`. Equivalent to `titleFormatOptions={{ timeZone }}`, and overrides
+   * IANA time zone for the absolute time in `title`, and for the calendar
+   * that words such as "tomorrow" go by. Runtime time zone when unset. Set a
+   * fixed value so the server and the client print the same text. Overrides
    * `titleFormatOptions.timeZone` when both are set.
    * @type {string | undefined}
    */
   export let timeZone = undefined;
 
   /**
+   * `"auto"` uses the locale's word where one names the right day, week,
+   * month or year, such as "yesterday" or "next week", and counts days from
+   * midnight to midnight. `"always"` counts the time that is between.
    * @type {"always" | "auto"}
    */
   export let numeric = "auto";
@@ -114,7 +117,14 @@
    */
   function getNextChangeAt(at) {
     const next =
-      at + getRelativeTimeNextChange(timestamp - at, { round, minUnit });
+      at +
+      getRelativeTimeNextChange(timestamp - at, {
+        round,
+        minUnit,
+        numeric,
+        now: at,
+        timeZone,
+      });
     const absoluteAt =
       absoluteAfter == null ? Number.NaN : timestamp + absoluteAfter;
     return absoluteAt > at ? Math.min(next, Math.ceil(absoluteAt)) : next;
@@ -133,7 +143,16 @@
   // Re-read the clock whenever the inputs change. Otherwise `tickNow` is
   // stale (the timer is off, or nothing has changed for a while) and the new
   // text is wrong.
-  $: handleTick(date, live, now, absoluteAfter, round, minUnit);
+  $: handleTick(
+    date,
+    live,
+    now,
+    absoluteAfter,
+    round,
+    minUnit,
+    numeric,
+    timeZone,
+  );
   $: timestamp = toTimestamp(date);
   $: valid = !Number.isNaN(timestamp);
   $: referenceNow = now == null ? tickNow : toTimestamp(now);
@@ -154,6 +173,7 @@
           style,
           minUnit,
           round,
+          timeZone,
         })
     : "";
   // Intl writes the text for its own locale. Lay it out in that direction,
@@ -172,7 +192,15 @@
   $: ticking =
     live && now == null && valid && !absolute && typeof window !== "undefined";
   // Subscribe again when an input that moves the next change does.
-  $: resubscribe(ticking, timestamp, round, minUnit, absoluteAfter);
+  $: resubscribe(
+    ticking,
+    timestamp,
+    round,
+    minUnit,
+    absoluteAfter,
+    numeric,
+    timeZone,
+  );
 
   onMount(() => {
     return () => unsubscribe?.();
