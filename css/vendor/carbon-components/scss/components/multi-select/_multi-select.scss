@@ -125,6 +125,49 @@
     text-overflow: ellipsis;
   }
 
+  // ccs: The names of the selected items in the closed field.
+  .#{$prefix}--multi-select__names {
+    @include type-style('body-compact-01');
+
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    color: $text-primary;
+    column-gap: $spacing-03;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  // The space that the empty filter input gives its placeholder.
+  .#{$prefix}--multi-select__names--overlay {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline: $spacing-05 $spacing-09;
+  }
+
+  .#{$prefix}--list-box[data-invalid]
+    .#{$prefix}--multi-select__names--overlay,
+  .#{$prefix}--list-box--warning .#{$prefix}--multi-select__names--overlay {
+    inset-inline-end: $spacing-10;
+  }
+
+  .#{$prefix}--multi-select__names-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--multi-select__names-more {
+    flex-shrink: 0;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--list-box--disabled .#{$prefix}--multi-select__names,
+  .#{$prefix}--list-box--disabled .#{$prefix}--multi-select__names-more {
+    color: $text-disabled;
+  }
+
   .#{$prefix}--multi-select--filterable {
     transition: outline-color $duration--fast-01 motion(standard, productive);
   }

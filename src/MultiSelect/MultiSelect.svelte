@@ -147,8 +147,9 @@
    * How the field shows the selection. `"count"` shows only the count tag
    * in the field. `"tags"` also lists each selected item as a dismissible
    * tag below the field, so the selection stays visible while the menu is
-   * closed.
-   * @type {"count" | "tags"}
+   * closed. `"names"` shows the names in the closed field, as many as fit and
+   * then "+N", and the menu ends with the count and a button to clear.
+   * @type {"count" | "tags" | "names"}
    */
   export let selectionDisplay = "count";
 
@@ -166,6 +167,31 @@
    * tag's remove button.
    */
   export let removeTagText = "Remove";
+
+  /**
+   * With `selectionDisplay="names"`, the text at the end of the menu.
+   * `max` is `maxSelectedItems`.
+   * @type {(count: number, max: number | undefined) => string}
+   */
+  export let selectionSummaryText = function selectionSummaryText(count, max) {
+    if (!max) return `${count} selected`;
+    return count < max
+      ? `${count} of ${max} selected`
+      : `${count} of ${max}. Remove one to select another`;
+  };
+
+  /**
+   * With `selectionDisplay="names"`, the text of the button at the end of the
+   * menu that clears the selection.
+   */
+  export let clearText = "Clear";
+
+  /**
+   * Text of the item with `isSelectAll`, in place of its own. `count` is how
+   * many items it selects, and `query` is the typed text that they match.
+   * @type {undefined | ((count: number, query: string) => string)}
+   */
+  export let selectAllText = undefined;
 
   /** Set to `true` to disable the dropdown */
   export let disabled = false;
@@ -584,6 +610,7 @@
   import HighlightSlot from "../ListBox/HighlightSlot.svelte";
   import ListBoxMenuGroup from "../ListBox/ListBoxMenuGroup.svelte";
   import ListBoxMenuStatus from "../ListBox/ListBoxMenuStatus.svelte";
+  import ListBoxMenuSummary from "../ListBox/ListBoxMenuSummary.svelte";
   import ListBoxOptionText from "../ListBox/ListBoxOptionText.svelte";
   import ListBoxRequiredInput from "../ListBox/ListBoxRequiredInput.svelte";
   import {
@@ -671,6 +698,7 @@
     typeaheadIndex,
   } from "../utils/typeahead.js";
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
+  import MultiSelectNames from "./MultiSelectNames.svelte";
 
   const {
     Add = BuiltinAdd,
@@ -793,6 +821,9 @@
         menuState = state;
       },
     });
+
+  /** In pixels, as in css/_list-box-menu-status.scss */
+  const SUMMARY_HEIGHT = 40;
 
   /** Stable sentinel so the create row never collides with a real item id. */
   const CREATE_OPTION_ID = "__ccs-multi-select-create-option__";
@@ -1266,10 +1297,10 @@
 
   /**
    * Clear the selection from the keyboard, dispatching `clear` with the
-   * keyboard event like the clear button does.
-   * @param {KeyboardEvent} event
+   * event like the clear button does.
+   * @param {KeyboardEvent | MouseEvent} event
    */
-  function clearFromKeyboard(event) {
+  function clearWithEvent(event) {
     if (readonly || selectionCount === 0) return;
     dispatch("clear", event);
     clear({ open: openOnClear });
@@ -1599,9 +1630,12 @@
   // The selection count badge is hidden from assistive tech in read-only.
   // Fold the count into the read-only description so the
   // collapsed field still announces how much there is to review.
+  $: selectionDescription = showsNames
+    ? `${selectionCountText(selectionCount)}: ${selectedNames.slice(0, 10).join(", ")}`
+    : selectionCountText(selectionCount);
   $: readonlyDescription =
     selectionCount > 0
-      ? `${readonlyText}, ${selectionCountText(selectionCount)}`
+      ? `${readonlyText}, ${selectionDescription}`
       : readonlyText;
   $: inline = type === "inline";
   $: isFluid = !inline && (fluid || !!formContext?.isFluid);
@@ -1688,11 +1722,15 @@
     (item) =>
       !item.isSelectAll && !item.disabled && selectedIdsSet.has(item.id),
   );
-  // Tags in `items` order, so they don't jump as `selectionFeedback`
+  // Tags and names in `items` order, so they don't jump as `selectionFeedback`
   // reorders the menu. Disabled selected items show as disabled tags.
   $: selectedTagItems =
-    selectionDisplay === "tags"
+    selectionDisplay === "tags" || selectionDisplay === "names"
       ? items.filter((item) => !item.isSelectAll && selectedIdsSet.has(item.id))
+      : [];
+  $: selectedNames =
+    selectionDisplay === "names"
+      ? selectedTagItems.map((item) => String(itemToString(item)))
       : [];
   /** @type {"xs" | "sm" | "default"} */
   $: tagSize =
@@ -1714,6 +1752,10 @@
     selectableCheckedCount === selectableItems.length;
   $: selectAllIndeterminate =
     hasSelectAll && selectableCheckedCount > 0 && !allSelected;
+  $: selectAllLabel =
+    hasSelectAll && selectAllText
+      ? selectAllText(selectableItems.length, query)
+      : "";
   $: selectionCount = hasSelectAll
     ? checked.filter((item) => !item.isSelectAll).length
     : checked.length;
@@ -1722,6 +1764,15 @@
   $: isAtSelectionCap =
     hasMaxSelectedItems &&
     selectionCount >= /** @type {number} */ (maxSelectedItems);
+  $: showsNames = selectionDisplay === "names" && selectionCount > 0;
+  // The filter input shows the typed text, and it is where the menu's
+  // placeholder reads.
+  $: showsNamesOverFilter = showsNames && !open && !value;
+  $: hasSummary = selectionDisplay === "names";
+  // The summary takes no room from the options, windowed ones included.
+  $: menuRoom = hasSummary
+    ? `calc(${menuMaxHeight} + ${SUMMARY_HEIGHT / 16}rem)`
+    : menuMaxHeight;
   $: maxSelectedId = `max-selected-${id}`;
   $: query = filterable && typeof value === "string" ? value.trim() : "";
   $: filtered =
@@ -1877,7 +1928,10 @@
         fluid: hasFluidMenuItems,
         twoLine,
         scrollTop: listScrollTop,
-        containerHeight: maxHeightPx,
+        containerHeight:
+          hasSummary && maxHeightPx !== undefined
+            ? maxHeightPx - SUMMARY_HEIGHT
+            : maxHeightPx,
       })
     : unwindowedMenuState(menuRows, effectiveSize, twoLine);
   $: ({
@@ -1909,7 +1963,7 @@
     showInvalid && "bx--multi-select--invalid",
     inline && "bx--multi-select--inline",
     readonly && "bx--multi-select--readonly",
-    selectionCount > 0 && "bx--multi-select--selected",
+    selectionCount > 0 && !showsNames && "bx--multi-select--selected",
     hasSelectAll && "bx--multi-select--selectall",
     // Thins the field's focus ring while an option holds the highlight.
     open && activeDescendantId != null && "bx--list-box--option-highlighted",
@@ -2072,7 +2126,9 @@
           class:bx--list-box__field--wrapper--input-focused={!isFluid &&
             showFieldFocus}
         >
-          {#if selectionCount > 0}
+          {#if showsNamesOverFilter}
+            <MultiSelectNames overlay names={selectedNames} />
+          {:else if selectionCount > 0 && !showsNames}
             <ListBoxSelection
               {selectionCount}
               on:clear
@@ -2161,10 +2217,10 @@
                 if (readonly) event.preventDefault();
                 openMenu("keydown");
               } else if (event.key === "Backspace" && value === "") {
-                clearFromKeyboard(event);
+                clearWithEvent(event);
               } else if (event.key === "Delete") {
                 value = "";
-                if (!open) clearFromKeyboard(event);
+                if (!open) clearWithEvent(event);
               }
             }}
             on:input
@@ -2191,7 +2247,7 @@
             on:paste
             disabled={effectiveDisabled}
             {readonly}
-            {placeholder}
+            placeholder={showsNamesOverFilter ? undefined : placeholder}
             {id}
           />
           <!-- After the input, as in ComboBox, so the list box rules move the
@@ -2339,7 +2395,7 @@
               // menu but never changes the selection.
               if (readonly) return;
               event.preventDefault();
-              clearFromKeyboard(event);
+              clearWithEvent(event);
             } else if (
               open &&
               (event.key === "a" || event.key === "A") &&
@@ -2363,7 +2419,9 @@
           disabled={effectiveDisabled}
           {readonly}
         >
-          {#if selectionCount > 0}
+          {#if showsNames}
+            <MultiSelectNames names={selectedNames} />
+          {:else if selectionCount > 0}
             <ListBoxSelection
               {selectionCount}
               on:clear
@@ -2374,9 +2432,11 @@
               class={tagSize === "default" ? undefined : `bx--tag--${tagSize}`}
             />
           {/if}
-          <span class:bx--list-box__label={true} use:titleWhenTruncated
-            >{label}</span
-          >
+          {#if !showsNames}
+            <span class:bx--list-box__label={true} use:titleWhenTruncated
+              >{label}</span
+            >
+          {/if}
           <ListBoxMenuIcon {open} {translateWithId} />
         </ListBoxField>
       </div>
@@ -2405,6 +2465,7 @@
         highlightedId={activeDescendantId}
         {wrapOptions}
         {twoLine}
+        summary={hasSummary}
         aria-multiselectable="true"
         aria-readonly={readonly || undefined}
         aria-busy={loading || undefined}
@@ -2412,10 +2473,10 @@
         on:scroll={handleMenuScroll}
         bind:ref={listRef}
         style={isWindowed
-          ? `max-height: ${menuMaxHeight}; overflow-y: auto;`
+          ? `max-height: ${menuRoom}; overflow-y: auto;`
           : maxHeight === undefined
-            ? effectivePortalMenu
-              ? `max-height: ${menuMaxHeight};`
+            ? effectivePortalMenu || hasSummary
+              ? `max-height: ${menuRoom};`
               : undefined
             : `max-height: ${toCssLength(maxHeight)};`}
       >
@@ -2482,6 +2543,10 @@
                       !item.disabled &&
                       !item.isSelectAll}
                     {@const optionInput = itemToInput(item) ?? {}}
+                    {@const optionLabel =
+                      optionInput.labelText ??
+                      ((item.isSelectAll && selectAllLabel) ||
+                        itemToString(item))}
                     {@const optionChecked = item.isSelectAll
                       ? allSelected
                       : item.checked}
@@ -2565,10 +2630,7 @@
                               >
                                 {#if twoLine || (search && indices.length > 0 && optionInput.labelText == null)}
                                   <ListBoxOptionText
-                                    text={String(
-                                      optionInput.labelText ??
-                                        itemToString(item),
-                                    )}
+                                    text={String(optionLabel)}
                                     indices={optionInput.labelText == null
                                       ? indices
                                       : undefined}
@@ -2576,7 +2638,7 @@
                                     reason={!!disabledReason(item)}
                                   />
                                 {:else}
-                                  {optionInput.labelText ?? itemToString(item)}
+                                  {optionLabel}
                                 {/if}
                               </slot>
                             </span>
@@ -2647,6 +2709,10 @@
                     !item.disabled &&
                     !item.isSelectAll}
                   {@const optionInput = itemToInput(item) ?? {}}
+                  {@const optionLabel =
+                    optionInput.labelText ??
+                    ((item.isSelectAll && selectAllLabel) ||
+                      itemToString(item))}
                   {@const optionChecked = item.isSelectAll
                     ? allSelected
                     : item.checked}
@@ -2723,9 +2789,7 @@
                             >
                               {#if twoLine || (search && indices.length > 0 && optionInput.labelText == null)}
                                 <ListBoxOptionText
-                                  text={String(
-                                    optionInput.labelText ?? itemToString(item),
-                                  )}
+                                  text={String(optionLabel)}
                                   indices={optionInput.labelText == null
                                     ? indices
                                     : undefined}
@@ -2733,7 +2797,7 @@
                                   reason={!!disabledReason(item)}
                                 />
                               {:else}
-                                {optionInput.labelText ?? itemToString(item)}
+                                {optionLabel}
                               {/if}
                             </slot>
                           </span>
@@ -2792,9 +2856,32 @@
             <InlineLoading description={loadingText} />
           </ListBoxMenuStatus>
         {/if}
+        {#if hasSummary}
+          <ListBoxMenuSummary
+            text={selectionSummaryText(
+              selectionCount,
+              hasMaxSelectedItems ? maxSelectedItems : undefined,
+            )}
+            clearText={selectionCount > 0 && !readonly ? clearText : ""}
+            on:clear
+            on:clear={() => clear({ open: true })}
+          />
+        {/if}
       </ListBoxMenu>
     {/if}
   </ListBox>
+  {#if showsNames && !readonly && !effectiveDisabled}
+    <!-- A touch screen reader has no Delete key, and the button in the menu is
+         hidden from it. -->
+    <button
+      type="button"
+      tabindex="-1"
+      class:bx--visually-hidden={true}
+      on:click={clearWithEvent}
+    >
+      {clearText}
+    </button>
+  {/if}
   {#if isFluid}
     <hr class:bx--list-box__divider={true} />
   {/if}
@@ -2806,7 +2893,7 @@
   {#if isFluid && showWarn && warnText}
     <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
   {/if}
-  {#if selectedTagItems.length > 0}
+  {#if selectionDisplay === "tags" && selectedTagItems.length > 0}
     <div bind:this={selectedTagsRef} class:bx--multi-select__tags={true}>
       <TagSet
         id="{id}-tags"
@@ -2859,7 +2946,7 @@
   {/if}
   {#if hasSelectionDescription}
     <span id={selectionId} class:bx--visually-hidden={true}
-      >{selectionCountText(selectionCount)}. {clearSelectionText}</span
+      >{selectionDescription}. {clearSelectionText}</span
     >
   {/if}
 </div>

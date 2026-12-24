@@ -31,6 +31,12 @@
   export let twoLine = false;
 
   /**
+   * Set to `true` when the menu ends with a `ListBoxMenuSummary`.
+   * @type {boolean}
+   */
+  export let summary = false;
+
+  /**
    * The menu sits in a portal host that positions it, so it is not
    * positioned itself.
    * @type {boolean}
@@ -73,6 +79,7 @@
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
     class:bx--list-box__menu--two-line={twoLine}
+    class:bx--list-box__menu--summary={summary}
     {...$$restProps}
     {style}
     transition:transitionFn|global={transitionParams}
@@ -96,6 +103,7 @@
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
     class:bx--list-box__menu--two-line={twoLine}
+    class:bx--list-box__menu--summary={summary}
     {...$$restProps}
     {style}
     on:scroll

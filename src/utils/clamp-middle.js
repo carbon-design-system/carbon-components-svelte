@@ -91,6 +91,16 @@ function createMeasure({ font, spacing }) {
 }
 
 /**
+ * Measures text as `node` would show it, on one line.
+ * @param {HTMLElement} node
+ * @returns {(text: string) => number}
+ */
+export function createTextMeasure(node) {
+  pen ??= document.createElement("canvas").getContext("2d");
+  return pen ? createMeasure(readFont(node)) : () => 0;
+}
+
+/**
  * @param {string} className
  * @param {string} [text]
  */
