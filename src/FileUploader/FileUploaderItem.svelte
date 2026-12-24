@@ -73,6 +73,7 @@
 
   import { createEventDispatcher, getContext } from "svelte";
   import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
+  import { clampMiddle } from "../utils/clamp-middle.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { useId } from "../utils/id-scope.js";
   import { overflowTitle } from "../utils/overflow-title.js";
@@ -120,7 +121,14 @@
   on:mouseleave
 >
   <span class:bx--file-filename-group={true}>
-    <p class:bx--file-filename={true} dir="auto" use:overflowTitle>{name}</p>
+    <p
+      class:bx--file-filename={true}
+      dir="auto"
+      use:overflowTitle
+      use:clampMiddle
+    >
+      {name}
+    </p>
     {#if fileSizeText}
       <p class:bx--file-size={true}><bdi>{fileSizeText}</bdi></p>
     {/if}

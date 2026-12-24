@@ -196,6 +196,37 @@ test.describe("FileUploader (advanced)", () => {
   });
 });
 
+test("cuts long names before their version and type", async ({ page }) => {
+  await page.setViewportSize({ width: 384, height: 600 });
+  await page.goto("/file-uploader-item.html?names");
+  for (const [testId, end] of [
+    ["signed", "signed.pdf"],
+    ["draft", "draft-3.pdf"],
+    ["small", "signed.pdf"],
+    ["download", "signed.pdf"],
+  ]) {
+    const name = page.getByTestId(testId).locator(".bx--file-filename");
+    await expect(name).toHaveAttribute("data-ccs-cut", "");
+    const full = `service-agreement-2027-rheinwerk-logistik-gmbh-${end}`;
+    await expect(name).toHaveAttribute("title", full);
+    await expect(name).toHaveText(full);
+    // The text after the dots, inside the box.
+    const { after, inside } = await name.evaluate((node) => {
+      const text = node.querySelector(".bx--text-truncate__dots")?.nextSibling;
+      if (!text) throw new Error("no text after the dots");
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const box = node.getBoundingClientRect();
+      return {
+        after: text.textContent,
+        inside: range.getBoundingClientRect().right <= box.right + 0.5,
+      };
+    });
+    expect(after).toContain(end);
+    expect(inside, testId).toBe(true);
+  }
+});
+
 test("a drop container does not widen a 320 px page", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/file-uploader-drop-container.html");
