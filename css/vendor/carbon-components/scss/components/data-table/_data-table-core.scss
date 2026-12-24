@@ -294,17 +294,16 @@
     padding-inline-start: 0;
   }
 
-  // ccs: as v11 does, keep the box and check where the 24px label centered
-  // them, now that the base checkbox moved up for its 20px label.
+  // ccs: the box, check and dash are 2px lower than in the 20px label, so
+  // they are in the middle of this one.
   .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox-label::before {
-    margin-top: to-rem(2px);
+    top: to-rem(3px);
   }
 
   .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox-label::after {
-    top: to-rem(7.5px);
+    top: to-rem(7px);
   }
 
-  // The dash keeps the base checkbox's position.
   .#{$prefix}--table-column-checkbox
     .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::after {
     top: to-rem(11px);

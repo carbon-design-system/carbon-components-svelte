@@ -100,7 +100,9 @@
     // `top` since we don't want the checkbox to be centered vertically with the
     // text overflows.
     position: absolute;
-    top: to-rem(2px);
+    // ccs: 1px higher than v11, whose box is below the middle of the text.
+    // The check and dash are in the middle of the box.
+    top: to-rem(1px);
 
     // According to the spec, we'll want the bounding box for our checkbox to
     // be 16px. The border size will be what will be updated during the
@@ -122,7 +124,7 @@
   // Create the appearance of the check in the `after` pseudo-element
   .#{$prefix}--checkbox-label::after {
     position: absolute;
-    top: to-rem(6.5px);
+    top: to-rem(5px);
     width: to-rem(9px);
     height: to-rem(5px);
     border-bottom: 1.5px solid $icon-inverse;
@@ -151,7 +153,7 @@
 
   .#{$prefix}--checkbox:indeterminate + .#{$prefix}--checkbox-label::after,
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::after {
-    top: to-rem(11px);
+    top: to-rem(9px);
     width: to-rem(8px);
     border-bottom: 2px solid $icon-inverse;
     border-left: 0 solid $icon-inverse;
