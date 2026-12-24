@@ -32,6 +32,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ChatSteps: "0.115.0",
   ChatTask: "0.115.0",
   Checkbox: "0.2.0",
+  Citation: "0.115.0",
   ClickableTile: "0.2.0",
   Coachmark: "0.115.0",
   CodeSnippet: "0.2.0",
