@@ -49,6 +49,9 @@ export function restoreFocus(): {
   restore(region?: Element | null, returnTo?: FocusReturnTarget): void;
 };
 
+/** Whether focus was dropped to `<body>` or is still inside `region`. */
+export function focusIsFree(region: Element | null | undefined): boolean;
+
 export function returnFocus(
   target: HTMLElement | null | undefined,
   region?: Element | null,

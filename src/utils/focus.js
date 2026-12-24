@@ -251,7 +251,7 @@ function modalDialogOutside(region, target) {
  * @param {Element | null | undefined} region
  * @returns {boolean}
  */
-function focusIsFree(region) {
+export function focusIsFree(region) {
   const active = document.activeElement;
   return (
     !active ||

@@ -17,6 +17,12 @@
     padding: 2rem;
   }
 
+  // ccs: a script moves focus here after a page change. The whole page is not
+  // a control, so it gets no ring.
+  .#{$prefix}--content[tabindex='-1']:focus {
+    outline: none;
+  }
+
   // carbon-components-svelte patch
   // On paper the shell isn't printed (`_ui-shell.scss`), so nothing needs room.
   @media screen {

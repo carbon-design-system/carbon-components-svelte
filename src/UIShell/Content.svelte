@@ -2,9 +2,10 @@
   /** Specify the id for the main element */
   export let id = "main-content";
 
-  import { setContext } from "svelte";
+  import { onMount, setContext } from "svelte";
   import { CONTENT_CONTEXT_KEY } from "../constants/context-keys.js";
   import {
+    contentRef,
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
@@ -38,9 +39,21 @@
   // custom properties don't inherit across siblings.
   $: sideNavWidthStyle =
     $sideNavWidth === undefined ? undefined : `${$sideNavWidth}px`;
+
+  /** @type {null | HTMLElement} */
+  let ref = null;
+
+  onMount(() => {
+    const node = ref;
+    contentRef.set(node);
+    return () => {
+      contentRef.update((current) => (current === node ? null : current));
+    };
+  });
 </script>
 
 <main
+  bind:this={ref}
   {id}
   class:bx--content={true}
   style:margin-inline-start={marginInlineStart}
