@@ -97,6 +97,31 @@ test.describe("above the header", () => {
     expect(sizes.scrollWidth).toBe(320);
   });
 
+  test("opens the other banners below the worst and moves the header with them", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/shell-banner.html?items");
+    const more = page.getByRole("button", { name: "2 more" });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator(".bx--shell-banner__title")).toHaveText([
+      "Frankfurt is slow since 08:55.",
+    ]);
+
+    await more.click();
+    await expect(
+      page.getByRole("button", { name: "Show one" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".bx--shell-banner__title")).toHaveText([
+      "Frankfurt is slow since 08:55.",
+      "Billing is read-only on Saturday, December 26.",
+      "Reports have a new address.",
+    ]);
+    const { banner, header } = await tops(page);
+    expect(header).toBe(banner);
+    await parity(page).toHold("axe", { include: "#app" });
+  });
+
   test("lights the hovered action of a light banner", async ({ page }) => {
     await page.goto("/shell-banner.html");
     const action = page.getByRole("button", { name: "Exit" });
