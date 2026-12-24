@@ -76,7 +76,6 @@ test.describe("Checkbox", () => {
           textInset: getComputedStyle(text).paddingLeft,
           radius: box.borderTopLeftRadius,
           stroke: check.borderBottomWidth,
-          checkTop: check.top,
         };
       });
     const { stroke, ...rest } = metrics;
@@ -86,10 +85,38 @@ test.describe("Checkbox", () => {
       paddingTop: "1px",
       textInset: "10px",
       radius: "2px",
-      checkTop: "6.5px",
     });
     // Chromium snaps the 1.5px stroke to whole device pixels at 1x.
     expect(["1px", "1.5px"]).toContain(stroke);
+  });
+
+  test("the box and its dash are level with the text", async ({ page }) => {
+    const middles = await page
+      .getByTestId("checkbox-mixed")
+      .locator("label")
+      .evaluate((label) => {
+        const text = label.querySelector(".bx--checkbox-label-text");
+        if (!text) throw new Error("no label text");
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const line = range.getBoundingClientRect();
+        const box = getComputedStyle(label, "::before");
+        const dash = getComputedStyle(label, "::after");
+        const px = (value: string) => Number.parseFloat(value);
+        return {
+          text:
+            (line.top + line.bottom) / 2 - label.getBoundingClientRect().top,
+          box: px(box.top) + px(box.marginTop) + px(box.height) / 2,
+          // The dash is the bottom border of the mark.
+          dash:
+            px(dash.top) +
+            px(dash.marginTop) +
+            px(dash.height) -
+            px(dash.borderBottomWidth) / 2,
+        };
+      });
+    expect(middles.box).toBeCloseTo(middles.text, 1);
+    expect(middles.dash).toBeCloseTo(middles.text, 1);
   });
 
   test.describe("noMargin", () => {
