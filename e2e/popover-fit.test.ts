@@ -29,14 +29,14 @@ async function open(page: Page, id: string, trigger: string): Promise<Opened> {
     ? page.locator(`[id="${controls}"]`)
     : page.locator(".bx--popover--open").last();
   await expect(popover).toBeVisible();
-  // Fit, a move to a portal, and the portal's two placement passes.
+  // Fit, a move to a portal, the portal's two placement passes, and a slide.
   await page.evaluate(
     () =>
-      new Promise((r) =>
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => requestAnimationFrame(r)),
-        ),
-      ),
+      new Promise<void>((resolve) => {
+        const next = (left: number) =>
+          left ? requestAnimationFrame(() => next(left - 1)) : resolve();
+        next(5);
+      }),
   );
   return popover.evaluate((el, triggerName) => {
     const contents = el.querySelector(".bx--popover-contents") as HTMLElement;
@@ -58,6 +58,7 @@ async function open(page: Page, id: string, trigger: string): Promise<Opened> {
       r.left +
       contents.clientLeft +
       Number.parseFloat(caret.left) +
+      Number.parseFloat(caret.marginLeft) +
       shift.e +
       Number.parseFloat(caret.width) / 2;
     const y =
@@ -94,6 +95,42 @@ async function open(page: Page, id: string, trigger: string): Promise<Opened> {
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 600 });
+});
+
+for (const dir of ["ltr", "rtl"])
+  test.describe(`with no room from either end of the anchor, ${dir}`, () => {
+    for (const [id, name] of [
+      ["slide", "Slide"],
+      ["slide-portal", "Slide portal"],
+      ["slide-toggletip", "Toggletip that slides"],
+    ] as const)
+      test(`${id} slides into the window and points at its anchor`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 600 });
+        await page.goto(`/popover-fit.html?dir=${dir}`);
+        const p = await open(page, id, name);
+        expect(p.inWindow).toBe(true);
+        expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
+      });
+  });
+
+test("a popover that slid goes back to its anchor's edge in a wider window", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto("/popover-fit.html");
+  await open(page, "slide", "Slide");
+  const fromAnchor = () =>
+    page.getByTestId("slide").evaluate((el) => {
+      const popover = el.querySelector(".bx--popover--open") as HTMLElement;
+      return (
+        popover.getBoundingClientRect().left - el.getBoundingClientRect().left
+      );
+    });
+  expect(await fromAnchor()).toBeLessThan(0);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await expect.poll(fromAnchor).toBe(0);
 });
 
 test.describe("in LTR", () => {
