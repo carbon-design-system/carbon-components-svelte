@@ -45,10 +45,30 @@
     list-style: none;
   }
 
+  // The button to the latest message floats over the end of the log, in a box
+  // that takes no height, so it moves nothing when it shows.
+  .#{$prefix}--chat-log__jump {
+    position: sticky;
+    z-index: 1;
+    bottom: $carbon--spacing-03;
+    display: flex;
+    height: 0;
+    flex: none;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 0 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--chat-log__jump-button {
+    display: flex;
+    background-color: $background;
+  }
+
   // Centered in the log's full width, scrollbar included, so the column lines
   // up with a composer of the same width below and doesn't move when the
   // scrollbar appears.
-  .#{$prefix}--chat-log--column .#{$prefix}--chat-log__list {
+  .#{$prefix}--chat-log--column .#{$prefix}--chat-log__list,
+  .#{$prefix}--chat-log--column .#{$prefix}--chat-log__jump {
     --ccs-chat-log-column: calc(
       var(--ccs-chat-log-max-width) + 2 * #{$carbon--spacing-05}
     );
