@@ -8,6 +8,9 @@
     DataTable,
     DatePicker,
     DatePickerInput,
+    FileDownloadItem,
+    FileUploader,
+    FileUploaderItem,
     HeaderSearch,
     MultiSelect,
     NumberInput,
@@ -27,10 +30,12 @@
     ToolbarContent,
     ToolbarSearch,
   } from "carbon-components-svelte";
+  import DocumentPdf from "carbon-icons-svelte/lib/DocumentPdf.svelte";
 
   const headers = [{ key: "name", value: "Name" }];
   const rows = [{ id: "a", name: "Load balancer" }];
   const items = [{ id: "us-east", text: "US East" }];
+  const files = [new File(["name,qty"], "invoice-0934.csv")];
 </script>
 
 <!-- One field per case, each a fixed width so its parts can be measured
@@ -409,6 +414,26 @@
       value={-5}
       locale="en-US"
       formatOptions={{ style: "unit", unit: "kilogram" }}
+    />
+  </div>
+  <div data-testid="file-item">
+    <FileUploaderItem
+      name="service-agreement-2027-rheinwerk-logistik-gmbh-signed.pdf"
+      fileSize={2_400_000}
+      status="edit"
+      invalid
+      errorSubject="File size exceeds limit"
+    />
+  </div>
+  <div data-testid="file-uploader">
+    <FileUploader buttonLabel="Add file" fileSize size="xs" {files} />
+  </div>
+  <div data-testid="file-download">
+    <FileDownloadItem
+      href="/"
+      name="invoice-0934.pdf"
+      fileSize={184_000}
+      icon={DocumentPdf}
     />
   </div>
 </div>

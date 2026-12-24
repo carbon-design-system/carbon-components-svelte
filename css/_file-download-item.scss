@@ -36,11 +36,11 @@
   }
 
   .#{$prefix}--file-download-item--with-icon .#{$prefix}--file-filename-group {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 
   .#{$prefix}--file-download-item__icon {
-    margin-left: $carbon--spacing-05;
+    margin-inline-start: $carbon--spacing-05;
     fill: $icon-secondary;
   }
 
