@@ -30,6 +30,7 @@ export type IconName =
   | "CircleFill"
   | "CircleStroke"
   | "Close"
+  | "CloseOutline"
   | "Column"
   | "Copy"
   | "Critical"

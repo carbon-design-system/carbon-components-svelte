@@ -26,6 +26,7 @@ import NumberRangeInput from "carbon-components-svelte/NumberRangeInput/NumberRa
 import PinCodeInput from "carbon-components-svelte/PinCodeInput/PinCodeInput.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import RadioButton from "carbon-components-svelte/RadioButton/RadioButton.svelte";
+import RecurrencePicker from "carbon-components-svelte/RecurrencePicker/RecurrencePicker.svelte";
 import Search from "carbon-components-svelte/Search/Search.svelte";
 import SearchMenu from "carbon-components-svelte/SearchMenu/SearchMenu.svelte";
 import RangeSlider from "carbon-components-svelte/Slider/RangeSlider.svelte";
@@ -338,6 +339,14 @@ export const forms: AriaEntry[] = [
       ...screen.getAllByRole("slider"),
       ...screen.getAllByRole("spinbutton"),
     ],
+  },
+  {
+    name: "RecurrencePicker",
+    render: (attrs) =>
+      render(RecurrencePicker, {
+        props: { startDate: new Date(2026, 10, 3), ...attrs },
+      }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "Search",

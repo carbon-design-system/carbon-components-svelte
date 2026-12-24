@@ -2165,6 +2165,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "RecurrencePicker",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Repeat",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RecurrencePicker",
+      "prop": "summaryText",
+      "type": "(rule: import(\"../utils/recurrence.js\").RecurrenceRule, context: import(\"./recurrence-text.js\").RecurrenceSummaryContext) => string",
+      "default": "defaultSummary",
+      "defaultKind": "described"
+    },
+    {
       "component": "SavingStatus",
       "prop": "detailsDescription",
       "type": "string",

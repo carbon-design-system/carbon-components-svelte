@@ -105,6 +105,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   RadioButton: "0.2.0",
   RadioTile: "0.2.0",
   RecursiveList: "0.39.0",
+  RecurrencePicker: "0.115.0",
   RelativeTime: "0.113.0",
   SavingStatus: "0.115.0",
   ScrollGradient: "0.112.0",
