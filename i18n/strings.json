@@ -3454,6 +3454,13 @@
     },
     {
       "component": "TimePicker",
+      "prop": "durationText",
+      "type": "(minutes: number, nextDay: boolean) => string",
+      "default": "function durationText(minutes, nextDay) {\n  const hours = Math.floor(minutes / 60);\n  const rest = minutes % 60;\n  const duration = [\n    hours > 0 && `${hours} h`,\n    (rest > 0 || hours === 0) && `${rest} min`,\n  ]\n    .filter(Boolean)\n    .join(\" \");\n  return nextDay ? `${duration}, ends the next day` : duration;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimePicker",
       "prop": "helperText",
       "type": "string",
       "default": "",
@@ -3475,9 +3482,30 @@
     },
     {
       "component": "TimePicker",
+      "prop": "parseInvalidText",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "TimePicker",
+      "prop": "rangeInvalidText",
+      "type": "(range: { min: string | undefined; max: string | undefined }) => string",
+      "default": "function rangeInvalidText({ min, max }) {\n  if (!max) return `Enter a time from ${min}`;\n  if (!min) return `Enter a time until ${max}`;\n  return `Enter a time from ${min} to ${max}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TimePicker",
       "prop": "requiredInvalidText",
       "type": "string",
       "default": "Enter a time",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimePicker",
+      "prop": "timesText",
+      "type": "string",
+      "default": "Show times",
       "defaultKind": "text"
     },
     {

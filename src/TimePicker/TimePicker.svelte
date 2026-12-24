@@ -12,6 +12,7 @@
 
   /**
    * Specify the input value.
+   * With `parse`, it is always `HH:mm` on a 24-hour clock, or `""`.
    * Follows the field's value after the owning form resets, on every Svelte version.
    * @type {string}
    * @bindable writable
@@ -21,10 +22,13 @@
   /** Specify the input placeholder text */
   export let placeholder = "hh:mm";
 
-  /** Specify the `pattern` attribute for the input element */
+  /**
+   * Specify the `pattern` attribute for the input element.
+   * Not used with `parse`.
+   */
   export let pattern = "(1[012]|[1-9]):[0-5][0-9](\\s)?";
 
-  /** Specify the `maxlength` input attribute */
+  /** Specify the `maxlength` input attribute. Not used with `parse`. */
   export let maxlength = 5;
 
   /** Set to `true` to disable the input */
@@ -97,6 +101,81 @@
   /** Set to `true` to select the input's text when it receives focus */
   export let selectTextOnFocus = false;
 
+  /**
+   * Set to `true` to read the typed text as a time, such as 9, 930, 2pm or
+   * 14h30, once the field loses focus or on Enter, and to add a list of
+   * times. The field shows the time as `locale` writes it.
+   */
+  export let parse = false;
+
+  /**
+   * Specify the locale the time is written in with `parse`, such as
+   * "2:30 PM" in `"en"` and "14:30" in `"de"`.
+   */
+  export let locale = "en";
+
+  /** Specify the minutes between two times of the list, with `parse` */
+  export let step = 30;
+
+  /**
+   * Specify the earliest time as `HH:mm`, with `parse`. Later than `max`,
+   * the range goes over midnight.
+   * @type {string | undefined}
+   */
+  export let min = undefined;
+
+  /**
+   * Specify the latest time as `HH:mm`, with `parse`.
+   * @type {string | undefined}
+   */
+  export let max = undefined;
+
+  /**
+   * Specify the start for an end time as `HH:mm`, with `parse`. The list
+   * begins after it, each time says how long it takes, and `value` moves
+   * with it when it changes.
+   * @type {string | undefined}
+   */
+  export let after = undefined;
+
+  /**
+   * Specify the invalid state text for a text that isn't a time, with
+   * `parse`. Defaults to an example, "Enter a time like 9:30 AM".
+   * @type {string | undefined}
+   */
+  export let parseInvalidText = undefined;
+
+  /**
+   * Build the invalid state text for a time that isn't from `min` to `max`,
+   * with `parse`. It gets both as the field writes them.
+   * @type {(range: { min: string | undefined; max: string | undefined }) => string}
+   */
+  export let rangeInvalidText = function rangeInvalidText({ min, max }) {
+    if (!max) return `Enter a time from ${min}`;
+    if (!min) return `Enter a time until ${max}`;
+    return `Enter a time from ${min} to ${max}`;
+  };
+
+  /**
+   * Build the text for how long it takes from `after`. `nextDay` is `true`
+   * below a field whose time is on the next day.
+   * @type {(minutes: number, nextDay: boolean) => string}
+   */
+  export let durationText = function durationText(minutes, nextDay) {
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const duration = [
+      hours > 0 && `${hours} h`,
+      (rest > 0 || hours === 0) && `${rest} min`,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return nextDay ? `${duration}, ends the next day` : duration;
+  };
+
+  /** Specify the label of the button that opens the list of times, with `parse` */
+  export let timesText = "Show times";
+
   import { getContext, setContext, tick } from "svelte";
   import { readonly as readOnly, writable } from "svelte/store";
   import Stack from "../Stack/Stack.svelte";
@@ -120,6 +199,13 @@
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
+  import TimePickerField from "./TimePickerField.svelte";
+  import {
+    formatTime,
+    isInRange,
+    minutesBetween,
+    toMinutes,
+  } from "./time-text.js";
 
   const {
     WarningAltFilled = BuiltinWarningAltFilled,
@@ -161,13 +247,52 @@
     if (ref) value = ref.value;
   }
 
+  /** @param {boolean} blocked */
+  function handleBlocked(blocked) {
+    requiredError = blocked && !parseError;
+  }
+
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
   let requiredError = false;
   $: if (!required || (value != null && value !== "")) requiredError = false;
-  $: shownInvalidText =
-    requiredError && !invalid ? requiredInvalidText : invalidText;
+
+  let unread = false;
+  let editing = false;
+  $: minutes = parse ? toMinutes(value) : undefined;
+  $: minMinutes = toMinutes(min);
+  $: maxMinutes = toMinutes(max);
+  $: afterMinutes = toMinutes(after);
+  $: parseError =
+    !parse || editing
+      ? ""
+      : unread
+        ? (parseInvalidText ?? `Enter a time like ${formatTime(570, locale)}`)
+        : minutes === undefined || isInRange(minutes, minMinutes, maxMinutes)
+          ? ""
+          : rangeInvalidText({
+              min:
+                minMinutes === undefined
+                  ? undefined
+                  : formatTime(minMinutes, locale),
+              max:
+                maxMinutes === undefined
+                  ? undefined
+                  : formatTime(maxMinutes, locale),
+            });
+  $: duration =
+    minutes === undefined || afterMinutes === undefined || editing
+      ? ""
+      : durationText(
+          minutesBetween(afterMinutes, minutes),
+          minutes < afterMinutes,
+        );
+  $: description = duration || helperText;
+
+  $: shownInvalidText = invalid
+    ? invalidText
+    : parseError || (requiredError ? requiredInvalidText : invalidText);
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: invalid || requiredError,
+    invalid: invalid || requiredError || !!parseError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -183,6 +308,31 @@
   // field. The other rest props go on the input. The class falls back to "",
   // since Svelte 3 and 4 render an unset class as "undefined" on the server.
   $: ({ class: rootClass, style: rootStyle, ...controlProps } = $$restProps);
+
+  $: fieldProps = {
+    ...controlProps,
+    id,
+    name,
+    locale,
+    step,
+    min: minMinutes,
+    max: maxMinutes,
+    after: afterMinutes,
+    durationText,
+    timesText,
+    labelText,
+    size: effectiveSize,
+    disabled: effectiveDisabled,
+    readonly,
+    required,
+    selectTextOnFocus,
+    placeholder: $$props.placeholder ?? formatTime(540, locale),
+    customValidity: parseError,
+    onBlocked: handleBlocked,
+    "data-invalid": showInvalid || undefined,
+    "aria-invalid": showInvalid ? /** @type {const} */ ("true") : undefined,
+    "aria-errormessage": showInvalid && shownInvalidText ? errorId : undefined,
+  };
 </script>
 
 <!-- svelte-ignore a11y-mouse-events-have-key-events -->
@@ -191,7 +341,7 @@
 <div
   use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
   class:bx--form-item={true}
-  class:bx--form-item--fit={!isFluid}
+  class:bx--form-item--fit={!isFluid && !parse}
   class:bx--time-picker__form-item--fluid={isFluid}
   class={rootClass ?? ""}
   style={rootStyle}
@@ -229,55 +379,93 @@
                 <slot name="labelChildren">{labelText}</slot>
               </label>
             {/if}
+            {#if duration}
+              <span id={helperId} class:bx--time-picker__field-duration={true}>
+                <bdi>{duration}</bdi>
+              </span>
+            {/if}
             <div class:bx--text-input__field-outer-wrapper={true}>
               <div class:bx--text-input__field-wrapper={true}>
-                <input
-                  bind:this={ref}
-                  use:preserveFocusSelection={selectTextOnFocus &&
-                    !effectiveDisabled}
-                  use:formReset={handleFormReset}
-                  use:requiredInvalid={{
-                    enabled: required,
-                    onChange: (missing) => (requiredError = missing),
-                  }}
-                  bind:value
-                  type="text"
-                  aria-invalid={showInvalid ? "true" : undefined}
-                  aria-errormessage={showInvalid && shownInvalidText
-                    ? errorId
-                    : undefined}
-                  {pattern}
-                  {placeholder}
-                  {maxlength}
-                  {id}
-                  {name}
-                  disabled={effectiveDisabled}
-                  readonly={readonly || undefined}
-                  {required}
-                  {...controlProps}
-                  aria-describedby={joinDescribedBy(
-                    resolveStatusDescribedBy({
-                      showInvalid,
-                      showWarn,
-                      invalidText: shownInvalidText,
-                      warnText,
-                      errorId,
-                      warnId,
-                      includeErrorId: false,
-                    }),
-                    $$restProps["aria-describedby"],
-                  )}
-                  class:bx--time-picker__input-field={true}
-                  class:bx--text-input={true}
-                  on:change
-                  on:input
-                  on:keydown
-                  on:keyup
-                  on:focus
-                  on:focus={handleFocus}
-                  on:blur
-                  on:paste
-                />
+                {#if parse}
+                  <TimePickerField
+                    {...fieldProps}
+                    bind:ref
+                    bind:value
+                    bind:unread
+                    bind:editing
+                    aria-describedby={joinDescribedBy(
+                      resolveStatusDescribedBy({
+                        showInvalid,
+                        showWarn,
+                        invalidText: shownInvalidText,
+                        warnText,
+                        helperText: duration,
+                        errorId,
+                        warnId,
+                        helperId,
+                        includeErrorId: false,
+                      }),
+                      $$restProps["aria-describedby"],
+                    )}
+                    class="bx--time-picker__input-field bx--text-input"
+                    on:change
+                    on:input
+                    on:keydown
+                    on:keyup
+                    on:focus
+                    on:focus={handleFocus}
+                    on:blur
+                    on:paste
+                  />
+                {:else}
+                  <input
+                    bind:this={ref}
+                    use:preserveFocusSelection={selectTextOnFocus &&
+                      !effectiveDisabled}
+                    use:formReset={handleFormReset}
+                    use:requiredInvalid={{
+                      enabled: required,
+                      onChange: (missing) => (requiredError = missing),
+                    }}
+                    bind:value
+                    type="text"
+                    aria-invalid={showInvalid ? "true" : undefined}
+                    aria-errormessage={showInvalid && shownInvalidText
+                      ? errorId
+                      : undefined}
+                    {pattern}
+                    {placeholder}
+                    {maxlength}
+                    {id}
+                    {name}
+                    disabled={effectiveDisabled}
+                    readonly={readonly || undefined}
+                    {required}
+                    {...controlProps}
+                    aria-describedby={joinDescribedBy(
+                      resolveStatusDescribedBy({
+                        showInvalid,
+                        showWarn,
+                        invalidText: shownInvalidText,
+                        warnText,
+                        errorId,
+                        warnId,
+                        includeErrorId: false,
+                      }),
+                      $$restProps["aria-describedby"],
+                    )}
+                    class:bx--time-picker__input-field={true}
+                    class:bx--text-input={true}
+                    on:change
+                    on:input
+                    on:keydown
+                    on:keyup
+                    on:focus
+                    on:focus={handleFocus}
+                    on:blur
+                    on:paste
+                  />
+                {/if}
               </div>
             </div>
           </div>
@@ -314,7 +502,10 @@
       class:bx--time-picker--sm={effectiveSize === "sm"}
       class:bx--time-picker--xl={effectiveSize === "xl"}
     >
-      <div class:bx--time-picker__input={true}>
+      <div
+        class:bx--time-picker__input={true}
+        class:bx--time-picker__input--parse={parse}
+      >
         {#if labelText || $$slots.labelChildren}
           <label
             for={id}
@@ -333,6 +524,7 @@
             data-warn={showWarn || undefined}
             class:bx--text-input__field-wrapper={true}
             class:bx--text-input__field-wrapper--warning={showWarn}
+            class:bx--time-picker__field={parse}
             style:width="auto"
           >
             {#if showInvalid}
@@ -342,58 +534,97 @@
                 class="bx--text-input__invalid-icon bx--text-input__invalid-icon--warning"
               />
             {/if}
-            <input
-              bind:this={ref}
-              use:preserveFocusSelection={selectTextOnFocus &&
-                !effectiveDisabled}
-              use:formReset={handleFormReset}
-              use:requiredInvalid={{
-                enabled: required,
-                onChange: (missing) => (requiredError = missing),
-              }}
-              bind:value
-              type="text"
-              data-invalid={showInvalid || undefined}
-              aria-invalid={showInvalid ? "true" : undefined}
-              aria-errormessage={showInvalid && shownInvalidText
-                ? errorId
-                : undefined}
-              {pattern}
-              {placeholder}
-              {maxlength}
-              {id}
-              {name}
-              disabled={effectiveDisabled}
-              readonly={readonly || undefined}
-              {required}
-              {...controlProps}
-              aria-describedby={joinDescribedBy(
-                resolveStatusDescribedBy({
-                  showInvalid,
-                  showWarn,
-                  invalidText: shownInvalidText,
-                  warnText,
-                  helperText,
-                  errorId,
-                  warnId,
-                  helperId,
-                  includeErrorId: false,
-                }),
-                $$restProps["aria-describedby"],
-              )}
-              class:bx--time-picker__input-field={true}
-              class:bx--text-input={true}
-              class:bx--text-input--invalid={showInvalid}
-              class:bx--text-input--warning={showWarn}
-              on:change
-              on:input
-              on:keydown
-              on:keyup
-              on:focus
-              on:focus={handleFocus}
-              on:blur
-              on:paste
-            />
+            {#if parse}
+              <TimePickerField
+                {...fieldProps}
+                bind:ref
+                bind:value
+                bind:unread
+                bind:editing
+                aria-describedby={joinDescribedBy(
+                  resolveStatusDescribedBy({
+                    showInvalid,
+                    showWarn,
+                    invalidText: shownInvalidText,
+                    warnText,
+                    helperText: description,
+                    errorId,
+                    warnId,
+                    helperId,
+                    includeErrorId: false,
+                  }),
+                  $$restProps["aria-describedby"],
+                )}
+                class={[
+                  "bx--time-picker__input-field bx--text-input",
+                  showInvalid && "bx--text-input--invalid",
+                  showWarn && "bx--text-input--warning",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                on:change
+                on:input
+                on:keydown
+                on:keyup
+                on:focus
+                on:focus={handleFocus}
+                on:blur
+                on:paste
+              />
+            {:else}
+              <input
+                bind:this={ref}
+                use:preserveFocusSelection={selectTextOnFocus &&
+                  !effectiveDisabled}
+                use:formReset={handleFormReset}
+                use:requiredInvalid={{
+                  enabled: required,
+                  onChange: (missing) => (requiredError = missing),
+                }}
+                bind:value
+                type="text"
+                data-invalid={showInvalid || undefined}
+                aria-invalid={showInvalid ? "true" : undefined}
+                aria-errormessage={showInvalid && shownInvalidText
+                  ? errorId
+                  : undefined}
+                {pattern}
+                {placeholder}
+                {maxlength}
+                {id}
+                {name}
+                disabled={effectiveDisabled}
+                readonly={readonly || undefined}
+                {required}
+                {...controlProps}
+                aria-describedby={joinDescribedBy(
+                  resolveStatusDescribedBy({
+                    showInvalid,
+                    showWarn,
+                    invalidText: shownInvalidText,
+                    warnText,
+                    helperText,
+                    errorId,
+                    warnId,
+                    helperId,
+                    includeErrorId: false,
+                  }),
+                  $$restProps["aria-describedby"],
+                )}
+                class:bx--time-picker__input-field={true}
+                class:bx--text-input={true}
+                class:bx--text-input--invalid={showInvalid}
+                class:bx--text-input--warning={showWarn}
+                on:change
+                on:input
+                on:keydown
+                on:keyup
+                on:focus
+                on:focus={handleFocus}
+                on:blur
+                on:paste
+              />
+            {/if}
           </div>
           <slot />
         </Stack>
@@ -409,13 +640,13 @@
       {#if warnText}
         <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
       {/if}
-    {:else if helperText}
+    {:else if description}
       <div
         id={helperId}
         class:bx--form__helper-text={true}
         class:bx--form__helper-text--disabled={effectiveDisabled}
       >
-        {helperText}
+        {#if duration}<bdi>{duration}</bdi>{:else}{helperText}{/if}
       </div>
     {/if}
   {/if}

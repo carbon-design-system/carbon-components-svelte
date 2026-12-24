@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 // Words with client rects on more than one line.
 const splitWords = (root: Element) => {
@@ -124,5 +125,29 @@ test.describe("TimePicker", () => {
         expect(split, `${width}px split words`).toEqual([]);
       }
     });
+  });
+});
+
+test.describe("TimePicker parse", () => {
+  test("reads the text on Enter, and gives the list the field's width", async ({
+    page,
+  }) => {
+    await page.goto("/time-picker-parse.html");
+    const opens = page.getByRole("combobox", { name: "Opens" });
+    await opens.fill("930");
+    await opens.press("Enter");
+    await expect(opens).toHaveValue("9:30 AM");
+    await expect(page.getByTestId("value")).toContainText("09:30");
+
+    await opens.press("ArrowDown");
+    const list = page.getByRole("listbox");
+    await expect(
+      list.getByRole("option", { name: "9:30 AM", selected: true }),
+    ).toBeInViewport();
+    const field = await opens.boundingBox();
+    const box = await list.boundingBox();
+    expect(box?.width).toBe(field?.width);
+    expect(box?.x).toBe(field?.x);
+    await parity(page).toHold("axe", { include: "#app" });
   });
 });
