@@ -181,7 +181,7 @@
   /* Skips laying out and painting code that's off screen. Not on the
      example: containment would clip an overflowing menu. The reserved
      height is the code's rows plus the container's margins. */
-  .preview-snippet :global(.bx--snippet-container) {
+  .preview-snippet > :global(.bx--snippet-container) {
     content-visibility: auto;
     contain-intrinsic-size: auto
       calc(var(--code-view-height) - 2 * var(--cds-spacing-05));
