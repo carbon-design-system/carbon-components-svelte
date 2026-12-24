@@ -4,8 +4,17 @@
     ChatLog,
     ChatMessage,
     PromptInput,
+    Prose,
   } from "carbon-components-svelte";
   import { onMount } from "svelte";
+
+  const answer = [
+    "billing-api failed its health check at 02:14 UTC and recovered after a restart at 02:31. No other service was affected.",
+    "The nightly batch raised its memory above the limit of 8 GiB on two nodes, worker-fra-03 and worker-fra-07. The platform stopped the service on both, and the requests moved to the other ten nodes. The slowest of them took 2.1 seconds, twice as long as on a normal night.",
+    "It can happen again tonight. The batch starts at 02:00 and needs about 9 GiB at its peak. You can raise the limit to 12 GiB, or move the batch to 04:00, when fewer requests run.",
+    "Raising the limit takes a few minutes and restarts one node at a time. Both nodes have enough free memory for it. The change needs an approval from the platform team.",
+  ].join("\n");
+  const words = answer.split(" ");
 
   let messages = [
     {
@@ -15,12 +24,28 @@
     },
   ];
   let status = "ready";
-  let timers = [];
+  let timer;
 
-  const answer =
-    "billing-api failed its health check at 02:14 UTC and recovered after a restart at 02:31. No other service was affected.";
+  function update(id, change) {
+    messages = messages.map((message) =>
+      message.id === id ? { ...message, ...change } : message,
+    );
+  }
 
   // For demo purposes only: stands in for a request and a streamed reply.
+  function stream(id, count) {
+    status = "streaming";
+    const done = count === words.length;
+    update(id, {
+      count,
+      text: words.slice(0, count).join(" "),
+      streaming: !done,
+      stopped: false,
+    });
+    if (done) status = "ready";
+    else timer = setTimeout(() => stream(id, count + 1), 60);
+  }
+
   function ask(event) {
     const { text, attachments } = event.detail;
     const files = attachments.map((file) => file.name).join(", ");
@@ -30,59 +55,45 @@
     ];
     status = "submitted";
     const id = Date.now() + 1;
-    timers.push(
-      setTimeout(() => {
-        status = "streaming";
-        messages = [
-          ...messages,
-          { id, from: "them", text: "", streaming: true },
-        ];
-        answer.split(" ").forEach((word, index, words) => {
-          timers.push(
-            setTimeout(
-              () => {
-                const last = index === words.length - 1;
-                messages = messages.map((message) =>
-                  message.id === id
-                    ? {
-                        ...message,
-                        text: `${message.text}${word} `,
-                        streaming: !last,
-                      }
-                    : message,
-                );
-                if (last) status = "ready";
-              },
-              120 * (index + 1),
-            ),
-          );
-        });
-      }, 800),
-    );
+    timer = setTimeout(() => {
+      messages = [...messages, { id, from: "them", text: "" }];
+      stream(id, 1);
+    }, 800);
   }
 
   function stop() {
-    for (const timer of timers) clearTimeout(timer);
-    timers = [];
-    messages = messages.map((message) => ({ ...message, streaming: false }));
+    clearTimeout(timer);
+    const last = messages[messages.length - 1];
+    if (last.streaming) update(last.id, { streaming: false, stopped: true });
     status = "ready";
   }
 
-  onMount(() => stop);
+  onMount(() => () => clearTimeout(timer));
 </script>
 
 <Box display="flex" direction="column" height="28rem">
-  <ChatLog labelText="Conversation with the assistant">
+  <ChatLog labelText="Conversation with the assistant" follow="question">
     {#each messages as message (message.id)}
-      <ChatMessage
-        from={message.from}
-        author={message.from === "me" ? "You" : "Assistant"}
-        variant={message.from === "me" ? "bubble" : "plain"}
-        showAuthor={message.from !== "me"}
-        streaming={message.streaming}
-      >
-        {message.text}
-      </ChatMessage>
+      {#if message.from === "me"}
+        <ChatMessage from="me" author="You">{message.text}</ChatMessage>
+      {:else}
+        <ChatMessage
+          variant="plain"
+          author="Assistant"
+          showAuthor
+          streaming={message.streaming}
+          status={message.stopped ? "stopped" : undefined}
+          statusText={() => "You stopped this answer."}
+          retryText="Continue"
+          on:retry={() => stream(message.id, message.count)}
+        >
+          <Prose variant="compact">
+            {#each message.text.split("\n") as paragraph}
+              <p>{paragraph}</p>
+            {/each}
+          </Prose>
+        </ChatMessage>
+      {/if}
     {/each}
   </ChatLog>
   <PromptInput
