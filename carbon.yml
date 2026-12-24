@@ -265,6 +265,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/CellGraphic
+  chat-approval:
+    name: Chat approval
+    description: A question in the answer of an assistant, before it changes something.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/chat-approval.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ChatApproval
   chat-button:
     name: Chat button
     status: stable
