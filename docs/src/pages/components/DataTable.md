@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -538,9 +538,19 @@ Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It 
 
 ### Persisting visibility
 
-`headers` can carry functions in `display` and `sort`, so persisting the array itself through `LocalStorage` would silently drop them on the next page load. `toColumnSettings` converts a header array into a small `{ order, hidden }` object instead, safe to serialize; `applyColumnSettings` converts it back onto the original header array, keeping the functions intact. Store the settings object, not the headers, and derive `headers` from it on every change.
+`headers` can carry functions in `display` and `sort`, so persisting the array itself through `LocalStorage` would silently drop them on the next page load. `toColumnSettings` converts a header array into a small `{ order, hidden, pinned }` object instead, safe to serialize; `applyColumnSettings` converts it back onto the original header array, keeping the functions intact. Store the settings object, not the headers, and derive `headers` from it on every change.
 
 <FileSource src="/framed/DataTable/DataTableToolbarColumnVisibilityPersist" />
+
+### Column panel
+
+Add `ToolbarColumnSettings` to a `Toolbar` to also let people order and [pin](#pinned-columns) columns. Like `ToolbarColumnVisibility`, it edits a bound `headers` array. Drag a column by its handle, or use its menu for the same moves. A column dropped in another group is pinned or unpinned. From 20 columns on, the panel has a search field.
+
+Columns in `lockedKeys` can move, but can't be hidden. Reset goes back to `defaultSettings`, or else to the `headers` that the panel started with. Set it when those come from saved settings. Headers with `empty: true`, such as a column of menus, aren't in the panel.
+
+Save the `settings` of the `change` event. Settings that were saved without `pinned` leave each header's `columnPinned` as it is.
+
+<FileSource src="/framed/DataTable/DataTableToolbarColumnSettings" />
 
 ## Column menu
 
