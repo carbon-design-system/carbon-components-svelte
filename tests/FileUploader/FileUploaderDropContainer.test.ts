@@ -559,6 +559,103 @@ describe("FileUploaderDropContainer", () => {
     expect(changeHandler.mock.calls[0][0].detail).toHaveLength(3);
   });
 
+  it("should reject excess dropped files with reason count when multiple is false", async () => {
+    const rejectedHandler = vi.fn();
+    const changeHandler = vi.fn();
+    const { container } = render(FileUploaderDropContainer, {
+      props: { onrejected: rejectedHandler, onchange: changeHandler },
+    });
+
+    const first = makeFile("first.txt");
+    const second = makeFile("second.txt");
+    dropFiles(container, [first, second]);
+
+    await vi.waitFor(() => {
+      expect(rejectedHandler).toHaveBeenCalled();
+      expect(changeHandler).toHaveBeenCalled();
+    });
+
+    expect(changeHandler.mock.calls[0][0].detail).toEqual([first]);
+    expect(rejectedHandler.mock.calls[0][0].detail).toEqual([
+      { file: second, reason: "count" },
+    ]);
+  });
+
+  it("should reject excess files picked through the file input when multiple is false", async () => {
+    const rejectedHandler = vi.fn();
+    const changeHandler = vi.fn();
+    const { container } = render(FileUploaderDropContainer, {
+      props: { onrejected: rejectedHandler, onchange: changeHandler },
+    });
+
+    const input = getFileInput(container);
+    const first = makeFile("first.txt");
+    const second = makeFile("second.txt");
+    simulateFileSelection(input, [first, second]);
+
+    await vi.waitFor(() => {
+      expect(rejectedHandler).toHaveBeenCalled();
+      expect(changeHandler).toHaveBeenCalled();
+    });
+
+    expect(changeHandler.mock.calls[0][0].detail).toEqual([first]);
+    expect(rejectedHandler.mock.calls[0][0].detail).toEqual([
+      { file: second, reason: "count" },
+    ]);
+    expect(fileNames(input)).toEqual(["first.txt"]);
+  });
+
+  it("should reject files beyond the first when multiple is false even if maxFiles is above one", async () => {
+    const rejectedHandler = vi.fn();
+    const changeHandler = vi.fn();
+    const { container } = render(FileUploaderDropContainer, {
+      props: {
+        maxFiles: 3,
+        onrejected: rejectedHandler,
+        onchange: changeHandler,
+      },
+    });
+
+    const first = makeFile("first.txt");
+    const second = makeFile("second.txt");
+    dropFiles(container, [first, second]);
+
+    await vi.waitFor(() => {
+      expect(rejectedHandler).toHaveBeenCalled();
+      expect(changeHandler).toHaveBeenCalled();
+    });
+
+    expect(changeHandler.mock.calls[0][0].detail).toEqual([first]);
+    expect(rejectedHandler.mock.calls[0][0].detail).toEqual([
+      { file: second, reason: "count" },
+    ]);
+  });
+
+  it("should accept all dropped files when multiple is true without maxFiles", async () => {
+    const rejectedHandler = vi.fn();
+    const changeHandler = vi.fn();
+    const { container } = render(FileUploaderDropContainer, {
+      props: {
+        multiple: true,
+        onrejected: rejectedHandler,
+        onchange: changeHandler,
+      },
+    });
+
+    dropFiles(container, [
+      makeFile("file1.txt"),
+      makeFile("file2.txt"),
+      makeFile("file3.txt"),
+    ]);
+
+    await vi.waitFor(() => {
+      expect(changeHandler).toHaveBeenCalled();
+    });
+
+    expect(changeHandler.mock.calls[0][0].detail).toHaveLength(3);
+    expect(rejectedHandler).not.toHaveBeenCalled();
+  });
+
   it("should disable further picks when at maxFiles", async () => {
     const { container } = render(FileUploaderDropContainer, {
       props: { multiple: true, maxFiles: 2 },
