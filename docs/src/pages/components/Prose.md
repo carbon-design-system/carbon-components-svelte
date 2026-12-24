@@ -368,6 +368,10 @@ Other highlighters work too: color their tokens with the `--cds-syntax-*` proper
 }
 ```
 
+## Keyboard scrolling
+
+A code block that overflows horizontally becomes a named, keyboard-focusable region after it renders. The default accessible name is "Code"; set `codeLabelText` to customize it. A block can supply its own `aria-label` or `aria-labelledby`, role, and tab index. Code blocks that fit do not gain an extra tab stop.
+
 ## Offscreen code blocks
 
 Set `deferOffscreen` on a page with many code blocks or figures. The browser then skips laying out and painting each `pre` and `figure` until it nears the viewport, with CSS `content-visibility: auto`. A code block reserves the height of its lines until it first renders, so the page doesn't move as blocks above the reader render; a figure reserves 10rem. Each then keeps its last rendered height. On a page of 60 highlighted code blocks of 20 lines each, rendering the copy took about 47 ms in Chromium, and 10 ms with `deferOffscreen`.

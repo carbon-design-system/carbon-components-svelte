@@ -39,12 +39,14 @@ description: VirtualList renders only the rows in view for long lists of arbitra
 
 Set `containerHeight` for the viewport and `itemHeight` for each row, both in pixels. Every row must render at exactly `itemHeight` for the scroll position to line up.
 
-<VirtualList items={instances} itemHeight={40} containerHeight={240} let:item let:index>
+<VirtualList labelText="Instances" items={instances} itemHeight={40} containerHeight={240} let:item let:index>
   <Box display="flex" align="center" justify="space-between" height="40px" paddingX={5} border="subtle" borderSide="bottom">
     <span>{index + 1}. {item.name}</span>
     <span>{item.region}</span>
   </Box>
 </VirtualList>
+
+For lists of plain text or other non-interactive rows, set `labelText` to give the scroll container a name and a keyboard tab stop. You can also provide `aria-label` or `aria-labelledby`. Leave the name unset if the rows themselves receive keyboard focus, to avoid an extra stop. When using `scrollElement`, name and focus the external scroll container instead.
 
 ## Fast scrolling
 
@@ -52,7 +54,7 @@ During a scroll faster than the list can render, such as a quick drag of the scr
 
 The rows then follow the scroll a frame behind, and pause while the page is busy running scripts. Leave it off when the list sits on a page that often does heavy work. `optimizeFastScroll` has no effect with [`scrollElement`](#scroll-container).
 
-<VirtualList optimizeFastScroll items={instances} itemHeight={40} containerHeight={240} let:item let:index>
+<VirtualList labelText="Instances" optimizeFastScroll items={instances} itemHeight={40} containerHeight={240} let:item let:index>
   <Box display="flex" align="center" justify="space-between" height="40px" paddingX={5} border="subtle" borderSide="bottom">
     <span>{index + 1}. {item.name}</span>
     <span>{item.region}</span>
@@ -65,7 +67,7 @@ The rows then follow the scroll a frame behind, and pause while the page is busy
 
 Set `measured` to `true` when rows vary in height, such as wrapping text. Each rendered row is measured with `ResizeObserver` and `itemHeight` becomes the estimate for rows not yet measured.
 
-<VirtualList items={comments} itemHeight={72} containerHeight={320} measured let:item>
+<VirtualList labelText="Comments" items={comments} itemHeight={72} containerHeight={320} measured let:item>
   <Box display="flex" direction="column" gap={2} paddingX={5} paddingY={4} border="subtle" borderSide="bottom">
     <strong>{item.author}</strong>
     <p>{item.message}</p>
@@ -81,7 +83,7 @@ Set `measured` to `true` when rows vary in height, such as wrapping text. Each r
 
 Every list is windowed by default. Set `threshold` to render lists shorter than it in full, which keeps every row in the DOM for find-in-page.
 
-<VirtualList items={instances.slice(0, 20)} itemHeight={40} containerHeight={240} threshold={100} let:item>
+<VirtualList labelText="Instances" items={instances.slice(0, 20)} itemHeight={40} containerHeight={240} threshold={100} let:item>
   <Box display="flex" align="center" justify="space-between" height="40px" paddingX={5} border="subtle" borderSide="bottom">
     <span>{item.name}</span>
     <span>{item.region}</span>
