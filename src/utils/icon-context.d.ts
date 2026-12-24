@@ -55,6 +55,7 @@ export type IconName =
   | "InformationSquareFilled"
   | "Launch"
   | "Locked"
+  | "Maximize"
   | "LowSeverity"
   | "Maximize"
   | "Menu"

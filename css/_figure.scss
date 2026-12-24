@@ -1,0 +1,71 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
+
+/// Figure: a title and actions above a table, a chart, code or an image.
+/// @access private
+/// @group components
+@mixin figure {
+  .#{$prefix}--figure {
+    min-width: 0;
+  }
+
+  .#{$prefix}--figure__caption {
+    display: flex;
+    align-items: flex-start;
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  // The title gives way until three buttons fit. The rest go into the
+  // "More" menu.
+  .#{$prefix}--figure__text {
+    max-width: calc(100% - #{to-rem(112px)});
+    flex: 0 1 auto;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .#{$prefix}--figure__text:only-child {
+    max-width: 100%;
+  }
+
+  // Centers the first line on the 32px buttons.
+  .#{$prefix}--figure__text:not(:only-child) {
+    padding-block-start: to-rem(7px);
+  }
+
+  .#{$prefix}--figure__title {
+    @include type-style("heading-compact-01");
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--figure__description {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--figure__actions {
+    flex: 1 1 0;
+    margin-inline-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--figure__actions .#{$prefix}--action-bar__items {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--figure__scroll {
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--figure__scroll:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+}
+
+@include exports("figure") {
+  @include figure;
+}
