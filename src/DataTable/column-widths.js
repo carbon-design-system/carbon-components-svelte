@@ -6,6 +6,8 @@ const LENGTH = /^\s*(\d*\.?\d+)(px|rem)\s*$/;
 const MIN_WIDTH = 64;
 /** Where a column without a `maxWidth` stops. */
 const MAX_WIDTH = 1600;
+/** Where a column without a `maxWidth` stops when it's fitted to its content. */
+const MAX_FIT = 480;
 /** A column that has no width next to ones that do, such as a new one. */
 const DEFAULT_WIDTH = "10rem";
 
@@ -29,6 +31,18 @@ function toPixels(length, rem) {
 export function columnBounds({ minWidth, maxWidth }, rem = 16) {
   const min = Math.max(toPixels(minWidth, rem) ?? 0, MIN_WIDTH);
   return { min, max: Math.max(toPixels(maxWidth, rem) ?? MAX_WIDTH, min) };
+}
+
+/**
+ * The width that fits a column to its content, in pixels.
+ * @param {{ minWidth?: string | number | null; maxWidth?: string | number | null }} header
+ * @param {number} content
+ * @param {number} [rem]
+ */
+export function fittedWidth(header, content, rem = 16) {
+  const { min } = columnBounds(header, rem);
+  const max = toPixels(header.maxWidth, rem) ?? MAX_FIT;
+  return Math.max(Math.min(Math.ceil(content), max), min);
 }
 
 /**

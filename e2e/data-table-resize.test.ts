@@ -87,3 +87,74 @@ test("a table wider than its container scrolls to a focused handle", async ({
   expect(box?.x).toBeGreaterThan(0);
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(400);
 });
+
+for (const query of [
+  "saved&long",
+  "batch&expanded",
+  "groups&batch&expanded",
+  "sticky",
+]) {
+  test(`fits a column to its longest value (${query})`, async ({ page }) => {
+    await page.goto(`/data-table-resize.html?${query}`);
+    const { x, y } = await press(page, "Supplier");
+    await page.mouse.up();
+    await page.mouse.dblclick(x, y);
+
+    const cell = page.getByRole("cell", { name: "Kestrel Data Centers" });
+    const spare = await cell.evaluate((td) => {
+      const range = document.createRange();
+      range.selectNodeContents(td);
+      return (
+        td.getBoundingClientRect().width - range.getBoundingClientRect().width
+      );
+    });
+    // 16px on both sides
+    expect(spare).toBeGreaterThanOrEqual(32);
+    expect(spare).toBeLessThan(34);
+    await expect(page.locator("output")).toHaveText("0");
+  });
+}
+
+test("fits a column where the page is scrolled", async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 260 });
+  await page.goto("/data-table-resize.html?saved&batch");
+  const handle = page.getByRole("separator").nth(1);
+  await handle.focus();
+  const scroll = () =>
+    page.evaluate(() => [
+      window.scrollY,
+      document.querySelector(".bx--data-table-content")?.scrollLeft,
+    ]);
+  await page.evaluate(() => window.scrollTo(0, 60));
+  const before = await scroll();
+  expect(before[0]).toBe(60);
+
+  await page.keyboard.press("Enter");
+  await expect(handle).not.toHaveAttribute("aria-valuenow", "240");
+  expect(await scroll()).toEqual(before);
+});
+
+for (const [size, height] of [
+  ["compact", 40],
+  ["short", 40],
+  ["medium", 40],
+  ["", 48],
+  ["tall", 64],
+] as const) {
+  test(`a long name takes two lines, and a tooltip (${size})`, async ({
+    page,
+  }) => {
+    await page.goto(`/data-table-resize.html?saved&long&size=${size}`);
+    const header = page.getByRole("columnheader", { name: /^Project/ });
+    const box = await header.boundingBox();
+    // Collapsed borders add up to half a pixel.
+    expect(Math.abs((box?.height ?? 0) - height)).toBeLessThan(1);
+
+    await page.getByRole("button", { name: /^Supplier/ }).focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".bx--tooltip-portal")).toContainText(
+      "Project the order is charged to, with its cost center",
+    );
+  });
+}

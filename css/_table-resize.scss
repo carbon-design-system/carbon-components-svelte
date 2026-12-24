@@ -12,6 +12,28 @@
     position: relative;
   }
 
+  .#{$prefix}--table-resize__name {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  // Two lines of a name fit in 40px, and in the 64px of `tall`.
+  .#{$prefix}--data-table:not(.#{$prefix}--data-table--tall) .#{$prefix}--table-header--resizable .#{$prefix}--table-header-label {
+    padding-block: $carbon--spacing-01;
+  }
+
+  .#{$prefix}--data-table--tall .#{$prefix}--table-header--resizable .#{$prefix}--table-header-label {
+    padding-block-end: $carbon--spacing-01;
+  }
+
+  // Text across columns, such as an expanded row, doesn't widen them.
+  .#{$prefix}--table-resize--measure [colspan] {
+    max-width: 0;
+  }
+
   .#{$prefix}--table-resize__handle {
     position: absolute;
     z-index: 1;
