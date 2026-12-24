@@ -682,6 +682,8 @@
   let prevChecked = [];
   let initialRender = true;
   let listScrollTop = 0;
+  /** The filter text the menu was last scrolled to the top for. */
+  let prevValue = value;
   let prevOpen = false;
   // A copy, not the prop reference: `sameSelectedIds` value-compares against
   // this, and a live reference would silently track any in-place mutation a
@@ -1206,18 +1208,21 @@
       menuWindow,
     });
 
-    // Scroll to first selected item when menu opens with virtualization
+    // Scroll to the first selected item when a virtualized menu opens, unless
+    // it leads the list: the top also shows the select-all row above it.
     const wasJustOpened = open && !prevOpen;
     if (wasJustOpened && shouldVirtualize && listRef) {
       tick().then(() => {
         if (!listRef) return;
         // Against `itemsToUse`, the rendered list, which sorting and filtering
         // can order differently from `items`.
-        const selectedIndex =
-          selectedIds && selectedIds.length > 0
-            ? itemsToUse.findIndex((item) => item.id === selectedIds[0])
-            : -1;
-        const row = toRowIndex(selectedIndex);
+        const firstIndex = itemsToUse.findIndex((item) => !item.isSelectAll);
+        const selectedIndex = itemsToUse.findIndex(
+          (item) => item.checked && !item.isSelectAll,
+        );
+        const row = toRowIndex(
+          selectedIndex === firstIndex ? -1 : selectedIndex,
+        );
         // Keep the group header in view above the first option of a group.
         menuWindow?.scrollIntoView(
           groupRows?.itemIndexByRow[row - 1] === -1 ? row - 1 : row,
@@ -1598,6 +1603,15 @@
     highlightedId == null ? null : `${id}-${highlightedId}`;
 
   $: shouldVirtualize = shouldVirtualizeMenu({ items, virtualize });
+
+  // Other options match a changed filter, so the menu shows the first ones.
+  $: if (filterable && value !== prevValue) {
+    prevValue = value;
+    listScrollTop = 0;
+    // Brings a highlight that is past the top back into view.
+    prevHighlightedIndex = -1;
+    if (listRef) listRef.scrollTop = 0;
+  }
 
   $: itemsToUse = filterable ? filteredItems : sortedItems;
   $: scrollEndTracker.noteItemCount(itemsToUse.length);
