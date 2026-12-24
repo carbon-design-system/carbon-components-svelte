@@ -20,6 +20,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ChatButton: "0.114.0",
   ChatDivider: "0.114.0",
   ChatLog: "0.114.0",
+  ChatSession: "0.115.0",
   ChatMessage: "0.114.0",
   Checkbox: "0.2.0",
   ClickableTile: "0.2.0",
