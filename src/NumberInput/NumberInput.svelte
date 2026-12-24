@@ -157,6 +157,20 @@
   /** Specify the invalid state text */
   export let invalidText = "";
 
+  /**
+   * Set to `true` to mark the field as required. A wrapping `<form>` blocks
+   * submission while it is empty, and the field shows its invalid state with
+   * `requiredInvalidText` instead of the browser's error bubble.
+   */
+  export let required = false;
+
+  /**
+   * Specify the invalid state text shown when a required field blocks
+   * submission. Cleared once the field has a value. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Enter a number";
+
   /** Set to `true` to indicate a warning state */
   export let warn = false;
 
@@ -250,6 +264,7 @@
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
   import { reflectDefaultValue } from "../utils/reflect-default-value.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { getTranslateContext } from "../utils/translate-context.js";
@@ -393,14 +408,15 @@
       ? validate(useTextMode ? inputValue : String(value ?? ""), locale)
       : undefined;
 
-  $: effectiveInvalid = computeEffectiveInvalid(
-    invalid,
-    customValid,
-    autoInvalid,
-  );
+  $: valueInvalid = computeEffectiveInvalid(invalid, customValid, autoInvalid);
+
+  let requiredError = false;
+  $: if (!required || value != null) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !valueInvalid ? requiredInvalidText : invalidText;
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: effectiveInvalid,
+    invalid: valueInvalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -409,7 +425,7 @@
   $: scrubEnabled = scrubbable && !effectiveDisabled && !readonly;
   // Neutral = neither invalid nor warn is showing.
   $: neutral = !showInvalid && !showWarn;
-  $: hasErrorMessage = showInvalid && !!invalidText;
+  $: hasErrorMessage = showInvalid && !!shownInvalidText;
   $: ({ errorId, warnId, helperId } = buildFieldIds(id));
   $: ariaLabel =
     $$props["aria-label"] ||
@@ -783,6 +799,10 @@
           bind:this={ref}
           use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
           use:formReset={handleFormReset}
+          use:requiredInvalid={{
+            enabled: required,
+            onChange: (missing) => (requiredError = missing),
+          }}
           use:reflectDefaultValue={allowEmpty ? undefined : inputValue}
           value={inputValue}
           type="text"
@@ -798,12 +818,13 @@
           {min}
           {step}
           {readonly}
+          {required}
           {...controlProps}
           aria-describedby={joinDescribedBy(
             resolveStatusDescribedBy({
               showInvalid,
               showWarn,
-              invalidText,
+              invalidText: shownInvalidText,
               warnText,
               helperText,
               isFluid,
@@ -834,6 +855,10 @@
           bind:this={ref}
           use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
           use:formReset={handleFormReset}
+          use:requiredInvalid={{
+            enabled: required,
+            onChange: (missing) => (requiredError = missing),
+          }}
           use:reflectDefaultValue={allowEmpty ? undefined : value}
           type={readonly ? "text" : "number"}
           inputmode="decimal"
@@ -850,12 +875,13 @@
           {step}
           value={value ?? ""}
           {readonly}
+          {required}
           {...controlProps}
           aria-describedby={joinDescribedBy(
             resolveStatusDescribedBy({
               showInvalid,
               showWarn,
-              invalidText,
+              invalidText: shownInvalidText,
               warnText,
               helperText,
               isFluid,
@@ -953,7 +979,7 @@
         <hr class:bx--number-input__divider={true} />
         {#if hasErrorMessage}
           <div id={errorId} class:bx--form-requirement={true} role="alert">
-            {invalidText}
+            {shownInvalidText}
           </div>
         {/if}
         {#if showWarn && warnText}
@@ -972,7 +998,7 @@
     {/if}
     {#if !isFluid && hasErrorMessage}
       <div id={errorId} class:bx--form-requirement={true} role="alert">
-        {invalidText}
+        {shownInvalidText}
       </div>
     {/if}
     {#if !isFluid && showWarn && warnText}

@@ -85,6 +85,20 @@
   /** Specify the text for the invalid state */
   export let invalidText = "";
 
+  /**
+   * Set to `true` to mark the field as required. A wrapping `<form>` blocks
+   * submission while it is empty, and the field shows its invalid state with
+   * `requiredInvalidText` instead of the browser's error bubble.
+   */
+  export let required = false;
+
+  /**
+   * Specify the invalid state text shown when a required field blocks
+   * submission. Cleared once the field has a value. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Enter a value";
+
   /** Set to `true` to indicate a warning state */
   export let warn = false;
 
@@ -138,6 +152,7 @@
   import { createLimitAnnouncement } from "../utils/limit-announcement.js";
   import { noop } from "../utils/noop.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
   import { wordCount, wordLimitAction } from "../utils/word-count.js";
@@ -178,8 +193,12 @@
   $: resolvedLimitReachedText =
     limitReachedText ??
     (counterMode === "word" ? "Word limit reached" : "Character limit reached");
+  let requiredError = false;
+  $: if (!required || (value != null && value !== "")) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -191,13 +210,13 @@
     !readonly;
   $: isFluid = fluid || !!formContext?.isFluid;
   $: hasMaxCount = typeof maxCount === "number";
-  $: errorMessageId = showInvalid && invalidText ? errorId : undefined;
+  $: errorMessageId = showInvalid && shownInvalidText ? errorId : undefined;
   $: describedBy =
     [
       resolveStatusDescribedBy({
         showInvalid,
         showWarn,
-        invalidText,
+        invalidText: shownInvalidText,
         warnText,
         helperText,
         isFluid,
@@ -483,6 +502,10 @@
       bind:this={ref}
       use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
       use:formReset={handleFormReset}
+      use:requiredInvalid={{
+        enabled: required,
+        onChange: (missing) => (requiredError = missing),
+      }}
       bind:value
       aria-invalid={showInvalid || overCount ? "true" : undefined}
       aria-errormessage={errorMessageId}
@@ -498,6 +521,7 @@
       class:bx--text-area--invalid={showInvalid}
       class:bx--text-area--warning={showWarn}
       style:resize={typeof cols === "number" || grow ? "none" : undefined}
+      {required}
       {...controlProps}
       aria-describedby={joinDescribedBy(
         describedBy,
@@ -526,9 +550,9 @@
         <div
           id={errorId}
           class:bx--form-requirement={true}
-          role={invalidText ? "alert" : undefined}
+          role={shownInvalidText ? "alert" : undefined}
         >
-          {invalidText}
+          {shownInvalidText}
           <WarningFilled class="bx--text-area__invalid-icon" />
         </div>
       {/if}
@@ -552,9 +576,9 @@
       {helperText}
     </div>
   {/if}
-  {#if !isFluid && showInvalid && invalidText}
+  {#if !isFluid && showInvalid && shownInvalidText}
     <div id={errorId} class:bx--form-requirement={true} role="alert">
-      {invalidText}
+      {shownInvalidText}
     </div>
   {/if}
   {#if !isFluid && showWarn && warnText}

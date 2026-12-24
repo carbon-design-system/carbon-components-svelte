@@ -48,6 +48,20 @@
   /** Specify the invalid state text */
   export let invalidText = "";
 
+  /**
+   * Set to `true` to mark the field as required. A wrapping `<form>` blocks
+   * submission while it is empty, and the field shows its invalid state with
+   * `requiredInvalidText` instead of the browser's error bubble.
+   */
+  export let required = false;
+
+  /**
+   * Specify the invalid state text shown when a required field blocks
+   * submission. Cleared once the field has a value. `invalid` and
+   * `invalidText` take precedence.
+   */
+  export let requiredInvalidText = "Enter a time";
+
   /** Set to `true` to indicate a warning state */
   export let warn = false;
 
@@ -103,6 +117,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { preserveFocusSelection } from "../utils/preserve-focus-selection.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
 
@@ -147,8 +162,12 @@
   }
 
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
+  let requiredError = false;
+  $: if (!required || (value != null && value !== "")) requiredError = false;
+  $: shownInvalidText =
+    requiredError && !invalid ? requiredInvalidText : invalidText;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || requiredError,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -158,7 +177,7 @@
   $: groupReadonly.set(readonly);
   $: groupDisabled.set(effectiveDisabled);
   $: groupHideLabel.set(hideLabel);
-  $: fluidErrorText = showInvalid ? invalidText : showWarn ? warnText : "";
+  $: fluidErrorText = showInvalid ? shownInvalidText : showWarn ? warnText : "";
 
   // A consumer class and style go on the root, so a margin moves the whole
   // field. The other rest props go on the input. The class falls back to "",
@@ -217,10 +236,14 @@
                   use:preserveFocusSelection={selectTextOnFocus &&
                     !effectiveDisabled}
                   use:formReset={handleFormReset}
+                  use:requiredInvalid={{
+                    enabled: required,
+                    onChange: (missing) => (requiredError = missing),
+                  }}
                   bind:value
                   type="text"
                   aria-invalid={showInvalid ? "true" : undefined}
-                  aria-errormessage={showInvalid && invalidText
+                  aria-errormessage={showInvalid && shownInvalidText
                     ? errorId
                     : undefined}
                   {pattern}
@@ -230,12 +253,13 @@
                   {name}
                   disabled={effectiveDisabled}
                   readonly={readonly || undefined}
+                  {required}
                   {...controlProps}
                   aria-describedby={joinDescribedBy(
                     resolveStatusDescribedBy({
                       showInvalid,
                       showWarn,
-                      invalidText,
+                      invalidText: shownInvalidText,
                       warnText,
                       errorId,
                       warnId,
@@ -323,11 +347,15 @@
               use:preserveFocusSelection={selectTextOnFocus &&
                 !effectiveDisabled}
               use:formReset={handleFormReset}
+              use:requiredInvalid={{
+                enabled: required,
+                onChange: (missing) => (requiredError = missing),
+              }}
               bind:value
               type="text"
               data-invalid={showInvalid || undefined}
               aria-invalid={showInvalid ? "true" : undefined}
-              aria-errormessage={showInvalid && invalidText
+              aria-errormessage={showInvalid && shownInvalidText
                 ? errorId
                 : undefined}
               {pattern}
@@ -337,12 +365,13 @@
               {name}
               disabled={effectiveDisabled}
               readonly={readonly || undefined}
+              {required}
               {...controlProps}
               aria-describedby={joinDescribedBy(
                 resolveStatusDescribedBy({
                   showInvalid,
                   showWarn,
-                  invalidText,
+                  invalidText: shownInvalidText,
                   warnText,
                   helperText,
                   errorId,
@@ -371,9 +400,9 @@
       </div>
     </div>
     {#if showInvalid}
-      {#if invalidText}
+      {#if shownInvalidText}
         <div id={errorId} class:bx--form-requirement={true} role="alert">
-          {invalidText}
+          {shownInvalidText}
         </div>
       {/if}
     {:else if showWarn}
