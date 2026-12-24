@@ -46,6 +46,8 @@
    * @property {boolean} [disabled] - Whether the item is disabled
    * @property {boolean} [isSelectAll] - Whether this item acts as a "select all" toggle
    * @property {string} [group] - Group label. Items sharing a label render together under a non-selectable header, groups in order of first appearance and `sortItem` sorting within each group.
+   * @property {string} [description] - Second line below the text. Not used with the default slot.
+   * @property {string} [disabledReason] - Why the item can't be picked. Takes the place of `description` while the item is `disabled`, and is announced when the user tries to pick it.
    */
 
   /**
@@ -177,7 +179,11 @@
    * @type {(item: Item, value: string) => boolean}
    */
   export let filterItem = function filterItem(item, value) {
-    return item.text.toLowerCase().includes(value.trim().toLowerCase());
+    const query = value.trim().toLowerCase();
+    return (
+      item.text.toLowerCase().includes(query) ||
+      !!item.description?.toLowerCase().includes(query)
+    );
   };
 
   /**
@@ -553,9 +559,9 @@
   import Decorator from "../AILabel/Decorator.svelte";
   import InlineLoading from "../InlineLoading/InlineLoading.svelte";
   import HighlightSlot from "../ListBox/HighlightSlot.svelte";
-  import ListBoxMatch from "../ListBox/ListBoxMatch.svelte";
   import ListBoxMenuGroup from "../ListBox/ListBoxMenuGroup.svelte";
   import ListBoxMenuStatus from "../ListBox/ListBoxMenuStatus.svelte";
+  import ListBoxOptionText from "../ListBox/ListBoxOptionText.svelte";
   import ListBoxRequiredInput from "../ListBox/ListBoxRequiredInput.svelte";
   import {
     ListBox,
@@ -592,6 +598,11 @@
     unwindowedMenuState,
   } from "../ListBox/menu-window.js";
   import { createFocusOpener } from "../ListBox/open-on-focus.js";
+  import {
+    disabledReason,
+    hasSecondLine,
+    secondLine,
+  } from "../ListBox/option-lines.js";
   import Tag from "../Tag/Tag.svelte";
   import TagSet from "../TagSet/TagSet.svelte";
   import VirtualWindow from "../VirtualList/VirtualWindow.svelte";
@@ -600,6 +611,7 @@
     FORM_SIZE_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
+  import BuiltinLocked from "../icons/Locked.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
@@ -637,6 +649,7 @@
   import { resetVirtualScrollOnClose } from "../utils/virtualize.js";
 
   const {
+    Locked = BuiltinLocked,
     WarningAltFilled = BuiltinWarningAltFilled,
     WarningFilled = BuiltinWarningFilled,
   } = getIconContext();
@@ -825,6 +838,7 @@
    */
   function handleOptionClick(event, item, index, itemDisabled) {
     if (itemDisabled) {
+      sayReason(item);
       event.stopPropagation();
       return;
     }
@@ -854,6 +868,7 @@
     if (highlightOrigin !== "keyboard" || index < 0) return;
     const item = itemsToUse[index];
     if (!item) return;
+    sayReason(item);
     const usedRange =
       shiftKey &&
       prevSelectedItemId !== null &&
@@ -870,6 +885,7 @@
     // discover them; selectItem and the option click handlers refuse the
     // actual selection.
     //
+    const navigableItems = filteredItems.length ? filteredItems : sortedItems;
     // `filteredItems` is gated on `open` and recomputes reactively, so it can
     // still be stale/empty here immediately after synchronously flipping
     // `open` to `true` in the same keydown handler (before the reactive
@@ -885,7 +901,6 @@
    * @param {1 | -1} direction
    */
   function changePage(direction) {
-    const navigableItems = filteredItems.length ? filteredItems : sortedItems;
     highlightedIndex = clampIndex(
       highlightedIndex,
       direction * MENU_PAGE_STEP,
@@ -1163,6 +1178,15 @@
   // it closes.
   const status = createAnnouncerChannel(() => multiSelectRef);
   const menuStatus = createAnnouncerChannel(() => multiSelectRef);
+
+  /**
+   * Say why the item can't be picked, when the user tries to.
+   * @param {Item} item
+   */
+  function sayReason(item) {
+    const reason = $$slots.default ? undefined : disabledReason(item);
+    if (reason) status.announce(reason);
+  }
 
   /**
    * Clear the multiselect selection programmatically.
@@ -1737,6 +1761,7 @@
 
   $: scrollEndTracker.noteItemCount(itemsToUse.length);
 
+  $: twoLine = !$$slots.default && hasSecondLine(items);
   $: grouped = items.some((item) => !!item.group);
   // Group headers render as rows of their own, so the menu window indexes
   // rows, not items. `toRowIndex` maps between the two.
@@ -1773,10 +1798,11 @@
         wrapOptions: wrapOptions || sectioned,
         size: effectiveSize,
         fluid: hasFluidMenuItems,
+        twoLine,
         scrollTop: listScrollTop,
         containerHeight: maxHeightPx,
       })
-    : unwindowedMenuState(menuRows, effectiveSize);
+    : unwindowedMenuState(menuRows, effectiveSize, twoLine);
   $: ({
     itemsToRender,
     isVirtualized,
@@ -2301,6 +2327,7 @@
         {direction}
         highlightedId={activeDescendantId}
         {wrapOptions}
+        {twoLine}
         aria-multiselectable="true"
         aria-readonly={readonly || undefined}
         aria-busy={loading || undefined}
@@ -2459,10 +2486,17 @@
                                 {highlighted}
                                 {indices}
                               >
-                                {#if search && indices.length > 0 && optionInput.labelText == null}
-                                  <ListBoxMatch
-                                    text={String(itemToString(item))}
-                                    {indices}
+                                {#if twoLine || (search && indices.length > 0 && optionInput.labelText == null)}
+                                  <ListBoxOptionText
+                                    text={String(
+                                      optionInput.labelText ??
+                                        itemToString(item),
+                                    )}
+                                    indices={optionInput.labelText == null
+                                      ? indices
+                                      : undefined}
+                                    description={secondLine(item)}
+                                    reason={!!disabledReason(item)}
                                   />
                                 {:else}
                                   {optionInput.labelText ?? itemToString(item)}
@@ -2472,6 +2506,15 @@
                           </label>
                         </div>
                       </HighlightSlot>
+                      {#if twoLine && disabledReason(item)}
+                        <span
+                          class:bx--list-box__menu-item__icon={true}
+                          class:bx--list-box__menu-item__icon--right={true}
+                          class:bx--list-box__menu-item__icon--locked={true}
+                        >
+                          <Locked />
+                        </span>
+                      {/if}
                     </ListBoxMenuItem>
                   {/if}
                 {/each}
@@ -2601,10 +2644,16 @@
                               {highlighted}
                               {indices}
                             >
-                              {#if search && indices.length > 0 && optionInput.labelText == null}
-                                <ListBoxMatch
-                                  text={String(itemToString(item))}
-                                  {indices}
+                              {#if twoLine || (search && indices.length > 0 && optionInput.labelText == null)}
+                                <ListBoxOptionText
+                                  text={String(
+                                    optionInput.labelText ?? itemToString(item),
+                                  )}
+                                  indices={optionInput.labelText == null
+                                    ? indices
+                                    : undefined}
+                                  description={secondLine(item)}
+                                  reason={!!disabledReason(item)}
                                 />
                               {:else}
                                 {optionInput.labelText ?? itemToString(item)}
@@ -2614,6 +2663,15 @@
                         </label>
                       </div>
                     </HighlightSlot>
+                    {#if twoLine && disabledReason(item)}
+                      <span
+                        class:bx--list-box__menu-item__icon={true}
+                        class:bx--list-box__menu-item__icon--right={true}
+                        class:bx--list-box__menu-item__icon--locked={true}
+                      >
+                        <Locked />
+                      </span>
+                    {/if}
                   </ListBoxMenuItem>
                 {/if}
               {/each}

@@ -13,7 +13,7 @@ const EXACT = -1000;
 const NAME_START = 0;
 const WORD_START = 1;
 const INSIDE = 2;
-/** Added for a word found in the group or `moreText`. */
+/** Added for a word found in `moreText`. */
 const MORE = 3;
 
 /** How many similar items to offer. */
@@ -172,7 +172,13 @@ export function matchWords(items, query, options = {}) {
     itemToString = (item) =>
       /** @type {{ text?: unknown }} */ (item).text ??
       /** @type {{ id?: unknown }} */ (item).id,
-    moreText = (item) => /** @type {{ group?: string }} */ (item).group,
+    moreText = (item) => {
+      const { description, group } =
+        /** @type {{ description?: string, group?: string }} */ (item);
+      return description && group
+        ? `${description} ${group}`
+        : description || group;
+    },
   } = options;
 
   const typed = fold(query ?? "").trim();

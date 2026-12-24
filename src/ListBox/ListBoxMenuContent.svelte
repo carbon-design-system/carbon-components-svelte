@@ -24,6 +24,13 @@
   export let wrapOptions = false;
 
   /**
+   * Set to `true` when an option has a second line, which gives every option
+   * the height of two.
+   * @type {boolean}
+   */
+  export let twoLine = false;
+
+  /**
    * The menu sits in a portal host that positions it, so it is not
    * positioned itself.
    * @type {boolean}
@@ -65,6 +72,7 @@
     class:bx--list-box__menu={true}
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
+    class:bx--list-box__menu--two-line={twoLine}
     {...$$restProps}
     {style}
     transition:transitionFn|global={transitionParams}
@@ -87,6 +95,7 @@
     class:bx--list-box__menu={true}
     class:bx--list-box__menu--align-end={alignEnd}
     class:bx--list-box__menu--wrap-options={wrapOptions}
+    class:bx--list-box__menu--two-line={twoLine}
     {...$$restProps}
     {style}
     on:scroll
