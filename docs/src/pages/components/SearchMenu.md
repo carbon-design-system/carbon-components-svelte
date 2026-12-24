@@ -198,7 +198,7 @@ Set `shouldFilter` to `false` to render results exactly as provided, for example
 
 ### No results
 
-Provide a `noResults` slot to render an empty state when the search value matches no items.
+Provide a `noResults` slot to render an empty state when the search value matches no items. Screen readers read its text when it appears.
 
 <SearchMenu labelText="Search" placeholder="Search..." value="no match">
   <SearchMenuItem text="Databases for TestSQL" />
@@ -208,7 +208,7 @@ Provide a `noResults` slot to render an empty state when the search value matche
 
 ### Async results
 
-Combine an async data source with client-side highlighting. Set `debounce` (in milliseconds) to fetch on `search` after typing pauses, instead of on every keystroke. `value` and the fuzzy-match highlighting stay immediate; only `search` waits, and the default `debounce` of `0` never dispatches it. `shouldFilter={false}` defers filtering to the server, so the menu shows exactly what it returns while the client still highlights the query. Set `loading` to render a skeleton menu while fetching (customize the rows with `skeletonCount` or the `loading` slot), and use the `noResults` slot for the empty state.
+Combine an async data source with client-side highlighting. Set `debounce` (in milliseconds) to fetch on `search` after typing pauses, instead of on every keystroke. `value` and the fuzzy-match highlighting stay immediate; only `search` waits, and the default `debounce` of `0` never dispatches it. `shouldFilter={false}` defers filtering to the server, so the menu shows exactly what it returns while the client still highlights the query. Set `loading` to render a skeleton menu while fetching (customize the rows with `skeletonCount` or the `loading` slot), and use the `noResults` slot for the empty state. Screen readers read `loadingText` while `loading` is set.
 
 Selecting an item or pressing <DocKbd label="Enter" /> with no active item cancels a pending `search` instead of also firing it, since `select` and `submit` already cover those cases. Clearing with the clear icon is instant and also cancels a pending `search`. <DocKbd label="Escape" /> only closes the menu here; it does not clear `value`.
 
