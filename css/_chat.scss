@@ -67,6 +67,9 @@
     align-items: flex-start;
     gap: $carbon--spacing-03;
     margin-top: $carbon--spacing-05;
+    // Safari resolves `start` to the page's side on a list item, so Arabic in
+    // a bubble was aligned to the left.
+    text-align: start;
   }
 
   .#{$prefix}--chat-message:first-child,
@@ -141,6 +144,7 @@
   .#{$prefix}--chat-message__bubble {
     @include type-style("body-01");
 
+    box-sizing: border-box;
     min-width: 0;
     padding: $carbon--spacing-03 $carbon--spacing-05;
     background-color: ccs-token("chat-bubble-agent");

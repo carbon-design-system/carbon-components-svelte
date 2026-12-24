@@ -18,6 +18,8 @@ ChatLog is a `role="log"` region around a list of messages that scrolls itself. 
 
 Each ChatMessage sets `from` to `"me"` (end-aligned, in a filled bubble) or `"them"` (start-aligned, beside the `avatar` slot), and `author` to who sent it, such as "Sam", or "You" for the user's own. Alignment alone doesn't tell screen reader users who is speaking, so they hear the author before each message. Set `continued` on a message from the same author as the one before, to group them. ChatDivider labels a break, such as a new day.
 
+A bubble is as wide as its text. When the text wraps, its lines get about the same length, so no word stands alone on the last one.
+
 <FileSource src="/framed/Chat/Chat" />
 
 The composer is a TextArea that grows with the message up to four lines (`grow`, `maxRows`). Enter sends and Shift+Enter starts a new line.

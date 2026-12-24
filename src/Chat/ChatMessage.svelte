@@ -101,6 +101,7 @@
 
   import { onMount } from "svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
+  import { fitBubble } from "../utils/fit-bubble.js";
   import ChatMessageMeta from "./ChatMessageMeta.svelte";
 
   /** @type {null | HTMLLIElement} */
@@ -218,6 +219,7 @@
         </div>
       {:else}
         <div
+          use:fitBubble={!plain && !streaming}
           class:bx--chat-message__bubble={true}
           dir="auto"
           aria-live={streamed ? "off" : undefined}
