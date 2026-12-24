@@ -209,6 +209,16 @@ The select-all option is styled differently from regular options (with a separat
 
 <FileSource src="/framed/MultiSelect/MultiSelectSelectAll" />
 
+With a filter, the item selects only what matches. Set `selectAllText` to say so: a function of how many items it selects, and of the typed text.
+
+<MultiSelect filterable labelText="Roles" placeholder="Filter roles..."
+    selectAllText={(count, query) => query ? `All ${count} that match` : `All ${count} roles`}
+    items="{[{id: "select-all", text: "All roles", isSelectAll: true},
+    {id: "editor", text: "Editor"},
+    {id: "owner", text: "Owner"},
+    {id: "uploader", text: "Uploader"}]}"
+  />
+
 ### Sorted items
 
 Bind to `sortedItems` to read the resolved list after sorting and selection feedback is applied. This avoids recomputing the order from items, selectedIds, and sortItem in consumer code.
@@ -307,6 +317,21 @@ In Svelte 5, pass a snippet instead: `{#snippet tag({ item, props })}`.
 For full control over where and how the selection shows, keep the default `selectionDisplay` and render a `TagSet` from the bound `selectedIds`. Closing a tag then needs its own handler to deselect the item.
 
 <FileSource src="/framed/MultiSelect/MultiSelectOwnTags" />
+
+## Selected names
+
+Set `selectionDisplay` to `"names"` to show the names of the selected items in the closed field, as many as fit and then "+N". Use it where a form is read again before it is sent, and there is no room for tags. Screen readers hear the count and up to ten names.
+
+The menu ends with the count and a button that clears the selection. With `maxSelectedItems`, the count says what the limit is, and what to do once it is reached. Set `selectionSummaryText` and `clearText` to change the texts.
+
+<MultiSelect selectionDisplay="names" selectedIds="{["us-east", "eu-de", "eu-gb", "jp-tok"]}" labelText="Regions" label="Select regions..."
+    items="{[{id: "us-east", text: "US East"},
+    {id: "us-south", text: "US South"},
+    {id: "eu-de", text: "EU Germany"},
+    {id: "eu-gb", text: "EU United Kingdom"},
+    {id: "jp-tok", text: "Tokyo"},
+    {id: "au-syd", text: "Sydney"}]}"
+  />
 
 ## Groups
 
