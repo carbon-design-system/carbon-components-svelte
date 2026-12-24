@@ -72,33 +72,37 @@ $-kind-accents-inverse: (
     left: 0;
   }
 
-  // Above the header the banner is one line, so the shell below it moves
-  // once and never again. Long text is cut with an ellipsis, and the
-  // `title` attribute holds the whole of it. A `"content"` banner wraps.
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__content,
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__text {
-    flex-wrap: nowrap;
-  }
+  // Above the header the banner is one line on a wide screen, so the shell
+  // below it moves once and never again. Long text is cut with an ellipsis,
+  // and the `title` attribute holds the whole of it. A phone can't show
+  // that, so there the text wraps, as it does in a `"content"` banner.
+  @include carbon--breakpoint("md") {
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__content,
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__text {
+      flex-wrap: nowrap;
+    }
 
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__text {
-    overflow: hidden;
-    word-break: normal;
-  }
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__text {
+      overflow: hidden;
+      word-break: normal;
+    }
 
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__title,
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__subtitle {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__title,
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__subtitle {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__title {
-    flex: 0 1 auto;
-  }
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__title {
+      flex: 0 1 auto;
+    }
 
-  .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__subtitle {
-    flex: 1 1 0%;
+    .#{$prefix}--shell-banner--above-header
+      .#{$prefix}--shell-banner__subtitle {
+      flex: 1 1 0%;
+    }
   }
 
   // Content's padding is 2rem. The banner bleeds across it to sit flush
@@ -178,11 +182,30 @@ $-kind-accents-inverse: (
 
   // Above the header the action keeps its label on one line and the text
   // gives way instead.
-  .#{$prefix}--shell-banner--above-header
-    .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {
-    max-width: none;
-    flex-shrink: 0;
-    white-space: nowrap;
+  @include carbon--breakpoint("md") {
+    .#{$prefix}--shell-banner--above-header
+      .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {
+      max-width: none;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  // On a phone the actions go below the text, with their labels under it.
+  @include carbon--breakpoint-down("md") {
+    .#{$prefix}--shell-banner--above-header .#{$prefix}--shell-banner__text {
+      flex-basis: 100%;
+    }
+
+    .#{$prefix}--shell-banner--above-header
+      .#{$prefix}--shell-banner__text:not(:last-child) {
+      padding-block-end: 0;
+    }
+
+    .#{$prefix}--shell-banner--above-header
+      .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:nth-child(2) {
+      margin-inline-start: -$carbon--spacing-05;
+    }
   }
 
   .#{$prefix}--shell-banner--high-contrast
