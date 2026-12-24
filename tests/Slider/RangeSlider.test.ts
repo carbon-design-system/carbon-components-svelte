@@ -6,6 +6,7 @@ import { rect } from "../utils/rect";
 import { trackPosition } from "../utils/slider-track";
 import { user } from "../utils/user";
 import RangeSlider from "./RangeSlider.test.svelte";
+import RangeSliderDynamic from "./RangeSliderDynamic.test.svelte";
 
 /** Matches a `change`/`input` event whose detail is the given bounds. */
 const bounds = (value: number, valueUpper: number) =>
@@ -541,6 +542,71 @@ describe("RangeSlider", () => {
     await rerender({ value: 20, valueUpper: 80 });
 
     expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it("restores the selected upper bound after max shrinks and grows", async () => {
+    const onchange = vi.fn();
+    const oninput = vi.fn();
+    render(RangeSliderDynamic, { props: { onchange, oninput } });
+    const [lower, upper] = screen.getAllByRole("slider");
+    await user.click(screen.getByRole("button", { name: "Shrink max" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "20");
+    expect(upper).toHaveAttribute("aria-valuenow", "50");
+    expect(screen.getByTestId("bound-values")).toHaveTextContent("20 to 50");
+    await user.click(screen.getByRole("button", { name: "Grow max partway" }));
+    expect(upper).toHaveAttribute("aria-valuenow", "65");
+    await user.click(screen.getByRole("button", { name: "Restore max" }));
+    expect(upper).toHaveAttribute("aria-valuenow", "80");
+    expect(screen.getByTestId("bound-values")).toHaveTextContent("20 to 80");
+    expect(screen.getAllByRole("spinbutton")[1]).toHaveValue(80);
+    expect(onchange).not.toHaveBeenCalled();
+    expect(oninput).not.toHaveBeenCalled();
+  });
+
+  it("restores both selected bounds after a temporary narrower interval", async () => {
+    render(RangeSliderDynamic);
+    const [lower, upper] = screen.getAllByRole("slider");
+    await user.click(screen.getByRole("button", { name: "Narrow interval" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "30");
+    expect(upper).toHaveAttribute("aria-valuenow", "60");
+    await user.click(screen.getByRole("button", { name: "Restore interval" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "20");
+    expect(upper).toHaveAttribute("aria-valuenow", "80");
+  });
+
+  it("does not restore a prior selection after a keyboard change", async () => {
+    render(RangeSliderDynamic);
+    const [lower, upper] = screen.getAllByRole("slider");
+    await user.click(screen.getByRole("button", { name: "Shrink max" }));
+    lower.focus();
+    await user.keyboard("{ArrowRight}");
+    await user.click(screen.getByRole("button", { name: "Restore max" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "21");
+    expect(upper).toHaveAttribute("aria-valuenow", "50");
+  });
+
+  it("does not restore a prior selection after a programmatic change", async () => {
+    render(RangeSliderDynamic);
+    const [, upper] = screen.getAllByRole("slider");
+    await user.click(screen.getByRole("button", { name: "Shrink max" }));
+    await user.click(
+      screen.getByRole("button", { name: "Set upper programmatically" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Restore max" }));
+    expect(upper).toHaveAttribute("aria-valuenow", "40");
+  });
+
+  it("keeps the minimum gap valid when restoring a constrained range", async () => {
+    render(RangeSliderDynamic, {
+      props: { minGap: 10, value: 60, valueUpper: 80 },
+    });
+    const [lower, upper] = screen.getAllByRole("slider");
+    await user.click(screen.getByRole("button", { name: "Shrink max" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "40");
+    expect(upper).toHaveAttribute("aria-valuenow", "50");
+    await user.click(screen.getByRole("button", { name: "Restore max" }));
+    expect(lower).toHaveAttribute("aria-valuenow", "60");
+    expect(upper).toHaveAttribute("aria-valuenow", "80");
   });
 
   it("should format aria-valuetext on both thumbs without changing numeric values", async () => {
