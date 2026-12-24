@@ -276,6 +276,32 @@ test.describe("HoverCard", () => {
       expect(body.x + body.width).toBeLessThanOrEqual(view.width);
       expect(body.y + body.height).toBeLessThanOrEqual(view.height);
     });
+
+    for (const [dir, width] of [
+      ["ltr", 390],
+      ["ltr", 320],
+      ["rtl", 320],
+    ] as const)
+      test(`a card that fits from neither end of its trigger slides into a ${width}px window, ${dir}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.evaluate((value) => {
+          document.documentElement.dir = value;
+        }, dir);
+        const scrollWidth = () =>
+          page.evaluate(() => document.documentElement.scrollWidth);
+        const before = await scrollWidth();
+        await hoverTrigger(page, "user-trigger");
+        await expect(card(page)).toBeVisible();
+        await expect
+          .poll(async () => {
+            const { x, width: size } = (await card(page).boundingBox())!;
+            return Math.min(x, width - x - size);
+          })
+          .toBeCloseTo(8, 0);
+        expect(await scrollWidth()).toBe(before);
+      });
   });
 
   test.describe("async content", () => {
