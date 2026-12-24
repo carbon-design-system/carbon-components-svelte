@@ -1,0 +1,101 @@
+import type { Page } from "statius/test";
+import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
+
+/**
+ * The edges of a field's parts. The value has no box of its own, so its
+ * edges are the input's padding.
+ */
+function edges(page: Page, label: string, index = 0) {
+  return page
+    .getByLabel(label, { exact: true })
+    .nth(index)
+    .evaluate((input) => {
+      const field = input.parentElement as HTMLElement;
+      const box = input.getBoundingClientRect();
+      const style = getComputedStyle(input);
+      const rect = (selector: string) => {
+        const part = field.querySelector(selector)?.getBoundingClientRect();
+        return part ? { left: part.left, right: part.right } : undefined;
+      };
+      return {
+        field: { left: box.left, right: box.right },
+        value: {
+          left: box.left + Number.parseFloat(style.paddingLeft),
+          right: box.right - Number.parseFloat(style.paddingRight),
+        },
+        textAlign: style.textAlign,
+        prefix: rect(".bx--field-affix--start"),
+        suffix: rect(".bx--field-affix--end"),
+        icon: rect("svg[class*=invalid]"),
+        controls: rect(".bx--number__controls"),
+      };
+    });
+}
+
+const near = (a = Number.NaN, b = Number.NaN) =>
+  expect(Math.abs(a - b)).toBeLessThanOrEqual(0.5);
+
+test.describe("prefix and suffix", () => {
+  test("sit 8px from the value, inside the frame", async ({ page }) => {
+    await page.goto("/field-affix.html");
+
+    const path = await edges(page, "Path");
+    near(path.prefix?.left, path.field.left + 16);
+    near(path.value.left, (path.prefix?.right ?? 0) + 8);
+
+    const memory = await edges(page, "Memory");
+    near(memory.value.right, (memory.suffix?.left ?? 0) - 8);
+    near(memory.suffix?.right, (memory.controls?.left ?? 0) - 16);
+    expect(memory.textAlign).toBe("right");
+  });
+
+  test("an error icon goes before the unit, which stays in place", async ({
+    page,
+  }) => {
+    await page.goto("/field-affix.html");
+    const valid = await edges(page, "Timeout");
+    const invalid = await edges(page, "Limit");
+
+    near(
+      invalid.field.right - (invalid.suffix?.right ?? 0),
+      valid.field.right - (valid.suffix?.right ?? 0),
+    );
+    near(invalid.icon?.right, (invalid.suffix?.left ?? 0) - 8);
+    near(invalid.value.right, (invalid.icon?.left ?? 0) - 8);
+  });
+
+  test("the prefix is on the right of a right-to-left page", async ({
+    page,
+  }) => {
+    await page.goto("/field-affix.html?rtl");
+    const budget = await edges(page, "Budget");
+    near(budget.prefix?.right, budget.field.right - 16);
+    near(budget.value.right, (budget.prefix?.left ?? 0) - 8);
+
+    const memory = await edges(page, "Memory");
+    near(memory.value.left, (memory.suffix?.right ?? 0) + 8);
+    expect(memory.textAlign).toBe("left");
+  });
+
+  test("a press on the unit focuses the field", async ({ page }) => {
+    await page.goto("/field-affix.html");
+    const { suffix } = await edges(page, "Timeout");
+    const box = await page.getByLabel("Timeout").boundingBox();
+    if (!(suffix && box)) throw new Error("no unit");
+    await page.mouse.click(
+      (suffix.left + suffix.right) / 2,
+      box.y + box.height / 2,
+    );
+    await expect(page.getByLabel("Timeout")).toBeFocused();
+  });
+
+  test("has no axe findings", async ({ page }) => {
+    await page.goto("/field-affix.html");
+    await parity(page).toHold("axe", {
+      include: "#app",
+      // Low contrast is allowed on a disabled field, but axe only knows its label.
+      exclude: ".bx--field-affix--disabled",
+    });
+  });
+});

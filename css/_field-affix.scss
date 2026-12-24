@@ -1,0 +1,158 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The `prefix` and `suffix` text of TextInput and NumberInput. The input
+/// stays the frame, so every state's border, outline and background goes
+/// around both; the text lies over it, and the input's padding grows by the
+/// width the component measured (`--ccs-prefix-width`, `--ccs-suffix-width`).
+/// @access private
+/// @group components
+@mixin field-affix {
+  .#{$prefix}--field-affix {
+    @include type-style("body-compact-01");
+
+    position: absolute;
+    overflow: hidden;
+    color: $text-secondary;
+    // Level with the value, which is centered above the 1px bottom border.
+    inset-block-start: calc(50% - #{to-rem(0.5px)});
+    // A long text leaves the value half of the field.
+    max-inline-size: calc(50% - #{$carbon--spacing-05});
+    pointer-events: none;
+    text-overflow: ellipsis;
+    transform: translateY(-50%);
+    // ".example.com" keeps its dot in front on a right-to-left page.
+    unicode-bidi: plaintext;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--field-affix--start {
+    inset-inline-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--field-affix--end {
+    inset-inline-end: var(--ccs-suffix-edge);
+  }
+
+  .#{$prefix}--field-affix--disabled {
+    color: $text-disabled;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--field-affix--disabled {
+      color: GrayText;
+    }
+  }
+
+  .#{$prefix}--field--prefix {
+    --ccs-field-start: calc(
+      #{$carbon--spacing-05} + var(--ccs-prefix-width) + #{$carbon--spacing-03}
+    );
+  }
+
+  // `--ccs-suffix-edge` is what sits after the suffix: the field's inset,
+  // an `AILabel`, the steppers. `--ccs-suffix-icon` is the room of a status
+  // or read-only icon, between the value and the suffix.
+  .#{$prefix}--field--suffix {
+    --ccs-suffix-edge: #{$carbon--spacing-05};
+    --ccs-suffix-icon: 0px;
+    --ccs-field-end: calc(
+      var(--ccs-suffix-edge) + var(--ccs-suffix-width) +
+        var(--ccs-suffix-icon) + #{$carbon--spacing-03}
+    );
+  }
+
+  .#{$prefix}--field--suffix-decorator {
+    --ccs-suffix-edge: #{$carbon--spacing-08};
+  }
+
+  .#{$prefix}--field--suffix-icon {
+    --ccs-suffix-icon: #{$carbon--spacing-06};
+  }
+
+  $steppers: (
+    "xs": 48px,
+    "sm": 64px,
+    "md": 80px,
+    "xl": 96px,
+  );
+
+  @each $size, $width in $steppers {
+    $number: if(
+      $size == "md",
+      ".#{$prefix}--number",
+      ".#{$prefix}--number--#{$size}"
+    );
+    #{$number}:not(.#{$prefix}--number--nosteppers) .#{$prefix}--field--suffix {
+      --ccs-suffix-edge: #{to-rem($width + 16px)};
+    }
+
+    #{$number}:not(.#{$prefix}--number--nosteppers)
+      .#{$prefix}--field--suffix-decorator {
+      --ccs-suffix-edge: #{to-rem($width + 40px)};
+    }
+  }
+
+  .#{$prefix}--number-input--fluid
+    .#{$prefix}--number:not(.#{$prefix}--number--nosteppers)
+    .#{$prefix}--field--suffix {
+    --ccs-suffix-edge: #{to-rem(80px)};
+  }
+
+  .#{$prefix}--text-input__field-wrapper.#{$prefix}--field--prefix
+    .#{$prefix}--text-input {
+    padding-inline-start: var(--ccs-field-start);
+  }
+
+  .#{$prefix}--text-input__field-wrapper.#{$prefix}--field--suffix
+    .#{$prefix}--text-input {
+    padding-inline-end: var(--ccs-field-end);
+  }
+
+  .#{$prefix}--text-input__field-wrapper.#{$prefix}--field--suffix-icon
+    .#{$prefix}--text-input__invalid-icon,
+  .#{$prefix}--text-input__field-wrapper.#{$prefix}--field--suffix-icon
+    .#{$prefix}--text-input__readonly-icon,
+  .#{$prefix}--number
+    .#{$prefix}--number__input-wrapper.#{$prefix}--field--suffix-icon
+    .#{$prefix}--text-input__readonly-icon,
+  .#{$prefix}--number
+    .#{$prefix}--number__input-wrapper.#{$prefix}--field--suffix-icon
+    .#{$prefix}--number__invalid {
+    inset-inline-end: calc(
+      var(--ccs-suffix-edge) + var(--ccs-suffix-width) + #{$carbon--spacing-03}
+    );
+  }
+
+  // Numbers end at the unit, so the decimal points of a column line up. The
+  // input runs left to right on every page, so this names the page's side.
+  .#{$prefix}--number
+    .#{$prefix}--number__input-wrapper.#{$prefix}--field--suffix
+    input[type] {
+    text-align: right;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(right, left);
+    }
+  }
+
+  // On the value's line, below the label.
+  .#{$prefix}--text-input--fluid .#{$prefix}--field-affix,
+  .#{$prefix}--number-input--fluid .#{$prefix}--field-affix {
+    inset-block-start: to-rem(32px);
+    transform: none;
+  }
+
+  .#{$prefix}--text-input--fluid
+    .#{$prefix}--field--suffix-icon
+    .#{$prefix}--text-input__readonly-icon {
+    inset-block-start: to-rem(41px);
+  }
+}
+
+@include exports("field-affix") {
+  @include field-affix;
+}
