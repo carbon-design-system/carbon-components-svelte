@@ -64,6 +64,7 @@
 
   import { getContext, onMount } from "svelte";
   import { writable } from "svelte/store";
+  import { FIGURE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { noop } from "../utils/noop.js";
@@ -87,6 +88,8 @@
   }
 
   const tableContainerCtx = getContext("carbon:TableContainer");
+  const figureTitleId =
+    getContext(FIGURE_CONTEXT_KEY)?.titleId ?? writable(undefined);
   const hasContextTitle = tableContainerCtx?.hasTitle ?? writable(false);
   const hasContextDescription =
     tableContainerCtx?.hasDescription ?? writable(false);
@@ -106,7 +109,7 @@
     (ariaLabel
       ? undefined
       : (labelledBy ??
-        ($hasContextTitle ? tableContainerCtx.titleId : undefined)));
+        ($hasContextTitle ? tableContainerCtx.titleId : $figureTitleId)));
   $: ariaDescribedby = joinDescribedBy(
     describedBy ??
       ($hasContextDescription ? tableContainerCtx.descriptionId : undefined),
