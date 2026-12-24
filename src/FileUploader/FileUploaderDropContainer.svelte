@@ -183,10 +183,9 @@
         .map((file) => ({ file, reason: /** @type {const} */ ("invalid") })),
     ];
 
-    // Count check runs after validateFiles. In multiple mode, slots are
-    // relative to files already attached; in single mode, the selection
-    // replaces and only the first file fits, so any further files are
-    // rejected with "count" instead of being dropped silently.
+    // Count check runs after validateFiles, so single mode keeps the first
+    // valid file. Slots are relative to the files already attached, which a
+    // new selection replaces in single mode.
     if (maxFiles !== undefined || !multiple) {
       const existingCount = multiple ? files.length : 0;
       const capacity = multiple
@@ -206,8 +205,7 @@
     }
 
     if (rejected.length > 0) dispatch("rejected", rejected);
-    // Cap single mode after validation, so it keeps the first valid file.
-    files = multiple ? [...files, ...validated] : validated.slice(0, 1);
+    files = multiple ? [...files, ...validated] : validated;
     dispatch("add", files);
     dispatch("change", files);
   }
