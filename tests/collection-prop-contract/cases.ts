@@ -586,6 +586,7 @@ export const exempt: Exemptions = {
   "HeatCell.edges": NO_REFERENCE_CHECK,
   "ListBoxMatch.indices": INTERNAL,
   "ListBoxOptionText.indices": INTERNAL,
+  "MultiSelectNames.names": INTERNAL,
   "HeatLegend.steps": NO_REFERENCE_CHECK,
   "DotStrip.ticks": NO_REFERENCE_CHECK,
   "DotStrip.values": NO_REFERENCE_CHECK,

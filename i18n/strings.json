@@ -1816,6 +1816,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "clearText",
+      "type": "string",
+      "default": "Clear",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "createOptionText",
       "type": "string | ((query: string) => string)",
       "default": "(query) => `Create \"${query}\"`",
@@ -1900,6 +1907,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "selectAllText",
+      "type": "undefined | ((count: number, query: string) => string)",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "selectionClearedText",
       "type": "string",
       "default": "All items cleared",
@@ -1910,6 +1924,13 @@
       "prop": "selectionCountText",
       "type": "(count: number) => string",
       "default": "(count) => `${count} selected`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MultiSelect",
+      "prop": "selectionSummaryText",
+      "type": "(count: number, max: number | undefined) => string",
+      "default": "function selectionSummaryText(count, max) {\n  if (!max) return `${count} selected`;\n  return count < max\n    ? `${count} of ${max} selected`\n    : `${count} of ${max}. Remove one to select another`;\n}",
       "defaultKind": "function"
     },
     {

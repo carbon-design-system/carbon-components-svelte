@@ -75,6 +75,12 @@
   export let twoLine = false;
 
   /**
+   * Set to `true` when the menu ends with a `ListBoxMenuSummary`.
+   * @type {boolean}
+   */
+  export let summary = false;
+
+  /**
    * DOM id of the highlighted option (`{instanceId}-{item.id}`).
    * Applied as a two-node class change so `{#each}` does not re-run
    * every `ListBoxMenuItem` on ArrowDown.
@@ -153,6 +159,7 @@
         alignEnd={align === "end"}
         {wrapOptions}
         {twoLine}
+        {summary}
         positionStatic
         {animated}
         {transitionFn}
@@ -176,6 +183,7 @@
     alignEnd={align === "end"}
     {wrapOptions}
     {twoLine}
+    {summary}
     {animated}
     {transitionFn}
     {transitionParams}
