@@ -367,6 +367,13 @@
     },
     {
       "component": "ComboBox",
+      "prop": "allText",
+      "type": "string",
+      "default": "All",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
       "prop": "createOptionText",
       "type": "string | ((query: string) => string)",
       "default": "(query) => `Create \"${query}\"`",
@@ -430,6 +437,13 @@
     },
     {
       "component": "ComboBox",
+      "prop": "recentText",
+      "type": "string",
+      "default": "Recent",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
       "prop": "requiredInvalidText",
       "type": "string",
       "default": "Select an item",
@@ -441,6 +455,13 @@
       "type": "string",
       "default": "Selection cleared",
       "defaultKind": "text"
+    },
+    {
+      "component": "ComboBox",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
     },
     {
       "component": "ComboBox",
@@ -1522,6 +1543,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "allText",
+      "type": "string",
+      "default": "All",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "clearSelectionText",
       "type": "string",
       "default": "To clear the selection, press Delete or Backspace",
@@ -1585,6 +1613,13 @@
     },
     {
       "component": "MultiSelect",
+      "prop": "recentText",
+      "type": "string",
+      "default": "Recent",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MultiSelect",
       "prop": "removeTagText",
       "type": "string",
       "default": "Remove",
@@ -1609,6 +1644,13 @@
       "prop": "selectionCountText",
       "type": "(count: number) => string",
       "default": "(count) => `${count} selected`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "MultiSelect",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
       "defaultKind": "function"
     },
     {

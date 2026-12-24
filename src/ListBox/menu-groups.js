@@ -103,16 +103,17 @@ export function hoistWithinGroups(items, predicate) {
  * item positions and row positions.
  *
  * Header keys are cached per label across calls so a keyed `{#each}` keeps
- * the same header node when the list rebuilds.
+ * the same header node when the list rebuilds. `getGroup` puts items under
+ * another header than their own `group`.
  *
  * @template {Groupable} Item
- * @returns {(items: ReadonlyArray<Item>) => GroupRows<Item>}
+ * @returns {(items: ReadonlyArray<Item>, getGroup?: (item: Item) => string | undefined) => GroupRows<Item>}
  */
 export function createGroupRows() {
   /** @type {Map<string, symbol>} */
   const headerKeys = new Map();
 
-  return function buildGroupRows(items) {
+  return function buildGroupRows(items, getGroup = (item) => item.group) {
     /** @type {Array<Item | GroupHeaderRow<Item>>} */
     const rows = [];
     /** @type {number[]} */
@@ -129,7 +130,7 @@ export function createGroupRows() {
 
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
-      const group = item.group || "";
+      const group = getGroup(item) || "";
 
       if (group && group !== prevGroup) {
         // A label split into two runs needs a second key, or the keyed

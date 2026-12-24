@@ -45,7 +45,7 @@
    * @property {Item["id"]} selectedId
    * @property {Item} selectedItem
    * @event {KeyboardEvent | MouseEvent | Event} clear
-   * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }}
+   * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; indices: number[]; }}
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }} icon
    * @slot {{ item: Item; index: number; selected: boolean; highlighted: boolean; }} iconEnd - Content at the end of each item. Replaces the checkmark on the selected item.
    * @deprecated use the `iconEnd` slot
@@ -259,6 +259,37 @@
    * @type {(item: Item, value: string) => boolean}
    */
   export let shouldFilterItem = defaultShouldFilter;
+
+  /**
+   * Set the search that finds the items to offer for the typed text, such as
+   * `matchWords`. It replaces `shouldFilterItem`. The first item it finds is
+   * ready for Enter, and what it found is semibold.
+   * `matchWords` finds words in any order, without case or accents, and
+   * offers similar names when nothing fits.
+   * @type {import("../utils/match-words.js").ItemSearch<Item> | undefined}
+   */
+  export let search = undefined;
+
+  /**
+   * Build the line above the options when `search` offers similar items only.
+   * @type {(value: string) => string}
+   */
+  export let similarText = function similarText(value) {
+    return `No match for "${value}". Similar:`;
+  };
+
+  /**
+   * Set the ids of the items to show on top, under `recentText`, while
+   * nothing is typed. The others follow under `allText` or their own group.
+   * @type {ReadonlyArray<Item["id"]> | undefined}
+   */
+  export let recentIds = undefined;
+
+  /** Specify the header above the items of `recentIds` */
+  export let recentText = "Recent";
+
+  /** Specify the header above the items that have no group and are not recent */
+  export let allText = "All";
 
   /**
    * Set the filtering strategy used while the menu is open.
@@ -480,6 +511,7 @@
   import InlineLoading from "../InlineLoading/InlineLoading.svelte";
   import HighlightSlot from "../ListBox/HighlightSlot.svelte";
   import ListBox from "../ListBox/ListBox.svelte";
+  import ListBoxMatch from "../ListBox/ListBoxMatch.svelte";
   import ListBoxMenu from "../ListBox/ListBoxMenu.svelte";
   import ListBoxMenuGroup from "../ListBox/ListBoxMenuGroup.svelte";
   import ListBoxMenuIcon from "../ListBox/ListBoxMenuIcon.svelte";
@@ -496,6 +528,11 @@
     orderByGroup,
     splitGroupRuns,
   } from "../ListBox/menu-groups.js";
+  import {
+    foundIndices,
+    isItemGroup,
+    pickRecent,
+  } from "../ListBox/menu-search.js";
   import {
     applyPostClearOptions,
     createMenuCloseHandler,
@@ -623,6 +660,10 @@
   let prevInputLength = 0;
   let listScrollTop = 0;
   let prevOpen = false;
+  // Set by typing, until the menu closes. Before it, the text in the field can
+  // be the name of the selected item, which is not a search.
+  let typedSinceOpen = false;
+  $: if (!open) typedSinceOpen = false;
   // Set after the first `afterUpdate`, so a combo box rendered open doesn't
   // take focus (and scroll the page to itself) when it mounts.
   let rendered = false;
@@ -651,7 +692,9 @@
       },
     });
 
-  const buildGroupRows = createGroupRows();
+  const buildGroupRows = /** @type {typeof createGroupRows<Item>} */ (
+    createGroupRows
+  )();
 
   // `openMenu(trigger)` opens a closed menu and records the cause, which
   // `syncOpenEvent` reports in `open` once the menu has rendered.
@@ -834,11 +877,22 @@
   /** @type {number | null} */
   let announcedFilterCount = null;
 
+  /** @type {string} */
+  let announcedSimilar = "";
+
   const announceFilterResults = debounce(
-    /** @param {number} count */ (count) => {
-      if (count === announcedFilterCount) return;
+    /**
+     * @param {number} count
+     * @param {string} similar
+     */
+    (count, similar) => {
+      if (count === announcedFilterCount && similar === announcedSimilar) {
+        return;
+      }
       announcedFilterCount = count;
-      filterStatus.announce(filterResultsText(count));
+      announcedSimilar = similar;
+      const message = filterResultsText(count);
+      filterStatus.announce(similar ? `${similar} ${message}` : message);
     },
     800,
   );
@@ -1084,22 +1138,58 @@
   $: orderedItems = grouped
     ? orderByGroup(options, (item) => item.group)
     : options;
-  $: hideMode = filterMode === "hide" && !shouldVirtualize && !grouped;
+  // Sections the menu makes have headers as well, and move options.
+  $: sectioned = grouped || !!search || !!recentIds?.length;
+  $: hideMode = filterMode === "hide" && !shouldVirtualize && !sectioned;
+  $: query =
+    !typedSinceOpen &&
+    selectedItem &&
+    value === itemToString(selectedItem) &&
+    (search || filterFn === defaultShouldFilter)
+      ? ""
+      : trimmedQuery;
+  /** @type {import("../utils/match-words.js").ItemSearchResult<Item> | null} */
+  let found = null;
+  $: found =
+    search && open && query !== ""
+      ? search(options, query, { itemToString })
+      : null;
+  $: similarMessage = found?.similar ? similarText(query) : "";
+  /** @type {Set<Item> | null} */
+  let recent = null;
+  $: recent = open && query === "" ? pickRecent(orderedItems, recentIds) : null;
   // The default `shouldFilterItem` keeps every item whatever is typed, so the
   // open menu reuses `orderedItems` rather than copying all of them on each
   // open, and `filterValue` stays put while typing so the list is not rebuilt
   // per key.
   $: filterValue = filterFn === defaultShouldFilter ? "" : value;
-  $: filteredItems = open
-    ? filterFn === defaultShouldFilter
+  $: matchingItems =
+    search || filterFn === defaultShouldFilter
       ? orderedItems
-      : orderedItems.filter((item) => filterFn(item, filterValue))
+      : open
+        ? orderedItems.filter((item) => filterFn(item, filterValue))
+        : [];
+  $: filteredItems = open
+    ? found
+      ? grouped && !found.similar
+        ? orderByGroup(found.items, (item) => item.group)
+        : found.items
+      : recent
+        ? [...recent, ...matchingItems.filter((item) => !recent?.has(item))]
+        : matchingItems
     : [];
   $: menuItems = hideMode && open ? options : filteredItems;
   // Group headers render as rows of their own, so the menu window indexes
   // rows, not items. `toRowIndex` maps between the two. Built from the
   // filtered items, so a group with no matches has no header.
-  $: groupRows = grouped && open ? buildGroupRows(menuItems) : null;
+  $: groupRows =
+    open && (grouped || similarMessage || recent)
+      ? buildGroupRows(menuItems, (item) => {
+          if (similarMessage) return similarMessage;
+          if (recent?.has(item)) return recentText;
+          return item.group || (recent ? allText : undefined);
+        })
+      : null;
   $: menuRows = groupRows ? groupRows.rows : menuItems;
   $: scrollEndTracker.noteItemCount(filteredItems.length);
   // The default `shouldFilterItem` keeps every item, so only announce while a
@@ -1111,9 +1201,15 @@
     !sourceState.stale;
   $: if (
     open &&
-    (sourceSettled || (value.length > 0 && filterFn !== defaultShouldFilter))
+    (sourceSettled ||
+      (search
+        ? query !== ""
+        : value.length > 0 && filterFn !== defaultShouldFilter))
   ) {
-    announceFilterResults(filteredItems.length + (showCreateOption ? 1 : 0));
+    announceFilterResults(
+      filteredItems.length + (showCreateOption ? 1 : 0),
+      similarMessage,
+    );
   } else {
     announceFilterResults.cancel();
   }
@@ -1178,7 +1274,7 @@
         virtualize,
         // A header is not as tall as an option, so a grouped menu measures its
         // rows the way a menu of wrapped options does.
-        wrapOptions: wrapOptions || grouped,
+        wrapOptions: wrapOptions || sectioned,
         size: effectiveSize,
         fluid: hasFluidMenuItems,
         scrollTop: listScrollTop,
@@ -1235,25 +1331,31 @@
     }
   }
 
+  $: highlightFirst = !!search || autoHighlight === "first-match";
   $: if (
-    autoHighlight === "first-match" &&
+    highlightFirst &&
     open &&
-    value.length > 0 &&
-    filteredItems.length > 0
+    (search ? query : value).length > 0 &&
+    filteredItems.length > 0 &&
+    // Enter creates the typed value rather than take a similar one.
+    !(similarMessage && showCreateOption)
   ) {
     const lowerValue = value.toLowerCase();
     const firstEnabledIndex = filteredItems.findIndex(
       (item) =>
         !item.disabled &&
-        (filterFn !== defaultShouldFilter ||
+        (search ||
+          filterFn !== defaultShouldFilter ||
           itemToString(item).toLowerCase().includes(lowerValue)),
     );
     highlightedIndex = firstEnabledIndex >= 0 ? firstEnabledIndex : -1;
     highlightOrigin = firstEnabledIndex >= 0 ? "keyboard" : null;
   } else if (
-    autoHighlight === "first-match" &&
+    highlightFirst &&
     open &&
-    (value.length === 0 || filteredItems.length === 0)
+    ((search ? query : value).length === 0 ||
+      filteredItems.length === 0 ||
+      similarMessage)
   ) {
     highlightedIndex = -1;
     highlightOrigin = null;
@@ -1547,6 +1649,8 @@
           on:input={(event) => {
             // An unfocused fill leaves the menu and focus alone.
             if (!inputHasFocus()) return;
+
+            typedSinceOpen = true;
 
             if (
               !open &&
@@ -1842,13 +1946,22 @@
                         event.preventDefault();
                       }}
                     >
-                      <slot name="group" group={item.group} items={item.items}>
+                      {#if isItemGroup(item)}
+                        <slot
+                          name="group"
+                          group={item.group}
+                          items={item.items}
+                        >
+                          {item.group}
+                        </slot>
+                      {:else}
                         {item.group}
-                      </slot>
+                      {/if}
                     </div>
                   {:else}
                     {@const selected = selectedItem?.id === item.id}
                     {@const optionId = `${id}-${item.id}`}
+                    {@const indices = foundIndices(found, item)}
                     <ListBoxMenuItem
                       id={optionId}
                       active={selectedId === item.id}
@@ -1899,8 +2012,11 @@
                             index={actualIndex}
                             {selected}
                             {highlighted}
+                            {indices}
                           />
                         </HighlightSlot>
+                      {:else if search && indices.length > 0}
+                        <ListBoxMatch text={itemToString(item)} {indices} />
                       {:else}
                         {itemToString(item)}
                       {/if}
@@ -1965,13 +2081,18 @@
                       event.preventDefault();
                     }}
                   >
-                    <slot name="group" group={item.group} items={item.items}>
+                    {#if isItemGroup(item)}
+                      <slot name="group" group={item.group} items={item.items}>
+                        {item.group}
+                      </slot>
+                    {:else}
                       {item.group}
-                    </slot>
+                    {/if}
                   </div>
                 {:else}
                   {@const selected = selectedItem?.id === item.id}
                   {@const optionId = `${id}-${item.id}`}
+                  {@const indices = foundIndices(found, item)}
                   {@const matchIndex = getFilteredIndex(filteredItems, item.id)}
                   {@const slotIndex = matchIndex ?? index}
                   <ListBoxMenuItem
@@ -2033,8 +2154,11 @@
                           index={slotIndex}
                           {selected}
                           {highlighted}
+                          {indices}
                         />
                       </HighlightSlot>
+                    {:else if search && indices.length > 0}
+                      <ListBoxMatch text={itemToString(item)} {indices} />
                     {:else}
                       {itemToString(item)}
                     {/if}

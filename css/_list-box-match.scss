@@ -1,0 +1,16 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The characters of an option's name that `search` found.
+/// @access private
+/// @group list-box
+@mixin list-box-match {
+  .#{$prefix}--list-box__match {
+    @include carbon--font-weight("semibold");
+  }
+}
+
+@include exports("list-box-match") {
+  @include list-box-match;
+}
