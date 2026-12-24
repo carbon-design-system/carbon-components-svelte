@@ -46,3 +46,9 @@ export function matchWords<Item extends object>(
   query: string,
   options?: MatchWordsOptions<Item>,
 ): ItemSearchResult<Item>;
+
+/**
+ * How many letters are wrong, missing, extra or swapped between `word` and
+ * the start of `text` closest to it, or `max + 1` when there are more.
+ */
+export function mistakes(word: string, text: string, max: number): number;

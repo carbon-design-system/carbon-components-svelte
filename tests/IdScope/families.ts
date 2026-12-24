@@ -23,6 +23,7 @@ export const FAMILIES = [
   "Dropdown",
   "ComboBox",
   "MultiSelect",
+  "PeoplePicker",
   "Select",
   "StructuredList",
   "Pagination",
