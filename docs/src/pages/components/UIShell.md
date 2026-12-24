@@ -329,7 +329,7 @@ Activating a link closes the panel and dispatches `close` with `trigger: "select
 
 ## Search
 
-A `HeaderSearch` adds global search to the header, with customizable result rendering.
+A `HeaderSearch` adds global search to the header, with customizable result rendering. In a window narrower than 672px, the open search covers the whole header.
 
 ### Global search
 
