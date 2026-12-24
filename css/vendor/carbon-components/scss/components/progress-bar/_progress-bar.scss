@@ -87,6 +87,10 @@
 
     margin-top: $spacing-03;
     color: $text-secondary;
+    // ccs: text that starts with a number has its own direction, not the page's
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    unicode-bidi: plaintext;
   }
 
   .#{$prefix}--progress-bar__status-icon {
