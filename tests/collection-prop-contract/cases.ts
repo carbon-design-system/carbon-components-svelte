@@ -6,6 +6,7 @@ import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
+import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
 import DatePickerSelectedDates from "../DatePicker/DatePickerSelectedDates.test.svelte";
@@ -411,6 +412,79 @@ export const cases: CollectionCase[] = [
       expect(treeItem("Alpha")).toHaveAttribute("aria-checked", "false");
     },
   },
+  {
+    name: "TreeSelect",
+    component: TreeSelect,
+    prop: "nodes",
+    props: { labelText: "Place" },
+    initial: () => treeNodes(),
+    replacement: () => [{ id: "c", text: "Charlie" }],
+    check: async () => {
+      await openMenu();
+      expect(screen.getAllByRole("treeitem")).toHaveLength(1);
+      await user.click(treeItem("Charlie"));
+      expect(screen.getByRole("combobox")).toHaveTextContent("Charlie");
+    },
+  },
+  {
+    name: "TreeSelect",
+    component: TreeSelect,
+    prop: "expandedIds",
+    props: { labelText: "Place", nodes: treeNodes() },
+    initial: () => ["a"],
+    replacement: () => ["b"],
+    check: async () => {
+      await openMenu();
+      expect(treeItem("Bravo")).toHaveAttribute("aria-expanded", "true");
+      expect(treeItem("Alpha")).toHaveAttribute("aria-expanded", "false");
+    },
+  },
+  {
+    name: "TreeSelect",
+    component: TreeSelect,
+    prop: "checkedIds",
+    props: {
+      labelText: "Place",
+      selectionMode: "checkbox",
+      nodes: treeNodes(),
+    },
+    // Already cascaded, in a different order than the tree's.
+    initial: () => ["a1", "a"],
+    replacement: () => ["b1", "b"],
+    check: async () => {
+      await openMenu();
+      const checked = screen.getAllByRole("treeitem", { checked: true });
+      expect(checked).toHaveLength(1);
+      expect(checked[0]).toHaveAccessibleName("Bravo");
+    },
+  },
+  {
+    name: "TreeSelect",
+    variant: "checked",
+    component: TreeSelect,
+    prop: "nodes",
+    props: {
+      labelText: "Place",
+      selectionMode: "checkbox",
+      checkedIds: ["a", "a1"],
+      expandedIds: ["a"],
+    },
+    initial: () => treeNodes(),
+    replacement: () => [
+      {
+        id: "a",
+        text: "Alpha",
+        nodes: [
+          { id: "a1", text: "Alpha 1" },
+          { id: "a2", text: "Alpha 2" },
+        ],
+      },
+    ],
+    check: async () => {
+      await openMenu();
+      expect(treeItem("Alpha 2")).toHaveAttribute("aria-checked", "true");
+    },
+  },
 ];
 
 /** Enforced by `coverage.test.ts`, which fails once the component compares the prop by reference. */
@@ -465,6 +539,9 @@ export const exempt: Exemptions = {
   "ToolbarBatchActions.selectedIds": NO_REFERENCE_CHECK,
   "ToolbarColumnVisibility.headers": NO_REFERENCE_CHECK,
   "ToolbarSearch.filteredRowIds": OUTPUT,
+  "TreeSelect.indeterminateIds": OUTPUT,
+  "TreeSelect.path": OUTPUT,
+  "TreeSelectRow.indices": INTERNAL,
   "TreeView.indeterminateIds": OUTPUT,
   "TreeView.matchIds": OUTPUT,
   "TreeViewLevels.nodes": INTERNAL,
