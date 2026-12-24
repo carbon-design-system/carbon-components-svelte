@@ -219,6 +219,18 @@ staggered delay.
 
 <FileSource src="/framed/FileUploader/FileUploaderPerFileStatus" />
 
+### Upload queue
+
+`createUploadTasks` runs your upload function for each file, three at a time and in order, and keeps the progress and the errors. It makes no request itself. Call `sync` with the files, and spread `uploadTaskProps` to show each file's state in its row.
+
+- Removing a file aborts its `signal`.
+- Report how much is sent with `progress`, from 0 to 1. It is on the task, `$uploads[n].progress`.
+- When your function rejects, the row shows the message of the error. Set `retry: false` on the error when trying again can't help, such as for a file with a password.
+- `uploads.retry()` tries the failed files again. `uploads.pause()` and `uploads.resume()` stop all of them and go on.
+- Without a network the files wait, and go on when it is back.
+
+<FileSource src="/framed/FileUploader/FileUploaderUploadTasks" />
+
 ### Per-file status icon labels
 
 Set `iconDescription` to a function for accessible labels that depend on each row. The callback receives `{ file, fileName, status, invalid }`.
