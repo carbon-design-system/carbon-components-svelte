@@ -1857,6 +1857,146 @@
       "defaultKind": "function"
     },
     {
+      "component": "NotificationsPanel",
+      "prop": "arrivalText",
+      "type": "(messages: Message[]) => string",
+      "default": "(arrived) => arrived.length === 1\n  ? arrived[0].title\n  : `${arrived.length} new notifications`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "attentionText",
+      "type": "string",
+      "default": "Needs attention",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "emptyDescription",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "Nothing new",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "hideItemsText",
+      "type": "string",
+      "default": "Show less",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "markAllReadText",
+      "type": "string",
+      "default": "Mark all as read",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "markReadText",
+      "type": "string",
+      "default": "Mark as read",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "markUnreadText",
+      "type": "string",
+      "default": "Mark as unread",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "messageSettingsText",
+      "type": "string",
+      "default": "Change what I get",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "optionsText",
+      "type": "string",
+      "default": "Options",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "removedText",
+      "type": "(title: string) => string",
+      "default": "(title) => `Removed: ${title}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "removeText",
+      "type": "string",
+      "default": "Remove",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "resolvedText",
+      "type": "(resolution: { by?: string, timestamp: number }) => string",
+      "default": "({ by }) => by ? `Solved by ${by}` : \"Solved\"",
+      "defaultKind": "function"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "runningText",
+      "type": "string",
+      "default": "Running",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "settingsText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "showItemsText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Show all ${count}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "titleText",
+      "type": "string",
+      "default": "Notifications",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "undoText",
+      "type": "string",
+      "default": "Undo",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "unreadText",
+      "type": "string",
+      "default": "New:",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NotificationsPanel",
+      "prop": "viewAllText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "NumberInput",
       "prop": "helperText",
       "type": "string",
