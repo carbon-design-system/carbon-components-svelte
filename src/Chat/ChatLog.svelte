@@ -20,6 +20,7 @@
   const NEAR_END = 48;
   let pinned = true;
   let lastScrollTop = 0;
+  let lastScrollHeight = 0;
   /** Whether the content overflows the log. */
   let scrollable = false;
 
@@ -30,7 +31,8 @@
       ref.scrollTop = ref.scrollHeight;
       lastScrollTop = ref.scrollTop;
     }
-    scrollable = ref.scrollHeight > ref.clientHeight;
+    lastScrollHeight = ref.scrollHeight;
+    scrollable = lastScrollHeight > ref.clientHeight;
   }
 
   // Only the reader scrolling up leaves the end. Content that grows before
@@ -45,15 +47,29 @@
     lastScrollTop = scrollTop;
   }
 
-  /** @param {MutationRecord[]} records */
-  function sentByMe(records) {
-    return records.some((record) =>
-      [...record.addedNodes].some(
-        (node) =>
-          node instanceof Element &&
-          node.classList.contains("bx--chat-message--me"),
-      ),
-    );
+  /**
+   * The items that were added after the ones already there, and whether
+   * others were added above them.
+   * @param {MutationRecord[]} records
+   */
+  function splitAdded(records) {
+    const list = ref?.firstElementChild;
+    const added = new Set();
+    for (const { target, addedNodes } of records) {
+      if (target !== list) continue;
+      for (const node of addedNodes) {
+        if (node instanceof Element && node.parentNode === list) {
+          added.add(node);
+        }
+      }
+    }
+    const newer = [];
+    let item = list?.lastElementChild;
+    while (item && added.has(item)) {
+      newer.push(item);
+      item = item.previousElementSibling;
+    }
+    return { newer, older: added.size > newer.length };
   }
 
   onMount(() => {
@@ -64,7 +80,17 @@
     // message the user just sent always comes into view.
     const observer = new MutationObserver((records) => {
       if (!ref) return;
-      if (sentByMe(records)) pinned = true;
+      const { newer, older } = splitAdded(records);
+      if (newer.some((item) => item.matches(".bx--chat-message--me"))) {
+        pinned = true;
+      }
+      // Browsers don't keep the place of a reader who is at the very top,
+      // and Safari never does. It's the last known place, since reading
+      // `scrollTop` now can already include the browser's own correction.
+      if (older && !pinned) {
+        ref.scrollTop = lastScrollTop + ref.scrollHeight - lastScrollHeight;
+        lastScrollTop = ref.scrollTop;
+      }
       update();
     });
     observer.observe(ref, {
