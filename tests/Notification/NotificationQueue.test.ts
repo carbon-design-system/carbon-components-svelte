@@ -390,6 +390,7 @@ describe("NotificationQueue", () => {
       | "top-center"
       | "bottom-right"
       | "bottom-left"
+      | "bottom-end"
       | "bottom-center";
     className: string;
     styles: Record<string, string>;
@@ -433,6 +434,16 @@ describe("NotificationQueue", () => {
       className: "bx--notification-queue--bottom-left",
       styles: { bottom: "1rem", left: clearOfPanel("left") },
       absent: ["top", "right", "transform"],
+    },
+    {
+      position: "bottom-end",
+      className: "bx--notification-queue--logical",
+      styles: {
+        bottom: "1rem",
+        "inset-inline-end":
+          "calc(var(--ccs-notification-queue-end, 0px) + 1rem)",
+      },
+      absent: ["top", "left", "right", "transform"],
     },
     {
       position: "bottom-center",

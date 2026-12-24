@@ -94,4 +94,27 @@ test.describe("NotificationQueue and an open dialog", () => {
       )
       .toBe(16);
   });
+
+  test("right to left, a toast at the end stands beside the panel there", async ({
+    page,
+  }) => {
+    await page.goto("/notification-queue-dialog.html?kind=panel&logical");
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    await openDialog(page);
+    await page.keyboard.press("F7");
+    const box = (locator: ReturnType<typeof toast>) =>
+      locator.evaluate((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return { left, right };
+      });
+    await expect
+      .poll(async () => {
+        const panel = await box(page.locator(".bx--side-panel"));
+        const { left } = await box(toast(page));
+        return { panel: panel.left, gap: left - panel.right };
+      })
+      .toEqual({ panel: 0, gap: 16 });
+  });
 });

@@ -1,0 +1,37 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(3) > button.bx--toast-notification__close-button",
+    "message": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(3) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(3), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(4) > button.bx--toast-notification__close-button",
+    "message": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(4) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(4), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(5) > button.bx--toast-notification__close-button",
+    "message": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(5) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "scrolls sideways",
+    "path": "page",
+    "message": "page scrolls sideways: scrollWidth 353px, clientWidth 320px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > main > div > button.bx--btn.bx--btn--primary",
+    "message": "div#app > main > div > button.bx--btn.bx--btn--primary: spans 191.48px to 353.44px"
+  }
+]
