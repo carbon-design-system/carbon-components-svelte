@@ -219,4 +219,42 @@ describe("TimezonePicker", () => {
     expect(offset?.querySelector("bdi")).toHaveAttribute("dir", "ltr");
     expect(offset).toHaveTextContent("UTC+01:00");
   });
+
+  it("shows the city that was typed beside the one in the name", async () => {
+    render(TimezonePicker, { props: { values } });
+
+    await user.type(getInput(), "wash");
+
+    const option = screen.getByRole("option");
+    expect(option).toHaveTextContent("New York Washington, United States");
+    await user.keyboard("{Enter}");
+    expect(getInput()).toHaveValue("New York");
+  });
+
+  it("shows the offset at `date` in the field with `showOffset`", async () => {
+    const { rerender } = render(TimezonePicker, {
+      props: {
+        values,
+        showOffset: true,
+        value: "America/Los_Angeles",
+        date: new Date("2026-01-15T12:00:00Z"),
+      },
+    });
+    expect(getInput()).toHaveValue("Los Angeles, UTC\u22128");
+
+    await rerender({ date: new Date("2026-07-15T12:00:00Z") });
+    expect(getInput()).toHaveValue("Los Angeles, UTC\u22127");
+
+    await user.click(getInput());
+    expect(screen.getByRole("option", { name: /Paris/ })).toHaveTextContent(
+      "Paris France 2:00 PM UTC+2",
+    );
+
+    await user.type(getInput(), "new york{Enter}");
+    expect(getInput()).toHaveValue("New York, UTC\u22124");
+    expect(screen.getByTestId("bound")).toHaveTextContent("America/New_York");
+
+    await user.tab();
+    expect(getInput()).toHaveValue("New York, UTC\u22124");
+  });
 });

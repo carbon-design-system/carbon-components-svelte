@@ -3552,6 +3552,13 @@
     },
     {
       "component": "TimezonePicker",
+      "prop": "ownZoneText",
+      "type": "string",
+      "default": "Your time zone",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimezonePicker",
       "prop": "warnText",
       "type": "string",
       "default": "",

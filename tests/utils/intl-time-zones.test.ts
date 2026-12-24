@@ -1,5 +1,10 @@
 // @vitest-environment node
-import { matchesTokens, parseQuery } from "../../src/utils/intl-search.js";
+import { regionName } from "../../src/utils/intl-display-names.js";
+import {
+  createSearchFilter,
+  matchesTokens,
+  parseQuery,
+} from "../../src/utils/intl-search.js";
 import {
   browserTimeZone,
   canonicalTimeZone,
@@ -303,6 +308,55 @@ describe("createTimeZoneSource", () => {
       expect(sliced.items.map((item) => item.search)).toEqual(
         whole.items.map((item) => item.search),
       );
+    });
+  });
+
+  describe("places", () => {
+    const places = createTimeZoneSource({
+      locale: "en",
+      date: winter,
+      regionName: (code) => regionName("en", code),
+    });
+    const id = (city: string) =>
+      places.items.find((item) => item.text === city)?.id ?? "";
+
+    function find(query: string) {
+      const matches = createSearchFilter(() => places.ensure());
+      return places
+        .rank(query)
+        .filter((item) => matches(item, query))
+        .map((item) => item.text);
+    }
+
+    it("knows the country of every zone but UTC", () => {
+      expect(
+        places.items
+          .filter((item) => !places.place(item.id, "").country)
+          .map((item) => item.id),
+      ).toEqual(["UTC"]);
+    });
+
+    it.each([
+      ["Germany", "Berlin"],
+      ["munich", "Berlin"],
+      ["Dallas", "Chicago"],
+      ["washington", "New York"],
+      ["Mumbai", "Kolkata"],
+      ["India", "Kolkata"],
+    ])("finds %s, first %s", (query, city) => {
+      expect(find(query)[0]).toBe(city);
+    });
+
+    it("says which other city was found", () => {
+      expect(places.place(id("Chicago"), "dall")).toEqual({
+        country: "United States",
+        otherCity: "Dallas",
+        time: "6:00 AM",
+        offsetText: "UTC\u22126",
+        own: false,
+      });
+      expect(places.place(id("Chicago"), "chic").otherCity).toBe("");
+      expect(places.place(id("Chicago"), "united").otherCity).toBe("");
     });
   });
 

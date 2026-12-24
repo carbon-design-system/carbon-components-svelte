@@ -49,12 +49,41 @@
     white-space: nowrap;
   }
 
+  // The zone on two lines: the city over the country, the time over the offset.
+  .#{$prefix}--intl-picker__option--two-line {
+    justify-content: space-between;
+    column-gap: $carbon--spacing-05;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--intl-picker__lines {
+    display: grid;
+    min-inline-size: 0;
+
+    + .#{$prefix}--intl-picker__lines {
+      flex: none;
+      color: $text-primary;
+      font-variant-numeric: tabular-nums;
+      text-align: end;
+    }
+  }
+
+  .#{$prefix}--intl-picker__line {
+    @include type-style("helper-text-01");
+
+    overflow: hidden;
+    color: $text-secondary;
+    text-overflow: ellipsis;
+  }
+
   // A highlighted row fills with `Highlight` and stops being forced, so what
   // it holds has to take the text color from the row.
   @media (forced-colors: active) {
     .#{$prefix}--intl-picker__text,
     .#{$prefix}--intl-picker__secondary,
-    .#{$prefix}--intl-picker__trailing {
+    .#{$prefix}--intl-picker__trailing,
+    .#{$prefix}--intl-picker__lines,
+    .#{$prefix}--intl-picker__line {
       color: inherit;
     }
   }

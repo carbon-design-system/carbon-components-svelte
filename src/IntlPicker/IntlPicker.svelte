@@ -28,6 +28,9 @@
    *   detail: (id: string) => any;
    *   resolve: (value: string) => string;
    *   detect: () => string;
+   *   rank?: (query: string) => ReadonlyArray<{ id: string; text: string; group?: string; search: string }>;
+   *   label?: (item: any) => string;
+   *   place?: (id: string, query: string) => any;
    * }}
    */
   export let source;
@@ -54,6 +57,12 @@
    * @type {"flag" | "badge" | "none"}
    */
   export let flag = "none";
+
+  /** Give a zone's row a second line with its country, and the time there. */
+  export let twoLine = false;
+
+  /** What the row of the browser's own zone says, with `twoLine`. */
+  export let ownZoneText = "";
 
   /**
    * Finds the drawn flag of a region code. Until it is set, a flag's place
@@ -184,10 +193,12 @@
   let warming = false;
 
   $: shouldFilterItem = createSearchFilter(() => source.ensure());
+  $: query = open ? text : "";
   $: comboProps = {
     ...$$restProps,
     id,
-    items: source.items,
+    items: source.rank?.(query) ?? source.items,
+    itemToString: fieldText,
     shouldFilterItem,
     labelText,
     hideLabel,
@@ -206,6 +217,7 @@
     emptyText,
     filterResultsText,
     clearFilterOnOpen: true,
+    ...(twoLine && { wrapOptions: true }),
     autoHighlight: /** @type {const} */ ("first-match"),
   };
 
@@ -236,7 +248,10 @@
     // The field holds the name of the old selection (or the old locale) until
     // it is next left, unless it is set here. An open menu belongs to the
     // user, who may be typing.
-    if (!open) text = nextId ? labelOf(nextId) : "";
+    if (!open) {
+      const item = nextSource.items.find(({ id }) => id === nextId);
+      text = item ? (nextSource.label?.(item) ?? item.text) : "";
+    }
   }
 
   /**
@@ -250,6 +265,11 @@
       value = next;
       prevValue = next;
     }
+  }
+
+  /** @param {{ text: string }} item */
+  function fieldText(item) {
+    return source.label?.(item) ?? item.text;
   }
 
   /**
@@ -363,7 +383,17 @@
     <svelte:fragment slot="labelChildren">
       <slot name="labelChildren" />
     </svelte:fragment>
-    <IntlPickerOption {kind} {source} {item} {locale} {flag} {getFlag} />
+    <IntlPickerOption
+      {kind}
+      {source}
+      {item}
+      {locale}
+      {flag}
+      {getFlag}
+      {query}
+      {twoLine}
+      {ownZoneText}
+    />
   </ComboBox>
 {:else}
   <ComboBox
@@ -385,6 +415,16 @@
     on:paste
     let:item
   >
-    <IntlPickerOption {kind} {source} {item} {locale} {flag} {getFlag} />
+    <IntlPickerOption
+      {kind}
+      {source}
+      {item}
+      {locale}
+      {flag}
+      {getFlag}
+      {query}
+      {twoLine}
+      {ownZoneText}
+    />
   </ComboBox>
 {/if}
