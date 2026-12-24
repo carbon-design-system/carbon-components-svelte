@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Button, ChatLog, ChatMessage } from "carbon-components-svelte";
 
+  let older: string[] = [];
   let messages = Array.from(
     { length: 30 },
     (_, index) => `Message ${index + 1}`,
@@ -9,6 +10,9 @@
 
 <div style="display: flex; height: 240px; flex-direction: column; width: 320px">
   <ChatLog labelText="Conversation" data-testid="log">
+    {#each older as text, index (text)}
+      <ChatMessage from={index % 2 ? "me" : "them"}>{text}</ChatMessage>
+    {/each}
     {#each messages as text, index (text)}
       <ChatMessage
         from={index % 2 ? "me" : "them"}
@@ -43,4 +47,12 @@
   }}
 >
   Send
+</Button>
+<Button
+  data-testid="older"
+  on:click={() => {
+    older = Array.from({ length: 20 }, (_, index) => `Older ${index + 1}`);
+  }}
+>
+  Load older
 </Button>
