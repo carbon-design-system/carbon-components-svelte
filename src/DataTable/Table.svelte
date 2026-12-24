@@ -153,6 +153,9 @@
     if (covered > 0) scrollRef.scrollTop -= covered;
   }
 
+  const PINNED =
+    ".bx--data-table-pins--start .bx--table-column--pinned-start, .bx--data-table-pins--end .bx--table-column--pinned-end";
+
   // Chrome leaves a focused control where it is once 32px of it show, so a
   // header at the edge kept its sort icon and a side of its ring out of view.
   /** @param {FocusEvent} event */
@@ -166,10 +169,19 @@
     if (scrollRef.matches(":active")) return;
 
     const region = scrollRef.getBoundingClientRect();
-    const left = region.left + scrollRef.clientLeft;
-    const right = left + scrollRef.clientWidth;
+    let left = region.left + scrollRef.clientLeft;
+    let right = left + scrollRef.clientWidth;
+    const targetCell = target.closest("th, td");
+    if (targetCell?.matches(PINNED)) return;
+    // Pinned columns cover both ends of the region.
+    for (const pin of targetCell?.parentElement?.querySelectorAll(PINNED) ??
+      []) {
+      const box = pin.getBoundingClientRect();
+      if (box.left + box.right < left + right) left = Math.max(left, box.right);
+      else right = Math.min(right, box.left);
+    }
     // The whole cell, unless it is wider than the region.
-    const cell = target.closest("th, td")?.getBoundingClientRect();
+    const cell = targetCell?.getBoundingClientRect();
     const rect =
       cell && cell.width <= right - left
         ? cell

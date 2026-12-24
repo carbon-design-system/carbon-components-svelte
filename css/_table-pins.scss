@@ -1,0 +1,108 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Columns that stay in view at an edge of a `DataTable` while the rest
+/// scrolls (a header's `columnPinned`). Each cell's offset is a property that
+/// the table sets. The class on the element around the table goes away where
+/// it is too narrow for its pins. Carbon has none.
+///
+/// This comes after `table-resize`, whose `position` it overrides. A pinned
+/// cell needs no background: every cell has an opaque one in each state.
+/// @access private
+/// @group components
+@mixin table-pins {
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table .#{$prefix}--table-column--pinned-start,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table .#{$prefix}--table-column--pinned-end {
+    position: sticky;
+    z-index: 1;
+  }
+
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table .#{$prefix}--table-column--pinned-start {
+    @include ccs-inset-inline($start: var(--ccs-pinned-offset, 0));
+  }
+
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table .#{$prefix}--table-column--pinned-end {
+    @include ccs-inset-inline($end: var(--ccs-pinned-offset, 0));
+  }
+
+  // A focus ring can be wider than its cell. The next pin would cover it.
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table .#{$prefix}--table-column--pinned-start:focus-within,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table .#{$prefix}--table-column--pinned-end:focus-within {
+    z-index: 2;
+  }
+
+  // Above the cells of a sticky header, which are above the rows.
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table thead .#{$prefix}--table-column--pinned-start,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table thead .#{$prefix}--table-column--pinned-end {
+    position: sticky;
+    z-index: 3;
+  }
+
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table > thead,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table > thead {
+    z-index: 3;
+  }
+
+  .#{$prefix}--data-table-pins--start,
+  .#{$prefix}--data-table-pins--end {
+    isolation: isolate;
+  }
+
+  // The line is next to the cell, clear of a focus ring inside it. It is 1px
+  // taller, over the borders of the rows.
+  .#{$prefix}--data-table-pins--start .#{$prefix}--table-column--pinned-start-edge::after,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--table-column--pinned-end-edge::after {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    width: 1px;
+    background-color: $border-strong;
+    content: "";
+    pointer-events: none;
+  }
+
+  .#{$prefix}--data-table-pins--start .#{$prefix}--table-column--pinned-start-edge::after {
+    @include ccs-inset-inline($end: -1px);
+  }
+
+  .#{$prefix}--data-table-pins--end .#{$prefix}--table-column--pinned-end-edge::after {
+    @include ccs-inset-inline($start: -1px);
+  }
+
+  // The heading of a group in a sticky header has a line below it already.
+  .#{$prefix}--data-table-pins--start .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group.#{$prefix}--table-column--pinned-start-edge::after {
+    top: 0;
+    width: auto;
+    height: auto;
+    border-bottom: 1px solid $layer-accent;
+    background-color: transparent;
+    border-inline-end: 1px solid $border-strong;
+    @include ccs-inset-inline($start: 0, $end: -1px);
+  }
+
+  .#{$prefix}--data-table-pins--end .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group.#{$prefix}--table-column--pinned-end-edge::after {
+    top: 0;
+    width: auto;
+    height: auto;
+    border-bottom: 1px solid $layer-accent;
+    background-color: transparent;
+    border-inline-start: 1px solid $border-strong;
+    @include ccs-inset-inline($start: -1px, $end: 0);
+  }
+
+  .#{$prefix}--data-table-pins--end .#{$prefix}--table-column--pinned-end > .#{$prefix}--table-resize__handle,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--table-column--pinned-end > .#{$prefix}--table-resize__handle::after {
+    @include ccs-inset-inline($start: 0, $end: auto);
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--data-table-pins--start .#{$prefix}--table-column--pinned-start-edge::after,
+    .#{$prefix}--data-table-pins--end .#{$prefix}--table-column--pinned-end-edge::after {
+      background-color: CanvasText;
+    }
+  }
+}
+
+@include exports("table-pins") {
+  @include table-pins;
+}

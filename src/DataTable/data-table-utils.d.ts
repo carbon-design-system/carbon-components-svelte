@@ -78,7 +78,9 @@ export function headerText(header: {
  * Splits headers into runs of neighbors with the same `group`, so hiding or
  * moving a column can't leave a heading over the wrong columns.
  */
-export function groupHeaders<Header extends { group?: string }>(
+export function groupHeaders<
+  Header extends { group?: string; columnPinned?: "start" | "end" },
+>(
   headers: ReadonlyArray<Header>,
 ): Array<{ group: string | undefined; headers: Header[] }>;
 

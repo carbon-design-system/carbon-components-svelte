@@ -17,9 +17,6 @@
   /** @type {ReadonlyArray<{ key: string; minWidth?: string | null; maxWidth?: string | number }>} */
   export let headers;
 
-  /** How many columns come before them. */
-  export let leadingColumns = 0;
-
   /**
    * The widths of the columns while one is dragged.
    * @bindable readonly
@@ -44,6 +41,8 @@
   const HANDLE = ".bx--table-resize__handle";
   const STEP = 10;
   const LARGE_STEP = 40;
+  /** @type {Record<string, string>} */
+  const OPPOSITE = { ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft" };
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
@@ -83,17 +82,23 @@
     return resolveLayoutDirection($layoutDirection, root) === "rtl";
   }
 
-  /** The header cell of each column, in the order that they show. */
-  function headerCells() {
-    return (
-      [...(tableHead()?.querySelectorAll("th:not([scope=colgroup])") ?? [])]
-        .map((cell) => ({ cell, box: cell.getBoundingClientRect() }))
-        // With column groups, the header's second row has some of the columns.
-        .sort((a, b) =>
-          isRtl() ? b.box.right - a.box.right : a.box.left - b.box.left,
-        )
-        .slice(leadingColumns)
+  /**
+   * Whether the handle is at the start of its column, which it is for one that
+   * is pinned to the end: its other edge can't move.
+   * @param {Element} handle
+   */
+  function isAtStart(handle) {
+    return handle.matches(
+      ".bx--data-table-pins--end .bx--table-column--pinned-end *",
     );
+  }
+
+  /**
+   * How the width changes as the pointer moves to the right.
+   * @param {Element} handle
+   */
+  function directionOf(handle) {
+    return isRtl() === isAtStart(handle) ? 1 : -1;
   }
 
   /**
@@ -101,19 +106,27 @@
    * would move every column a little as the first one is resized.
    */
   function measure() {
-    const cells = headerCells();
     /** @type {Record<string, number>} */
     const widths = {};
-    headers.forEach(({ key }, index) => {
-      widths[key] = Math.round((cells[index]?.box.width ?? 0) * 100) / 100;
-    });
+    const cells = [...(tableHead()?.querySelectorAll("th") ?? [])];
+    for (const { key } of headers) {
+      const cell = cells.find((cell) => cell.dataset.header === headerId(key));
+      if (!cell) continue;
+      const { width } = cell.getBoundingClientRect();
+      widths[key] = Math.round(width * 100) / 100;
+    }
     return widths;
+  }
+
+  /** @param {string} key */
+  function headerId(key) {
+    return `${id}-${idToken(key)}`;
   }
 
   /** @param {Element} handle */
   function indexOf(handle) {
-    const headerId = handle.closest("th")?.id;
-    return headers.findIndex(({ key }) => `${id}-${idToken(key)}` === headerId);
+    const cellId = handle.closest("th")?.id;
+    return headers.findIndex(({ key }) => headerId(key) === cellId);
   }
 
   function rootFontSize() {
@@ -233,7 +246,7 @@
       pressed = handle;
       const column = handle && columnOf(handle);
       if (!column) return false;
-      drag = { ...column, x: event.clientX, sign: isRtl() ? -1 : 1 };
+      drag = { ...column, x: event.clientX, sign: directionOf(handle) };
       handle.setAttribute("data-dragging", "");
       root?.classList.add("bx--table-resize--dragging");
       return true;
@@ -268,7 +281,8 @@
       fit(handle);
       return;
     }
-    const key = inlineKey(event.key, $layoutDirection, handle);
+    const inline = inlineKey(event.key, $layoutDirection, handle);
+    const key = isAtStart(handle) ? (OPPOSITE[inline] ?? inline) : inline;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(key)) return;
     const column = columnOf(handle);
     if (!column) return;
