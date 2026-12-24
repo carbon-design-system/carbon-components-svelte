@@ -16,6 +16,8 @@ description: Chat logs show a conversation, with messages aligned by author, gro
 
 ChatLog is a `role="log"` region around a list of messages that scrolls itself. It starts at the latest message and keeps new messages in view while the reader is at the end, but leaves the scroll alone while they read back; a message the user sends always comes into view. It takes focus so keyboard users can scroll it. Name it with `labelText`, and give it a height, such as by placing it in a flex column, where it fills the space left.
 
+While there is more past an edge, the messages fade out there, so a table that is cut doesn't run into the composer. The fade has the color of the page, and of the surface in a SidePanel, a Modal, a Tile and the like. On a surface of your own, set `--ccs-chat-log-background` to its color.
+
 Each ChatMessage sets `from` to `"me"` (end-aligned, in a filled bubble) or `"them"` (start-aligned, beside the `avatar` slot), and `author` to who sent it, such as "Sam", or "You" for the user's own. Alignment alone doesn't tell screen reader users who is speaking, so they hear the author before each message. Set `continued` on a message from the same author as the one before, to group them. ChatDivider labels a break, such as a new day.
 
 <FileSource src="/framed/Chat/Chat" />
