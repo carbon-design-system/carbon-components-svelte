@@ -48,6 +48,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   EmptyState: "0.114.0",
   ErrorSummary: "0.115.0",
   ExpandableTile: "0.2.0",
+  Figure: "0.115.0",
   FileUploader: "0.2.0",
   Flag: "0.115.0",
   FloatingPortal: "0.101.0",

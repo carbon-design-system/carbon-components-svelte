@@ -616,6 +616,19 @@ assets:
     tags:
       - data-display
       - content-element
+  figure:
+    name: Figure
+    description: A title and actions above a table, a chart, code or an image, with a larger version in a modal.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/figure.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Figure
   file-uploader:
     status: stable
     framework: svelte

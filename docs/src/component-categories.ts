@@ -89,6 +89,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Kbd",
       "LinkifiedText",
       "ItemLabel",
+      "Figure",
       "Flag",
       "Tag",
       "TagSet",
