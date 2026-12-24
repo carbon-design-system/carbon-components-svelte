@@ -261,6 +261,48 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChatTask",
+      "prop": "completeText",
+      "type": "string",
+      "default": "Done",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatTask",
+      "prop": "detailText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatTask",
+      "prop": "incompleteText",
+      "type": "string",
+      "default": "Not started",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatTask",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Task",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatTask",
+      "prop": "stepText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatTask",
+      "prop": "titleText",
+      "type": "(status: \"active\" | \"waiting\" | \"paused\" | \"error\" | \"finished\", step: string) => string",
+      "default": "(status, step) => {\n  if (status === \"waiting\") return `Needs you: ${step}`;\n  if (status === \"paused\") return `Paused: ${step}`;\n  if (status === \"error\") return `Stopped: ${step}`;\n  if (status === \"finished\") return \"All done\";\n  return step;\n}",
+      "defaultKind": "function"
+    },
+    {
       "component": "Checkbox",
       "prop": "helperText",
       "type": "string",
