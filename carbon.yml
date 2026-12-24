@@ -299,6 +299,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Checkbox
+  citation:
+    name: Citation
+    description: A sentence and the numbers of the sources it stands on, each with a card that shows the source.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/citation.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Citation
   clickable-tile:
     name: Clickable tile
     status: stable
