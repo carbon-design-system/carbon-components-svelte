@@ -156,6 +156,11 @@ failed payment. An alert interrupts whatever the screen reader is
 reading, so keep it rare. Set `role="log"` for a running log of
 messages.
 
+A live region that enters the page with its text already in it can go
+unheard. So a notification that opens later, when `open` turns `true`, is
+announced through a region that was there before, and has no live role of
+its own. Render it closed and set `open`, rather than add it with `{#if}`.
+
 <Stack gap={5}>
   <InlineNotification kind="success" title="Profile updated:" subtitle="Your changes are saved." />
   <InlineNotification role="alert" kind="error" title="Payment failed:" subtitle="Update your card to keep the workspace active." />
