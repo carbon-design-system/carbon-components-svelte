@@ -101,13 +101,15 @@
   }
 
   // Top-aligned, so the bubble stays level with the avatar beside it.
+  // Actions that don't fit beside the bubble go under it.
   .#{$prefix}--chat-message__line {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: $carbon--spacing-02;
   }
 
-  // Several actions sit in one row and don't squeeze the bubble.
+  // Several actions sit in one row.
   .#{$prefix}--chat-message__actions {
     display: flex;
     flex: none;
@@ -239,8 +241,9 @@
     }
   }
 
-  // A meta slot whose content is conditional, such as a time shown only on
-  // the last of a run, takes no space when it renders nothing.
+  // A slot whose content is conditional, such as a time shown only on the
+  // last of a run, takes no space when it renders nothing.
+  .#{$prefix}--chat-message__actions:empty,
   .#{$prefix}--chat-message__meta:empty {
     display: none;
   }

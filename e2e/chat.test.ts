@@ -131,6 +131,32 @@ test.describe("ChatLog", () => {
     await parity(page).toHold("axe", { include: '[data-testid="log"]' });
   });
 
+  for (const from of ["them", "me"]) {
+    test(`actions don't make a message narrower (from ${from})`, async ({
+      page,
+    }) => {
+      const box = async (id: string, part: string) => {
+        const found = await page
+          .getByTestId(`${from}-${id}`)
+          .locator(`.bx--chat-message__${part}`)
+          .boundingBox();
+        if (!found) throw new Error(`no ${part} in ${id}`);
+        return found;
+      };
+      const { width } = await box("0", "bubble");
+      expect((await box("1", "bubble")).width).toBe(width);
+      expect((await box("4", "bubble")).width).toBe(width);
+
+      const bubble = await box("4", "bubble");
+      const actions = await box("4", "actions");
+      expect(actions.y).toBeGreaterThanOrEqual(bubble.y + bubble.height);
+      // Beside a short message.
+      expect((await box("short", "actions")).y).toBe(
+        (await box("short", "bubble")).y,
+      );
+    });
+  }
+
   test("takes no space for a meta slot that renders nothing", async ({
     page,
   }) => {
