@@ -212,6 +212,34 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChatVersions",
+      "prop": "backwardText",
+      "type": "string",
+      "default": "Previous version",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatVersions",
+      "prop": "forwardText",
+      "type": "string",
+      "default": "Next version",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatVersions",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Versions",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatVersions",
+      "prop": "statusText",
+      "type": "(page: number, count: number) => string",
+      "default": "(page, count) => `${page} of ${count}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Checkbox",
       "prop": "helperText",
       "type": "string",

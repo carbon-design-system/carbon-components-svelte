@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
 import PaginationNav from "carbon-components-svelte/PaginationNav/PaginationNav.svelte";
@@ -363,6 +364,11 @@ export const navigation: AriaEntry[] = [
     name: "ActionBarGroup",
     render: (attrs) =>
       render(ActionBarFixture, { props: { under: "group", ...attrs } }),
+    target: () => screen.getByRole("group"),
+  },
+  {
+    name: "ChatVersions",
+    render: (attrs) => render(ChatVersions, { props: { count: 2, ...attrs } }),
     target: () => screen.getByRole("group"),
   },
   {
