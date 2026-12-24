@@ -155,7 +155,7 @@ Message text rendered with `{text}` is escaped, so it can't inject markup, but i
 
 ## Meta and actions
 
-The `meta` slot sits under a message, such as for the time, and the `actions` slot beside it, such as for a reply button. Show the time on the last message of a group, as `groupChatMessages` marks it. Actions appear on hover or focus where the device can hover, and always on touch screens.
+The `meta` slot sits under a message, such as for the time, and the `actions` slot beside it, such as for a reply button. Actions that don't fit beside a message go under it, so they don't make it narrower. Show the time on the last message of a group, as `groupChatMessages` marks it. Actions appear on hover or focus where the device can hover, and always on touch screens.
 
 <ChatLog labelText="Conversation with Sam">
   <ChatMessage author="Sam">
