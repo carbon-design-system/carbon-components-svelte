@@ -1,7 +1,7 @@
 <script lang="ts">
   import { UserAvatar } from "carbon-components-svelte";
 
-  const sizes = ["sm", "md", "lg", "xl"] as const;
+  const sizes = ["xs", "sm", "md", "lg", "xl"] as const;
   const statuses = ["online", "away", "busy", "offline"] as const;
 </script>
 
