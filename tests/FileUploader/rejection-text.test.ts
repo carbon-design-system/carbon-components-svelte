@@ -1,4 +1,8 @@
-import { fileRejectionText } from "../../src/FileUploader/rejection-text.js";
+import { fileLimitsText } from "../../src/FileUploader/limits-text.js";
+import {
+  fileRejectionReason,
+  fileRejectionText,
+} from "../../src/FileUploader/rejection-text.js";
 
 const file = (name: string, size = 0) => new File(["x".repeat(size)], name);
 
@@ -11,7 +15,11 @@ describe("fileRejectionText", () => {
     ],
     ["image/svg+xml,image/png", "a.pdf can't be added. Use SVG or PNG."],
     // A shorter list would leave out a type that works.
-    [[".csv", "application/vnd.ms-excel"], "a.pdf can't be added."],
+    [[".csv", "application/octet-stream"], "a.pdf can't be added."],
+    [
+      [".docx", ".doc", "application/vnd.ms-excel"],
+      "a.pdf can't be added. Use Word or Excel.",
+    ],
   ])("names the types of %j", (accept, text) => {
     expect(fileRejectionText([file("a.pdf")], "type", { accept })).toBe(text);
   });
@@ -33,5 +41,50 @@ describe("fileRejectionText", () => {
     expect(fileRejectionText(files, "duplicate", {})).toBe(
       "2 files are already added.",
     );
+  });
+});
+
+describe("fileRejectionReason", () => {
+  const limits = {
+    accept: [".pdf"],
+    minFileSize: 10,
+    maxFileSize: 1000,
+    maxFiles: 2,
+  };
+
+  it.each([
+    ["a.dwg", 20, "type", "DWG files can't be added. Use PDF."],
+    ["README", 20, "type", "This type can't be added. Use PDF."],
+    ["a.pdf", 2100, "size", "2.1 kB, the limit is 1 kB."],
+    ["a.pdf", 5, "size", "5 B, the minimum is 10 B."],
+    ["a.pdf", 0, "size", "The file is empty. It may still be syncing."],
+    ["a.pdf", 20, "count", "The limit is 2 files."],
+  ] as const)(
+    "says why %s with %i bytes is refused by %s",
+    (name, size, reason, text) => {
+      expect(fileRejectionReason(file(name, size), reason, limits)).toBe(text);
+    },
+  );
+});
+
+describe("fileLimitsText", () => {
+  it.each([
+    [
+      {
+        accept: [".pdf", ".docx", ".xlsx"],
+        minFileSize: 1,
+        maxFileSize: 25_000_000,
+        multiple: true,
+      },
+      "PDF, Word or Excel, up to 25 MB each.",
+    ],
+    [{ accept: "image/*", maxFileSize: 5_000_000 }, "Images, up to 5 MB."],
+    [
+      { minFileSize: 1000, maxFiles: 10, multiple: true },
+      "At least 1 kB each, 10 files at most.",
+    ],
+    [{ multiple: true }, ""],
+  ])("puts %j into words", (limits, text) => {
+    expect(fileLimitsText(limits)).toBe(text);
   });
 });

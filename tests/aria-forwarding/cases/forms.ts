@@ -10,6 +10,7 @@ import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
 import FileUploaderDropContainer from "carbon-components-svelte/FileUploader/FileUploaderDropContainer.svelte";
+import FileUploaderRejections from "carbon-components-svelte/FileUploader/FileUploaderRejections.svelte";
 import Filename from "carbon-components-svelte/FileUploader/Filename.svelte";
 import FormGroup from "carbon-components-svelte/FormGroup/FormGroup.svelte";
 import FormRequirement from "carbon-components-svelte/FormRequirement/FormRequirement.svelte";
@@ -198,6 +199,17 @@ export const forms: AriaEntry[] = [
         props: { labelText: "Drop files here", ...attrs },
       }),
     target: () => screen.getByRole("button"),
+  },
+  {
+    name: "FileUploaderRejections",
+    render: (attrs) =>
+      render(FileUploaderRejections, {
+        props: {
+          rejected: [{ file: new File(["a"], "a.png"), reason: "type" }],
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("alert"),
   },
   {
     name: "Filename",

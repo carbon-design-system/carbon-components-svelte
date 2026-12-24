@@ -1,0 +1,158 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// FileUploaderDropContainer around content: what hangs over it while files
+/// are dragged, and the list of refused files above it.
+/// @access private
+/// @group components
+@mixin file-drop-area {
+  .#{$prefix}--file-drop-area {
+    position: relative;
+  }
+
+  // Without pointer events, the drag goes on to the element below, and the
+  // cursor doesn't flicker as the text comes and goes.
+  .#{$prefix}--file-drop-overlay {
+    position: absolute;
+    z-index: z("floating");
+    display: grid;
+    inset: 0;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--file-drop-overlay--window {
+    position: fixed;
+    z-index: z("header") + 1;
+    align-items: center;
+  }
+
+  // Themes are custom properties, so the page color can't be made translucent
+  // in Sass.
+  .#{$prefix}--file-drop-overlay::before {
+    position: absolute;
+    background-color: $background;
+    content: "";
+    inset: 0;
+    opacity: 0.88;
+  }
+
+  .#{$prefix}--file-drop-overlay::after {
+    position: absolute;
+    border: 2px dashed $border-interactive;
+    content: "";
+    inset: 0;
+  }
+
+  .#{$prefix}--file-drop-overlay--window::after {
+    inset: $carbon--spacing-03;
+  }
+
+  // Stays in view beside a tall table.
+  .#{$prefix}--file-drop-overlay__text {
+    @include type-style("body-compact-01");
+
+    position: sticky;
+    display: flex;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    padding: $carbon--spacing-06 $carbon--spacing-07;
+    background-color: $layer;
+    color: $text-primary;
+    gap: $carbon--spacing-03;
+    inset-block: $carbon--spacing-07;
+    max-inline-size: 100%;
+    // Forced colors show it around the box.
+    outline: 1px solid transparent;
+    overflow-wrap: anywhere;
+    text-align: center;
+
+    strong {
+      @include type-style("heading-compact-02");
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      gap: $carbon--spacing-03;
+    }
+
+    svg {
+      flex: none;
+      fill: $icon-primary;
+    }
+
+    span svg {
+      fill: $support-warning;
+    }
+  }
+
+  .#{$prefix}--file-rejections-message.#{$prefix}--inline-notification {
+    max-inline-size: to-rem(640px);
+  }
+
+  .#{$prefix}--file-drop-area
+    > .#{$prefix}--file-rejections-message.#{$prefix}--inline-notification {
+    margin-block: 0 $carbon--spacing-06;
+  }
+
+  // Below the title, also when both fit on one line.
+  .#{$prefix}--file-rejections-message
+    .#{$prefix}--inline-notification__subtitle {
+    flex: 0 0 100%;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--file-rejections {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--file-rejections__list {
+    display: grid;
+    padding: 0;
+    margin: $carbon--spacing-02 0 0;
+    gap: $carbon--spacing-03;
+    grid-template-columns: minmax(0, 1fr);
+    list-style: none;
+  }
+
+  .#{$prefix}--file-rejections__name {
+    display: block;
+    overflow: hidden;
+    // The name has its own direction, but starts where the list starts.
+    // Chrome only knows the prefixed value.
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // `clampMiddle` puts the dots before the file ending instead.
+  .#{$prefix}--file-rejections__name[data-ccs-cut] {
+    text-overflow: clip;
+  }
+
+  .#{$prefix}--file-rejections__reason {
+    @include type-style("label-01");
+
+    display: block;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--file-rejections__toggle {
+    padding: 0;
+    border: 0;
+    margin-block-start: $carbon--spacing-03;
+    background: none;
+    cursor: pointer;
+  }
+}
+
+@include exports("file-drop-area") {
+  @include file-drop-area;
+}

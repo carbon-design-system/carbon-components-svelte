@@ -1,41 +1,6 @@
 // @ts-check
 import { formatFileSize } from "../utils/format-file-size.js";
-
-const FILE_GROUPS = new Map([
-  ["image/*", "images"],
-  ["video/*", "videos"],
-  ["audio/*", "audio files"],
-  ["text/*", "text files"],
-]);
-
-const PLAIN_SUBTYPE = /^[a-z]+\/([a-z0-9]+)(?:\+[a-z]+)?$/;
-
-/**
- * The name people know a type by, or `undefined` for a MIME type without one,
- * such as `application/vnd.ms-excel`.
- * @param {string} token
- */
-function typeName(token) {
-  if (token.startsWith(".")) return token.slice(1).toUpperCase();
-  const group = FILE_GROUPS.get(token);
-  if (group) return group;
-  return PLAIN_SUBTYPE.exec(token)?.[1].toUpperCase();
-}
-
-/**
- * "PEM, CRT or images". Empty when a type has no name people know, since
- * a shorter list would be wrong.
- * @param {string | ReadonlyArray<string>} accept
- */
-function typeList(accept) {
-  const tokens = (typeof accept === "string" ? accept.split(",") : accept)
-    .map((token) => token.trim().toLowerCase())
-    .filter(Boolean);
-  const names = [...new Set(tokens.map(typeName))];
-  if (names.includes(undefined)) return "";
-  const last = names.pop() ?? "";
-  return names.length > 0 ? `${names.join(", ")} or ${last}` : last;
-}
+import { fileTypeName, typeList } from "./file-types.js";
 
 /**
  * @param {ReadonlyArray<File>} files
@@ -76,4 +41,31 @@ export function fileRejectionText(files, reason, limits) {
   }
   if (reason === "folder") return `${name} can't be read.`;
   return `${name} can't be added.`;
+}
+
+/**
+ * The same for one file whose name stands above the text.
+ * @type {typeof import("./rejection-text.js").fileRejectionReason}
+ */
+export function fileRejectionReason(file, reason, limits) {
+  const { minFileSize, maxFileSize } = limits;
+  if (reason === "size") {
+    if (file.size === 0) return "The file is empty. It may still be syncing.";
+    const size = formatFileSize(file.size);
+    return minFileSize !== undefined && file.size < minFileSize
+      ? `${size}, the minimum is ${formatFileSize(minFileSize)}.`
+      : `${size}, the limit is ${formatFileSize(maxFileSize ?? 0)}.`;
+  }
+  if (reason === "type") {
+    const type = fileTypeName(file);
+    const types = typeList(limits.accept ?? []);
+    return `${type ? `${type} files` : "This type"} can't be added.${types ? ` Use ${types}.` : ""}`;
+  }
+  if (reason === "duplicate") return "Already added.";
+  if (reason === "count") {
+    const max = limits.maxFiles ?? 1;
+    return `The limit is ${max} ${max === 1 ? "file" : "files"}.`;
+  }
+  if (reason === "folder") return "The folder can't be read.";
+  return "The file can't be added.";
 }
