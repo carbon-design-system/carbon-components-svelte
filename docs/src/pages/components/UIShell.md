@@ -282,7 +282,7 @@ When the side nav's content overflows, wrap `SideNavItems` in [ScrollGradient](/
 
 ## Switcher
 
-A `HeaderAction` reveals a panel from the right edge.
+A `HeaderAction` reveals a panel from the right edge, or [below its button](#anchored-panel).
 
 ### App switcher
 
@@ -339,6 +339,21 @@ The panel is 16rem wide. Set `--ccs-header-panel-width` on `HeaderUtilities`, or
 | Do | Why |
 | --- | --- |
 | Set the property on an ancestor of the action | The panel is a sibling of the action's button, so a `style` on `HeaderAction` lands on the button and never reaches the panel. |
+
+### Anchored panel
+
+By default, the panel takes the whole height at the side of the window. Set `anchored` to hang it below its button, as tall as its content. It is never taller than 40rem or the window. Below 672px it is as wide as the window.
+
+Put a `BadgeIndicator` in the `badge` slot to show a number or a dot over the icon while the panel is closed. The number becomes part of the name of the button. If `iconDescription` says it too, set `aria-hidden="true"` on the badge.
+
+```svelte
+<HeaderAction anchored iconDescription="Notifications" icon={Notification}>
+  <BadgeIndicator slot="badge" count={2} />
+  <!-- Panel content -->
+</HeaderAction>
+```
+
+For a list of messages, use [NotificationsPanel](/components/NotificationsPanel).
 
 ### Panel items
 

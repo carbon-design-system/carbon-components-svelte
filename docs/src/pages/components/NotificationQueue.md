@@ -153,6 +153,8 @@ messages.add({
 
 The list saves nothing. Load the messages of your server with `createMessages(list)` or `messages.set(list)`, which show no toasts. With server-side rendering, create the list in a component and not in a module, or users share it.
 
+To show the list behind a bell, use [NotificationsPanel](/components/NotificationsPanel).
+
 For a toast that doesn't belong in the list, such as "Copied", call `add()` on the queue. Set `toastProps` for what all toasts share, such as `lowContrast`.
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueMessages" />
