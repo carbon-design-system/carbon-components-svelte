@@ -429,6 +429,8 @@ const NOT_AUDITED =
 export const exempt: Exemptions = {
   fluid: {},
   state: {
+    FileField:
+      "a button takes no aria-invalid; its own tests cover the messages",
     IntlPicker: "the shared base of the pickers, which each have a case",
     InputGroup: NOT_AUDITED,
     ListBox: "a wrapper with no control of its own",
@@ -441,6 +443,7 @@ export const exempt: Exemptions = {
     NumberInput: "keeps its value on reset unless allowEmpty is set",
     Checkbox: NOT_A_TEXT_FIELD,
     DataTable: NOT_A_TEXT_FIELD,
+    FileField: "resets to no file, which its own tests cover",
     FileUploaderButton: NOT_A_TEXT_FIELD,
     FileUploaderDropContainer: NOT_A_TEXT_FIELD,
     RadioButton: NOT_A_TEXT_FIELD,

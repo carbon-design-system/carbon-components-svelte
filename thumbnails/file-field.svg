@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>file-field</title>
+    <g id="file-field" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="label" fill="var(--cds-text-disabled, #c6c6c6)" x="76" y="42" width="64" height="8"></rect>
+        <rect id="field" fill="var(--cds-field-01, #f4f4f4)" x="76" y="58" width="168" height="32"></rect>
+        <rect id="field-border" fill="var(--cds-border-strong, #8d8d8d)" x="76" y="89" width="168" height="1"></rect>
+        <rect id="placeholder" fill="var(--cds-layer-accent-active, #a8a8a8)" x="88" y="70" width="72" height="8"></rect>
+        <g id="upload" fill="var(--cds-text-secondary, #525252)">
+            <rect x="222" y="67" width="12" height="1"></rect>
+            <polygon points="228 70 233 75 232 76 228.5 72.5 228.5 81 227.5 81 227.5 72.5 224 76 223 75"></polygon>
+        </g>
+        <rect id="file" fill="var(--cds-field-01, #f4f4f4)" x="76" y="98" width="168" height="32"></rect>
+        <rect id="file-border" fill="var(--cds-border-strong, #8d8d8d)" x="76" y="129" width="168" height="1"></rect>
+        <rect id="file-name" fill="var(--cds-text-secondary, #525252)" x="88" y="110" width="88" height="8"></rect>
+        <rect id="progress" fill="var(--cds-interactive, #0f62fe)" x="76" y="128" width="104" height="2"></rect>
+        <polygon id="remove" fill="var(--cds-text-secondary, #525252)" points="233 110.7 232.3 110 228 114.3 223.7 110 223 110.7 227.3 115 223 119.3 223.7 120 228 115.7 232.3 120 233 119.3 228.7 115"></polygon>
+    </g>
+</svg>

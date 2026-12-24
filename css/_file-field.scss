@@ -1,0 +1,285 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// FileField: files as a form field. `.bx--file-field` is the box of a text
+/// input, used for the field and for each file below it.
+/// @access private
+/// @group components
+@mixin file-field {
+  .#{$prefix}--file-field {
+    @include type-style("body-compact-01");
+
+    position: relative;
+    display: flex;
+    min-block-size: to-rem(40px);
+    align-items: center;
+    background-color: $field;
+    border-block-end: 1px solid $border-strong;
+    color: $text-primary;
+    inline-size: 100%;
+    // Forced colors show it, as around a text input.
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--file-field--xs {
+    min-block-size: to-rem(24px);
+  }
+
+  .#{$prefix}--file-field--sm {
+    min-block-size: to-rem(32px);
+  }
+
+  .#{$prefix}--file-field--xl {
+    min-block-size: to-rem(48px);
+  }
+
+  // Over the border at the bottom, so that the focus ring has the height of
+  // the field.
+  .#{$prefix}--file-field__button,
+  .#{$prefix}--file-field__action {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0;
+    border: 0;
+    margin: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    letter-spacing: inherit;
+    margin-block-end: -1px;
+  }
+
+  .#{$prefix}--file-field__button {
+    min-inline-size: 0;
+    flex: 1;
+    gap: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--file-field__button:not(.#{$prefix}--file-field__button--empty) {
+    padding-inline-end: 0;
+  }
+
+  .#{$prefix}--file-field__button--empty {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--file-field__button:focus,
+  .#{$prefix}--file-field__action:focus {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--file-field__action {
+    flex: 0 0 to-rem(40px);
+    justify-content: center;
+  }
+
+  .#{$prefix}--file-field--xs .#{$prefix}--file-field__action {
+    flex-basis: to-rem(24px);
+  }
+
+  .#{$prefix}--file-field--sm .#{$prefix}--file-field__action {
+    flex-basis: to-rem(32px);
+  }
+
+  .#{$prefix}--file-field--xl .#{$prefix}--file-field__action {
+    flex-basis: to-rem(48px);
+  }
+
+  .#{$prefix}--file-field svg {
+    flex: none;
+    fill: $icon-primary;
+  }
+
+  // The width is what the name asks for: a long one would otherwise widen
+  // a grid column.
+  .#{$prefix}--file-field__name {
+    overflow: hidden;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+    inline-size: to-rem(64px);
+    // The name has its own direction, but starts where the field starts.
+    // Chrome only knows the prefixed value.
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--file-field__files .#{$prefix}--file-field {
+    padding-inline-start: $carbon--spacing-05;
+  }
+
+  // `clampMiddle` puts the dots before the file ending instead.
+  .#{$prefix}--file-field__name[data-ccs-cut] {
+    text-overflow: clip;
+  }
+
+  .#{$prefix}--file-field__meta {
+    flex: none;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--file-field > .#{$prefix}--file-field__meta,
+  .#{$prefix}--file-field > .#{$prefix}--file-field__icon,
+  .#{$prefix}--file-field > .#{$prefix}--loading {
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  // On one line with the buttons, which include the border.
+  .#{$prefix}--file-field > .#{$prefix}--file-field__name,
+  .#{$prefix}--file-field > .#{$prefix}--file-field__meta,
+  .#{$prefix}--file-field > .#{$prefix}--file-field__icon,
+  .#{$prefix}--file-field > .#{$prefix}--loading {
+    margin-block-start: 1px;
+  }
+
+  .#{$prefix}--file-field .#{$prefix}--file-field__icon--invalid {
+    fill: $support-error;
+  }
+
+  .#{$prefix}--file-field .#{$prefix}--file-field__icon--warning {
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--file-field .#{$prefix}--file-field__icon--complete {
+    fill: $support-success;
+  }
+
+  .#{$prefix}--file-field__progress {
+    position: absolute;
+    background-color: $interactive;
+    block-size: 2px;
+    inset-block-end: -1px;
+    inset-inline-start: 0;
+    pointer-events: none;
+    transition: inline-size $duration--fast-02 motion(standard, productive);
+  }
+
+  .#{$prefix}--file-field--invalid {
+    outline-color: $support-error;
+  }
+
+  .#{$prefix}--file-field--over {
+    background-color: $field-hover;
+    outline-color: $focus;
+  }
+
+  // `.bx--form-requirement` stays hidden until a field's status reveals it.
+  .#{$prefix}--file-field[data-invalid] ~ .#{$prefix}--form-requirement,
+  .#{$prefix}--file-field[data-warn] ~ .#{$prefix}--form-requirement {
+    display: block;
+    overflow: visible;
+    max-height: none;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--file-field[data-invalid] ~ .#{$prefix}--form-requirement {
+    color: $text-error;
+  }
+
+  .#{$prefix}--file-field__files {
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--file-field__files > li {
+    margin-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--file-field__button[aria-disabled="true"] {
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--file-field__button[aria-disabled="true"] svg {
+    fill: $icon-disabled;
+  }
+
+  .#{$prefix}--file-field--readonly {
+    background-color: transparent;
+    border-block-end-color: $border-subtle;
+  }
+
+  .#{$prefix}--file-field--readonly .#{$prefix}--file-field__button {
+    color: $text-primary;
+    cursor: default;
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--file-field--readonly .#{$prefix}--file-field__button svg {
+    fill: $icon-primary;
+  }
+
+  .#{$prefix}--file-field--readonly > .#{$prefix}--file-field__meta {
+    margin-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--file-field--disabled {
+    border-block-end-color: transparent;
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--file-field--disabled .#{$prefix}--file-field__button,
+  .#{$prefix}--file-field--disabled .#{$prefix}--file-field__action,
+  .#{$prefix}--file-field--disabled .#{$prefix}--file-field__meta {
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--file-field--disabled svg {
+    fill: $icon-disabled;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--file-field:not(.#{$prefix}--file-field--disabled)
+      > .#{$prefix}--file-field__button:not([aria-disabled="true"]):hover,
+    .#{$prefix}--file-field:not(.#{$prefix}--file-field--disabled)
+      > .#{$prefix}--file-field__action:hover {
+      background-color: $field-hover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--file-field__progress {
+      background-color: Highlight;
+      block-size: to-rem(4px);
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--file-field svg,
+    .#{$prefix}--file-field .#{$prefix}--file-field__icon {
+      fill: ButtonText;
+    }
+
+    .#{$prefix}--file-field--over {
+      outline-color: Highlight;
+    }
+
+    .#{$prefix}--file-field--disabled,
+    .#{$prefix}--file-field--disabled .#{$prefix}--file-field__meta {
+      border-color: GrayText;
+      color: GrayText;
+      outline-color: GrayText;
+    }
+
+    .#{$prefix}--file-field--disabled svg,
+    .#{$prefix}--file-field:not(.#{$prefix}--file-field--readonly)
+      .#{$prefix}--file-field__button[aria-disabled="true"]
+      svg {
+      fill: GrayText;
+    }
+  }
+}
+
+@include exports("file-field") {
+  @include file-field;
+}

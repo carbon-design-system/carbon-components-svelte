@@ -6,6 +6,7 @@ import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
 import DateCalendar from "carbon-components-svelte/DatePicker/DateCalendar.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
+import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
 import FileUploaderDropContainer from "carbon-components-svelte/FileUploader/FileUploaderDropContainer.svelte";
@@ -160,6 +161,14 @@ export const forms: AriaEntry[] = [
         props: { items, labelText: "Fruit", helperText: "Pick one", ...attrs },
       }),
     target: () => screen.getByRole("combobox"),
+  },
+  {
+    name: "FileField",
+    render: (attrs) =>
+      render(FileField, {
+        props: { labelText: "Certificate", helperText: "PEM", ...attrs },
+      }),
+    target: () => screen.getByRole("button"),
   },
   {
     name: "FileUploader",
