@@ -33,6 +33,7 @@
   import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
   import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
   import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
+  import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
 
   export let component: string;
   /** The one object that every prop is bound to. */
@@ -222,5 +223,22 @@
     >
       {key}
     </Tooltip>
+  {:else if component === "TreeSelect"}
+    <TreeSelect
+      labelText={key}
+      selectionMode={key === "b" ? "checkbox" : "single"}
+      nodes={[
+        {
+          id: "eu",
+          text: state[`${key}Text`],
+          nodes: [{ id: "fr", text: "France" }],
+        },
+      ]}
+      bind:selectedId={state[key]}
+      bind:path={state[`${key}Path`]}
+      bind:checkedIds={state[`${key}Ids`]}
+      bind:indeterminateIds={state[`${key}Partial`]}
+      bind:expandedIds={state[`${key}Expanded`]}
+    />
   {/if}
 {/each}

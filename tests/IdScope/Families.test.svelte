@@ -60,6 +60,7 @@
   import TimePicker from "carbon-components-svelte/TimePicker/TimePicker.svelte";
   import TimePickerSelect from "carbon-components-svelte/TimePicker/TimePickerSelect.svelte";
   import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
+  import TreeSelect from "carbon-components-svelte/TreeSelect/TreeSelect.svelte";
   import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
   import HeaderNav from "carbon-components-svelte/UIShell/HeaderNav.svelte";
   import HeaderNavItem from "carbon-components-svelte/UIShell/HeaderNavItem.svelte";
@@ -220,6 +221,8 @@
     <Tag>One</Tag>
     <Tag>Two</Tag>
   </TagSet>
+{:else if family === "TreeSelect"}
+  <TreeSelect id="fixed" labelText="Place" nodes={items} selectedId="a" />
 {:else if family === "TreeView"}
   <TreeView id="fixed" labelText="Tree" {nodes} />
 {:else if family === "FileUploader"}
