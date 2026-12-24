@@ -5,6 +5,7 @@
 // @depends-on src/Loading/Loading.svelte src/InlineLoading/InlineLoading.svelte
 // @depends-on src/NumberRangeInput/NumberRangeInput.svelte
 // @depends-on src/PromptInput/PromptInput.svelte
+// @depends-on src/Prose/Prose.svelte src/VirtualList/VirtualList.svelte tests/Prose/ProseScrollA11y.hydrate.test.svelte
 // @depends-on src/QRCode/QRCode.svelte tests/fixtures/hydrate/QRCode.svelte
 // @depends-on src/SavingStatus/SavingStatus.svelte
 // @depends-on tests/SelectionBar/SelectionBar.test.svelte
@@ -139,6 +140,9 @@ const SPECS = {
       attachments: [{ id: "1", name: "plan.pdf", size: 4096 }],
     },
   },
+  scrollRegions: {
+    fixture: file("./Prose/ProseScrollA11y.hydrate.test.svelte"),
+  },
   qrCode: {
     fixture: src("QRCode/QRCode"),
     props: { value: "https://example.com/pair?code=123456" },
@@ -217,6 +221,29 @@ function expectClean(result: HydrateResult) {
   expect(result.warnings).toEqual([]);
   expect(result.errors).toEqual([]);
 }
+
+it("scroll regions keep server semantics during hydration", () => {
+  const result = results.scrollRegions;
+  expect(result.serverHtml).toContain('aria-label="Events"');
+  expect(result.serverHtml).toContain('tabindex="0"');
+  expect(result.serverHtml).toContain('aria-label="Authored command"');
+  expect(result.serverHtml).toContain(
+    "<pre><code>Example command</code></pre>",
+  );
+  expectClean(result);
+  expect(result.identity.pct).toBe(100);
+  // VirtualWindow writes its initial inline transform during hydration.
+  // Neither the list's nor the code blocks' accessibility attributes change.
+  expect(result.diffIgnoringIds).toEqual([
+    {
+      kind: "attr-added",
+      path: "/div[0]/div[0]/div[0]",
+      before: "style=null",
+      after: "style=transform: translateY(0px);",
+    },
+  ]);
+  expect(result.settledDiff).toEqual([]);
+});
 
 // A first-visit coachmark can render open on the server. Hydration must
 // keep its nodes, and the dialog must still be named by its heading.

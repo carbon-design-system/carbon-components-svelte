@@ -75,6 +75,12 @@
   export let deferOffscreen = false;
 
   /**
+   * Accessible name of horizontally scrollable code blocks.
+   * An explicit aria-label or aria-labelledby on a block takes precedence.
+   */
+  export let codeLabelText = "Code";
+
+  /**
    * Specify the tag name.
    * @type {keyof HTMLElementTagNameMap}
    */
@@ -163,14 +169,19 @@
    * @type {WeakSet<HTMLElement>}
    */
   const tabStops = new WeakSet();
+  /** @type {WeakSet<HTMLElement>} */
+  const regions = new WeakSet();
+  /** @type {WeakMap<HTMLElement, string>} */
+  const labels = new WeakMap();
 
   /**
-   * A code block that scrolls sideways gets a tab stop, so a keyboard can
-   * scroll it. Chrome and Firefox focus a scroller on their own; Safari
-   * doesn't. A block that fits gets none, so it adds no stop.
+   * A code block that scrolls sideways gets a named region and tab stop,
+   * so a keyboard can scroll it. Chrome and Firefox focus a scroller on
+   * their own; Safari doesn't. A block that fits gets no extra stop.
    * @param {HTMLElement} pre
+   * @param {string} label
    */
-  function syncTabStop(pre) {
+  function syncTabStop(pre, label) {
     // A skipped block has no lines to measure. Firefox measures one anyway,
     // and a tab stop there changed the size it reserves for other blocks.
     const skipped =
@@ -183,8 +194,39 @@
       pre.tabIndex = 0;
       tabStops.add(pre);
     } else if (!overflows && tabStops.has(pre)) {
-      pre.removeAttribute("tabindex");
+      if (pre.getAttribute("tabindex") === "0") pre.removeAttribute("tabindex");
       tabStops.delete(pre);
+    }
+
+    // A consumer can replace any generated attribute after mount. Only
+    // update or remove the attributes that still have our own values.
+    const ownsRole = regions.has(pre) && pre.getAttribute("role") === "region";
+    if (!ownsRole) regions.delete(pre);
+    const previous = labels.get(pre);
+    const ownsLabel =
+      previous !== undefined && pre.getAttribute("aria-label") === previous;
+    if (!ownsLabel) labels.delete(pre);
+
+    if (overflows && !pre.hasAttribute("role")) {
+      pre.setAttribute("role", "region");
+      regions.add(pre);
+    }
+    const namedRegion =
+      overflows &&
+      pre.getAttribute("role") === "region" &&
+      !pre.hasAttribute("aria-labelledby");
+    if (namedRegion && (ownsLabel || !pre.hasAttribute("aria-label"))) {
+      if (pre.getAttribute("aria-label") !== label) {
+        pre.setAttribute("aria-label", label);
+      }
+      labels.set(pre, label);
+    } else if (ownsLabel) {
+      pre.removeAttribute("aria-label");
+      labels.delete(pre);
+    }
+    if (!overflows && ownsRole) {
+      pre.removeAttribute("role");
+      regions.delete(pre);
     }
   }
 
@@ -204,13 +246,14 @@
    * a skipped block keeps its size when it first renders, but its lines
    * don't.
    * @param {HTMLElement} root
+   * @param {string} label
    */
-  function startTabStops(root) {
+  function startTabStops(root, label) {
     if (typeof ResizeObserver === "undefined") return noop;
     const observer = new ResizeObserver((entries) => {
       for (const { target } of entries) {
         const pre = target.closest("pre");
-        if (pre) syncTabStop(pre);
+        if (pre) syncTabStop(pre, label);
       }
     });
     const observe = () => {
@@ -229,16 +272,17 @@
   /**
    * @param {HTMLElement} root
    * @param {boolean} defer
+   * @param {string} label
    */
-  function start(root, defer) {
+  function start(root, defer, label) {
     if (defer) reserveCodeHeights(root);
-    let stopTabStops = startTabStops(root);
+    let stopTabStops = startTabStops(root, label);
     if (typeof MutationObserver === "undefined") return stopTabStops;
     // The slot's content can change after mount, from a parent or `{@html}`.
     const observer = new MutationObserver(() => {
       if (defer) reserveCodeHeights(root);
       stopTabStops();
-      stopTabStops = startTabStops(root);
+      stopTabStops = startTabStops(root, label);
     });
     observer.observe(root, {
       childList: true,
@@ -259,7 +303,9 @@
 
   $: if (mounted) {
     stop();
-    stop = ref ? start(ref, deferOffscreen) : noop;
+    stop = ref
+      ? start(ref, deferOffscreen, codeLabelText.trim() || "Code")
+      : noop;
   }
 
   $: proseClass = [

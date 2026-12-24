@@ -35,6 +35,14 @@
    */
   export let containerHeight = 300;
 
+  /**
+   * Name the self-scrolling list and make it a keyboard-focusable region.
+   * Omit this when the rows themselves provide keyboard focus.
+   * `aria-label` or `aria-labelledby` can be supplied instead.
+   * @type {string | undefined}
+   */
+  export let labelText = undefined;
+
   /** Specify the number of items to render above and below the viewport */
   export let overscan = 3;
 
@@ -123,6 +131,12 @@
     virtualize,
   } from "../utils/virtualize.js";
   import VirtualWindow from "./VirtualWindow.svelte";
+
+  $: name = $$restProps["aria-label"] ?? labelText;
+  $: namedScroller =
+    !scrollElement &&
+    Boolean(name?.trim() || $$restProps["aria-labelledby"]?.trim()) &&
+    ($$restProps.role == null || $$restProps.role === "region");
 
   const dispatch = createEventDispatcher();
   const scrollEndTracker = createScrollEndTracker();
@@ -400,9 +414,17 @@
     />
   {/if}
 {:else}
+  <!-- svelte-ignore a11y-no-noninteractive-tabindex (A named scroll region needs keyboard access.) -->
   <div
     bind:this={ref}
     class:bx--virtual-list={true}
+    role={namedScroller ? "region" : undefined}
+    aria-label={!scrollElement &&
+    !$$restProps["aria-labelledby"] &&
+    labelText?.trim()
+      ? labelText
+      : undefined}
+    tabindex={namedScroller ? 0 : undefined}
     {...$$restProps}
     style:height={scrollElement ? undefined : `${containerHeight}px`}
     on:scroll={handleScroll}
