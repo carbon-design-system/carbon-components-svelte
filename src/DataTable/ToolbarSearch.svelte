@@ -38,7 +38,8 @@
    * only does a basic comparison on string and number type cell values.
    *
    * To implement your own client-side filtering, pass a function
-   * that accepts a row and value and returns a boolean.
+   * that accepts a row and value and returns a boolean. The value is the
+   * search text, trimmed and in lowercase.
    * @type {boolean | ((row: Row, value: number | string) => boolean)}
    */
   export let shouldFilterRows = false;
