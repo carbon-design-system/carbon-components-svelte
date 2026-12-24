@@ -297,12 +297,13 @@
 
   onMount(() => {
     mounted = true;
-    lifecycle.setMounted();
+    const release = lifecycle.setMounted();
     if (open) {
       tick().then(() => {
         if (open) focus();
       });
     }
+    return release;
   });
 
   $: lifecycle.syncOpen(open);

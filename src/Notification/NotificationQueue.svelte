@@ -161,6 +161,7 @@
   import { getAnnouncer } from "../utils/announcer.js";
   import { focusActionableNotification } from "../utils/dismissible-notification.js";
   import { returnFocus } from "../utils/focus.js";
+  import { isBehindDialog, openDialogs } from "../utils/open-dialogs.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
   import ToastNotification from "./ToastNotification.svelte";
 
@@ -206,14 +207,21 @@
   // pointer or focus is in the queue, then resumes with the time it had left.
   const paused = writable(false);
 
-  setContext("carbon:NotificationQueue", { paused });
+  // A modal dialog keeps the user from the toasts behind it. They wait for it
+  // to close, unheard, and the time that is left waits too.
+  const waiting = writable(false);
+
+  setContext("carbon:NotificationQueue", { paused, waiting });
 
   // The queue unmounts when it empties, which fires no leave events.
   $: if (notifications.length === 0) {
     hovered = false;
     focused = false;
   }
-  $: paused.set(hovered || focused);
+  $: $waiting = isBehindDialog($openDialogs, queueRef);
+  // A hidden queue fires no leave events either.
+  $: if ($waiting) tick().then(leave);
+  $: paused.set(hovered || focused || $waiting);
 
   onMount(() => {
     // The region has to be there before the first toast.
@@ -223,6 +231,12 @@
       clearTimeout(collapseTimer);
     };
   });
+
+  function leave() {
+    hovered = false;
+    focused = false;
+    collapse();
+  }
 
   function generateId() {
     return `notification-${idCounter++}`;
@@ -551,7 +565,7 @@
   function handleWindowKeydown(event) {
     if (event.key !== "F6" || event.defaultPrevented) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (!queueRef) return;
+    if (!queueRef || $waiting) return;
 
     const active = document.activeElement;
 
@@ -602,6 +616,7 @@
     class:bx--notification-queue--bottom-center={position === "bottom-center"}
     class:bx--notification-queue--bottom-right={position === "bottom-right"}
     style:position="fixed"
+    style:display={$waiting ? "none" : undefined}
     style:left={isLeftPosition(position)
       ? offsetLeft
       : isCenterPosition(position)

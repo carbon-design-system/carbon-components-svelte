@@ -247,6 +247,8 @@
     // items, so what opened it is often not where the reader is.
     restoreFocusReturn: () => focusReturn.restore(ref, returnFocusTo),
     getContainer: () => null,
+    getDialog: () => ref,
+    isModal: () => modal,
     focus: () => focusPanel(),
     getOpen: () => open,
   });
@@ -555,7 +557,7 @@
 
   onMount(() => {
     mounted = true;
-    lifecycle.setMounted();
+    const release = lifecycle.setMounted();
     // Open from the first render, the panel is part of the page rather
     // than something the reader opened, so only a modal one takes focus,
     // and without scrolling to it (or scrolling a page that frames this
@@ -571,6 +573,7 @@
       stopResizing();
       releasePage();
       if (holdsBodyLock) releaseBodyScrollLock();
+      release();
     };
   });
 
