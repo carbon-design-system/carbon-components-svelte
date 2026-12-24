@@ -1,0 +1,99 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ChatApproval: a question in the answer of an assistant, and the line that
+/// stays once it is answered.
+/// @access private
+/// @group components
+@mixin chat-approval {
+  .#{$prefix}--chat-approval {
+    @include type-style("body-compact-01");
+
+    min-width: 0;
+    color: $text-primary;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--chat-approval__question {
+    display: grid;
+    padding: $carbon--spacing-05;
+    border: 1px solid $border-strong;
+    margin-block-start: $carbon--spacing-05;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--chat-approval__question--danger {
+    border-color: $support-error;
+  }
+
+  .#{$prefix}--chat-approval__question:focus-visible,
+  .#{$prefix}--chat-approval__line:focus-visible,
+  .#{$prefix}--chat-approval__undo:focus-visible {
+    @include focus-outline("outline", $omit: (outline-offset));
+  }
+
+  .#{$prefix}--chat-approval__question:focus:not(:focus-visible),
+  .#{$prefix}--chat-approval__line:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .#{$prefix}--chat-approval__title {
+    @include type-style("heading-compact-01");
+
+    display: flex;
+    gap: $carbon--spacing-03;
+  }
+
+  // As high as a line of text, so that they stay on the first line.
+  .#{$prefix}--chat-approval__warning,
+  .#{$prefix}--chat-approval__icon {
+    width: to-rem(16px);
+    height: to-rem(18px);
+    flex: none;
+  }
+
+  .#{$prefix}--chat-approval__warning {
+    fill: $support-warning;
+  }
+
+  // The mark in the triangle.
+  .#{$prefix}--chat-approval__warning path:first-of-type {
+    fill: $carbon__black-100;
+    opacity: 1;
+  }
+
+  .#{$prefix}--chat-approval__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-approval__line {
+    display: flex;
+    min-height: to-rem(32px);
+    padding-block: to-rem(7px);
+    margin-block-start: $carbon--spacing-02;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-approval__icon {
+    display: flex;
+    align-items: center;
+  }
+
+  .#{$prefix}--chat-approval__undo {
+    @include button-reset($width: false);
+
+    color: $link-primary;
+    font: inherit;
+    letter-spacing: inherit;
+    text-decoration: underline;
+  }
+}
+
+@include exports("chat-approval") {
+  @include chat-approval;
+}

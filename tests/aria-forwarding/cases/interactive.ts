@@ -736,6 +736,10 @@ export const interactive: AriaEntry[] = [
       "message list item; its Retry button is named by retryText and its typing status by typingText",
   },
   {
+    name: "ChatApproval",
+    exempt: "container; its question is a group named by titleText",
+  },
+  {
     name: "FileDownloadItem",
     render: (attrs) =>
       render(FileDownloadItem, {
