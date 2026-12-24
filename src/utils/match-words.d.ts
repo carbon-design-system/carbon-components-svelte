@@ -27,8 +27,8 @@ export type ItemSearch<Item> = (
 
 export type MatchWordsOptions<Item> = ItemSearchOptions<Item> & {
   /**
-   * More text to search, such as a second line. A hit in the name ranks above
-   * a hit in it. Defaults to the `group` of the item.
+   * More text to search. A hit in the name ranks above a hit in it. Defaults
+   * to the `description` and the `group` of the item.
    */
   moreText?: (item: Item) => string | undefined;
 };
@@ -36,7 +36,7 @@ export type MatchWordsOptions<Item> = ItemSearchOptions<Item> & {
 /**
  * Find items by the words of `query`, in any order, without case or accents.
  * A name that starts with a word ranks above a word that starts with it, then
- * a hit inside a word, then a hit in the group. When nothing fits, the
+ * a hit inside a word, then a hit in the description or the group. When nothing fits, the
  * result is up to five names with a typing mistake in the query: one wrong
  * letter in words from 4 letters, two from 8. Two letters that changed places
  * count as one.

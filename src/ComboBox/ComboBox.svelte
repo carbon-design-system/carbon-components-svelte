@@ -37,6 +37,8 @@
    * @property {boolean} [disabled] - Whether the item is disabled
    * @property {any} [icon] - Icon component shown left of the item text
    * @property {string} [group] - Group label. Items sharing a label render together under a non-selectable header, ungrouped items first and groups in order of first appearance. A group with no items matching the filter is hidden.
+   * @property {string} [description] - Second line below the text. Not used with the default slot.
+   * @property {string} [disabledReason] - Why the item can't be picked. Takes the place of `description` while the item is `disabled`, and is announced when the user tries to pick it.
    */
 
   /**
@@ -511,12 +513,12 @@
   import InlineLoading from "../InlineLoading/InlineLoading.svelte";
   import HighlightSlot from "../ListBox/HighlightSlot.svelte";
   import ListBox from "../ListBox/ListBox.svelte";
-  import ListBoxMatch from "../ListBox/ListBoxMatch.svelte";
   import ListBoxMenu from "../ListBox/ListBoxMenu.svelte";
   import ListBoxMenuGroup from "../ListBox/ListBoxMenuGroup.svelte";
   import ListBoxMenuIcon from "../ListBox/ListBoxMenuIcon.svelte";
   import ListBoxMenuItem from "../ListBox/ListBoxMenuItem.svelte";
   import ListBoxMenuStatus from "../ListBox/ListBoxMenuStatus.svelte";
+  import ListBoxOptionText from "../ListBox/ListBoxOptionText.svelte";
   import ListBoxSelection from "../ListBox/ListBoxSelection.svelte";
   import {
     MENU_PAGE_STEP,
@@ -544,6 +546,11 @@
     unwindowedMenuState,
   } from "../ListBox/menu-window.js";
   import { createFocusOpener } from "../ListBox/open-on-focus.js";
+  import {
+    disabledReason,
+    hasSecondLine,
+    secondLine,
+  } from "../ListBox/option-lines.js";
   import VirtualWindow from "../VirtualList/VirtualWindow.svelte";
   import {
     FORM_CONTEXT_KEY,
@@ -551,6 +558,7 @@
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
   import BuiltinCheckmark from "../icons/Checkmark.svelte";
+  import BuiltinLocked from "../icons/Locked.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
@@ -582,6 +590,7 @@
 
   const {
     Checkmark = BuiltinCheckmark,
+    Locked = BuiltinLocked,
     WarningAltFilled = BuiltinWarningAltFilled,
     WarningFilled = BuiltinWarningFilled,
   } = getIconContext();
@@ -873,6 +882,15 @@
   const status = createAnnouncerChannel(() => ref);
   const filterStatus = createAnnouncerChannel(() => ref);
 
+  /**
+   * Say why the item can't be picked, when the user tries to.
+   * @param {Item} item
+   */
+  function sayReason(item) {
+    const reason = $$slots.default ? undefined : disabledReason(item);
+    if (reason) status.announce(reason);
+  }
+
   /** Filter result count last announced; null when the menu is closed so reopening announces again. */
   /** @type {number | null} */
   let announcedFilterCount = null;
@@ -1132,6 +1150,7 @@
   // Portaled menus render outside the fluid wrapper, so they keep default heights.
   $: hasFluidMenuItems = isFluid && !condensed && !effectivePortalMenu;
   $: shouldVirtualize = shouldVirtualizeMenu({ items: options, virtualize });
+  $: twoLine = !$$slots.default && hasSecondLine(options);
   $: grouped = options.some((item) => !!item.group);
   // Each group is contiguous: ungrouped items first, then groups in order of
   // first appearance. Highlight indexes point into this order.
@@ -1277,10 +1296,11 @@
         wrapOptions: wrapOptions || sectioned,
         size: effectiveSize,
         fluid: hasFluidMenuItems,
+        twoLine,
         scrollTop: listScrollTop,
         containerHeight: maxHeightPx,
       })
-    : unwindowedMenuState(menuRows, effectiveSize);
+    : unwindowedMenuState(menuRows, effectiveSize, twoLine);
   $: ({
     itemsToRender,
     isVirtualized,
@@ -1704,6 +1724,7 @@
                 highlightedIndex > -1 &&
                 filteredItems[highlightedIndex]?.disabled
               ) {
+                sayReason(filteredItems[highlightedIndex]);
                 return;
               }
               if (showCreateOption && highlightedIndex === createOptionIndex) {
@@ -1896,6 +1917,7 @@
         {direction}
         {highlightedId}
         {wrapOptions}
+        {twoLine}
         aria-busy={busy ? "true" : undefined}
         on:scroll
         on:scroll={handleMenuScroll}
@@ -1971,6 +1993,7 @@
                       data-virtual-index={isMeasured ? rowIndex : undefined}
                       on:click={(event) => {
                         if (item.disabled) {
+                          sayReason(item);
                           event.stopPropagation();
                           return;
                         }
@@ -2015,8 +2038,13 @@
                             {indices}
                           />
                         </HighlightSlot>
-                      {:else if search && indices.length > 0}
-                        <ListBoxMatch text={itemToString(item)} {indices} />
+                      {:else if twoLine || (search && indices.length > 0)}
+                        <ListBoxOptionText
+                          text={itemToString(item)}
+                          {indices}
+                          description={secondLine(item)}
+                          reason={!!disabledReason(item)}
+                        />
                       {:else}
                         {itemToString(item)}
                       {/if}
@@ -2041,6 +2069,14 @@
                               /></slot
                             >
                           </HighlightSlot>
+                        </span>
+                      {:else if twoLine && disabledReason(item)}
+                        <span
+                          class:bx--list-box__menu-item__icon={true}
+                          class:bx--list-box__menu-item__icon--right={true}
+                          class:bx--list-box__menu-item__icon--locked={true}
+                        >
+                          <Locked />
                         </span>
                       {:else if selected}
                         <Checkmark
@@ -2113,6 +2149,7 @@
                       : undefined}
                     on:click={(event) => {
                       if (item.disabled) {
+                        sayReason(item);
                         event.stopPropagation();
                         return;
                       }
@@ -2157,8 +2194,13 @@
                           {indices}
                         />
                       </HighlightSlot>
-                    {:else if search && indices.length > 0}
-                      <ListBoxMatch text={itemToString(item)} {indices} />
+                    {:else if twoLine || (search && indices.length > 0)}
+                      <ListBoxOptionText
+                        text={itemToString(item)}
+                        {indices}
+                        description={secondLine(item)}
+                        reason={!!disabledReason(item)}
+                      />
                     {:else}
                       {itemToString(item)}
                     {/if}
@@ -2183,6 +2225,14 @@
                             /></slot
                           >
                         </HighlightSlot>
+                      </span>
+                    {:else if twoLine && disabledReason(item)}
+                      <span
+                        class:bx--list-box__menu-item__icon={true}
+                        class:bx--list-box__menu-item__icon--right={true}
+                        class:bx--list-box__menu-item__icon--locked={true}
+                      >
+                        <Locked />
                       </span>
                     {:else if selected}
                       <Checkmark

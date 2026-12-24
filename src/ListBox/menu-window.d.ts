@@ -18,6 +18,8 @@ export type MenuWindowUpdateOptions<
   size?: MenuWindowSize;
   /** Whether menu items render at the fluid height. */
   fluid?: boolean;
+  /** Whether the options have two lines. */
+  twoLine?: boolean;
   scrollTop: number;
   /**
    * The viewport height in pixels when the consumer's `maxHeight` sets it.
@@ -104,7 +106,11 @@ export declare function createMenuWindow<
  */
 export declare function unwindowedMenuState<
   Item extends Record<string, unknown> = Record<string, unknown>,
->(items: ReadonlyArray<Item>, size?: MenuWindowSize): MenuWindowState<Item>;
+>(
+  items: ReadonlyArray<Item>,
+  size?: MenuWindowSize,
+  twoLine?: boolean,
+): MenuWindowState<Item>;
 
 export type ScheduleHighlightScrollOptions = {
   open: boolean;
