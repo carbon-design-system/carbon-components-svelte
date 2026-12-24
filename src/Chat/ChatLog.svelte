@@ -1,11 +1,19 @@
 <script>
   /**
    * @restProps {div}
-   * @slot {{}} - ChatMessage and ChatDivider items.
+   * @slot {{ compact: boolean }} - ChatMessage and ChatDivider items. `compact` is `true` while the log is narrower than 480px, such as in a panel or on a phone, where plain messages use 14px text. Give a `Prose` in them the compact variant then.
    */
 
   /** Specify the accessible name of the conversation, such as "Conversation with Sam" */
   export let labelText = "";
+
+  /**
+   * Specify the width of the column of messages, centered in the log, while
+   * the scrollbar stays at the log's edge. Numbers are treated as pixels;
+   * strings accept any CSS length. Leave unset to fill the log.
+   * @type {number | string | undefined}
+   */
+  export let maxWidth = undefined;
 
   /**
    * Obtain a reference to the scrolling log element.
@@ -15,6 +23,8 @@
   export let ref = null;
 
   import { onMount } from "svelte";
+  import { toCssLength } from "../utils/css-length.js";
+  import { debounce } from "../utils/debounce.js";
 
   /** How close to the end, in pixels, still counts as reading the latest. */
   const NEAR_END = 48;
@@ -23,6 +33,15 @@
   let lastScrollHeight = 0;
   /** Whether the content overflows the log. */
   let scrollable = false;
+  /** Below this width, in pixels, plain messages use 14px text. */
+  const COMPACT_WIDTH = 480;
+  let compact = false;
+  /** The width the scrollbar takes from the log, in pixels. */
+  let scrollbar = 0;
+  /** Pause after the last change of width before messages are measured. */
+  const REMEASURE_DELAY_MS = 150;
+  let lastWidth = 0;
+  let measureFrame = 0;
 
   /** Stay at the end while the reader is there, and track overflow. */
   function update() {
@@ -33,6 +52,46 @@
     }
     lastScrollHeight = ref.scrollHeight;
     scrollable = lastScrollHeight > ref.clientHeight;
+    scrollbar = ref.offsetWidth - ref.clientWidth;
+    compact = ref.clientWidth > 0 && ref.clientWidth < COMPACT_WIDTH;
+  }
+
+  // The browser skips plain messages out of view and keeps the height it last
+  // drew, also when a new width wraps their text differently. Safari then
+  // jumps when one comes into view, so draw them all once at the new width.
+  const remeasure = debounce(() => {
+    const list = ref?.firstElementChild;
+    if (!ref || !(list instanceof HTMLElement)) return;
+    const { top } = ref.getBoundingClientRect();
+    const reading = [...list.children].find(
+      (item) => item.getBoundingClientRect().bottom > top,
+    );
+    const before = reading?.getBoundingClientRect().top ?? 0;
+    // Twice, as WebKit gives a scrollbar in a message its room only when the
+    // message is drawn again.
+    for (const value of ["visible", "", "visible"]) {
+      list.style.setProperty("--ccs-chat-message-visibility", value);
+      reading?.getBoundingClientRect();
+    }
+    if (reading && !pinned) {
+      ref.scrollTop += reading.getBoundingClientRect().top - before;
+      lastScrollTop = ref.scrollTop;
+    }
+    update();
+    cancelAnimationFrame(measureFrame);
+    measureFrame = requestAnimationFrame(() => {
+      measureFrame = requestAnimationFrame(() => {
+        list.style.removeProperty("--ccs-chat-message-visibility");
+      });
+    });
+  }, REMEASURE_DELAY_MS);
+
+  function handleResize() {
+    update();
+    const width = ref?.firstElementChild?.clientWidth ?? 0;
+    if (width === 0 || width === lastWidth) return;
+    if (lastWidth > 0) remeasure();
+    lastWidth = width;
   }
 
   // Only the reader scrolling up leaves the end. Content that grows before
@@ -102,12 +161,16 @@
     // loads and text wraps, or an image loads. The log can shrink too,
     // such as when the composer grows. Either way, stay at the end.
     const resizeObserver =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(handleResize);
     resizeObserver?.observe(ref);
     if (ref.firstElementChild) resizeObserver?.observe(ref.firstElementChild);
     return () => {
       observer.disconnect();
       resizeObserver?.disconnect();
+      remeasure.cancel();
+      cancelAnimationFrame(measureFrame);
     };
   });
 </script>
@@ -123,10 +186,16 @@
   tabindex="0"
   class:bx--chat-log={true}
   class:bx--chat-log--scrollable={scrollable}
+  class:bx--chat-log--compact={compact}
+  class:bx--chat-log--column={maxWidth !== undefined}
+  style:--ccs-chat-log-max-width={toCssLength(maxWidth)}
+  style:--ccs-chat-log-scrollbar={maxWidth === undefined
+    ? undefined
+    : `${scrollbar}px`}
   {...$$restProps}
   on:scroll={handleScroll}
 >
   <ol class:bx--chat-log__list={true}>
-    <slot />
+    <slot {compact} />
   </ol>
 </div>
