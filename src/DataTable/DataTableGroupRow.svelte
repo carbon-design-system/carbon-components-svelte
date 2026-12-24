@@ -25,6 +25,9 @@
   export let hasExpandColumn = false;
   export let hasSelectionColumn = false;
 
+  /** @type {import("./pinned-columns.js").Pins | null} */
+  export let pins = null;
+
   /** The name of the checkbox, before the group's own. */
   export let selectLabel = "";
 
@@ -38,6 +41,7 @@
   import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { pinOfHeading } from "./pinned-columns.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
   const dispatch = createEventDispatcher();
@@ -52,8 +56,20 @@
   }
 
   $: firstTotal = headers.findIndex((header) => header.key in totals);
-  // The heading spans the columns before the first total.
-  $: span = firstTotal === -1 ? headers.length : Math.max(1, firstTotal);
+  $: pinnedCount = headers.filter(
+    (header) => header.columnPinned === "start",
+  ).length;
+  // The heading spans the columns before the first total, or those pinned to
+  // the start.
+  $: span = Math.max(
+    1,
+    Math.min(
+      firstTotal === -1 ? headers.length : firstTotal,
+      pinnedCount || headers.length,
+    ),
+  );
+  $: headingPin = pinOfHeading(pins, headers.slice(0, span));
+  $: startPinned = pinnedCount > 0;
   $: isMixed = selectedCount > 0 && selectedCount < selectableCount;
 </script>
 
@@ -63,13 +79,19 @@
   on:click={handleClick}
 >
   {#if hasRowDecorator}
-    <td class:bx--table-cell={true} class:bx--table-column-decorator={true}
+    <td
+      class:bx--table-cell={true}
+      class:bx--table-column-decorator={true}
+      class:bx--table-column--pinned-start={startPinned}
+      style={pins?.leading["#decorator"]}
     ></td>
   {/if}
   {#if hasExpandColumn}
     <td
       class:bx--table-expand={true}
       class:bx--table-cell={true}
+      class:bx--table-column--pinned-start={startPinned}
+      style={pins?.leading["#expand"]}
       data-previous-value={collapsible && !collapsed ? "collapsed" : undefined}
     >
       {#if collapsible}
@@ -86,7 +108,12 @@
     </td>
   {/if}
   {#if hasSelectionColumn}
-    <td class:bx--table-cell={true} class:bx--table-column-checkbox={true}>
+    <td
+      class:bx--table-cell={true}
+      class:bx--table-column-checkbox={true}
+      class:bx--table-column--pinned-start={startPinned}
+      style={pins?.leading["#selection"]}
+    >
       {#if selectableCount > 0}
         <InlineCheckbox
           id="{group.id}-select"
@@ -111,6 +138,8 @@
   <th
     id={group.id}
     colspan={span}
+    class={headingPin?.class}
+    style={headingPin?.style}
     class:bx--table-cell={true}
     class:bx--table-row-group__heading={true}
   >
@@ -120,9 +149,16 @@
   </th>
   {#each headers.slice(span) as header (header.key)}
     <td
-      class={header.kind === "number"
-        ? "bx--table-column--number"
-        : header.columnAlign && `bx--table-column--align-${header.columnAlign}`}
+      class={[
+        header.kind === "number"
+          ? "bx--table-column--number"
+          : header.columnAlign &&
+            `bx--table-column--align-${header.columnAlign}`,
+        pins?.columns[header.key]?.class,
+      ]
+        .filter(Boolean)
+        .join(" ") || undefined}
+      style={pins?.columns[header.key]?.style}
       class:bx--table-cell={true}
       class:bx--table-column-menu={header.empty && header.columnMenu}
       headers={header.empty
