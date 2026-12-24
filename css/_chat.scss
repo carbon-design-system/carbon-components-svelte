@@ -67,6 +67,9 @@
     align-items: flex-start;
     gap: $carbon--spacing-03;
     margin-top: $carbon--spacing-05;
+    // Safari resolves `start` to the page's side on a list item, so Arabic in
+    // a bubble was aligned to the left.
+    text-align: start;
   }
 
   .#{$prefix}--chat-message:first-child,
