@@ -1,0 +1,68 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The line that reads a date back: the other date to press, and beside the
+/// label in the fluid variant
+/// @access private
+/// @group components
+@mixin date-picker-read-back {
+  .#{$prefix}--date-picker__other-reading {
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--date-picker__other-reading > button {
+    @include button-reset($width: false);
+    @include type-style("helper-text-01");
+
+    color: $link-primary;
+    text-decoration: underline;
+
+    &:focus {
+      outline: 1px solid $focus;
+    }
+  }
+
+  // The field keeps its width: a long line wraps instead of widening it.
+  .#{$prefix}--date-picker__read-back--below {
+    inline-size: min-content;
+    min-inline-size: 100%;
+  }
+
+  .#{$prefix}--date-picker__read-back--beside {
+    @include type-style("label-01");
+
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    color: $text-helper;
+    inset-block-start: to-rem(13px);
+    inset-inline: $carbon--spacing-05;
+    pointer-events: none;
+
+    // The widths are 0 or full on either side of a 14rem field, so a narrow
+    // one, as in a range, keeps its label. Clipped, not `display: none`,
+    // which would take the text from the input's description.
+    > bdi {
+      overflow: hidden;
+      max-inline-size: clamp(0px, calc((100% - #{to-rem(192px)}) * 999), 60%);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .#{$prefix}--date-picker-container--read-back > .#{$prefix}--label {
+    max-inline-size: max(
+      calc(
+        100% - #{$carbon--spacing-08} - min(var(--ccs-read-back-width, 0px), 60%)
+      ),
+      calc((#{to-rem(224px)} - 100%) * 999)
+    );
+  }
+}
+
+@include exports("date-picker-read-back") {
+  @include date-picker-read-back;
+}

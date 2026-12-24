@@ -16,14 +16,49 @@ export function formatDateInWords(date: Date, locale: unknown): string;
 /** The direction to lay the read-back text out in. */
 export function readBackDirection(locale: unknown): "ltr" | "rtl" | undefined;
 
+/** Whether `format` names a day, and not only a month or a year. */
+export function hasDay(format: string): boolean;
+
 /**
- * Builds the check for one picker: the text to show for an input whose
- * `committed` text is the ambiguous date the user `typed`, or `""`.
+ * The weekday of `date` and how far it is from `today`, now when unset:
+ * "Monday, in 12 days".
  */
-export function createReadBack(options: {
+export function formatWeekdayAndDistance(
+  date: Date,
+  locale: unknown,
+  today?: Date,
+): string;
+
+export interface OtherReading {
+  /** The date in `dateFormat`. */
+  value: string;
+  question: string;
+  /** The parts of the question around `label`, the part to press. */
+  before: string;
+  label: string;
+  after: string;
+}
+
+export interface ReadBackOptions {
   dateFormat: string;
   locale: unknown;
   parseDate?: (text: string, format: string) => Date | undefined;
+  /** Read back each date, not only one with two readings. */
+  always: boolean;
+  /** Whether a date in `dateFormat` can have two readings. */
+  swappable: boolean;
   text: (date: Date, locale: any) => string;
+  otherText: (date: string) => string;
   isEnabled?: (date: Date) => boolean;
-}): (typed: string, committed: string) => string;
+}
+
+export interface ReadBack {
+  replacesHelper: boolean;
+  read: (
+    typed: string,
+    committed: string,
+  ) => null | { text: string; other?: OtherReading };
+}
+
+/** Builds the read-back of one picker, for the text of one of its inputs. */
+export function createReadBack(options: ReadBackOptions): ReadBack;

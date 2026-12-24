@@ -1,6 +1,7 @@
 // @vitest-environment node
 import {
   formatDateInWords,
+  formatWeekdayAndDistance,
   hasNumericDayAndMonth,
   swapDayAndMonth,
 } from "carbon-components-svelte/DatePicker/date-readback.js";
@@ -43,5 +44,28 @@ describe("formatDateInWords", () => {
         months: { shorthand: longhand, longhand },
       }),
     ).toBe("M4 11, 2026");
+  });
+});
+
+describe("formatWeekdayAndDistance", () => {
+  // Late in the day, so counting 24 hours would be a day off.
+  const today = new Date(2026, 11, 2, 23, 30);
+
+  it.each([
+    { date: new Date(2026, 11, 2), locale: "en", text: "Wednesday, today" },
+    { date: new Date(2026, 11, 3), locale: "en", text: "Thursday, tomorrow" },
+    { date: new Date(2027, 0, 1), locale: "en", text: "Friday, in 30 days" },
+    { date: new Date(2027, 0, 2), locale: "en", text: "Saturday, in 1 month" },
+    {
+      date: new Date(2026, 3, 1),
+      locale: "en",
+      text: "Wednesday, 8 months ago",
+    },
+    { date: new Date(2027, 11, 1), locale: "en", text: "Wednesday, in 1 year" },
+    { date: new Date(2026, 11, 4), locale: "de", text: "Freitag, übermorgen" },
+    { date: new Date(2026, 11, 14), locale: "zh", text: "星期一，12天后" },
+    { date: new Date(2026, 11, 14), locale: {}, text: "Monday" },
+  ])("says $text", ({ date, locale, text }) => {
+    expect(formatWeekdayAndDistance(date, locale, today)).toBe(text);
   });
 });

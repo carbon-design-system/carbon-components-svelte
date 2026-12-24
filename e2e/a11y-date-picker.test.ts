@@ -33,4 +33,19 @@ test.describe("DatePicker a11y", () => {
       include: "[data-testid=date-picker-readback]",
     });
   });
+
+  test("has no violations with the weekday and the other reading", async ({
+    page,
+  }) => {
+    await page.goto("/date-picker-read-back.html");
+    const input = page.getByLabel("Start", { exact: true });
+    await input.fill("04/11/2027");
+    await input.press("Enter");
+    await input.press("Escape");
+    await expect(
+      page.getByRole("button", { name: "Or did you mean Nov 4, 2027?" }),
+    ).toBeVisible();
+
+    await parity(page).toHold("axe", { include: "#app" });
+  });
 });
