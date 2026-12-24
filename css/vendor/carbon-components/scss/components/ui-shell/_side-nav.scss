@@ -135,7 +135,7 @@
   }
 
   @media (any-hover: hover) {
-    .#{$prefix}--side-nav.#{$prefix}--side-nav--rail:not(.#{$prefix}--side-nav--fixed):hover {
+    .#{$prefix}--side-nav.#{$prefix}--side-nav--rail:not(.#{$prefix}--side-nav--fixed):not(.#{$prefix}--side-nav--rail-press):hover {
       width: mini-units(32);
       transition-delay: var(--ccs-side-nav-rail-enter-delay, 0ms); // ccs
     }
@@ -634,7 +634,7 @@
 /// @access private
 /// @group components
 @mixin side-nav-rail-focus {
-  .#{$prefix}--side-nav.#{$prefix}--side-nav--rail:not(.#{$prefix}--side-nav--fixed):focus-within {
+  .#{$prefix}--side-nav.#{$prefix}--side-nav--rail:not(.#{$prefix}--side-nav--fixed):not(.#{$prefix}--side-nav--rail-press):focus-within {
     width: mini-units(32);
     // Skip the hover enter delay.
     transition-delay: 0ms;
@@ -643,6 +643,59 @@
 
 @include exports('side-nav-rail-focus') {
   @include side-nav-rail-focus;
+}
+
+// carbon-components-svelte patch
+/// A rail that opens with a press (`railTrigger="press"`): over the page it
+/// casts a shadow, and with its icons only a badge is a dot on the icon.
+/// @access private
+/// @group components
+@mixin side-nav-rail-press {
+  .#{$prefix}--side-nav--over-page {
+    @include box-shadow;
+  }
+
+  .#{$prefix}--side-nav--rail-press:not(.#{$prefix}--side-nav--expanded) {
+    .#{$prefix}--side-nav__items {
+      scrollbar-width: none;
+    }
+
+    .#{$prefix}--side-nav__submenu {
+      position: relative;
+    }
+
+    // Centered on the top corner of the 16px icon. The count stays in the
+    // item's name.
+    .#{$prefix}--badge-indicator {
+      position: absolute;
+      box-sizing: border-box;
+      overflow: hidden;
+      border: 1px solid $shell-side-nav-bg-01;
+      block-size: to-rem(8px);
+      inline-size: to-rem(8px);
+      inset-block-start: calc(50% - #{to-rem(10px)});
+      inset-inline: to-rem(28px) auto;
+      min-block-size: 0;
+      min-inline-size: 0;
+      padding: 0;
+      font-size: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--side-nav--over-page {
+      border-inline-end: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--side-nav--rail-press:not(.#{$prefix}--side-nav--expanded)
+      .#{$prefix}--badge-indicator {
+      background: CanvasText;
+    }
+  }
+}
+
+@include exports('side-nav-rail-press') {
+  @include side-nav-rail-press;
 }
 
 // carbon-components-svelte patch (side-nav-forced-colors)

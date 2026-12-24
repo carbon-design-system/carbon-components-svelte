@@ -2823,6 +2823,27 @@
       "defaultKind": "none"
     },
     {
+      "component": "SideNavLink",
+      "prop": "badgeDescription",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "SideNavMenu",
+      "prop": "badgeDescription",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "SideNavMenuItem",
+      "prop": "badgeDescription",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "SidePanel",
       "prop": "closeIconDescription",
       "type": "string",

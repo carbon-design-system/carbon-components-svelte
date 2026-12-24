@@ -19,6 +19,13 @@
   export let text = undefined;
 
   /**
+   * Specify the text screen readers hear for the badge, after the item's
+   * text (e.g., "2 need attention"). Defaults to the badge's own text.
+   * @type {string | undefined}
+   */
+  export let badgeDescription = undefined;
+
+  /**
    * Obtain a reference to the HTML anchor element.
    * @bindable readonly
    * @type {null | HTMLAnchorElement}
@@ -58,9 +65,16 @@
   >
     <span bind:this={textRef} class:bx--side-nav__link-text={true}
       ><slot>{text}</slot></span
-    >
+    >{#if badgeDescription}<span class:bx--visually-hidden={true}
+        >, {badgeDescription}</span
+      >{/if}
     {#if $$slots.badge}
-      <div class:bx--side-nav__link-badge={true}><slot name="badge" /></div>
+      <div
+        aria-hidden={badgeDescription ? "true" : undefined}
+        class:bx--side-nav__link-badge={true}
+      >
+        <slot name="badge" />
+      </div>
     {/if}
   </a>
 </li>

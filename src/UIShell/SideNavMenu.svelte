@@ -32,6 +32,13 @@
   export let icon = /** @type {Icon | undefined} */ (undefined);
 
   /**
+   * Specify the text screen readers hear for the badge, after the item's
+   * text (e.g., "2 need attention"). Defaults to the badge's own text.
+   * @type {string | undefined}
+   */
+  export let badgeDescription = undefined;
+
+  /**
    * Obtain a reference to the HTML button element.
    * @bindable readonly
    * @type {null | HTMLButtonElement}
@@ -50,6 +57,7 @@
 
   import { getContext, onMount, setContext } from "svelte";
   import { readable, writable } from "svelte/store";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import BuiltinChevronDown from "../icons/ChevronDown.svelte";
   import { collapse } from "../motion/collapse.js";
   import { getMotionDefault } from "../motion/context.js";
@@ -70,14 +78,21 @@
     open: shown,
   };
 
+  const sideNav = getContext("carbon:SideNav");
   /** @type {import("svelte/store").Readable<boolean>} */
-  const narrow = getContext("carbon:SideNav")?.narrow ?? readable(false);
+  const narrow = sideNav?.narrow ?? readable(false);
+  /** @type {import("svelte/store").Readable<boolean>} */
+  const railIconsOnly = sideNav?.iconsOnly ?? readable(false);
+  /** @type {import("svelte/store").Readable<boolean>} */
+  const overPage = sideNav?.overPage ?? readable(false);
 
   // A narrow rail has no room for the links. `expanded` keeps its value, so
   // the menu is open again once the rail widens.
   $: shown = expanded && !$narrow;
 
   const parentMenu = getContext("carbon:SideNavMenu");
+  // Only a top-level item keeps its icon in a rail.
+  $: iconOnly = $railIconsOnly && !parentMenu;
   /** @type {number} */
   const depth = (parentMenu?.depth ?? 0) + 1;
   const parentIconDepth = parentMenu?.iconDepth ?? readable(0);
@@ -129,6 +144,8 @@
   class:bx--side-nav__item--active={(isActive || current) && !shown}
   on:keydown={(event) => {
     if (!shown || event.key !== "Escape") return;
+    // A rail open over the page closes with one Escape.
+    if ($overPage) return;
     if (isImeComposition(event)) return;
     // The innermost open menu takes the key, so one Escape closes one
     // level and leaves the side nav open.
@@ -146,12 +163,13 @@
     use:overflowTitle={{
       measure: textRef,
       lazy: true,
-      title: $$restProps.title,
+      title: iconOnly ? "" : $$restProps.title,
     }}
     {...$$restProps}
     on:click
     on:click={() => {
       expanded = !shown;
+      if (iconOnly) sideNav.openRail();
     }}
   >
     {#if $$slots.icon || icon}
@@ -161,9 +179,16 @@
     {/if}
     <span bind:this={textRef} class:bx--side-nav__submenu-title={true}
       >{text}</span
-    >
+    >{#if badgeDescription}<span class:bx--visually-hidden={true}
+        >, {badgeDescription}</span
+      >{/if}
     {#if $$slots.badge}
-      <div class:bx--side-nav__submenu-badge={true}><slot name="badge" /></div>
+      <div
+        aria-hidden={badgeDescription ? "true" : undefined}
+        class:bx--side-nav__submenu-badge={true}
+      >
+        <slot name="badge" />
+      </div>
     {/if}
     <span
       class:bx--side-nav__icon={true}
@@ -173,6 +198,9 @@
       <ChevronDown />
     </span>
   </button>
+  {#if iconOnly}
+    <AnchoredTooltip anchor={ref} text={text ?? ""} direction="right" />
+  {/if}
   {#if animated}
     <!-- The action owns the inline max-height, so the stylesheet's
          collapsed state does not cut the exit short. -->
