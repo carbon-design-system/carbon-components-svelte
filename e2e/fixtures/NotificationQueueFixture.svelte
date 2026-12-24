@@ -3,6 +3,10 @@
 
   let queue;
   let undone = false;
+
+  // `?offset=0` sets both sides.
+  const offset =
+    new URLSearchParams(location.search).get("offset") ?? undefined;
 </script>
 
 <svelte:window
@@ -12,7 +16,12 @@
 />
 
 <div data-testid="notification-queue-root">
-  <NotificationQueue bind:this={queue} maxNotifications={2} />
+  <NotificationQueue
+    bind:this={queue}
+    maxNotifications={2}
+    offsetLeft={offset}
+    offsetRight={offset}
+  />
   <Button
     data-testid="nq-add"
     on:click={() => {

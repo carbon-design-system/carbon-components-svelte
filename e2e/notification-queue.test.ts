@@ -140,4 +140,22 @@ test.describe("NotificationQueue", () => {
     await expect(add).toBeFocused();
     await expect(toast).toHaveCount(0, { timeout: 2000 });
   });
+
+  test("the offsets are the whole distance to the window, on a phone too", async ({
+    page,
+  }) => {
+    await page.getByTestId("nq-add").click();
+    const sides = () =>
+      toastWithText(page, "Toast A").evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return [left, document.documentElement.clientWidth - right];
+      });
+    expect((await sides())[1]).toBe(16);
+    await page.setViewportSize({ width: 320, height: 568 });
+    expect(await sides()).toEqual([16, 16]);
+
+    await page.goto("/notification-queue.html?offset=0");
+    await page.getByTestId("nq-add").click();
+    expect(await sides()).toEqual([0, 0]);
+  });
 });
