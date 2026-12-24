@@ -324,6 +324,37 @@ Enable filtering by setting `filterable` to `true`. This example includes a plac
     {id: "2", text: "Fax"}]}"
   />
 
+### Search by words
+
+Set `search` to the `matchWords` utility, exported from `carbon-components-svelte`, to find items by the words the user types. Every word must be found, in any order, and accents and case don't count: "prod db" finds "db-prod-01", and "sao" finds "São Paulo". It replaces `filterItem`, and only applies when `filterable` is `true`.
+
+The best results are first: names that start with a typed word, then names with a word that starts with it, then names with it inside a word, then items whose `group` has it. The first one is highlighted, so <DocKbd label="Enter" /> selects it. What was found is semibold.
+
+When nothing fits, up to five names with a typing mistake in the query are offered under a line that says so: one wrong letter in words from 4 letters, two from 8. Two letters that changed places count as one. Override the line with `similarText`.
+
+<FileSource src="/framed/MultiSelect/MultiSelectSearch" />
+
+To search more than the name, such as an address in a second line, wrap `matchWords` and set `moreText`.
+
+```js
+const search = (items, query, options) =>
+  matchWords(items, query, { ...options, moreText: (item) => item.email });
+```
+
+`search` also takes a function of your own that returns `{ items, similar, indices }`. Only `items` is required.
+
+### Recent items
+
+Set `recentIds` to show those items on top, under "Recent", while nothing is typed. The others follow under "All", or under their own [group](#groups). Override the headers with `recentText` and `allText`. The component doesn't keep the list: add the id in `on:select`.
+
+<MultiSelect filterable labelText="Regions" placeholder="Filter regions..." recentIds={["3", "0"]}
+    items="{[{id: "0", text: "Frankfurt"},
+    {id: "1", text: "Toronto"},
+    {id: "2", text: "London"},
+    {id: "3", text: "São Paulo"},
+    {id: "4", text: "Singapore"}]}"
+  />
+
 ### Fuzzy filter
 
 Provide a custom `filterItem` to override the default substring matching. This example reuses the built-in `fuzzyMatch` utility, exported from `carbon-components-svelte`, as the predicate. It matches items whose text contains the typed characters in order (for example, "pr" matches "Production" and "Preview"). Only the `matched` boolean is used here; the `score` and `indices` it also returns rank and highlight matches, as shown in [Highlight matches](#highlight-matches) below.
