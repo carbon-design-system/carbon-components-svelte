@@ -6,6 +6,7 @@ import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
 import DateCalendar from "carbon-components-svelte/DatePicker/DateCalendar.svelte";
+import DateRangePicker from "carbon-components-svelte/DateRangePicker/DateRangePicker.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
 import FileField from "carbon-components-svelte/FileField/FileField.svelte";
@@ -160,6 +161,14 @@ export const forms: AriaEntry[] = [
     name: "DateCalendar",
     render: (attrs) => render(DateCalendar, { props: attrs }),
     target: () => screen.getByRole("group"),
+  },
+  {
+    name: "DateRangePicker",
+    render: (attrs) =>
+      render(DateRangePicker, {
+        props: { labelText: "Period", helperText: "Two days", ...attrs },
+      }),
+    target: () => screen.getByRole("button"),
   },
   {
     name: "DatePicker",

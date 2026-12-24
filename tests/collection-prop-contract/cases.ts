@@ -673,6 +673,7 @@ export const exempt: Exemptions = {
   "DataTableRowCells.cells": INTERNAL,
   "DataTableSkeleton.headers": NO_REFERENCE_CHECK,
   "DatePicker.keepOpenFor": NO_REFERENCE_CHECK,
+  "DateRangePicker.presets": NO_REFERENCE_CHECK,
   "DonutChart.data": NO_REFERENCE_CHECK,
   "Dropdown.items": NO_REFERENCE_CHECK,
   "EmptyState.suggestions": NO_REFERENCE_CHECK,

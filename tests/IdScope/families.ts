@@ -12,6 +12,7 @@ export const FAMILIES = [
   "OverflowMenu",
   "DataTable",
   "DatePicker",
+  "DateRangePicker",
   "TimePicker",
   "NumberRangeInput",
   "CidrInput",
