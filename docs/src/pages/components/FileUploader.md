@@ -118,8 +118,8 @@ screen readers announce the accepted types and limits when the button is
 focused. An `aria-describedby` or `aria-labelledby` you set on `FileUploader`
 also goes to the button. Your description ids join the built-in one.
 
-Long file names end in an ellipsis. Hovering a truncated name shows it in
-full.
+A long file name is cut in the middle, so its version and type stay in view.
+Hovering a truncated name shows it in full, and copying it gives all of it.
 
 ### Custom label
 
