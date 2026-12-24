@@ -1,0 +1,415 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// DateRangePicker: one button for a range, and a dialog with named ranges
+/// beside two date fields and an inline calendar of two months.
+/// @access private
+/// @group components
+@mixin date-range-picker {
+  .#{$prefix}--date-range-picker {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  // The popover places itself from this box.
+  .#{$prefix}--date-range-picker__field {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--date-range-picker__button {
+    @include reset;
+    @include type-style("body-compact-01");
+    @include focus-outline("reset");
+
+    display: flex;
+    align-items: center;
+    border: none;
+    background-color: $field;
+    block-size: to-rem(40px);
+    border-block-end: 1px solid $border-strong;
+    color: $text-primary;
+    column-gap: $carbon--spacing-04;
+    cursor: pointer;
+    inline-size: 100%;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    transition: background-color $duration--fast-01 motion(standard, productive);
+  }
+
+  .#{$prefix}--date-range-picker--xs .#{$prefix}--date-range-picker__button {
+    block-size: to-rem(24px);
+  }
+
+  .#{$prefix}--date-range-picker--sm .#{$prefix}--date-range-picker__button {
+    block-size: to-rem(32px);
+  }
+
+  .#{$prefix}--date-range-picker--xl .#{$prefix}--date-range-picker__button {
+    block-size: to-rem(48px);
+  }
+
+  .#{$prefix}--date-range-picker__field[data-invalid]
+    > .#{$prefix}--date-range-picker__button {
+    @include focus-outline("invalid");
+  }
+
+  .#{$prefix}--date-range-picker__field
+    > .#{$prefix}--date-range-picker__button:focus {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--date-range-picker__button svg {
+    flex: none;
+    fill: $icon-primary;
+  }
+
+  .#{$prefix}--date-range-picker__button
+    .#{$prefix}--date-range-picker__invalid-icon {
+    fill: $support-error;
+  }
+
+  .#{$prefix}--date-range-picker__chevron {
+    transition: transform $duration--fast-01 motion(standard, productive);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .#{$prefix}--date-range-picker__chevron--open {
+    transform: rotate(180deg);
+  }
+
+  .#{$prefix}--date-range-picker__value {
+    display: flex;
+    overflow: hidden;
+    flex: 1;
+    align-items: baseline;
+    column-gap: $carbon--spacing-04;
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  // The days give way first: the name says what the range is.
+  .#{$prefix}--date-range-picker__name {
+    overflow: hidden;
+    flex: 0 1 auto;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--date-range-picker__days {
+    overflow: hidden;
+    flex: 0 1 auto;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--date-range-picker__days--secondary {
+    @include type-style("label-01");
+
+    flex-shrink: 1000;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--date-range-picker__placeholder {
+    color: $text-placeholder;
+  }
+
+  .#{$prefix}--date-range-picker__button:disabled {
+    border-block-end-color: transparent;
+    color: $text-disabled;
+    cursor: not-allowed;
+
+    .#{$prefix}--date-range-picker__days,
+    .#{$prefix}--date-range-picker__placeholder {
+      color: $text-disabled;
+    }
+
+    svg {
+      fill: $icon-disabled;
+    }
+  }
+
+  .#{$prefix}--date-range-picker--fluid > .#{$prefix}--label {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    inset-block-start: to-rem(13px);
+    inset-inline-start: $carbon--spacing-05;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--date-range-picker--fluid
+    .#{$prefix}--date-range-picker__button {
+    align-items: flex-end;
+    block-size: to-rem(64px);
+    padding-block-end: to-rem(13px);
+  }
+
+  .#{$prefix}--popover.#{$prefix}--date-range-picker__popover
+    .#{$prefix}--popover-contents {
+    border-radius: 0;
+    max-inline-size: none;
+  }
+
+  .#{$prefix}--date-range-picker__panel {
+    display: grid;
+    box-sizing: border-box;
+    inline-size: max-content;
+    // The window's edge keeps a gap on both sides, as wide as the page's.
+    max-inline-size: calc(100vw - #{$carbon--spacing-07});
+  }
+
+  .#{$prefix}--date-range-picker__panel--named {
+    grid-template-columns: to-rem(160px) auto;
+  }
+
+  .#{$prefix}--date-range-picker__names {
+    display: flex;
+    flex-direction: column;
+    border-inline-end: 1px solid $border-subtle;
+    padding-block: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--date-range-picker__name-button {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    flex: none;
+    border: none;
+    background: none;
+    color: $text-secondary;
+    cursor: pointer;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    transition: background-color $duration--fast-01 motion(standard, productive);
+
+    &[aria-pressed="true"] {
+      @include type-style("heading-compact-01");
+
+      background-color: $layer-selected;
+      color: $text-primary;
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+
+    &:focus {
+      @include focus-outline("outline");
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--date-range-picker__button:hover {
+      background-color: $field-hover;
+    }
+
+    .#{$prefix}--date-range-picker__button:disabled:hover {
+      background-color: $field;
+    }
+
+    .#{$prefix}--date-range-picker__name-button:hover {
+      background-color: $layer-hover;
+      color: $text-primary;
+    }
+
+    .#{$prefix}--date-range-picker__name-button[aria-pressed="true"]:hover {
+      background-color: $layer-selected-hover;
+    }
+
+    .#{$prefix}--date-range-picker__name-button:disabled:hover {
+      background-color: transparent;
+      color: $text-disabled;
+    }
+  }
+
+  .#{$prefix}--date-range-picker__main {
+    min-inline-size: 0;
+    padding-block-start: $carbon--spacing-05;
+  }
+
+  // The calendar is in the first field's container. A grid puts it, and the
+  // fields' errors, below both fields.
+  .#{$prefix}--date-range-picker__main .#{$prefix}--date-picker {
+    display: grid;
+    column-gap: $carbon--spacing-05;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker
+    > .#{$prefix}--date-picker-container {
+    display: contents;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker-container
+    > * {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker-container:nth-child(2)
+    > * {
+    grid-column: 2;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker-container
+    > .#{$prefix}--label {
+    grid-row: 1;
+    margin-inline-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker-container
+    > .#{$prefix}--date-picker-input__wrapper {
+    grid-row: 2;
+    inline-size: auto;
+    margin-inline: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--date-range-picker__main .#{$prefix}--date-picker__input {
+    background-color: var(--ccs-date-range-field);
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker-container
+    > .#{$prefix}--date-picker__calendar {
+    padding: 0;
+    margin-block: $carbon--spacing-05 $carbon--spacing-03;
+    margin-inline: auto;
+    grid-column: 1 / -1;
+    grid-row: 4;
+  }
+
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker__calendar:not(.#{$prefix}--date-picker__calendar--multi-month) {
+    inline-size: to-rem(280px);
+  }
+
+  // The calendar is always there, so its icon opens nothing.
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker__icon:not(.#{$prefix}--date-picker__icon--invalid) {
+    display: none;
+  }
+
+  // 16px between the months, and each name in the middle of its month.
+  .#{$prefix}--date-range-picker__main
+    .#{$prefix}--date-picker__calendar--multi-month {
+    .#{$prefix}--date-picker__month-nav,
+    .#{$prefix}--date-picker__weekdays,
+    .#{$prefix}--date-picker__days {
+      position: relative;
+      column-gap: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--date-picker__month {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .#{$prefix}--date-picker__nav-button {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
+
+    .#{$prefix}--date-picker__nav-button--next {
+      inset-inline: auto 0;
+    }
+
+    // As tall as the weeks of the months on show.
+    .#{$prefix}--date-picker__month-days {
+      block-size: auto;
+    }
+  }
+
+  .#{$prefix}--date-range-picker__compare {
+    border-block-start: 1px solid $border-subtle;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--date-range-picker__compare-label {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $carbon--spacing-04;
+  }
+
+  // The dotted line of the days before, as in the calendar and the chart.
+  .#{$prefix}--date-range-picker__before {
+    color: $text-secondary;
+    white-space: nowrap;
+
+    &::before {
+      display: inline-block;
+      border-block-end: 2px dotted $border-inverse;
+      content: "";
+      inline-size: $carbon--spacing-06;
+      margin-inline-end: $carbon--spacing-03;
+      vertical-align: middle;
+    }
+  }
+
+  .#{$prefix}--date-picker__day--compared {
+    position: relative;
+  }
+
+  .#{$prefix}--date-picker__day--compared::before {
+    position: absolute;
+    border-block-end: 2px dotted $border-inverse;
+    content: "";
+    inset-block-end: to-rem(4px);
+    inset-inline: to-rem(4px);
+  }
+
+  .#{$prefix}--date-range-picker__actions {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .#{$prefix}--date-range-picker__actions .#{$prefix}--btn {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+
+  // No room for the names beside two months: one row above, which scrolls.
+  @include carbon--breakpoint-down("lg") {
+    .#{$prefix}--date-range-picker__panel--named {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .#{$prefix}--date-range-picker__names {
+      flex-direction: row;
+      overflow-x: auto;
+      border-block-end: 1px solid $border-subtle;
+      border-inline-end: none;
+      padding-block: 0;
+      scrollbar-width: none;
+    }
+
+    .#{$prefix}--date-range-picker__name-button {
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--date-range-picker__name-button[aria-pressed="true"] {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("date-range-picker") {
+  @include date-range-picker;
+}

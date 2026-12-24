@@ -508,6 +508,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/DatePicker
+  date-range-picker:
+    name: Date range picker
+    description: One button for a range of dates, with named ranges such as "Last 30 days".
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/date-range-picker.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DateRangePicker
   definition-tooltip:
     status: stable
     framework: svelte
