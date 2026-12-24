@@ -14,7 +14,8 @@
         e: CustomEvent<
           Array<{
             file: File;
-            reason: "type" | "size" | "duplicate" | "invalid" | "count";
+            reason:
+              "type" | "size" | "duplicate" | "invalid" | "count" | "folder";
           }>
         >,
       ) => void)

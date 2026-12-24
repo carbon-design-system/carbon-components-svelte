@@ -2,14 +2,15 @@
   /**
    * @event {ReadonlyArray<File>} add
    * @event {ReadonlyArray<File>} change
-   * @event {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" }>} rejected
+   * @event {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }>} rejected
    * @restProps {div}
    */
 
   /**
    * Specify the accepted file types.
-   * Dropped files that don't match are reported through the `rejected`
-   * event with `reason: 'type'`, like the file picker would exclude them.
+   * Dropped files that don't match, including those of a dropped folder, are
+   * reported through the `rejected` event with `reason: 'type'`, like the file
+   * picker would exclude them.
    * @type {ReadonlyArray<string>}
    */
   export let accept = [];
@@ -134,6 +135,7 @@
   import { filterIncomingFiles } from "../utils/filter-incoming-files.js";
   import { formReset } from "../utils/form-reset.js";
   import { useId } from "../utils/id-scope.js";
+  import { readDroppedFolders } from "../utils/read-dropped-folders.js";
   import { syncInputFiles } from "../utils/sync-input-files.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
 
@@ -148,8 +150,11 @@
   $: atMaxFiles = maxFiles !== undefined && files.length >= maxFiles;
   $: inputDisabled = effectiveDisabled || atMaxFiles;
 
-  /** @param {ReadonlyArray<File>} incoming */
-  function processIncoming(incoming) {
+  /**
+   * @param {ReadonlyArray<File>} incoming
+   * @param {ReadonlyArray<File>} [unreadableFolders]
+   */
+  function processIncoming(incoming, unreadableFolders = []) {
     const { accepted, rejected: builtInRejected } = filterIncomingFiles(
       incoming,
       {
@@ -162,8 +167,12 @@
     );
     let validated = validateFiles(accepted);
     const acceptedSet = new Set(validated);
-    /** @type {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" }>} */
+    /** @type {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }>} */
     const rejected = [
+      ...unreadableFolders.map((file) => ({
+        file,
+        reason: /** @type {const} */ ("folder"),
+      })),
       ...builtInRejected,
       ...accepted
         .filter((file) => !acceptedSet.has(file))
@@ -247,7 +256,16 @@
   on:drop|preventDefault|stopPropagation={(event) => {
     if (!inputDisabled) {
       over = false;
-      processIncoming([...(event.dataTransfer?.files ?? [])]);
+      const folders = readDroppedFolders(event.dataTransfer);
+      if (folders) {
+        folders.then(({ files: incoming, unreadable }) => {
+          // An empty folder has nothing to add, or to replace a file with.
+          if (incoming.length > 0 || unreadable.length > 0)
+            processIncoming(incoming, unreadable);
+        });
+      } else {
+        processIncoming([...(event.dataTransfer?.files ?? [])]);
+      }
     }
   }}
 >
