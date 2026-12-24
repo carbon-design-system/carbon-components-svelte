@@ -83,6 +83,11 @@ describe("components bound to one object", () => {
     ["Slider", { a: 24, b: 40 }, { a: 24, b: 30 }],
     ["TokenSearch", { a: "", b: "printer" }, { bQuery: "printer" }],
     [
+      "TreeSelect",
+      { a: "fr", bIds: ["fr"], aText: "Europe", bText: "Europe" },
+      { aPath: ["eu", "fr"], bIds: ["eu", "fr"] },
+    ],
+    [
       "ToolbarSearch",
       { a: "", b: "database" },
       { aIds: ["a", "b"], bIds: ["b"] },

@@ -18,6 +18,7 @@ export const FAMILIES = [
   "CidrInput",
   "DurationInput",
   "TagSet",
+  "TreeSelect",
   "TreeView",
   "FileUploader",
   "Dropdown",

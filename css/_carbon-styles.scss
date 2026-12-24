@@ -285,5 +285,6 @@ $ccs-theme-switching: false !default;
 @import "./data-grid-summary";
 @import "./cidr-input";
 @import "./duration-input";
+@import "./tree-select";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
