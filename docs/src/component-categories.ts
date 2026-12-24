@@ -106,6 +106,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "CodeSnippet",
       "RelativeTime",
       "ChatLog",
+      "ChatVersions",
       "ChatButton",
       "Countdown",
       "QRCode",
