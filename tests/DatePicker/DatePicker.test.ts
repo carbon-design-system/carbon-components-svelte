@@ -1494,6 +1494,24 @@ describe("DatePicker", () => {
       );
     });
 
+    it("keeps a half-typed date when the number of months changes", async () => {
+      const { rerender } = render(DatePicker, {
+        datePickerType: "single",
+        months: 2,
+        value: "12/02/2026",
+      });
+      const calendar = await openCalendar();
+      const input = screen.getByLabelText("Date");
+      await user.clear(input);
+      await user.type(input, "12/2");
+      await rerender({ months: 1 });
+
+      expect(input).toHaveValue("12/2");
+      expect(
+        calendar.querySelectorAll(".bx--date-picker__month-days"),
+      ).toHaveLength(1);
+    });
+
     it("stays usable as a plain input when the calendar fails to initialize", async () => {
       const consoleError = vi
         .spyOn(console, "error")
