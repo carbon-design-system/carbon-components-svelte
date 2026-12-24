@@ -19,7 +19,9 @@ const DURATION = 40;
 /** Long enough for the `fast02` preset to play out. */
 const EXIT = 110 + FRAME * 2;
 const menu = () =>
-  document.querySelector<HTMLElement>('[role="menu"], [role="listbox"]');
+  document.querySelector<HTMLElement>(
+    ".bx--header-search-menu, .bx--header__search-menu-rich",
+  );
 
 /** Open the search, and let a Svelte 5 entrance finish. */
 async function openSearch(props: {

@@ -102,6 +102,9 @@
    */
   export let loading = false;
 
+  /** Specify the text a screen reader reads while `loading` */
+  export let loadingText = "Loading results";
+
   /** Specify the number of skeleton rows rendered while `loading` */
   export let skeletonCount = 4;
 
@@ -204,6 +207,7 @@
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
   import { createOptionListNavigator } from "../utils/option-list-navigator.js";
   import { normalizeSearchSize } from "../utils/size-aliases.js";
+  import SearchMenuStatus from "./SearchMenuStatus.svelte";
 
   const dispatch = createEventDispatcher();
 
@@ -211,6 +215,8 @@
   let anchorRef = null;
   /** @type {null | HTMLDivElement} */
   let searchAnchorRef = null;
+  /** @type {null | HTMLDivElement} */
+  let statusRef = null;
   let focused = false;
   let dismissed = false;
   let refocusOnBlur = false;
@@ -287,7 +293,9 @@
   $: open = !disabled && !readonly && focused && !dismissed;
   $: if (!open) scrollEndTracker.reset();
   $: loadingMore = showLoading && itemCount > 0;
-  $: menuVisible = open && (loading || itemCount > 0 || showNoResults);
+  $: menuVisible = open && itemCount > 0;
+  $: showSkeleton = open && showLoading && itemCount === 0;
+  $: statusVisible = showSkeleton || (open && showNoResults);
   $: menuDomId = `menu-${id}`;
   $: ({ readonlyId } = buildFieldIds(id));
   $: describedById = joinDescribedBy(readonly ? readonlyId : null);
@@ -298,13 +306,10 @@
   $: effectiveSize = normalizeSearchSize(size ?? $formSize ?? "lg");
   $: resolvedMenuSize = normalizeSearchSize(menuSize ?? effectiveSize);
   $: resolvedMenuMaxHeight = toCssLength(menuMaxHeight);
-  $: menuClass = [
-    "bx--search-menu__menu",
-    `bx--search-menu__menu--${resolvedMenuSize}`,
-    !menuVisible && "bx--search-menu__menu--hidden",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  $: panelClass = `bx--search-menu__menu bx--search-menu__menu--${resolvedMenuSize}`;
+  $: menuClass = menuVisible
+    ? panelClass
+    : `${panelClass} bx--search-menu__menu--hidden`;
 
   createIdScope(id);
   setContext("carbon:SearchMenu", {
@@ -442,7 +447,9 @@
     const next = event.relatedTarget;
     if (
       next instanceof Node &&
-      (searchAnchorRef?.contains(next) || menuRef?.contains(next))
+      (searchAnchorRef?.contains(next) ||
+        menuRef?.contains(next) ||
+        statusRef?.contains(next))
     ) {
       return;
     }
@@ -496,7 +503,13 @@
 
   /** @param {Event} event */
   function handleOutsideClick(event) {
-    if (open && isOutsideClick(event, [anchorRef, portal ? menuRef : null])) {
+    if (
+      open &&
+      isOutsideClick(
+        event,
+        portal ? [anchorRef, menuRef, statusRef] : [anchorRef],
+      )
+    ) {
       close("outside-click");
       dismissed = true;
       highlightedId.set(null);
@@ -592,19 +605,7 @@
         on:mousedown={handleMenuPointerDown}
         on:scroll={handleMenuScroll}
       >
-        {#if showLoading && itemCount === 0}
-          <slot name="loading">
-            <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
-            {#each skeletonWidths as width, i (i)}
-              <div
-                class:bx--search-menu-item={true}
-                class:bx--search-menu-item--skeleton={true}
-              >
-                <SkeletonText {width} />
-              </div>
-            {/each}
-          </slot>
-        {:else}
+        {#if !showSkeleton}
           <slot />
           {#if loadingMore}
             <div
@@ -613,13 +614,26 @@
             >
               <SkeletonText width={SKELETON_WIDTHS[0]} />
             </div>
-          {:else if showNoResults}
-            <div class:bx--search-menu__no-results={true}>
-              <slot name="noResults" />
-            </div>
           {/if}
         {/if}
       </div>
+      <SearchMenuStatus
+        bind:ref={statusRef}
+        panelClass={statusVisible
+          ? `${panelClass} bx--search-menu__menu--inline`
+          : undefined}
+        maxHeight={statusVisible ? resolvedMenuMaxHeight : undefined}
+        loading={showLoading}
+        {loadingText}
+        {showSkeleton}
+        {skeletonWidths}
+        {showNoResults}
+        hasLoadingSlot={Boolean($$slots.loading)}
+        on:mousedown={handleMenuPointerDown}
+      >
+        <slot name="loading" slot="loading" />
+        <slot name="noResults" slot="noResults" />
+      </SearchMenuStatus>
     {/if}
   </div>
   {#if open && portal}
@@ -636,19 +650,7 @@
         on:mousedown={handleMenuPointerDown}
         on:scroll={handleMenuScroll}
       >
-        {#if showLoading && itemCount === 0}
-          <slot name="loading">
-            <!-- eslint-disable-next-line svelte/no-index-key -- skeleton widths are placeholders -->
-            {#each skeletonWidths as width, i (i)}
-              <div
-                class:bx--search-menu-item={true}
-                class:bx--search-menu-item--skeleton={true}
-              >
-                <SkeletonText {width} />
-              </div>
-            {/each}
-          </slot>
-        {:else}
+        {#if !showSkeleton}
           <slot />
           {#if loadingMore}
             <div
@@ -657,13 +659,24 @@
             >
               <SkeletonText width={SKELETON_WIDTHS[0]} />
             </div>
-          {:else if showNoResults}
-            <div class:bx--search-menu__no-results={true}>
-              <slot name="noResults" />
-            </div>
           {/if}
         {/if}
       </div>
+      <SearchMenuStatus
+        bind:ref={statusRef}
+        panelClass={statusVisible ? panelClass : undefined}
+        maxHeight={statusVisible ? resolvedMenuMaxHeight : undefined}
+        loading={showLoading}
+        {loadingText}
+        {showSkeleton}
+        {skeletonWidths}
+        {showNoResults}
+        hasLoadingSlot={Boolean($$slots.loading)}
+        on:mousedown={handleMenuPointerDown}
+      >
+        <slot name="loading" slot="loading" />
+        <slot name="noResults" slot="noResults" />
+      </SearchMenuStatus>
     </FloatingPortal>
   {/if}
 </div>

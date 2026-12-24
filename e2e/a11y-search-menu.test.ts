@@ -16,4 +16,17 @@ test.describe("SearchMenu a11y", () => {
 
     await parity(page).toHold("axe", { include: "#app" });
   });
+
+  for (const query of ["zzz", "loading"])
+    test(`the header search has none without results (${query})`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/search-menu.html?header${query === "loading" ? "&loading" : ""}`,
+      );
+      await page.getByRole("button", { name: "Search" }).click();
+      await page.getByTestId("header-search").fill(query);
+      await expect(page.getByRole("status")).toBeVisible();
+      await parity(page).toHold("axe", { include: "#app" });
+    });
 });

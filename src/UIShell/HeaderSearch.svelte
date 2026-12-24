@@ -116,6 +116,12 @@
    */
   export let loading = false;
 
+  /**
+   * Specify the text a screen reader reads while `loading`. Requires the
+   * `menu` slot.
+   */
+  export let loadingText = "Loading results";
+
   /** Number of skeleton rows while `loading`. Requires the `menu` slot. */
   export let skeletonCount = 4;
 
@@ -201,9 +207,9 @@
   $: inputId = `${id}-input`;
   $: labelId = `${id}-label`;
   $: menuId = `${id}-menu`;
-  // Whether the menu is in the page, for the attributes that name it: the
-  // rich menu while active, the results menu while active with results.
-  $: menuRendered = active && (richMenu || results.length > 0);
+  // Whether there is a list or a menu to choose from, for the attributes
+  // that name it.
+  $: menuRendered = richMenu ? richListVisible : active && results.length > 0;
 
   /** @type {null | HTMLDivElement} */
   let refSearch = null;
@@ -284,11 +290,10 @@
     filterableIds.size === 0 &&
     itemCount === 0 &&
     $$slots.noResults;
+  $: richMenuOpen = richMenu && active && !menuDismissed;
+  $: richListVisible = richMenuOpen && !loading && itemCount > 0;
   $: richMenuVisible =
-    richMenu &&
-    active &&
-    !menuDismissed &&
-    (loading || itemCount > 0 || showNoResults);
+    richListVisible || (richMenuOpen && Boolean(loading || showNoResults));
 
   createIdScope(id);
 
@@ -569,11 +574,7 @@
       role={richMenu ? "combobox" : undefined}
       aria-autocomplete="list"
       aria-controls={menuRendered ? menuId : undefined}
-      aria-expanded={richMenu
-        ? richMenuVisible
-          ? "true"
-          : "false"
-        : undefined}
+      aria-expanded={richMenu ? richListVisible : undefined}
       aria-activedescendant={active
         ? richMenu
           ? ($highlightedId ?? undefined)
@@ -670,15 +671,11 @@
   </div>
 
   {#if richMenu && active && animated}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       bind:this={menuRef}
-      id={menuId}
-      role="listbox"
-      tabindex="-1"
-      aria-labelledby={labelId}
-      aria-busy={loading || undefined}
-      hidden={!richMenuVisible}
       class:bx--header__search-menu-rich={true}
+      class:bx--header__search-menu-rich--empty={!richMenuVisible}
       class:bx--header__search-menu-rich--sm={size === "sm"}
       class:bx--header__search-menu-rich--lg={size === "lg"}
       class:bx--header__search-menu-rich--xl={size === "xl"}
@@ -692,9 +689,14 @@
       on:mousedown={handleMenuPointerDown}
     >
       <HeaderSearchRichMenuContent
+        id={menuId}
+        {labelId}
+        showList={richListVisible}
         {loading}
+        {loadingText}
         {skeletonWidths}
         {showNoResults}
+        dismissed={menuDismissed}
         hasLoadingSlot={Boolean($$slots.loading)}
       >
         <slot name="loading" slot="loading" />
@@ -703,24 +705,25 @@
       </HeaderSearchRichMenuContent>
     </div>
   {:else if richMenu && active}
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       bind:this={menuRef}
-      id={menuId}
-      role="listbox"
-      tabindex="-1"
-      aria-labelledby={labelId}
-      aria-busy={loading || undefined}
-      hidden={!richMenuVisible}
       class:bx--header__search-menu-rich={true}
+      class:bx--header__search-menu-rich--empty={!richMenuVisible}
       class:bx--header__search-menu-rich--sm={size === "sm"}
       class:bx--header__search-menu-rich--lg={size === "lg"}
       class:bx--header__search-menu-rich--xl={size === "xl"}
       on:mousedown={handleMenuPointerDown}
     >
       <HeaderSearchRichMenuContent
+        id={menuId}
+        {labelId}
+        showList={richListVisible}
         {loading}
+        {loadingText}
         {skeletonWidths}
         {showNoResults}
+        dismissed={menuDismissed}
         hasLoadingSlot={Boolean($$slots.loading)}
       >
         <slot name="loading" slot="loading" />
