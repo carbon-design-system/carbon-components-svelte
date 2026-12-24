@@ -215,7 +215,7 @@ Control how users interact with the open calendar.
 
 ### Calendar-only selection
 
-By default, Carbon enables `allowInput` so typed dates work like an editable field.
+By default, Carbon enables `allowInput` so typed dates work like an editable field. The calendar reads the text on Enter or when the field loses focus. It accepts any separator, a two-digit year, and an ISO date such as 2026-12-24, and writes the date back in `dateFormat`.
 
 Set `allowInput={false}` when you want calendar-only selection: the field still receives the chosen date and remains focusable for accessibility, but users cannot type into it; they must pick a date from the calendar. That reduces invalid or ambiguous typed values when you need strict control.
 
@@ -223,7 +223,9 @@ Set `allowInput={false}` when you want calendar-only selection: the field still 
 
 ### Handle invalid dates
 
-By default, the calendar logs a warning and clears the field when it cannot parse a typed date. Listen for `on:error` to surface it in the UI instead. The `error` event fires before the following `change`, and that `change` has an empty `selectedDates`, so only clear the error once a `change` reports a real selection.
+Typed text that isn't a date in `dateFormat`, such as 31/12/2026 or 02/30/2026 in `m/d/Y`, stays in the field. The field shows its invalid state with an example of the format. `value` then has the text as typed, and `selectedDates` is empty. Set `invalidText` on `DatePickerInput` to change the message.
+
+Listen for `on:error` to show your own error instead. The `error` event fires before the following `change`, and that `change` has an empty `selectedDates`, so only clear the error once a `change` reports a real selection.
 
 <FileSource src="/framed/DatePicker/DatePickerErrorHandler" />
 
