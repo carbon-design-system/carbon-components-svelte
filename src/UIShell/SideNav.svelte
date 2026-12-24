@@ -16,6 +16,16 @@
   export let rail = false;
 
   /**
+   * Specify what opens the rail. With `"hover"`, it widens while the pointer
+   * or the focus is on it. With `"press"`, it stays narrow and shows an
+   * item's name beside its icon. Pressing a menu opens the nav over the page
+   * until a page is chosen, and `isOpen` keeps it open beside the page.
+   * Has no effect unless `rail` is `true`.
+   * @type {"hover" | "press"}
+   */
+  export let railTrigger = "hover";
+
+  /**
    * Specify the ARIA label for the nav.
    * @type {string | undefined}
    */
@@ -88,14 +98,14 @@
 
   /**
    * Specify the delay in milliseconds before the rail expands on hover.
-   * Has no effect unless `rail` is `true`.
+   * Has no effect unless `rail` is `true` and `railTrigger` is `"hover"`.
    */
   export let enterDelayMs = 100;
 
   /**
    * Specify the delay in milliseconds before the hover-expanded rail
    * collapses once the pointer leaves it.
-   * Has no effect unless `rail` is `true`.
+   * Has no effect unless `rail` is `true` and `railTrigger` is `"hover"`.
    */
   export let leaveDelayMs = 0;
 
@@ -116,7 +126,7 @@
   } from "../utils/body-scroll-lock.js";
   import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { dismiss } from "../utils/dismiss.js";
-  import { focusIsFree } from "../utils/focus.js";
+  import { focusIsFree, focusQuietly } from "../utils/focus.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import {
     getLayoutDirection,
@@ -137,6 +147,7 @@
     isHeaderNavCrowded,
     isSideNavCollapsed,
     isSideNavMobile,
+    isSideNavPressRail,
     isSideNavRail,
     isSideNavShown,
     shouldRenderHamburgerMenu,
@@ -151,6 +162,10 @@
     if (isImeComposition(/** @type {KeyboardEvent} */ (event))) return;
     // A control inside the nav (a `HeaderNavMenu`) already used this Escape.
     if (event.defaultPrevented) return;
+    if (peeking) {
+      closeRail(true);
+      return;
+    }
     // Below the breakpoint the open nav traps focus, so any Escape closes
     // it. Above it the nav sits beside the page, so only Escape from the
     // nav or its menu button does.
@@ -167,7 +182,8 @@
 
   /** @param {MouseEvent} event */
   function handleClick(event) {
-    if (!isOpen || fixed || !$isSideNavMobile) return;
+    const coversPage = isOpen && !fixed && $isSideNavMobile;
+    if (!coversPage && !$overPage) return;
     const link =
       event.target instanceof Element && event.target.closest("a[href]");
     if (!(link instanceof HTMLAnchorElement)) return;
@@ -178,10 +194,17 @@
     if (event.shiftKey || event.altKey || link.hasAttribute("download")) return;
     if (link.target && link.target !== "_self") return;
 
+    if (!coversPage) {
+      // `detail` is 0 for a click from the keyboard.
+      closeRail(event.detail === 0);
+      return;
+    }
+
     if (!dispatch("close", null, { cancelable: true })) return;
     // The event for this change is out.
     prevIsOpen = false;
     isOpen = false;
+    peeking = false;
     if (rail) collapseRailNow();
     // A router gets the click after the nav does.
     requestAnimationFrame(() => showPage(event, link));
@@ -216,6 +239,50 @@
     } catch {
       return hash.slice(1);
     }
+  }
+
+  // On a phone, `isOpen` brings the overlay and the focus trap along.
+  function openRail() {
+    peeking = true;
+    if ($isSideNavMobile) isOpen = true;
+  }
+
+  /** @param {boolean} keepFocus */
+  function closeRail(keepFocus) {
+    // The rail hides the links of a menu, so focus goes to the menu itself.
+    const { activeElement } = document;
+    if (keepFocus && navRef?.contains(activeElement)) {
+      const trigger = [
+        ...navRef.querySelectorAll(
+          ".bx--side-nav__items > .bx--side-nav__item > .bx--side-nav__submenu",
+        ),
+      ].find((node) => node.parentElement?.contains(activeElement));
+      if (trigger instanceof HTMLElement && trigger !== activeElement) {
+        focusQuietly(trigger);
+      }
+    }
+    peeking = false;
+    if ($isSideNavMobile) isOpen = false;
+  }
+
+  /** @param {EventTarget | null} target */
+  function isOutside(target) {
+    return (
+      target instanceof Node &&
+      !navRef?.contains(target) &&
+      !$hamburgerMenuRef?.contains(target)
+    );
+  }
+
+  /** @param {Event} event */
+  function handleOutsideClick(event) {
+    if (isOutside(event.target)) closeRail(false);
+  }
+
+  // The open nav covers the page, and with it the element that has focus.
+  /** @param {FocusEvent} event */
+  function handleNavFocusout(event) {
+    if (peeking && isOutside(event.relatedTarget)) closeRail(false);
   }
 
   // `mini-units(6)` in _side-nav.scss.
@@ -339,14 +406,22 @@
   // Whether the nav is a rail at its narrow width. The server can't measure,
   // so it goes by the props.
   const narrow = writable(rail && !isOpen);
+  // Whether the nav is a press rail that shows its icons only.
+  const iconsOnly = writable(rail && railTrigger === "press" && !isOpen);
+  // Whether a press rail is open over the page.
+  const overPage = writable(false);
 
   // `HeaderSideNavItems` reads these to switch at a custom `expansionBreakpoint`.
   // `SideNavMenu` reads `narrow` to leave no gap for links that a narrow rail
-  // can't show.
+  // can't show. Items show a tooltip with `iconsOnly`, and a menu calls
+  // `openRail` when it's pressed then.
   setContext("carbon:SideNav", {
     expansionBreakpoint: sharedExpansionBreakpoint,
     winWidth: sharedWinWidth,
     narrow,
+    iconsOnly,
+    overPage,
+    openRail,
   });
 
   $: breakpoint = $isHeaderNavCrowded
@@ -366,10 +441,20 @@
   let resizeHovered = false;
   const scheduleResizeHover = createDelayedSetter();
   let skipRailLeaveDelay = false;
+  // A press rail that a menu opened over the page, not the menu button.
+  let peeking = false;
+  /** @type {boolean | undefined} */
+  let wasMobile;
+  let wasOpenBesidePage = false;
+
+  $: pressRail = rail && railTrigger === "press";
+  $: $isSideNavPressRail = pressRail;
+  $: if (!pressRail) peeking = false;
 
   $: if (prevIsOpen !== isOpen) {
     dispatch(isOpen ? "open" : "close");
     if (rail && !isOpen) collapseRailNow();
+    if (!isOpen || !$isSideNavMobile) peeking = false;
     prevIsOpen = isOpen;
   }
   // Only update the collapsed store after hydration (winWidth is known).
@@ -389,13 +474,32 @@
   $: if (!resizeEnabled) stopResizing();
   $: wide = isExpansionWidth(winWidth, breakpoint);
   $: $isSideNavMobile = winWidth !== undefined && !wide && !fixed;
+  // A nav kept open beside the page would cover a small one, so it closes
+  // there and comes back with the width.
+  $: if (
+    pressRail &&
+    winWidth !== undefined &&
+    wasMobile !== $isSideNavMobile
+  ) {
+    peeking = false;
+    if ($isSideNavMobile) {
+      wasOpenBesidePage = isOpen;
+      isOpen = false;
+    } else if (wasMobile) {
+      isOpen = wasOpenBesidePage;
+    }
+    wasMobile = $isSideNavMobile;
+  }
+  $: $iconsOnly = pressRail && !isOpen && !peeking;
+  $: $overPage = pressRail && (peeking || (isOpen && $isSideNavMobile));
   // Escape closes the nav wherever the menu button can reopen it. Above the
   // breakpoint a rail's width follows hover and focus, not `isOpen`, and a
   // nav closed with no menu button would stay hidden.
   $: dismissible =
-    isOpen &&
-    !fixed &&
-    ($isSideNavMobile || (!rail && $hamburgerMenuRef != null));
+    peeking ||
+    (isOpen &&
+      !fixed &&
+      ($isSideNavMobile || (!rail && $hamburgerMenuRef != null)));
 
   // Lock body scroll when SideNav is open on mobile (below breakpoint).
   // Only applies to non-fixed, non-rail variants. Uses the shared ref-counted
@@ -441,7 +545,7 @@
   }
 
   // A rail widens on `:hover` and `:focus-within` after a CSS delay, so only
-  // its width tells which state it is in.
+  // its width tells which state it is in. A press rail knows.
   /** @type {undefined | (() => void)} */
   let stopObservingRail;
 
@@ -451,7 +555,7 @@
     stopObservingRail = undefined;
     if (isRail && navRef && typeof ResizeObserver !== "undefined") {
       stopObservingRail = observeResize(navRef, updateNarrow);
-    } else {
+    } else if (!pressRail) {
       narrow.set(false);
     }
   }
@@ -464,7 +568,8 @@
     narrow.set(width > 0 && width <= RAIL_WIDTH_REM * rem + 1);
   }
 
-  $: if (mounted) observeRail(rail);
+  $: if (mounted) observeRail(rail && !pressRail);
+  $: if (pressRail) $narrow = $iconsOnly;
 
   onMount(() => {
     shouldRenderHamburgerMenu.set(!fixed);
@@ -489,6 +594,7 @@
     isSideNavCollapsed.set(false);
     isSideNavRail.set(false);
     isSideNavShown.set(false);
+    isSideNavPressRail.set(false);
     sideNavWidth.set(undefined);
   });
 </script>
@@ -507,7 +613,7 @@
     }}
     class:bx--side-nav__overlay={true}
     class:bx--side-nav__overlay--mobile={$isSideNavMobile}
-    class:bx--side-nav__overlay-active={isOpen}
+    class:bx--side-nav__overlay-active={isOpen && !(pressRail && wide)}
   ></div>
 {/if}
 <nav
@@ -517,7 +623,13 @@
     type: "keydown",
     handler: handleEscape,
   }}
+  use:dismiss={{
+    enabled: peeking,
+    type: "click",
+    handler: handleOutsideClick,
+  }}
   on:click={handleClick}
+  on:focusout={handleNavFocusout}
   on:keydown={(event) => {
     if (isOpen && !fixed && $isSideNavMobile && event.key === "Tab") {
       trapFocus({ container: event.currentTarget, event });
@@ -528,9 +640,15 @@
   class:bx--side-nav__navigation={true}
   class:bx--side-nav={true}
   class:bx--side-nav--ux={true}
-  class:bx--side-nav--expanded={rail && wide ? false : isOpen}
+  class:bx--side-nav--expanded={pressRail
+    ? isOpen || peeking
+    : rail && wide
+      ? false
+      : isOpen}
   class:bx--side-nav--collapsed={winWidth !== undefined && !isOpen && !rail}
   class:bx--side-nav--rail={rail}
+  class:bx--side-nav--rail-press={pressRail}
+  class:bx--side-nav--over-page={$overPage}
   class:bx--side-nav--fixed={fixed}
   class:bx--side-nav--ui-shell-classic={theme === "classic"}
   class:bx--side-nav--border={border}
@@ -540,8 +658,12 @@
     ? "hidden"
     : undefined}
   style:--ccs-side-nav-width={resizeEnabled ? `${renderedWidth}px` : undefined}
-  style:--ccs-side-nav-rail-enter-delay={rail ? `${enterDelayMs}ms` : undefined}
-  style:--ccs-side-nav-rail-leave-delay={rail && !skipRailLeaveDelay
+  style:--ccs-side-nav-rail-enter-delay={rail && !pressRail
+    ? `${enterDelayMs}ms`
+    : undefined}
+  style:--ccs-side-nav-rail-leave-delay={rail &&
+  !pressRail &&
+  !skipRailLeaveDelay
     ? `${leaveDelayMs}ms`
     : undefined}
   {...$$restProps}

@@ -32,6 +32,13 @@
   export let icon = /** @type {Icon | undefined} */ (undefined);
 
   /**
+   * Specify the text screen readers hear for the badge, after the item's
+   * text (e.g., "2 need attention"). Defaults to the badge's own text.
+   * @type {string | undefined}
+   */
+  export let badgeDescription = undefined;
+
+  /**
    * Obtain a reference to the HTML anchor element.
    * @bindable readonly
    * @type {null | HTMLAnchorElement}
@@ -39,6 +46,8 @@
   export let ref = null;
 
   import { getContext, onMount } from "svelte";
+  import { readable } from "svelte/store";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { overflowTitle } from "../utils/overflow-title.js";
 
@@ -47,6 +56,14 @@
 
   const menu = getContext("carbon:SideNavMenu");
   const key = {};
+
+  /** @type {import("svelte/store").Readable<boolean>} */
+  const railIconsOnly =
+    getContext("carbon:SideNav")?.iconsOnly ?? readable(false);
+  // Only a top-level item keeps its icon in a rail.
+  $: iconOnly = $railIconsOnly && !menu;
+  // The text can come from the slot.
+  $: name = text ?? textRef?.textContent?.trim() ?? "";
 
   $: menu?.setCurrent(key, isSelected);
 
@@ -64,7 +81,7 @@
     use:overflowTitle={{
       measure: textRef,
       lazy: true,
-      title: $$restProps.title,
+      title: iconOnly ? "" : $$restProps.title,
     }}
     {...$$restProps}
     on:click
@@ -77,11 +94,21 @@
         <slot name="icon"><svelte:component this={icon} /></slot>
       </div>
     {/if}
-    <span bind:this={textRef} class:bx--side-nav__link-text={true}>
-      <slot>{text}</slot>
-    </span>
+    <span bind:this={textRef} class:bx--side-nav__link-text={true}
+      ><slot>{text}</slot></span
+    >{#if badgeDescription}<span class:bx--visually-hidden={true}
+        >, {badgeDescription}</span
+      >{/if}
     {#if $$slots.badge}
-      <div class:bx--side-nav__link-badge={true}><slot name="badge" /></div>
+      <div
+        aria-hidden={badgeDescription ? "true" : undefined}
+        class:bx--side-nav__link-badge={true}
+      >
+        <slot name="badge" />
+      </div>
     {/if}
   </a>
+  {#if iconOnly}
+    <AnchoredTooltip anchor={ref} text={name} direction="right" />
+  {/if}
 </li>

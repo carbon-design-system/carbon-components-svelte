@@ -39,6 +39,12 @@
     }
 
     // carbon-components-svelte patch
+    // A rail opened over the page leaves the page where it is.
+    .#{$prefix}--side-nav.#{$prefix}--side-nav--over-page ~ .#{$prefix}--content {
+      margin-inline-start: mini-units(6);
+    }
+
+    // carbon-components-svelte patch
     // Follow a resizable side nav's width. `Content` sets the custom property
     // from the side nav's store, since a sibling can't inherit it.
     .#{$prefix}--side-nav.#{$prefix}--side-nav--resizable.#{$prefix}--side-nav--expanded

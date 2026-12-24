@@ -113,6 +113,7 @@
   } from "./expansion-breakpoint.js";
   import {
     isHeaderNavCrowded,
+    isSideNavPressRail,
     shouldRenderHamburgerMenu,
     trackHeaderRendered,
   } from "./nav-store.js";
@@ -143,6 +144,10 @@
   $: $sharedExpansionBreakpoint = breakpoint;
   $: $sharedWinWidth = winWidth;
   let userExplicitlySet = false;
+  // The block below closes the nav until the width is known. A press rail
+  // starts as the app set it.
+  const startedOpen = isSideNavOpen;
+  let pressRailSeen = false;
 
   $: isAboveBreakpoint = isExpansionWidth(winWidth, breakpoint);
 
@@ -156,6 +161,11 @@
     if (wasAboveBreakpoint === undefined) {
       // Initial mount: set based on current viewport
       isSideNavOpen = shouldAutoExpand;
+    } else if ($isSideNavPressRail) {
+      if (!pressRailSeen) {
+        pressRailSeen = true;
+        isSideNavOpen = startedOpen;
+      }
     } else if (wasAboveBreakpoint !== isAboveBreakpoint) {
       // Crossed breakpoint threshold: apply the responsive default for the
       // new viewport. In `persistentHamburgerMenu` mode there is no responsive
@@ -201,7 +211,7 @@
   class:bx--header--ui-shell-classic={theme === "classic"}
 >
   <slot name="skipToContent" />
-  {#if ($shouldRenderHamburgerMenu && winWidth !== undefined && !isAboveBreakpoint) || persistentHamburgerMenu}
+  {#if ($shouldRenderHamburgerMenu && winWidth !== undefined && (!isAboveBreakpoint || $isSideNavPressRail)) || persistentHamburgerMenu}
     <HamburgerMenu
       bind:isOpen={isSideNavOpen}
       on:click={() => {

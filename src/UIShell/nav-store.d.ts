@@ -8,6 +8,9 @@ export declare const isSideNavMobile: Writable<boolean>;
 /** Whether a `SideNav` shows, as a rail or open. */
 export declare const isSideNavShown: Writable<boolean>;
 
+/** Whether the side nav is a rail that opens with a press. */
+export declare const isSideNavPressRail: Writable<boolean>;
+
 /** Whether the links of `HeaderNav` are too wide for the header. */
 export declare const isHeaderNavCrowded: Writable<boolean>;
 
