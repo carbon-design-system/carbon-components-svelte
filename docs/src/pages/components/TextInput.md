@@ -34,6 +34,14 @@ Use the `labelChildren` slot to provide custom label content.
   <strong slot="labelChildren">Workspace name</strong>
 </TextInput>
 
+## Prefix and suffix
+
+Set `prefix` or `suffix` for text that is always there, such as the domain of an address. It sits inside the field but isn't part of `value`, and screen readers hear it after the label. Keep it short: a long text ends in an ellipsis at half the field.
+
+<TextInput labelText="Address" suffix=".example.com" value="northwind" />
+
+<TextInput labelText="Team page" prefix="example.com/" placeholder="design" />
+
 ## Maximum character count
 
 Specify the max character count with `maxCount`. A character counter appears to the right of the label. Use the native maxlength attribute instead if you prefer not to show a counter.

@@ -92,6 +92,16 @@ ensures the user interacts with the input before submitting a value.
 
 <NumberInput stepStartValue={2026} allowEmpty min={2026} max={2100} labelText="Year" />
 
+## Prefix and suffix
+
+Set `suffix` for a unit and `prefix` for a sign. Neither is part of `value`. A number with a suffix ends at the unit, so the decimal points of fields in a column line up. When people choose the unit, use an [InputGroup](/components/InputGroup#field-set) with a Select.
+
+<NumberInput labelText="Timeout" suffix="seconds" hideSteppers value={30} />
+
+<NumberInput labelText="Memory" suffix="GiB" value={16} min={0} />
+
+<NumberInput labelText="Budget" prefix="$" value={48200} min={0} />
+
 ## Formatting
 
 Control how the value is parsed and displayed.
