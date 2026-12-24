@@ -30,6 +30,7 @@ const MIRRORED_ATTRIBUTES = [
   "placeholder",
   "pattern",
   "aria-describedby",
+  "aria-errormessage",
   "aria-invalid",
   "data-invalid",
 ];

@@ -33,11 +33,12 @@ describe("DatePicker required and pattern", () => {
     expect(await attemptSubmit()).toBe(false);
     await tick();
 
-    expect(screen.getByText("Enter a valid date")).toBeInTheDocument();
+    const error = `Enter a date like 12/24/${new Date().getFullYear()}`;
+    expect(screen.getByText(error)).toBeInTheDocument();
     expect(input).toHaveAttribute("aria-invalid", "true");
 
     await user.type(input, "x");
-    expect(screen.queryByText("Enter a valid date")).toBeNull();
+    expect(screen.queryByText(error)).toBeNull();
   });
 
   it("clears the state on form reset", async () => {

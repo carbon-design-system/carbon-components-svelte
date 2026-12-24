@@ -781,9 +781,9 @@
     {
       "component": "DatePickerInput",
       "prop": "patternInvalidText",
-      "type": "string",
-      "default": "Enter a valid date",
-      "defaultKind": "text"
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
     },
     {
       "component": "DatePickerInput",
