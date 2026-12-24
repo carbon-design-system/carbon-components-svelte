@@ -3313,6 +3313,153 @@
       "defaultKind": "text"
     },
     {
+      "component": "TreeSelect",
+      "prop": "allText",
+      "type": "(text: string) => string",
+      "default": "(text) => `${text} (all)`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "branchCountText",
+      "type": "(checked: number, total: number) => string",
+      "default": "(checked, total) => checked > 0 && checked < total\n  ? `${checked} of ${total}`\n  : String(total)",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "clearSelectionText",
+      "type": "string",
+      "default": "To clear the selection, press Delete or Backspace",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "clearText",
+      "type": "string",
+      "default": "Clear",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "filterResultsText",
+      "type": "(count: number) => string",
+      "default": "function filterResultsText(count) {\n  if (count === 0) return \"No results\";\n  return count === 1 ? \"1 result\" : `${count} results`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "loadErrorText",
+      "type": "(node: Node) => string",
+      "default": "(node) => `Could not load ${node.text}. Expand it to try again.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "loadingNodeText",
+      "type": "(node: Node) => string",
+      "default": "(node) => `Loading ${node.text}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading...",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "readonlyText",
+      "type": "string",
+      "default": "Read-only",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "removeTagText",
+      "type": "string",
+      "default": "Remove",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Select an item",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "selectionClearedText",
+      "type": "string",
+      "default": "Selection cleared",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "selectionCountText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 item selected\" : `${count} items selected`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "selectionSummaryText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 0 ? \"None selected\" : `${count} selected`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "tagLimitText",
+      "type": "(count: number) => string",
+      "default": "(count) => `+${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "TreeView",
       "prop": "backText",
       "type": "(name: string) => string",
@@ -3657,6 +3804,24 @@
       "ids": {
         "columnSortAscending": "Sort rows by this header in ascending order",
         "columnSortDescending": "Sort rows by this header in descending order"
+      }
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "translateWithId",
+      "type": "((id: import(\"../ListBox/ListBoxMenuIcon.svelte\").ListBoxMenuIconTranslationId) => string) | undefined",
+      "ids": {
+        "close": "Close menu",
+        "open": "Open menu"
+      }
+    },
+    {
+      "component": "TreeSelect",
+      "prop": "translateWithIdSelection",
+      "type": "((id: \"clearAll\" | \"clearSelection\") => string) | undefined",
+      "ids": {
+        "clearAll": "Clear all selected items",
+        "clearSelection": "Clear selected item"
       }
     },
     {
