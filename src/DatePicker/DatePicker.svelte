@@ -304,7 +304,8 @@
   export let formatDate = undefined;
 
   /**
-   * Number of months the calendar shows side by side.
+   * Number of months the calendar shows side by side. A window with room for
+   * one shows one.
    * Not supported with the "week", "month", "quarter", and "year" types.
    * @type {1 | 2}
    */
@@ -517,6 +518,12 @@
   } from "./date-picker-top-layer.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
 
+  // The sizes in `_date-picker-calendar.scss`.
+  const MONTH_WIDTH = 280;
+  const WEEK_COLUMN = 40;
+  const CALENDAR_PADDING = 8;
+  const DAY_MODES = new Set(["single", "range", "multiple"]);
+
   const dispatch = createEventDispatcher();
   const insideModal = getContext(MODAL_CONTEXT_KEY);
   const formContext = getContext(FORM_CONTEXT_KEY);
@@ -703,6 +710,54 @@
       position: topLayerAncestor ? positionCalendarFixed : propOptions.position,
       static: false,
     });
+  }
+
+  /**
+   * How many of the months fit beside each other. A calendar opens from
+   * either edge of the field, an inline one only from its start.
+   *
+   * @param {number} count
+   * @param {boolean} withWeekNumbers
+   */
+  function fittingMonths(count, withWeekNumbers) {
+    const field = usesInline ? datePickerRef : (anchor ?? datePickerRef);
+    if (count < 2 || !field) return count;
+    const { left, right } = field.getBoundingClientRect();
+    const windowWidth = document.documentElement.clientWidth;
+    // jsdom has no layout.
+    if (windowWidth === 0) return count;
+    const fromLeft = windowWidth - left;
+    const fromStart = isRtl() ? right : fromLeft;
+    const room = usesInline ? fromStart : Math.max(fromLeft, right);
+    const months =
+      room - CALENDAR_PADDING - (withWeekNumbers ? WEEK_COLUMN : 0);
+    return Math.min(count, Math.max(1, Math.floor(months / MONTH_WIDTH)));
+  }
+
+  /**
+   * @param {typeof engine} instance
+   * @param {number} count
+   * @param {boolean} withWeekNumbers
+   */
+  function fitMonths(instance, count, withWeekNumbers) {
+    if (!instance || !DAY_MODES.has(datePickerType)) return;
+    const showMonths = fittingMonths(count, withWeekNumbers);
+    if (showMonths !== instance.config.showMonths) {
+      instance.set("showMonths", showMonths);
+    }
+  }
+
+  /** @type {(() => void) | undefined} */
+  let unlistenFit;
+  /** @param {boolean} active */
+  function fitMonthsOnResize(active) {
+    if (active === !!unlistenFit) return;
+    unlistenFit?.();
+    unlistenFit = active
+      ? addPooledListener("resize", () => {
+          fitMonths(engine, months, weekNumbers);
+        })
+      : undefined;
   }
 
   function unportal() {
@@ -1416,6 +1471,7 @@
             calendarOpen = true;
             open = true;
             refreshCloseBaselineOnOpen();
+            fitMonths(engine, months, weekNumbers);
             applyInitialMonth();
             portalIfClipped();
           } else if (event === "close") {
@@ -1570,7 +1626,10 @@
     calendarEpoch += 1;
   }
 
-  onMount(() => destroyCalendar);
+  onMount(() => () => {
+    fitMonthsOnResize(false);
+    destroyCalendar();
+  });
 
   afterUpdate(() => {
     if (engine) {
@@ -1652,6 +1711,8 @@
     prevInitialMonth = initialMonth;
     applyInitialMonth();
   }
+  $: fitMonths(engine, months, weekNumbers);
+  $: fitMonthsOnResize(!!engine && months > 1 && (calendarOpen || usesInline));
   $: interactionBlocked = $readonlyAny || $disabledAny;
   // A range writes to two inputs, and the calendar has no alt input for
   // the second.
@@ -1710,6 +1771,7 @@
       // date picker works inside a modal
       static: true,
       ...propOptions,
+      showMonths: fittingMonths(months, weekNumbers),
       // The range calendar strips the `readonly` attribute when
       // `allowInput` is true, so read-only wins over `allowInput`.
       ...interactive,
@@ -1733,7 +1795,6 @@
     closeOnSelect,
     parseDate,
     formatDate,
-    showMonths: months,
     conjunction,
     shorthandCurrentMonth: monthLabel === "short",
     position:
