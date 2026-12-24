@@ -27,7 +27,7 @@ The banner publishes its height as the `--ccs-shell-offset` custom property on `
 }
 ```
 
-Mount one above-header banner per page. Each one writes `--ccs-shell-offset`, and the last one mounted wins. See [One at a time](#one-at-a-time).
+Mount one above-header banner per page. Each one writes `--ccs-shell-offset`, and the last one mounted wins. For more than one message, set [`items`](#more-than-one-message).
 
 ## Placement
 
@@ -110,9 +110,19 @@ Add a `NotificationActionButton` in the `actions` slot. The banner's title descr
 
 ## Overflow
 
-An above-header banner is always one line: long text is cut with an ellipsis, and the whole of it is in the `title` attribute, so keep the text short. A `"content"` banner wraps its text, and its action moves under the text in a narrow banner instead of squeezing it.
+From 42rem up, an above-header banner is one line: long text is cut with an ellipsis, and the whole of it is in the `title` attribute, so keep the text short. On a narrower screen the text wraps and the actions go below it. A `"content"` banner wraps its text, and its action moves under the text in a narrow banner instead of squeezing it.
 
 <ShellBanner kind="info" title="Read-only mode is on for every workspace in the eu-de region while the storage migration finishes." subtitle="Edits made before 14:00 UTC are kept." />
+
+## More than one message
+
+Set `items` when several things can be true at once, such as a slow region and planned maintenance. The banner shows the worst: an error, then a warning, then information, then success. Two of the same kind keep their order. A button says how many others there are and opens them below, and the header moves down with them. Set `moreText` to translate it.
+
+<FileSource src="/framed/ShellBanner/ShellBannerItems" />
+
+Each item has its own `kind`, `title` and `subtitle`, and can have its own `dismissible` and `dismissId`. The `actions` slot renders in each banner, with its `item`. When somebody closes an item, the next one takes its place, and `close` has the item in `event.detail.item`. An item without a `dismissId` stays closed until it leaves `items`, or until the page loads again.
+
+With `announce`, each item that is added while the page is open is announced once. `thin` has no effect with `items`.
 
 ## Dismissible
 
@@ -136,7 +146,7 @@ Set `label` to name the region for screen readers. The default is "Site announce
 
 ## Server rendering
 
-The server markup reserves 2.5rem for an above-header banner, or 0.25rem for a thin one, before the page measures the banner, so the layout does not shift when the page loads.
+The server markup reserves 2.5rem for an above-header banner, or 0.25rem for a thin one, before the page measures the banner, so the layout does not shift when the page loads. Text that wraps on a phone needs more, and moves the page once.
 
 The server cannot read `localStorage`. A banner dismissed through `dismissId` is in the server markup, and closes once the page mounts, so it flashes for one frame. To avoid that, read a cookie on the server and set `open` to `false`.
 
@@ -144,15 +154,7 @@ The server cannot read `localStorage`. A banner dismissed through `dismissId` is
 
 | Event | Fires when | `event.detail` |
 | :-- | :-- | :-- |
-| `close` | The close button is clicked. Cancelable: `preventDefault()` keeps the banner open. Setting `open` yourself doesn't fire it. | `dismissId` |
-
-## Patterns
-
-### One at a time
-
-Two above-header banners would both write `--ccs-shell-offset`, and the last one mounted wins. Keep a list of notices in priority order and show the first one that applies.
-
-<FileSource src="/framed/ShellBanner/ShellBannerPriority" />
+| `close` | The close button is clicked. Cancelable: `preventDefault()` keeps the banner open. Setting `open` yourself doesn't fire it. | `dismissId`, and `item` with `items` |
 
 ## Usage
 
@@ -168,5 +170,5 @@ Two above-header banners would both write `--ccs-shell-offset`, and the last one
 | Set `announce` only on a banner that appears after load | A banner at load would be read before the page, on every page |
 | Give each banner a `label` that says what it is | Screen reader users list landmarks by name |
 | Set a `title` on a `thin` banner | The strip's color is not a text alternative |
-| Keep one `"above-header"` banner at a time | Each one writes the shell offset |
+| Mount one `"above-header"` banner, and give it `items` for more messages | Each one writes the shell offset |
 | Give a persistent announcement a `dismissId` | A new `dismissId` brings it back for the next announcement |
