@@ -1360,6 +1360,34 @@
       "defaultKind": "text"
     },
     {
+      "component": "Mentions",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Mentions",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Mentions",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading...",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Mentions",
+      "prop": "resultsText",
+      "type": "(count: number, trigger: string) => string",
+      "default": "(count) => count === 1\n  ? \"1 suggestion available\"\n  : `${count} suggestions available`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Menu",
       "prop": "labelText",
       "type": "string | undefined",
