@@ -6,3 +6,4 @@ export { default as ChatLog } from "./ChatLog.svelte";
 export { default as ChatMessage } from "./ChatMessage.svelte";
 export { default as ChatVersions } from "./ChatVersions.svelte";
 export { default as ChatSteps } from "./ChatSteps.svelte";
+export { default as ChatTask } from "./ChatTask.svelte";

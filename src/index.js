@@ -48,6 +48,7 @@ export { default as ChatVersions } from "./Chat/ChatVersions.svelte";
 export { fakeChatStream, sseStream, textStream } from "./Chat/chat-adapters.js";
 export { createChatSession } from "./Chat/chat-session.js";
 export { default as ChatSteps } from "./Chat/ChatSteps.svelte";
+export { default as ChatTask } from "./Chat/ChatTask.svelte";
 export { default as Checkbox } from "./Checkbox/Checkbox.svelte";
 export { default as CheckboxGroup } from "./Checkbox/CheckboxGroup.svelte";
 export { default as CheckboxSkeleton } from "./Checkbox/CheckboxSkeleton.svelte";

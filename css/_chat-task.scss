@@ -1,0 +1,229 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+@keyframes chat-task-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+
+  80%,
+  to {
+    transform: translateX(400%);
+  }
+}
+
+/// ChatTask: a bar above a composer, a form or a footer for work that takes
+/// minutes. It opens upward, so what is below it stays in place.
+/// @access private
+/// @group components
+@mixin chat-task {
+  .#{$prefix}--chat-task {
+    @include type-style("body-compact-01");
+
+    min-width: 0;
+    border: 1px solid $border-subtle;
+    container: #{$prefix}--chat-task / inline-size;
+    border-block-end: 0;
+    background-color: $background;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--chat-task__steps {
+    overflow: auto;
+    max-height: 40vh;
+    padding: to-rem(12px) $carbon--spacing-05;
+  }
+
+  .#{$prefix}--chat-task__steps:focus-visible,
+  .#{$prefix}--chat-task__line:focus-visible {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--chat-task__step {
+    display: flex;
+    padding-block: to-rem(6px);
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-task__step--next {
+    color: $text-secondary;
+  }
+
+  // Lined up with the text of the steps, less the padding of a button.
+  .#{$prefix}--chat-task__more {
+    padding-block-end: to-rem(12px);
+    padding-inline: $carbon--spacing-06 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--chat-task__more:empty {
+    display: none;
+  }
+
+  .#{$prefix}--chat-task__track {
+    overflow: hidden;
+    height: 2px;
+    background-color: $border-subtle;
+
+    @include ccs-mirror-rtl;
+  }
+
+  .#{$prefix}--chat-task__progress {
+    height: 100%;
+    background-color: $interactive;
+    transform-origin: 0 center #{"/*rtl:ignore*/"};
+    transition: transform $duration--moderate-02 motion(standard, productive);
+  }
+
+  .#{$prefix}--chat-task__progress--indeterminate {
+    width: 25%;
+    animation: chat-task-indeterminate ($duration--slow-02 * 2) linear infinite;
+  }
+
+  .#{$prefix}--chat-task--waiting .#{$prefix}--chat-task__progress {
+    background-color: $support-warning;
+  }
+
+  .#{$prefix}--chat-task--error .#{$prefix}--chat-task__progress {
+    background-color: $support-error;
+  }
+
+  .#{$prefix}--chat-task--finished .#{$prefix}--chat-task__progress {
+    background-color: $support-success;
+  }
+
+  .#{$prefix}--chat-task__bar {
+    display: flex;
+    align-items: center;
+    padding-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-task__line {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: flex-start;
+    padding: to-rem(10px) $carbon--spacing-05;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    gap: $carbon--spacing-03;
+    text-align: start;
+  }
+
+  .#{$prefix}--chat-task__action {
+    flex: none;
+  }
+
+  // The name of the step needs the room more. The text stays in the button
+  // as its name, and `ChatTask` shows it in a tooltip.
+  @container #{$prefix}--chat-task (width < #{to-rem(416px)}) {
+    .#{$prefix}--chat-task__action
+      .#{$prefix}--btn:not(.#{$prefix}--btn--icon-only):has(svg) {
+      width: to-rem(32px);
+      justify-content: center;
+      padding: 0;
+      font-size: 0;
+    }
+
+    .#{$prefix}--chat-task__action
+      .#{$prefix}--btn:not(.#{$prefix}--btn--icon-only)
+      svg {
+      position: static;
+      margin: 0;
+    }
+  }
+
+  // As high as a line of text, so that they stay on the first line.
+  .#{$prefix}--chat-task__icon,
+  .#{$prefix}--chat-task__chevron {
+    display: flex;
+    width: to-rem(16px);
+    height: to-rem(18px);
+    flex: none;
+    align-items: center;
+    fill: currentColor;
+  }
+
+  .#{$prefix}--chat-task--waiting .#{$prefix}--chat-task__icon--status {
+    color: $support-warning;
+  }
+
+  // The mark in the triangle.
+  .#{$prefix}--chat-task--waiting
+    .#{$prefix}--chat-task__icon--status
+    path:first-of-type {
+    fill: $carbon__black-100;
+  }
+
+  .#{$prefix}--chat-task--error .#{$prefix}--chat-task__icon--status {
+    color: $support-error;
+  }
+
+  .#{$prefix}--chat-task--finished .#{$prefix}--chat-task__icon--status {
+    color: $support-success;
+  }
+
+  .#{$prefix}--chat-task__text {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: $carbon--spacing-01;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--chat-task__title,
+  .#{$prefix}--chat-task__line .#{$prefix}--chat-task__detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--chat-task__title {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--chat-task__detail {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--chat-task__line:hover {
+      background-color: $background-hover;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--chat-task__progress {
+      transition: none;
+    }
+
+    .#{$prefix}--chat-task__progress--indeterminate {
+      width: 100%;
+      animation: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--chat-task__track {
+      background-color: GrayText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--chat-task__progress {
+      background-color: Highlight;
+    }
+  }
+}
+
+@include exports("chat-task") {
+  @include chat-task;
+}

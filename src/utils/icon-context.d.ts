@@ -62,6 +62,7 @@ export type IconName =
   | "OverflowMenuHorizontal"
   | "OverflowMenuVertical"
   | "Pause"
+  | "PauseOutline"
   | "PendingFilled"
   | "Printer"
   | "Reset"
