@@ -1,0 +1,49 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ChatVersions: "2 of 3" between two arrows, for the versions of an answer
+/// or a question. Its layout and buttons are those of an ActionBar group.
+/// @access private
+/// @group components
+@mixin chat-versions {
+  // The note gives way before the buttons of the bar do. Two classes, over
+  // the group's own `flex`.
+  .#{$prefix}--chat-versions.#{$prefix}--action-bar__group {
+    @include type-style("label-01");
+
+    min-width: 0;
+    max-width: 100%;
+    flex: 0 1 auto;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--chat-versions .#{$prefix}--btn__icon {
+    @include ccs-mirror-rtl;
+  }
+
+  .#{$prefix}--chat-versions__status {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--chat-versions__note {
+    overflow: hidden;
+    min-width: 0;
+    padding-inline: $carbon--spacing-03;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Below the bubble of a question, at its end side.
+  .#{$prefix}--chat-message--me .#{$prefix}--chat-versions {
+    justify-content: flex-end;
+  }
+}
+
+@include exports("chat-versions") {
+  @include chat-versions;
+}
