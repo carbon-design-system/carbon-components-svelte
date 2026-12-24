@@ -20,6 +20,7 @@ describe("toColumnSettings", () => {
     expect(toColumnSettings(headers)).toEqual({
       order: ["name", "protocol", "actions", "port"],
       hidden: ["port"],
+      pinned: { start: [], end: [] },
     });
   });
 });
@@ -37,6 +38,29 @@ describe("applyColumnSettings", () => {
       display,
     );
     expect(result.find((header) => header.key === "port")?.sort).toBe(sort);
+  });
+
+  it("pins what the settings pin, and leaves a column they don't know alone", () => {
+    const pinned = [
+      { key: "id", columnPinned: "start" as const },
+      { key: "name" },
+      { key: "added", columnPinned: "end" as const },
+    ];
+    const order = ["name", "id"];
+    const pins = (settings: Parameters<typeof applyColumnSettings>[1]) =>
+      applyColumnSettings(pinned, settings).map(
+        ({ key, columnPinned }) => `${key} ${columnPinned}`,
+      );
+
+    expect(
+      pins({ order, hidden: [], pinned: { start: [], end: ["name"] } }),
+    ).toEqual(["name end", "id undefined", "added end"]);
+    // Saved before columns had pins
+    expect(pins({ order, hidden: [] })).toEqual([
+      "name undefined",
+      "id start",
+      "added end",
+    ]);
   });
 
   it("ignores unknown keys in settings.order", () => {

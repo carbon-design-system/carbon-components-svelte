@@ -1,0 +1,189 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/layout";
+
+/// ToolbarColumnSettings component
+/// @access private
+/// @group components
+@mixin column-settings {
+  .#{$prefix}--column-settings-container {
+    position: relative;
+    display: flex;
+  }
+
+  .#{$prefix}--column-settings {
+    width: to-rem(320px);
+    max-width: calc(100vw - #{$carbon--spacing-07});
+    padding: $carbon--spacing-05;
+    outline: none;
+    text-align: start;
+  }
+
+  // The icons are 16px in 32px, so they line up with the padding.
+  .#{$prefix}--column-settings__header {
+    display: flex;
+    align-items: center;
+    gap: $carbon--spacing-03;
+    margin-block-end: $carbon--spacing-03;
+    margin-inline-end: -$carbon--spacing-03;
+  }
+
+  .#{$prefix}--column-settings__heading {
+    @include type-style("heading-compact-01");
+  }
+
+  .#{$prefix}--column-settings__count {
+    @include type-style("label-01");
+
+    flex: 1;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--column-settings > .#{$prefix}--search {
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--column-settings__list {
+    max-height: min(#{to-rem(464px)}, calc(100vh - #{to-rem(256px)}));
+    margin-inline: -$carbon--spacing-03;
+    overflow-y: auto;
+  }
+
+  .#{$prefix}--column-settings__caption {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    padding-block: $carbon--spacing-03 $carbon--spacing-02;
+    padding-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--column-settings__none {
+    @include type-style("body-compact-01");
+
+    padding: $carbon--spacing-03;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--column-settings__row {
+    position: relative;
+    display: flex;
+    height: $carbon--spacing-07;
+    align-items: center;
+
+    .#{$prefix}--checkbox-wrapper {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .#{$prefix}--checkbox-label {
+      max-width: 100%;
+    }
+
+    .#{$prefix}--checkbox-label-text {
+      overflow: hidden;
+      min-width: 0;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .#{$prefix}--column-settings__handle,
+  .#{$prefix}--column-settings__button {
+    display: flex;
+    width: $carbon--spacing-07;
+    height: $carbon--spacing-07;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background-color: transparent;
+    color: $icon-secondary;
+  }
+
+  .#{$prefix}--column-settings__handle {
+    cursor: grab;
+    // The browser would scroll with the finger that drags.
+    touch-action: none;
+    user-select: none;
+  }
+
+  .#{$prefix}--column-settings__button {
+    cursor: pointer;
+    transition: background-color $duration--fast-01 motion(entrance, productive);
+  }
+
+  .#{$prefix}--column-settings__button:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--column-settings__button[aria-expanded="true"] {
+    background-color: $layer-hover;
+    color: $icon-primary;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--column-settings__handle:hover {
+      color: $icon-primary;
+    }
+
+    .#{$prefix}--column-settings__button:hover {
+      background-color: $layer-hover;
+      color: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--column-settings--dragging,
+  .#{$prefix}--column-settings--dragging .#{$prefix}--column-settings__handle {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  .#{$prefix}--column-settings__row--dragged {
+    background-color: $layer-selected;
+  }
+
+  .#{$prefix}--column-settings__row--before::after,
+  .#{$prefix}--column-settings__row--after::after {
+    position: absolute;
+    z-index: 1;
+    height: 2px;
+    background-color: $border-interactive;
+    content: "";
+    pointer-events: none;
+    @include ccs-inset-inline($start: 0, $end: 0);
+  }
+
+  .#{$prefix}--column-settings__row--before::after {
+    top: -1px;
+  }
+
+  .#{$prefix}--column-settings__row--after::after {
+    bottom: -1px;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--column-settings__row--before::after,
+    .#{$prefix}--column-settings__row--after::after {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--column-settings__row--dragged {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("column-settings") {
+  @include column-settings;
+}

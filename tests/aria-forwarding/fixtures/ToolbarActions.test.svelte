@@ -1,11 +1,12 @@
 <script lang="ts">
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
+  import ToolbarColumnSettings from "carbon-components-svelte/DataTable/ToolbarColumnSettings.svelte";
   import ToolbarColumnVisibility from "carbon-components-svelte/DataTable/ToolbarColumnVisibility.svelte";
   import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
   import ToolbarDensity from "carbon-components-svelte/DataTable/ToolbarDensity.svelte";
 
   /** Which component gets the rest props. */
-  export let under: "columns" | "density" = "columns";
+  export let under: "columns" | "density" | "settings" = "columns";
 
   const headers = [
     { key: "name", value: "Name" },
@@ -17,6 +18,8 @@
   <ToolbarContent>
     {#if under === "columns"}
       <ToolbarColumnVisibility {headers} {...$$restProps} />
+    {:else if under === "settings"}
+      <ToolbarColumnSettings {headers} {...$$restProps} />
     {:else}
       <ToolbarDensity {...$$restProps} />
     {/if}
