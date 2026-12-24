@@ -349,7 +349,8 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 
 - People write in bubbles. An assistant answers without one (`variant="plain"`), over the full width, with its name and the AI label. Nobody should mistake one for the other.
 - The composer stays where it is and keeps its text while an answer grows, a task runs, or the chat moves from a panel to the full page.
-- A new answer never moves what somebody is reading. The log only follows when it was at its end.
+- A new answer never moves what somebody is reading. A question goes to the top of the log and its answer grows below it (`follow="question"`). The log follows the end only when the reader asked for it.
+- An answer that ended early keeps its text and says why it ended, with a button to go on.
 - When a control disappears because it was pressed, the focus goes to what took its place, or to the field. It never falls back to the page.
 - Nothing gets lost: a draft survives closing the chat, "Try again" adds a version and keeps the old one, and a deleted conversation can be brought back.
 - An assistant asks before it changes something. The question names the change, how much it touches and what follows from it. The button names the action, not "Yes".

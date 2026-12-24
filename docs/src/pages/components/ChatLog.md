@@ -89,11 +89,30 @@ Put the text in [Prose](/components/Prose). Set `maxWidth` on ChatLog to center 
 
 The `footer` slot is a row under the message that is always visible, on a message of either variant. In an [ActionBar](/components/ActionBar), the actions of an answer are one tab stop. While the answer streams, leave them out.
 
-When an answer breaks off, keep the text that arrived and set `status="failed"`, with the reason in `statusText` and `retryText="Continue"`. The line sits under the text.
-
 <FileSource src="/framed/Chat/AssistantAnswer" />
 
 An answer out of view isn't rendered again while others change, so a long conversation stays quick. The browser's own search still finds its text.
+
+### Keep the question in place
+
+A long answer runs away from the reader when the log follows its end. Set `follow="question"` on ChatLog, and the question that is sent goes to the top of the log and stays there while the answer grows below it. Once the answer is longer than the log, a button above the composer goes to its end. From then on the log follows the end, until the reader scrolls up or sends another message.
+
+<FileSource src="/framed/PromptInput/PromptInputChat" />
+
+The button also shows with `follow="end"`, the default, while the reader is further up. `jumpText` is its label. To make your own, set `jumpText` to an empty string, bind to `atLatest`, and call `scrollToLatest()`.
+
+### An answer that ended early
+
+Keep the text that arrived, up to its last whole word, and say under it what happened. Set `status="stopped"` when the reader stopped the answer and `status="failed"` when it broke off, with the reason in `statusText`. The button beside it has the label `retryText` and dispatches `retry`.
+
+<ChatLog labelText="Answers that ended early">
+  <ChatMessage variant="plain" author="Assistant" showAuthor status="stopped" statusText={() => "You stopped this answer."} retryText="Continue">
+    Yes, on ten of the twelve nodes. The other two have
+  </ChatMessage>
+  <ChatMessage variant="plain" author="Assistant" showAuthor status="failed" statusText={() => "The connection was lost. The answer is not complete."} retryText="Continue">
+    Free memory on each node over the last 30 days, at the
+  </ChatMessage>
+</ChatLog>
 
 ## Delivery status
 

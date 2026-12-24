@@ -77,15 +77,16 @@
   /**
    * Set the delivery status of your own message, shown under it with the
    * meta. Show it on the last message of a group. `"failed"` adds a Retry
-   * button that dispatches `retry`. Use it also for an answer that broke
+   * button that dispatches `retry`. For an answer that ended early, use
+   * `"stopped"` when the reader stopped it and `"failed"` when it broke
    * off, with the reason in `statusText`.
-   * @type {undefined | "sending" | "sent" | "delivered" | "read" | "failed"}
+   * @type {undefined | "sending" | "sent" | "delivered" | "read" | "stopped" | "failed"}
    */
   export let status = undefined;
 
   /**
    * Specify the text for each delivery status.
-   * @type {(status: "sending" | "sent" | "delivered" | "read" | "failed") => string}
+   * @type {(status: "sending" | "sent" | "delivered" | "read" | "stopped" | "failed") => string}
    */
   export let statusText = (status) =>
     ({
@@ -93,10 +94,11 @@
       sent: "Sent",
       delivered: "Delivered",
       read: "Read",
+      stopped: "Stopped",
       failed: "Not sent",
     })[status];
 
-  /** Specify the text of the Retry button for a failed message */
+  /** Specify the text of the button beside a failed or stopped status, such as "Continue" for an answer */
   export let retryText = "Retry";
 
   import { onMount } from "svelte";
@@ -238,7 +240,7 @@
     {/if}
     {#if plain}
       {#if statusShown}
-        <ChatMessageMeta {status} {statusText} {retryText} on:retry />
+        <ChatMessageMeta plain {status} {statusText} {retryText} on:retry />
       {/if}
     {:else if metaShown || statusShown}
       <ChatMessageMeta {status} {statusText} {retryText} on:retry>

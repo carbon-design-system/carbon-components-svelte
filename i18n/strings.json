@@ -171,6 +171,13 @@
     },
     {
       "component": "ChatLog",
+      "prop": "jumpText",
+      "type": "string",
+      "default": "Jump to latest",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatLog",
       "prop": "labelText",
       "type": "string",
       "default": "",
@@ -186,8 +193,8 @@
     {
       "component": "ChatMessage",
       "prop": "statusText",
-      "type": "(status: \"sending\" | \"sent\" | \"delivered\" | \"read\" | \"failed\") => string",
-      "default": "(status) => ({\n  sending: \"Sending\",\n  sent: \"Sent\",\n  delivered: \"Delivered\",\n  read: \"Read\",\n  failed: \"Not sent\",\n})[status]",
+      "type": "(status: \"sending\" | \"sent\" | \"delivered\" | \"read\" | \"stopped\" | \"failed\") => string",
+      "default": "(status) => ({\n  sending: \"Sending\",\n  sent: \"Sent\",\n  delivered: \"Delivered\",\n  read: \"Read\",\n  stopped: \"Stopped\",\n  failed: \"Not sent\",\n})[status]",
       "defaultKind": "function"
     },
     {
