@@ -9,11 +9,11 @@ description: Timezone pickers choose an IANA time zone from the zones the browse
 
 ## Basic
 
-Create a picker with a label. The list, the names and the offsets come from the browser's own `Intl` data, so the component ships none of it. Each row shows the city, the zone's name in the UI locale and its current UTC offset. Zones are grouped by area.
+Create a picker with a label. The list, the names and the offsets come from the browser's own `Intl` data. The component ships only which country a zone is in, and about 130 large cities that no zone is named after. Each row shows the city, the zone's name in the UI locale and its current UTC offset. Zones are grouped by area.
 
 The field starts empty. A form that expects an empty field does not gain a value on its own.
 
-Type to search by city, offset, abbreviation or name. <DocKbd label="ArrowDown" /> opens the menu, <DocKbd label="Enter" /> picks the highlighted zone and <DocKbd label="Escape" /> closes the menu.
+Type to search by city, country, offset, abbreviation or name. <DocKbd label="ArrowDown" /> opens the menu, <DocKbd label="Enter" /> picks the highlighted zone and <DocKbd label="Escape" /> closes the menu.
 
 <TimezonePicker labelText="Time zone" />
 
@@ -57,16 +57,28 @@ Browsers spell some zones differently. Chromium lists `"Asia/Calcutta"` where Fi
 
 ## Search
 
-The search matches the start of any word, and ignores case and accents. Offsets and abbreviations match both seasons, so "PDT" finds Los Angeles in January and "-8" finds it in July.
+The search matches the start of any word, and ignores case and accents. A city or country that matches as a whole word comes first, so "India" is Kolkata before Indianapolis. Offsets and abbreviations match both seasons, so "PDT" finds Los Angeles in January and "-8" finds it in July.
 
 | Type | Finds |
 | :--- | :--- |
 | `tokyo` | The city |
+| `dallas` | Another large city on the zone's time. The row of Chicago says "Dallas, United States" |
+| `germany` | The country, by its name in the UI locale |
 | `calcutta` | A renamed city by its old name |
 | `+5:30` or `utc+0530` | Zones at that offset, in either season |
 | `-8` | Zones at UTC-08:00, which is also where Los Angeles sits in winter |
 | `pst` or `cet` | Zones that use the abbreviation. English defines abbreviations for the Americas, Europe, Africa, Australia and India |
 | `pacific time` | The zone's name in the UI locale |
+
+When nothing matches, `emptyText` can say what else to try.
+
+<TimezonePicker labelText="Time zone" emptyText="No place with this name. Try a country, or +1" />
+
+## Offset in the field
+
+Set `showOffset` to `true` to keep the offset in view when the menu is closed, such as "Berlin, UTC+1". Each row then has two lines: the city with its country, and the time there with its offset. Both belong to `date`, or to now without it. `value` stays the IANA name.
+
+<TimezonePicker labelText="Time zone" showOffset value="Europe/Berlin" />
 
 ## Daylight saving time
 
@@ -78,6 +90,12 @@ Without `date`, a row reads its offset from the clock when it is drawn, which is
   <TimezonePicker labelText="In January" value="America/Los_Angeles" date={new Date("2026-01-15T12:00:00Z")} />
   <TimezonePicker labelText="In July" value="America/Los_Angeles" date={new Date("2026-07-15T12:00:00Z")} />
 </Stack>
+
+## One window in several places
+
+Draw a row for each place to see whether a window falls into its working hours. The text at the end of the row says the same as the drawing, which is hidden from screen readers.
+
+<FileSource src="/framed/TimezonePicker/TimezoneWindow" />
 
 ## Area headings
 
