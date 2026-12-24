@@ -38,10 +38,10 @@ test.describe("above the header", () => {
     expect(queue).toBe(40 + 48);
   });
 
-  test("stays one line at 320px and cuts long text, so the shell moves once", async ({
+  test("stays one line on a wide screen and cuts long text, so the shell moves once", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
+    await page.setViewportSize({ width: 700, height: 640 });
     await page.goto("/shell-banner.html?wrap&dismissible");
     await expect(page.locator(BANNER)).toBeVisible();
 
@@ -64,7 +64,37 @@ test.describe("above the header", () => {
     expect(cut.truncated).toBe(true);
     // The title attribute holds the whole text.
     expect(cut.title.length).toBeGreaterThan(40);
-    expect(cut.scrollWidth).toBe(320);
+    expect(cut.scrollWidth).toBe(700);
+  });
+
+  test("wraps on a phone, with the action below the text and the header below that", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/shell-banner.html?wrap&dismissible");
+    await expect(page.locator(BANNER)).toBeVisible();
+
+    const { banner, header } = await tops(page);
+    expect(banner).toBeGreaterThan(100);
+    expect(header).toBe(banner);
+
+    const sizes = await page.evaluate(() => {
+      const subtitle = document.querySelector(
+        ".bx--shell-banner__subtitle",
+      ) as HTMLElement;
+      const action = document.querySelector(
+        ".bx--inline-notification__action-button",
+      ) as HTMLElement;
+      return {
+        cut: subtitle.scrollWidth > subtitle.clientWidth,
+        textBottom: subtitle.getBoundingClientRect().bottom,
+        actionTop: action.getBoundingClientRect().top,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+    expect(sizes.cut).toBe(false);
+    expect(sizes.actionTop).toBeGreaterThanOrEqual(sizes.textBottom);
+    expect(sizes.scrollWidth).toBe(320);
   });
 
   test("lights the hovered action of a light banner", async ({ page }) => {
