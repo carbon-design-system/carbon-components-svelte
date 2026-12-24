@@ -1113,12 +1113,14 @@
   let prevCustomFilter;
 
   /**
-   * @type {(searchValue: string, customFilter?: (row: Row, value: string) => boolean) => ReadonlyArray<Row["id"]>}
+   * @type {(searchValue: number | string, customFilter?: (row: Row, value: string) => boolean) => ReadonlyArray<Row["id"]>}
    */
   function filterRows(searchValue, customFilter) {
-    prevSearchValue = searchValue;
+    // ToolbarSearch accepts numbers as well as strings. Keep the replayed
+    // search as text so later row or filter-mode changes use the same query.
+    prevSearchValue = String(searchValue);
     prevCustomFilter = customFilter;
-    const value = searchValue.trim().toLowerCase();
+    const value = prevSearchValue.trim().toLowerCase();
 
     if (value.length === 0) {
       // Reset to original rows.
