@@ -95,6 +95,36 @@ test.describe('ChatLog with follow="question"', () => {
     expect(await top(page, "sent-0")).toBe(place);
   });
 
+  test("an edge with more behind it fades, not under the focus ring", async ({
+    page,
+  }) => {
+    const log = page.getByTestId("log");
+    const faded = () =>
+      log.evaluate((el) =>
+        ["::before", "::after"].map(
+          (edge) => getComputedStyle(el, edge).opacity === "1",
+        ),
+      );
+    const scrollTo = (part: number) =>
+      log.evaluate((el, by) => {
+        el.scrollTop = (el.scrollHeight - el.clientHeight) * by;
+      }, part);
+
+    for (const [part, above, below] of [
+      [0, false, true],
+      [0.5, true, true],
+      [1, true, false],
+      [0.5, true, true],
+    ] as const) {
+      await scrollTo(part);
+      await expect.poll(faded).toEqual([above, below]);
+    }
+
+    await page.keyboard.press("Tab");
+    await log.focus();
+    await expect.poll(faded).toEqual([false, false]);
+  });
+
   test("the answer to a very long question has half of the log", async ({
     page,
   }) => {

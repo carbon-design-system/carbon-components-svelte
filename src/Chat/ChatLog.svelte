@@ -94,6 +94,9 @@
   let lastClientHeight = 0;
   /** Whether the content overflows the log. */
   let scrollable = false;
+  /** Whether messages are out of view past each edge. */
+  let moreAbove = false;
+  let moreBelow = false;
   /** Below this width, in pixels, plain messages use 14px text. */
   const COMPACT_WIDTH = 480;
   let compact = false;
@@ -189,13 +192,16 @@
     scrollable = lastScrollHeight > ref.clientHeight;
     scrollbar = ref.offsetWidth - ref.clientWidth;
     compact = ref.clientWidth > 0 && ref.clientWidth < COMPACT_WIDTH;
-    trackLatest();
+    trackEdges();
   }
 
-  function trackLatest() {
+  function trackEdges() {
     if (!ref) return;
     const below = ref.scrollHeight - room - ref.scrollTop - ref.clientHeight;
     atLatest = pinned || below <= NEAR_END;
+    // Past the list's own padding there is something to see.
+    moreAbove = ref.scrollTop > LIST_PADDING;
+    moreBelow = !pinned && below > LIST_PADDING;
   }
 
   // The browser's own smooth scroll goes to where the end was when it
@@ -284,7 +290,7 @@
     } else if (scrollTop < lastScrollTop) pinned = false;
     if (Math.abs(scrollTop - lastScrollTop) > 1) held = false;
     lastScrollTop = scrollTop;
-    trackLatest();
+    trackEdges();
   }
 
   /**
@@ -377,6 +383,8 @@
   tabindex="0"
   class:bx--chat-log={true}
   class:bx--chat-log--scrollable={scrollable}
+  class:bx--chat-log--more-above={moreAbove}
+  class:bx--chat-log--more-below={moreBelow}
   class:bx--chat-log--compact={compact}
   class:bx--chat-log--column={maxWidth !== undefined}
   style:--ccs-chat-log-max-width={toCssLength(maxWidth)}
