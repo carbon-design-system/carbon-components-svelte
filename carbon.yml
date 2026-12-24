@@ -2383,6 +2383,20 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/UnsavedChanges
     tags:
       - input-control
+  upload-list:
+    name: Upload list
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/upload-list.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/UploadList
+    tags:
+      - system-feedback
   uptime-bar:
     name: Uptime bar
     status: stable

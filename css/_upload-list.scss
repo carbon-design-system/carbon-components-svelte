@@ -1,0 +1,245 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// UploadList: many uploads, with one line for all of them, the failed files
+/// first, then those on the way.
+/// @access private
+/// @group components
+@mixin upload-list {
+  .#{$prefix}--upload-list {
+    @include type-style("body-compact-01");
+
+    background-color: $layer;
+    color: $text-primary;
+    inline-size: 100%;
+    max-inline-size: to-rem(640px);
+  }
+
+  // Over the page and under modals.
+  .#{$prefix}--upload-list--dock {
+    @include box-shadow;
+
+    position: fixed;
+    z-index: z("floating");
+    display: flex;
+    flex-direction: column;
+    inline-size: to-rem(400px);
+    inset-block-end: $carbon--spacing-05;
+    inset-inline-end: $carbon--spacing-05;
+    max-block-size: min(#{to-rem(480px)}, calc(100% - #{$carbon--spacing-07}));
+    max-inline-size: calc(100% - #{$carbon--spacing-07});
+  }
+
+  .#{$prefix}--upload-list--dock .#{$prefix}--upload-list__files {
+    overflow-y: auto;
+  }
+
+  .#{$prefix}--upload-list__header {
+    display: flex;
+    align-items: flex-start;
+    gap: $carbon--spacing-02;
+    padding-block: to-rem(12px);
+    padding-inline: $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  // At least as high as the buttons, to line up with them.
+  .#{$prefix}--upload-list__heading {
+    display: grid;
+    min-block-size: to-rem(32px);
+    min-inline-size: 0;
+    flex: 1;
+    align-content: center;
+  }
+
+  .#{$prefix}--upload-list__title {
+    @include type-style("heading-compact-02");
+  }
+
+  .#{$prefix}--upload-list__title:focus {
+    outline: none;
+  }
+
+  .#{$prefix}--upload-list__title:focus-visible {
+    outline: 2px solid $focus;
+  }
+
+  .#{$prefix}--upload-list__subtitle,
+  .#{$prefix}--upload-list__detail,
+  .#{$prefix}--upload-list__group,
+  .#{$prefix}--upload-list__more {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--upload-list__subtitle {
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--upload-list__track {
+    flex: none;
+    background-color: $border-subtle;
+    block-size: to-rem(4px);
+  }
+
+  .#{$prefix}--upload-list__bar {
+    background-color: $interactive;
+    block-size: 100%;
+    transition: inline-size $duration--fast-02 motion(standard, productive);
+  }
+
+  .#{$prefix}--upload-list--stopped .#{$prefix}--upload-list__bar,
+  .#{$prefix}--upload-list--stopped .#{$prefix}--upload-list__progress {
+    background-color: $icon-secondary;
+  }
+
+  .#{$prefix}--upload-list--complete .#{$prefix}--upload-list__bar {
+    background-color: $support-success;
+  }
+
+  .#{$prefix}--upload-list__group {
+    padding: $carbon--spacing-05 $carbon--spacing-05 $carbon--spacing-02;
+  }
+
+  .#{$prefix}--upload-list__more {
+    padding: to-rem(12px) $carbon--spacing-05;
+  }
+
+  .#{$prefix}--upload-list__footer {
+    padding: to-rem(12px) $carbon--spacing-05;
+  }
+
+  .#{$prefix}--upload-list__item {
+    position: relative;
+    display: flex;
+    min-block-size: to-rem(56px);
+    align-items: center;
+    border-block-end: 1px solid $border-subtle;
+    gap: $carbon--spacing-02;
+    padding-block: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--upload-list__icon {
+    display: flex;
+    flex: none;
+    margin-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--upload-list__icon svg {
+    fill: $icon-secondary;
+  }
+
+  .#{$prefix}--upload-list__text {
+    display: grid;
+    min-inline-size: 0;
+    flex: 1;
+  }
+
+  .#{$prefix}--upload-list__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    // The name has its own direction, but starts where the row starts.
+    // Chrome only knows the prefixed value.
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+
+  // `clampMiddle` puts the dots before the file ending instead.
+  .#{$prefix}--upload-list__name[data-ccs-cut] {
+    text-overflow: clip;
+  }
+
+  .#{$prefix}--upload-list__detail--error {
+    display: flex;
+    color: $text-primary;
+    gap: $carbon--spacing-02;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--upload-list__detail--error bdi {
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+  }
+
+  .#{$prefix}--upload-list__error-icon {
+    flex: none;
+    margin-block-start: 1px;
+    fill: $support-error;
+  }
+
+  // As wide as the buttons of the other rows, so that it sits in their line.
+  .#{$prefix}--upload-list__complete-icon {
+    flex: none;
+    fill: $support-success;
+    margin-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--upload-list__progress {
+    position: absolute;
+    background-color: $interactive;
+    block-size: 2px;
+    inset-block-end: -1px;
+    inset-inline-start: 0;
+    pointer-events: none;
+    transition: inline-size $duration--fast-02 motion(standard, productive);
+  }
+
+  .#{$prefix}--upload-list__toggle {
+    @include type-style("body-compact-01");
+
+    display: block;
+    border: 0;
+    background: none;
+    color: $link-primary;
+    cursor: pointer;
+    inline-size: 100%;
+    min-block-size: to-rem(40px);
+    padding-block: 0;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--upload-list__toggle:focus {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--upload-list__toggle:hover {
+      color: $link-primary-hover;
+      text-decoration: underline;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--upload-list {
+      border: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--upload-list__track {
+      block-size: to-rem(8px);
+      border-block: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--upload-list__bar,
+    .#{$prefix}--upload-list__progress {
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--upload-list__icon svg,
+    .#{$prefix}--upload-list__error-icon,
+    .#{$prefix}--upload-list__complete-icon {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("upload-list") {
+  @include upload-list;
+}
