@@ -350,6 +350,19 @@
     fill: $support-error;
   }
 
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__status {
+    @include type-style("body-compact-01");
+
+    margin-top: $carbon--spacing-03;
+    color: $text-secondary;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--chat-message--plain .#{$prefix}--chat-message__status-icon {
+    margin-top: $carbon--spacing-01;
+    fill: $support-warning;
+  }
+
   .#{$prefix}--chat-message__retry {
     @include button-reset($width: false);
 
