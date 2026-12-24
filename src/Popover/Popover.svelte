@@ -93,6 +93,7 @@
   import {
     clippedBy,
     fitPopoverAlign,
+    overflowShift,
     sidePlacement,
   } from "../utils/fit-align.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -168,8 +169,17 @@
     !relative &&
     (portalPopover === undefined ? portalWhenClipped : portalPopover);
 
+  // How far the popover slides sideways, in px, when no placement above or
+  // below fits the window. Each edge takes the margin that also shrinks the
+  // portal around it, so the page doesn't scroll sideways.
+  let shift = 0;
+  $: marginLeft = shift && edge !== "right" ? `${shift}px` : undefined;
+  $: marginRight = shift && edge !== "left" ? `${-shift}px` : undefined;
+  $: caretShift = shift ? `${shift}px` : undefined;
+
   $: if (!open) {
     fitted = null;
+    shift = 0;
     portalWhenClipped = false;
   }
 
@@ -225,7 +235,8 @@
       ({ width: anchorWidth, height: anchorHeight } = before);
       // The portal places its content on the next frame, and once more on
       // the frame after that.
-      await twoFrames();
+      await nextFrame();
+      await nextFrame();
       if (!(open && portalled && ref) || run !== fits) return;
       // The anchor moved while the portal placed the box, as in a resize
       // or the Modal's entrance, so the box may still be where it was.
@@ -236,6 +247,7 @@
       if (moved && tries < 10) return fitPlacement(tries + 1);
       // The portal picks the side. The edge alignment along it is ours, and
       // so is the move above or below when neither side has room.
+      if (!(await clearShift(run))) return;
       const fit = fitPopoverAlign(ref, anchor, placement);
       const [fitSide, fittedEdge] = fit.split("-");
       const next =
@@ -244,19 +256,45 @@
             ? `${side}-${fittedEdge}`
             : side
           : fit;
-      if (next !== placement) fitted = { from, to: next };
+      if (next !== placement) {
+        fitted = { from, to: next };
+        // The portal follows a new edge on the next frame.
+        await tick();
+        await nextFrame();
+      }
+      if (open && ref && run === fits) shift = slide();
       return;
     }
     const anchor = ref.parentElement;
-    if (!anchor) return;
+    if (!anchor || !(await clearShift(run))) return;
     const next = fitPopoverAlign(ref, anchor, placement);
     if (next !== placement) {
       fitted = { from, to: next };
       await tick();
     }
+    if (!(open && ref) || run !== fits) return;
+    shift = slide();
+    if (shift) await tick();
     if (portalPopover === undefined && open && ref && clippedBy(ref)) {
       portalWhenClipped = true;
     }
+  }
+
+  /**
+   * Puts the popover back where its placement has it, to measure it there.
+   * Resolves to `false` when a later fit took over.
+   * @param {number} run
+   */
+  async function clearShift(run) {
+    if (shift) {
+      shift = 0;
+      await tick();
+    }
+    return Boolean(open && ref) && run === fits;
+  }
+
+  function slide() {
+    return ref && isVertical(side) ? overflowShift(ref) : 0;
   }
 
   /** @param {string} placementSide */
@@ -264,11 +302,11 @@
     return placementSide === "top" || placementSide === "bottom";
   }
 
-  // Two animation frames, or a timeout where there are none (tests).
-  function twoFrames() {
+  // An animation frame, or a timeout where there are none (tests).
+  function nextFrame() {
     return new Promise((resolve) => {
       if (typeof requestAnimationFrame === "function")
-        requestAnimationFrame(() => requestAnimationFrame(resolve));
+        requestAnimationFrame(resolve);
       else setTimeout(resolve);
     });
   }
@@ -398,6 +436,9 @@
         class:bx--popover--border={border}
         style:--ccs-popover-anchor-width="{anchorWidth}px"
         style:--ccs-popover-anchor-height="{anchorHeight}px"
+        style:--ccs-popover-shift={caretShift}
+        style:margin-left={marginLeft}
+        style:margin-right={marginRight}
       >
         {#if animated}
           <div
@@ -447,6 +488,9 @@
     class:bx--popover--open={displayed}
     class:bx--popover--relative={relative}
     style:position={relative ? "relative" : undefined}
+    style:--ccs-popover-shift={caretShift}
+    style:margin-left={marginLeft}
+    style:margin-right={marginRight}
     {...$$restProps}
   >
     {#if open && animated}
