@@ -1280,7 +1280,7 @@ For pagination with filtering, bind to `filteredRowIds` and pass its length to t
 
 ### Custom
 
-Pass a function to `shouldFilterRows` to implement custom filtering logic.
+Pass a function to `shouldFilterRows` to implement custom filtering logic. The function receives the row and the search text, trimmed and in lowercase, so lowercase the text of the cell before you compare.
 
 <FileSource src="/framed/DataTable/DataTableFilterCustom" />
 
