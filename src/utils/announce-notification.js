@@ -1,10 +1,13 @@
 // @ts-check
 import { getAnnouncer } from "./announcer.js";
 
+const skipped = 'button, [aria-hidden="true"], .bx--progress-bar';
+
 let count = 0;
 
 /**
- * What a screen reader would read of the notification, without its buttons.
+ * What a screen reader would read of the notification, without its buttons
+ * and without a progress bar, whose text can change many times a second.
  * @param {HTMLElement} node
  * @returns {string}
  */
@@ -14,7 +17,7 @@ function readText(node) {
   const parts = [];
   while (walker.nextNode()) {
     const { data, parentElement } = /** @type {Text} */ (walker.currentNode);
-    if (parentElement?.closest('button, [aria-hidden="true"]')) continue;
+    if (parentElement?.closest(skipped)) continue;
     parts.push(data);
   }
   return parts

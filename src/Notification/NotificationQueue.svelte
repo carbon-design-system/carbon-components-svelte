@@ -62,26 +62,40 @@
    * until the user acts on it or closes it, as in Carbon's usage guidance
    * and React Spectrum's toast queue. A timer could remove it before a
    * keyboard or screen reader user reaches it (WCAG 2.2.1).
-   * @param {{ action?: unknown, actionable?: boolean, timeout?: number }} notification
+   * @param {Persistence & { timeout?: number }} notification
    * @returns {number}
    */
-  function resolveTimeout({ action, actionable, timeout }) {
-    return persists({ action, actionable }) ? 0 : (timeout ?? 0);
+  function resolveTimeout(notification) {
+    return persists(notification) ? 0 : (notification.timeout ?? 0);
   }
 
   /**
-   * @param {{ action?: unknown, actionable?: boolean }} notification
+   * The toast of a message says itself whether it stays, since its action is
+   * in the list of messages too.
+   * @typedef {{ action?: unknown, actionable?: boolean, message?: { needsAction: boolean } }} Persistence
+   * @param {Persistence} notification
    * @returns {boolean}
    */
-  function persists({ action, actionable }) {
-    return !!action || !!actionable;
+  function persists({ action, actionable, message }) {
+    return message ? message.needsAction : !!action || !!actionable;
+  }
+
+  /**
+   * How long the toast of a message shows: 5 seconds, 10 with an action, and
+   * a second more for every 20 characters over 80.
+   * @param {import("./messages.js").Message} message
+   * @returns {number}
+   */
+  function messageTimeout({ title, subtitle = "", action }) {
+    const extra = Math.max(0, title.length + subtitle.length - 80);
+    return (action ? 10_000 : 5000) + Math.ceil(extra / 20) * 1000;
   }
 
   /**
    * The toast to drop when the queue is full: the oldest one that does not
    * persist, so a new toast does not push out an action the user has not
    * reached. The newest toast always shows.
-   * @param {Array<{ action?: unknown, actionable?: boolean }>} list
+   * @param {Persistence[]} list
    * @param {boolean} top - Newest first, as in top positions
    * @returns {number}
    */
@@ -126,6 +140,27 @@
    * @property {NotificationAction} [action] - Add an action button. The toast keeps focus where it is and does not time out.
    * @property {import("../motion/resolve-transition.js").TransitionProp<import("../motion/transitions.js").FlyParams>} [transition] - Override the queue's `transition` for this notification. `false` turns it off.
    */
+
+  /**
+   * Show toasts for a list from `createMessages`, which a bell and a page can
+   * read from too. A message that needs action shows until it is closed, any
+   * other for 5 seconds or more. A closed one stays in the list.
+   * @type {undefined | import("./messages.js").Messages}
+   */
+  export let messages = undefined;
+
+  /**
+   * Specify the caption of a message that is solved.
+   * @type {(resolution: { by?: string, timestamp: number }) => string}
+   */
+  export let resolvedText = ({ by }) => (by ? `Solved by ${by}` : "Solved");
+
+  /**
+   * Set props for all toasts, such as `lowContrast` or
+   * `closeButtonDescription`. Those of a notification win.
+   * @type {undefined | Omit<NotificationData, "id" | "action" | "transition">}
+   */
+  export let toastProps = undefined;
 
   /**
    * Specify the position of the notification queue.
@@ -212,6 +247,7 @@
   import { onMount, setContext, tick } from "svelte";
   import { writable } from "svelte/store";
   import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
+  import ProgressBar from "../ProgressBar/ProgressBar.svelte";
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { getMotionDefault } from "../motion/context.js";
   import { fly } from "../motion/transitions.js";
@@ -224,7 +260,8 @@
   import ToastNotification from "./ToastNotification.svelte";
 
   /**
-   * @typedef {NotificationData & { id: string, placeholder?: undefined }} QueuedNotification
+   * @typedef {import("./messages.js").Message} Message
+   * @typedef {NotificationData & { id: string, message?: Message, placeholder?: undefined }} QueuedNotification
    * @typedef {{ id?: undefined, placeholder: { height: number, after?: string, held: boolean } }} Placeholder
    */
 
@@ -260,6 +297,12 @@
 
   let isPhone = false;
 
+  /**
+   * The messages with an open toast, as the toast shows them.
+   * @type {Map<string, Message>}
+   */
+  const shownMessages = new Map();
+
   let idCounter = 0;
   let arrivalCounter = 0;
 
@@ -280,6 +323,8 @@
 
   setContext("carbon:NotificationQueue", { paused, waiting });
 
+  // Above the statements that read `notifications`, which this changes.
+  $: showMessages($messages ?? []);
   // The queue unmounts when it empties, which fires no leave events.
   $: if (notifications.length === 0) {
     hovered = false;
@@ -295,7 +340,9 @@
     onPress: onMore,
     lowContrast: notifications.every(
       (entry) =>
-        !isToast(entry) || overflow.has(entry.id) || entry.lowContrast === true,
+        !isToast(entry) ||
+        overflow.has(entry.id) ||
+        (entry.lowContrast ?? toastProps?.lowContrast) === true,
     ),
   };
 
@@ -339,14 +386,86 @@
   }
 
   /**
+   * @param {Message} message
+   * @param {number} [timeout]
+   * @returns {NotificationData & { message: Message }}
+   */
+  function messageToast(message, timeout = messageTimeout(message)) {
+    const { kind, title, subtitle, action, resolved } = message;
+    return {
+      kind,
+      statusIconDescription: message.statusIconDescription,
+      title,
+      subtitle,
+      caption: resolved ? resolvedText(resolved) : undefined,
+      action,
+      timeout,
+      message,
+    };
+  }
+
+  /**
+   * @param {Message} message
+   * @param {Message} previous - What its toast shows now
+   */
+  function updateMessage(message, previous) {
+    const { id, timestamp } = message;
+    const shown = notifications.find((entry) => entry.id === id);
+    let timeout = messageTimeout(message);
+    // News in an open toast starts its time again, which takes a new value.
+    if (
+      timestamp !== previous.timestamp &&
+      shown &&
+      isToast(shown) &&
+      shown.timeout === timeout
+    ) {
+      timeout += 1;
+    }
+    update(id, messageToast(message, timeout));
+  }
+
+  /**
+   * Bring the toasts in line with the list: one for each message whose toast
+   * is open.
+   * @param {ReadonlyArray<Message>} list
+   */
+  function showMessages(list) {
+    const open = list.filter((message) => message.toast);
+    const ids = new Set(open.map(({ id }) => id));
+    for (const id of [...shownMessages.keys()]) {
+      if (ids.has(id)) continue;
+      shownMessages.delete(id);
+      remove(id);
+    }
+    for (const message of open.reverse()) {
+      const { id } = message;
+      const previous = shownMessages.get(id);
+      if (previous === message) continue;
+      shownMessages.set(id, message);
+      if (previous) updateMessage(message, previous);
+      else add({ ...messageToast(message), id });
+    }
+  }
+
+  /**
+   * A toast that goes for any reason closes for its message too.
+   * @param {string} id
+   */
+  function closeMessage(id) {
+    if (shownMessages.delete(id)) messages?.closeToast(id);
+  }
+
+  /**
    * The props a queued notification passes to ToastNotification.
    * @param {QueuedNotification} entry
    * @param {Set<string>} overflow
+   * @param {typeof toastProps} defaults
    */
-  function toastProps(entry, overflow) {
+  function entryProps(entry, overflow, defaults) {
     const {
       id,
       action: _action,
+      message: _message,
       placeholder: _placeholder,
       transition: _transition,
       ...props
@@ -354,6 +473,7 @@
     // Marks the toast's element as the entry's, so a toast that is leaving
     // can be told from one that is not (see `entryNodes`).
     return {
+      ...defaults,
       ...props,
       "data-queue-entry": id,
       "data-queue-overflow": overflow.has(id) ? "" : undefined,
@@ -529,6 +649,7 @@
     while (oldestFirst.length > Math.max(maxNotifications, 0)) {
       const [dropped] = oldestFirst.splice(dropIndex(oldestFirst, false), 1);
       arrivals.delete(dropped.id);
+      closeMessage(dropped.id);
       notifications.splice(notifications.indexOf(dropped), 1);
     }
     notifications = notifications;
@@ -603,6 +724,7 @@
 
     moveFocusFrom(index);
     arrivals.delete(id);
+    closeMessage(id);
     const node = entryNodes()[index];
     if (hovered && node instanceof HTMLElement) {
       // The toasts after it would slide under the pointer, and a second
@@ -645,6 +767,7 @@
     clearTimeout(collapseTimer);
     collapsing = false;
     arrivals.clear();
+    for (const id of [...shownMessages.keys()]) closeMessage(id);
     overflow = new Set();
     notifications = [];
   }
@@ -695,6 +818,7 @@
    */
   function handleAction(id, action, event) {
     action.onClick?.(event);
+    if (shownMessages.has(id)) messages?.markRead(id);
     if (!event.defaultPrevented) remove(id);
   }
 
@@ -822,6 +946,7 @@
       {:else}
         {@const id = entry.id}
         {@const action = entry.action}
+        {@const progress = entry.message?.progress}
         {@const timeout = resolveTimeout(entry)}
         {@const motion = toastTransition(
           entry.transition ?? queueTransition,
@@ -829,12 +954,24 @@
         )}
         {#if action}
           <ToastNotification
-            {...toastProps(entry, overflow)}
+            {...entryProps(entry, overflow, toastProps)}
             {timeout}
             transition={motion}
             on:close={() => remove(id)}
             on:outroend={() => releasePlaceholder(id)}
           >
+            {#if progress}
+              <div class:bx--notification-queue__progress={true}>
+                <ProgressBar
+                  size="sm"
+                  hideLabel
+                  labelText={entry.title}
+                  value={progress.value}
+                  max={progress.max}
+                  helperText={progress.text}
+                />
+              </div>
+            {/if}
             <svelte:fragment slot="actions">
               <NotificationActionButton
                 href={action.href}
@@ -846,12 +983,25 @@
           </ToastNotification>
         {:else}
           <ToastNotification
-            {...toastProps(entry, overflow)}
+            {...entryProps(entry, overflow, toastProps)}
             {timeout}
             transition={motion}
             on:close={() => remove(id)}
             on:outroend={() => releasePlaceholder(id)}
-          />
+          >
+            {#if progress}
+              <div class:bx--notification-queue__progress={true}>
+                <ProgressBar
+                  size="sm"
+                  hideLabel
+                  labelText={entry.title}
+                  value={progress.value}
+                  max={progress.max}
+                  helperText={progress.text}
+                />
+              </div>
+            {/if}
+          </ToastNotification>
         {/if}
       {/if}
     {/each}

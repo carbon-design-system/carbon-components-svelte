@@ -186,7 +186,8 @@
     animated,
   } = resolveTransition(transition ?? $motionDefault, flyPreset));
 
-  $: sync(open, timeout, actionable || !!$$slots.actions);
+  // A queue has already decided whether one with an action times out.
+  $: sync(open, timeout, !queue && (actionable || !!$$slots.actions));
   // One that the queue has no room for waits unseen.
   $: inOverflow = $$restProps["data-queue-overflow"] !== undefined;
   $: setPaused(Boolean($queuePaused) || inOverflow);
