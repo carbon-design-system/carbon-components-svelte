@@ -362,6 +362,10 @@ Show validation errors with `invalid` and a message in `invalidText`.
   </TimePickerSelect>
 </TimePicker>
 
+### Required
+
+Set `required` to keep a surrounding form from submitting while the field is empty. When a submit is blocked, the field shows its invalid state with `requiredInvalidText`, which defaults to "Enter a time". See [Required fields](/components/Form#required-fields).
+
 ### Warning
 
 Show a warning with `warn` and a message in `warnText`.

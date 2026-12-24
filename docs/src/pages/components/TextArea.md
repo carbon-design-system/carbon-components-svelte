@@ -178,6 +178,10 @@ Show validation errors with `invalid` and a message in `invalidText`.
 
 <TextArea invalid invalidText="Summary must be at least 20 characters" labelText="Incident summary" placeholder="Describe what happened, the impact, and any mitigation steps taken so far..." />
 
+### Required
+
+Set `required` to keep a surrounding form from submitting while the field is empty. When a submit is blocked, the field shows its invalid state with `requiredInvalidText`, which defaults to "Enter a value". See [Required fields](/components/Form#required-fields).
+
 ### Warning
 
 Show a warning with `warn` and a message in `warnText`.
