@@ -1059,6 +1059,132 @@
       "defaultKind": "text"
     },
     {
+      "component": "FileField",
+      "prop": "addedText",
+      "type": "(files: ReadonlyArray<File>) => string",
+      "default": "(files) => `${nameFiles(files)} added.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "buttonText",
+      "type": "string",
+      "default": "Choose a file",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "completeText",
+      "type": "string",
+      "default": "Uploaded",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No file",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "multipleButtonText",
+      "type": "string",
+      "default": "Drag files here, or choose",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "rejectedText",
+      "type": "(files: ReadonlyArray<File>, reason: \"type\" | \"size\" | \"duplicate\" | \"invalid\" | \"count\" | \"folder\", limits: { accept?: string | ReadonlyArray<string>; minFileSize?: number; maxFileSize?: number; maxFiles?: number; multiple?: boolean }) => string",
+      "default": "fileRejectionText",
+      "defaultKind": "described"
+    },
+    {
+      "component": "FileField",
+      "prop": "removedText",
+      "type": "(file: File) => string",
+      "default": "(file) => `${file.name} removed.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "removeText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Remove ${file.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "replaceText",
+      "type": "string",
+      "default": "Choose another file",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Choose a file",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "retryText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Try ${file.name} again`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "stopText",
+      "type": "(file: File) => string",
+      "default": "(file) => `Stop ${file.name}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "uploadedText",
+      "type": "(files: ReadonlyArray<File>) => string",
+      "default": "(files) => `${nameFiles(files)} uploaded.`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileField",
+      "prop": "waitingText",
+      "type": "string",
+      "default": "Waiting",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileField",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Filename",
       "prop": "iconDescription",
       "type": "string | undefined | ((ctx: FilenameIconDescriptionContext) => string | undefined)",
