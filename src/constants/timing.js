@@ -148,6 +148,12 @@ export const SELECTION_ANNOUNCE_DELAY_MS = 500;
 export const RELATIVE_TIME_REFRESH_GAP_MS = 100;
 
 /**
+ * Time to wait for more arrivals before a live region announces them, so a
+ * burst reads as one count ("3 new notifications") and not one per item.
+ */
+export const ANNOUNCE_BATCH_MS = 300;
+
+/**
  * Longest wait before the live `RelativeTime` texts check the clock again,
  * even when none can change sooner. Timers run on a clock that can stop
  * while the computer sleeps, so the texts are never more than this late

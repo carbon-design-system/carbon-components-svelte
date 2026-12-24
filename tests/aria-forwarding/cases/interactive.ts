@@ -35,6 +35,8 @@ import Modal from "carbon-components-svelte/Modal/Modal.svelte";
 import InlineNotification from "carbon-components-svelte/Notification/InlineNotification.svelte";
 import NotificationButton from "carbon-components-svelte/Notification/NotificationButton.svelte";
 import ToastNotification from "carbon-components-svelte/Notification/ToastNotification.svelte";
+import { createMessages } from "carbon-components-svelte/Notification/messages.js";
+import NotificationsPanel from "carbon-components-svelte/NotificationsPanel/NotificationsPanel.svelte";
 import OverflowMenu from "carbon-components-svelte/OverflowMenu/OverflowMenu.svelte";
 import Popconfirm from "carbon-components-svelte/Popconfirm/Popconfirm.svelte";
 import Popover from "carbon-components-svelte/Popover/Popover.svelte";
@@ -860,6 +862,14 @@ export const interactive: AriaEntry[] = [
     name: "ShapeIndicator",
     exempt:
       "visible label with a decorative shape; no focusable or role element",
+  },
+  {
+    name: "NotificationsPanel",
+    render: (attrs) =>
+      render(NotificationsPanel, {
+        props: { messages: createMessages(), ...attrs },
+      }),
+    target: () => screen.getByRole("region"),
   },
   {
     name: "NotificationQueue",

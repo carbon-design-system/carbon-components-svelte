@@ -1308,6 +1308,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/NotificationQueue
+  notifications-panel:
+    name: Notifications panel
+    description: The messages behind the bell of a header, with what needs attention first, then what runs, then the rest by day.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/notifications-panel.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/NotificationsPanel
   number-input:
     status: stable
     framework: svelte

@@ -42,6 +42,8 @@ export interface MessageData {
    */
   title: string | ((items: string[]) => string);
   subtitle?: string;
+  /** Where opening the message in a panel leads. */
+  href?: string;
   /** Where it comes from, such as "Database backups". */
   source?: string;
   /** What it is about, such as "web-01". Collected when messages share a `key`. */

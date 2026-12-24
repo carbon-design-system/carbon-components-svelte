@@ -148,3 +148,9 @@ export const RELATIVE_TIME_REFRESH_GAP_MS: 100;
  * even when none can change sooner (one hour).
  */
 export const RELATIVE_TIME_MAX_WAIT_MS: 3600000;
+
+/**
+ * Time to wait for more arrivals before a live region announces them, so a
+ * burst reads as one count ("3 new notifications") and not one per item.
+ */
+export const ANNOUNCE_BATCH_MS: 300;
