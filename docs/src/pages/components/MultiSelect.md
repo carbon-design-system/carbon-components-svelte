@@ -43,6 +43,27 @@ Format the display text of items using the `itemToString` prop. This example app
     sortItem="{() => {}}"
   />
 
+### Second line and reason
+
+Set `description` on an item for a second line below its text, such as a place or an address. With `filterable`, the typed text is looked for in it too. On a `disabled` item, set `disabledReason` to say why it can't be picked. The reason takes the place of the description, a lock marks the item, and screen readers hear the reason when the user tries to pick it.
+
+The default slot replaces both lines.
+
+<MultiSelect
+  labelText="Project"
+  label="Select projects"
+  items={[
+    { id: "0", text: "Production", description: "Frankfurt, 14 clusters" },
+    { id: "1", text: "Test", description: "Dallas, 3 clusters" },
+    {
+      id: "2",
+      text: "Archive 2024",
+      disabled: true,
+      disabledReason: "Read-only since January",
+    },
+  ]}
+/>
+
 ### Helper text
 
 Add descriptive text below the multi-select using the `helperText` prop.
@@ -334,7 +355,7 @@ When nothing fits, up to five names with a typing mistake in the query are offer
 
 <FileSource src="/framed/MultiSelect/MultiSelectSearch" />
 
-To search more than the name, such as an address in a second line, wrap `matchWords` and set `moreText`.
+The `description` and the `group` of an item are searched as well. To search other fields, wrap `matchWords` and set `moreText`.
 
 ```js
 const search = (items, query, options) =>
@@ -366,6 +387,16 @@ Provide a custom `filterItem` to override the default substring matching. This e
 Besides `matched`, `fuzzyMatch` returns the `indices` of the characters that matched. Pass them to the `highlightSegments` utility (also exported from `carbon-components-svelte`) to split the item text into matched and unmatched runs, then bold the matched runs in the default slot. Bind `value` to read the filter text inside the slot.
 
 <FileSource src="/framed/MultiSelect/MultiSelectHighlightMatch" />
+
+### Create option
+
+Set `allowCustomValue` to `true` to end the menu with a "Create" row when no item has the typed text as its name. The row, or <DocKbd label="Enter" /> with no option highlighted, dispatches `create` with the text and clears the field. The menu stays open to pick more.
+
+The multi-select does not change `items` on its own. Handle `create` to add the item to `items`, and its id to `selectedIds`. The row is hidden once `maxSelectedItems` is reached.
+
+Override the row label with `createOptionText`, a string or a function of the typed text.
+
+<FileSource src="/framed/MultiSelect/MultiSelectCreateOption" />
 
 ### Select on focus
 
