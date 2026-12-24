@@ -46,6 +46,76 @@ describe("Pagination", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it.each(["select", "input"] as const)(
+    "keeps the bound page while waiting for the total (%s)",
+    async (pageInputType) => {
+      const onChange = vi.fn();
+      const onUpdate = vi.fn();
+      const { component, rerender } = render(Pagination, {
+        props: { page: 3, totalItems: 0, pageInputType, onChange, onUpdate },
+      });
+
+      await tick();
+      expect(component.getPage()).toBe(3);
+      expect(onUpdate).not.toHaveBeenCalled();
+
+      await rerender({ totalItems: 200 });
+      expect(component.getPage()).toBe(3);
+      expect(screen.getByText("21–30 of 200 items")).toBeInTheDocument();
+      expect(onUpdate).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("clamps a pending page only when a positive total arrives", async () => {
+    const onChange = vi.fn();
+    const onUpdate = vi.fn();
+    const { component, rerender } = render(Pagination, {
+      props: { page: 8, totalItems: 0, onChange, onUpdate },
+    });
+
+    await tick();
+    expect(component.getPage()).toBe(8);
+    expect(onUpdate).not.toHaveBeenCalled();
+
+    await rerender({ totalItems: 15 });
+    expect(component.getPage()).toBe(2);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith({ pageSize: 10, page: 2 });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("preserves the page when the total temporarily returns to zero", async () => {
+    const onUpdate = vi.fn();
+    const { component, rerender } = render(Pagination, {
+      props: { page: 3, totalItems: 200, simple: true, onUpdate },
+    });
+
+    await rerender({ totalItems: 0 });
+    expect(component.getPage()).toBe(3);
+    expect(onUpdate).not.toHaveBeenCalled();
+
+    await rerender({ totalItems: 200 });
+    expect(component.getPage()).toBe(3);
+    expect(onUpdate).not.toHaveBeenCalled();
+  });
+
+  it("does not clamp unknown pages even after a positive total arrives", async () => {
+    const onUpdate = vi.fn();
+    const { component, rerender } = render(Pagination, {
+      props: { page: 8, totalItems: 0, pagesUnknown: true, onUpdate },
+    });
+
+    await rerender({ totalItems: 15 });
+    expect(component.getPage()).toBe(8);
+    expect(onUpdate).not.toHaveBeenCalled();
+
+    await rerender({ pagesUnknown: false });
+    expect(component.getPage()).toBe(2);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate).toHaveBeenCalledWith({ pageSize: 10, page: 2 });
+  });
+
   it("should render with custom total items", () => {
     render(Pagination, {
       props: { totalItems: 102 },

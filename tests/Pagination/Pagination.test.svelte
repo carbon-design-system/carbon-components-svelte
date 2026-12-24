@@ -46,6 +46,10 @@
   }) => void = () => {};
   export let onPrevious: (detail: { page: number }) => void = () => {};
   export let onNext: (detail: { page: number }) => void = () => {};
+
+  export function getPage() {
+    return page;
+  }
 </script>
 
 <Pagination
