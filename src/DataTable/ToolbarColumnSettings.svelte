@@ -18,7 +18,7 @@
    */
 
   /**
-   * @typedef {"columnsShown" | "resetColumns" | "columnsReset" | "columnsPinnedStart" | "columnsNotPinned" | "columnsPinnedEnd" | "findColumn" | "noColumns" | "columnActions" | "moveUp" | "moveDown" | "pinStart" | "pinEnd" | "unpin" | "columnPosition" | "columnPinnedStart" | "columnPinnedEnd" | "columnUnpinned"} ToolbarColumnSettingsTranslationId
+   * @typedef {"columnsShown" | "fitColumns" | "columnsFitted" | "resetColumns" | "columnsReset" | "columnsPinnedStart" | "columnsNotPinned" | "columnsPinnedEnd" | "findColumn" | "noColumns" | "columnActions" | "moveUp" | "moveDown" | "pinStart" | "pinEnd" | "unpin" | "columnPosition" | "columnPinnedStart" | "columnPinnedEnd" | "columnUnpinned"} ToolbarColumnSettingsTranslationId
    */
 
   /**
@@ -76,6 +76,8 @@
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
     columnsShown: "columnsShown",
+    fitColumns: "fitColumns",
+    columnsFitted: "columnsFitted",
     resetColumns: "resetColumns",
     columnsReset: "columnsReset",
     columnsPinnedStart: "columnsPinnedStart",
@@ -113,7 +115,8 @@
     );
   };
 
-  import { createEventDispatcher, onMount, tick } from "svelte";
+  import { createEventDispatcher, getContext, onMount, tick } from "svelte";
+  import { readable } from "svelte/store";
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import Menu from "../Menu/Menu.svelte";
   import MenuDivider from "../Menu/MenuDivider.svelte";
@@ -122,6 +125,7 @@
   import Search from "../Search/Search.svelte";
   import BuiltinColumnIcon from "../icons/ColumnIcon.svelte";
   import BuiltinDraggable from "../icons/Draggable.svelte";
+  import BuiltinFitToWidth from "../icons/FitToWidth.svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
   import BuiltinReset from "../icons/Reset.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
@@ -147,6 +151,7 @@
   const {
     Column: ColumnIcon = BuiltinColumnIcon,
     Draggable = BuiltinDraggable,
+    FitToWidth = BuiltinFitToWidth,
     OverflowMenuVertical = BuiltinOverflowMenuVertical,
     Reset = BuiltinReset,
   } = getIconContext();
@@ -155,6 +160,8 @@
   /** @type {Record<ToolbarColumnSettingsTranslationId, string>} */
   const defaultTranslations = {
     [translationIds.columnsShown]: "{shown} of {total} shown",
+    [translationIds.fitColumns]: "Fit all columns",
+    [translationIds.columnsFitted]: "Columns fitted",
     [translationIds.resetColumns]: "Reset columns",
     [translationIds.columnsReset]: "Columns reset",
     [translationIds.columnsPinnedStart]: "Pinned to start",
@@ -185,6 +192,9 @@
   ];
 
   const dispatch = createEventDispatcher();
+  /** @type {import("svelte/store").Readable<{ fit: () => void; reset: () => void } | null>} */
+  const columnSizing =
+    getContext("carbon:DataTable")?.columnSizing ?? readable(null);
   const announcer = createAnnouncerChannel(() => ref);
   const startSettings = toColumnSettings(headers);
 
@@ -236,7 +246,13 @@
     if (!deepEqual(toColumnSettings(next), toColumnSettings(headers))) {
       commit(next);
     }
+    $columnSizing?.reset();
     announcer.announce(translateWithId("columnsReset", {}));
+  }
+
+  function fit() {
+    $columnSizing?.fit();
+    announcer.announce(translateWithId("columnsFitted", {}));
   }
 
   /**
@@ -451,6 +467,17 @@
         <span dir="auto" class:bx--column-settings__count={true}
           >{translateWithId("columnsShown", { shown, total })}</span
         >
+        {#if $columnSizing}
+          <button
+            type="button"
+            class:bx--column-settings__button={true}
+            aria-label={translateWithId("fitColumns", {})}
+            title={translateWithId("fitColumns", {})}
+            on:click={fit}
+          >
+            <svelte:component this={FitToWidth} />
+          </button>
+        {/if}
         <button
           type="button"
           class:bx--column-settings__button={true}

@@ -96,3 +96,43 @@ test("the menu keeps the focus on the column it moved", async ({ page }) => {
   ).toHaveText([/Site/, /Amount/]);
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+for (const [query, width, fills] of [
+  ["", 1280, true],
+  ["&batch&sticky", 1280, true],
+  ["&rtl", 1280, true],
+  ["", 700, false],
+] as const) {
+  test(`every column fits its content (${width}px${query})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await open(page, `resizable${query}`);
+    await page.getByRole("button", { name: "Fit all columns" }).click();
+    await page.keyboard.press("Escape");
+
+    const table = page.locator("table");
+    await expect(table).toHaveCSS("table-layout", "fixed");
+    const { room, wide } = await table.evaluate((element) => ({
+      room: element.parentElement?.clientWidth ?? 0,
+      wide: element.getBoundingClientRect().width,
+    }));
+    if (fills) expect(Math.abs(wide - room)).toBeLessThan(1);
+    else expect(wide).toBeGreaterThan(room);
+
+    // One line for each value, and the short ones no longer as wide
+    const heights = await page
+      .locator("tbody tr")
+      .evaluateAll((rows) => rows.map((row) => row.clientHeight));
+    expect(new Set(heights).size).toBe(1);
+    const box = (name: string) =>
+      page.getByRole("columnheader", { name }).boundingBox();
+    expect((await box("Order"))?.width).toBeLessThan(
+      (await box("Supplier"))?.width ?? 0,
+    );
+
+    await page.getByRole("button", { name: "Columns", exact: true }).click();
+    await page.getByRole("button", { name: "Reset columns" }).click();
+    await expect(page.locator("col").last()).toHaveAttribute("style", /9rem/);
+  });
+}

@@ -376,8 +376,8 @@
    * `columnWidths` changes. Call `preventDefault()` to keep the old widths.
    * @event resize
    * @type {object}
-   * @property {DataTableKey<Row>} key
-   * @property {number} width - The column's new width, in pixels
+   * @property {DataTableKey<Row> | null} key - `null` when `ToolbarColumnSettings` fitted every column, or reset them
+   * @property {number | null} width - The column's new width, in pixels
    * @property {Record<string, number>} widths - The width of every column, by `header.key`
    */
 
@@ -1540,7 +1540,14 @@
   // Slotted children draw `{id}-slot-{name}-{n}`. A bare `{id}` prefix could
   // collide with this table's own `{id}-{header.key}` and `{id}-{row.id}`.
   createIdScope(`${id}-slot`);
+  /**
+   * Changes the width of every column, while the reader can resize them.
+   * @type {import("svelte/store").Writable<{ fit: () => void; reset: () => void } | null>}
+   */
+  const columnSizing = writable(null);
+
   setContext("carbon:DataTable", {
+    columnSizing,
     batchSelectedIds,
     tableRows,
     matchedRowIds,
@@ -2390,15 +2397,27 @@
     return !header.empty && (header.columnResizable ?? resizable);
   }
 
-  /** @param {CustomEvent<{ key: string; width: number; widths: Record<string, number> }>} event */
-  function handleResize({ detail }) {
-    // A hidden column keeps its width.
-    const widths = { ...columnWidths, ...detail.widths };
-    const key = /** @type {DataTableKey<Row>} */ (detail.key);
-    if (dispatch("resize", { ...detail, key, widths }, { cancelable: true })) {
-      columnWidths = widths;
+  /** @param {{ key: string | null; width: number | null; widths: Record<string, number> }} detail */
+  function resize(detail) {
+    const key = /** @type {DataTableKey<Row> | null} */ (detail.key);
+    if (dispatch("resize", { ...detail, key }, { cancelable: true })) {
+      columnWidths = detail.widths;
     }
   }
+
+  /** @type {{ fitAll: () => void } | null} */
+  let resizeRef = null;
+  $: columnSizing.set(
+    hasResizable && resizeRef
+      ? {
+          fit: () => resizeRef?.fitAll(),
+          reset() {
+            if (Object.keys(columnWidths ?? {}).length === 0) return;
+            resize({ key: null, width: null, widths: {} });
+          },
+        }
+      : null,
+  );
 
   // Calculate total columns for spacer rows and expanded row cells
   $: leadingColumns =
@@ -4286,8 +4305,11 @@
       root={scrollContainerRef}
       {id}
       headers={visibleHeaders}
+      bind:this={resizeRef}
       bind:live={liveWidths}
-      on:resize={handleResize}
+      on:resize={({ detail }) =>
+        // A hidden column keeps its width.
+        resize({ ...detail, widths: { ...columnWidths, ...detail.widths } })}
     />
   {/if}
   <span role="status" aria-live="polite" class:bx--visually-hidden={true}

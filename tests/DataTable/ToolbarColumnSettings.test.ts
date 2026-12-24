@@ -173,6 +173,35 @@ describe("ToolbarColumnSettings", () => {
     ]);
   });
 
+  it("fits and resets the widths of a resizable table", async () => {
+    const resize = vi.fn();
+    await open({ resizable: true, resize, columnWidths: { supplier: 300 } });
+    const width = () =>
+      document.querySelector<HTMLElement>("col:nth-child(2)")?.style.width;
+    expect(width()).toBe("300px");
+
+    await user.click(
+      await screen.findByRole("button", { name: "Fit all columns" }),
+    );
+    expect(resize.mock.calls[0][0].detail).toMatchObject({
+      key: null,
+      width: null,
+      widths: { id: 64, supplier: 64, owner: 64, site: 64 },
+    });
+    expect(width()).toBe("64px");
+
+    await user.click(screen.getByRole("button", { name: "Reset columns" }));
+    expect(resize.mock.calls[1][0].detail.widths).toEqual({});
+    expect(document.querySelector("table")?.style.tableLayout).toBe("");
+  });
+
+  it("has no button to fit the columns of a table that can't be resized", async () => {
+    await open();
+    expect(
+      screen.queryByRole("button", { name: "Fit all columns" }),
+    ).toBeNull();
+  });
+
   it("finds a column from 20 columns on", async () => {
     await open({
       headers: Array.from({ length: 20 }, (_, i) => ({

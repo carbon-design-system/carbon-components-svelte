@@ -52,7 +52,15 @@
 </script>
 
 <main dir={params.has("rtl") ? "rtl" : undefined} style="min-height: 40rem">
-  <DataTable title="Purchase orders" fixedLayout {headers} {rows}>
+  <DataTable
+    title="Purchase orders"
+    fixedLayout
+    resizable={params.has("resizable")}
+    batchSelection={params.has("batch")}
+    stickyHeader={params.has("sticky")}
+    {headers}
+    {rows}
+  >
     <Toolbar size={params.has("sm") ? "sm" : undefined}>
       <ToolbarContent>
         <ToolbarSearch />

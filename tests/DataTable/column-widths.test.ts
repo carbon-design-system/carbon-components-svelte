@@ -1,6 +1,7 @@
 import {
   columnBounds,
   fittedWidth,
+  shareRoom,
 } from "carbon-components-svelte/DataTable/column-widths.js";
 
 describe("columnBounds", () => {
@@ -23,5 +24,23 @@ describe("fittedWidth", () => {
     [{ minWidth: "6rem" }, 70, 120],
   ])("fits %j to %d", (header, content, width) => {
     expect(fittedWidth(header, content, 20)).toBe(width);
+  });
+});
+
+describe("shareRoom", () => {
+  it.each([
+    [[100, 200], 400, [150, 250]],
+    // Whole pixels, with none left over
+    [[100, 100, 100], 401, [134, 134, 133]],
+    // The third stops at its limit, and the others take the rest.
+    [[100, 100, 290], 550, [125, 125, 300]],
+    [[100, 200], 250, [100, 200]],
+  ])("shares %j in %d", (widths, room, shared) => {
+    const columns = widths.map((width) => ({ width, max: 300 }));
+    expect(shareRoom(columns, room)).toEqual(shared);
+  });
+
+  it("leaves room when every column is at its limit", () => {
+    expect(shareRoom([{ width: 90, max: 100 }], 500)).toEqual([100]);
   });
 });

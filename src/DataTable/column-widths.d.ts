@@ -22,3 +22,12 @@ export function columnWidth(
   header: { key: string; width?: string | null; minWidth?: string | null },
   widths: Readonly<Record<string, number>>,
 ): string;
+
+/**
+ * Share the room that the columns leave between them, in whole pixels. A
+ * column takes no more than its limit.
+ */
+export function shareRoom(
+  columns: ReadonlyArray<{ width: number; max: number }>,
+  room: number,
+): number[];
