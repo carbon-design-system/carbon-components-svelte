@@ -1041,6 +1041,7 @@ $list-box-width: 100%;
 /// @group components
 @mixin list-box-plaintext {
   .#{$prefix}--list-box__field .#{$prefix}--text-input {
+    direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
     text-align: left;
   }
