@@ -170,6 +170,69 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChatApproval",
+      "prop": "allowText",
+      "type": "string",
+      "default": "Allow",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "deniedText",
+      "type": "string",
+      "default": "You said no. Nothing changed.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "denyText",
+      "type": "string",
+      "default": "Don't allow",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "expiredText",
+      "type": "string",
+      "default": "No answer came in time. Nothing changed.",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "rememberText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "resultText",
+      "type": "string",
+      "default": "Allowed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "titleText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "undoText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatApproval",
+      "prop": "workingText",
+      "type": "string",
+      "default": "Working",
+      "defaultKind": "text"
+    },
+    {
       "component": "ChatLog",
       "prop": "labelText",
       "type": "string",

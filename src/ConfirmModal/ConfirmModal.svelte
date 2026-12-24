@@ -106,16 +106,17 @@
 
   import { afterUpdate, createEventDispatcher, tick } from "svelte";
   import Modal from "../Modal/Modal.svelte";
-  import TextInput from "../TextInput/TextInput.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import ConfirmationPhrase from "./ConfirmationPhrase.svelte";
 
   const { WarningAltFilled = BuiltinWarningAltFilled } = getIconContext();
 
   const dispatch = createEventDispatcher();
 
   let phraseValue = "";
+  let phraseTyped = false;
   let prevOpen = false;
   /** @type {null | HTMLInputElement} */
   let phraseInputRef = null;
@@ -126,20 +127,7 @@
 
   $: busy = loading || pending;
 
-  // A pasted phrase often brings a trailing space, and the same accented
-  // text can arrive in a different Unicode form.
-  /** @param {string} text */
-  const canonical = (text) => text.trim().normalize("NFC");
-  $: phraseMatches =
-    confirmationPhrase == null ||
-    canonical(phraseValue) === canonical(confirmationPhrase);
-
-  $: phraseLabel =
-    confirmationPhrase == null ? "" : confirmationLabel(confirmationPhrase);
-  // Page translators would translate the phrase too, so the user would type
-  // a word that never matches; the phrase is marked not to translate.
-  $: phraseAt =
-    confirmationPhrase == null ? -1 : phraseLabel.indexOf(confirmationPhrase);
+  $: phraseMatches = confirmationPhrase == null || phraseTyped;
 
   $: {
     if (!prevOpen && open) {
@@ -265,30 +253,14 @@
   <slot />
   {#if confirmationPhrase != null}
     <div class:bx--confirm-modal__phrase={true}>
-      <TextInput
-        bind:ref={phraseInputRef}
+      <ConfirmationPhrase
         id="{id}-confirm-modal-phrase"
+        phrase={confirmationPhrase}
+        labelText={confirmationLabel(confirmationPhrase)}
         bind:value={phraseValue}
-        autocomplete="off"
-        autocapitalize="off"
-        autocorrect="off"
-        spellcheck="false"
-        data-1p-ignore
-        data-lpignore="true"
-        data-bwignore
-        data-form-type="other"
-      >
-        <svelte:fragment slot="labelChildren">
-          {#if phraseAt === -1}
-            {phraseLabel}
-          {:else}
-            {phraseLabel.slice(0, phraseAt)}<span
-              class="bx--confirm-modal__phrase-text notranslate"
-              translate="no">{confirmationPhrase}</span
-            >{phraseLabel.slice(phraseAt + confirmationPhrase.length)}
-          {/if}
-        </svelte:fragment>
-      </TextInput>
+        bind:matches={phraseTyped}
+        bind:ref={phraseInputRef}
+      />
     </div>
   {/if}
 </Modal>
