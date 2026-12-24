@@ -148,6 +148,14 @@ Set `disabledDates` to restrict which individual dates are selectable, in additi
 
 `disabledDates` is reactive: reassigning the array updates an open calendar, so most rule changes no longer need imperative control. Keep the array reference stable when the rules have not changed. A constant written in the markup is only evaluated once, but an array rebuilt in a `$:` statement, or built from an object that gets reassigned, is a new value each time. Equal dates and ranges are detected and skipped; a predicate function created inline is not, since functions can only be compared by identity, and each new one redraws the calendar. 
 
+### Reasons for disabled dates
+
+Give a rule in `disabledDates` a `reason` to say why its days can't be picked. Use `{ from, to, reason }` for a range, or `{ match, reason }` for one date or a function.
+
+The calendar then has a line below the days with the reason for the day under the pointer or the focus. The arrow keys also reach such a day, and screen readers hear the reason with it. A typed date with a reason stays in the field, and the error gives the reason and the next free day. Set `disabledDateText` to change the text of the error.
+
+<FileSource src="/framed/DatePicker/DatePickerReasons" />
+
 ### Enable only specific dates
 
 Set `enabledDates` for the inverse of [disabled dates](#disabled-dates): every date is disabled except those that match. It accepts the same entry types as `disabledDates`, and is reactive the same way.
@@ -177,7 +185,7 @@ By default, an initial `value` outside of `minDate` and `maxDate` (or matching `
 
 ## Calendar options
 
-Every calendar option is a prop: `allowInput`, `closeOnSelect`, `months`, `conjunction`, `monthLabel`, `parseDate` and `formatDate`, `align`, `direction` and `anchor`, `keepOutOfRangeValue`, `keepOpenFor`, `dayDescription` and `dayClass`, `weekNumbers`, `firstDayOfWeek`, and `animate`. The example below shows two months side by side.
+Every calendar option is a prop: `allowInput`, `closeOnSelect`, `months`, `conjunction`, `monthLabel`, `parseDate` and `formatDate`, `align`, `direction` and `anchor`, `keepOutOfRangeValue`, `keepOpenFor`, `dayDescription`, `dayNote` and `dayClass`, `presets`, `monthSelect`, `weekNumbers`, `firstDayOfWeek`, and `animate`. The example below shows two months side by side.
 
 ### Multiple months
 
@@ -190,6 +198,26 @@ The example below sets `months` so two months appear side by side in the calenda
 Set `dayDescription` to annotate days, such as dates with events. Return a short description for a date, or `undefined`: the text is added to the day's label for screen readers, and the day gets a marker. Set `dayClass` to add your own class to a day instead.
 
 <FileSource src="/framed/DatePicker/DatePickerDayContent" />
+
+### Day notes
+
+Set `dayNote` to give a day a note that everybody can read. The day gets a mark: a circle, or a diamond with `kind: "warning"`. The note shows in a line below the days while the pointer or the focus is on the day, and screen readers hear it with the day. Use the `note` slot to draw the line another way, such as with an icon. Nothing in it can be pressed, since it follows the pointer.
+
+While another month is shown, the line starts with a button that goes back to today.
+
+<FileSource src="/framed/DatePicker/DatePickerDayNote" />
+
+### Shortcuts
+
+Set `presets` for a row of shortcuts below a `"single"` calendar. A `value` that is a function gets `today` each time the calendar opens. A shortcut to a day that can't be picked is disabled.
+
+<FileSource src="/framed/DatePicker/DatePickerPresets" />
+
+### Choose the month
+
+Set `monthSelect` to make the name of the month a button. It opens the twelve months of the year, and the year opens twelve years, so a month years away takes a few presses. <DocKbd label="Escape" /> goes back to the days.
+
+<FileSource src="/framed/DatePicker/DatePickerMonthSelect" />
 
 ### Week numbers
 
