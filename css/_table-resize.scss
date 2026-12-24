@@ -1,0 +1,94 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The handle at the end of a column header, for `DataTable`'s `resizable`.
+/// It looks like the separator of `Splitter`. Carbon has none.
+/// @access private
+/// @group components
+@mixin table-resize {
+  // A sticky header positions its own cells.
+  .#{$prefix}--data-table:not(.#{$prefix}--data-table--sticky-header) .#{$prefix}--table-header--resizable {
+    position: relative;
+  }
+
+  .#{$prefix}--table-resize__handle {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    width: to-rem(8px);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    @include ccs-inset-inline($end: 0);
+
+    &::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: $border-subtle-selected;
+      content: "";
+      transition: background-color $duration--fast-02 motion(standard, productive);
+      @include ccs-inset-inline($end: 0);
+    }
+  }
+
+  @media (any-pointer: coarse) {
+    .#{$prefix}--table-resize__handle {
+      width: to-rem(24px);
+    }
+
+    // Leaves the icon of the header's menu button free.
+    .#{$prefix}--table-header__menu:where(:has(> *)) + .#{$prefix}--table-resize__handle {
+      width: to-rem(12px);
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--table-header--resizable:hover > .#{$prefix}--table-resize__handle::after {
+      background-color: $border-strong;
+    }
+
+    .#{$prefix}--table-header--resizable > .#{$prefix}--table-resize__handle:hover::after {
+      background-color: $interactive;
+    }
+  }
+
+  // The pointer is over other cells for most of a drag.
+  .#{$prefix}--table-resize--dragging,
+  .#{$prefix}--table-resize--dragging * {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  .#{$prefix}--table-resize--dragging .#{$prefix}--table-resize__handle[data-dragging]::after {
+    background-color: $interactive;
+    transition: none;
+  }
+
+  .#{$prefix}--table-resize__handle:focus-visible {
+    @include focus-outline("outline");
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--table-resize__handle::after {
+      background-color: CanvasText;
+    }
+
+    .#{$prefix}--table-resize--dragging .#{$prefix}--table-resize__handle[data-dragging]::after {
+      background-color: Highlight;
+    }
+  }
+
+  @media (forced-colors: active) and (any-hover: hover) {
+    .#{$prefix}--table-header--resizable > .#{$prefix}--table-resize__handle:hover::after {
+      background-color: Highlight;
+    }
+  }
+}
+
+@include exports("table-resize") {
+  @include table-resize;
+}

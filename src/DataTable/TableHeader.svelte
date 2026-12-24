@@ -4,7 +4,7 @@
    */
 
   /**
-   * @typedef {"columnSortAscending" | "columnSortDescending"} TableHeaderTranslationId
+   * @typedef {"columnSortAscending" | "columnSortDescending" | "columnResize"} TableHeaderTranslationId
    */
 
   /** Set to `true` for the sortable variant */
@@ -32,10 +32,18 @@
    */
   export let scope = "col";
 
+  /**
+   * The width of the column in pixels, and how narrow and wide it can be
+   * made. Adds a handle at the end of the header. Set by `DataTable`.
+   * @type {{ width?: number; min: number; max: number } | undefined}
+   */
+  export let resize = undefined;
+
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
     columnSortAscending: "columnSortAscending",
     columnSortDescending: "columnSortDescending",
+    columnResize: "columnResize",
   });
 
   /**
@@ -58,6 +66,7 @@
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+  import TableResizeHandle from "./TableResizeHandle.svelte";
 
   const { ArrowUp = BuiltinArrowUp, ArrowsVertical = BuiltinArrowsVertical } =
     getIconContext();
@@ -69,6 +78,7 @@
       "Sort rows by this header in ascending order",
     [translationIds.columnSortDescending]:
       "Sort rows by this header in descending order",
+    [translationIds.columnResize]: "Resize column",
   };
 
   $: hasMenu = menu ?? $$slots.menu;
@@ -79,6 +89,11 @@
     : translationIds.columnSortAscending;
   $: ariaLabel =
     translateWithId?.(translationId) ?? defaultTranslations[translationId];
+
+  $: labelId = `${id}-label`;
+  $: resizeLabel =
+    translateWithId?.(translationIds.columnResize) ??
+    defaultTranslations[translationIds.columnResize];
 
   // Inside a DataTable, an active AI label marks the whole column.
   const setColumnAILabel = getContext("carbon:DataTable")?.setColumnAILabel;
@@ -102,7 +117,9 @@
     {id}
     aria-sort={active ? sortDirection : "none"}
     {scope}
+    aria-labelledby={resize ? labelId : undefined}
     data-header={id}
+    class:bx--table-header--resizable={resize !== undefined}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
     class:bx--table-header--menu={hasMenu}
     {...$$restProps}
@@ -120,7 +137,12 @@
             sortDirection === "descending"}
           on:click
         >
-          <div class:bx--table-header-label={true}><slot /></div>
+          <div
+            id={resize ? labelId : undefined}
+            class:bx--table-header-label={true}
+          >
+            <slot />
+          </div>
           <ArrowUp
             size={20}
             aria-label={ariaLabel}
@@ -149,7 +171,12 @@
           sortDirection === "descending"}
         on:click
       >
-        <div class:bx--table-header-label={true}><slot /></div>
+        <div
+          id={resize ? labelId : undefined}
+          class:bx--table-header-label={true}
+        >
+          <slot />
+        </div>
         <ArrowUp
           size={20}
           aria-label={ariaLabel}
@@ -165,12 +192,22 @@
     {#if hasMenu}
       <div class:bx--table-header__menu={true}><slot name="menu" /></div>
     {/if}
+    {#if resize}
+      <TableResizeHandle
+        id="{id}-resize"
+        {labelId}
+        label={resizeLabel}
+        {resize}
+      />
+    {/if}
   </th>
 {:else}
   <th
     {id}
     {scope}
+    aria-labelledby={resize ? labelId : undefined}
     data-header={id}
+    class:bx--table-header--resizable={resize !== undefined}
     class:bx--table-header--ai-label={$aiLabelState === "active"}
     class:bx--table-header--menu={hasMenu}
     {...$$restProps}
@@ -179,7 +216,7 @@
     on:mouseenter
     on:mouseleave
   >
-    <div class:bx--table-header-label={true}>
+    <div id={resize ? labelId : undefined} class:bx--table-header-label={true}>
       <slot />
       {#if $$slots.decorator}
         <Decorator
@@ -193,6 +230,14 @@
     </div>
     {#if hasMenu}
       <div class:bx--table-header__menu={true}><slot name="menu" /></div>
+    {/if}
+    {#if resize}
+      <TableResizeHandle
+        id="{id}-resize"
+        {labelId}
+        label={resizeLabel}
+        {resize}
+      />
     {/if}
   </th>
 {/if}
