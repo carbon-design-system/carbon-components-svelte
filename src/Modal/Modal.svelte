@@ -320,10 +320,11 @@
   // the DOM is committed, so `innerModalRef` isn't attached yet. `onMount`
   // runs after mount, so the DOM is already in place — no `tick()` needed.
   onMount(() => {
-    lifecycle.setMounted();
+    const release = lifecycle.setMounted();
     if (open) {
       focus();
     }
+    return release;
   });
 
   $: lifecycle.syncOpen(open);

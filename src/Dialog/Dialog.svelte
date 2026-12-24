@@ -56,6 +56,7 @@
   import { createEventDispatcher } from "svelte";
   import { DIALOG_CLOSE_MS } from "../constants/timing.js";
   import { restoreFocus } from "../utils/focus.js";
+  import { addOpenDialog } from "../utils/open-dialogs.js";
   import { createOutsideDismiss } from "../utils/outside-dismiss.js";
 
   const dispatch = createEventDispatcher();
@@ -72,6 +73,9 @@
 
   /** @type {(() => void) | null} Stops the exit motion's hold. */
   let releaseHold = null;
+
+  /** @type {undefined | (() => void)} */
+  let removeOpen;
 
   /**
    * Close the dialog programmatically, setting `returnValue` like the
@@ -118,6 +122,7 @@
       update: sync,
       destroy() {
         releaseHold?.();
+        removeOpen?.();
       },
     };
 
@@ -136,6 +141,7 @@
           returnValue = "";
           if (isModal) {
             node.showModal();
+            removeOpen = addOpenDialog(() => node);
           } else {
             node.show();
           }
@@ -268,6 +274,8 @@
     open = false;
     dispatch("close", { trigger });
     focusReturn.restore(event.currentTarget, returnFocusTo);
+    removeOpen?.();
+    removeOpen = undefined;
   }
 </script>
 

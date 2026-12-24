@@ -156,6 +156,7 @@
   // focus is inside the queue.
   const queue = getContext("carbon:NotificationQueue");
   const queuePaused = queue?.paused;
+  const queueWaiting = queue?.waiting;
 
   const {
     close,
@@ -187,7 +188,7 @@
 
   $: sync(open, timeout, actionable || !!$$slots.actions);
   $: setPaused(Boolean($queuePaused));
-  $: syncFocusOnOpen(open, actionable && focusOnOpen);
+  $: syncFocusOnOpen(open && !$queueWaiting, actionable && focusOnOpen);
 
   $: hasTitle = !!(title || $$slots.titleChildren);
   $: hasSubtitle = !!(subtitle || $$slots.subtitleChildren);
@@ -234,7 +235,7 @@
     <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
     <div
       bind:this={notificationRef}
-      use:announceNotification={announced}
+      use:announceNotification={announced && !$queueWaiting}
       role={actionable ? "alertdialog" : liveRole}
       tabindex={actionable ? -1 : undefined}
       aria-label={ariaLabel}
@@ -307,7 +308,7 @@
     <!-- svelte-ignore a11y-no-noninteractive-tabindex -->
     <div
       bind:this={notificationRef}
-      use:announceNotification={announced}
+      use:announceNotification={announced && !$queueWaiting}
       role={actionable ? "alertdialog" : liveRole}
       tabindex={actionable ? -1 : undefined}
       aria-label={ariaLabel}

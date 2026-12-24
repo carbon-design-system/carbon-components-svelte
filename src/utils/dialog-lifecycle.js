@@ -1,5 +1,6 @@
 // @ts-check
 import { tick } from "svelte";
+import { addOpenDialog } from "./open-dialogs.js";
 import { createOutsideDismiss } from "./outside-dismiss.js";
 
 /**
@@ -49,6 +50,10 @@ import { createOutsideDismiss } from "./outside-dismiss.js";
  *   a close ends on its `transitionend`, when a component passes it to the
  *   returned `transitionEnd`, or once the container's transition time has
  *   passed, in case that event never fires.
+ * @param {() => Element | null} [options.getDialog] - The dialog element,
+ *   when it is not the container.
+ * @param {() => boolean} [options.isModal] - Whether the dialog keeps the
+ *   user from the rest of the page.
  * @param {(open: boolean) => void} [options.onSettle] - Called once when
  *   an open or a close ends, such as to dispatch `transitionend`.
  * @param {() => boolean} options.getOpen - Re-read the current `open`
@@ -58,7 +63,7 @@ import { createOutsideDismiss } from "./outside-dismiss.js";
  * @returns {{
  *   close: (trigger: string) => void,
  *   outsideDismiss: ReturnType<typeof createOutsideDismiss>,
- *   setMounted: () => void,
+ *   setMounted: () => () => void,
  *   syncOpen: (open: boolean) => void,
  *   transitionEnd: (event: TransitionEvent) => void,
  * }}
@@ -73,6 +78,8 @@ export function createDialogLifecycle({
   restoreFocusReturn,
   getContainer,
   getOpen,
+  getDialog = getContainer,
+  isModal = () => true,
   onSettle,
 }) {
   let closeDispatched = false;
@@ -82,6 +89,17 @@ export function createDialogLifecycle({
   let settleTimer;
   // An open or a close whose transition hasn't ended yet.
   let settling = false;
+  /** @type {undefined | (() => void)} */
+  let removeOpen;
+
+  function addOpen() {
+    if (isModal()) removeOpen ??= addOpenDialog(getDialog);
+  }
+
+  function dropOpen() {
+    removeOpen?.();
+    removeOpen = undefined;
+  }
 
   // Ends an open or a close once. After a close, focus goes back.
   function settle() {
@@ -90,7 +108,9 @@ export function createDialogLifecycle({
     clearTimeout(settleTimer);
     const open = getOpen();
     onSettle?.(open);
-    if (!open) restoreFocusReturn();
+    if (open) return;
+    restoreFocusReturn();
+    dropOpen();
   }
 
   // The container's `transitionend` ends the open or close. It never
@@ -130,8 +150,11 @@ export function createDialogLifecycle({
     }
   });
 
+  /** Call it in `onMount`, and what it returns on destroy. */
   function setMounted() {
     mounted = true;
+    if (prevOpen) addOpen();
+    return dropOpen;
   }
 
   /** @param {boolean} nextOpen */
@@ -162,6 +185,7 @@ export function createDialogLifecycle({
       // handles focusing an already-open dialog. This only covers later
       // open transitions, where `focus()` needs the committed DOM.
       if (mounted) {
+        addOpen();
         tick().then(() => {
           if (!getOpen()) return;
           focus();
