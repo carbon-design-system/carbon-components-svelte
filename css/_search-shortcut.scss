@@ -1,6 +1,7 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/functions";
 @import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// Search's `shortcut`: the keys at the end of the empty field, where the
@@ -66,6 +67,30 @@
 
   .#{$prefix}--header__search-shortcut {
     display: inline-flex;
+  }
+
+  // The keys share one box, right after the icon. Until the platform is
+  // known, room for the wider "Ctrl+K" is kept, which goes after the box.
+  .#{$prefix}--header__search-shortcut .#{$prefix}--kbd {
+    justify-items: start;
+  }
+
+  .#{$prefix}--header__search-shortcut .#{$prefix}--kbd__platform {
+    @include type-style("label-01");
+
+    box-sizing: border-box;
+    height: to-rem(20px);
+    padding-inline: to-rem(5px);
+    // Transparent until forced colors draw it.
+    border: 1px solid transparent;
+    border-radius: to-rem(2px);
+    background-color: $layer;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--header-search-button:hover .#{$prefix}--kbd__platform {
+      background-color: $background;
+    }
   }
 
   @include carbon--breakpoint-down("md") {
