@@ -60,6 +60,13 @@
    */
   export let size = undefined;
 
+  /**
+   * Set to `"side"` to put the title of each `FormSection` beside its fields,
+   * where the section is at least 52rem wide, as on a settings page.
+   * @type {"side" | undefined}
+   */
+  export let layout = undefined;
+
   import { onMount, setContext } from "svelte";
   import { writable } from "svelte/store";
   import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
@@ -81,6 +88,7 @@
 
 <form
   class:bx--form={true}
+  class:bx--form--side={layout === "side"}
   bind:this={ref}
   {...$$restProps}
   on:click

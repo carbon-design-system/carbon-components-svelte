@@ -1,0 +1,194 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+// Under it, two fields side by side are too narrow to type in.
+$form-row-stack-width: to-rem(416px);
+
+/// FormRow: fields side by side on shared lines
+/// @access private
+/// @group components
+@mixin form-row {
+  .#{$prefix}--form-row {
+    container: #{$prefix}--form-row / inline-size;
+    inline-size: 100%;
+    min-inline-size: 0;
+
+    // A container is a stacking context in some browsers, so an open menu
+    // would be under the next row.
+    &:focus-within {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  .#{$prefix}--form-row__fields {
+    display: grid;
+    gap: $carbon--spacing-07;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .#{$prefix}--form-row__fields--with-columns {
+    grid-auto-flow: row;
+    grid-template-columns: var(--ccs-form-row-columns);
+  }
+
+  @container #{$prefix}--form-row (width < #{$form-row-stack-width}) {
+    .#{$prefix}--form-row__fields {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Fluid fields hold their label and message, and touch.
+  .#{$prefix}--form-row__fields--fluid {
+    align-items: start;
+    gap: 1px;
+  }
+
+  // Four lines for each line of fields: label, field, message, and the space
+  // to the next one. The last space goes to the row's own bottom margin.
+  // Without `subgrid`, the fields start at the top.
+  @supports (grid-template-rows: subgrid) {
+    .#{$prefix}--form-row__fields--lines {
+      grid-auto-rows: auto auto auto $carbon--spacing-07;
+      margin-block-end: -$carbon--spacing-07;
+      row-gap: 0;
+
+      > * {
+        align-self: start;
+        grid-row: span 4;
+      }
+
+      // A field, and the elements in it that hold its label and message.
+      > .#{$prefix}--form-item:not(.#{$prefix}--file-uploader),
+      > .#{$prefix}--list-box__wrapper,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
+      > .#{$prefix}--form-item > .#{$prefix}--date-picker,
+      > .#{$prefix}--form-item .#{$prefix}--date-picker-container,
+      > .#{$prefix}--form-item > .#{$prefix}--time-picker,
+      > .#{$prefix}--form-item .#{$prefix}--time-picker__input,
+      .#{$prefix}--text-input__field-outer-wrapper {
+        display: grid;
+        align-self: stretch;
+        inline-size: 100%;
+        min-inline-size: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: subgrid;
+      }
+
+      // The two dates of a range.
+      > .#{$prefix}--form-item > .#{$prefix}--date-picker--range {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        grid-template-columns: none;
+      }
+
+      // The field.
+      > .#{$prefix}--form-item > *,
+      > .#{$prefix}--list-box__wrapper > *,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > *,
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > *,
+      .#{$prefix}--date-picker-container > *,
+      .#{$prefix}--time-picker__input > * {
+        align-self: start;
+        grid-row: 2;
+      }
+
+      .#{$prefix}--date-picker__input {
+        inline-size: 100%;
+      }
+
+      > * > .#{$prefix}--label,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > .#{$prefix}--label,
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > .#{$prefix}--label,
+      .#{$prefix}--date-picker-container > .#{$prefix}--label,
+      .#{$prefix}--time-picker__input > .#{$prefix}--label,
+      .#{$prefix}--text-input__label-wrapper,
+      .#{$prefix}--text-area__label-wrapper {
+        align-self: end;
+        grid-row: 1;
+      }
+
+      .#{$prefix}--form__helper-text {
+        grid-row: 3;
+      }
+
+      // An error uses the space below, so what is under the row stays put.
+      .#{$prefix}--form-requirement,
+      .#{$prefix}--toggle__validation-msg {
+        grid-row: 3 / -1;
+      }
+
+      // A fieldset can't share its lines with its legend.
+      > .#{$prefix}--form-item > fieldset,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton),
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
+      > .#{$prefix}--form-item > .#{$prefix}--date-picker,
+      .#{$prefix}--date-picker-container,
+      > .#{$prefix}--form-item > .#{$prefix}--time-picker,
+      .#{$prefix}--time-picker__input {
+        grid-row: 1 / -1;
+      }
+
+      .#{$prefix}--text-input__field-outer-wrapper {
+        grid-row: 2 / -1;
+
+        > .#{$prefix}--text-input__field-wrapper {
+          grid-row: 1;
+        }
+
+        > .#{$prefix}--form__helper-text {
+          grid-row: 2;
+        }
+
+        > .#{$prefix}--form-requirement {
+          grid-row: 2 / -1;
+        }
+      }
+
+      // Controls with no label above, or lower than a field.
+      > .#{$prefix}--checkbox-wrapper {
+        margin: 0;
+      }
+
+      > .#{$prefix}--checkbox-wrapper > .#{$prefix}--checkbox-label,
+      > .#{$prefix}--form-item > .#{$prefix}--slider-container,
+      > .#{$prefix}--form-item > .#{$prefix}--toggle-input__label--end {
+        align-self: center;
+      }
+
+      > .#{$prefix}--form-item
+        > .#{$prefix}--toggle-input__label:not(
+          .#{$prefix}--toggle-input__label--end
+        ) {
+        display: grid;
+        align-self: stretch;
+        justify-content: start;
+        grid-row: 1 / 3;
+        grid-template-rows: subgrid;
+
+        > :first-child:not(:last-child) {
+          align-self: end;
+          margin-block-end: $carbon--spacing-03;
+        }
+
+        > .#{$prefix}--toggle__switch {
+          align-self: center;
+          margin: 0;
+          grid-row: 2;
+        }
+      }
+    }
+
+    .#{$prefix}--form-row__fields--with-helper {
+      grid-auto-rows: auto auto minmax(to-rem(20px), auto) $carbon--spacing-07;
+    }
+  }
+}
+
+@include exports("form-row") {
+  @include form-row;
+}

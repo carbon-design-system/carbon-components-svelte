@@ -534,6 +534,7 @@
   bind:this={root}
   {id}
   class:bx--form-item={true}
+  class:bx--file-uploader={true}
   {...wrapperRestProps}
   on:click
   on:mouseover

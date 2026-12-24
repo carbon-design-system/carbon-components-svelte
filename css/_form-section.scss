@@ -1,0 +1,80 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+$form-section-max-width: to-rem(672px);
+$form-section-side-width: to-rem(832px);
+$form-section-header-width: to-rem(288px);
+
+/// FormSection: the title of a group of fields, and the space between them
+/// @access private
+/// @group components
+@mixin form-section {
+  .#{$prefix}--form-section {
+    container: #{$prefix}--form-section / inline-size;
+    min-inline-size: 0;
+
+    // The next section, or the buttons.
+    &:not(:last-child) {
+      margin-block-end: $carbon--spacing-09;
+    }
+  }
+
+  .#{$prefix}--form-section__content {
+    display: grid;
+    gap: $carbon--spacing-06 $carbon--spacing-07;
+    grid-template-columns: minmax(0, $form-section-max-width);
+  }
+
+  .#{$prefix}--form-section__title {
+    @include type-style("heading-compact-02");
+
+    color: $text-primary;
+    text-wrap: balance;
+  }
+
+  .#{$prefix}--form-section__description {
+    @include type-style("body-compact-01");
+
+    color: $text-secondary;
+    text-wrap: pretty;
+  }
+
+  .#{$prefix}--form-section__title
+    + .#{$prefix}--form-section__description {
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--form-section__fields {
+    display: grid;
+    gap: $carbon--spacing-07;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @container #{$prefix}--form-section (width >= #{$form-section-side-width}) {
+    .#{$prefix}--form--side .#{$prefix}--form-section__content {
+      grid-template-columns:
+        $form-section-header-width
+        minmax(0, $form-section-max-width);
+    }
+
+    .#{$prefix}--form--side .#{$prefix}--form-section__fields {
+      // The middle of the first label is level with the title's.
+      padding-block-start: to-rem(3px);
+      grid-column: 2;
+    }
+
+    .#{$prefix}--form--side
+      .#{$prefix}--form-section
+      + .#{$prefix}--form-section
+      > .#{$prefix}--form-section__content {
+      padding-block-start: $carbon--spacing-09;
+      border-block-start: 1px solid $border-subtle;
+    }
+  }
+}
+
+@include exports("form-section") {
+  @include form-section;
+}
