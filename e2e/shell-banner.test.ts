@@ -67,6 +67,14 @@ test.describe("above the header", () => {
     expect(cut.scrollWidth).toBe(320);
   });
 
+  test("lights the hovered action of a light banner", async ({ page }) => {
+    await page.goto("/shell-banner.html");
+    const action = page.getByRole("button", { name: "Exit" });
+    await action.hover();
+    // The background fades in.
+    await expect(action).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  });
+
   test("wraps a long action under the text at 320px in the content", async ({
     page,
   }) => {
