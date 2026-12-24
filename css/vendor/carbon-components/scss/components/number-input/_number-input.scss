@@ -614,6 +614,7 @@
 @mixin number-input-plaintext {
   .#{$prefix}--number input[type="number"],
   .#{$prefix}--number input[type="text"] {
+    direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
     text-align: left;
   }
@@ -635,6 +636,17 @@
       )
       ccs-dir(var(--ccs-number-input-end), var(--ccs-number-input-start));
     text-align: ccs-dir(left, right);
+  }
+
+  // A `dir` on the field itself sets what `ccs-dir()` reads. The steppers
+  // follow the wrapper, so the padding must too.
+  .#{$prefix}--number input[type][dir] {
+    --ccs-rtl: inherit;
+    --ccs-ltr: inherit;
+  }
+
+  .#{$prefix}--number input[type][dir="ltr"] {
+    text-align: left;
   }
 }
 

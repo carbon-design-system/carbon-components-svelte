@@ -442,12 +442,17 @@
 /// @access private
 /// @group components
 @mixin text-input-plaintext {
-  .#{$prefix}--text-input-wrapper .#{$prefix}--text-input {
+  .#{$prefix}--text-input-wrapper .#{$prefix}--text-input,
+  .#{$prefix}--time-picker__input .#{$prefix}--text-input {
+    // A `dir` on the input turned its padding, and the text went under the
+    // icons, which follow the wrapper.
+    direction: inherit;
     unicode-bidi: plaintext;
     text-align: left;
   }
 
-  [dir="rtl"] .#{$prefix}--text-input-wrapper .#{$prefix}--text-input {
+  [dir="rtl"] .#{$prefix}--text-input-wrapper .#{$prefix}--text-input,
+  [dir="rtl"] .#{$prefix}--time-picker__input .#{$prefix}--text-input {
     text-align: ccs-dir(left, right);
   }
 }

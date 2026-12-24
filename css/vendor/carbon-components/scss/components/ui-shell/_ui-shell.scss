@@ -242,6 +242,7 @@
     outline: none;
     // A query reads in its own direction, so in RTL "3 / 4" keeps its
     // order, as in `.bx--search-input`. Keep it at the page's start.
+    direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
     text-align: left;
     transition: opacity $duration--fast-02 motion(standard, productive);
