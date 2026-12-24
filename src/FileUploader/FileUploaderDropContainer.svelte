@@ -134,9 +134,9 @@
   export let ref = null;
 
   import { createEventDispatcher } from "svelte";
+  import { admitFiles } from "../utils/admit-files.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
-  import { filterIncomingFiles } from "../utils/filter-incoming-files.js";
   import { formReset } from "../utils/form-reset.js";
   import { useId } from "../utils/id-scope.js";
   import { readDroppedFolders } from "../utils/read-dropped-folders.js";
@@ -159,53 +159,20 @@
    * @param {ReadonlyArray<File>} [unreadableFolders]
    */
   function processIncoming(incoming, unreadableFolders = []) {
-    const { accepted, rejected: builtInRejected } = filterIncomingFiles(
-      incoming,
-      {
-        accept,
-        minFileSize,
-        maxFileSize,
-        preventDuplicate: preventDuplicate && multiple,
-        existingFiles: files,
-      },
-    );
-    let validated = validateFiles(accepted);
-    const acceptedSet = new Set(validated);
-    /** @type {Array<{ file: File; reason: "type" | "size" | "duplicate" | "invalid" | "count" | "folder" }>} */
-    const rejected = [
-      ...unreadableFolders.map((file) => ({
-        file,
-        reason: /** @type {const} */ ("folder"),
-      })),
-      ...builtInRejected,
-      ...accepted
-        .filter((file) => !acceptedSet.has(file))
-        .map((file) => ({ file, reason: /** @type {const} */ ("invalid") })),
-    ];
-
-    // Count check runs after validateFiles, so single mode keeps the first
-    // valid file. Slots are relative to the files already attached, which a
-    // new selection replaces in single mode.
-    if (maxFiles !== undefined || !multiple) {
-      const existingCount = multiple ? files.length : 0;
-      const capacity = multiple
-        ? (maxFiles ?? Infinity)
-        : Math.min(maxFiles ?? 1, 1);
-      const slots = Math.max(0, capacity - existingCount);
-      if (validated.length > slots) {
-        const excess = validated.slice(slots);
-        rejected.push(
-          ...excess.map((file) => ({
-            file,
-            reason: /** @type {const} */ ("count"),
-          })),
-        );
-        validated = validated.slice(0, slots);
-      }
-    }
+    const { files: next, rejected } = admitFiles(incoming, {
+      accept,
+      minFileSize,
+      maxFileSize,
+      maxFiles,
+      multiple,
+      preventDuplicate,
+      validateFiles,
+      existingFiles: files,
+      unreadableFolders,
+    });
 
     if (rejected.length > 0) dispatch("rejected", rejected);
-    files = multiple ? [...files, ...validated] : validated;
+    files = next;
     dispatch("add", files);
     dispatch("change", files);
   }
