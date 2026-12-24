@@ -471,6 +471,16 @@ Use `HeaderActionLink` instead of `HeaderGlobalAction` when the utility is a pla
 
 <FileSource src="/framed/UIShell/HeaderActionLink" />
 
+### Not enough room
+
+What doesn't fit in the header goes into a menu, so every control stays in reach on a phone and with large text. The shortcut shown beside the search icon goes first. Then `HeaderUtilities` moves actions into a "More" menu, the first ones first and `HeaderSearch` last. Set `moreText` to translate its name. While an action with a [BadgeIndicator](/components/BadgeIndicator) is in the menu, "More" has a dot and names the action, such as "More: Notifications 4", and the count is at the end of its row. If `HeaderNav` still doesn't fit, the header acts as it does in a narrow window: the links leave the bar, and the menu button opens the side nav.
+
+| Do | Why |
+| --- | --- |
+| Put the most important actions last. | They stay in the header the longest. |
+| Set `iconDescription` on `HeaderAction` and `HeaderGlobalAction`, and `aria-label` on `HeaderActionLink`. | It is the name in the menu. An action with no name stays in the header. |
+| Repeat the `HeaderNav` links in the side nav with [HeaderSideNavItems](#responsive). | It is the only place for them while the bar is hidden. |
+
 ## Profile menu
 
 Use `ProfileMenu` for an account menu in the header.
