@@ -196,8 +196,7 @@
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
   import CopyButton from "../CopyButton/CopyButton.svelte";
-  import PortalTooltip from "../Portal/PortalTooltip.svelte";
-  import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
+  import AnchoredTooltip from "../Portal/AnchoredTooltip.svelte";
   import {
     FORM_CONTEXT_KEY,
     FORM_SIZE_CONTEXT_KEY,
@@ -212,8 +211,6 @@
   import { reflectDefaultValue } from "../utils/reflect-default-value.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { tooltipPlacement } from "../utils/tooltip-align.js";
-  import { getTooltipGroup } from "../utils/tooltip-group.js";
-  import { createTooltipHandoff } from "../utils/tooltip-handoff.js";
 
   const { View = BuiltinView, ViewOff = BuiltinViewOff } = getIconContext();
 
@@ -230,18 +227,11 @@
   let focused = false;
   let hovered = false;
   let toggled = false;
-  let toggleHovered = false;
-  let toggleFocused = false;
 
   /** @type {null | HTMLButtonElement} */
   let toggleRef = null;
 
   const scheduleObscure = createDelayedSetter();
-
-  // The toggle's tooltip joins the copy button's tooltip group, so moving
-  // between the two hands off instantly and the delays are shared.
-  const toggleHandoff = createTooltipHandoff({ group: getTooltipGroup() });
-  const toggleTooltipActive = toggleHandoff.active;
 
   // Browsers still fire mouseenter on disabled inputs; never reveal those.
   $: revealed =
@@ -267,24 +257,10 @@
   let toggleTooltipDirection = "bottom";
   $: toggleTooltipDirection =
     effectiveTooltipPosition === "top" ? "top" : "bottom";
-  // Matches the copy button's own gap so both tooltips sit the same
-  // distance from their trigger.
-  $: toggleTooltipGaps = iconTooltipPortalGaps(
-    toggleTooltipDirection,
-    "center",
-  );
-  $: toggleTooltipOpen =
-    (toggleHovered || toggleFocused) && $toggleTooltipActive;
 
   $: if (!showToggle) {
     toggled = false;
     scheduleObscure.cancel();
-    if (toggleHovered || toggleFocused) {
-      toggleHovered = false;
-      toggleFocused = false;
-      toggleHandoff.release();
-    }
-    toggleHandoff.cancel();
   }
 
   function handleFocus() {
@@ -322,34 +298,9 @@
     }
   }
 
-  function handleToggleMouseEnter() {
-    toggleHandoff.scheduleEnter(() => {
-      toggleHovered = true;
-    });
-  }
-
-  function handleToggleMouseLeave() {
-    toggleHandoff.scheduleLeave(() => {
-      toggleHovered = false;
-      if (!toggleFocused) toggleHandoff.release();
-    });
-  }
-
-  function handleToggleFocus() {
-    toggleFocused = true;
-    toggleHandoff.claim();
-  }
-
-  function handleToggleBlur() {
-    toggleFocused = false;
-    if (!toggleHovered) toggleHandoff.release();
-  }
-
   onMount(() => {
     return () => {
       scheduleObscure.cancel();
-      toggleHandoff.cancel();
-      toggleHandoff.release();
     };
   });
 </script>
@@ -477,10 +428,6 @@
           aria-label={toggleLabel}
           class:bx--copy-input__reveal-toggle={true}
           on:click={handleToggleClick}
-          on:mouseenter={handleToggleMouseEnter}
-          on:mouseleave={handleToggleMouseLeave}
-          on:focus={handleToggleFocus}
-          on:blur={handleToggleBlur}
         >
           {#if toggled}
             <ViewOff class="bx--icon-visibility-off" />
@@ -521,13 +468,11 @@
 </div>
 
 {#if toggleRef}
-  <PortalTooltip
+  <AnchoredTooltip
     anchor={toggleRef}
     direction={toggleTooltipDirection}
-    open={toggleTooltipOpen}
     text={toggleLabel}
-    tooltipType="icon"
-    gapTop={toggleTooltipGaps.gapTop}
-    gapBottom={toggleTooltipGaps.gapBottom}
+    enabled={!effectiveDisabled}
+    dismissOnClick={false}
   />
 {/if}
