@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--stack.bx--stack-vertical > div.bx--form-item:nth-of-type(6) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid",
+    "message": "div.bx--stack.bx--stack-vertical > div.bx--form-item:nth-of-type(6) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper > input.bx--time-picker__input-field.bx--text-input",
+    "message": "div.bx--time-picker__input > div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper > input.bx--time-picker__input-field.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

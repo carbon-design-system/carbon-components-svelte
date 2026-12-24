@@ -163,6 +163,7 @@
 /// @group components
 @mixin text-area-plaintext {
   .#{$prefix}--text-area {
+    direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
     text-align: left;
   }
