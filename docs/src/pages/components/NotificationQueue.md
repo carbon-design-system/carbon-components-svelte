@@ -30,6 +30,8 @@ Configure where the queue and its notifications render on screen.
 
 Configure queue position with the `position` prop. Supported values are `top-left`, `top-center`, `top-right` (default), `bottom-left`, `bottom-center`, and `bottom-right`.
 
+`top-start`, `top-end`, `bottom-start`, and `bottom-end` follow the text direction, so `end` is the left side in right-to-left. Their toasts are 352px wide at every window size above 672px. Prefer `bottom-end`: at the top, toasts cover the buttons of a page title.
+
 The top-right position assumes usage of the [UIShell](/components/UIShell) component. While a [SidePanel](/components/SidePanel) without an overlay is open, toasts stand beside it. When the window has no room for both, they overlap. Customize placement with [offset props](#custom-offsets).
 
 <FileSource src="/framed/NotificationQueue/NotificationQueuePosition" />
@@ -98,6 +100,14 @@ By default, the queue displays a maximum of 3 notifications. When the limit is e
 Customize the limit with `maxNotifications`.
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueMax" />
+
+### Keep all notifications
+
+Set `moreText` so that no notification is removed for the limit. A line beside the toasts says how many more there are. Toasts with an action show first, then the newest. The others wait, with the time they have left, and one of them shows when another goes. On a phone, one shows at a time. Every toast is announced when it is added, also one that waits.
+
+Set `onMore` to make the line a button, for example to open a panel with all notifications.
+
+<FileSource src="/framed/NotificationQueue/NotificationQueueMore" />
 
 ### Remove and clear
 
