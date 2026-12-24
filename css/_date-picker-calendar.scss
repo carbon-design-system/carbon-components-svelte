@@ -675,6 +675,69 @@
     background-color: $text-on-color;
   }
 
+  // The line for the day under the pointer or the focus, below the days.
+  // The calendar grows by it, whatever height its grid gives it.
+  .#{$prefix}--date-picker__calendar--footer.#{$prefix}--date-picker__calendar--open,
+  .#{$prefix}--date-picker__calendar--footer.#{$prefix}--date-picker__calendar--inline {
+    height: auto;
+    padding-block-end: 0;
+  }
+
+  .#{$prefix}--date-picker__footer {
+    align-self: stretch;
+    margin-inline: -$carbon--spacing-02;
+    // As wide as the days, whatever the text is.
+    contain: inline-size;
+  }
+
+  .#{$prefix}--date-picker__day-line {
+    display: flex;
+    align-items: center;
+    border-block-start: 1px solid $border-subtle;
+    block-size: to-rem(40px);
+  }
+
+  .#{$prefix}--date-picker__day-line-text {
+    @include type-style("label-01");
+
+    overflow: hidden;
+    flex: 1;
+    color: $text-primary;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--date-picker__footer-button {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex-shrink: 0;
+    align-self: stretch;
+    color: $link-primary;
+    padding-inline: $carbon--spacing-05;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--date-picker__footer-button:hover:not(:disabled) {
+      background-color: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--date-picker__footer-button + .#{$prefix}--date-picker__day-line-text {
+    padding-inline-start: 0;
+  }
+
   // `datePickerType="week"`: the calendar marks all seven days `--week` and
   // `--selected`. Keep the row's ends selected and give the days between
   // them the in-range look, so the week reads as one span like a range. Each
