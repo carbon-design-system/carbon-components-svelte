@@ -115,6 +115,48 @@ Use `remove(id)` to programmatically remove a specific notification, or `clear()
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueRemove" />
 
+## Keep a list of messages
+
+A toast is gone after a few seconds. To give users a place to read it again, create a list with `createMessages` and pass it as `messages`. The queue shows the toasts, and your bell, panel or page reads the same store, so you write each message once.
+
+```js
+import { createMessages } from "carbon-components-svelte";
+
+const messages = createMessages();
+const { attention, unread } = messages;
+```
+
+| Moment | Toast | List |
+| :--- | :--- | :--- |
+| A message with `needsAction` | Shows until it is closed | Counts in `$attention` until `resolve` |
+| A message with `progress`, for a job that runs | 5 seconds, and again when the job ends | Changes with `update` |
+| `resolve(id, { by })` | 5 seconds, with who solved it | A success, with `resolved` |
+| Any other message | 5 seconds, 10 with an `action` | Counts in `$unread` until it is read |
+| A message with `silent`, such as news from somebody else | None | Counts in `$unread` until it is read |
+
+A closed toast stays in the list. A toast with more than 80 characters shows for longer.
+
+Use `update` for a job that runs again, so that it stays one message. Messages with the same `key` also become one, until it is read or solved. Give each an `item`, and a `title` that is a function of all items:
+
+```js
+messages.add({
+  key: "restart",
+  item: "web-01",
+  title: (items) =>
+    items.length === 1
+      ? `${items[0]} restarted`
+      : `${items.length} instances restarted`,
+});
+```
+
+`markRead(id)` and `markAllRead()` don't change `$attention`, only `resolve` does. `remove(id)` returns a function that puts the message back, for an Undo button.
+
+The list saves nothing. Load the messages of your server with `createMessages(list)` or `messages.set(list)`, which show no toasts. With server-side rendering, create the list in a component and not in a module, or users share it.
+
+For a toast that doesn't belong in the list, such as "Copied", call `add()` on the queue. Set `toastProps` for what all toasts share, such as `lowContrast`.
+
+<FileSource src="/framed/NotificationQueue/NotificationQueueMessages" />
+
 ## With an open dialog
 
 While a [Modal](/components/Modal) or another modal dialog is open, toasts wait behind it. They are hidden, their `timeout` stops, and they show and are announced once the dialog has closed. For a message about the dialog itself, use an [InlineNotification](/components/InlineNotification) in it, or put a `NotificationQueue` inside the dialog.
