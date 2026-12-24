@@ -47,8 +47,8 @@ export function createAnchoredTooltip({
   const entered = writable(false);
   const hovered = writable(false);
   const focused = writable(false);
-  // Focus that did not ask for the tooltip: from a click, or moved by the
-  // library. The tooltip follows the pointer alone.
+  // Focus that did not ask for the tooltip: from a click, moved by the
+  // library, or while not `enabled`. The tooltip follows the pointer alone.
   const passiveFocus = writable(false);
   const dismissed = writable(false);
 
@@ -76,8 +76,8 @@ export function createAnchoredTooltip({
   );
 
   function handleMouseenter() {
-    if (!enabled()) return;
     entered.set(true);
+    if (!enabled()) return;
     dismissed.set(false);
     handoff.scheduleEnter(() => hovered.set(true));
   }
@@ -92,10 +92,9 @@ export function createAnchoredTooltip({
 
   /** @param {Event} event */
   function handleFocus(event) {
-    if (!enabled()) return;
     const node = /** @type {Element} */ (event.currentTarget);
     // A click's focus leaves the tooltip to the pointer.
-    if (isPointerFocus(node)) {
+    if (!enabled() || isPointerFocus(node)) {
       passiveFocus.set(true);
       return;
     }
@@ -168,13 +167,16 @@ export function createAnchoredTooltip({
     dismiss();
   }
 
-  /** Close at once and forget hover and focus. */
+  /**
+   * Close at once, until the next pointer enter or focus. The pointer or
+   * focus may still be on the anchor, where CSS alone would show the tooltip
+   * once it is `enabled` again.
+   */
   function hide() {
     handoff.cancel();
-    entered.set(false);
     hovered.set(false);
+    if (get(focused)) passiveFocus.set(true);
     focused.set(false);
-    passiveFocus.set(false);
     handoff.release();
   }
 
