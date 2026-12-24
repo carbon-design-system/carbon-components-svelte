@@ -3,7 +3,7 @@ html {
 }
 
 .prose > pre,
-.code-override .bx--snippet {
+.code-override > .bx--snippet {
   max-width: none;
 }
 
@@ -21,28 +21,29 @@ html {
   }
 }
 
+/* The snippet's own parts, not a component in its preview. */
 .code-override {
   border: 1px solid var(--cds-border-subtle-01);
 }
 
-.code-override .bx--copy-btn,
-.code-override .bx--snippet,
-.code-override button.bx--btn.bx--snippet-btn--expand {
+.code-override > .bx--snippet > .bx--copy-btn,
+.code-override > .bx--snippet,
+.code-override > .bx--snippet > button.bx--btn.bx--snippet-btn--expand {
   background-color: var(--cds-layer-01);
   color: var(--cds-text-primary);
 }
 
-.code-override .bx--copy-btn:hover,
-.code-override button.bx--btn.bx--snippet-btn--expand:hover {
+.code-override > .bx--snippet > .bx--copy-btn:hover,
+.code-override > .bx--snippet > button.bx--btn.bx--snippet-btn--expand:hover {
   background-color: var(--cds-layer-hover-01);
 }
 
-.code-override .bx--snippet__icon {
+.code-override > .bx--snippet > .bx--copy-btn .bx--snippet__icon {
   fill: var(--cds-icon-primary);
 }
 
 .prose > pre,
-.code-override .bx--snippet-container pre {
+.code-override > .bx--snippet > .bx--snippet-container pre {
   font-size: var(--cds-code-01-font-size);
   line-height: var(--cds-code-01-line-height);
   letter-spacing: var(--cds-code-01-letter-spacing);
@@ -139,41 +140,43 @@ html {
 }
 
 .scrollbar-hover,
-.code-override .bx--snippet--multi .bx--snippet-container {
+.code-override > .bx--snippet--multi > .bx--snippet-container {
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
 .scrollbar-hover:hover,
-.code-override .bx--snippet--multi .bx--snippet-container:hover {
+.code-override > .bx--snippet--multi > .bx--snippet-container:hover {
   scrollbar-color: var(--cds-border-subtle) transparent;
 }
 
 .scrollbar-hover::-webkit-scrollbar,
-.code-override .bx--snippet--multi .bx--snippet-container::-webkit-scrollbar {
+.code-override
+  > .bx--snippet--multi
+  > .bx--snippet-container::-webkit-scrollbar {
   width: 0.375rem;
   height: 0.375rem;
 }
 
 .scrollbar-hover::-webkit-scrollbar-track,
 .code-override
-  .bx--snippet--multi
-  .bx--snippet-container::-webkit-scrollbar-track {
+  > .bx--snippet--multi
+  > .bx--snippet-container::-webkit-scrollbar-track {
   background: transparent;
 }
 
 .scrollbar-hover::-webkit-scrollbar-thumb,
 .code-override
-  .bx--snippet--multi
-  .bx--snippet-container::-webkit-scrollbar-thumb {
+  > .bx--snippet--multi
+  > .bx--snippet-container::-webkit-scrollbar-thumb {
   background-color: transparent;
   border-radius: 999px;
 }
 
 .scrollbar-hover:hover::-webkit-scrollbar-thumb,
 .code-override
-  .bx--snippet--multi
-  .bx--snippet-container:hover::-webkit-scrollbar-thumb {
+  > .bx--snippet--multi
+  > .bx--snippet-container:hover::-webkit-scrollbar-thumb {
   background-color: var(--cds-border-subtle);
 }
 
