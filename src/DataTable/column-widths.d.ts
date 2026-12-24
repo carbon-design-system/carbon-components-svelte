@@ -7,6 +7,16 @@ export function columnBounds(
   rem?: number,
 ): { min: number; max: number };
 
+/** The width that fits a column to its content, in pixels. */
+export function fittedWidth(
+  header: {
+    minWidth?: string | number | null;
+    maxWidth?: string | number | null;
+  },
+  content: number,
+  rem?: number,
+): number;
+
 /** A column's width once any column has one in pixels. */
 export function columnWidth(
   header: { key: string; width?: string | null; minWidth?: string | null },
