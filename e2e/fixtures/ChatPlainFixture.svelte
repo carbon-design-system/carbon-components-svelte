@@ -20,8 +20,10 @@
 
   const params = new URLSearchParams(location.search);
   if (params.get("dir") === "rtl") document.documentElement.dir = "rtl";
-  // `?turns=500` is a long conversation.
-  const turns = Number(params.get("turns") ?? 1);
+  // `?turns=500` is a long conversation, and `?late` loads it after the log.
+  const count = Number(params.get("turns") ?? 1);
+  let turns = params.has("late") ? 0 : count;
+  if (params.has("late")) setTimeout(() => (turns = count), 100);
 
   const question =
     "Why did the watsonx.ai inference service restart twice last night?";
@@ -39,7 +41,25 @@
 
   let reply = "";
   let streaming = params.has("streaming");
-  let sent: string[] = [];
+  let sent: { text: string; answer: string }[] = [];
+  let atLatest = true;
+
+  // `?answer` answers each question you send, a sentence with each press.
+  const sentences = [
+    "Yes, on ten of the twelve nodes.",
+    "The other two, worker-fra-03 and worker-fra-07, have 5 GiB free today.",
+    "The higher limit takes 4 GiB of that and leaves too little for their other services.",
+    "The largest of these is embeddings-api, with 3 GiB at its highest hour.",
+    "The quota of the watsonx-prod project is 160 GiB, of which 118 GiB is used.",
+    "Raise the limit first, then restart one node at a time.",
+    "A rolling restart keeps at least ten nodes in service.",
+    "Move the nightly batch to 04:00, when fewer requests run.",
+  ];
+  function answer() {
+    const last = sent[sent.length - 1];
+    last.answer += `${sentences[(last.answer.split(". ").length - 1) % sentences.length]} `;
+    sent = sent;
+  }
 
   function grow() {
     reply += "The other four use less than 1 GiB together. ";
@@ -50,6 +70,8 @@
   <ChatLog
     labelText="Conversation with the assistant"
     maxWidth="42rem"
+    follow={params.has("end") ? "end" : "question"}
+    bind:atLatest
     data-testid="log"
     let:compact
   >
@@ -91,28 +113,46 @@
         </ActionBar>
       </ChatMessage>
     {/each}
-    <ChatMessage from="me" author="You" data-testid="question-next"
-      >Which services share those nodes?</ChatMessage
-    >
-    <ChatMessage
-      variant="plain"
-      author="Assistant"
-      showAuthor
-      {streaming}
-      status={params.has("failed") ? "failed" : undefined}
-      statusText={() => "The connection was lost. The answer is not complete."}
-      retryText="Continue"
-      data-testid="answer-next"
-    >
-      <Prose variant={compact ? "compact" : "default"}>
-        <p>
-          Five services share them. The largest is <code>embeddings-api</code>.
-          {reply}
-        </p>
-      </Prose>
-    </ChatMessage>
-    {#each sent as text}
-      <ChatMessage from="me" author="You">{text}</ChatMessage>
+    {#if turns > 0}
+      <ChatMessage from="me" author="You" data-testid="question-next"
+        >Which services share those nodes?</ChatMessage
+      >
+      <ChatMessage
+        variant="plain"
+        author="Assistant"
+        showAuthor
+        {streaming}
+        status={params.has("failed") ? "failed" : undefined}
+        statusText={() =>
+          "The connection was lost. The answer is not complete."}
+        retryText="Continue"
+        data-testid="answer-next"
+      >
+        <Prose variant={compact ? "compact" : "default"}>
+          <p>
+            Five services share them. The largest is <code>embeddings-api</code
+            >.
+            {reply}
+          </p>
+        </Prose>
+      </ChatMessage>
+    {/if}
+    {#each sent as { text, answer }, index}
+      <ChatMessage from="me" author="You" data-testid="sent-{index}"
+        >{text}</ChatMessage
+      >
+      {#if answer}
+        <ChatMessage
+          variant="plain"
+          author="Assistant"
+          showAuthor
+          streaming={index === sent.length - 1}
+        >
+          <Prose variant={compact ? "compact" : "default"}
+            ><p>{answer}</p></Prose
+          >
+        </ChatMessage>
+      {/if}
     {/each}
     {#if params.has("typing")}
       <ChatMessage variant="plain" author="Assistant" showAuthor typing />
@@ -124,8 +164,15 @@
     <PromptInput
       placeholder="Ask about your deployments"
       data-testid="composer"
-      on:submit={({ detail }) => (sent = [...sent, detail.text])}
+      on:submit={({ detail }) =>
+        (sent = [...sent, { text: detail.text, answer: "" }])}
     />
+    {#if params.has("answer")}
+      <Button size="small" kind="ghost" data-testid="answer" on:click={answer}
+        >Answer</Button
+      >
+      <output data-testid="at-latest">{atLatest}</output>
+    {/if}
     {#if streaming}
       <Button size="small" kind="ghost" data-testid="grow" on:click={grow}
         >More text</Button

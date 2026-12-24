@@ -1,5 +1,12 @@
-import { act, render, screen, within } from "@testing-library/svelte";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/svelte";
 import { user } from "../utils/user";
+import ChatJump from "./Chat.jump.test.svelte";
 import ChatPlain from "./Chat.plain.test.svelte";
 import Chat from "./Chat.test.svelte";
 import ChatTyping from "./Chat.typing.test.svelte";
@@ -149,6 +156,30 @@ describe("Chat", () => {
 
     expect(screen.getByText("Assistant")).toHaveClass("bx--visually-hidden");
     expect(screen.getByTestId("answer")).toHaveTextContent(/^Assistant\s*AI/);
+  });
+
+  it("dispatches jump, unless the log has no button", async () => {
+    const jump = vi.fn();
+    const { rerender } = render(ChatJump, { jump });
+    const log = screen.getByRole("log");
+    Object.defineProperties(log, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { value: 200 },
+    });
+    // Reading back: the log was at 500 and is at 100.
+    log.scrollTop = 500;
+    await fireEvent.scroll(log);
+    log.scrollTop = 100;
+    await fireEvent.scroll(log);
+
+    await user.click(screen.getByRole("button", { name: "Jump to latest" }));
+    expect(jump).toHaveBeenCalledTimes(1);
+    expect(log).toHaveFocus();
+
+    await rerender({ jump, jumpText: "" });
+    log.scrollTop = 100;
+    await fireEvent.scroll(log);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("shows a footer once there is something to act on", () => {
