@@ -119,7 +119,7 @@ Set `size` to control the card's width: `"sm"` (16rem), `"md"` (20rem) or `"lg"`
 
 ## Placement
 
-Set `direction` to the side of the trigger the card opens on (`"top"`, `"right"`, `"bottom"`, `"left"`), and `align` to line it up with the trigger's start, center or end. The defaults are `"bottom"` and `"start"`. A card that would run past the window or its container opens toward the other side. Above and below the trigger, `start` and `end` name inline sides, so they swap under `dir="rtl"`.
+Set `direction` to the side of the trigger the card opens on (`"top"`, `"right"`, `"bottom"`, `"left"`), and `align` to line it up with the trigger's start, center or end. The defaults are `"bottom"` and `"start"`. A card that would run past the window or its container opens toward the other side. In a window with room on neither side, it moves along the trigger until it fits. Above and below the trigger, `start` and `end` name inline sides, so they swap under `dir="rtl"`.
 
 ### Directions
 
