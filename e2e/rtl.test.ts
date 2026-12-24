@@ -1418,16 +1418,17 @@ test.describe("right-to-left text fields", () => {
     expect(unmirrored).toEqual([]);
   });
 
-  test("cuts a long file name at its end and keeps its size in order", async ({
+  test("cuts a long file name in its middle and keeps its size in order", async ({
     page,
   }) => {
     await setDirection(page, "rtl");
     const item = page.getByTestId("file-item");
 
     const cut = await item.locator(".bx--file-filename").evaluate((el) => {
+      const text = el.querySelector("bdi")?.firstChild as Text;
       const range = document.createRange();
-      range.setStart(el.firstChild as Text, 0);
-      range.setEnd(el.firstChild as Text, 1);
+      range.setStart(text, 0);
+      range.setEnd(text, 1);
       const box = el.getBoundingClientRect();
       return {
         overflows: el.scrollWidth > el.clientWidth,

@@ -385,6 +385,11 @@
   max-width: 100%;
 }
 
+// `clampMiddle` puts the dots before the file ending instead.
+.#{$prefix}--file-filename-group .#{$prefix}--file-filename[data-ccs-cut] {
+  text-overflow: clip;
+}
+
 .#{$prefix}--file-size {
   @include type-style('label-01');
 

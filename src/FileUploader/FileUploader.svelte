@@ -270,6 +270,7 @@
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
   import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { clampMiddle } from "../utils/clamp-middle.js";
   import { joinDescribedBy } from "../utils/field-status.js";
   import { fieldsetDisabled } from "../utils/fieldset-disabled.js";
   import { filterIncomingFiles } from "../utils/filter-incoming-files.js";
@@ -608,7 +609,12 @@
         class:bx--file__selected-file--full-width={fullWidth}
       >
         <span class:bx--file-filename-group={true}>
-          <p class:bx--file-filename={true} dir="auto" use:overflowTitle>
+          <p
+            class:bx--file-filename={true}
+            dir="auto"
+            use:overflowTitle
+            use:clampMiddle
+          >
             {rowName}
           </p>
           {#if rowFileSize}

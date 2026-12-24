@@ -76,6 +76,7 @@
   export let ref = null;
 
   import BuiltinDownload from "../icons/Download.svelte";
+  import { clampMiddle } from "../utils/clamp-middle.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { overflowTitle } from "../utils/overflow-title.js";
@@ -124,8 +125,11 @@
     {/if}
     <span class:bx--file-filename-group={true}>
       <span class:bx--visually-hidden={true}>{iconDescription}</span>
-      <span class:bx--file-filename={true} dir="auto" use:overflowTitle
-        >{name}</span
+      <span
+        class:bx--file-filename={true}
+        dir="auto"
+        use:overflowTitle
+        use:clampMiddle>{name}</span
       >
       {#if fileSizeText}
         <span class:bx--file-size={true}><bdi>{fileSizeText}</bdi></span>
@@ -164,8 +168,11 @@
     {/if}
     <span class:bx--file-filename-group={true}>
       <span class:bx--visually-hidden={true}>{iconDescription}</span>
-      <span class:bx--file-filename={true} dir="auto" use:overflowTitle
-        >{name}</span
+      <span
+        class:bx--file-filename={true}
+        dir="auto"
+        use:overflowTitle
+        use:clampMiddle>{name}</span
       >
       {#if fileSizeText}
         <span class:bx--file-size={true}><bdi>{fileSizeText}</bdi></span>
