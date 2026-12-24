@@ -650,6 +650,20 @@ describe("TextArea", () => {
       ]);
     });
 
+    it("measures no more once the field has its height", async () => {
+      render(TextArea, { props: { grow: true, value: "line 1\nline 2" } });
+      const textarea = screen.getByRole("textbox");
+      await nextFrame();
+      await nextFrame();
+
+      const onWrite = vi.fn();
+      const observer = new MutationObserver(onWrite);
+      observer.observe(textarea, { attributeFilter: ["style"] });
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      observer.disconnect();
+      expect(onWrite).not.toHaveBeenCalled();
+    });
+
     it("switches to overflow-y auto once content exceeds maxRows", async () => {
       render(TextArea, { props: { grow: true, maxRows: 2 } });
 
