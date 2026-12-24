@@ -42,13 +42,13 @@
   import { readable, writable } from "svelte/store";
   import ChevronDown from "../icons/ChevronDown.svelte";
   import { isImeComposition } from "../utils/ime-composition.js";
-  import { isSideNavCollapsed, isSideNavRail } from "./nav-store.js";
 
-  // Follow the enclosing `SideNav`; the module stores cover a menu rendered
-  // outside one.
-  const sideNav = getContext("carbon:SideNav");
-  const rail = sideNav?.rail ?? isSideNavRail;
-  const collapsed = sideNav?.collapsed ?? isSideNavCollapsed;
+  /** @type {import("svelte/store").Readable<boolean>} */
+  const narrow = getContext("carbon:SideNav")?.narrow ?? readable(false);
+
+  // A narrow rail has no room for the links. `expanded` keeps its value, so
+  // the menu is open again once the rail widens.
+  $: shown = expanded && !$narrow;
 
   const parentMenu = getContext("carbon:SideNavMenu");
   /** @type {number} */
@@ -85,18 +85,8 @@
   /** @type {null | HTMLUListElement} */
   let menuRef = null;
 
-  $: if ($rail && $collapsed) {
-    expanded = false;
-  }
-
   onMount(() => {
-    // Keep the menu collapsed in a collapsed rail; it still shows the active mark.
-    if (
-      !($rail && $collapsed) &&
-      menuRef?.querySelector('[aria-current="page"]')
-    ) {
-      expanded = true;
-    }
+    if (menuRef?.querySelector('[aria-current="page"]')) expanded = true;
 
     return () => parentMenu?.setCurrent(key, false);
   });
@@ -107,9 +97,9 @@
   class:bx--side-nav__item={true}
   class:bx--side-nav__item--icon={icon || $$slots.icon}
   class:bx--side-nav__item--large={large}
-  class:bx--side-nav__item--active={(isActive || current) && !expanded}
+  class:bx--side-nav__item--active={(isActive || current) && !shown}
   on:keydown={(event) => {
-    if (!expanded || event.key !== "Escape") return;
+    if (!shown || event.key !== "Escape") return;
     if (isImeComposition(event)) return;
     // The innermost open menu takes the key, so one Escape closes one
     // level and leaves the side nav open.
@@ -122,12 +112,12 @@
   <button
     type="button"
     bind:this={ref}
-    aria-expanded={expanded ? "true" : "false"}
+    aria-expanded={shown ? "true" : "false"}
     class:bx--side-nav__submenu={true}
     {...$$restProps}
     on:click
     on:click={() => {
-      expanded = !expanded;
+      expanded = !shown;
     }}
   >
     {#if $$slots.icon || icon}
@@ -149,9 +139,9 @@
   </button>
   <ul
     bind:this={menuRef}
-    inert={expanded ? undefined : true}
+    inert={shown ? undefined : true}
     class:bx--side-nav__menu={true}
-    style:max-height={expanded ? "none" : undefined}
+    style:max-height={shown ? "none" : undefined}
     style:--ccs-side-nav-menu-depth={depth > 1 ? depth : undefined}
     style:--ccs-side-nav-menu-icon-depth={depth > 1 ? $iconDepth : undefined}
   >
