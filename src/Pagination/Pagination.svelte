@@ -318,7 +318,11 @@
     prevPageSizesKey = nextPageSizesKey;
   }
   $: totalPages = Math.max(Math.ceil(totalItems / pageSize), 1);
-  $: if (!pagesUnknown && page > totalPages) page = totalPages;
+  // A total of zero can mean the data has not loaded yet. Preserve the
+  // requested page until there is a known positive total to clamp against.
+  $: if (!pagesUnknown && totalItems > 0 && page > totalPages) {
+    page = totalPages;
+  }
   $: if (prevPage !== page || prevPageSize !== pageSize) {
     if (prevPage !== undefined) dispatch("update", { pageSize, page });
     prevPage = page;
