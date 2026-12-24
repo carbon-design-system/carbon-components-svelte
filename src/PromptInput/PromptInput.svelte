@@ -18,6 +18,7 @@
    * @property {PromptRejectReason} [reason]
    *
    * @restProps {textarea}
+   * @slot {{}} context - Above the attachments, for what the assistant can see besides the message, such as a filter `Tag` for the open page. Removing one moves focus to the field.
    * @slot {{}} tools - After the attach button, such as a model or mode selector.
    * @slot {{}} end - Before the hint and the send button, such as a voice input button.
    * @event {{ text: string, attachments: ReadonlyArray<PromptAttachment> }} submit
@@ -139,6 +140,9 @@
   /** Specify the label of the attach button */
   export let attachText = "Attach files";
 
+  /** Specify the accessible name of the `context` slot */
+  export let contextLabelText = "What the assistant can see";
+
   /** Specify the accessible name of the list of attachments */
   export let attachmentsLabelText = "Attachments";
 
@@ -216,6 +220,7 @@
   import BuiltinStopFilledAlt from "../icons/StopFilledAlt.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { filterIncomingFiles } from "../utils/filter-incoming-files.js";
+  import { focusHandoff } from "../utils/focus-handoff.js";
   import { formatFileSize } from "../utils/format-file-size.js";
   import { graphemeCount } from "../utils/grapheme-count.js";
   import { getIconContext } from "../utils/icon-context.js";
@@ -361,6 +366,15 @@
 
   function handleInput() {
     browsing = -1;
+  }
+
+  // Safari doesn't focus a button on click, and the hand-off only follows
+  // an item that had focus.
+  /** @param {MouseEvent} event */
+  function focusPressed(event) {
+    if (event.target instanceof Element) {
+      event.target.closest("button")?.focus();
+    }
   }
 
   // -- Attachments ---------------------------------------------------------
@@ -541,6 +555,18 @@
   on:dragleave={handleDragLeave}
   on:drop={handleDrop}
 >
+  {#if $$slots.context}
+    <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-noninteractive-element-interactions -->
+    <div
+      use:focusHandoff={{ target: () => null, fallback: () => ref }}
+      class:bx--prompt-input__context={true}
+      role="group"
+      aria-label={contextLabelText}
+      on:click|capture={focusPressed}
+    >
+      <slot name="context" />
+    </div>
+  {/if}
   {#if attachments.length > 0}
     <ul
       class:bx--prompt-input__attachments={true}

@@ -1,11 +1,13 @@
 <script lang="ts">
   import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
+  import Tag from "carbon-components-svelte/Tag/Tag.svelte";
   import type { ComponentProps } from "svelte";
 
   export let value = "";
   export let attachments: ComponentProps<PromptInput>["attachments"] = [];
   export let history: string[] = [];
   export let status: "ready" | "submitted" | "streaming" = "ready";
+  export let sees: string[] = [];
   export let submitOn: "enter" | "mod-enter" = "enter";
   export let disabled = false;
   export let maxCount: number | undefined = undefined;
@@ -44,6 +46,16 @@
   on:reject={(event) =>
     record(`reject ${event.detail.file.name} ${event.detail.reason}`)}
 >
+  <svelte:fragment slot="context">
+    {#each sees as item (item)}
+      <Tag
+        filter
+        title="Remove"
+        on:close={() => (sees = sees.filter((other) => other !== item))}
+        >{item}</Tag
+      >
+    {/each}
+  </svelte:fragment>
   <button slot="tools" type="button">Model</button>
 </PromptInput>
 <output data-testid="log">{log.join("\n")}</output>

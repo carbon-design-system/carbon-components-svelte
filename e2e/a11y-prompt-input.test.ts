@@ -9,7 +9,7 @@ test.describe("PromptInput a11y", () => {
 
     await parity(page).toHold("axe", { include: "#app" });
 
-    // A chip, a stop button and a message over the limit, in Gray 100.
+    // What the assistant can see, a chip, a stop button and a message over the limit, in Gray 100.
     await field.evaluate((node) => {
       const transfer = new DataTransfer();
       transfer.items.add(
@@ -26,6 +26,7 @@ test.describe("PromptInput a11y", () => {
     await expect(page.locator(".bx--prompt-input__chip-name")).toHaveText(
       "screenshot.png",
     );
+    await page.getByTestId("context").click();
     await field.fill("x".repeat(240));
     await page.getByTestId("stream").click();
     await page.evaluate(() =>
