@@ -1555,6 +1555,19 @@
               openMenu("input");
             }
 
+            // Other options match the new text, so the menu shows the first
+            // ones. The default filter keeps every option, and its place.
+            if (
+              open &&
+              listRef &&
+              (source || filterFn !== defaultShouldFilter)
+            ) {
+              listScrollTop = 0;
+              listRef.scrollTop = 0;
+              // Brings a highlight that is past the top back into view.
+              prevHighlightedIndex = -1;
+            }
+
             if (!value.length) {
               // Skip `clear()`. It drops `selectedId`, so a later unmatched blur
               // has nothing to restore.
