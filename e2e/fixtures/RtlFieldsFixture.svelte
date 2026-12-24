@@ -426,7 +426,13 @@
     />
   </div>
   <div data-testid="file-uploader">
-    <FileUploader buttonLabel="Add file" fileSize size="xs" {files} />
+    <FileUploader
+      buttonLabel="Add file"
+      fileSize
+      size="xs"
+      status="edit"
+      {files}
+    />
   </div>
   <div data-testid="file-download">
     <FileDownloadItem
