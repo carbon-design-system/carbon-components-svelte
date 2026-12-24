@@ -23,6 +23,7 @@ import ListBoxSelection from "carbon-components-svelte/ListBox/ListBoxSelection.
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import NumberInput from "carbon-components-svelte/NumberInput/NumberInput.svelte";
 import NumberRangeInput from "carbon-components-svelte/NumberRangeInput/NumberRangeInput.svelte";
+import PeoplePicker from "carbon-components-svelte/PeoplePicker/PeoplePicker.svelte";
 import PinCodeInput from "carbon-components-svelte/PinCodeInput/PinCodeInput.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import RadioButton from "carbon-components-svelte/RadioButton/RadioButton.svelte";
@@ -417,6 +418,14 @@ export const forms: AriaEntry[] = [
         props: { labelText: "Tags", helperText: "Press Enter", ...attrs },
       }),
     target: () => screen.getByRole("textbox"),
+  },
+  {
+    name: "PeoplePicker",
+    render: (attrs) =>
+      render(PeoplePicker, {
+        props: { labelText: "People", helperText: "Search", ...attrs },
+      }),
+    target: () => screen.getByRole("combobox"),
   },
   {
     name: "TextArea",

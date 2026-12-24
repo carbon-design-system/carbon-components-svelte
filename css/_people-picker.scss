@@ -1,0 +1,168 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// PeoplePicker: the field of a `TagInput` (see `_tag-input.scss`) with an
+/// avatar in each tag, the two-line list box menu with an avatar in each
+/// option, and the list of pasted entries that weren't found.
+/// @access private
+/// @group components
+@mixin people-picker {
+  // Room for the chevron, and for the status icon beside it.
+  .#{$prefix}--people-picker .#{$prefix}--tag-input {
+    padding-inline-end: $carbon--spacing-08;
+  }
+
+  .#{$prefix}--people-picker .#{$prefix}--tag-input--status {
+    padding-inline-end: $carbon--spacing-10;
+  }
+
+  .#{$prefix}--people-picker .#{$prefix}--tag-input--readonly {
+    padding-inline-end: $carbon--spacing-08;
+  }
+
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag-input:not(.#{$prefix}--tag-input--readonly)
+    .#{$prefix}--text-input__invalid-icon {
+    inset-inline-end: $carbon--spacing-08;
+  }
+
+  // Meets the ring of the first option as one line, as a ComboBox does.
+  .#{$prefix}--people-picker__field--option-highlighted {
+    outline-width: 1px;
+    outline-offset: -1px;
+  }
+
+  .#{$prefix}--people-picker__chevron {
+    position: absolute;
+    display: flex;
+    cursor: pointer;
+    inset-block-start: calc(50% - #{to-rem(8px)});
+    inset-inline-end: $carbon--spacing-05;
+    transition: transform $duration--fast-01 motion(standard, productive);
+  }
+
+  .#{$prefix}--people-picker__chevron svg {
+    fill: $icon-primary;
+  }
+
+  .#{$prefix}--people-picker__chevron--open {
+    transform: rotate(180deg);
+  }
+
+  .#{$prefix}--tag-input--disabled .#{$prefix}--people-picker__chevron {
+    cursor: not-allowed;
+
+    svg {
+      fill: $icon-disabled;
+    }
+  }
+
+  // A 20px avatar in a 24px tag, 2px off each edge.
+  .#{$prefix}--people-picker__person .#{$prefix}--tag__custom-icon {
+    width: to-rem(20px);
+    height: to-rem(20px);
+    margin-inline-start: -#{to-rem(2px)};
+  }
+
+  // The tag is 16px or 18px tall there.
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag-input--xs
+    .#{$prefix}--people-picker__person
+    .#{$prefix}--tag__custom-icon,
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag-input--sm
+    .#{$prefix}--people-picker__person
+    .#{$prefix}--tag__custom-icon,
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag-input--xs
+    .#{$prefix}--tag__custom-icon
+    .#{$prefix}--user-avatar,
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag-input--sm
+    .#{$prefix}--tag__custom-icon
+    .#{$prefix}--user-avatar {
+    width: to-rem(16px);
+    height: to-rem(16px);
+  }
+
+  .#{$prefix}--people-picker
+    .#{$prefix}--tag--disabled
+    .#{$prefix}--user-avatar {
+    opacity: 0.5;
+  }
+
+  .#{$prefix}--people-picker__option {
+    display: flex;
+    min-inline-size: 0;
+    align-items: center;
+    gap: to-rem(12px);
+  }
+
+  .#{$prefix}--people-picker__option-icon {
+    display: flex;
+    flex: 0 0 to-rem(24px);
+    align-items: center;
+    justify-content: center;
+  }
+
+  .#{$prefix}--people-picker__option-text {
+    overflow: hidden;
+    min-inline-size: 0;
+    flex: 1;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--people-picker__unresolved {
+    @include type-style("body-compact-01");
+
+    inline-size: 100%;
+    color: $text-primary;
+    margin-block-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--people-picker__unresolved > p {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--people-picker__entry {
+    display: flex;
+    align-items: center;
+    border-block-start: 1px solid $border-subtle;
+    padding-block: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--people-picker__entry:last-child {
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--people-picker__entry-text {
+    min-inline-size: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--people-picker__entry-reason {
+    @include type-style("helper-text-01");
+
+    display: block;
+    color: $text-secondary;
+  }
+
+  // Forced colors draw an avatar's edge as an outline, which only doubles the
+  // edge of the tag around it.
+  @media (forced-colors: active) {
+    .#{$prefix}--people-picker
+      .#{$prefix}--tag__custom-icon
+      .#{$prefix}--user-avatar {
+      outline: none;
+    }
+  }
+}
+
+@include exports("people-picker") {
+  @include people-picker;
+}
