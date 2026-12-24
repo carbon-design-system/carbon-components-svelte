@@ -28,6 +28,12 @@ describe.each(skeletons)("%s skeletons", (_, skeleton) => {
     expect(root.children[1].children[0]).toHaveClass("bx--list-box__field");
   });
 
+  it("exposes no control without a name", () => {
+    renderSkeleton(skeleton.component);
+
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
   it("leaves the label bar out with hideLabel", () => {
     const root = renderSkeleton(skeleton.component, { hideLabel: true });
 
