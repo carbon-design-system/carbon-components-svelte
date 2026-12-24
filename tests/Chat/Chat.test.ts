@@ -158,6 +158,14 @@ describe("Chat", () => {
     expect(screen.getByTestId("answer")).toHaveTextContent(/^Assistant\s*AI/);
   });
 
+  it("lets the reader continue an answer they stopped", async () => {
+    const { component } = render(Chat, { status: "stopped" });
+    expect(screen.getByText("Stopped")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+
+    expect(component.retries).toBe(1);
+  });
+
   it("dispatches jump, unless the log has no button", async () => {
     const jump = vi.fn();
     const { rerender } = render(ChatJump, { jump });
