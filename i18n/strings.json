@@ -1850,6 +1850,13 @@
       "defaultKind": "none"
     },
     {
+      "component": "NotificationQueue",
+      "prop": "resolvedText",
+      "type": "(resolution: { by?: string, timestamp: number }) => string",
+      "default": "({ by }) => by ? `Solved by ${by}` : \"Solved\"",
+      "defaultKind": "function"
+    },
+    {
       "component": "NumberInput",
       "prop": "helperText",
       "type": "string",

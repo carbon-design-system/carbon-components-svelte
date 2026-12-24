@@ -53,6 +53,58 @@
   }
 }
 
+/// The progress of a job in its toast. A high contrast toast has the
+/// inverse colors of the theme, and its track and text follow.
+/// @access private
+/// @group notification
+@mixin notification-queue-progress {
+  // As wide as the toast allows, also under a short title.
+  .#{$prefix}--notification-queue
+    .#{$prefix}--toast-notification__details {
+    flex-grow: 1;
+  }
+
+  .#{$prefix}--notification-queue__progress {
+    margin-block: $carbon--spacing-03 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--progress-bar__helper-text {
+    color: $text-inverse;
+  }
+
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--progress-bar__track {
+    background-color: transparent;
+    isolation: isolate;
+
+    // No token has the track's color on an inverse background.
+    &::before {
+      position: absolute;
+      z-index: -1;
+      background-color: $text-inverse;
+      content: "";
+      inset: 0;
+      opacity: 0.3;
+    }
+  }
+
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--progress-bar__bar {
+    color: $support-info-inverse;
+  }
+
+  .#{$prefix}--toast-notification--high-contrast
+    .#{$prefix}--progress-bar--indeterminate
+    .#{$prefix}--progress-bar__track::after {
+    background-color: $support-info-inverse;
+  }
+}
+
+@include exports("notification-queue-progress") {
+  @include notification-queue-progress;
+}
+
 /// The line that says how many toasts wait. It has the look of a toast.
 /// @access private
 /// @group notification

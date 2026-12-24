@@ -5,3 +5,4 @@ export { default as NotificationButton } from "./NotificationButton.svelte";
 export { default as NotificationIcon } from "./NotificationIcon.svelte";
 export { default as NotificationQueue } from "./NotificationQueue.svelte";
 export { default as ToastNotification } from "./ToastNotification.svelte";
+export { createMessages } from "./messages.js";

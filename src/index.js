@@ -187,6 +187,7 @@ export { default as MultiSelect } from "./MultiSelect/MultiSelect.svelte";
 export { default as MultiSelectSkeleton } from "./MultiSelect/MultiSelectSkeleton.svelte";
 export { default as Callout } from "./Notification/Callout.svelte";
 export { default as InlineNotification } from "./Notification/InlineNotification.svelte";
+export { createMessages } from "./Notification/messages.js";
 export { default as NotificationActionButton } from "./Notification/NotificationActionButton.svelte";
 export { default as NotificationButton } from "./Notification/NotificationButton.svelte";
 export { default as NotificationIcon } from "./Notification/NotificationIcon.svelte";
