@@ -42,6 +42,36 @@ Set `selectTextOnFocus` to select the full value when the field receives focus.
   </TimePickerSelect>
 </TimePicker>
 
+## Typed times
+
+Set `parse` to `true` to read a time however it is typed: 9, 930, 9.30, 2pm,
+14h30 or noon. The text is read when the field loses focus or on Enter, and
+shown as `locale` writes it. A text that isn't a time stays, with an error.
+
+`value` is always `HH:mm` on a 24-hour clock, or `""`. The field holds AM and
+PM, so it needs no `TimePickerSelect` for the period.
+
+The button, or <DocKbd label="Down" />, opens a list of times, one every `step`
+minutes. <DocKbd label="Enter" /> takes the highlighted time, and <DocKbd label="Escape" />
+closes the list. Any other minute can still be typed.
+
+<FileSource src="/framed/TimePicker/TimePickerParse" />
+
+### Earliest and latest time
+
+Set `min` and `max` as `HH:mm`. The list leaves out other times, and a typed
+one gets an error. With `min` later than `max`, the range goes over midnight.
+Set `rangeInvalidText` to say why.
+
+<FileSource src="/framed/TimePicker/TimePickerRange" />
+
+### Start and end
+
+Give the end time the start in `after`. Its list begins after the start, each
+time says how long it takes, and the end moves with the start.
+
+<FileSource src="/framed/TimePicker/TimePickerStartEnd" />
+
 ## Formatting
 
 Customize input validation to match a different time notation.
