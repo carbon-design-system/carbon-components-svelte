@@ -153,6 +153,22 @@ test.describe("MultiSelect", () => {
       await expect(readerOption).toHaveAttribute("aria-selected", "false");
     });
 
+    test("a disabled item has the focus ring when the arrow keys reach it", async ({
+      page,
+    }) => {
+      await page.getByTestId("multiselect-roles").click();
+      await page.getByRole("option", { name: "Reader" }).waitFor();
+      const highlighted = page.locator(
+        ".bx--list-box__menu-item--highlighted[disabled]",
+      );
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowUp");
+
+      await expect(highlighted).toContainText("Reader");
+      await expect(highlighted).toHaveCSS("outline-style", "solid");
+      await expect(highlighted).toHaveCSS("outline-width", "2px");
+    });
+
     test("clicking select-all again deselects all", async ({ page }) => {
       const multiselect = page.getByTestId("multiselect-roles");
       await multiselect.click();
