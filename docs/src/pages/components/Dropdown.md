@@ -132,6 +132,27 @@ Use the `iconEnd` slot to replace the checkmark.
   </svelte:fragment>
 </Dropdown>
 
+### Second line and reason
+
+Set `description` on an item for a second line below its text, such as a place or an address. On a `disabled` item, set `disabledReason` to say why it can't be picked. The reason takes the place of the description, a lock marks the item, and screen readers hear the reason when the user tries to pick it.
+
+The default slot replaces both lines.
+
+<Dropdown
+  labelText="Project"
+  selectedId="0"
+  items={[
+    { id: "0", text: "Production", description: "Frankfurt, 14 clusters" },
+    { id: "1", text: "Test", description: "Dallas, 3 clusters" },
+    {
+      id: "2",
+      text: "Archive 2024",
+      disabled: true,
+      disabledReason: "Read-only since January",
+    },
+  ]}
+/>
+
 ### Format display text
 
 Format item display text with `itemToString`. The function receives each item and returns the formatted string.
