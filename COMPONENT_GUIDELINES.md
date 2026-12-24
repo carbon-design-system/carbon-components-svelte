@@ -10,6 +10,7 @@ Rules for components that compose several Carbon elements, such as grids, trees,
 - [UI text](#ui-text)
 - [Icons and pictograms](#icons-and-pictograms)
 - [Async states](#async-states)
+- [Chat](#chat)
 - [Timing](#timing)
 - [Svelte](#svelte)
 - [Design checks](#design-checks)
@@ -343,6 +344,21 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 - On failure, show the error where the operation failed, with a retry action. Keep the data already loaded.
 - Optimistic updates apply at once and roll back on failure with a message. A cancelable event lets the consumer reject a change before it applies.
 - While a control is busy, use `aria-disabled` and ignore activation, so focus stays on it. `disabled` removes it from the focus order.
+
+## Chat
+
+- People write in bubbles. An assistant answers without one (`variant="plain"`), over the full width, with its name and the AI label. Nobody should mistake one for the other.
+- The composer stays where it is and keeps its text while an answer grows, a task runs, or the chat moves from a panel to the full page.
+- A new answer never moves what somebody is reading. The log only follows when it was at its end.
+- When a control disappears because it was pressed, the focus goes to what took its place, or to the field. It never falls back to the page.
+- Nothing gets lost: a draft survives closing the chat, "Try again" adds a version and keeps the old one, and a deleted conversation can be brought back.
+- An assistant asks before it changes something. The question names the change, how much it touches and what follows from it. The button names the action, not "Yes".
+- A suggested message only says what is true now. It never says that something was done.
+- An answer that opens on the page stays next to the value it explains and doesn't cover it.
+- Every message, name and quote takes its own direction, with `dir="auto"`.
+- A name that is shorter than the line doesn't break at its hyphens. A longer one may break anywhere and never widens the page.
+- A change has a sign or a line next to its color: plus and minus, an arrow, or an underline. Nothing is crossed out: the old text can be read, in gray or on a light red.
+- Code that scrolls sideways has a name and a tab stop. The name of the conversation is the first heading of a full page.
 
 ## Timing
 
