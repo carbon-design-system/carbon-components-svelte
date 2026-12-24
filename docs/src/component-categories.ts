@@ -127,6 +127,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "FileUploader",
       "UploadList",
       "InlineEdit",
+      "Mentions",
       "NumberInput",
       "NumberRangeInput",
       "PasswordInput",
