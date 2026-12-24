@@ -61,6 +61,7 @@ import TooltipIcon from "carbon-components-svelte/TooltipIcon/TooltipIcon.svelte
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import Truncate from "carbon-components-svelte/Truncate/Truncate.svelte";
 import UserAvatar from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
+import VirtualList from "carbon-components-svelte/VirtualList/VirtualList.svelte";
 import Add from "carbon-icons-svelte/lib/Add.svelte";
 import { stubViewport } from "../../utils/match-media";
 import type { AriaEntry } from "../contract";
@@ -1014,5 +1015,11 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(TimelineItem, { props: { titleText: "Ordered", ...attrs } }),
     target: () => screen.getByRole("listitem"),
+  },
+  {
+    name: "VirtualList",
+    render: (attrs) =>
+      render(VirtualList, { props: { labelText: "Events", ...attrs } }),
+    target: () => screen.getByRole("region"),
   },
 ];
