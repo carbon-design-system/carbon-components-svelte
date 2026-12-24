@@ -30,13 +30,19 @@ Set `numeric` to control whether a unit phrase like "yesterday" is preferred ove
 
 ### Auto
 
-The default `numeric="auto"` renders unit phrases such as "yesterday" when one exists.
+The default `numeric="auto"` renders unit phrases such as "yesterday" when one names the right day, week, month or year. Any other date reads as a count: from a Tuesday, a date eight days ahead is "next week", and one 13 days ahead is "in 2 weeks".
 
-<RelativeTime date={now - 24 * 60 * 60 * 1000} {now} numeric="auto" />
+Days are counted from midnight to midnight, so on Wednesday evening, Friday at 1 AM is "in 2 days". Set `timeZone` to choose whose midnight. It defaults to the browser's.
+
+<Stack gap={5}>
+  <RelativeTime date={now - 24 * 60 * 60 * 1000} {now} numeric="auto" timeZone="UTC" />
+  <RelativeTime date={now + 37 * 60 * 60 * 1000} {now} numeric="auto" timeZone="UTC" />
+  <RelativeTime date={now + 8 * 24 * 60 * 60 * 1000} {now} numeric="auto" timeZone="UTC" />
+</Stack>
 
 ### Always
 
-Set `numeric="always"` to force a numeric count for every unit.
+Set `numeric="always"` to force a numeric count for every unit. It counts the time that is between, not the days on the calendar.
 
 <RelativeTime date={now - 24 * 60 * 60 * 1000} {now} numeric="always" />
 
@@ -64,11 +70,11 @@ Rounding applies to the distance, so a time in the past reads the same count as 
 
 ### Nearest
 
-The default `round="nearest"` rounds to the closest count: 4 days 13 hours reads "in 5 days".
+The default `round="nearest"` rounds to the closest count: 4 days 13 hours reads "in 5 days". With `numeric="auto"`, days are not rounded but counted on the calendar.
 
 <Stack gap={5}>
-  <RelativeTime date={now + (4 * 24 + 13) * 60 * 60 * 1000} {now} />
-  <RelativeTime date={now - (4 * 24 + 13) * 60 * 60 * 1000} {now} />
+  <RelativeTime date={now + (4 * 24 + 13) * 60 * 60 * 1000} {now} numeric="always" />
+  <RelativeTime date={now - (4 * 24 + 13) * 60 * 60 * 1000} {now} numeric="always" />
 </Stack>
 
 ### Floor
@@ -116,7 +122,7 @@ Hover over the rendered text to see the absolute time, sourced from the `title` 
   titleFormatOptions={{ dateStyle: "full", timeStyle: "long" }}
 />
 
-Set `timeZone` to an IANA time zone to format the `title` in that zone instead of the runtime default. A server often runs in UTC while the browser runs in the viewer's zone, so without a fixed value the prerendered `title` differs from the one the client prints. Pass the same `timeZone` on both sides to keep them identical.
+Set `timeZone` to an IANA time zone to format the `title` in that zone instead of the runtime default. Words such as "tomorrow" go by the same zone. A server often runs in UTC while the browser runs in the viewer's zone, so without a fixed value the prerendered text differs from the one the client prints. Pass the same `timeZone` on both sides to keep them identical.
 
 <RelativeTime
   date={now - 5 * 60 * 1000}
