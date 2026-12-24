@@ -31,6 +31,7 @@
     .#{$prefix}--multi-select .#{$prefix}--list-box__field--wrapper--input-focused,
     .#{$prefix}--tag-input--focused,
     .#{$prefix}--search--tags-focused,
+    .#{$prefix}--file-field__button:focus,
     .#{$prefix}--toolbar-search-container-persistent
       .#{$prefix}--search-input:focus:not([disabled]),
     .#{$prefix}--table-toolbar--small
