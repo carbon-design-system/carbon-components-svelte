@@ -144,6 +144,8 @@ export { default as FormHelperText } from "./FormHelperText/FormHelperText.svelt
 export { default as FormItem } from "./FormItem/FormItem.svelte";
 export { default as FormLabel } from "./FormLabel/FormLabel.svelte";
 export { default as FormRequirement } from "./FormRequirement/FormRequirement.svelte";
+export { default as FormRow } from "./FormRow/FormRow.svelte";
+export { default as FormSection } from "./FormSection/FormSection.svelte";
 export { default as FullPageError } from "./FullPageError/FullPageError.svelte";
 export { default as Column } from "./Grid/Column.svelte";
 export { default as CssColumn } from "./Grid/CssColumn.svelte";

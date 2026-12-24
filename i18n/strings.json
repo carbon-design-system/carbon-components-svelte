@@ -1087,6 +1087,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "FormSection",
+      "prop": "descriptionText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FormSection",
+      "prop": "titleText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "FullPageError",
       "prop": "labelText",
       "type": "string",
