@@ -56,7 +56,9 @@
       import("../SEARCH_INDEX.json"),
       import("../search-index"),
     ]).then(([index, { expandSearchIndex }]) => {
-      search = createSearch(expandSearchIndex(index.default as CompactPage[]));
+      // Bun's dev server resolves a JSON import to the bare value.
+      const pages = (index.default ?? index) as CompactPage[];
+      search = createSearch(expandSearchIndex(pages));
     });
   }
 
