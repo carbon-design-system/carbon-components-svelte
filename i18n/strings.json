@@ -1648,6 +1648,13 @@
     },
     {
       "component": "NumberInput",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a number",
+      "defaultKind": "text"
+    },
+    {
+      "component": "NumberInput",
       "prop": "warnText",
       "type": "string",
       "default": "",
@@ -1826,6 +1833,13 @@
       "prop": "labelText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "PasswordInput",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a value",
       "defaultKind": "text"
     },
     {
@@ -2768,6 +2782,13 @@
     },
     {
       "component": "TextArea",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a value",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextArea",
       "prop": "warnText",
       "type": "string",
       "default": "",
@@ -2967,6 +2988,13 @@
       "prop": "labelText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TimePicker",
+      "prop": "requiredInvalidText",
+      "type": "string",
+      "default": "Enter a time",
       "defaultKind": "text"
     },
     {

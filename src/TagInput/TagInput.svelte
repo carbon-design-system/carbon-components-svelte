@@ -34,7 +34,11 @@
   /** Set to `true` to show the tags without letting users add or remove any */
   export let readonly = false;
 
-  /** Set to `true` to require at least one tag */
+  /**
+   * Set to `true` to require at least one tag. A wrapping `<form>` blocks
+   * submission until there is one, and the field shows its invalid state with
+   * `requiredText` instead of the browser's error bubble.
+   */
   export let required = false;
 
   /** Specify the label text */
@@ -115,8 +119,9 @@
   export let duplicateText = "This tag has already been added";
 
   /**
-   * Specify the validation message shown when `required` blocks a form
-   * that has text in the field but no tags yet.
+   * Specify the invalid state text shown when a required field without tags
+   * blocks submission. Cleared on the next edit. `invalid` and
+   * `invalidText` take precedence.
    */
   export let requiredText = "Add at least one tag";
 
@@ -183,6 +188,7 @@
     getLayoutDirection,
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
+  import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
   const {
@@ -223,7 +229,10 @@
   const status = createAnnouncerChannel(() => rootRef);
   const announceStatus = status.announce;
   onMount(status.connect);
-  /** Message for the most recent rejected value; cleared on the next edit. */
+  /**
+   * Message for the most recent rejected value, or for no value when one is
+   * required; cleared on the next edit.
+   */
   let rejectionText = "";
 
   $: interactive = !effectiveDisabled && !readonly;
@@ -638,6 +647,11 @@
         bind:this={ref}
         value={draft}
         use:formReset={handleFormReset}
+        use:requiredInvalid={{
+          enabled: required,
+          custom: true,
+          onChange: (missing) => (rejectionText = missing ? requiredText : ""),
+        }}
         type="text"
         autocomplete="off"
         aria-invalid={showInvalid ? "true" : undefined}
