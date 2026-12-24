@@ -370,8 +370,7 @@
     instant: tooltipInstant,
   } = tooltip;
   let detachTooltip = noop;
-  $: magnifierButton =
-    expandable && !expanded && !hideTooltip ? searchRef : null;
+  $: magnifierButton = expandable && !expanded ? searchRef : null;
   $: {
     detachTooltip();
     detachTooltip = magnifierButton ? tooltip.attach(magnifierButton) : noop;

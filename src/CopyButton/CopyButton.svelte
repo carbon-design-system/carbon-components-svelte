@@ -213,7 +213,14 @@
       ? animation
       : undefined;
 
+  // `hideTooltip` closes the tooltip until the next pointer enter or focus.
+  $: if (hideTooltip) {
+    dismissed = true;
+    tooltipHandoff.dismiss();
+  }
+
   function handleTooltipMouseEnter() {
+    if (hideTooltip) return;
     // Skip the enter delay when another icon tooltip is already open so moving
     // between adjacent buttons feels instant.
     dismissed = false;
@@ -234,7 +241,7 @@
   // pointer enter or focus.
   function handleTooltipFocus() {
     // A click's focus leaves the tooltip to the pointer.
-    if (isPointerFocus(ref)) return;
+    if (hideTooltip || isPointerFocus(ref)) return;
     focused = tooltipHandoff.claimFocus(ref);
     dismissed = !focused;
   }

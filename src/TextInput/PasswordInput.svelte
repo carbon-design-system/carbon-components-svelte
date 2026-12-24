@@ -225,8 +225,7 @@
 
   $: {
     detachTooltip();
-    detachTooltip =
-      toggleButtonRef && !hideTooltip ? tooltip.attach(toggleButtonRef) : noop;
+    detachTooltip = toggleButtonRef ? tooltip.attach(toggleButtonRef) : noop;
   }
 
   $: if (effectiveDisabled || hideTooltip) tooltip.hide();

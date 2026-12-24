@@ -1,6 +1,7 @@
 import { fireEvent } from "@testing-library/svelte";
 import { TOOLTIP_ICON_LEAVE_DELAY_MS } from "../../src/constants/timing.js";
 import { focusQuietly } from "../../src/utils/focus.js";
+import { cssShowsTooltip } from "./css-shows-tooltip";
 import { pressEscape } from "./tooltip-escape";
 
 export type TooltipHoverSetup = () => {
@@ -99,6 +100,7 @@ export function describeTooltipHover(
         await vi.advanceTimersByTimeAsync(TOOLTIP_ICON_LEAVE_DELAY_MS);
         expect(trigger).toHaveFocus();
         expect(shown()).toBe(false);
+        expect(cssShowsTooltip(trigger)).toBe(false);
       },
     );
 
