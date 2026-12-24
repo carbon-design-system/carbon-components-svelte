@@ -17,4 +17,20 @@ test.describe("DatePicker a11y", () => {
 
     await parity(page).toHold("axe", { include: "#app" });
   });
+
+  test("has no violations while reading back a typed date", async ({
+    page,
+  }) => {
+    await page.goto("/date-picker.html");
+    const input = page.getByLabel("Arrival date");
+    await input.fill("04/11/2026");
+    await input.press("Tab");
+    await expect(
+      page.getByTestId("date-picker-readback").locator("[id^=readback-]"),
+    ).toBeVisible();
+
+    await parity(page).toHold("axe", {
+      include: "[data-testid=date-picker-readback]",
+    });
+  });
 });
