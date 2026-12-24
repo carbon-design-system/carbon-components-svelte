@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { user } from "../utils/user";
+import DatePickerNoteSlot from "./DatePickerNoteSlot.test.svelte";
 import DatePickerProps from "./DatePickerProps.test.svelte";
 import { openCalendar } from "./helpers";
 
@@ -84,5 +85,40 @@ describe("DatePicker reasons for disabled dates", () => {
     render(DatePickerProps, { disabledDates: ["12/21/2026"] });
     const calendar = await openCalendar();
     expect(line(calendar)).toBeNull();
+  });
+});
+
+describe("DatePicker notes for days", () => {
+  it("marks a day and reads its note", async () => {
+    render(DatePickerProps, {
+      value: "12/10/2026",
+      dayDescription: (date: Date) =>
+        date.getDate() === 11 ? "2 events" : undefined,
+      dayNote: (date: Date) =>
+        ({
+          8: { text: "Two other windows", kind: "warning" as const },
+          10: "Release day",
+        })[date.getDate()],
+    });
+    const calendar = await openCalendar();
+    expect(line(calendar)).toHaveTextContent("Release day");
+    expect(day("Thursday, December 10, 2026. Release day")).toHaveClass(
+      "bx--date-picker__day--note",
+    );
+
+    const warning = day("Tuesday, December 8, 2026. Two other windows");
+    expect(warning).toHaveClass("bx--date-picker__day--note-warning");
+    await user.hover(warning);
+    expect(line(calendar)).toHaveTextContent("Two other windows");
+    await user.hover(day("Friday, December 11, 2026, 2 events"));
+    expect(line(calendar)).toHaveTextContent("2 events");
+  });
+
+  it("draws the line with the note slot", async () => {
+    render(DatePickerNoteSlot);
+    const calendar = await openCalendar();
+    expect(line(calendar)).toHaveTextContent("8: Two other windows");
+    await user.hover(day("Wednesday, December 9, 2026"));
+    expect(line(calendar)?.textContent?.trim()).toBe("");
   });
 });

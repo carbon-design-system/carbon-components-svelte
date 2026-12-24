@@ -7,7 +7,9 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/component-tokens";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./status-tokens";
 
 /// DatePicker calendar: the popup or inline calendar and its day, month,
 /// quarter and year grids
@@ -736,6 +738,32 @@
 
   .#{$prefix}--date-picker__footer-button + .#{$prefix}--date-picker__day-line-text {
     padding-inline-start: 0;
+  }
+
+  // `dayNote`: a circle in the day's corner, or a diamond for a warning.
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      border-radius: 50%;
+      background-color: $text-secondary;
+      block-size: to-rem(5px);
+      content: "";
+      inline-size: to-rem(5px);
+      inset-block-start: to-rem(5px);
+      inset-inline-end: to-rem(6px);
+    }
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note-warning::before {
+    border-radius: 0;
+    background-color: get-token-value($status-colors, "status-orange");
+    transform: rotate(45deg);
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note.#{$prefix}--date-picker__day--selected::before {
+    background-color: $text-on-color;
   }
 
   // `datePickerType="week"`: the calendar marks all seven days `--week` and

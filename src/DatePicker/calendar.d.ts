@@ -29,6 +29,11 @@ export type DateRule =
   | { match: string | Date | ((date: Date) => boolean); reason?: string }
   | ((date: Date) => boolean);
 
+export interface DayNote {
+  text: string;
+  kind?: "warning";
+}
+
 export interface CalendarOptions extends Partial<
   Record<CalendarHookName, CalendarHook>
 > {
@@ -50,6 +55,8 @@ export interface CalendarOptions extends Partial<
   formatDate?: (date: Date, format: string, locale: CalendarLocale) => string;
   /** Text added to a day's label for screen readers; marks the day. */
   dayDescription?: (date: Date) => string | undefined;
+  /** Text added to a day's label, with a mark in the day's corner. */
+  dayNote?: (date: Date) => string | DayNote | undefined;
   /** Extra class(es) for a day cell. */
   dayClass?: (date: Date) => string | undefined;
   /**
@@ -176,6 +183,8 @@ export interface CalendarInstance {
   changeMonth(value: number, isOffset?: boolean): void;
   changeYear(year: number): void;
   isEnabled(date: Date | string | number, timeless?: boolean): boolean;
+  /** What `dayNote` says about `date`. */
+  noteOf(date: Date): undefined | DayNote;
   /**
    * Why a rule disables `date`, and the days a `{ from, to }` rule covers.
    * `undefined` when no rule gives a reason.

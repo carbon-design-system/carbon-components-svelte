@@ -672,6 +672,20 @@ export function createCalendarEngine(element, userConfig = {}) {
   self.closedBy = closedBy;
 
   /**
+   * @param {Date} date
+   * @returns {undefined | { text: string; kind?: "warning" }}
+   */
+  function noteOf(date) {
+    const note = isGridMode ? undefined : config.dayNote?.(date);
+    return typeof note === "string"
+      ? note
+        ? { text: note }
+        : undefined
+      : note;
+  }
+  self.noteOf = noteOf;
+
+  /**
    * The first of typed dates that a rule gives a reason against.
    * @param {Date[] | undefined} dates
    */
@@ -1015,11 +1029,21 @@ export function createCalendarEngine(element, userConfig = {}) {
     const label = self.formatDate(date, config.ariaDateFormat);
     const description = config.dayDescription?.(date);
     const reason = closedBy(date)?.reason;
+    const note = noteOf(date);
     day.setAttribute(
       "aria-label",
-      `${label}${description ? `, ${description}` : ""}${reason ? `. ${reason}` : ""}`,
+      `${label}${description ? `, ${description}` : ""}${reason ? `. ${reason}` : ""}${note ? `. ${note.text}` : ""}`,
     );
-    if (description) day.classList.add("bx--date-picker__day--described");
+    if (note) {
+      day.classList.add("bx--date-picker__day--note");
+      toggleClass(
+        day,
+        "bx--date-picker__day--note-warning",
+        note.kind === "warning",
+      );
+    } else if (description) {
+      day.classList.add("bx--date-picker__day--described");
+    }
     const extraClass = config.dayClass?.(date);
     if (extraClass)
       day.classList.add(...extraClass.split(WHITESPACE).filter(Boolean));
