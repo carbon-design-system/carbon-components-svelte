@@ -8,6 +8,7 @@ import {
   DAY_MS,
   daysInMonth,
   formatDate,
+  formatMonthYear,
   getCalendarLocale,
   isMonthFirst,
   isoWeek,
@@ -15,6 +16,7 @@ import {
   parseTypedDate,
   yearSuffix,
 } from "./calendar-dates.js";
+import { createMonthSelect } from "./calendar-month-select.js";
 import {
   attachCalendar,
   detachCalendar,
@@ -90,6 +92,9 @@ const RANGE_END = "bx--date-picker__day--range-end";
 
 /** Months and years are picked in a 3-wide grid of 12 cells. */
 const GRID_SHIFTS = { 40: 3, 38: -3 };
+
+/** @param {number} index */
+const monthDate = (index) => new Date(Math.floor(index / 12), index % 12, 1);
 
 /**
  * The step ArrowLeft (37) or ArrowRight (39) takes through the cells: the
@@ -818,12 +823,8 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!prevMonthNavRef) return;
     const unit =
       pickerMode === "year" ? "decade" : isYearView ? "year" : "month";
-    prevMonthNavRef.setAttribute(
-      "aria-label",
+    setNavLabels(
       config.prevLabel ?? `Previous ${unit}`,
-    );
-    nextMonthNavRef.setAttribute(
-      "aria-label",
       config.nextLabel ?? `Next ${unit}`,
     );
   }
@@ -835,6 +836,11 @@ export function createCalendarEngine(element, userConfig = {}) {
     for (let i = 0; i < config.showMonths; i++) {
       const month = createElement("div", "bx--date-picker__month");
       const current = createElement("div", "bx--date-picker__heading");
+      if (monthSelect) {
+        month.appendChild(monthSelect.buildHeading(i));
+        monthNavRef.appendChild(month);
+        continue;
+      }
       if (!isGridMode) {
         const label = createElement("span", "bx--date-picker__month-label");
         current.appendChild(label);
@@ -875,6 +881,24 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (max) year.max = String(max.getFullYear());
       else year.removeAttribute("max");
       year.disabled = !!min && !!max && min.getFullYear() === max.getFullYear();
+    }
+  }
+
+  /** @param {string} prev @param {string} next */
+  function setNavLabels(prev, next) {
+    prevMonthNavRef.setAttribute("aria-label", prev);
+    nextMonthNavRef.setAttribute("aria-label", next);
+  }
+
+  /** @param {boolean} hidePrev @param {boolean} hideNext */
+  function setNavOff(hidePrev, hideNext) {
+    for (const [button, hidden] of /** @type {const} */ ([
+      [prevMonthNavRef, hidePrev],
+      [nextMonthNavRef, hideNext],
+    ])) {
+      toggleClass(button, "bx--date-picker__nav-button--disabled", hidden);
+      if (hidden) button.setAttribute("aria-disabled", "true");
+      else button.removeAttribute("aria-disabled");
     }
   }
 
@@ -944,15 +968,14 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
     prevMonthHidden = hidePrev;
     nextMonthHidden = hideNext;
-    for (const [button, hidden] of /** @type {const} */ ([
-      [prevMonthNavRef, hidePrev],
-      [nextMonthNavRef, hideNext],
-    ])) {
-      toggleClass(button, "bx--date-picker__nav-button--disabled", hidden);
-      if (hidden) button.setAttribute("aria-disabled", "true");
-      else button.removeAttribute("aria-disabled");
+    if (monthSelect?.choosing) {
+      monthSelect.render();
+    } else {
+      if (monthSelect) labelNavButtons();
+      monthSelect?.render();
+      setNavOff(hidePrev, hideNext);
+      announceView();
     }
-    announceView();
     config.onNavigate?.(new Date(self.currentYear, self.currentMonth, 1));
   }
 
@@ -975,9 +998,53 @@ export function createCalendarEngine(element, userConfig = {}) {
         return monthFirst ? `${month} ${year}` : `${year}${suffix} ${month}`;
       }).join(" – ");
     }
-    if (announcerRef.textContent !== text) {
+    announce(text);
+  }
+
+  /** @param {string} text */
+  function announce(text) {
+    if (announcerRef && announcerRef.textContent !== text) {
       announcerRef.textContent = text;
     }
+  }
+
+  /** @type {import("./calendar-month-select.js").MonthSelect | undefined} */
+  let monthSelect;
+  function buildMonthSelect() {
+    if (!config.monthSelect || isGridMode) return;
+    monthSelect = createMonthSelect({
+      container: self.calendarContainer,
+      now: () => self.now,
+      bounds: () => ({ min: config._minDate, max: config._maxDate }),
+      shownMonth: () => self.currentYear * 12 + self.currentMonth,
+      monthNames: () => self.l10n.months.shorthand,
+      monthTitle: (date) =>
+        config.shorthandCurrentMonth
+          ? isMonthFirst(config.locale)
+            ? `${monthLabel(date.getMonth())} ${date.getFullYear()}`
+            : `${date.getFullYear()}${yearSuffix(config.locale)} ${monthLabel(date.getMonth())}`
+          : formatMonthYear(date, config.locale, self.l10n.months.longhand),
+      isRtl,
+      setArrows: ({ previous, next }) => {
+        setNavOff(!previous, !next);
+        setNavLabels(previous ?? "", next ?? "");
+      },
+      announce,
+      redraw,
+      showMonth: (month) => jumpToDate(monthDate(month), true),
+      focusMonth: (month) => {
+        const cell = [
+          .../** @type {NodeListOf<Cell>} */ (
+            daysRef.querySelectorAll(".bx--date-picker__day[tabindex]")
+          ),
+        ].find(
+          ({ dateObj }) =>
+            dateObj.getFullYear() * 12 + dateObj.getMonth() === month,
+        );
+        cell?.focus();
+        return !!cell;
+      },
+    });
   }
 
   function buildWeekdays() {
@@ -1512,7 +1579,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     filled = true;
     const container = self.calendarContainer;
     const fragment = document.createDocumentFragment();
+    buildMonthSelect();
     fragment.appendChild(buildMonthNav());
+    if (monthSelect) fragment.appendChild(monthSelect.grid);
     bodyRef = createElement("div", "bx--date-picker__body");
     if (config.weekNumbers) {
       const wrapper = createElement("div", "bx--date-picker__week-numbers");
@@ -2132,6 +2201,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (self._input) self._input.classList.remove("active");
     openListeners.clear();
     stopFollowing();
+    monthSelect?.close();
     // A shift preview would still show when the calendar next opens.
     if (isMultiple) clearHoverRange();
     triggerEvent("onClose", reason);
@@ -2563,7 +2633,13 @@ export function createCalendarEngine(element, userConfig = {}) {
           break;
         }
         case 9:
-          if (!isGridMode && daysRef?.contains(target) && event.shiftKey) {
+          // The button of `monthSelect` is between the field and the days.
+          if (
+            !isGridMode &&
+            !monthSelect &&
+            daysRef?.contains(target) &&
+            event.shiftKey
+          ) {
             event.preventDefault();
             self._input.focus();
           }
@@ -2800,6 +2876,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (prev || next) {
       const button = prev ? prevMonthNavRef : nextMonthNavRef;
       if (button.hasAttribute("aria-disabled")) return;
+      if (monthSelect?.step(prev ? -1 : 1)) return;
       stepView(prev ? -1 : 1);
     } else if (yearInputs.includes(target)) {
       target.select();
@@ -2891,6 +2968,12 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (target) listeners.add(target, type, handler);
     };
     on(monthNavRef, "click", onNavClick);
+    if (monthSelect) {
+      for (const heading of [monthNavRef, monthSelect.grid]) {
+        on(heading, "click", (event) => monthSelect?.press(event.target));
+        on(heading, "keydown", monthSelect.handleKeydown);
+      }
+    }
     on(monthNavRef, "keyup", onYearInput);
     on(monthNavRef, "input", onYearInput);
     on(daysRef, "click", isGridMode ? selectGridCell : selectDate);

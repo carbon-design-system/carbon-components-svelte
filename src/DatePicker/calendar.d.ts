@@ -88,6 +88,8 @@ export interface CalendarOptions extends Partial<
   maxDate?: string | number | Date;
   minDate?: string | number | Date;
   mode?: CalendarMode;
+  /** The heading is a button that opens twelve months, then twelve years. */
+  monthSelect?: boolean;
   nextArrow?: string;
   /** The date the calendar treats as today. Defaults to the current date. */
   now?: string | number | Date;
