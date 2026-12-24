@@ -181,7 +181,7 @@ Every calendar option is a prop: `allowInput`, `closeOnSelect`, `months`, `conju
 
 ### Multiple months
 
-The example below sets `months` so two months appear side by side in the calendar.
+The example below sets `months` so two months appear side by side in the calendar. In a window with room for one month, such as a phone, it shows one.
 
 <FileSource src="/framed/DatePicker/DatePickerFlatpickrProps" />
 

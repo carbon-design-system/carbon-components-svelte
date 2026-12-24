@@ -1824,9 +1824,16 @@ export function createCalendarEngine(element, userConfig = {}) {
     ],
     showMonths: [
       () => {
-        if (!filled) return;
-        buildMonths();
-        buildWeekdays();
+        toggleClass(
+          self.calendarContainer,
+          "bx--date-picker__calendar--multi-month",
+          config.showMonths > 1,
+        );
+        if (filled) {
+          buildMonths();
+          buildWeekdays();
+        }
+        triggerEvent("onMonthChange");
       },
     ],
     minDate: [() => jumpToDate()],
@@ -1870,6 +1877,8 @@ export function createCalendarEngine(element, userConfig = {}) {
       return;
     }
     redraw();
+    // The window can turn while a date is being typed.
+    if (keys.every((key) => key === "showMonths")) return;
     updateValue();
   }
   self.set = set;
