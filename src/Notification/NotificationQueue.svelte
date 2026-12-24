@@ -14,6 +14,14 @@
     return value.endsWith("right");
   }
 
+  /**
+   * Whether the position follows the text direction, as `bottom-end` does.
+   * @param {string} value
+   */
+  function isLogicalPosition(value) {
+    return value.endsWith("start") || value.endsWith("end");
+  }
+
   /** @param {string} value */
   function isCenterPosition(value) {
     return value.endsWith("center");
@@ -22,6 +30,24 @@
   // The middle of the space that the open side panels leave.
   const CENTER =
     "calc(50% + (var(--ccs-panel-offset-left, 0px) - var(--ccs-panel-offset-right, 0px)) / 2)";
+
+  // The panel offsets name physical sides. The stylesheet turns them into the
+  // start and the end of the text direction for a logical position.
+  const DEFAULT_OFFSETS = new Map([
+    [
+      "calc(var(--ccs-panel-offset-left, 0px) + 1rem)",
+      "calc(var(--ccs-notification-queue-start, 0px) + 1rem)",
+    ],
+    [
+      "calc(var(--ccs-panel-offset-right, 0px) + 1rem)",
+      "calc(var(--ccs-notification-queue-end, 0px) + 1rem)",
+    ],
+  ]);
+
+  /** @param {string} offset */
+  function logicalOffset(offset) {
+    return DEFAULT_OFFSETS.get(offset) ?? offset;
+  }
 
   /**
    * `0` without a unit is not a length inside `calc()`.
@@ -103,7 +129,9 @@
 
   /**
    * Specify the position of the notification queue.
-   * @type {"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"}
+   * `start` and `end` follow the text direction, and their toasts are 352px
+   * wide. `bottom-end` keeps clear of the buttons at the top of a page.
+   * @type {"top-left" | "top-center" | "top-right" | "top-start" | "top-end" | "bottom-left" | "bottom-center" | "bottom-right" | "bottom-start" | "bottom-end"}
    */
   export let position = "top-right";
 
@@ -118,14 +146,16 @@
 
   /**
    * Specify the left offset (CSS value). Below 672px, toasts take the width
-   * between both offsets in every position. The default clears a `SidePanel`
-   * that is open on the left.
+   * between both offsets in every position. With a logical position, it is
+   * the offset at the start side. The default clears a `SidePanel` that is
+   * open on that side.
    */
   export let offsetLeft = "calc(var(--ccs-panel-offset-left, 0px) + 1rem)";
 
   /**
-   * Specify the right offset (CSS value). The default clears a `SidePanel`
-   * that is open on the right.
+   * Specify the right offset (CSS value). With a logical position, it is the
+   * offset at the end side. The default clears a `SidePanel` that is open on
+   * that side.
    */
   export let offsetRight = "calc(var(--ccs-panel-offset-right, 0px) + 1rem)";
 
@@ -139,8 +169,26 @@
    * Specify the maximum number of notifications to display.
    * When this limit is exceeded, the oldest notification is automatically removed.
    * Notifications without an `action` or `actionable` go first.
+   * With `moreText`, none is removed.
    */
   export let maxNotifications = 3;
+
+  /**
+   * Keep the notifications over `maxNotifications` and say how many there
+   * are in a line beside the others, such as "3 more in Notifications".
+   * Those with an `action` or `actionable` show first, then the newest. The
+   * others wait, with the time they have left, and take the place of one
+   * that goes. Below 672px, one shows at a time.
+   * @type {undefined | ((count: number) => string)}
+   */
+  export let moreText = undefined;
+
+  /**
+   * Called when the line of `moreText` is pressed, for example to open a
+   * panel with all notifications. Without it, the line is plain text.
+   * @type {undefined | ((event: MouseEvent) => void)}
+   */
+  export let onMore = undefined;
 
   /** Specify the accessible name of the notifications landmark */
   export let labelText = "Notifications";
@@ -163,6 +211,7 @@
 
   import { onMount, setContext, tick } from "svelte";
   import { writable } from "svelte/store";
+  import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { getMotionDefault } from "../motion/context.js";
   import { fly } from "../motion/transitions.js";
@@ -171,6 +220,7 @@
   import { returnFocus } from "../utils/focus.js";
   import { isBehindDialog, openDialogs } from "../utils/open-dialogs.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
+  import NotificationQueueMore from "./NotificationQueueMore.svelte";
   import ToastNotification from "./ToastNotification.svelte";
 
   /**
@@ -201,6 +251,15 @@
    */
   const arrivals = new Map();
 
+  /**
+   * The toasts over the limit, with `moreText`. They stay in the page unseen,
+   * so that each keeps the time it has left and is announced once.
+   * @type {Set<string>}
+   */
+  let overflow = new Set();
+
+  let isPhone = false;
+
   let idCounter = 0;
   let arrivalCounter = 0;
 
@@ -230,15 +289,36 @@
   // A hidden queue fires no leave events either.
   $: if ($waiting) tick().then(leave);
   $: paused.set(hovered || focused || $waiting);
+  $: refold(maxNotifications, isPhone);
+  $: more = {
+    text: moreText?.(overflow.size) ?? "",
+    onPress: onMore,
+    lowContrast: notifications.every(
+      (entry) =>
+        !isToast(entry) || overflow.has(entry.id) || entry.lowContrast === true,
+    ),
+  };
 
   onMount(() => {
     // The region has to be there before the first toast.
     const release = getAnnouncer().acquire();
+    const unobserve = observeBreakpoint((size) => {
+      isPhone = size === "sm";
+    });
     return () => {
       release();
+      unobserve();
       clearTimeout(collapseTimer);
     };
   });
+
+  /**
+   * @param {number} _max
+   * @param {boolean} _isPhone
+   */
+  function refold(_max, _isPhone) {
+    if (moreText) settle();
+  }
 
   function leave() {
     hovered = false;
@@ -261,8 +341,9 @@
   /**
    * The props a queued notification passes to ToastNotification.
    * @param {QueuedNotification} entry
+   * @param {Set<string>} overflow
    */
-  function toastProps(entry) {
+  function toastProps(entry, overflow) {
     const {
       id,
       action: _action,
@@ -272,7 +353,11 @@
     } = entry;
     // Marks the toast's element as the entry's, so a toast that is leaving
     // can be told from one that is not (see `entryNodes`).
-    return { ...props, "data-queue-entry": id };
+    return {
+      ...props,
+      "data-queue-entry": id,
+      "data-queue-overflow": overflow.has(id) ? "" : undefined,
+    };
   }
 
   /**
@@ -352,8 +437,25 @@
     if (fn && fn !== fly) return prop;
     const from = isCenterPosition(position)
       ? { x: 0, y: isTopPosition(position) ? -16 : 16 }
-      : { x: isLeftPosition(position) ? -32 : 32 };
-    return { fn: holdingFly, ...from, collapse: true, ...params };
+      : {
+          x: isLeftPosition(position) || position.endsWith("start") ? -32 : 32,
+        };
+    return {
+      fn: isLogicalPosition(position) ? logicalFly : holdingFly,
+      ...from,
+      collapse: true,
+      ...params,
+    };
+  }
+
+  /** @type {typeof holdingFly} */
+  function logicalFly(node, params, options) {
+    const isRtl = getComputedStyle(node).direction === "rtl";
+    return holdingFly(
+      node,
+      isRtl ? { ...params, x: -Number(params.x) } : params,
+      options,
+    );
   }
 
   /**
@@ -398,8 +500,28 @@
     return id;
   }
 
+  /**
+   * With `moreText`, nothing drops: the toasts over the limit wait unseen.
+   * @param {number} limit
+   */
+  function fold(limit) {
+    const newestFirst = notifications
+      .filter(isToast)
+      .sort((a, b) => arrivalOf(b) - arrivalOf(a));
+    const ranked = [
+      ...newestFirst.filter(persists),
+      ...newestFirst.filter((entry) => !persists(entry)),
+    ];
+    overflow = new Set(ranked.slice(limit).map(({ id }) => id));
+  }
+
   // Drop the oldest toasts over `maxNotifications`.
   function trim() {
+    if (moreText) {
+      const limit = Math.max(maxNotifications, 0);
+      fold(isPhone ? Math.min(limit, 1) : limit);
+      return;
+    }
     const oldestFirst = notifications
       .filter(isToast)
       .sort((a, b) => arrivalOf(a) - arrivalOf(b));
@@ -465,6 +587,8 @@
 
     notifications[index] = { ...entry, ...patch, id };
     notifications = notifications;
+    // An action that comes or goes changes which toasts show.
+    if (moreText) settle();
     return true;
   }
 
@@ -501,8 +625,16 @@
     }
     pruneFarEnd();
     notifications = notifications;
+    if (moreText && (!(hovered || focused) || isAllOverflow())) trim();
     settleFocus();
     return true;
+  }
+
+  // Every toast in view is gone, so the pointer or focus holds none.
+  function isAllOverflow() {
+    return notifications.every(
+      (entry) => !isToast(entry) || overflow.has(entry.id),
+    );
   }
 
   /**
@@ -513,6 +645,7 @@
     clearTimeout(collapseTimer);
     collapsing = false;
     arrivals.clear();
+    overflow = new Set();
     notifications = [];
   }
 
@@ -537,6 +670,7 @@
     ];
     for (const toast of nearest) {
       if (!toast?.classList.contains("bx--toast-notification")) continue;
+      if (toast.hasAttribute("data-queue-overflow")) continue;
       if (toast instanceof HTMLElement) focusActionableNotification(toast);
       if (!current.contains(document.activeElement)) return;
     }
@@ -588,7 +722,9 @@
     // The newest toast first. During a hold it may not be at the edge.
     const newestFirst = notifications
       .flatMap((entry, index) =>
-        isToast(entry) ? [{ index, arrival: arrivalOf(entry) }] : [],
+        isToast(entry) && !overflow.has(entry.id)
+          ? [{ index, arrival: arrivalOf(entry) }]
+          : [],
       )
       .sort((a, b) => b.arrival - a.arrival);
 
@@ -623,6 +759,7 @@
     class:bx--notification-queue--bottom-left={position === "bottom-left"}
     class:bx--notification-queue--bottom-center={position === "bottom-center"}
     class:bx--notification-queue--bottom-right={position === "bottom-right"}
+    class:bx--notification-queue--logical={isLogicalPosition(position)}
     style:position="fixed"
     style:display={$waiting ? "none" : undefined}
     style:left={isLeftPosition(position)
@@ -631,6 +768,12 @@
         ? CENTER
         : undefined}
     style:right={isRightPosition(position) ? offsetRight : undefined}
+    style:inset-inline-start={position.endsWith("start")
+      ? logicalOffset(offsetLeft)
+      : undefined}
+    style:inset-inline-end={position.endsWith("end")
+      ? logicalOffset(offsetRight)
+      : undefined}
     style:top={isTopPosition(position) ? offsetTop : undefined}
     style:bottom={isTopPosition(position) ? undefined : offsetBottom}
     style:transform={isCenterPosition(position)
@@ -662,6 +805,9 @@
       settle();
     }}
   >
+    {#if overflow.size > 0 && !isTopPosition(position)}
+      <NotificationQueueMore {...more} />
+    {/if}
     <!-- `id` keys the queue; spreading it would set duplicate DOM ids across queues. -->
     {#each notifications as entry (entry.placeholder ?? entry.id)}
       {#if entry.placeholder}
@@ -683,7 +829,7 @@
         )}
         {#if action}
           <ToastNotification
-            {...toastProps(entry)}
+            {...toastProps(entry, overflow)}
             {timeout}
             transition={motion}
             on:close={() => remove(id)}
@@ -700,7 +846,7 @@
           </ToastNotification>
         {:else}
           <ToastNotification
-            {...toastProps(entry)}
+            {...toastProps(entry, overflow)}
             {timeout}
             transition={motion}
             on:close={() => remove(id)}
@@ -709,5 +855,8 @@
         {/if}
       {/if}
     {/each}
+    {#if overflow.size > 0 && isTopPosition(position)}
+      <NotificationQueueMore {...more} />
+    {/if}
   </div>
 {/if}

@@ -11,7 +11,9 @@
     Tearsheet,
   } from "carbon-components-svelte";
 
-  const kind = new URLSearchParams(location.search).get("kind") ?? "modal";
+  const params = new URLSearchParams(location.search);
+  const kind = params.get("kind") ?? "modal";
+  const position = params.has("logical") ? "bottom-end" : undefined;
   let open = false;
   let queue: NotificationQueue | undefined;
   let innerQueue: NotificationQueue | undefined;
@@ -29,7 +31,7 @@
   }}
 />
 
-<NotificationQueue bind:this={queue} />
+<NotificationQueue bind:this={queue} {position} />
 <main>
   <Button on:click={() => (open = true)}>Delete worker</Button>
 </main>

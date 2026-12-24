@@ -2,6 +2,7 @@
 
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "carbon-components/scss/globals/scss/motion";
 
@@ -14,6 +15,33 @@
     margin-inline-end: 0;
   }
 
+  .#{$prefix}--notification-queue--logical {
+    --ccs-notification-queue-start: var(--ccs-panel-offset-left, 0px);
+    --ccs-notification-queue-end: var(--ccs-panel-offset-right, 0px);
+
+    inline-size: to-rem(352px);
+
+    [dir="rtl"] & {
+      --ccs-notification-queue-start: #{ccs-dir(
+          var(--ccs-panel-offset-left, 0px),
+          var(--ccs-panel-offset-right, 0px)
+        )};
+      --ccs-notification-queue-end: #{ccs-dir(
+          var(--ccs-panel-offset-right, 0px),
+          var(--ccs-panel-offset-left, 0px)
+        )};
+    }
+  }
+
+  .#{$prefix}--notification-queue--logical
+    .#{$prefix}--toast-notification {
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--notification-queue [data-queue-overflow] {
+    display: none;
+  }
+
   @include carbon--breakpoint-down(md) {
     .#{$prefix}--notification-queue {
       width: calc(100% - (var(--ccs-notification-queue-offsets)));
@@ -23,6 +51,63 @@
       width: 100%;
     }
   }
+}
+
+/// The line that says how many toasts wait. It has the look of a toast.
+/// @access private
+/// @group notification
+@mixin notification-queue-more {
+  .#{$prefix}--notification-queue__more {
+    @include type-style("body-compact-01");
+
+    display: block;
+    box-sizing: border-box;
+    padding: to-rem(11px) $carbon--spacing-05;
+    border: 0;
+    margin: $carbon--spacing-03 0;
+    background-color: $background-inverse;
+    box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.2);
+    color: $text-inverse;
+    inline-size: 100%;
+    // Forced colors show it, as around a toast.
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .#{$prefix}--notification-queue__more--button {
+    color: $link-inverse;
+    cursor: pointer;
+
+    &:focus {
+      outline: 2px solid $focus-inverse;
+      outline-offset: -2px;
+    }
+
+    @media (any-hover: hover) {
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .#{$prefix}--notification-queue__more--low-contrast {
+    background-color: $layer;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--notification-queue__more--low-contrast.#{$prefix}--notification-queue__more--button {
+    color: $link-primary;
+
+    &:focus {
+      outline-color: $focus;
+    }
+  }
+}
+
+@include exports("notification-queue-more") {
+  @include notification-queue-more;
 }
 
 @include exports("notification-queue") {

@@ -19,6 +19,10 @@
   export let maxNotifications: ComponentProps<NotificationQueue>["maxNotifications"] =
     undefined;
 
+  export let moreText: ComponentProps<NotificationQueue>["moreText"] =
+    undefined;
+  export let onMore: ComponentProps<NotificationQueue>["onMore"] = undefined;
+
   export let labelText: ComponentProps<NotificationQueue>["labelText"] =
     undefined;
 
@@ -33,6 +37,8 @@
   {offsetRight}
   {zIndex}
   {maxNotifications}
+  {moreText}
+  {onMore}
   {labelText}
   bind:this={queue}
 />

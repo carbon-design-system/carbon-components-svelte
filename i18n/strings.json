@@ -1843,6 +1843,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "NotificationQueue",
+      "prop": "moreText",
+      "type": "undefined | ((count: number) => string)",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "NumberInput",
       "prop": "helperText",
       "type": "string",

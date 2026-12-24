@@ -187,8 +187,13 @@
   } = resolveTransition(transition ?? $motionDefault, flyPreset));
 
   $: sync(open, timeout, actionable || !!$$slots.actions);
-  $: setPaused(Boolean($queuePaused));
-  $: syncFocusOnOpen(open && !$queueWaiting, actionable && focusOnOpen);
+  // One that the queue has no room for waits unseen.
+  $: inOverflow = $$restProps["data-queue-overflow"] !== undefined;
+  $: setPaused(Boolean($queuePaused) || inOverflow);
+  $: syncFocusOnOpen(
+    open && !$queueWaiting && !inOverflow,
+    actionable && focusOnOpen,
+  );
 
   $: hasTitle = !!(title || $$slots.titleChildren);
   $: hasSubtitle = !!(subtitle || $$slots.subtitleChildren);
