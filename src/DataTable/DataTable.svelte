@@ -10,12 +10,36 @@
 
   /**
    * @param {{ kind?: string; columnAlign?: string }} column
+   * @param {{ class: string } | undefined} pin
    * @returns {string | undefined}
    */
-  function formatAlignClass({ kind, columnAlign }) {
-    if (kind === "number") return "bx--table-column--number";
-    return columnAlign === undefined ? undefined : alignClasses[columnAlign];
+  function columnClass({ kind, columnAlign }, pin) {
+    const align =
+      kind === "number"
+        ? "bx--table-column--number"
+        : columnAlign && alignClasses[columnAlign];
+    return joinClasses(align, pin?.class);
   }
+
+  /** @param {...(string | undefined)} styles */
+  function joinStyles(...styles) {
+    return styles.filter(Boolean).join("; ") || undefined;
+  }
+
+  // The columns before the table's own. No `header.key` is likely to match.
+  const DECORATOR = "#decorator";
+  const EXPAND = "#expand";
+  const SELECTION = "#selection";
+
+  /**
+   * Their widths in the stylesheet, before they're measured.
+   * @type {Record<string, string>}
+   */
+  const LEADING_WIDTHS = {
+    [DECORATOR]: "1rem",
+    [EXPAND]: "2.5rem",
+    [SELECTION]: "2.5rem",
+  };
 
   /**
    * Join class names, skipping empty values.
@@ -158,6 +182,7 @@
    * @property {string} [minWidth] - Also the narrowest that the reader can make the column, when it's in `px` or `rem`
    * @property {string | number} [maxWidth] - The widest that the reader can make the column, in `px` or `rem`. A number is in pixels. Defaults to 1600.
    * @property {boolean} [columnResizable] - Override the table's `resizable` for this column
+   * @property {"start" | "end"} [columnPinned] - Keep the column in view at an edge of the table while the rest scrolls. The column shows at that edge, wherever it is in `headers`. Give it a `width`.
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    */
@@ -181,6 +206,7 @@
    * @property {string} [minWidth] - Also the narrowest that the reader can make the column, when it's in `px` or `rem`
    * @property {string | number} [maxWidth] - The widest that the reader can make the column, in `px` or `rem`. A number is in pixels. Defaults to 1600.
    * @property {boolean} [columnResizable] - Override the table's `resizable` for this column
+   * @property {"start" | "end"} [columnPinned] - Keep the column in view at an edge of the table while the rest scrolls. The column shows at that edge, wherever it is in `headers`. Give it a `width`.
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
@@ -209,6 +235,7 @@
    * @property {string} [minWidth] - Also the narrowest that the reader can make the column, when it's in `px` or `rem`
    * @property {string | number} [maxWidth] - The widest that the reader can make the column, in `px` or `rem`. A number is in pixels. Defaults to 1600.
    * @property {boolean} [columnResizable] - Override the table's `resizable` for this column
+   * @property {"start" | "end"} [columnPinned] - Keep the column in view at an edge of the table while the rest scrolls. The column shows at that edge, wherever it is in `headers`. Give it a `width`.
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
@@ -962,6 +989,14 @@
     formatNumberValue,
     hasUnevenDigits,
   } from "./number-column.js";
+  import {
+    heldPins,
+    observePins,
+    orderByPin,
+    pinColumns,
+    pinnedOffsets,
+    pinOfHeading,
+  } from "./pinned-columns.js";
   import { createPrintView } from "./print-view.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
@@ -1140,10 +1175,11 @@
    * @type {ReadonlySet<string>}
    */
   let droppedKeys = new Set();
-  $: visibleHeaders =
+  $: visibleHeaders = orderByPin(
     droppedKeys.size === 0
       ? columnHeaders
-      : columnHeaders.filter((header) => !droppedKeys.has(header.key));
+      : columnHeaders.filter((header) => !droppedKeys.has(header.key)),
+  );
   $: droppedHeaders = columnHeaders.filter((header) =>
     droppedKeys.has(header.key),
   );
@@ -1619,14 +1655,11 @@
     /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; }>} */
     const cells = [];
 
-    // Index into `headers` rather than the visible subset so hiding a preceding
+    // Index into every header rather than the visible ones so hiding a preceding
     // column does not renumber the generated keys the `{#each}` blocks key on.
-    headers.forEach((header, index) => {
-      if (header.columnHidden || droppedKeys.has(header.key) !== dropped) {
-        return;
-      }
+    for (const header of dropped ? droppedHeaders : visibleHeaders) {
       cells.push({
-        key: header.key ?? `key-${index}`,
+        key: header.key ?? `key-${stableHeaders.indexOf(header)}`,
         value: header.key ? resolvePath(row, header.key) : undefined,
         display: header.display,
         empty: header.empty,
@@ -1635,7 +1668,7 @@
         kind: header.empty ? undefined : header.kind,
         format: header.empty ? undefined : header.format,
       });
-    });
+    }
 
     return cells;
   }
@@ -2373,6 +2406,75 @@
     (expandable || groupsCollapse ? 1 : 0) +
     (isSelectionEnabled ? 1 : 0);
   $: totalColumns = leadingColumns + visibleHeaders.length;
+
+  $: pins = pinColumns(visibleHeaders, [
+    ...(hasRowDecorator ? [DECORATOR] : []),
+    ...(expandable || groupsCollapse ? [EXPAND] : []),
+    ...(isSelectionEnabled ? [SELECTION] : []),
+  ]);
+  $: startPinned = pins !== null && Object.keys(pins.leading).length > 0;
+  /**
+   * The widths that the pinned columns have, and the room of the table.
+   * @type {{ widths: Record<string, number>; room: number } | null}
+   */
+  let pinSizes = null;
+  let stopObservingPins = noop;
+
+  /**
+   * @param {HTMLElement | null} root
+   * @param {import("./pinned-columns.js").Pins | null} nextPins
+   */
+  async function watchPins(root, nextPins) {
+    stopObservingPins();
+    stopObservingPins = noop;
+    if (!root || !nextPins) return;
+    await tick();
+    if (nextPins !== pins || !root.isConnected) return;
+    stopObservingPins = observePins(root, nextPins, id, (sizes) => {
+      if (!deepEqual(sizes, pinSizes)) pinSizes = sizes;
+    });
+  }
+
+  $: watchPins(scrollContainerRef, pins);
+
+  onMount(() => () => stopObservingPins());
+
+  /**
+   * Until the columns are measured, as on a server, their own widths have to
+   * do. A width in pixels is exact.
+   * @param {Record<string, number>} widths
+   * @param {typeof pinSizes} sizes
+   * @returns {(name: string) => string | null | undefined}
+   */
+  function pinnedWidth(widths, sizes) {
+    return (name) => {
+      const width = widths[name] ?? sizes?.widths[name];
+      if (width !== undefined) return `${width}px`;
+      const header = visibleHeaders.find(({ key }) => key === name);
+      return header ? (header.width ?? header.minWidth) : LEADING_WIDTHS[name];
+    };
+  }
+
+  $: pinnedStyle = pins
+    ? pinnedOffsets(pins, pinnedWidth(widths, pinSizes))
+    : undefined;
+
+  /**
+   * @param {string[]} names
+   * @param {NonNullable<typeof pinSizes>} sizes
+   */
+  function totalWidth(names, { widths }) {
+    return names.reduce((sum, name) => sum + (widths[name] ?? 0), 0);
+  }
+
+  $: held =
+    pins && pinSizes
+      ? heldPins(
+          pinSizes.room,
+          totalWidth(pins.start, pinSizes),
+          totalWidth(pins.end, pinSizes),
+        )
+      : { start: true, end: true };
   // Declared after `leadingColumns`: above it, Svelte would run that and what
   // it reads early, before the statements that compare `rows` with the last.
   $: headerRows = buildHeaderRows(
@@ -2697,13 +2799,14 @@
 
   /**
    * @param {DataTableCellClass<Row> | undefined} cellClass
+   * @param {import("./pinned-columns.js").Pins | null} pins
    * @param {{ row: Row | undefined; rowIndex: number; selected: boolean; expanded: boolean }} args
    * @returns {(cell: DataTableCell<Row> & { kind?: string; columnAlign?: string }, cellIndex: number) => string | undefined}
    */
-  function cellClassOf(cellClass, args) {
+  function cellClassOf(cellClass, pins, args) {
     return (cell, cellIndex) =>
       joinClasses(
-        formatAlignClass(cell),
+        columnClass(cell, pins?.columns[cell.key]),
         resolveCellClass(cellClass, { ...args, cell, cellIndex }),
       );
   }
@@ -2786,6 +2889,8 @@
     bind:this={scrollContainerRef}
     use:formReset={handleFormReset}
     class:bx--data-table-virtual={virtualScrollContainer}
+    class:bx--data-table-pins--start={pins !== null && held.start}
+    class:bx--data-table-pins--end={pins !== null && held.end}
     style:max-height={virtualScrollContainer
       ? `${calculatedContainerHeight}px`
       : undefined}
@@ -2807,11 +2912,14 @@
       aria-labelledby={ariaLabelledBy}
       aria-describedby={ariaDescribedBy}
       aria-busy={loading ? "true" : undefined}
-      tableStyle={sized
-        ? "table-layout: fixed; width: 0; min-width: 0; overflow-wrap: break-word"
-        : fixedLayout
-          ? "table-layout: fixed"
-          : undefined}
+      tableStyle={[
+        sized
+          ? "table-layout: fixed; width: 0; min-width: 0; overflow-wrap: break-word"
+          : fixedLayout && "table-layout: fixed",
+        pinnedStyle,
+      ]
+        .filter(Boolean)
+        .join("; ") || undefined}
       containerStyle={stickyMaxHeight
         ? `max-height: ${stickyMaxHeight}`
         : undefined}
@@ -2846,7 +2954,7 @@
       <TableHead
         class={hasHeaderGroups ? "bx--table-head--grouped" : undefined}
         style={virtualScrollContainer
-          ? "position: sticky; top: 0; z-index: 1;"
+          ? `position: sticky; top: 0; z-index: ${pins ? 3 : 1};`
           : undefined}
       >
         {#each headerRows as headerRow (headerRow.id)}
@@ -2857,6 +2965,8 @@
                   scope="col"
                   rowspan={headerRowSpan}
                   class:bx--table-column-decorator={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[DECORATOR]}
                 >
                   <span class:bx--visually-hidden={true}
                     >{rowDecoratorDescription}</span
@@ -2869,6 +2979,8 @@
                   rowspan={headerRowSpan}
                   id="{id}-expand"
                   class:bx--table-expand={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[EXPAND]}
                   data-previous-value={(
                     batchExpansion
                       ? expanded
@@ -2940,6 +3052,8 @@
                   rowspan={headerRowSpan}
                   class:bx--table-column-checkbox={true}
                   class:bx--table-column-radio={radio}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[SELECTION]}
                 >
                   <span class:bx--visually-hidden={true}
                     >{translateWithId("selectRow")}</span
@@ -2951,6 +3065,8 @@
                   scope="col"
                   rowspan={headerRowSpan}
                   class:bx--table-column-checkbox={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[SELECTION]}
                 >
                   <InlineCheckbox
                     id="{id}-select-all"
@@ -2996,7 +3112,10 @@
             {/if}
             {#each headerRow.cells as { key, header, group, startsGroup } (key)}
               {#if group}
+                {@const pin = pinOfHeading(pins, group.headers)}
                 <th
+                  class={pin?.class}
+                  style={pin?.style}
                   scope="colgroup"
                   id={group.id}
                   colspan={group.headers.length}
@@ -3016,9 +3135,14 @@
                   <th
                     scope="col"
                     rowspan={headerRow.rowSpan}
+                    data-header="{id}-{idToken(header.key)}"
+                    class={pins?.columns[header.key]?.class}
                     class:bx--table-column-menu={true}
                     class:bx--table-header--group-start={startsGroup}
-                    style={headerStyle(header)}
+                    style={joinStyles(
+                      headerStyle(header),
+                      pins?.columns[header.key]?.style,
+                    )}
                     >{#if header.value}<span class:bx--visually-hidden={true}
                         >{header.value}</span
                       >{/if}</th
@@ -3027,8 +3151,13 @@
                   <th
                     scope="col"
                     rowspan={headerRow.rowSpan}
+                    data-header="{id}-{idToken(header.key)}"
+                    class={pins?.columns[header.key]?.class}
                     class:bx--table-header--group-start={startsGroup}
-                    style={headerStyle(header)}
+                    style={joinStyles(
+                      headerStyle(header),
+                      pins?.columns[header.key]?.style,
+                    )}
                   >
                     <div class:bx--table-header-label={true}>
                       {#if header.value}<span class:bx--visually-hidden={true}
@@ -3043,10 +3172,13 @@
                     rowspan={headerRow.rowSpan}
                     id="{id}-{idToken(header.key)}"
                     class={joinClasses(
-                      formatAlignClass(header),
+                      columnClass(header, pins?.columns[header.key]),
                       startsGroup ? "bx--table-header--group-start" : undefined,
                     )}
-                    style={headerStyle(header)}
+                    style={joinStyles(
+                      headerStyle(header),
+                      pins?.columns[header.key]?.style,
+                    )}
                     sortable={isHeaderSortable(header)}
                     sortDirection={sortKey === header.key
                       ? sortDirection
@@ -3075,10 +3207,13 @@
                     rowspan={headerRow.rowSpan}
                     id="{id}-{idToken(header.key)}"
                     class={joinClasses(
-                      formatAlignClass(header),
+                      columnClass(header, pins?.columns[header.key]),
                       startsGroup ? "bx--table-header--group-start" : undefined,
                     )}
-                    style={headerStyle(header)}
+                    style={joinStyles(
+                      headerStyle(header),
+                      pins?.columns[header.key]?.style,
+                    )}
                     sortable={isHeaderSortable(header)}
                     sortDirection={sortKey === header.key
                       ? sortDirection
@@ -3125,11 +3260,18 @@
           {#each Array.from({ length: skeletonCount }, (_, i) => i) as item (item)}
             <tr aria-hidden="true" class:bx--data-table--skeleton-row={true}>
               {#each Array.from({ length: totalColumns - visibleHeaders.length }, (_, i) => i) as item (item)}
-                <td class:bx--table-cell={true}></td>
+                <td
+                  class:bx--table-cell={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins && startPinned
+                    ? pins.leading[pins.start[item]]
+                    : undefined}
+                ></td>
               {/each}
               {#each visibleHeaders as header (header.key)}
                 <td
-                  class={formatAlignClass(header)}
+                  class={columnClass(header, pins?.columns[header.key])}
+                  style={pins?.columns[header.key]?.style}
                   class:bx--table-cell={true}
                 >
                   {#if !header.empty}<span></span>{/if}
@@ -3172,6 +3314,7 @@
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
                 {hasRowDecorator}
+                {pins}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
                 {selectionLocked}
@@ -3281,6 +3424,8 @@
                   <td
                     class="bx--table-column-decorator"
                     class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[DECORATOR]}
                   >
                     <Decorator
                       class="bx--table-column-decorator__inner"
@@ -3295,6 +3440,8 @@
                   <td
                     class="bx--table-expand"
                     class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[EXPAND]}
                     headers="{id}-expand"
                     data-previous-value={!nonExpandableRowIdsSet.has(row.id) &&
                     expandedRowIdsSet.has(row.id)
@@ -3336,7 +3483,11 @@
                   </td>
                 {/if}
                 {#if groupsCollapse && !expandable}
-                  <td class:bx--table-expand={true} class:bx--table-cell={true}
+                  <td
+                    class:bx--table-expand={true}
+                    class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[EXPAND]}
                   ></td>
                 {/if}
                 {#if isSelectionEnabled}
@@ -3344,6 +3495,8 @@
                     class:bx--table-cell={true}
                     class:bx--table-column-checkbox={true}
                     class:bx--table-column-radio={radio}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[SELECTION]}
                     on:click={(event) => handleRadioColumnClick(row, event)}
                   >
                     {#if !nonSelectableRowIdsSet.has(row.id)}
@@ -3450,7 +3603,8 @@
                     {rowHeader}
                     cells={tableCellsByRowId[row.id]}
                     aiLabelColumns={$aiLabelColumns}
-                    getClass={cellClassOf(cellClass, {
+                    {pins}
+                    getClass={cellClassOf(cellClass, pins, {
                       row,
                       rowIndex,
                       selected: isSelected,
@@ -3495,11 +3649,12 @@
                       expanded: isExpanded,
                     })}
                     {@const cellClasses = joinClasses(
-                      formatAlignClass(cell),
+                      columnClass(cell, pins?.columns[cell.key]),
                       cellClassValue,
                     )}
                     <td
                       class={cellClasses}
+                      style={pins?.columns[cell.key]?.style}
                       class:bx--table-cell={true}
                       class:bx--table-column-menu={cell.empty &&
                         cell.columnMenu}
@@ -3627,6 +3782,7 @@
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
                 {hasRowDecorator}
+                {pins}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
                 {selectionLocked}
@@ -3741,6 +3897,8 @@
                   <td
                     class="bx--table-column-decorator"
                     class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[DECORATOR]}
                   >
                     <Decorator
                       class="bx--table-column-decorator__inner"
@@ -3755,6 +3913,8 @@
                   <td
                     class="bx--table-expand"
                     class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[EXPAND]}
                     headers="{id}-expand"
                     data-previous-value={isExpandable && isExpanded
                       ? "collapsed"
@@ -3794,7 +3954,11 @@
                   </td>
                 {/if}
                 {#if groupsCollapse && !expandable}
-                  <td class:bx--table-expand={true} class:bx--table-cell={true}
+                  <td
+                    class:bx--table-expand={true}
+                    class:bx--table-cell={true}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[EXPAND]}
                   ></td>
                 {/if}
                 {#if isSelectionEnabled}
@@ -3802,6 +3966,8 @@
                     class:bx--table-cell={true}
                     class:bx--table-column-checkbox={true}
                     class:bx--table-column-radio={radio}
+                    class:bx--table-column--pinned-start={startPinned}
+                    style={pins?.leading[SELECTION]}
                     on:click={(event) => handleRadioColumnClick(row, event)}
                   >
                     {#if isSelectable}
@@ -3908,7 +4074,8 @@
                     {rowHeader}
                     cells={tableCellsByRowId[row.id]}
                     aiLabelColumns={$aiLabelColumns}
-                    getClass={cellClassOf(cellClass, {
+                    {pins}
+                    getClass={cellClassOf(cellClass, pins, {
                       row,
                       rowIndex,
                       selected: isSelected,
@@ -3953,11 +4120,12 @@
                       expanded: isExpanded,
                     })}
                     {@const cellClasses = joinClasses(
-                      formatAlignClass(cell),
+                      columnClass(cell, pins?.columns[cell.key]),
                       cellClassValue,
                     )}
                     <td
                       class={cellClasses}
+                      style={pins?.columns[cell.key]?.style}
                       class:bx--table-cell={true}
                       class:bx--table-column-menu={cell.empty &&
                         cell.columnMenu}
@@ -4075,6 +4243,8 @@
                 aria-hidden="true"
                 class:bx--table-cell={true}
                 class:bx--table-column-decorator={true}
+                class:bx--table-column--pinned-start={startPinned}
+                style={pins?.leading[DECORATOR]}
               ></td>
             {/if}
             {#if expandable || groupsCollapse}
@@ -4082,6 +4252,8 @@
                 aria-hidden="true"
                 class:bx--table-cell={true}
                 class:bx--table-expand={true}
+                class:bx--table-column--pinned-start={startPinned}
+                style={pins?.leading[EXPAND]}
               ></td>
             {/if}
             {#if isSelectionEnabled}
@@ -4090,10 +4262,16 @@
                 class:bx--table-cell={true}
                 class:bx--table-column-checkbox={true}
                 class:bx--table-column-radio={radio}
+                class:bx--table-column--pinned-start={startPinned}
+                style={pins?.leading[SELECTION]}
               ></td>
             {/if}
             {#each visibleHeaders as header, index (header.key)}
-              <td class={formatAlignClass(header)} class:bx--table-cell={true}>
+              <td
+                class={columnClass(header, pins?.columns[header.key])}
+                style={pins?.columns[header.key]?.style}
+                class:bx--table-cell={true}
+              >
                 <slot name="footerCell" {header} {index} />
               </td>
             {/each}
@@ -4108,7 +4286,6 @@
       root={scrollContainerRef}
       {id}
       headers={visibleHeaders}
-      {leadingColumns}
       bind:live={liveWidths}
       on:resize={handleResize}
     />
