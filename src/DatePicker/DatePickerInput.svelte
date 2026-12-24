@@ -66,13 +66,15 @@
   export let requiredInvalidText = "Enter a date";
 
   /**
-   * Specify the invalid state text shown when a date that doesn't match
-   * `pattern` (by default, `dateFormat`) blocks submission. Only the
-   * "simple" type keeps such text: a calendar parses typed dates on change.
+   * Specify the invalid state text for typed text that isn't a date in
+   * `dateFormat`. With a calendar it shows once the input loses focus or on
+   * Enter; the "simple" type shows it when the text blocks submission.
    * Cleared once the input changes. `invalid` and `invalidText` take
-   * precedence.
+   * precedence. Defaults to an example of the format, such as "Enter a date
+   * like 12/24/2026", or to "Enter a valid date" with your own `pattern`.
+   * @type {string | undefined}
    */
-  export let patternInvalidText = "Enter a valid date";
+  export let patternInvalidText = undefined;
 
   /** Set to `true` to indicate a warning state */
   export let warn = false;
@@ -171,6 +173,9 @@
     clear,
     locale,
     conjunction,
+    unreadTexts,
+    formatExample,
+    setFieldError,
   } = getContext("carbon:DatePicker");
 
   add({ id, labelText });
@@ -197,12 +202,34 @@
   $: if (nativeError && currentValue !== nativeErrorValue) {
     nativeError = undefined;
   }
-  $: shownInvalidText =
-    nativeError && !invalid
-      ? nativeError === "valueMissing"
-        ? requiredInvalidText
-        : patternInvalidText
-      : invalidText;
+  $: unreadText = $unreadTexts[$inputIds.indexOf(id)];
+  $: typedError =
+    unreadText !== undefined || nativeError === "patternMismatch"
+      ? (patternInvalidText ??
+        (pattern
+          ? "Enter a valid date"
+          : `Enter a date like ${formatExample()}`))
+      : "";
+  $: shownInvalidText = invalid
+    ? invalidText
+    : nativeError === "valueMissing"
+      ? requiredInvalidText
+      : typedError || invalidText;
+
+  let fieldError = "";
+  $: setUnreadError(ref, unreadText === undefined ? "" : typedError);
+
+  /**
+   * Blocks submission while the text isn't a date.
+   *
+   * @param {null | HTMLInputElement} input
+   * @param {string} message
+   */
+  function setUnreadError(input, message) {
+    if (!input || message === fieldError) return;
+    fieldError = message;
+    setFieldError(input, message);
+  }
 
   /** @param {boolean} blocked */
   function handleNativeInvalid(blocked) {
@@ -218,7 +245,7 @@
 
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: invalid || !!nativeError,
+    invalid: invalid || !!nativeError || unreadText !== undefined,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -354,6 +381,7 @@
       use:requiredInvalid={{
         enabled: required || typed,
         pattern: true,
+        custom: unreadText !== undefined,
         onChange: handleNativeInvalid,
       }}
       data-invalid={showInvalid || undefined}
@@ -389,12 +417,17 @@
         typed = true;
         nativeError = undefined;
         overlayValue = inputValue;
-        updateValue({ type: "input", value: inputValue });
+        updateValue({
+          type: "input",
+          value: inputValue,
+          input: event.currentTarget,
+        });
       }}
       on:change={(event) => {
         updateValue({
           type: "change",
-          value: /** @type {HTMLInputElement} */ (event.target).value,
+          value: event.currentTarget.value,
+          input: event.currentTarget,
           fromCalendar: isCalendarEvent(event),
         });
       }}

@@ -83,6 +83,11 @@ export interface CalendarOptions extends Partial<
   nextArrow?: string;
   /** The date the calendar treats as today. Defaults to the current date. */
   now?: string | number | Date;
+  /**
+   * Reports a field's typed text that isn't a date, and `undefined` once
+   * that no longer applies.
+   */
+  onUnread?: (input: HTMLInputElement, text: string | undefined) => void;
   parseDate?: (value: string, format: string) => Date | undefined;
   /**
    * `"auto"`, `"above"` or `"below"`, then an optional `"start"`,
@@ -138,6 +143,16 @@ export interface CalendarInstance {
   selectedDates: Date[];
   /** A range's start and end. `selectedDates` can hold only the end. */
   rangeEnds(): [start: Date | undefined, end: Date | undefined];
+  /**
+   * The text of a field whose typed text isn't a date, `undefined` for a
+   * field that shows its date.
+   */
+  unreadText(input: HTMLInputElement): string | undefined;
+  /**
+   * Applies what was typed in a field, if it differs from what the field
+   * held. Text that isn't a date stays, and `onUnread` reports it.
+   */
+  commitIfEdited(input: HTMLInputElement): void;
   currentYear: number;
   currentMonth: number;
   isOpen: boolean;

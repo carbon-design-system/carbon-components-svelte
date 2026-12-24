@@ -506,6 +506,10 @@
   import { rafThrottle } from "../utils/raf-throttle.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import { createCalendarApi } from "./calendar-api.js";
+  import {
+    formatDate as formatWithTokens,
+    getCalendarLocale,
+  } from "./calendar-dates.js";
   import { createCalendar } from "./create-calendar.js";
   import {
     getTopLayerAncestor,
@@ -567,6 +571,11 @@
   const sharedDateFormat = writable(dateFormat);
   const sharedLocale = writable(locale);
   const sharedConjunction = writable(conjunction);
+  /**
+   * Typed text that isn't a date, in the first and the second input.
+   * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
+   */
+  const unreadTexts = writable([undefined, undefined]);
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
   /**
@@ -740,31 +749,36 @@
   let prevMaxRangeDays = maxRangeDays;
   /** @type {string | { from: string; to: string }} */
   let dateStrAtOpen;
+  /**
+   * What the last `change` reported, so a blur after it stays quiet.
+   * @type {undefined | string | { from: string; to: string }}
+   */
+  let reportedDateStr;
   /** @type {number[]} */
   let selectedDatesAtOpen = [];
 
   /** The string the calendar writes to the input for its current selection. */
   function formatSelectedDates() {
-    const { dateFormat, conjunction } =
-      /** @type {NonNullable<typeof engine>} */ (engine).config;
-    return /** @type {NonNullable<typeof engine>} */ (engine).selectedDates
-      .map((date) =>
-        /** @type {NonNullable<typeof engine>} */ (engine).formatDate(
-          date,
-          dateFormat,
-        ),
-      )
-      .join(conjunction);
+    const instance = /** @type {NonNullable<typeof engine>} */ (engine);
+    const { dateFormat, conjunction } = instance.config;
+    return (
+      instance.unreadText(instance._input) ??
+      instance.selectedDates
+        .map((date) => instance.formatDate(date, dateFormat))
+        .join(conjunction)
+    );
   }
 
   /** The strings the calendar writes to the start and end inputs. */
   function formatRangeEnds() {
     const instance = /** @type {NonNullable<typeof engine>} */ (engine);
-    return instance
-      .rangeEnds()
-      .map((date) =>
-        date ? instance.formatDate(date, instance.config.dateFormat) : "",
+    return instance.rangeEnds().map((date, i) => {
+      const field = /** @type {HTMLInputElement} */ (i ? inputRefTo : inputRef);
+      return (
+        instance.unreadText(field) ??
+        (date ? instance.formatDate(date, instance.config.dateFormat) : "")
       );
+    });
   }
 
   /**
@@ -787,12 +801,15 @@
       : /** @type {HTMLInputElement} */ (inputRef).value;
   }
 
-  /** Mirror the inputs into `valueFrom`/`valueTo` in range mode. */
+  /**
+   * Mirror the inputs into `valueFrom`/`valueTo` in range mode. An input
+   * whose text the calendar hasn't read yet is still being typed in.
+   */
   function syncRangeValues() {
-    if ($range) {
-      valueFrom = /** @type {HTMLInputElement} */ (inputRef).value;
-      valueTo = /** @type {HTMLInputElement} */ (inputRefTo).value;
-    }
+    if (!$range || !engine) return;
+    const [from, to] = formatRangeEnds();
+    if (inputRef?.value === from) valueFrom = from;
+    if (inputRefTo?.value === to) valueTo = to;
   }
 
   function snapshotCloseBaseline() {
@@ -823,6 +840,15 @@
       selectedDates: dates.map((date) => new Date(date.getTime())),
       dateStr: currentDateStr(),
     };
+  }
+
+  /** Dispatches `change` with the calendar's selection. */
+  function reportChange() {
+    const detail = buildCalendarDetail();
+    syncRangeValues();
+    syncSelectedDatesFromCalendar();
+    reportedDateStr = detail.dateStr;
+    return dispatch("change", detail);
   }
 
   /**
@@ -934,25 +960,29 @@
 
   /**
    * `fromCalendar` marks the native `change` the calendar fires after its
-   * `onChange`, which has already dispatched `change`.
-   * @type {(data: { type: "input" | "change"; value: string; fromCalendar?: boolean }) => void}
+   * `onChange`, which has already dispatched `change`. Any other one is for
+   * the calendar to read, which reports a new date itself.
+   * @type {(data: { type: "input" | "change"; value: string; input: HTMLInputElement; fromCalendar?: boolean }) => void}
    */
-  function updateValue({ type, value, fromCalendar }) {
+  function updateValue({ type, value, input, fromCalendar }) {
+    if (engine && type === "change" && !fromCalendar) {
+      engine.commitIfEdited(input);
+      if (
+        reportedDateStr === undefined ||
+        dateStrChanged(reportedDateStr, currentDateStr())
+      ) {
+        reportChange();
+      }
+      return;
+    }
+
     if ((!engine && type === "input") || type === "change") {
       inputValue.set(value);
     }
 
     if (fromCalendar) return;
 
-    if (type === "change") {
-      // A popup reads the fields as it opens and closes.
-      if (usesInline) syncRangeValues();
-      if (engine) {
-        dispatch("change", buildCalendarDetail());
-      } else {
-        dispatch("change", value);
-      }
-    }
+    if (type === "change") dispatch("change", value);
   }
 
   /**
@@ -1119,6 +1149,23 @@
   }
 
   /**
+   * A date as the field shows it, for the message on text that isn't one.
+   * @type {() => string}
+   */
+  function formatExample() {
+    const date = new Date(new Date().getFullYear(), 11, 24);
+    const format = (usesDisplayFormat && displayFormat) || dateFormat;
+    return engine
+      ? engine.formatDate(date, format)
+      : formatWithTokens(date, format, getCalendarLocale(locale));
+  }
+
+  /** @type {(input: HTMLInputElement, message: string) => void} */
+  function setFieldError(input, message) {
+    (engine?.altInput ?? input).setCustomValidity(message);
+  }
+
+  /**
    * @type {() => void}
    */
   function openCalendar() {
@@ -1179,6 +1226,9 @@
     dateFormat: sharedDateFormat,
     locale: sharedLocale,
     conjunction: sharedConjunction,
+    unreadTexts,
+    formatExample,
+    setFieldError,
     clearable: sharedClearable,
     clearButtonLabelText: sharedClearButtonLabelText,
     clear,
@@ -1348,6 +1398,12 @@
           ...($inputValue !== "" && { defaultDate: $inputValue }),
           mode: /** @type {import("./calendar.js").CalendarMode} */ ($mode),
           rtl: isRtl,
+          /** @type {import("./calendar.js").CalendarOptions["onUnread"]} */
+          onUnread: (field, text) => {
+            unreadTexts.update(([from, to]) =>
+              field === inputRefTo ? [from, text] : [text, to],
+            );
+          },
         },
         base: /** @type {HTMLInputElement} */ (inputRef),
         input: inputRefTo,
@@ -1378,11 +1434,9 @@
           }
           if (calendarUsesFixedPositioning && event === "open")
             attachFixedRepositionListeners();
+          if (event === "change") return reportChange();
           const detail = buildCalendarDetail();
           syncRangeValues();
-          if (event === "change") {
-            syncSelectedDatesFromCalendar();
-          }
           return dispatch(event, detail);
         },
       });
@@ -1512,6 +1566,7 @@
     destroyCalendar();
     creationFailed = false;
     prevAppliedOptions = {};
+    unreadTexts.set([undefined, undefined]);
     calendarEpoch += 1;
   }
 
