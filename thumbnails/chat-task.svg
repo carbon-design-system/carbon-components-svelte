@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>chat-task</title>
+    <g id="chat-task" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <path id="bar" stroke="var(--cds-border-subtle, #e0e0e0)" d="M60.5,96 L60.5,60.5 L259.5,60.5 L259.5,96"></path>
+        <rect id="track" fill="var(--cds-border-subtle, #e0e0e0)" x="60" y="60" width="200" height="3"></rect>
+        <rect id="progress" fill="var(--cds-background-brand, #0f62fe)" x="60" y="60" width="104" height="3"></rect>
+        <circle id="spinner" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" cx="76" cy="78" r="5"></circle>
+        <rect id="title" fill="var(--cds-text-primary, #161616)" x="92" y="72" width="96" height="4"></rect>
+        <rect id="detail" fill="var(--cds-text-secondary, #525252)" x="92" y="82" width="72" height="4"></rect>
+        <rect id="action" fill="var(--cds-link-primary, #0f62fe)" x="220" y="76" width="28" height="4"></rect>
+        <rect id="composer" fill="var(--cds-field, #f4f4f4)" x="60" y="96" width="200" height="40"></rect>
+        <rect id="edge" fill="var(--cds-border-strong, #8d8d8d)" x="60" y="136" width="200" height="1"></rect>
+    </g>
+</svg>
