@@ -546,7 +546,9 @@ Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It 
 
 Add `ToolbarColumnSettings` to a `Toolbar` to also let people order and [pin](#pinned-columns) columns. Like `ToolbarColumnVisibility`, it edits a bound `headers` array. Drag a column by its handle, or use its menu for the same moves. A column dropped in another group is pinned or unpinned. From 20 columns on, the panel has a search field.
 
-Columns in `lockedKeys` can move, but can't be hidden. Reset goes back to `defaultSettings`, or else to the `headers` that the panel started with. Set it when those come from saved settings. Headers with `empty: true`, such as a column of menus, aren't in the panel.
+With `resizable` on the table, a button fits every column to its content and shares the room that's left between them. It fires the table's `resize` event with `null` for its `key`.
+
+Columns in `lockedKeys` can move, but can't be hidden. Reset goes back to `defaultSettings`, or else to the `headers` that the panel started with. Set it when those come from saved settings. In a `resizable` table it also sets `columnWidths` to `{}`. Headers with `empty: true`, such as a column of menus, aren't in the panel.
 
 Save the `settings` of the `change` event. Settings that were saved without `pinned` leave each header's `columnPinned` as it is.
 
