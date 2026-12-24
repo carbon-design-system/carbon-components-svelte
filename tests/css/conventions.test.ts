@@ -75,6 +75,7 @@ function literalTimings(lines: string[]) {
 const KNOWN_LITERAL_ANIMATIONS: Record<string, number> = {
   "_ai-skeleton.scss": 1,
   "_chat.scss": 4,
+  "_markdown.scss": 1,
   "_prose.scss": 1,
 };
 
