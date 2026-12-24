@@ -68,6 +68,7 @@ export type IconName =
   | "Subtract"
   | "Switcher"
   | "TableSplit"
+  | "Time"
   | "UndefinedFilled"
   | "Undo"
   | "UnknownFilled"

@@ -452,6 +452,8 @@ export const exempt: Exemptions = {
     TagInput: NOT_A_TEXT_FIELD,
     SurveyScale: NOT_A_TEXT_FIELD,
     TileGroup: NOT_A_TEXT_FIELD,
+    TimePickerField:
+      "the field of a TimePicker with parse, which its own tests cover",
     Toggle: NOT_A_TEXT_FIELD,
   },
   selectOnFocus: {
@@ -461,6 +463,7 @@ export const exempt: Exemptions = {
     ToolbarSearch: "forwards the prop to Search",
     Slider: "selects its number input, which its own tests cover",
     RangeSlider: "selects its number inputs, which its own tests cover",
+    TimePickerField: "TimePicker selects its text, and has a case",
   },
   fluidSkeleton: {
     ComboBox:

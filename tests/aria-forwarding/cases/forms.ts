@@ -440,6 +440,20 @@ export const forms: AriaEntry[] = [
     target: () => screen.getByRole("textbox"),
   },
   {
+    name: "TimePicker",
+    variant: "parse",
+    render: (attrs) =>
+      render(TimePicker, {
+        props: {
+          parse: true,
+          labelText: "Time",
+          helperText: "Local time",
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("combobox"),
+  },
+  {
     name: "TimePickerSelect",
     render: (attrs) => render(TimePickerSelectFixture, { props: attrs }),
     target: () => screen.getByRole("combobox"),

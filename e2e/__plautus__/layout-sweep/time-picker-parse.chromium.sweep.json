@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper.bx--time-picker__field > div.bx--time-picker__combobox > input.bx--time-picker__input-field.bx--text-input",
+    "message": "div.bx--stack.bx--stack-horizontal > div.bx--text-input__field-wrapper.bx--time-picker__field > div.bx--time-picker__combobox > input.bx--time-picker__input-field.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  }
+]

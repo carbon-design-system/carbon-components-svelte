@@ -1,0 +1,128 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// TimePicker with `parse`: one field for the time and AM or PM, with a
+/// button for the list of times. Carbon has the text field and the selects.
+/// @access private
+/// @group components
+@mixin time-picker-list {
+  // As wide as its place, up to the width of a single DatePicker. Selects
+  // next to it move below when they don't fit.
+  .#{$prefix}--time-picker__field {
+    flex: 1 1 to-rem(160px);
+    max-inline-size: to-rem(288px);
+  }
+
+  .#{$prefix}--time-picker__input--parse {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--time-picker__combobox {
+    position: relative;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--time-picker__combobox .#{$prefix}--time-picker__input-field {
+    inline-size: 100%;
+    padding-inline-end: to-rem(44px);
+    text-overflow: ellipsis;
+    // "9:00 AM" keeps its order on a right-to-left page.
+    unicode-bidi: plaintext;
+
+    &::placeholder {
+      unicode-bidi: plaintext;
+    }
+  }
+
+  [dir="rtl"]
+    .#{$prefix}--time-picker__combobox
+    .#{$prefix}--time-picker__input-field {
+    text-align: ccs-dir(left, right);
+  }
+
+  .#{$prefix}--time-picker__field
+    .#{$prefix}--time-picker__input-field.#{$prefix}--text-input--invalid,
+  .#{$prefix}--time-picker__field
+    .#{$prefix}--time-picker__input-field.#{$prefix}--text-input--warning {
+    padding-inline-end: to-rem(72px);
+  }
+
+  .#{$prefix}--time-picker__field > .#{$prefix}--text-input__invalid-icon {
+    z-index: 1;
+    inset-inline-end: to-rem(44px);
+  }
+
+  .#{$prefix}--time-picker__times {
+    @include button-reset($width: false, $omit: (display));
+
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    block-size: 100%;
+    inline-size: to-rem(44px);
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding-inline-end: $carbon--spacing-05;
+
+    svg {
+      fill: $icon-primary;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+
+      svg {
+        fill: $icon-disabled;
+      }
+    }
+  }
+
+  // As wide as the field, and wider only for a text that would be cut.
+  .#{$prefix}--time-picker__menu {
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  .#{$prefix}--time-picker__menu .#{$prefix}--list-box__menu-item__option {
+    display: flex;
+    justify-content: space-between;
+    column-gap: $carbon--spacing-04;
+    padding-inline-end: 0;
+  }
+
+  .#{$prefix}--time-picker__duration {
+    @include type-style("label-01");
+
+    color: $text-helper;
+  }
+
+  .#{$prefix}--list-box__menu-item--active .#{$prefix}--time-picker__duration {
+    color: $text-primary;
+  }
+
+  // Fluid: the clock stands on the line of the time, and how long it takes
+  // at the end of the label's line.
+  .#{$prefix}--time-picker--fluid .#{$prefix}--time-picker__times {
+    align-items: flex-end;
+    padding-block-end: to-rem(14px);
+  }
+
+  .#{$prefix}--time-picker__field-duration {
+    @include type-style("label-01");
+
+    position: absolute;
+    z-index: 1;
+    color: $text-helper;
+    inset-block-start: to-rem(13px);
+    inset-inline-end: $carbon--spacing-05;
+    pointer-events: none;
+  }
+}
+
+@include exports("time-picker-list") {
+  @include time-picker-list;
+}
