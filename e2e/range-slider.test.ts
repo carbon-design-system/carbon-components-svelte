@@ -10,6 +10,17 @@ test.describe("RangeSlider", () => {
     await expect(page.getByTestId("value-upper-display")).toHaveText("80");
   });
 
+  test("restores the bound range when a temporary maximum increases", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Shrink max" }).click();
+    await expect(page.getByTestId("value-display")).toHaveText("20");
+    await expect(page.getByTestId("value-upper-display")).toHaveText("50");
+    await page.getByRole("button", { name: "Restore max" }).click();
+    await expect(page.getByTestId("value-upper-display")).toHaveText("80");
+    await expect(page.getByTestId("change-count")).toHaveText("0");
+  });
+
   test("renders both thumbs with correct aria-valuenow", async ({ page }) => {
     const slider = page.getByTestId("range-slider");
     await expect(slider).toBeVisible();

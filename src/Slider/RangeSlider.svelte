@@ -692,15 +692,35 @@
   $: resolvedMarks = resolveSliderMarks(marks, min, max, step);
   $: markLabels = getMarkLabels(resolvedMarks);
   $: hasMarkLabels = markLabels.size > 0;
+  // Keep the last valid selection when only the limits change. The bound
+  // values must still reflect the constrained range; comparing them with
+  // the last applied pair distinguishes a new selection from our clamp.
+  /** @type {{ lower: number, upper: number, displayedLower: number, displayedUpper: number, minGap: number } | null} */
+  let selection = null;
   $: {
-    value = clamp(value, min, max);
-    valueUpper = clamp(valueUpper, min, max);
-    if (value > valueUpper) value = valueUpper;
-    if (minGap > 0 && valueUpper - value < minGap) {
-      valueUpper = Math.min(max, value + minGap);
-      if (valueUpper - value < minGap)
-        value = Math.max(min, valueUpper - minGap);
+    const retained =
+      selection !== null &&
+      value === selection.displayedLower &&
+      valueUpper === selection.displayedUpper &&
+      minGap === selection.minGap
+        ? selection
+        : null;
+    let lower = clamp(retained?.lower ?? value, min, max);
+    let upper = clamp(retained?.upper ?? valueUpper, min, max);
+    if (lower > upper) lower = upper;
+    if (minGap > 0 && upper - lower < minGap) {
+      upper = Math.min(max, lower + minGap);
+      if (upper - lower < minGap) lower = Math.max(min, upper - minGap);
     }
+    selection = {
+      lower: retained?.lower ?? lower,
+      upper: retained?.upper ?? upper,
+      displayedLower: lower,
+      displayedUpper: upper,
+      minGap,
+    };
+    value = lower;
+    valueUpper = upper;
   }
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
