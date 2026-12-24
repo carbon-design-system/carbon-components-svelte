@@ -145,6 +145,8 @@ A nested item with an icon places the icon where its siblings' text starts, as a
 
 Compose a `badge` named slot into `SideNavLink`, `SideNavMenu`, or `SideNavMenuItem` to render a status or count indicator at the end of the row, such as [BadgeIndicator](/components/BadgeIndicator). For header nav items, see [Nav item badges](#nav-item-badges).
 
+Screen readers read the badge's own text after the item's name, such as "Data 2". Set `badgeDescription` to replace it with words, such as "2 need attention".
+
 <FileSource src="/framed/UIShell/SideNavBadge" />
 
 ### Border
@@ -212,6 +214,23 @@ A rail expands once the pointer rests on it for `enterDelayMs` (default `100`), 
 This example waits `300` ms in both directions.
 
 <FileSource src="/framed/UIShell/HeaderNavRailDelay" />
+
+### Rail that opens with a press
+
+Set `railTrigger="press"` to keep the rail still while the pointer or the focus passes over it. An item's name shows in a tooltip beside its icon.
+
+| People do | Then |
+| --- | --- |
+| Press an icon with one page | The page opens. |
+| Press an icon with a menu | The nav opens over the page, with this menu open. |
+| Press outside, press <DocKbd label="Escape" />, move the focus out, or choose a page | The nav closes again. |
+| Press the menu button in the header | The nav stays open beside the page. |
+
+The menu button shows at every width, and `isOpen` is `true` while the nav stays open beside the page. To keep that choice for the next visit, store `isOpen` and pass it back. In a window below the expansion breakpoint the nav closes, and it's open again once the window is wide.
+
+A badge is a dot on the icon while the rail is narrow. Set `badgeDescription` to say what it means.
+
+<FileSource src="/framed/UIShell/HeaderNavRailPress" />
 
 ### Fixed rail
 
