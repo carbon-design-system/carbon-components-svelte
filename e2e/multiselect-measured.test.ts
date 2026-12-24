@@ -302,8 +302,8 @@ for (const optimizeFastScroll of [false, true]) {
       await last.click();
 
       // Close and reopen: `selectionFeedback: "top-after-reopen"` now puts the
-      // checked option directly under the select-all row, and opening scrolls it
-      // to the top of the viewport.
+      // checked option directly under the select-all row, and the menu opens at
+      // the top with both in view.
       await field(page).press("Escape");
       await expect(page.getByRole("listbox")).toBeHidden();
       await field(page).click();
@@ -311,16 +311,11 @@ for (const optimizeFastScroll of [false, true]) {
       await menuSettled(page);
 
       const boxes = await readOptionBoxes(page);
-      const selected = boxes?.options.find(
-        (option) => option.text === lastText,
+      const [selectAll, selected] = boxes?.options ?? [];
+      expect(selected?.text).toBe(lastText);
+      expect(Math.abs(selectAll.top - (boxes?.menu.top ?? 0))).toBeLessThan(
+        SLACK,
       );
-      expect(selected).toBeDefined();
-      // At the top of the viewport, whole, with the select-all row's real rather
-      // than guessed height deciding where that is.
-      expect(selected?.top).toBeGreaterThanOrEqual(
-        (boxes?.menu.top ?? 0) - SLACK,
-      );
-      expect(selected?.top).toBeLessThanOrEqual((boxes?.menu.top ?? 0) + SLACK);
       await expectMenuReadsContinuously(page);
     });
 
