@@ -175,6 +175,7 @@
     locale,
     conjunction,
     unreadTexts,
+    closedTexts,
     formatExample,
     setFieldError,
     readBack,
@@ -206,13 +207,15 @@
     nativeError = undefined;
   }
   $: unreadText = $unreadTexts[$inputIds.indexOf(id)];
+  $: closedText = $closedTexts[$inputIds.indexOf(id)];
   $: typedError =
-    unreadText !== undefined || nativeError === "patternMismatch"
+    closedText ??
+    (unreadText !== undefined || nativeError === "patternMismatch"
       ? (patternInvalidText ??
         (pattern
           ? "Enter a valid date"
           : `Enter a date like ${formatExample()}`))
-      : "";
+      : "");
   $: shownInvalidText = invalid
     ? invalidText
     : nativeError === "valueMissing"
