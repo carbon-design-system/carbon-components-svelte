@@ -1,0 +1,44 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy: 2px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > input.bx--text-input: 2px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"preview\"] > div:nth-of-type(3) > div.bx--snippet.bx--snippet--single",
+    "message": "div[data-testid=\"preview\"] > div:nth-of-type(3) > div.bx--snippet.bx--snippet--single: 1px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"preview\"] > div:nth-of-type(4) > div.bx--snippet.bx--snippet--multi",
+    "message": "div[data-testid=\"preview\"] > div:nth-of-type(4) > div.bx--snippet.bx--snippet--multi: 1px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"preview\"] > div:nth-of-type(5) > div.bx--snippet.bx--snippet--multi",
+    "message": "div[data-testid=\"preview\"] > div:nth-of-type(5) > div.bx--snippet.bx--snippet--multi: 1px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div[data-testid=\"preview\"] > div:nth-of-type(6) > div.bx--snippet.bx--snippet--no-copy",
+    "message": "div[data-testid=\"preview\"] > div:nth-of-type(6) > div.bx--snippet.bx--snippet--no-copy: 1px outline inside bordered box div#app > div.bx--snippet.bx--snippet--wraptext:nth-of-type(2), both on rgb(255, 255, 255)"
+  }
+]

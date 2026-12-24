@@ -57,14 +57,14 @@
     flex-direction: column;
     padding-block-start: 0;
 
-    .#{$prefix}--copy-btn {
+    > .#{$prefix}--copy-btn {
       top: calc((#{$carbon--spacing-08} - #{$carbon--spacing-07}) / 2);
     }
 
     // The copy button sits in the header, so the code needs no room for it.
     // The room would be unseen trailing space in LTR and a leading indent in
     // RTL, where the code area is still LTR: physical sides, as `--no-copy`.
-    .#{$prefix}--snippet-container pre {
+    > .#{$prefix}--snippet-container pre {
       padding-right: 0;
 
       [dir="rtl"] & {
@@ -77,7 +77,7 @@
   // keyboard, so a click on the code leaves it plain. A browser without
   // `:focus-visible` drops this rule and keeps the ring.
   .#{$prefix}--snippet--multi
-    .#{$prefix}--snippet-container:focus:not(:focus-visible) {
+    > .#{$prefix}--snippet-container:focus:not(:focus-visible) {
     outline: none;
   }
 
@@ -93,7 +93,7 @@
   }
 
   // `hideCopyButton` leaves no button, so the tabs and title get the room.
-  .#{$prefix}--snippet--no-copy .#{$prefix}--snippet__header {
+  .#{$prefix}--snippet--no-copy > .#{$prefix}--snippet__header {
     padding-inline-end: 0;
   }
 
@@ -167,7 +167,8 @@
 /// @group components
 @mixin code-snippet-preview {
   // Two classes, to come after the multi snippet's flex layout and padding,
-  // and the header's.
+  // and the header's. The snippet's parts are its children: a snippet in the
+  // preview has the same classes and keeps its own layout.
   .#{$prefix}--snippet--multi.#{$prefix}--snippet--has-preview {
     display: grid;
     padding: 0;
@@ -177,13 +178,13 @@
     grid-template-columns: $carbon--spacing-05 minmax(0, 1fr) $carbon--spacing-05;
     grid-template-rows: auto auto 1fr;
 
-    .#{$prefix}--snippet__header {
+    > .#{$prefix}--snippet__header {
       margin-inline: 0;
       grid-column: 1 / -1;
       grid-row: 2;
     }
 
-    .#{$prefix}--snippet-container {
+    > .#{$prefix}--snippet-container {
       margin-block: $carbon--spacing-05;
       grid-column: 2;
       grid-row: 3;
@@ -191,15 +192,15 @@
 
     // The buttons stay with the code: a positioned grid child is placed in
     // the rows it names, not the whole grid.
-    .#{$prefix}--copy-btn,
-    .#{$prefix}--snippet-btn--expand {
+    > .#{$prefix}--copy-btn,
+    > .#{$prefix}--snippet-btn--expand {
       grid-column: 1 / -1;
       grid-row: 2 / 4;
     }
   }
 
   .#{$prefix}--snippet--has-preview.#{$prefix}--snippet--has-header
-    .#{$prefix}--snippet-container {
+    > .#{$prefix}--snippet-container {
     margin-block-start: 0;
   }
 
