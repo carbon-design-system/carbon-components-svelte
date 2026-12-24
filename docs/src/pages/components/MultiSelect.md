@@ -621,6 +621,18 @@ Set `maxHeight` to cap the height of the menu. A number is pixels; a string is a
   { id: "9", text: "In person" },
 ]} />
 
+## Full screen on a phone
+
+On a phone, the menu shares the screen with the on-screen keyboard, and only a few options fit. With `filterable`, set `fullScreen` to `true` to open the menu over the whole screen there: the label as the title, then the search, then the options, and at the bottom the count with buttons to clear the selection and to finish. The keyboard opens with a press on the search, not with the menu, and the phone's back button closes the menu.
+
+It applies to a window below 672px that is used with a finger. Everywhere else the menu opens below the field.
+
+<MultiSelect filterable fullScreen labelText="Contact" placeholder="Filter contact methods"
+    items="{[{id: "0", text: "Slack"},
+    {id: "1", text: "Email"},
+    {id: "2", text: "Fax"}]}"
+  />
+
 ## Wrapped options
 
 Option labels are truncated to one line. At a 320px viewport, that hides text and can leave two options looking identical, a WCAG 1.4.10 Reflow failure.
