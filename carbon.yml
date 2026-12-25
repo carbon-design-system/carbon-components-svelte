@@ -734,6 +734,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/FileUploader
+  filter-panel:
+    name: Filter panel
+    description: Filters beside a list, each with the number of results it leaves. On a phone they fill the screen.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/filter-panel.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FilterPanel
   flag:
     name: Flag
     status: stable

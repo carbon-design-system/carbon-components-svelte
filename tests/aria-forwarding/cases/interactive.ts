@@ -20,6 +20,8 @@ import Disclosure from "carbon-components-svelte/Disclosure/Disclosure.svelte";
 import Divider from "carbon-components-svelte/Divider/Divider.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileDownloadItem from "carbon-components-svelte/FileUploader/FileDownloadItem.svelte";
+import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
+import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
 import FullPageError from "carbon-components-svelte/FullPageError/FullPageError.svelte";
 import HoverCard from "carbon-components-svelte/HoverCard/HoverCard.svelte";
 import ImageCompare from "carbon-components-svelte/ImageCompare/ImageCompare.svelte";
@@ -58,6 +60,7 @@ import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import Truncate from "carbon-components-svelte/Truncate/Truncate.svelte";
 import UserAvatar from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
 import Add from "carbon-icons-svelte/lib/Add.svelte";
+import { stubViewport } from "../../utils/match-media";
 import type { AriaEntry } from "../contract";
 import AccordionItem from "../fixtures/AccordionItem.test.svelte";
 import BreadcrumbItemFixture from "../fixtures/BreadcrumbItem.test.svelte";
@@ -69,6 +72,7 @@ import ClickableTile from "../fixtures/ClickableTile.test.svelte";
 import ComposedModal from "../fixtures/ComposedModal.test.svelte";
 import ContextMenu from "../fixtures/ContextMenu.test.svelte";
 import ContextMenuOption from "../fixtures/ContextMenuOption.test.svelte";
+import FilterFlyout from "../fixtures/FilterFlyout.test.svelte";
 import InterstitialScreen from "../fixtures/InterstitialScreen.test.svelte";
 import InterstitialScreenBody from "../fixtures/InterstitialScreenBody.test.svelte";
 import Link from "../fixtures/Link.test.svelte";
@@ -546,6 +550,28 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(SelectableTileGroup, { props: { legendText: "Plans", ...attrs } }),
     target: () => screen.getByRole("group"),
+  },
+  {
+    name: "AppliedFilters",
+    render: (attrs) =>
+      render(AppliedFilters, { props: { facets: [], filters: [], ...attrs } }),
+    target: () => screen.getByRole("group"),
+  },
+  {
+    name: "FilterPanel",
+    render: (attrs) =>
+      render(FilterPanel, {
+        props: { facets: [], "data-testid": "panel", ...attrs },
+      }),
+    target: () => screen.getByTestId("panel"),
+  },
+  {
+    name: "FilterFlyout",
+    render: (attrs) => {
+      stubViewport(1100);
+      return render(FilterFlyout, { props: attrs });
+    },
+    target: () => screen.getByRole("complementary"),
   },
   {
     name: "SidePanel",
