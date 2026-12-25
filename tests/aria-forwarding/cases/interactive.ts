@@ -18,6 +18,7 @@ import Countdown from "carbon-components-svelte/Countdown/Countdown.svelte";
 import Dialog from "carbon-components-svelte/Dialog/Dialog.svelte";
 import Disclosure from "carbon-components-svelte/Disclosure/Disclosure.svelte";
 import Divider from "carbon-components-svelte/Divider/Divider.svelte";
+import EmptyState from "carbon-components-svelte/EmptyState/EmptyState.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileDownloadItem from "carbon-components-svelte/FileUploader/FileDownloadItem.svelte";
 import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
@@ -253,6 +254,12 @@ export const interactive: AriaEntry[] = [
     name: "Divider",
     render: (attrs) => render(Divider, { props: attrs }),
     target: () => screen.getByRole("separator"),
+  },
+  {
+    name: "EmptyState",
+    render: (attrs) =>
+      render(EmptyState, { props: { "data-testid": "empty", ...attrs } }),
+    target: () => screen.getByTestId("empty"),
   },
   {
     name: "ErrorSummary",

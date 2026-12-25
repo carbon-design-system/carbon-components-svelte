@@ -1,4 +1,6 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -45,6 +47,60 @@
     text-wrap: pretty;
   }
 
+  .#{$prefix}--empty-state__suggestions {
+    inline-size: 100%;
+    max-inline-size: to-rem(512px);
+    padding: 0;
+    border-block-start: 1px solid $border-subtle;
+    margin: $carbon--spacing-05 0 0;
+    list-style: none;
+    text-align: start;
+  }
+
+  .#{$prefix}--empty-state__suggestions > li {
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--empty-state__suggestion {
+    @include button-reset($width: false, $omit: (display));
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    min-block-size: to-rem(40px);
+    gap: $carbon--spacing-05;
+    padding-block: $carbon--spacing-03;
+    color: $link-primary;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    @media (any-hover: hover) {
+      &:hover {
+        background: $background-hover;
+        color: $link-primary-hover;
+      }
+    }
+  }
+
+  .#{$prefix}--empty-state__suggestion-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  .#{$prefix}--empty-state__suggestion-count {
+    flex: none;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+  }
+
   .#{$prefix}--empty-state__actions {
     display: flex;
     flex-wrap: wrap;
@@ -54,11 +110,30 @@
     margin-top: $carbon--spacing-05;
   }
 
+  @include carbon--breakpoint-down(md) {
+    .#{$prefix}--empty-state__suggestion {
+      min-block-size: to-rem(48px);
+    }
+  }
+
   // A passed slot whose content renders nothing, such as a false `{#if}`,
   // leaves its wrapper empty, and the wrapper kept its margin.
   .#{$prefix}--empty-state__illustration:empty,
   .#{$prefix}--empty-state__actions:empty {
     display: none;
+  }
+
+  .#{$prefix}--empty-state--start {
+    align-items: flex-start;
+    text-align: start;
+
+    .#{$prefix}--empty-state__title {
+      @include type-style("heading-03");
+    }
+
+    .#{$prefix}--empty-state__actions {
+      justify-content: flex-start;
+    }
   }
 
   .#{$prefix}--empty-state--sm {

@@ -4,14 +4,17 @@
     Button,
     DataTable,
     defineFacets,
+    EmptyState,
     facetCounts,
     FilterFlyout,
     FilterPanel,
     filterRecords,
     filtersFromSearchParams,
     filtersToSearchParams,
+    relaxFilters,
   } from "carbon-components-svelte";
   import Filter from "carbon-icons-svelte/lib/Filter.svelte";
+  import { tick } from "svelte";
 
   // `?mode=batch` waits for Apply, `?all` adds a group of every other type,
   // and `?n=50000` sets the number of payments. The filters are in the
@@ -164,6 +167,38 @@
   $: found = filterRecords(payments, facets, filters);
   $: ({ total, counts } = facetCounts(payments, facets, draft));
   $: active = filters.length;
+  $: ways = found.length > 0 ? [] : relaxFilters(payments, facets, filters);
+
+  /** @type {null | HTMLElement} */
+  let foundRef = null;
+
+  /** @param {(typeof filters)[number]} filter */
+  function nameOf({ key, values }) {
+    const facet = facets.find((facet) => facet.key === key);
+    if (facet?.type === "number") {
+      const [from, to] = values.map((value) => `€${value.toLocaleString()}`);
+      return `${from} to ${to}`;
+    }
+    const options =
+      facet && "options" in facet && facet.options ? facet.options : [];
+    return values
+      .map(
+        (value) =>
+          options.find((option) => option.value === value)?.label ?? value,
+      )
+      .join(", ");
+  }
+
+  /** @param {number} index */
+  async function leaveOut(index) {
+    filters = ways[index].filters;
+    await tick();
+    foundRef?.focus();
+  }
+
+  /** @param {number} count */
+  const paymentsText = (count) =>
+    `${count.toLocaleString("en-US")} ${count === 1 ? "payment" : "payments"}`;
 
   function save() {
     const params = filtersToSearchParams(facets, filters);
@@ -184,8 +219,7 @@
       {counts}
       {mode}
       resultCount={total}
-      resultsText={(count) =>
-        `${count.toLocaleString("en-US")} ${count === 1 ? "payment" : "payments"}`}
+      resultsText={paymentsText}
     />
   </FilterFlyout>
   <main>
@@ -202,19 +236,37 @@
       {/if}
     </div>
     <div class="found">
-      <span data-testid="found">{found.length} payments</span>
+      <span bind:this={foundRef} tabindex="-1" data-testid="found"
+        >{found.length} payments</span
+      >
       <AppliedFilters {facets} bind:filters />
     </div>
-    <DataTable
-      size="short"
-      headers={[
-        { key: "id", value: "Payment" },
-        { key: "to", value: "To" },
-        { key: "status", value: "Status" },
-        { key: "amount", value: "Amount", columnAlign: "end" },
-      ]}
-      rows={found.slice(0, 20)}
-    />
+    {#if found.length === 0}
+      <EmptyState
+        align="start"
+        headingLevel={2}
+        titleText="Nothing has all of this"
+        suggestions={ways.map(({ removed, count }, index) => ({
+          id: index,
+          label: "Without",
+          value: removed.map(nameOf).join(" and "),
+          count,
+        }))}
+        resultsText={paymentsText}
+        on:select={({ detail }) => leaveOut(Number(detail.id))}
+      />
+    {:else}
+      <DataTable
+        size="short"
+        headers={[
+          { key: "id", value: "Payment" },
+          { key: "to", value: "To" },
+          { key: "status", value: "Status" },
+          { key: "amount", value: "Amount", columnAlign: "end" },
+        ]}
+        rows={found.slice(0, 20)}
+      />
+    {/if}
   </main>
 </div>
 

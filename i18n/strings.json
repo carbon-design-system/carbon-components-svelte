@@ -955,6 +955,13 @@
     },
     {
       "component": "EmptyState",
+      "prop": "resultsText",
+      "type": "((count: number) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
+      "component": "EmptyState",
       "prop": "subtitleText",
       "type": "string",
       "default": "",
@@ -3902,6 +3909,15 @@
       "type": "((id: \"clearSelection\") => string) | undefined",
       "ids": {
         "clearSelection": "Clear selected item"
+      }
+    },
+    {
+      "component": "EmptyState",
+      "prop": "translateWithId",
+      "type": "(id: EmptyStateTranslationId, params: EmptyStateTranslationParams) => string",
+      "ids": {
+        "oneResult": "1 result",
+        "results": "{count} results"
       }
     },
     {
