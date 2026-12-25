@@ -7,6 +7,7 @@ import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
+import { Chart } from "carbon-components-svelte/viz";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
 import DatePickerSelectedDates from "../DatePicker/DatePickerSelectedDates.test.svelte";
 import { getDayByNumber, openCalendar } from "../DatePicker/helpers";
@@ -24,7 +25,8 @@ const bodyRowTexts = () =>
   screen
     .getAllByRole("row")
     .filter((row) => row.closest("tbody"))
-    .map((row) => row.textContent?.trim());
+    // Svelte 3 keeps the space between the cells.
+    .map((row) => row.textContent?.replaceAll(/\s+/g, ""));
 
 const DISABLED_DAY = "bx--date-picker__day--disabled";
 
@@ -88,6 +90,21 @@ export const cases: CollectionCase[] = [
       expect(checkbox("Option 1")).not.toBeChecked();
       await user.click(checkbox("Option 1"));
       expect(checkbox("Option 2")).toBeChecked();
+    },
+  },
+  {
+    name: "Chart",
+    // `x` and `y` are required, which the contract's component type is not.
+    component: Chart as unknown as CollectionCase["component"],
+    prop: "data",
+    props: { x: "month", y: "sales", title: "Sales", view: "table" },
+    initial: () => [{ month: "Jan", sales: 4 }],
+    replacement: () => [
+      { month: "Feb", sales: 7 },
+      { month: "Mar", sales: 9 },
+    ],
+    check: () => {
+      expect(bodyRowTexts()).toEqual(["Feb7", "Mar9"]);
     },
   },
   {
@@ -421,9 +438,15 @@ const INTERNAL = "internal, not exported; covered through its parent";
 const STARTING_VALUE = "read once, for the first render";
 
 export const exempt: Exemptions = {
+  "AreaChart.hidden": NO_REFERENCE_CHECK,
+  "AreaChart.selection": NO_REFERENCE_CHECK,
   "BreadcrumbOverflow.items": INTERNAL,
   "BulletChart.bands": NO_REFERENCE_CHECK,
   "CellGraphic.values": NO_REFERENCE_CHECK,
+  "Chart.hidden": NO_REFERENCE_CHECK,
+  "Chart.secondary": NO_REFERENCE_CHECK,
+  "Chart.selection":
+    "compared before and after one key press, never kept to go stale",
   "ComboBox.items": NO_REFERENCE_CHECK,
   "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
   "DataTable.displayedRowIds": OUTPUT,
@@ -452,6 +475,8 @@ export const exempt: Exemptions = {
   "DotStrip.values": NO_REFERENCE_CHECK,
   "HeatStrip.values": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
+  "LineChart.hidden": NO_REFERENCE_CHECK,
+  "LineChart.selection": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,
   "MicroDonut.data": NO_REFERENCE_CHECK,

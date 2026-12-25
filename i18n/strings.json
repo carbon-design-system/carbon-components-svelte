@@ -58,6 +58,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "AreaChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "AreaChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "BigNumber",
       "prop": "labelText",
       "type": "string",
@@ -167,6 +181,27 @@
       "prop": "overText",
       "type": "string",
       "default": "over budget",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Chart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Chart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChartDataTable",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "–",
       "defaultKind": "text"
     },
     {
@@ -1350,6 +1385,20 @@
       "prop": "warnText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LineChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "LineChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {

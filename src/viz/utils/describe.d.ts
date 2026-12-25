@@ -1,0 +1,27 @@
+/** The words of a chart's summary. */
+export type SummaryWords = {
+  size: (series: number, points: number, from: string, to: string) => string;
+  change: (from: string, to: string, part: number) => string;
+  highest: (value: string, at: string) => string;
+  lowest: (value: string, at: string) => string;
+  largest: (name: string, value: string) => string;
+  rose: (name: string, part: number) => string;
+};
+
+export const SUMMARY_WORDS: SummaryWords;
+
+/** Describe a chart in two or three sentences. Empty without a value. */
+export function describeChart(
+  groups: ReadonlyArray<{
+    key: string | number;
+    hidden?: boolean;
+    xs: ArrayLike<number>;
+    ys: ArrayLike<number>;
+  }>,
+  options: {
+    xLabel: (x: number) => string;
+    yValue: (y: number) => string;
+    ordered?: boolean;
+    words?: Partial<SummaryWords>;
+  },
+): string;

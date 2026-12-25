@@ -1,0 +1,305 @@
+<script>
+  /** @restProps {g} */
+
+  /**
+   * Specify the curve. `"monotone"` is smooth and never overshoots the data.
+   * @type {"linear" | "step" | "step-before" | "step-after" | "monotone"}
+   */
+  export let curve = "linear";
+
+  /** Specify the stroke width in pixels */
+  export let strokeWidth = 1.5;
+
+  /**
+   * Set to `true` to dash every line, or pass the series keys to dash.
+   * Use it for projected or secondary series.
+   * @type {boolean | ReadonlyArray<string | number>}
+   */
+  export let dashed = false;
+
+  /**
+   * Specify the x from which the line is projected. From there on it is
+   * dashed, whatever `dashed` says, so a forecast reads as one.
+   * @type {number | Date | undefined}
+   */
+  export let forecastFrom = undefined;
+
+  /**
+   * Specify when to draw a point on each datum: `"auto"` draws them while
+   * the data is sparse enough that each has room, about 24 px, and shows
+   * only the hovered one otherwise, so a line between samples never passes
+   * for one. `"all"` falls back to `"hover"` for a series of more than 500
+   * points.
+   * @type {"none" | "hover" | "all" | "auto"}
+   */
+  export let points = "auto";
+
+  /**
+   * Set to `false` to draw every point of a long series.
+   * By default a series is downsampled to about two points per pixel,
+   * which keeps its shape and bounds the cost by the screen, not the data.
+   */
+  export let downsample = true;
+
+  /**
+   * Restrict the mark to these series keys.
+   * @type {ReadonlyArray<string | number> | undefined}
+   */
+  export let series = undefined;
+
+  /**
+   * Specify labels along the line: the series name at its end, or every
+   * value, each kept only where it does not collide. `"auto"` puts up to
+   * four names at the ends where they fit, and leaves the rest to the
+   * legend.
+   * @type {"none" | "auto" | "end" | "all"}
+   */
+  export let labels = "none";
+
+  import { getContext } from "svelte";
+  import { CHART_CONTEXT } from "./context.js";
+  import { namesRoom, namesThatFit, placeNames } from "./end-names.js";
+  import { labelWidth, placeLabels } from "./label-layout.js";
+  import { buildLinePath, splitAt } from "./line-geometry.js";
+  import { yScaleOf } from "./model.js";
+
+  const LABEL_HEIGHT = 14;
+  const LABEL_GAP = 4;
+
+  const MAX_POINTS = 500;
+
+  /** @type {import("./context.js").ChartContext<any>} */
+  const {
+    groups,
+    scales,
+    size,
+    hover,
+    clip,
+    emphasis,
+    highlight,
+    named,
+    reserveMargin,
+  } = getContext(CHART_CONTEXT);
+
+  /** @type {(() => void) | undefined} */
+  let releaseNames;
+
+  /** @param {number} px */
+  function reserveNames(px) {
+    releaseNames?.();
+    releaseNames = px > 0 ? reserveMargin("right", px) : undefined;
+  }
+
+  // Highlighted lines paint last, over the gray ones.
+  $: drawn = $groups
+    .filter((group) => !group.hidden && (!series || series.includes(group.key)))
+    .sort(
+      (a, b) =>
+        Number($highlight.includes(a.key)) - Number($highlight.includes(b.key)),
+    );
+  // Names at the ends need room beside the plot, as wide as the longest.
+  $: nameKeys =
+    labels === "auto"
+      ? namesThatFit(
+          drawn
+            .filter((group) => group.ghost === undefined)
+            .map((group) => group.key),
+          $size.width,
+          $highlight,
+        )
+      : drawn.map((group) => group.key);
+  $: autoLabels = nameKeys.length > 0 ? "end" : "none";
+  $: shown = labels === "auto" ? autoLabels : labels;
+  $: if (labels === "auto") named.set(shown === "end");
+  $: namesWidth = shown === "end" ? namesRoom(nameKeys) : 0;
+  $: reserveNames(namesWidth);
+  $: budget = downsample
+    ? Math.max(3, Math.round(($scales.plot.x1 - $scales.plot.x0) * 2))
+    : undefined;
+  $: cut =
+    forecastFrom === undefined
+      ? undefined
+      : forecastFrom instanceof Date
+        ? forecastFrom.getTime()
+        : forecastFrom;
+  // Depends on groups and scales only, so hover never rebuilds a path.
+  $: paths = drawn.flatMap((group) => {
+    const wantsDash =
+      dashed === true ||
+      (Array.isArray(dashed) && dashed.includes(group.key)) ||
+      group.ghost !== undefined;
+    if (cut === undefined) {
+      return [
+        {
+          key: group.key,
+          color: group.color,
+          dashed: wantsDash,
+          ghost: group.ghost !== undefined,
+          d: buildLinePath(group, $scales, { curve, budget }),
+        },
+      ];
+    }
+    const { before, after } = splitAt(group, cut);
+    const out = [];
+    if (before) {
+      out.push({
+        key: group.key,
+        color: group.color,
+        dashed: wantsDash,
+        ghost: group.ghost !== undefined,
+        d: buildLinePath(before, $scales, { curve, budget }),
+      });
+    }
+    if (after) {
+      out.push({
+        key: JSON.stringify([group.key, "forecast"]),
+        color: group.color,
+        dashed: true,
+        ghost: group.ghost !== undefined,
+        d: buildLinePath(after, $scales, { curve, budget }),
+      });
+    }
+    return out;
+  });
+  /** Pixels per datum under which `"auto"` stops drawing every point. */
+  const ROOM_PER_POINT = 24;
+  $: longest = drawn.reduce(
+    (most, group) => Math.max(most, group.xs.length),
+    0,
+  );
+  $: everyPoint =
+    points === "all" ||
+    (points === "auto" &&
+      longest > 0 &&
+      ($scales.plot.x1 - $scales.plot.x0) / longest >= ROOM_PER_POINT);
+  $: dots = everyPoint
+    ? drawn
+        .filter((group) => group.xs.length <= MAX_POINTS)
+        .flatMap((group) =>
+          group.xs.map((value, index) => {
+            const along = $scales.x.map(value);
+            const across = yScaleOf($scales, group).map(group.ys[index]);
+            return {
+              key: `${group.key}:${index}`,
+              color: group.color,
+              x: $scales.horizontal ? across : along,
+              y: $scales.horizontal ? along : across,
+            };
+          }),
+        )
+        .filter((point) => Number.isFinite(point.x + point.y))
+    : [];
+  // Every name has a place, moved up or down when lines end together.
+  $: names =
+    shown === "end"
+      ? placeNames(
+          drawn.flatMap((group) => {
+            if (!nameKeys.includes(group.key)) return [];
+            let last = group.xs.length - 1;
+            while (last >= 0 && !Number.isFinite(group.ys[last])) last--;
+            if (last < 0) return [];
+            return [
+              {
+                key: group.key,
+                x: $scales.x.map(group.xs[last]),
+                y: yScaleOf($scales, group).map(group.ys[last]),
+                color: group.color,
+                strong: $highlight.includes(group.key),
+              },
+            ];
+          }),
+          $scales.plot,
+        )
+      : [];
+  /**
+   * Value labels sit over each point, and yield to a neighbor.
+   * @param {typeof drawn} shownGroups
+   * @param {typeof $scales} scale
+   */
+  function valueLabels(shownGroups, scale) {
+    const boxes = [];
+    for (const group of shownGroups) {
+      if (group.xs.length > MAX_POINTS) continue;
+      const y = yScaleOf(scale, group);
+      for (let i = 0; i < group.xs.length; i++) {
+        if (!Number.isFinite(group.ys[i])) continue;
+        const text = scale.yFormat(group.ys[i]);
+        const width = labelWidth(text);
+        const px = scale.x.map(group.xs[i]);
+        const py = y.map(group.ys[i]);
+        boxes.push({
+          key: `${group.key}:${i}`,
+          text,
+          color: group.color,
+          x: px - width / 2,
+          y: py - LABEL_GAP - LABEL_HEIGHT - 2,
+          width,
+          height: LABEL_HEIGHT,
+          alternatives: [{ x: px - width / 2, y: py + LABEL_GAP + 2 }],
+        });
+      }
+    }
+    const byKey = new Map(boxes.map((box) => [box.key, box]));
+    return placeLabels(boxes, { bounds: scale.plot }).map((box) => ({
+      ...box,
+      text: byKey.get(box.key)?.text ?? "",
+      color: byKey.get(box.key)?.color,
+      strong: false,
+    }));
+  }
+  $: labelBoxes = shown === "all" ? valueLabels(drawn, $scales) : names;
+  $: hovered =
+    points !== "none" && $hover
+      ? $hover.points.filter(
+          (point) => !series || series.includes(point.series),
+        )
+      : [];
+</script>
+
+<g clip-path={$clip} class:bx--viz-line={true} {...$$restProps}>
+  {#each paths as path (path.key)}
+    <path
+      class:bx--viz-line__path={true}
+      class:bx--viz-line__path--dashed={path.dashed}
+      class:bx--viz-line__path--ghost={path.ghost}
+      class:bx--viz-line__path--dimmed={$emphasis !== null &&
+        $emphasis !== path.key &&
+        !(path.ghost && String(path.key).startsWith(String($emphasis)))}
+      d={path.d}
+      stroke-width={strokeWidth}
+      style:--bx-viz-color={path.color}
+    />
+  {/each}
+  {#each dots as point (point.key)}
+    <circle
+      class:bx--viz-line__point={true}
+      cx={point.x}
+      cy={point.y}
+      r="2.5"
+      style:--bx-viz-color={point.color}
+    />
+  {/each}
+  {#each hovered as point (point.series)}
+    <circle
+      class:bx--viz-line__point={true}
+      class:bx--viz-line__point--hover={true}
+      cx={$scales.horizontal ? point.py : $hover?.px}
+      cy={$scales.horizontal ? $hover?.px : point.py}
+      r="4"
+      style:--bx-viz-color={point.color}
+    />
+  {/each}
+</g>
+<!-- Outside the clip, since names at the ends sit beside the plot. -->
+{#each labelBoxes as box (box.key)}
+  <text
+    class:bx--viz-labels__label={true}
+    class:bx--viz-labels__label--series={shown === "end"}
+    class:bx--viz-labels__label--strong={box.strong}
+    x={box.x}
+    y={box.y + box.height - 3}
+    style:--bx-viz-color={box.color}
+  >
+    {box.text}
+  </text>
+{/each}
