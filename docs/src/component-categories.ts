@@ -207,6 +207,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "RankBars",
       "SegmentedProgress",
       "ShareOfTotal",
+      "SpanWaterfall",
       "Sparkline",
       "StackedBar",
       "TargetIndicator",
