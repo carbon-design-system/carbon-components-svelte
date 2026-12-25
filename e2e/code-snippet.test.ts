@@ -17,6 +17,101 @@ test.describe("CodeSnippet", () => {
     await expect(snippet.locator("code")).toContainText("function example()");
   });
 
+  test("the last glyph is clear of the copy button at the horizontal scroll end", async ({
+    page,
+  }) => {
+    const snippet = page.getByTestId("snippet-long-line-copy");
+    const container = snippet.locator(".bx--snippet-container");
+    await container.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+    const geometry = await snippet.evaluate((root) => {
+      const code = root.querySelector("code");
+      const button = root.querySelector(".bx--copy-btn");
+      if (!code || !button) throw new Error("Missing code or copy button");
+      const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+      let node: Text | null = null;
+      let text = walker.nextNode();
+      while (text) {
+        if (text instanceof Text && text.length) node = text;
+        text = walker.nextNode();
+      }
+      if (!node) throw new Error("Missing text");
+      const range = document.createRange();
+      range.setStart(node, node.length - 1);
+      range.setEnd(node, node.length);
+      return {
+        lastRight: range.getBoundingClientRect().right,
+        buttonLeft: button.getBoundingClientRect().left,
+      };
+    });
+    expect(geometry.lastRight).toBeLessThanOrEqual(geometry.buttonLeft + 1);
+  });
+
+  test("the horizontal fade disappears at the end and returns when scrolling back", async ({
+    page,
+  }) => {
+    const container = page
+      .getByTestId("snippet-long-line-no-copy")
+      .locator(".bx--snippet-container");
+    const hasFade = () =>
+      container.evaluate((el) =>
+        getComputedStyle(el).maskImage.includes("rgba(0, 0, 0, 0)"),
+      );
+    await expect.poll(hasFade).toBe(true);
+    await container.evaluate((el) => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    await expect.poll(hasFade).toBe(false);
+    await container.evaluate((el) => {
+      el.scrollLeft = 0;
+    });
+    await expect.poll(hasFade).toBe(true);
+  });
+
+  test("wrapped and short snippets do not need a horizontal fade", async ({
+    page,
+  }) => {
+    for (const testId of [
+      "snippet-long-line-wrapped",
+      "snippet-no-horizontal-overflow",
+    ]) {
+      const container = page
+        .getByTestId(testId)
+        .locator(".bx--snippet-container");
+      const width = await container.evaluate((el) => ({
+        scroll: el.scrollWidth,
+        client: el.clientWidth,
+      }));
+      expect(width.scroll).toBeLessThanOrEqual(width.client);
+      await expect
+        .poll(() =>
+          container.evaluate((el) =>
+            getComputedStyle(el).maskImage.includes("rgba(0, 0, 0, 0)"),
+          ),
+        )
+        .toBe(false);
+    }
+  });
+
+  test("updates the horizontal fade after content changes without an expand button", async ({
+    page,
+  }) => {
+    const container = page
+      .getByTestId("snippet-dynamic-long-line")
+      .locator(".bx--snippet-container");
+    const toggle = page.getByTestId("toggle-long-line");
+    await expect(container).not.toHaveClass(
+      /bx--snippet-container--fade-right/,
+    );
+    await toggle.click();
+    await expect(container).toHaveClass(/bx--snippet-container--fade-right/);
+    await toggle.click();
+    await expect(container).not.toHaveClass(
+      /bx--snippet-container--fade-right/,
+    );
+  });
+
   test("multi snippet shows expand button when content exceeds height", async ({
     page,
   }) => {
