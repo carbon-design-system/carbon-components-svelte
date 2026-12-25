@@ -30,6 +30,12 @@ export const HEADER_BADGE_CONTEXT_KEY = "carbon:HeaderBadge";
 export const MODAL_CONTEXT_KEY = "carbon:Modal";
 
 /**
+ * Set by `Content`, which is the page's `<main>`; read by components that
+ * are the main landmark of a page without one.
+ */
+export const CONTENT_CONTEXT_KEY = "carbon:Content";
+
+/**
  * Set by `Layer`, and by `Modal`, `ComposedModal`, and `ModalBody`, which
  * start their own layers; read by `Layer`. Holds a readable store of the
  * level a child `Layer` sits at.
