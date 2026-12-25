@@ -363,6 +363,18 @@
   $: primaryBusy = primaryStatus !== "inactive";
 
   /**
+   * A busy button keeps the focus, which the native `disabled` drops to the
+   * page. It says so with `aria-disabled` instead, and its click does nothing.
+   * @param {boolean | undefined} busy
+   * @returns {{ "aria-disabled": "true", class: string } | undefined}
+   */
+  function busyProps(busy) {
+    return busy
+      ? { "aria-disabled": "true", class: "bx--btn--disabled" }
+      : undefined;
+  }
+
+  /**
    * Starts active for a filled slot, so the server renders the AI surface.
    * `Decorator` clears it when no `AILabel` claims the slot.
    * @type {import("svelte/store").Writable<undefined | "active" | "revert">}
@@ -572,7 +584,8 @@
             <Button
               size="default"
               kind={button.kind ?? "secondary"}
-              disabled={button.disabled || button.loading || footerBusy}
+              disabled={button.disabled}
+              {...busyProps(button.loading || footerBusy)}
               on:click={() => {
                 if (button.loading || footerBusy) return;
                 dispatch("click:button--secondary", { text: button.text });
@@ -593,7 +606,7 @@
           <Button
             size="default"
             kind="secondary"
-            disabled={secondaryButtonLoading || footerBusy}
+            {...busyProps(secondaryButtonLoading || footerBusy)}
             on:click={() => {
               if (secondaryButtonLoading || footerBusy) return;
               dispatch("click:button--secondary", {
@@ -616,12 +629,17 @@
           size="default"
           bind:ref={primaryButtonRef}
           kind={danger ? "danger" : "primary"}
-          disabled={primaryButtonDisabled || primaryBusy}
+          disabled={primaryButtonDisabled}
+          {...busyProps(primaryBusy)}
           icon={primaryBusy ? undefined : primaryButtonIcon}
           type={formId ? "submit" : "button"}
           form={formId}
-          on:click={() => {
-            if (primaryBusy) return;
+          on:click={(event) => {
+            if (primaryBusy) {
+              // With a `formId` the button would submit the form again.
+              event.preventDefault();
+              return;
+            }
             dispatch("submit");
             dispatch("click:button--primary");
           }}

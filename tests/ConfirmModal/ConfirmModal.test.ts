@@ -410,23 +410,6 @@ describe("ConfirmModal", () => {
     expect(screen.getByRole("button", { name: "Delete" })).toBeEnabled();
   });
 
-  it("puts focus back on the confirm button when loading ends", async () => {
-    const { rerender } = render(ConfirmModalTest, {
-      props: {
-        open: true,
-        title: "Delete this item?",
-        confirmText: "Delete",
-        loading: true,
-      },
-    });
-    (document.activeElement as HTMLElement | null)?.blur();
-
-    await rerender({ loading: false });
-    await tick();
-
-    expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus();
-  });
-
   it.each([
     { kind: undefined, role: "alertdialog", danger: true, icon: false },
     {

@@ -45,11 +45,11 @@ describe("Modal loadingStatus", () => {
       const primary = getPrimary();
       expect(primary.querySelector(iconSelector)).toBeInTheDocument();
       expect(primary).toHaveTextContent("Saving");
-      expect(primary).toBeDisabled();
+      expect(primary).toHaveAttribute("aria-disabled", "true");
       expect(getFooter().getAttribute("aria-busy")).toBe(ariaBusy);
 
       const secondary = screen.getByRole("button", { name: "Cancel" });
-      expect(secondary).toBeDisabled();
+      expect(secondary).toHaveAttribute("aria-disabled", "true");
 
       await fireEvent.click(primary);
       await fireEvent.click(secondary);
@@ -68,8 +68,13 @@ describe("Modal loadingStatus", () => {
       },
     });
 
-    expect(screen.getByRole("button", { name: "Keep editing" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Discard" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "Keep editing" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Discard" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
   });
 
   it("dispatches `loading:success` after the success delay once finished", async () => {
@@ -133,7 +138,7 @@ describe("Modal loadingStatus", () => {
 
       const primary = getPrimary();
       expect(primary.querySelector(".bx--loading")).toBeInTheDocument();
-      expect(primary).toBeDisabled();
+      expect(primary).toHaveAttribute("aria-disabled", "true");
       expect(getFooter()).toHaveAttribute("aria-busy", "true");
 
       await fireEvent.keyDown(screen.getByTestId("field"), { key: "Enter" });

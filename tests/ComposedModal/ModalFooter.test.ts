@@ -139,7 +139,7 @@ describe("ModalFooter", () => {
       expect(document.querySelector(".bx--inline-loading")).toBeInTheDocument();
 
       const primaryButton = screen.getByRole("button", { name: /Loading/i });
-      expect(primaryButton).toBeDisabled();
+      expect(primaryButton).toHaveAttribute("aria-disabled", "true");
       await user.click(primaryButton);
 
       expect(onsubmit).not.toHaveBeenCalled();
@@ -160,7 +160,7 @@ describe("ModalFooter", () => {
 
       expect(screen.getByText("Loading")).toBeInTheDocument();
       const secondaryButton = screen.getByRole("button", { name: /Loading/i });
-      expect(secondaryButton).toBeDisabled();
+      expect(secondaryButton).toHaveAttribute("aria-disabled", "true");
       await user.click(secondaryButton);
 
       expect(onsecondary).not.toHaveBeenCalled();
@@ -182,7 +182,7 @@ describe("ModalFooter", () => {
 
       expect(screen.getByText("Saving...")).toBeInTheDocument();
       const loadingButton = screen.getByRole("button", { name: /Saving/i });
-      expect(loadingButton).toBeDisabled();
+      expect(loadingButton).toHaveAttribute("aria-disabled", "true");
       await user.click(loadingButton);
       expect(onsecondary).not.toHaveBeenCalled();
 
