@@ -180,15 +180,18 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
   {
     label: "Data visualization",
     components: [
+      "AreaChart",
       "BigNumber",
       "BulletChart",
       "CellGraphic",
+      "Chart",
       "ComparisonBar",
       "DeltaIndicator",
       "DotStrip",
       "HeatCell",
       "HeatStrip",
       "KpiCard",
+      "LineChart",
       "LiveSparkline",
       "Meter",
       "MicroDonut",
