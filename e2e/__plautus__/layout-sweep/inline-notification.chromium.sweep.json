@@ -1,12 +1,5 @@
 [
   {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "div[data-testid=\"inline-notification\"] > button.bx--inline-notification__close-button",
-    "message": "div[data-testid=\"inline-notification\"] > button.bx--inline-notification__close-button: 2px outline inside 1px outline div[data-testid=\"inline-notification\"], both on rgb(255, 255, 255)"
-  },
-  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",

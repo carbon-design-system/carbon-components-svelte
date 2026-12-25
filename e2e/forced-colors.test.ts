@@ -1996,6 +1996,61 @@ test("forced colors: only the focused side nav row has a ring", async ({
   }
 });
 
+// Forced colors paint the transparent outline that a control keeps at rest.
+// At 2px it looked like the focus ring, but for the color.
+test("forced colors: a control at rest has no focus ring", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  const outlines = async (control: string) => {
+    const rest = await style(page, control);
+    await page.focus(control);
+    return [
+      rest.outline.replace(/^none.*/, "none"),
+      (await style(page, control)).outline,
+    ];
+  };
+  const button = ["none", "solid 2px"];
+  const tile = ["solid 1px", "solid 2px"];
+
+  await page.goto("/password-input.html");
+  const toggle = ".bx--text-input--password__visibility__toggle";
+  expect.soft(await outlines(toggle), toggle).toEqual(button);
+
+  await page.goto("/password-input-sizes.html");
+  const plain = `[data-testid="hide-tooltip"] ${toggle}`;
+  expect.soft(await outlines(plain), plain).toEqual(button);
+
+  await page.goto("/copy-input.html");
+  for (const control of [
+    ".bx--copy-input__reveal-toggle",
+    ".bx--copy-input__field-wrapper .bx--copy-btn",
+  ])
+    expect.soft(await outlines(control), control).toEqual(button);
+
+  await page.goto("/toast-notification.html");
+  const toast = ".bx--toast-notification__close-button";
+  expect.soft(await outlines(toast), toast).toEqual(button);
+
+  await page.goto("/inline-notification.html");
+  const inline = ".bx--inline-notification__close-button";
+  expect.soft(await outlines(inline), inline).toEqual(button);
+
+  await page.goto("/file-uploader-drop-container.html");
+  const drop = ".bx--file-browse-btn";
+  expect.soft(await outlines(drop), drop).toEqual(button);
+
+  await page.goto("/clickable-tile.html");
+  const link = ".bx--tile--clickable";
+  expect.soft(await outlines(link), link).toEqual(tile);
+
+  await page.goto("/expandable-tile.html");
+  const expandable = "button.bx--tile--expandable";
+  expect.soft(await outlines(expandable), expandable).toEqual(tile);
+});
+
 // A SelectionBar is DataTable's batch action bar outside a table. Forced
 // colors drop its brand fill, so it keeps an edge, and the action icons,
 // which batch actions fill with the on-color token, follow their text.

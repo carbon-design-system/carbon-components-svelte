@@ -17,22 +17,8 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
-    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn",
-    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > button.bx--text-input--password__visibility__toggle.bx--btn: 2px outline inside 1px outline div[data-testid=\"PasswordInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
-  },
-  {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
     "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input",
     "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper > input.bx--text-input.bx--password-input: 2px outline inside 1px outline div[data-testid=\"PasswordInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
-  },
-  {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy",
-    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper > div.bx--text-input__field-wrapper.bx--copy-input__field-wrapper > button.bx--copy-btn.bx--copy: 2px outline inside 1px outline div[data-testid=\"CopyInput\"] > div.bx--data-table-container > div > div.bx--data-table-content, both on rgb(255, 255, 255)"
   },
   {
     "variant": "1280-forced",
