@@ -80,6 +80,7 @@
     setColumnFilter,
   } from "./column-filters.js";
   import { headerText } from "./data-table-utils.js";
+  import { displayColumnValue } from "./number-column.js";
 
   const translate = getTranslateContext();
 
@@ -106,7 +107,7 @@
   const SEARCH_FROM = 8;
 
   const table = getContext("carbon:DataTable");
-  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<any> }>} */
+  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<any>; locale?: string }>} */
   const tableFilters =
     table?.tableFilters ?? readable({ filters: [], headers: [], rows: [] });
   const menu = getContext("carbon:TableColumnMenu");
@@ -114,6 +115,8 @@
   const header = menu?.header ?? readable(undefined);
   /** @type {import("svelte/store").Writable<boolean>} */
   const open = menu?.filterOpen ?? writable(false);
+  /** @type {import("svelte/store").Readable<"start" | "end">} */
+  const menuEdge = menu?.menuEdge ?? readable("end");
 
   /** @type {null | HTMLFormElement} */
   let form = null;
@@ -129,6 +132,7 @@
   let toDate = "";
 
   $: ({ filters, headers, rows } = $tableFilters);
+  $: numberLocale = locale ?? $tableFilters.locale;
   $: key = String($header?.key ?? "");
   $: name = $header ? headerText($header) : "";
   $: kind = formOf($header);
@@ -142,7 +146,10 @@
       ? withPicked(options ?? countValues(rows, key, filters, headers), picked)
       : [];
   $: found = values
-    .map((option) => ({ ...option, label: labelOf(option.value, $header) }))
+    .map((option) => ({
+      ...option,
+      label: labelOf(option.value, $header, numberLocale),
+    }))
     .filter(({ label }) =>
       label.toLowerCase().includes(search.trim().toLowerCase()),
     );
@@ -196,20 +203,18 @@
   /**
    * @param {string | number | boolean} value
    * @param {import("./DataTable.svelte").DataTableHeader<any> | undefined} header
+   * @param {string | undefined} locale
    */
-  function labelOf(value, header) {
+  function labelOf(value, header, locale) {
     if (value === "") return translateWithId("blankValue", params);
-    const display = /** @type {((value: unknown) => unknown) | undefined} */ (
-      header?.display
-    );
-    return String(display ? display(value) : value);
+    return String(displayColumnValue(header, value, locale));
   }
 
   /** @param {DataTableFilter} filter */
   function negatedText(filter) {
     const { op, values } = closeRange(filter);
     const texts = values.map((value) =>
-      op === "contains" ? String(value) : labelOf(value, $header),
+      op === "contains" ? String(value) : labelOf(value, $header, numberLocale),
     );
     const [first, last] = texts;
     const value = texts.join(", ");
@@ -289,7 +294,7 @@
     portalPopover
     closeOnEscape
     closeOnOutsideClick
-    align={$header?.columnAlign === "end" ? "bottom-start" : "bottom-end"}
+    align={$menuEdge === "start" ? "bottom-start" : "bottom-end"}
     on:close={() => menu.closeFilter()}
   >
     <form

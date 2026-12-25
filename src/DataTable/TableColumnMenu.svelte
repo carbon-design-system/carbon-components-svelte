@@ -125,9 +125,14 @@
   import { returnFocus } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { idToken } from "../utils/id-token.js";
+  import {
+    getLayoutDirection,
+    resolveLayoutDirection,
+  } from "../utils/layout-direction.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import { isFilterActive } from "./column-filters.js";
   import { columnType, headerText } from "./data-table-utils.js";
+  import { columnEdge } from "./number-column.js";
 
   const {
     Filter = BuiltinFilter,
@@ -186,6 +191,16 @@
   /** Whether the `filter` slot shows its form. */
   const filterOpen = writable(false);
 
+  // The button stands across from the values.
+  const layoutDirection = getLayoutDirection();
+  /** @type {import("svelte/store").Writable<"start" | "end">} */
+  const menuEdge = writable("end");
+  $: menuEdge.set(
+    columnEdge(header, resolveLayoutDirection($layoutDirection, ref)) === "end"
+      ? "start"
+      : "end",
+  );
+
   /** Focus returns to the button, unless a click outside moved it. */
   async function closeFilter() {
     filterOpen.set(false);
@@ -196,6 +211,7 @@
   setContext("carbon:TableColumnMenu", {
     header: filterHeader,
     filterOpen,
+    menuEdge,
     closeFilter,
   });
 
@@ -266,7 +282,7 @@
 {#if sortable || filterable || groupable || hideable || $$slots.default}
   <MenuButton
     size="sm"
-    intrinsicAlign={header.columnAlign === "end" ? "start" : "end"}
+    intrinsicAlign={$menuEdge}
     icon={filtered ? Filter : OverflowMenuVertical}
     labelText={translateWithId(filtered ? "columnMenuFiltered" : "columnMenu", {
       name,

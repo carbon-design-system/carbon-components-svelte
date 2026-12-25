@@ -355,6 +355,31 @@
     flex-direction: row-reverse;
     padding-inline: 0 $carbon--spacing-05;
   }
+
+  // `kind: "number"`: the right edge in both directions, as every language
+  // writes the ones of a number on the right.
+  .#{$prefix}--data-table .#{$prefix}--table-column--number { // ccs: flatten
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .#{$prefix}--data-table
+    .#{$prefix}--table-column--number
+    .#{$prefix}--table-sort { // ccs: flatten
+    flex-direction: row-reverse;
+    padding-right: $carbon--spacing-05;
+    padding-left: 0;
+    text-align: inherit;
+
+    [dir="rtl"] & {
+      flex-direction: ccs-dir(row-reverse, row);
+    }
+  }
+
+  .#{$prefix}--data-table--sticky-header
+    .#{$prefix}--table-column--number { // ccs: flatten
+    justify-content: right;
+  }
 }
 
 @include exports("data-table-align") {
@@ -551,6 +576,11 @@
 
     .#{$prefix}--data-table-print :is(th, td):last-child {
       padding-inline-end: 0;
+    }
+
+    .#{$prefix}--data-table-print [data-align="number"] {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
     }
 
     .#{$prefix}--data-table-print [data-align="end"] {
@@ -805,6 +835,10 @@
     justify-content: flex-end;
   }
 
+  .#{$prefix}--table-head--grouped .#{$prefix}--table-column--number[rowspan] .#{$prefix}--table-header-label {
+    justify-content: right;
+  }
+
   .#{$prefix}--table-head--grouped th[rowspan] .#{$prefix}--table-sort > svg {
     margin-block: calc((var(--ccs-table-header-row) - #{to-rem(20px)}) / 2);
   }
@@ -908,6 +942,11 @@
     @include ccs-inset-inline($start: 0);
   }
 
+  .#{$prefix}--table-column--number > .#{$prefix}--table-header__menu {
+    right: auto;
+    left: 0;
+  }
+
   // Next to the bottom row's names
   .#{$prefix}--table-head--grouped th[rowspan="2"] > .#{$prefix}--table-header__menu {
     top: auto;
@@ -958,6 +997,18 @@
     }
   }
 
+  .#{$prefix}--data-table .#{$prefix}--table-column--number:where(:has(> .#{$prefix}--table-header__menu > *)) {
+    .#{$prefix}--table-sort {
+      padding-right: $carbon--spacing-05;
+      padding-left: $carbon--spacing-07;
+    }
+
+    > .#{$prefix}--table-header-label {
+      padding-right: 0;
+      padding-left: $carbon--spacing-05;
+    }
+  }
+
   // A sortable table's cells have no padding of their own.
   .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-header--menu:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
     padding-inline: $carbon--spacing-05 $carbon--spacing-07;
@@ -965,6 +1016,11 @@
 
   .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-column--align-end:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
     padding-inline: $carbon--spacing-07 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-column--number:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
+    padding-right: $carbon--spacing-05;
+    padding-left: $carbon--spacing-07;
   }
 
   // `opacity` keeps the button in the tab order.

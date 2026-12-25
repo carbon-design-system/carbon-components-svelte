@@ -61,7 +61,7 @@ export function formatHeaderWidth<
  */
 export function columnType(
   rows: ReadonlyArray<Record<string, unknown>>,
-  header: { key: string; columnAlign?: "start" | "end" },
+  header: { key: string; kind?: "number"; columnAlign?: "start" | "end" },
 ): "text" | "number" | "date";
 
 /**
