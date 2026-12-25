@@ -10,6 +10,7 @@ export const FORM_ITEM_CONTEXT_KEY: "carbon:FormItem";
 
 /** Set by `Modal` and `ComposedModal`; read by overlays inside them. */
 export const MODAL_CONTEXT_KEY: "carbon:Modal";
+export const CONTENT_CONTEXT_KEY: "carbon:Content";
 
 /**
  * Set by `Layer`, and by `Modal`, `ComposedModal`, and `ModalBody`, which
