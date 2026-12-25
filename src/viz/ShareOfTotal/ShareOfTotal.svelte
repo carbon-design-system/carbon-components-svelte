@@ -35,6 +35,12 @@
   export let size = "md";
 
   /**
+   * Set to `true` to fill the parent's width instead of a fixed track.
+   * Bars below each other keep one track length, whatever their text.
+   */
+  export let fullWidth = false;
+
+  /**
    * Specify the locale.
    * @type {undefined | string}
    */
@@ -54,12 +60,12 @@
     Number.isFinite(value) && Number.isFinite(total) && total > 0
       ? Math.min(Math.max(value / total, 0), 1)
       : null;
-  $: text =
-    share === null
-      ? ""
-      : [formatPercent(share, { locale, digits: fractionDigits }), suffix]
-          .filter(Boolean)
-          .join(" ");
+  $: write = (/** @type {number} */ ratio) =>
+    [formatPercent(ratio, { locale, digits: fractionDigits }), suffix]
+      .filter(Boolean)
+      .join(" ");
+  $: text = share === null ? "" : write(share);
+  $: widestText = write(fractionDigits > 0 ? 8 / 9 : 1);
   $: name = [label, text].filter(Boolean).join(": ");
   $: showText = !hideValue && text !== "";
 </script>
@@ -69,6 +75,7 @@
   class:bx--viz-share={true}
   class:bx--viz-share--sm={size === "sm"}
   class:bx--viz-share--lg={size === "lg"}
+  class:bx--viz-share--full-width={fullWidth}
   role={label ? "img" : undefined}
   aria-label={label ? name : undefined}
   aria-hidden={label || showText ? undefined : "true"}
@@ -86,6 +93,9 @@
   </span>
   {#if showText}
     <!-- In a right-to-left page, `bdi` keeps "+18K" from reading "18K+". -->
-    <span class:bx--viz-share__value={true}><bdi>{text}</bdi></span>
+    <span
+      class:bx--viz-share__value={true}
+      data-widest={fullWidth ? widestText : undefined}><bdi>{text}</bdi></span
+    >
   {/if}
 </span>

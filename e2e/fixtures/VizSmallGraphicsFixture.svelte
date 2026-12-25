@@ -14,6 +14,7 @@
     RadialProgress,
     RangeIndicator,
     SegmentedProgress,
+    ShareOfTotal,
     Sparkline,
     UptimeBar,
     WinLoss,
@@ -91,6 +92,17 @@
       />
       <RadialProgress value={72} arc="half" label="Storage" />
     </Stack>
+  </Stack>
+
+  <Stack gap={3} data-testid="shares">
+    {#each [1, 0.38, 0.05] as share (share)}
+      <ShareOfTotal
+        fullWidth
+        value={share}
+        total={1}
+        label="Share of revenue"
+      />
+    {/each}
   </Stack>
 
   <Stack gap={3}>

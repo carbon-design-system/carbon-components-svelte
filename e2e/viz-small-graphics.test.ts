@@ -55,6 +55,27 @@ test.describe("viz small graphics", () => {
     expect(flipped.seen).toBeGreaterThan(12);
   });
 
+  test("full-width shares fill the box and keep one track length", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html");
+    const { box, roots, tracks } = await page.evaluate(() => {
+      const shares = document.querySelector('[data-testid="shares"]');
+      const widths = (selector: string) =>
+        [...(shares?.querySelectorAll(selector) ?? [])].map((each) =>
+          Math.round(each.getBoundingClientRect().width),
+        );
+      return {
+        box: Math.round(shares?.getBoundingClientRect().width ?? 0),
+        roots: widths(".bx--viz-share"),
+        tracks: widths(".bx--viz-share__track"),
+      };
+    });
+    expect(roots).toEqual([box, box, box]);
+    expect(new Set(tracks).size).toBe(1);
+    expect(tracks[0]).toBeGreaterThan(96);
+  });
+
   test("right to left, a step under way fills from its start", async ({
     page,
   }) => {
