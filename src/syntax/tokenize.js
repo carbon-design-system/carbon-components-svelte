@@ -1237,59 +1237,96 @@ const JSON_RULES = [
 const lexJson = (code, out) => {
   runRules(code, out, JSON_RULES, { code });
 };
-const SHELL_LINE = /[^\n]*\n?/g;
-// Comment (only at a word start), string, variable, flag, operator (a command
-// follows), `)`, word, whitespace, and any other single character, so no text
-// is dropped.
+const LINE = /[^\n]*\n?/g;
+// Comment (only at a word start), string, variable, flag, here-document
+// start, operator (a command follows), `)`, line break, word, and any other
+// single character, so no text is dropped. A string can span lines when it's
+// closed. A `'` inside a word can't, as it's more often an apostrophe in
+// output than a quote. A `\` at the end of a line is an "other" character, so
+// the line break after it doesn't start a command.
 const SHELL_TOKEN =
-  /((?<=^|\s)#.*)|("(?:\\.|[^"\\])*"?|'[^']*'?)|(\$\{[^}]*\}?|\$[\w@*#?$!-]+)|(\s--?[\w-]+(?:=\S*)?)|(\$\(|\|\|?|&&|;|>>?|<|&)|(\))|([^\s"'$|&;<>#()]+)|(\s+)|([\s\S])/g;
+  /((?<=^|\s)#.*)|("[^"\\]*(?:\\[\s\S][^"\\]*)*"|(?<!\w)'[^']*'|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|((?<=[^\S\n]|\\\r?\n)--?[\w-]+(?:=\S*)?)|(<<-?(?<!\(\([^)\n]*)[^\S\n]*(["']?)[A-Za-z_][\w.-]*\6)|(\$\(|\|\|?|&&|;|>>?|<|&)|(\))|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
 const SHELL_ASSIGNMENT = /^([A-Za-z_]\w*)=([\s\S]*)$/;
-const DIFF_HEADER =
-  /^(?:diff |index |--- |\+\+\+ |new file|deleted file|similarity|rename |old mode|new mode)/;
+const HERE_DOCUMENT = /^(<<(-?)[^\S\n]*)["']?([\w.-]+)["']?$/;
+/**
+ * Where the here-document whose text starts at `at` ends, past its closing
+ * line. Without one, it runs to the end of the code.
+ * @param {string} code
+ * @param {number} at
+ * @param {{ word: string, tabs: boolean }} start
+ */
+function hereDocumentEnd(code, at, { word, tabs }) {
+  LINE.lastIndex = at;
+  while (LINE.lastIndex < code.length) {
+    const line = (LINE.exec(code)?.[0] ?? "").trimEnd();
+    if ((tabs ? line.trimStart() : line) === word) break;
+  }
+  return LINE.lastIndex;
+}
 /** @type {Lexer} */
 const lexShell = (code, out) => {
-  for (const line of code.match(SHELL_LINE) ?? []) {
-    let command = true;
-    for (const m of line.matchAll(SHELL_TOKEN)) {
-      const [text, comment, string, variable, flag, operator, close, word] = m;
-      if (comment !== undefined) {
-        out.push({ type: "comment", text });
-      } else if (string !== undefined) {
-        out.push({ type: "string", text });
-      } else if (variable !== undefined) {
-        out.push({ type: "variable-name", text });
-      } else if (flag !== undefined) {
-        const space = flag.length - flag.trimStart().length;
-        out.push({ type: null, text: flag.slice(0, space) });
-        out.push({ type: "attribute-name", text: flag.slice(space) });
-      } else if (operator !== undefined) {
-        out.push({ type: "operator", text });
-        command = true;
-      } else if (close !== undefined) {
-        out.push({ type: "operator", text });
-      } else if (word === undefined) {
-        out.push({ type: null, text });
+  let command = true;
+  /** @type {Array<{ word: string, tabs: boolean }>} */
+  let hereDocuments = [];
+  let pos = 0;
+  while (pos < code.length) {
+    SHELL_TOKEN.lastIndex = pos;
+    const m = SHELL_TOKEN.exec(code);
+    if (!m) break;
+    const [text, comment, string, variable, flag, here, , operator, close] = m;
+    const [space, newline, word] = m.slice(9);
+    pos += text.length;
+    if (comment !== undefined) {
+      out.push({ type: "comment", text });
+    } else if (string !== undefined) {
+      out.push({ type: "string", text });
+    } else if (variable !== undefined) {
+      out.push({ type: "variable-name", text });
+    } else if (flag !== undefined) {
+      out.push({ type: "attribute-name", text });
+    } else if (here !== undefined) {
+      const [, start, dash, end] = HERE_DOCUMENT.exec(here) ?? [];
+      out.push({ type: "operator", text: start });
+      out.push({ type: "string", text: here.slice(start.length) });
+      hereDocuments.push({ word: end, tabs: dash === "-" });
+    } else if (operator !== undefined) {
+      out.push({ type: "operator", text });
+      command = true;
+    } else if (close !== undefined) {
+      out.push({ type: "operator", text });
+    } else if (newline !== undefined) {
+      out.push({ type: null, text });
+      command = true;
+      for (const start of hereDocuments) {
+        const end = hereDocumentEnd(code, pos, start);
+        if (end > pos) out.push({ type: "string", text: code.slice(pos, end) });
+        pos = end;
+      }
+      hereDocuments = [];
+    } else if (space !== undefined || word === undefined) {
+      out.push({ type: null, text });
+    } else {
+      // `NODE_ENV=production bun run build`: assignments, then the command.
+      const assignment = command ? SHELL_ASSIGNMENT.exec(word) : null;
+      if (assignment) {
+        out.push({ type: "variable-name", text: assignment[1] });
+        out.push({ type: "operator", text: "=" });
+        if (assignment[2]) out.push({ type: null, text: assignment[2] });
       } else {
-        // `NODE_ENV=production bun run build`: assignments, then the command.
-        const assignment = command ? SHELL_ASSIGNMENT.exec(word) : null;
-        if (assignment) {
-          out.push({ type: "variable-name", text: assignment[1] });
-          out.push({ type: "operator", text: "=" });
-          if (assignment[2]) out.push({ type: null, text: assignment[2] });
-        } else {
-          out.push({ type: command ? "function" : null, text });
-          command = false;
-        }
+        out.push({ type: command ? "function" : null, text });
+        command = false;
       }
     }
   }
 };
+const DIFF_HEADER =
+  /^(?:diff |index |--- |\+\+\+ |new file|deleted file|similarity|rename |old mode|new mode)/;
 /** @type {Lexer} */
 const lexDiff = (code, out) => {
   // File headers (`diff --git`, `index`, `---`, `+++`) come before a file's
   // first `@@` hunk; inside hunks, `-` and `+` lines are changes.
   let header = true;
-  for (const line of code.match(SHELL_LINE) ?? []) {
+  for (const line of code.match(LINE) ?? []) {
     if (!line) continue;
     if (line.startsWith("diff ")) header = true;
     else if (line.startsWith("@@")) header = false;
