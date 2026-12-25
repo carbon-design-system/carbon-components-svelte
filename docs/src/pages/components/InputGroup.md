@@ -90,7 +90,7 @@ A search and the controls that narrow it read as one bar. Fields split the row e
 
 ## Sizes
 
-Set `size` on the group to size its fields; buttons, content switchers, overflow menus and menu buttons match their height. The group inherits the `size` of a parent `Form`.
+Set `size` on the group to size its fields; buttons, copy buttons, content switchers, overflow menus and menu buttons match their height. The group inherits the `size` of a parent `Form`.
 
 <InputGroup size="sm">
   <TextInput labelText="Promo code" placeholder="WELCOME10" />
