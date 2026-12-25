@@ -42,6 +42,16 @@
     flex: 1 1 0;
   }
 
+  // It has the fill of a field, so it carries on the field's bottom line.
+  .#{$prefix}--input-group__fields > .#{$prefix}--copy-btn {
+    border-bottom: 1px solid $border-strong;
+
+    &:disabled,
+    &.#{$prefix}--copy-btn--ghost {
+      border-bottom-color: transparent;
+    }
+  }
+
   // A text area's 11px padding makes one row 43px tall, 3px taller than
   // the button. Split what the 20px line and 1px border leave of the field
   // height, so one row matches the button and more rows grow from there.
