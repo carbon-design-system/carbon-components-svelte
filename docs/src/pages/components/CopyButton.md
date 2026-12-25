@@ -40,7 +40,11 @@ Set `icon` to replace the copy icon, for example with a link icon so a "copy lin
 
 ## Sizes
 
-Set `size` to scale the square. Sizes align with the heights used by [Button](/components/Button).
+Set `size` to scale the square. Sizes align with the heights used by [Button](/components/Button). In an [InputGroup](/components/InputGroup), the button matches the field height unless it has a `size`.
+
+### Extra small
+
+<CopyButton text="https://api.acme.io/webhooks/incoming/f8a2c91d" size="xs" />
 
 ### Small
 
