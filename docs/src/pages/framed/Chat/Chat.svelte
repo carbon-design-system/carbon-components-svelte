@@ -96,7 +96,12 @@
           continued={item.continued}
           status={item.last ? item.message.status : undefined}
         >
-          <UserAvatar slot="avatar" size="sm" name="Sam Carter" />
+          <UserAvatar
+            slot="avatar"
+            size="sm"
+            name="Sam Carter"
+            imageDescription=""
+          />
           {item.message.text}
           <svelte:fragment slot="meta">
             {#if item.last}
@@ -112,7 +117,12 @@
     {/each}
     {#if typing}
       <ChatMessage typing typingText="Sam is typing">
-        <UserAvatar slot="avatar" size="sm" name="Sam Carter" />
+        <UserAvatar
+          slot="avatar"
+          size="sm"
+          name="Sam Carter"
+          imageDescription=""
+        />
       </ChatMessage>
     {/if}
   </ChatLog>
