@@ -45,7 +45,9 @@
   const ctx = getContext("carbon:HeaderNavMenu");
   // Only a top-level item roves; items inside a `HeaderNavMenu` belong to its
   // menu.
-  const menubar = ctx ? undefined : getContext("carbon:HeaderNav");
+  const nav = getContext("carbon:HeaderNav");
+  const menubar = ctx ? undefined : nav;
+  const links = nav?.links ?? false;
   const tabStop = menubar?.tabStop ?? readable(undefined);
 
   $: ctx?.updateSelectedItems({ id, isSelected });
@@ -92,11 +94,11 @@
   });
 </script>
 
-<li role="none">
+<li role={links ? undefined : "none"}>
   <a
     bind:this={ref}
-    role="menuitem"
-    {tabindex}
+    role={links ? undefined : "menuitem"}
+    tabindex={links ? undefined : tabindex}
     {href}
     rel={resolveLinkRel($$restProps.target, $$restProps.rel)}
     class:bx--header__menu-item={true}

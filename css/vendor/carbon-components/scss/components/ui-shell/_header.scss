@@ -282,6 +282,13 @@
     min-width: $carbon--spacing-05;
   }
 
+  // ccs: the trigger is a button in a `HeaderNav` with `links`
+  .#{$prefix}--header__menu-title--button {
+    appearance: none;
+    cursor: pointer;
+    text-align: start;
+  }
+
   .#{$prefix}--header__menu-title > .#{$prefix}--header__menu-arrow {
     min-width: 0;
   }

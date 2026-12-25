@@ -25,6 +25,7 @@
   export let current = "";
   /** Renders a vertical `HeaderSideNavItems` in a `SideNav` instead of a `HeaderNav`. */
   export let side = false;
+  export let links = false;
   /** Element placed after the nav: a button, an input, or an item outside any nav. */
   export let after: "button" | "input" | "item" | undefined = undefined;
   export let onClose: (menu: string, trigger: string) => void = () => {};
@@ -33,7 +34,7 @@
 {#if side}
   <SideNav isOpen>
     <SideNavItems>
-      <HeaderSideNavItems>
+      <HeaderSideNavItems {links}>
         {#each items as entry (entry.text)}
           {#if entry.items}
             <HeaderNavMenu
@@ -61,7 +62,7 @@
     </SideNavItems>
   </SideNav>
 {:else}
-  <HeaderNav>
+  <HeaderNav {links}>
     {#each items as entry (entry.text)}
       {#if entry.items}
         <HeaderNavMenu
