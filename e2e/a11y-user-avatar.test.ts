@@ -25,7 +25,7 @@ test.describe("UserAvatar a11y", () => {
       ["link", "Ann One, away"],
       // The tooltip's trigger is named by its content. Chromium puts a space
       // between the flex avatar's items, unvoiced before a comma.
-      ["button", "AL , online"],
+      ["button", "Ada Lovelace, online"],
     ] as const) {
       expect
         .soft(await tree.query(role, name), `${role} "${name}"`)

@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import UserAvatarComponent from "carbon-components-svelte/UserAvatar/UserAvatar.svelte";
+import Bot from "carbon-icons-svelte/lib/Bot.svelte";
 import type { ComponentProps } from "svelte";
 import { getAvatarBackgroundColor } from "../../src/utils/avatar-color.js";
 import { user } from "../utils/user";
@@ -306,18 +307,43 @@ describe("UserAvatar", () => {
     }
   });
 
-  // A space separates the initials from the hidden status, as Chromium
-  // puts one between the flex avatar's items.
-  it("appends the status to the text of a plain avatar", () => {
+  it("reads the name and the status of a plain avatar, not its initials", () => {
     render(UserAvatar);
 
-    expect(screen.getByTestId("status-busy")).toHaveTextContent("JR , busy");
+    const avatar = screen.getByTestId("status-busy");
+    expect(within(avatar).getByText("JR")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(within(avatar).getByText("Jane Roe, busy")).toHaveClass(
+      "bx--visually-hidden",
+    );
+  });
+
+  it("reads the name in place of an icon", () => {
+    render(UserAvatarComponent, { name: "Build bot", icon: Bot });
+
+    expect(screen.getByText("Build bot")).toHaveClass("bx--visually-hidden");
+  });
+
+  it("leaves out a name that stands beside the avatar, and keeps the status", async () => {
+    const { container, rerender } = render(UserAvatarComponent, {
+      name: "Jane Roe",
+      imageDescription: "",
+    });
+    const read = () =>
+      container.querySelector(".bx--visually-hidden")?.textContent;
+    expect(read()).toBeUndefined();
+    expect(screen.getByText("JR")).toHaveAttribute("aria-hidden", "true");
+
+    await rerender({ status: "away" });
+    expect(read()).toBe("away");
   });
 
   it.each([
     ["status-interactive", "Jane Roe, busy"],
     ["status-href", "Ann One, away"],
-    ["status-tooltip", "AL , online"],
+    ["status-tooltip", "Ada Lovelace, online"],
     ["status-text", "Bea Two, In a meeting"],
     ["status-aria-label", "Open profile"],
   ])("names the %s control %j", (testId, name) => {
