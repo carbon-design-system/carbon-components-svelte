@@ -3,6 +3,8 @@
    * @template {import("../utils/icon-component.js").IconComponent} [Icon=any]
    */
 
+  /** @restProps {a} */
+
   /**
    * @event close
    * @type {object}
@@ -21,7 +23,10 @@
    */
   export let expanded = false;
 
-  /** Specify the `href` attribute */
+  /**
+   * Specify the `href` attribute.
+   * Has no effect in a `HeaderNav` with `links`, where the trigger is a button.
+   */
   export let href = "/";
 
   /**
@@ -39,8 +44,9 @@
   export let icon = /** @type {Icon | undefined} */ (undefined);
 
   /**
-   * Obtain a reference to the HTML anchor element.
-   * @type {null | HTMLAnchorElement}
+   * Obtain a reference to the trigger: an anchor element, or a button in a
+   * `HeaderNav` with `links`.
+   * @type {null | HTMLAnchorElement | HTMLButtonElement}
    * @bindable readonly
    */
   export let ref = null;
@@ -117,6 +123,7 @@
   // Present when this menu is a top-level item of a `HeaderNav`.
   const menubar = getContext("carbon:HeaderNav");
   const tabStop = menubar?.tabStop ?? readable(undefined);
+  const links = menubar?.links ?? false;
   // In a vertical bar (the side nav) Up and Down move between items, so the
   // submenu opens with ArrowRight and closes with ArrowLeft instead.
   const vertical = menubar?.orientation === "vertical";
@@ -126,6 +133,7 @@
   const generatedId = useId("header-nav-menu");
   // The menu is named by the trigger, so follow a consumer-provided `id`.
   $: triggerId = $$restProps.id ?? generatedId;
+  $: menuId = `${triggerId}-links`;
 
   /**
    * @type {(item: { id: string; isSelected: boolean }) => void}
@@ -173,7 +181,7 @@
    * @param {KeyboardEvent} event
    */
   function handleMenuKeydown(event) {
-    if (event.defaultPrevented || !isTypeaheadKey(event)) return;
+    if (links || event.defaultPrevented || !isTypeaheadKey(event)) return;
     const index = $menuItems.indexOf(/** @type {HTMLElement} */ (event.target));
     const next = typeaheadIndex({
       items: $menuItems,
@@ -185,6 +193,52 @@
     if (next !== index) {
       event.preventDefault();
       $menuItems[next]?.focus();
+    }
+  }
+
+  /** @param {KeyboardEvent} event */
+  async function handleTriggerKeydown(event) {
+    // A button clicks on Enter and Space by itself.
+    if (links && (event.key === "Enter" || event.key === " ")) return;
+    if (event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      const wasExpanded = expanded;
+      expanded = !expanded;
+      if (!wasExpanded && expanded && $menuItems.length > 0) {
+        // Only focus first item when opening (not closing)
+        await tick();
+        $menuItems[0]?.focus();
+      }
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      // Let the li handler toggle the expanded state
+      // Just focus the first item if opening
+      if (!expanded && $menuItems.length > 0) {
+        await tick();
+        $menuItems[0]?.focus();
+      }
+    } else if (
+      // Leave modified keys to the browser: Alt/Cmd+ArrowRight is Forward,
+      // Ctrl/Cmd+ArrowDown scrolls. Alt+ArrowDown still opens the menu.
+      !(event.ctrlKey || event.metaKey) &&
+      (vertical
+        ? inlineKey(event.key, $layoutDirection, ref) === "ArrowRight" &&
+          !event.altKey
+        : event.key === "ArrowDown" || event.key === "ArrowUp")
+    ) {
+      event.preventDefault();
+      if (!expanded) {
+        expanded = true;
+      }
+      await tick();
+      pickEdgeMenuItem(
+        event.key === "ArrowUp" ? "ArrowUp" : "ArrowDown",
+        $menuItems,
+      )?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      await closeMenu("escape-key");
     }
   }
 
@@ -224,7 +278,7 @@
 </script>
 
 <li
-  role="none"
+  role={links ? undefined : "none"}
   use:dismiss={{
     enabled: expanded,
     type: "click",
@@ -243,10 +297,22 @@
     event.preventDefault();
     expanded = !expanded;
   }}
+  on:focusout={(event) => {
+    // The bar's arrow keys close the menu; Shift+Tab off the button doesn't
+    // pass through them.
+    if (
+      links &&
+      event.relatedTarget instanceof Node &&
+      !event.currentTarget.contains(event.relatedTarget)
+    ) {
+      closeMenu("blur");
+    }
+  }}
   on:keydown={(event) => {
     // Enter on an item fires a click, which the handler above closes on;
     // toggling here as well reopened the menu.
     if (
+      !links &&
       event.key === "Enter" &&
       !(event.target instanceof Node && menuRef?.contains(event.target))
     ) {
@@ -267,61 +333,25 @@
     }
   }}
 >
-  <a
+  <svelte:element
+    this={links ? "button" : "a"}
     bind:this={ref}
-    role="menuitem"
-    {tabindex}
-    aria-haspopup="menu"
+    type={links ? "button" : undefined}
+    role={links ? undefined : "menuitem"}
+    tabindex={links ? undefined : tabindex}
+    aria-haspopup={links ? undefined : "menu"}
+    aria-controls={links ? menuId : undefined}
+    aria-current={links && isCurrentSubmenu ? "true" : undefined}
     aria-expanded={expanded ? "true" : "false"}
     id={triggerId}
-    {href}
+    href={links ? undefined : href}
     class:bx--header__menu-item={true}
     class:bx--header__menu-title={true}
+    class:bx--header__menu-title--button={links}
     style:z-index={1}
     {...$$restProps}
     on:keydown
-    on:keydown={async (event) => {
-      if (event.key === " ") {
-        event.preventDefault();
-        event.stopPropagation();
-        const wasExpanded = expanded;
-        expanded = !expanded;
-        if (!wasExpanded && expanded && $menuItems.length > 0) {
-          // Only focus first item when opening (not closing)
-          await tick();
-          $menuItems[0]?.focus();
-        }
-      } else if (event.key === "Enter") {
-        event.preventDefault();
-        // Let the li handler toggle the expanded state
-        // Just focus the first item if opening
-        if (!expanded && $menuItems.length > 0) {
-          await tick();
-          $menuItems[0]?.focus();
-        }
-      } else if (
-        // Leave modified keys to the browser: Alt/Cmd+ArrowRight is Forward,
-        // Ctrl/Cmd+ArrowDown scrolls. Alt+ArrowDown still opens the menu.
-        !(event.ctrlKey || event.metaKey) &&
-        (vertical
-          ? inlineKey(event.key, $layoutDirection, ref) === "ArrowRight" &&
-            !event.altKey
-          : event.key === "ArrowDown" || event.key === "ArrowUp")
-      ) {
-        event.preventDefault();
-        if (!expanded) {
-          expanded = true;
-        }
-        await tick();
-        pickEdgeMenuItem(
-          event.key === "ArrowUp" ? "ArrowUp" : "ArrowDown",
-          $menuItems,
-        )?.focus();
-      } else if (event.key === "Escape") {
-        event.preventDefault();
-        await closeMenu("escape-key");
-      }
-    }}
+    on:keydown={handleTriggerKeydown}
     on:click|preventDefault
     on:mouseover
     on:mouseenter
@@ -339,12 +369,15 @@
       </slot>
     {/if}
     <ChevronDown class="bx--header__menu-arrow" />
-  </a>
+  </svelte:element>
   <ul
     bind:this={menuRef}
-    use:verticalListFocus={{ selector: "[role='menuitem']" }}
-    role="menu"
-    aria-labelledby={triggerId}
+    id={links ? menuId : undefined}
+    use:verticalListFocus={{
+      selector: links ? ".bx--header__menu-item" : "[role='menuitem']",
+    }}
+    role={links ? undefined : "menu"}
+    aria-labelledby={links ? undefined : triggerId}
     class:bx--header__menu={true}
     class:bx--header__menu--align-end={alignEnd}
     on:keydown={handleMenuKeydown}

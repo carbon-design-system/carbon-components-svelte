@@ -16,6 +16,8 @@ export function createMenubar(options?: {
   orientation?: "horizontal" | "vertical";
   /** Read on each ArrowLeft and ArrowRight in a horizontal bar. When it returns `true`, ArrowLeft moves to the next item. */
   rtl?: () => boolean;
+  /** Defaults to `true`. `false` leaves typed characters to the browser. */
+  typeahead?: boolean;
 }): {
   orientation: "horizontal" | "vertical";
   register: (node: HTMLElement, submenu?: MenubarSubmenu) => void;
