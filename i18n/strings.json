@@ -3824,6 +3824,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "UnsavedChangesPrompt",
+      "prop": "saveText",
+      "type": "string",
+      "default": "Save and leave",
+      "defaultKind": "text"
+    },
+    {
+      "component": "UnsavedChangesPrompt",
+      "prop": "savingText",
+      "type": "string",
+      "default": "Saving",
+      "defaultKind": "text"
+    },
+    {
       "component": "UserAvatar",
       "prop": "imageDescription",
       "type": "string | undefined",

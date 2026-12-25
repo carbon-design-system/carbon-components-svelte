@@ -1,0 +1,34 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written rather than ported from an upstream Sass file.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/layout";
+
+/// UnsavedChangesPrompt component
+/// @access private
+/// @group components
+@mixin unsaved-changes-prompt {
+  $footer: ".#{$prefix}--unsaved-changes-prompt--save .#{$prefix}--modal-footer";
+
+  #{$footer} > .#{$prefix}--btn {
+    flex: 1 1 0;
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  @container #{$prefix}--modal (width < #{to-rem(480px)}) {
+    #{$footer} {
+      flex-direction: column-reverse;
+    }
+
+    #{$footer} > .#{$prefix}--btn {
+      width: 100%;
+      min-height: to-rem(48px);
+      flex: none;
+    }
+  }
+}
+
+@include exports("unsaved-changes-prompt") {
+  @include unsaved-changes-prompt;
+}

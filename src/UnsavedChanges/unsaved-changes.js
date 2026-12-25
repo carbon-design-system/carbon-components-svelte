@@ -30,6 +30,8 @@ export function createUnsavedChanges(options = {}) {
   const savedListeners = new Set();
   /** @type {Set<() => boolean>} */
   const unloadIgnores = new Set();
+  /** @type {Set<HTMLElement>} */
+  const nodes = new Set();
 
   let beforeUnload = options.beforeUnload !== false;
   const confirmText = options.confirmText ?? DEFAULT_CONFIRM_TEXT;
@@ -160,7 +162,7 @@ export function createUnsavedChanges(options = {}) {
   /**
    * Router bridge. `cancel` runs synchronously, because routers commit the
    * navigation as soon as the hook returns. `retry` runs once the user
-   * discards. A second interruption while the first is open replaces `retry`.
+   * discards or saves. A second interruption while the first is open replaces `retry`.
    *
    * @param {() => void} cancel
    * @param {() => void} retry
@@ -249,6 +251,20 @@ export function createUnsavedChanges(options = {}) {
     };
   }
 
+  /**
+   * Internal: a tracked element, where the prompt looks for the first error
+   * after a save that failed.
+   *
+   * @param {HTMLElement} node
+   * @returns {() => void}
+   */
+  function addNode(node) {
+    nodes.add(node);
+    return () => {
+      nodes.delete(node);
+    };
+  }
+
   return {
     dirty: { subscribe: dirty.subscribe },
     count: { subscribe: size.subscribe },
@@ -264,5 +280,7 @@ export function createUnsavedChanges(options = {}) {
     setBeforeUnload,
     mountPrompt,
     ignoreUnload,
+    addNode,
+    getNodes: () => [...nodes],
   };
 }
