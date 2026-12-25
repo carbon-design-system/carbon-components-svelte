@@ -387,7 +387,7 @@ Set `fixedLayout` to `true` to take each header's `width` as the column's exact 
 
 ### Alignment
 
-Set `columnAlign` in `headers` to align a column's header and cells. Values are logical: `end` is the right edge in left-to-right text and the left edge in right-to-left text; the default, `start`, is the left edge. Sortable columns keep their sort affordance.
+Set `columnAlign` in `headers` to align a column's header and cells. Values are logical: `end` is the right edge in left-to-right text and the left edge in right-to-left text; the default, `start`, is the left edge. For numbers, see [Numbers](#numbers). Sortable columns keep their sort affordance.
 
 <DataTable
   sortable
@@ -403,6 +403,35 @@ Set `columnAlign` in `headers` to align a column's header and cells. Values are 
     { id: "c", name: "Load Balancer 2", protocol: "HTTP", port: 80, cost: 310 },
   ]}
 />
+
+### Numbers
+
+Set `kind: "number"` in a header for a column of numbers. The header and cells stand at the right edge, in right-to-left text too, so the ones line up in every language. All digits have the same width, a minus stays in front of its number, and `null` and `undefined` show a dash.
+
+Rows keep the plain number, so sorting, filters and totals work with it. The table writes it in its `locale`, which defaults to the runtime locale. Set `format` to `Intl.NumberFormat` options, such as a currency or a sign. Thousands are separated in every locale; set `useGrouping: false` for years and ids.
+
+<DataTable
+  sortable
+  locale="en-US"
+  headers={[
+    { key: "line", value: "Line" },
+    { key: "last", value: "Q3 2025", kind: "number" },
+    { key: "now", value: "Q3 2026", kind: "number" },
+    {
+      key: "change",
+      value: "Change",
+      kind: "number",
+      format: { style: "percent", signDisplay: "exceptZero" },
+    },
+  ]}
+  rows={[
+    { id: "revenue", line: "Revenue", last: 14968, now: 17103, change: 0.1426 },
+    { id: "pretax", line: "Pretax income", last: -802, now: 2497, change: null },
+    { id: "tax", line: "Income tax", last: 485, now: 319, change: -0.3423 },
+  ]}
+/>
+
+`display` and the `cell` slot still write the cell if you set them. `columnAlign` has no effect on a number column. `toCsv` exports the plain number.
 
 ### Horizontal scroll
 
@@ -1370,7 +1399,7 @@ Numbers that look the same aren't always equally sure: one is missing, one is an
 | Put a mark next to the value it is about | A column for notes makes people match a note to a column |
 | Keep the marks apart from the rows | Sorting and sums still work with plain numbers |
 | Use shapes, not colors | An estimate isn't an error, and red or yellow would be the loudest thing in the table |
-| Show a dash for a missing value, and 0 for zero | A zero is a value |
+| Show a dash for a missing value, as `kind: "number"` does, and 0 for zero | A zero is a value |
 | Give the reason in a [Toggletip](/components/Toggletip), with the row and column in its `iconDescription` | It opens on a press, so it works with touch, a keyboard and a screen reader |
 | Write what is missing or estimated under the total | People know that the total will change. A late or unusual value is a real value, so the total doesn't mention it |
 | Count the marks above the table, as filters | People find the marked rows in a long table. The total then counts only the rows shown |
