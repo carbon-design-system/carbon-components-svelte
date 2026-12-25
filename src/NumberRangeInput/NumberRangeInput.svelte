@@ -261,6 +261,7 @@
   } from "../utils/number-range.js";
   import {
     getAffixes,
+    isGroupedForLocale,
     parse,
     parseLocaleValue,
   } from "../utils/numeric-format.js";
@@ -460,16 +461,17 @@
               maximumFractionDigits: 1,
             }
           : undefined,
-      ).formatToParts(12345.6)
+      ).formatToParts(1234567.8)
     : null;
   $: groupMark = marks?.find((part) => part.type === "group")?.value ?? "";
   $: decimalMark = marks?.find((part) => part.type === "decimal")?.value ?? ".";
 
   /** @param {string} text */
   function parseNumber(text) {
-    return locale
+    if (!marks) return parse(text, true);
+    return isGroupedForLocale(text, marks, affixes)
       ? parseLocaleValue(text, groupMark, decimalMark, style, affixes)
-      : parse(text, true);
+      : null;
   }
 
   /** @param {number} n */

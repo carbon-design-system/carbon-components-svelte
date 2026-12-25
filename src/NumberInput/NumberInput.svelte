@@ -257,6 +257,7 @@
     clamp,
     getAffixes,
     getDefaultValue,
+    isGroupedForLocale,
     parse,
     parseLocaleValue,
     roundToStep,
@@ -386,7 +387,7 @@
               maximumFractionDigits: 1,
             }
           : undefined,
-      ).formatToParts(12345.6)
+      ).formatToParts(1234567.8)
     : null;
   $: groupSeparator = separatorParts
     ? (separatorParts.find((p) => p.type === "group")?.value ?? "")
@@ -402,6 +403,11 @@
   let prevFormatter;
   let userInputActive = false;
   let inputFocused = false;
+  // The user typed or pasted a group separator. Those of a formatted value end
+  // up in the wrong place when a digit is deleted, and the digits still count.
+  let groupTyped = false;
+  // The text has a group separator in the wrong place, so it has no value.
+  let groupInvalid = false;
 
   $: customValid =
     typeof validate === "function"
@@ -416,7 +422,7 @@
     requiredError && !valueInvalid ? requiredInvalidText : invalidText;
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid: valueInvalid || requiredError,
+    invalid: valueInvalid || requiredError || groupInvalid,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -466,8 +472,10 @@
         formatterChanged
       ) {
         inputValue = valueStr;
+        groupTyped = false;
       }
-    } else if (value == null && inputValue !== "") {
+      groupInvalid = false;
+    } else if (value == null && inputValue !== "" && !groupInvalid) {
       inputValue = "";
     }
   }
@@ -484,6 +492,8 @@
       return;
     }
     userInputActive = false;
+    groupTyped = false;
+    groupInvalid = false;
     const raw = ref.value;
     value =
       useTextMode && locale
@@ -497,11 +507,34 @@
         : parse(raw);
   }
 
+  /** @param {string} text */
+  function countGroups(text) {
+    return groupSeparator ? text.split(groupSeparator).length - 1 : 0;
+  }
+
+  /**
+   * @param {string} text
+   * @param {null | number} parsed
+   */
+  function hasInvalidGroup(text, parsed) {
+    return (
+      parsed !== null &&
+      groupTyped &&
+      separatorParts !== null &&
+      !isGroupedForLocale(text, separatorParts, affixes)
+    );
+  }
+
   /** @param {Event} event */
   function handleInput(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
     if (useTextMode) {
       userInputActive = true;
+      const pasted =
+        /** @type {InputEvent} */ (event).inputType === "insertFromPaste";
+      const groups = countGroups(input.value);
+      if (groups === 0) groupTyped = false;
+      else if (pasted || groups > countGroups(inputValue)) groupTyped = true;
       inputValue = input.value;
       const parsed = locale
         ? parseLocaleValue(
@@ -512,6 +545,13 @@
             affixes,
           )
         : parse(input.value);
+      // Only a paste is complete. "1,2" can be on its way to "1,234".
+      groupInvalid = pasted && hasInvalidGroup(input.value, parsed);
+      if (groupInvalid) {
+        value = null;
+        dispatch("input", value);
+        return;
+      }
       // Preserve last valid value when input is invalid (e.g., "1.5." with two decimals).
       // This provides better UX by letting users see and correct typos without losing data.
       if (parsed !== null || input.value === "" || input.value === "-") {
@@ -537,6 +577,14 @@
           affixes,
         )
       : parse(input.value, useTextMode);
+
+    groupInvalid = hasInvalidGroup(input.value, parsedValue);
+    if (groupInvalid) {
+      value = null;
+      dispatch("change", value);
+      return;
+    }
+    groupTyped = false;
 
     // If allowEmpty is false and value would be null, use default value
     // This prevents the input from staying empty when allowEmpty is false

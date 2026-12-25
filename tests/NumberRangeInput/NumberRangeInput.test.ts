@@ -343,6 +343,13 @@ describe("NumberRangeInput", () => {
       );
 
       expect(component.value).toEqual([1234.5, 2000]);
+
+      await paste(
+        screen.getByRole("textbox", { name: /^Minimum/ }),
+        "0.5 – 12.5",
+      );
+
+      expect(component.value).toEqual([1234.5, 2000]);
     });
 
     it("leaves a single number to the field's own paste", async () => {

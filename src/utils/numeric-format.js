@@ -98,6 +98,7 @@ const RE_MINUS = /−/g;
 const RE_BRACKETED = /^\((.*)\)$/;
 /** Spaces and the bidi marks Arabic and Hebrew formats put around a number. */
 const RE_INVISIBLE = /[\s\u061c\u200e\u200f]/g;
+const RE_NOT_DIGIT = /\D/g;
 /** Part types that hold the symbols and words around a formatted number. */
 const AFFIX_TYPES = new Set([
   "currency",
@@ -140,6 +141,62 @@ export function getAffixes(formatter) {
 }
 
 /**
+ * Remove the symbols and words around a number. Before the separators are
+ * read, since a symbol can hold one ("ج.م.").
+ *
+ * @param {string} text
+ * @param {string[]} affixes
+ * @returns {string}
+ */
+function removeAffixes(text, affixes) {
+  let result = text.replace(RE_INVISIBLE, "");
+  for (const affix of affixes) {
+    if (affix !== "(" && affix !== ")") result = result.split(affix).join("");
+  }
+  return result;
+}
+
+/**
+ * Whether each group separator stands where the locale puts one. "0,75" and
+ * "1.234,56" don't in en-US: they are numbers of another locale, and lose
+ * their decimal separator when `parseLocaleValue` drops the groups.
+ *
+ * @param {string} raw
+ * @param {Intl.NumberFormatPart[]} sample - Parts of a number with two groups
+ *   and a fraction, for the separators and the size of the groups.
+ * @param {string[]} [affixes] - From `getAffixes` for the same formatter.
+ * @returns {boolean}
+ */
+export function isGroupedForLocale(raw, sample, affixes = []) {
+  const separator = sample.find((part) => part.type === "group")?.value;
+  const decimal = sample.find((part) => part.type === "decimal")?.value ?? ".";
+  if (!separator) return true;
+  let text = affixes.length > 0 ? removeAffixes(raw, affixes) : raw.trim();
+  // One left at the end ("1,5." in de-DE) moves no digit.
+  if (text.length > 1 && text.endsWith(separator))
+    text = text.slice(0, -separator.length);
+  if (!text.includes(separator)) return true;
+  const [whole, ...fraction] = normalizeDigits(text).split(decimal);
+  if (fraction.some((part) => part.includes(separator))) return false;
+
+  const groups = whole.split(separator).map((g) => g.replace(RE_NOT_DIGIT, ""));
+  const sizes = sample
+    .filter((part) => part.type === "integer")
+    .map((part) => part.value.length);
+  // hi-IN: three digits last, two in each group before ("12,34,567").
+  const last = sizes[sizes.length - 1];
+  const size = sizes[sizes.length - 2];
+  return (
+    groups[0] !== "" &&
+    groups[0].length <= size &&
+    !groups[0].startsWith("0") &&
+    groups
+      .slice(1)
+      .every((g, i) => g.length === (i === groups.length - 2 ? last : size))
+  );
+}
+
+/**
  * Parse a display string with explicit group and decimal separators. Returns
  * `null` for `""`, `"-"`, or NaN.
  *
@@ -165,13 +222,7 @@ export function parseLocaleValue(
   if (raw === "" || raw === "-") return null;
   let normalized = raw.replace(RE_MINUS, "-");
   if (style !== "decimal") {
-    normalized = normalized.replace(RE_INVISIBLE, "");
-    // Before the separators: a symbol can hold one ("ج.م.").
-    for (const affix of affixes) {
-      if (affix !== "(" && affix !== ")") {
-        normalized = normalized.split(affix).join("");
-      }
-    }
+    normalized = removeAffixes(normalized, affixes);
   }
   if (groupSeparator) {
     normalized = normalized.split(groupSeparator).join("");
