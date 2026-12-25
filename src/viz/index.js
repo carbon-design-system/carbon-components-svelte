@@ -42,6 +42,7 @@ export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelt
 export { default as RankBars } from "./RankBars/RankBars.svelte";
 export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
+export { default as SpanWaterfall } from "./SpanWaterfall/SpanWaterfall.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
 export { default as StackedBar } from "./StackedBar/StackedBar.svelte";
 export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";
