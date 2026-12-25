@@ -100,7 +100,7 @@ Every string is a prop. Set `sendText`, `stopText`, `attachText`, `attachmentsLa
 
 ### Assistant chat
 
-Put PromptInput under a [ChatLog](/components/ChatLog) in a flex column, so the log fills the space above it. Set `streaming` on the reply's ChatMessage while it arrives, and `status` on the composer, so stop is available until the reply ends.
+Put PromptInput under a [ChatLog](/components/ChatLog) in a flex column, so the log fills the space above it. Set `streaming` on the reply's ChatMessage while it arrives, and `status` on the composer, so stop is available until the reply ends. The example keeps the conversation in a [ChatSession](/components/ChatSession).
 
 <FileSource src="/framed/PromptInput/PromptInputChat" />
 

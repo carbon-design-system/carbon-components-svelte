@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>chat-session</title>
+    <g id="chat-session" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="question" fill="var(--cds-background-brand, #0f62fe)" x="164" y="36" width="96" height="22"></rect>
+        <rect id="older-answer" fill="var(--cds-field-01, #f4f4f4)" stroke="var(--cds-border-subtle, #e0e0e0)" x="68" y="76" width="136" height="44"></rect>
+        <rect id="answer" fill="var(--cds-field-01, #f4f4f4)" stroke="var(--cds-border-subtle, #e0e0e0)" x="60" y="84" width="136" height="44"></rect>
+        <rect id="line-1" fill="var(--cds-text-secondary, #525252)" x="70" y="96" width="112" height="4"></rect>
+        <rect id="line-2" fill="var(--cds-text-secondary, #525252)" x="70" y="110" width="72" height="4"></rect>
+        <polyline id="previous" stroke="var(--cds-text-secondary, #525252)" stroke-width="1.5" points="68 138 63 143 68 148"></polyline>
+        <circle id="version-1" fill="var(--cds-border-subtle, #e0e0e0)" cx="82" cy="143" r="3"></circle>
+        <circle id="version-2" fill="var(--cds-background-brand, #0f62fe)" cx="94" cy="143" r="3"></circle>
+        <polyline id="next" stroke="var(--cds-text-secondary, #525252)" stroke-width="1.5" points="108 138 113 143 108 148"></polyline>
+    </g>
+</svg>

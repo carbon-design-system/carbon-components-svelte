@@ -81,6 +81,8 @@ Set `streaming` on a message while it is still arriving, such as an assistant's 
 <ChatMessage author="Assistant" streaming={!reply.done}>{reply.text}</ChatMessage>
 ```
 
+[ChatSession](/components/ChatSession) is a store that reads the reply, stops it, and keeps the conversation.
+
 ## Delivery status
 
 Set `status` on your own message to `"sending"`, `"sent"`, `"delivered"`, `"read"` or `"failed"`, on the last message of a group. Each shows an icon and a word, which `statusText` can translate. A failed message adds a Retry button that dispatches `retry`.
