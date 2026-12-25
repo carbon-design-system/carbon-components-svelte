@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
 import EmptyStateComponent from "../../src/EmptyState/EmptyState.svelte";
+import { user } from "../utils/user";
 import EmptyState from "./EmptyState.test.svelte";
 import EmptyStateTitleChildren from "./EmptyState.titleChildren.test.svelte";
 import EmptyStateInSection from "./EmptyStateInSection.test.svelte";
+import EmptyStateSuggestions from "./EmptyStateSuggestions.test.svelte";
 
 describe("EmptyState", () => {
   it("renders the title as an h3 with the subtitle and actions", () => {
@@ -95,5 +97,36 @@ describe("EmptyState", () => {
     expect(root.querySelector(".bx--empty-state__illustration")).toBeNull();
     expect(root.querySelector(".bx--empty-state__subtitle")).toBeNull();
     expect(root.querySelector(".bx--empty-state__actions")).toBeNull();
+  });
+
+  it("names each suggestion with its number of results", async () => {
+    const suggestions = [
+      { id: "day", label: "Without", value: "Sat, Dec 12", count: 1 },
+      { id: "amount", label: "Without", value: "€18,450.00", count: 3735 },
+      { id: "help", value: "Ask support" },
+    ];
+    const select = vi.fn();
+    render(EmptyStateSuggestions, { suggestions, select });
+
+    for (const name of [
+      "Without Sat, Dec 12, 1 result",
+      "Without €18,450.00, 3,735 results",
+      "Ask support",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeVisible();
+    }
+    await user.click(screen.getByText("€18,450.00"));
+    expect(select).toHaveBeenCalledExactlyOnceWith(suggestions[1]);
+  });
+
+  it("counts with `resultsText`", () => {
+    render(EmptyStateComponent, {
+      suggestions: [{ id: 0, label: "Without", value: "Oslo", count: 2 }],
+      resultsText: (count: number) => `${count} payments`,
+    });
+
+    expect(
+      screen.getByRole("button", { name: "Without Oslo, 2 payments" }),
+    ).toBeVisible();
   });
 });

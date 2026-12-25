@@ -526,6 +526,7 @@ export const exempt: Exemptions = {
   "DatePicker.keepOpenFor": NO_REFERENCE_CHECK,
   "DonutChart.data": NO_REFERENCE_CHECK,
   "Dropdown.items": NO_REFERENCE_CHECK,
+  "EmptyState.suggestions": NO_REFERENCE_CHECK,
   "FileUploader.accept": NO_REFERENCE_CHECK,
   "FileUploaderButton.accept": NO_REFERENCE_CHECK,
   "FileUploaderButton.files": NO_REFERENCE_CHECK,

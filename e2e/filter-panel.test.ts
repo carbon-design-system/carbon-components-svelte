@@ -67,6 +67,24 @@ test("fills a phone, with its button at the bottom of the screen", async ({
   await expect(page.getByRole("button", { name: "Filters (1)" })).toBeFocused();
 });
 
+test("offers the filters to leave out when nothing is found", async ({
+  page,
+}) => {
+  await page.goto(
+    "/filter-panel.html?day=2026-12-12&to=Banca+Adriatica&amount=11180..11190",
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .include("#app")
+    .analyze();
+  expect(violations).toEqual([]);
+
+  const ways = page.locator(".bx--empty-state").getByRole("button");
+  await ways.first().click();
+  await expect(page.getByTestId("found")).toBeFocused();
+  await expect(page.getByTestId("found")).not.toHaveText("0 payments");
+  await expect(ways).toHaveCount(0);
+});
+
 test("keeps server-rendered filters off a small screen", async ({ page }) => {
   await page.goto("/filter-panel.html");
   const region = page.locator("aside.bx--filter-flyout").first();
