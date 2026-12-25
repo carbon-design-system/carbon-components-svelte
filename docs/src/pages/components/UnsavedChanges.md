@@ -90,7 +90,7 @@ Pass `beforeUnload: false` to `createUnsavedChanges()`, or call `setBeforeUnload
 
 ### Custom question
 
-Pass a function to `guard()` to ask in your own way for that call, such as with a dialog that offers to save first. It returns `true` to discard, or a promise of it. A store that is clean resolves `true` without calling it.
+Pass a function to `guard()` to ask in your own way for that call. To offer to save, use the prompt's [`save`](#save-and-leave) instead. It returns `true` to discard, or a promise of it. A store that is clean resolves `true` without calling it.
 
 ```js
 async function openReport(id) {
@@ -115,6 +115,24 @@ Set `title`, `descriptionText`, `confirmText` and `cancelText` to change the tex
 ```
 
 It opens over an open dialog without closing it.
+
+### Save and leave
+
+Most people who leave a changed form want to save it. Pass `save` to add a button that does, and name the changes in `title` and `descriptionText`.
+
+<FileSource src="/framed/UnsavedChanges/UnsavedChangesSave" />
+
+`save` returns `true`, or a promise of it, once the changes are saved. While it runs, the button shows `savingText`, the other buttons are disabled and the prompt does not close.
+
+| `save` | Prompt | `guard()` | Focus |
+| --- | --- | --- | --- |
+| Resolves `true` | Calls `markSaved()` and closes | Resolves `true` | Wherever the app goes |
+| Resolves any other value | Closes | Resolves `false` | The first field with `aria-invalid="true"` in a tracked form, else where it was |
+| Throws or rejects | Dispatches `save:error` with `event.detail.error`, then closes | Resolves `false` | The same |
+
+Show the errors before `save` resolves, so the prompt finds the first one. If you move focus out of the prompt yourself, such as to an [ErrorSummary](/components/ErrorSummary), it stays there. Tell the user about a failed request on `save:error`, since the prompt is gone by then.
+
+`closeGuard` calls `close()` after a save as well, so restore the last saved values there, not the first ones. `kind="danger"` does not make the save button red.
 
 Without a mounted prompt, `guard()` falls back to `window.confirm`. Set the question it shows with the `confirmText` option of `createUnsavedChanges()`, a string or a function that returns one, so the fallback is translated like the rest of your app. On the prompt, `confirmText` is the Discard button's text instead. There is no shared store: every form or page creates its own, and passes it to the prompt and the action.
 
@@ -151,5 +169,6 @@ navigation.addEventListener("navigate", (event) => {
 | Create a store per dialog. | One shared store makes unrelated dialogs prompt each other. |
 | Reset the form's values when closing a mounted dialog. | Reopening would show the discarded edits. |
 | Call `markSaved()` after loading async data into the form. | Otherwise the load itself is the baseline. |
+| Name the changes in the prompt, such as "Time zone and Region are changed." | "Your changes will be lost." does not say which ones. |
 | Keep Save enabled while the form is dirty. | A disabled Save hides why nothing happens. |
 | Use [SavingStatus](/components/SavingStatus) with `createAutosave` for a form that saves as you type. | Nothing is left to discard, so there is nothing to ask. |
