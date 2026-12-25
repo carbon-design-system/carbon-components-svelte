@@ -42,6 +42,15 @@ Put the panel in a `FilterFlyout`. Below `breakpoint` the filters open over the 
 
 <FileSource src="/framed/FilterPanel/FilterPanelFlyout" />
 
+## Nothing found
+
+Three filters can leave nothing, though any two of them find something. Show an [EmptyState](/components/EmptyState#ways-out-of-too-many-filters) in place of the list, with the filters to leave out. Pass the facets to `relaxFilters`.
+
+```js
+const ways = relaxFilters(records, facets, filters);
+// [{ removed: [{ key: "sent", … }], filters: […], count: 2 }]
+```
+
 ## Slow answers
 
 A choice filters the list at once. Set `mode` to `"batch"` when an answer takes more than a second. Then the choices wait for Apply, and several of them are one request. Bind `draft` to count with the choices that wait.
