@@ -53,7 +53,7 @@ describe("ComparisonBar", () => {
       "var(--cds-viz-success)",
     );
     const delta = root.querySelector(".bx--viz-delta");
-    expect(delta).toHaveTextContent("-50%");
+    expect(delta).toHaveTextContent("−50%");
     expect(delta).toHaveClass("bx--viz-delta--success");
   });
 

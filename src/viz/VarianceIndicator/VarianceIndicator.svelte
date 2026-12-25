@@ -63,7 +63,7 @@
    */
   export let ref = null;
 
-  import { formatDelta } from "../../utils/format-delta.js";
+  import { formatChange } from "../utils/format-change.js";
   import { vizColor } from "../utils/tokens.js";
 
   $: plain = vizColor(color);
@@ -81,8 +81,8 @@
     amount === null
       ? "–"
       : ((typeof format === "function"
-          ? formatDelta(amount, { format })
-          : formatDelta(amount, {
+          ? formatChange(amount, { format })
+          : formatChange(amount, {
               locale,
               compact: format === undefined,
               formatOptions: format,

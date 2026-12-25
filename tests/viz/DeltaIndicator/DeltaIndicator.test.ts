@@ -12,7 +12,7 @@ describe("DeltaIndicator", () => {
 
     expect(value("up")).toBe("+128");
     expect(screen.getByTestId("up")).toHaveClass("bx--viz-delta--success");
-    expect(value("down")).toBe("-64");
+    expect(value("down")).toBe("−64");
     expect(screen.getByTestId("down")).toHaveClass("bx--viz-delta--error");
     expect(value("zero")).toBe("0");
     expect(screen.getByTestId("zero")).toHaveClass("bx--viz-delta--neutral");
@@ -35,7 +35,7 @@ describe("DeltaIndicator", () => {
     expect(screen.getByTestId("lower-better-down")).toHaveClass(
       "bx--viz-delta--success",
     );
-    expect(value("lower-better-down")).toBe("-320");
+    expect(value("lower-better-down")).toBe("−320");
     expect(announced("lower-better-down")).toBe("Decreased by 320");
     expect(screen.getByTestId("lower-better-up")).toHaveClass(
       "bx--viz-delta--error",
@@ -80,7 +80,7 @@ describe("DeltaIndicator", () => {
     render(DeltaIndicator);
 
     expect(screen.getByTestId("no-icon").querySelector("svg")).toBeNull();
-    expect(value("no-icon")).toBe("-4.1%");
+    expect(value("no-icon")).toBe("−4.1%");
   });
 
   it("renders the label and the size modifiers", () => {

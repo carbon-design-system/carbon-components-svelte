@@ -69,7 +69,7 @@ describe("ScaleHeader", () => {
     expect(scale("share-header")).toEqual(["0", "30%"]);
     expect(scale("target-header")).toEqual(["0", "100%", ""]);
     expect(percentOf("target-header", ".bx--scale-header__mark")).toBe(80);
-    expect(scale("change-header")).toEqual(["-6%", "0", "+6%"]);
+    expect(scale("change-header")).toEqual(["−6%", "0", "+6%"]);
     expect(percentOf("change-header", ".bx--scale-header__mark")).toBe(50);
   });
 });
