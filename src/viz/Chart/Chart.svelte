@@ -242,8 +242,8 @@
   export let y2Format = undefined;
 
   /**
-   * Override the x tick label format. It gets the x value: a number, a time
-   * in milliseconds, or the category.
+   * Override the x tick label format. It gets the x value: a number, a
+   * `Date`, or the category.
    * @type {((value: any) => string) | undefined}
    */
   export let xFormat = undefined;

@@ -280,6 +280,8 @@ describe("buildScales", () => {
 
   test("hands both formats of a slot axis the value and not the slot's index", () => {
     const days = [new Date(2026, 0, 1), new Date(2026, 0, 9)];
+    const format = (value: unknown) =>
+      value instanceof Date ? value.toISOString() : String(value);
     const scalesOf = (values: Array<Date | string>) =>
       buildScales(
         resolveDomain(
@@ -296,8 +298,8 @@ describe("buildScales", () => {
         ),
         { width: 400, height: 200 },
         {
-          xFormat: (value) => `t ${value}`,
-          xLabelFormat: (value) => `l ${value}`,
+          xFormat: (value) => `t ${format(value)}`,
+          xLabelFormat: (value) => `l ${format(value)}`,
         },
       );
     const names = scalesOf(["Q1", "Q2"]);
@@ -306,9 +308,9 @@ describe("buildScales", () => {
 
     const dates = scalesOf(days);
     expect(dates.xTicks.map(dates.xFormat)).toEqual(
-      days.map((day) => `t ${day.getTime()}`),
+      days.map((day) => `t ${day.toISOString()}`),
     );
-    expect(dates.xLabel(1)).toBe(`l ${days[1].getTime()}`);
+    expect(dates.xLabel(1)).toBe(`l ${days[1].toISOString()}`);
   });
 
   test("zooms a category axis to a range of slots, kept inside what exists", () => {

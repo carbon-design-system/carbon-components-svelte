@@ -55,6 +55,7 @@ export function groupRows(
   let kind = "linear";
   /** @type {number[] | undefined} */
   let bandValues;
+  let bandTime = false;
 
   /** @type {import("./model.d.ts").GroupedSeries<T>[]} */
   const groups = [];
@@ -150,6 +151,7 @@ export function groupRows(
       categories.push(label(value));
     });
     bandValues = values;
+    bandTime = kind === "time";
     for (const group of groups) {
       let lo = Number.POSITIVE_INFINITY;
       let hi = Number.NEGATIVE_INFINITY;
@@ -164,7 +166,7 @@ export function groupRows(
     kind = "category";
   }
 
-  return { groups, kind, categories, bandValues };
+  return { groups, kind, categories, bandValues, bandTime };
 }
 
 /**
@@ -261,6 +263,7 @@ export function decorateGroups(
     kind: grouped.kind,
     categories: grouped.categories,
     bandValues: grouped.bandValues,
+    bandTime: grouped.bandTime,
     xExtent: xMin <= xMax ? [xMin, xMax] : null,
     yExtent: yMin <= yMax ? [yMin, yMax] : null,
     yPositive,
@@ -435,6 +438,7 @@ export function resolveDomain(
     kind: built.kind,
     categories: built.categories,
     bandValues: built.bandValues,
+    bandTime: built.bandTime,
   };
 }
 
@@ -641,9 +645,12 @@ export function buildScales(domain, size, options = {}) {
     // slot stands for.
     /** @param {number} at */
     const valueAt = (at) => {
+      if (domain.kind === "time") return new Date(at);
       if (domain.kind !== "category") return at;
       const index = Math.round(at);
-      return domain.bandValues?.[index] ?? domain.categories[index] ?? "";
+      const value = domain.bandValues?.[index];
+      if (value === undefined) return domain.categories[index] ?? "";
+      return domain.bandTime ? new Date(value) : value;
     };
     const { xFormat: format, xLabelFormat: labelFormat } = options;
     if (format) xFormat = (value) => format(valueAt(value));

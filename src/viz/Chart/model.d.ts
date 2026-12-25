@@ -42,6 +42,8 @@ export type BuiltGroups<T> = {
   categories: string[];
   /** The number or time each category stands for, when `band` made them. */
   bandValues?: number[];
+  /** Whether `bandValues` are times. */
+  bandTime?: boolean;
   /** Extent over visible series. `null` when there is nothing to plot. */
   xExtent: [number, number] | null;
   yExtent: [number, number] | null;
@@ -72,6 +74,8 @@ export type GroupedRows<T> = {
   categories: string[];
   /** The number or time each category stands for, when `band` made them. */
   bandValues?: number[];
+  /** Whether `bandValues` are times. */
+  bandTime?: boolean;
 };
 
 export type GroupRowsOptions<T> = {
@@ -136,6 +140,8 @@ export type ChartDomain = {
   categories: string[];
   /** The number or time each category stands for, when `band` made them. */
   bandValues?: number[];
+  /** Whether `bandValues` are times. */
+  bandTime?: boolean;
 };
 
 export type ResolveDomainOptions = {

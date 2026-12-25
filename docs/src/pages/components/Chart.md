@@ -95,7 +95,7 @@ Time ticks land on calendar boundaries. When hourly ticks span several days, the
 
 ### Tick format
 
-`xFormat` writes the ticks and `xLabelFormat` writes the longer form that the tooltip and a screen reader use. Both get the x value: a number, a time in milliseconds, or the category. `yFormat` takes `Intl.NumberFormat` options or a function.
+`xFormat` writes the ticks and `xLabelFormat` writes the longer form that the tooltip and a screen reader use. Both get the x value: a number, a `Date`, or the category. `yFormat` takes `Intl.NumberFormat` options or a function.
 
 <Chart
   data={quarters}
