@@ -28,3 +28,23 @@ describe("a search on a later page", () => {
     expect(names()).toEqual(["Kestrel 9", "Osprey 10", "Osprey 11"]);
   });
 });
+
+describe("a search when a column hides or shows", () => {
+  it.each(["remove", "hide"] as const)(
+    "looks only in the columns that show with filterMode %s",
+    async (filterMode) => {
+      const { rerender } = render(DataTableSearchView, {
+        props: { value: "priya", filterMode },
+      });
+      expect(names()).toEqual(["Kestrel 0", "Osprey 1"]);
+
+      await rerender({ ownerHidden: true });
+      expect(names()).toEqual([]);
+      expect(screen.getByTestId("matched").textContent).toBe("");
+
+      await rerender({ ownerHidden: false });
+      expect(names()).toEqual(["Kestrel 0", "Osprey 1"]);
+      expect(screen.getByTestId("matched")).toHaveTextContent("0,1");
+    },
+  );
+});

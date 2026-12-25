@@ -865,6 +865,8 @@
    * @type {import("svelte/store").Writable<ReadonlyArray<Row["id"]>>}
    */
   const batchSelectedIds = writable([]);
+  // `ToolbarSearch` searches again when the columns it looks in change.
+  const searchedColumns = writable("");
   /**
    * @type {import("svelte/store").Writable<ReadonlyArray<Row>>}
    */
@@ -1104,6 +1106,14 @@
 
   $: syncStableRows(rows);
 
+  // Hidden columns are excluded: matching on a column the user cannot see
+  // produces results they cannot explain.
+  $: searchableKeys = visibleHeaders
+    .filter((header) => !header.empty && header.key)
+    .map((header) => header.key);
+  // Text, so that new `headers` with the same columns don't search again.
+  $: searchedColumns.set(searchableKeys.join());
+
   // Store a copy of the original rows for filter restoration.
   let prevFilterRows = stableRows;
   let originalRows = [...stableRows];
@@ -1138,13 +1148,6 @@
       // Apply custom filter if provided.
       filteredRows = originalRows.filter((row) => customFilter(row, value));
     } else {
-      // Get searchable keys from headers (non-empty headers with keys).
-      // Hidden columns are excluded: matching on a column the user cannot
-      // see produces results they cannot explain.
-      const searchableKeys = visibleHeaders
-        .filter((header) => !header.empty && header.key)
-        .map((header) => header.key);
-
       // Default filter checks fields defined in headers
       // for a basic, case-insensitive match (non-fuzzy).
       // This supports nested keys like "contact.company".
@@ -1316,6 +1319,7 @@
     tableSize,
     resetSelectedRowIds,
     filterRows,
+    searchedColumns,
     refreshRow,
     refreshCells,
     setColumnAILabel,
