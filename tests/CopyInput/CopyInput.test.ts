@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import CopyInputComponent from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CopyInputSkeleton from "carbon-components-svelte/CopyInput/CopyInputSkeleton.svelte";
 import { openTooltips } from "../utils/open-tooltips";
 import { user } from "../utils/user";
@@ -430,6 +431,19 @@ describe("CopyInput", () => {
 
     expect(onCopyError).toHaveBeenCalledWith({ error });
     expect(button).toHaveClass("bx--copy-btn--fade-in");
+  });
+
+  it("ties the reveal toggle to the label of its field", () => {
+    render(CopyInputComponent, {
+      labelText: "ERP sync",
+      type: "password",
+      revealMode: "toggle",
+      value: "sk-123",
+    });
+
+    expect(
+      screen.getByRole("button", { name: "Show value" }),
+    ).toHaveAccessibleDescription("ERP sync");
   });
 
   it("describes each copy button with its field label", () => {
