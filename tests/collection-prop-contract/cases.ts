@@ -494,8 +494,10 @@ export const exempt: Exemptions = {
   "ModalFooter.secondaryButtons": NO_REFERENCE_CHECK,
   "MultiSelect.sortedItems": OUTPUT,
   "PinCodeInput.code": NO_REFERENCE_CHECK,
+  "RankBars.data": NO_REFERENCE_CHECK,
   "RecursiveList.nodes": NO_REFERENCE_CHECK,
   "Sparkline.values": NO_REFERENCE_CHECK,
+  "StackedBar.data": NO_REFERENCE_CHECK,
   "Stepper.steps": NO_REFERENCE_CHECK,
   "TagInput.value": NO_REFERENCE_CHECK,
   "TagSetAllTags.tags": INTERNAL,
@@ -513,5 +515,6 @@ export const exempt: Exemptions = {
   "TreeViewStickyParents.rows": INTERNAL,
   "UptimeBar.data": NO_REFERENCE_CHECK,
   "VirtualList.items": NO_REFERENCE_CHECK,
+  "WaffleChart.data": NO_REFERENCE_CHECK,
   "WinLoss.data": NO_REFERENCE_CHECK,
 };

@@ -36,9 +36,11 @@ export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
 export { default as MicroHistogram } from "./MicroHistogram/MicroHistogram.svelte";
 export { default as RadialProgress } from "./RadialProgress/RadialProgress.svelte";
 export { default as RangeIndicator } from "./RangeIndicator/RangeIndicator.svelte";
+export { default as RankBars } from "./RankBars/RankBars.svelte";
 export { default as SegmentedProgress } from "./SegmentedProgress/SegmentedProgress.svelte";
 export { default as ShareOfTotal } from "./ShareOfTotal/ShareOfTotal.svelte";
 export { default as Sparkline } from "./Sparkline/Sparkline.svelte";
+export { default as StackedBar } from "./StackedBar/StackedBar.svelte";
 export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.svelte";
 // eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
 export * from "./types.js";
@@ -54,4 +56,5 @@ export {
 } from "./utils/tokens.js";
 export { default as UptimeBar } from "./UptimeBar/UptimeBar.svelte";
 export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";
+export { default as WaffleChart } from "./WaffleChart/WaffleChart.svelte";
 export { default as WinLoss } from "./WinLoss/WinLoss.svelte";
