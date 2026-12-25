@@ -113,6 +113,22 @@
       : "inactive";
   $: primaryBusy = primaryStatus !== "inactive";
 
+  /**
+   * A busy button keeps the focus, which the native `disabled` drops to the
+   * page. It says so with `aria-disabled` instead, and its click does nothing.
+   * @param {boolean | undefined} busy
+   * @param {string | null | undefined} [extraClass]
+   * @returns {{ "aria-disabled": "true" | undefined, class: string | null | undefined }}
+   */
+  function busyProps(busy, extraClass) {
+    return {
+      "aria-disabled": busy ? "true" : undefined,
+      class: busy
+        ? ["bx--btn--disabled", extraClass].filter(Boolean).join(" ")
+        : extraClass,
+    };
+  }
+
   function handlePrimaryClick() {
     if (primaryBusy) return;
     submit();
@@ -142,7 +158,8 @@
       <Button
         size="default"
         kind={button.kind ?? "secondary"}
-        disabled={button.disabled || button.loading || footerBusy}
+        disabled={button.disabled}
+        {...busyProps(button.loading || footerBusy)}
         on:click={() => {
           if (button.loading || footerBusy) return;
           dispatch("click:button--secondary", { text: button.text });
@@ -163,8 +180,7 @@
     <Button
       size="default"
       kind="secondary"
-      class={secondaryClass}
-      disabled={secondaryButtonLoading || footerBusy}
+      {...busyProps(secondaryButtonLoading || footerBusy, secondaryClass)}
       on:click={handleSecondaryClick}
     >
       {#if secondaryButtonLoading}
@@ -182,8 +198,8 @@
     <Button
       size="default"
       kind={danger ? "danger" : "primary"}
-      disabled={primaryButtonDisabled || primaryBusy}
-      class={primaryClass}
+      disabled={primaryButtonDisabled}
+      {...busyProps(primaryBusy, primaryClass)}
       icon={primaryBusy ? undefined : primaryButtonIcon}
       on:click={handlePrimaryClick}
     >

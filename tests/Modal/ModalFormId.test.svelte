@@ -4,6 +4,7 @@
 
   export let open = false;
   export let formId: ComponentProps<Modal>["formId"] = undefined;
+  export let primaryButtonLoading = false;
   export let shouldSubmitOnEnter = true;
   export let passiveModal = false;
   export let onFormSubmit: (e: SubmitEvent) => void = () => {};
@@ -16,6 +17,7 @@
   secondaryButtonText="Cancel"
   hasForm
   {formId}
+  {primaryButtonLoading}
   {shouldSubmitOnEnter}
   {passiveModal}
   on:open
