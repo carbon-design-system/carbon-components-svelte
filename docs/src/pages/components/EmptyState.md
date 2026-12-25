@@ -34,6 +34,16 @@ To have screen readers announce it, put the empty state in an element with `role
 
 <FileSource src="/framed/EmptyState/EmptyStateNoResults" />
 
+## Ways out of too many filters
+
+When no row matches every filter, say which one is in the way. Each of the `suggestions` is a button with the number of results it leads to. `relaxFilters` works them out for the `filters` of a [DataTable](/components/DataTable#by-column) or a [FilterPanel](/components/FilterPanel). It leaves out one filter, or two when no single one helps, and returns three ways at most, the fewest results first.
+
+After a press the button is gone, so move the focus to the number of results. Set `align` to `"start"` where the empty state takes the place of a list.
+
+<FileSource src="/framed/EmptyState/EmptyStateSuggestions" />
+
+Name the results with `resultsText`, such as "2 payments". Screen readers hear it as part of the button's name.
+
 ## Subtitle slot
 
 Use the `subtitleChildren` slot for a subtitle with a link. `titleChildren` does the same for the title.
