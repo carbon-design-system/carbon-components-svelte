@@ -36,10 +36,10 @@ describe("buildGroups", () => {
     expect(built.yExtent).toEqual([0, 100]);
   });
 
-  test("assigns a prescribed color group, overridden per key", () => {
+  test("assigns distinct colors or a prescribed group, overridden per key", () => {
     expect(
       buildGroups(makeRows(), accessors).groups.map((group) => group.color),
-    ).toEqual(["var(--cds-viz-group-2-1-1)", "var(--cds-viz-group-2-1-2)"]);
+    ).toEqual(["var(--cds-viz-distinct-01)", "var(--cds-viz-distinct-02)"]);
 
     const custom = buildGroups(makeRows(), {
       ...accessors,

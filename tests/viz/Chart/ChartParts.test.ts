@@ -121,7 +121,7 @@ describe("ChartLine", () => {
       (paths()[0] as unknown as HTMLElement).style.getPropertyValue(
         "--bx-viz-color",
       ),
-    ).toBe("var(--cds-viz-group-2-1-1)");
+    ).toBe("var(--cds-viz-distinct-01)");
   });
 
   it("removes a hidden series", async () => {

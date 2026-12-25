@@ -59,10 +59,12 @@
   export let otherLabel = "Other";
 
   /**
-   * Specify which of Carbon's prescribed color groups to use (1-based).
-   * Applies to five parts or fewer.
+   * Specify the colors of the parts. `"distinct"` keeps them apart for
+   * color-blind people. A number picks one of Carbon's prescribed groups for
+   * up to five, starting at 1, to match Carbon Charts.
+   * @type {import("../utils/tokens.js").VizPalette}
    */
-  export let palette = 1;
+  export let palette = "distinct";
 
   /**
    * Specify the cell size.

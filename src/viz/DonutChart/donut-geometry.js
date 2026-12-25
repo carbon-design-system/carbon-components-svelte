@@ -25,7 +25,7 @@ export function buildDonut(rows, options) {
     sort = true,
     diameter,
     innerRadius = 0.6,
-    palette = 1,
+    palette,
     colors = {},
   } = options;
 

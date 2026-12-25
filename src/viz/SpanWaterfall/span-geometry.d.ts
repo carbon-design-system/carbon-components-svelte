@@ -1,4 +1,4 @@
-import type { VizColor } from "../utils/tokens.js";
+import type { VizColor, VizPalette } from "../utils/tokens.js";
 
 export type TimeLike = Date | number | string;
 
@@ -75,7 +75,7 @@ export type SpanOptions<T> = {
   domain?: readonly [TimeLike, TimeLike];
   /** Color per group. */
   groups?: Record<string, VizColor>;
-  palette?: number;
+  palette?: VizPalette;
   locale?: string;
   utc?: boolean;
   /** Label the axis with times of day and not with offsets. */

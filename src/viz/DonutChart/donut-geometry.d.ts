@@ -1,4 +1,4 @@
-import type { VizColor } from "../utils/tokens.js";
+import type { VizColor, VizPalette } from "../utils/tokens.js";
 
 export type DonutOptions<T> = {
   value: (row: T, index: number) => unknown;
@@ -11,7 +11,7 @@ export type DonutOptions<T> = {
   diameter: number;
   /** Hole size as a share of the radius, 0 for a pie. @default 0.6 */
   innerRadius?: number;
-  palette?: number;
+  palette?: VizPalette;
   colors?: Record<string, VizColor>;
 };
 

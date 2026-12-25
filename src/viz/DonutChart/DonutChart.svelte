@@ -95,10 +95,12 @@
   export let format = undefined;
 
   /**
-   * Specify which of Carbon's prescribed color groups to use (1-based).
-   * Applies to five slices or fewer.
+   * Specify the colors of the slices. `"distinct"` keeps them apart for
+   * color-blind people. A number picks one of Carbon's prescribed groups for
+   * up to five, starting at 1, to match Carbon Charts.
+   * @type {import("../utils/tokens.js").VizPalette}
    */
-  export let palette = 1;
+  export let palette = "distinct";
 
   /**
    * Specify the categories that matter. The rest turn gray.

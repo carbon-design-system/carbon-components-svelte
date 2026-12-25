@@ -33,7 +33,7 @@ export function pinnedColor(pinned, name, fallback) {
 
 /**
  * Gray for every key but the highlighted ones, which take their pinned color
- * or one of Carbon's set for that many: blue for one. Nothing without a
+ * or the distinct ones in order: blue for one. Nothing without a
  * highlight, or when no key matches it, so a typo never grays the chart.
  * @param {Iterable<string | number>} keys
  * @param {ReadonlyArray<string | number> | undefined} highlight

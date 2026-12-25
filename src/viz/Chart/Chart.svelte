@@ -185,8 +185,13 @@
    */
   export let colors = undefined;
 
-  /** Specify which of Carbon's prescribed color groups to use for up to 5 series */
-  export let palette = 1;
+  /**
+   * Specify the colors of the series. `"distinct"` keeps them apart for
+   * color-blind people. A number picks one of Carbon's prescribed groups for
+   * up to five, starting at 1, to match Carbon Charts.
+   * @type {import("../utils/tokens.js").VizPalette}
+   */
+  export let palette = "distinct";
 
   /**
    * Specify how y values are written: `Intl.NumberFormat` options or a function.
