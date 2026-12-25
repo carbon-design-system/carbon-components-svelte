@@ -73,6 +73,18 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Show nesting with an indent and a 2 px inline-start rule (`$border-subtle`). Do not put a bordered box inside another bordered box. Nested levels then share the outer level's inline-end edge.
 - Page-level surfaces use `$background`, with fields on `$field`. Panels and narrow overlays use `$layer`.
 
+### Bars, panels and menus
+
+- One line separates two parts. The last row of a list draws no border when what follows brings its own.
+- Tools in one bar run from edge to edge: fields, buttons and menus without gaps, 40 px high in a dense tool and 48 px on a page, with one text size on one baseline.
+- A panel beside or under a bar starts at that bar's line, and columns keep their edges from the bar to the end of the page. Bars in neighboring panes have one height.
+- An open trigger and what it opened are one surface: the same color, with no line or shadow between them.
+- A menu or list under a field is as wide as the field, and its text starts where the field's text starts. It is wider only when a text would be cut. The field keeps its focus ring while the list is open.
+- The current choice in a menu has a checkmark, and every row has a hover and a focus state.
+- A panel is as tall as its content, up to a maximum. It has no minimum height.
+- When many rows choose from the same few values, make each value a column with one mark per row, not a menu in each row. A closed group keeps its columns and shows counts in them.
+- Rows for scanning are 24 px high, with 24 px targets, and 44 px on touch.
+
 ### Alignment
 
 Align what the eye sees: the ink of glyphs and icons, and text baselines. Element boxes include padding that the eye does not see.
