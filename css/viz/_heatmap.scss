@@ -1,0 +1,214 @@
+/// Heatmap: a table whose cells are colored by value. Being a table, its
+/// headers and cells are reachable with no extra work.
+/// @access private
+/// @group viz
+@mixin viz-heatmap {
+  .#{$prefix}--viz-heatmap {
+    --bx-viz-cell: #{to-rem(32px)};
+
+    margin: 0;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-heatmap--sm {
+    --bx-viz-cell: #{to-rem(24px)};
+  }
+
+  .#{$prefix}--viz-heatmap--lg {
+    --bx-viz-cell: #{to-rem(48px)};
+  }
+
+  // Its width comes from the page, never from the table, so a flex or grid
+  // parent does not grow to fit it. Positioned, so the hidden text of the
+  // cells scrolls with them.
+  .#{$prefix}--viz-heatmap__scroll {
+    position: relative;
+    container-type: inline-size;
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--viz-heatmap__scroll:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--viz-heatmap__table {
+    --bx-viz-row-names: min(
+      var(--bx-viz-row-chars, 8) * 1ch + #{to-rem(16px)},
+      #{to-rem(192px)},
+      30cqi
+    );
+
+    border-collapse: separate;
+    border-spacing: to-rem(2px);
+    font-variant-numeric: tabular-nums;
+    inline-size: 100%;
+    min-inline-size: calc(
+      var(--bx-viz-row-names) + var(--bx-viz-columns, 0) *
+        (var(--bx-viz-column-chars, 2) * 1ch + #{to-rem(8px)})
+    );
+    table-layout: fixed;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-heatmap__table caption,
+  .#{$prefix}--viz-heatmap > figcaption {
+    padding-block-end: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-heatmap__table th {
+    color: $text-secondary;
+    font-weight: inherit;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-heatmap__table thead th {
+    padding-block-end: $carbon--spacing-02;
+    vertical-align: bottom;
+  }
+
+  .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__column {
+    text-align: center;
+  }
+
+  // The first column fits its names. The rest share the width equally.
+  .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__row {
+    overflow: hidden;
+    padding-inline-end: $carbon--spacing-03;
+    inline-size: var(--bx-viz-row-names);
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__cell {
+    padding: 0;
+    background: var(--bx-viz-color);
+    block-size: var(--bx-viz-cell);
+    color: var(--bx-viz-on-color);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__cell--circle {
+    position: relative;
+    background: none;
+    border-block-end: to-rem(1px) solid $border-subtle;
+  }
+
+  // Physical, so the circle is in the middle in both directions.
+  .#{$prefix}--viz-heatmap__circle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    background: var(--cds-viz-interactive);
+    aspect-ratio: 1;
+    inline-size: calc(min(var(--bx-viz-cell), 100%) * 0.95);
+    pointer-events: none;
+    // Scaled, since a box of a fraction of a pixel is drawn as an oval.
+    transform: translate(-50%, -50%) scale(var(--bx-viz-part));
+  }
+
+  // Hatched, so it can't be read as a low value.
+  .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__cell--empty {
+    background: repeating-linear-gradient(
+      -45deg,
+      #{$border-subtle} 0,
+      #{$border-subtle} to-rem(1px),
+      transparent to-rem(1px),
+      transparent to-rem(5px)
+    );
+  }
+
+  .#{$prefix}--viz-heatmap__button {
+    display: block;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    block-size: var(--bx-viz-cell);
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    inline-size: 100%;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-heatmap__button:hover {
+      box-shadow: inset 0 0 0 to-rem(2px) $border-inverse;
+    }
+  }
+
+  // Two rings, so the state shows on any fill.
+  .#{$prefix}--viz-heatmap__cell--selected .#{$prefix}--viz-heatmap__button {
+    box-shadow:
+      inset 0 0 0 to-rem(2px) $border-inverse,
+      inset 0 0 0 to-rem(3px) var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-heatmap__button:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 to-rem(3px) var(--bx-viz-surface, #{$background});
+  }
+
+  // The place of the table while there is none.
+  .#{$prefix}--viz-heatmap__box,
+  .#{$prefix}--viz-heatmap__box.#{$prefix}--skeleton__placeholder {
+    justify-content: center;
+    block-size: auto;
+    inline-size: 100%;
+    min-block-size: calc(var(--bx-viz-cell) * 5);
+    text-align: center;
+  }
+
+  .#{$prefix}--viz-heatmap__legend {
+    display: flex;
+    align-items: center;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-03;
+    font-variant-numeric: tabular-nums;
+    margin-block-start: $carbon--spacing-05;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-heatmap__ramp {
+    display: flex;
+    block-size: to-rem(8px);
+    inline-size: to-rem(120px);
+    // The middle of a diverging ramp is the color of the page.
+    outline: to-rem(1px) solid $border-subtle;
+  }
+
+  .#{$prefix}--viz-heatmap__ramp > span {
+    flex: 1 1 0;
+    background: var(--bx-viz-color);
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-heatmap__cell,
+    .#{$prefix}--viz-heatmap__circle,
+    .#{$prefix}--viz-heatmap__ramp > span {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-heatmap__table .#{$prefix}--viz-heatmap__cell--empty {
+      border: 1px dashed CanvasText;
+      background: none;
+    }
+
+    .#{$prefix}--viz-heatmap__cell--selected
+      .#{$prefix}--viz-heatmap__button:not(:focus-visible) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("viz-heatmap") {
+  @include viz-heatmap;
+}
