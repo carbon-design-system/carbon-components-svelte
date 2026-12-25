@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -9,6 +9,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     Chart,
     ChartArea,
     ChartAxis,
+    ChartBars,
     ChartBrush,
     ChartGrid,
     ChartLegend,
@@ -36,6 +37,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
   const quarters = ["EMEA", "APAC", "AMER"].flatMap((region, r) =>
     ["Q1", "Q2", "Q3", "Q4"].map((quarter, i) => ({ quarter, region, revenue: 40 + r * 15 + i * 6 + ((i * 7 + r * 3) % 9) })),
   );
+  const net = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({ month, accounts: [12, 18, -6, 9, -14, 21][i] }));
 
   /** @type {[number | Date, number | Date] | null} */
   let brushed = null;
@@ -114,6 +116,10 @@ Time ticks land on calendar boundaries. When hourly ticks span several days, the
   <ChartLegend slot="legend" />
 </Chart>
 
+### Log scale
+
+Set `yScale` to `"log"` when the values span orders of magnitude. The axis runs between powers of ten around the values above zero. Zero and less have no place on it: nothing is drawn for them, and the tooltip and the data table still write them.
+
 ### Secondary axis
 
 Set `secondary` to the series that belong on a second y axis, with its own domain. A `ChartAxis` on the right reads it. Use it when two series have different units, and never for two series that share one, since the eye compares their heights.
@@ -130,6 +136,20 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
   <ChartMarker x={data[20].date} label="Price change" />
   <ChartLegend slot="legend" />
 </Chart>
+
+### Bars
+
+`ChartBars` gives every x its own slot, dates included, and takes a `mode` of `"grouped"`, `"stacked"`, or `"normalized"`. Set `zero` on the chart, since the length of a bar encodes its value. `colorOf` colors a bar from its row, for bars that read by sign or state.
+
+<Chart data={net} x="month" y="accounts" title="Net new accounts" height={220} zero>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartBars labels="outside" colorOf={(row) => (row.accounts < 0 ? "error" : undefined)} />
+  <ChartTooltip slot="tooltip" />
+</Chart>
+
+[BarChart](/components/BarChart) and [ComboChart](/components/ComboChart) set these up.
 
 ## Highlight
 
