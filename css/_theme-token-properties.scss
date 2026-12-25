@@ -10,10 +10,11 @@
 @import "./status-tokens";
 @import "./text-tokens";
 @import "./user-avatar-tokens";
+@import "./change-tokens";
 
 /// Declares a theme's tokens: Carbon's, the tag, notification, content
-/// switcher and status component tokens, and the library's own text and
-/// avatar colors.
+/// switcher and status component tokens, and the library's own text, avatar
+/// and change colors.
 /// With `$base`, only the ones that differ from it.
 /// @param {Map} $theme - Theme to declare
 /// @param {Map} $base [null] - Theme the selector already declares
@@ -40,4 +41,5 @@
   }
   @include ccs-emit-theme-colors($ccs-text-colors, $theme, $base);
   @include ccs-emit-theme-colors($ccs-user-avatar-colors, $theme, $base);
+  @include ccs-emit-theme-colors($ccs-change-colors, $theme, $base);
 }

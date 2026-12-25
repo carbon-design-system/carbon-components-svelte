@@ -3278,6 +3278,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "TextChange",
+      "prop": "afterText",
+      "type": "string",
+      "default": "Now",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TextChange",
+      "prop": "beforeText",
+      "type": "string",
+      "default": "Before",
+      "defaultKind": "text"
+    },
+    {
       "component": "TextInput",
       "prop": "counterText",
       "type": "((count: number, max: number) => string) | undefined",
@@ -3850,6 +3864,20 @@
       "type": "string | undefined",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "ValueChange",
+      "prop": "fromText",
+      "type": "string",
+      "default": "From",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ValueChange",
+      "prop": "toText",
+      "type": "string",
+      "default": "to",
+      "defaultKind": "text"
     },
     {
       "component": "VirtualList",

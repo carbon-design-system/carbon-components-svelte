@@ -18,6 +18,7 @@ const NO_EXPORTS = new Set([
   "_ai-tokens.scss",
   "_carbon-settings.scss",
   "_carbon-styles.scss",
+  "_change-tokens.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
   "_spacing-scale.scss",
