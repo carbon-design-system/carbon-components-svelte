@@ -1059,6 +1059,55 @@
       "defaultKind": "text"
     },
     {
+      "component": "FunnelBars",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelBars",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelBars",
+      "prop": "notToScaleText",
+      "type": "string",
+      "default": "Not to scale",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelCompare",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FunnelCompare",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "HeaderAction",
       "prop": "iconDescription",
       "type": "string | undefined",
