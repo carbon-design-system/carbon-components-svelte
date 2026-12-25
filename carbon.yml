@@ -1486,6 +1486,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/RangeIndicator
+  rank-bars:
+    name: Rank bars
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/rank-bars.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RankBars
   recursive-list:
     name: Recursive list
     status: stable
@@ -1755,6 +1767,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Stack
+  stacked-bar:
+    name: Stacked bar
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/stacked-bar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/StackedBar
   star-rating:
     name: Star rating
     status: stable
@@ -2233,6 +2257,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/VirtualList
+  waffle-chart:
+    name: Waffle chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/waffle-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/WaffleChart
   win-loss:
     name: Win loss
     status: stable
