@@ -121,7 +121,7 @@
   </div>
 </div>
 
-<div style="inline-size: 600px">
+<div style="inline-size: 600px; max-inline-size: 100%">
   <CodeSnippet
     type="multi"
     code={longLineCode}
