@@ -46,8 +46,13 @@
   /**
    * Set to `true` to stick the header to the top of its nearest scroll
    * container while the page scrolls, offset by `stickyOffset`. Reuses
-   * `Box`'s own `position="sticky"` and `top` — see `Box.svelte`. There is
-   * no collapse-on-scroll animation in this version.
+   * `Box`'s own `position="sticky"` and `top` — see `Box.svelte`.
+   *
+   * Set to `"compact"` to keep only one row with the title and the
+   * `actions`, and the tabs below it. The header scrolls until that much
+   * of it is left, and the content under it doesn't move. In a window
+   * lower than 480px the tabs scroll away too.
+   * @type {boolean | "compact"}
    */
   export let sticky = false;
 
@@ -66,7 +71,8 @@
 
   /**
    * Read whether the `sticky` header is stuck: pinned at `stickyOffset`
-   * while content scrolls under it. Always `false` on the server and until
+   * while content scrolls under it. With `sticky="compact"`, that is while
+   * only its one row shows. Always `false` on the server and until
    * the header sticks. While stuck, the header has the
    * `bx--page-header--stuck` class.
    * @bindable readonly
@@ -112,7 +118,10 @@
   import Box from "../Box/Box.svelte";
   import Heading from "../Heading/Heading.svelte";
   import Text from "../Text/Text.svelte";
+  import { observeResize } from "../utils/shared-observer.js";
+  import { stickyContainer } from "../utils/sticky-stack.js";
   import { sticky as stickyAction } from "../utils/sticky.js";
+  import { addPooledListener } from "../utils/window-listener-pool.js";
   import PageHeaderBody from "./PageHeaderBody.svelte";
 
   /**
@@ -163,24 +172,122 @@
     stuck = value;
   }
 
+  // `Box`'s scale, in rem. It sets a number as a class, which a `calc()`
+  // can't read.
+  const SCALE = [0, 0.125, 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 10];
+  const COMPACT_CLASS = "bx--page-header--compact";
+  const TUCK = "--ccs-page-header-tuck";
+
+  // How much taller the whole header is than its compact row, in pixels:
+  // what scrolls away before the header sticks.
+  let tuck = 0;
+
+  /** @type {null | HTMLDivElement} */
+  let contentRef = null;
+
+  // Both heights are read in place, since either changes with the content
+  // and the width. The header is held at its own height meanwhile: scroll
+  // anchoring would move the page by a difference it saw in between.
+  function measureTuck() {
+    if (!ref || !contentRef) return;
+    ref.classList.remove(COMPACT_CLASS);
+    const full = ref.getBoundingClientRect().height;
+    ref.style.boxSizing = "border-box";
+    ref.style.height = `${full}px`;
+    ref.classList.add(COMPACT_CLASS);
+    const style = getComputedStyle(ref);
+    const row =
+      contentRef.getBoundingClientRect().height +
+      Number.parseFloat(style.paddingTop) +
+      Number.parseFloat(style.paddingBottom) +
+      Number.parseFloat(style.borderBottomWidth);
+    tuck = Math.max(0, full - row);
+    ref.style.setProperty(TUCK, `${tuck}px`);
+    ref.classList.toggle(COMPACT_CLASS, stuck && tuck > 0);
+    ref.style.removeProperty("height");
+    ref.style.removeProperty("box-sizing");
+  }
+
+  // The rest of the header stays in the page for a screen reader and the
+  // Tab key. Focus that lands in it brings it back into view.
+  /** @param {FocusEvent} event */
+  function revealFocused(event) {
+    if (!isCompact || !ref) return;
+    let node = /** @type {Element | null} */ (event.target);
+    while (node && node !== ref) {
+      if (getComputedStyle(node).clipPath === "inset(50%)") {
+        const top = ref.getBoundingClientRect().top;
+        ref.style.position = "static";
+        const distance = ref.getBoundingClientRect().top - top - tuck;
+        ref.style.removeProperty("position");
+        stickyContainer(ref).scrollBy({ top: distance, behavior: "instant" });
+        return;
+      }
+      node = node.parentElement;
+    }
+  }
+
+  /** @param {boolean} enabled */
+  function syncCompact(enabled) {
+    stopCompact();
+    stopCompact = () => {};
+    const node = ref;
+    const content = contentRef;
+    if (!enabled || !node || !content) return;
+    measureTuck();
+    const stops = [
+      observeResize(content, measureTuck),
+      // A window lower than 480px has no tabs in the row.
+      addPooledListener("resize", measureTuck),
+    ];
+    node.addEventListener("focusin", revealFocused);
+    stopCompact = () => {
+      for (const stop of stops) stop();
+      node.removeEventListener("focusin", revealFocused);
+      node.style.removeProperty(TUCK);
+      tuck = 0;
+    };
+  }
+
+  /** @type {() => void} */
+  let stopCompact = () => {};
+  let mounted = false;
+
+  $: canCompact = sticky === "compact";
+  $: isCompact = canCompact && stuck && tuck > 0;
+  $: if (mounted) syncCompact(canCompact);
+
+  $: stickyOptions = {
+    enabled: !!sticky,
+    offset:
+      stickyOffset === "stack" ? /** @type {const} */ ("stack") : undefined,
+    tuck,
+    onChange: handleStuck,
+  };
+  $: top =
+    !sticky || stickyOffset === "stack"
+      ? undefined
+      : canCompact
+        ? `calc(${typeof stickyOffset === "number" ? `${SCALE[stickyOffset]}rem` : stickyOffset} - var(${TUCK}, 0px))`
+        : stickyOffset;
+
   // `Box` renders the root, so the action runs here on its element. It
   // reads the offset from the element, since `Box` maps scale steps to
   // classes.
   onMount(() => {
-    stickyHandle = stickyAction(/** @type {HTMLElement} */ (ref), {
-      enabled: sticky,
-      offset: stickyOffset === "stack" ? "stack" : undefined,
-      onChange: handleStuck,
-    });
-    return () => stickyHandle?.destroy();
+    stickyHandle = stickyAction(
+      /** @type {HTMLElement} */ (ref),
+      stickyOptions,
+    );
+    mounted = true;
+    return () => {
+      stopCompact();
+      stickyHandle?.destroy();
+    };
   });
 
   // The action reads a new `stickyOffset` once it has rendered.
-  $: stickyHandle?.update({
-    enabled: sticky,
-    offset: stickyOffset === "stack" ? "stack" : undefined,
-    onChange: handleStuck,
-  });
+  $: stickyHandle?.update(stickyOptions);
 
   $: containerTabs = tabsType === "container";
 
@@ -191,6 +298,7 @@
     !hideDivider && !containerTabs && "bx--page-header--divider",
     containerTabs && "bx--page-header--container-tabs",
     stuck && "bx--page-header--stuck",
+    isCompact && COMPACT_CLASS,
     size === "sm" && "bx--page-header--sm",
     grid && "bx--page-header--grid",
     grid === "full-width" && "bx--page-header--grid-full-width",
@@ -206,10 +314,10 @@
   tag="header"
   {fill}
   position={sticky ? "sticky" : undefined}
-  top={sticky && stickyOffset !== "stack" ? stickyOffset : undefined}
+  {top}
   class={pageHeaderClass}
 >
-  <div class:bx--page-header__content={true}>
+  <div bind:this={contentRef} class:bx--page-header__content={true}>
     {#if $$slots.breadcrumb || $$slots.breadcrumbEnd}
       <div class:bx--page-header__breadcrumb-row={true}>
         <slot name="breadcrumb" />{#if $$slots.breadcrumbEnd}

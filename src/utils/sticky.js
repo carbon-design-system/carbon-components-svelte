@@ -44,6 +44,7 @@ export function sticky(node, options = {}) {
   let enabled = options.enabled ?? true;
   let edge = options.edge ?? "top";
   let offset = options.offset;
+  let tuck = options.tuck ?? 0;
   let onChange = options.onChange;
 
   /** @type {HTMLDivElement | null} */
@@ -108,7 +109,7 @@ export function sticky(node, options = {}) {
   function attach() {
     if (!enabled || typeof document === "undefined") return;
     if (edge === "top") {
-      stack = joinStack(node, offset === "stack", handleStackTop);
+      stack = joinStack(node, offset === "stack", handleStackTop, { tuck });
     }
     sentinel = document.createElement("div");
     sentinel.setAttribute("aria-hidden", "true");
@@ -161,8 +162,9 @@ export function sticky(node, options = {}) {
       const nextEdge = next.edge ?? "top";
       onChange = next.onChange;
       offset = next.offset;
+      tuck = next.tuck ?? 0;
       if (offset !== "stack") clearStackTop();
-      stack?.update(offset === "stack");
+      stack?.update(offset === "stack", tuck);
       if (nextEnabled !== enabled || nextEdge !== edge) {
         detach(true);
         enabled = nextEnabled;

@@ -1,8 +1,20 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/grid/mixins";
+
+/// Out of sight in the compact header, at its own size: content that
+/// measures itself reads the same width as before.
+/// @access private
+/// @group components
+@mixin page-header-tucked {
+  position: absolute;
+  clip-path: inset(50%);
+  inset-inline: 0;
+  pointer-events: none;
+}
 
 /// PageHeader composes Box (fill/position/sticky), Heading, Text, and
 /// whatever the caller slots into breadcrumb/tabs/actions. This partial only
@@ -278,6 +290,64 @@
   // it instead of floating above it. Container tabs drop the divider.
   .#{$prefix}--page-header--divider .#{$prefix}--page-header__tabs-row {
     margin-block-end: calc(-1 * var(--ccs-page-header-padding-block) - 1px);
+  }
+
+  // `sticky="compact"`: the title, its actions and the tabs, at the end of
+  // the header's own height, so the content below keeps its place. The rest
+  // of the height is past the edge the header sticks to.
+  @media screen {
+    .#{$prefix}--page-header--compact {
+      --ccs-page-header-padding-block: #{$carbon--spacing-02};
+      --ccs-page-header-row-gap: 0;
+
+      // Only its top is cut, so a menu can open past the other edges.
+      clip-path: inset(var(--ccs-page-header-tuck) -100vw -100vh);
+
+      .#{$prefix}--page-header__content {
+        margin-block-start: var(--ccs-page-header-tuck);
+      }
+
+      .#{$prefix}--page-header__breadcrumb-row,
+      .#{$prefix}--page-header__eyebrow,
+      .#{$prefix}--page-header__subtitle,
+      .#{$prefix}--page-header__description,
+      .#{$prefix}--page-header__meta {
+        @include page-header-tucked;
+      }
+
+      .#{$prefix}--page-header__title-row {
+        min-height: to-rem(40px);
+        align-items: center;
+      }
+
+      // The title is cut before the actions wrap, down to 128px.
+      .#{$prefix}--page-header__title-group {
+        flex: 1 1 to-rem(128px);
+      }
+
+      .#{$prefix}--page-header__title-line {
+        flex-wrap: nowrap;
+      }
+
+      .#{$prefix}--page-header__title-start,
+      .#{$prefix}--page-header__title-end {
+        flex-shrink: 0;
+      }
+
+      .#{$prefix}--page-header__title {
+        @include type-style("heading-compact-02");
+
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  @media screen and (max-height: to-rem(479px)) {
+    .#{$prefix}--page-header--compact .#{$prefix}--page-header__tabs-row {
+      @include page-header-tucked;
+    }
   }
 }
 

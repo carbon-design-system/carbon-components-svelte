@@ -12,6 +12,12 @@ export interface StickyOptions {
    * elements before it in the same scroll container.
    */
   offset?: "stack" | number | (string & {});
+  /**
+   * Pixels of a top-edge element that scroll past the edge before it
+   * sticks, for `offset: "stack"`. An element with its own `top` subtracts
+   * them there. Defaults to `0`.
+   */
+  tuck?: number;
   /** Called with `true` when the element sticks and `false` when it lets go. */
   onChange?: (stuck: boolean) => void;
 }
