@@ -173,8 +173,13 @@
     fill: $icon-primary;
   }
 
-  // Sizes (square dimensions matching Button's small/lg/xl heights;
+  // Sizes (square dimensions matching Button's xs/small/lg/xl heights;
   // `default` keeps Carbon's native 2.5rem)
+  .#{$prefix}--copy-btn.#{$prefix}--copy-btn--xs {
+    width: to-rem(24px);
+    height: to-rem(24px);
+  }
+
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--sm {
     width: to-rem(32px);
     height: to-rem(32px);

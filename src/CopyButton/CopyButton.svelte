@@ -42,9 +42,11 @@
   /**
    * Specify the size of the copy button.
    * `"md"` keeps Carbon's native 2.5rem square; the other sizes match `Button`.
-   * @type {"sm" | "md" | "lg" | "xl"}
+   * Falls back to the field height of a parent `InputGroup` when unset, then
+   * to `"md"`.
+   * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
-  export let size = "md";
+  export let size = undefined;
 
   /**
    * Specify the text to copy.
@@ -115,7 +117,8 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, onMount } from "svelte";
+  import { createEventDispatcher, getContext, onMount } from "svelte";
+  import { readable } from "svelte/store";
   import PortalTooltip from "../Portal/PortalTooltip.svelte";
   import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
   import { observeModalClose } from "../Portal/portal-utils.js";
@@ -136,6 +139,12 @@
   const { Copy = BuiltinCopy } = getIconContext();
 
   const dispatch = createEventDispatcher();
+
+  /** @type {import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
+  const groupSize =
+    getContext("carbon:InputGroup")?.size ?? readable(undefined);
+  // A field's `xl` is 48px, which is `lg` here.
+  $: effectiveSize = size ?? ($groupSize === "xl" ? "lg" : $groupSize);
 
   // Feedback is portalled by default; only an explicit `portalTooltip={false}`
   // opts back into Carbon's inline caret.
@@ -341,9 +350,10 @@
   class:bx--copy-btn--fade-out={animation === "fade-out"}
   class:bx--copy-btn--portal-active={feedbackPortalled}
   class:bx--copy-btn--ghost={kind === "ghost"}
-  class:bx--copy-btn--sm={size === "sm"}
-  class:bx--copy-btn--lg={size === "lg"}
-  class:bx--copy-btn--xl={size === "xl"}
+  class:bx--copy-btn--xs={effectiveSize === "xs"}
+  class:bx--copy-btn--sm={effectiveSize === "sm"}
+  class:bx--copy-btn--lg={effectiveSize === "lg"}
+  class:bx--copy-btn--xl={effectiveSize === "xl"}
   aria-label={iconDescription}
   {...$$restProps}
   on:click

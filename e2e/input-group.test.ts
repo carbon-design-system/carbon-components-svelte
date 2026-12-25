@@ -1,14 +1,18 @@
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
 
-/** Top and height of a group's field and its button. */
+/** Top and height of a group's field, its button and its copy button. */
 function rows(group: Locator, field = "input") {
   return group.evaluate((node, field) => {
     const box = (selector: string) => {
       const rect = node.querySelector(selector)?.getBoundingClientRect();
       return rect ? { top: rect.top, height: rect.height } : null;
     };
-    return { field: box(field), button: box(".bx--btn") };
+    return {
+      field: box(field),
+      button: box(".bx--btn"),
+      copy: box(".bx--copy-btn"),
+    };
   }, field);
 }
 
@@ -24,8 +28,11 @@ test.describe("InputGroup", () => {
     ["xl", 48],
   ] as const) {
     test(`lines the button up with a ${size} field`, async ({ page }) => {
-      const { field, button } = await rows(page.getByTestId(`group-${size}`));
+      const { field, button, copy } = await rows(
+        page.getByTestId(`group-${size}`),
+      );
 
+      expect(copy).toEqual(field);
       expect(field?.height).toBe(height);
       expect(button?.height).toBe(height);
       expect(button?.top).toBe(field?.top);
