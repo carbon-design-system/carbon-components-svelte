@@ -5,19 +5,5 @@
     "kind": "nested edge",
     "path": "div.bx--toast-notification__details > div.bx--notification-queue__progress > div.bx--progress-bar.bx--progress-bar--small > div.bx--progress-bar__track:nth-of-type(2)",
     "message": "div.bx--toast-notification__details > div.bx--notification-queue__progress > div.bx--progress-bar.bx--progress-bar--small > div.bx--progress-bar__track:nth-of-type(2): 1px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(2), both on rgb(255, 255, 255)"
-  },
-  {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(1) > button.bx--toast-notification__close-button",
-    "message": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(1) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(1), both on rgb(255, 255, 255)"
-  },
-  {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(2) > button.bx--toast-notification__close-button",
-    "message": "div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(2) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > div.bx--notification-queue.bx--notification-queue--logical > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(2), both on rgb(255, 255, 255)"
   }
 ]

@@ -1,0 +1,40 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Resting outlines in forced-colors mode, which paints the transparent 2px
+/// outline a control keeps for its focus ring. Focus then changes only the
+/// color of that ring. An icon button has no ring at rest, as a ghost button,
+/// nor has a drop zone, which has its dashed border.
+/// A tile keeps its edge, which it needs without a fill, at half the width of
+/// its focus ring. Fields are in `field-focus-forced-colors`.
+/// @access private
+/// @group components
+@mixin rest-outline-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:not(:focus),
+    .#{$prefix}--copy-input__reveal-toggle:not(:focus),
+    .#{$prefix}--copy-input__field-wrapper .#{$prefix}--copy-btn:not(:focus),
+    .#{$prefix}--file-browse-btn,
+    .#{$prefix}--inline-notification__close-button:not(:focus),
+    .#{$prefix}--toast-notification__close-button:not(:focus) {
+      outline-style: none;
+    }
+
+    // `high-contrast-mode('focus')` thins these rings to 1px.
+    .#{$prefix}--inline-notification__close-button:focus,
+    .#{$prefix}--toast-notification__close-button:focus {
+      outline-width: 2px;
+    }
+
+    // Over the 1px border that a selectable tile has.
+    .#{$prefix}--tile {
+      outline-offset: -1px;
+      outline-width: 1px;
+    }
+  }
+}
+
+@include exports("rest-outline-forced-colors") {
+  @include rest-outline-forced-colors;
+}

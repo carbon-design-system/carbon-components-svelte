@@ -28,13 +28,6 @@
     "message": "div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
   },
   {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32) > button.bx--toast-notification__close-button",
-    "message": "div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32), both on rgb(255, 255, 255)"
-  },
-  {
     "variant": "320",
     "rule": "borders",
     "kind": "nested edge",
