@@ -122,6 +122,7 @@ export { default as FileUploaderItem } from "./FileUploader/FileUploaderItem.sve
 export { default as FileUploaderSkeleton } from "./FileUploader/FileUploaderSkeleton.svelte";
 export { default as Flag } from "./Flag/Flag.svelte";
 export { default as FluidForm } from "./FluidForm/FluidForm.svelte";
+export { createForm } from "./Form/create-form.js";
 export { default as Form } from "./Form/Form.svelte";
 export { default as FormGroup } from "./FormGroup/FormGroup.svelte";
 export { default as FormHelperText } from "./FormHelperText/FormHelperText.svelte";
