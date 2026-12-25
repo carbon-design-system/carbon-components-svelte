@@ -47,6 +47,9 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 
 - `*-selected`, `*-hover` and `*-active` tokens mark states. Do not use them as surface colors.
 - Show a status (error, warning, success, info) with one color everywhere it appears in a component. Pair the color with a cue that does not depend on color: text or a shape. Do not add a second badge or icon for the same status.
+- Red asks someone to act. Work that was skipped, a count, or a connection that retries by itself is gray.
+- Do not show "away", "skipped" or "not needed" with `opacity`: text at 50% fails contrast. Use another fill, or `$text-secondary`.
+- Do not cross text out. Show what was removed in gray, or on a light red with a minus sign, so it can still be read.
 - Categorical colors, such as event or tag categories, use a fill and one accent (a bar or a dot) in the same hue. Add a border only under `forced-colors: active`, where fills disappear.
 - Search matches use `$highlight`. The current match adds a 2 px `$focus` outline. Do not reuse a style the content can produce itself, such as inverse text.
 - Custom properties that this library adds use the `--ccs-*` prefix. Use a theme token if one exists. If none fits (there is no text-safe yellow or orange), use Carbon palette values, one set for light themes and one for dark.
@@ -211,11 +214,12 @@ These names apply to new components and new props. Shipped components keep their
 - Use roving `tabindex` when items receive DOM focus. Use `aria-activedescendant` when focus must stay in a text input, as in a combobox.
 - Do not add `tabindex="0"` to native buttons and links so Safari's Tab reaches them. Safari skips them unless the user turns on "Press Tab to highlight each item" or presses Option-Tab, and that choice is theirs. Button keeps its `tabindex="0"` default only for parity with Carbon React. An e2e test that counts Tab presses branches for WebKit.
 - Every focusable element shows the focus ring from `@include focus-outline("outline")`.
+- Nothing draws over the focus ring: no bar for the current item, no sticky header, no pinned column. An item that takes focus scrolls fully into view first. See `e2e/focus-ring-cover.test.ts`.
 - The focus ring follows the keyboard. Hover and clicks draw fills, never the ring. A region that takes focus only so the keyboard can reach or scroll it (a tab panel, a wide table, a log) rings on `:focus` and drops the ring on `:focus:not(:focus-visible)`, so a click on its text leaves it plain. Do not move focus after a pointer click unless Carbon React does. [`pointer-focus-ring.test.ts`](e2e/pointer-focus-ring.test.ts) checks this on every fixture.
 - When you port a v11 rule tied to a state (`--highlighted`, `--selected`, `:focus`), find when Carbon React sets that state, and match it. React's Downshift reducer ignores hover, so its `--highlighted` ring only follows the keyboard.
 - Opening a dialog or panel moves focus into it. Closing it returns focus to the trigger, or to a documented fallback if the trigger was removed.
 - A component that returns focus takes `returnFocusTo`, an element or a function, with one meaning everywhere: when it resolves to an element, focus goes there, over the trigger; when it resolves to nothing, focus returns to the trigger ([#5873](https://github.com/carbon-design-system/carbon-components-svelte/pull/5873), [#5890](https://github.com/carbon-design-system/carbon-components-svelte/pull/5890)).
-- After an item is removed, move focus to the next item, then the previous item, then the container.
+- After an item is removed, move focus to the next item, then the previous item, then the container. When a control goes away because it was pressed, focus moves to what took its place. It never falls back to the page.
 - Do not move focus on hover, on timers or on data updates.
 - A component that opens itself, such as a coachmark on page load, does not move focus. It moves focus only when the user opened it.
 
@@ -320,6 +324,8 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 - Icon-only controls get their name from `iconDescription` and show the same text in a tooltip, unless the control opens a popover that shows that text.
 - Do not show status with color alone (WCAG 1.4.1). Combine color with a shape and text, as `IconIndicator` and `ShapeIndicator` do.
 - Use one icon per meaning across the library, for example `Close` to dismiss and `TrashCan` to delete.
+- Icons in rows and menus are outlined. Filled icons are for status.
+- In one bar, every action has an icon, or none has.
 - Mirror icons that point forward or back in right-to-left layouts. See [Conventions](contributing/styles.md#conventions).
 - Artwork the library draws, such as flags, keeps the details that identify it at every size. A count wins over a minimum shape size: the US flag had 7 stripes and 9 stars, which reads as another flag, until [#5380](https://github.com/carbon-design-system/carbon-components-svelte/pull/5380) drew 13 and 50.
 - Use pictograms from `carbon-pictograms-svelte` only for empty states and onboarding, in a slot such as `EmptyState`'s `illustration` slot. They are decorative and hidden from assistive technology. Do not use pictograms as controls or inline with text.
