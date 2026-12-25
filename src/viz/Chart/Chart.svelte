@@ -83,6 +83,12 @@
   export let legendPosition = "bottom";
 
   /**
+   * Set to `true` to animate bars and points to their new place when the
+   * data changes. Off where the user prefers reduced motion.
+   */
+  export let transition = false;
+
+  /**
    * Specify a line under the title: the unit, the metric's definition, or
    * the period. Read to assistive technology with the title.
    */
@@ -380,6 +386,7 @@
   import { useId } from "../../utils/id-scope.js";
   import { rafThrottle } from "../../utils/raf-throttle.js";
   import { toAccessor } from "../utils/accessor.js";
+  import { afterFirstPaint } from "../utils/after-first-paint.js";
   import { describeChart, SUMMARY_WORDS } from "../utils/describe.js";
   import {
     backgroundBehind,
@@ -1251,8 +1258,22 @@
     return () => document.removeEventListener("pointerdown", release, true);
   });
 
+  // Marks may move once the chart has painted in place, which is after its
+  // first measurement when the container sizes it; never on the way in.
+  let settled = false;
+  /** @type {(() => void) | null} */
+  let cancelSettle = null;
+  function settleAfterPaint() {
+    cancelSettle?.();
+    cancelSettle = afterFirstPaint(() => {
+      settled = true;
+    });
+  }
+  onMount(() => () => cancelSettle?.());
+
   onMount(() => {
     if (width !== "auto" || !plot || typeof ResizeObserver === "undefined") {
+      settleAfterPaint();
       return;
     }
     // Measure now, so the first paint is at the container's width and not
@@ -1260,10 +1281,18 @@
     // delivery was on its way. The observer takes over for every change
     // after; in a container with no width yet it also brings the first.
     const initial = Math.round(plot.clientWidth);
-    if (initial > 0) resize(initial, effectiveHeight, true);
+    let awaited = initial <= 0;
+    if (!awaited) {
+      resize(initial, effectiveHeight, true);
+      settleAfterPaint();
+    }
     return observeResize(plot, (measured) => {
       const rounded = Math.round(measured);
       if (rounded > 0) resize(rounded, effectiveHeight, true);
+      if (awaited) {
+        awaited = false;
+        settleAfterPaint();
+      }
     });
   });
 
@@ -1910,6 +1939,7 @@
   class:bx--viz-chart--legend-left={legendPosition === "left"}
   class:bx--viz-chart--legend-top={legendPosition === "top"}
   class:bx--viz-chart--error={error}
+  class:bx--viz-chart--transition={transition && settled}
   {id}
   on:fullscreenchange={onFullscreenChange}
   aria-busy={loading ? "true" : undefined}

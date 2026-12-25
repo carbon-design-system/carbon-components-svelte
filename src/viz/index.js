@@ -1,12 +1,14 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
+export { default as BarChart } from "./BarChart/BarChart.svelte";
 export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as Chart } from "./Chart/Chart.svelte";
 export { default as ChartArea } from "./Chart/ChartArea.svelte";
 export { default as ChartAxis } from "./Chart/ChartAxis.svelte";
+export { default as ChartBars } from "./Chart/ChartBars.svelte";
 export { default as ChartBrush } from "./Chart/ChartBrush.svelte";
 export { default as ChartDataTable } from "./Chart/ChartDataTable.svelte";
 export { default as ChartGrid } from "./Chart/ChartGrid.svelte";
@@ -19,6 +21,7 @@ export { default as ChartTooltip } from "./Chart/ChartTooltip.svelte";
 export { default as ChartTooltipRow } from "./Chart/ChartTooltipRow.svelte";
 export { default as ChartZoomBar } from "./Chart/ChartZoomBar.svelte";
 export { CHART_CONTEXT } from "./Chart/context.js";
+export { default as ComboChart } from "./ComboChart/ComboChart.svelte";
 export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
 export { default as DotStrip } from "./DotStrip/DotStrip.svelte";

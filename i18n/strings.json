@@ -72,6 +72,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "BarChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BarChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "BigNumber",
       "prop": "labelText",
       "type": "string",
@@ -504,6 +518,20 @@
       "type": "string | undefined",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "ComboChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ComboChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     },
     {
       "component": "ComparisonBar",

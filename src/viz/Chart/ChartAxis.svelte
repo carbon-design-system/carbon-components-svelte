@@ -142,7 +142,8 @@
    */
   function fitLabel(label, px) {
     if (label.length * GLYPH_WIDTH <= px || HAS_DIGIT.test(label)) return label;
-    const chars = Math.max(MIN_CHARS, Math.floor(px / GLYPH_WIDTH) - 1);
+    // A cut name can be wider than the average, and nothing past it gives way.
+    const chars = Math.max(MIN_CHARS, Math.floor(px / (GLYPH_WIDTH * 1.1)) - 1);
     return chars >= label.length
       ? label
       : `${label.slice(0, chars).trimEnd()}…`;

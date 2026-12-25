@@ -78,6 +78,20 @@
     margin-block-start: 0;
   }
 
+  // Marks move to their new place when the data changes, for charts that
+  // opt in. Lines always snap, as `d` only animates when set from CSS.
+  @media (prefers-reduced-motion: no-preference) {
+    .#{$prefix}--viz-chart--transition .#{$prefix}--viz-bars__bar,
+    .#{$prefix}--viz-chart--transition .#{$prefix}--viz-bars__band {
+      transition:
+        x $duration--moderate-02 carbon--motion(standard, productive),
+        y $duration--moderate-02 carbon--motion(standard, productive),
+        width $duration--moderate-02 carbon--motion(standard, productive),
+        height $duration--moderate-02 carbon--motion(standard, productive),
+        opacity $duration--fast-02 carbon--motion(standard, productive);
+    }
+  }
+
   // Title on one side, toolbar on the other.
   // The heading and the end group share a row while there is room, and
   // the end group drops under the heading when there is not: a title never
@@ -622,8 +636,31 @@
     }
   }
 
+  .#{$prefix}--viz-bars__bar {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    shape-rendering: crispEdges;
+    transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  // Hovering a slot quiets the others rather than recoloring the focused one.
+  .#{$prefix}--viz-bars__bar--dimmed {
+    opacity: 0.4;
+  }
+
+  // A selected bar keeps its color and gains an outline.
+  .#{$prefix}--viz-bars__bar--selected {
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-bars__band {
+    fill: $layer-hover;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .#{$prefix}--viz-chart__canvas,
+    .#{$prefix}--viz-bars__bar,
     .#{$prefix}--viz-line__path--dimmed,
     .#{$prefix}--viz-area__fill--dimmed,
     .#{$prefix}--viz-area__line--dimmed {
@@ -653,6 +690,13 @@
   .#{$prefix}--viz-labels__label--strong {
     fill: $text-primary;
     font-weight: 600;
+  }
+
+  // Inside a bar, the label sits on the series color. On a pattern it keeps
+  // the halo instead.
+  .#{$prefix}--viz-labels__label--inside {
+    fill: var(--bx-viz-on-color, #{$text-on-color});
+    stroke: none;
   }
 
   // A brush: the plot takes the pointer, and the range reads as a tint
@@ -694,6 +738,23 @@
 
   // Last, as these rules have the same weight as the ones they replace.
   @media (forced-colors: active) {
+    // A bar keeps its series color, as the swatches do, and an outline in
+    // the text color keeps it visible on either contrast canvas.
+    .#{$prefix}--viz-bars__bar {
+      forced-color-adjust: none;
+      stroke: CanvasText;
+      stroke-width: 1;
+    }
+
+    .#{$prefix}--viz-bars__bar--selected {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
+    .#{$prefix}--viz-bars__band {
+      fill: Canvas;
+    }
+
     // SVG text keeps its class fill under forced colors; take the page's.
     .#{$prefix}--viz-labels__label,
     .#{$prefix}--viz-axis__label,
@@ -713,6 +774,11 @@
 
     .#{$prefix}--viz-labels__label {
       stroke: Canvas;
+    }
+
+    .#{$prefix}--viz-labels__label--inside {
+      fill: Canvas;
+      stroke: none;
     }
 
     .#{$prefix}--viz-grid__line {
