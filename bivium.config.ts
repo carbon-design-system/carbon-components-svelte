@@ -11,6 +11,9 @@ export default {
     unit: {
       tests: "tests/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       run: "bun run test {files}",
+      // Counts the selected tests that already passed on the same inputs;
+      // they all still run. CI's test-results job writes the store.
+      results: "shadow",
       root: "tests",
       // Read only by `test:types` (svelte-typecheck), which runs whenever the
       // unit job does. `tests/tsconfig.json` isn't one: Bun reads it to
@@ -46,6 +49,7 @@ export default {
       tests: "e2e/**/*.{test,spec}.{js,jsx,ts,tsx,mjs,mts,cjs,cts}",
       // Chromium under `bun test`, as CI runs it.
       run: "bun run e2e --workers 2 {files}",
+      results: "shadow",
       // One CI job per shard, balanced by each file's recorded duration
       // (.bivium/timings/e2e.json, which the e2e-timings job records on
       // master): the fewest whose slowest sums to 2 minutes of tests,

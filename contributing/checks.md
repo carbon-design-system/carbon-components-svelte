@@ -80,6 +80,8 @@ The `changes` job picks the tests once, from the same graph as `bun run test:cha
 
 CI runs the `test:plan` selection; see [`checks.yml`](../.github/workflows/checks.yml) for the jobs. bivium splits the E2E tests into up to three shards by each file's recorded duration, which the `e2e-timings` job records from every push to `master`; the unit shards split the same way through `bun test --timings`.
 
+A second push to a PR repeats most of the first push's tests. The plan in the `changes` job counts them ("unit results: 41 of 60 selected tests already passed on the same inputs"), from the store the `test-results` job saves for that PR. This only measures: every selected test still runs. The `test-results` summary names any test that failed on inputs it had passed on.
+
 A push to `master` plans against the last push whose run passed, not the commit before it, so a test that failed or was cancelled since then runs again. With no green push to plan against, and on a manual run, everything runs. A push cancels the master run still in progress, since the newer run covers its commits too. A PR that only touches `docs/**` or Markdown skips the workflow.
 
 GitHub runs no `pull_request` workflow while a PR has merge conflicts. If a PR shows no checks at all, rebase it.

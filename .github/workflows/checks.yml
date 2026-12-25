@@ -97,6 +97,9 @@ jobs:
       # balanced by recorded durations; empty when bivium didn't plan.
       # `cases` maps each sweep split across shards to its pages here.
       e2e-matrix: ${{ steps.select.outputs.e2e-matrix }}
+      # `node` or `bun`, whichever ran bivium: a stored result's key holds
+      # it, so the test-results job records with the same one.
+      runtime: ${{ steps.select.outputs.runtime }}
       unit-shards: ${{ steps.shards.outputs.unit }}
       # How many unit shards: the compat job's matrix also has a harness
       # axis, so its `strategy.job-total` counts every harness's shards.
@@ -245,6 +248,14 @@ jobs:
           path: .bivium/timings
           key: bivium-timings-${{ github.run_id }}
           restore-keys: bivium-timings-
+      # Which tests passed on this PR's earlier pushes, and on which inputs.
+      # The `test-results` job saves it.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: github.event_name == 'pull_request'
+        with:
+          path: .bivium/results
+          key: bivium-results-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bivium-results-
 
       # The bivium bun.lock pins, fetched straight from the registry and
       # checked against the lock's hash: npx took 1.4 s to install it, and
@@ -267,6 +278,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/bivium.tgz" -C "$RUNNER_TEMP"
           if [ "$CSS" = true ]; then runtime=bun; else runtime=node; fi
           echo "bivium $version on $runtime $("$runtime" --version)"
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
           "$runtime" "$RUNNER_TEMP/package/cli.js" plan "$BASE" --github
 
       # bivium splits the e2e selection into shards (`shards` in
@@ -424,10 +436,11 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
         run: |
           timings=(--timings="$RUNNER_TEMP/unit-timings.json" --timings=.timings/unit.json --update-timings)
+          report=(--reporter-outfile="$RUNNER_TEMP/reports/unit.xml")
           case "$TESTS" in
-            "" | all) bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" ;;
+            "" | all) bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${report[@]}" ;;
             none) echo "No unit tests affected." ;;
-            *) read -ra files <<< "$TESTS" && bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${files[@]}" ;;
+            *) read -ra files <<< "$TESTS" && bun run test:ci --shard="$SHARD" --pass-with-no-tests "${timings[@]}" "${report[@]}" "${files[@]}" ;;
           esac
 
       # This shard's durations, for the `unit-timings` job to merge. A shard
@@ -461,6 +474,7 @@ jobs:
           pids=()
           for zone in "${zones[@]}"; do
             TZ="$zone" bun run test:ci tests/DatePicker/calendar tests/utils/zoned-time tests/utils/group-chat-messages --parallel=1 \
+              --reporter-outfile="$RUNNER_TEMP/reports/tz-${zone//\//-}.xml" \
               > "$RUNNER_TEMP/tz-${zone//\//-}.log" 2>&1 &
             pids+=($!)
           done
@@ -472,6 +486,15 @@ jobs:
             echo "::endgroup::"
           done
           exit "$failed"
+
+      # For the `test-results` job, uploaded when a test fails too.
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-report-svelte5-${{ matrix.shard }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: ignore
+          retention-days: 1
 
   # Merges the durations each unit test shard measured on a master push
   # over the last ones, for the next runs to shard by.
@@ -611,8 +634,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
-      # Uploaded when a test fails too: its durations still count.
-      - if: ${{ !cancelled() && github.event_name == 'push' }}
+      # Uploaded when a test fails too: on a push its durations still count,
+      # and on a PR the `test-results` job reads what failed.
+      - if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'pull_request') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report-${{ matrix.shard }}
@@ -713,7 +737,18 @@ jobs:
           TESTS: ${{ needs.changes.outputs.e2e-webkit-tests }}
         run: |
           read -ra files <<< "$TESTS"
-          bun run e2e --browser webkit --workers 2 -t @webkit --pass-with-no-tests "${files[@]/#/./}"
+          bun run e2e --browser webkit --workers 2 -t @webkit --pass-with-no-tests \
+            --reporter=junit --reporter-outfile="$RUNNER_TEMP/report.xml" "${files[@]/#/./}"
+
+      # PRs only: `e2e-timings` reads every `e2e-report-*` of a push, and
+      # WebKit's durations would skew the Chromium shards.
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-webkit
+          path: ${{ runner.temp }}/report.xml
+          if-no-files-found: ignore
+          retention-days: 1
 
   test-svelte-compat:
     name: test-svelte-compat (${{ matrix.harness.label }}, ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }})
@@ -770,11 +805,93 @@ jobs:
           SHARD: ${{ matrix.shard }}/${{ needs.changes.outputs.unit-shard-count || 2 }}
         run: |
           cd ${{ matrix.harness.dir }}
+          report=(--reporter=junit --reporter-outfile="$RUNNER_TEMP/reports/unit.xml")
           case "$TESTS" in
-            "" | all) bun run test --shard="$SHARD" --pass-with-no-tests ;;
+            "" | all) bun run test --shard="$SHARD" --pass-with-no-tests "${report[@]}" ;;
             none) echo "No unit tests affected." ;;
-            *) read -ra files <<< "$TESTS" && bun run test --shard="$SHARD" --pass-with-no-tests "${files[@]/#/../}" ;;
+            *) read -ra files <<< "$TESTS" && bun run test --shard="$SHARD" --pass-with-no-tests "${report[@]}" "${files[@]/#/../}" ;;
           esac
+
+      # For the `test-results` job, uploaded when a test fails too.
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unit-report-svelte3-${{ matrix.shard }}
+          path: ${{ runner.temp }}/reports/
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Records which tests passed on this PR's push, and on which inputs, so
+  # the next push's plan can say how many it repeats (`results: "shadow"` in
+  # bivium.config.ts). Every selected test still runs. The job summary names
+  # a test that failed on inputs it had passed on, which skipping it would
+  # have missed. PRs only, since GitHub keeps a cache a PR saves to that PR;
+  # never from `pull_request_target`, whose cache every branch restores.
+  # Bookkeeping, so it can't fail a PR.
+  test-results:
+    needs: [changes, test, test-svelte-compat, test-e2e, test-e2e-webkit]
+    if: |
+      !cancelled() && github.event_name == 'pull_request' &&
+      needs.changes.outputs.runtime != '' &&
+      (needs.changes.outputs.unit-tests != 'none' || needs.changes.outputs.e2e-tests != 'none')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Bun the `changes` job sets up, whose version is in a key too.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun ci --ignore-scripts
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .bivium/results
+          key: bivium-results-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bivium-results-
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "*-report-*"
+          path: ${{ runner.temp }}/reports
+      # A test passes only if it passed everywhere it ran, so a suite is
+      # recorded only with a report from each run that could have failed it.
+      # A shard that got no files writes none, and passes.
+      - name: Record the results
+        id: record
+        shell: bash
+        env:
+          RUNTIME: ${{ needs.changes.outputs.runtime }}
+          SHARDS: ${{ needs.changes.outputs.unit-shard-count }}
+          SVELTE5: ${{ needs.test.result }}
+          SVELTE3: ${{ needs.test-svelte-compat.result }}
+          WEBKIT: ${{ needs.test-e2e-webkit.result }}
+        run: |
+          shopt -s nullglob
+          cd "$RUNNER_TEMP/reports" 2>/dev/null || { echo "No job wrote a report."; exit 0; }
+          unit=("$PWD"/unit-report-*/*.xml)
+          e2e=("$PWD"/e2e-report-*/report.xml)
+          svelte5=(unit-report-svelte5-*/unit.xml)
+          svelte3=(unit-report-svelte3-*/unit.xml)
+          webkit=(e2e-report-webkit/report.xml)
+          [[ $SVELTE5 == success || ${#svelte5[@]} -eq $SHARDS ]] || unit=()
+          [[ $SVELTE3 == success || ${#svelte3[@]} -eq $SHARDS ]] || unit=()
+          [[ $WEBKIT == success || $WEBKIT == skipped || -f ${webkit[0]} ]] || e2e=()
+          cd "$GITHUB_WORKSPACE"
+          record() {
+            local suite=$1
+            shift
+            [ $# -gt 0 ] || { echo "$suite: no report, or not every run wrote one, so nothing is recorded."; return; }
+            "$RUNTIME" node_modules/bivium/cli.js record "$suite" "$@" 2>&1 | tee -a "$RUNNER_TEMP/record.txt"
+            echo "recorded=true" >> "$GITHUB_OUTPUT"
+          }
+          record unit "${unit[@]}"
+          record e2e "${e2e[@]}"
+          if [ -f "$RUNNER_TEMP/record.txt" ]; then
+            { echo '```text'; cat "$RUNNER_TEMP/record.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.record.outputs.recorded == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .bivium/results
+          key: bivium-results-${{ github.run_id }}-${{ github.run_attempt }}
 
   # perf.yml's bench comparison. Called from here so a PR that isn't a perf
   # PR gets this skipped job, not a skipped Perf run of its own.
