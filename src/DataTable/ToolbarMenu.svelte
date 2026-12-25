@@ -30,6 +30,7 @@
 <OverflowMenu
   bind:menuRef
   icon={Settings}
+  size="md"
   {...$$restProps}
   class={["bx--toolbar-action", "bx--overflow-menu", $$restProps.class]
     .filter(Boolean)

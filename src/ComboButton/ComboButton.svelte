@@ -53,7 +53,8 @@
 
   /**
    * Specify the size of both buttons and the menu row height.
-   * Inherits the parent `InputGroup` size when unset, otherwise `"md"`.
+   * Inherits the parent `Form` or `InputGroup` size when unset, otherwise
+   * `"md"`.
    * @type {"xs" | "sm" | "md" | "lg" | undefined}
    */
   export let size = undefined;
@@ -147,6 +148,7 @@
   import Button from "../Button/Button.svelte";
   import Menu from "../Menu/Menu.svelte";
   import {
+    FORM_SIZE_CONTEXT_KEY,
     MENU_OPEN_CONTEXT_KEY,
     MENU_PLACEMENT_CONTEXT_KEY,
   } from "../constants/context-keys.js";
@@ -234,12 +236,11 @@
   $: listenToTrigger(triggerRef);
   onMount(() => () => stopArrowOpen());
 
-  // In an InputGroup an unsized menu button takes the row's height.
+  // An unsized menu button takes the height of the fields beside it.
   /** @type {Record<string, "xs" | "sm" | "lg">} */
-  const MENU_SIZE_BY_GROUP_SIZE = { xs: "xs", sm: "sm", xl: "lg" };
-  const groupSize =
-    getContext("carbon:InputGroup")?.size ?? readable(undefined);
-  $: effectiveSize = size ?? MENU_SIZE_BY_GROUP_SIZE[$groupSize] ?? "md";
+  const MENU_SIZE_BY_FORM_SIZE = { xs: "xs", sm: "sm", xl: "lg" };
+  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  $: effectiveSize = size ?? MENU_SIZE_BY_FORM_SIZE[$formSize] ?? "md";
 </script>
 
 <div

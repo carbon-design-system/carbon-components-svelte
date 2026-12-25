@@ -23,8 +23,8 @@
 
   /**
    * Specify the size of the content switcher.
-   * Inherits the parent `InputGroup` size when unset. Also accepts Carbon
-   * v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
+   * Inherits the parent `Form` or `InputGroup` size when unset. Also accepts
+   * Carbon v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
    * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
   export let size = undefined;
@@ -78,6 +78,7 @@
     tick,
   } from "svelte";
   import { derived, get, readable, writable } from "svelte/store";
+  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { batchStoreUpdates } from "../utils/batch-store-updates.js";
   import { clampIndex } from "../utils/clamp-index.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
@@ -106,11 +107,11 @@
       ? labelId
       : undefined;
 
-  // Beside a field in an InputGroup, the switcher takes the row's height
-  // and is as wide as its switches.
+  // An unsized switcher takes the height of the fields beside it, and in an
+  // InputGroup it is as wide as its switches.
   const inputGroup = getContext("carbon:InputGroup");
-  const groupSize = inputGroup?.size ?? readable(undefined);
-  $: effectiveSize = normalizeFieldSize(size ?? $groupSize);
+  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();

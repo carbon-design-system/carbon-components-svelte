@@ -4,21 +4,27 @@
 
   /**
    * Specify the size of the content switcher it stands in for.
-   * Also accepts Carbon v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
-   * @type {"sm" | "md" | "lg" | "xl" | undefined}
+   * Inherits the parent `Form` or `InputGroup` size when unset. Also accepts
+   * Carbon v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
+   * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
   export let size = undefined;
 
   /** Set to `true` to stand in for icon-only switches */
   export let iconOnly = false;
 
+  import { getContext } from "svelte";
+  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
 
-  $: effectiveSize = normalizeFieldSize(size);
+  /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
+  const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
+  $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 </script>
 
 <div
   class:bx--content-switcher={true}
+  class:bx--content-switcher--xs={effectiveSize === "xs"}
   class:bx--content-switcher--sm={effectiveSize === "sm"}
   class:bx--content-switcher--xl={effectiveSize === "xl"}
   class:bx--content-switcher--icon-only={iconOnly}
