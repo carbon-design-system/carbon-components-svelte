@@ -346,6 +346,8 @@ export { default as TreeViewSkeleton } from "./TreeView/TreeViewSkeleton.svelte"
 export { default as Truncate } from "./Truncate/Truncate.svelte";
 export { sharedStart } from "./Truncate/shared-start.js";
 export { truncate } from "./Truncate/truncate.js";
+export { default as BottomNav } from "./UIShell/BottomNav.svelte";
+export { default as BottomNavLink } from "./UIShell/BottomNavLink.svelte";
 export { default as Content } from "./UIShell/Content.svelte";
 export { default as Header } from "./UIShell/Header.svelte";
 export { default as HeaderAction } from "./UIShell/HeaderAction.svelte";

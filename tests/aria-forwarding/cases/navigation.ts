@@ -8,6 +8,8 @@ import Splitter from "carbon-components-svelte/Splitter/Splitter.svelte";
 import OperationalTag from "carbon-components-svelte/Tag/OperationalTag.svelte";
 import SelectableTag from "carbon-components-svelte/Tag/SelectableTag.svelte";
 import Tag from "carbon-components-svelte/Tag/Tag.svelte";
+import BottomNav from "carbon-components-svelte/UIShell/BottomNav.svelte";
+import BottomNavLink from "carbon-components-svelte/UIShell/BottomNavLink.svelte";
 import Header from "carbon-components-svelte/UIShell/Header.svelte";
 import HeaderAction from "carbon-components-svelte/UIShell/HeaderAction.svelte";
 import HeaderActionLink from "carbon-components-svelte/UIShell/HeaderActionLink.svelte";
@@ -274,6 +276,17 @@ export const navigation: AriaEntry[] = [
     name: "TagSet",
     exempt:
       "Layout container for tags; its overflow trigger is named by overflowLabel",
+  },
+  {
+    name: "BottomNav",
+    render: (attrs) => render(BottomNav, { props: attrs }),
+    target: () => screen.getByRole("navigation"),
+  },
+  {
+    name: "BottomNavLink",
+    render: (attrs) =>
+      render(BottomNavLink, { props: { href: "/", text: "Home", ...attrs } }),
+    target: () => screen.getByRole("link"),
   },
   {
     name: "ShellBanner",

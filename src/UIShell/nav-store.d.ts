@@ -35,6 +35,9 @@ export declare const hamburgerMenuRef: Writable<HTMLButtonElement | null>;
 /** The most recently mounted `Content`. */
 export declare const contentRef: Writable<HTMLElement | null>;
 
+/** The "More" button of a mounted `BottomNav`. */
+export declare const bottomNavMoreRef: Writable<HTMLButtonElement | null>;
+
 /**
  * Count a mounted `Header` so `isHeaderRendered` stays `true` until the
  * last one unmounts. Returns the callback to run on unmount.
