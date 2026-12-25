@@ -119,7 +119,7 @@
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { overflowTitle } from "../../utils/overflow-title.js";
-  import { formatPercent, resolveFormat } from "../utils/format-compact.js";
+  import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { getRanks } from "../utils/rank.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { vizColor } from "../utils/tokens.js";
@@ -137,7 +137,7 @@
   $: formatValue = resolveFormat(format ?? {}, locale);
   $: write = (/** @type {import("../utils/rank.js").RankRow<Id>} */ row) =>
     valueType === "percent"
-      ? formatPercent(row.share, { locale, digits: 0 })
+      ? formatShare(row.share, row.rounded, locale)
       : formatValue(row.value);
   $: headers = { rank: "Rank", item: "Item", value: "Value", ...translations };
   $: columnCount = hideRank ? 3 : 4;

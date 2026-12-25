@@ -1,6 +1,8 @@
 // @ts-check
 // Ranking math: order, top-N with a folded remainder, and bar length per row.
 
+import { largestRemainder } from "./shares.js";
+
 /**
  * Rank items by value. Rows are sorted descending unless `sort` is `false`,
  * and numbered from 1. With `top`, only the first `top` rows are kept; with
@@ -50,6 +52,7 @@ export function getRanks(
       value,
       rank: i + 1,
       share: total > 0 ? value / total : 0,
+      rounded: 0,
       pct: max > 0 ? (value / max) * 100 : 0,
       index: i,
     };
@@ -65,10 +68,19 @@ export function getRanks(
       value: folded,
       rank: null,
       share: total > 0 ? folded / total : 0,
+      rounded: 0,
       pct: max > 0 ? (folded / max) * 100 : 0,
       index: limit,
     });
   }
+
+  // Rows past `top` count too, so the rows that show round as if all did.
+  const shares = rows.map((row) => row.share);
+  if (!hasOther && total > 0) shares.push(folded / total);
+  const rounded = largestRemainder(shares, 100);
+  rows.forEach((row, i) => {
+    row.rounded = rounded[i];
+  });
 
   return { total, max, rows };
 }

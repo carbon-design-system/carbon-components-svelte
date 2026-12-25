@@ -16,6 +16,8 @@ export type RankRow<Id extends string | number = string> = {
   rank: number | null;
   /** Share of the total of every item, 0 to 1. */
   share: number;
+  /** The share in whole percent. The shares of all items add up to 100. */
+  rounded: number;
   /** Bar length relative to the largest row, 0 to 100. */
   pct: number;
   index: number;

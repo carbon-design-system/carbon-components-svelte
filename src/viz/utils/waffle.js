@@ -2,11 +2,10 @@
 // Waffle math: hand out a fixed number of cells to parts of a whole so the
 // cells add up exactly, then say which part each cell belongs to.
 
+import { largestRemainder } from "./shares.js";
+
 /**
- * How many of `count` cells each share gets, by largest remainder: every
- * share takes the floor of its due, and the cells left over go to the
- * largest fractions, so the counts sum to `count` and never differ from
- * the exact due by a whole cell. A tie goes to the smaller part. A share of
+ * How many of `count` cells each share gets, by largest remainder. A share of
  * zero gets no cell; a share above zero gets at least one, taken from the
  * part that is furthest over its due, so a small part is not rounded away.
  *
@@ -15,28 +14,9 @@
  * @returns {number[]}
  */
 export function allocateCells(shares, count) {
+  if (count <= 0) return shares.map(() => 0);
   const n = shares.length;
-  const cells = new Array(n).fill(0);
-  if (n === 0 || count <= 0) return cells;
-  const dues = new Array(n);
-  const remainders = new Array(n);
-  let given = 0;
-  for (let i = 0; i < n; i++) {
-    dues[i] = Math.max(0, shares[i]) * count;
-    cells[i] = Math.floor(dues[i]);
-    remainders[i] = dues[i] - cells[i];
-    given += cells[i];
-  }
-  const order = shares
-    .map((_, i) => i)
-    .sort(
-      (a, b) => remainders[b] - remainders[a] || cells[a] - cells[b] || a - b,
-    );
-  for (let k = 0; k < order.length && given < count; k++) {
-    if (remainders[order[k]] <= 0) break;
-    cells[order[k]]++;
-    given++;
-  }
+  const cells = largestRemainder(shares, count);
   // Nothing visible for a part that exists: borrow from the part furthest
   // over its due, which is the one rounding favored most.
   for (let i = 0; i < n; i++) {
@@ -45,7 +25,8 @@ export function allocateCells(shares, count) {
       for (let j = 0; j < n; j++) {
         if (
           cells[j] > 1 &&
-          (from === -1 || cells[j] - dues[j] > cells[from] - dues[from])
+          (from === -1 ||
+            cells[j] - shares[j] * count > cells[from] - shares[from] * count)
         ) {
           from = j;
         }

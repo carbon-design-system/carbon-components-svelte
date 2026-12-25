@@ -41,6 +41,21 @@ export function formatPercent(
   }).format(ratio);
 }
 
+/**
+ * Write a share in whole percent. A part above zero that rounds to 0 reads
+ * `<1%`, so it isn't taken for nothing.
+ *
+ * @param {number} share The exact share, 0 to 1.
+ * @param {number} rounded The share in whole percent.
+ * @param {string} [locale]
+ * @returns {string}
+ */
+export function formatShare(share, rounded, locale) {
+  return share > 0 && rounded === 0
+    ? `<${formatPercent(0.01, { locale, digits: 0 })}`
+    : formatPercent(rounded / 100, { locale, digits: 0 });
+}
+
 const UNITS = /** @type {const} */ ([
   ["day", 86_400_000],
   ["hour", 3_600_000],

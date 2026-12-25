@@ -70,6 +70,7 @@ export function buildDonut(rows, options) {
         label: segment.item.label,
         value: segment.value,
         share: segment.share,
+        rounded: segment.rounded,
         other: folded,
         rows: folded
           ? /** @type {typeof items} */ (segment.items ?? []).flatMap(

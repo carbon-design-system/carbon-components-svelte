@@ -73,6 +73,20 @@ describe("getRanks", () => {
     expect(() => getRanks(frozen)).not.toThrow();
   });
 
+  test("rounds every row, hidden ones too, to 100 percent in all", () => {
+    const thirds = [item("a", 1), item("b", 1), item("c", 1)];
+
+    expect(getRanks(thirds).rows.map((row) => row.rounded)).toEqual([
+      34, 33, 33,
+    ]);
+    expect(
+      getRanks(thirds, { top: 1, other: true }).rows.map((row) => row.rounded),
+    ).toEqual([33, 67]);
+    expect(getRanks(thirds, { top: 1 }).rows.map((row) => row.rounded)).toEqual(
+      [33],
+    );
+  });
+
   test("counts bad values as zero and survives an empty total", () => {
     const result = getRanks([item("a", -1), item("b", Number.NaN)]);
 

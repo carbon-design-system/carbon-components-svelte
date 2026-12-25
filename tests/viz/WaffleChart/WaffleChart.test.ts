@@ -17,7 +17,7 @@ describe("WaffleChart", () => {
 
     expect(
       screen.getByRole("img", {
-        name: "Sessions: Desktop 53%, Mobile 31%, Tablet 11%, TV 4%, Watch 2%",
+        name: "Sessions: Desktop 52%, Mobile 31%, Tablet 11%, TV 4%, Watch 2%",
       }),
     ).toBe(screen.getByTestId("basic"));
   });
@@ -55,7 +55,7 @@ describe("WaffleChart", () => {
       within(root)
         .getAllByRole("listitem")
         .map((item) => item.textContent?.replace(/\s+/g, " ").trim()),
-    ).toEqual(["Desktop 53%", "Mobile 31%", "Tablet 11%", "TV 4%", "Watch 2%"]);
+    ).toEqual(["Desktop 52%", "Mobile 31%", "Tablet 11%", "TV 4%", "Watch 2%"]);
   });
 
   it("gives every part its cells so the hundred add up", () => {
@@ -96,7 +96,7 @@ describe("WaffleChart", () => {
       within(screen.getByTestId("small"))
         .getAllByRole("listitem")
         .map((item) => item.textContent?.replace(/\s+/g, " ").trim()),
-    ).toEqual(["Desktop 53%", "Mobile 31%", "Other 17%"]);
+    ).toEqual(["Desktop 52%", "Mobile 31%", "Other 17%"]);
   });
 
   it("is a group of toggles that dim the other parts when selectable", async () => {

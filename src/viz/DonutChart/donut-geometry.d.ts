@@ -24,6 +24,8 @@ export type DonutSlice<T> = {
   value: number;
   /** Share of the total, 0 to 1. */
   share: number;
+  /** The share in whole percent. The slices add up to 100. */
+  rounded: number;
   other: boolean;
   /** The rows summed into this slice. */
   rows: T[];
