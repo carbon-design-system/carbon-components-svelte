@@ -16,7 +16,7 @@
         "@types/node": "^26.6.6",
         "acorn": "^8.19.0",
         "axe-core": "^4.13.0",
-        "bivium": "^0.17.0",
+        "bivium": "^0.18.0",
         "carbon-icons-svelte": "^13.18.2",
         "crassus": "^0.3.2",
         "jsdom": "^30.1.3",
@@ -121,7 +121,7 @@
 
     "bidi-js": ["bidi-js@1.1.0", "", { "dependencies": { "require-from-string": "^2.0.2" } }, "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg=="],
 
-    "bivium": ["bivium@0.17.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-Hbn9dNbRBh1eZu1fqLN+rjxwH9RIIFUZNoSz0sHQ5TsKJr6dPOuANdTxf7JbSuNO6EXd0i7n0z7XWHchY3cVEg=="],
+    "bivium": ["bivium@0.18.0", "", { "bin": { "bivium": "cli.js" } }, "sha512-sqER9ACIfxLyn4RJ8twjXo2bwlza7YbHXdCJbK5StLbGLt0SHtEDc8u2NCV5DUdTlCirOSkYC9AeVlnDPvlaWw=="],
 
     "bun-types": ["bun-types@1.4.5-canary.20261129T141056", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-3KFUmF67WH/r0vqZSVB8rP0ZSgzYEb1qgG3T8Lwoxo/juiByt+nd6ouvgqQCGCcCx9BjBeNFEipGHsi1az4Ouw=="],
 
