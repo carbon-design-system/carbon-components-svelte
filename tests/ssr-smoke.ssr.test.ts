@@ -32,6 +32,7 @@ const NEEDS_PARENT = new Set([
   "ChartAxis", // Chart
   "ChartBand", // Chart
   "ChartBars", // Chart
+  "ChartBins", // Chart
   "ChartBrush", // Chart
   "ChartDataTable", // Chart
   "ChartGrid", // Chart

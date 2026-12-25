@@ -1,0 +1,106 @@
+import { render, screen, within } from "@testing-library/svelte";
+import { user } from "../../utils/user";
+import Histogram from "./Histogram.test.svelte";
+
+const slider = () => screen.getByRole("slider", { name: "Latency" });
+const bars = () =>
+  Array.from(document.querySelectorAll<SVGRectElement>(".bx--viz-bars__bar"));
+const size = (bar: SVGRectElement, name: string) =>
+  Number(bar.getAttribute(name));
+
+describe("Histogram", () => {
+  it("counts values into bins that touch, over an axis from edge to edge", () => {
+    render(Histogram);
+
+    // [0, 2) [2, 4) [4, 6) [6, 8) is empty, [8, 10]
+    expect(bars()).toHaveLength(4);
+    expect(size(bars()[1], "height")).toBeCloseTo(
+      size(bars()[0], "height") * 5,
+    );
+    expect(size(bars()[1], "x") - size(bars()[0], "x")).toBeCloseTo(
+      size(bars()[0], "width") + 1,
+    );
+    const labels = Array.from(
+      document.querySelectorAll(".bx--viz-axis--bottom .bx--viz-axis__label"),
+    ).map((node) => node.textContent?.trim());
+    expect([labels[0], labels.at(-1)]).toEqual(["0", "10"]);
+  });
+
+  it("reads the bins, not the change from the first to the last", () => {
+    render(Histogram);
+    expect(slider()).toHaveAttribute("aria-valuetext", "5 bins, 0–2 to 8–10.");
+    expect(slider()).toHaveAccessibleDescription(
+      "5 bins, 0–2 to 8–10. Highest: 5, 2–4. Lowest: 0, 6–8.",
+    );
+  });
+
+  it("steps through the bins, empty ones too, and selects one", async () => {
+    const onselect = vi.fn();
+    render(Histogram, { onselect });
+
+    slider().focus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(slider()).toHaveAttribute("aria-valuetext", "2–4: Count 5");
+    expect(
+      bars().filter(
+        (bar) => !bar.classList.contains("bx--viz-bars__bar--dimmed"),
+      ),
+    ).toEqual([bars()[1]]);
+
+    await user.keyboard("{Enter}");
+    expect(onselect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        datum: { x0: 2, x1: 4, x: 3, count: 5 },
+        index: 1,
+      }),
+    );
+    expect(bars()[1]).toHaveClass("bx--viz-bars__bar--selected");
+
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(slider()).toHaveAttribute("aria-valuetext", "6–8: Count 0");
+  });
+
+  it("takes bins counted elsewhere, and lists them in the table", () => {
+    render(Histogram, {
+      options: {
+        bins: [
+          { x0: 0, x1: 5, count: 3 },
+          { x0: 5, x1: 10, count: 6 },
+        ],
+        rangeFormat: (from, to) => `${from} to ${to} ms`,
+        view: "table",
+      },
+    });
+    const table = screen.getByRole("table");
+    expect(
+      within(table)
+        .getAllByRole("row")
+        .map((row) =>
+          Array.from(row.children, (cell) => cell.textContent?.trim()),
+        ),
+    ).toEqual([
+      ["Milliseconds", "Count"],
+      ["0 to 5 ms", "3"],
+      ["5 to 10 ms", "6"],
+    ]);
+  });
+
+  it("marks values inside the bins only", () => {
+    render(Histogram, {
+      options: {
+        markers: [{ x: 3, label: "p50" }, { x: 8.5, label: "p95" }, { x: 99 }],
+      },
+    });
+    expect(
+      Array.from(document.querySelectorAll(".bx--viz-marker__label")).map(
+        (node) => node.textContent?.trim(),
+      ),
+    ).toEqual(["p50", "p95"]);
+    expect(document.querySelectorAll(".bx--viz-marker__line")).toHaveLength(2);
+  });
+
+  it("says so without data", () => {
+    render(Histogram, { data: [] });
+    expect(screen.getByText("No data")).toBeInTheDocument();
+  });
+});

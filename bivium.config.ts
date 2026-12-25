@@ -120,6 +120,7 @@ export default {
     "css/*.css": ["css/**", "scripts/build-css.ts"],
     // How a `.d.ts` names a component: TypeScript reads `Button.svelte.d.ts`.
     "src/*/*.svelte.js": "src/$1/$2.svelte",
+    "src/viz/*/*.svelte.js": "src/viz/$1/$2.svelte",
   },
   self: [
     "bivium.config.ts",
