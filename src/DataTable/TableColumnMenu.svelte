@@ -113,6 +113,7 @@
     setColumnHidden,
     toColumnSettings,
   } from "../utils/column-settings.js";
+  import { idToken } from "../utils/id-token.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import { columnType, headerText } from "./data-table-utils.js";
 
@@ -200,10 +201,10 @@
     headers = setColumnHidden(headers, header.key, true);
     dispatch("change", { headers, settings: toColumnSettings(headers) });
     await tick();
-    const prefix = cellId.slice(0, -header.key.length);
+    const prefix = cellId.slice(0, -idToken(header.key).length);
     for (const { key } of neighbors) {
       const button = document
-        .getElementById(`${prefix}${key}`)
+        .getElementById(`${prefix}${idToken(key)}`)
         ?.querySelector("button");
       if (button) {
         button.focus();
