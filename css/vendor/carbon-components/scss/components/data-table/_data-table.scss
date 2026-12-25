@@ -1051,3 +1051,16 @@
 @include exports("data-table-header-menu") {
   @include data-table-header-menu;
 }
+
+/// The values of the columns that had no room, in a row's expanded part.
+/// @access private
+/// @group data-table
+@mixin data-table-dropped {
+  .#{$prefix}--data-table-dropped:not(:last-child) {
+    margin-block-end: $carbon--spacing-05;
+  }
+}
+
+@include exports("data-table-dropped") {
+  @include data-table-dropped;
+}

@@ -543,6 +543,8 @@ export const exempt: Exemptions = {
   "DataTable.highlightedRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonExpandableRowIds": NO_REFERENCE_CHECK,
   "DataTable.nonSelectableRowIds": NO_REFERENCE_CHECK,
+  "DataTableDroppedCells.cells": INTERNAL,
+  "DataTableDroppedCells.headers": INTERNAL,
   "DataTableGroupRow.headers": INTERNAL,
   "DataTableRowCells.cells": INTERNAL,
   "DataTableSkeleton.headers": NO_REFERENCE_CHECK,
