@@ -724,7 +724,10 @@
    */
   export let pageSize = 0;
 
-  /** Set to `number` to set current page */
+  /**
+   * Set to `number` to set current page. Past the last page, the table shows
+   * the last page that has rows.
+   */
   export let page = 0;
 
   /**
@@ -840,6 +843,7 @@
   import TableHeader from "./TableHeader.svelte";
   import TableRow from "./TableRow.svelte";
   import {
+    clampPage,
     compareValues,
     flattenGroups,
     formatHeaderWidth,
@@ -1760,13 +1764,17 @@
     ? toCssLength(stickyHeaderMaxHeight ?? calculatedContainerHeight)
     : undefined;
 
+  // A search can leave fewer pages than `page`. `page` itself stays, so the
+  // table goes back to it once the search is cleared.
+  $: shownPage = clampPage(page, $tableRows.length, pageSize);
+
   // Ignore pagination when virtualization is enabled.
   $: displayedRows = virtualConfig
     ? $tableRows
-    : getDisplayedRows($tableRows, page, pageSize);
+    : getDisplayedRows($tableRows, shownPage, pageSize);
   $: displayedSortedRows = virtualConfig
     ? sortedRows
-    : getDisplayedRows(sortedRows, page, pageSize);
+    : getDisplayedRows(sortedRows, shownPage, pageSize);
 
   $: hasGroups = groupBy !== undefined;
   $: isPaged = !virtualConfig && page > 0 && pageSize > 0;
@@ -1891,8 +1899,8 @@
           flattenGroups(
             groups,
             collapsedGroupsSet,
-            isPaged ? (page - 1) * pageSize : 0,
-            isPaged ? page * pageSize : Number.POSITIVE_INFINITY,
+            isPaged ? (shownPage - 1) * pageSize : 0,
+            isPaged ? shownPage * pageSize : Number.POSITIVE_INFINITY,
           )
         )
       )

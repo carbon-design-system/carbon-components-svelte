@@ -92,6 +92,18 @@ export function resolvePath(object, path) {
 }
 
 /**
+ * The given page, or the last one that has rows.
+ * @param {number} page - The current page number (1-indexed)
+ * @param {number} rowCount
+ * @param {number} pageSize - The number of items per page
+ * @returns {number}
+ */
+export function clampPage(page, rowCount, pageSize) {
+  if (!(pageSize > 0)) return page;
+  return Math.min(page, Math.max(Math.ceil(rowCount / pageSize), 1));
+}
+
+/**
  * Paginates an array of rows based on page number and page size.
  * @template {Record<string, unknown>} Row
  * @param {ReadonlyArray<Row>} rows - The rows to paginate
