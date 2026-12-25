@@ -448,6 +448,8 @@ export const exempt: Exemptions = {
   "SearchMenuStatus.skeletonWidths": INTERNAL,
   "HeatCell.edges": NO_REFERENCE_CHECK,
   "HeatLegend.steps": NO_REFERENCE_CHECK,
+  "DotStrip.ticks": NO_REFERENCE_CHECK,
+  "DotStrip.values": NO_REFERENCE_CHECK,
   "HeatStrip.values": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,

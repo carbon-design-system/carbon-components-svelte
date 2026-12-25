@@ -5,6 +5,7 @@ export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
 export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
+export { default as DotStrip } from "./DotStrip/DotStrip.svelte";
 export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
 export { default as HeatStrip } from "./HeatStrip/HeatStrip.svelte";
