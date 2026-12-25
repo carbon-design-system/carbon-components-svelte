@@ -163,7 +163,7 @@
         : Math.max(
             $scales.plot.y0,
             Math.min(
-              ...$hover.points.map((point) => point.py),
+              ...$hover.points.map((point) => point.py).filter(Number.isFinite),
               $scales.plot.y1,
             ) - 16,
           )

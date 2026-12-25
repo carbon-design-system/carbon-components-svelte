@@ -187,6 +187,10 @@
   let normalized;
   $: normalized =
     stack === "normalized" ? { yDomain: [0, 1], yFormat: PERCENT } : {};
+  // On a log axis the height of a stacked part depends on where it starts.
+  /** @type {{ yScale?: "linear" }} */
+  let linear;
+  $: linear = stack === "none" ? {} : { yScale: "linear" };
 </script>
 
 <Chart
@@ -204,6 +208,7 @@
   on:brush
   {...$$restProps}
   {...normalized}
+  {...linear}
   zero={stack !== "stream"}
   on:select
   on:hover

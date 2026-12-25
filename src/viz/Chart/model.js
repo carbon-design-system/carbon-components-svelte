@@ -75,6 +75,7 @@ export function groupRows(
     let xMin = Number.POSITIVE_INFINITY;
     let xMax = Number.NEGATIVE_INFINITY;
     let yMin = Number.POSITIVE_INFINITY;
+    let yPositive = Number.POSITIVE_INFINITY;
     let yMax = Number.NEGATIVE_INFINITY;
     for (let j = 0; j < n; j++) {
       const xv = x(groupRows[j], j);
@@ -111,6 +112,7 @@ export function groupRows(
       if (!Number.isFinite(ys[j])) continue;
       if (ys[j] < yMin) yMin = ys[j];
       if (ys[j] > yMax) yMax = ys[j];
+      if (ys[j] > 0 && ys[j] < yPositive) yPositive = ys[j];
     }
     const ghostOf = ghosts[/** @type {string} */ (key)];
     groups.push({
@@ -121,6 +123,7 @@ export function groupRows(
       keys,
       xExtent: xMin <= xMax ? [xMin, xMax] : null,
       yExtent: yMin <= yMax ? [yMin, yMax] : null,
+      yPositive,
       ...(ghostOf === undefined ? {} : { ghost: ghostOf }),
     });
   }
@@ -190,6 +193,7 @@ export function decorateGroups(
   let xMin = Number.POSITIVE_INFINITY;
   let xMax = Number.NEGATIVE_INFINITY;
   let yMin = Number.POSITIVE_INFINITY;
+  let yPositive = Number.POSITIVE_INFINITY;
   let yMax = Number.NEGATIVE_INFINITY;
   let y2Min = Number.POSITIVE_INFINITY;
   let y2Max = Number.NEGATIVE_INFINITY;
@@ -240,6 +244,9 @@ export function decorateGroups(
       if (xExtent[1] > xMax) xMax = xExtent[1];
     }
     if (!yExtent) continue;
+    if (group.axis === "y") {
+      yPositive = Math.min(yPositive, grouped.groups[g].yPositive);
+    }
     if (group.axis === "y2") {
       if (yExtent[0] < y2Min) y2Min = yExtent[0];
       if (yExtent[1] > y2Max) y2Max = yExtent[1];
@@ -256,6 +263,7 @@ export function decorateGroups(
     bandValues: grouped.bandValues,
     xExtent: xMin <= xMax ? [xMin, xMax] : null,
     yExtent: yMin <= yMax ? [yMin, yMax] : null,
+    yPositive,
     y2Extent: y2Min <= y2Max ? [y2Min, y2Max] : null,
   };
 }
@@ -370,13 +378,20 @@ export function resolveDomain(
     if (value < y0) y0 = value;
     if (value > y1) y1 = value;
   }
-  // Zero has no logarithm, so a log axis over positive data never includes
-  // it. Data that touches zero falls back to a linear axis.
   if (y0 > y1) {
     y0 = 0;
     y1 = 1;
   }
-  const log = yScale === "log" && y0 > 0;
+  // Zero and what is below it have no logarithm: a log axis spans the values
+  // above, and is linear when there are none.
+  const log = yScale === "log" && y1 > 0;
+  if (log) {
+    y0 = Math.min(
+      yDomain === "marks" ? Number.POSITIVE_INFINITY : built.yPositive,
+      ...include.filter((value) => value > 0),
+      y1,
+    );
+  }
   if (zero && !log) {
     y0 = Math.min(0, y0);
     y1 = Math.max(0, y1);
@@ -385,6 +400,8 @@ export function resolveDomain(
   let y = Array.isArray(yDomain) ? [yDomain[0], yDomain[1]] : [y0, y1];
   if (yDomain === "nice" || yDomain === "marks") {
     y = log ? niceLogDomain(y[0], y[1]) : niceDomain(y[0], y[1], yTicks);
+    // Room for the length of the shortest bar, which would have none.
+    if (log && zero && y[0] === y0) y[0] /= 10;
   }
 
   const measured = built.xExtent ?? [0, 1];
@@ -683,10 +700,16 @@ export function buildScales(domain, size, options = {}) {
 
   const x0 = left;
   const x1 = Math.max(left + 1, size.width - right);
+  /** @type {[number, number]} */
+  const yRange = horizontal ? [x0, x1] : [size.height - bottom, top];
   const y = (log ? scaleLog : scaleLinear)({
     domain: domain.y,
-    range: horizontal ? [x0, x1] : [size.height - bottom, top],
+    range: yRange,
   });
+  // Where a bar or an area starts: at zero, or the end of the axis nearest it.
+  /** @param {(value: number) => number} map */
+  const startOf = (map) =>
+    Math.min(Math.max(...yRange), Math.max(Math.min(...yRange), map(0)));
 
   // Spread the secondary ticks over the same positions as the first axis's,
   // so one set of grid lines serves both.
@@ -699,7 +722,11 @@ export function buildScales(domain, size, options = {}) {
       domain: domain.y2,
       range: horizontal ? [x0, x1] : [size.height - bottom, top],
     });
-    y2 = { map: secondary.map, invert: secondary.invert };
+    y2 = {
+      map: secondary.map,
+      invert: secondary.invert,
+      start: startOf(secondary.map),
+    };
     // A fixed domain gets round ticks of its own; a free one shares the grid.
     y2Ticks = Array.isArray(options.y2Domain)
       ? ticks(domain.y2[0], domain.y2[1], 5)
@@ -708,7 +735,13 @@ export function buildScales(domain, size, options = {}) {
 
   return {
     x: band.x,
-    y: { map: y.map, invert: y.invert },
+    y: log
+      ? {
+          map: (value) => (value > 0 ? y.map(value) : Number.NaN),
+          invert: y.invert,
+          start: yRange[0],
+        }
+      : { map: y.map, invert: y.invert, start: startOf(y.map) },
     y2,
     y2Ticks,
     y2Format,

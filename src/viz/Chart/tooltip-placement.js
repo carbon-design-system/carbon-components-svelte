@@ -46,15 +46,7 @@ export function seriesSegments(groups, scales, options = {}) {
   for (const group of groups) {
     if (group.hidden) continue;
     const y = yScaleOf(scales, group);
-    const zero = y.map(0);
-    const base = Number.isFinite(zero)
-      ? Math.min(
-          Math.max(zero, scales.horizontal ? scales.plot.x0 : scales.plot.y0),
-          scales.horizontal ? scales.plot.x1 : scales.plot.y1,
-        )
-      : scales.horizontal
-        ? scales.plot.x0
-        : scales.plot.y1;
+    const base = y.start;
     let px = Number.NaN;
     let py = Number.NaN;
     for (let i = 0; i < group.xs.length; i++) {
