@@ -19,7 +19,7 @@ A sticky component reports when it is stuck: pinned at its offset with content s
 <Toolbar sticky bind:stuck={toolbarStuck}>...</Toolbar>
 ```
 
-A component that starts where it sticks, such as a header at the top of the page, counts as stuck once the page scrolls. An action set at the end of its container counts as stuck until the container scrolls to the end. `stuck` is `false` on the server and until the component sticks.
+A component that starts where it sticks, such as a header at the top of the page, counts as stuck once the page scrolls. A `PageHeader` with `sticky="compact"` counts as stuck once only its one row is left. An action set at the end of its container counts as stuck until the container scrolls to the end. `stuck` is `false` on the server and until the component sticks.
 
 ## Your own bars
 
@@ -32,6 +32,7 @@ Use the `sticky` action on a bar of your own, such as a filter bar that isn't a 
 | `onChange` | | Called with the stuck state each time it changes |
 | `edge` | `"top"` | The edge the element sticks to: `"top"` or `"bottom"` |
 | `offset` | The element's computed `top` or `bottom` | The distance from that edge while stuck: pixels for a number, any CSS length for a string, or `"stack"` (see [Offsets that stack](#offsets-that-stack)) |
+| `tuck` | `0` | With `offset: "stack"`, how many pixels of the bar scroll past the edge before it sticks |
 | `enabled` | `true` | Set to `false` to stop reporting |
 
 The action adds a hidden, zero-height sentinel element that marks where the bar sits. In a block parent, the sentinel goes before the bar, or after it for the bottom edge. In a flex or grid parent, a sibling would take a gap or a grid cell, so the sentinel is the bar's first child. There it moves with the bar, so a bar that starts where it sticks reads as stuck from the start. Every bar on the page shares one `IntersectionObserver`.

@@ -538,9 +538,17 @@ Set `stickyOffset` to stick the header below other fixed chrome, such as `"3rem"
 
 <FileSource src="/framed/PageHeader/StickyUIShell" />
 
+### Compact
+
+Set `sticky` to `"compact"` to leave more room for the page. Once the header has scrolled that far, one row with the title, `titleEnd` and the `actions` stays, and the tabs below it. The title is 16px and on one line, and the content doesn't move. The rest comes back at the top of the page, or when focus moves into it. In a window lower than 480px the tabs scroll away too.
+
+Actions that don't fit beside the title wrap below it. On a phone, keep the first one and put the others in an `OverflowMenu`, as in this example.
+
+<FileSource src="/framed/PageHeader/StickyCompact" />
+
 ### Stuck state
 
-Bind `stuck` to know when the header is pinned with content scrolling under it, for example to raise it onto a layer only then. A header that starts where it sticks counts as stuck once the page scrolls. While stuck, the header also has the `bx--page-header--stuck` class. `stuck` is `false` on the server.
+Bind `stuck` to know when the header is pinned with content scrolling under it, for example to raise it onto a layer only then. A header that starts where it sticks counts as stuck once the page scrolls. While stuck, the header also has the `bx--page-header--stuck` class. With `sticky="compact"`, it counts as stuck once only its one row is left. `stuck` is `false` on the server.
 
 <FileSource src="/framed/PageHeader/StickyStuck" />
 
