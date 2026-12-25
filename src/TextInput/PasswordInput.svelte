@@ -306,6 +306,9 @@
   class:bx--form-item={true}
   class:bx--text-input-wrapper={true}
   class:bx--password-input-wrapper={true}
+  class:bx--password-input-wrapper--xs={!isFluid && effectiveSize === "xs"}
+  class:bx--password-input-wrapper--sm={!isFluid && effectiveSize === "sm"}
+  class:bx--password-input-wrapper--xl={!isFluid && effectiveSize === "xl"}
   class:bx--text-input-wrapper--inline={inline}
   class:bx--text-input-wrapper--readonly={readonly}
   class:bx--text-input--fluid={isFluid}

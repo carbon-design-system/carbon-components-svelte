@@ -1,4 +1,25 @@
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+
+/** The toggle's width, and what stands before the end edge of the field. */
+function geometry(field: Locator) {
+  return field.evaluate((wrapper) => {
+    const input = wrapper.querySelector("input");
+    const toggle = wrapper.querySelector("button");
+    if (!input || !toggle) throw new Error("no PasswordInput");
+    const edge = input.getBoundingClientRect().right;
+    const gap = (selector: string) => {
+      const icon = wrapper.querySelector(selector);
+      return icon ? edge - icon.getBoundingClientRect().right : null;
+    };
+    return {
+      toggle: toggle.getBoundingClientRect().width,
+      eye: gap("button svg"),
+      status: gap(".bx--text-input__field-wrapper > svg"),
+      padding: Number.parseFloat(getComputedStyle(input).paddingRight),
+    };
+  });
+}
 
 test.describe("PasswordInput", () => {
   test.beforeEach(async ({ page }) => {
@@ -86,4 +107,39 @@ test.describe("PasswordInput at narrow widths", () => {
       expect(box.x + box.width).toBeLessThanOrEqual(360);
     }
   });
+});
+
+test.describe("PasswordInput sizes", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/password-input-sizes.html");
+  });
+
+  for (const [size, height, eye] of [
+    ["xs", 24, 4],
+    ["sm", 32, 8],
+    ["md", 40, 12],
+    ["xl", 48, 16],
+  ] as const) {
+    test(`the toggle is as wide as the ${size} field is high`, async ({
+      page,
+    }) => {
+      const fields = page
+        .getByTestId(size)
+        .locator(".bx--password-input-wrapper");
+      expect(await geometry(fields.nth(0))).toEqual({
+        toggle: height,
+        eye,
+        status: null,
+        padding: height,
+      });
+      // Invalid, warning and read-only: the icon stands beside the toggle.
+      for (const n of [1, 2, 3])
+        expect(await geometry(fields.nth(n))).toEqual({
+          toggle: height,
+          eye,
+          status: height,
+          padding: height + 24,
+        });
+    });
+  }
 });
