@@ -467,7 +467,13 @@
   const viewStore = writable(view);
   const titleStore = writable(title);
   const xHeaderStore = writable("");
-  const included = writable(/** @type {number[]} */ ([]));
+  const included = writable(
+    /** @type {Array<{ value: number, axis: "y" | "y2" }>} */ ([]),
+  );
+  // What the marks draw that a screen reader can't see, such as a target.
+  const limits = writable(
+    /** @type {Array<import("./context.js").ChartLimit>} */ ([]),
+  );
   // How many mounted marks need one slot per x, as bars do.
   const bandRequests = writable(0);
   // Whether a mark fills from the baseline, as bars do: a tooltip must not
@@ -837,16 +843,19 @@
     },
     toggleFullscreen,
     exportImage,
-    /** @param {number} value */
-    includeY(value) {
-      included.update((list) => [...list, value]);
-      return () =>
-        included.update((list) => {
-          const index = list.indexOf(value);
-          return index === -1
-            ? list
-            : [...list.slice(0, index), ...list.slice(index + 1)];
-        });
+    /**
+     * @param {number} value
+     * @param {"y" | "y2"} [axis]
+     */
+    includeY(value, axis = "y") {
+      const entry = { value, axis };
+      included.update((list) => [...list, entry]);
+      return () => included.update((list) => list.filter((e) => e !== entry));
+    },
+    /** @param {import("./context.js").ChartLimit} limit */
+    describeLimit(limit) {
+      limits.update((list) => [...list, limit]);
+      return () => limits.update((list) => list.filter((e) => e !== limit));
     },
     /** @param {string | number} key */
     toggleSeries(key) {
@@ -1122,7 +1131,7 @@
    * @param {any} xD
    * @param {any} yD
    * @param {boolean} includeZero
-   * @param {number[]} include
+   * @param {Array<{ value: number, axis: "y" | "y2" }>} include
    * @param {any} y2D
    * @param {"linear" | "log"} scaleKind
    * @param {[number | Date, number | Date] | null} zoomRange
@@ -1198,7 +1207,8 @@
       y2Domain: y2D,
       yScale: scaleKind,
       zero: includeZero,
-      include,
+      include: include.filter((e) => e.axis === "y").map((e) => e.value),
+      includeY2: include.filter((e) => e.axis === "y2").map((e) => e.value),
       yTicks,
     });
     groups.set(built.groups);
@@ -1822,13 +1832,27 @@
   const summaryId = ids.next("summary");
   // Points have no order to tell a change by, and no one line to follow.
   $: summaryText =
-    summary && !loading && !error && pointRequests === 0
-      ? describeChart($groups, {
-          xLabel: $scales.xLabel,
-          yValue: $scales.yValue,
-          ordered: $scales.kind !== "category" || $groups.length > 1,
-          words,
-        })
+    summary && !loading && !error
+      ? [
+          pointRequests === 0
+            ? describeChart($groups, {
+                xLabel: $scales.xLabel,
+                yValue: $scales.yValue,
+                ordered: $scales.kind !== "category" || $groups.length > 1,
+                words,
+              })
+            : "",
+          ...$limits.map(({ label, from, to, axis }) => {
+            const write = axis === "y2" ? $scales.y2Value : $scales.yValue;
+            return words.limit(
+              label,
+              write(from),
+              to === undefined ? undefined : write(to),
+            );
+          }),
+        ]
+          .filter(Boolean)
+          .join(" ")
       : "";
   $: words = {
     ...SUMMARY_WORDS,
@@ -1841,7 +1865,7 @@
     [title, subtitle, description].filter(Boolean).join(". ") ||
     $$restProps["aria-label"] ||
     undefined;
-  $: stops = sliding ? stopsOf($groups, pointRequests) : [];
+  $: stops = sliding ? stopsOf($groups, pointRequests, $scales) : [];
   /** What the last key did, where that is not a move to another point. */
   let said = "";
   $: sliderText =
@@ -1859,11 +1883,22 @@
   /**
    * @param {typeof $groups} current
    * @param {number} points
+   * @param {typeof $scales} scale
    * @returns {number[]}
    */
-  function stopsOf(current, points) {
+  function stopsOf(current, points, scale) {
     const visible = current.filter((group) => !group.hidden);
-    if (points > 0) return visible.flatMap((group) => [...group.xs]);
+    if (points > 0) {
+      // As many as the arrow keys step through, in their order.
+      return visible
+        .flatMap((group) => {
+          const y = yScaleOf(scale, group);
+          return [...group.xs].filter((_, i) =>
+            Number.isFinite(y.map(group.ys[i])),
+          );
+        })
+        .sort((a, b) => a - b);
+    }
     return [...(visible[Math.min(focusSeries, visible.length - 1)]?.xs ?? [])];
   }
 

@@ -31,6 +31,14 @@ export type ChartHover<T> = {
   points: ChartHoverPoint<T>[];
 } | null;
 
+/** A value the chart is read against, such as a target or an accepted range. */
+export type ChartLimit = {
+  label: string;
+  from: number;
+  to?: number;
+  axis: "y" | "y2";
+};
+
 /**
  * What a mark may read and do. Marks render SVG only, subscribe to the
  * stores they draw from, and never measure the DOM.
@@ -81,8 +89,16 @@ export type ChartContext<T> = {
   setZoom(range: [number, number] | null): void;
   /** Switch between the chart and its data table. */
   setView(view: "chart" | "table"): void;
-  /** Keep a y value inside the domain. Returns a function that releases it. */
-  includeY(value: number): () => void;
+  /**
+   * Keep a value inside the domain of a y axis, the first by default. Returns
+   * a function that releases it.
+   */
+  includeY(value: number, axis?: "y" | "y2"): () => void;
+  /**
+   * Say a rule or a range in the chart's description, since the drawing is
+   * hidden from screen readers. Returns a function that takes it back.
+   */
+  describeLimit(limit: ChartLimit): () => void;
   /**
    * Give every distinct x its own slot, as bars need. A numeric or time x
    * becomes categories. Returns a release function.

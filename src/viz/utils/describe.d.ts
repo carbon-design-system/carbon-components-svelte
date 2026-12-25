@@ -6,6 +6,7 @@ export type SummaryWords = {
   lowest: (value: string, at: string) => string;
   largest: (name: string, value: string) => string;
   rose: (name: string, part: number) => string;
+  limit: (name: string, from: string, to: string | undefined) => string;
 };
 
 export const SUMMARY_WORDS: SummaryWords;

@@ -18,6 +18,9 @@ export const SUMMARY_WORDS = {
   /** @param {string} name @param {number} part */
   rose: (name, part) =>
     `Changed most: ${name}, ${part > 0 ? "up" : "down"} ${Math.round(Math.abs(part) * 100)}%.`,
+  /** @param {string} name @param {string} from @param {string | undefined} to */
+  limit: (name, from, to) =>
+    `${name}: ${to === undefined ? from : `${from} to ${to}`}.`,
 };
 
 /**
