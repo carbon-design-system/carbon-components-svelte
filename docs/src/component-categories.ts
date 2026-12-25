@@ -78,7 +78,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
   },
   {
     label: "Search",
-    components: ["Search", "SearchMenu", "FilterPanel"],
+    components: ["Search", "SearchMenu", "TokenSearch", "FilterPanel"],
   },
   {
     label: "Content",

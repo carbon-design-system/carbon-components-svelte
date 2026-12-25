@@ -226,6 +226,7 @@ $ccs-theme-switching: false !default;
 @import "./table-filters";
 @import "./table-column-filter";
 @import "./filter-panel";
+@import "./token-search";
 @import "./tree-levels";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";

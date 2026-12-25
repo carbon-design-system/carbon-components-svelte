@@ -55,6 +55,7 @@ import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TimelineItem from "carbon-components-svelte/Timeline/TimelineItem.svelte";
 import Toggletip from "carbon-components-svelte/Toggletip/Toggletip.svelte";
+import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
 import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
 import TooltipIcon from "carbon-components-svelte/TooltipIcon/TooltipIcon.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
@@ -571,6 +572,12 @@ export const interactive: AriaEntry[] = [
         props: { facets: [], "data-testid": "panel", ...attrs },
       }),
     target: () => screen.getByTestId("panel"),
+  },
+  {
+    name: "TokenSearch",
+    render: (attrs) =>
+      render(TokenSearch, { props: { labelText: "Search", ...attrs } }),
+    target: () => screen.getByRole("combobox"),
   },
   {
     name: "FilterFlyout",

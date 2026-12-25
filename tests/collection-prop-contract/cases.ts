@@ -8,6 +8,7 @@ import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
+import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { Chart } from "carbon-components-svelte/viz";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
@@ -298,6 +299,28 @@ export const cases: CollectionCase[] = [
       const option = screen.getByRole("checkbox", { name: "settled" });
       await user.click(option);
       expect(option).toBeChecked();
+    },
+  },
+  {
+    name: "TokenSearch",
+    component: TokenSearch,
+    prop: "filters",
+    props: { facets: statusFacets(["held", "settled"]) },
+    initial: () => [{ key: "status", op: "eq", values: ["held"] }],
+    replacement: () => [{ key: "status", op: "eq", values: ["settled"] }],
+    check: () => {
+      expect(screen.getByRole("combobox")).toHaveValue("status:settled");
+    },
+  },
+  {
+    name: "TokenSearch",
+    component: TokenSearch,
+    prop: "facets",
+    props: { value: "status:settled" },
+    initial: () => statusFacets(["held"]),
+    replacement: () => statusFacets(["settled"]),
+    check: () => {
+      expect(screen.getByRole("combobox")).not.toBeInvalid();
     },
   },
   {

@@ -2209,6 +2209,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Toggletip
+  token-search:
+    name: Token search
+    description: A search field that reads filters such as status:held in its text and suggests their names and values.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/token-search.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TokenSearch
   toolbar:
     name: Toolbar
     status: stable
