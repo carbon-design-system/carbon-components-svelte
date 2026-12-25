@@ -521,6 +521,20 @@
       });
   }
 
+  $: activeFile = hasFiles ? files?.[activeIndex] : undefined;
+  $: activeFileId = activeFile && fileId(activeFile);
+  let prevFileId = activeFileId;
+
+  // Another file replaces the text in the same box, which would open it
+  // where the last one was scrolled to.
+  $: if (activeFileId !== prevFileId) {
+    prevFileId = activeFileId;
+    if (containerRef) {
+      containerRef.scrollTop = 0;
+      containerRef.scrollLeft = 0;
+    }
+  }
+
   $: showTopFade = type === "multi" && yScrollable && !atTop;
   $: showBottomFade = type === "multi" && yScrollable && !atBottom;
 
