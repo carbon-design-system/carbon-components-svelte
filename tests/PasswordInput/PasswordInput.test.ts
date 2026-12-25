@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import PasswordInputComponent from "carbon-components-svelte/TextInput/PasswordInput.svelte";
 import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
@@ -9,6 +10,31 @@ import PasswordInputInModal from "./PasswordInputInModal.test.svelte";
 import PasswordInputTooltipGroup from "./PasswordInputTooltipGroup.test.svelte";
 
 describe("PasswordInput", () => {
+  it.each([false, true])(
+    "ties the toggle to the label of its field (inline: %s)",
+    (inline) => {
+      render(PasswordInputComponent, { labelText: "Old password", inline });
+
+      expect(
+        screen.getByRole("button", { name: "Show password" }),
+      ).toHaveAccessibleDescription("Old password");
+    },
+  );
+
+  // Shown as text, a password would go to a spelling service otherwise.
+  it("turns off spell check and capitals, which a consumer can turn on", async () => {
+    const { rerender } = render(PasswordInputComponent, {
+      labelText: "Password",
+    });
+    const input = screen.getByLabelText("Password");
+    expect(input).toHaveAttribute("spellcheck", "false");
+    expect(input).toHaveAttribute("autocapitalize", "off");
+    expect(input).toHaveAttribute("autocorrect", "off");
+
+    await rerender({ spellcheck: "true" });
+    expect(input).toHaveAttribute("spellcheck", "true");
+  });
+
   it("shows the toggle tooltip without the fade-in on focus", async () => {
     render(PasswordInputTooltipGroup);
     const toggle = screen.getByRole("button", { name: "Show password" });

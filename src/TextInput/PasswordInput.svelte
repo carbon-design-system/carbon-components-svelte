@@ -269,6 +269,8 @@
   });
 
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
+  $: hasLabel = !!(labelText || $$slots.labelChildren);
+  $: labelId = id ? `${id}-label` : undefined;
   $: tooltipLabel = type === "text" ? hidePasswordLabel : showPasswordLabel;
 
   function handleFocus() {
@@ -320,6 +322,7 @@
       class:bx--visually-hidden={hideLabel && !helperText}
     >
       <label
+        id={labelId}
         for={id}
         class:bx--label={true}
         class:bx--visually-hidden={hideLabel}
@@ -344,8 +347,9 @@
       {/if}
     </div>
   {/if}
-  {#if !inline && (labelText || $$slots.labelChildren)}
+  {#if !inline && hasLabel}
     <label
+      id={labelId}
       for={id}
       class:bx--label={true}
       class:bx--visually-hidden={hideLabel}
@@ -411,6 +415,9 @@
         class:bx--text-input--sm={effectiveSize === "sm"}
         class:bx--text-input--xl={effectiveSize === "xl"}
         {required}
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
         {...controlProps}
         aria-describedby={joinDescribedBy(
           resolveStatusDescribedBy({
@@ -475,6 +482,7 @@
         aria-label={inlineTooltip && !effectiveDisabled
           ? undefined
           : tooltipLabel}
+        aria-describedby={hasLabel ? labelId : undefined}
         on:click={() => {
           type = type === "password" ? "text" : "password";
         }}

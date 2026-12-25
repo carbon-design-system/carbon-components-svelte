@@ -426,6 +426,7 @@
           type="button"
           disabled={effectiveDisabled}
           aria-label={toggleLabel}
+          aria-describedby={hasLabel ? labelId : undefined}
           class:bx--copy-input__reveal-toggle={true}
           on:click={handleToggleClick}
         >
