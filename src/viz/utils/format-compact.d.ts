@@ -35,7 +35,8 @@ export function formatPercent(
 
 /**
  * Humanize a millisecond duration using its `largest` most significant
- * units: `4d`, `2h 15m`. Units are localized through `Intl.NumberFormat`.
+ * units: `4d`, `2h 15m`. Under a minute, seconds keep their tenths: `2.5s`.
+ * Units are localized through `Intl.NumberFormat`.
  */
 export function formatDuration(ms: number, options?: DurationOptions): string;
 

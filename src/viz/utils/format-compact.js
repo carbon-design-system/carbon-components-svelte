@@ -51,7 +51,8 @@ const UNITS = /** @type {const} */ ([
 
 /**
  * Humanize a millisecond duration using its `largest` most significant
- * units: `4d`, `2h 15m`. Units are localized through `Intl.NumberFormat`.
+ * units: `4d`, `2h 15m`. Under a minute, seconds keep their tenths: `2.5s`.
+ * Units are localized through `Intl.NumberFormat`.
  *
  * @param {number} ms
  * @param {DurationOptions} [options]
@@ -71,7 +72,11 @@ export function formatDuration(
     const [unit, size] = UNITS[i];
     // Sub-second precision only matters when nothing larger was shown.
     if (unit === "millisecond" && parts.length > 0) break;
-    const amount = Math.floor(rest / size);
+    const tenths = unit === "second" && parts.length === 0;
+    const amount = tenths
+      ? Math.floor(rest / 100) / 10
+      : Math.floor(rest / size);
+    if (tenths && amount < 1) continue;
     if (amount === 0 && parts.length === 0 && unit !== "millisecond") continue;
     if (amount === 0 && parts.length > 0) continue;
     rest -= amount * size;
@@ -80,7 +85,7 @@ export function formatDuration(
         style: "unit",
         unit,
         unitDisplay: style,
-        maximumFractionDigits: 0,
+        maximumFractionDigits: 1,
       }).format(amount),
     );
   }
