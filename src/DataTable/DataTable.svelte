@@ -418,10 +418,9 @@
   /**
    * Set to `true` while the rows are requested, such as after a `sort` event
    * with `externalSort`. Before the first rows arrive, skeleton rows show, or
-   * the `loading` slot. After that the current rows stay readable, and can't
-   * be selected once a request takes longer than 300 ms. The table shows no
-   * other sign of a refresh, so add one, such as an `InlineLoading` in the
-   * toolbar.
+   * the `loading` slot. After that the current rows stay readable. Once a
+   * request takes longer than 300 ms they turn paler and can't be selected.
+   * To say what the table waits for, add an `InlineLoading` in the toolbar.
    */
   export let loading = false;
 
@@ -2832,6 +2831,7 @@
         {/each}
       </TableHead>
       <tbody
+        class:bx--data-table--refreshing={selectionLocked && !firstLoad}
         use:focusHandoff={{
           items: "tr[data-row]",
           subtree: false,
