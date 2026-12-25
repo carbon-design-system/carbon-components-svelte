@@ -1256,6 +1256,13 @@
     },
     {
       "component": "KpiCard",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "KpiCard",
       "prop": "errorText",
       "type": "string",
       "default": "Could not load this metric",

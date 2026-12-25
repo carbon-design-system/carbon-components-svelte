@@ -43,3 +43,6 @@
   data-testid="link"
 />
 <KpiCard label="Signups" value={412} class="custom" data-testid="bare" />
+<KpiCard label="Checks passed" data-testid="slot">
+  <svelte:fragment slot="value">12 of 14</svelte:fragment>
+</KpiCard>

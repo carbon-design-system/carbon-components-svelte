@@ -73,7 +73,7 @@ describe("KpiCard", () => {
     expect(full.querySelector(".bx--viz-kpi__value")).toBeNull();
   });
 
-  it("holds its place with a skeleton while loading, and writes a dash for no value", async () => {
+  it("holds its place with a skeleton while loading, and says when there is no value", async () => {
     const { rerender } = render(KpiCard, { loading: true });
 
     const card = screen.getByTestId("full");
@@ -84,6 +84,18 @@ describe("KpiCard", () => {
 
     await rerender({ loading: false, value: null });
     expect(card).not.toHaveAttribute("aria-busy");
-    expect(card.querySelector(".bx--viz-kpi__value")).toHaveTextContent("–");
+    expect(within(card).getByText("–")).toHaveAttribute("aria-hidden", "true");
+    expect(card.querySelector(".bx--viz-kpi__row")).toHaveTextContent(
+      /^– No data$/,
+    );
+  });
+
+  it("leaves a card with a filled value slot alone", () => {
+    render(KpiCard);
+
+    const card = screen.getByTestId("slot");
+    expect(card.querySelector(".bx--viz-kpi__row")).toHaveTextContent(
+      /^12 of 14$/,
+    );
   });
 });
