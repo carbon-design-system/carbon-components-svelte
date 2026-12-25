@@ -10,6 +10,7 @@ Rules for components that compose several Carbon elements, such as grids, trees,
 - [UI text](#ui-text)
 - [Icons and pictograms](#icons-and-pictograms)
 - [Data visualization](#data-visualization)
+- [Forms, filters and messages](#forms-filters-and-messages)
 - [Async states](#async-states)
 - [Timing](#timing)
 - [Svelte](#svelte)
@@ -361,6 +362,38 @@ Start from a chart in `carbon-components-svelte/viz`. When you draw one by hand,
 - Tables show exact numbers, with the same number of decimals in a column. Short forms such as "6.3K" are for axes.
 - A large chart has loading, empty and error states, works with the arrow keys, and can be shown as a table (`view="table"`).
 
+## Forms, filters and messages
+
+### Forms
+
+- Use one column, at most 42rem wide. Only fields that people think of as one thing share a row, such as postal code and city.
+- Space shows what belongs together: 24 px from a heading to its first field, 32 px between rows, 48 px between sections and before the buttons.
+- Mark the rarer kind of field in words, "(optional)" or "(required)", in its label. Do not use asterisks.
+- Do not disable the submit button because something is missing. A press shows what is, and moves focus there.
+- An error of one line uses the gap below its field. If it moves the submit button, the click that caused the blur is lost ([#6382](https://github.com/carbon-design-system/carbon-components-svelte/issues/6382)).
+- Never lose what people typed: not when a field is hidden, a session ends, a request fails or somebody else saves first.
+- A second press while a form is being sent does nothing.
+
+### Search, filters and pickers
+
+- The number of choices decides the control: up to 5 as radio buttons or checkboxes, 6 to 15 in a menu, more in a menu with a search, hundreds in a table with filters.
+- A closed field names what is picked: as many names as fit, then "+6" ([#6445](https://github.com/carbon-design-system/carbon-components-svelte/issues/6445)). "All" says how many, and of what.
+- A number beside a filter says how many rows there will be after the click, with all other filters on. Zero turns gray and keeps its place.
+- Text that isn't understood never filters. Mark it, say why, and offer the nearest word.
+- When nothing is found, say which filter to leave out and how many rows come back: at most three, the fewest rows first ([#6562](https://github.com/carbon-design-system/carbon-components-svelte/issues/6562)).
+- A search finds words in any order and ignores accents and case ([#6447](https://github.com/carbon-design-system/carbon-components-svelte/issues/6447)).
+- Rows do not move while a list is open. Picked ones go to the top when it opens again.
+- A button that acts on what was picked counts it: "Share with 63".
+
+### Messages
+
+- A message stands as close as possible to what it is about: the field, the row, the section, then the page. A toast is only for something the user started that ends out of view.
+- A toast covers no main button, dialog or panel. While a dialog is open, toasts wait with their time stopped ([#6430](https://github.com/carbon-design-system/carbon-components-svelte/issues/6430)).
+- Several messages with one cause are one message with a count. A job is one message that changes from start to end.
+- What needs somebody stays in the list until it is solved. Closing the toast does not solve it.
+- The title names the thing and what happened, and is enough on its own. An error code goes last.
+- A failure gives the cause, then what is still safe, then one way on. Offer "Try again" only when the cause can pass by itself.
+
 ## Async states
 
 ### Choose the indicator
@@ -376,6 +409,7 @@ Start from a chart in `carbon-components-svelte/viz`. When you draw one by hand,
 
 - Show an indicator only if the operation runs longer than about 300 ms. Once shown, keep it for at least 500 ms. Use `createLoadingDelay` (a callback, for a `loading` prop inside a component) or `delayedLoading` (a store) from `delayed-loading.js`. Button, Dropdown, ComboBox, MultiSelect, Search and SearchMenu take `loadingDelay`, wired through `createLoadingIndicator`; Loading and InlineLoading take `delay` and render a waiting spinner hidden, so server HTML holds it. The defaults are `LOADING_DELAY_MS` and `LOADING_MIN_DURATION_MS`. A delayed indicator blocks clicks and sets `aria-busy` at once; only the visual waits.
 - Reserve space for indicators, status text and error messages so that showing them does not move other content. Field error text replaces helper text in the same row.
+- When the number of rows to come is known, reserve that many, up to one page. When it isn't, reserve one, because an empty or failed result needs one too. The room is there at once; only the skeleton waits.
 - Insert new items without moving the content the user is reading. Keep the scroll position anchored, or show a "Show N new items" control instead of inserting above the viewport.
 - Render the loading state on the server when data is not available at render time. Do not replace server HTML with a client-only spinner.
 
@@ -549,6 +583,10 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 - Store all-day ranges as day numbers from local date parts. The range then covers the same days in every time zone and across DST changes.
 - Document whether `end` is inclusive or exclusive.
 - On 23- and 25-hour days, lay out the grid by local clock time. Keep an event's elapsed duration when it moves.
+- Typed text never becomes a date or time that isn't in it. If it can't be read, keep it as typed and put an example in the error ([#6435](https://github.com/carbon-design-system/carbon-components-svelte/issues/6435)).
+- A day or time that can't be picked says why: on hover, with the keyboard, and when it is typed ([#6443](https://github.com/carbon-design-system/carbon-components-svelte/issues/6443)).
+- Use "tomorrow" and "next week" only when they are true on the calendar. Otherwise count ([#6440](https://github.com/carbon-design-system/carbon-components-svelte/issues/6440)).
+- When people in several time zones are involved, show a time with its place, and use the offset of the chosen day, not today's ([#6441](https://github.com/carbon-design-system/carbon-components-svelte/issues/6441)).
 
 ## Performance checks
 
