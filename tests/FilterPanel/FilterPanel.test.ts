@@ -268,6 +268,9 @@ describe("AppliedFilters", () => {
     expect(tags()).toEqual(["Bank: Ardennes", "Amount: up to 80"]);
     expect(button("Remove filter Amount: up to 80")).toHaveFocus();
     expect(option("Ardennes 11")).toBeChecked();
+
+    await user.click(button("Remove filter Bank: Ardennes"));
+    expect(button("Remove filter Amount: up to 80")).toHaveFocus();
   });
 
   it("clears all from two tags on, and keeps the focus", async () => {
