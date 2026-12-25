@@ -27,6 +27,7 @@ export { CHART_CONTEXT } from "./Chart/context.js";
 export { default as ComboChart } from "./ComboChart/ComboChart.svelte";
 export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
+export { default as DonutChart } from "./DonutChart/DonutChart.svelte";
 export { default as DotStrip } from "./DotStrip/DotStrip.svelte";
 export { default as FunnelBars } from "./FunnelBars/FunnelBars.svelte";
 export { default as FunnelChart } from "./FunnelChart/FunnelChart.svelte";

@@ -870,6 +870,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "DonutChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DonutChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Dropdown",
       "prop": "clearSelectionText",
       "type": "string",
@@ -1169,6 +1183,41 @@
       "type": "string",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "Heatmap",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Heatmap",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Heatmap",
+      "prop": "noValueText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Histogram",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Histogram",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     },
     {
       "component": "HoverCard",
