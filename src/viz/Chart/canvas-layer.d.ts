@@ -21,8 +21,8 @@ export type CanvasLayer = {
   dimming: Readable<boolean>;
   /** Add a painter. Returns a function that removes it. */
   register(painter: CanvasPainter): () => void;
-  /** Take over a mounted canvas inside the figure. Returns a detach function. */
-  attach(canvas: HTMLCanvasElement, figure: HTMLElement): () => void;
+  /** Take over a mounted canvas. Returns a detach function. */
+  attach(canvas: HTMLCanvasElement): () => void;
   /** Tell the layer the chart's logical size. */
   resize(width: number, height: number): void;
   /** Repaint on the next frame. */
