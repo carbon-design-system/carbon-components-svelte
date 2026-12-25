@@ -11,7 +11,6 @@
   export let groupBy: "owner" | undefined = undefined;
   export let ownerHidden = false;
   export let filterMode: "remove" | "hide" = "remove";
-  export let shouldFilterRows: boolean | (() => boolean) = true;
 
   const rows = Array.from({ length: 12 }, (_, id) => ({
     id,
@@ -37,12 +36,7 @@
 >
   <Toolbar>
     <ToolbarContent>
-      <ToolbarSearch
-        persistent
-        {value}
-        {shouldFilterRows}
-        bind:filteredRowIds
-      />
+      <ToolbarSearch persistent {value} shouldFilterRows bind:filteredRowIds />
     </ToolbarContent>
   </Toolbar>
 </DataTable>

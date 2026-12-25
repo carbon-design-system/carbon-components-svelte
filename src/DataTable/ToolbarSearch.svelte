@@ -97,6 +97,8 @@
   import { rowsEqual } from "./data-table-utils.js";
 
   const ctx = getContext("carbon:DataTable") ?? {};
+  /** @type {undefined | import("svelte/store").Readable<string>} */
+  const searchedColumns = ctx.searchedColumns;
   // The search matches the toolbar's height (48px, or 32px in a small
   // toolbar), not the 40px of a field on its own.
   const toolbarSize = getContext("carbon:Toolbar")?.toolbarSize;
@@ -203,6 +205,18 @@
       runFilter(value, shouldFilterRows);
     }
   }
+
+  let prevSearchedColumns = $searchedColumns;
+
+  /** @param {string | undefined} columns */
+  function searchAgain(columns) {
+    if (columns === prevSearchedColumns) return;
+    prevSearchedColumns = columns;
+    // A function chooses its own fields.
+    if (shouldFilterRows === true) applyFilter(value, shouldFilterRows);
+  }
+
+  $: searchAgain($searchedColumns);
 
   async function expandSearch() {
     await tick();
