@@ -1,7 +1,8 @@
 /**
  * A Carbon theme token, the name of a `--cds-*` custom property that
- * `css/all.css` declares on `:root`. `tests/css/carbon-tokens-type.test.ts`
- * keeps this list in sync with the CSS.
+ * `css/all.css` declares on `:root`. `button-primary-text` is read but not
+ * declared; unset, it is `text-on-color`.
+ * `tests/css/carbon-tokens-type.test.ts` keeps this list in sync with the CSS.
  */
 export type CarbonToken =
   | "ai-aura-end"
@@ -77,6 +78,7 @@ export type CarbonToken =
   | "button-primary"
   | "button-primary-active"
   | "button-primary-hover"
+  | "button-primary-text"
   | "button-secondary"
   | "button-secondary-active"
   | "button-secondary-hover"

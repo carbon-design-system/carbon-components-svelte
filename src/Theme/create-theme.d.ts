@@ -52,10 +52,10 @@ export interface CreateThemeResult {
  * uses Carbon's own steps; any other color keeps its hue and matches the
  * luminance of Carbon's steps, so contrast carries over.
  *
- * `warnings` lists pairs below WCAG AA: `text-on-color` on `button-primary`
- * and `link-primary` on `background` (4.5:1), and `focus` on `background`
- * (3:1). Throws a `TypeError` for an unknown theme or a brand that is not a
- * hex color.
+ * `warnings` lists pairs below WCAG AA: `button-primary-text`, or
+ * `text-on-color` without it, on `button-primary` and `link-primary` on
+ * `background` (4.5:1), and `focus` on `background` (3:1). Throws a
+ * `TypeError` for an unknown theme or a brand that is not a hex color.
  *
  * @example
  * const { tokens, warnings } = createTheme({ theme: "g100", brand: "#d02670" });

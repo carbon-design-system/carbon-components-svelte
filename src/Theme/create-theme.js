@@ -264,7 +264,11 @@ function createRamp(hex) {
 function checkContrast(theme, tokens) {
   /** @type {ContrastWarning[]} */
   const warnings = [];
-  for (const [foreground, background, minimum] of CHECKS) {
+  for (const [text, background, minimum] of CHECKS) {
+    const foreground =
+      background === "button-primary" && tokens["button-primary-text"]
+        ? "button-primary-text"
+        : text;
     const fg = tokens[foreground] ?? BASE[theme][foreground];
     const bg = tokens[background] ?? BASE[theme][background];
     const ratio = contrastRatio(fg, bg);
@@ -291,8 +295,9 @@ function checkContrast(theme, tokens) {
  *
  * `tokens` are set as given and win over derived tokens; set one to
  * `undefined` to keep the base theme's value. `warnings` lists pairs below
- * WCAG AA: `text-on-color` on `button-primary` and `link-primary` on
- * `background` (4.5:1), and `focus` on `background` (3:1).
+ * WCAG AA: `button-primary-text`, or `text-on-color` without it, on
+ * `button-primary` and `link-primary` on `background` (4.5:1), and `focus`
+ * on `background` (3:1).
  * @param {{ theme?: CarbonTheme; brand: string; tokens?: ThemeTokens }} options
  * @returns {{ theme: CarbonTheme; tokens: ThemeTokens; warnings: ContrastWarning[]; css: (selector?: string) => string }}
  * @example

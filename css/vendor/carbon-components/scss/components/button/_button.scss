@@ -40,16 +40,19 @@
   }
 
   .#{$prefix}--btn--primary {
+    // ccs: unset by default. A light brand color needs dark text here only.
+    $button-primary-text: var(--#{$custom-property-prefix}-button-primary-text, #{$text-on-color});
+
     @include button-theme(
       $button-primary,
       transparent,
-      $text-on-color,
+      $button-primary-text,
       $button-primary-hover,
       $button-primary-active
     );
 
     &:hover {
-      color: $text-on-color;
+      color: $button-primary-text;
     }
   }
 

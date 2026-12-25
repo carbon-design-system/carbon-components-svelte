@@ -326,6 +326,17 @@ describe("createTheme warnings", () => {
     ]);
   });
 
+  it("checks the button's own text color when it is set", () => {
+    const pair = (text: string) =>
+      createTheme({
+        brand: "#ffcc00",
+        tokens: { "button-primary-text": text },
+      }).warnings.find((w) => w.background === "button-primary")?.foreground;
+
+    expect(pair("#161616")).toBeUndefined();
+    expect(pair("#ffffff")).toBe("button-primary-text");
+  });
+
   it("skips a pair it can't measure", () => {
     const { warnings } = createTheme({
       brand: "#f1c21b",
