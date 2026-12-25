@@ -69,8 +69,9 @@
   import { captureFocusTarget } from "../utils/focus-handoff.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import { selectorTabbable } from "../utils/trap-focus.js";
-  import { closeRange, isFilterActive } from "./column-filters.js";
+  import { isFilterActive } from "./column-filters.js";
   import { headerText } from "./data-table-utils.js";
+  import { filterText as formatFilter } from "./filter-text.js";
 
   const translate = getTranslateContext();
 
@@ -93,8 +94,8 @@
 
   /** @typedef {(id: TableFiltersTranslationId, params: TableFiltersTranslationParams) => string} Translate */
 
-  /** From this many values on, a tag names only the first. */
-  const SHORTEN_FROM = 3;
+  /** With more values than this, a tag names only the first. */
+  const MAX_NAMED_VALUES = 2;
 
   const table = getContext("carbon:DataTable");
   /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<unknown>; shown: number }>} */
@@ -132,8 +133,7 @@
       seen.set(key, nth + 1);
       const header = headers.find((header) => header.key === key);
       const value =
-        textOf?.(filter) ??
-        describeValues(closeRange(filter), header, translate);
+        textOf?.(filter) ?? describeValues(filter, header, translate);
       const name = (header && headerText(header)) || key;
       return {
         // A list can hold two filters for one column.
@@ -149,31 +149,21 @@
    * @param {import("./DataTable.svelte").DataTableHeader<any> | undefined} header
    * @param {Translate} translate
    */
-  function describeValues({ op, values, negated }, header, translate) {
+  function describeValues(filter, header, translate) {
     const display = /** @type {((value: unknown) => unknown) | undefined} */ (
       header?.display
     );
-    /** @param {string | number | boolean} value */
-    const show = (value) =>
-      value === ""
-        ? translate("filterBlank", {})
-        : String(display && op !== "contains" ? display(value) : value);
-    const [from, to = ""] = values.slice(0, 2).map(show);
-    const list =
-      values.length < SHORTEN_FROM
-        ? values.map(show).join(", ")
-        : translate("filterMore", {
-            value: from,
-            count: values.length - 1,
-          });
-    const text = {
-      eq: () => list,
-      contains: () => translate("filterContains", { value: list }),
-      gte: () => translate("filterFrom", { from }),
-      lte: () => translate("filterUpTo", { to: from }),
-      between: () => translate("filterRange", { from, to }),
-    }[op]();
-    return negated ? translate("filterNot", { value: text }) : text;
+    return formatFilter(
+      filter,
+      (value) => {
+        if (value === "") return translate("filterBlank", {});
+        return String(
+          display && filter.op !== "contains" ? display(value) : value,
+        );
+      },
+      translate,
+      MAX_NAMED_VALUES,
+    );
   }
 
   /**

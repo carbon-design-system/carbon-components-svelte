@@ -135,10 +135,31 @@ export function closeRange(filter) {
  * @param {unknown} value
  * @returns {ReadonlyArray<unknown>}
  */
-const cellsOf = (value) =>
+export const cellsOf = (value) =>
   Array.isArray(value) && value.length > 0
     ? value
     : [Array.isArray(value) ? undefined : value];
+
+/**
+ * An active filter as a test of a cell, for a loop over many rows.
+ * @param {DataTableFilter} filter
+ * @returns {(value: unknown) => boolean}
+ */
+export function cellTest(filter) {
+  const { op, values, negated = false } = closeRange(filter);
+  // Text that is no date is only equal to itself, which a set finds faster.
+  const texts =
+    op === "eq" &&
+    values.every((value) => typeof value === "string" && !DATE.test(value))
+      ? new Set(values)
+      : undefined;
+  /** @param {unknown} cell */
+  const test = (cell) =>
+    texts && typeof cell === "string"
+      ? texts.has(cell)
+      : TESTS[op](cell, values);
+  return (value) => cellsOf(value).some(test) !== negated;
+}
 
 /**
  * Whether a row matches every filter.
@@ -152,11 +173,9 @@ export function matchesFilters(row, filters, headers = []) {
     if (!isFilterActive(filter)) return true;
     const value = resolvePath(row, filter.key);
     const matches = headers.find(({ key }) => key === filter.key)?.matches;
-    const { op, values } = closeRange(filter);
-    const matched = matches
-      ? matches(value, filter, row)
-      : cellsOf(value).some((cell) => TESTS[op](cell, values));
-    return matched !== Boolean(filter.negated);
+    return matches
+      ? matches(value, filter, row) !== Boolean(filter.negated)
+      : cellTest(filter)(value);
   });
 }
 
@@ -165,7 +184,7 @@ export function matchesFilters(row, filters, headers = []) {
  * @param {unknown} cell
  * @returns {string | number | boolean}
  */
-function toFilterValue(cell) {
+export function toFilterValue(cell) {
   if (cell === undefined || cell === null) return "";
   if (cell instanceof Date) return toDay(cell);
   return typeof cell === "number" || typeof cell === "boolean"
