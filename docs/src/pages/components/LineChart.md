@@ -171,7 +171,7 @@ Other marks go in the default slot. A [ChartThreshold](/components/Chart#thresho
 
 ## Colors
 
-Up to five series use one of Carbon's prescribed high contrast color groups. Set `palette` to pick another option, or `colors` to fix a color per series so it stays stable across charts and filters.
+Series take Carbon's 14 categorical colors, ordered so that the first five stay apart for color-blind people. One series is blue; from two on, adding a series doesn't change the colors of the others. Set `palette` to a number to use one of Carbon's prescribed groups instead, such as `1` to match Carbon Charts. Set `colors` to fix a color per series so it stays stable across charts and filters.
 
 <LineChart
   {data}
