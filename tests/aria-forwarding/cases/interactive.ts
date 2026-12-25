@@ -334,6 +334,11 @@ export const interactive: AriaEntry[] = [
     target: () => screen.getByRole("main"),
   },
   {
+    name: "Mentions",
+    exempt:
+      "the menu it names opens only after typing; tests/Mentions covers the naming",
+  },
+  {
     name: "InterstitialScreenHeader",
     exempt:
       "header container; its close button is a fixed control named by iconDescription",
