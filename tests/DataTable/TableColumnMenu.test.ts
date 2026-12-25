@@ -125,6 +125,22 @@ describe("TableColumnMenu", () => {
     },
   );
 
+  it("moves focus between columns whose keys have a space", async () => {
+    render(TableColumnMenu, {
+      props: {
+        headers: [
+          { key: "name", value: "Cost center" },
+          { key: "q3 plan", value: "Q3 plan" },
+          { key: "q4 plan", value: "Q4 plan" },
+        ],
+      },
+    });
+
+    await open("Q3 plan");
+    await pick("Hide column");
+    expect(document.activeElement).toHaveAccessibleName(/^Q4 plan/);
+  });
+
   it("doesn't count a click on the menu as a click on the header", async () => {
     const onheader = vi.fn();
     render(TableColumnMenu, { props: { sortable: false, onheader } });
