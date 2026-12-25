@@ -19,6 +19,19 @@ test.describe("Theme tokens on contextual tokens", () => {
     );
   });
 
+  test("button-primary-text restyles the primary button only", async ({
+    page,
+  }) => {
+    const create = page.getByRole("button", { name: "Create" });
+    await expect(create).toHaveCSS("color", "rgb(22, 22, 22)");
+    await create.hover();
+    await expect(create).toHaveCSS("color", "rgb(22, 22, 22)");
+    await expect(page.getByRole("button", { name: "Delete" })).toHaveCSS(
+      "color",
+      "rgb(255, 255, 255)",
+    );
+  });
+
   test("text-placeholder restyles field placeholders", async ({ page }) => {
     for (const label of ["Field", "Tags"]) {
       const color = await page

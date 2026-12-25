@@ -5,7 +5,9 @@ import { parseRules } from "crassus";
 import { compileEntry } from "./compile";
 
 // The Theme `tokens` prop is typed by `CarbonToken`, so the union must
-// list exactly the tokens all.css declares on :root.
+// list exactly the tokens all.css declares on :root, and the optional ones.
+const OPTIONAL = ["button-primary-text"];
+
 describe("CarbonToken type", () => {
   it("lists every token all.css declares on :root, and no others", async () => {
     const css = await compileEntry("all.scss");
@@ -25,6 +27,9 @@ describe("CarbonToken type", () => {
       ].map(([, name]) => name.toLowerCase()),
     );
     expect([...declared].filter((name) => !typed.has(name)).sort()).toEqual([]);
-    expect([...typed].filter((name) => !declared.has(name)).sort()).toEqual([]);
+    expect([...typed].filter((name) => !declared.has(name)).sort()).toEqual(
+      OPTIONAL,
+    );
+    for (const name of OPTIONAL) expect(css).toContain(`var(--cds-${name},`);
   }, 30_000);
 });
