@@ -5,7 +5,7 @@
   import ToolbarSearch from "carbon-components-svelte/DataTable/ToolbarSearch.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let value: number | string = 8080;
+  export let value: number | string | null = 8080;
   export let filterMode: "remove" | "hide" = "remove";
   export let shouldFilterRows: ComponentProps<ToolbarSearch>["shouldFilterRows"] = true;
   export let rows = [
@@ -13,6 +13,7 @@
     { id: 2, port: 443 },
     { id: 3, port: 0 },
   ];
+  $: searchValue = value as number;
   let filteredRowIds: ReadonlyArray<number | string> = [];
 </script>
 
@@ -21,7 +22,7 @@
     <ToolbarContent>
       <ToolbarSearch
         persistent
-        {value}
+        value={searchValue}
         {shouldFilterRows}
         bind:filteredRowIds
       />
