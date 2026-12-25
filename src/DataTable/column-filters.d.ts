@@ -30,6 +30,15 @@ export function isFilterActive(filter: DataTableFilter): boolean;
 /** A range without a limit on one end, as the filter for its other end. */
 export function closeRange(filter: DataTableFilter): DataTableFilter;
 
+/** An active filter as a test of a cell, for a loop over many rows. */
+export function cellTest(filter: DataTableFilter): (value: unknown) => boolean;
+
+/** The items of a list, and one blank item for an empty list. */
+export function cellsOf(value: unknown): ReadonlyArray<unknown>;
+
+/** A cell's value as a filter holds it. */
+export function toFilterValue(cell: unknown): string | number | boolean;
+
 /** Whether a row matches every filter. */
 export function matchesFilters(
   row: Record<string, unknown>,
