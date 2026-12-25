@@ -105,7 +105,7 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher } from "svelte";
+  import { createEventDispatcher, tick } from "svelte";
   import Button from "../Button/Button.svelte";
   import Toggletip from "../Toggletip/Toggletip.svelte";
   import Checkmark from "../icons/Checkmark.svelte";
@@ -135,6 +135,9 @@
   let draft = value;
   let initialValue = value;
   let focused = false;
+  // Until the parent has seen what was typed. A change to `value` before
+  // then is its answer, such as a formatted text, and shows in the input.
+  let writing = false;
   /** @type {null | HTMLDivElement} */
   let containerRef = null;
   /** @type {null | HTMLInputElement} */
@@ -173,17 +176,27 @@
     .filter(Boolean)
     .join(" ");
 
-  /** An outside change shows in the input, and is the new baseline unless editing. */
-  /** @param {string} nextValue */
+  /**
+   * An outside change is the new baseline, and shows in the input unless
+   * that would replace what somebody typed.
+   * @param {string} nextValue
+   */
   function syncFromValue(nextValue) {
-    draft = nextValue;
-    if (!focused) initialValue = nextValue;
+    if (focused && writing) {
+      draft = nextValue;
+      return;
+    }
+    if (!focused || draft === initialValue) draft = nextValue;
+    initialValue = nextValue;
   }
 
   /** @param {string} nextValue */
-  function setValue(nextValue) {
+  async function setValue(nextValue) {
+    writing = true;
     draft = nextValue;
     value = nextValue;
+    await tick();
+    writing = false;
   }
 
   /** @param {EventTarget | null | undefined} relatedTarget */
@@ -204,6 +217,7 @@
 
   /** @param {boolean} exitEditMode */
   function handleSave(exitEditMode) {
+    setValue(draft);
     initialValue = draft;
     dispatch("save");
     if (exitEditMode) {
