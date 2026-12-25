@@ -8,6 +8,7 @@ import {
   DAY_MS,
   daysInMonth,
   formatDate,
+  formatMonthYear,
   getCalendarLocale,
   isMonthFirst,
   isoWeek,
@@ -15,6 +16,7 @@ import {
   parseTypedDate,
   yearSuffix,
 } from "./calendar-dates.js";
+import { createMonthSelect } from "./calendar-month-select.js";
 import {
   attachCalendar,
   detachCalendar,
@@ -90,6 +92,9 @@ const RANGE_END = "bx--date-picker__day--range-end";
 
 /** Months and years are picked in a 3-wide grid of 12 cells. */
 const GRID_SHIFTS = { 40: 3, 38: -3 };
+
+/** @param {number} index */
+const monthDate = (index) => new Date(Math.floor(index / 12), index % 12, 1);
 
 /**
  * The step ArrowLeft (37) or ArrowRight (39) takes through the cells: the
@@ -260,7 +265,16 @@ export function createCalendarEngine(element, userConfig = {}) {
     } else {
       unread.set(input, text);
     }
-    config.onUnread?.(input, text);
+    const closed =
+      text === undefined ? undefined : closedDate(parseTyped(text));
+    config.onUnread?.(
+      input,
+      text,
+      closed && {
+        reason: /** @type {string} */ (closedBy(closed)?.reason),
+        next: findDay(closed, 1, isOpenDay),
+      },
+    );
   }
 
   function clearUnread() {
@@ -359,7 +373,12 @@ export function createCalendarEngine(element, userConfig = {}) {
           return {
             from: self.parseDate(rule.from),
             to: self.parseDate(rule.to),
+            reason: rule.reason,
           };
+        }
+        if (typeof rule?.match === "string") {
+          const match = self.parseDate(rule.match, undefined, true);
+          return match && { ...rule, match };
         }
         return rule;
       })
@@ -609,25 +628,76 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!config._enable && config._disable.length === 0) return true;
     if (target === undefined) return false;
     const allow = !!config._enable;
-    for (const rule of config._enable ?? config._disable) {
-      if (typeof rule === "function" && rule(target)) return allow;
-      if (rule instanceof Date && rule.getTime() === target.getTime()) {
-        return allow;
-      }
-      if (
-        rule &&
-        typeof rule === "object" &&
-        rule.from &&
-        rule.to &&
-        target.getTime() >= rule.from.getTime() &&
-        target.getTime() <= rule.to.getTime()
-      ) {
-        return allow;
-      }
-    }
-    return !allow;
+    return (config._enable ?? config._disable).some((/** @type {any} */ rule) =>
+      matchRule(rule, target),
+    )
+      ? allow
+      : !allow;
   }
   self.isEnabled = isEnabled;
+
+  /**
+   * @param {any} rule
+   * @param {Date} date
+   * @returns {boolean}
+   */
+  function matchRule(rule, date) {
+    if (typeof rule === "function") return !!rule(date);
+    if (rule?.match) return matchRule(rule.match, date);
+    const time = date.getTime();
+    if (rule instanceof Date) return rule.getTime() === time;
+    return (
+      !!rule?.from &&
+      !!rule.to &&
+      time >= rule.from.getTime() &&
+      time <= rule.to.getTime()
+    );
+  }
+
+  /**
+   * Why `date` can't be picked, and the days that share the reason.
+   * `undefined` for a day no rule gives a reason for.
+   *
+   * @param {Date} date
+   * @returns {undefined | { reason: string; from?: Date; to?: Date }}
+   */
+  function closedBy(date) {
+    const { _minDate: min, _maxDate: max } = config;
+    if (
+      config._enable ||
+      (min && compareDays(date, min) < 0) ||
+      (max && compareDays(date, max) > 0)
+    ) {
+      return undefined;
+    }
+    return config._disable.find(
+      (/** @type {any} */ rule) => rule.reason && matchRule(rule, date),
+    );
+  }
+  self.closedBy = closedBy;
+
+  /**
+   * @param {Date} date
+   * @returns {undefined | { text: string; kind?: "warning" }}
+   */
+  function noteOf(date) {
+    const note = isGridMode ? undefined : config.dayNote?.(date);
+    return typeof note === "string"
+      ? note
+        ? { text: note }
+        : undefined
+      : note;
+  }
+  self.noteOf = noteOf;
+
+  /**
+   * The first of typed dates that a rule gives a reason against.
+   * @param {Date[] | undefined} dates
+   */
+  function closedDate(dates) {
+    if (config.allowInvalidPreload) return undefined;
+    return dates?.find((date) => closedBy(date));
+  }
 
   /**
    * Whether `date` can be picked or focused. `isDayBlocked` is for limits
@@ -639,6 +709,16 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function isOpenDay(date) {
     return isEnabled(date) && !config.isDayBlocked?.(date, self);
+  }
+
+  /**
+   * Whether the arrow keys stop at `date`: also at a closed day that can say
+   * why it is closed.
+   *
+   * @param {Date} date
+   */
+  function isReachableDay(date) {
+    return isOpenDay(date) || !!closedBy(date);
   }
 
   /** @param {Date} date */
@@ -743,12 +823,8 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!prevMonthNavRef) return;
     const unit =
       pickerMode === "year" ? "decade" : isYearView ? "year" : "month";
-    prevMonthNavRef.setAttribute(
-      "aria-label",
+    setNavLabels(
       config.prevLabel ?? `Previous ${unit}`,
-    );
-    nextMonthNavRef.setAttribute(
-      "aria-label",
       config.nextLabel ?? `Next ${unit}`,
     );
   }
@@ -760,6 +836,11 @@ export function createCalendarEngine(element, userConfig = {}) {
     for (let i = 0; i < config.showMonths; i++) {
       const month = createElement("div", "bx--date-picker__month");
       const current = createElement("div", "bx--date-picker__heading");
+      if (monthSelect) {
+        month.appendChild(monthSelect.buildHeading(i));
+        monthNavRef.appendChild(month);
+        continue;
+      }
       if (!isGridMode) {
         const label = createElement("span", "bx--date-picker__month-label");
         current.appendChild(label);
@@ -800,6 +881,24 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (max) year.max = String(max.getFullYear());
       else year.removeAttribute("max");
       year.disabled = !!min && !!max && min.getFullYear() === max.getFullYear();
+    }
+  }
+
+  /** @param {string} prev @param {string} next */
+  function setNavLabels(prev, next) {
+    prevMonthNavRef.setAttribute("aria-label", prev);
+    nextMonthNavRef.setAttribute("aria-label", next);
+  }
+
+  /** @param {boolean} hidePrev @param {boolean} hideNext */
+  function setNavOff(hidePrev, hideNext) {
+    for (const [button, hidden] of /** @type {const} */ ([
+      [prevMonthNavRef, hidePrev],
+      [nextMonthNavRef, hideNext],
+    ])) {
+      toggleClass(button, "bx--date-picker__nav-button--disabled", hidden);
+      if (hidden) button.setAttribute("aria-disabled", "true");
+      else button.removeAttribute("aria-disabled");
     }
   }
 
@@ -869,15 +968,15 @@ export function createCalendarEngine(element, userConfig = {}) {
     }
     prevMonthHidden = hidePrev;
     nextMonthHidden = hideNext;
-    for (const [button, hidden] of /** @type {const} */ ([
-      [prevMonthNavRef, hidePrev],
-      [nextMonthNavRef, hideNext],
-    ])) {
-      toggleClass(button, "bx--date-picker__nav-button--disabled", hidden);
-      if (hidden) button.setAttribute("aria-disabled", "true");
-      else button.removeAttribute("aria-disabled");
+    if (monthSelect?.choosing) {
+      monthSelect.render();
+    } else {
+      if (monthSelect) labelNavButtons();
+      monthSelect?.render();
+      setNavOff(hidePrev, hideNext);
+      announceView();
     }
-    announceView();
+    config.onNavigate?.(new Date(self.currentYear, self.currentMonth, 1));
   }
 
   /** Puts the shown month(s), year, or decade into the live region. */
@@ -899,9 +998,53 @@ export function createCalendarEngine(element, userConfig = {}) {
         return monthFirst ? `${month} ${year}` : `${year}${suffix} ${month}`;
       }).join(" – ");
     }
-    if (announcerRef.textContent !== text) {
+    announce(text);
+  }
+
+  /** @param {string} text */
+  function announce(text) {
+    if (announcerRef && announcerRef.textContent !== text) {
       announcerRef.textContent = text;
     }
+  }
+
+  /** @type {import("./calendar-month-select.js").MonthSelect | undefined} */
+  let monthSelect;
+  function buildMonthSelect() {
+    if (!config.monthSelect || isGridMode) return;
+    monthSelect = createMonthSelect({
+      container: self.calendarContainer,
+      now: () => self.now,
+      bounds: () => ({ min: config._minDate, max: config._maxDate }),
+      shownMonth: () => self.currentYear * 12 + self.currentMonth,
+      monthNames: () => self.l10n.months.shorthand,
+      monthTitle: (date) =>
+        config.shorthandCurrentMonth
+          ? isMonthFirst(config.locale)
+            ? `${monthLabel(date.getMonth())} ${date.getFullYear()}`
+            : `${date.getFullYear()}${yearSuffix(config.locale)} ${monthLabel(date.getMonth())}`
+          : formatMonthYear(date, config.locale, self.l10n.months.longhand),
+      isRtl,
+      setArrows: ({ previous, next }) => {
+        setNavOff(!previous, !next);
+        setNavLabels(previous ?? "", next ?? "");
+      },
+      announce,
+      redraw,
+      showMonth: (month) => jumpToDate(monthDate(month), true),
+      focusMonth: (month) => {
+        const cell = [
+          .../** @type {NodeListOf<Cell>} */ (
+            daysRef.querySelectorAll(".bx--date-picker__day[tabindex]")
+          ),
+        ].find(
+          ({ dateObj }) =>
+            dateObj.getFullYear() * 12 + dateObj.getMonth() === month,
+        );
+        cell?.focus();
+        return !!cell;
+      },
+    });
   }
 
   function buildWeekdays() {
@@ -952,15 +1095,27 @@ export function createCalendarEngine(element, userConfig = {}) {
     day.$outside = outside;
     const label = self.formatDate(date, config.ariaDateFormat);
     const description = config.dayDescription?.(date);
+    const reason = closedBy(date)?.reason;
+    const note = noteOf(date);
     day.setAttribute(
       "aria-label",
-      description ? `${label}, ${description}` : label,
+      `${label}${description ? `, ${description}` : ""}${reason ? `. ${reason}` : ""}${note ? `. ${note.text}` : ""}`,
     );
-    if (description) day.classList.add("bx--date-picker__day--described");
+    if (note) {
+      day.classList.add("bx--date-picker__day--note");
+      toggleClass(
+        day,
+        "bx--date-picker__day--note-warning",
+        note.kind === "warning",
+      );
+    } else if (description) {
+      day.classList.add("bx--date-picker__day--described");
+    }
     const extraClass = config.dayClass?.(date);
     if (extraClass)
       day.classList.add(...extraClass.split(WHITESPACE).filter(Boolean));
     const state = applyDayState(day, context, true);
+    if (reason) day.tabIndex = -1;
     if (!hidden && state.today) {
       self.todayDateElem = day;
       day.classList.add("bx--date-picker__day--today");
@@ -1424,7 +1579,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     filled = true;
     const container = self.calendarContainer;
     const fragment = document.createDocumentFragment();
+    buildMonthSelect();
     fragment.appendChild(buildMonthNav());
+    if (monthSelect) fragment.appendChild(monthSelect.grid);
     bodyRef = createElement("div", "bx--date-picker__body");
     if (config.weekNumbers) {
       const wrapper = createElement("div", "bx--date-picker__week-numbers");
@@ -2044,6 +2201,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (self._input) self._input.classList.remove("active");
     openListeners.clear();
     stopFollowing();
+    monthSelect?.close();
     // A shift preview would still show when the calendar next opens.
     if (isMultiple) clearHoverRange();
     triggerEvent("onClose", reason);
@@ -2230,13 +2388,14 @@ export function createCalendarEngine(element, userConfig = {}) {
   }
 
   /**
-   * The first open day `offset` days from `from`, then on one day at a time
-   * in the same direction. Gives up after a year.
+   * The first day `offset` days from `from` that `fits`, then on one day at a
+   * time in the same direction. Gives up after a year.
    *
    * @param {Date} from
    * @param {number} offset
+   * @param {(date: Date) => boolean} fits
    */
-  function findOpenDay(from, offset) {
+  function findDay(from, offset, fits) {
     const step = Math.sign(offset);
     for (let days = offset; Math.abs(days) <= 366; days += step) {
       const date = new Date(
@@ -2244,7 +2403,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         from.getMonth(),
         from.getDate() + days,
       );
-      if (isOpenDay(date)) return date;
+      if (fits(date)) return date;
     }
     return undefined;
   }
@@ -2353,7 +2512,7 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   /** @param {any} current @param {number} delta */
   function nextAvailableDay(current, delta) {
-    const target = findOpenDay(current.dateObj, delta);
+    const target = findDay(current.dateObj, delta, isReachableDay);
     if (target) focusDate(target);
   }
 
@@ -2474,7 +2633,13 @@ export function createCalendarEngine(element, userConfig = {}) {
           break;
         }
         case 9:
-          if (!isGridMode && daysRef?.contains(target) && event.shiftKey) {
+          // The button of `monthSelect` is between the field and the days.
+          if (
+            !isGridMode &&
+            !monthSelect &&
+            daysRef?.contains(target) &&
+            event.shiftKey
+          ) {
             event.preventDefault();
             self._input.focus();
           }
@@ -2603,14 +2768,16 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function commitTypedValue(input, always = true) {
     const text = input.value;
-    const dates = parseTyped(text);
+    const typed = parseTyped(text);
+    const closed = closedDate(typed);
+    const dates = closed ? undefined : typed;
     const wasUnread = unread.has(input);
     const before = rangeEnds().map(Number);
     if (dates) {
       setUnread(input);
     } else {
       setUnread(input, text);
-      report(`Invalid date provided: ${text}`);
+      report(`${closed ? "Disabled" : "Invalid"} date provided: ${text}`);
     }
     if (!secondInput) {
       const same =
@@ -2709,6 +2876,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (prev || next) {
       const button = prev ? prevMonthNavRef : nextMonthNavRef;
       if (button.hasAttribute("aria-disabled")) return;
+      if (monthSelect?.step(prev ? -1 : 1)) return;
       stepView(prev ? -1 : 1);
     } else if (yearInputs.includes(target)) {
       target.select();
@@ -2800,6 +2968,12 @@ export function createCalendarEngine(element, userConfig = {}) {
       if (target) listeners.add(target, type, handler);
     };
     on(monthNavRef, "click", onNavClick);
+    if (monthSelect) {
+      for (const heading of [monthNavRef, monthSelect.grid]) {
+        on(heading, "click", (event) => monthSelect?.press(event.target));
+        on(heading, "keydown", monthSelect.handleKeydown);
+      }
+    }
     on(monthNavRef, "keyup", onYearInput);
     on(monthNavRef, "input", onYearInput);
     on(daysRef, "click", isGridMode ? selectGridCell : selectDate);

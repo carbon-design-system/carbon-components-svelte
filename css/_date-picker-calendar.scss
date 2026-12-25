@@ -7,7 +7,9 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/component-tokens";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./status-tokens";
 
 /// DatePicker calendar: the popup or inline calendar and its day, month,
 /// quarter and year grids
@@ -565,6 +567,12 @@
     .#{$prefix}--date-picker__grid-cell--disabled:hover {
       background: none;
     }
+
+    .#{$prefix}--date-picker__heading-button:hover,
+    .#{$prefix}--date-picker__footer-button:hover:not(:disabled),
+    .#{$prefix}--date-picker__month-option:not([aria-pressed="true"], [aria-disabled="true"]):hover {
+      background-color: $layer-hover;
+    }
   }
 
   // Windows HCM fix
@@ -701,6 +709,195 @@
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected.#{$prefix}--date-picker__day--described::before,
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-start.#{$prefix}--date-picker__day--described::before,
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end.#{$prefix}--date-picker__day--described::before {
+    background-color: $text-on-color;
+  }
+
+  // `monthSelect`: the heading opens the months, in the place of the days.
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__month ~ .#{$prefix}--date-picker__month {
+    display: none;
+  }
+
+  // Without its height only: two months set the width of the calendar.
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__body {
+    overflow: hidden;
+    block-size: 0;
+    visibility: hidden;
+  }
+
+  .#{$prefix}--date-picker__month-select {
+    display: none;
+  }
+
+  .#{$prefix}--date-picker__calendar--choosing .#{$prefix}--date-picker__month-select {
+    display: grid;
+    align-self: stretch;
+    // As high as the weekdays and six weeks.
+    block-size: to-rem(282px);
+    grid-auto-rows: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    margin-block-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--date-picker__calendar--open.#{$prefix}--date-picker__calendar--multi-month
+    .#{$prefix}--date-picker__month {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .#{$prefix}--date-picker__heading-button,
+  .#{$prefix}--date-picker__month-option {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $text-primary;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  .#{$prefix}--date-picker__heading-button {
+    @include type-style("heading-compact-01");
+
+    column-gap: $carbon--spacing-02;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-04;
+
+    svg {
+      fill: $icon-primary;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .#{$prefix}--date-picker__month-option {
+    @include type-style("body-compact-01");
+
+    &[aria-current] {
+      color: $link-primary;
+      font-weight: 600;
+    }
+
+    &[aria-pressed="true"] {
+      background-color: $background-brand;
+      color: $text-on-color;
+      font-weight: 600;
+
+      &:focus-visible {
+        outline: to-rem(1px) solid $layer-02;
+        outline-offset: to-rem(-3px);
+      }
+    }
+
+    &[aria-disabled="true"] {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--date-picker__month-option[aria-pressed="true"] {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
+  }
+
+  // The line for the day under the pointer or the focus, below the days.
+  // The calendar grows by it, whatever height its grid gives it.
+  .#{$prefix}--date-picker__calendar--footer.#{$prefix}--date-picker__calendar--open,
+  .#{$prefix}--date-picker__calendar--footer.#{$prefix}--date-picker__calendar--inline {
+    height: auto;
+    padding-block-end: 0;
+  }
+
+  .#{$prefix}--date-picker__footer {
+    align-self: stretch;
+    margin-inline: -$carbon--spacing-02;
+    // As wide as the days, whatever the text is.
+    contain: inline-size;
+  }
+
+  .#{$prefix}--date-picker__day-line {
+    display: flex;
+    align-items: center;
+    border-block-start: 1px solid $border-subtle;
+    block-size: to-rem(40px);
+  }
+
+  .#{$prefix}--date-picker__day-line-text {
+    @include type-style("label-01");
+
+    overflow: hidden;
+    flex: 1;
+    color: $text-primary;
+    padding-inline: $carbon--spacing-05;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--date-picker__presets {
+    display: flex;
+    flex-wrap: wrap;
+    border-block-start: 1px solid $border-subtle;
+    padding-inline: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--date-picker__footer-button {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex-shrink: 0;
+    align-self: stretch;
+    color: $link-primary;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-05;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  .#{$prefix}--date-picker__presets .#{$prefix}--date-picker__footer-button {
+    padding-inline: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--date-picker__footer-button + .#{$prefix}--date-picker__day-line-text {
+    padding-inline-start: 0;
+  }
+
+  // `dayNote`: a circle in the day's corner, or a diamond for a warning.
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      border-radius: 50%;
+      background-color: $text-secondary;
+      block-size: to-rem(5px);
+      content: "";
+      inline-size: to-rem(5px);
+      inset-block-start: to-rem(5px);
+      inset-inline-end: to-rem(6px);
+    }
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note-warning::before {
+    border-radius: 0;
+    background-color: get-token-value($status-colors, "status-orange");
+    transform: rotate(45deg);
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note.#{$prefix}--date-picker__day--selected::before {
     background-color: $text-on-color;
   }
 

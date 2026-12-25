@@ -9,6 +9,7 @@ import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { Chart } from "carbon-components-svelte/viz";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
+import DatePickerProps from "../DatePicker/DatePickerProps.test.svelte";
 import DatePickerSelectedDates from "../DatePicker/DatePickerSelectedDates.test.svelte";
 import { getDayByNumber, openCalendar } from "../DatePicker/helpers";
 import { openMenu, optionTexts } from "../MultiSelect/helpers";
@@ -158,6 +159,20 @@ export const cases: CollectionCase[] = [
       const calendar = await openCalendar();
       expect(getDayByNumber(calendar, 16)).not.toHaveClass(DISABLED_DAY);
       expect(getDayByNumber(calendar, 17)).toHaveClass(DISABLED_DAY);
+    },
+  },
+  {
+    name: "DatePicker",
+    component: DatePickerProps,
+    prop: "presets",
+    initial: () => [{ label: "Release", value: new Date(2024, 2, 15) }],
+    replacement: () => [{ label: "Freeze", value: new Date(2024, 2, 16) }],
+    check: async () => {
+      await openCalendar();
+      expect(screen.getByRole("button", { name: "Freeze" })).toBeVisible();
+      expect(
+        screen.queryByRole("button", { name: "Release" }),
+      ).not.toBeInTheDocument();
     },
   },
   {

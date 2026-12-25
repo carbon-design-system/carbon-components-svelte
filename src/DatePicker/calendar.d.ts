@@ -25,8 +25,14 @@ export type DateRule =
   | string
   | number
   | Date
-  | { from: string | Date; to: string | Date }
+  | { from: string | Date; to: string | Date; reason?: string }
+  | { match: string | Date | ((date: Date) => boolean); reason?: string }
   | ((date: Date) => boolean);
+
+export interface DayNote {
+  text: string;
+  kind?: "warning";
+}
 
 export interface CalendarOptions extends Partial<
   Record<CalendarHookName, CalendarHook>
@@ -49,6 +55,8 @@ export interface CalendarOptions extends Partial<
   formatDate?: (date: Date, format: string, locale: CalendarLocale) => string;
   /** Text added to a day's label for screen readers; marks the day. */
   dayDescription?: (date: Date) => string | undefined;
+  /** Text added to a day's label, with a mark in the day's corner. */
+  dayNote?: (date: Date) => string | DayNote | undefined;
   /** Extra class(es) for a day cell. */
   dayClass?: (date: Date) => string | undefined;
   /**
@@ -80,14 +88,23 @@ export interface CalendarOptions extends Partial<
   maxDate?: string | number | Date;
   minDate?: string | number | Date;
   mode?: CalendarMode;
+  /** The heading is a button that opens twelve months, then twelve years. */
+  monthSelect?: boolean;
   nextArrow?: string;
   /** The date the calendar treats as today. Defaults to the current date. */
   now?: string | number | Date;
+  /** Called with the first day of the first month, when the header changes. */
+  onNavigate?: (month: Date) => void;
   /**
    * Reports a field's typed text that isn't a date, and `undefined` once
-   * that no longer applies.
+   * that no longer applies. `closed` is set for a date that a rule disables
+   * with a reason: that reason, and the next day that can be picked.
    */
-  onUnread?: (input: HTMLInputElement, text: string | undefined) => void;
+  onUnread?: (
+    input: HTMLInputElement,
+    text: string | undefined,
+    closed?: { reason: string; next: Date | undefined },
+  ) => void;
   parseDate?: (value: string, format: string) => Date | undefined;
   /**
    * `"auto"`, `"above"` or `"below"`, then an optional `"start"`,
@@ -168,6 +185,13 @@ export interface CalendarInstance {
   changeMonth(value: number, isOffset?: boolean): void;
   changeYear(year: number): void;
   isEnabled(date: Date | string | number, timeless?: boolean): boolean;
+  /** What `dayNote` says about `date`. */
+  noteOf(date: Date): undefined | DayNote;
+  /**
+   * Why a rule disables `date`, and the days a `{ from, to }` rule covers.
+   * `undefined` when no rule gives a reason.
+   */
+  closedBy(date: Date): undefined | { reason: string; from?: Date; to?: Date };
   parseDate(
     value: unknown,
     format?: string,

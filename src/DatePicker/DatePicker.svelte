@@ -13,10 +13,13 @@
 
   /**
    * @param {unknown} value
-   * @returns {value is { from: unknown; to: unknown }}
+   * @returns {value is { from?: unknown; to?: unknown; match?: unknown; reason?: unknown }}
    */
-  function isRangeRule(value) {
-    return isPlainObject(value) && "from" in value && "to" in value;
+  function isObjectRule(value) {
+    return (
+      isPlainObject(value) &&
+      (("from" in value && "to" in value) || "match" in value)
+    );
   }
 
   /**
@@ -30,8 +33,10 @@
       return a.getTime() === b.getTime();
     }
     return (
-      isRangeRule(a) &&
-      isRangeRule(b) &&
+      isObjectRule(a) &&
+      isObjectRule(b) &&
+      a.reason === b.reason &&
+      sameItem(a.match, b.match) &&
       sameItem(a.from, b.from) &&
       sameItem(a.to, b.to)
     );
@@ -98,6 +103,12 @@
 </script>
 
 <script>
+  /**
+   * The line below the days, for the day under the pointer or the focus.
+   * Hidden from screen readers, which read `note` with the day.
+   * @slot {{ date: Date; note: string }} note
+   */
+
   /**
    * @event {string | { selectedDates: [dateFrom: Date, dateTo?: Date]; dateStr: string | { from: string; to: string; } }} change
    */
@@ -202,13 +213,17 @@
   export let minDate = null;
 
   /**
-   * @typedef {string | Date | { from: string | Date; to: string | Date } | ((date: Date) => boolean)} DatePickerDateRule
+   * @typedef {string | Date | { from: string | Date; to: string | Date; reason?: string } | { match: string | Date | ((date: Date) => boolean); reason?: string } | ((date: Date) => boolean)} DatePickerDateRule
    */
 
   /**
    * Specify dates to disable in the calendar. A date matches a rule when it
    * equals a string or `Date`, falls within a `{ from, to }` range, or a
    * predicate function returns `true`. Strings follow `dateFormat`.
+   * An object rule, `{ from, to }` or `{ match }`, can say why in `reason`.
+   * The calendar then has a line with the reason for the day under the pointer
+   * or the focus, the arrow keys also reach that day, and typing it shows an
+   * error with the reason.
    * When `enabledDates` is also non-empty, `enabledDates` takes priority and
    * `disabledDates` is ignored.
    * Reassign the array to update an open calendar; mutating it in place
@@ -218,6 +233,21 @@
    * @type {ReadonlyArray<DatePickerDateRule>}
    */
   export let disabledDates = [];
+
+  /**
+   * The error for a typed date that is disabled with a `reason`. Receives the
+   * reason and the next day that can be picked, such as "January 4", or
+   * `undefined` when there is none within a year.
+   * @type {(reason: string, nextDay: string | undefined) => string}
+   */
+  export let disabledDateText = (reason, nextDay) =>
+    nextDay ? `${reason}. The next free day is ${nextDay}` : reason;
+
+  /**
+   * The text of the button that goes back to today's month, in the line below
+   * the days.
+   */
+  export let todayText = "Today";
 
   /**
    * Specify the only dates to enable in the calendar; every other date is
@@ -322,6 +352,30 @@
   export let monthLabel = "long";
 
   /**
+   * @typedef {{ label: string; value: Date | ((context: { today: Date }) => Date); disabled?: boolean }} DatePickerPreset
+   */
+
+  /**
+   * Shortcuts to a day in a row below the calendar, such as "Tomorrow". A
+   * function for `value` is called each time the calendar opens, so it can
+   * count from `today`. A shortcut to a day that can't be picked is disabled.
+   * Only works with the "single" date picker type.
+   * @type {ReadonlyArray<DatePickerPreset>}
+   */
+  export let presets = [];
+
+  /** The accessible name of the row of `presets`. */
+  export let presetsLabelText = "Shortcuts";
+
+  /**
+   * Set to `true` to make the name of the month a button that opens the twelve
+   * months of the year, and from there twelve years. It takes the place of the
+   * field for the year.
+   * Not supported with the "month", "quarter", and "year" types.
+   */
+  export let monthSelect = false;
+
+  /**
    * Where a portalled calendar opens relative to its field: below, above,
    * or whichever fits.
    * @type {"auto" | "bottom" | "top"}
@@ -353,6 +407,17 @@
    * @type {undefined | ((date: Date) => string | undefined)}
    */
   export let dayDescription = undefined;
+
+  /**
+   * A note for a day, such as "Two other windows". The day gets a mark, a
+   * circle, or a diamond with `kind: "warning"`. The calendar has a line below
+   * the days with the note of the day under the pointer or the focus, and
+   * screen readers read it with the day. The line also shows a day's
+   * `dayDescription` when it has no note.
+   * Only works with the "single", "range", and "multiple" date picker types.
+   * @type {undefined | ((date: Date) => string | { text: string; kind?: "warning" } | undefined)}
+   */
+  export let dayNote = undefined;
 
   /**
    * Add a class to a day, such as for holidays.
@@ -516,6 +581,7 @@
     getTopLayerAncestor,
     positionCalendarFixed,
   } from "./date-picker-top-layer.js";
+  import { dayInWords, daysInWords } from "./day-words.js";
   import { getPropWarnings, getShortWarning } from "./unsupported-options.js";
 
   // The sizes in `_date-picker-calendar.scss`.
@@ -583,6 +649,11 @@
    * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
    */
   const unreadTexts = writable([undefined, undefined]);
+  /**
+   * Why a typed date can't be picked, in the first and the second input.
+   * @type {import("svelte/store").Writable<[string | undefined, string | undefined]>}
+   */
+  const closedTexts = writable([undefined, undefined]);
   const sharedClearable = writable(clearable);
   const sharedClearButtonLabelText = writable(clearButtonLabelText);
   /**
@@ -622,6 +693,8 @@
   // compares as changed: `sameValue` returns early on the same array.
   let prevDisabledDates = [...disabledDates];
   let prevEnabledDates = [...enabledDates];
+  /** Bumped when the calendar gets new rules, which the line reads from it. */
+  let rulesEpoch = 0;
   let prevInitialMonth = initialMonth;
   /** @type {Record<string, unknown>} */
   let prevAppliedOptions = {};
@@ -781,6 +854,7 @@
   let prevDatePickerType = datePickerType;
   let prevUsesInline = inline;
   let prevUsesWeekNumbers = weekNumbers;
+  let prevMonthSelect = monthSelect;
   let prevDisplayFormat = displayFormat;
   let prevUsesDisplayFormat = !!displayFormat && datePickerType !== "range";
   let calendarUsesFixedPositioning = false;
@@ -1262,6 +1336,9 @@
     (
       [engine.selectedDateElem, engine.todayDateElem].find(isFocusableDay) ||
       engine.calendarContainer.querySelector(
+        ".bx--date-picker__day[tabindex]:not([aria-disabled])",
+      ) ||
+      engine.calendarContainer.querySelector(
         ".bx--date-picker__day[tabindex], .bx--date-picker__grid-cell[tabindex]",
       ) ||
       engine.calendarContainer
@@ -1282,6 +1359,7 @@
     locale: sharedLocale,
     conjunction: sharedConjunction,
     unreadTexts,
+    closedTexts,
     formatExample,
     setFieldError,
     clearable: sharedClearable,
@@ -1320,6 +1398,7 @@
     if (sameValue(disabledDates, prevDisabledDates)) return;
     const hadOverride = prevDisabledDates.length > 0;
     prevDisabledDates = [...disabledDates];
+    rulesEpoch += 1;
     if (disabledDates.length > 0) {
       /** @type {NonNullable<typeof engine>} */ (engine).set(
         "disable",
@@ -1454,10 +1533,23 @@
           mode: /** @type {import("./calendar.js").CalendarMode} */ ($mode),
           rtl: isRtl,
           /** @type {import("./calendar.js").CalendarOptions["onUnread"]} */
-          onUnread: (field, text) => {
+          onUnread: (field, text, closed) => {
+            const closedText =
+              closed &&
+              disabledDateText(
+                closed.reason,
+                closed.next && dayInWords(closed.next, locale),
+              );
             unreadTexts.update(([from, to]) =>
               field === inputRefTo ? [from, text] : [text, to],
             );
+            closedTexts.update(([from, to]) =>
+              field === inputRefTo ? [from, closedText] : [closedText, to],
+            );
+          },
+          /** @type {import("./calendar.js").CalendarOptions["onNavigate"]} */
+          onNavigate: (month) => {
+            shownMonth = month;
           },
         },
         base: /** @type {HTMLInputElement} */ (inputRef),
@@ -1623,6 +1715,7 @@
     creationFailed = false;
     prevAppliedOptions = {};
     unreadTexts.set([undefined, undefined]);
+    closedTexts.set([undefined, undefined]);
     calendarEpoch += 1;
   }
 
@@ -1747,7 +1840,12 @@
       console.warn(message);
     }
   }
-  // An inline calendar and the week number column are built at creation only.
+  // An inline calendar, the week number column and the button of
+  // `monthSelect` are built at creation only.
+  $: if (monthSelect !== prevMonthSelect) {
+    prevMonthSelect = monthSelect;
+    recreateCalendar();
+  }
   $: if (usesInline !== prevUsesInline) {
     prevUsesInline = usesInline;
     recreateCalendar();
@@ -1780,6 +1878,7 @@
       ...(usesDisplayFormat && { altInput: true, altFormat: displayFormat }),
       ...(usesInline && { inline: true }),
       ...(weekNumbers && { weekNumbers: true }),
+      ...(monthSelect && { monthSelect: true }),
       ...(firstDayOfWeek !== undefined && { firstDayOfWeek }),
     })
       .then(() => {})
@@ -1810,6 +1909,7 @@
       ? [datePickerRef, ...keepOpenFor]
       : keepOpenFor,
     dayDescription,
+    dayNote,
     dayClass,
     prevLabel: previousLabelText,
     nextLabel: nextLabelText,
@@ -1832,6 +1932,147 @@
       appliedPropOptions[option] = value;
       engine.set(option, value);
     }
+  }
+
+  // The line below the days. It is there for as long as a rule has a reason,
+  // so the calendar keeps its height.
+  /** @type {Date | undefined} */
+  let shownMonth;
+  /** @type {Date | undefined} */
+  let hoveredDay;
+  /** @type {Date | undefined} */
+  let focusedDay;
+  $: hasReasons =
+    enabledDates.length === 0 &&
+    disabledDates.some((rule) => isObjectRule(rule) && !!rule.reason);
+  $: hasDayLine =
+    DAY_MODES.has(datePickerType) && (hasReasons || dayNote !== undefined);
+  $: lineDay = hoveredDay ?? focusedDay ?? selectedDates[0];
+  $: lineText =
+    hasDayLine && lineDay
+      ? describeDay(engine, lineDay, dayNote, rulesEpoch)
+      : "";
+  $: showsToday = (() => {
+    if (!engine || !shownMonth) return true;
+    const { now, config } = engine;
+    const first = monthValue(shownMonth.getFullYear(), shownMonth.getMonth());
+    const today = monthValue(now.getFullYear(), now.getMonth());
+    return today >= first && today < first + (config.showMonths ?? 1);
+  })();
+
+  /**
+   * @param {typeof engine} instance
+   * @param {Date} date
+   * @param {unknown} _note
+   * @param {number} _epoch
+   */
+  function describeDay(instance, date, _note, _epoch) {
+    const closed = instance?.closedBy(date);
+    if (!closed) {
+      return instance?.noteOf(date)?.text ?? dayDescription?.(date) ?? "";
+    }
+    const { reason, from, to } = closed;
+    return from && to && dayTime(from) !== dayTime(to)
+      ? `${reason}, ${daysInWords(from, to, locale)}`
+      : reason;
+  }
+
+  /** @param {Date} date */
+  const dayTime = (date) => new Date(date).setHours(0, 0, 0, 0);
+
+  $: shortcuts =
+    engine && datePickerType === "single"
+      ? resolvePresets(
+          engine,
+          presets,
+          minDate,
+          maxDate,
+          rulesEpoch,
+          calendarOpen,
+        )
+      : [];
+
+  /**
+   * @param {NonNullable<typeof engine>} instance
+   * @param {typeof presets} list
+   * @param {unknown[]} _changes
+   */
+  function resolvePresets(instance, list, ..._changes) {
+    const today = new Date(new Date().setHours(0, 0, 0, 0));
+    return list.map(({ label, value, disabled }) => {
+      const date = typeof value === "function" ? value({ today }) : value;
+      return { label, date, disabled: disabled || !instance.isEnabled(date) };
+    });
+  }
+
+  /** @param {Date} date */
+  function pickPreset(date) {
+    if (!engine) return;
+    engine.setDate(date, true);
+    if (!closeOnSelect || usesInline) return;
+    // Before the close: an input that takes focus opens the calendar.
+    (engine.altInput ?? inputRef)?.focus();
+    engine.close();
+  }
+
+  function goToToday() {
+    if (!engine) return;
+    engine.jumpToDate(engine.now, true);
+    const today = engine.todayDateElem;
+    // Its button goes away, so the focus needs a new place.
+    (today?.tabIndex === -1 && today.hasAttribute("tabindex")
+      ? today
+      : engine.calendarContainer
+    ).focus();
+  }
+
+  /**
+   * Keeps a part Svelte draws at the end of the calendar, which the engine
+   * builds, and follows the day under the pointer and the focus.
+   * @type {import("svelte/action").Action<HTMLElement, HTMLElement | undefined>}
+   */
+  function inCalendar(node, initial) {
+    /** @type {HTMLElement | undefined} */
+    let container;
+    /** @param {Event} event */
+    const dayOf = (event) =>
+      /** @type {import("./calendar.js").DayElement | null | undefined} */ (
+        /** @type {Element} */ (event.target).closest?.(".bx--date-picker__day")
+      )?.dateObj;
+    /** @type {Array<[string, (event: Event) => void]>} */
+    const listeners = [
+      ["mouseover", (event) => (hoveredDay = dayOf(event) ?? hoveredDay)],
+      ["mouseleave", () => (hoveredDay = undefined)],
+      [
+        "focusin",
+        (event) => {
+          focusedDay = dayOf(event);
+          if (focusedDay) hoveredDay = undefined;
+        },
+      ],
+      ["focusout", () => (focusedDay = undefined)],
+    ];
+    /** @param {HTMLElement | undefined} next */
+    function update(next) {
+      if (next === container) return;
+      destroy();
+      container = next;
+      if (!container) return;
+      container.append(node);
+      container.classList.add("bx--date-picker__calendar--footer");
+      for (const [type, listener] of listeners) {
+        container.addEventListener(type, listener);
+      }
+    }
+    function destroy() {
+      if (!container) return;
+      container.classList.remove("bx--date-picker__calendar--footer");
+      for (const [type, listener] of listeners) {
+        container.removeEventListener(type, listener);
+      }
+    }
+    update(initial);
+    return { update, destroy };
   }
 
   // Read-only turns both off. Otherwise `allowInput` decides, so
@@ -1884,5 +2125,60 @@
     class:bx--date-picker--inline={usesInline && $hasCalendar}
   >
     <slot />
+    {#if engine && (hasDayLine || shortcuts.length > 0)}
+      <!-- svelte-ignore a11y-no-static-element-interactions -->
+      <div
+        use:inCalendar={engine.calendarContainer}
+        class:bx--date-picker__footer={true}
+        on:keydown={(event) => {
+          // The calendar takes Enter as a pick.
+          if (event.key === "Enter") event.stopPropagation();
+        }}
+      >
+        {#if hasDayLine}
+          <div class:bx--date-picker__day-line={true}>
+            {#if !showsToday && shortcuts.length === 0}
+              <button
+                type="button"
+                class:bx--date-picker__footer-button={true}
+                disabled={interactionBlocked}
+                on:click={goToToday}
+              >
+                {todayText}
+              </button>
+            {/if}
+            <!-- The day's own name has the same text. -->
+            <span
+              class:bx--date-picker__day-line-text={true}
+              aria-hidden="true"
+            >
+              {#if lineText}
+                <slot name="note" date={lineDay} note={lineText}
+                  >{lineText}</slot
+                >
+              {/if}
+            </span>
+          </div>
+        {/if}
+        {#if shortcuts.length > 0}
+          <div
+            role="group"
+            aria-label={presetsLabelText}
+            class:bx--date-picker__presets={true}
+          >
+            {#each shortcuts as { label, date, disabled } (label)}
+              <button
+                type="button"
+                class:bx--date-picker__footer-button={true}
+                disabled={disabled || interactionBlocked}
+                on:click={() => pickPreset(date)}
+              >
+                {label}
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
   </div>
 </div>
