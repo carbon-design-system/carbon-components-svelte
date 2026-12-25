@@ -733,7 +733,8 @@
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
-/// `DataTable` `loading`: skeleton rows before the first rows.
+/// `DataTable` `loading`: skeleton rows before the first rows, and paler rows
+/// while new ones are on their way.
 /// @access private
 /// @group components
 @mixin data-table-loading {
@@ -743,7 +744,23 @@
     display: inline-block;
     width: to-rem(64px);
     height: to-rem(16px);
+    animation: data-table-skeleton-in $duration--fast-02 $duration--moderate-02 backwards;
     vertical-align: middle;
+  }
+
+  // A fast answer shows no blocks. The rows hold the height from the start.
+  @keyframes data-table-skeleton-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .#{$prefix}--data-table tbody {
+    transition: opacity $duration--fast-02 motion(standard, productive);
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--data-table--refreshing {
+    opacity: 0.7;
   }
 
   @media (any-hover: hover) {
