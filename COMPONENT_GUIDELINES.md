@@ -58,7 +58,7 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 
 - Use the spacing scale for all gaps, padding and sizes: 2, 4, 8, 12, 16, 24, 32, 40, 48 px and up.
 - The gap between groups is at least twice the gap between items in a group, measured between visible content (text and icon ink), not between element boxes. Do not use one gap for every item in a row.
-- Columns of monospace content (line numbers, timestamps, levels, ids) have fixed widths in `ch`, so values line up across rows. A `ch` width does not include letter spacing, and Carbon's `code-01` and `code-02` styles add 0.32 px per character. Set `letter-spacing: 0` on those columns.
+- Columns of monospace content in code and logs (line numbers, timestamps, levels, ids) have fixed widths in `ch`, so values line up across rows. A `ch` width does not include letter spacing, and Carbon's `code-01` and `code-02` styles add 0.32 px per character. Set `letter-spacing: 0` on those columns.
 - Use the row heights of the most similar component's [size family](contributing/code-style.md#carbon-v11-size-aliases): DataTable sizes for grids, ListBox sizes for fields. Accept the family's aliases.
 - Repeated rows of one shape have one pitch, and it is a multiple of 4 px. Rows with optional or wrapping content share one minimum height and one padding instead. Rows that overlap by 1 px to share a border move 1 px off the grid per row.
 - A grid uses at most two line styles, for example hour lines and day lines, both `$border-subtle`. Show extra guide lines only during an interaction such as a drag.
@@ -104,7 +104,7 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 - Use the productive type styles in components: `body-compact-01` for UI text, `label-01` for labels and helper text, `heading-compact-01` and `-02` in panels, `code-01` and `-02` for code. Use expressive styles only on marketing-style surfaces.
 - Text is at least 12 px (`label-01`), including tags, counts, timestamps and stand-in content such as Flag's code box. Where 12 px text can't fit, show no text and keep it in the accessible name and a `title`. The code box set 7 to 11 px text at 16 to 24 px wide until [#5380](https://github.com/carbon-design-system/carbon-components-svelte/pull/5380).
 - Wrap a formatted number in `<bdi>` with the direction of the locale that formatted it.
-- Use the monospace family for values people copy or compare: ids, hashes, keys, paths, versions, log lines.
+- Use the monospace family for code, terminals and logs only. Names, ids, paths and versions in a table, a label or a filter are IBM Plex Sans, with `tabular-nums` where digits line up. Keep the type Carbon sets on a component, such as `code-02` in date inputs.
 - Each text slot either wraps or truncates, and the component documents which. Labels, menu items and error messages wrap. Single-line cells and tags may truncate. Error messages never truncate.
 - Use `text-wrap: balance` on headings and `text-wrap: pretty` on body text.
 - Body text in long descriptions is at most about 70 characters per line, about 480 px of `body-compact-01`. A `70ch` width holds about 88 characters of IBM Plex Sans, so set the width in px or rem.
