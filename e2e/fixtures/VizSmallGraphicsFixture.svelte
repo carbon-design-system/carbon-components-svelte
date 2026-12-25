@@ -5,6 +5,7 @@
     BulletChart,
     ComparisonBar,
     DeltaIndicator,
+    DotStrip,
     HeatStrip,
     KpiCard,
     LiveSparkline,
@@ -75,6 +76,16 @@
       data-testid="range"
     />
     <RangeIndicator min={0} max={100} value={140} label="Usage" />
+    <DotStrip
+      values={[0.2, 0.24, 0.3, 0.31, 1, 10]}
+      domain={[0.1, 10]}
+      scale="log"
+      ticks={[0.1, 1, 10]}
+      marker={5}
+      highlightAbove={5}
+      label="Cost per run"
+      data-testid="dots"
+    />
     <SegmentedProgress
       value={2.5}
       max={4}

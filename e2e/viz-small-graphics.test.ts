@@ -81,6 +81,35 @@ test.describe("viz small graphics", () => {
     });
   });
 
+  test("a dot is centered on the tick of its value in both directions", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html");
+    // Each value of the last two dots has a tick, and the last dot is larger.
+    const centers = (part: string) =>
+      page
+        .getByTestId("dots")
+        .locator(`.bx--viz-dot-strip__${part}`)
+        .evaluateAll((els) =>
+          els.slice(-2).map((el) => {
+            const box = el.getBoundingClientRect();
+            return box.left + box.width / 2;
+          }),
+        );
+    const expectAligned = async () => {
+      const [dots, ticks] = [await centers("dot"), await centers("tick")];
+      expect(dots[0]).toBeCloseTo(ticks[0], 0);
+      expect(dots[1]).toBeCloseTo(ticks[1], 0);
+      return dots[1] - dots[0];
+    };
+
+    expect(await expectAligned()).toBeGreaterThan(20);
+    await page.evaluate(() => {
+      document.dir = "rtl";
+    });
+    expect(await expectAligned()).toBeLessThan(-20);
+  });
+
   // The fixture loads viz.css before all.css, whose Tile styles come last.
   test("lays a card out whichever stylesheet loads first", async ({ page }) => {
     await page.goto("/viz-small-graphics.html");
