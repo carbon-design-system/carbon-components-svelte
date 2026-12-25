@@ -588,6 +588,14 @@ export const navigation: AriaEntry[] = [
       "Layout wrapper with no role; its link is named by the title, and slotted content by itself",
   },
   {
+    name: "ValueChange",
+    exempt: "Inline text with no role; both values are read as text",
+  },
+  {
+    name: "TextChange",
+    exempt: "Text with no role; the words that changed are ins and del",
+  },
+  {
     name: "UserAvatarGroup",
     exempt:
       "Layout row of avatars; its +N overflow avatar is named by its count",

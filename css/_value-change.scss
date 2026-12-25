@@ -1,0 +1,35 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./mirror-rtl";
+
+/// ValueChange: a value before a change, an arrow, and the value after it.
+/// @access private
+/// @group components
+@mixin value-change {
+  // Positioned, so the hidden words stay inside a container that scrolls.
+  .#{$prefix}--value-change {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--value-change__from {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--value-change__arrow {
+    @include ccs-mirror-rtl;
+
+    margin-inline: $carbon--spacing-02;
+    vertical-align: text-bottom;
+  }
+
+  .#{$prefix}--value-change__to {
+    @include carbon--font-weight("semibold");
+  }
+}
+
+@include exports("value-change") {
+  @include value-change;
+}

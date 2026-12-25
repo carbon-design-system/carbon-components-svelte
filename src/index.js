@@ -301,6 +301,7 @@ export { default as Text } from "./Text/Text.svelte";
 export { default as FluidTextAreaSkeleton } from "./TextArea/FluidTextAreaSkeleton.svelte";
 export { default as TextArea } from "./TextArea/TextArea.svelte";
 export { default as TextAreaSkeleton } from "./TextArea/TextAreaSkeleton.svelte";
+export { default as TextChange } from "./TextChange/TextChange.svelte";
 export { default as FluidTextInputSkeleton } from "./TextInput/FluidTextInputSkeleton.svelte";
 export { default as PasswordInput } from "./TextInput/PasswordInput.svelte";
 export { default as PasswordInputSkeleton } from "./TextInput/PasswordInputSkeleton.svelte";
@@ -440,4 +441,5 @@ export {
   resolveCheckboxState,
   toggleCheckboxNode,
 } from "./utils/tree-checkbox-state.js";
+export { default as ValueChange } from "./ValueChange/ValueChange.svelte";
 export { default as VirtualList } from "./VirtualList/VirtualList.svelte";

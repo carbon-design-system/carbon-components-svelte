@@ -1,0 +1,52 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./change-tokens";
+
+/// TextChange: a changed text with its new words tinted, and the text before
+/// the change above it on request.
+/// @access private
+/// @group components
+@mixin text-change {
+  .#{$prefix}--text-change__before {
+    border-block-end: 1px solid $border-subtle;
+    margin-block-end: $carbon--spacing-04;
+    padding-block-end: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--text-change__caption {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    margin-block-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--text-change__text {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .#{$prefix}--text-change__words {
+    text-decoration: none;
+  }
+
+  .#{$prefix}--text-change__words--added {
+    background: ccs-theme-color($ccs-change-colors, "change-added");
+  }
+
+  .#{$prefix}--text-change__words--removed {
+    background: ccs-theme-color($ccs-change-colors, "change-removed");
+  }
+
+  // Forced colors drop the tint.
+  @media (forced-colors: active) {
+    .#{$prefix}--text-change__words {
+      text-decoration: underline;
+    }
+  }
+}
+
+@include exports("text-change") {
+  @include text-change;
+}

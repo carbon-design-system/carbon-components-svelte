@@ -1,0 +1,15 @@
+// Tints for words that came or went. Emits no CSS.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "./text-tokens";
+
+/// `support-success` and `support-error` of each theme, see-through, so the
+/// text on them keeps its own color on every layer. Read with
+/// `ccs-theme-color`.
+/// @access private
+/// @group components
+// prettier-ignore
+$ccs-change-colors: (
+  "change-added": (white: rgba($green-50, 0.18), g10: rgba($green-50, 0.18), g80: rgba($green-40, 0.18), g90: rgba($green-40, 0.18), g100: rgba($green-40, 0.18)),
+  "change-removed": (white: rgba($red-60, 0.14), g10: rgba($red-60, 0.14), g80: rgba($red-40, 0.14), g90: rgba($red-40, 0.14), g100: rgba($red-50, 0.14)),
+);

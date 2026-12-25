@@ -29,6 +29,7 @@ const SHARED_SHEET = "./carbon.css";
 const UNREGISTERED_PARTIALS = [
   "_ai-tokens.scss",
   "_carbon-settings.scss",
+  "_change-tokens.scss",
   "_fill-tokens.scss",
   "_fluid-shared.scss",
   "_prose.scss",
