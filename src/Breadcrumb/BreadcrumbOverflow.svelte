@@ -21,7 +21,7 @@
 
 <BreadcrumbItem class="bx--breadcrumb-item--overflow">
   <OverflowMenu
-    size={size === "sm" ? "sm" : undefined}
+    size={size === "sm" ? "sm" : "md"}
     iconDescription={description}
   >
     <!-- eslint-disable-next-line svelte/no-index-key -- breadcrumb items carry no id -->

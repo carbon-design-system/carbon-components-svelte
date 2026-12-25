@@ -26,8 +26,8 @@
 
   /**
    * Specify the size of the overflow menu.
-   * Inherits the parent `InputGroup` size when unset. Also accepts Carbon
-   * v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
+   * Inherits the parent `Form` or `InputGroup` size when unset. Also accepts
+   * Carbon v11's `"md"` (the 40px default) and `"lg"` (`"xl"`).
    * @type {"xs" | "sm" | "md" | "lg" | "xl" | undefined}
    */
   export let size = undefined;
@@ -163,7 +163,10 @@
   import PortalTooltip from "../Portal/PortalTooltip.svelte";
   import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
   import { observeModalClose } from "../Portal/portal-utils.js";
-  import { MODAL_CONTEXT_KEY } from "../constants/context-keys.js";
+  import {
+    FORM_SIZE_CONTEXT_KEY,
+    MODAL_CONTEXT_KEY,
+  } from "../constants/context-keys.js";
   import BuiltinOverflowMenuHorizontal from "../icons/OverflowMenuHorizontal.svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
   import { getMotionDefault } from "../motion/context.js";
@@ -207,10 +210,9 @@
   const insideModal = getContext(MODAL_CONTEXT_KEY);
   const layoutDirection = getLayoutDirection();
 
-  // Beside a field in an InputGroup, the trigger takes the row's height.
-  const groupSize =
-    getContext("carbon:InputGroup")?.size ?? readable(undefined);
-  $: effectiveSize = normalizeFieldSize(size ?? $groupSize);
+  // An unsized trigger takes the height of the fields beside it.
+  const formSize = getContext(FORM_SIZE_CONTEXT_KEY) ?? readable(undefined);
+  $: effectiveSize = normalizeFieldSize(size ?? $formSize);
 
   // Arrow keys the menu owns while open, so the page doesn't also scroll.
   const ARROW_KEYS = ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp"];
