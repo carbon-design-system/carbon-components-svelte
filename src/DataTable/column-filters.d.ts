@@ -14,7 +14,19 @@ export interface DataTableFilter {
 
 export interface FilterableHeader {
   key: string;
-  matches?: (value: any, filter: DataTableFilter, row: any) => boolean;
+  matches?:
+    ((value: any, filter: DataTableFilter, row: any) => boolean) | undefined;
+  getValue?: ((row: any) => unknown) | undefined;
+}
+
+/** A way to find something when nothing matches every filter. */
+export interface RelaxedFilters {
+  /** The one or two filters this leaves out */
+  removed: DataTableFilter[];
+  /** The filters that stay on */
+  filters: DataTableFilter[];
+  /** How many rows match the filters that stay */
+  count: number;
 }
 
 /** What a filter's `op` can be. */
@@ -45,6 +57,22 @@ export function matchesFilters(
   filters: ReadonlyArray<DataTableFilter>,
   headers?: ReadonlyArray<FilterableHeader>,
 ): boolean;
+
+/**
+ * When no row matches, the filters to leave out so that some do: one, or two
+ * when no single one helps. At most three ways, with the fewest rows first.
+ * It is empty when a row matches every filter.
+ * @example
+ * ```js
+ * const ways = relaxFilters(rows, headers, filters);
+ * // [{ removed: [{ key: "sent", … }], filters: […], count: 2 }]
+ * ```
+ */
+export function relaxFilters(
+  rows: ReadonlyArray<any>,
+  headers: ReadonlyArray<FilterableHeader>,
+  filters: ReadonlyArray<DataTableFilter>,
+): RelaxedFilters[];
 
 /**
  * The values of a column, each with the number of rows it has when only the

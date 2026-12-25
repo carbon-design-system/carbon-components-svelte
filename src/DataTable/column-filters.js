@@ -13,6 +13,7 @@ import { resolvePath } from "./data-table-utils.js";
  * @typedef {object} FilterableHeader
  * @property {string} key
  * @property {(value: any, filter: DataTableFilter, row: any) => boolean} [matches]
+ * @property {(row: any) => unknown} [getValue]
  */
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -162,6 +163,26 @@ export function cellTest(filter) {
 }
 
 /**
+ * An active filter as a test of a row.
+ * @param {DataTableFilter} filter
+ * @param {ReadonlyArray<FilterableHeader>} headers
+ * @returns {(row: any) => boolean}
+ */
+function rowTest(filter, headers) {
+  const { key } = filter;
+  const {
+    matches,
+    getValue = (/** @type {any} */ row) => resolvePath(row, key),
+  } = headers.find((header) => header.key === key) ?? {};
+  if (matches) {
+    return (row) =>
+      matches(getValue(row), filter, row) !== Boolean(filter.negated);
+  }
+  const test = cellTest(filter);
+  return (row) => test(getValue(row));
+}
+
+/**
  * Whether a row matches every filter.
  * @param {Record<string, unknown>} row
  * @param {ReadonlyArray<DataTableFilter>} filters
@@ -169,14 +190,61 @@ export function cellTest(filter) {
  * @returns {boolean}
  */
 export function matchesFilters(row, filters, headers = []) {
-  return filters.every((filter) => {
-    if (!isFilterActive(filter)) return true;
-    const value = resolvePath(row, filter.key);
-    const matches = headers.find(({ key }) => key === filter.key)?.matches;
-    return matches
-      ? matches(value, filter, row) !== Boolean(filter.negated)
-      : cellTest(filter)(value);
-  });
+  return filters.every(
+    (filter) => !isFilterActive(filter) || rowTest(filter, headers)(row),
+  );
+}
+
+/** At most this many filters are left out together. */
+const MAX_LEFT_OUT = 2;
+const MAX_WAYS = 3;
+
+/**
+ * When no row matches, the filters to leave out so that some do: one, or two
+ * when no single one helps. The way with the fewest rows is first, since it is
+ * closest to what was asked for.
+ * @param {ReadonlyArray<any>} rows
+ * @param {ReadonlyArray<FilterableHeader>} headers - The headers of a DataTable, or the facets of a FilterPanel
+ * @param {ReadonlyArray<DataTableFilter>} filters
+ * @returns {Array<{ removed: DataTableFilter[]; filters: DataTableFilter[]; count: number }>}
+ */
+export function relaxFilters(rows, headers, filters) {
+  const active = filters.filter(isFilterActive);
+  const tests = active.map((filter) => rowTest(filter, headers));
+  let fewest = MAX_LEFT_OUT;
+  /** @type {Map<string, { failed: number[]; count: number }>} */
+  let ways = new Map();
+
+  rows: for (const row of rows) {
+    /** @type {number[]} */
+    const failed = [];
+    for (let i = 0; i < tests.length; i++) {
+      if (tests[i](row)) continue;
+      if (failed.length === fewest) continue rows;
+      failed.push(i);
+    }
+    if (failed.length === 0) return [];
+    if (failed.length < fewest) {
+      fewest = failed.length;
+      ways = new Map();
+    }
+    const id = failed.join();
+    const way = ways.get(id);
+    if (way) way.count += 1;
+    else ways.set(id, { failed, count: 1 });
+  }
+
+  return [...ways.values()]
+    .sort((a, b) => a.count - b.count)
+    .slice(0, MAX_WAYS)
+    .map(({ failed, count }) => {
+      const removed = failed.map((index) => active[index]);
+      return {
+        removed,
+        filters: filters.filter((filter) => !removed.includes(filter)),
+        count,
+      };
+    });
 }
 
 /**

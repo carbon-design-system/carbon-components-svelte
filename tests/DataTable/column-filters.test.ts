@@ -1,6 +1,7 @@
 import {
   type DataTableFilter,
   matchesFilters,
+  relaxFilters,
 } from "carbon-components-svelte/DataTable/column-filters.js";
 
 const order = {
@@ -105,5 +106,65 @@ describe("matchesFilters", () => {
     const id: DataTableFilter = { key: "id", op: "eq", values: ["PO-2"] };
     expect(matchesFilters(order, [city], headers)).toBe(true);
     expect(matchesFilters(order, [city, id], headers)).toBe(false);
+  });
+});
+
+describe("relaxFilters", () => {
+  const headers = [{ key: "day" }, { key: "bank" }, { key: "amount" }];
+  const payment = (day: string, bank: string, amount: number) => ({
+    day,
+    bank,
+    amount,
+  });
+  const day: DataTableFilter = { key: "day", op: "eq", values: ["Sat"] };
+  const bank: DataTableFilter = { key: "bank", op: "eq", values: ["Halden"] };
+  const amount: DataTableFilter = { key: "amount", op: "gte", values: [100] };
+  const filters = [day, bank, amount];
+
+  it("leaves out one filter, the fewest rows first", () => {
+    const rows = [
+      payment("Sat", "Halden", 5),
+      payment("Sat", "Halden", 6),
+      payment("Fri", "Halden", 100),
+      payment("Fri", "Orsa", 100),
+    ];
+    expect(relaxFilters(rows, headers, filters)).toEqual([
+      { removed: [day], filters: [bank, amount], count: 1 },
+      { removed: [amount], filters: [day, bank], count: 2 },
+    ]);
+  });
+
+  it("leaves out two filters when no single one helps", () => {
+    const rows = [
+      payment("Fri", "Halden", 5),
+      payment("Fri", "Orsa", 5),
+      payment("Fri", "Orsa", 100),
+    ];
+    expect(relaxFilters(rows, headers, filters)).toEqual([
+      { removed: [day, amount], filters: [bank], count: 1 },
+      { removed: [day, bank], filters: [amount], count: 1 },
+    ]);
+  });
+
+  it("has no ways out when a row matches, or when all filters are in the way", () => {
+    const none = payment("Fri", "Orsa", 5);
+    expect(
+      relaxFilters([none, payment("Sat", "Halden", 100)], headers, filters),
+    ).toEqual([]);
+    expect(relaxFilters([none], headers, filters)).toEqual([]);
+  });
+
+  it("reads a column with its own `matches` or `getValue`", () => {
+    const columns = [
+      { key: "day", getValue: (row: { sent: string }) => row.sent },
+      {
+        key: "bank",
+        matches: (value: string, { values }: DataTableFilter) =>
+          value.startsWith(String(values[0])),
+      },
+    ];
+    expect(
+      relaxFilters([{ sent: "Fri", bank: "Halden AS" }], columns, [day, bank]),
+    ).toEqual([{ removed: [day], filters: [bank], count: 1 }]);
   });
 });
