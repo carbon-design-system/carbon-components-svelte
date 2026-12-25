@@ -494,6 +494,7 @@ export const exempt: Exemptions = {
   "LineChart.hidden": NO_REFERENCE_CHECK,
   "LineChart.selection": NO_REFERENCE_CHECK,
   "LiveSparkline.seed": STARTING_VALUE,
+  "MarkdownRuns.runs": INTERNAL,
   "MenuItemGroup.selectedIds": NO_REFERENCE_CHECK,
   "MicroDonut.data": NO_REFERENCE_CHECK,
   "MicroFunnel.stages": NO_REFERENCE_CHECK,
