@@ -1,5 +1,6 @@
 <script lang="ts">
   import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
+  import Tag from "carbon-components-svelte/Tag/Tag.svelte";
   import type { ComponentProps } from "svelte";
 
   export let value = "";
@@ -7,6 +8,8 @@
   export let history: string[] = [];
   export let historyLimit: ComponentProps<PromptInput>["historyLimit"] = 50;
   export let status: "ready" | "submitted" | "streaming" = "ready";
+  export let queueable = false;
+  export let sees: string[] = [];
   export let submitOn: "enter" | "mod-enter" = "enter";
   export let disabled = false;
   export let maxCount: number | undefined = undefined;
@@ -28,6 +31,7 @@
   {historyLimit}
   {status}
   {submitOn}
+  {queueable}
   {disabled}
   {maxCount}
   {hintText}
@@ -39,6 +43,10 @@
     record(
       `submit ${JSON.stringify(event.detail.text)} [${event.detail.attachments.map((a) => a.name)}]`,
     )}
+  on:queue={(event) =>
+    record(
+      `queue ${JSON.stringify(event.detail.text)} [${event.detail.attachments.map((a) => a.name)}]`,
+    )}
   on:stop={() => record("stop")}
   on:attach={(event) =>
     record(`attach ${event.detail.items.map((a) => a.name)}`)}
@@ -46,6 +54,16 @@
   on:reject={(event) =>
     record(`reject ${event.detail.file.name} ${event.detail.reason}`)}
 >
+  <svelte:fragment slot="context">
+    {#each sees as item (item)}
+      <Tag
+        filter
+        title="Remove"
+        on:close={() => (sees = sees.filter((other) => other !== item))}
+        >{item}</Tag
+      >
+    {/each}
+  </svelte:fragment>
   <button slot="tools" type="button">Model</button>
 </PromptInput>
 <output data-testid="log">{log.join("\n")}</output>

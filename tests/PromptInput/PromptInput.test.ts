@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte";
 import {
   createDragEvent,
   makeFile,
@@ -504,5 +510,58 @@ describe("PromptInput attachments", () => {
     render(PromptInput, { attachable: false });
 
     expect(screen.queryByRole("button", { name: "Attach files" })).toBeNull();
+  });
+});
+
+describe("PromptInput context", () => {
+  const sees = ["This page: granite-inference", "3 nodes selected"];
+  const remove = (name: string) =>
+    within(
+      screen.getByRole("group", { name: "What the assistant can see" }),
+    ).getByRole("button", { name: `Remove ${name}` });
+
+  it("moves focus to the field, not to the next item, when one is removed", async () => {
+    render(PromptInput, { sees });
+
+    remove(sees[0]).focus();
+    await user.keyboard("{Enter}");
+
+    expect(field()).toHaveFocus();
+    expect(remove(sees[1])).toBeInTheDocument();
+  });
+
+  it("moves focus to the field in Safari, where a click doesn't focus the button", async () => {
+    render(PromptInput, { sees });
+
+    await fireEvent.click(remove(sees[1]));
+
+    await waitFor(() => expect(field()).toHaveFocus());
+  });
+});
+
+describe("PromptInput queue", () => {
+  it("dispatches queue instead of submit while busy, and clears the field", async () => {
+    render(PromptInput, { status: "streaming", queueable: true });
+
+    await user.type(field(), "And in November?{Enter}");
+
+    expect(log()).toBe('queue "And in November?" []');
+    expect(field()).toHaveValue("");
+  });
+
+  it("holds a queued message until its files are uploaded", async () => {
+    const file = { id: "1", name: "plan.pdf" };
+    const { rerender } = render(PromptInput, {
+      status: "streaming",
+      queueable: true,
+      attachments: [{ ...file, status: "uploading" }],
+    });
+
+    await user.type(field(), "Read this{Enter}");
+    expect(log()).toBe("");
+
+    await rerender({ attachments: [{ ...file, status: "complete" }] });
+    await user.keyboard("{Enter}");
+    expect(log()).toBe('queue "Read this" [plan.pdf]');
   });
 });

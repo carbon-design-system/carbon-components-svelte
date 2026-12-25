@@ -38,6 +38,20 @@ Set `status` to what the app is doing with the last message: `"ready"`, `"submit
 
 <FileSource src="/framed/PromptInput/PromptInputStreaming" />
 
+### Next message
+
+While a response arrives, the next message can be typed but not sent. Set `queueable` to take it: the keys that send dispatch `queue` instead of `submit`, with the same detail, and clear the field. Keep the message, show that it waits, and send it once the response has ended.
+
+<FileSource src="/framed/PromptInput/PromptInputQueue" />
+
+## Context
+
+Use the `context` slot for what the assistant can see besides the message, such as the open page or the selected rows. The row sits above the attachments and wraps, and an empty slot takes no space. Unlike attachments, its items stay after a message is sent.
+
+Use a filter [Tag](/components/Tag) for each item, and set its `title` to "Remove". Removing one moves focus to the field. Set `contextLabelText` to name the row for screen readers.
+
+<FileSource src="/framed/PromptInput/PromptInputContext" />
+
 ## Attachments
 
 The attach button opens the file picker, and files can also be pasted or dropped on the composer. A paste carries a file only when it has no text, since a spreadsheet copies its cells as both text and a picture. Each file becomes a chip above the field, with a preview for an image, its size, and a button that removes it. Screen readers hear when a file is attached, removed or turned away, through the shared [Announcer](/components/Announcer).
@@ -82,7 +96,7 @@ Set `disabled` to `true` to prevent interaction with the field and every button,
 
 ## Translations
 
-Every string is a prop. Set `sendText`, `stopText`, `attachText`, `attachmentsLabelText` and `dropText` for the labels. `removeText`, `attachmentText`, `statusDescription` and `overLimitDescription` are functions, so a translation controls the word order and plurals.
+Every string is a prop. Set `sendText`, `stopText`, `attachText`, `contextLabelText`, `attachmentsLabelText` and `dropText` for the labels. `removeText`, `attachmentText`, `statusDescription` and `overLimitDescription` are functions, so a translation controls the word order and plurals.
 
 ```svelte
 <PromptInput
