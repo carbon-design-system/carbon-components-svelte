@@ -185,6 +185,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "CellGraphic",
       "ComparisonBar",
       "DeltaIndicator",
+      "DotStrip",
       "HeatCell",
       "HeatStrip",
       "KpiCard",
