@@ -44,3 +44,12 @@
     />
   </div>
 {/each}
+
+<div data-testid="hide-tooltip" style:width="280px">
+  <PasswordInput
+    hideTooltip
+    hideLabel
+    labelText="Key without a tooltip"
+    value="Hamburg-1911"
+  />
+</div>

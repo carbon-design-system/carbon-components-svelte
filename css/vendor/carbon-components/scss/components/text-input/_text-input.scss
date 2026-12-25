@@ -85,7 +85,7 @@
     opacity: 1;
   }
 
-  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger {
+  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only {
     @include focus-outline('reset');
 
     position: absolute;
@@ -102,7 +102,7 @@
     @include ccs-inset-inline($end: 0);
   }
 
-  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger
+  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only
     svg {
     fill: $icon-secondary;
     transition: fill $duration--fast-01 motion(standard, productive);
@@ -114,11 +114,11 @@
     }
   }
 
-  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger:focus {
+  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:focus {
     @include focus-outline('outline');
   }
 
-  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger:focus
+  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:focus
     svg {
     fill: $icon-primary;
   }
@@ -151,7 +151,7 @@
   // ends 8px before the icon.
   @each $size, $width in (xs: 24px, sm: 32px, xl: 48px) {
     .#{$prefix}--text-input--#{$size}
-      + .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger {
+      + .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only {
       width: to-rem($width);
     }
 
@@ -173,7 +173,7 @@
   }
 
   .#{$prefix}--text-input:disabled
-    + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger svg {
+    + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only svg {
     cursor: not-allowed;
     fill: $icon-disabled;
   }
@@ -183,13 +183,13 @@
   // specific than the plain hover rule, so precedence is spec-, not
   // order-, determined)
   @media (any-hover: hover) {
-    .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger:hover
+    .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:hover
       svg {
       fill: $icon-primary;
     }
 
     .#{$prefix}--text-input:disabled
-      + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger
+      + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only
       svg:hover {
       fill: $icon-disabled;
     }
@@ -344,13 +344,13 @@
   }
 
   // Windows HCM fix
-  .#{$prefix}--btn.#{$prefix}--btn--icon-only.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger svg {
+  .#{$prefix}--btn.#{$prefix}--btn--icon-only.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--text-input--password__visibility__toggle svg {
     @include high-contrast-mode('icon-fill');
   }
 
   // Windows HCM fix
   @media (any-hover: hover) {
-    .#{$prefix}--btn.#{$prefix}--btn--icon-only.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger:hover
+    .#{$prefix}--btn.#{$prefix}--btn--icon-only.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--text-input--password__visibility__toggle:hover
       svg {
       @include high-contrast-mode('icon-fill');
     }

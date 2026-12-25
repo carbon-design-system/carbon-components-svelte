@@ -142,4 +142,13 @@ test.describe("PasswordInput sizes", () => {
         });
     });
   }
+
+  test("the toggle stays in the field without its tooltip", async ({
+    page,
+  }) => {
+    const field = page
+      .getByTestId("hide-tooltip")
+      .locator(".bx--password-input-wrapper");
+    expect(await geometry(field)).toMatchObject({ toggle: 40, eye: 12 });
+  });
 });
