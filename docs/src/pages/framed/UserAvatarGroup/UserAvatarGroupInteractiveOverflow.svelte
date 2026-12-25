@@ -37,7 +37,12 @@
   <Stack gap={3}>
     {#each hidden as member (member.id)}
       <Stack orientation="horizontal" gap={3} align="center">
-        <UserAvatar backgroundColor="auto" name={member.name} size="sm" />
+        <UserAvatar
+          backgroundColor="auto"
+          name={member.name}
+          imageDescription=""
+          size="sm"
+        />
         <span>{member.name}</span>
       </Stack>
     {/each}

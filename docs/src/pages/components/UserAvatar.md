@@ -29,6 +29,8 @@ Set `name` to derive the user's initials. The first character of each word is us
 <UserAvatar name="Monica" />
 <UserAvatar name="Richard Hendricks" />
 
+Screen readers hear the full name instead of the letters. Set `imageDescription=""` when the name is written next to the avatar, so it isn't read twice.
+
 Set `initials` to override the derived initials while keeping `name` for display purposes such as tooltips.
 
 <UserAvatar name="Richard J. Hendricks" initials="RH" tooltipText="Richard J. Hendricks" />

@@ -20,7 +20,7 @@ Name the card with `aria-label`. Without one, the card takes the trigger's text 
   <HoverCard aria-label="Profile of Marcus Webb">
     <Link slot="trigger" href="#marcus">@marcus</Link>
     <Stack orientation="horizontal" gap={5}>
-      <UserAvatar name="Marcus Webb" size="lg" />
+      <UserAvatar name="Marcus Webb" imageDescription="" size="lg" />
       <Stack gap={2}>
         <strong>Marcus Webb</strong>
         <span>Site reliability, Dublin</span>

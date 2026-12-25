@@ -16,7 +16,7 @@
   <HoverCard align="start" aria-label="Profile of Priya Raman">
     <Link slot="trigger" href="#priya">@priya</Link>
     <Stack orientation="horizontal" gap={5}>
-      <UserAvatar name="Priya Raman" size="lg" />
+      <UserAvatar name="Priya Raman" imageDescription="" size="lg" />
       <Stack gap={2}>
         <strong>Priya Raman</strong>
         <span>Platform engineering, Bengaluru</span>

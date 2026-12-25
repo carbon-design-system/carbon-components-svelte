@@ -27,7 +27,12 @@
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderSwitcher text={active.name}>
     <svelte:fragment slot="avatar">
-      <UserAvatar name={active.name} backgroundColor="auto" size="sm" />
+      <UserAvatar
+        name={active.name}
+        imageDescription=""
+        backgroundColor="auto"
+        size="sm"
+      />
     </svelte:fragment>
     <ProfileMenuList>
       {#each workspaces as workspace (workspace.id)}
