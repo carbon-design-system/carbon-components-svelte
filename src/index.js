@@ -79,6 +79,7 @@ export { default as Countdown } from "./Countdown/Countdown.svelte";
 export { default as CountryPicker } from "./CountryPicker/CountryPicker.svelte";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
 export { default as DataTableSkeleton } from "./DataTable/DataTableSkeleton.svelte";
+export { relaxFilters } from "./DataTable/column-filters.js";
 export { toCsv } from "./DataTable/data-table-utils.js";
 export { showAs } from "./DataTable/show-as.js";
 export { default as Table } from "./DataTable/Table.svelte";
