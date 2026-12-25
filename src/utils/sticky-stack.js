@@ -13,6 +13,7 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
  * @property {HTMLElement} node
  * @property {boolean} stacked Whether the stack sets the entry's `top`.
  * @property {boolean} covers Whether later entries stick below this one.
+ * @property {number} tuck Pixels of the entry past the edge while it sticks.
  * @property {(top: number) => void} onTop Called with a stacked entry's `top` in pixels.
  */
 
@@ -63,7 +64,7 @@ function layout(stack) {
   /** @type {Array<[StackEntry, number]>} */
   const stackedTops = [];
   stack.entries.forEach((entry, index) => {
-    const top = entry.stacked ? bottom : fixed[index] || 0;
+    const top = entry.stacked ? bottom - entry.tuck : fixed[index] || 0;
     if (entry.stacked) stackedTops.push([entry, top]);
     if (!entry.covers) return;
     bottom = Math.max(bottom, top + (stack.heights.get(entry.node) ?? 0));
@@ -98,17 +99,18 @@ function schedule(stack) {
  * @param {HTMLElement} node
  * @param {boolean} stacked
  * @param {(top: number) => void} onTop
- * @param {{ within?: HTMLElement, covers?: boolean }} [options] `within`:
+ * @param {{ within?: HTMLElement, covers?: boolean, tuck?: number }} [options] `within`:
  * look for the scroll container from this element up. `covers: false`: the
  * entry leaves no room for itself, such as a table's header, which leaves
- * with its table.
- * @returns {{ update: (stacked: boolean) => void, leave: () => void }}
+ * with its table. `tuck`: how many pixels of the entry go past the edge
+ * before it sticks. An entry with a fixed `top` has them in its `top`.
+ * @returns {{ update: (stacked: boolean, tuck?: number) => void, leave: () => void }}
  */
 export function joinStack(
   node,
   stacked,
   onTop,
-  { within = node, covers = true } = {},
+  { within = node, covers = true, tuck = 0 } = {},
 ) {
   const container = stickyContainer(within);
   let stack = stacks.get(container);
@@ -133,7 +135,7 @@ export function joinStack(
   const current = stack;
 
   /** @type {StackEntry} */
-  const entry = { node, stacked, covers, onTop };
+  const entry = { node, stacked, covers, tuck, onTop };
   current.entries = insertByDomOrder(current.entries, entry);
   const stopResize = observeResize(node, (resized) => {
     current.heights.set(
@@ -146,9 +148,10 @@ export function joinStack(
   schedule(current);
 
   return {
-    update(next) {
-      if (next === entry.stacked) return;
+    update(next, nextTuck = 0) {
+      if (next === entry.stacked && nextTuck === entry.tuck) return;
       entry.stacked = next;
+      entry.tuck = nextTuck;
       schedule(current);
     },
     leave() {

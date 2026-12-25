@@ -14,11 +14,12 @@ export function stickyContainer(node: HTMLElement): HTMLElement;
  *
  * `within`: look for the scroll container from this element up.
  * `covers: false`: the entry leaves no room for itself, such as a table's
- * header, which leaves with its table.
+ * header, which leaves with its table. `tuck`: how many pixels of the
+ * entry go past the edge before it sticks.
  */
 export function joinStack(
   node: HTMLElement,
   stacked: boolean,
   onTop: (top: number) => void,
-  options?: { within?: HTMLElement; covers?: boolean },
-): { update: (stacked: boolean) => void; leave: () => void };
+  options?: { within?: HTMLElement; covers?: boolean; tuck?: number },
+): { update: (stacked: boolean, tuck?: number) => void; leave: () => void };
