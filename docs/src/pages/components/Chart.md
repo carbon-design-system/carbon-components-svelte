@@ -1,0 +1,308 @@
+---
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
+---
+
+<script>
+  import { Link } from "carbon-components-svelte";
+  import {
+    Chart,
+    ChartArea,
+    ChartAxis,
+    ChartBrush,
+    ChartGrid,
+    ChartLegend,
+    ChartLine,
+    ChartMarker,
+    ChartRuler,
+    ChartToolbar,
+    ChartTooltip,
+    ChartTooltipRow,
+    ChartZoomBar,
+    LineChart,
+  } from "carbon-components-svelte/viz";
+
+  const DAY = 86_400_000;
+  const START = new Date(2026, 0, 1).getTime();
+  const data = ["EMEA", "APAC", "AMER"].flatMap((region, r) =>
+    Array.from({ length: 48 }, (_, i) => ({
+      date: new Date(START + (i * DAY * 365) / 48),
+      region,
+      revenue: Math.round(30000 + r * 9000 + Math.sin(i / 5 + r) * 9000 + ((i * 7919 * (r + 1)) % 4000)),
+    })),
+  );
+  const emea = data.filter((row) => row.region === "EMEA");
+  const hours = emea.map((row, i) => ({ ...row, date: new Date(START + i * 3_600_000 * 1.5) }));
+  const quarters = ["EMEA", "APAC", "AMER"].flatMap((region, r) =>
+    ["Q1", "Q2", "Q3", "Q4"].map((quarter, i) => ({ quarter, region, revenue: 40 + r * 15 + i * 6 + ((i * 7 + r * 3) % 9) })),
+  );
+
+  /** @type {[number | Date, number | Date] | null} */
+  let brushed = null;
+</script>
+
+## Composition
+
+Import the chart parts from `carbon-components-svelte/viz` and load `carbon-components-svelte/css/viz.css` after `all.css`. With a single-theme stylesheet such as `g100.css`, load the matching `viz-g100.css` instead.
+
+For the common case use a ready-made chart: [LineChart](/components/LineChart) or [AreaChart](/components/AreaChart). Compose the parts yourself when you need a different arrangement.
+
+`Chart` reads the `data` and shares series, scales, and hover state with the marks inside it. Marks that draw in the plot go in the default slot. The tooltip and the legend are HTML, so they go in the `tooltip` and `legend` slots.
+
+<Chart {data} x="date" y="revenue" series="region" title="Revenue by region">
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" title="Revenue" />
+  <ChartLine curve="monotone" />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
+  <ChartLegend slot="legend" />
+</Chart>
+
+## Data
+
+`data` is long format: one row per x and series. `x`, `y`, and `series` name the fields, or take a function. Dates make a time axis, numbers a linear one, and strings a categorical one.
+
+Reassign `data` to update it, since a `push` into the same array changes nothing. Rows that stream in go through the chart's own `push` method, reached with `bind:this`: rows pushed in one frame draw once, nothing draws in a hidden tab, and `maxRows` keeps a sliding window.
+
+Within a series, rows are told apart by their x, or by `key` when the x is not enough. Selection and hover follow a row by it when rows are added before it or trimmed away.
+
+## Axes and grid
+
+### Positions and titles
+
+`ChartAxis` takes a `position` and an optional `title`, which reserves its own margin.
+
+<Chart {data} x="date" y="revenue" series="region" title="Axes on three sides" height={240}>
+  <ChartAxis position="bottom" title="Month" />
+  <ChartAxis position="left" title="Revenue" />
+  <ChartAxis position="right" hideLine />
+  <ChartLine />
+</Chart>
+
+### Time ticks
+
+Time ticks land on calendar boundaries. When hourly ticks span several days, the ones at midnight show the date.
+
+<Chart data={hours} x="date" y="revenue" title="Hourly ticks across three days" height={220} zero={false}>
+  <ChartGrid x dashed />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine points="none" />
+</Chart>
+
+### Tick format
+
+`xFormat` writes the ticks and `xLabelFormat` writes the longer form that the tooltip and a screen reader use. Both get the x value: a number, a time in milliseconds, or the category. `yFormat` takes `Intl.NumberFormat` options or a function.
+
+<Chart
+  data={quarters}
+  x="quarter"
+  y="revenue"
+  series="region"
+  title="Revenue by quarter"
+  height={220}
+  xLabelFormat={(quarter) => `${quarter} 2026`}
+  yFormat={(value) => `$${value}M`}
+>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
+  <ChartLegend slot="legend" />
+</Chart>
+
+### Secondary axis
+
+Set `secondary` to the series that belong on a second y axis, with its own domain. A `ChartAxis` on the right reads it. Use it when two series have different units, and never for two series that share one, since the eye compares their heights.
+
+## Marks
+
+Every mark takes a `series` prop, so each can draw its own share of the data. `ChartMarker` stands at an x, such as the day a price changed.
+
+<Chart {data} x="date" y="revenue" series="region" title="EMEA filled, the others as lines" height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartArea series={["EMEA"]} />
+  <ChartLine series={["APAC", "AMER"]} />
+  <ChartMarker x={data[20].date} label="Price change" />
+  <ChartLegend slot="legend" />
+</Chart>
+
+## Highlight
+
+Set `highlight` to the series that matter. The rest turn gray in the marks, the legend, and the labels.
+
+<Chart {data} x="date" y="revenue" series="region" title="AMER against the other regions" highlight={["AMER"]} height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartLegend slot="legend" />
+</Chart>
+
+## Tooltip
+
+The tooltip shows after the pointer has rested 150 ms, so a sweep across the chart flashes nothing. A key press or a tap shows it at once. A click pins it, so its text can be read and copied, until another click, <DocKbd label="Escape" />, or a press outside the chart. `ChartTooltip` takes `delay` to change the wait.
+
+### Rows
+
+Rows come in series order. `sort` reorders them: `"value"` puts the largest first, `"value-asc"` the smallest, `"stack"` the top of a stack, and a function any order. `maxRows` folds the rest into one line.
+
+<Chart {data} x="date" y="revenue" series="region" title="Largest first, two rows" height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" sort="value" maxRows={2} />
+</Chart>
+
+### Custom content
+
+`ChartTooltip` passes `x`, `xLabel`, and the hovered `points` to its slot. Each point carries its `series`, `datum`, `color`, and a formatted `value`.
+
+<Chart {data} x="date" y="revenue" series="region" title="Custom tooltip" height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartRuler />
+  <svelte:fragment slot="tooltip">
+    <ChartTooltip let:points let:xLabel>
+      <strong>Week of {xLabel}</strong>
+      {#each points as point (point.series)}
+        <ChartTooltipRow color={point.color} label={`${point.series} region`} value={`$${point.value}`} />
+      {/each}
+    </ChartTooltip>
+  </svelte:fragment>
+</Chart>
+
+## Loading, empty, and error
+
+Set `loading` while the data is on its way. A skeleton covers the plot, the axes stay in place so nothing jumps when the data lands, and the chart is marked busy.
+
+<Chart data={[]} x="date" y="revenue" title="Loading" height={200} loading>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+</Chart>
+
+With no data the plot shows `emptyText`. Fill the `empty` slot for anything richer, such as a link to change the filters.
+
+<Chart data={[]} x="date" y="revenue" title="Empty" height={200} emptyText="No revenue in this period">
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+</Chart>
+
+Set `error` when the request failed. The chart keeps its box and its title, and the `error` slot takes an action such as a retry. `asOf` writes when the data was fetched in the header, so old data says so.
+
+<Chart data={[]} x="date" y="revenue" title="Error" height={200} error asOf={new Date(2026, 9, 24, 9, 41)}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <svelte:fragment slot="error">Could not reach the revenue service. <Link href="#">Retry</Link></svelte:fragment>
+</Chart>
+
+## Toolbar and data table
+
+`ChartToolbar` goes in the `toolbar` slot. It switches the chart to a table of every value, downloads the plot as an image, downloads the visible series as CSV, and shows the chart fullscreen. Set `copy`, `copyImage`, `print`, or `sound` for more buttons, and `image` or `fullscreen` to `false` for fewer. A failed download or copy fires `export:error`.
+
+The table is the chart's text alternative. Bind `view` to show it from a control of your own, and use the `table` slot to replace it.
+
+<Chart {data} x="date" y="revenue" series="region" title="Revenue by region" height={240}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartToolbar slot="toolbar" filename="revenue-by-region" copy />
+  <ChartLegend slot="legend" />
+</Chart>
+
+## Compare periods
+
+Set `compare` to draw the previous period. Every row shifted forward by `period`, in milliseconds on a time axis, becomes a ghost of its series: dashed, in the same color, out of the legend, and written under its series in the tooltip with the change.
+
+<Chart {data} x="date" y="revenue" series="region" title="Against the previous eight weeks" height={260} compare={{ period: 8 * 7 * DAY }}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
+  <ChartLegend slot="legend" />
+</Chart>
+
+## Brush
+
+`ChartBrush` lets a drag across the plot pick an x range. The range binds as `brush` and fires `brush` when the drag ends. A click on the plot clears it, as does <DocKbd label="Escape" />. From the keyboard, <DocKbd label="Shift" /> with an arrow key grows it from the focused point. Use it to filter something else, such as a table.
+
+<Chart {data} x="date" y="revenue" series="region" title="Drag across the plot" height={240} bind:brush={brushed}>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine />
+  <ChartBrush />
+  <ChartTooltip slot="tooltip" />
+</Chart>
+
+<p>{brushed ? `${new Date(brushed[0]).toDateString()} to ${new Date(brushed[1]).toDateString()}` : "Nothing brushed"}</p>
+
+## Zoom
+
+`ChartZoomBar` goes in the `zoom` slot, under the plot. It draws the whole dataset small, with a window over the visible range: drag a handle to resize it, drag the window to pan, and double click to reset. Bind `zoom` to read or set the range. The y axis keeps its full range, so values stay comparable as the window moves.
+
+Set `zoomable` to zoom from the plot itself: <DocKbd label="Ctrl" /> or <DocKbd label="Cmd" /> with the wheel, or a pinch, zooms about the pointer, and <DocKbd label="+" />, <DocKbd label="-" />, and <DocKbd label="0" /> zoom from the keyboard. Plain scrolling over a chart still scrolls the page.
+
+<Chart {data} x="date" y="revenue" series="region" title="Revenue by region" height={220}>
+  <ChartGrid />
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartLine points="none" />
+  <ChartZoomBar slot="zoom" />
+  <ChartLegend slot="legend" />
+  <ChartTooltip slot="tooltip" />
+</Chart>
+
+## Linked charts
+
+Charts that share a `syncId` share hover. `sync` says what else travels: `"zoom"`, `"brush"`, `"selection"`, and `"hidden"`, the series a legend has hidden.
+
+<LineChart data={quarters} x="quarter" y="revenue" series="region" title="Point at one chart" syncId="linked" sync={["hover", "hidden"]} height={200} />
+<LineChart data={quarters} x="quarter" y="revenue" series="region" title="The other follows" curve="step" syncId="linked" sync={["hover", "hidden"]} height={200} />
+
+## Keyboard
+
+The plot is one tab stop. By default it is a slider with one step per point, which a screen reader reads as any other slider and a swipe on a phone moves.
+
+| Key | Action |
+| --- | --- |
+| <DocKbd label="←" /> <DocKbd label="→" /> | Move to the previous or next point |
+| <DocKbd label="↑" /> <DocKbd label="↓" /> | Move to the previous or next series |
+| <DocKbd label="Home" /> <DocKbd label="End" /> | Move to the first or last point |
+| <DocKbd label="Enter" /> <DocKbd label="Space" /> | Select the point |
+| <DocKbd label="Escape" /> | Clear the point and the brush |
+
+Set `keyboard="application"` to give the plot `role="application"` instead, which announces each point through a live region and has no slider.
+
+## Writing a mark
+
+A mark is a component that reads the chart context and draws SVG. `groups` holds the series, `scales` maps data to pixels, and `hover` holds the focused point. Subscribe only to what you draw from: a mark that does not read `hover` never draws again while the pointer moves.
+
+```svelte
+<script>
+  import { getContext } from "svelte";
+  import { CHART_CONTEXT } from "carbon-components-svelte/viz";
+
+  const { groups, scales } = getContext(CHART_CONTEXT);
+</script>
+
+{#each $groups as group (group.key)}
+  <text x={$scales.plot.x1} y={$scales.y.map(group.ys.at(-1))}>{group.key}</text>
+{/each}
+```
+
+## Accessibility
+
+Always set `title`: it names the chart. A screen reader also hears what the chart shows in a few sentences: how many points, where it starts and ends, and the highest and lowest value. Set `summary` to translate those sentences, or to `false` to leave them out. The tooltip and the axes are hidden from assistive technology, so nothing is read twice, and the data table gives every value as text.
+
+A chart writes ids into its SVG under its `id`. On a server-rendered page, set one per chart.
