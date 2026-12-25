@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -9,13 +9,16 @@ description: Chart is the root that chart marks compose inside. It turns long fo
     Chart,
     ChartArea,
     ChartAxis,
+    ChartBand,
     ChartBars,
     ChartBrush,
     ChartGrid,
     ChartLegend,
     ChartLine,
     ChartMarker,
+    ChartPoints,
     ChartRuler,
+    ChartThreshold,
     ChartToolbar,
     ChartTooltip,
     ChartTooltipRow,
@@ -37,6 +40,10 @@ description: Chart is the root that chart marks compose inside. It turns long fo
   const quarters = ["EMEA", "APAC", "AMER"].flatMap((region, r) =>
     ["Q1", "Q2", "Q3", "Q4"].map((quarter, i) => ({ quarter, region, revenue: 40 + r * 15 + i * 6 + ((i * 7 + r * 3) % 9) })),
   );
+  const latency = Array.from({ length: 30 }, (_, i) => {
+    const p50 = Math.round(120 + Math.sin(i / 4) * 25 + ((i * 7919) % 17));
+    return { minute: i, p50, p10: p50 - 30 - (i % 5) * 4, p90: p50 + 60 + (i % 7) * 9 };
+  });
   const net = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"].map((month, i) => ({ month, accounts: [12, 18, -6, 9, -14, 21][i] }));
 
   /** @type {[number | Date, number | Date] | null} */
@@ -47,7 +54,7 @@ description: Chart is the root that chart marks compose inside. It turns long fo
 
 Import the chart parts from `carbon-components-svelte/viz` and load `carbon-components-svelte/css/viz.css` after `all.css`. With a single-theme stylesheet such as `g100.css`, load the matching `viz-g100.css` instead.
 
-For the common case use a ready-made chart: [LineChart](/components/LineChart) or [AreaChart](/components/AreaChart). Compose the parts yourself when you need a different arrangement.
+For the common case use a ready-made chart, such as [LineChart](/components/LineChart), [BarChart](/components/BarChart), or [ScatterChart](/components/ScatterChart). Compose the parts yourself when you need a different arrangement.
 
 `Chart` reads the `data` and shares series, scales, and hover state with the marks inside it. Marks that draw in the plot go in the default slot. The tooltip and the legend are HTML, so they go in the `tooltip` and `legend` slots.
 
@@ -150,6 +157,37 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
 </Chart>
 
 [BarChart](/components/BarChart) and [ComboChart](/components/ComboChart) set these up.
+
+### Points
+
+`ChartPoints` draws a point per datum. Hover then follows the nearest point instead of the nearest x, and the arrow keys step through the points one by one. `size` makes bubbles, `symbol` gives each series its own shape, and `labels` names the points. [ScatterChart](/components/ScatterChart) sets this up.
+
+### Bands
+
+`ChartBand` fills between two values of each datum, read by `lower` and `upper`, such as the range around a median or a forecast. A datum without them is a gap. Nest bands of a lower `opacity` for a fan.
+
+<Chart data={latency} x="minute" y="p50" title="Median latency, 10th to 90th percentile" zero={false} height={240} yFormat={(value) => `${value} ms`}>
+  <ChartAxis position="bottom" title="Minute" />
+  <ChartAxis position="left" />
+  <ChartBand lower="p10" upper="p90" />
+  <ChartLine points="none" />
+  <ChartRuler />
+  <ChartTooltip slot="tooltip" />
+</Chart>
+
+### Thresholds
+
+`ChartThreshold` draws a labeled rule at a y value, and shades the space up to `to`. The `kind` sets its color: `"error"`, `"warning"`, `"success"`, or `"info"`. The y domain always reaches it. Set `axis` to `"y2"` for a value on the secondary axis.
+
+Where the data runs through the label, move it with `labelAlign` and `labelPosition`.
+
+<Chart data={net} x="month" y="accounts" title="Net new accounts against the target" height={240} zero>
+  <ChartAxis position="bottom" />
+  <ChartAxis position="left" />
+  <ChartBars />
+  <ChartThreshold y={10} to={25} label="Target" kind="success" />
+  <ChartThreshold y={-10} label="Alert" labelPosition="below" labelAlign="start" />
+</Chart>
 
 ## Highlight
 
@@ -323,6 +361,6 @@ A mark is a component that reads the chart context and draws SVG. `groups` holds
 
 ## Accessibility
 
-Always set `title`: it names the chart. A screen reader also hears what the chart shows in a few sentences: how many points, where it starts and ends, and the highest and lowest value. Set `summary` to translate those sentences, or to `false` to leave them out. The tooltip and the axes are hidden from assistive technology, so nothing is read twice, and the data table gives every value as text.
+Always set `title`: it names the chart. A screen reader also hears what the chart shows in a few sentences: how many points, where it starts and ends, the highest and lowest value, and each labeled threshold. Set `summary` to translate those sentences, or to `false` to leave them out. The tooltip and the axes are hidden from assistive technology, so nothing is read twice, and the data table gives every value as text.
 
 A chart writes ids into its SVG under its `id`. On a server-rendered page, set one per chart.

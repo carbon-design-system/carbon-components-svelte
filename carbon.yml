@@ -1572,6 +1572,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/SavingStatus
+  scatter-chart:
+    name: Scatter chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/scatter-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ScatterChart
   scroll-gradient:
     name: Scroll gradient
     status: stable

@@ -4,7 +4,7 @@ description: Line chart shows how one or more series change over a continuous or
 ---
 
 <script>
-  import { LineChart } from "carbon-components-svelte/viz";
+  import { ChartBand, ChartThreshold, LineChart } from "carbon-components-svelte/viz";
 
   const DAY = 86_400_000;
   const START = new Date(2026, 0, 1).getTime();
@@ -29,6 +29,10 @@ description: Line chart shows how one or more series change over a continuous or
   const gaps = make(24, ["EMEA"]).map((row, i) => (i > 8 && i < 12 ? { ...row, revenue: null } : row));
   const large = make(20000, ["EMEA"]);
   const today = new Date(START + DAY * 240);
+  const projected = single.map((row) => {
+    const spread = ((row.date.getTime() - today.getTime()) / DAY) * 70;
+    return spread < 0 ? row : { ...row, low: row.revenue - spread, high: row.revenue + spread };
+  });
   /** @type {[number | Date, number | Date] | null} */
   let range = null;
   const quarters = ["Q1", "Q2", "Q3", "Q4"].flatMap((quarter, i) => [
@@ -151,7 +155,19 @@ Set `brushable` and a drag across the plot picks a range, bound as `brush`. Use 
 
 Set `forecastFrom` to the x where the data turns projected. The line is dashed from there, and a marker stands at the boundary with `forecastLabel`.
 
-<LineChart data={single} x="date" y="revenue" title="Revenue, projected" forecastFrom={today} forecastLabel="Today" height={240} />
+Add a `ChartBand` for the interval around the projection. Its `lower` and `upper` read the bounds, and it starts at the first datum that has both.
+
+<LineChart data={projected} x="date" y="revenue" title="Revenue, projected" forecastFrom={today} forecastLabel="Today" height={240}>
+  <ChartBand lower="low" upper="high" />
+</LineChart>
+
+## Thresholds
+
+Other marks go in the default slot. A [ChartThreshold](/components/Chart#thresholds) draws a labeled rule and keeps its value inside the y domain.
+
+<LineChart data={single} x="date" y="revenue" title="EMEA revenue against the target" height={240}>
+  <ChartThreshold y={42000} label="Target" kind="success" labelAlign="start" />
+</LineChart>
 
 ## Colors
 
