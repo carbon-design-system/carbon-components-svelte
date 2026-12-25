@@ -236,6 +236,8 @@
   });
 
   $: ({ helperId, errorId, warnId } = buildFieldIds(id));
+  $: hasLabel = !!(labelText || $$slots.labelChildren);
+  $: labelId = id ? `${id}-label` : undefined;
   $: tooltipLabel = type === "text" ? hidePasswordLabel : showPasswordLabel;
 
   function handleFocus() {
@@ -280,6 +282,7 @@
       class:bx--visually-hidden={hideLabel && !helperText}
     >
       <label
+        id={labelId}
         for={id}
         class:bx--label={true}
         class:bx--visually-hidden={hideLabel}
@@ -304,8 +307,9 @@
       {/if}
     </div>
   {/if}
-  {#if !inline && (labelText || $$slots.labelChildren)}
+  {#if !inline && hasLabel}
     <label
+      id={labelId}
       for={id}
       class:bx--label={true}
       class:bx--visually-hidden={hideLabel}
@@ -364,6 +368,9 @@
         class:bx--text-input--xs={effectiveSize === "xs"}
         class:bx--text-input--sm={effectiveSize === "sm"}
         class:bx--text-input--xl={effectiveSize === "xl"}
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
         {...$$restProps}
         aria-describedby={joinDescribedBy(
           resolveStatusDescribedBy({
@@ -427,6 +434,7 @@
         aria-label={effectivePortalTooltip || effectiveDisabled
           ? tooltipLabel
           : undefined}
+        aria-describedby={hasLabel ? labelId : undefined}
         on:click={() => {
           type = type === "password" ? "text" : "password";
         }}
