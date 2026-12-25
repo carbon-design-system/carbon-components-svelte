@@ -2,6 +2,8 @@ import { screen } from "@testing-library/svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
+import AppliedFilters from "carbon-components-svelte/FilterPanel/AppliedFilters.svelte";
+import FilterPanel from "carbon-components-svelte/FilterPanel/FilterPanel.svelte";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import PromptInput from "carbon-components-svelte/PromptInput/PromptInput.svelte";
 import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
@@ -20,6 +22,15 @@ import ContextMenuGroupHost from "./fixtures/ContextMenuGroupHost.test.svelte";
 
 const NAME_HEADER = /Name/;
 const PORT_HEADER = /Port/;
+
+const statusFacets = (values: string[]) => [
+  {
+    key: "status",
+    label: "Status",
+    type: "list",
+    options: values.map((value) => ({ value })),
+  },
+];
 
 const bodyRowTexts = () =>
   screen
@@ -240,6 +251,53 @@ export const cases: CollectionCase[] = [
     check: () => {
       expect(screen.getByText("bravo.txt")).toBeInTheDocument();
       expect(screen.queryByText("alpha.txt")).not.toBeInTheDocument();
+    },
+  },
+  {
+    name: "AppliedFilters",
+    component: AppliedFilters,
+    prop: "filters",
+    props: { facets: statusFacets(["held", "settled"]) },
+    initial: () => [{ key: "status", op: "eq", values: ["held"] }],
+    replacement: () => [{ key: "status", op: "eq", values: ["settled"] }],
+    check: () => {
+      expect(screen.getByRole("group")).toHaveTextContent("settled");
+      expect(screen.getByRole("group")).not.toHaveTextContent("held");
+    },
+  },
+  {
+    name: "AppliedFilters",
+    component: AppliedFilters,
+    prop: "facets",
+    props: { filters: [{ key: "status", op: "eq", values: ["held"] }] },
+    initial: () => [{ key: "status", label: "Status", type: "list" }],
+    replacement: () => [{ key: "status", label: "State", type: "list" }],
+    check: () => {
+      expect(screen.getByRole("group")).toHaveTextContent("State");
+    },
+  },
+  {
+    name: "FilterPanel",
+    component: FilterPanel,
+    prop: "filters",
+    props: { facets: statusFacets(["held", "settled"]) },
+    initial: () => [{ key: "status", op: "eq", values: ["held"] }],
+    replacement: () => [{ key: "status", op: "eq", values: ["settled"] }],
+    check: () => {
+      expect(screen.getByRole("checkbox", { name: "settled" })).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: "held" })).not.toBeChecked();
+    },
+  },
+  {
+    name: "FilterPanel",
+    component: FilterPanel,
+    prop: "facets",
+    initial: () => statusFacets(["held"]),
+    replacement: () => statusFacets(["settled"]),
+    check: async () => {
+      const option = screen.getByRole("checkbox", { name: "settled" });
+      await user.click(option);
+      expect(option).toBeChecked();
     },
   },
   {
@@ -499,6 +557,7 @@ export const exempt: Exemptions = {
   "MicroFunnel.stages": NO_REFERENCE_CHECK,
   "MicroHistogram.values": NO_REFERENCE_CHECK,
   "Modal.secondaryButtons": NO_REFERENCE_CHECK,
+  "FilterFacet.filters": INTERNAL,
   "ModalFooter.secondaryButtons": NO_REFERENCE_CHECK,
   "MultiSelect.sortedItems": OUTPUT,
   "PinCodeInput.code": NO_REFERENCE_CHECK,

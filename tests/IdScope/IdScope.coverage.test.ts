@@ -21,6 +21,7 @@ const EXEMPT: Record<string, string> = {
   // one component. A root scope covers them.
   "AILabel/Decorator": "ambient",
   "ComposedModal/ComposedModal": "ambient",
+  "FilterPanel/FilterFlyout": "ambient",
   "FluidForm/FluidForm": "ambient",
   "Form/Form": "ambient",
   "Heading/Section": "ambient",

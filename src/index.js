@@ -124,6 +124,17 @@ export { default as FileUploaderButton } from "./FileUploader/FileUploaderButton
 export { default as FileUploaderDropContainer } from "./FileUploader/FileUploaderDropContainer.svelte";
 export { default as FileUploaderItem } from "./FileUploader/FileUploaderItem.svelte";
 export { default as FileUploaderSkeleton } from "./FileUploader/FileUploaderSkeleton.svelte";
+export { default as AppliedFilters } from "./FilterPanel/AppliedFilters.svelte";
+export { default as FilterFlyout } from "./FilterPanel/FilterFlyout.svelte";
+export { default as FilterPanel } from "./FilterPanel/FilterPanel.svelte";
+export {
+  defineFacets,
+  deriveFacetOptions,
+  facetCounts,
+  filterRecords,
+  filtersFromSearchParams,
+  filtersToSearchParams,
+} from "./FilterPanel/filter-model.js";
 export { default as Flag } from "./Flag/Flag.svelte";
 export { default as FluidForm } from "./FluidForm/FluidForm.svelte";
 export { default as Form } from "./Form/Form.svelte";

@@ -1,0 +1,318 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// FilterPanel, its flyout and the tags of AppliedFilters. The panel has no
+/// background, so it stands on the page beside the list.
+/// @access private
+/// @group components
+@mixin filter-panel {
+  .#{$prefix}--filter-panel {
+    --ccs-filter-panel-row: #{to-rem(28px)};
+
+    color: $text-primary;
+
+    @include carbon--breakpoint-down(md) {
+      --ccs-filter-panel-row: #{to-rem(44px)};
+    }
+  }
+
+  .#{$prefix}--filter-panel--flyout {
+    --ccs-filter-panel-row: #{to-rem(44px)};
+
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+  }
+
+  .#{$prefix}--filter-panel__group {
+    padding: $carbon--spacing-04 $carbon--spacing-05 $carbon--spacing-03;
+
+    + .#{$prefix}--filter-panel__group {
+      border-block-start: 1px solid $border-subtle;
+    }
+
+    > .#{$prefix}--checkbox-wrapper,
+    > .#{$prefix}--radio-button-wrapper {
+      display: flex;
+      flex-flow: row nowrap;
+      align-items: center;
+      margin: 0;
+      min-block-size: var(--ccs-filter-panel-row);
+    }
+
+    .#{$prefix}--checkbox-label,
+    .#{$prefix}--checkbox-label-text,
+    .#{$prefix}--radio-button__label,
+    .#{$prefix}--radio-button__label-text {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
+    // In line with the names of check boxes.
+    .#{$prefix}--radio-button__appearance {
+      margin-inline-end: to-rem(10px);
+    }
+
+    > .#{$prefix}--search {
+      margin-block: $carbon--spacing-02 $carbon--spacing-03;
+    }
+
+    > .#{$prefix}--applied-filters {
+      padding-block: $carbon--spacing-02;
+    }
+  }
+
+  .#{$prefix}--filter-panel__heading {
+    @include type-style("heading-compact-01");
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $carbon--spacing-05;
+    min-block-size: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--filter-panel__name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--filter-panel__action {
+    @include button-reset($width: false);
+    @include type-style("body-compact-01");
+
+    flex: none;
+    min-block-size: to-rem(24px);
+    color: $link-primary;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    @media (any-hover: hover) {
+      &:hover {
+        color: $link-primary-hover;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .#{$prefix}--filter-panel__group > .#{$prefix}--filter-panel__action {
+    min-block-size: var(--ccs-filter-panel-row);
+  }
+
+  .#{$prefix}--filter-panel__option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--filter-panel__option-name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--filter-panel__option--none {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--filter-panel__count {
+    @include type-style("label-01");
+
+    flex: none;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--filter-panel__none {
+    @include type-style("body-compact-01");
+
+    margin: 0;
+    color: $text-secondary;
+    padding-block: $carbon--spacing-02 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--filter-panel__bars {
+    display: flex;
+    align-items: flex-end;
+    block-size: $carbon--spacing-08;
+    gap: 1px;
+    margin-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--filter-panel__bar {
+    flex: 1;
+    background-color: $border-strong;
+    min-block-size: 1px;
+  }
+
+  .#{$prefix}--filter-panel__bar--chosen {
+    background-color: $interactive;
+  }
+
+  .#{$prefix}--filter-panel__bar--none {
+    min-block-size: 0;
+  }
+
+  .#{$prefix}--filter-panel__edges {
+    @include type-style("label-01");
+
+    display: flex;
+    justify-content: space-between;
+    margin-block-start: $carbon--spacing-01;
+  }
+
+  .#{$prefix}--filter-panel__fields {
+    display: grid;
+    gap: $carbon--spacing-03;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: $carbon--spacing-03;
+  }
+
+  // Carbon keeps a number field at least 150px wide, too wide for two here.
+  .#{$prefix}--filter-panel__fields .#{$prefix}--number,
+  .#{$prefix}--filter-panel__fields .#{$prefix}--number input {
+    min-inline-size: 0;
+  }
+
+  // A field opens the calendar by itself, and the icon would cut the date.
+  .#{$prefix}--filter-panel__group > .#{$prefix}--form-item > .#{$prefix}--date-picker {
+    gap: $carbon--spacing-03;
+    padding-block: $carbon--spacing-03;
+
+    .#{$prefix}--date-picker__icon {
+      display: none;
+    }
+
+    .#{$prefix}--date-picker__input {
+      padding-inline: $carbon--spacing-04 $carbon--spacing-03;
+    }
+  }
+
+  // A tree reads as another list of check boxes.
+  .#{$prefix}--filter-panel__group .#{$prefix}--tree {
+    margin-inline: -$carbon--spacing-03 (-$carbon--spacing-05);
+
+    .#{$prefix}--tree-node__label {
+      color: $text-primary;
+      min-block-size: var(--ccs-filter-panel-row);
+    }
+  }
+
+  .#{$prefix}--filter-panel__group .#{$prefix}--tree-node,
+  .#{$prefix}--filter-panel__group
+    .#{$prefix}--tree-node--selected
+    > .#{$prefix}--tree-node__label {
+    background-color: transparent;
+  }
+
+  .#{$prefix}--filter-panel__footer {
+    position: sticky;
+    z-index: 1;
+    display: flex;
+    background-color: $background;
+    border-block-start: 1px solid $border-subtle;
+    inset-block-end: 0;
+    margin-block-start: auto;
+
+    > .#{$prefix}--btn {
+      flex: 1;
+      max-inline-size: none;
+    }
+  }
+
+  // Beside the list. A server doesn't know the width of the screen, so the
+  // styles keep the filters off a small one until the browser takes over.
+  .#{$prefix}--filter-flyout {
+    flex: none;
+    box-sizing: border-box;
+    border-inline-end: 1px solid $border-subtle;
+    inline-size: to-rem(280px);
+  }
+
+  @each $size in (md, lg, xlg, max) {
+    .#{$prefix}--filter-flyout--#{$size} {
+      @include carbon--breakpoint-down($size) {
+        display: none;
+      }
+    }
+  }
+
+  // The flyout has one 48px bar with the way back, and the filters run from
+  // edge to edge.
+  .#{$prefix}--filter-flyout__panel {
+    background-color: $background;
+
+    > .#{$prefix}--side-panel__header {
+      display: flex;
+      flex: none;
+      align-items: center;
+      padding: 0;
+      background-color: $layer;
+      min-block-size: $carbon--spacing-09;
+      padding-inline-end: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--side-panel__back {
+      position: static;
+      margin-inline: $carbon--spacing-03;
+    }
+
+    .#{$prefix}--side-panel__title {
+      @include type-style("body-compact-01");
+
+      padding: 0;
+    }
+
+    > .#{$prefix}--side-panel__body {
+      padding: 0;
+    }
+
+    @include carbon--breakpoint-down(md) {
+      inline-size: 100%;
+    }
+  }
+
+  .#{$prefix}--applied-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $carbon--spacing-03;
+
+    > .#{$prefix}--tag {
+      margin: 0;
+    }
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  // It stays in the page to take the focus of the last tag, without a gap
+  // around it.
+  .#{$prefix}--applied-filters--empty {
+    position: absolute;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--filter-panel__bar {
+      background-color: GrayText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--filter-panel__bar--chosen {
+      background-color: CanvasText;
+    }
+  }
+}
+
+@include exports("filter-panel") {
+  @include filter-panel;
+}
