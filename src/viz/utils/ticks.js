@@ -41,6 +41,41 @@ export function tickStep(min, max, count = 5) {
 }
 
 /**
+ * About `count` ascending tick values inside `[min, max]`. Bounds may be
+ * given in either order. A zero-width span yields that one value.
+ *
+ * @param {number} min
+ * @param {number} max
+ * @param {number} [count]
+ * @returns {number[]}
+ */
+export function ticks(min, max, count = 5) {
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
+  const lo = Math.min(min, max);
+  const hi = Math.max(min, max);
+  if (lo === hi) return [lo];
+
+  const increment = tickIncrement(lo, hi, count);
+  if (!Number.isFinite(increment) || increment === 0) return [];
+
+  /** @type {number[]} */
+  const values = [];
+  if (increment > 0) {
+    const first = Math.ceil(lo / increment);
+    const last = Math.floor(hi / increment);
+    // A first index of -0 would make a "-0" tick.
+    for (let i = first; i <= last; i++)
+      values.push(i === 0 ? 0 : i * increment);
+  } else {
+    const inverse = -increment;
+    const first = Math.ceil(lo * inverse);
+    const last = Math.floor(hi * inverse);
+    for (let i = first; i <= last; i++) values.push(i === 0 ? 0 : i / inverse);
+  }
+  return values;
+}
+
+/**
  * Widen `[min, max]` outward to the nearest tick boundaries. Keeps the input
  * order, so a reversed domain stays reversed.
  *
