@@ -32,11 +32,12 @@ Set `kind` to `"line"` or `"bar"` to choose how the series is drawn.
 
 ### Semantic
 
-Set `color` to `"interactive"`, `"neutral"`, `"success"`, `"error"`, `"warning"`, or `"info"` to match the series to its meaning.
+Set `color` to `"interactive"`, `"neutral"`, `"muted"`, `"success"`, `"error"`, `"warning"`, or `"info"` to match the series to its meaning. `"muted"` is a lighter gray than `"neutral"`, for a series that shouldn't draw the eye, such as all other values.
 
 <Stack gap={5}>
   <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="interactive" />
   <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="neutral" />
+  <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="muted" />
   <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="success" />
   <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="error" />
   <Sparkline values={[4, 7, 3, 9, 5, 12, 8, 6, 10, 14, 9, 13]} color="warning" />
