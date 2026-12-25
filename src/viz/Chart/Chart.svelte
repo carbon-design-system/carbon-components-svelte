@@ -1243,7 +1243,7 @@
 
   /** @param {HTMLCanvasElement} node */
   function attachCanvas(node) {
-    const detach = canvasLayer.attach(node, /** @type {HTMLElement} */ (ref));
+    const detach = canvasLayer.attach(node);
     return { destroy: detach };
   }
 

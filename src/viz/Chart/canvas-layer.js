@@ -25,8 +25,6 @@ export function createCanvasLayer() {
   let painters = [];
   /** @type {HTMLCanvasElement | null} */
   let canvas = null;
-  /** @type {HTMLElement | null} */
-  let host = null;
   let width = 0;
   let height = 0;
   let frame = 0;
@@ -43,6 +41,7 @@ export function createCanvasLayer() {
       const hit = cache.get(color);
       if (hit !== undefined) return hit;
       let resolved = color;
+      const host = canvas?.parentElement;
       if (host && color.includes("var(")) {
         const probe = document.createElement("span");
         probe.style.color = color;
@@ -107,9 +106,8 @@ export function createCanvasLayer() {
         invalidate();
       };
     },
-    attach(node, figure) {
+    attach(node) {
       canvas = node;
-      host = figure;
       invalidate();
       // A theme swap changes every token: repaint when the document's
       // theme attributes move.
@@ -121,12 +119,16 @@ export function createCanvasLayer() {
         for (const target of [document.documentElement, document.body]) {
           observer.observe(target, {
             attributes: true,
-            attributeFilter: ["class", "style", "data-carbon-theme"],
+            attributeFilter: ["class", "style", "theme"],
           });
         }
       }
+      // `theme="system"` changes its tokens without touching the document.
+      const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
+      scheme?.addEventListener("change", invalidate);
       return () => {
         observer?.disconnect();
+        scheme?.removeEventListener("change", invalidate);
         if (canvas === node) canvas = null;
       };
     },

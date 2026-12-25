@@ -18,7 +18,7 @@ function mount() {
   vi.spyOn(canvas, "toDataURL").mockImplementation(
     () => "data:image/png;base64,AAAA",
   );
-  return { figure, canvas, context };
+  return { canvas, context };
 }
 
 afterEach(() => {
@@ -29,10 +29,10 @@ afterEach(() => {
 describe("createCanvasLayer", () => {
   it("counts painters, paints them once per frame in order, and resolves tokens through the figure", async () => {
     const layer = createCanvasLayer();
-    const { figure, canvas, context } = mount();
+    const { canvas, context } = mount();
     const order: string[] = [];
     const seen: string[] = [];
-    layer.attach(canvas, figure);
+    layer.attach(canvas);
     layer.resize(300, 100);
     const stop = layer.register({
       draw: (ctx, paint) => {
@@ -60,8 +60,8 @@ describe("createCanvasLayer", () => {
 
   it("paints immediately for a snapshot and returns nothing without painters", async () => {
     const layer = createCanvasLayer();
-    const { figure, canvas } = mount();
-    layer.attach(canvas, figure);
+    const { canvas } = mount();
+    layer.attach(canvas);
     layer.resize(10, 10);
     expect(layer.snapshot()).toBeNull();
     const draw = vi.fn();
@@ -73,6 +73,22 @@ describe("createCanvasLayer", () => {
     expect(draw).toHaveBeenCalledTimes(1);
   });
 
+  it("paints again when the theme changes", async () => {
+    const layer = createCanvasLayer();
+    const { canvas } = mount();
+    const detach = layer.attach(canvas);
+    layer.resize(10, 10);
+    const draw = vi.fn();
+    layer.register({ draw });
+    await frame();
+    expect(draw).toHaveBeenCalledTimes(1);
+    document.documentElement.setAttribute("theme", "g100");
+    await frame();
+    expect(draw).toHaveBeenCalledTimes(2);
+    document.documentElement.removeAttribute("theme");
+    detach();
+  });
+
   it("does nothing before a canvas is attached or after it is detached", async () => {
     const layer = createCanvasLayer();
     const draw = vi.fn();
@@ -81,8 +97,8 @@ describe("createCanvasLayer", () => {
     layer.invalidate();
     await frame();
     expect(draw).not.toHaveBeenCalled();
-    const { figure, canvas } = mount();
-    const detach = layer.attach(canvas, figure);
+    const { canvas } = mount();
+    const detach = layer.attach(canvas);
     await frame();
     expect(draw).toHaveBeenCalledTimes(1);
     detach();
