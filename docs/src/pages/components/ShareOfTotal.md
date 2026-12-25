@@ -46,6 +46,16 @@ Set `color` to a semantic name, a categorical index from 1 to 14, a viz token na
   <ShareOfTotal value={38} total={100} size="lg" label="Large" />
 </Stack>
 
+## Full width
+
+Set `fullWidth` to fill the parent instead of the fixed 6rem track. Bars below each other keep one track length, so their fills compare.
+
+<Stack gap={3}>
+  <ShareOfTotal fullWidth value={450} total={1000} suffix="" label="Team" />
+  <ShareOfTotal fullWidth value={380} total={1000} suffix="" label="Enterprise" />
+  <ShareOfTotal fullWidth value={70} total={1000} suffix="" label="Free" />
+</Stack>
+
 ## In a data table
 
 The column header names the numbers, so the cells need no `label`.
