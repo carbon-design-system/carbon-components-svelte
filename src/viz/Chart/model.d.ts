@@ -164,6 +164,8 @@ export type ResolveDomainOptions = {
   yTicks?: number;
   /** Extra y values marks asked to keep in view. */
   include?: ReadonlyArray<number>;
+  /** The same for the secondary axis, while a series is on it. */
+  includeY2?: ReadonlyArray<number>;
 };
 
 export type BuildScalesOptions = {

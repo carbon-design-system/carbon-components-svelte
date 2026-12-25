@@ -90,6 +90,14 @@
         height $duration--moderate-02 carbon--motion(standard, productive),
         opacity $duration--fast-02 carbon--motion(standard, productive);
     }
+
+    .#{$prefix}--viz-chart--transition .#{$prefix}--viz-points__point {
+      transition:
+        cx $duration--moderate-02 carbon--motion(standard, productive),
+        cy $duration--moderate-02 carbon--motion(standard, productive),
+        r $duration--moderate-02 carbon--motion(standard, productive),
+        opacity $duration--fast-02 carbon--motion(standard, productive);
+    }
   }
 
   // Title on one side, toolbar on the other.
@@ -725,6 +733,85 @@
     @include type-style("label-01");
   }
 
+  .#{$prefix}--viz-threshold__line {
+    shape-rendering: crispEdges;
+    stroke: $support-error;
+    stroke-dasharray: 4 4;
+  }
+
+  // A faint wash of the rule's color. The rule itself marks the edge, so the
+  // range never rests on the tint alone.
+  .#{$prefix}--viz-threshold__range {
+    fill: $support-error;
+    fill-opacity: 0.08;
+  }
+
+  // The halo keeps it readable where the data runs through it.
+  .#{$prefix}--viz-threshold__label {
+    fill: $text-error;
+    paint-order: stroke;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-linejoin: round;
+    stroke-width: 3;
+
+    @include type-style("label-01");
+  }
+
+  @each $kind,
+    $color
+      in (
+        "warning": $support-warning,
+        "success": $support-success,
+        "info": $support-info
+      )
+  {
+    .#{$prefix}--viz-threshold--#{$kind} {
+      .#{$prefix}--viz-threshold__line {
+        stroke: $color;
+      }
+
+      .#{$prefix}--viz-threshold__range {
+        fill: $color;
+      }
+
+      .#{$prefix}--viz-threshold__label {
+        fill: $text-secondary;
+      }
+    }
+  }
+
+  .#{$prefix}--viz-band__fill {
+    fill: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  // A translucent fill shows where points pile up. The stroke keeps each
+  // one countable.
+  .#{$prefix}--viz-points__point {
+    fill: var(--bx-viz-color, #{$border-interactive});
+    fill-opacity: 0.3;
+    stroke: var(--bx-viz-color, #{$border-interactive});
+    stroke-width: 1.5;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity $duration--fast-02 carbon--motion(standard, productive);
+    }
+  }
+
+  .#{$prefix}--viz-points__point--dimmed {
+    opacity: 0.3;
+  }
+
+  .#{$prefix}--viz-points__point--active {
+    fill-opacity: 1;
+    stroke: var(--bx-viz-surface, #{$background});
+    stroke-width: 2;
+  }
+
+  .#{$prefix}--viz-points__point--selected {
+    stroke: $focus;
+    stroke-width: 2;
+  }
+
   .#{$prefix}--viz-area__fill {
     fill: var(--bx-viz-color, #{$border-interactive});
   }
@@ -755,10 +842,17 @@
       fill: Canvas;
     }
 
+    .#{$prefix}--viz-points__point--active,
+    .#{$prefix}--viz-points__point--selected {
+      stroke: Highlight;
+      stroke-width: 3;
+    }
+
     // SVG text keeps its class fill under forced colors; take the page's.
     .#{$prefix}--viz-labels__label,
     .#{$prefix}--viz-axis__label,
     .#{$prefix}--viz-axis__title,
+    .#{$prefix}--viz-threshold .#{$prefix}--viz-threshold__label,
     .#{$prefix}--viz-marker__label {
       fill: CanvasText;
     }
@@ -772,7 +866,8 @@
       fill: GrayText;
     }
 
-    .#{$prefix}--viz-labels__label {
+    .#{$prefix}--viz-labels__label,
+    .#{$prefix}--viz-threshold__label {
       stroke: Canvas;
     }
 

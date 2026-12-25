@@ -2382,6 +2382,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ScatterChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ScatterChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Search",
       "prop": "closeButtonLabelText",
       "type": "string",

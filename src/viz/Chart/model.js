@@ -367,6 +367,7 @@ export function resolveDomain(
     yScale = "linear",
     zero = true,
     include = [],
+    includeY2 = [],
     yTicks = 5,
   },
 ) {
@@ -422,6 +423,8 @@ export function resolveDomain(
   let y2 = null;
   if (built.y2Extent) {
     let [a, b] = built.y2Extent;
+    a = Math.min(a, ...includeY2);
+    b = Math.max(b, ...includeY2);
     if (zero) {
       a = Math.min(0, a);
       b = Math.max(0, b);
