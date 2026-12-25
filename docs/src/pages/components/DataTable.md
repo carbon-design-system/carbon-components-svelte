@@ -495,6 +495,14 @@ Set `columnHidden` to `true` on a header to skip that column in render while kee
   ]}
 />
 
+### Priority by width
+
+Set `priority` on a header to say when its column leaves a table that has no room for every column. The highest number leaves first, and a column without `priority` stays. The table measures itself, not the window, so it also reacts when a side panel opens. A column asks for its content on one line, up to 240 pixels, or for its `width`.
+
+An expanded row shows the values of the columns that left, rendered with the same `cell` slot. Listen to `on:columns` to put them somewhere else, such as in a side panel: `detail.shown` and `detail.dropped` hold the headers. Search and print still include these columns. The server renders every column, and the table drops columns once it is measured in the browser.
+
+<FileSource src="/framed/DataTable/DataTableColumnPriority" />
+
 ### Visibility menu
 
 Add `ToolbarColumnVisibility` to a `Toolbar` for a ready-made column picker. It edits a bound `headers` array directly, so `DataTable` reflects each choice: picking an item toggles `columnHidden` for that column and keeps the menu open. Press <DocKbd label="Escape" /> to close it, and the last visible column's item is disabled so a table never loses every column. Pass `toggleableKeys` to restrict the menu to a subset of columns; the rest are omitted and keep their current visibility.
