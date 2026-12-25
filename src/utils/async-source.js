@@ -338,8 +338,8 @@ function build(fetcher, options, paged) {
     const pending = more;
     if (!pending) return;
     more = null;
-    pending.aborted = true;
-    pending.controller.abort();
+    clearTimeout(pending.timer);
+    pending.controller?.abort();
     pending.finish();
   }
 
@@ -517,7 +517,13 @@ function build(fetcher, options, paged) {
     const k = dataKey;
     const query = current.query;
     /** @type {any} */
-    const mine = { controller: new AbortController(), aborted: false };
+    const mine = {
+      controller: null,
+      timer: undefined,
+      attempt: 0,
+      parked: false,
+      start: undefined,
+    };
     mine.promise = new Promise((resolve) => {
       mine.finish = resolve;
     });
@@ -563,23 +569,35 @@ function build(fetcher, options, paged) {
     /** @param {unknown} error */
     const onError = (error) => {
       if (more !== mine) return;
+      if (mine.attempt < retry.count && retry.when(error, mine.attempt)) {
+        const wait = retry.delay(mine.attempt, error);
+        mine.attempt++;
+        if (isOffline()) mine.parked = true;
+        else mine.timer = setTimeout(mine.start, wait);
+        return;
+      }
       more = null;
       mine.finish();
       emit({ ...state, loadingMore: false, moreError: error }, "more");
     };
-
-    /** @type {any} */
-    let result;
-    try {
-      result = fetcher(query, {
-        signal: mine.controller.signal,
-        cursor: base.cursor,
-      });
-    } catch (error) {
-      onError(error);
-      return mine.promise;
-    }
-    Promise.resolve(result).then(onPage, onError);
+    mine.start = () => {
+      mine.timer = undefined;
+      mine.parked = false;
+      mine.controller = new AbortController();
+      /** @type {any} */
+      let result;
+      try {
+        result = fetcher(query, {
+          signal: mine.controller.signal,
+          cursor: base.cursor,
+        });
+      } catch (error) {
+        onError(error);
+        return;
+      }
+      Promise.resolve(result).then(onPage, onError);
+    };
+    mine.start();
     return mine.promise;
   }
 
@@ -591,9 +609,13 @@ function build(fetcher, options, paged) {
         attempt(req);
       }
     }
-    if (!resumed && refetchOnReconnect && state.status === "error" && current) {
-      go(current.query, true);
+    if (more?.parked) {
+      resumed = true;
+      more.start();
     }
+    if (resumed || !refetchOnReconnect || !current) return;
+    if (state.status === "error") go(current.query, true);
+    else if (state.moreError !== undefined) loadMore();
   }
 
   /** @param {(state: any) => void} listener */
