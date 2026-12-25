@@ -65,7 +65,7 @@ export function describeChart(
       out.push(say.change(yValue(start), yValue(end), end / start - 1));
     out.push(say.highest(yValue(high.y), xLabel(high.x)));
     out.push(say.lowest(yValue(low.y), xLabel(low.x)));
-    return out.join(" ");
+    return out.filter(Boolean).join(" ");
   }
   const ends = series.map(({ name, points }) => {
     const end = points[points.length - 1].y;
@@ -80,5 +80,5 @@ export function describeChart(
     if (Math.abs(moved.part) >= 0.005)
       out.push(say.rose(moved.name, moved.part));
   }
-  return out.join(" ");
+  return out.filter(Boolean).join(" ");
 }
