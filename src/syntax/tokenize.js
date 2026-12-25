@@ -1239,13 +1239,13 @@ const lexJson = (code, out) => {
 };
 const LINE = /[^\n]*\n?/g;
 // Comment (only at a word start), string, variable, flag, here-document
-// start, operator (a command follows), `)`, line break, word, and any other
+// start, operator (a command follows), `)` or a redirect, line break, word, and any other
 // single character, so no text is dropped. A string can span lines when it's
 // closed. A `'` inside a word can't, as it's more often an apostrophe in
 // output than a quote. A `\` at the end of a line is an "other" character, so
 // the line break after it doesn't start a command.
 const SHELL_TOKEN =
-  /((?<=^|\s)#.*)|("[^"\\]*(?:\\[\s\S][^"\\]*)*"|(?<!\w)'[^']*'|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|((?<=[^\S\n]|\\\r?\n)--?[\w-]+(?:=\S*)?)|(<<-?(?<!\(\([^)\n]*)[^\S\n]*(["']?)[A-Za-z_][\w.-]*\6)|(\$\(|\|\|?|&&|;|>>?|<|&)|(\))|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
+  /((?<=^|\s)#.*)|("[^"\\]*(?:\\[\s\S][^"\\]*)*"|(?<!\w)'[^']*'|"(?:\\.|[^"\\\n])*|'[^'\n]*'?)|(\$\{[^}\n]*\}?|\$[\w@*#?$!-]+)|((?<=[^\S\n]|\\\r?\n)--?[\w-]+(?:=\S*)?)|(<<-?(?<!\(\([^)\n]*)[^\S\n]*(["']?)[A-Za-z_][\w.-]*\6)|([$<>]\(|\|\|?|&&|;|&(?!>))|(\)|&?>>?(?:&[\d-])?|<(?:&[\d-])?)|(\\\r?\n|[^\S\n]+)|(\n)|((?:[^\s"'$|&;<>#()\\]|\\.)+)|([\s\S])/g;
 const SHELL_ASSIGNMENT = /^([A-Za-z_]\w*)=([\s\S]*)$/;
 const HERE_DOCUMENT = /^(<<(-?)[^\S\n]*)["']?([\w.-]+)["']?$/;
 /**

@@ -779,6 +779,25 @@ describe("tokenize: precision", () => {
     }
   });
 
+  test("doesn't color the file of a shell redirect as a command", () => {
+    expect(
+      types("sort < in.txt > out.txt 2>&1 && ls &> log & cat <(pwd)", "bash"),
+    ).toEqual([
+      "function:sort",
+      "operator:<",
+      "operator:>",
+      "operator:>&1",
+      "operator:&&",
+      "function:ls",
+      "operator:&>",
+      "operator:&",
+      "function:cat",
+      "operator:<(",
+      "function:pwd",
+      "operator:)",
+    ]);
+  });
+
   test("colors a shell string and a here-document over several lines", () => {
     expect(
       types('git commit -m "one\n\ntwo \\" three"\ngit push', "bash"),
