@@ -2,6 +2,8 @@
   import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
   import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
+  import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
+  import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
   import DatePicker from "carbon-components-svelte/DatePicker/DatePicker.svelte";
   import DatePickerInput from "carbon-components-svelte/DatePicker/DatePickerInput.svelte";
   import InputGroup from "carbon-components-svelte/InputGroup/InputGroup.svelte";
@@ -23,6 +25,9 @@
     <Switch text="Grid" />
     <Switch text="List" />
   </ContentSwitcher>
+  <CopyButton text="ab12" iconDescription="Copy key" />
+  <CopyButton size="xl" text="ab12" iconDescription="Copy large" />
+  <CopyInput labelText="Token" value="ab12" iconDescription="Copy token" />
   <OverflowMenu iconDescription="More"
     ><OverflowMenuItem text="Export" /></OverflowMenu
   >

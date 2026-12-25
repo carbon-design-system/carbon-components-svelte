@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Button,
+    CopyButton,
     InputGroup,
     NumberInput,
     Select,
@@ -19,6 +20,7 @@
   >
     <InputGroup {size}>
       <TextInput labelText="Promo code" />
+      <CopyButton text="WELCOME10" />
       <Button kind="tertiary">Apply</Button>
     </InputGroup>
   </div>

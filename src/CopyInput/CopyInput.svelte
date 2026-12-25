@@ -438,6 +438,7 @@
         </button>
       {/if}
       <CopyButton
+        size="md"
         text={value}
         {feedback}
         {errorFeedback}

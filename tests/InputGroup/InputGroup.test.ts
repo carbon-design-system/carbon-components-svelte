@@ -210,6 +210,23 @@ describe("InputGroup controls", () => {
     },
   );
 
+  it.each([
+    ["xs", "bx--copy-btn--xs"],
+    ["sm", "bx--copy-btn--sm"],
+    ["xl", "bx--copy-btn--lg"],
+  ] as const)("sizes a CopyButton with the %s row", (size, expected) => {
+    render(InputGroupControls, { props: { size } });
+
+    const sizes = (name: string) =>
+      [...screen.getByRole("button", { name }).classList].filter((c) =>
+        /^bx--copy-btn--(xs|sm|lg|xl)$/.test(c),
+      );
+    expect(sizes("Copy key")).toEqual([expected]);
+    expect(sizes("Copy large")).toEqual(["bx--copy-btn--xl"]);
+    // Sized by its field.
+    expect(sizes("Copy token")).toEqual([]);
+  });
+
   it("leaves controls at their default size in an unsized row", () => {
     render(InputGroupControls);
 

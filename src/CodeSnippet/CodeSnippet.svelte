@@ -918,6 +918,7 @@
     </div>
     {#if !hideCopyButton}
       <CopyButton
+        size="md"
         bind:ref={copyRef}
         copy={copySnippet}
         {disabled}
