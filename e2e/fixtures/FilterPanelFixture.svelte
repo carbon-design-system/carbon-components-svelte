@@ -12,13 +12,14 @@
     filtersFromSearchParams,
     filtersToSearchParams,
     relaxFilters,
+    Search,
   } from "carbon-components-svelte";
   import Filter from "carbon-icons-svelte/lib/Filter.svelte";
   import { tick } from "svelte";
 
   // `?mode=batch` waits for Apply, `?all` adds a group of every other type,
   // and `?n=50000` sets the number of payments. The filters are in the
-  // address too.
+  // address too. `?find` puts the tags in a search field.
   const query = new URLSearchParams(location.search);
   const size = Number(query.get("n") ?? 600);
   const mode = query.get("mode") === "batch" ? "batch" : "instant";
@@ -164,7 +165,9 @@
   let open = false;
   let flyout = false;
 
-  $: found = filterRecords(payments, facets, filters);
+  let words = "";
+  $: named = payments.filter(({ id }) => id.includes(words));
+  $: found = filterRecords(named, facets, filters);
   $: ({ total, counts } = facetCounts(payments, facets, draft));
   $: active = filters.length;
   $: ways = found.length > 0 ? [] : relaxFilters(payments, facets, filters);
@@ -202,7 +205,7 @@
 
   function save() {
     const params = filtersToSearchParams(facets, filters);
-    for (const name of ["mode", "all", "n"]) {
+    for (const name of ["mode", "all", "n", "find"]) {
       if (query.has(name)) params.set(name, String(query.get(name)));
     }
     history.replaceState(null, "", `?${params}`);
@@ -225,6 +228,17 @@
   <main>
     <div class="bar">
       <h1>Payments</h1>
+      {#if query.has("find")}
+        <Search
+          labelText="Find a payment"
+          hideLabel
+          variant="fill"
+          placeholder="Reference"
+          bind:value={words}
+        >
+          <AppliedFilters slot="tags" inline {facets} bind:filters />
+        </Search>
+      {/if}
       {#if flyout}
         <Button
           kind="ghost"
@@ -239,7 +253,9 @@
       <span bind:this={foundRef} tabindex="-1" data-testid="found"
         >{found.length} payments</span
       >
-      <AppliedFilters {facets} bind:filters />
+      {#if !query.has("find")}
+        <AppliedFilters {facets} bind:filters />
+      {/if}
     </div>
     {#if found.length === 0}
       <EmptyState
@@ -283,6 +299,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
     min-block-size: 3rem;
     background: var(--cds-layer);
     padding-inline-start: 1rem;

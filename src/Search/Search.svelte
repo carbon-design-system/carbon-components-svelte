@@ -7,6 +7,7 @@
    * @event {T} search
    * @event {KeyboardEvent} shortcut - Dispatched when `shortcut` is pressed, before the field is focused. Call `preventDefault()` to skip the focus.
    * @restProps {input}
+   * @slot {{}} tags - Tags in the field, before the text, such as `AppliedFilters` with `inline`. The field grows by a row when they need it. Not with `fluid` or `expandable`.
    */
 
   /** Read before the props, which default to these icons. */
@@ -471,6 +472,7 @@
   $: showLoading = loadingDelay > 0 ? delayedLoading : Boolean(loading);
 
   $: isFluid = !expandable && (fluid || !!formContext?.isFluid);
+  $: hasTags = Boolean($$slots.tags) && !expandable && !isFluid;
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
     invalid,
     warn,
@@ -491,6 +493,16 @@
     helperId,
     includeErrorId: false,
   });
+  let focused = false;
+
+  // The room around the tags looks like the field.
+  /** @param {MouseEvent} event */
+  function focusFromTags({ target }) {
+    if (target instanceof Element && !target.closest("button, a, .bx--tag")) {
+      ref?.focus();
+    }
+  }
+
   function focusOnExpand() {
     if (skipFocusOnExpand) {
       skipFocusOnExpand = false;
@@ -541,6 +553,8 @@
     class:bx--search--fill={variant === "fill" && !isFluid}
     class:bx--search--ghost={variant === "ghost" && !isFluid}
     class:bx--search--shortcut={hasShortcutHint}
+    class:bx--search--tags={hasTags}
+    class:bx--search--tags-focused={hasTags && focused}
     style:--ccs-search-shortcut-width={hasShortcutHint
       ? `${shortcutWidth}ch`
       : undefined}
@@ -621,6 +635,13 @@
     >
       <slot name="labelChildren">{labelText}</slot>
     </label>
+    {#if hasTags}
+      <!-- svelte-ignore a11y-click-events-have-key-events -->
+      <!-- svelte-ignore a11y-no-static-element-interactions -->
+      <div class:bx--search__tags={true} on:click={focusFromTags}>
+        <slot name="tags" />
+      </div>
+    {/if}
     <!-- svelte-ignore a11y-autofocus -->
     <input
       use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
@@ -656,6 +677,7 @@
       }}
       on:focus
       on:focus={() => {
+        focused = true;
         if (expandable && !effectiveDisabled) expanded = true;
         const skip = skipSelectOnFocus;
         skipSelectOnFocus = false;
@@ -665,6 +687,7 @@
       }}
       on:blur
       on:blur={() => {
+        focused = false;
         if (expanded && (value === "" || value == null)) {
           expanded = false;
         }

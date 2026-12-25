@@ -295,6 +295,10 @@
     }
   }
 
+  .#{$prefix}--applied-filters--inline {
+    gap: $carbon--spacing-02 $carbon--spacing-03;
+  }
+
   // It stays in the page to take the focus of the last tag, without a gap
   // around it.
   .#{$prefix}--applied-filters--empty {
