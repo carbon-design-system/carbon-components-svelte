@@ -40,9 +40,10 @@
    */
   export let ref = null;
 
-  import { createEventDispatcher, setContext } from "svelte";
+  import { createEventDispatcher, getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
   import ComposedModal from "../ComposedModal/ComposedModal.svelte";
+  import { CONTENT_CONTEXT_KEY } from "../constants/context-keys.js";
   import { dismiss } from "../utils/dismiss.js";
   import { restoreFocus } from "../utils/focus.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -114,6 +115,9 @@
     progStep.set(0);
   }
 
+  // A page has one main landmark, and `Content` is it. A region keeps the name.
+  const fullScreenRole = getContext(CONTENT_CONTEXT_KEY) ? "region" : "main";
+
   const focusReturn = restoreFocus();
   let wasOpen = false;
 
@@ -167,7 +171,7 @@
         enabled: true,
         listeners: [{ type: "keydown", handler: handleWindowKeydown }],
       }}
-      role="main"
+      role={fullScreenRole}
       aria-label={ariaLabel}
       class:bx--interstitial-screen={true}
       class:bx--interstitial-screen--full-screen={true}

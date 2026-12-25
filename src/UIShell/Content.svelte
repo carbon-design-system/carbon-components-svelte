@@ -2,12 +2,16 @@
   /** Specify the id for the main element */
   export let id = "main-content";
 
+  import { setContext } from "svelte";
+  import { CONTENT_CONTEXT_KEY } from "../constants/context-keys.js";
   import {
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
     sideNavWidth,
   } from "./nav-store.js";
+
+  setContext(CONTENT_CONTEXT_KEY, { main: true });
 
   /**
    * By default, the `SideNav` applies an inline-start margin of `3rem` to

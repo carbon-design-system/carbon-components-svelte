@@ -18,7 +18,9 @@
   /** Specify the description for the error. */
   export let description = "";
 
+  import { getContext } from "svelte";
   import { Column, Grid } from "../Grid/index.js";
+  import { CONTENT_CONTEXT_KEY } from "../constants/context-keys.js";
   import Error403 from "./Error403.svelte";
   import Error404 from "./Error404.svelte";
   import ErrorGeneric from "./ErrorGeneric.svelte";
@@ -28,9 +30,12 @@
     404: Error404,
     custom: ErrorGeneric,
   };
+
+  // A page has one main landmark, and `Content` is it.
+  const role = getContext(CONTENT_CONTEXT_KEY) ? undefined : "main";
 </script>
 
-<div role="main" class:bx--full-page-error={true} {...$$restProps}>
+<div {role} class:bx--full-page-error={true} {...$$restProps}>
   <div class:bx--full-page-error__container={true}>
     <Grid class="bx--full-page-error__grid">
       <Column sm={4} md={3} lg={6} class="bx--full-page-error__column">
