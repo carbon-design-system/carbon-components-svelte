@@ -97,3 +97,63 @@ test("keeps server-rendered filters off a small screen", async ({ page }) => {
   }, html);
   await expect(region).toBeHidden();
 });
+
+test("keeps the height of a search field with tags, and grows by a row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto(
+    "/filter-panel.html?find&day=2026-12-11&to=Banca+Adriatica&amount=1000..50000",
+  );
+  const box = page.locator(".bx--search--tags");
+  const input = page.getByRole("searchbox", { name: "Find a payment" });
+  await expect(box).toHaveCSS("height", "40px");
+
+  await input.click();
+  await expect(box).not.toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+  await expect(input).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Shift+Tab");
+  await expect(box).toHaveCSS("outline-color", "rgba(0, 0, 0, 0)");
+
+  await page.setViewportSize({ width: 480, height: 800 });
+  const [field, text] = await Promise.all([
+    box.boundingBox(),
+    input.boundingBox(),
+  ]);
+  expect(field?.height).toBeGreaterThan(64);
+  expect(text?.width).toBeGreaterThanOrEqual(128);
+
+  // Too narrow for the longest tag, which is cut off.
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(
+    await page.locator(".bar").evaluate((node) => node.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
+
+test("has no axe violations with tags in the search field", async ({
+  page,
+}) => {
+  await page.goto(
+    "/filter-panel.html?find&day=2026-12-11&to=Banca+Adriatica&amount=1000..50000",
+  );
+  const { violations } = await new AxeBuilder({ page })
+    .include(".bar")
+    .analyze();
+  expect(violations).toEqual([]);
+});
+
+test("draws a search field with tags as other fields in high contrast", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(
+    "/filter-panel.html?find&day=2026-12-11&to=Banca+Adriatica&amount=1000..50000",
+  );
+  const box = page.locator(".bx--search--tags");
+  await expect(box).toHaveCSS("outline-style", "solid");
+  await expect(box).toHaveCSS("outline-width", "2px");
+  await page.getByRole("searchbox", { name: "Find a payment" }).focus();
+  await expect(box).toHaveCSS("outline-width", "4px");
+});

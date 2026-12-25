@@ -35,6 +35,13 @@
   /** Set to `true` to leave out the button that removes every filter. It shows from two tags on */
   export let hideClearAll = false;
 
+  /**
+   * Set to `true` inside a field, such as in the `tags` slot of `Search`.
+   * The tags are gray and show only the value, and "Clear all" is left out.
+   * Screen readers still read the name of the filter.
+   */
+  export let inline = false;
+
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
     activeFilters: "activeFilters",
@@ -112,7 +119,7 @@
    * @param {ReadonlyArray<DataTableFilter>} filters
    * @param {ReadonlyArray<import("./filter-model.js").Facet>} facets
    * @param {typeof translateWithId} translate
-   * @returns {Array<{ id: string; filter: DataTableFilter; text: string; values?: DataTableFilter["values"] }>}
+   * @returns {Array<{ id: string; filter: DataTableFilter; value: string; text: string; values?: DataTableFilter["values"] }>}
    */
   function describeFilters(filters, facets, translate) {
     return filters.flatMap((filter, index) => {
@@ -126,11 +133,13 @@
       const name = facet?.label ?? filter.key;
       /** @param {string} value */
       const textOf = (value) => translate("columnFilter", { name, value });
+      const value = facetFilterText(filter, facet, translate, MAX_TAGS);
       const whole = () => [
         {
           id: `${filter.key}-${nth}`,
           filter,
-          text: textOf(facetFilterText(filter, facet, translate, MAX_TAGS)),
+          value,
+          text: textOf(value),
         },
       ];
       if (filter.op !== "eq" || filter.negated || facetFormat(facet)) {
@@ -149,6 +158,7 @@
         filter,
         // The values that go with this tag. Unset, all of them do.
         values,
+        value: label,
         text: textOf(label),
       }));
     });
@@ -182,7 +192,10 @@
       /** @type {HTMLElement | null | undefined} */ (removed),
       {
         siblings: () => ref?.querySelectorAll(".bx--tag--filter") ?? [],
-        fallback: () => ref,
+        // A group without tags has no place in a field.
+        fallback: () =>
+          (inline && ref?.closest(".bx--search")?.querySelector("input")) ||
+          ref,
       },
     );
     filters = next;
@@ -201,22 +214,26 @@
   tabindex="-1"
   {...$$restProps}
   class:bx--applied-filters={true}
+  class:bx--applied-filters--inline={inline}
   class:bx--applied-filters--empty={tags.length === 0}
 >
   {#each tags as tag, index (tag.id)}
     <Tag
       filter
-      type="high-contrast"
+      type={inline ? "gray" : "high-contrast"}
       maxWidth="100%"
       title={translateWithId("removeFilter", {})}
-      on:close={() => remove(tag, index)}>{tag.text}</Tag
+      on:close={() => remove(tag, index)}
+      >{#if inline}<span class:bx--visually-hidden={true}>{tag.text}</span><span
+          aria-hidden="true">{tag.value}</span
+        >{:else}{tag.text}{/if}</Tag
     >
   {:else}
     <span class:bx--visually-hidden={true}
       >{translateWithId("noFilters", {})}</span
     >
   {/each}
-  {#if tags.length > 1 && !hideClearAll}
+  {#if tags.length > 1 && !hideClearAll && !inline}
     <Button
       kind="ghost"
       size="small"
