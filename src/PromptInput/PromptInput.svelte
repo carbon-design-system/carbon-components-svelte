@@ -124,7 +124,7 @@
    */
   export let history = [];
 
-  /** Specify how many messages `history` keeps */
+  /** Specify how many messages `history` keeps. `0` keeps none. */
   export let historyLimit = 50;
 
   /** Set to `false` to keep the message and the attachments after sending */
@@ -283,7 +283,8 @@
     if (!canSend) return;
     const text = (value ?? "").trim();
     if (text && history[history.length - 1] !== text) {
-      history = [...history, text].slice(-historyLimit);
+      // `slice(-0)` is the whole list.
+      history = historyLimit > 0 ? [...history, text].slice(-historyLimit) : [];
     }
     const detail = { text, attachments: [...attachments] };
     browsing = -1;

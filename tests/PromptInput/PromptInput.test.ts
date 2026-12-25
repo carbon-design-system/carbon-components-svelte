@@ -308,6 +308,15 @@ describe("PromptInput history", () => {
     await user.keyboard("{ArrowUp}");
     expect(field()).toHaveValue("second prompt");
   });
+
+  it("keeps nothing with a limit of 0", async () => {
+    render(PromptInput, { historyLimit: 0 });
+
+    await user.type(field(), "private{Enter}");
+    await user.keyboard("{ArrowUp}");
+
+    expect(field()).toHaveValue("");
+  });
 });
 
 describe("PromptInput attachments", () => {

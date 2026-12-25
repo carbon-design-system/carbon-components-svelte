@@ -5,6 +5,7 @@
   export let value = "";
   export let attachments: ComponentProps<PromptInput>["attachments"] = [];
   export let history: string[] = [];
+  export let historyLimit: ComponentProps<PromptInput>["historyLimit"] = 50;
   export let status: "ready" | "submitted" | "streaming" = "ready";
   export let submitOn: "enter" | "mod-enter" = "enter";
   export let disabled = false;
@@ -24,6 +25,7 @@
   bind:value
   bind:attachments
   bind:history
+  {historyLimit}
   {status}
   {submitOn}
   {disabled}
