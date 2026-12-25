@@ -118,12 +118,17 @@
     return filters.flatMap((filter, index) => {
       if (!isFilterActive(filter)) return [];
       const facet = facets.find(({ key }) => key === filter.key);
+      // Not the place in the list: a tag keeps its button, and with it the
+      // focus, when one before it goes.
+      const nth = filters
+        .slice(0, index)
+        .filter(({ key }) => key === filter.key).length;
       const name = facet?.label ?? filter.key;
       /** @param {string} value */
       const textOf = (value) => translate("columnFilter", { name, value });
       const whole = () => [
         {
-          id: `${filter.key}-${index}`,
+          id: `${filter.key}-${nth}`,
           filter,
           text: textOf(facetFilterText(filter, facet, translate, MAX_TAGS)),
         },
@@ -140,7 +145,7 @@
       );
       if (chosen.length > MAX_TAGS) return whole();
       return chosen.map(({ label, values }) => ({
-        id: `${filter.key}-${index}-${values[0]}`,
+        id: `${filter.key}-${nth}-${values[0]}`,
         filter,
         // The values that go with this tag. Unset, all of them do.
         values,
