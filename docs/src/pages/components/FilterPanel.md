@@ -42,6 +42,10 @@ Put the panel in a `FilterFlyout`. Below `breakpoint` the filters open over the 
 
 <FileSource src="/framed/FilterPanel/FilterPanelFlyout" />
 
+## As text
+
+People who come every day type faster than they click. Bind the same `filters` to a [TokenSearch](/components/TokenSearch#with-a-panel) for a field where `status:held amount:50..` does what the panel does.
+
 ## Nothing found
 
 Three filters can leave nothing, though any two of them find something. Show an [EmptyState](/components/EmptyState#ways-out-of-too-many-filters) in place of the list, with the filters to leave out. Pass the facets to `relaxFilters`.
