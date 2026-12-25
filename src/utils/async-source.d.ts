@@ -99,7 +99,7 @@ export type AsyncSourceOptions<T, Q = string> = {
   retry?: boolean | number | AsyncRetryOptions;
   /**
    * Fetch the current query again when the browser comes back online after a
-   * failure.
+   * failure. For a paged source, a failed `loadMore` runs again too.
    * @default true
    */
   refetchOnReconnect?: boolean;
@@ -181,8 +181,8 @@ export type PagedSource<
     get(): PagedState<Item, Q, Page>;
     /**
      * Fetch the page after the last one. Does nothing while a query is
-     * loading, or when `hasMore` is `false`. A failure sets `moreError` and
-     * keeps the items.
+     * loading, or when `hasMore` is `false`. Follows `retry`; a
+     * failure after the last try sets `moreError` and keeps the items.
      */
     loadMore(): Promise<void>;
   };
