@@ -541,7 +541,16 @@
   const zoomStore = writable(/** @type {[number, number] | null} */ (null));
   // The brushed range in data space, and the keys of the selected data.
   const brushStore = writable(/** @type {[number, number] | null} */ (null));
-  const selectedKeys = writable(/** @type {ReadonlySet<string>} */ (new Set()));
+  const selectedItems = writable(
+    /** @type {Array<{ series: string | number; index: number; key?: string | number }>} */ ([]),
+  );
+  $: selectedItems.set([...selection, ...(selected ? [selected] : [])]);
+  // Derived, as the groups are built after a `$:` here would have read them.
+  const selectedKeys = derived(
+    [selectedItems, groups],
+    ([$items, $groups]) =>
+      new Set($items.map((item) => identityOf(item, $groups))),
+  );
   // The series the legend is pointing at: the others dim while it is.
   const emphasis = writable(/** @type {string | number | null} */ (null));
   // Whether the marks name every series, so a legend would only repeat it.
@@ -602,13 +611,6 @@
       item.index;
     return `${item.series}:${k}`;
   }
-  $: selectedKeys.set(
-    new Set(
-      [...selection, ...(selected ? [selected] : [])].map((item) =>
-        identityOf(item, $groups),
-      ),
-    ),
-  );
 
   /**
    * Selected data follow their rows when the data changes: an item is found

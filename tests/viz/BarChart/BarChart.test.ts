@@ -277,4 +277,12 @@ describe("BarChart", () => {
 
     expect(screen.getByText("Could not load this chart")).toBeInTheDocument();
   });
+
+  it("marks the datum it starts out with as selected", () => {
+    render(BarChart, { selected: { series: "b", index: 1 } });
+    const bars = Array.from(document.querySelectorAll(".bx--viz-bars__bar"));
+    expect(
+      bars.map((bar) => bar.classList.contains("bx--viz-bars__bar--selected")),
+    ).toEqual([false, false, false, false, true, false]);
+  });
 });

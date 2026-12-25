@@ -20,6 +20,7 @@
   export let labels: "none" | "auto" | "outside" | "inside" = "none";
   export let error = false;
   export let transition = false;
+  export let selected: { series: string; index: number } | null = null;
 </script>
 
 <BarChart
@@ -39,5 +40,6 @@
   xTitle="Quarter"
   yTitle="Revenue"
   bind:hidden
+  {selected}
   on:select={(e) => onselect(e.detail)}
 />
