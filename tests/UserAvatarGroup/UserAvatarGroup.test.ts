@@ -224,7 +224,9 @@ describe("UserAvatarGroup", () => {
     });
     const hidden = Array.from(
       root.querySelectorAll('[data-overflow="true"]'),
-    ).map((el) => el.textContent?.trim());
+    ).map((el) =>
+      el.querySelector(".bx--user-avatar__text")?.textContent?.trim(),
+    );
     expect(hidden).toEqual(["C3", "D4"]);
   });
 
