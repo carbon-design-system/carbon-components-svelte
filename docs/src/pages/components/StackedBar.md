@@ -71,7 +71,7 @@ Set `maxSegments` to fold the parts past the limit into one neutral segment. Par
 
 ## Color
 
-Parts take Carbon's prescribed color groups in order. Set `palette` to pick another group, or give a part its own `color`: a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color.
+Parts take colors that stay apart for color-blind people. Set `palette` to a number to use one of Carbon's prescribed groups instead, such as `1` to match Carbon Charts, or give a part its own `color`: a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color.
 
 <Stack gap={6}>
   <StackedBar data={devices} labels="below" palette={2} label="Sessions by device" />

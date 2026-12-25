@@ -77,7 +77,7 @@ Set `innerRadius` to `0`. It is the hole's share of the radius.
 
 ## Color
 
-Slices take Carbon's prescribed color groups in order, or the 14 categorical colors past five. Set `palette` to pick another group, or `colors` to give a category its own: a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color. Set `highlight` to the categories that matter to turn the rest gray.
+Slices take Carbon's 14 categorical colors, ordered so that the first ones stay apart for color-blind people. Set `palette` to a number to use one of Carbon's prescribed groups instead, such as `1` to match Carbon Charts, or `colors` to give a category its own: a semantic name, a categorical index from 1 to 14, a viz token name, or any CSS color. Set `highlight` to the categories that matter to turn the rest gray.
 
 <Stack gap={6}>
   <DonutChart

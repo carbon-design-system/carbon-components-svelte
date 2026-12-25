@@ -70,7 +70,7 @@ Past five slices a ring this small stops being readable, so `maxSegments` defaul
 
 ## Color
 
-Parts take Carbon's prescribed color groups in order. Set `palette` to pick another group, or give a part its own `color`.
+Parts take colors that stay apart for color-blind people. Set `palette` to a number to use one of Carbon's prescribed groups instead, such as `1` to match Carbon Charts, or give a part its own `color`.
 
 <Stack orientation="horizontal" gap={6}>
   <MicroDonut data={plans} size="lg" palette={2} label="Plan mix" />
