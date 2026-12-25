@@ -150,7 +150,7 @@
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { toAccessor } from "../utils/accessor.js";
-  import { formatPercent, resolveFormat } from "../utils/format-compact.js";
+  import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { contextColors, getPageColors } from "../utils/page-colors.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { buildDonut } from "./donut-geometry.js";
@@ -186,7 +186,7 @@
   $: hole = Math.min(Math.max(innerRadius, 0), 0.95);
   $: formatValue = resolveFormat(format, locale);
   $: texts = donut.slices.map((slice) => {
-    const share = formatPercent(slice.share, { locale, digits: 0 });
+    const share = formatShare(slice.share, slice.rounded, locale);
     if (valueType === "percent") return share;
     const amount = formatValue(slice.value);
     return valueType === "value" ? amount : `${amount} (${share})`;

@@ -1,5 +1,5 @@
 // @ts-check
-import { formatPercent } from "./format-compact.js";
+import { formatShare } from "./format-compact.js";
 import { pinnedColor } from "./page-colors.js";
 import { categoricalColors, vizColor } from "./tokens.js";
 
@@ -24,7 +24,7 @@ export function shareParts(
     text:
       valueType === "value"
         ? formatValue(segment.value)
-        : formatPercent(segment.share, { locale, digits: 0 }),
+        : formatShare(segment.share, segment.rounded, locale),
     color:
       segment.items === null
         ? (vizColor(segment.item.color) ??

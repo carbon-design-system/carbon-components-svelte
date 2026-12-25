@@ -117,7 +117,7 @@
 
   import { createEventDispatcher } from "svelte";
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
-  import { formatPercent, resolveFormat } from "../utils/format-compact.js";
+  import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { shareParts } from "../utils/share-parts.js";
@@ -144,10 +144,7 @@
           text:
             valueType === "value"
               ? resolveFormat(format, locale)(shares.rest)
-              : formatPercent(shares.rest / (shares.rest + shares.total), {
-                  locale,
-                  digits: 0,
-                }),
+              : formatShare(shares.restShare, shares.restRounded, locale),
         }
       : null;
   $: ready = !loading && !error && data.length > 0;
@@ -244,8 +241,7 @@
       {#if shares.rest > 0}
         <span
           class:bx--viz-stacked-bar__rest={true}
-          style:--bx-viz-pct={(shares.rest / (shares.rest + shares.total)) *
-            100}
+          style:--bx-viz-pct={shares.restShare * 100}
         ></span>
       {/if}
     </div>

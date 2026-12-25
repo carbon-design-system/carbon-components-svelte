@@ -20,6 +20,26 @@ describe("StackedBar", () => {
     ).toBe(screen.getByTestId("basic"));
   });
 
+  it("writes shares that add up to 100%, the same in the name and the list", () => {
+    render(StackedBar, {
+      data: [
+        { id: "a", label: "A", value: 333 },
+        { id: "b", label: "B", value: 333 },
+        { id: "c", label: "C", value: 333 },
+        { id: "d", label: "D", value: 1 },
+      ],
+    });
+
+    expect(screen.getByTestId("basic")).toHaveAccessibleName(
+      "Sessions: A 34%, B 33%, C 33%, D <1%",
+    );
+    expect(
+      within(screen.getByTestId("labelled"))
+        .getAllByRole("listitem")
+        .map((item) => item.textContent?.replace(/\s+/g, " ").trim()),
+    ).toEqual(["A 34%", "B 33%", "C 33%", "D <1%"]);
+  });
+
   it("is decorative without a label or visible labels", () => {
     render(StackedBar);
 
@@ -97,7 +117,7 @@ describe("StackedBar", () => {
       segments("disk").map((s) => s.style.getPropertyValue("--bx-viz-pct")),
     ).toEqual(["25", "15", "7.5", "2.5"]);
     expect(screen.getByTestId("disk")).toHaveAccessibleName(
-      "Disk: Desktop 25%, Mobile 15%, Tablet 8%, TV 3%, Free 50%",
+      "Disk: Desktop 25%, Mobile 15%, Tablet 7%, TV 3%, Free 50%",
     );
     expect(
       screen

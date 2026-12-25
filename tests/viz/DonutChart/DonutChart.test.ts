@@ -29,6 +29,24 @@ describe("DonutChart", () => {
     expect(slices()).toHaveLength(5);
   });
 
+  it("writes shares that add up to 100%", () => {
+    render(DonutChart, {
+      data: [
+        { device: "Desktop", sessions: 333 },
+        { device: "Mobile", sessions: 333 },
+        { device: "Tablet", sessions: 333 },
+        { device: "TV", sessions: 1 },
+      ],
+    });
+
+    expect(items()).toEqual([
+      "Desktop 34%",
+      "Mobile 33%",
+      "Tablet 33%",
+      "TV <1%",
+    ]);
+  });
+
   it("folds the smallest slices, also when a category has the fold's id", () => {
     render(DonutChart, {
       data: [

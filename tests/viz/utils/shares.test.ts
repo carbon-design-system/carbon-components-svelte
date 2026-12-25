@@ -55,6 +55,19 @@ describe("getShares", () => {
     expect(result.segments.map((s) => s.item.id)).toEqual(["a", "b"]);
   });
 
+  test("rounds the shares and the rest to 100 percent in all", () => {
+    const thirds = getShares([item("a", 1), item("b", 1), item("c", 1)]);
+    expect(thirds.segments.map((s) => s.rounded)).toEqual([34, 33, 33]);
+
+    const sevenths = getShares([item("a", 2), item("b", 3)], { whole: 7 });
+    expect(sevenths.segments.map((s) => s.rounded)).toEqual([29, 43]);
+    expect(sevenths.restRounded).toBe(28);
+
+    const empty = getShares([item("a", 0), item("b", 0)]);
+    expect(empty.segments.map((s) => s.rounded)).toEqual([0, 0]);
+    expect(empty.restRounded).toBe(0);
+  });
+
   test("does not mutate its input", () => {
     const items = Object.freeze([item("a", 1), item("b", 2), item("c", 3)]);
 

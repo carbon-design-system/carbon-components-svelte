@@ -34,6 +34,16 @@ export function formatPercent(
 ): string;
 
 /**
+ * Write a share in whole percent, or `<1%` for a part above zero that rounds
+ * to 0. `share` is 0 to 1, `rounded` 0 to 100.
+ */
+export function formatShare(
+  share: number,
+  rounded: number,
+  locale?: string,
+): string;
+
+/**
  * Humanize a millisecond duration using its `largest` most significant
  * units: `4d`, `2h 15m`. Under a minute, seconds keep their tenths: `2.5s`.
  * Units are localized through `Intl.NumberFormat`.

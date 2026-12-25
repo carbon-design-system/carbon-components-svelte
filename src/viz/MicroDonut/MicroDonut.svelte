@@ -67,7 +67,7 @@
    */
   export let ref = null;
 
-  import { formatPercent } from "../utils/format-compact.js";
+  import { formatShare } from "../utils/format-compact.js";
   import { pathArc, pieAngles } from "../utils/path-arc.js";
   import { getShares } from "../utils/shares.js";
   import { categoricalColors, vizColor } from "../utils/tokens.js";
@@ -82,7 +82,7 @@
     shares.segments
       .map(
         (segment) =>
-          `${segment.item.label} ${formatPercent(segment.share, { locale, digits: 0 })}`,
+          `${segment.item.label} ${formatShare(segment.share, segment.rounded, locale)}`,
       )
       .join(", "),
   ]
