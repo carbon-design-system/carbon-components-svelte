@@ -47,6 +47,29 @@
     @include type-style("label-01");
   }
 
+  .#{$prefix}--viz-share--full-width {
+    display: flex;
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-share--full-width .#{$prefix}--viz-share__track {
+    flex: 1 1 to-rem(96px);
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--viz-share--full-width .#{$prefix}--viz-share__value {
+    text-align: end;
+  }
+
+  // Holds the width of the longest text, so "5%" and "100%" leave equal tracks.
+  .#{$prefix}--viz-share--full-width .#{$prefix}--viz-share__value::after {
+    display: block;
+    overflow: hidden;
+    block-size: 0;
+    content: attr(data-widest);
+    visibility: hidden;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .#{$prefix}--viz-share__fill {
       transition: none;
