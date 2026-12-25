@@ -104,7 +104,7 @@
    */
   export let ref = null;
 
-  import { afterUpdate, createEventDispatcher, tick } from "svelte";
+  import { createEventDispatcher } from "svelte";
   import Modal from "../Modal/Modal.svelte";
   import TextInput from "../TextInput/TextInput.svelte";
   import WarningAltFilled from "../icons/WarningAltFilled.svelte";
@@ -208,22 +208,6 @@
     dispatch("cancel", { trigger: "cancel-button" });
     open = false;
   }
-
-  // The confirm button is disabled while loading, which drops the focus it
-  // had. If the work fails and the modal stays open, put focus back on it,
-  // a tick later so Modal has re-enabled the button first.
-  let prevBusy = busy;
-  afterUpdate(() => {
-    if (prevBusy && !busy && open) {
-      tick().then(() => {
-        if (!open || ref?.contains(document.activeElement)) return;
-        /** @type {null | HTMLButtonElement} */ (
-          ref?.querySelector(".bx--modal-footer .bx--btn:last-child")
-        )?.focus();
-      });
-    }
-    prevBusy = busy;
-  });
 </script>
 
 <Modal
