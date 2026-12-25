@@ -63,7 +63,7 @@ describe("viz stylesheets", () => {
       const colors = [...declared.keys()]
         .map((name) => name.slice(PREFIX.length))
         .filter((name) => !name.startsWith("on-"));
-      expect(colors).toHaveLength(14 + 51 + 4 * 11 + 2 * 17 + 6);
+      expect(colors).toHaveLength(14 + 51 + 4 * 11 + 2 * 17 + 7);
 
       const failing = colors.flatMap((name) => {
         const text = onColor(`var(${PREFIX}${name})`) ?? "";
@@ -74,6 +74,30 @@ describe("viz stylesheets", () => {
         return ratio < 4.5 ? [`${name}: ${ratio.toFixed(2)}`] : [];
       });
       expect(failing).toEqual([]);
+    },
+    30_000,
+  );
+
+  it.each(THEMES)(
+    "the muted color is quieter than neutral and has 3:1 or better in %s",
+    async (theme) => {
+      const core = (await themeTokens()).themes[theme];
+      const declared = vizTokens(
+        await compileEntry("viz.scss"),
+        `.bx--${theme}`,
+      );
+      const tokens = new Map([...Object.entries(core), ...declared]);
+      const ratio = (color: string, surface: string) =>
+        contrast(
+          resolveTokens(`var(${PREFIX}${color})`, tokens),
+          resolveTokens(`var(--cds-${surface})`, tokens),
+        );
+
+      for (const surface of ["background", "layer"]) {
+        const muted = ratio("muted", surface);
+        expect(muted, surface).toBeGreaterThanOrEqual(3);
+        expect(muted, surface).toBeLessThan(ratio("neutral", surface));
+      }
     },
     30_000,
   );
