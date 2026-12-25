@@ -723,6 +723,67 @@ describe("tokenize: precision", () => {
     );
   });
 
+  test("goes on with a shell command after a line break that is escaped", () => {
+    const command = [
+      "function:docker",
+      "attribute-name:--name",
+      "attribute-name:-p",
+      "operator:&&",
+      "function:echo",
+      "function:ls",
+    ];
+    for (const newline of ["\n", "\r\n"]) {
+      const code = [
+        "docker run \\",
+        "  --name web \\",
+        "-p 80 \\",
+        "  nginx:1.27 && \\",
+        "  echo done",
+        "ls",
+      ].join(newline);
+      expect(types(code, "bash")).toEqual(command);
+      expect(rejoined(code, "bash")).toBe(code);
+    }
+  });
+
+  test("colors a shell string and a here-document over several lines", () => {
+    expect(
+      types('git commit -m "one\n\ntwo \\" three"\ngit push', "bash"),
+    ).toEqual([
+      "function:git",
+      "attribute-name:-m",
+      'string:"one\n\ntwo \\" three"',
+      "function:git",
+    ]);
+    expect(
+      types("cat <<-'EOF' | sort\nline one\n\tEOF\n\tEOF2\nls", "bash"),
+    ).toEqual([
+      "function:cat",
+      "operator:<<-",
+      "string:'EOF'",
+      "operator:|",
+      "function:sort",
+      "string:line one\n\tEOF\n",
+      "function:EOF2",
+      "function:ls",
+    ]);
+  });
+
+  test("doesn't start a string over several lines at an apostrophe, or a here-document at a shift", () => {
+    expect(types("echo don't\necho can't", "bash")).toEqual([
+      "function:echo",
+      "string:'t",
+      "function:echo",
+      "string:'t",
+    ]);
+    expect(types('echo "a\nls', "bash")).toEqual([
+      "function:echo",
+      'string:"a',
+      "function:ls",
+    ]);
+    expect(types("echo $((x << y))\nls", "bash")).toContain("function:ls");
+  });
+
   test("keeps every character of random slices of code in every language", () => {
     const samples: [string, string][] = [
       [
@@ -741,6 +802,10 @@ describe("tokenize: precision", () => {
       [
         "bash",
         "# c\nFOO=bar baz --flag \"x $y\" 'z' | grep -q $(cmd ${V}) > out && echo $ done; (sub)",
+      ],
+      [
+        "bash",
+        "a \\\n  -b 'c\nd' <<EOF <<-X\ne\nEOF\n\tf\n\tX\ng \"h\\\n\" \\",
       ],
       ["diff", "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n c"],
     ];
