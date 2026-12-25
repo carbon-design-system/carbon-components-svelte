@@ -16,6 +16,9 @@ function rows(group: Locator, field = "input") {
   }, field);
 }
 
+const bottomLine = (node: Locator) =>
+  node.evaluate((el) => getComputedStyle(el).borderBottom);
+
 test.describe("InputGroup", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/input-group.html");
@@ -33,6 +36,10 @@ test.describe("InputGroup", () => {
       );
 
       expect(copy).toEqual(field);
+      const group = page.getByTestId(`group-${size}`);
+      expect(await bottomLine(group.locator(".bx--copy-btn"))).toBe(
+        await bottomLine(group.locator("input")),
+      );
       expect(field?.height).toBe(height);
       expect(button?.height).toBe(height);
       expect(button?.top).toBe(field?.top);
