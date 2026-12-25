@@ -1,0 +1,111 @@
+/// DotStrip: each value as a dot on a shared scale, with grid lines and a
+/// marker.
+/// @access private
+/// @group viz
+@mixin viz-dot-strip {
+  .#{$prefix}--viz-dot-strip {
+    --bx-viz-size: #{to-rem(24px)};
+    --bx-viz-dot: #{to-rem(8px)};
+    --bx-viz-dot-lg: #{to-rem(12px)};
+
+    display: grid;
+    align-items: center;
+    block-size: var(--bx-viz-size);
+    min-inline-size: to-rem(64px);
+    // Room for half of the largest dot, so one at an end isn't cut off.
+    padding-inline: calc(var(--bx-viz-dot-lg) / 2);
+  }
+
+  .#{$prefix}--viz-dot-strip--sm {
+    --bx-viz-size: #{to-rem(16px)};
+    --bx-viz-dot: #{to-rem(6px)};
+    --bx-viz-dot-lg: #{to-rem(10px)};
+  }
+
+  .#{$prefix}--viz-dot-strip--lg {
+    --bx-viz-size: #{to-rem(32px)};
+    --bx-viz-dot: #{to-rem(10px)};
+    --bx-viz-dot-lg: #{to-rem(16px)};
+  }
+
+  // Every mark shares one grid cell and is centered on its position, so the
+  // strip mirrors in RTL for free.
+  .#{$prefix}--viz-dot-strip__tick,
+  .#{$prefix}--viz-dot-strip__marker,
+  .#{$prefix}--viz-dot-strip__dot {
+    grid-area: 1 / 1;
+    inline-size: var(--bx-viz-mark);
+    margin-inline-start: calc(
+      var(--bx-viz-pct) * 1% - var(--bx-viz-mark) / 2
+    );
+  }
+
+  .#{$prefix}--viz-dot-strip__tick {
+    --bx-viz-mark: #{to-rem(1px)};
+
+    background: $border-subtle;
+    block-size: 100%;
+  }
+
+  .#{$prefix}--viz-dot-strip__marker {
+    --bx-viz-mark: #{to-rem(2px)};
+
+    background: $border-inverse;
+    block-size: 75%;
+  }
+
+  // The outline keeps a lone dot visible, the see-through fill darkens where
+  // dots pile up.
+  .#{$prefix}--viz-dot-strip__dot {
+    --bx-viz-mark: var(--bx-viz-dot);
+
+    border: to-rem(1px) solid var(--bx-viz-color);
+    border-radius: 50%;
+    block-size: var(--bx-viz-mark);
+
+    &::before {
+      display: block;
+      border-radius: 50%;
+      background: var(--bx-viz-color);
+      block-size: 100%;
+      content: "";
+      opacity: 0.4;
+    }
+  }
+
+  .#{$prefix}--viz-dot-strip__dot--highlighted {
+    --bx-viz-mark: var(--bx-viz-dot-lg);
+
+    background: var(--bx-viz-color);
+  }
+
+  // A value past either end becomes a ring, so clamping is never silent.
+  .#{$prefix}--viz-dot-strip__dot--outside {
+    border-width: to-rem(2px);
+    background: none;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-dot-strip__tick {
+      background: GrayText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-dot-strip__marker,
+    .#{$prefix}--viz-dot-strip__dot--highlighted:not(
+        .#{$prefix}--viz-dot-strip__dot--outside
+      ),
+    .#{$prefix}--viz-dot-strip__dot::before {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-dot-strip") {
+  @include viz-dot-strip;
+}
