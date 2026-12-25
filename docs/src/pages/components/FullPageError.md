@@ -18,6 +18,8 @@ Create a full-page error with `labelText`, `title`, and `description`.
   description="We couldn't load this workspace right now. Try again in a few minutes, or contact your administrator if the problem persists."
 />
 
+By default the error is the `main` landmark of the page. Inside [Content](/components/UIShell), which is one already, it leaves the role out.
+
 ## 403
 
 Set `kind` to `"403"` to display the forbidden access illustration.
