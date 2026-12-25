@@ -1,0 +1,90 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Citation: a sentence and the numbers of its sources.
+/// @access private
+/// @group components
+@mixin citation {
+  .#{$prefix}--citation {
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--citation__text,
+  .#{$prefix}--citation .#{$prefix}--hover-card__content {
+    white-space: normal;
+  }
+
+  .#{$prefix}--citation__text--marked {
+    background-color: $highlight;
+  }
+
+  // Copied text has no numbers in it.
+  .#{$prefix}--citation__joiner,
+  .#{$prefix}--citation__number {
+    user-select: none;
+  }
+
+  .#{$prefix}--citation__number {
+    @include button-reset($width: false);
+    @include type-style("label-01", $omit: (line-height));
+
+    position: relative;
+    box-sizing: border-box;
+    padding-inline: to-rem(5px);
+    margin-inline-start: to-rem(3px);
+    color: $text-primary;
+    line-height: to-rem(18px);
+    text-align: center;
+    background-color: $layer-accent;
+    min-inline-size: to-rem(18px);
+    vertical-align: to-rem(1px);
+  }
+
+  // The box is 18px, and a finger needs 24px.
+  .#{$prefix}--citation__number::after {
+    position: absolute;
+    content: "";
+    inset: to-rem(-3px);
+  }
+
+  .#{$prefix}--citation__number:focus-visible {
+    @include focus-outline("outline", $omit: (outline-offset));
+
+    outline-offset: 1px;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--citation__number:hover {
+      background-color: $layer-accent-hover;
+    }
+  }
+
+  .#{$prefix}--citation__number--active,
+  .#{$prefix}--citation__number--active:hover {
+    color: $text-inverse;
+    background-color: $background-inverse;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--citation__text--marked {
+      color: HighlightText;
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--citation__number {
+      outline: 1px solid ButtonBorder;
+    }
+
+    .#{$prefix}--citation__number--active,
+    .#{$prefix}--citation__number:focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+@include exports("citation") {
+  @include citation;
+}
