@@ -74,6 +74,20 @@ describe("CodeSnippet header", () => {
     expect(screen.getByRole("tabpanel")).toHaveAccessibleName("App.svelte");
   });
 
+  it("opens a file at its start, and doesn't scroll when the files change", async () => {
+    const { rerender } = render(CodeSnippet, {
+      props: { type: "multi", files },
+    });
+    const panel = screen.getByRole("tabpanel");
+    panel.scrollTop = 40;
+    panel.scrollLeft = 20;
+    await rerender({ files: [...files].reverse(), selectedId: "App.svelte" });
+    expect([panel.scrollTop, panel.scrollLeft]).toEqual([40, 20]);
+
+    await user.click(screen.getByRole("tab", { name: "main.ts" }));
+    expect([panel.scrollTop, panel.scrollLeft]).toEqual([0, 0]);
+  });
+
   it("keeps the selected file when the files reorder", async () => {
     const { rerender } = render(CodeSnippet, {
       props: { type: "multi", files, selectedId: "main.ts" },
