@@ -104,6 +104,12 @@ Set `error` when the value could not be loaded. The error text takes the value's
 
 <KpiCard label="Monthly revenue" error />
 
+## No data
+
+Without a `value`, the card writes a dash and not a zero, with `emptyText` under it. It leaves the delta out, since there is nothing that changed.
+
+<KpiCard label="Monthly revenue" emptyText="No sales yet" />
+
 ## Loading
 
 Set `loading` while the value is on its way. A skeleton holds the value's place, so nothing jumps when it lands, and the card is marked busy.
@@ -120,4 +126,4 @@ Fill the `value` slot to write the value yourself. It receives `formattedValue`.
 
 ## Accessibility
 
-Everything that matters is text: the label, the value, and the delta, which says its direction in words. Set `deltaDescription` to translate them, as `description` does in [DeltaIndicator](/components/DeltaIndicator). The `chart` slot is hidden from assistive technology because it repeats them. A missing value is a dash, not a zero. With an `href` the card is a single link named by its contents.
+Everything that matters is text: the label, the value, and the delta, which says its direction in words. Set `deltaDescription` to translate them, as `description` does in [DeltaIndicator](/components/DeltaIndicator). The `chart` slot is hidden from assistive technology because it repeats them. For a missing value, a screen reader reads `emptyText`. With an `href` the card is a single link named by its contents.
