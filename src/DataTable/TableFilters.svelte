@@ -72,6 +72,7 @@
   import { isFilterActive } from "./column-filters.js";
   import { headerText } from "./data-table-utils.js";
   import { filterText as formatFilter } from "./filter-text.js";
+  import { displayColumnValue } from "./number-column.js";
 
   const translate = getTranslateContext();
 
@@ -98,7 +99,7 @@
   const MAX_NAMED_VALUES = 2;
 
   const table = getContext("carbon:DataTable");
-  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<unknown>; shown: number }>} */
+  /** @type {import("svelte/store").Readable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>; rows: ReadonlyArray<unknown>; shown: number; locale?: string }>} */
   const tableFilters =
     table?.tableFilters ??
     readable({ filters: [], headers: [], rows: [], shown: 0 });
@@ -110,9 +111,15 @@
   let clearRef = null;
 
   $: small = $tableSize === "compact" || $tableSize === "short";
-  $: ({ filters, headers, shown } = $tableFilters);
+  $: ({ filters, headers, shown, locale } = $tableFilters);
   $: total = $tableFilters.rows.length;
-  $: tags = describeFilters(filters, headers, filterText, translateWithId);
+  $: tags = describeFilters(
+    filters,
+    headers,
+    locale,
+    filterText,
+    translateWithId,
+  );
   $: countText = translateWithId(shown === total ? "allRows" : "filteredRows", {
     shown,
     total,
@@ -121,10 +128,11 @@
   /**
    * @param {ReadonlyArray<DataTableFilter>} filters
    * @param {ReadonlyArray<import("./DataTable.svelte").DataTableHeader<any>>} headers
+   * @param {string | undefined} locale
    * @param {((filter: DataTableFilter) => string | undefined) | undefined} textOf
    * @param {Translate} translate
    */
-  function describeFilters(filters, headers, textOf, translate) {
+  function describeFilters(filters, headers, locale, textOf, translate) {
     /** @type {Map<string, number>} */
     const seen = new Map();
     return filters.filter(isFilterActive).map((filter) => {
@@ -133,7 +141,7 @@
       seen.set(key, nth + 1);
       const header = headers.find((header) => header.key === key);
       const value =
-        textOf?.(filter) ?? describeValues(filter, header, translate);
+        textOf?.(filter) ?? describeValues(filter, header, locale, translate);
       const name = (header && headerText(header)) || key;
       return {
         // A list can hold two filters for one column.
@@ -147,18 +155,18 @@
   /**
    * @param {DataTableFilter} filter
    * @param {import("./DataTable.svelte").DataTableHeader<any> | undefined} header
+   * @param {string | undefined} locale
    * @param {Translate} translate
    */
-  function describeValues(filter, header, translate) {
-    const display = /** @type {((value: unknown) => unknown) | undefined} */ (
-      header?.display
-    );
+  function describeValues(filter, header, locale, translate) {
     return formatFilter(
       filter,
       (value) => {
         if (value === "") return translate("filterBlank", {});
         return String(
-          display && filter.op !== "contains" ? display(value) : value,
+          filter.op === "contains"
+            ? value
+            : displayColumnValue(header, value, locale),
         );
       },
       translate,

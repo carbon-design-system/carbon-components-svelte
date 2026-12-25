@@ -163,10 +163,11 @@ export function headerText(header) {
  * What a column holds, from its first value. An empty column, or one with
  * formatted text, holds numbers when it is aligned to the end.
  * @param {ReadonlyArray<Record<string, unknown>>} rows
- * @param {{ key: string; columnAlign?: "start" | "end" }} header
+ * @param {{ key: string; kind?: "number"; columnAlign?: "start" | "end" }} header
  * @returns {"text" | "number" | "date"}
  */
 export function columnType(rows, header) {
+  if (header.kind === "number") return "number";
   for (const row of rows) {
     const value = resolvePath(row, header.key);
     if (value === undefined || value === null || value === "") continue;

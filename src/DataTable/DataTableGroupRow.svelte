@@ -120,8 +120,9 @@
   </th>
   {#each headers.slice(span) as header (header.key)}
     <td
-      class={header.columnAlign &&
-        `bx--table-column--align-${header.columnAlign}`}
+      class={header.kind === "number"
+        ? "bx--table-column--number"
+        : header.columnAlign && `bx--table-column--align-${header.columnAlign}`}
       class:bx--table-cell={true}
       class:bx--table-column-menu={header.empty && header.columnMenu}
       headers={header.empty

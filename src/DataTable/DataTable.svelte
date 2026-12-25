@@ -9,10 +9,11 @@
   };
 
   /**
-   * @param {string | undefined} columnAlign
+   * @param {{ kind?: string; columnAlign?: string }} column
    * @returns {string | undefined}
    */
-  function formatAlignClass(columnAlign) {
+  function formatAlignClass({ kind, columnAlign }) {
+    if (kind === "number") return "bx--table-column--number";
     return columnAlign === undefined ? undefined : alignClasses[columnAlign];
   }
 
@@ -176,6 +177,8 @@
    * @property {string} [minWidth]
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
+   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
+   * @property {Intl.NumberFormatOptions} [format] - How a `kind: "number"` column writes its numbers. Thousands are separated in every locale unless you set `useGrouping`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
 
@@ -199,6 +202,8 @@
    * @property {string} [minWidth]
    * @property {number} [print] - Width of the column on paper, in pixels. Defaults to 104. The table needs `print`.
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
+   * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
+   * @property {Intl.NumberFormatOptions} [format] - How a `kind: "number"` column writes its numbers. Thousands are separated in every locale unless you set `useGrouping`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
 
@@ -536,6 +541,13 @@
   /** Set to `true` to use zebra styles */
   export let zebra = false;
 
+  /**
+   * Specify a BCP 47 locale for the numbers of `kind: "number"` columns.
+   * Defaults to the runtime locale.
+   * @type {string | undefined}
+   */
+  export let locale = undefined;
+
   /** Set to `true` for the sortable variant. Individual columns can opt out (or, if this is `false`, opt in) via `header.sort`. */
   export let sortable = false;
 
@@ -860,6 +872,7 @@
   import { createIdScope, useId } from "../utils/id-scope.js";
   import { idToken } from "../utils/id-token.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
+  import { localeDirection } from "../utils/locale-direction.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
@@ -896,6 +909,7 @@
     shouldIgnoreRowClick,
     summarizeColumn,
   } from "./data-table-utils.js";
+  import { displayColumnValue, formatNumberValue } from "./number-column.js";
   import { createPrintView } from "./print-view.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
@@ -930,7 +944,7 @@
   /**
    * The filters and the number of rows they leave, for `TableFilters` and
    * `TableColumnFilter`. `rows` has every row.
-   * @type {import("svelte/store").Writable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<DataTableHeader<Row>>; rows: ReadonlyArray<Row>; shown: number }>}
+   * @type {import("svelte/store").Writable<{ filters: ReadonlyArray<DataTableFilter>; headers: ReadonlyArray<DataTableHeader<Row>>; rows: ReadonlyArray<Row>; shown: number; locale?: string }>}
    */
   const tableFilters = writable({ filters, headers, rows, shown: 0 });
 
@@ -1468,6 +1482,7 @@
     headers: stableHeaders,
     rows: stableRows,
     shown: matchedRows.length,
+    locale,
   });
 
   // Use Sets for faster row lookups.
@@ -1535,7 +1550,7 @@
    * @param {Row} row
    */
   function computeRowCells(row) {
-    /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; }>} */
+    /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; }>} */
     const cells = [];
 
     // Index into `headers` rather than the visible subset so hiding a preceding
@@ -1549,6 +1564,8 @@
         empty: header.empty,
         columnMenu: header.columnMenu,
         columnAlign: header.columnAlign,
+        kind: header.empty ? undefined : header.kind,
+        format: header.empty ? undefined : header.format,
       });
     });
 
@@ -1638,11 +1655,13 @@
         label: header.group ? headerText(header) : String(header.value ?? ""),
         width: header.print ?? 104,
         end: header.columnAlign === "end",
+        number: !header.empty && header.kind === "number",
       })),
       rows: items,
       isGroup: (row) => row instanceof RowGroup,
       getText: (row, index) => {
-        const { key, display, summary } = columns[index];
+        const column = columns[index];
+        const { key, display, summary } = column;
         if (row instanceof RowGroup) {
           if (index === 0) {
             const name = row.name || translateWithId("noGroup");
@@ -1650,14 +1669,16 @@
           }
           const total =
             summary && summarizeColumn(String(key), summary, row.rows);
-          const format =
-            /** @type {((value: unknown) => unknown) | undefined} */ (display);
-          return String(
-            (format && total != null ? format(total) : total) ?? "",
-          );
+          return total == null
+            ? ""
+            : String(displayColumnValue(column, total, locale) ?? "");
         }
         const value = resolvePath(row, key);
-        return String((display ? display(value, row) : value) ?? "");
+        return String(
+          (display
+            ? display(value, row)
+            : displayColumnValue(column, value, locale)) ?? "",
+        );
       },
       totals:
         footerCells &&
@@ -1729,7 +1750,9 @@
             a.display === b.display &&
             a.empty === b.empty &&
             a.columnMenu === b.columnMenu &&
-            a.columnAlign === b.columnAlign
+            a.columnAlign === b.columnAlign &&
+            a.kind === b.kind &&
+            a.format === b.format
           ) {
             newCells[i] = a;
           } else {
@@ -2380,6 +2403,29 @@
   const rowAILabelSetters = new Map();
 
   /**
+   * Text written by `Intl` is in its locale's direction. Other text shows its
+   * own, and one without letters, such as "−802", reads from the left.
+   * @param {{ value: unknown; display?: unknown }} cell
+   * @param {string | undefined} locale
+   */
+  function numberDirection({ value, display }, locale) {
+    return !display && typeof value === "number"
+      ? localeDirection(locale)
+      : "auto";
+  }
+
+  /**
+   * @param {{ value: any; display?: (value: any, row: any) => any; format?: Intl.NumberFormatOptions }} cell
+   * @param {Row | undefined} row
+   * @param {string | undefined} locale
+   */
+  function numberText(cell, row, locale) {
+    return cell.display
+      ? cell.display(cell.value, row)
+      : formatNumberValue(cell.value, cell.format, locale);
+  }
+
+  /**
    * Resolve `cellClass` for one body cell. Rows come from a lookup by id,
    * so `row` is typed as possibly missing.
    * @param {DataTableCellClass<Row> | undefined} cellClass
@@ -2394,12 +2440,12 @@
   /**
    * @param {DataTableCellClass<Row> | undefined} cellClass
    * @param {{ row: Row | undefined; rowIndex: number; selected: boolean; expanded: boolean }} args
-   * @returns {(cell: DataTableCell<Row> & { columnAlign?: string }, cellIndex: number) => string | undefined}
+   * @returns {(cell: DataTableCell<Row> & { kind?: string; columnAlign?: string }, cellIndex: number) => string | undefined}
    */
   function cellClassOf(cellClass, args) {
     return (cell, cellIndex) =>
       joinClasses(
-        formatAlignClass(cell.columnAlign),
+        formatAlignClass(cell),
         resolveCellClass(cellClass, { ...args, cell, cellIndex }),
       );
   }
@@ -2735,7 +2781,7 @@
                     rowspan={headerRow.rowSpan}
                     id="{id}-{idToken(header.key)}"
                     class={joinClasses(
-                      formatAlignClass(header.columnAlign),
+                      formatAlignClass(header),
                       startsGroup ? "bx--table-header--group-start" : undefined,
                     )}
                     style={formatHeaderWidth(header)}
@@ -2761,7 +2807,7 @@
                     rowspan={headerRow.rowSpan}
                     id="{id}-{idToken(header.key)}"
                     class={joinClasses(
-                      formatAlignClass(header.columnAlign),
+                      formatAlignClass(header),
                       startsGroup ? "bx--table-header--group-start" : undefined,
                     )}
                     style={formatHeaderWidth(header)}
@@ -2808,7 +2854,7 @@
               {/each}
               {#each visibleHeaders as header (header.key)}
                 <td
-                  class={formatAlignClass(header.columnAlign)}
+                  class={formatAlignClass(header)}
                   class:bx--table-cell={true}
                 >
                   {#if !header.empty}<span></span>{/if}
@@ -2877,11 +2923,21 @@
                     {value}
                     group={row.name}
                     rows={row.rows}
-                    >{value === undefined
-                      ? ""
-                      : header.display
-                        ? header.display(value)
-                        : value}</slot
+                    >{#if value !== undefined}
+                      {#if header.kind === "number"}
+                        <bdi
+                          dir={numberDirection(
+                            {
+                              value,
+                              display: header.display,
+                            },
+                            locale,
+                          )}>{displayColumnValue(header, value, locale)}</bdi
+                        >
+                      {:else}
+                        {header.display ? header.display(value) : value}
+                      {/if}
+                    {/if}</slot
                   >
                 </svelte:fragment>
               </DataTableGroupRow>
@@ -3131,9 +3187,15 @@
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
-                      {cell.display
-                        ? cell.display(cell.value, row)
-                        : cell.value}
+                      {#if cell.kind === "number"}
+                        <bdi dir={numberDirection(cell, locale)}
+                          >{numberText(cell, row, locale)}</bdi
+                        >
+                      {:else}
+                        {cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}
+                      {/if}
                     </slot>
                   </DataTableRowCells>
                 {:else}
@@ -3147,7 +3209,7 @@
                       expanded: isExpanded,
                     })}
                     {@const cellClasses = joinClasses(
-                      formatAlignClass(cell.columnAlign),
+                      formatAlignClass(cell),
                       cellClassValue,
                     )}
                     <td
@@ -3170,9 +3232,15 @@
                         rowSelected={isSelected}
                         rowExpanded={isExpanded}
                       >
-                        {cell.display
-                          ? cell.display(cell.value, row)
-                          : cell.value}
+                        {#if cell.kind === "number"}
+                          <bdi dir={numberDirection(cell, locale)}
+                            >{numberText(cell, row, locale)}</bdi
+                          >
+                        {:else}
+                          {cell.display
+                            ? cell.display(cell.value, row)
+                            : cell.value}
+                        {/if}
                       </slot>
                     </td>
                   {/each}
@@ -3257,11 +3325,21 @@
                     {value}
                     group={row.name}
                     rows={row.rows}
-                    >{value === undefined
-                      ? ""
-                      : header.display
-                        ? header.display(value)
-                        : value}</slot
+                    >{#if value !== undefined}
+                      {#if header.kind === "number"}
+                        <bdi
+                          dir={numberDirection(
+                            {
+                              value,
+                              display: header.display,
+                            },
+                            locale,
+                          )}>{displayColumnValue(header, value, locale)}</bdi
+                        >
+                      {:else}
+                        {header.display ? header.display(value) : value}
+                      {/if}
+                    {/if}</slot
                   >
                 </svelte:fragment>
               </DataTableGroupRow>
@@ -3514,9 +3592,15 @@
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
-                      {cell.display
-                        ? cell.display(cell.value, row)
-                        : cell.value}
+                      {#if cell.kind === "number"}
+                        <bdi dir={numberDirection(cell, locale)}
+                          >{numberText(cell, row, locale)}</bdi
+                        >
+                      {:else}
+                        {cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}
+                      {/if}
                     </slot>
                   </DataTableRowCells>
                 {:else}
@@ -3530,7 +3614,7 @@
                       expanded: isExpanded,
                     })}
                     {@const cellClasses = joinClasses(
-                      formatAlignClass(cell.columnAlign),
+                      formatAlignClass(cell),
                       cellClassValue,
                     )}
                     <td
@@ -3553,9 +3637,15 @@
                         rowSelected={isSelected}
                         rowExpanded={isExpanded}
                       >
-                        {cell.display
-                          ? cell.display(cell.value, row)
-                          : cell.value}
+                        {#if cell.kind === "number"}
+                          <bdi dir={numberDirection(cell, locale)}
+                            >{numberText(cell, row, locale)}</bdi
+                          >
+                        {:else}
+                          {cell.display
+                            ? cell.display(cell.value, row)
+                            : cell.value}
+                        {/if}
                       </slot>
                     </td>
                   {/each}
@@ -3622,10 +3712,7 @@
               ></td>
             {/if}
             {#each visibleHeaders as header, index (header.key)}
-              <td
-                class={formatAlignClass(header.columnAlign)}
-                class:bx--table-cell={true}
-              >
+              <td class={formatAlignClass(header)} class:bx--table-cell={true}>
                 <slot name="footerCell" {header} {index} />
               </td>
             {/each}

@@ -14,6 +14,8 @@ export type PrintColumn = {
   width: number;
   /** Whether the text aligns to the end. */
   end: boolean;
+  /** Whether the text is a number, at the right edge in both directions. */
+  number: boolean;
 };
 
 /**

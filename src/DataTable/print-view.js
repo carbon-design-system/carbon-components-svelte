@@ -38,7 +38,7 @@ export function splitColumns(widths, pageWidth = PAGE_WIDTH) {
  *   className: string;
  *   title: string;
  *   about: string;
- *   columns: ReadonlyArray<{ label: string; width: number; end: boolean }>;
+ *   columns: ReadonlyArray<{ label: string; width: number; end: boolean; number: boolean }>;
  *   rows: ReadonlyArray<Item>;
  *   getText: (row: Item, columnIndex: number) => string;
  *   isGroup: (row: Item) => boolean;
@@ -90,8 +90,14 @@ export function createPrintView({
       const row = section.appendChild(document.createElement("tr"));
       for (const index of part) {
         const cell = row.appendChild(document.createElement(tag));
-        cell.textContent = text(index);
-        if (columns[index].end) cell.dataset.align = "end";
+        if (columns[index].number) {
+          cell.dataset.align = "number";
+          cell.appendChild(document.createElement("bdi")).textContent =
+            text(index);
+        } else {
+          cell.textContent = text(index);
+          if (columns[index].end) cell.dataset.align = "end";
+        }
       }
       return row;
     };
