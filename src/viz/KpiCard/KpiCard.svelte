@@ -40,6 +40,9 @@
   /** Specify the text shown in the error state */
   export let errorText = "Could not load this metric";
 
+  /** Specify the text shown under the dash of a missing `value` */
+  export let emptyText = "No data";
+
   /**
    * Obtain a reference to the tile element.
    * @bindable readonly
@@ -118,7 +121,9 @@
   $: formattedValue =
     typeof value === "number" && Number.isFinite(value)
       ? formatValue(value)
-      : "–";
+      : "";
+  // A filled `value` slot may write something that isn't a number.
+  $: empty = formattedValue === "" && !$$slots.value;
   $: hasDelta = delta !== undefined && !loading && !error;
   $: asOfText =
     asOf === undefined || asOf === null || asOf === ""
@@ -159,9 +164,19 @@
   {:else}
     <div class:bx--viz-kpi__row={true}>
       <span class:bx--viz-kpi__value={true}>
-        <bdi><slot name="value" {formattedValue}>{formattedValue}</slot></bdi>
+        {#if empty}
+          <span aria-hidden="true">–</span>
+        {:else}
+          <bdi
+            ><slot name="value" formattedValue={formattedValue || "–"}
+              >{formattedValue}</slot
+            ></bdi
+          >
+        {/if}
       </span>
-      {#if hasDelta}
+      {#if empty}
+        <span class:bx--viz-kpi__empty={true}>{emptyText}</span>
+      {:else if hasDelta}
         <DeltaIndicator
           value={delta}
           format={deltaFormat}

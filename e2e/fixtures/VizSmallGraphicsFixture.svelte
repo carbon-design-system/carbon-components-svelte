@@ -153,6 +153,7 @@
     />
   </KpiCard>
   <KpiCard label="Monthly revenue" error />
+  <KpiCard label="Monthly revenue" delta={0.12} />
   <KpiCard label="Monthly revenue" loading />
   <KpiCard
     label="Open incidents"
