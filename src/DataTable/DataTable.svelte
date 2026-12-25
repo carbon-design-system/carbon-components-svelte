@@ -152,6 +152,7 @@
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {number} [priority] - When the column leaves if the table has no room for every column: the highest number leaves first. Without it the column stays. The table measures its own width, not the window's.
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
@@ -172,6 +173,7 @@
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {number} [priority] - When the column leaves if the table has no room for every column: the highest number leaves first. Without it the column stays. The table measures its own width, not the window's.
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
@@ -197,6 +199,7 @@
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
    * @property {boolean} [columnHidden] - Whether the column is skipped in render while remaining in `headers`
+   * @property {number} [priority] - When the column leaves if the table has no room for every column: the highest number leaves first. Without it the column stays. The table measures its own width, not the window's.
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {string} [width]
    * @property {string} [minWidth]
@@ -324,6 +327,15 @@
    * @event filter
    * @type {object}
    * @property {ReadonlyArray<DataTableFilter>} filters - Every filter after the change
+   */
+
+  /**
+   * Columns with a `priority` left the table or came back, because its width
+   * or its content changed.
+   * @event columns
+   * @type {object}
+   * @property {ReadonlyArray<DataTableHeader<Row>>} shown - The columns in the table
+   * @property {ReadonlyArray<DataTableHeader<Row>>} dropped - The columns that have no room
    */
 
   /**
@@ -857,6 +869,7 @@
   } from "svelte";
   import { writable } from "svelte/store";
   import Decorator from "../AILabel/Decorator.svelte";
+  import { sameIds } from "../ActionBar/action-bar-fit.js";
   import InlineCheckbox from "../Checkbox/InlineCheckbox.svelte";
   import { createStatusAnnouncer } from "../ListBox/menu-status.js";
   import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
@@ -874,6 +887,7 @@
   import { localeDirection } from "../utils/locale-direction.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import {
@@ -881,6 +895,7 @@
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import DataTableDroppedCells from "./DataTableDroppedCells.svelte";
   import DataTableGroupRow from "./DataTableGroupRow.svelte";
   import DataTableRowCells from "./DataTableRowCells.svelte";
   import Table from "./Table.svelte";
@@ -894,6 +909,7 @@
     isFilterActive,
     matchesFilters,
   } from "./column-filters.js";
+  import { fitColumns, measureColumns } from "./column-fit.js";
   import {
     clampPage,
     compareValues,
@@ -1081,7 +1097,19 @@
 
   // A columnHidden header stays in `headers`, the column definition, and is
   // skipped everywhere the rendered column set is meant.
-  $: visibleHeaders = stableHeaders.filter((header) => !header.columnHidden);
+  $: columnHeaders = stableHeaders.filter((header) => !header.columnHidden);
+  /**
+   * Keys of the columns with a `priority` that have no room.
+   * @type {ReadonlySet<string>}
+   */
+  let droppedKeys = new Set();
+  $: visibleHeaders =
+    droppedKeys.size === 0
+      ? columnHeaders
+      : columnHeaders.filter((header) => !droppedKeys.has(header.key));
+  $: droppedHeaders = columnHeaders.filter((header) =>
+    droppedKeys.has(header.key),
+  );
   $: headerRuns = groupHeaders(visibleHeaders);
   $: hasHeaderGroups = headerRuns.some((run) => run.group !== undefined);
   $: headerRowSpan = hasHeaderGroups ? 2 : undefined;
@@ -1189,8 +1217,9 @@
   $: syncStableRows(rows);
 
   // Hidden columns are excluded: matching on a column the user cannot see
-  // produces results they cannot explain.
-  $: searchableKeys = visibleHeaders
+  // produces results they cannot explain. A column without room stays in, or
+  // the results would change with the table's width.
+  $: searchableKeys = columnHeaders
     .filter((header) => !header.empty && header.key)
     .map((header) => header.key);
   // Text, so that new `headers` with the same columns don't search again.
@@ -1547,15 +1576,18 @@
   /**
    * Build cell objects for one row. Always new objects so `display` columns re-run.
    * @param {Row} row
+   * @param {boolean} [dropped] - The cells of the columns without room
    */
-  function computeRowCells(row) {
+  function computeRowCells(row, dropped = false) {
     /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; }>} */
     const cells = [];
 
     // Index into `headers` rather than the visible subset so hiding a preceding
     // column does not renumber the generated keys the `{#each}` blocks key on.
     headers.forEach((header, index) => {
-      if (header.columnHidden) return;
+      if (header.columnHidden || droppedKeys.has(header.key) !== dropped) {
+        return;
+      }
       cells.push({
         key: header.key ?? `key-${index}`,
         value: header.key ? resolvePath(row, header.key) : undefined,
@@ -1569,6 +1601,15 @@
     });
 
     return cells;
+  }
+
+  /**
+   * @param {Row} row
+   * @param {ReadonlyArray<DataTableHeader<Row>>} _droppedHeaders
+   * @param {number} _refreshCount
+   */
+  function droppedCells(row, _droppedHeaders, _refreshCount) {
+    return computeRowCells(row, true);
   }
 
   /**
@@ -1618,7 +1659,7 @@
     const options = print === true ? {} : print;
     const given = loadedPrintRows ?? options.rows?.();
     if (given instanceof Promise) given.catch(noop);
-    const columns = visibleHeaders.filter((header) => !header.empty);
+    const columns = columnHeaders.filter((header) => !header.empty);
     // The last one: an expanded row can hold a table with its own footer.
     const footerCells = $$slots.footerCell
       ? [...container.querySelectorAll("tfoot td")].slice(
@@ -1681,13 +1722,10 @@
       },
       totals:
         footerCells &&
-        columns.map((header) =>
-          readableText(
-            /** @type {HTMLElement} */ (
-              footerCells[visibleHeaders.indexOf(header)]
-            ),
-          ),
-        ),
+        columns.map((header) => {
+          const cell = footerCells[visibleHeaders.indexOf(header)];
+          return cell ? readableText(/** @type {HTMLElement} */ (cell)) : "";
+        }),
     });
     container.after(printView);
   }
@@ -2262,6 +2300,144 @@
     leadingColumns > 0,
     id,
   );
+
+  $: hasPriorities = columnHeaders.some(
+    (header) => header.priority !== undefined,
+  );
+
+  /**
+   * Room the columns need, by key.
+   * @type {Map<string, number>}
+   */
+  const columnWidths = new Map();
+  let leadingWidth = 0;
+  let availableWidth = 0;
+  /** @type {ReadonlyArray<Row> | null} */
+  let measuredRows = null;
+  let measureQueued = false;
+
+  function tableElement() {
+    return scrollContainerRef?.querySelector("table") ?? null;
+  }
+
+  function measureColumnWidths() {
+    const table = tableElement();
+    if (!table?.tHead || availableWidth === 0) return;
+    const widths = measureColumns(table);
+    // Other rows can be narrower. With the same rows, such as on the next
+    // page, a column keeps its widest, so it doesn't come and go.
+    const keepWidest = measuredRows === stableRows;
+    measuredRows = stableRows;
+    leadingWidth = 0;
+    for (const [rowIndex, headerRow] of headerRows.entries()) {
+      const cells = [...table.tHead.rows[rowIndex].cells];
+      const leading = rowIndex === 0 ? leadingColumns : 0;
+      for (const cell of cells.slice(0, leading)) {
+        leadingWidth += widths.get(cell) ?? 0;
+      }
+      for (const [index, { header }] of headerRow.cells.entries()) {
+        if (!header) continue;
+        const width = widths.get(cells[leading + index]) ?? 0;
+        columnWidths.set(
+          header.key,
+          keepWidest
+            ? Math.max(width, columnWidths.get(header.key) ?? 0)
+            : width,
+        );
+      }
+    }
+  }
+
+  function dropColumns() {
+    if (availableWidth === 0) return;
+    const next = fitColumns({
+      columns: columnHeaders.map((header) => ({
+        key: header.key,
+        priority: header.priority,
+        width: columnWidths.get(header.key) ?? 0,
+      })),
+      available: availableWidth - leadingWidth,
+      dropped: droppedKeys,
+    });
+    if (sameIds(next, droppedKeys)) return;
+    droppedKeys = next;
+    dispatch("columns", {
+      shown: columnHeaders.filter((header) => !next.has(header.key)),
+      dropped: columnHeaders.filter((header) => next.has(header.key)),
+    });
+  }
+
+  /** @param {...unknown} _changes */
+  function queueMeasure(..._changes) {
+    if (measureQueued) return;
+    measureQueued = true;
+    // Before the browser paints, once the change is in the DOM.
+    tick().then(() => {
+      measureQueued = false;
+      if (hasPriorities) measureColumnWidths();
+      dropColumns();
+    });
+  }
+
+  // A virtual table's rows change as it scrolls. It measures the first ones,
+  // and again when one that comes in doesn't fit.
+  $: if ((hasPriorities || droppedKeys.size > 0) && scrollContainerRef) {
+    queueMeasure(
+      visibleHeaders,
+      effectiveSize,
+      leadingColumns,
+      firstLoad,
+      virtualData?.isVirtualized ? stableRows : tableCellsByRowId,
+    );
+  }
+
+  // The box to watch and the table can change with `stickyHeader`.
+  function observeWidth() {
+    stopObservingWidth();
+    stopObservingWidth = noop;
+    const table = tableElement();
+    const scroller = table?.parentElement;
+    // With `useStaticWidth` the container is as wide as its columns.
+    const box = useStaticWidth
+      ? scroller?.closest(".bx--data-table-container")?.parentElement
+      : scroller;
+    if (!hasPriorities || !table || !box) return;
+    const stopBox = observeResize(box, ({ contentRect }) => {
+      // 0 while the table is hidden, such as in a closed tab.
+      if (contentRect.width === 0) return;
+      const first = availableWidth === 0;
+      availableWidth = contentRect.width;
+      if (first) measureColumnWidths();
+      dropColumns();
+    });
+    // Content that grew by itself, such as a font or an image that loaded.
+    const stopTable = observeResize(table, ({ contentRect }) => {
+      if (availableWidth === 0 || contentRect.width - availableWidth <= 1) {
+        return;
+      }
+      measureColumnWidths();
+      dropColumns();
+    });
+    stopObservingWidth = () => {
+      stopBox();
+      stopTable();
+    };
+  }
+
+  /** @param {...unknown} _changes */
+  function queueObserve(..._changes) {
+    tick().then(observeWidth);
+  }
+
+  let stopObservingWidth = noop;
+  // Read in a function, so that setting it doesn't run the statement again.
+  function isObservingWidth() {
+    return stopObservingWidth !== noop;
+  }
+  $: if (hasPriorities || isObservingWidth()) {
+    queueObserve(hasPriorities, scrollContainerRef, boxHeader, useStaticWidth);
+  }
+  onMount(() => () => stopObservingWidth());
 
   // No rows are displayed: `rows` is empty, or a filter left nothing. Which
   // of the two picks the slot and text.
@@ -3262,9 +3438,45 @@
                   }}
                 >
                   {#if expandedRowIdsSet.has(row.id) && !nonExpandableRowIdsSet.has(row.id)}
-                    <td colspan={totalColumns} class:bx--table-cell={true}>
+                    <td
+                      colspan={totalColumns}
+                      class:bx--table-cell={true}
+                      style:max-width={hasPriorities ? "0" : undefined}
+                    >
                       <div class:bx--child-row-inner-container={true}>
-                        <slot
+                        {#if droppedHeaders.length > 0}
+                          <DataTableDroppedCells
+                            headers={droppedHeaders}
+                            cells={droppedCells(
+                              row,
+                              droppedHeaders,
+                              refreshCount,
+                            )}
+                            offset={visibleHeaders.length}
+                            let:cell
+                            let:cellIndex
+                          >
+                            <slot
+                              name="cell"
+                              {row}
+                              {cell}
+                              {rowIndex}
+                              {cellIndex}
+                              rowSelected={selectedRowIdsSet.has(row.id)}
+                              rowExpanded={true}
+                            >
+                              {#if cell.kind === "number"}
+                                <bdi dir={numberDirection(cell, locale)}
+                                  >{numberText(cell, row, locale)}</bdi
+                                >
+                              {:else}
+                                {cell.display
+                                  ? cell.display(cell.value, row)
+                                  : cell.value}
+                              {/if}
+                            </slot>
+                          </DataTableDroppedCells>
+                        {/if}<slot
                           name="expandedRow"
                           {row}
                           rowSelected={selectedRowIdsSet.has(row.id)}
@@ -3670,9 +3882,45 @@
                   }}
                 >
                   {#if isExpanded && isExpandable}
-                    <td colspan={totalColumns} class:bx--table-cell={true}>
+                    <td
+                      colspan={totalColumns}
+                      class:bx--table-cell={true}
+                      style:max-width={hasPriorities ? "0" : undefined}
+                    >
                       <div class:bx--child-row-inner-container={true}>
-                        <slot
+                        {#if droppedHeaders.length > 0}
+                          <DataTableDroppedCells
+                            headers={droppedHeaders}
+                            cells={droppedCells(
+                              row,
+                              droppedHeaders,
+                              refreshCount,
+                            )}
+                            offset={visibleHeaders.length}
+                            let:cell
+                            let:cellIndex
+                          >
+                            <slot
+                              name="cell"
+                              {row}
+                              {cell}
+                              {rowIndex}
+                              {cellIndex}
+                              rowSelected={isSelected}
+                              rowExpanded={true}
+                            >
+                              {#if cell.kind === "number"}
+                                <bdi dir={numberDirection(cell, locale)}
+                                  >{numberText(cell, row, locale)}</bdi
+                                >
+                              {:else}
+                                {cell.display
+                                  ? cell.display(cell.value, row)
+                                  : cell.value}
+                              {/if}
+                            </slot>
+                          </DataTableDroppedCells>
+                        {/if}<slot
                           name="expandedRow"
                           {row}
                           rowSelected={isSelected}
