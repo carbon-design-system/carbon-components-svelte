@@ -782,6 +782,42 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/FullPageError
+  funnel-bars:
+    name: Funnel bars
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/funnel-bars.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FunnelBars
+  funnel-chart:
+    name: Funnel chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/funnel-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FunnelChart
+  funnel-compare:
+    name: Funnel compare
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/funnel-compare.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/FunnelCompare
   grid:
     status: stable
     framework: svelte
