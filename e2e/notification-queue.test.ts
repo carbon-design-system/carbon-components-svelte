@@ -158,4 +158,29 @@ test.describe("NotificationQueue", () => {
     await page.getByTestId("nq-add").click();
     expect(await sides()).toEqual([0, 0]);
   });
+
+  test("a toast stands beside a panel without an overlay", async ({ page }) => {
+    await page.goto("/notification-queue.html?panel");
+    await page.getByTestId("nq-add").click();
+    const right = () =>
+      toastWithText(page, "Toast A").evaluate(
+        (el) => el.getBoundingClientRect().right,
+      );
+    const panel = page.locator(".bx--side-panel");
+    await expect
+      .poll(
+        async () =>
+          (await panel.evaluate((el) => el.getBoundingClientRect().left)) -
+          (await right()),
+      )
+      .toBe(16);
+
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        page.evaluate((edge) => innerWidth - edge, await right()),
+      )
+      .toBe(16);
+  });
 });

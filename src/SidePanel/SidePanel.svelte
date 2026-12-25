@@ -199,6 +199,7 @@
     resolveLayoutDirection,
   } from "../utils/layout-direction.js";
   import { noop } from "../utils/noop.js";
+  import { publishPanelOffset } from "../utils/panel-offset.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { trapFocus } from "../utils/trap-focus.js";
@@ -473,6 +474,20 @@
         : noop;
   }
 
+  // Toasts stand beside the panel rather than on its close button.
+  let stopOffset = noop;
+
+  /**
+   * @param {null | HTMLElement} node
+   * @param {boolean} enabled
+   * @param {string} _dock
+   */
+  function syncOffset(node, enabled, _dock) {
+    stopOffset();
+    stopOffset =
+      node && enabled ? publishPanelOffset(node, resolveDockSide()) : noop;
+  }
+
   // A slide-in panel moves the page content's inline margin on the side
   // it docks to, and puts back the consumer's own value on close. The
   // page keeps the transition class while the panel is mounted, so the
@@ -550,6 +565,7 @@
     return () => {
       scheduleResizeHover.cancel();
       stopMeasuring();
+      stopOffset();
       stopResizing();
       releasePage();
       if (holdsBodyLock) releaseBodyScrollLock();
@@ -571,6 +587,7 @@
   // any `pointerup`) with it; end the drag instead of leaving it on.
   $: if (!resizeEnabled) stopResizing();
   $: measure(ref, rendered && (resizable || slideIn));
+  $: syncOffset(ref, open && !modal, dock);
   $: if (mounted) {
     syncPage(
       slideIn ? selectorPageContent : undefined,
