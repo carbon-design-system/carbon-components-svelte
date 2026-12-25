@@ -1279,9 +1279,9 @@ Type a search that matches nothing, then use the action in each state.
 
 ## Loading
 
-Set `loading` to `true` while the table's rows are requested, such as after a `sort` event with `externalSort` or a page change. The current rows stay readable, and the table is marked busy for screen readers.
+Set `loading` to `true` while the table's rows are requested, such as after a `sort` event with `externalSort` or a page change. The current rows stay readable, and the table is marked busy for screen readers. A request that takes longer than 300 ms turns the rows paler, so a fast answer changes nothing but the rows.
 
-The table shows no indicator of its own over existing rows. Add one where it fits, such as an [`InlineLoading`](/components/InlineLoading) in the toolbar. Give it a `delay`, so a fast answer doesn't flicker, and `aria-live="off"`, since the table announces the wait.
+To say what the table waits for, add an indicator where it fits, such as an [`InlineLoading`](/components/InlineLoading) in the toolbar. Give it a `delay`, so a fast answer doesn't flicker, and `aria-live="off"`, since the table announces the wait.
 
 Sort, search and page while a request runs, and let the newest request win. After 300 ms the checkboxes and radio buttons can't be changed, since the rows are about to be replaced. They keep their focus and their values in a form.
 
@@ -1289,7 +1289,7 @@ Sort, search and page while a request runs, and let the newest request win. Afte
 
 ### First load
 
-Before the first rows arrive, `loading` shows skeleton rows under the real header. Set `skeletonCount` to the page size to keep the table's height. Columns take their width from their content, so set a `width` on each header to keep them from moving when the rows arrive. The `loading` slot replaces the skeleton rows.
+Before the first rows arrive, `loading` shows skeleton rows under the real header. Their blocks fade in after 240 ms, so a fast answer never shows them. Set `skeletonCount` to the page size to keep the table's height. Columns take their width from their content, so set a `width` on each header to keep them from moving when the rows arrive. The `loading` slot replaces the skeleton rows.
 
 <DataTable
   loading
