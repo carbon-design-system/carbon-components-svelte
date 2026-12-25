@@ -53,8 +53,26 @@ describe("categoricalColors", () => {
     expect(categoricalColors(1)).toEqual(["var(--cds-viz-interactive)"]);
   });
 
+  test("a series keeps its color when another is added", () => {
+    const four = categoricalColors(4);
+    expect(four).toEqual([
+      "var(--cds-viz-distinct-01)",
+      "var(--cds-viz-distinct-02)",
+      "var(--cds-viz-distinct-03)",
+      "var(--cds-viz-distinct-04)",
+    ]);
+    for (const count of [2, 3, 5, 6, 14])
+      expect(categoricalColors(count).slice(0, 4)).toEqual(
+        four.slice(0, count),
+      );
+  });
+
+  test("distinct colors cycle past 14", () => {
+    expect(categoricalColors(15)[14]).toBe("var(--cds-viz-distinct-01)");
+  });
+
   test.each([2, 3, 4, 5])("sizes 2..5 use group tokens (size %i)", (size) => {
-    const colors = categoricalColors(size);
+    const colors = categoricalColors(size, 1);
     expect(colors).toHaveLength(size);
     for (let i = 0; i < size; i++) {
       expect(colors[i]).toBe(`var(--cds-viz-group-${size}-1-${i + 1})`);
@@ -70,7 +88,7 @@ describe("categoricalColors", () => {
   });
 
   test("6 uses the first six categorical tokens", () => {
-    expect(categoricalColors(6)).toEqual([
+    expect(categoricalColors(6, 1)).toEqual([
       "var(--cds-viz-cat-01)",
       "var(--cds-viz-cat-02)",
       "var(--cds-viz-cat-03)",
@@ -81,7 +99,7 @@ describe("categoricalColors", () => {
   });
 
   test("more than 14 cycles back through the categorical tokens", () => {
-    const colors = categoricalColors(16);
+    const colors = categoricalColors(16, 1);
     expect(colors[14]).toBe("var(--cds-viz-cat-01)");
     expect(colors[15]).toBe("var(--cds-viz-cat-02)");
   });
@@ -91,6 +109,7 @@ describe("onColor", () => {
   test.each([
     ["interactive", "var(--cds-viz-on-interactive)"],
     [3, "var(--cds-viz-on-cat-03)"],
+    ["distinct-02", "var(--cds-viz-on-distinct-02)"],
     ["group-2-1-1", "var(--cds-viz-on-group-2-1-1)"],
     ["seq-blue-05", "var(--cds-viz-on-seq-05)"],
     ["div-red-cyan-09", "var(--cds-viz-on-div-09)"],

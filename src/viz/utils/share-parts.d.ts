@@ -1,5 +1,5 @@
 import type { ShareSegment } from "./shares.js";
-import type { VizColor } from "./tokens.js";
+import type { VizColor, VizPalette } from "./tokens.js";
 
 export type SharePart<Id extends string | number = string> = {
   segment: ShareSegment<Id>;
@@ -11,7 +11,7 @@ export type SharePart<Id extends string | number = string> = {
 };
 
 export type SharePartsOptions = {
-  palette: number;
+  palette: VizPalette;
   valueType: "value" | "percent";
   formatValue: (value: number) => string;
   locale: string | undefined;

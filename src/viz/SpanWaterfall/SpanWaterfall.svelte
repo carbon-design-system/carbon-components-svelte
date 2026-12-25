@@ -109,8 +109,13 @@
    */
   export let groups = {};
 
-  /** Specify which of Carbon's prescribed color groups to use (1-based) */
-  export let palette = 1;
+  /**
+   * Specify the colors of the groups. `"distinct"` keeps them apart for
+   * color-blind people. A number picks one of Carbon's prescribed groups for
+   * up to five, starting at 1, to match Carbon Charts.
+   * @type {import("../utils/tokens.js").VizPalette}
+   */
+  export let palette = "distinct";
 
   /**
    * Specify the ids whose children are folded away.

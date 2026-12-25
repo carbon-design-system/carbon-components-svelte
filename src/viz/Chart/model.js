@@ -181,7 +181,7 @@ export function groupRows(
  */
 export function decorateGroups(
   grouped,
-  { hidden = [], secondary = [], colors, palette = 1, highlight },
+  { hidden = [], secondary = [], colors, palette, highlight },
 ) {
   // A ghost takes its base series' color, so it does not count for the palette.
   const ghostCount = grouped.groups.filter(

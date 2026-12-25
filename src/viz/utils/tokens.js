@@ -30,7 +30,7 @@ export const VIZ_SEQUENTIAL_STEPS = 11;
 export const VIZ_DIVERGING_STEPS = 17;
 
 const SEMANTIC = new Set(VIZ_SEMANTIC_COLORS);
-const TOKEN_REGEX = /^(cat|group|seq|div)-[a-z0-9-]+$/;
+const TOKEN_REGEX = /^(cat|distinct|group|seq|div)-[a-z0-9-]+$/;
 const RAMP_REGEX = /^var\(--cds-viz-(seq|div)-[a-z-]+-(\d{2})\)$/;
 const TOKEN_VAR = "var(--cds-viz-";
 
@@ -67,24 +67,37 @@ export function vizColor(color) {
 }
 
 /**
- * Colors for `count` series. Up to 5 series use one of Carbon's prescribed
- * high-contrast groups (`option` is 1-based and wraps); more use the first
- * `count` of the 14 categorical colors, cycling past 14.
+ * Colors for `count` series. `"distinct"` takes the first `count` of the 14
+ * colors in the order that keeps them apart for color-blind people, so a
+ * series keeps its color when another is added. A number is the 1-based
+ * option of Carbon's groups for up to 5 series, which `@carbon/charts` uses;
+ * more take the categorical colors in order. Both cycle past 14.
  *
  * @param {number} count
- * @param {number} [option]
+ * @param {import("./tokens.d.ts").VizPalette} [palette]
  * @returns {string[]}
  */
-export function categoricalColors(count, option = 1) {
+export function categoricalColors(count, palette = "distinct") {
   const size = Math.max(0, Math.trunc(count) || 0);
   // One series is the color of the micrographics beside it.
-  if (size === 1 && option === 1) return ["var(--cds-viz-interactive)"];
+  if (size === 1 && (palette === "distinct" || palette === 1))
+    return ["var(--cds-viz-interactive)"];
   /** @type {string[]} */
   const colors = [];
 
+  if (palette === "distinct") {
+    for (let i = 0; i < size; i++) {
+      colors.push(
+        `var(--cds-viz-distinct-${pad((i % VIZ_CATEGORICAL_COUNT) + 1)})`,
+      );
+    }
+    return colors;
+  }
+
   const options = VIZ_GROUP_OPTIONS[/** @type {1 | 2 | 3 | 4 | 5} */ (size)];
   if (options) {
-    const o = ((((Math.trunc(option) || 1) - 1) % options) + options) % options;
+    const o =
+      ((((Math.trunc(palette) || 1) - 1) % options) + options) % options;
     for (let i = 1; i <= size; i++) {
       colors.push(`var(--cds-viz-group-${size}-${o + 1}-${i})`);
     }

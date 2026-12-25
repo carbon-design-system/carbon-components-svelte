@@ -2,7 +2,7 @@
  * Pure data model for `Chart`: rows to series groups, extents to scales.
  */
 import type { NumberFormat } from "../utils/format-compact.js";
-import type { VizColor } from "../utils/tokens.js";
+import type { VizColor, VizPalette } from "../utils/tokens.js";
 
 export type ChartSeriesKey = string | number;
 
@@ -103,8 +103,8 @@ export type DecorateGroupsOptions = {
   secondary?: ReadonlyArray<ChartSeriesKey>;
   /** Fixed color per series key. */
   colors?: Record<string, VizColor>;
-  /** Which of Carbon's prescribed color groups to use, 1-based. */
-  palette?: number;
+  /** `"distinct"`, or the 1-based option of Carbon's prescribed groups. */
+  palette?: VizPalette;
 };
 
 export type BuildGroupsOptions<T> = {
@@ -116,8 +116,8 @@ export type BuildGroupsOptions<T> = {
   secondary?: ReadonlyArray<ChartSeriesKey>;
   /** Fixed color per series key. */
   colors?: Record<string, VizColor>;
-  /** Which of Carbon's prescribed color groups to use, 1-based. */
-  palette?: number;
+  /** `"distinct"`, or the 1-based option of Carbon's prescribed groups. */
+  palette?: VizPalette;
   /** Series that are ghosts of another, keyed by their own key: `{ "EMEA (prior)": "EMEA" }`. */
   ghosts?: Record<string, ChartSeriesKey>;
   /**

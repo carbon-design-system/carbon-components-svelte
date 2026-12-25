@@ -31,9 +31,12 @@
   export let otherLabel = "Other";
 
   /**
-   * Specify which of Carbon's prescribed color groups to use (1-based).
+   * Specify the colors of the parts. `"distinct"` keeps them apart for
+   * color-blind people. A number picks one of Carbon's prescribed groups for
+   * up to five, starting at 1, to match Carbon Charts.
+   * @type {import("../utils/tokens.js").VizPalette}
    */
-  export let palette = 1;
+  export let palette = "distinct";
 
   /**
    * Specify the size: 16, 24, or 32 pixels. Set `diameter` for anything else.
@@ -93,15 +96,15 @@
    * @param {typeof shares.segments} segments
    * @param {number} width
    * @param {number | undefined} stroke
-   * @param {number} option
+   * @param {import("../utils/tokens.js").VizPalette} colorSet
    */
-  function build(segments, width, stroke, option) {
+  function build(segments, width, stroke, colorSet) {
     const outerRadius = width / 2;
     const innerRadius = Math.max(outerRadius - (stroke ?? width / 4), 0);
     const drawn = segments.filter((segment) => segment.value > 0);
     const colors = categoricalColors(
       segments.filter((segment) => segment.items === null).length,
-      option,
+      colorSet,
     );
     // A gap of about one pixel along the outer edge keeps neighbors distinct.
     const padAngle = drawn.length > 1 ? 1 / outerRadius : 0;

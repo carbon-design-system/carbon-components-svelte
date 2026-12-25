@@ -23,6 +23,16 @@ $viz-categorical: (
   ),
 );
 
+/// The same 14 colors, ordered so that the first few stay apart without one
+/// kind of cone: `--cds-viz-distinct-01` to `-14`. The order starts at purple
+/// and takes the color furthest from all before it, for red-, green- and
+/// blue-blind and normal sight. Red 50 is last, as it is the color of errors.
+/// Each number is an index into `$viz-categorical`.
+$viz-distinct: (
+  light: (1, 10, 6, 4, 2, 9, 12, 8, 7, 3, 13, 14, 11, 5),
+  dark: (1, 13, 6, 11, 10, 3, 14, 7, 8, 12, 4, 9, 2, 5),
+);
+
 /// Prescribed high-contrast groups for 1 to 5 series, several options each:
 /// `--cds-viz-group-<size>-<option>-<index>`. Not index lists into the 14:
 /// the light and dark options pick different hues, and two light options use
@@ -162,6 +172,13 @@ $viz-on-semantic: (
   $i: 1;
   @each $color in map-get($viz-categorical, $mode) {
     $tokens: map-merge($tokens, ("cat-#{viz-pad($i)}": $color));
+    $i: $i + 1;
+  }
+
+  $i: 1;
+  @each $index in map-get($viz-distinct, $mode) {
+    $color: nth(map-get($viz-categorical, $mode), $index);
+    $tokens: map-merge($tokens, ("distinct-#{viz-pad($i)}": $color));
     $i: $i + 1;
   }
 

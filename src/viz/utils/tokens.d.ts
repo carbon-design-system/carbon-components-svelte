@@ -19,6 +19,7 @@ export type VizDivergingPalette = "red-cyan" | "purple-teal";
 /** A `--cds-viz-*` token name without the prefix, such as `"cat-03"`. */
 export type VizColorToken =
   | `cat-${string}`
+  | `distinct-${string}`
   | `group-${number}-${number}-${number}`
   | `seq-${VizSequentialHue}-${string}`
   | `div-${VizDivergingPalette}-${string}`;
@@ -29,6 +30,12 @@ export type VizColorToken =
  */
 export type VizColor =
   VizSemanticColor | VizColorToken | number | (string & {});
+
+/**
+ * The colors of a chart's series: `"distinct"`, or the 1-based option of
+ * Carbon's prescribed groups.
+ */
+export type VizPalette = "distinct" | number;
 
 export const VIZ_CATEGORICAL_COUNT: 14;
 
@@ -65,11 +72,17 @@ export function vizColor(
 ): string | undefined;
 
 /**
- * Colors for `count` series. Up to 5 series use one of Carbon's prescribed
- * high-contrast groups (`option` is 1-based and wraps); more use the first
- * `count` of the 14 categorical colors, cycling past 14.
+ * Colors for `count` series. `"distinct"`, the default, takes the first
+ * `count` of the 14 colors in the order that keeps them apart for color-blind
+ * people, so a series keeps its color when another is added. A number is the
+ * 1-based option of Carbon's groups for up to 5 series, which
+ * `@carbon/charts` uses; more take the categorical colors in order. Both
+ * cycle past 14.
  */
-export function categoricalColors(count: number, option?: number): string[];
+export function categoricalColors(
+  count: number,
+  palette?: VizPalette,
+): string[];
 
 /**
  * The text color that holds 4.5:1 on a viz color. `undefined` for a color
