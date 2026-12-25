@@ -263,6 +263,131 @@ text or message, then reference them from the control.
 | Also pass `id={controlId}` to the control when you server render | The `control` action runs only in the browser, so without it the label's `for` matches no id in the server HTML. |
 | Style the control from the `invalid` and `warn` slot props | The parts only render text; the control's own invalid styles are up to you. |
 
+## Values, errors and changes
+
+`createForm` keeps the state of a form in one place: its values, the errors that show, and what differs from the saved values. It has no markup of its own, so it works with any field.
+
+`field(name)` returns a store for one field. Bind to its `value` and spread its `props`, which hold `id`, `invalid`, `invalidText` and `required`. Typing in one field does not update the others. Add the `node` action to the form, and `createForm` handles submit, reset and leaving a field.
+
+<FileSource src="/framed/Form/FormStore" />
+
+With the `Form` component, pass the action as `actions={[[form.node]]}`.
+
+### Rules
+
+| Option | Runs | Returns |
+| --- | --- | --- |
+| `required` | On an empty field. `false` counts as empty, so a checkbox can be required. | The message itself, or a function of the values that returns it or nothing. |
+| `rules` | In the browser, with the value, all the values, and the object the field is in. Also on an empty value. | A message, or an empty string. |
+| `checks` | On a server, 400 ms after the last change, once the other rules pass. Not for the saved value. | A promise of a message. Pass `signal` to `fetch`, to stop a request that is too old. |
+| `when` | On each change. While it returns `false`, the field has no rules and isn't submitted. | A boolean. Read it as `$name.visible`, to hide the field. |
+
+Name a field in a group by its path, such as `address.city`. A name can't have a dot of its own.
+
+### When an error shows
+
+| Moment | Error |
+| --- | --- |
+| The user types | No new error. One that shows goes as soon as the value is right. |
+| The user leaves a field with a value | The field's error. An empty field waits for the submit. |
+| A server check answers | The answer, until the value changes. When the request fails, nothing: the submit decides. |
+| Submit | All errors. Focus goes to the `ErrorSummary` for two or more, else to the field. |
+
+`errorList` holds what the last submit found and is still wrong, in the order of the page. Pass it to [ErrorSummary](/components/ErrorSummary). An error from leaving a field isn't in it, so the summary doesn't appear while the user fills in the form.
+
+### Submit
+
+`submit` gets the values. It can return `{ errors }`, messages by field name, when the server refuses them. Throw when the request fails, and read the error from the `submitError` store.
+
+`status` is `idle`, `sending`, `slow` after 5 seconds, `sent` until the next change, or `failed`. A second press while it sends does nothing. After `sent`, the values that were sent are the saved ones.
+
+Without `submit`, the browser posts a valid form, as the `name` of each control says. Call `form.submit()` to submit from outside the form: it resolves to `true` once the values are saved.
+
+### Changes
+
+`changes` lists each field that differs from its saved value, with `name`, `saved` and `value`. A value typed back is no change. `$name.changed` and `$name.saved` say the same for one field, and `dirty` for the form.
+
+<FileSource src="/framed/Form/FormStoreChanges" />
+
+| Call | Does |
+| --- | --- |
+| `undo(name)` | Puts one field back to its saved value. |
+| `reset()` | Puts all fields back, and clears the errors. Pass values to start over with those. |
+| `accept()` | Makes the current values the saved ones, without a submit. |
+| `merge(theirs)` | Takes what somebody else saved in the meantime. A field with no change gets the new value. Returns the names that both sides changed, which keep the user's value. |
+
+To ask before the user leaves, report `dirty` to [UnsavedChanges](/components/UnsavedChanges):
+
+```svelte
+<form
+  use:form.node
+  use:trackUnsavedChanges={{ store: unsaved, dirty: $dirty }}
+>
+```
+
+### Steps
+
+Pass names to `validate` to check one step. It shows only the errors of those fields and what is in them. A form can change its fields from step to step: the values stay.
+
+```svelte
+<form
+  use:form.node
+  on:submit|preventDefault={async () => {
+    if (await form.validate(steps[current])) current += 1;
+    else form.focusError();
+  }}
+>
+```
+
+Call `preventDefault` in your own submit handler, and `createForm` leaves the submit to you.
+
+### Rows
+
+An array holds rows. Write `*` for the row in the name of a rule, and key the `{#each}` by the ids from `rows(name)`. An error stays with its row when rows move.
+
+```svelte
+<script>
+  const form = createForm({
+    initialValues: { phones: [{ number: "" }] },
+    required: { "phones.*.number": "Enter a phone number." },
+    submit: save,
+  });
+  const phones = form.rows("phones");
+</script>
+
+{#each $phones as id, index (id)}
+  <Phone {form} {index} />
+{/each}
+<Button on:click={() => form.add("phones", { number: "" })}>Add a phone</Button>
+```
+
+Give each row a component of its own, so that it follows its index:
+
+```svelte
+<!-- Phone.svelte -->
+<script>
+  export let form;
+  export let index;
+
+  $: number = form.field(`phones.${index}.number`);
+</script>
+
+<TextInput
+  labelText="Phone {index + 1}"
+  bind:value={$number.value}
+  {...$number.props}
+/>
+<Button kind="ghost" on:click={() => form.remove("phones", index)}>Remove</Button>
+```
+
+`move(name, from, to)` changes the order.
+
+| Do | Why |
+| --- | --- |
+| Call `createForm` while a component initializes. | The ids of the fields then match on the server and in the browser. |
+| Replace an object or an array, rather than change it in place. | A value that is the same object is no change. |
+| Say what to enter: "Enter 1 to 365 days." | "Invalid value" doesn't tell the user how to fix it. |
+
 ## Submission
 
 Handle form submission, including preventing the default browser behavior,
