@@ -23,6 +23,13 @@ export function resolvePath<T extends Record<string, unknown>>(
   path: string,
 ): unknown;
 
+/** The given page, or the last one that has rows. */
+export function clampPage(
+  page: number,
+  rowCount: number,
+  pageSize: number,
+): number;
+
 /**
  * Paginates an array of rows based on page number and page size.
  */
