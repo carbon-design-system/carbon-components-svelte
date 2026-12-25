@@ -1,0 +1,119 @@
+import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
+
+test.describe("viz charts", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/viz-charts.html");
+    await expect(
+      page.getByRole("slider", { name: "Revenue by region. USD, net" }),
+    ).toBeAttached();
+  });
+
+  for (const theme of ["white", "g100"]) {
+    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
+      await page.evaluate(
+        (theme) => document.documentElement.setAttribute("theme", theme),
+        theme,
+      );
+
+      await parity(page).toHold("axe", { include: "#app" });
+    });
+  }
+
+  test("a chart without a title is as tall as its height, zoomed or not", async ({
+    page,
+  }) => {
+    const figure = page.getByTestId("headless").locator("figure");
+    const height = () =>
+      figure.evaluate((node) => node.getBoundingClientRect().height);
+    expect(await height()).toBe(208);
+
+    await figure.getByRole("slider").focus();
+    await page.keyboard.press("+");
+    await expect(
+      figure.getByRole("button", { name: "Reset zoom" }),
+    ).toBeVisible();
+    expect(await height()).toBe(208);
+  });
+
+  test("the slider outlines the plot and shows the tooltip of its point", async ({
+    page,
+  }) => {
+    const figure = page.locator("figure").first();
+    await figure
+      .getByRole("slider", { name: "Revenue by region. USD, net" })
+      .focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(figure.locator(".bx--viz-chart-tooltip")).toContainText(
+      "Jan 1, 2026",
+    );
+    const outline = await figure
+      .locator(".bx--viz-chart__svg")
+      .evaluate((node) => getComputedStyle(node).outlineStyle);
+    expect(outline).toBe("solid");
+  });
+
+  test("a chart is one tab stop", async ({ page }) => {
+    const figure = page.getByTestId("headless").locator("figure");
+    await figure.getByRole("slider").focus();
+    await page.keyboard.press("Tab");
+    expect(
+      await figure.evaluate((node) => node.contains(document.activeElement)),
+    ).toBe(false);
+  });
+
+  test("nothing leaves a narrow container", async ({ page }) => {
+    const box = page.getByTestId("narrow");
+    const { overflow, outside } = await box.evaluate((node) => {
+      const figure = node.querySelector("figure") as HTMLElement;
+      const edge = node.getBoundingClientRect();
+      return {
+        overflow: figure.scrollWidth - figure.clientWidth,
+        outside: [...figure.querySelectorAll(".bx--viz-axis__label")]
+          .filter((label) => {
+            const rect = label.getBoundingClientRect();
+            return rect.left < edge.left - 0.5 || rect.right > edge.right + 0.5;
+          })
+          .map((label) => label.textContent),
+      };
+    });
+    expect(overflow).toBe(0);
+    expect(outside).toEqual([]);
+  });
+
+  test("right to left, tick labels keep their side and their minus sign", async ({
+    page,
+  }) => {
+    await page.evaluate(() => {
+      document.dir = "rtl";
+    });
+    const { gaps, minus } = await page
+      .locator("figure")
+      .first()
+      .evaluate((figure) => {
+        const line = figure
+          .querySelector(".bx--viz-axis--left .bx--viz-axis__line")
+          ?.getBoundingClientRect();
+        const labels = [
+          ...figure.querySelectorAll<SVGTextElement>(
+            ".bx--viz-axis--left .bx--viz-axis__label",
+          ),
+        ];
+        const negative = labels.find((label) =>
+          /^[-−]/.test(label.textContent ?? ""),
+        );
+        return {
+          gaps: labels.map(
+            (label) => (line?.left ?? 0) - label.getBoundingClientRect().right,
+          ),
+          minus: negative
+            ? negative.getStartPositionOfChar(0).x <
+              negative.getStartPositionOfChar(1).x
+            : null,
+        };
+      });
+    expect(gaps.length).toBeGreaterThan(2);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+    expect(minus).toBe(true);
+  });
+});
