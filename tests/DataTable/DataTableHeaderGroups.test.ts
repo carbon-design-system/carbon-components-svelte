@@ -46,6 +46,45 @@ describe("DataTable header groups", () => {
     ]);
   });
 
+  it("points at elements that exist when keys and row ids have white space", () => {
+    const { container } = render(DataTable, {
+      props: {
+        expandable: true,
+        expandedRowIds: ["row a"],
+        headers: [
+          { key: "See name", value: "Permission" },
+          { key: "Finance editor", value: "Editor", group: "Finance" },
+          { key: "Finance\tviewer", value: "Viewer", group: "Finance" },
+        ],
+        rows: [
+          {
+            id: "row a",
+            "See name": "Invoices",
+            "Finance editor": "Yes",
+            "Finance\tviewer": "No",
+          },
+        ],
+      },
+    });
+    const names = (node: Element, attribute: string) =>
+      node
+        .getAttribute(attribute)
+        ?.split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim());
+
+    expect(
+      ["Invoices", "Yes", "No"].map((name) =>
+        names(screen.getByRole("cell", { name }), "headers"),
+      ),
+    ).toEqual([["Permission"], ["Finance", "Editor"], ["Finance", "Viewer"]]);
+
+    const controls = [...container.querySelectorAll("[aria-controls]")];
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(names(control, "aria-controls")).not.toContain(undefined);
+    }
+  });
+
   it("puts skeleton rows with a cell per column under both header rows", () => {
     const { container } = render(DataTable, {
       props: {
