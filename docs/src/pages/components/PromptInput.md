@@ -26,7 +26,7 @@ Keys that belong to an IME composition, such as choosing a Japanese word, are le
 
 ## History
 
-Bind `history` to the messages sent before, oldest first. In an empty field, <DocKbd label="↑" /> recalls the last message sent, then older ones. In a recalled message, <DocKbd label="↑" /> with the caret on its first line recalls the one before it, and <DocKbd label="↓" /> with the caret on its last line goes to the next one, and back to the draft. Each message sent is added, and `historyLimit` keeps the most recent 50.
+Bind `history` to the messages sent before, oldest first. In an empty field, <DocKbd label="↑" /> recalls the last message sent, then older ones. In a recalled message, <DocKbd label="↑" /> with the caret on its first line recalls the one before it, and <DocKbd label="↓" /> with the caret on its last line goes to the next one, and back to the draft. Each message sent is added, and `historyLimit` keeps the most recent 50. Set it to `0` to keep none, for example where messages are private.
 
 Keep the array in [LocalStorage](/components/LocalStorage) to recall messages across visits.
 
