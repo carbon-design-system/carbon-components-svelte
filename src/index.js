@@ -330,6 +330,8 @@ export { default as Toggle } from "./Toggle/Toggle.svelte";
 export { default as ToggleSkeleton } from "./Toggle/ToggleSkeleton.svelte";
 export { default as ToggleButton } from "./ToggleButtonGroup/ToggleButton.svelte";
 export { default as ToggleButtonGroup } from "./ToggleButtonGroup/ToggleButtonGroup.svelte";
+export { filtersFromText, filtersToText } from "./TokenSearch/filters-text.js";
+export { default as TokenSearch } from "./TokenSearch/TokenSearch.svelte";
 export { default as Toggletip } from "./Toggletip/Toggletip.svelte";
 export { default as ToggletipFooter } from "./Toggletip/ToggletipFooter.svelte";
 export { default as Tooltip } from "./Tooltip/Tooltip.svelte";

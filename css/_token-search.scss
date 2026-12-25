@@ -1,0 +1,207 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// `TokenSearch`: a `Search` with a chip behind each filter in its text. The
+/// chips are on a layer behind the input that holds the same text in a
+/// transparent color. Nothing in the layer changes the width of a letter, or
+/// it would drift from the input.
+/// @access private
+/// @group components
+@mixin token-search {
+  $text-insets: (
+    "xs": $carbon--spacing-06,
+    "sm": $carbon--spacing-07,
+    "lg": $carbon--spacing-08,
+    "xl": $carbon--spacing-09,
+  );
+  // Room for the padding of a chip at the start of the field.
+  $chip-padding: to-rem(3px);
+  $overhang: $carbon--spacing-02;
+
+  .#{$prefix}--token-search {
+    // The layer is behind the text and in front of the field's fill.
+    isolation: isolate;
+    background-color: $field;
+  }
+
+  .#{$prefix}--token-search .#{$prefix}--search-input,
+  .#{$prefix}--token-search .#{$prefix}--search-input[disabled] {
+    background-color: transparent;
+  }
+
+  // Both texts: a chip needs more room than a space has, and kerning would
+  // differ where a chip cuts the text.
+  .#{$prefix}--token-search .#{$prefix}--search-input,
+  .#{$prefix}--token-search__layer {
+    font-kerning: none;
+    word-spacing: to-rem(6px);
+  }
+
+  // An ellipsis would move the text off its chips.
+  .#{$prefix}--token-search .#{$prefix}--search-input {
+    text-overflow: clip;
+  }
+
+  .#{$prefix}--token-search .#{$prefix}--search-input::placeholder {
+    word-spacing: normal;
+  }
+
+  .#{$prefix}--token-search__layer {
+    @include type-style("body-compact-01");
+
+    position: absolute;
+    z-index: -1;
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    color: transparent;
+    inset-block: 0 to-rem(1px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .#{$prefix}--token-search__layer[hidden] {
+    display: none;
+  }
+
+  @each $size, $inset in $text-insets {
+    .#{$prefix}--search--#{$size} > .#{$prefix}--token-search__layer {
+      inset-inline: calc(#{$inset} - #{$overhang});
+      padding-inline: $overhang;
+    }
+  }
+
+  .#{$prefix}--token-search__text {
+    flex: none;
+    white-space: pre;
+  }
+
+  .#{$prefix}--token-search__filter {
+    border-radius: 2px;
+    background-color: $layer-accent;
+    box-shadow: 0 0 0 $chip-padding $layer-accent;
+  }
+
+  .#{$prefix}--token-search__mistake {
+    text-decoration: underline 2px $support-error;
+    text-decoration-skip-ink: none;
+    text-underline-offset: to-rem(4px);
+  }
+
+  .#{$prefix}--token-search__line {
+    @include type-style("label-01");
+
+    display: grid;
+    color: $text-secondary;
+    gap: $carbon--spacing-02;
+    margin-block-start: $carbon--spacing-03;
+
+    p {
+      font: inherit;
+      letter-spacing: inherit;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .#{$prefix}--token-search__line:empty {
+    display: none;
+  }
+
+  .#{$prefix}--token-search__problem {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    color: $text-error;
+    column-gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--token-search__fix {
+    @include button-reset($width: false);
+
+    color: $link-primary;
+    font: inherit;
+    letter-spacing: inherit;
+    min-block-size: to-rem(24px);
+    text-decoration: underline;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+    }
+
+    @media (any-hover: hover) {
+      &:hover {
+        color: $link-primary-hover;
+      }
+    }
+  }
+
+  .#{$prefix}--token-search__menu .#{$prefix}--search-menu-item {
+    gap: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--token-search__label {
+    overflow: hidden;
+    color: $text-primary;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    strong {
+      font-weight: 600;
+    }
+  }
+
+  .#{$prefix}--token-search__word {
+    overflow: hidden;
+    flex-shrink: 2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--token-search__count {
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--token-search__option--none .#{$prefix}--token-search__label {
+    color: $text-secondary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--token-search__filter {
+      background-color: transparent;
+      box-shadow: none;
+      outline: 1px solid CanvasText;
+      outline-offset: $chip-padding;
+    }
+
+    .#{$prefix}--token-search__mistake {
+      text-decoration-color: CanvasText;
+    }
+
+    .#{$prefix}--token-search__layer {
+      // Forced text has a `Canvas` backplate, which hid the sides of a chip.
+      z-index: 1;
+      // A forced text color would draw the text twice.
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--search-menu-item--highlighted
+      .#{$prefix}--token-search__label {
+      color: HighlightText;
+    }
+
+    // The row opts out of forcing, and the key would keep the theme's fill.
+    .#{$prefix}--token-search__menu .#{$prefix}--kbd {
+      forced-color-adjust: auto;
+    }
+  }
+}
+
+@include exports("token-search") {
+  @include token-search;
+}
