@@ -164,7 +164,7 @@ The `content` slot receives each `item` and its `index` in `items`, and renders 
 
 ## Live updates
 
-A static history is silent: the timeline is not a live region. Set `live` for a timeline that gets events while the page is open: a new event is announced politely, as "New event: Smoke test failed", or "3 new events" for several. Set `liveDescription` to write it. It is spoken through the shared announcer, so it also reaches a timeline in an open modal. The first render is never announced. Use `live` only for events that arrive while the page is open; a static history announced event by event is noise.
+A static history is silent: the timeline is not a live region. Set `live` for a timeline that gets events while the page is open: a new event is announced politely, as "New event: Smoke test failed", or "3 new events" for several. Set `liveDescription` to write it. It is spoken through the shared announcer, so it also reaches a timeline in an open modal. The first render is never announced, nor are events earlier than the latest one there was, so a button that loads more of the past stays silent. Use `live` only for events that arrive while the page is open; a static history announced event by event is noise.
 
 <FileSource src="/framed/Timeline/LiveTimeline" />
 
