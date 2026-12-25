@@ -649,6 +649,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Divider
+  donut-chart:
+    name: Donut chart
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/donut-chart.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DonutChart
   dropdown:
     status: stable
     framework: svelte
@@ -888,6 +900,30 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/HoverCard
+  heatmap:
+    name: Heatmap
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/heatmap.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Heatmap
+  histogram:
+    name: Histogram
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/histogram.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Histogram
   icon-indicator:
     name: Icon indicator
     status: stable

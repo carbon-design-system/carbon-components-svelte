@@ -1,5 +1,5 @@
 ---
-components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
+components: ["Chart", "ChartAxis", "ChartGrid", "ChartLine", "ChartArea", "ChartBars", "ChartBins", "ChartPoints", "ChartBand", "ChartThreshold", "ChartRuler", "ChartMarker", "ChartTooltip", "ChartTooltipRow", "ChartLegend", "ChartBrush", "ChartZoomBar", "ChartToolbar", "ChartDataTable"]
 description: Chart is the root that chart marks compose inside. It turns long format rows into series, scales, and a plot box, and shares them with the marks you place in it.
 ---
 
@@ -157,6 +157,10 @@ Every mark takes a `series` prop, so each can draw its own share of the data. `C
 </Chart>
 
 [BarChart](/components/BarChart) and [ComboChart](/components/ComboChart) set these up.
+
+### Bins
+
+`ChartBins` draws rows that carry an `x0` and an `x1` as bars that touch, on a numeric x axis. [Histogram](/components/Histogram) counts the values and sets this up.
 
 ### Points
 
