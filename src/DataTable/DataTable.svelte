@@ -466,8 +466,9 @@
    * `{id}-description`, each column header `{id}-{header.key}`, the
    * select-all checkbox `{id}-select-all`, each row's checkbox or radio
    * button `{id}-{row.id}`, the expand column header `{id}-expand`, and each
-   * expanded row `{id}-expandable-row-{row.id}`. Slotted components draw
-   * theirs from `{id}-slot`.
+   * expanded row `{id}-expandable-row-{row.id}`. White space in a column
+   * key, or in the id of an expanded row, is written as its code, as in
+   * `Finance_20_editor`. Slotted components draw theirs from `{id}-slot`.
    */
   export let id = useId("data-table");
 
@@ -824,6 +825,7 @@
   import { forwardShiftClick } from "../utils/forward-shift-click.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
+  import { idToken } from "../utils/id-token.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
@@ -1012,7 +1014,7 @@
    * @param {string} tableId
    */
   function headerGroupId(headers, tableId) {
-    return `${tableId}-group-${headers[0].key}`;
+    return `${tableId}-group-${idToken(headers[0].key)}`;
   }
 
   /**
@@ -1068,7 +1070,7 @@
     const ids = {};
     for (const { group, headers } of runs) {
       for (const { key } of headers) {
-        const columnId = `${tableId}-${key}`;
+        const columnId = `${tableId}-${idToken(key)}`;
         ids[key] =
           group === undefined
             ? columnId
@@ -2432,7 +2434,7 @@
                       )}
                       aria-expanded={expanded}
                       aria-controls={expandableRowIds
-                        .map((rid) => `${id}-expandable-row-${rid}`)
+                        .map((rid) => `${id}-expandable-row-${idToken(rid)}`)
                         .join(" ")}
                       on:click={() => {
                         expanded = !expanded;
@@ -2587,7 +2589,7 @@
                 {#if $$slots.headerDecorator}
                   <TableHeader
                     rowspan={headerRow.rowSpan}
-                    id="{id}-{header.key}"
+                    id="{id}-{idToken(header.key)}"
                     class={joinClasses(
                       formatAlignClass(header.columnAlign),
                       startsGroup ? "bx--table-header--group-start" : undefined,
@@ -2611,7 +2613,7 @@
                 {:else}
                   <TableHeader
                     rowspan={headerRow.rowSpan}
-                    id="{id}-{header.key}"
+                    id="{id}-{idToken(header.key)}"
                     class={joinClasses(
                       formatAlignClass(header.columnAlign),
                       startsGroup ? "bx--table-header--group-start" : undefined,
@@ -2816,7 +2818,7 @@
                       <button
                         type="button"
                         class:bx--table-expand__button={true}
-                        aria-controls="{id}-expandable-row-{row.id}"
+                        aria-controls="{id}-expandable-row-{idToken(row.id)}"
                         aria-label={expandedRowIdsSet.has(row.id)
                           ? translateWithId("collapseRow")
                           : translateWithId("expandRow")}
@@ -3031,7 +3033,7 @@
 
               {#if expandable}
                 <tr
-                  id="{id}-expandable-row-{row.id}"
+                  id="{id}-expandable-row-{idToken(row.id)}"
                   data-child-row
                   class:bx--expandable-row={true}
                   on:mouseenter={() => {
@@ -3200,7 +3202,7 @@
                       <button
                         type="button"
                         class:bx--table-expand__button={true}
-                        aria-controls="{id}-expandable-row-{row.id}"
+                        aria-controls="{id}-expandable-row-{idToken(row.id)}"
                         aria-label={isExpanded
                           ? translateWithId("collapseRow")
                           : translateWithId("expandRow")}
@@ -3414,7 +3416,7 @@
 
               {#if expandable}
                 <tr
-                  id="{id}-expandable-row-{row.id}"
+                  id="{id}-expandable-row-{idToken(row.id)}"
                   data-child-row
                   hidden={hideMode && !matchedRowIdsSet.has(row.id)
                     ? true
