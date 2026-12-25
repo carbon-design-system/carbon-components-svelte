@@ -52,8 +52,10 @@ export function trackUnsavedChanges(node, params) {
   let explicit = false;
   /** @type {null | (() => void)} */
   let stopForm = null;
+  let removeNode = () => {};
 
   function stop() {
+    removeNode();
     stopForm?.();
     stopForm = null;
     store.clear(id);
@@ -64,6 +66,7 @@ export function trackUnsavedChanges(node, params) {
     store = next.store;
     id = next.id ?? id;
     explicit = next.dirty !== undefined;
+    removeNode = store.addNode(node);
     if (explicit) store.set(id, !!next.dirty);
     else stopForm = trackForm(node, store, id);
   }
