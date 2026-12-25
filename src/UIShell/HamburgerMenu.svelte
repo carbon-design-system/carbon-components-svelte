@@ -37,9 +37,19 @@
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinMenu from "../icons/MenuIcon.svelte";
   import { getIconContext } from "../utils/icon-context.js";
-  import { hamburgerMenuRef } from "./nav-store.js";
+  import { bottomNavMoreRef, hamburgerMenuRef } from "./nav-store.js";
 
   $: hamburgerMenuRef.set(ref);
+
+  // On a phone with a `BottomNav`, closing the side nav hides this button.
+  $: if (
+    !isOpen &&
+    ref &&
+    ref === document.activeElement &&
+    $bottomNavMoreRef?.getClientRects().length
+  ) {
+    $bottomNavMoreRef.focus();
+  }
 
   onMount(() => {
     return () => {
@@ -57,6 +67,8 @@
   class:bx--header__action={true}
   class:bx--header__menu-trigger={true}
   class:bx--header__menu-toggle={true}
+  class:bx--header__menu-toggle--in-bottom-nav={!isOpen &&
+    $bottomNavMoreRef !== null}
   {...$$restProps}
   on:click
   on:click={() => (isOpen = !isOpen)}

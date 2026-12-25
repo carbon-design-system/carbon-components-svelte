@@ -1,0 +1,155 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// BottomNav: the few most used pages of an app at the bottom of a phone.
+/// @access private
+/// @group components
+@mixin bottom-nav {
+  $size: calc(#{to-rem(56px)} + env(safe-area-inset-bottom, 0px));
+
+  .#{$prefix}--bottom-nav {
+    display: none;
+  }
+
+  // The nav keeps the room at the end of the page that its fixed list covers.
+  @include carbon--breakpoint-down(md) {
+    .#{$prefix}--bottom-nav {
+      display: block;
+      block-size: $size;
+    }
+
+    // "More" does what the menu button does, so the header needs it only to
+    // close the side nav.
+    .#{$prefix}--header__menu-toggle--in-bottom-nav {
+      display: none;
+    }
+
+    .#{$prefix}--header__menu-toggle--in-bottom-nav ~ .#{$prefix}--header__name {
+      padding-inline-start: $carbon--spacing-05;
+    }
+  }
+
+  // The list is the container, not the nav: size containment would hold a
+  // fixed child inside the nav in older browsers.
+  .#{$prefix}--bottom-nav__items {
+    position: fixed;
+    z-index: z("footer");
+    display: grid;
+    box-sizing: border-box;
+    border-block-start: 1px solid $border-subtle;
+    background: $background;
+    block-size: $size;
+    container: #{$prefix}--bottom-nav / inline-size;
+    grid-auto-columns: minmax(min-content, 1fr);
+    grid-auto-flow: column;
+    inset-block-end: 0;
+    inset-inline: 0;
+    overflow-x: auto;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+
+  .#{$prefix}--bottom-nav__item {
+    display: grid;
+  }
+
+  .#{$prefix}--bottom-nav__link {
+    @include button-reset($omit: (display, cursor));
+    @include type-style("label-01");
+
+    position: relative;
+    display: grid;
+    align-content: center;
+    color: $text-secondary;
+    cursor: pointer;
+    gap: $carbon--spacing-02;
+    justify-items: center;
+    padding-inline: $carbon--spacing-01;
+    text-decoration: none;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--bottom-nav__link:hover {
+      background: $background-hover;
+      color: $text-primary;
+    }
+  }
+
+  .#{$prefix}--bottom-nav__link--current {
+    color: $text-primary;
+
+    // Over the line at the top of the bar.
+    &::before {
+      position: absolute;
+      border-block-start: 3px solid $border-interactive;
+      content: "";
+      inset-block-start: 0;
+      inset-inline: 0;
+    }
+
+    .#{$prefix}--bottom-nav__text {
+      @include carbon--font-weight("semibold");
+    }
+  }
+
+  .#{$prefix}--bottom-nav__icon {
+    position: relative;
+    display: grid;
+    block-size: to-rem(20px);
+    inline-size: to-rem(20px);
+
+    > svg {
+      block-size: 100%;
+      fill: currentColor;
+      inline-size: 100%;
+    }
+
+    .#{$prefix}--badge-indicator {
+      margin: 0;
+      inset-block-start: (-$carbon--spacing-02);
+      inset-inline: $carbon--spacing-04 auto;
+    }
+  }
+
+  .#{$prefix}--bottom-nav__text {
+    white-space: nowrap;
+  }
+
+  // Very large text: five names don't fit, so the icons stay and keep their
+  // names for a screen reader.
+  @container #{$prefix}--bottom-nav (width < #{to-rem(288px)}) {
+    .#{$prefix}--bottom-nav__text {
+      @include hidden;
+    }
+  }
+
+  // A phone on its side has no height to spare: the bar scrolls away with
+  // the page.
+  @media (max-height: to-rem(416px)) {
+    .#{$prefix}--bottom-nav__items {
+      position: static;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--bottom-nav__link--current::before {
+      border-color: Highlight;
+    }
+  }
+
+  @media print {
+    .#{$prefix}--bottom-nav {
+      display: none;
+    }
+  }
+}
+
+@include exports("bottom-nav") {
+  @include bottom-nav;
+}

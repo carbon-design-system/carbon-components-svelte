@@ -114,6 +114,20 @@
       "defaultKind": "none"
     },
     {
+      "component": "BottomNav",
+      "prop": "moreText",
+      "type": "string",
+      "default": "More",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BottomNavLink",
+      "prop": "badgeDescription",
+      "type": "string | undefined",
+      "default": null,
+      "defaultKind": "none"
+    },
+    {
       "component": "Breadcrumb",
       "prop": "labelText",
       "type": "string",
