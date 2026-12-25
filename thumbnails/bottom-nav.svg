@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>bottom-nav</title>
+    <g id="bottom-nav" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="page" fill="var(--cds-field-01, #f4f4f4)" x="115" y="28" width="90" height="124"></rect>
+        <rect id="page-1" fill="var(--cds-text-disabled, #c6c6c6)" x="124" y="40" width="48" height="6"></rect>
+        <rect id="page-2" fill="var(--cds-text-disabled, #c6c6c6)" x="124" y="54" width="72" height="4"></rect>
+        <rect id="page-3" fill="var(--cds-text-disabled, #c6c6c6)" x="124" y="64" width="60" height="4"></rect>
+        <rect id="bar" fill="var(--cds-layer-02, #ffffff)" x="115" y="124" width="90" height="28"></rect>
+        <rect id="bar-border" fill="var(--cds-border-subtle, #e0e0e0)" x="115" y="124" width="90" height="1"></rect>
+        <rect id="edge-start" fill="var(--cds-border-subtle, #e0e0e0)" x="115" y="124" width="1" height="28"></rect>
+        <rect id="edge-end" fill="var(--cds-border-subtle, #e0e0e0)" x="204" y="124" width="1" height="28"></rect>
+        <rect id="edge-bottom" fill="var(--cds-border-subtle, #e0e0e0)" x="115" y="151" width="90" height="1"></rect>
+        <rect id="current" fill="var(--cds-background-brand, #0f62fe)" x="133" y="124" width="18" height="3"></rect>
+        <rect id="icon-1" fill="var(--cds-text-secondary, #525252)" x="121" y="134" width="8" height="8"></rect>
+        <rect id="icon-2" fill="var(--cds-icon-primary, #161616)" x="139" y="134" width="8" height="8"></rect>
+        <rect id="icon-3" fill="var(--cds-text-secondary, #525252)" x="157" y="134" width="8" height="8"></rect>
+        <rect id="icon-4" fill="var(--cds-text-secondary, #525252)" x="175" y="134" width="8" height="8"></rect>
+        <rect id="icon-5" fill="var(--cds-text-secondary, #525252)" x="193" y="134" width="8" height="8"></rect>
+    </g>
+</svg>
