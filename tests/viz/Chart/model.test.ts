@@ -437,13 +437,34 @@ describe("buildScales", () => {
     const gaps = scales.yTicks.map((tick) => scales.y.map(tick));
     expect(gaps[0] - gaps[1]).toBeCloseTo(gaps[1] - gaps[2]);
     expect(sameDomain(domain, resolveDomain(built, {}))).toBe(false);
+  });
 
-    const touching = buildGroups([...rows, { q: "c", v: 0 }], {
-      x: (row) => row.q,
-      y: (row) => row.v,
-      series: () => "s",
+  test("spans the values above zero on a log axis, and has no place for the rest", () => {
+    const build = (values: number[]) =>
+      buildGroups(
+        values.map((v, i) => ({ q: `Q${i}`, v })),
+        { x: (row) => row.q, y: (row) => row.v, series: () => "s" },
+      );
+    const mixed = resolveDomain(build([0, -5, 12, 4500]), { yScale: "log" });
+    expect(mixed.yScale).toBe("log");
+    expect(mixed.y).toEqual([10, 10000]);
+
+    const { y } = buildScales(mixed, { width: 480, height: 240 });
+    expect(y.map(0)).toBeNaN();
+    expect(y.map(-5)).toBeNaN();
+    expect(y.start).toBe(y.map(10));
+
+    // A bar for the smallest value would have no length on its own decade.
+    const bars = resolveDomain(build([10, 1000]), {
+      yScale: "log",
+      zero: true,
     });
-    expect(resolveDomain(touching, { yScale: "log" }).yScale).toBe("linear");
+    expect(bars.y).toEqual([1, 1000]);
+
+    // With nothing above zero there is no log axis to draw.
+    expect(resolveDomain(build([0, -5]), { yScale: "log" }).yScale).toBe(
+      "linear",
+    );
   });
 
   test("has no secondary axis unless a series is put on one", () => {

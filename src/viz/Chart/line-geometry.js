@@ -39,12 +39,12 @@ export function buildLinePath(
   for (let k = 0; k < count; k++) {
     const index = picked ? picked[k] : k;
     const value = group.ys[index];
-    if (!Number.isFinite(value)) {
+    const along = scales.x.map(group.xs[index]);
+    const across = yScaleOf(scales, group).map(value);
+    if (!Number.isFinite(across)) {
       points[k] = null;
       continue;
     }
-    const along = scales.x.map(group.xs[index]);
-    const across = yScaleOf(scales, group).map(value);
     points[k] = scales.horizontal
       ? { x: across, y: along }
       : { x: along, y: across };

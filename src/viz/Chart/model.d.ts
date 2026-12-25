@@ -45,6 +45,8 @@ export type BuiltGroups<T> = {
   /** Extent over visible series. `null` when there is nothing to plot. */
   xExtent: [number, number] | null;
   yExtent: [number, number] | null;
+  /** The smallest value above zero, for a log axis. `Infinity` without one. */
+  yPositive: number;
   /** Extent over the visible series on the secondary axis. */
   y2Extent: [number, number] | null;
 };
@@ -59,6 +61,8 @@ export type GroupedSeries<T> = {
   /** Extent of this series alone, over every row. `null` when it has none. */
   xExtent: [number, number] | null;
   yExtent: [number, number] | null;
+  /** The smallest value above zero, for a log axis. `Infinity` without one. */
+  yPositive: number;
   ghost?: ChartSeriesKey;
 };
 
@@ -126,7 +130,7 @@ export type ChartDomain = {
   y: [number, number];
   /** Domain of the secondary y axis, or `null` without one. */
   y2: [number, number] | null;
-  /** `"log"` only when it was asked for and the data is strictly positive. */
+  /** `"log"` only when it was asked for and a value is above zero. */
   yScale?: "linear" | "log";
   kind: ChartXKind;
   categories: string[];
@@ -175,9 +179,17 @@ export type BuildScalesOptions = {
   orientation?: "vertical" | "horizontal";
 };
 
+export type ChartValueScale = {
+  map(value: number): number;
+  invert(px: number): number;
+  /** Where a bar or an area starts, in pixels: at zero, kept in the plot. */
+  start: number;
+};
+
 export type ChartScales = {
   x: { map(value: number | Date): number; invert(px: number): number };
-  y: { map(value: number): number; invert(px: number): number };
+  /** A log axis maps a value that is not above zero to `NaN`. */
+  y: ChartValueScale;
   xTicks: number[];
   yTicks: number[];
   /** Tick label formatters. */
@@ -201,7 +213,7 @@ export type ChartScales = {
   /** Labels for a categorical x, indexed by a group's `xs`. */
   categories: ReadonlyArray<string>;
   /** The secondary y scale, or `null` when no series is plotted on one. */
-  y2: { map(value: number): number; invert(px: number): number } | null;
+  y2: ChartValueScale | null;
   /** Secondary tick values, at the same positions as `yTicks`. */
   y2Ticks: number[];
   y2Format(value: number): string;

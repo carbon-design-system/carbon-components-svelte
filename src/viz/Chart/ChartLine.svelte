@@ -196,13 +196,15 @@
           drawn.flatMap((group) => {
             if (!nameKeys.includes(group.key)) return [];
             let last = group.xs.length - 1;
-            while (last >= 0 && !Number.isFinite(group.ys[last])) last--;
+            const scale = yScaleOf($scales, group);
+            while (last >= 0 && !Number.isFinite(scale.map(group.ys[last])))
+              last--;
             if (last < 0) return [];
             return [
               {
                 key: group.key,
                 x: $scales.x.map(group.xs[last]),
-                y: yScaleOf($scales, group).map(group.ys[last]),
+                y: scale.map(group.ys[last]),
                 color: group.color,
                 strong: $highlight.includes(group.key),
               },
@@ -222,11 +224,11 @@
       if (group.xs.length > MAX_POINTS) continue;
       const y = yScaleOf(scale, group);
       for (let i = 0; i < group.xs.length; i++) {
-        if (!Number.isFinite(group.ys[i])) continue;
+        const py = y.map(group.ys[i]);
+        if (!Number.isFinite(py)) continue;
         const text = scale.yFormat(group.ys[i]);
         const width = labelWidth(text);
         const px = scale.x.map(group.xs[i]);
-        const py = y.map(group.ys[i]);
         boxes.push({
           key: `${group.key}:${i}`,
           text,
@@ -251,7 +253,9 @@
   $: hovered =
     points !== "none" && $hover
       ? $hover.points.filter(
-          (point) => !series || series.includes(point.series),
+          (point) =>
+            Number.isFinite(point.py) &&
+            (!series || series.includes(point.series)),
         )
       : [];
 </script>

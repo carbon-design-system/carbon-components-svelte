@@ -158,7 +158,7 @@
             stack === "none"
               ? top
               : (layers[i - 1]?.tops.get(end) ??
-                (stack === "stream" ? top : $scales.y.map(0)));
+                (stack === "stream" ? top : $scales.y.start));
           return [
             {
               key: layer.key,

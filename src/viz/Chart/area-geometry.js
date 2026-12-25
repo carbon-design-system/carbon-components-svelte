@@ -76,26 +76,20 @@ export function buildAreas(groups, scales, options = {}) {
     return visible.map((group) => {
       // Each layer rises from zero on the axis its series is plotted on.
       const scale = yScaleOf(scales, group);
-      const zero = Math.min(
-        scales.plot.y1,
-        Math.max(scales.plot.y0, scale.map(0)),
-      );
       /** @type {Map<number, number>} */
       const tops = new Map();
       const points = group.xs.map((x, i) => {
         const value = group.ys[i];
-        if (!Number.isFinite(value)) return null;
-        const point = {
-          x: scales.x.map(x),
-          y: scale.map(value),
-        };
+        const y = scale.map(value);
+        if (!Number.isFinite(y)) return null;
+        const point = { x: scales.x.map(x), y };
         tops.set(x, point.y);
         return point;
       });
       return {
         key: group.key,
         color: group.color,
-        area: pathArea(points, zero, path),
+        area: pathArea(points, scale.start, path),
         line: pathLine(points, path),
         tops,
       };
@@ -108,6 +102,12 @@ export function buildAreas(groups, scales, options = {}) {
   for (const x of xs) {
     running.set(x, stack === "stream" ? -(above.get(x) ?? 0) / 2 : 0);
   }
+
+  /** @param {number} value */
+  const mapStack = (value) => {
+    const px = scales.y.map(value);
+    return Number.isFinite(px) ? px : scales.y.start;
+  };
 
   return visible.map((group) => {
     /** @type {Map<number, number>} */
@@ -131,9 +131,9 @@ export function buildAreas(groups, scales, options = {}) {
       }
       const from = running.get(x) ?? 0;
       running.set(x, from + value);
-      const top = scales.y.map(from + value);
+      const top = mapStack(from + value);
       upper.push({ x: scales.x.map(x), y: top });
-      lower.push(scales.y.map(from));
+      lower.push(mapStack(from));
       tops.set(x, top);
     }
     return {

@@ -200,8 +200,8 @@
 
   /**
    * Specify the y scale. `"log"` suits values that span orders of magnitude,
-   * and needs strictly positive data: with a zero or a negative value the
-   * axis falls back to linear. A log axis never includes zero.
+   * and spans those above zero. Zero and less have no place on it: no mark
+   * is drawn, and the tooltip and the table still write the value.
    * @type {"linear" | "log"}
    */
   export let yScale = "linear";
