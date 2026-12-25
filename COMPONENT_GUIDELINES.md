@@ -9,6 +9,7 @@ Rules for components that compose several Carbon elements, such as grids, trees,
 - [Motion](#motion)
 - [UI text](#ui-text)
 - [Icons and pictograms](#icons-and-pictograms)
+- [Data visualization](#data-visualization)
 - [Async states](#async-states)
 - [Timing](#timing)
 - [Svelte](#svelte)
@@ -341,6 +342,24 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 - Mirror icons that point forward or back in right-to-left layouts. See [Conventions](contributing/styles.md#conventions).
 - Artwork the library draws, such as flags, keeps the details that identify it at every size. A count wins over a minimum shape size: the US flag had 7 stripes and 9 stars, which reads as another flag, until [#5380](https://github.com/carbon-design-system/carbon-components-svelte/pull/5380) drew 13 and 50.
 - Use pictograms from `carbon-pictograms-svelte` only for empty states and onboarding, in a slot such as `EmptyState`'s `illustration` slot. They are decorative and hidden from assistive technology. Do not use pictograms as controls or inline with text.
+
+## Data visualization
+
+Start from a chart in `carbon-components-svelte/viz`. When you draw one by hand, say in the pull request what the library lacks. [#6341](https://github.com/carbon-design-system/carbon-components-svelte/issues/6341) lists where the charts don't follow these rules yet.
+
+- The title says the finding. Without one, it names the measure and nothing is highlighted.
+- Highlight one series, two at most (`highlight`). The rest is a gray with 3:1 contrast, and the highlighted name is semibold, so it also shows without color.
+- A name keeps its color in every chart of a page, also when others are filtered out. A single series is blue.
+- A state differs in shape or size, not only in color.
+- Name every category. A long name wraps, then turns, then is cut. Only dates and numbers may be left out of an axis.
+- Up to four lines carry their names at the end; more get a legend. On a narrow chart, only the highlighted lines are named.
+- Green means better, not more. For a cost or a delay, less is better. A change also has an arrow and a sign.
+- Large neutral areas use `$border-strong`. The text color is for text and thin marks.
+- Text keeps its size when the drawing shrinks, and is at least 12 px. A diagram that doesn't fit scrolls sideways and follows the arrow keys.
+- Without data, show the axes and a sentence, with no tick labels and no gridlines. Never draw a value that isn't in the data.
+- Compute a figure above a chart from the data of that chart.
+- Tables show exact numbers, with the same number of decimals in a column. Short forms such as "6.3K" are for axes.
+- A large chart has loading, empty and error states, works with the arrow keys, and can be shown as a table (`view="table"`).
 
 ## Async states
 
