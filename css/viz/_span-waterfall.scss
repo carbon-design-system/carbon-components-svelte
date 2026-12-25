@@ -1,0 +1,291 @@
+/// SpanWaterfall: a trace as a table, one span per row, indented by depth.
+/// Time runs left to right in every language, so its offsets are physical.
+/// @access private
+/// @group viz
+@mixin viz-span-waterfall {
+  .#{$prefix}--viz-spans {
+    --bx-viz-row-size: #{to-rem(16px)};
+
+    margin: 0;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-spans--sm {
+    --bx-viz-row-size: #{to-rem(12px)};
+  }
+
+  .#{$prefix}--viz-spans--lg {
+    --bx-viz-row-size: #{to-rem(24px)};
+  }
+
+  // A trace with columns can be wider than a phone. Positioned, so the text
+  // for screen readers inside it scrolls too and doesn't widen the page.
+  .#{$prefix}--viz-spans__scroll {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .#{$prefix}--viz-spans__table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    inline-size: 100%;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-spans__table caption {
+    padding-block-end: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-spans__table th,
+  .#{$prefix}--viz-spans__table td {
+    padding-block: $carbon--spacing-01;
+    padding-inline: 0;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-spans__table .#{$prefix}--viz-spans__head {
+    color: $text-secondary;
+    font-weight: 600;
+    padding-block-end: $carbon--spacing-03;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-spans__table .#{$prefix}--viz-spans__label {
+    font-weight: inherit;
+    padding-inline-end: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-spans__name {
+    display: flex;
+    align-items: center;
+    column-gap: $carbon--spacing-02;
+    padding-inline-start: calc(var(--bx-viz-depth, 0) * #{$carbon--spacing-05});
+  }
+
+  // As wide as the button that folds a sibling, so their names line up.
+  .#{$prefix}--viz-spans--tree .#{$prefix}--viz-spans__name--leaf::before {
+    flex: none;
+    content: "";
+    inline-size: to-rem(16px);
+  }
+
+  // A long name is cut, so the bars keep room in a narrow box.
+  .#{$prefix}--viz-spans__text {
+    display: block;
+    overflow: hidden;
+    max-inline-size: min(#{to-rem(192px)}, 30cqi);
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--viz-spans__toggle,
+  .#{$prefix}--viz-spans__button {
+    display: flex;
+    flex: none;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-spans__toggle:focus,
+  .#{$prefix}--viz-spans__button:focus {
+    outline: 2px solid $focus;
+    outline-offset: 0;
+  }
+
+  // Inside, since the scroll box would cut it at the edge.
+  .#{$prefix}--viz-spans__toggle:focus {
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--viz-spans__toggle svg {
+    fill: $icon-secondary;
+    transition: transform $duration--fast-02 carbon--motion(standard, productive);
+  }
+
+  .#{$prefix}--viz-spans__toggle[aria-expanded="false"] svg {
+    transform: rotate(-90deg);
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-spans__toggle[aria-expanded="false"] svg {
+    transform: rotate(90deg);
+  }
+
+  .#{$prefix}--viz-spans__failed {
+    flex: none;
+    fill: $support-error;
+  }
+
+  // Room after the track for the length of a bar that reaches the end. The
+  // time takes all the width the other columns leave over.
+  .#{$prefix}--viz-spans__table .#{$prefix}--viz-spans__time {
+    inline-size: 100%;
+    min-inline-size: min(#{to-rem(160px)}, 40cqi);
+    padding-right: to-rem(64px);
+  }
+
+  .#{$prefix}--viz-spans__track {
+    position: relative;
+    block-size: var(--bx-viz-row-size);
+  }
+
+  .#{$prefix}--viz-spans__bar,
+  .#{$prefix}--viz-spans__bar.#{$prefix}--skeleton__placeholder {
+    position: absolute;
+    top: 0;
+    left: calc(var(--bx-viz-start) * 1%);
+    block-size: 100%;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    min-inline-size: to-rem(2px);
+  }
+
+  .#{$prefix}--viz-spans__bar {
+    background-color: var(--bx-viz-color, #{$border-interactive});
+  }
+
+  // Hatched as well, so it does not rely on color.
+  .#{$prefix}--viz-spans__bar--failed {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0,
+      transparent to-rem(4px),
+      var(--bx-viz-surface, #{$background}) to-rem(4px),
+      var(--bx-viz-surface, #{$background}) to-rem(5px)
+    );
+  }
+
+  // The whole of a span whose parts are drawn, and the wait between them.
+  .#{$prefix}--viz-spans__line {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--bx-viz-start) * 1%);
+    border-block-start: to-rem(1px) solid $border-strong;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+  }
+
+  .#{$prefix}--viz-spans__row--critical .#{$prefix}--viz-spans__bar {
+    box-shadow: 0 0 0 to-rem(1px) $border-inverse;
+  }
+
+  // The length sits just after the bar, like a value label.
+  .#{$prefix}--viz-spans__duration {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--bx-viz-start) * 1% + #{$carbon--spacing-02});
+    color: $text-secondary;
+    transform: translateY(-50%);
+  }
+
+  .#{$prefix}--viz-spans__table .#{$prefix}--viz-spans__cell {
+    padding-inline-start: $carbon--spacing-05;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-spans__table .#{$prefix}--viz-spans__cell--end {
+    text-align: end;
+  }
+
+  .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row {
+    cursor: pointer;
+  }
+
+  // Keeps the text off the edge of the row's own background.
+  .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__head:first-child,
+  .#{$prefix}--viz-spans--selectable
+    .#{$prefix}--viz-spans__row
+    > :first-child {
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-spans--selectable
+    .#{$prefix}--viz-spans__row
+    > :last-child:not(.#{$prefix}--viz-spans__time) {
+    padding-inline-end: $carbon--spacing-03;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row:hover {
+      background: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row--selected {
+    background: $layer-selected;
+  }
+
+  .#{$prefix}--viz-spans__axis {
+    position: relative;
+    container-type: inline-size;
+    block-size: to-rem(20px);
+    border-block-start: to-rem(1px) solid $border-strong;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-spans__tick {
+    position: absolute;
+    top: to-rem(3px);
+    left: calc(var(--bx-viz-start) * 1%);
+    transform: translateX(-50%);
+  }
+
+  // The first label would hang off the track.
+  .#{$prefix}--viz-spans__tick:first-child {
+    transform: none;
+  }
+
+  // Every second label, where all of them would touch.
+  @container (max-width: 320px) {
+    .#{$prefix}--viz-spans__tick:nth-child(even) {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--viz-spans__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $carbon--spacing-02 $carbon--spacing-05;
+    margin-block-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-spans__key {
+    display: inline-flex;
+    align-items: center;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-03;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-spans__swatch {
+    flex: none;
+    background: var(--bx-viz-color);
+    block-size: to-rem(8px);
+    inline-size: to-rem(8px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-spans__toggle svg {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    // The color is the only link between a bar and its group.
+    .#{$prefix}--viz-spans__bar,
+    .#{$prefix}--viz-spans__swatch {
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-span-waterfall") {
+  @include viz-span-waterfall;
+}

@@ -2641,6 +2641,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "SpanWaterfall",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "SpanWaterfall",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "StackedBar",
       "prop": "emptyText",
       "type": "string",
