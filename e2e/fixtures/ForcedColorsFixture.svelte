@@ -625,14 +625,15 @@
       </ToolbarContent>
     </Toolbar>
   </div>
-  <div data-testid="tooltip-carets" style="padding-inline: 6rem;">
+  <div data-testid="tooltip-carets" style="padding-inline: 4rem;">
     <div style="padding-block: 2rem;">
       <Tooltip open portalTooltip={false} tooltipId="fc-tooltip"
         >Counts the last 30 days.</Tooltip
       >
     </div>
     {#each caretDirections as direction (direction)}
-      <div style="padding-block: 2rem;">
+      <!-- Keep the hidden, fixed-position tooltip body within its fixture row. -->
+      <div style="padding-block: 2rem; contain: layout;">
         <TooltipIcon
           data-testid="fc-icon-{direction}"
           icon={Add}
@@ -643,7 +644,11 @@
           leaveDelayMs={0}
         />
       </div>
-      <div style="padding-block: 2rem;">
+      <!-- Leave room for the portaled tooltip to open to the left. -->
+      <div
+        style="padding-block: 2rem;"
+        style:padding-inline-start={direction === "left" ? "2rem" : undefined}
+      >
         <TooltipIcon
           data-testid="fc-portal-{direction}"
           icon={Add}

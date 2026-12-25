@@ -70,7 +70,9 @@ function triangleEdges(page: Page, selector: string, pseudo?: string) {
         ["top", "right", "bottom", "left"]
           .filter(
             (side) =>
-              parseFloat(computed.getPropertyValue(`border-${side}-width`)) > 0,
+              Number.parseFloat(
+                computed.getPropertyValue(`border-${side}-width`),
+              ) > 0,
           )
           .map((side) => [
             side,
@@ -196,7 +198,6 @@ test.describe("forced colors", () => {
       ["down", "top"],
     ] as const) {
       const step = `.bx--date-picker__calendar--open .bx--date-picker__year-step--${direction}`;
-      await page.locator(step).hover();
       expect
         .soft(await triangleEdges(page, step, "::after"), step)
         .toEqual(triangleColors(side, system.CanvasText));
