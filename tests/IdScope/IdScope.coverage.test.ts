@@ -21,10 +21,12 @@ const EXEMPT: Record<string, string> = {
   // one component. A root scope covers them.
   "AILabel/Decorator": "ambient",
   "ComposedModal/ComposedModal": "ambient",
+  "ComposedModal/ModalBody": "ambient",
   "FluidForm/FluidForm": "ambient",
   "Form/Form": "ambient",
   "Heading/Section": "ambient",
   "InputGroup/InputGroup": "ambient",
+  "Layer/Layer": "ambient",
   "Modal/Modal": "ambient",
   "SidePanel/SidePanel": "ambient",
   // Groups that only render inside a parent that starts the scope.

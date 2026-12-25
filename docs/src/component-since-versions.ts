@@ -40,6 +40,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Countdown: "0.114.0",
   DataTable: "0.5.0",
   DatePicker: "0.2.0",
+  DateRangePicker: "0.115.0",
   DescriptionList: "0.113.0",
   Dialog: "0.110.0",
   Disclosure: "0.110.0",

@@ -821,6 +821,90 @@
       "defaultKind": "text"
     },
     {
+      "component": "DateRangePicker",
+      "prop": "applyText",
+      "type": "string",
+      "default": "Apply",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "cancelText",
+      "type": "string",
+      "default": "Cancel",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "compareText",
+      "type": "(days: number) => string",
+      "default": "(days) => {\n  if (days === 0) return \"Compare with the days before\";\n  return days === 1\n    ? \"Compare with the day before\"\n    : `Compare with the ${days} days before`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "customText",
+      "type": "string",
+      "default": "Custom",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "fromText",
+      "type": "string",
+      "default": "From",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "helperText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "limitText",
+      "type": "(days: number) => string",
+      "default": "(days) => `${days} days at most`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "presetsLabelText",
+      "type": "string",
+      "default": "Named ranges",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "statusText",
+      "type": "(status: { step: \"from\" | \"to\" | \"done\"; days: number; limit: string }) => string",
+      "default": "({ step, days, limit }) => {\n  if (step === \"from\") return \"Choose the first day\";\n  if (step === \"to\") {\n    return limit ? `Choose the last day, ${limit}` : \"Choose the last day\";\n  }\n  return days === 1 ? \"1 day\" : `${days} days`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DateRangePicker",
+      "prop": "toText",
+      "type": "string",
+      "default": "To",
+      "defaultKind": "text"
+    },
+    {
       "component": "Dropdown",
       "prop": "clearSelectionText",
       "type": "string",
