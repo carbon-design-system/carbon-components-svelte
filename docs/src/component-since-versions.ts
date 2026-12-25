@@ -121,6 +121,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   RadioButton: "0.2.0",
   RadioTile: "0.2.0",
   RangeIndicator: "0.115.0",
+  RankBars: "0.115.0",
   RecursiveList: "0.39.0",
   RelativeTime: "0.113.0",
   SavingStatus: "0.115.0",
@@ -143,6 +144,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Sparkline: "0.115.0",
   Splitter: "0.114.0",
   Stack: "0.93.0",
+  StackedBar: "0.115.0",
   StarRating: "0.114.0",
   Stepper: "0.114.0",
   StructuredList: "0.2.0",
@@ -185,5 +187,6 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   UserAvatarGroup: "0.110.0",
   VarianceIndicator: "0.115.0",
   VirtualList: "0.113.0",
+  WaffleChart: "0.115.0",
   WinLoss: "0.115.0",
 };
