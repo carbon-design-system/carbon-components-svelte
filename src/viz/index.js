@@ -35,6 +35,7 @@ export { default as FunnelCompare } from "./FunnelCompare/FunnelCompare.svelte";
 export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
 export { default as HeatStrip } from "./HeatStrip/HeatStrip.svelte";
+export { default as Heatmap } from "./Heatmap/Heatmap.svelte";
 export { default as KpiCard } from "./KpiCard/KpiCard.svelte";
 export { default as LineChart } from "./LineChart/LineChart.svelte";
 export { default as LiveSparkline } from "./LiveSparkline/LiveSparkline.svelte";

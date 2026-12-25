@@ -486,6 +486,7 @@ export const exempt: Exemptions = {
   "DotStrip.ticks": NO_REFERENCE_CHECK,
   "DotStrip.values": NO_REFERENCE_CHECK,
   "HeatStrip.values": NO_REFERENCE_CHECK,
+  "Heatmap.data": NO_REFERENCE_CHECK,
   "LikertMatrix.statements": NO_REFERENCE_CHECK,
   "LineChart.hidden": NO_REFERENCE_CHECK,
   "LineChart.selection": NO_REFERENCE_CHECK,
