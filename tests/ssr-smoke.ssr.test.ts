@@ -29,6 +29,7 @@ const NEEDS_PARENT = new Set([
   "AccordionItem", // Accordion
   "BreadcrumbItem", // Breadcrumb
   "ChartArea", // Chart
+  "ChartBars", // Chart
   "ChartAxis", // Chart
   "ChartBrush", // Chart
   "ChartDataTable", // Chart
