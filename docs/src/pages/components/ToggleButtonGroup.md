@@ -139,7 +139,7 @@ Set `grid` to `true` to lay the buttons out as an even grid that wraps onto as m
 
 ## Sizes
 
-Set `size` to `"xs"`, `"sm"`, `"md"` (default), or `"lg"`. In an `InputGroup` the buttons take the group's size.
+Set `size` to `"xs"`, `"sm"`, `"md"` (default), or `"lg"`. In a `Form` or `InputGroup` with a `size` the buttons take that size.
 
 ### Small
 

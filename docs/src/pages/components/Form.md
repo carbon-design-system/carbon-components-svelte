@@ -59,8 +59,10 @@ Set `required` on each field that needs a value. When a submit is blocked, every
 Set `size` on `Form` to size every field inside it. Text inputs, number
 inputs, selects, dropdowns, date and time pickers, and their skeletons all
 inherit it. Buttons take the same height (`xs`, `small` for `sm`, and the
-48px default for `xl`), unless inside an `ActionSet`. A field's or
-button's own `size` takes precedence.
+48px default for `xl`), unless inside an `ActionSet`. Menu buttons, combo
+buttons, content switchers, overflow menus and toggle button groups match the
+fields too. A component's own `size` takes precedence; set `size="md"` to keep
+one at 40px.
 
 <Form size="xs" on:submit={(e) => e.preventDefault()}>
   <Stack gap={5}>

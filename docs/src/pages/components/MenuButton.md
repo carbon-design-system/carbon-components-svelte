@@ -59,7 +59,7 @@ The default kind is `"primary"`.
 
 ## Size
 
-Set `size` to scale the trigger button and each menu item's row height together. The default is `"md"`.
+Set `size` to scale the trigger button and each menu item's row height together. The default is the size of a parent `Form` or `InputGroup`, otherwise `"md"`.
 
 ### Extra small
 

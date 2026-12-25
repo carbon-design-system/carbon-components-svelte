@@ -80,7 +80,7 @@ Place the component in a [`Layer`](/components/Layer) to put it on the next surf
 
 ## Sizes
 
-Set `size` to control trigger and item height. The default is `md`.
+Set `size` to control trigger and item height. The default is the size of a parent `Form` or `InputGroup`, otherwise `md`.
 
 ### Extra-large
 
