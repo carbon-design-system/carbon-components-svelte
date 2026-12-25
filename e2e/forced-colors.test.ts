@@ -1602,9 +1602,15 @@ test.describe("forced colors", () => {
   test("an OverflowMenu option and a HeaderSearch result fill with Highlight when highlighted", async ({
     page,
   }) => {
-    // Every option's resting outline is forced too, so a 1px focus ring
-    // stood out less than its neighbors.
     const option = ".bx--overflow-menu-options__btn";
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur();
+    });
+    // The transparent resting outline is forced to a visible color.
+    expect
+      .soft((await style(page, option)).outline, "at rest")
+      .toMatch(/^none/);
     await page.focus(option);
     expect.soft(await style(page, option), option).toMatchObject({
       background: system.Highlight,
@@ -1957,6 +1963,37 @@ test("forced colors: the UI Shell marks the current page", async ({
     .first()
     .evaluate((el) => getComputedStyle(el, "::after").borderBottomColor);
   expect(line, "header").toBe(system.Highlight);
+});
+
+test("forced colors: only the focused side nav row has a ring", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/uishell-variants.html");
+  const rows = page.locator(
+    ".bx--side-nav :is(.bx--side-nav__link, .bx--side-nav__submenu, .bx--header__menu-item)",
+  );
+  const rings = () =>
+    rows.evaluateAll((els) =>
+      els.flatMap((el) => {
+        const { outlineStyle, outlineWidth } = getComputedStyle(el);
+        return outlineStyle === "none"
+          ? []
+          : [`${el.textContent?.trim()} ${outlineWidth}`];
+      }),
+    );
+  expect(await rows.count()).toBeGreaterThan(4);
+  expect(await rings()).toEqual([]);
+  for (const row of [".bx--side-nav__link", ".bx--side-nav__submenu"]) {
+    const first = page.locator(row).first();
+    await first.focus();
+    expect(await rings(), row).toEqual([
+      `${(await first.textContent())?.trim()} 2px`,
+    ]);
+  }
 });
 
 // A SelectionBar is DataTable's batch action bar outside a table. Forced
