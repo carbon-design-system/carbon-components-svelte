@@ -25,10 +25,10 @@ describe("VarianceIndicator", () => {
     render(VarianceIndicator);
 
     expect(
-      screen.getByRole("img", { name: "Revenue against plan, -12K" }),
+      screen.getByRole("img", { name: "Revenue against plan, −12K" }),
     ).toBe(screen.getByTestId("under"));
     expect(screen.getByTestId("over")).toHaveTextContent("+18K");
-    expect(screen.getByTestId("custom")).toHaveTextContent("-250 ms");
+    expect(screen.getByTestId("custom")).toHaveTextContent("−250 ms");
     expect(screen.getByTestId("clamped").textContent?.trim()).toBe("");
   });
 

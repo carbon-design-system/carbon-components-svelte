@@ -1,5 +1,5 @@
 // @ts-check
-import { formatDelta } from "../../utils/format-delta.js";
+import { formatChange } from "./format-change.js";
 import { resolveFormat } from "./format-compact.js";
 
 /** @typedef {import("./format-compact.d.ts").NumberFormat} NumberFormat */
@@ -40,5 +40,5 @@ export function formatCellChange(value, format, locale) {
     typeof format === "function"
       ? { format }
       : { locale, formatOptions: format };
-  return formatDelta(value, options) ?? MISSING;
+  return formatChange(value, options) ?? MISSING;
 }

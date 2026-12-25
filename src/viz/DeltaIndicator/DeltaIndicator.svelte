@@ -80,8 +80,8 @@
   import BuiltinArrowDown from "../../icons/ArrowDown.svelte";
   import BuiltinArrowUp from "../../icons/ArrowUp.svelte";
   import BuiltinSubtract from "../../icons/Subtract.svelte";
-  import { formatDelta } from "../../utils/format-delta.js";
   import { getIconContext } from "../../utils/icon-context.js";
+  import { formatChange } from "../utils/format-change.js";
 
   const {
     ArrowDown = BuiltinArrowDown,
@@ -95,9 +95,9 @@
 
   /** @param {number} num */
   function formatValue(num) {
-    if (typeof format === "function") return formatDelta(num, { format });
+    if (typeof format === "function") return formatChange(num, { format });
     if (format && typeof format === "object") {
-      return formatDelta(num, {
+      return formatChange(num, {
         locale,
         digits: fractionDigits,
         compact,
@@ -106,9 +106,9 @@
     }
     const shared = { locale, digits: fractionDigits ?? 1, compact };
     if (format === "percent") {
-      return formatDelta(num, { ...shared, percent: "ratio" });
+      return formatChange(num, { ...shared, percent: "ratio" });
     }
-    return formatDelta(num, shared);
+    return formatChange(num, shared);
   }
 
   $: change =
