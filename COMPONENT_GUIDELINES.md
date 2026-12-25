@@ -311,12 +311,18 @@ Rules for motion that Svelte's `transition:`, `in:`, `out:` and `animate:` direc
 Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/content/overview/).
 
 - Use sentence case for labels, buttons, headings, menu items and tooltips.
+- Use text last. Show a fact with its position, a number or an icon first, then with a word, then with a sentence. A sorted column needs no "Newest first". What the layout shows goes in the accessible name.
+- State facts. Leave out reassurance ("All went well"), reasons nobody asked for, and text that describes the interface.
+- Say a thing once. A heading, a label and a body text do not repeat each other.
 - Buttons and menu items start with a verb: "Delete", "Add rule", "Export as CSV".
-- Labels name the value: "Region", "Retention period".
+- Use one verb per action: Remove takes an item out of a list, Delete destroys it, Clear empties a field, Reset returns to a saved state.
+- Labels and headings are nouns of one to three words, not questions: "Region", "Retention period", "Approvers" rather than "Who decides".
 - Placeholders show a format or example. A placeholder does not replace a label.
 - Helper text states the constraint in one sentence: "Lowercase letters and hyphens, up to 63 characters."
 - Helper text sits below its field, as in Carbon. For a tall group of rows (such as a query builder), it sits under the group's label, before the rows.
 - Error text states the problem and the fix: "Enter a port from 1 to 65535." Do not use "Invalid input" or an error code alone.
+- Put the word that tells two rows apart first, since the end is what gets cut: "Nordhaven: 318 queued".
+- A sentence ends with a period, a fragment doesn't. Do not mix them in one list.
 - Empty states say why the area is empty and give the next action.
 - Destructive confirmations name the object and the result: "Delete 3 services? You cannot undo this." The confirm button repeats the verb: "Delete".
 - Accessible names for icon-only controls describe the action: "Close", "Remove Austin". Do not include the icon name or the word "button".
