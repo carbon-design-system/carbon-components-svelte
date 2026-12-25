@@ -60,15 +60,15 @@ Set `showAuthor` to also show the author's name above the first message of each 
 
 <ChatLog labelText="Launch planning">
   <ChatMessage author="Sam Carter" showAuthor>
-    <UserAvatar slot="avatar" size="sm" name="Sam Carter" />
+    <UserAvatar slot="avatar" size="sm" name="Sam Carter" imageDescription="" />
     The release notes are ready for review.
   </ChatMessage>
   <ChatMessage author="Priya Shah" showAuthor>
-    <UserAvatar slot="avatar" size="sm" name="Priya Shah" />
+    <UserAvatar slot="avatar" size="sm" name="Priya Shah" imageDescription="" />
     I'll take a look this afternoon.
   </ChatMessage>
   <ChatMessage author="Priya Shah" showAuthor continued>
-    <UserAvatar slot="avatar" size="sm" name="Priya Shah" />
+    <UserAvatar slot="avatar" size="sm" name="Priya Shah" imageDescription="" />
     Can we ship on Thursday?
   </ChatMessage>
 </ChatLog>
@@ -123,7 +123,7 @@ Show a file someone sent with FileDownloadItem, a link that downloads it, and a 
 
 <ChatLog labelText="Conversation with Jordan">
   <ChatMessage author="Jordan">
-    <UserAvatar slot="avatar" size="sm" name="Jordan Kim" />
+    <UserAvatar slot="avatar" size="sm" name="Jordan Kim" imageDescription="" />
     Notes from today's review.
     <svelte:fragment slot="attachments">
       <FileDownloadItem noMargin href="#files" icon={DocumentPdf} name="Q3-roadmap.pdf" fileSize="2.4 MB · PDF" />
@@ -161,7 +161,7 @@ The `meta` slot sits under a message, such as for the time, and the `actions` sl
 
 <ChatLog labelText="Conversation with Sam">
   <ChatMessage author="Sam">
-    <UserAvatar slot="avatar" size="sm" name="Sam Carter" />
+    <UserAvatar slot="avatar" size="sm" name="Sam Carter" imageDescription="" />
     Your order shipped this morning.
     <Button slot="actions" kind="ghost" size="small" icon={Copy} iconDescription="Copy message" />
     <span slot="meta">9:41 AM</span>
@@ -174,6 +174,6 @@ Set `typing` to show animated dots in place of the content. Screen readers hear 
 
 <ChatLog labelText="Conversation with Sam">
   <ChatMessage typing typingText="Sam is typing">
-    <UserAvatar slot="avatar" size="sm" name="Sam Carter" />
+    <UserAvatar slot="avatar" size="sm" name="Sam Carter" imageDescription="" />
   </ChatMessage>
 </ChatLog>

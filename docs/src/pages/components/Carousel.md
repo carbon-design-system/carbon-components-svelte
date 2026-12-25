@@ -233,7 +233,7 @@ put while slides of different lengths cycle through.
     <Stack gap={4}>
       <p>"We cut our release cycle from two weeks to two days."</p>
       <Stack orientation="horizontal" gap={3} align="center">
-        <UserAvatar name="Priya Raman" size="sm" />
+        <UserAvatar name="Priya Raman" imageDescription="" size="sm" />
         <span>Priya Raman, Platform Lead at Northwind</span>
       </Stack>
     </Stack>
@@ -242,7 +242,7 @@ put while slides of different lengths cycle through.
     <Stack gap={4}>
       <p>"Before the migration, every deploy meant a late night and a runbook nobody trusted. Now previews catch most regressions before review, rollbacks take seconds, and on-call has gone from the most dreaded rotation on the team to one people barely notice."</p>
       <Stack orientation="horizontal" gap={3} align="center">
-        <UserAvatar name="Tomás Ferreira" size="sm" />
+        <UserAvatar name="Tomás Ferreira" imageDescription="" size="sm" />
         <span>Tomás Ferreira, SRE at Contoso</span>
       </Stack>
     </Stack>
@@ -251,7 +251,7 @@ put while slides of different lengths cycle through.
     <Stack gap={4}>
       <p>"Onboarding a new engineer takes an afternoon, not a week."</p>
       <Stack orientation="horizontal" gap={3} align="center">
-        <UserAvatar name="Amara Okafor" size="sm" />
+        <UserAvatar name="Amara Okafor" imageDescription="" size="sm" />
         <span>Amara Okafor, Engineering Manager at Fabrikam</span>
       </Stack>
     </Stack>

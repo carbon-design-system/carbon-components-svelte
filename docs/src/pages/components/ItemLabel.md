@@ -19,7 +19,7 @@ Set `titleText` for the first line and `subtitleText` for the smaller second lin
 Use the `start` slot for an avatar or icon. It stays beside the first two lines when the text wraps.
 
 <ItemLabel titleText="Ada Lovelace" subtitleText="ada@example.com">
-  <UserAvatar slot="start" size="sm" name="Ada Lovelace" backgroundColor="auto" />
+  <UserAvatar slot="start" size="sm" name="Ada Lovelace" imageDescription="" backgroundColor="auto" />
 </ItemLabel>
 
 ## Status or date
