@@ -19,6 +19,10 @@
     return value.endsWith("center");
   }
 
+  // The middle of the space that the open side panels leave.
+  const CENTER =
+    "calc(50% + (var(--ccs-panel-offset-left, 0px) - var(--ccs-panel-offset-right, 0px)) / 2)";
+
   /**
    * `0` without a unit is not a length inside `calc()`.
    * @param {string} offset
@@ -114,12 +118,16 @@
 
   /**
    * Specify the left offset (CSS value). Below 672px, toasts take the width
-   * between both offsets in every position.
+   * between both offsets in every position. The default clears a `SidePanel`
+   * that is open on the left.
    */
-  export let offsetLeft = "1rem";
+  export let offsetLeft = "calc(var(--ccs-panel-offset-left, 0px) + 1rem)";
 
-  /** Specify the right offset (CSS value) */
-  export let offsetRight = "1rem";
+  /**
+   * Specify the right offset (CSS value). The default clears a `SidePanel`
+   * that is open on the right.
+   */
+  export let offsetRight = "calc(var(--ccs-panel-offset-right, 0px) + 1rem)";
 
   /**
    * Specify the z-index of the notification queue.
@@ -620,7 +628,7 @@
     style:left={isLeftPosition(position)
       ? offsetLeft
       : isCenterPosition(position)
-        ? "50%"
+        ? CENTER
         : undefined}
     style:right={isRightPosition(position) ? offsetRight : undefined}
     style:top={isTopPosition(position) ? offsetTop : undefined}

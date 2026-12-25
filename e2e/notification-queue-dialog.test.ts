@@ -73,4 +73,25 @@ test.describe("NotificationQueue and an open dialog", () => {
       page.getByRole("button", { name: "Open backup" }),
     ).toBeFocused();
   });
+
+  test("a toast stands beside a panel without an overlay", async ({ page }) => {
+    await page.goto("/notification-queue-dialog.html?kind=panel");
+    await openDialog(page);
+    await page.keyboard.press("F7");
+    const left = (selector: string) =>
+      page.locator(selector).evaluate((el) => el.getBoundingClientRect().left);
+    const right = () =>
+      toast(page).evaluate((el) => el.getBoundingClientRect().right);
+    await expect
+      .poll(async () => (await left(".bx--side-panel")) - (await right()))
+      .toBe(16);
+
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.locator(".bx--side-panel")).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        page.evaluate((edge) => innerWidth - edge, await right()),
+      )
+      .toBe(16);
+  });
 });

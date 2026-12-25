@@ -20,6 +20,10 @@ const getToast = () => {
   assert(toast && others.length === 0);
   return toast;
 };
+const clearOfPanel = (side: "left" | "right") =>
+  `calc(var(--ccs-panel-offset-${side}, 0px) + 1rem)`;
+const betweenPanels =
+  "calc(50% + (var(--ccs-panel-offset-left, 0px) - var(--ccs-panel-offset-right, 0px)) / 2)";
 const shellTop = "calc(var(--ccs-shell-offset, 0px) + 3rem)";
 
 describe("NotificationQueue", () => {
@@ -397,7 +401,7 @@ describe("NotificationQueue", () => {
       styles: {
         position: "fixed",
         top: shellTop,
-        right: "1rem",
+        right: clearOfPanel("right"),
         "z-index": "9000",
       },
       absent: ["bottom", "left", "transform"],
@@ -405,31 +409,39 @@ describe("NotificationQueue", () => {
     {
       position: "top-left",
       className: "bx--notification-queue--top-left",
-      styles: { top: shellTop, left: "1rem" },
+      styles: { top: shellTop, left: clearOfPanel("left") },
       absent: ["bottom", "right", "transform"],
     },
     {
       position: "top-center",
       className: "bx--notification-queue--top-center",
-      styles: { top: shellTop, left: "50%", transform: "translateX(-50%)" },
+      styles: {
+        top: shellTop,
+        left: betweenPanels,
+        transform: "translateX(-50%)",
+      },
       absent: ["bottom", "right"],
     },
     {
       position: "bottom-right",
       className: "bx--notification-queue--bottom-right",
-      styles: { bottom: "1rem", right: "1rem" },
+      styles: { bottom: "1rem", right: clearOfPanel("right") },
       absent: ["top", "left", "transform"],
     },
     {
       position: "bottom-left",
       className: "bx--notification-queue--bottom-left",
-      styles: { bottom: "1rem", left: "1rem" },
+      styles: { bottom: "1rem", left: clearOfPanel("left") },
       absent: ["top", "right", "transform"],
     },
     {
       position: "bottom-center",
       className: "bx--notification-queue--bottom-center",
-      styles: { bottom: "1rem", left: "50%", transform: "translateX(-50%)" },
+      styles: {
+        bottom: "1rem",
+        left: betweenPanels,
+        transform: "translateX(-50%)",
+      },
       absent: ["top", "right"],
     },
   ])(

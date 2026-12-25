@@ -447,3 +447,63 @@ describe("SidePanel resize", () => {
     expect(screen.queryByRole("separator")).toBeNull();
   });
 });
+
+describe("SidePanel offset for toasts", () => {
+  const offset = (side: "left" | "right") =>
+    document.documentElement.style.getPropertyValue(
+      `--ccs-panel-offset-${side}`,
+    );
+
+  function stubPanelWidth(width: number) {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width,
+    } as DOMRect);
+  }
+
+  it.each([
+    ["ltr", "end", "right"],
+    ["ltr", "start", "left"],
+    ["rtl", "end", "left"],
+  ] as const)(
+    "in %s, an open %s panel publishes its width on the %s until it closes",
+    async (dir, placement, side) => {
+      stubPanelWidth(480);
+      const { component } = render(SidePanel, {
+        props: { open: true, dir, placement },
+      });
+      await tick();
+      expect(offset(side)).toBe("480px");
+      expect(offset(side === "left" ? "right" : "left")).toBe("");
+
+      component.open = false;
+      await tick();
+      expect(offset(side)).toBe("");
+    },
+  );
+
+  it("clears the width when it unmounts open", async () => {
+    stubPanelWidth(480);
+    const { unmount } = render(SidePanel, { props: { open: true } });
+    await tick();
+    expect(offset("right")).toBe("480px");
+    unmount();
+    expect(offset("right")).toBe("");
+  });
+
+  it("publishes nothing when modal, or when no toast fits beside it", async () => {
+    stubPanelWidth(480);
+    const { component } = render(SidePanel, {
+      props: { open: true, includeOverlay: true },
+    });
+    await tick();
+    expect(offset("right")).toBe("");
+
+    component.includeOverlay = false;
+    await tick();
+    expect(offset("right")).toBe("480px");
+
+    stubPanelWidth(window.innerWidth - 319);
+    window.dispatchEvent(new Event("resize"));
+    expect(offset("right")).toBe("");
+  });
+});
