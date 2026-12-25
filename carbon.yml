@@ -1428,6 +1428,19 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/RecursiveList
     tags:
       - data-display
+  recurrence-picker:
+    name: Recurrence picker
+    description: Fields for how an event repeats, with the next dates, as an iCalendar rule.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/recurrence-picker.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/RecurrencePicker
   relative-time:
     name: Relative time
     status: stable

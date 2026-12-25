@@ -1,0 +1,174 @@
+// Recurrence picker: the layout around the Carbon fields it is built from.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// RecurrencePicker: a list of usual rules, the fields of a custom rule, and
+/// the dates the rule gives
+/// @access private
+/// @group components
+@mixin recurrence-picker {
+  // A fieldset's default minimum is its content width; let it shrink instead.
+  .#{$prefix}--recurrence-picker__fieldset {
+    border: 0;
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .#{$prefix}--recurrence-picker__stack {
+    display: grid;
+    gap: $carbon--spacing-06;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--recurrence-picker__custom {
+    display: grid;
+    border-inline-start: 1px solid $border-strong;
+    gap: $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline-start: $carbon--spacing-05;
+  }
+
+  // Two halves, or one column where a half is too narrow for a field.
+  .#{$prefix}--recurrence-picker__row {
+    display: grid;
+    align-items: start;
+    gap: $carbon--spacing-05;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(100%, max(#{to-rem(136px)}, calc(50% - #{$carbon--spacing-03}))),
+        1fr
+      )
+    );
+  }
+
+  .#{$prefix}--recurrence-picker__row .#{$prefix}--date-picker,
+  .#{$prefix}--recurrence-picker__row .#{$prefix}--date-picker-container,
+  .#{$prefix}--recurrence-picker__row .#{$prefix}--date-picker__input {
+    inline-size: 100%;
+  }
+
+  // The days share the row evenly, and wrap where a name doesn't fit.
+  .#{$prefix}--recurrence-picker .#{$prefix}--toggle-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-self: stretch;
+  }
+
+  .#{$prefix}--recurrence-picker .#{$prefix}--toggle-button {
+    flex: 1 0 0;
+    min-inline-size: max-content;
+    padding-inline: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--recurrence-picker__result {
+    display: grid;
+    padding: $carbon--spacing-05;
+    background-color: $layer;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .#{$prefix}--recurrence-picker__summary {
+    @include type-style("heading-compact-01");
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--recurrence-picker__skips {
+    @include type-style("helper-text-01");
+
+    color: $text-secondary;
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  // Its text lines up with the sentence above.
+  .#{$prefix}--recurrence-picker__last-day {
+    justify-self: start;
+    margin-block-start: $carbon--spacing-02;
+    margin-inline-start: -$carbon--spacing-05;
+  }
+
+  .#{$prefix}--recurrence-picker__dates {
+    @include type-style("body-compact-01");
+
+    padding: 0;
+    margin: 0;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    list-style: none;
+    margin-block-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--recurrence-picker__date {
+    display: flex;
+    min-block-size: to-rem(40px);
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    align-items: center;
+    border-block-start: 1px solid $border-subtle;
+    gap: $carbon--spacing-02 $carbon--spacing-05;
+    padding-block: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--recurrence-picker__date--off {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--recurrence-picker__day {
+    flex: 0 0 auto;
+    min-inline-size: to-rem(120px);
+  }
+
+  .#{$prefix}--recurrence-picker__note {
+    @include type-style("label-01");
+
+    display: flex;
+    flex: 1 1 to-rem(176px);
+    align-items: flex-start;
+    color: $text-secondary;
+    gap: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--recurrence-picker__note-icon {
+    flex-shrink: 0;
+    fill: $icon-secondary;
+  }
+
+  .#{$prefix}--recurrence-picker__note-icon--warning {
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--recurrence-picker__question {
+    margin-block-start: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--recurrence-picker__summary--disabled,
+  .#{$prefix}--recurrence-picker__dates--disabled,
+  .#{$prefix}--recurrence-picker__dates--disabled
+    .#{$prefix}--recurrence-picker__date,
+  .#{$prefix}--recurrence-picker__dates--disabled
+    .#{$prefix}--recurrence-picker__note {
+    color: $text-disabled;
+  }
+
+  .#{$prefix}--recurrence-picker__dates--disabled
+    .#{$prefix}--recurrence-picker__note-icon {
+    fill: $icon-disabled;
+  }
+
+  // The card has no fill there.
+  @media (forced-colors: active) {
+    .#{$prefix}--recurrence-picker__result {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("recurrence-picker") {
+  @include recurrence-picker;
+}
