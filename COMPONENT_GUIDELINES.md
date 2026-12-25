@@ -65,6 +65,8 @@ Before you write CSS, look for a Carbon block whose rules you can use unchanged.
 - Content outside a fixed range, such as a bar past the end of a time axis, is clipped at the range edge and marked as continuing.
 - Decorative layers (highlights, overlays, rings drawn with pseudo-elements) set `pointer-events: none` so they never take a click.
 - Room reserved for a control (copy, close, clear, toggle) goes when the control is hidden or moves elsewhere. Left in place, it stops text short of the edge, and in a code area, whose padding is physical, it turns into a visible indent under `dir="rtl"`. Detect the control with `:has()` or a modifier class the component already sets ([#5887](https://github.com/carbon-design-system/carbon-components-svelte/pull/5887), [#5894](https://github.com/carbon-design-system/carbon-components-svelte/pull/5894)).
+- Content at the end of a row keeps the row's end padding: a cut name, a count, a badge, an action. Put the padding on the row or on its last item, so it stays when nothing follows the name ([#6301](https://github.com/carbon-design-system/carbon-components-svelte/issues/6301)). A ghost button that fills the end is the exception; its icon keeps the padding.
+- A component with a maximum width is also limited by its container: `max-inline-size: min(13rem, 100%)` ([#6302](https://github.com/carbon-design-system/carbon-components-svelte/issues/6302)).
 - Show nesting with an indent and a 2 px inline-start rule (`$border-subtle`). Do not put a bordered box inside another bordered box. Nested levels then share the outer level's inline-end edge.
 - Page-level surfaces use `$background`, with fields on `$field`. Panels and narrow overlays use `$layer`.
 
@@ -76,8 +78,8 @@ Align what the eye sees: the ink of glyphs and icons, and text baselines. Elemen
 - Centered content aligns on a shared center axis. A centered column header and the centered value below it, such as a weekday and its date in a circle, share one center.
 - Icons side by side have the same optical size. Draw them on the same artboard (16 px) with a similar ink extent. A letterform icon such as "Aa" that fills less of its box reads smaller than an arrow beside it.
 - Text in adjacent controls of one row shares a baseline. In a flex row with mixed type sizes, use `align-items: baseline`. Align on the baseline only when every item starts with text. An item that starts with an icon takes its baseline from the icon; align those rows to the top.
-- Text the user writes (log lines, messages, editor paragraphs, search queries) reads in its own direction on a page of the other direction. Blocks of text get `dir="auto"`. Text inputs get `unicode-bidi: plaintext`, which keeps the field's padding and icons on the page's sides.
-- Center an icon on the cap height of the text beside it. A 16 px icon next to `body-compact-01` text centers in the 18 px line, which lands within 0.4 px of the cap height. Inline in running text, `vertical-align: middle` centers on the x-height instead, about 0.09 em low in IBM Plex Sans. Lift the icon with a negative `top` on a positioned element, which keeps the line box. Check `toHold("aligned")` with `edge: "cap-center"`, and check icons whose weight sits to one side, such as Copy, on a 2x screenshot.
+- Text the user writes (log lines, messages, editor paragraphs, search queries) reads in its own direction on a page of the other direction. Blocks of text get `dir="auto"`. Text inputs get `unicode-bidi: plaintext`, which keeps the field's padding and icons on the page's sides. Text cut on one line needs it too: without `dir="auto"`, a Latin name on a right-to-left page loses its start ([#6305](https://github.com/carbon-design-system/carbon-components-svelte/issues/6305)). Keep an icon outside the element that has `dir`, or it lands on the wrong side.
+- Center an icon on the cap height of the text beside it. A 16 px icon next to `body-compact-01` text centers in the 18 px line, which lands within 0.4 px of the cap height. Inline in running text, `vertical-align: middle` centers on the x-height instead, about 0.09 em low in IBM Plex Sans. Lift the icon with a negative `top` on a positioned element, which keeps the line box. Check `toHold("aligned")` with `edge: "cap-center"`, and check icons whose weight sits to one side, such as Copy, on a 2x screenshot. When the text wraps, the icon stays on the first line: `align-items: flex-start`, with the icon centered in the height of one line. A button, a tile or a row that is one target centers it on the block instead. See `e2e/icon-first-line.test.ts` ([#6306](https://github.com/carbon-design-system/carbon-components-svelte/issues/6306)).
 - Fields in a row align to the top of their field box. A message under one field does not move its neighbors. To center a shorter control, such as a toggle, center that control; do not center the field wrappers.
 - Align numbers by place value: right-align numeric columns and use `tabular-nums`.
 - Check alignment on a 2x screenshot. Edges that should line up differ by at most 0.5 CSS px.
@@ -302,8 +304,11 @@ Follow [Carbon's content guidelines](https://carbondesignsystem.com/guidelines/c
 - Accessible names for icon-only controls describe the action: "Close", "Remove Austin". Do not include the icon name or the word "button".
 - Build text that contains numbers with a function prop that receives the values, for example `pageRangeText(start, end, total)`. Translators then control word order and plural forms. Do not concatenate strings.
 - Format numbers, dates, lists and units with `Intl`, through `intl-formatter-cache.js` and the component's `locale` prop.
-- Truncated text keeps the full value available in a tooltip or `title`.
+- The full value of cut text can be reached with a mouse, a keyboard and a finger. A `title` covers only the mouse. `Truncate` opens a tooltip on hover, focus and tap. Text that fits gets no tooltip and no tab stop ([#6304](https://github.com/carbon-design-system/carbon-components-svelte/issues/6304)).
 - When space runs out, drop content in a fixed order: secondary details first (a time, a count, metadata), then shorten the title with an ellipsis, then show no text and keep the full text in the accessible name and a tooltip.
+- Never cut or shorten an action in a row. Counts go first, then the words of a status, whose icon stays. The accessible name keeps all of it. At 192 px, "Show 50 more" had become "Sh…" beside a whole "226 left" ([#6282](https://github.com/carbon-design-system/carbon-components-svelte/issues/6282)).
+- Cut where the text doesn't tell items apart: a sentence at the end, a file name in the middle so its ending stays, a path before its last part, and names that share a beginning inside the shared part. Use `Truncate` with `clamp="middle"`, and `sharedStart` for its `clampFrom` in a list. Neighbors must never look alike ([#6300](https://github.com/carbon-design-system/carbon-components-svelte/issues/6300)).
+- A cut shows an ellipsis, never half a letter ([#6303](https://github.com/carbon-design-system/carbon-components-svelte/issues/6303)). A text field is the exception while it has focus.
 - Never cut a number, date, time or id in the middle. Show it whole or leave it out.
 
 ## Icons and pictograms
@@ -454,6 +459,7 @@ Check `src/utils/` before you write a helper.
 - A virtualized list cannot be a live region because rows mount and unmount on scroll. Set `aria-live="off"` on the list. Announce summaries from a separate status element, at most once per interval.
 - Thousands of tags mount slowly. Render a limited number and show the rest as a count.
 - A component that measures text, such as an overflow count, measures again once `document.fonts.ready` resolves. A web font that loads after the first measure changes the text's width but not the container's, so no `ResizeObserver` fires.
+- To measure text with a canvas, build the font from `fontStyle`, `fontWeight`, `fontSize` and `fontFamily`, as `clamp-middle.js` does. The computed `font` shorthand is empty in Chrome's forced colors.
 
 ## Design checks
 
