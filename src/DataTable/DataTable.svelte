@@ -3051,7 +3051,7 @@
                       class:bx--table-column-menu={cell.empty &&
                         cell.columnMenu}
                       class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                        `${id}-${cell.key}`,
+                        `${id}-${idToken(cell.key)}`,
                       )}
                       headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
                       on:click={(event) => clickCell(event, row, cell)}
@@ -3434,7 +3434,7 @@
                       class:bx--table-column-menu={cell.empty &&
                         cell.columnMenu}
                       class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                        `${id}-${cell.key}`,
+                        `${id}-${idToken(cell.key)}`,
                       )}
                       headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
                       on:click={(event) => clickCell(event, row, cell)}

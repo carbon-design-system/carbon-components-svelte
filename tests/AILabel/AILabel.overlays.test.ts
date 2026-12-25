@@ -43,20 +43,21 @@ describe("AILabel in data tables", () => {
     expect(aiLabel(aiRow)).toHaveClass("bx--ai-label--revert");
   });
 
-  it.each([false, true])(
-    "gives an AI column's cells the AI gradient (sortable: %s)",
-    async (sortable) => {
-      render(AILabelOverlays, { props: { sortable } });
+  it.each([
+    { sortable: false },
+    { sortable: true },
+    { rowHeader: "name" as const },
+  ])("gives an AI column's cells the AI gradient (%o)", async (props) => {
+    render(AILabelOverlays, { props });
 
-      // The header's label reports its state after mount.
-      await tick();
-      for (const row of table().querySelectorAll("tbody tr")) {
-        const [, name, forecast] = row.querySelectorAll("td");
-        expect(forecast).toHaveClass("bx--table-cell--column-ai-label");
-        expect(name).not.toHaveClass("bx--table-cell--column-ai-label");
-      }
-    },
-  );
+    // The header's label reports its state after mount.
+    await tick();
+    for (const row of table().querySelectorAll("tbody tr")) {
+      const [, name, forecast] = row.querySelectorAll("td, th");
+      expect(forecast).toHaveClass("bx--table-cell--column-ai-label");
+      expect(name).not.toHaveClass("bx--table-cell--column-ai-label");
+    }
+  });
 
   it("spans expanded rows across the decorator column", () => {
     render(AILabelOverlays, { props: { expandable: true } });

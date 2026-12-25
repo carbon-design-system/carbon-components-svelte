@@ -8,15 +8,16 @@
 
   export let sortable = false;
   export let expandable = false;
+  export let rowHeader: "name" | undefined = undefined;
   export let edited = false;
 
   const headers = [
     { key: "name", value: "Service" },
-    { key: "forecast", value: "Forecast" },
+    { key: "cost forecast", value: "Forecast" },
   ] as const;
   const rows = [
-    { id: "a", name: "billing-api", forecast: "+12%", ai: true },
-    { id: "b", name: "search", forecast: "+3%", ai: false },
+    { id: "a", name: "billing-api", "cost forecast": "+12%", ai: true },
+    { id: "b", name: "search", "cost forecast": "+3%", ai: false },
   ];
 </script>
 
@@ -27,11 +28,12 @@
     {rows}
     {sortable}
     {expandable}
+    {rowHeader}
     expandedRowIds={expandable ? ["a"] : []}
   >
     <svelte:fragment slot="decorator"><AILabel /></svelte:fragment>
     <svelte:fragment slot="headerDecorator" let:header>
-      {#if header.key === "forecast"}
+      {#if header.key === "cost forecast"}
         <AILabel />
       {/if}
     </svelte:fragment>
