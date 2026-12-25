@@ -93,6 +93,14 @@ Pass an array to `shortcut` to bind more than one, such as <DocKbd label="/" /> 
 <Search shortcut={["mod+k", "/"]} placeholder="Search components" />
 ```
 
+## Tags in the field
+
+Put the active filters in the `tags` slot, before the text. With `inline`, [AppliedFilters](/components/FilterPanel) shows gray tags with only the value. Screen readers still read "Status: Rejected". A press on a tag removes its filter, and the clear button empties only the text.
+
+<FileSource src="/framed/Search/SearchTags" />
+
+The field keeps its height until the tags leave the text less than 128px. Then it grows by a row. The slot doesn't show in a `fluid` or `expandable` field.
+
 ## Expandable
 
 Enable the expandable variant to show a compact search icon that expands on focus. While collapsed, the input is marked `inert` and removed from the tab order, hiding it from assistive technology until it expands — only the search icon button is reachable. That icon renders as a `<button>`, so pressing <DocKbd label="Enter" /> opens the field without a pointer. Pressing <DocKbd label="Escape" /> clears a non-empty value first, then collapses the field on the next press. A field with a `value` starts open, and opens when a value is set, without taking the focus.
