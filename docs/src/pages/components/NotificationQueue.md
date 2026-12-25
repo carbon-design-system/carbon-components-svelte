@@ -30,7 +30,7 @@ Configure where the queue and its notifications render on screen.
 
 Configure queue position with the `position` prop. Supported values are `top-left`, `top-center`, `top-right` (default), `bottom-left`, `bottom-center`, and `bottom-right`.
 
-The top-right position assumes usage of the [UIShell](/components/UIShell) component. Use left or center placements when a side panel would otherwise cover toasts. Customize placement with [offset props](#custom-offsets).
+The top-right position assumes usage of the [UIShell](/components/UIShell) component. While a [SidePanel](/components/SidePanel) without an overlay is open, toasts stand beside it. When the window has no room for both, they overlap. Customize placement with [offset props](#custom-offsets).
 
 <FileSource src="/framed/NotificationQueue/NotificationQueuePosition" />
 
@@ -39,6 +39,8 @@ The top-right position assumes usage of the [UIShell](/components/UIShell) compo
 Customize queue placement with `offsetTop`, `offsetBottom`, `offsetLeft`, and `offsetRight`. Useful for positioning notifications below headers or adjusting spacing.
 
 The default `offsetTop` clears the UI Shell header, and an above-header [ShellBanner](/components/ShellBanner) too, through `--ccs-shell-offset`. A custom `offsetTop` replaces it, so add the property back when you set your own: `calc(var(--ccs-shell-offset, 0px) + 5rem)`.
+
+The same goes for `offsetLeft` and `offsetRight`, which clear an open side panel through `--ccs-panel-offset-left` and `--ccs-panel-offset-right`: `calc(var(--ccs-panel-offset-right, 0px) + 2rem)`.
 
 <FileSource src="/framed/NotificationQueue/NotificationQueueOffsets" />
 
