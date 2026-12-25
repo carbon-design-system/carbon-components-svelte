@@ -23,6 +23,17 @@ export function parseLocaleValue(
   affixes?: string[],
 ): number | null;
 
+/**
+ * Whether each group separator stands where the locale puts one ("1,234", not
+ * "0,75" in en-US). `sample` is a formatted number with two groups and a
+ * fraction.
+ */
+export function isGroupedForLocale(
+  raw: string,
+  sample: Intl.NumberFormatPart[],
+  affixes?: string[],
+): boolean;
+
 /** First step when empty: `stepStartValue`, else `min`, else 0. */
 export function getDefaultValue(
   stepStartValue: number | undefined,

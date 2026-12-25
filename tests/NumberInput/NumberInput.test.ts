@@ -1514,6 +1514,82 @@ describe("NumberInput", () => {
       expect(getBoundText()).toBe("1234.5");
     });
 
+    it.each([
+      ["en-US", "0,75"],
+      ["en-US", "1.234,56"],
+      ["de-DE", "12.5"],
+    ])(
+      "should be invalid, not another number, for a misplaced group separator in %s (%s)",
+      async (locale, text) => {
+        render(NumberInput, {
+          props: { locale, value: 8, invalidText: "Not a number" },
+        });
+
+        const input = screen.getByRole("textbox");
+        await user.clear(input);
+        await user.type(input, text);
+        expect(input).not.toHaveAttribute("aria-invalid");
+        await user.tab();
+
+        expect(getBoundText()).toBe("null");
+        expect(input).toHaveValue(text);
+        expect(input).toHaveAttribute("aria-invalid", "true");
+        expect(screen.getByText("Not a number")).toBeInTheDocument();
+
+        await user.clear(input);
+        await user.type(input, "5");
+        await user.tab();
+        expect(getBoundText()).toBe("5");
+        expect(input).not.toHaveAttribute("aria-invalid");
+      },
+    );
+
+    it("should be invalid as soon as a misplaced group separator is pasted", async () => {
+      render(NumberInput, { props: { locale: "en-US", value: 1234 } });
+
+      const input = screen.getByRole("textbox");
+      await fireEvent.input(input, {
+        target: { value: "0,75" },
+        inputType: "insertFromPaste",
+      });
+
+      expect(getBoundText()).toBe("null");
+      expect(input).toHaveAttribute("aria-invalid", "true");
+    });
+
+    it("should reject a group separator that was typed, not one that Backspace moved", async () => {
+      render(NumberInput, { props: { locale: "en-US", value: 1234 } });
+
+      const input = screen.getByRole("textbox");
+      await user.click(input);
+      await user.keyboard("{End}{Backspace}");
+      expect(input).toHaveValue("1,23");
+      await user.tab();
+      expect(getBoundText()).toBe("123");
+      expect(input).toHaveValue("123");
+
+      await user.clear(input);
+      await user.type(input, "1,23");
+      await user.tab();
+      expect(getBoundText()).toBe("null");
+    });
+
+    it("should step from the start after an invalid group separator", async () => {
+      render(NumberInput, { props: { locale: "en-US", value: 8, min: 2 } });
+
+      const input = screen.getByRole("textbox");
+      await user.clear(input);
+      await user.type(input, "0,75");
+      await user.tab();
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      await user.click(input);
+      await user.keyboard("{ArrowUp}");
+
+      expect(getBoundText()).toBe("3");
+      expect(input).toHaveValue("3");
+      expect(input).not.toHaveAttribute("aria-invalid");
+    });
+
     it("should update separator cache when locale changes", async () => {
       const { rerender } = render(NumberInput, {
         props: { locale: "en-US", value: null, allowEmpty: true },

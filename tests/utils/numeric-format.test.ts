@@ -1,7 +1,9 @@
 // @vitest-environment node
 import {
   clamp,
+  getAffixes,
   getDefaultValue,
+  isGroupedForLocale,
   parse,
   parseLocaleValue,
   roundToStep,
@@ -60,6 +62,50 @@ describe("parseLocaleValue", () => {
       expect(parseLocaleValue(raw, group, decimal)).toBe(1234.5);
     },
   );
+});
+
+describe("isGroupedForLocale", () => {
+  const check = (
+    raw: string,
+    locale: string,
+    options?: Intl.NumberFormatOptions,
+  ) => {
+    const formatter = new Intl.NumberFormat(locale, options);
+    const sample = formatter.formatToParts(1234567.8);
+    return isGroupedForLocale(raw, sample, getAffixes(formatter));
+  };
+  const usd = { style: "currency", currency: "USD" } as const;
+
+  it.each([
+    ["en-US", "1234.5"],
+    ["en-US", "-1,234,567.891"],
+    ["de-DE", "1.234,56"],
+    ["de-DE", "1,5."],
+    ["hi-IN", "12,34,567.8"],
+    ["ar-EG", "١٬٢٣٤٫٥"],
+  ])("takes %s %s", (locale, raw) => {
+    expect(check(raw, locale)).toBe(true);
+  });
+
+  it("looks past the symbols of a currency", () => {
+    expect(check("($1,234.50)", "en-US", usd)).toBe(true);
+    expect(check("$0,75", "en-US", usd)).toBe(false);
+  });
+
+  it.each([
+    ["en-US", "0,75"],
+    ["en-US", "0,750"],
+    ["en-US", "12,5"],
+    ["en-US", ",500"],
+    ["en-US", ","],
+    ["en-US", "1234,567"],
+    ["en-US", "1.234,56"],
+    ["en-US", "12,34,567"],
+    ["de-DE", "12.5"],
+    ["hi-IN", "1,234,567"],
+  ])("rejects %s %s", (locale, raw) => {
+    expect(check(raw, locale)).toBe(false);
+  });
 });
 
 describe("getDefaultValue", () => {
