@@ -53,10 +53,6 @@
     padding-inline-end: $carbon--spacing-08;
   }
 
-  .#{$prefix}--text-input--sm.#{$prefix}--password-input {
-    padding-inline-end: $carbon--spacing-07;
-  }
-
   .#{$prefix}--text-input::placeholder {
     @include placeholder-colors;
   }
@@ -106,11 +102,6 @@
     @include ccs-inset-inline($end: 0);
   }
 
-  .#{$prefix}--text-input--sm
-    + .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger {
-    width: to-rem(32px);
-  }
-
   .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger
     svg {
     fill: $icon-secondary;
@@ -138,7 +129,11 @@
     padding-inline-end: $carbon--spacing-08;
   }
 
-  .#{$prefix}--text-input--invalid.#{$prefix}--password-input {
+  // ccs: also with the warning and the read-only icon, which stood on the
+  // end of a long value
+  .#{$prefix}--text-input--invalid.#{$prefix}--password-input,
+  .#{$prefix}--text-input--warning.#{$prefix}--password-input,
+  .#{$prefix}--text-input-wrapper--readonly .#{$prefix}--password-input {
     padding-inline-end: to-rem(64px);
   }
 
@@ -149,6 +144,32 @@
 
   .#{$prefix}--password-input-wrapper .#{$prefix}--text-input__invalid-icon {
     @include ccs-inset-inline($end: $carbon--spacing-08);
+  }
+
+  // ccs: the toggle is as wide as the field is high, as the buttons of
+  // NumberInput and Search are. A status icon stands beside it, and the value
+  // ends 8px before the icon.
+  @each $size, $width in (xs: 24px, sm: 32px, xl: 48px) {
+    .#{$prefix}--text-input--#{$size}
+      + .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--tooltip__trigger {
+      width: to-rem($width);
+    }
+
+    .#{$prefix}--password-input-wrapper--#{$size}
+      .#{$prefix}--text-input__invalid-icon {
+      @include ccs-inset-inline($end: to-rem($width));
+    }
+
+    .#{$prefix}--text-input--#{$size}.#{$prefix}--password-input {
+      padding-inline-end: to-rem($width);
+    }
+
+    .#{$prefix}--text-input--#{$size}.#{$prefix}--text-input--invalid.#{$prefix}--password-input,
+    .#{$prefix}--text-input--#{$size}.#{$prefix}--text-input--warning.#{$prefix}--password-input,
+    .#{$prefix}--text-input-wrapper--readonly
+      .#{$prefix}--text-input--#{$size}.#{$prefix}--password-input {
+      padding-inline-end: to-rem($width + 24px);
+    }
   }
 
   .#{$prefix}--text-input:disabled
@@ -389,13 +410,20 @@
 }
 
 /// Reposition PasswordInput's read-only icon (`EditOff`) the same way the
-/// invalid icon is already repositioned above, so it clears the 40px
+/// invalid icon is already repositioned above, so it clears the
 /// visibility-toggle button instead of sitting underneath it.
 /// @access private
 /// @group components
 @mixin password-input-readonly-icon {
   .#{$prefix}--password-input-wrapper .#{$prefix}--text-input__readonly-icon {
     @include ccs-inset-inline($end: $carbon--spacing-08);
+  }
+
+  @each $size, $width in (xs: 24px, sm: 32px, xl: 48px) {
+    .#{$prefix}--password-input-wrapper--#{$size}
+      .#{$prefix}--text-input__readonly-icon {
+      @include ccs-inset-inline($end: to-rem($width));
+    }
   }
 }
 
