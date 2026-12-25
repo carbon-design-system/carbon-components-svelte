@@ -521,9 +521,9 @@
 // forced-colors mode drops. A transparent outline is repainted as a visible
 // system colour there.
 //
-// Every option's resting outline is repainted too, so the focused option's
-// thinner `Highlight` ring would stand out less than its neighbors. It fills with
-// `Highlight` and opts out of forcing, as a highlighted SearchMenu row does;
+// Every option's resting outline is repainted too, so it is dropped. The
+// focused option fills with `Highlight` and opts out of forcing, as a
+// highlighted SearchMenu row does;
 // a danger option's red fill would come back without the doubled class.
 // The focused option does not transition: its fill and text would start from
 // the unforced values and flash `HighlightText` on the menu's fill.
@@ -552,6 +552,10 @@
 
     .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open {
       outline-style: solid;
+    }
+
+    .#{$prefix}--overflow-menu-options__btn {
+      outline-style: none;
     }
 
     .#{$prefix}--overflow-menu-options__btn:focus,

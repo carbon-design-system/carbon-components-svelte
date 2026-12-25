@@ -35,13 +35,6 @@
     "message": "div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32) > button.bx--toast-notification__close-button: 2px outline inside 1px outline div#app > main > div.bx--toast-notification.bx--toast-notification--high-contrast:nth-of-type(32), both on rgb(255, 255, 255)"
   },
   {
-    "variant": "1280-forced",
-    "rule": "borders",
-    "kind": "nested edge",
-    "path": "main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn",
-    "message": "main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2) > li.bx--overflow-menu-options__option > button.bx--overflow-menu-options__btn: 2px outline inside 1px outline div#app > main > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(2), both on rgb(255, 255, 255)"
-  },
-  {
     "variant": "320",
     "rule": "borders",
     "kind": "nested edge",

@@ -647,11 +647,22 @@
 
 // carbon-components-svelte patch (side-nav-forced-colors)
 /// The current page's bar and the dividers in forced-colors mode, which
-/// replaces their background with `Canvas`.
+/// replaces their background with `Canvas`. It also paints the transparent
+/// 2px outline that `focus-outline('reset')` leaves on a resting row, which
+/// ringed every row, focused or not. The `:focus` rules outrank it.
 /// @access private
 /// @group ui-shell
 @mixin side-nav-forced-colors {
   @media (forced-colors: active) {
+    .#{$prefix}--side-nav__submenu,
+    .#{$prefix}--side-nav__link,
+    .#{$prefix}--side-nav .#{$prefix}--header__menu-item,
+    .#{$prefix}--side-nav
+      .#{$prefix}--header__menu-title[aria-expanded='true']
+      + .#{$prefix}--header__menu {
+      outline-style: none;
+    }
+
     .#{$prefix}--side-nav__item--active
       > .#{$prefix}--side-nav__submenu[aria-expanded='false']::before,
     .#{$prefix}--side-nav__link[aria-current='page']::before,
