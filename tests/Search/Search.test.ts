@@ -222,6 +222,31 @@ describe("Search", () => {
     expect(searchWrapper).toHaveClass("bx--search--expanded");
   });
 
+  it("opens an expandable search that has a value, without taking the focus", async () => {
+    const onExpand = vi.fn();
+    const { rerender } = render(SearchExpandable, {
+      props: { value: "billing", onExpand },
+    });
+    const search = getSearchInput("Expandable search");
+    await tick();
+    expect(screen.getByText("Status: expanded")).toBeInTheDocument();
+    expect(search).not.toHaveAttribute("inert");
+    expect(search).not.toHaveFocus();
+    expect(onExpand).not.toHaveBeenCalled();
+
+    // The page can still close it.
+    await rerender({ expanded: false });
+    expect(search).toHaveAttribute("inert");
+    expect(document.querySelector(".bx--search-close")).toHaveClass(
+      "bx--search-close--hidden",
+    );
+
+    await rerender({ value: "storage" });
+    expect(search).not.toHaveAttribute("inert");
+    expect(search).not.toHaveFocus();
+    expect(onExpand).toHaveBeenCalledOnce();
+  });
+
   it("hides the collapsed expandable input from assistive tech", async () => {
     render(SearchExpandable);
 

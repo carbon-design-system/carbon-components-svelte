@@ -8,8 +8,8 @@
   export let onExpand: () => void = () => {};
   export let onCollapse: () => void = () => {};
 
-  let expanded = false;
-  let value = "";
+  export let expanded = false;
+  export let value = "";
 </script>
 
 <Search
