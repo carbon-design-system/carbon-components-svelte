@@ -141,7 +141,8 @@
   /**
    * Set to `true` to announce events added after the first render, such as
    * a deploy that finishes while the page is open. A static history stays
-   * silent.
+   * silent, and so do events earlier than the latest one shown before, as
+   * when a page loads more of the past.
    */
   export let live = false;
 
@@ -219,6 +220,8 @@
 
   /** @type {Set<TimelineEvent["id"]> | undefined} */
   let seen;
+  // The time of the latest event in `seen`.
+  let latest = Number.NEGATIVE_INFINITY;
   let mounted = false;
   // The show more button names the list it expands.
   $: listId = `${id}-list`;
@@ -226,11 +229,26 @@
   let clock;
 
   /** @param {ReadonlyArray<TimelineEvent>} events */
+  function remember(events) {
+    seen = new Set(events.map((event) => event.id));
+    latest = Number.NEGATIVE_INFINITY;
+    for (const event of events) {
+      const time = toTimestamp(event.time);
+      if (time > latest) latest = time;
+    }
+  }
+
+  /** @param {ReadonlyArray<TimelineEvent>} events */
   function announceAdded(events) {
     const known = seen;
-    seen = new Set(events.map((event) => event.id));
+    const since = latest;
+    remember(events);
     if (!known) return;
-    const added = events.filter((event) => !known.has(event.id));
+    const added = events.filter((event) => {
+      if (known.has(event.id)) return false;
+      const time = toTimestamp(event.time);
+      return Number.isNaN(time) || time >= since;
+    });
     if (added.length > 0) liveChannel.announce(liveDescription(added));
   }
 
@@ -270,7 +288,7 @@
   $: if (mounted && live) announceAdded(items);
 
   onMount(() => {
-    seen = new Set(items.map((event) => event.id));
+    remember(items);
     clock = Date.now();
     mounted = true;
     return liveChannel.connect();

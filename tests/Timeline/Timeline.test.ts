@@ -249,6 +249,24 @@ describe("Timeline", () => {
       expect(container.querySelector("[role=status]")).toBeNull();
     });
 
+    it("announces a new event, and not the earlier ones that came with it", async () => {
+      const { rerender } = render(Timeline, { items, live: true });
+
+      await rerender({
+        items: [
+          { id: "0", time: at("2026-10-01T10:00:00Z"), titleText: "Quoted" },
+          { id: "1", time: at("2026-10-02T10:00:00Z"), titleText: "Accepted" },
+          ...items,
+          {
+            id: "d",
+            time: at("2026-11-06T14:00:00Z"),
+            titleText: "Signed for",
+          },
+        ],
+      });
+      await vi.waitFor(() => expect(spoken()).toBe("New event: Signed for"));
+    });
+
     it("speaks what liveDescription returns", async () => {
       const { rerender } = render(Timeline, {
         items,
