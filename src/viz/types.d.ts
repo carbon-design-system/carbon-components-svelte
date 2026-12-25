@@ -1,5 +1,9 @@
 export type { Bin } from "./utils/bin.js";
-export type { FunnelStage } from "./utils/funnel.js";
+export type {
+  FunnelRow,
+  FunnelStage,
+  FunnelStageStats,
+} from "./utils/funnel.js";
 export type { ShareItem, ShareSegment } from "./utils/shares.js";
 export type { RankItem, RankRow } from "./utils/rank.js";
 export type { Threshold, ThresholdInput } from "./utils/thresholds.js";

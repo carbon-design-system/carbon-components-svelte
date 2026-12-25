@@ -99,7 +99,9 @@
     {/if}
   {:else}
     {#each funnel.rows as row (row.stage.id)}
-      <span class:bx--viz-micro-funnel__step={true} style:--bx-viz-pct={row.pct}
+      <span
+        class:bx--viz-micro-funnel__step={true}
+        style:--bx-viz-pct={row.stats.pct}
       ></span>
     {/each}
   {/if}
