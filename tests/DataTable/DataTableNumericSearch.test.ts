@@ -16,6 +16,11 @@ describe("DataTable numeric search values", () => {
     expect(screen.queryByRole("cell", { name: "443" })).not.toBeInTheDocument();
   });
 
+  it("shows every row while the value is null", () => {
+    render(DataTableNumericSearch, { props: { value: null } });
+    expect(screen.getByTestId("matched")).toHaveTextContent(/^1,2,3$/);
+  });
+
   it("replays a numeric search when rows or filter mode change", async () => {
     const { rerender } = render(DataTableNumericSearch);
     await rerender({

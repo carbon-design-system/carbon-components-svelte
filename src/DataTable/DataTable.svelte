@@ -1132,7 +1132,7 @@
   function filterRows(searchValue, customFilter) {
     // ToolbarSearch accepts numbers as well as strings. Keep the replayed
     // search as text so later row or filter-mode changes use the same query.
-    prevSearchValue = String(searchValue);
+    prevSearchValue = String(searchValue ?? "");
     prevCustomFilter = customFilter;
     const value = prevSearchValue.trim().toLowerCase();
 
