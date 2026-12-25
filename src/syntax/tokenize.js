@@ -1321,25 +1321,42 @@ const lexShell = (code, out) => {
 };
 const DIFF_HEADER =
   /^(?:diff |index |--- |\+\+\+ |new file|deleted file|similarity|rename |old mode|new mode)/;
+const HUNK_LENGTHS = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
+// The line above the version in a patch made for mail.
+const MAIL_SIGNATURE = /^-- \r?\n?$/;
 /** @type {Lexer} */
 const lexDiff = (code, out) => {
-  // File headers (`diff --git`, `index`, `---`, `+++`) come before a file's
-  // first `@@` hunk; inside hunks, `-` and `+` lines are changes.
-  let header = true;
+  // The lines of the old and the new file that the hunk still has. A file's
+  // header (`diff --git`, `index`, `---`, `+++`) stands between hunks; inside
+  // one, `-` and `+` lines are changes.
+  let removed = 0;
+  let added = 0;
   for (const line of code.match(LINE) ?? []) {
     if (!line) continue;
-    if (line.startsWith("diff ")) header = true;
-    else if (line.startsWith("@@")) header = false;
-    const type =
-      header && DIFF_HEADER.test(line)
-        ? "meta"
-        : line.startsWith("@@")
-          ? "meta"
-          : line.startsWith("+")
-            ? "inserted"
-            : line.startsWith("-")
-              ? "deleted"
-              : null;
+    if (line.startsWith("diff ")) removed = added = 0;
+    const between = removed <= 0 && added <= 0;
+    /** @type {TokenType | null} */
+    let type = null;
+    if (line.startsWith("@@")) {
+      type = "meta";
+      const lengths = HUNK_LENGTHS.exec(line);
+      // A hunk that doesn't say goes on to the next `diff` line.
+      removed = lengths ? Number(lengths[1] ?? 1) : Number.POSITIVE_INFINITY;
+      added = lengths ? Number(lengths[2] ?? 1) : Number.POSITIVE_INFINITY;
+    } else if (between && DIFF_HEADER.test(line)) {
+      type = "meta";
+    } else if (between && MAIL_SIGNATURE.test(line)) {
+      type = null;
+    } else if (line.startsWith("+")) {
+      type = "inserted";
+      added--;
+    } else if (line.startsWith("-")) {
+      type = "deleted";
+      removed--;
+    } else if (!line.startsWith("\\")) {
+      removed--;
+      added--;
+    }
     out.push({ type, text: line });
   }
 };

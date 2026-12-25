@@ -723,6 +723,39 @@ describe("tokenize: precision", () => {
     );
   });
 
+  test("finds the header of the next file in a patch without diff lines", () => {
+    const patch = [
+      "--- a",
+      "+++ b",
+      "@@ -1,3 +1,2 @@",
+      " same",
+      "--- a deleted comment",
+      "-1",
+      "+2",
+      "\\ No newline at end of file",
+      "--- c",
+      "+++ d",
+      "@@ -1 +1 @@",
+      "-3",
+      "+4",
+      "-- ",
+      "2.43.0",
+    ].join("\n");
+    expect(types(patch, "diff").map((token) => token.trim())).toEqual([
+      "meta:--- a",
+      "meta:+++ b",
+      "meta:@@ -1,3 +1,2 @@",
+      "deleted:--- a deleted comment",
+      "deleted:-1",
+      "inserted:+2",
+      "meta:--- c",
+      "meta:+++ d",
+      "meta:@@ -1 +1 @@",
+      "deleted:-3",
+      "inserted:+4",
+    ]);
+  });
+
   test("goes on with a shell command after a line break that is escaped", () => {
     const command = [
       "function:docker",
