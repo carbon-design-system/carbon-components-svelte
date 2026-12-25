@@ -509,6 +509,11 @@
     }
   }
 
+  // ccs: a button is as wide as its text, unlike a link with `display: flex`
+  .#{$prefix}--side-nav .#{$prefix}--header__menu-title--button {
+    width: 100%;
+  }
+
   // ccs: a current header nav item mirrored into the side nav gets the side
   // nav's current-page treatment (selected surface and leading accent bar)
   // instead of the header bar's bottom underline.

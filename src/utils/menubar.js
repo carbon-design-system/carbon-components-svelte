@@ -39,7 +39,10 @@ import {
  * it returns `true`, ArrowLeft moves to the next item and ArrowRight to the
  * previous one.
  *
- * @param {{ orientation?: "horizontal" | "vertical", rtl?: () => boolean }} [options]
+ * `typeahead: false` leaves typed characters to the browser, for a bar of plain
+ * links.
+ *
+ * @param {{ orientation?: "horizontal" | "vertical", rtl?: () => boolean, typeahead?: boolean }} [options]
  * @returns {{
  *   orientation: "horizontal" | "vertical",
  *   register: (node: HTMLElement, submenu?: MenubarSubmenu) => void,
@@ -51,7 +54,11 @@ import {
  *   destroy: () => void,
  * }}
  */
-export function createMenubar({ orientation = "horizontal", rtl } = {}) {
+export function createMenubar({
+  orientation = "horizontal",
+  rtl,
+  typeahead: hasTypeahead = true,
+} = {}) {
   const vertical = orientation === "vertical";
   const prevKey = vertical ? "ArrowUp" : "ArrowLeft";
   const nextKey = vertical ? "ArrowDown" : "ArrowRight";
@@ -118,7 +125,7 @@ export function createMenubar({ orientation = "horizontal", rtl } = {}) {
     tabStop,
     handleKeydown(event) {
       if (event.defaultPrevented) return;
-      if (isTypeaheadKey(event)) {
+      if (hasTypeahead && isTypeaheadKey(event)) {
         registry.flush();
         const nodes = getNodes();
         const index = nodes.indexOf(/** @type {HTMLElement} */ (event.target));
