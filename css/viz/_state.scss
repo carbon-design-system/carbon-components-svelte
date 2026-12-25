@@ -1,0 +1,21 @@
+/// The text in place of a chart that has no data, or that could not load it.
+/// @access private
+/// @group viz
+@mixin viz-state {
+  .#{$prefix}--viz-state {
+    display: flex;
+    align-items: center;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-03;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-state--error {
+    color: $text-error;
+  }
+}
+
+@include exports("viz-state") {
+  @include viz-state;
+}

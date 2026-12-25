@@ -2270,6 +2270,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "RankBars",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "RankBars",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "SavingStatus",
       "prop": "detailsDescription",
       "type": "string",
@@ -2575,6 +2589,20 @@
       "prop": "warnText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StackedBar",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StackedBar",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
       "defaultKind": "text"
     },
     {
@@ -3479,6 +3507,20 @@
       "type": "string | undefined",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "WaffleChart",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "WaffleChart",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
     }
   ],
   "translateWithId": [
