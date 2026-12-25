@@ -118,7 +118,7 @@ Override default Carbon theme tokens using the `tokens` prop.
 
 `Theme` sets CSS custom properties as `--cds-{token}`. Not every token name maps directly to component styles. Components often use semantic tokens (like `layer-01`) rather than component-specific ones.
 
-For example, primary buttons use `button-primary` for background, with separate `button-primary-hover` and `button-primary-active` tokens. Check component CSS or Carbon docs to see which tokens affect a given component.
+For example, primary buttons use `button-primary` for background, with separate `button-primary-hover` and `button-primary-active` tokens. Their text uses `text-on-color`, which other colored surfaces use too. On a light color, set `button-primary-text` for the text and icon of the primary button only. Check component CSS or Carbon docs to see which tokens affect a given component.
 
 <FileSource src="/framed/Theme/ThemeTokens" />
 
@@ -152,15 +152,15 @@ The tokens suit their base theme only. If users can switch themes, call `createT
 
 ### Contrast warnings
 
-`warnings` lists each pair below WCAG AA. `text-on-color` on `button-primary` and `link-primary` on `background` need 4.5:1, and `focus` on `background` needs 3:1. Each warning has both token names, the ratio, the minimum, and a message.
+`warnings` lists each pair below WCAG AA. `button-primary-text`, or `text-on-color` without it, on `button-primary` and `link-primary` on `background` need 4.5:1, and `focus` on `background` needs 3:1. Each warning has both token names, the ratio, the minimum, and a message.
 
-Fix a pair with an override in `tokens`. Overrides win over the derived tokens. `text-on-color` applies to every colored surface, not only buttons.
+Fix a pair with an override in `tokens`. Overrides win over the derived tokens. `text-on-color` applies to every colored surface, such as a danger button, so for a light brand set `button-primary-text`.
 
 ```js
 const { warnings } = createTheme({
   brand: "#f1c21b",
   tokens: {
-    "text-on-color": "#161616",
+    "button-primary-text": "#161616",
     "link-primary": "#8e6a00",
     focus: "#8e6a00",
   },
