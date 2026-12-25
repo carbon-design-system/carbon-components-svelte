@@ -78,10 +78,10 @@
   import { createEventDispatcher } from "svelte";
   import Button from "../Button/Button.svelte";
   import { isFilterActive } from "../DataTable/column-filters.js";
-  import { filterText } from "../DataTable/filter-text.js";
   import Tag from "../Tag/Tag.svelte";
   import { captureFocusTarget } from "../utils/focus-handoff.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+  import { facetFilterText, facetFormat } from "./facet-filter-text.js";
   import { chosenOptions } from "./filter-model.js";
 
   const dispatch = createEventDispatcher();
@@ -121,19 +121,16 @@
       const name = facet?.label ?? filter.key;
       /** @param {string} value */
       const textOf = (value) => translate("columnFilter", { name, value });
-      const format =
-        facet && "format" in facet
-          ? /** @type {((value: unknown) => string) | undefined} */ (
-              facet.format
-            )
-          : undefined;
-
-      if (filter.op !== "eq" || format) {
-        const show = filter.op === "contains" ? String : (format ?? String);
-        const value = filterText(filter, show, translate, MAX_TAGS);
-        return [{ id: `${filter.key}-${index}`, filter, text: textOf(value) }];
+      const whole = () => [
+        {
+          id: `${filter.key}-${index}`,
+          filter,
+          text: textOf(facetFilterText(filter, facet, translate, MAX_TAGS)),
+        },
+      ];
+      if (filter.op !== "eq" || filter.negated || facetFormat(facet)) {
+        return whole();
       }
-
       const options = facet && "options" in facet ? facet.options : undefined;
       const chosen = chosenOptions(options ?? [], filter.values).map(
         (option) => ({
@@ -141,11 +138,7 @@
           label: option.label || translate("filterBlank", {}),
         }),
       );
-      if (filter.negated || chosen.length > MAX_TAGS) {
-        const labels = { ...filter, values: chosen.map(({ label }) => label) };
-        const value = filterText(labels, String, translate, MAX_TAGS);
-        return [{ id: `${filter.key}-${index}`, filter, text: textOf(value) }];
-      }
+      if (chosen.length > MAX_TAGS) return whole();
       return chosen.map(({ label, values }) => ({
         id: `${filter.key}-${index}-${values[0]}`,
         filter,
