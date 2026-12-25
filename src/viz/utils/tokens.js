@@ -10,6 +10,7 @@ export const VIZ_CATEGORICAL_COUNT = 14;
 export const VIZ_SEMANTIC_COLORS = /** @type {const} */ ([
   "interactive",
   "neutral",
+  "muted",
   "success",
   "error",
   "warning",

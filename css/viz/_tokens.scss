@@ -128,6 +128,7 @@ $viz-on-semantic: (
   light: (
     interactive: $white-0,
     neutral: $white-0,
+    muted: $gray-100,
     success: $gray-100,
     error: $white-0,
     warning: $gray-100,
@@ -136,6 +137,7 @@ $viz-on-semantic: (
   dark: (
     interactive: $gray-100,
     neutral: $gray-100,
+    muted: $gray-100,
     success: $gray-100,
     error: $gray-100,
     warning: $gray-100,
@@ -240,8 +242,15 @@ $viz-on-semantic: (
 @mixin viz-semantic-tokens {
   --cds-viz-interactive: #{$border-interactive};
   --cds-viz-neutral: #{$icon-secondary};
+  --cds-viz-muted: #{$border-strong};
   --cds-viz-success: #{$support-success};
   --cds-viz-error: #{$support-error};
   --cds-viz-warning: #{$support-warning};
   --cds-viz-info: #{$support-info};
+}
+
+/// Gray 100 draws the muted color darker than the other dark themes do, so
+/// its text is white. Include it after `viz-tokens(dark)`.
+@mixin viz-g100-tokens {
+  --cds-viz-on-muted: #{$white-0};
 }

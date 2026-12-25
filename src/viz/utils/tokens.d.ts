@@ -4,7 +4,13 @@
  */
 
 export type VizSemanticColor =
-  "interactive" | "neutral" | "success" | "error" | "warning" | "info";
+  | "interactive"
+  | "neutral"
+  | "muted"
+  | "success"
+  | "error"
+  | "warning"
+  | "info";
 
 export type VizSequentialHue = "purple" | "blue" | "cyan" | "teal";
 
@@ -30,6 +36,7 @@ export const VIZ_CATEGORICAL_COUNT: 14;
 export const VIZ_SEMANTIC_COLORS: readonly [
   "interactive",
   "neutral",
+  "muted",
   "success",
   "error",
   "warning",

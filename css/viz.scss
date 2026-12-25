@@ -35,9 +35,15 @@
   @include viz-tokens(dark);
 }
 
+:root[theme="g100"],
+.bx--g100 {
+  @include viz-g100-tokens;
+}
+
 @media (prefers-color-scheme: dark) {
   :root[theme="system"],
   .bx--system {
     @include viz-tokens(dark);
+    @include viz-g100-tokens;
   }
 }
