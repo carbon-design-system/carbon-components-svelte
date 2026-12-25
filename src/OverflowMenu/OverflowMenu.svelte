@@ -144,7 +144,7 @@
   import { toCssLength } from "../utils/css-length.js";
   import { dismiss } from "../utils/dismiss.js";
   import { clippedBy } from "../utils/fit-align.js";
-  import { focusQuietly, returnFocus } from "../utils/focus.js";
+  import { focusQuietly, isPointerFocus, returnFocus } from "../utils/focus.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { isOutsideClick } from "../utils/is-outside-click.js";
@@ -555,9 +555,11 @@
   // so it counts as dismissed (see `dismissTooltip`).
   function handleTooltipFocus() {
     if (!hasTooltip || disabled) return;
+    // A click's focus leaves the tooltip to the pointer.
+    if (isPointerFocus(buttonRef)) return;
     tooltipMounted = true;
-    focused = true;
-    dismissed = !tooltipHandoff.claimFocus(buttonRef);
+    focused = tooltipHandoff.claimFocus(buttonRef);
+    dismissed = !focused;
   }
 
   function handleTooltipBlur() {

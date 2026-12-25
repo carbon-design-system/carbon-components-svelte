@@ -1,8 +1,18 @@
 <script>
-  import { Button, NotificationQueue } from "carbon-components-svelte";
+  import {
+    Button,
+    NotificationQueue,
+    SidePanel,
+  } from "carbon-components-svelte";
 
   let queue;
   let undone = false;
+
+  // `?offset=0` sets both sides.
+  // `?panel` opens a side panel without an overlay.
+  const params = new URLSearchParams(location.search);
+  const offset = params.get("offset") ?? undefined;
+  let panelOpen = params.has("panel");
 </script>
 
 <svelte:window
@@ -12,7 +22,12 @@
 />
 
 <div data-testid="notification-queue-root">
-  <NotificationQueue bind:this={queue} maxNotifications={2} />
+  <NotificationQueue
+    bind:this={queue}
+    maxNotifications={2}
+    offsetLeft={offset}
+    offsetRight={offset}
+  />
   <Button
     data-testid="nq-add"
     on:click={() => {
@@ -73,5 +88,6 @@
   >
     Add with action
   </Button>
+  <SidePanel bind:open={panelOpen} titleText="Backup">Details</SidePanel>
   <p data-testid="nq-undone">{undone ? "Undone" : "Not undone"}</p>
 </div>

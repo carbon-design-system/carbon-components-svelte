@@ -589,6 +589,35 @@ describe("DatePicker", () => {
     expect(fp.config.clickOpens).toBe(true);
   });
 
+  it.each([
+    { leave: "Enter", act: () => user.keyboard("{Enter}") },
+    { leave: "a click elsewhere", act: () => user.click(document.body) },
+  ])(
+    "applies the text typed in both fields of an inline range after $leave",
+    async ({ act }) => {
+      render(DatePickerRange, { inline: true });
+      await screen.findByLabelText(/^Choose a /);
+      const start = screen.getByLabelText<HTMLInputElement>("Start date");
+      const end = screen.getByLabelText<HTMLInputElement>("End date");
+
+      await user.type(end, "12/20/2026");
+      await user.type(start, "12/10/2026");
+      await act();
+      expect(screen.getByText("12/10/2026 to 12/20/2026")).toBeInTheDocument();
+      expect([start, end].map((input) => input.value)).toEqual([
+        "12/10/2026",
+        "12/20/2026",
+      ]);
+
+      await user.clear(end);
+      await user.click(start);
+      await user.clear(start);
+      await act();
+      expect(screen.getByText("to")).toBeInTheDocument();
+      expect([start, end].map((input) => input.value)).toEqual(["", ""]);
+    },
+  );
+
   describe("a range with only an end", () => {
     const fields = () => [
       screen.getByLabelText("Start date"),
@@ -1504,6 +1533,24 @@ describe("DatePicker", () => {
       expect(calendar.querySelectorAll(".bx--date-picker__month").length).toBe(
         2,
       );
+    });
+
+    it("keeps a half-typed date when the number of months changes", async () => {
+      const { rerender } = render(DatePicker, {
+        datePickerType: "single",
+        months: 2,
+        value: "12/02/2026",
+      });
+      const calendar = await openCalendar();
+      const input = screen.getByLabelText("Date");
+      await user.clear(input);
+      await user.type(input, "12/2");
+      await rerender({ months: 1 });
+
+      expect(input).toHaveValue("12/2");
+      expect(
+        calendar.querySelectorAll(".bx--date-picker__month-days"),
+      ).toHaveLength(1);
     });
 
     it("stays usable as a plain input when the calendar fails to initialize", async () => {

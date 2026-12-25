@@ -45,8 +45,8 @@ describe("ModalFooter loadingStatus", () => {
 
       expect(primary.querySelector(iconSelector)).toBeInTheDocument();
       expect(primary).toHaveTextContent("Saving");
-      expect(primary).toBeDisabled();
-      expect(secondary).toBeDisabled();
+      expect(primary).toHaveAttribute("aria-disabled", "true");
+      expect(secondary).toHaveAttribute("aria-disabled", "true");
 
       await fireEvent.click(primary);
       await fireEvent.click(secondary);
@@ -73,7 +73,7 @@ describe("ModalFooter loadingStatus", () => {
     render(ModalFooterLoadingStatus, { props: { primaryButtonLoading: true } });
 
     expect(getPrimary().querySelector(".bx--loading")).toBeInTheDocument();
-    expect(getPrimary()).toBeDisabled();
+    expect(getPrimary()).toHaveAttribute("aria-disabled", "true");
     expect(getFooter()).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   });

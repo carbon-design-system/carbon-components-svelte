@@ -1,5 +1,10 @@
 <script lang="ts">
-  import { DataTable } from "carbon-components-svelte";
+  import {
+    DataTable,
+    InlineLoading,
+    Toolbar,
+    ToolbarContent,
+  } from "carbon-components-svelte";
 
   const headers = [
     { key: "name", value: "Name" },
@@ -95,4 +100,14 @@
       <svelte:fragment slot="expandedRow" let:row>{row.region}</svelte:fragment>
     </DataTable>
   {/each}
+</div>
+
+<div data-testid="toolbar-loading" style="max-width: 600px">
+  <DataTable {headers} {rows}>
+    <Toolbar>
+      <ToolbarContent>
+        <InlineLoading description="Updating" />
+      </ToolbarContent>
+    </Toolbar>
+  </DataTable>
 </div>

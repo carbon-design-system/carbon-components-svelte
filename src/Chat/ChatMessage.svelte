@@ -5,7 +5,7 @@
    * @slot {{}} avatar - Shown beside messages from others, such as a UserAvatar of size "sm".
    * @event {null} retry
    * @slot {{}} meta - Under the message, such as the time. Show it on the last message of a group.
-   * @slot {{}} actions - Beside the message, such as a reply button.
+   * @slot {{}} actions - Beside the message, such as a reply button, or under it when there is no room.
    * @slot {{}} attachments - Under the message, outside its bubble, such as an image, a file, a link card or a code block.
    */
 

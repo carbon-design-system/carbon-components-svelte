@@ -1,5 +1,8 @@
 <script>
   import {
+    Header,
+    HeaderSearch,
+    HeaderUtilities,
     Link,
     SearchMenu,
     SearchMenuGroup,
@@ -14,6 +17,10 @@
   // The menu renders in a portal, so the direction goes on the page.
   if (params.has("rtl")) document.documentElement.dir = "rtl";
 
+  // `?header` is the same menu in a header, and `?loading` has no results yet.
+  const inHeader = params.has("header");
+  const loading = params.has("loading");
+
   let value = "";
   let lastSelect = "";
   let lastSubmit = "";
@@ -25,6 +32,25 @@
     "HazardHub Property Risk Data API",
   ];
 </script>
+
+{#if inHeader}
+  <Header companyName="IBM" platformName="Cloud">
+    <HeaderUtilities>
+      <HeaderSearch bind:value {loading} data-testid="header-search">
+        <svelte:fragment slot="menu">
+          <SearchMenuGroup label="Results">
+            {#each results as text (text)}
+              <SearchMenuItem {text} />
+            {/each}
+          </SearchMenuGroup>
+        </svelte:fragment>
+        <svelte:fragment slot="noResults"
+          >Nothing found for "{value}"</svelte:fragment
+        >
+      </HeaderSearch>
+    </HeaderUtilities>
+  </Header>
+{/if}
 
 <!-- Sits above the menu so an outside click never lands on a result. -->
 <button type="button" data-testid="outside-target">Outside target</button>

@@ -66,6 +66,13 @@ export function windowShift(
 ): number;
 
 /**
+ * How far to slide `el` sideways when it runs past the window: until it is
+ * inside by `margin` px (8 by default). 0 for a box that fits, also when it
+ * is closer to the edge than that.
+ */
+export function overflowShift(el: Element, margin?: number): number;
+
+/**
  * Limits a slide so the caret's center stays at least `inset` px inside the
  * body, or no closer than it already was before the slide.
  */

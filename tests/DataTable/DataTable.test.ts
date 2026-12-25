@@ -3343,3 +3343,34 @@ describe("DataTable header width", () => {
     expectInlineStyle(cols[leading], { width: "200px" });
   });
 });
+
+describe("DataTable ids", () => {
+  it("points at elements that exist when keys and row ids have white space", () => {
+    const { container } = render(DataTable, {
+      expandable: true,
+      expandedRowIds: ["row a"],
+      headers: [
+        { key: "See name", value: "Permission" },
+        { key: "Finance editor", value: "Editor" },
+      ],
+      rows: [{ id: "row a", "See name": "Invoices", "Finance editor": "Yes" }],
+    });
+    const names = (node: Element, attribute: string) =>
+      node
+        .getAttribute(attribute)
+        ?.split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim());
+
+    expect(
+      ["Invoices", "Yes"].map((name) =>
+        names(screen.getByRole("cell", { name }), "headers"),
+      ),
+    ).toEqual([["Permission"], ["Editor"]]);
+
+    const controls = [...container.querySelectorAll("[aria-controls]")];
+    expect(controls.length).toBeGreaterThan(0);
+    for (const control of controls) {
+      expect(names(control, "aria-controls")).not.toContain(undefined);
+    }
+  });
+});

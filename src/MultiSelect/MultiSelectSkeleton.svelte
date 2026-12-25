@@ -48,7 +48,7 @@
     class:bx--list-box--lg={effectiveSize === "lg"}
     class:bx--list-box--xl={effectiveSize === "xl"}
   >
-    <div role="button" class:bx--list-box__field={true}>
+    <div class:bx--list-box__field={true}>
       <span class:bx--list-box__label={true}></span>
     </div>
   </div>

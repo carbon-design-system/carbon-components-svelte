@@ -5,6 +5,7 @@ import {
   isMonthFirst,
   isoWeek,
   parseDate,
+  parseTypedDate,
 } from "../../src/DatePicker/calendar-dates.js";
 
 const en = getCalendarLocale("en");
@@ -123,6 +124,61 @@ describe("parseDate", () => {
     });
 
     expect(parsed).toEqual(new Date(2000, 0, 1));
+  });
+});
+
+describe("parseTypedDate", () => {
+  const read = (text: string, format: string, locale = "en") =>
+    parseTypedDate(text, { l10n: getCalendarLocale(locale) }, format);
+
+  it.each([
+    ["12/24/2026", "m/d/Y", new Date(2026, 11, 24)],
+    ["2026-12-24", "d.m.Y", new Date(2026, 11, 24)],
+    ["24 december 2026", "j F Y", new Date(2026, 11, 24)],
+    ["Dec 24 2026", "D, M j, Y", new Date(2026, 11, 24)],
+    ["Fri, Dec 24, 2026", "D, M j, Y", new Date(2026, 11, 24)],
+    ["12/24/2026 (Thu)", "m/d/Y (D)", new Date(2026, 11, 24)],
+    ["2026年12月24日", "Y年m月d日", new Date(2026, 11, 24)],
+    ["2026/12/24", "Y年m月d日", new Date(2026, 11, 24)],
+    ["December 24th 2026", "F J Y", new Date(2026, 11, 24)],
+    ["Q4 2026", "\\QQ Y", new Date(2026, 9, 1)],
+    ["12/2026", "m/Y", new Date(2026, 11, 1)],
+    ["02/29/2028", "m/d/Y", new Date(2028, 1, 29)],
+    ["12/24/2026 9:05 PM", "m/d/Y h:i K", new Date(2026, 11, 24, 21, 5)],
+  ])("reads %s as %s", (text, format, expected) => {
+    expect(read(text, format)).toEqual(expected);
+  });
+
+  it.each([
+    ["31/12/2026", "m/d/Y"],
+    ["02/29/2026", "m/d/Y"],
+    ["12/24", "m/d/Y"],
+    ["12/24/20261", "m/d/Y"],
+    ["2026-13-01", "m/d/Y"],
+    ["12242026", "m/d/Y"],
+    ["12/24/2026 25:00", "m/d/Y H:i"],
+    ["", "m/d/Y"],
+  ])("doesn't read %s as %s", (text, format) => {
+    expect(read(text, format)).toBeUndefined();
+  });
+
+  it("reads a two-digit year as the nearest one in the past, or up to 20 ahead", () => {
+    vi.useFakeTimers({ now: new Date(2026, 0, 1) });
+    try {
+      expect(read("05/06/85", "m/d/Y")).toEqual(new Date(1985, 4, 6));
+      expect(read("05/06/46", "m/d/Y")).toEqual(new Date(2046, 4, 6));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves every text to a custom parser", () => {
+    const parseDate = vi.fn(() => undefined);
+    const l10n = getCalendarLocale("en");
+    expect(
+      parseTypedDate("2026-12-24", { l10n, parseDate }, "m/d/Y"),
+    ).toBeUndefined();
+    expect(parseDate).toHaveBeenCalledWith("2026-12-24", "m/d/Y");
   });
 });
 

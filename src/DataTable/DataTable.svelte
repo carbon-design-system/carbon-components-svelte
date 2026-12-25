@@ -335,7 +335,9 @@
   /**
    * Set an id for the table container.
    * The title, description, header, cell and selection ids derive from it,
-   * for example `{id}-title` and `{id}-{header.key}`.
+   * for example `{id}-title` and `{id}-{header.key}`. White space in a column
+   * key, or in the id of an expanded row, is written as its code, as in
+   * `Finance_20_editor`.
    */
   export let id = uniqueId();
 
@@ -616,6 +618,7 @@
   import { toCssLength } from "../utils/css-length.js";
   import { formReset } from "../utils/form-reset.js";
   import { forwardShiftClick } from "../utils/forward-shift-click.js";
+  import { idToken } from "../utils/id-token.js";
   import { createScrollEndTracker } from "../utils/is-scroll-near-end.js";
   import { rangeSlice } from "../utils/range-slice.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
@@ -1662,7 +1665,7 @@
                   )}
                   aria-expanded={expanded}
                   aria-controls={expandableRowIds
-                    .map((rid) => `${id}-expandable-row-${rid}`)
+                    .map((rid) => `${id}-expandable-row-${idToken(rid)}`)
                     .join(" ")}
                   on:click={() => {
                     expanded = !expanded;
@@ -1766,7 +1769,7 @@
             {:else}
               {#if $$slots.headerDecorator}
                 <TableHeader
-                  id="{id}-{header.key}"
+                  id="{id}-{idToken(header.key)}"
                   class={formatAlignClass(header.columnAlign)}
                   style={formatHeaderWidth(header)}
                   sortable={isHeaderSortable(header)}
@@ -1786,7 +1789,7 @@
                 </TableHeader>
               {:else}
                 <TableHeader
-                  id="{id}-{header.key}"
+                  id="{id}-{idToken(header.key)}"
                   class={formatAlignClass(header.columnAlign)}
                   style={formatHeaderWidth(header)}
                   sortable={isHeaderSortable(header)}
@@ -1894,7 +1897,7 @@
                     <button
                       type="button"
                       class:bx--table-expand__button={true}
-                      aria-controls="{id}-expandable-row-{row.id}"
+                      aria-controls="{id}-expandable-row-{idToken(row.id)}"
                       aria-label={expandedRowIdsSet.has(row.id)
                         ? translateWithId("collapseRow")
                         : translateWithId("expandRow")}
@@ -2038,9 +2041,11 @@
                   class:bx--table-cell={true}
                   class:bx--table-column-menu={cell.empty && cell.columnMenu}
                   class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                    `${id}-${cell.key}`,
+                    `${id}-${idToken(cell.key)}`,
                   )}
-                  headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                  headers={cell.empty
+                    ? undefined
+                    : `${id}-${idToken(cell.key)}`}
                   on:click={(event) => {
                     if (cell.empty) return;
                     dispatch("click", { row, cell });
@@ -2068,7 +2073,7 @@
 
             {#if expandable}
               <tr
-                id="{id}-expandable-row-{row.id}"
+                id="{id}-expandable-row-{idToken(row.id)}"
                 data-child-row
                 class:bx--expandable-row={true}
                 on:mouseenter={() => {
@@ -2190,7 +2195,7 @@
                     <button
                       type="button"
                       class:bx--table-expand__button={true}
-                      aria-controls="{id}-expandable-row-{row.id}"
+                      aria-controls="{id}-expandable-row-{idToken(row.id)}"
                       aria-label={isExpanded
                         ? translateWithId("collapseRow")
                         : translateWithId("expandRow")}
@@ -2333,9 +2338,11 @@
                   class:bx--table-cell={true}
                   class:bx--table-column-menu={cell.empty && cell.columnMenu}
                   class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                    `${id}-${cell.key}`,
+                    `${id}-${idToken(cell.key)}`,
                   )}
-                  headers={cell.empty ? undefined : `${id}-${cell.key}`}
+                  headers={cell.empty
+                    ? undefined
+                    : `${id}-${idToken(cell.key)}`}
                   on:click={(event) => {
                     if (cell.empty) return;
                     dispatch("click", { row, cell });
@@ -2363,7 +2370,7 @@
 
             {#if expandable}
               <tr
-                id="{id}-expandable-row-{row.id}"
+                id="{id}-expandable-row-{idToken(row.id)}"
                 data-child-row
                 hidden={hideMode && !matchedRowIdsSet.has(row.id)
                   ? true

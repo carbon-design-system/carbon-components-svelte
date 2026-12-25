@@ -22,4 +22,18 @@ test.describe("SearchMenu a11y", () => {
       .analyze();
     expect(openResults.violations).toEqual([]);
   });
+
+  for (const query of ["zzz", "loading"])
+    test(`the header search has none without results (${query})`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/search-menu.html?header${query === "loading" ? "&loading" : ""}`,
+      );
+      await page.getByRole("button", { name: "Search" }).click();
+      await page.getByTestId("header-search").fill(query);
+      await expect(page.getByRole("status")).toBeVisible();
+      const results = await new AxeBuilder({ page }).include("#app").analyze();
+      expect(results.violations).toEqual([]);
+    });
 });

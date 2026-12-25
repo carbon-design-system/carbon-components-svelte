@@ -46,7 +46,11 @@
   /** Set to `true` to indicate an invalid state */
   export let invalid = false;
 
-  /** Specify the invalid state text */
+  /**
+   * Specify the invalid state text.
+   * It also replaces the default message for typed text that isn't a date,
+   * such as "Enter a date like 12/24/2026".
+   */
   export let invalidText = "";
 
   /** Set to `true` to indicate a warning state */
@@ -137,6 +141,8 @@
     clear,
     locale,
     conjunction,
+    unreadTexts,
+    formatExample,
   } = getContext("carbon:DatePicker");
 
   add({ id, labelText });
@@ -150,9 +156,14 @@
   $: if (ref) declareRef({ id, ref });
   $: setReadonly(id, readonly);
   $: setDisabled(id, effectiveDisabled);
+  $: unreadText = $unreadTexts[$inputIds.indexOf(id)];
+  $: shownInvalidText =
+    unreadText === undefined || invalid || invalidText
+      ? invalidText
+      : `Enter a date like ${formatExample()}`;
   // Invalid/warn states are suppressed when the input is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
-    invalid,
+    invalid: invalid || unreadText !== undefined,
     warn,
     disabled: effectiveDisabled,
     readonly,
@@ -205,7 +216,7 @@
     showInvalid,
     showWarn,
     isFluid: $isFluid,
-    invalidText,
+    invalidText: shownInvalidText,
     warnText,
     helperText,
     errorId,
@@ -282,7 +293,7 @@
       use:attachFormReset={handleFormReset}
       data-invalid={showInvalid || undefined}
       aria-invalid={showInvalid ? "true" : undefined}
-      aria-errormessage={showInvalid && invalidText ? errorId : undefined}
+      aria-errormessage={showInvalid && shownInvalidText ? errorId : undefined}
       {id}
       {name}
       {placeholder}
@@ -310,12 +321,17 @@
           event.target
         );
         overlayValue = inputValue;
-        updateValue({ type: "input", value: inputValue });
+        updateValue({
+          type: "input",
+          value: inputValue,
+          input: event.currentTarget,
+        });
       }}
       on:change={(event) => {
         updateValue({
           type: "change",
-          value: /** @type {HTMLInputElement} */ (event.target).value,
+          value: event.currentTarget.value,
+          input: event.currentTarget,
           fromCalendar: isCalendarEvent(event),
         });
       }}
@@ -396,9 +412,9 @@
       />
     {/if}
   </div>
-  {#if showInvalid && invalidText}
+  {#if showInvalid && shownInvalidText}
     <div class:bx--form-requirement={true} id={errorId} role="alert">
-      {invalidText}
+      {shownInvalidText}
     </div>
   {/if}
   {#if showWarn && warnText}

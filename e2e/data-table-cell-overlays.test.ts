@@ -92,6 +92,24 @@ for (const [name, trigger, how, overlay] of CASES)
     expect(await scrollArea(box)).toBeLessThanOrEqual(rest + 1);
   });
 
+test("a Toggletip in an end-aligned cell starts its text at the start", async ({
+  page,
+}) => {
+  await page.goto("/data-table-cell-overlays.html");
+  const box = page.getByTestId("Toggletip");
+  // With room for it, the content stays in the cell.
+  await page.addStyleTag({
+    content: ".bx--data-table-content { overflow: visible; }",
+  });
+  await box.locator("td").evaluateAll((cells) => {
+    for (const cell of cells) cell.classList.add("bx--table-column--align-end");
+  });
+  await box.locator(".bx--toggletip-button").click();
+  const content = box.locator(".bx--toggletip-content");
+  await expect(content).toBeVisible();
+  await expect(content).toHaveCSS("text-align", "start");
+});
+
 // The calendar moves to a portal once it shows, before focus goes in.
 test("a DatePicker calendar keeps keyboard focus in the portal", async ({
   page,

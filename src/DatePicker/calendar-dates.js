@@ -505,6 +505,184 @@ export function parseDate(value, context, givenFormat, timeless = false) {
   return parsed;
 }
 
+const ISO_DATE = /^(\d{4})-(\d{1,2})-(\d{1,2})$/;
+const REGEX_SPECIAL_CHARS = /[/\\^$*+?.()|[\]{}]/g;
+const DIGIT = /\d/;
+const TIMESTAMP_TOKENS = new Set(["U", "W", "Z", "u", "w"]);
+/** How far ahead a two-digit year can be, as `Intl` and Java read it. */
+const YEARS_AHEAD = 20;
+
+/** @param {string[]} names */
+function namePattern(names) {
+  return names
+    .map((name) => name.replace(REGEX_SPECIAL_CHARS, "\\$&"))
+    .sort((a, b) => b.length - a.length)
+    .join("|");
+}
+
+/** @param {string[]} names @param {string} name */
+function indexOfName(names, name) {
+  const wanted = name.toLowerCase();
+  return names.findIndex((item) => item.toLowerCase() === wanted);
+}
+
+/**
+ * The tokens of `format`, and a pattern for a whole typed date: any
+ * separators, any case, a weekday or not, and a year of two digits.
+ * `undefined` for formats of timestamps and week numbers.
+ *
+ * @param {string} format
+ * @param {CalendarLocale} l10n
+ */
+function typedPattern(format, l10n) {
+  const { months, weekdays } = l10n;
+  /** @type {string[]} */
+  const tokens = [];
+  let pattern = "";
+  let literal = "";
+  // Nothing has to be typed before the date, after it, or around a weekday.
+  let optional = true;
+  const flushLiteral = () => {
+    if (literal) {
+      const exact = literal.replace(REGEX_SPECIAL_CHARS, "\\$&");
+      // Digits in the format are part of the date, so they have to be there.
+      pattern += DIGIT.test(literal)
+        ? exact
+        : `(?:${exact}|[\\s.,/\\-]${optional ? "*" : "+"})`;
+    }
+    literal = "";
+    optional = false;
+  };
+  for (let i = 0; i < format.length; i++) {
+    const char = format[i];
+    if (char === "\\") literal += format[++i] ?? "";
+    else if (!TOKEN_PATTERNS[char]) literal += char;
+    else if (TIMESTAMP_TOKENS.has(char)) return undefined;
+    else if (char === "D" || char === "l") {
+      optional = true;
+      flushLiteral();
+      optional = true;
+      // The rest of the date says which weekday it is.
+      const { longhand, shorthand } = weekdays;
+      const short = longhand.map((name) => name.slice(0, 3));
+      pattern += `(?:${namePattern([...longhand, ...short, ...shorthand])})?`;
+    } else {
+      flushLiteral();
+      tokens.push(char);
+      if (char === "Y") pattern += "(\\d{4}|\\d{2})";
+      else if (char === "F" || char === "M") {
+        pattern += `(${namePattern([...months.longhand, ...months.shorthand])})`;
+      } else if (char === "J") pattern += "(\\d{1,2})\\p{L}*\\.?";
+      else if (char === "K") pattern += `(${namePattern(dayPeriods(l10n))})`;
+      else pattern += TOKEN_PATTERNS[char](l10n);
+    }
+  }
+  optional = true;
+  flushLiteral();
+  return { tokens, pattern: new RegExp(`^${pattern}$`, "iu") };
+}
+
+/**
+ * `undefined` unless the calendar has this day, so nothing rolls over.
+ *
+ * @param {number} year
+ * @param {number} month
+ * @param {number} day
+ */
+function exactDate(year, month, day) {
+  if (month < 0 || month > 11 || day < 1 || day > daysInMonth(year, month)) {
+    return undefined;
+  }
+  const date = new Date(year, month, day);
+  // The constructor reads years below 100 as 19xx.
+  if (year < 100) date.setFullYear(year, month, day);
+  return date;
+}
+
+/**
+ * Reads a date as a person typed it. Unlike `parseDate`, the whole text has
+ * to be a date in `format`, or an ISO date such as 2026-12-24: anything else
+ * is `undefined`, never another date.
+ *
+ * @param {string} value
+ * @param {Pick<ParseContext, "l10n" | "parseDate">} context
+ * @param {string} format
+ * @returns {Date | undefined}
+ */
+export function parseTypedDate(value, context, format) {
+  const { l10n } = context;
+  const text = value.trim();
+  const loose = () =>
+    parseDate(
+      value,
+      {
+        l10n,
+        dateFormat: format,
+        parseDate: context.parseDate,
+        onError: () => {},
+      },
+      format,
+    );
+  if (text === "today" || context.parseDate) return loose();
+
+  const typed = typedPattern(format, l10n);
+  const match = typed?.pattern.exec(text);
+  if (typed && match) {
+    /** @type {Record<string, string>} */
+    const parts = {};
+    typed.tokens.forEach((token, i) => {
+      parts[token] = match[i + 1];
+    });
+    const date = datePart(parts, l10n);
+    if (date && setTimePart(date, parts, l10n)) return date;
+  }
+  const iso = ISO_DATE.exec(text);
+  if (iso) return exactDate(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  return typed ? undefined : loose();
+}
+
+/** @param {Record<string, string>} parts @param {CalendarLocale} l10n */
+function datePart(parts, l10n) {
+  const { months } = l10n;
+  const thisYear = new Date().getFullYear();
+  let year = thisYear;
+  if (parts.Y?.length === 2) {
+    year = 2000 + Number(parts.Y);
+    if (year > thisYear + YEARS_AHEAD) year -= 100;
+  } else if (parts.Y) year = Number(parts.Y);
+  else if (parts.y) year = 2000 + Number(parts.y);
+
+  let month = 0;
+  const name = parts.F ?? parts.M;
+  if (name) {
+    month = indexOfName(months.longhand, name);
+    if (month < 0) month = indexOfName(months.shorthand, name);
+  } else if (parts.m ?? parts.n) month = Number(parts.m ?? parts.n) - 1;
+  else if (parts.Q) month = (Number(parts.Q) - 1) * 3;
+
+  return exactDate(year, month, Number(parts.d ?? parts.j ?? parts.J ?? 1));
+}
+
+/**
+ * Sets the time of `date`. `false` for a time that doesn't exist.
+ *
+ * @param {Date} date
+ * @param {Record<string, string>} parts
+ * @param {CalendarLocale} l10n
+ */
+function setTimePart(date, parts, l10n) {
+  let hours = Number(parts.H ?? parts.G ?? parts.h ?? 0);
+  const minutes = Number(parts.i ?? 0);
+  const seconds = Number(parts.S ?? parts.s ?? 0);
+  if (hours > 23 || minutes > 59 || seconds > 59) return false;
+  if (parts.K) {
+    const pm = indexOfName(dayPeriods(l10n), parts.K) === 1;
+    hours = (hours % 12) + (pm ? 12 : 0);
+  }
+  date.setHours(hours, minutes, seconds);
+  return true;
+}
+
 /**
  * Day ordering ignoring time of day: negative, zero, or positive as `a` is
  * before, the same as, or after `b`. The magnitude is not a day count.

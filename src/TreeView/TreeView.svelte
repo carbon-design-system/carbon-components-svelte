@@ -1419,9 +1419,18 @@
     return true;
   }
 
+  /**
+   * Keeps the keys of the tree from what is around it. A dialog closes on
+   * Escape, and keeps Tab inside.
+   * @param {KeyboardEvent} event
+   */
+  function stopTreeKey(event) {
+    if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
-    event.stopPropagation();
+    stopTreeKey(event);
 
     if (
       event.key === "ArrowUp" ||
@@ -1984,6 +1993,8 @@
 
     virtualFocusedId = targetId;
 
+    // The event of a scroll comes a frame later, and would hide the row.
+    scrollTop = scrollContainerRef.scrollTop;
     const nextScrollTop = scrollHighlightedIntoView({
       highlightedIndex: index,
       currentScrollTop: scrollTop,
@@ -2070,6 +2081,7 @@
 
   /** @param {KeyboardEvent} event */
   function handleVirtualKeydown(event) {
+    stopTreeKey(event);
     if (!virtualConfig || !virtualIndex) return;
 
     // When focus sits on the scroll container after a row unmounted, resume
@@ -2365,7 +2377,7 @@
     on:selectstart|capture={handleMultiselectSelectStart}
     on:scroll={handleVirtualScroll}
     on:keydown
-    on:keydown|stopPropagation={handleVirtualKeydown}
+    on:keydown={handleVirtualKeydown}
   >
     {#if virtualData.offsetY > 0}
       <li aria-hidden="true" style:height="{virtualData.offsetY}px"></li>
@@ -2409,7 +2421,7 @@
     on:mousedown|capture={syncModifierFromEvent}
     on:selectstart|capture={handleMultiselectSelectStart}
     on:keydown
-    on:keydown|stopPropagation={handleKeydown}
+    on:keydown={handleKeydown}
   >
     <TreeViewNodeList root nodes={stableNodes} let:node>
       <slot {node}>{node.text}</slot>

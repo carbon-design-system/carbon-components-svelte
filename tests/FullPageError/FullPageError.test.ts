@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import FullPageError from "./FullPageError.test.svelte";
+import FullPageErrorInContent from "./FullPageErrorInContent.test.svelte";
 
 describe("FullPageError", () => {
   it("renders the required label, title, and description", () => {
@@ -10,6 +11,14 @@ describe("FullPageError", () => {
     expect(root).toHaveTextContent("Error");
     expect(root).toHaveTextContent("Something went wrong");
     expect(root).toHaveTextContent("An unexpected error occurred.");
+  });
+
+  it("leaves the main landmark to the Content around it", () => {
+    render(FullPageErrorInContent);
+
+    const main = screen.getByRole("main");
+    expect(main.tagName).toBe("MAIN");
+    expect(main).toHaveTextContent("Access denied");
   });
 
   it.each([

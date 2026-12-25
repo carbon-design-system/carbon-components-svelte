@@ -19,6 +19,11 @@
 
     --cds-popover-caret-offset: 1rem;
 
+    // How far Popover slid sideways to stay in the window. The caret takes it
+    // back, to stay on the trigger. Reset here for a nested popover.
+    // stylelint-disable-next-line length-zero-no-unit
+    --ccs-popover-shift: 0px;
+
     position: absolute;
     z-index: z("floating");
     display: none;
@@ -231,7 +236,7 @@
   .#{$prefix}--popover--right,
   .#{$prefix}--popover--right-top,
   .#{$prefix}--popover--right-bottom {
-    --ccs-popover-caret-x: 0;
+    --ccs-popover-caret-x: 0px;
     --ccs-popover-caret-shift: translate(-100%, -50%);
     --ccs-popover-caret-width: #{to-rem(6px)};
     --ccs-popover-caret-height: #{to-rem(12px)};
@@ -292,7 +297,7 @@
     .#{$prefix}--popover-contents::after {
     position: absolute;
     top: var(--ccs-popover-caret-y);
-    left: var(--ccs-popover-caret-x);
+    left: calc(var(--ccs-popover-caret-x) - var(--ccs-popover-shift));
     display: none;
     width: var(--ccs-popover-caret-width);
     height: var(--ccs-popover-caret-height);
@@ -341,6 +346,9 @@
     display: inline-block;
     width: to-rem(8px);
     height: to-rem(8px);
+    // Both, as the caret is placed from the left or from the right.
+    margin-right: var(--ccs-popover-shift);
+    margin-left: calc(-1 * var(--ccs-popover-shift));
     background-color: inherit;
     content: "";
   }

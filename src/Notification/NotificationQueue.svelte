@@ -19,6 +19,18 @@
     return value.endsWith("center");
   }
 
+  // The middle of the space that the open side panels leave.
+  const CENTER =
+    "calc(50% + (var(--ccs-panel-offset-left, 0px) - var(--ccs-panel-offset-right, 0px)) / 2)";
+
+  /**
+   * `0` without a unit is not a length inside `calc()`.
+   * @param {string} offset
+   */
+  function length(offset) {
+    return Number(offset) === 0 ? "0px" : offset;
+  }
+
   /**
    * A toast that holds an action, or that is an `alertdialog`, persists
    * until the user acts on it or closes it, as in Carbon's usage guidance
@@ -100,11 +112,18 @@
   /** Specify the bottom offset (CSS value) */
   export let offsetBottom = "1rem";
 
-  /** Specify the left offset (CSS value) */
-  export let offsetLeft = "1rem";
+  /**
+   * Specify the left offset (CSS value). Below 672px, toasts take the width
+   * between both offsets in every position. The default clears a `SidePanel`
+   * that is open on the left.
+   */
+  export let offsetLeft = "calc(var(--ccs-panel-offset-left, 0px) + 1rem)";
 
-  /** Specify the right offset (CSS value) */
-  export let offsetRight = "1rem";
+  /**
+   * Specify the right offset (CSS value). The default clears a `SidePanel`
+   * that is open on the right.
+   */
+  export let offsetRight = "calc(var(--ccs-panel-offset-right, 0px) + 1rem)";
 
   /**
    * Specify the z-index of the notification queue.
@@ -468,7 +487,7 @@
     style:left={isLeftPosition(position)
       ? offsetLeft
       : isCenterPosition(position)
-        ? "50%"
+        ? CENTER
         : undefined}
     style:right={isRightPosition(position) ? offsetRight : undefined}
     style:top={isTopPosition(position) ? offsetTop : undefined}
@@ -477,6 +496,9 @@
       ? "translateX(-50%)"
       : undefined}
     style:z-index={zIndex}
+    style:--ccs-notification-queue-offsets="{length(offsetLeft)} + {length(
+      offsetRight,
+    )}"
     on:pointerenter={(event) => {
       // Touch has no hover. A tap would leave the queue paused.
       if (event.pointerType === "touch") return;

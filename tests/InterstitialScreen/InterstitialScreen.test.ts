@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import InterstitialScreenTest from "./InterstitialScreen.test.svelte";
+import InterstitialScreenInContent from "./InterstitialScreenInContent.test.svelte";
 import { openThenStart } from "./helpers";
 
 describe("InterstitialScreen", () => {
@@ -17,6 +18,15 @@ describe("InterstitialScreen", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const main = screen.getByRole("main");
     expect(main).toHaveClass("bx--interstitial-screen--full-screen");
+  });
+
+  it("is a named region inside Content, which is the main landmark", () => {
+    render(InterstitialScreenInContent);
+
+    expect(screen.getByRole("main").tagName).toBe("MAIN");
+    expect(screen.getByRole("region", { name: "Welcome" })).toHaveClass(
+      "bx--interstitial-screen--full-screen",
+    );
   });
 
   describe.each([false, true])("isFullScreen=%s", (isFullScreen) => {

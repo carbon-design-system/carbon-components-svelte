@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Button, ChatLog, ChatMessage } from "carbon-components-svelte";
+  import Copy from "carbon-icons-svelte/lib/Copy.svelte";
 
+  let older: string[] = [];
   let messages = Array.from(
     { length: 30 },
     (_, index) => `Message ${index + 1}`,
@@ -9,6 +11,9 @@
 
 <div style="display: flex; height: 240px; flex-direction: column; width: 320px">
   <ChatLog labelText="Conversation" data-testid="log">
+    {#each older as text, index (text)}
+      <ChatMessage from={index % 2 ? "me" : "them"}>{text}</ChatMessage>
+    {/each}
     {#each messages as text, index (text)}
       <ChatMessage
         from={index % 2 ? "me" : "them"}
@@ -44,3 +49,41 @@
 >
   Send
 </Button>
+<Button
+  data-testid="older"
+  on:click={() => {
+    older = Array.from({ length: 20 }, (_, index) => `Older ${index + 1}`);
+  }}
+>
+  Load older
+</Button>
+<ul style="list-style: none; padding: 0; max-width: 358px">
+  {#each ["them", "me"] as const as from}
+    {#each [0, 1, 4] as count}
+      <ChatMessage {from} data-testid="{from}-{count}">
+        Both restarts were out-of-memory kills. The nightly batch raised the
+        peak above the limit on two nodes.
+        <svelte:fragment slot="actions">
+          {#each { length: count } as _, index}
+            <Button
+              kind="ghost"
+              size="small"
+              icon={Copy}
+              iconDescription="Action {index + 1}"
+            />
+          {/each}
+        </svelte:fragment>
+      </ChatMessage>
+    {/each}
+    <ChatMessage {from} data-testid="{from}-short">
+      Yes
+      <Button
+        slot="actions"
+        kind="ghost"
+        size="small"
+        icon={Copy}
+        iconDescription="Copy"
+      />
+    </ChatMessage>
+  {/each}
+</ul>

@@ -202,6 +202,20 @@ export function windowShift(el, applied, margin = 8, axis = "x") {
 }
 
 /**
+ * How far to slide `el` sideways when it runs past the window: until it is
+ * inside by `margin` px, as in `windowShift`. 0 for a box that fits, also
+ * when it is closer to the edge than that.
+ * @param {Element} el
+ * @param {number} [margin]
+ * @returns {number}
+ */
+export function overflowShift(el, margin = 8) {
+  const { left, right } = el.getBoundingClientRect();
+  if (left >= 0 && right <= document.documentElement.clientWidth) return 0;
+  return windowShift(el, 0, margin);
+}
+
+/**
  * Limits a slide so the caret's center stays at least `inset` px inside the
  * body, as Carbon places a start- or end-aligned caret 1rem from the edge.
  * Where the caret already sits closer than `inset` before any slide, that

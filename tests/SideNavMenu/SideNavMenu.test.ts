@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { isSideNavCollapsed, isSideNavRail } from "../../src/UIShell/nav-store";
 import { user } from "../utils/user";
 import SideNavMenuRail from "./SideNavMenu.rail.test.svelte";
 import SideNavMenuTwoNavs from "./SideNavMenu.twoNavs.test.svelte";
@@ -12,20 +11,28 @@ describe("SideNavMenu", () => {
   const getMenuButton = () =>
     screen.getByText("Menu").closest("button") as HTMLButtonElement;
 
-  beforeEach(() => {
-    // Reset global nav store state to ensure test isolation.
-    // SideNavMenu collapses when rail is used and nav is collapsed.
-    isSideNavCollapsed.set(false);
-    isSideNavRail.set(false);
+  // No layout here, so set the width a rail is measured by.
+  const setNavWidth = (width: number) => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(
+      width,
+    );
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
-  it("collapses expanded menus when rail is collapsed", () => {
+  it("collapses expanded menus in a narrow rail", async () => {
+    setNavWidth(48);
     render(SideNavMenuRail, { props: { rail: true, isOpen: false } });
+    await tick();
+    await tick();
 
     expect(getMenuButton()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("keeps a menu holding the current page collapsed in a collapsed rail", async () => {
+  it("keeps a menu holding the current page collapsed in a narrow rail", async () => {
+    setNavWidth(48);
     render(SideNavMenuRail, {
       props: { rail: true, isOpen: false, expanded: false, isSelected: true },
     });

@@ -121,9 +121,11 @@
     {/if}
     <span class:bx--file-filename-group={true}>
       <span class:bx--visually-hidden={true}>{iconDescription}</span>
-      <span class:bx--file-filename={true} use:overflowTitle>{name}</span>
+      <span class:bx--file-filename={true} dir="auto" use:overflowTitle
+        >{name}</span
+      >
       {#if fileSizeText}
-        <span class:bx--file-size={true}>{fileSizeText}</span>
+        <span class:bx--file-size={true}><bdi>{fileSizeText}</bdi></span>
       {/if}
     </span>
     <span class:bx--file__state-container={true}>
@@ -159,9 +161,11 @@
     {/if}
     <span class:bx--file-filename-group={true}>
       <span class:bx--visually-hidden={true}>{iconDescription}</span>
-      <span class:bx--file-filename={true} use:overflowTitle>{name}</span>
+      <span class:bx--file-filename={true} dir="auto" use:overflowTitle
+        >{name}</span
+      >
       {#if fileSizeText}
-        <span class:bx--file-size={true}>{fileSizeText}</span>
+        <span class:bx--file-size={true}><bdi>{fileSizeText}</bdi></span>
       {/if}
     </span>
     <span class:bx--file__state-container={true}>

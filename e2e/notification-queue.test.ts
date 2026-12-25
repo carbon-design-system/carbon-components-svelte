@@ -140,4 +140,47 @@ test.describe("NotificationQueue", () => {
     await expect(add).toBeFocused();
     await expect(toast).toHaveCount(0, { timeout: 2000 });
   });
+
+  test("the offsets are the whole distance to the window, on a phone too", async ({
+    page,
+  }) => {
+    await page.getByTestId("nq-add").click();
+    const sides = () =>
+      toastWithText(page, "Toast A").evaluate((element) => {
+        const { left, right } = element.getBoundingClientRect();
+        return [left, document.documentElement.clientWidth - right];
+      });
+    expect((await sides())[1]).toBe(16);
+    await page.setViewportSize({ width: 320, height: 568 });
+    expect(await sides()).toEqual([16, 16]);
+
+    await page.goto("/notification-queue.html?offset=0");
+    await page.getByTestId("nq-add").click();
+    expect(await sides()).toEqual([0, 0]);
+  });
+
+  test("a toast stands beside a panel without an overlay", async ({ page }) => {
+    await page.goto("/notification-queue.html?panel");
+    await page.getByTestId("nq-add").click();
+    const right = () =>
+      toastWithText(page, "Toast A").evaluate(
+        (el) => el.getBoundingClientRect().right,
+      );
+    const panel = page.locator(".bx--side-panel");
+    await expect
+      .poll(
+        async () =>
+          (await panel.evaluate((el) => el.getBoundingClientRect().left)) -
+          (await right()),
+      )
+      .toBe(16);
+
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        page.evaluate((edge) => innerWidth - edge, await right()),
+      )
+      .toBe(16);
+  });
 });

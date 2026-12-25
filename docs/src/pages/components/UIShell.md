@@ -99,7 +99,7 @@ The hamburger menu is automatically rendered when the side nav component is used
 
 Group related links behind a dropdown with `SideNavMenu`, wrapping `SideNavMenuItem` children, as shown in the "Kubernetes" menu in the example above. Set `expanded` to open the dropdown by default, and `icon` to render a leading icon on the trigger. Separate groups of items with `SideNavDivider`.
 
-In the [rail](#rail) variant, an expanded `SideNavMenu` automatically collapses when the rail returns to its narrow state.
+In the [rail](#rail) variant, an expanded `SideNavMenu` shows as a single row while the rail is narrow, marked as active if it holds the current page. It is open again when the rail widens on hover or focus.
 
 ### Nested menus
 
@@ -179,7 +179,7 @@ Set `fixed` on the side nav to keep it always visible, regardless of viewport wi
 
 ### Rail
 
-Set `rail` on the side nav to use the rail variant. Expanded side nav menu items automatically collapse when the rail is in its narrow state.
+Set `rail` on the side nav to use the rail variant. Open side nav menus show as a single row while the rail is narrow, and are open again when it widens.
 
 <FileSource src="/framed/UIShell/HeaderNavRail" />
 
@@ -329,7 +329,7 @@ Activating a link closes the panel and dispatches `close` with `trigger: "select
 
 ## Search
 
-A `HeaderSearch` adds global search to the header, with customizable result rendering.
+A `HeaderSearch` adds global search to the header, with customizable result rendering. In a window narrower than 672px, the open search covers the whole header.
 
 ### Global search
 
@@ -357,7 +357,7 @@ Set `icon` to render a different trigger icon. Use `placeholder`, `labelText`, a
 
 Use the `menu` slot to render [SearchMenu](/components/SearchMenu) items in the header. Compose `SearchMenuGroup` and `SearchMenuItem` for grouped, fuzzy-highlighted results with icons, persistent footer actions, and a `loading` skeleton state.
 
-When the `menu` slot is present, it replaces the `results` prop. Keyboard navigation uses `role="option"`. Press <DocKbd label="Enter" /> with no selection to dispatch `submit`. Use the `noResults` slot when nothing matches. The `results` prop still works if you do not use `menu`.
+When the `menu` slot is present, it replaces the `results` prop. Keyboard navigation uses `role="option"`. Press <DocKbd label="Enter" /> with no selection to dispatch `submit`. Use the `noResults` slot when nothing matches. Its text and `loadingText` are read by screen readers when they appear. The `results` prop still works if you do not use `menu`.
 
 Set `size` to `"sm"` (default), `"lg"`, or `"xl"` to control row density. Result text stays flush with the header input at every size. Pass `icon` or `iconRight` to each `SearchMenuItem`, or use the default slot with `let:segments` to highlight the query in secondary text like a description.
 

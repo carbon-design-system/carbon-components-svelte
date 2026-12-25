@@ -176,7 +176,7 @@
 
     .#{$prefix}--inline-loading__animation .#{$prefix}--loading {
       // Vanilla markup has `.bx--inline-loading__animation` which is used for `margin-right` adjustment
-      margin-right: 0;
+      margin-inline-end: 0;
     }
 
     .#{$prefix}--file-filename {
@@ -279,7 +279,8 @@
     min-width: 1.5rem;
     align-items: center;
     justify-content: center;
-    padding-right: $carbon--spacing-05;
+    // ccs: logical, here and below, so the row mirrors in RTL
+    padding-inline-end: $carbon--spacing-05;
 
     .#{$prefix}--loading__svg {
       stroke: $layer-selected-inverse;
@@ -303,7 +304,7 @@
   .#{$prefix}--file__state-container .#{$prefix}--file-invalid {
     width: $carbon--spacing-05;
     height: $carbon--spacing-05;
-    margin-right: $carbon--spacing-03;
+    margin-inline-end: $carbon--spacing-03;
     fill: $support-error;
   }
 
@@ -329,7 +330,7 @@
   }
 
   .#{$prefix}--file__state-container .#{$prefix}--inline-loading__animation {
-    margin-right: -$carbon--spacing-03;
+    margin-inline-end: -$carbon--spacing-03;
   }
 
   .#{$prefix}--file__drop-container {
@@ -374,7 +375,14 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  margin-left: $carbon--spacing-05;
+  // The name takes its direction from its own text. At its own width it still
+  // starts where the page's text does.
+  align-items: flex-start;
+  margin-inline-start: $carbon--spacing-05;
+}
+
+.#{$prefix}--file-filename-group .#{$prefix}--file-filename {
+  max-width: 100%;
 }
 
 .#{$prefix}--file-size {

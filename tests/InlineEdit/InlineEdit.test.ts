@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
+import { tick } from "svelte";
 import { user } from "../utils/user";
 import InlineEdit from "./InlineEdit.test.svelte";
 import InlineEditEachRow from "./InlineEditEachRow.test.svelte";
@@ -124,6 +125,31 @@ describe("InlineEdit", () => {
     expect(consoleLog).toHaveBeenCalledWith("cancel");
     expect(screen.getByDisplayValue("default")).toBeInTheDocument();
     expect(editButton()).toBeInTheDocument();
+  });
+
+  it("keeps what was typed when value changes from outside, and Escape goes back to the new value", async () => {
+    const { component } = render(InlineEdit);
+    const input = screen.getByRole("textbox");
+    await user.type(input, " typed");
+
+    component.value = "from outside";
+    await tick();
+    expect(input).toHaveValue("default typed");
+    expect(component.value).toBe("from outside");
+
+    await user.keyboard("{Escape}");
+    expect(input).toHaveValue("from outside");
+    expect(component.value).toBe("from outside");
+  });
+
+  it("saves what was typed over a value that changed from outside", async () => {
+    const { component } = render(InlineEdit);
+    await user.type(screen.getByRole("textbox"), " typed");
+    component.value = "from outside";
+    await tick();
+
+    await user.keyboard("{Enter}");
+    expect(component.value).toBe("default typed");
   });
 
   it("does not save on Enter when the value is unchanged", async () => {

@@ -120,9 +120,9 @@
   on:mouseleave
 >
   <span class:bx--file-filename-group={true}>
-    <p class:bx--file-filename={true} use:overflowTitle>{name}</p>
+    <p class:bx--file-filename={true} dir="auto" use:overflowTitle>{name}</p>
     {#if fileSizeText}
-      <p class:bx--file-size={true}>{fileSizeText}</p>
+      <p class:bx--file-size={true}><bdi>{fileSizeText}</bdi></p>
     {/if}
   </span>
   <span class:bx--file__state-container={true}>

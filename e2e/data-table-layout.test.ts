@@ -160,3 +160,15 @@ test("a long word in a header stays in its column", async ({ page }) => {
     );
   expect(outside).toEqual([0, 0]);
 });
+
+test("an InlineLoading sits at the end of the toolbar", async ({ page }) => {
+  const gap = await page.getByTestId("toolbar-loading").evaluate((el) => {
+    const toolbar = el.querySelector(".bx--toolbar-content");
+    const text = el.querySelector(".bx--inline-loading__text");
+    if (!toolbar || !text) throw new Error("missing node");
+    return (
+      toolbar.getBoundingClientRect().right - text.getBoundingClientRect().right
+    );
+  });
+  expect(gap).toBe(16);
+});

@@ -21,6 +21,8 @@
     plain: false,
     narrow: false,
     narrowPortal: false,
+    slide: false,
+    slidePortal: false,
   };
   const text = "Replicated to two zones, backed up nightly, kept for 30 days.";
 </script>
@@ -132,6 +134,37 @@
       ><p>{text}</p></Toggletip
     >
   </div>
+</div>
+
+<!-- Off center, with no room from either end of the anchor at 320px. -->
+<div style="padding: 1rem 0; padding-inline-start: 6rem">
+  <div data-testid="slide" style="position: relative; display: inline-block">
+    <Button size="sm" on:click={() => (open.slide = !open.slide)}>Slide</Button>
+    <Popover open={open.slide} caret align="bottom-start"
+      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
+    >
+  </div>
+</div>
+<div style="padding: 1rem 0; padding-inline-start: 6rem">
+  <div
+    data-testid="slide-portal"
+    style="position: relative; display: inline-block"
+  >
+    <Button size="sm" on:click={() => (open.slidePortal = !open.slidePortal)}
+      >Slide portal</Button
+    >
+    <Popover open={open.slidePortal} caret align="bottom-start" portalPopover
+      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
+    >
+  </div>
+</div>
+<div
+  data-testid="slide-toggletip"
+  style="padding: 1rem 0; padding-inline-start: 6rem"
+>
+  <Toggletip align="start" iconDescription="Toggletip that slides"
+    ><p>{text}</p></Toggletip
+  >
 </div>
 
 <div style="height: 120vh"></div>

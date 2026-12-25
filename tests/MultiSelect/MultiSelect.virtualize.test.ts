@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { createItems } from "../utils/create-items";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import MultiSelect from "./MultiSelect.test.svelte";
 import MultiSelectInModal from "./MultiSelectInModal.test.svelte";
@@ -29,6 +30,50 @@ describe("MultiSelect", () => {
       });
       expect(menu.scrollTop).toBe(0);
     });
+
+    it("opens on the select-all row above the selected items", async () => {
+      render(MultiSelect, {
+        props: {
+          items: [
+            { id: "all", text: "All items", isSelectAll: true },
+            ...createItems(500),
+          ],
+          selectedIds: ["250", "120"],
+        },
+      });
+
+      await openMenu();
+      await flushMacrotask();
+
+      expect(screen.getByRole("listbox").scrollTop).toBe(0);
+      const [first, second] = screen.getAllByRole("option");
+      expect(first).toHaveAccessibleName("All items");
+      expect(second).toHaveAttribute("aria-selected", "true");
+    });
+
+    it.each([
+      { virtualize: true, count: 500 },
+      { virtualize: false, count: 50 },
+    ])(
+      "goes back to the top when the filter changes, virtualize: $virtualize",
+      async ({ virtualize, count }) => {
+        render(MultiSelect, {
+          props: { items: createItems(count), filterable: true, virtualize },
+        });
+
+        await openMenu();
+        const menu = screen.getByRole("listbox");
+        menu.scrollTop = 1000;
+        menu.dispatchEvent(new Event("scroll"));
+        await flushMacrotask();
+
+        await user.type(screen.getByRole("combobox"), "i");
+        await flushMacrotask();
+
+        expect(menu.scrollTop).toBe(0);
+        expect(screen.getAllByRole("option")[0]).toHaveAccessibleName("Item 1");
+      },
+    );
 
     // Regression: with virtualization, the data-last item is not mounted
     // until scrolled into view, so a per-item blur handler bound to it

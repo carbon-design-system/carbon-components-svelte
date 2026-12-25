@@ -1973,39 +1973,7 @@
     "check": "overflow",
     "kind": "scrolls sideways",
     "path": "page",
-    "message": "page scrolls sideways: scrollWidth 422px, clientWidth 320px"
-  },
-  {
-    "fixture": "rtl-tooltips.html",
-    "variant": "320",
-    "check": "overflow",
-    "kind": "widens page",
-    "path": "div#ai-label-content",
-    "message": "div#ai-label-content: spans 140px to 422px"
-  },
-  {
-    "fixture": "rtl-tooltips.html",
-    "variant": "320",
-    "check": "overflow",
-    "kind": "widens page",
-    "path": "div#operational-tag-start-content",
-    "message": "div#operational-tag-start-content: spans 133.64px to 357.64px"
-  },
-  {
-    "fixture": "rtl-tooltips.html",
-    "variant": "320",
-    "check": "overflow",
-    "kind": "widens page",
-    "path": "div#popover-top-left",
-    "message": "div#popover-top-left: spans 144px to 336px"
-  },
-  {
-    "fixture": "rtl-tooltips.html",
-    "variant": "320",
-    "check": "overflow",
-    "kind": "widens page",
-    "path": "div#popover-top-start",
-    "message": "div#popover-top-start: spans 144px to 336px"
+    "message": "page scrolls sideways: scrollWidth 405px, clientWidth 320px"
   },
   {
     "fixture": "rtl-tooltips.html",

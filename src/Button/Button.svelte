@@ -281,18 +281,28 @@
 
   let hovered = false;
   let focused = false;
-  // Focus from a click. The tooltip leaves it to the pointer, but the
-  // inline tooltip's CSS still shows on `:focus`, so it needs the hidden
-  // class once the pointer has gone.
-  let pointerFocused = false;
-  // Set by Escape. The tooltip stays hidden while the button keeps hover
-  // or focus, until the next pointer enter or focus (WCAG 1.4.13).
+  // Focus that did not ask for the tooltip: from a click, returned by the
+  // library, or taken under `hideTooltip`. The tooltip follows the pointer
+  // alone, but the inline tooltip's CSS still shows on `:focus`, so it needs
+  // the hidden class.
+  let passiveFocus = false;
+  // Set by Escape and `hideTooltip`. The tooltip stays hidden while the
+  // button keeps hover or focus, until the next pointer enter or focus
+  // (WCAG 1.4.13).
   let dismissed = false;
   // CSS `:hover` shows the inline tooltip, so the hidden class holds it back
   // while a hover waits out the group's enter delay, as TooltipIcon's does.
   // A warm handoff from a neighbor opens it at once. Before hydration, and
   // on the server, CSS alone shows it.
   let tooltipShown = false;
+
+  // A menu button sets `hideTooltip` while its menu is open. Without this,
+  // the tooltip comes back when the menu closes, wherever the pointer is.
+  $: if (hideTooltip) {
+    dismissed = true;
+    tooltipShown = false;
+    tooltipHandoff.dismiss();
+  }
 
   $: portalOpen =
     usePortal &&
@@ -348,6 +358,7 @@
   $: tooltipHidden = hasTooltipContent && !hideTooltip && $tooltipOthersActive;
 
   function handleMouseenter() {
+    if (hideTooltip) hovered = true;
     if (!hasTooltip) return;
     hovered = true;
     dismissed = false;
@@ -357,6 +368,7 @@
   }
 
   function handleMouseleave() {
+    if (hideTooltip) hovered = false;
     if (!hasTooltip) return;
     hovered = false;
     tooltipHandoff.scheduleLeave(() => {
@@ -404,15 +416,18 @@
   // for the tooltip. Treat it as dismissed, so Escape reaches the modal,
   // until the next pointer enter or focus.
   function handleFocus() {
-    if (!(hasTooltip || usePortal) || disabled) return;
+    // Not `hasTooltip`: a menu returns focus as it closes, before that has
+    // caught up with `hideTooltip`.
+    if (!hasTooltipContent || disabled) return;
     // A click's focus leaves the tooltip to the pointer, so it closes when
     // the pointer leaves, as Carbon React's does.
-    if (isPointerFocus(ref)) {
-      pointerFocused = true;
+    if (hideTooltip || isPointerFocus(ref)) {
+      passiveFocus = true;
       return;
     }
-    focused = true;
     dismissed = !tooltipHandoff.claimFocus(ref);
+    focused = !dismissed;
+    passiveFocus = dismissed;
     tooltipShown = !dismissed;
   }
 
@@ -441,9 +456,9 @@
   };
 
   function handleBlur() {
-    if (!(hasTooltip || usePortal)) return;
+    if (!hasTooltipContent) return;
     focused = false;
-    pointerFocused = false;
+    passiveFocus = false;
     if (hovered) return;
     tooltipShown = false;
     tooltipHandoff.release();
@@ -554,7 +569,7 @@
       hasTooltip &&
         (tooltipHidden ||
           (dismissed && (hovered || focused)) ||
-          ((hovered || pointerFocused) && !tooltipShown)) &&
+          ((hovered || passiveFocus) && !tooltipShown)) &&
         "bx--tooltip--hidden",
       inlineOpen && "bx--tooltip--visible",
       hasTooltip && $tooltipInstant && "bx--tooltip--instant",

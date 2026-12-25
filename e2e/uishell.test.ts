@@ -232,6 +232,27 @@ test.describe("UIShell HeaderSearch", () => {
     await expect(input).not.toBeFocused();
     await expect(page.getByRole("menu")).toHaveCount(0);
   });
+
+  for (const shown of ["apple", "other"])
+    test(`the keys of its shortcut are beside the icon (${shown})`, async ({
+      page,
+    }) => {
+      await page.goto("/uishell.html?shortcut");
+      await page
+        .locator(".bx--header__search-shortcut > .bx--kbd")
+        .evaluate(
+          (kbd, apple) => kbd.classList.toggle("bx--kbd--apple", apple),
+          shown === "apple",
+        );
+      const icon = (await page
+        .locator(".bx--header-search-button > svg")
+        .boundingBox())!;
+      const box = (await page
+        .locator(`.bx--header__search-shortcut .bx--kbd__platform--${shown}`)
+        .boundingBox())!;
+      expect(box.x - icon.x - icon.width).toBe(8);
+      expect(box.height).toBe(20);
+    });
 });
 
 test.describe("UIShell ProfileMenu", () => {

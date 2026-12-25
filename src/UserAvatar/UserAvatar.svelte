@@ -34,8 +34,9 @@
 
   /**
    * Specify the user's full name. Initials are derived from the name when `initials` is not set.
-   * Also the default alt text for `image`. Set `imageDescription=""` to mark the
-   * image decorative when the name is already visible next to the avatar.
+   * Screen readers hear it in place of the initials or the icon, and as the default
+   * alt text of `image`. Set `imageDescription=""` when the name is already visible
+   * next to the avatar, so it isn't read twice.
    * @type {string | undefined}
    */
   export let name = undefined;
@@ -56,11 +57,11 @@
   export let image = undefined;
 
   /**
-   * Specify alternative text for the image.
-   * Falls back to `imageAttributes.alt`, then `name`. Without either, the
-   * image is marked decorative (`alt=""`).
-   * Set to `""` to mark the image decorative when the name is already visible
-   * next to the avatar, which avoids announcing it twice.
+   * Specify what screen readers hear for the image, or for the initials or
+   * icon in its place. Falls back to `imageAttributes.alt`, then `name`.
+   * Without either, the image is marked decorative (`alt=""`).
+   * Set to `""` when the name is already visible next to the avatar, which
+   * avoids announcing it twice.
    * @type {string | undefined}
    */
   export let imageDescription = undefined;
@@ -208,7 +209,8 @@
     placeIndex >= $groupMax;
   // Fall back to the group's size, then to "md".
   $: resolvedSize = size ?? $groupSize ?? "md";
-  $: imageAlt = imageDescription ?? imageAttributes?.alt ?? name ?? "";
+  $: description = imageDescription ?? imageAttributes?.alt ?? name;
+  $: imageAlt = description ?? "";
 
   // `href` wins over `interactive`. When either is set, the avatar itself is the
   // focus target — do not nest it inside TooltipDefinition's button.
@@ -264,12 +266,19 @@
   }
 
   $: hasBadge = $$slots.badge || Boolean(status);
+  $: showsImage = Boolean(image) && image !== failedImage;
+  // Initials read as letters, and an icon as nothing, so the name replaces
+  // them. An image has it in `alt`, and slotted content names itself.
+  $: namedByText = !$$slots.default && !showsImage && description !== undefined;
   // The status dot is hidden from screen readers, so the status joins the
   // name: in hidden text for a span or the tooltip's trigger, which take
   // their name from their content, and in `aria-label` for a button or
-  // link named by `name`. Chromium puts a space between the flex avatar's
-  // items ("JR , busy"), which screen readers don't voice before a comma.
+  // link named by `name`. After initials alone, Chromium puts a space before
+  // it ("JR , busy"), which screen readers don't voice before a comma.
   $: statusLabel = status;
+  $: hiddenText = namedByText
+    ? [description, statusLabel].filter(Boolean).join(", ")
+    : statusLabel && `, ${statusLabel}`;
   $: avatarLabel =
     isInteractive && name
       ? [name, statusLabel].filter(Boolean).join(", ")
@@ -307,7 +316,7 @@
         >
           {#if $$slots.default}
             <slot />
-          {:else if image && image !== failedImage}
+          {:else if showsImage}
             <img
               {...imageAttributes}
               src={image}
@@ -317,12 +326,15 @@
           {:else if icon}
             <svelte:component this={icon} size={glyphSize[resolvedSize]} />
           {:else if avatarInitials}
-            <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
+            <span
+              class:bx--user-avatar__text={true}
+              aria-hidden={namedByText || undefined}>{avatarInitials}</span
+            >
           {:else}
             <User size={glyphSize[resolvedSize]} />
           {/if}
-          {#if statusLabel}
-            <span class:bx--visually-hidden={true}>, {statusLabel}</span>
+          {#if hiddenText}
+            <span class:bx--visually-hidden={true}>{hiddenText}</span>
           {/if}
         </span>
         <span class:bx--user-avatar__badge={true}>
@@ -356,7 +368,7 @@
       >
         {#if $$slots.default}
           <slot />
-        {:else if image && image !== failedImage}
+        {:else if showsImage}
           <img
             {...imageAttributes}
             src={image}
@@ -366,9 +378,15 @@
         {:else if icon}
           <svelte:component this={icon} size={glyphSize[resolvedSize]} />
         {:else if avatarInitials}
-          <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
+          <span
+            class:bx--user-avatar__text={true}
+            aria-hidden={namedByText || undefined}>{avatarInitials}</span
+          >
         {:else}
           <User size={glyphSize[resolvedSize]} />
+        {/if}
+        {#if hiddenText}
+          <span class:bx--visually-hidden={true}>{hiddenText}</span>
         {/if}
       </span>
     {/if}
@@ -400,7 +418,7 @@
     >
       {#if $$slots.default}
         <slot />
-      {:else if image && image !== failedImage}
+      {:else if showsImage}
         <img
           {...imageAttributes}
           src={image}
@@ -410,12 +428,15 @@
       {:else if icon}
         <svelte:component this={icon} size={glyphSize[resolvedSize]} />
       {:else if avatarInitials}
-        <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
+        <span
+          class:bx--user-avatar__text={true}
+          aria-hidden={namedByText || undefined}>{avatarInitials}</span
+        >
       {:else}
         <User size={glyphSize[resolvedSize]} />
       {/if}
-      {#if statusLabel}
-        <span class:bx--visually-hidden={true}>, {statusLabel}</span>
+      {#if hiddenText}
+        <span class:bx--visually-hidden={true}>{hiddenText}</span>
       {/if}
     </svelte:element>
     <span class:bx--user-avatar__badge={true}>
@@ -456,7 +477,7 @@
   >
     {#if $$slots.default}
       <slot />
-    {:else if image && image !== failedImage}
+    {:else if showsImage}
       <img
         {...imageAttributes}
         src={image}
@@ -466,9 +487,15 @@
     {:else if icon}
       <svelte:component this={icon} size={glyphSize[resolvedSize]} />
     {:else if avatarInitials}
-      <span class:bx--user-avatar__text={true}>{avatarInitials}</span>
+      <span
+        class:bx--user-avatar__text={true}
+        aria-hidden={namedByText || undefined}>{avatarInitials}</span
+      >
     {:else}
       <User size={glyphSize[resolvedSize]} />
+    {/if}
+    {#if hiddenText}
+      <span class:bx--visually-hidden={true}>{hiddenText}</span>
     {/if}
   </svelte:element>
 {/if}

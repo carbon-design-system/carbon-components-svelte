@@ -104,6 +104,7 @@
     white-space: nowrap;
     // ccs: a date reads in its own direction, so in RTL "03/15/2024 2:30
     // PM" keeps its order instead of showing as "PM 2:30 03/15/2024".
+    direction: inherit; // a `dir` must not turn the padding
     unicode-bidi: plaintext;
     transition: background-color $duration--fast-01 motion(standard, productive);
 

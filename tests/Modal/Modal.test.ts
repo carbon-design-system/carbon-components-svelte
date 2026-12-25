@@ -979,6 +979,22 @@ describe("Modal", () => {
       expect(formSubmitHandler).toHaveBeenCalledTimes(1);
     });
 
+    it("does not submit the form again while the primary button is loading", async () => {
+      const formSubmitHandler = vi.fn();
+      render(ModalFormIdTest, {
+        props: {
+          open: true,
+          formId: "test-form",
+          primaryButtonLoading: true,
+          onFormSubmit: formSubmitHandler,
+        },
+      });
+
+      await user.click(screen.getByRole("button", { name: /Loading/ }));
+
+      expect(formSubmitHandler).not.toHaveBeenCalled();
+    });
+
     it("should NOT submit the form when clicking the primary button without formId", async () => {
       const formSubmitHandler = vi.fn();
       render(ModalFormIdTest, {
@@ -1253,11 +1269,34 @@ describe("Modal", () => {
       expect(document.querySelector(".bx--inline-loading")).toBeInTheDocument();
 
       const primaryButton = screen.getByRole("button", { name: /Loading/i });
-      expect(primaryButton).toBeDisabled();
+      expect(primaryButton).toHaveAttribute("aria-disabled", "true");
       await user.click(primaryButton);
 
       expect(submitHandler).not.toHaveBeenCalled();
       expect(clickPrimaryHandler).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["Save", "primaryButtonLoading"],
+      ["Cancel", "secondaryButtonLoading"],
+    ])("keeps the focus on %s while %s", async (name, prop) => {
+      const props = {
+        open: true,
+        primaryButtonText: "Save",
+        secondaryButtonText: "Cancel",
+      };
+      const { rerender } = render(ModalTest, { props });
+      const button = screen.getByRole("button", { name });
+      button.focus();
+
+      await rerender({ [prop]: true });
+      expect(button).toHaveAttribute("aria-disabled", "true");
+      expect(button).toBeEnabled();
+      expect(button).toHaveFocus();
+
+      await rerender({ [prop]: false });
+      expect(button).not.toHaveAttribute("aria-disabled");
+      expect(button).toHaveFocus();
     });
 
     it("does not dispatch submit when pressing Enter while loading", async () => {
@@ -1310,7 +1349,7 @@ describe("Modal", () => {
 
       expect(screen.getByText("Loading")).toBeInTheDocument();
       const secondaryButton = screen.getByRole("button", { name: /Loading/i });
-      expect(secondaryButton).toBeDisabled();
+      expect(secondaryButton).toHaveAttribute("aria-disabled", "true");
       await user.click(secondaryButton);
 
       expect(clickSecondaryHandler).not.toHaveBeenCalled();
@@ -1346,7 +1385,7 @@ describe("Modal", () => {
 
       expect(screen.getByText("Saving...")).toBeInTheDocument();
       const loadingButton = screen.getByRole("button", { name: /Saving/i });
-      expect(loadingButton).toBeDisabled();
+      expect(loadingButton).toHaveAttribute("aria-disabled", "true");
       await user.click(loadingButton);
       expect(clickSecondaryHandler).not.toHaveBeenCalled();
 

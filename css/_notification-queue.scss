@@ -1,12 +1,36 @@
-// `NotificationQueue` holds the space of a toast that closes under the
-// pointer, so the toasts after it stay in place until the pointer leaves.
-// Carbon v10 has no queue, so this lives in its own partial.
+// Carbon v10 has no `NotificationQueue`, so this lives in its own partial.
 
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "carbon-components/scss/globals/scss/motion";
 
-/// The empty box a closed toast leaves while the pointer is in the queue.
+/// The queue's offsets are the whole distance to the edges of the window. On
+/// a phone, its toasts take the width between them.
+/// @access private
+/// @group notification
+@mixin notification-queue {
+  .#{$prefix}--notification-queue .#{$prefix}--toast-notification {
+    margin-inline-end: 0;
+  }
+
+  @include carbon--breakpoint-down(md) {
+    .#{$prefix}--notification-queue {
+      width: calc(100% - (var(--ccs-notification-queue-offsets)));
+    }
+
+    .#{$prefix}--notification-queue .#{$prefix}--toast-notification {
+      width: 100%;
+    }
+  }
+}
+
+@include exports("notification-queue") {
+  @include notification-queue;
+}
+
+/// The empty box a closed toast leaves while the pointer is in the queue, so
+/// the toasts after it stay in place until the pointer leaves.
 /// Its margins match the toast's, so the space it takes is the same.
 /// @access private
 /// @group notification

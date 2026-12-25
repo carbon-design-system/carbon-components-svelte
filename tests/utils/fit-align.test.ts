@@ -2,6 +2,7 @@ import {
   clippedBy,
   fitPopoverAlign,
   keepCaretInset,
+  overflowShift,
   pastWindow,
   shouldFlipAlign,
   sidePlacement,
@@ -79,14 +80,25 @@ describe("sidePlacement", () => {
   });
 });
 
-describe("windowShift", () => {
+function windowWidth(width: number) {
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+    width,
+  );
+}
+
+describe("overflowShift", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  function windowWidth(width: number) {
-    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-      width,
-    );
-  }
+  it("leaves a box that fits where it is, even at the window's edge", () => {
+    windowWidth(1000);
+    expect(overflowShift(box({ left: 900, width: 100 }))).toBe(0);
+    expect(overflowShift(box({ left: 0, width: 100 }))).toBe(0);
+    expect(overflowShift(box({ left: 930, width: 100 }))).toBe(-38);
+  });
+});
+
+describe("windowShift", () => {
+  afterEach(() => vi.restoreAllMocks());
 
   it("slides a box past either edge back inside the margin", () => {
     windowWidth(1000);

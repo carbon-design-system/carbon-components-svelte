@@ -21,6 +21,11 @@
     SkipToContent,
   } from "carbon-components-svelte";
 
+  // `?shortcut` shows the keys of the search beside its icon.
+  const shortcut = new URLSearchParams(location.search).has("shortcut")
+    ? "mod+k"
+    : undefined;
+
   let isSideNavOpen = false;
 
   const searchResults = [
@@ -32,7 +37,7 @@
 <Header companyName="E2E" platformName="UIShell" bind:isSideNavOpen>
   <div slot="skipToContent"><SkipToContent href="#main-content" /></div>
   <HeaderUtilities>
-    <HeaderSearch results={searchResults} />
+    <HeaderSearch results={searchResults} {shortcut} />
     <ProfileMenu iconDescription="Profile">
       <ProfileMenuHeader name="Sadek Bazaraa" username="sbazaraa" href="#" />
       <ProfileMenuDivider />
