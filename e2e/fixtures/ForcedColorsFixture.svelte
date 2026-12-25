@@ -88,6 +88,9 @@
     ToolbarBatchActions,
     ToolbarContent,
     ToolbarSearch,
+    Tooltip,
+    TooltipDefinition,
+    TooltipIcon,
     TreeView,
     Truncate,
     UserAvatar,
@@ -99,6 +102,8 @@
   import List from "carbon-icons-svelte/lib/List.svelte";
   import Search from "carbon-icons-svelte/lib/Search.svelte";
   import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
+
+  const caretDirections = ["top", "right", "bottom", "left"] as const;
 
   let menuAnchor = null;
   let sidePanelOpen = false;
@@ -619,5 +624,51 @@
         <ToolbarSearch disabled />
       </ToolbarContent>
     </Toolbar>
+  </div>
+  <div data-testid="tooltip-carets" style="padding-inline: 4rem;">
+    <div style="padding-block: 2rem;">
+      <Tooltip open portalTooltip={false} tooltipId="fc-tooltip"
+        >Counts the last 30 days.</Tooltip
+      >
+    </div>
+    {#each caretDirections as direction (direction)}
+      <!-- Keep the hidden, fixed-position tooltip body within its fixture row. -->
+      <div style="padding-block: 2rem; contain: layout;">
+        <TooltipIcon
+          data-testid="fc-icon-{direction}"
+          icon={Add}
+          tooltipText="Icon"
+          {direction}
+          portalTooltip={false}
+          enterDelayMs={0}
+          leaveDelayMs={0}
+        />
+      </div>
+      <!-- Leave room for the portaled tooltip to open to the left. -->
+      <div
+        style="padding-block: 2rem;"
+        style:padding-inline-start={direction === "left" ? "2rem" : undefined}
+      >
+        <TooltipIcon
+          data-testid="fc-portal-{direction}"
+          icon={Add}
+          tooltipText="Portal"
+          {direction}
+          portalTooltip
+          enterDelayMs={0}
+          leaveDelayMs={0}
+        />
+      </div>
+    {/each}
+    <div data-testid="fc-definition" style="padding-block: 2rem;">
+      <TooltipDefinition
+        tooltipText="Definition"
+        portalTooltip={false}
+        direction="bottom"
+        enterDelayMs={0}
+      >
+        Term
+      </TooltipDefinition>
+    </div>
   </div>
 </main>

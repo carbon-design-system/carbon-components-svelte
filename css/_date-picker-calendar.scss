@@ -320,6 +320,35 @@
     border-top-color: $icon-disabled;
   }
 
+  // In forced colors the browser paints even the transparent side borders.
+  // Opt out only on the triangle, then use system colors for the visible edge.
+  @include high-contrast-mode {
+    .#{$prefix}--date-picker__year-step--up::after,
+    .#{$prefix}--date-picker__year-step--down::after {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--up::after,
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--up:hover::after,
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--up:active::after {
+      border-bottom-color: CanvasText;
+    }
+
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--down::after,
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--down:hover::after,
+    .#{$prefix}--date-picker__year .#{$prefix}--date-picker__year-step--down:active::after {
+      border-top-color: CanvasText;
+    }
+
+    .#{$prefix}--date-picker__year-input[disabled] ~ .#{$prefix}--date-picker__year-step--up::after {
+      border-bottom-color: GrayText;
+    }
+
+    .#{$prefix}--date-picker__year-input[disabled] ~ .#{$prefix}--date-picker__year-step--down::after {
+      border-top-color: GrayText;
+    }
+  }
+
   .#{$prefix}--date-picker__weekdays {
     display: flex;
     align-items: center;

@@ -1,4 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/tooltip";
 @import "carbon-components/scss/globals/scss/motion";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -251,4 +252,40 @@
 
 @include exports("tooltip-rtl-text") {
   @include tooltip-rtl-text;
+}
+
+/// Preserve the transparent edges of border triangles in forced colors,
+/// opting out only for the caret, not the tooltip body.
+/// @access private
+/// @group components
+@mixin tooltip-caret-forced-colors {
+  @include high-contrast-mode {
+    .#{$prefix}--tooltip .#{$prefix}--tooltip__caret,
+    .#{$prefix}--tooltip-portal__caret {
+      forced-color-adjust: none;
+      border-bottom-color: CanvasText;
+    }
+
+    @each $direction in top, right, bottom, left {
+      // Inline icon and definition tooltips have a direction class on
+      // their trigger. Buttons with inline icon tooltips use the same caret.
+      // Leave disabled buttons to the browser's GrayText adjustment; their
+      // hidden carets do not need the opt-out.
+      .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--#{$direction}:not(:disabled)::before,
+      .#{$prefix}--tooltip__trigger.#{$prefix}--btn--icon-only--#{$direction}:not(:disabled)::before {
+        forced-color-adjust: none;
+        border-color: transparent;
+        border-#{$direction}-color: CanvasText;
+      }
+
+      [data-floating-portal][data-floating-direction="#{$direction}"]
+        .#{$prefix}--tooltip-portal__caret {
+        border-#{$direction}-color: CanvasText;
+      }
+    }
+  }
+}
+
+@include exports("tooltip-caret-forced-colors") {
+  @include tooltip-caret-forced-colors;
 }
