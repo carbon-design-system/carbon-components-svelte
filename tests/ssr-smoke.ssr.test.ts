@@ -28,6 +28,18 @@ const sources = import.meta.glob<string>("../src/**/*.svelte", {
 const NEEDS_PARENT = new Set([
   "AccordionItem", // Accordion
   "BreadcrumbItem", // Breadcrumb
+  "ChartArea", // Chart
+  "ChartAxis", // Chart
+  "ChartBrush", // Chart
+  "ChartDataTable", // Chart
+  "ChartGrid", // Chart
+  "ChartLegend", // Chart
+  "ChartLine", // Chart
+  "ChartMarker", // Chart
+  "ChartRuler", // Chart
+  "ChartToolbar", // Chart
+  "ChartTooltip", // Chart
+  "ChartZoomBar", // Chart
   "ContextMenuOption", // ContextMenu
   "DatePickerInput", // DatePicker
   "InterstitialScreenBody", // InterstitialScreen

@@ -1,8 +1,24 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
+export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";
+export { default as Chart } from "./Chart/Chart.svelte";
+export { default as ChartArea } from "./Chart/ChartArea.svelte";
+export { default as ChartAxis } from "./Chart/ChartAxis.svelte";
+export { default as ChartBrush } from "./Chart/ChartBrush.svelte";
+export { default as ChartDataTable } from "./Chart/ChartDataTable.svelte";
+export { default as ChartGrid } from "./Chart/ChartGrid.svelte";
+export { default as ChartLegend } from "./Chart/ChartLegend.svelte";
+export { default as ChartLine } from "./Chart/ChartLine.svelte";
+export { default as ChartMarker } from "./Chart/ChartMarker.svelte";
+export { default as ChartRuler } from "./Chart/ChartRuler.svelte";
+export { default as ChartToolbar } from "./Chart/ChartToolbar.svelte";
+export { default as ChartTooltip } from "./Chart/ChartTooltip.svelte";
+export { default as ChartTooltipRow } from "./Chart/ChartTooltipRow.svelte";
+export { default as ChartZoomBar } from "./Chart/ChartZoomBar.svelte";
+export { CHART_CONTEXT } from "./Chart/context.js";
 export { default as ComparisonBar } from "./ComparisonBar/ComparisonBar.svelte";
 export { default as DeltaIndicator } from "./DeltaIndicator/DeltaIndicator.svelte";
 export { default as DotStrip } from "./DotStrip/DotStrip.svelte";
@@ -10,6 +26,7 @@ export { default as HeatCell } from "./HeatCell/HeatCell.svelte";
 export { default as HeatLegend } from "./HeatCell/HeatLegend.svelte";
 export { default as HeatStrip } from "./HeatStrip/HeatStrip.svelte";
 export { default as KpiCard } from "./KpiCard/KpiCard.svelte";
+export { default as LineChart } from "./LineChart/LineChart.svelte";
 export { default as LiveSparkline } from "./LiveSparkline/LiveSparkline.svelte";
 export { default as MicroDonut } from "./MicroDonut/MicroDonut.svelte";
 export { default as MicroFunnel } from "./MicroFunnel/MicroFunnel.svelte";
