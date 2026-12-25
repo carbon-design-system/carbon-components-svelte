@@ -14,6 +14,8 @@ Describe each group in `facets`, and bind `filters`. The filters have the format
 
 A number is what people get when they choose that option. It follows the filters of the other groups, not those of its own. An option without results is gray, keeps its place and can still be chosen, so nothing moves under the pointer.
 
+Is there a search field above the list? Then the tags can stand [in the field](/components/Search#tags-in-the-field) and need no row of their own.
+
 ## Groups
 
 | `type` | Shows | Filter |
