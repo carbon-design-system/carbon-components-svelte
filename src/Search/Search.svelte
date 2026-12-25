@@ -70,7 +70,8 @@
   export let expandable = false;
 
   /**
-   * Set to `true to expand the search input.
+   * Set to `true` to expand the search input. With `expandable`, a `value`
+   * also expands it, without moving the focus.
    * @bindable writable
    */
   export let expanded = false;
@@ -340,7 +341,25 @@
 
   /** @type {null | HTMLButtonElement | HTMLDivElement} */
   let searchRef = null;
+  // A field that closed over its value would filter by something that nobody
+  // sees. It opens without taking the focus, as the value may come from the
+  // address of the page.
+  let skipFocusOnExpand = false;
+  /** @type {T | undefined} */
+  let prevValue;
+
+  /** @param {T} next */
+  function expandForValue(next) {
+    if (next === prevValue) return;
+    prevValue = next;
+    if (!expandable || expanded || next === "" || next == null) return;
+    skipFocusOnExpand = true;
+    expanded = true;
+  }
+
+  expandForValue(value);
   let prevExpanded = expanded;
+  $: expandForValue(value);
 
   // The collapsed magnifier is an icon-only button, so it shows its name in
   // a tooltip, as Carbon React's does. It has the same wiring as
@@ -472,11 +491,17 @@
     helperId,
     includeErrorId: false,
   });
-  $: if (expanded && ref) {
+  function focusOnExpand() {
+    if (skipFocusOnExpand) {
+      skipFocusOnExpand = false;
+      return;
+    }
     tick().then(() => {
       if (expanded) ref?.focus();
     });
   }
+
+  $: if (expanded && ref) focusOnExpand();
   $: if (expanded !== prevExpanded) {
     const nextExpanded = expanded;
     prevExpanded = expanded;
@@ -690,7 +715,10 @@
       aria-label={closeButtonLabelText}
       disabled={effectiveDisabled}
       class:bx--search-close={true}
-      class:bx--search-close--hidden={readonly || value === "" || value == null}
+      class:bx--search-close--hidden={readonly ||
+        value === "" ||
+        value == null ||
+        (expandable && !expanded)}
       on:click
       on:click={() => {
         if (readonly) return;
