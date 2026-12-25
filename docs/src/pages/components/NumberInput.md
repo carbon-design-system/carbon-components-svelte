@@ -111,6 +111,10 @@ Format numbers according to a locale with `locale` and a BCP 47 language tag. Th
 display value is formatted on blur using Intl.NumberFormat. When locale is set,
 the input uses text mode with decimal input.
 
+A group separator has to stand where the locale puts one. With `en-US`, `0,75`
+and `1.234,56` are invalid on blur and on paste, and `value` is `null`. Say so in
+`invalidText`.
+
 <NumberInput locale="de-DE" value={1234.5} labelText="Amount (German)" />
 
 ### Locale options
