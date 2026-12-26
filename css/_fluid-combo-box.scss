@@ -21,7 +21,7 @@
     .#{$prefix}--combo-box
     .#{$prefix}--text-input {
     overflow: hidden;
-    padding-block: to-rem(33px) to-rem(13px);
+    padding-block: to-rem(32px) to-rem(13px);
     padding-inline: $carbon--spacing-05 $carbon--spacing-10;
     text-overflow: ellipsis;
     transition: none;
@@ -33,12 +33,6 @@
     .#{$prefix}--list-box__selection {
     inset-block: auto to-rem(10px);
     transform: none;
-  }
-
-  .#{$prefix}--list-box__wrapper--fluid
-    .#{$prefix}--combo-box
-    .#{$prefix}--list-box__menu-icon {
-    inset-block-end: to-rem(14px);
   }
 
   .#{$prefix}--list-box__wrapper--fluid

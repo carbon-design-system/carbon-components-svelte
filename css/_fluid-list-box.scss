@@ -48,20 +48,17 @@
   }
 
   .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box__field {
-    padding-block: to-rem(33px) to-rem(13px);
+    // An input has 13px and a 1px border below its text.
+    padding-block: to-rem(32px) to-rem(14px);
     padding-inline-start: $carbon--spacing-05;
-  }
-
-  // The field wrapper already adds the 1px that covers the list box's border.
-  .#{$prefix}--list-box__wrapper--fluid
-    .#{$prefix}--combo-box
-    .#{$prefix}--list-box__field {
+    // The field wrapper already adds the 1px that covers the list box's border.
     block-size: 100%;
   }
 
   .#{$prefix}--list-box__wrapper--fluid .#{$prefix}--list-box__menu-icon {
     block-size: to-rem(16px);
     inline-size: to-rem(16px);
+    inset-block-end: to-rem(14px);
   }
 
   .#{$prefix}--list-box__wrapper--fluid

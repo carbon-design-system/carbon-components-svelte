@@ -21,7 +21,7 @@
   // The names line up with the text of a field that isn't filterable.
   .#{$prefix}--list-box__wrapper--fluid
     .#{$prefix}--multi-select__names--overlay {
-    inset-block-start: to-rem(20px);
+    inset-block-start: to-rem(18px);
   }
 
   // Filterable + selected: reset padding-inline-start so text follows the tag.
@@ -35,7 +35,7 @@
     .#{$prefix}--multi-select--filterable
     .#{$prefix}--list-box__field
     .#{$prefix}--text-input {
-    border-block-end: 1px solid transparent;
+    border-width: 0 0 1px;
   }
 
   .#{$prefix}--list-box__wrapper--fluid
