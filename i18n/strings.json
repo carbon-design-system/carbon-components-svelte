@@ -261,6 +261,48 @@
       "defaultKind": "text"
     },
     {
+      "component": "ChatSteps",
+      "prop": "durationText",
+      "type": "(duration: number) => string",
+      "default": "(duration) => {\n  if (duration < 950) return \"< 1 s\";\n  const seconds = Math.round(duration / 1000);\n  return seconds < 60\n    ? `${seconds} s`\n    : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ChatSteps",
+      "prop": "failedText",
+      "type": "string",
+      "default": "Failed",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatSteps",
+      "prop": "groupText",
+      "type": "(group: string, count: number) => string",
+      "default": "(group, count) => `${group} (${count})`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ChatSteps",
+      "prop": "showMoreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Show ${count} more`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ChatSteps",
+      "prop": "startingText",
+      "type": "string",
+      "default": "Starting",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ChatSteps",
+      "prop": "summaryText",
+      "type": "(summary: { count: number, failed: number, duration: number | undefined }) => string",
+      "default": "({ count, failed, duration }) => `${count} ${count === 1 ? \"step\" : \"steps\"}${\n  duration === undefined ? \"\" : ` in ${durationText(duration)}`\n}${failed > 0 ? `, ${failed} failed` : \"\"}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Checkbox",
       "prop": "helperText",
       "type": "string",

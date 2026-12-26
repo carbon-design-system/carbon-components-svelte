@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>chat-steps</title>
+    <g id="chat-steps" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <polyline id="line-check" stroke="var(--cds-text-secondary, #525252)" stroke-width="2" points="62 48 66 52 74 44"></polyline>
+        <rect id="line" fill="var(--cds-text-secondary, #525252)" x="84" y="46" width="72" height="4"></rect>
+        <polyline id="chevron" stroke="var(--cds-text-secondary, #525252)" stroke-width="1.5" points="166 50 171 45 176 50"></polyline>
+        <g id="rules" fill="var(--cds-border-subtle, #e0e0e0)">
+            <rect x="60" y="64" width="200" height="1"></rect>
+            <rect x="60" y="90" width="200" height="1"></rect>
+            <rect x="60" y="116" width="200" height="1"></rect>
+            <rect x="60" y="142" width="200" height="1"></rect>
+        </g>
+        <polyline id="step-1-check" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" points="62 77 66 81 74 73"></polyline>
+        <rect id="step-1" fill="var(--cds-text-secondary, #525252)" x="84" y="75" width="112" height="4"></rect>
+        <polyline id="step-2-check" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" points="62 103 66 107 74 99"></polyline>
+        <rect id="step-2" fill="var(--cds-text-secondary, #525252)" x="84" y="101" width="88" height="4"></rect>
+        <polyline id="step-3-check" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" points="62 129 66 133 74 125"></polyline>
+        <rect id="step-3" fill="var(--cds-text-secondary, #525252)" x="84" y="127" width="128" height="4"></rect>
+    </g>
+</svg>
