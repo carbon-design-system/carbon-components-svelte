@@ -421,6 +421,37 @@
       outline: none;
     }
   }
+
+  // The base style boxes each stepper in, for a field whose steppers are as
+  // high as it is. Here the boxes would cut the field's ring, so the divider
+  // stands between them instead, as outside forced colors.
+  @media (forced-colors: active) {
+    .#{$prefix}--number-input--fluid
+      .#{$prefix}--number__control-btn:not(:focus) {
+      outline: none;
+    }
+
+    // Strips in the field's color, which forced colors draw over the ring.
+    .#{$prefix}--number-input--fluid .#{$prefix}--number__control-btn::before,
+    .#{$prefix}--number-input--fluid .#{$prefix}--number__control-btn::after {
+      content: none;
+    }
+
+    // A border, since a background turns into the page's.
+    .#{$prefix}--number-input--fluid .#{$prefix}--number__rule-divider {
+      border-inline-start: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--number-input--fluid
+      input:disabled
+      ~ .#{$prefix}--number__controls
+      .#{$prefix}--number__rule-divider,
+    .#{$prefix}--number-input--fluid
+      .#{$prefix}--number--readonly
+      .#{$prefix}--number__rule-divider {
+      border-color: GrayText;
+    }
+  }
 }
 
 @include exports("fluid-number-input") {

@@ -2315,3 +2315,22 @@ test("forced colors: a skeleton keeps an edge", async ({
     edges.filter((edge) => !edge.endsWith(`: solid 1px ${CanvasText}, none`)),
   ).toEqual([]);
 });
+
+test("fluid number input: a divider, not a box, sets the steppers apart", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/forced-colors.html");
+  const group = "[data-testid=fluid-fields] .bx--number-input--fluid";
+  const stepper = `${group} .bx--number__control-btn.up-icon`;
+  await expect(page.locator(stepper)).toBeVisible();
+  const colors = await systemColors(page);
+  const divider = `${group} .up-icon + .bx--number__rule-divider`;
+  expect((await style(page, divider)).borderColor).toBe(colors.CanvasText);
+
+  expect((await style(page, stepper)).outline).toMatch(/^none/);
+  await page.locator(stepper).focus();
+  expect((await style(page, stepper)).outline).toMatch(/^solid/);
+});
