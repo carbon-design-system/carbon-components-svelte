@@ -3,7 +3,6 @@ import PinCodeInputSkeletonComponent from "carbon-components-svelte/PinCodeInput
 import { tick } from "svelte";
 import { clickToFocus } from "../utils/click-to-focus";
 import { user } from "../utils/user";
-import PinCodeInputDirection from "./PinCodeInput.direction.test.svelte";
 import PinCodeInputSkeleton from "./PinCodeInput.skeleton.test.svelte";
 import PinCodeInput from "./PinCodeInput.test.svelte";
 import { getPinCodeInputs as getInputs } from "./helpers";
@@ -718,41 +717,12 @@ describe("PinCodeInput", () => {
   });
 
   describe("arrow keys", () => {
-    afterEach(() => {
-      document.documentElement.removeAttribute("style");
-    });
-
     it("moves focus forward with ArrowRight", async () => {
       render(PinCodeInput);
       const inputs = getInputs();
 
       inputs[0].focus();
       await user.keyboard("{ArrowRight}");
-      expect(inputs[1]).toHaveFocus();
-    });
-
-    it("swaps ArrowLeft and ArrowRight in RTL", async () => {
-      document.documentElement.style.direction = "rtl";
-      render(PinCodeInput);
-      const inputs = getInputs();
-
-      inputs[0].focus();
-      // The segments run right to left, so Left moves to the next one.
-      await user.keyboard("{ArrowLeft}");
-      expect(inputs[1]).toHaveFocus();
-      await user.keyboard("{ArrowRight}");
-      expect(inputs[0]).toHaveFocus();
-    });
-
-    it.each([
-      ["a LayoutDirection", undefined, "ArrowLeft"],
-      ["its own dir over a LayoutDirection", "ltr" as const, "ArrowRight"],
-    ])("reads the direction from %s", async (_, dir, next) => {
-      render(PinCodeInputDirection, { props: { dir } });
-      const inputs = getInputs();
-
-      inputs[0].focus();
-      await user.keyboard(`{${next}}`);
       expect(inputs[1]).toHaveFocus();
     });
 

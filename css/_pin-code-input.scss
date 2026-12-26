@@ -25,10 +25,15 @@
     position: relative;
   }
 
+  // A code reads from left to right in Arabic and Hebrew too. The row is as
+  // wide as its segments, so it still starts at the page's start edge.
   .#{$prefix}--pin-code-input__segments {
     display: flex;
     align-items: center;
+    direction: ltr;
     gap: $carbon--spacing-01;
+    inline-size: fit-content;
+    max-inline-size: 100%;
   }
 
   .#{$prefix}--pin-code-input__group-separator {
@@ -91,6 +96,13 @@
     flex-shrink: 0;
     margin-inline-start: $carbon--spacing-03;
     fill: $support-error;
+  }
+
+  // At the page's inline end, which is before the row's first segment in
+  // right-to-left.
+  .#{$prefix}--pin-code-input__segments > .#{$prefix}--pin-code-input__icon {
+    order: ccs-dir(0, -1);
+    margin-inline: ccs-dir($carbon--spacing-03 0, 0 $carbon--spacing-03);
   }
 
   .#{$prefix}--pin-code-input__icon--warning {

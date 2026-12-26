@@ -2474,17 +2474,30 @@ test.describe("right-to-left tooltips and popovers", () => {
   });
 
   test(
-    "moves between PinCodeInput segments with the inline arrows",
+    "reads a PinCodeInput from left to right, at the right edge",
     { tag: "@webkit" },
     async ({ page }) => {
       await page.goto("/rtl-tooltips.html?dir=rtl");
-      const segments = page.getByTestId("pin-code").locator("input");
+      const field = page.getByTestId("pin-code");
+      const segments = field.locator("input");
 
       await segments.first().focus();
-      // The first segment is the rightmost one, so Left moves to the next.
-      await page.keyboard.press("ArrowLeft");
-      await expect(segments.nth(1)).toBeFocused();
+      await page.keyboard.type("4829");
+      const boxes = await segments.evaluateAll((inputs) =>
+        inputs.map((input) => {
+          const { x, right } = input.getBoundingClientRect();
+          return { x, right, value: (input as HTMLInputElement).value };
+        }),
+      );
+      const seen = boxes.toSorted((a, b) => a.x - b.x);
+      expect(seen.map(({ value }) => value).join("")).toBe("4829");
+      const fieldset = await field.locator("fieldset").boundingBox();
+      expect(seen[3].right).toBe((fieldset?.x ?? 0) + (fieldset?.width ?? 0));
+
+      await segments.first().focus();
       await page.keyboard.press("ArrowRight");
+      await expect(segments.nth(1)).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
       await expect(segments.first()).toBeFocused();
     },
   );
