@@ -40,6 +40,8 @@ Create a basic header with the header component. Open these examples in a new ta
 
 ### Basic header
 
+The header stays at the top of the window. In a window lower than 384 pixels and narrower than 1056, such as a laptop at 400% zoom or a phone held sideways, it scrolls with the page to leave room for the content. It still stays while one of its panels or the side navigation is open.
+
 <FileSource src="/framed/UIShell/Header" />
 
 ### Navigation menus
