@@ -84,6 +84,15 @@
   export let iconProps = undefined;
 
   /**
+   * Set to `"start"` to put the icon before the label, and `shortcut`'s keys
+   * at the end. Leave it at the end when it points somewhere, such as an
+   * arrow to another page or a chevron that opens a menu.
+   * Has no effect on an icon-only button.
+   * @type {"start" | "end"}
+   */
+  export let iconPosition = "end";
+
+  /**
    * Specify the ARIA label for the button icon.
    * On an icon-only button, this also drives Carbon's tooltip. If omitted,
    * the icon-only button renders without a tooltip; supply your own
@@ -544,6 +553,8 @@
   // Without an icon for the spinner to replace, it takes the keys' place
   // instead, and the hidden keys keep the button's width.
   $: spinnerInShortcut = hasShortcutHint && !icon && !$$slots.icon;
+  $: iconFirst =
+    iconPosition === "start" && !hasIconOnly && Boolean(icon || $$slots.icon);
   // With no icon for the spinner to replace, a ghost button has no room to
   // give it. The spinner sits over the label, which stays, hidden, so
   // `loading` does not change the button's width.
@@ -583,7 +594,11 @@
       hasShortcutHint && "bx--btn--shortcut",
       spinnerInShortcut && "bx--btn--shortcut-end",
       spinnerOverLabel && "bx--btn--spinner-over-label",
-      hasShortcutHint && !spinnerInShortcut && "bx--btn--shortcut-icon",
+      hasShortcutHint &&
+        !spinnerInShortcut &&
+        !iconFirst &&
+        "bx--btn--shortcut-icon",
+      iconFirst && "bx--btn--icon-start",
       hasTooltip && "bx--tooltip__trigger",
       hasTooltip && "bx--tooltip--a11y",
       hasTooltip &&

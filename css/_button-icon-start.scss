@@ -1,0 +1,77 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// A Button with `iconPosition="start"`: the icon, or the spinner in its
+/// place, then the label, then the keys of `shortcut` at the end.
+/// @access private
+/// @group components
+@mixin button-icon-start {
+  .#{$prefix}--btn.#{$prefix}--btn--icon-start {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  // `order`, so the markup is the same for both positions.
+  .#{$prefix}--btn.#{$prefix}--btn--icon-start .#{$prefix}--btn__icon,
+  .#{$prefix}--btn.#{$prefix}--btn--icon-start .#{$prefix}--btn__icon-slot > svg,
+  .#{$prefix}--btn.#{$prefix}--btn--icon-start .#{$prefix}--btn__loading {
+    position: static;
+    order: -1;
+    margin-inline: 0 $carbon--spacing-03;
+  }
+
+  // The gap before the keys also follows the icon, which sits 8px from the
+  // label.
+  .#{$prefix}--btn--icon-start.#{$prefix}--btn--shortcut .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--icon-start.#{$prefix}--btn--shortcut
+    .#{$prefix}--btn__icon-slot
+    > svg,
+  .#{$prefix}--btn--icon-start.#{$prefix}--btn--shortcut .#{$prefix}--btn__loading {
+    margin-inline-end: $carbon--spacing-03 - $carbon--spacing-05;
+  }
+
+  // These start at the top, where a line of the label is 2px taller than the
+  // icon.
+  .#{$prefix}--btn--lg.#{$prefix}--btn--icon-start .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--lg.#{$prefix}--btn--icon-start
+    .#{$prefix}--btn__icon-slot
+    > svg,
+  .#{$prefix}--btn--lg.#{$prefix}--btn--icon-start .#{$prefix}--btn__loading,
+  .#{$prefix}--btn--xl.#{$prefix}--btn--icon-start .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--xl.#{$prefix}--btn--icon-start
+    .#{$prefix}--btn__icon-slot
+    > svg,
+  .#{$prefix}--btn--xl.#{$prefix}--btn--icon-start .#{$prefix}--btn__loading {
+    margin-block-start: to-rem(1px);
+  }
+
+  // As large as the icon it replaces, so the label stays in place.
+  .#{$prefix}--btn--expressive.#{$prefix}--btn--icon-start .#{$prefix}--btn__loading {
+    width: to-rem(20px);
+    height: to-rem(20px);
+  }
+
+  // No icon to keep room for at the end, so it is padded as the start.
+  .#{$prefix}--btn--icon-start:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
+    padding-inline-end: to-rem(15px);
+
+    &.#{$prefix}--btn--field,
+    &.#{$prefix}--btn--sm,
+    &.#{$prefix}--btn--xs {
+      padding-inline-end: to-rem(12px);
+    }
+
+    // `baseline` would push the label below the icon.
+    &.#{$prefix}--btn--lg,
+    &.#{$prefix}--btn--xl {
+      align-items: flex-start;
+      padding-inline-end: $carbon--spacing-05;
+    }
+  }
+}
+
+@include exports("button-icon-start") {
+  @include button-icon-start;
+}
