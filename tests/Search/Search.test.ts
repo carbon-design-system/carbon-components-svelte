@@ -426,3 +426,24 @@ describe("Search loadingDelay", () => {
     expect(screen.queryByTitle("Searching")).toBeNull();
   });
 });
+
+describe("text below the field", () => {
+  it("wraps only a field that is given text, so one alone keeps its place", () => {
+    const { container } = render(SearchField);
+    expect(container.firstElementChild).toHaveClass("bx--search");
+  });
+
+  it("keeps the focus when the first error appears", async () => {
+    const { rerender } = render(SearchField, {
+      props: { invalid: false, invalidText: "" },
+    });
+    const input = screen.getByRole("searchbox");
+    input.focus();
+
+    await rerender({ invalid: true, invalidText: "Enter eight digits" });
+    expect(screen.getByRole("alert").previousElementSibling).toContainElement(
+      input,
+    );
+    expect(input).toHaveFocus();
+  });
+});

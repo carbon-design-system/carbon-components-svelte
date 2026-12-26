@@ -3,29 +3,29 @@
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
-    "path": "div > div:nth-of-type(21) > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input",
-    "message": "div > div:nth-of-type(21) > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+    "path": "div:nth-of-type(21) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input",
+    "message": "div:nth-of-type(21) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--lg:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
   {
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
-    "path": "div > div:nth-of-type(33) > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input",
-    "message": "div > div:nth-of-type(33) > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+    "path": "div:nth-of-type(33) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input",
+    "message": "div:nth-of-type(33) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--xl:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
   {
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
-    "path": "div > div:nth-of-type(45) > div.bx--search.bx--search--lg > input.bx--search-input",
-    "message": "div > div:nth-of-type(45) > div.bx--search.bx--search--lg > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28 on its frame, 1.00:1, under 3:1"
+    "path": "div:nth-of-type(45) > div.bx--search-wrapper > div.bx--search.bx--search--lg > input.bx--search-input",
+    "message": "div:nth-of-type(45) > div.bx--search-wrapper > div.bx--search.bx--search--lg > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28 on its frame, 1.00:1, under 3:1"
   },
   {
     "variant": "1280",
     "rule": "focus",
     "kind": "faint focus",
-    "path": "div > div:nth-of-type(9) > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input",
-    "message": "div > div:nth-of-type(9) > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+    "path": "div:nth-of-type(9) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input",
+    "message": "div:nth-of-type(9) > div.bx--search-wrapper.bx--search-wrapper--text > div.bx--search.bx--search--xs:nth-of-type(1) > input.bx--search-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
   },
   {
     "variant": "1280",
