@@ -16,6 +16,7 @@
     scales,
     hover,
     hidden,
+    brush,
     includeY: include,
     toggleSeries,
   } = getContext<ChartContext<Row>>(CHART_CONTEXT);
@@ -42,6 +43,7 @@
   data-x-ticks={$scales.xTicks.map($scales.xFormat).join(",")}
   data-hover-x={$hover ? $hover.x : ""}
   data-hover-series={$hover ? $hover.points.map((p) => p.series).join(",") : ""}
+  data-brush={$brush ? $brush.join(",") : ""}
 >
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
