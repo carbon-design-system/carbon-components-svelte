@@ -6,6 +6,8 @@
     --bx-viz-size: #{to-rem(24px)};
 
     display: inline-flex;
+    // Time runs from left to right in every language, as in Sparkline.
+    direction: ltr;
     block-size: var(--bx-viz-size);
     gap: to-rem(1px);
     inline-size: to-rem(192px);

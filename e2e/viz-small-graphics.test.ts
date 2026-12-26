@@ -102,6 +102,29 @@ test.describe("viz small graphics", () => {
     });
   });
 
+  test("time runs from left to right in right-to-left", async ({ page }) => {
+    await page.goto("/viz-small-graphics.html");
+    await page.evaluate(() => {
+      document.dir = "rtl";
+    });
+    for (const marks of [
+      ".bx--viz-uptime__period",
+      ".bx--viz-winloss__result",
+      ".bx--viz-heat-strip__cell",
+    ]) {
+      const [first, second] = await page
+        .locator(marks)
+        .evaluateAll((els) =>
+          els.slice(0, 2).map((el) => el.getBoundingClientRect().left),
+        );
+      expect(first).toBeLessThan(second);
+    }
+    const day = page.getByRole("button", { name: "Mar 4: Down" });
+    await day.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: /^Mar 5/ })).toBeFocused();
+  });
+
   test("a dot is centered on the tick of its value in both directions", async ({
     page,
   }) => {

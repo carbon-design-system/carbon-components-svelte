@@ -26,6 +26,8 @@
 
   .#{$prefix}--viz-winloss__track {
     display: flex;
+    // Time runs from left to right in every language, as in Sparkline.
+    direction: ltr;
     isolation: isolate;
     flex: 0 1 auto;
     align-items: center;
