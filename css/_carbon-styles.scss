@@ -231,5 +231,6 @@ $ccs-theme-switching: false !default;
 @import "./filter-panel";
 @import "./token-search";
 @import "./tree-levels";
+@import "./nastaliq";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";

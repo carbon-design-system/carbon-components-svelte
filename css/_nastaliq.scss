@@ -1,0 +1,81 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Labels in Urdu. Nastaliq, its usual style, slopes: a word at 14px is 34px
+/// tall, and a label that ends in an ellipsis clips to its line of 18px, so
+/// the letters lost their dots. The label gets 0.7em inside and takes it
+/// back outside, which moves nothing. `overflow-x: clip` alone doesn't do:
+/// Chrome still cuts the letters once the ellipsis shows.
+///
+/// Only for `lang="ur"`, since a negative margin on every label would replace
+/// the ones that apps set. Labels of more than one line are left out: the
+/// padding would show the top of the line after the last.
+/// @access private
+/// @group components
+@mixin nastaliq {
+  .#{$prefix}--tag__label,
+  .#{$prefix}--tag__label-tooltip
+    .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip__trigger--definition,
+  .#{$prefix}--list-box__label,
+  .#{$prefix}--content-switcher__label,
+  .#{$prefix}--text-truncate--end,
+  .#{$prefix}--text-truncate--front,
+  .#{$prefix}--date-picker__input-overlay > span,
+  .#{$prefix}--file__selected-file .#{$prefix}--file-filename,
+  .#{$prefix}--overflow-menu-options__option-content,
+  .#{$prefix}--pagination__items-count,
+  .#{$prefix}--progress-bar__label-text:not(.#{$prefix}--visually-hidden),
+  .#{$prefix}--tabs__nav-item-label,
+  .#{$prefix}--header__name > span,
+  .#{$prefix}--header-switcher__text,
+  .#{$prefix}--side-nav__submenu-title,
+  .#{$prefix}--side-nav__link-text,
+  .#{$prefix}--shell-banner__title,
+  .#{$prefix}--shell-banner__subtitle,
+  .#{$prefix}--tree-node__label__text,
+  .#{$prefix}--snippet__title,
+  .#{$prefix}--search-menu-item__label,
+  .#{$prefix}--profile-menu__item-text,
+  .#{$prefix}--prompt-input__chip-name,
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__title,
+  .#{$prefix}--item-label--truncate
+    .#{$prefix}--item-label__title
+    > .#{$prefix}--link,
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__subtitle,
+  .#{$prefix}--intl-picker__text,
+  .#{$prefix}--intl-picker__secondary,
+  .#{$prefix}--notifications-panel__removed > span,
+  .#{$prefix}--token-search__label,
+  .#{$prefix}--token-search__word {
+    &:lang(ur) {
+      margin-block: -0.7em;
+      padding-block: 0.7em;
+    }
+  }
+
+  // Two margins that meet in a block become one.
+  .#{$prefix}--item-label--truncate .#{$prefix}--item-label__text:lang(ur) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  // These have a margin or padding of their own.
+  .#{$prefix}--menu-option__label:lang(ur) {
+    margin-block: calc(#{$carbon--spacing-02} - 0.7em);
+    padding-block: 0.7em;
+  }
+
+  .#{$prefix}--progress-label:lang(ur) {
+    margin-block: calc(#{$carbon--spacing-03} - 0.7em) -0.7em;
+    padding-block: 0.7em;
+  }
+
+  .#{$prefix}--progress--vertical .#{$prefix}--progress-label:lang(ur) {
+    margin-block: -0.7em;
+  }
+}
+
+@include exports("nastaliq") {
+  @include nastaliq;
+}
