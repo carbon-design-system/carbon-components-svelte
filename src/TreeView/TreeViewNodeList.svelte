@@ -88,6 +88,7 @@
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { idToken } from "../utils/id-token.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
   import { ROOT_BRANCH } from "../utils/tree-branches.js";
   import { repeatsTotal } from "../utils/tree-check-rules.js";
@@ -233,9 +234,10 @@
     );
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
+  $: domId = `${$treeId}-${idToken(id)}`;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__status ${$treeId}-${id}__badge`
+    ? `${domId}__label ${domId}__count ${domId}__status ${domId}__badge`
     : undefined;
 </script>
 
@@ -281,7 +283,7 @@
     bind:this={ref}
     data-tree-row-id={id}
     role="treeitem"
-    id="{$treeId}-{id}"
+    id={domId}
     tabindex={disabled ? undefined : id === serverTabStopId ? 0 : -1}
     aria-current={id === $activeNodeId || undefined}
     aria-selected={isCheckboxMode || disabled ? undefined : selected}
@@ -300,7 +302,7 @@
     class:bx--tree-node--with-icon={icon}
     aria-expanded={expanded}
     aria-busy={(expanded && branchView?.busy) || undefined}
-    aria-owns="{$treeId}-{id}-subtree"
+    aria-owns="{domId}-subtree"
     aria-level={level}
     aria-posinset={posinset}
     aria-setsize={setsize}
@@ -389,7 +391,7 @@
       {#if isCheckboxMode}
         <!-- Decorative input; empty label keeps row textContent stable for type-ahead. -->
         <Checkbox
-          id="{$treeId}-{id}-checkbox"
+          id="{domId}-checkbox"
           decorative
           hideLabel
           labelText=""
@@ -424,7 +426,7 @@
         {:else}
           <!-- svelte-ignore a11y-no-static-element-interactions -->
           <span
-            id="{$treeId}-{id}__label"
+            id="{domId}__label"
             class:bx--tree-node__label__text={true}
             on:dblclick={() => {
               if (canEdit) startEdit(node);
@@ -439,7 +441,7 @@
           {node}
           open={expanded && parent}
         />{/if}{#if isEditing}{:else if matchesInside}<span
-          id="{$treeId}-{id}__badge"
+          id="{domId}__badge"
           class:bx--visually-hidden={true}
           >, {$matchesInsideText(matchesInside)}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
@@ -447,9 +449,9 @@
         >{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
-          id="{$treeId}-{id}__badge"><slot name="badgeChildren" {node} /></span
+          id="{domId}__badge"><slot name="badgeChildren" {node} /></span
         >{:else if hasBadge}<span
-          id="{$treeId}-{id}__badge"
+          id="{domId}__badge"
           class:bx--visually-hidden={true}>, {badgeDescription ?? badge}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
           >{badge}</span
@@ -457,9 +459,9 @@
       {#if hasMenu && !disabled && !isEditing}<TreeViewNodeMenu {node} />{/if}
     </div>
     <ul
-      id="{$treeId}-{id}-subtree"
+      id="{domId}-subtree"
       role="group"
-      aria-labelledby="{$treeId}-{id}__label"
+      aria-labelledby="{domId}__label"
       class:bx--tree-node__children={true}
       class:bx--tree-node--hidden={!expanded}
     >

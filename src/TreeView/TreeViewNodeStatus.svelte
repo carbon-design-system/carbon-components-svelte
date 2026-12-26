@@ -15,6 +15,7 @@
 
   import { getContext } from "svelte";
   import IconIndicator from "../IconIndicator/IconIndicator.svelte";
+  import { idToken } from "../utils/id-token.js";
   import {
     isStatus,
     risingStatuses,
@@ -47,10 +48,11 @@
   ]
     .filter(Boolean)
     .join(", ");
+  $: domId = `${$treeId}-${idToken(node.id)}`;
 </script>
 
 {#if kind}<span
-    id={isCopy ? undefined : `${$treeId}-${node.id}__status`}
+    id={isCopy ? undefined : `${domId}__status`}
     class:bx--visually-hidden={true}>, {spoken}</span
   >
   <span

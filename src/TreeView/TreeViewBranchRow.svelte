@@ -23,6 +23,7 @@
   import LoadingSpinner from "../Loading/LoadingSpinner.svelte";
   import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { idToken } from "../utils/id-token.js";
 
   const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
 
@@ -57,6 +58,7 @@
   $: ownPad = itemHeight === undefined ? level : 0;
   // Where the names start: after a caret, and after a checkbox.
   $: inset = level + ($selectionMode === "checkbox" ? 3 : 1.5);
+  $: domId = `${$treeId}-${idToken(row.id)}`;
 </script>
 
 {#if kind === "placeholder"}
@@ -79,7 +81,7 @@
   <!-- svelte-ignore a11y-role-has-required-aria-props -->
   <li
     data-tree-row-id={row.id}
-    id="{$treeId}-{row.id}"
+    id={domId}
     role="treeitem"
     tabindex={row.disabled ? undefined : isTabAnchor ? 0 : -1}
     aria-level={level}
