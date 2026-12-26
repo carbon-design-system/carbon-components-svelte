@@ -104,8 +104,11 @@
   }
 
   @media (forced-colors: active) {
+    // The line is a gradient, which forced colors would drop.
     .#{$prefix}--viz-range__whisker {
+      border-color: CanvasText;
       background-image: linear-gradient(CanvasText, CanvasText);
+      forced-color-adjust: none;
     }
 
     .#{$prefix}--viz-range__box {
