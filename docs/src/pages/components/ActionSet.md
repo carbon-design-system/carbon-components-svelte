@@ -32,7 +32,7 @@ Buttons are ordered automatically by `kind`: ghost and `"danger-ghost"` first, p
 
 ## Sizes
 
-Set `size` to control the layout. `"sm"` always stacks; `"md"` stacks once there are more than two actions; `"lg"`, `"xl"`, and `"2xl"` never stack and give actions progressively more room.
+Set `size` to control the layout. `"sm"` always stacks; `"md"` stacks once there are more than two actions; `"lg"`, `"xl"`, and `"2xl"` give actions progressively more room. Any set stacks when it's too narrow for its buttons, and an `"xl"` or `"2xl"` set does below 672px of its own width.
 
 ### Small
 
