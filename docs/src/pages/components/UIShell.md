@@ -67,6 +67,25 @@ Set `icon` on `HeaderNavMenu` to render a trailing icon between the text and the
 </HeaderNavMenu>
 ```
 
+### Links instead of a menu bar
+
+By default, a screen reader announces `HeaderNav` as the menu bar of an application, and its links are missing from the list of links on the page. Set `links` on `HeaderNav` and `HeaderSideNavItems` when the items go to pages, as on most sites. It looks the same.
+
+| | Default | With `links` |
+| --- | --- | --- |
+| `HeaderNavItem` | `menuitem` in a `menubar` | A link in a list |
+| `HeaderNavMenu` | `menuitem` that opens a `menu` | A button with `aria-expanded` and a list of links |
+| <DocKbd label="Tab" /> | One stop for the bar | Stops at each item |
+| <DocKbd label="Enter" /> or <DocKbd label="Space" /> on a `HeaderNavMenu` | Opens it and moves focus to its first item | Opens it and leaves focus on the button |
+| Arrow keys, <DocKbd label="Home" />, <DocKbd label="End" />, <DocKbd label="Escape" /> | See above | The same |
+| Typing a character | Moves to the next item that starts with it | Nothing |
+
+The button has `aria-current="true"` while the current page is in its list. It has no `href`, and `ref` is an `HTMLButtonElement`. Tests that look for a `menuitem` need to look for a `link` or a `button`.
+
+`links` becomes the default in the next major version.
+
+<FileSource src="/framed/UIShell/HeaderNavLinks" />
+
 ### Current page
 
 Set `isSelected` on `HeaderNavItem` to mark the current page. It adds `aria-current="page"` and a persistent underline style. The same prop is available on `SideNavLink` and `SideNavMenuItem` in the side navigation section below.

@@ -1,4 +1,11 @@
 <script>
+  /**
+   * Set to `true` to render a list of links, where each link is a Tab stop
+   * and a `HeaderNavMenu` is a button that shows more links, instead of a
+   * menu bar. Read once, on mount.
+   */
+  export let links = false;
+
   import { getContext, onMount, setContext } from "svelte";
   import { readable } from "svelte/store";
   import { createIdScope } from "../utils/id-scope.js";
@@ -16,6 +23,7 @@
   let menubarRef = null;
   const menubar = createMenubar({
     rtl: () => resolveLayoutDirection($layoutDirection, menubarRef) === "rtl",
+    typeahead: !links,
   });
   /** @type {(node: HTMLElement, submenu?: { isOpen: () => boolean; open: () => void; close: () => void }) => void} */
   const registerItem = menubar.register;
@@ -38,6 +46,7 @@
     setCurrent,
     tabStop,
     orientation,
+    links,
   });
 
   const { expansionBreakpoint, winWidth } = getContext("carbon:Header") ?? {
@@ -60,7 +69,7 @@
 >
   <ul
     bind:this={menubarRef}
-    role="menubar"
+    role={links ? undefined : "menubar"}
     class:bx--header__menu-bar={true}
     on:keydown={menubar.handleKeydown}
     on:focusin={menubar.handleFocusin}

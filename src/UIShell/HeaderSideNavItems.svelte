@@ -5,6 +5,13 @@
    */
   export let hasDivider = false;
 
+  /**
+   * Set to `true` to render a list of links, where each link is a Tab stop
+   * and a `HeaderNavMenu` is a button that shows more links, instead of a
+   * menu bar. Read once, on mount.
+   */
+  export let links = false;
+
   import { getContext, onMount, setContext } from "svelte";
   import { readable } from "svelte/store";
   import { createIdScope } from "../utils/id-scope.js";
@@ -14,7 +21,10 @@
   // The same menubar as `HeaderNav`, laid out vertically. Items register
   // through the same context, so `HeaderNavItem` and `HeaderNavMenu` work
   // unchanged.
-  const menubar = createMenubar({ orientation: "vertical" });
+  const menubar = createMenubar({
+    orientation: "vertical",
+    typeahead: !links,
+  });
 
   /** @type {(node: HTMLElement, submenu?: { isOpen: () => boolean; open: () => void; close: () => void }) => void} */
   const registerItem = menubar.register;
@@ -37,6 +47,7 @@
     setCurrent,
     tabStop,
     orientation,
+    links,
   });
 
   const { expansionBreakpoint, winWidth } = getContext("carbon:SideNav") ?? {
@@ -55,8 +66,8 @@
 <li>
   <!-- Holds the same items as `HeaderNav`'s menubar, so it shares its role. -->
   <ul
-    role="menubar"
-    aria-orientation="vertical"
+    role={links ? undefined : "menubar"}
+    aria-orientation={links ? undefined : "vertical"}
     class:bx--side-nav__header-navigation={true}
     class:bx--side-nav__header-divider={hasDivider}
     class:bx--side-nav__header-navigation--expanded={custom && expanded}
