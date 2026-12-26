@@ -624,6 +624,8 @@ export const exempt: Exemptions = {
   "TagSetOverflow.tags": INTERNAL,
   "ToggleButtonGroup.selected": NO_REFERENCE_CHECK,
   "ToolbarBatchActions.selectedIds": NO_REFERENCE_CHECK,
+  "ToolbarColumnSettings.headers": NO_REFERENCE_CHECK,
+  "ToolbarColumnSettings.lockedKeys": NO_REFERENCE_CHECK,
   "ToolbarColumnVisibility.headers": NO_REFERENCE_CHECK,
   "ToolbarSearch.filteredRowIds": OUTPUT,
   "TreeView.indeterminateIds": OUTPUT,
