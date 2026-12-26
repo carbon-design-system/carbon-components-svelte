@@ -125,7 +125,9 @@ export { default as FileUploader } from "./FileUploader/FileUploader.svelte";
 export { default as FileUploaderButton } from "./FileUploader/FileUploaderButton.svelte";
 export { default as FileUploaderDropContainer } from "./FileUploader/FileUploaderDropContainer.svelte";
 export { default as FileUploaderItem } from "./FileUploader/FileUploaderItem.svelte";
+export { default as FileUploaderRejections } from "./FileUploader/FileUploaderRejections.svelte";
 export { default as FileUploaderSkeleton } from "./FileUploader/FileUploaderSkeleton.svelte";
+export { fileLimitsText } from "./FileUploader/limits-text.js";
 export {
   createUploadTasks,
   uploadTaskProps,

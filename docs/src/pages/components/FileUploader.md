@@ -1,5 +1,5 @@
 ---
-components: ["FileUploaderButton", "FileUploader", "FileUploaderDropContainer", "FileUploaderItem", "FileDownloadItem", "FileUploaderSkeleton"]
+components: ["FileUploaderButton", "FileUploader", "FileUploaderDropContainer", "FileUploaderRejections", "FileUploaderItem", "FileDownloadItem", "FileUploaderSkeleton"]
 description: File uploaders handle file uploads with a button trigger, drag-and-drop container, and file list, with validation and various states.
 ---
 
@@ -694,12 +694,46 @@ readers announce it on focus. `aria-labelledby` works the same way.
   labelText="Drag and drop files here or click to upload"
 />
 
+### Whole page
+
+Put content in the default slot, such as a table, and it takes the files
+instead of a box of its own. With `target="window"`, files can be dropped or
+pasted anywhere on the page.
+
+While files hang over it, it says how many and where they go. `labelText` names
+the place. Files that don't fit are named in a message above the content, each
+with a reason, until someone closes it. `bind:rejected` reads them.
+
+Keep a button that opens the file picker through `bind:ref`, for people who
+don't drag. `add` carries only the files that were added, and doesn't fire
+without one. Text, links, files over another drop target, and files over a
+dialog are left alone, and so is a paste into a text field.
+
+<FileSource src="/framed/FileUploader/FileUploaderDropContainerPage" />
+
+### Limits in words
+
+`fileLimitsText` says which files fit, from the props that check them, such as
+"PDF, Word or Excel, up to 25 MB each." Its text is English. Without a limit, or
+when a type has no name people know, it leaves that part out.
+
 ### Programmatic input access
 
 Use `bind:ref` to capture the underlying `<input type="file">` and trigger it
 programmatically.
 
 <FileSource src="/framed/FileUploader/FileUploaderDropContainerProgrammaticInputAccess" />
+
+## Refused files
+
+`FileUploaderRejections` names the files of a `rejected` event, each with what to
+do instead. More than three are folded. Pass it the same limits as the uploader,
+and set `added` for a title such as "3 of 12 files not added". Closing it empties
+`rejected`. Use `titleText` and `reasonText` for other words.
+
+A wrapped `FileUploaderDropContainer` shows this message by itself.
+
+<FileSource src="/framed/FileUploader/FileUploaderRejectionsMessage" />
 
 ## Skeleton
 

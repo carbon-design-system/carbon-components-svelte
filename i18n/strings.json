@@ -1228,6 +1228,20 @@
     },
     {
       "component": "FileUploaderDropContainer",
+      "prop": "dropRefusedText",
+      "type": "(refused: number, count: number) => string",
+      "default": "(refused, count) => {\n  if (count === 1) return \"It can't be added\";\n  return refused === count\n    ? \"None of them can be added\"\n    : `${refused} of them can't be added`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileUploaderDropContainer",
+      "prop": "dropText",
+      "type": "(count: number, place: string | undefined) => string",
+      "default": "(count, place) => {\n  const files =\n    count === 0 ? \"files\" : `${count} ${count === 1 ? \"file\" : \"files\"}`;\n  return place ? `Add ${files} to ${place}` : `Add ${files}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileUploaderDropContainer",
       "prop": "labelText",
       "type": "string",
       "default": "Add file",
@@ -1239,6 +1253,41 @@
       "type": "string | undefined | ((ctx: { file?: File; fileName: string; status: \"uploading\" | \"edit\" | \"complete\"; invalid: boolean }) => string | undefined)",
       "default": null,
       "defaultKind": "none"
+    },
+    {
+      "component": "FileUploaderRejections",
+      "prop": "closeButtonDescription",
+      "type": "string",
+      "default": "Close notification",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileUploaderRejections",
+      "prop": "reasonText",
+      "type": "(file: File, reason: FileRejection[\"reason\"], limits: FileLimits) => string",
+      "default": "fileRejectionReason",
+      "defaultKind": "described"
+    },
+    {
+      "component": "FileUploaderRejections",
+      "prop": "showLessText",
+      "type": "string",
+      "default": "Show fewer",
+      "defaultKind": "text"
+    },
+    {
+      "component": "FileUploaderRejections",
+      "prop": "showMoreText",
+      "type": "(count: number) => string",
+      "default": "(count) => `Show all ${count}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "FileUploaderRejections",
+      "prop": "titleText",
+      "type": "(rejected: number, added: number) => string",
+      "default": "(rejected, added) => {\n  const total = rejected + added;\n  const files = total === 1 ? \"File\" : `${total} files`;\n  return added > 0\n    ? `${rejected} of ${files} not added`\n    : `${files} not added`;\n}",
+      "defaultKind": "function"
     },
     {
       "component": "FileUploaderSkeleton",
