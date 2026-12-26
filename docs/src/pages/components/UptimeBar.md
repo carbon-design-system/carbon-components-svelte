@@ -75,6 +75,10 @@ Set `selectable` to make each period a toggle button. Bind `selected` or listen 
 
 <UptimeBar data={days} selectable bind:selected showValue label="API, pick a day" />
 
+## Right-to-left
+
+Time runs from left to right in every language, as in [Sparkline](/components/Sparkline). The text stays on its side.
+
 ## Accessibility
 
 With a `label`, the bar is announced as an image named with the label and the uptime, such as "API, last 60 days: 95% uptime". Without one, it reads the text next to the bar. With neither, the graphic is decorative and hidden from assistive technology. When `selectable`, the bar is a group of toggle buttons with one tab stop, which starts on the newest period, and the arrow keys move between them. Each button is named with the period's `label` and its status. Set `translations` to translate the status words and the word "uptime".

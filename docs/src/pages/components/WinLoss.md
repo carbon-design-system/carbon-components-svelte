@@ -40,6 +40,10 @@ Set `selectable` to make each result a button. Give the results a `label` so eac
 
 <WinLoss data={days} selectable bind:selected label="Pick a day" showValue />
 
+## Right-to-left
+
+Time runs from left to right in every language, as in [Sparkline](/components/Sparkline). The record stays on its side.
+
 ## Accessibility
 
 With a `label`, the graphic is an image named with the label and the record in words. Without one, it reads the record that `showValue` writes. With neither, it is decorative and hidden from assistive technology. When `selectable`, it is a group of buttons named by their label and outcome, one tab stop with the arrow keys moving between them. The words for each outcome can be changed with `translations`.

@@ -79,6 +79,10 @@ The width is 192 pixels. Set `style` or a class to change it.
   </svelte:fragment>
 </DataTable>
 
+## Right-to-left
+
+The first cell is on the left in every language, as time runs from left to right in the charts.
+
 ## Accessibility
 
 Color is the only channel a heat strip has, so the accessible name carries the summary: with a `label`, the graphic is announced as an image named with the label, the range, and the peak, such as "Traffic by hour: range 0–58, peak 10:00". Set `translations` to translate the words "range" and "peak". Put exact values in a neighboring cell or a table when they matter. Without a label the strip is hidden from assistive technology.
