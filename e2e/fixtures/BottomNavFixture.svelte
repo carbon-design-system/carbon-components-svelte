@@ -20,9 +20,13 @@
   if (params.has("large")) root.style.fontSize = "200%";
 
   const german = params.get("lang") === "de";
-  const names = german
-    ? ["Übersicht", "Instanzen", "Datenbanken", "Zugriffe"]
-    : ["Overview", "Instances", "Databases", "Access"];
+  const long = params.has("long");
+  const names = long
+    ? ["Verladetore", "Fahrzeuge", "Ladungsträger", "Schadensmeldungen"]
+    : german
+      ? ["Übersicht", "Instanzen", "Datenbanken", "Zugriffe"]
+      : ["Overview", "Instances", "Databases", "Access"];
+  const moreText = long ? "Weitere" : german ? "Mehr" : "More";
   const icons = [Dashboard, Chip, DataBase, Security];
   const pages = names.map((text, index) => ({
     text,
@@ -48,7 +52,7 @@
   {/each}
   <button type="button">Last button</button>
 </Content>
-<BottomNav bind:isSideNavOpen moreText={german ? "Mehr" : "More"}>
+<BottomNav bind:isSideNavOpen {moreText}>
   {#each pages as page, index (page.text)}
     <BottomNavLink href="#main" {...page} badge={index === 3 ? 2 : undefined} />
   {/each}
