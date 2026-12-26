@@ -133,6 +133,7 @@
   import { debounce } from "../utils/debounce.js";
   import { deepEqual } from "../utils/deep-equal.js";
   import { useId } from "../utils/id-scope.js";
+  import { idToken } from "../utils/id-token.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import FilterFacet from "./FilterFacet.svelte";
   import { replaceFilters, splitFilters } from "./filter-model.js";
@@ -271,7 +272,7 @@
   {#each shown as facet (facet.key)}
     <FilterFacet
       {facet}
-      id="{id}-{facet.key}"
+      id="{id}-{idToken(facet.key)}"
       filters={draft}
       counts={counts?.[facet.key]}
       {locale}
