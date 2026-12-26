@@ -1,5 +1,6 @@
-import { pixels } from "plautus";
+import { contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
+import { kbdColors } from "./helpers/kbd";
 
 test.describe("Search", () => {
   test.beforeEach(async ({ page }) => {
@@ -87,6 +88,31 @@ test.describe("Search", () => {
       page.getByTestId("sticky-shortcut").getByRole("searchbox"),
     ).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test("shows its shortcut on a background, readable and clear of the text", async ({
+    page,
+  }) => {
+    const search = page.getByTestId("sticky-shortcut");
+    for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.setAttribute("theme", theme);
+      }, theme);
+      const { fill, surface, text } = await kbdColors(search, "input");
+      expect.soft(surface, `${theme} background`).not.toBe(fill);
+      expect
+        .soft(contrastRatio(text, surface), `${theme} contrast`)
+        .toBeGreaterThanOrEqual(4.5);
+    }
+    const gap = await search.evaluate((search) => {
+      const input = search.querySelector("input") as HTMLInputElement;
+      const keys = search.querySelector(".bx--kbd") as HTMLElement;
+      const end =
+        input.getBoundingClientRect().right -
+        Number.parseFloat(getComputedStyle(input).paddingInlineEnd);
+      return keys.getBoundingClientRect().left - end;
+    });
+    expect(gap).toBeGreaterThanOrEqual(8);
   });
 
   test("draws each variant at the default's height", async ({ page }) => {

@@ -736,7 +736,7 @@
       />
       {#if hasShortcutHint}
         <span class:bx--search__shortcut={true}>
-          <Kbd shortcut={hintShortcut} variant="muted" aria-hidden="true" />
+          <Kbd shortcut={hintShortcut} variant="soft" aria-hidden="true" />
         </span>
       {/if}
       {#if showInvalid}

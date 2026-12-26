@@ -673,7 +673,7 @@
           class={["bx--assistive-text", tooltipClass].filter(Boolean).join(" ")}
           >{iconDescription}{#if shortcut}<span
               class:bx--btn__tooltip-shortcut={true}
-              aria-hidden="true"><Kbd {shortcut} /></span
+              aria-hidden="true"><Kbd {shortcut} variant="soft" /></span
             >{/if}</span
         >
       {/if}
@@ -743,7 +743,7 @@
         class={["bx--assistive-text", tooltipClass].filter(Boolean).join(" ")}
         >{iconDescription}{#if shortcut}<span
             class:bx--btn__tooltip-shortcut={true}
-            aria-hidden="true"><Kbd {shortcut} /></span
+            aria-hidden="true"><Kbd {shortcut} variant="soft" /></span
           >{/if}</span
       >
     {/if}
@@ -811,7 +811,7 @@
     on:cover={handleTooltipCover}
     >{iconDescription}{#if shortcut}<span
         class:bx--btn__tooltip-shortcut={true}
-        aria-hidden="true"><Kbd {shortcut} /></span
+        aria-hidden="true"><Kbd {shortcut} variant="soft" /></span
       >{/if}</PortalTooltip
   >
 {/if}

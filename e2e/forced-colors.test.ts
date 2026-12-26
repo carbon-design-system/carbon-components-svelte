@@ -1245,13 +1245,15 @@ test.describe("forced colors", () => {
     }
   });
 
-  // A key cap is drawn by its border, also on a tooltip; keys inside a
-  // button take the button's text color, GrayText when it's disabled.
+  // Keys are drawn by the border of their box, also on a tooltip; keys inside
+  // a button take the button's text color, GrayText when it's disabled.
   test("Kbd keeps its edge, and shortcut keys follow their button", async ({
     page,
   }) => {
-    for (const id of ["#fc-kbd", "#fc-kbd-tooltip"]) {
-      const key = `${id} .bx--kbd__key`;
+    for (const [id, key] of [
+      ["#fc-kbd", "#fc-kbd .bx--kbd__key"],
+      ["#fc-kbd-tooltip", "#fc-kbd-tooltip .bx--kbd__platform"],
+    ] as const) {
       expect
         .soft(await style(page, key), id)
         .toMatchObject({ borderColor: system.CanvasText });

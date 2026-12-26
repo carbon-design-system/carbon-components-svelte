@@ -577,7 +577,7 @@
       <svelte:component this={icon} size={20} />
       {#if hasShortcutHint}
         <span class:bx--header__search-shortcut={true}>
-          <Kbd shortcut={hintShortcut} variant="muted" aria-hidden="true" />
+          <Kbd shortcut={hintShortcut} variant="soft" aria-hidden="true" />
         </span>
       {/if}
     </button>
