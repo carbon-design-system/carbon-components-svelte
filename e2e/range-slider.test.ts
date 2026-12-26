@@ -186,4 +186,21 @@ test.describe("RangeSlider", () => {
     await expect(focusIcons.first()).toBeHidden();
     await expect(focusIcons.last()).toBeHidden();
   });
+
+  test("keeps the thumbs on the track above labelled marks", async ({
+    page,
+  }) => {
+    await page.goto("/range-slider.html?marks");
+    const middles = await page
+      .getByTestId("marks")
+      .locator(".bx--slider__track, [role='slider']")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const box = node.getBoundingClientRect();
+          return box.top + box.height / 2;
+        }),
+      );
+    expect(middles).toHaveLength(3);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThanOrEqual(1);
+  });
 });

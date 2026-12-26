@@ -600,6 +600,11 @@
     padding-bottom: $carbon--spacing-07;
   }
 
+  // On the track, which is above the middle by half of the added padding.
+  .#{$prefix}--slider--with-mark-labels .#{$prefix}--slider__thumb-wrapper {
+    top: calc(50% - (#{$carbon--spacing-07} - #{$carbon--spacing-05}) / 2);
+  }
+
   .#{$prefix}--slider--disabled .#{$prefix}--slider__mark {
     background-color: $button-disabled;
   }

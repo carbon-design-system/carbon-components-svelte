@@ -1,6 +1,9 @@
 <script lang="ts">
   import { RangeSlider } from "carbon-components-svelte";
 
+  const params = new URLSearchParams(window.location.search);
+  const marks = [0, 50, 100].map((value) => ({ value, label: `${value}` }));
+
   let value = 20;
   let valueUpper = 80;
   let max = 100;
@@ -35,3 +38,14 @@
   trackDrag="brush"
 />
 <div data-testid="drag-value-display">{dragValue}–{dragValueUpper}</div>
+
+{#if params.has("marks")}
+  <RangeSlider
+    data-testid="marks"
+    labelText="Range with marks"
+    value={20}
+    valueUpper={80}
+    {marks}
+    hideRangeLabels
+  />
+{/if}
