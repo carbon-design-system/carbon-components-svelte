@@ -4,7 +4,7 @@
 
 /// The `shortcut` of a MenuItem, ContextMenuOption or OverflowMenuItem:
 /// muted keys at the end of the option, in the option's own color when it
-/// changes (disabled, or a danger option on hover or focus). The color rules
+/// changes (disabled, on hover, or a danger option on focus). The color rules
 /// tie or beat Kbd's muted key rule, which comes first.
 /// @access private
 /// @group components
@@ -61,13 +61,13 @@
     color: inherit;
   }
 
+  // Also without danger: the row's hover color leaves the muted keys below
+  // 4.5:1 in Gray 80.
   @media (any-hover: hover) {
-    .#{$prefix}--menu-option--danger:hover
+    .#{$prefix}--menu-option:hover
       .#{$prefix}--menu-option__info
       .#{$prefix}--kbd__key,
-    .#{$prefix}--overflow-menu-options__option--danger
-      .#{$prefix}--overflow-menu-options__btn:hover
-      .#{$prefix}--kbd__key {
+    .#{$prefix}--overflow-menu-options__btn:hover .#{$prefix}--kbd__key {
       color: inherit;
     }
   }
