@@ -271,6 +271,7 @@
 
   .#{$prefix}--time-picker--fluid--warning {
     position: relative;
+    border-block-end: 1px solid $border-strong;
   }
 
   .#{$prefix}--time-picker--fluid .#{$prefix}--time-picker__icon {
