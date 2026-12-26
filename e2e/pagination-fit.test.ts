@@ -60,3 +60,45 @@ test("the narrow layout's text starts at a table cell's padding", async ({
   const text = await box.locator(".bx--pagination__items-count").boundingBox();
   expect((text?.x ?? 0) - (outer?.x ?? 0)).toBe(16);
 });
+
+test("simple pagination stays visible and clear of siblings in a flex row", async ({
+  page,
+}) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/pagination-fit.html");
+
+    const row = page.getByTestId("simple-flex-row");
+    const title = page.getByTestId("simple-flex-title");
+    const pagination = row.locator(".bx--pagination--simple");
+    const text = pagination.locator(".bx--pagination__text");
+    const prev = pagination.locator(".bx--pagination__button--backward");
+    const next = pagination.locator(".bx--pagination__button--forward");
+
+    await expect(text).toBeVisible();
+    await expect(prev).toBeVisible();
+    await expect(next).toBeVisible();
+
+    const rowBox = await row.boundingBox();
+    const titleBox = await title.boundingBox();
+    const paginationBox = await pagination.boundingBox();
+    const textBox = await text.boundingBox();
+    const nextBox = await next.boundingBox();
+
+    expect(
+      rowBox && titleBox && paginationBox && textBox && nextBox,
+    ).toBeTruthy();
+    if (!rowBox || !titleBox || !paginationBox || !textBox || !nextBox)
+      continue;
+
+    expect(paginationBox.width).toBeGreaterThan(0);
+    expect(textBox.x).toBeGreaterThanOrEqual(paginationBox.x - 0.5);
+    expect(textBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
+    expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(
+      paginationBox.x + paginationBox.width + 0.5,
+    );
+    expect(nextBox.x + nextBox.width).toBeLessThanOrEqual(
+      rowBox.x + rowBox.width + 0.5,
+    );
+  }
+});

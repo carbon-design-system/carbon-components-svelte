@@ -15,3 +15,12 @@
     <PaginationSkeleton />
   </div>
 {/each}
+
+<!-- Simple pagination in a flex row. -->
+<div
+  data-testid="simple-flex-row"
+  style="display: flex; align-items: center; justify-content: space-between; margin: 1rem;"
+>
+  <strong data-testid="simple-flex-title">Letters</strong>
+  <Pagination simple totalItems={64} pageSize={1} pageSizes={[1]} />
+</div>
