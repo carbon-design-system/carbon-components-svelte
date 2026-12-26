@@ -1,0 +1,22 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./text-tokens";
+
+/// Colored text in a selected or highlighted `DataTable` row, on a fill that
+/// Carbon's link and error colors don't reach 4.5:1 on. Set as tokens, so a
+/// ghost button and text in a slot follow too.
+/// @access private
+/// @group components
+@mixin table-selected-text {
+  .#{$prefix}--data-table--selected,
+  .#{$prefix}--data-table--highlighted-row {
+    --cds-link-primary: #{ccs-text-color("link-on-selected")};
+    --cds-link-secondary: #{ccs-text-color("link-on-selected")};
+    --cds-text-error: #{ccs-text-color("text-error-on-selected")};
+    --ccs-text-success: #{ccs-text-color("text-success-on-selected")};
+  }
+}
+
+@include exports("table-selected-text") {
+  @include table-selected-text;
+}
