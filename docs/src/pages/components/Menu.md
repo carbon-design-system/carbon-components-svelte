@@ -50,6 +50,10 @@ Set `shortcut` to show its keys on the right of the row, such as `"mod+x"`, whic
 
 <FileSource src="/framed/Menu/MenuItemShortcuts" />
 
+Set `shortcutVariant="soft"` on `Menu` to show each shortcut in a filled box, for keys that need to stand out from the labels. Its submenus use the same look.
+
+<FileSource src="/framed/Menu/MenuShortcutVariant" />
+
 ### Danger
 
 Set `kind="danger"` on `MenuItem` for a destructive action.

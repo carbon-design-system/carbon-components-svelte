@@ -211,6 +211,14 @@ Set `shortcut` to show an item's keys at the end of the row, such as `"mod+d"`, 
   <OverflowMenuItem text="Delete" shortcut="mod+backspace" danger hasDivider />
 </OverflowMenu>
 
+Set `shortcutVariant="soft"` to show each shortcut in a filled box.
+
+<OverflowMenu shortcutVariant="soft">
+  <OverflowMenuItem text="Edit" shortcut="mod+e" />
+  <OverflowMenuItem text="Duplicate" shortcut="mod+d" />
+  <OverflowMenuItem text="Delete" shortcut="mod+backspace" danger hasDivider />
+</OverflowMenu>
+
 ### Primary focus
 
 Set `primaryFocus` to `true` on a menu item to focus it when opening the dropdown.
