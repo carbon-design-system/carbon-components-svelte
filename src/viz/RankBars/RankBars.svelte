@@ -165,145 +165,151 @@
   }
 </script>
 
-<table
-  bind:this={ref}
-  class:bx--viz-rank-bars={true}
-  class:bx--viz-rank-bars--sm={size === "sm"}
-  class:bx--viz-rank-bars--lg={size === "lg"}
-  class:bx--viz-rank-bars--selectable={selectable}
-  aria-busy={loading ? "true" : undefined}
-  style:--bx-viz-color={vizColor(color)}
-  use:rovingButtons={{
-    enabled: selectable,
-    selector: ".bx--viz-rank-bars__button",
-    orientation: "vertical",
-    getActiveIndex: () => tabStopIndex,
-    onMove: moveTo,
-  }}
-  {...$$restProps}
->
-  {#if label}
-    <caption class:bx--visually-hidden={true}>
-      {label}
-    </caption>
-  {/if}
-  <thead class:bx--visually-hidden={true}>
-    <tr>
-      {#if !hideRank}
-        <th scope="col">{headers.rank}</th>
-      {/if}
-      <th scope="col">{headers.item}</th>
-      <td></td>
-      <th scope="col">{headers.value}</th>
-    </tr>
-  </thead>
-  <tbody>
-    {#if loading}
-      <!-- eslint-disable svelte/no-index-key -- skeleton rows are placeholders -->
-      {#each Array.from({ length: top ?? 5 }) as _, i (i)}
-        <!-- eslint-enable svelte/no-index-key -->
-        <tr aria-hidden="true">
-          {#if !hideRank}
-            <td class:bx--viz-rank-bars__rank={true}>
-              <SkeletonText noMargin width="8px" />
-            </td>
-          {/if}
-          <td class:bx--viz-rank-bars__label={true}>
-            <SkeletonText noMargin width="96px" />
-          </td>
-          <td class:bx--viz-rank-bars__track-cell={true}>
-            <div
-              class:bx--viz-rank-bars__skeleton={true}
-              class:bx--skeleton__placeholder={true}
-              style:--bx-viz-pct={100 / (i + 1)}
-            ></div>
-          </td>
-          <td class:bx--viz-rank-bars__value={true}>
-            <SkeletonText noMargin width="32px" />
-          </td>
-        </tr>
-      {/each}
-    {:else if error}
-      <tr>
-        <td colspan={columnCount}>
-          <div class:bx--viz-state={true} class:bx--viz-state--error={true}>
-            <slot name="error">{errorText}</slot>
-          </div>
-        </td>
-      </tr>
-    {:else if empty}
-      <tr>
-        <td colspan={columnCount}>
-          <div class:bx--viz-state={true}>
-            <slot name="empty">{emptyText}</slot>
-          </div>
-        </td>
-      </tr>
-    {:else}
-      {#each ranks.rows as row, i (row.item.id)}
-        <!-- The row click is a pointer convenience. The button is the accessible path. -->
-        <tr
-          class:bx--viz-rank-bars__row={true}
-          class:bx--viz-rank-bars__row--other={row.items !== null}
-          class:bx--viz-rank-bars__row--selected={selectable &&
-            row.item.id === selected}
-          style:--bx-viz-pct={row.pct}
-          style:--bx-viz-color={row.items === null
-            ? vizColor(row.item.color)
-            : "var(--cds-viz-neutral)"}
-          on:click={selectable ? (event) => select(row, event) : undefined}
-          on:mouseenter={selectable ? () => dispatch("hover", row) : undefined}
-          on:mouseleave={selectable ? () => dispatch("hover", null) : undefined}
-        >
-          {#if !hideRank}
-            <td class:bx--viz-rank-bars__rank={true}>{row.rank ?? ""}</td>
-          {/if}
-          <th scope="row" class:bx--viz-rank-bars__label={true}>
-            {#if selectable}
-              <button
-                type="button"
-                class:bx--viz-rank-bars__button={true}
-                aria-pressed={row.item.id === selected}
-                tabindex={i === tabStopIndex ? 0 : -1}
-                on:click|stopPropagation={(event) => select(row, event)}
-                on:focus={() => {
-                  focusedIndex = i;
-                  dispatch("hover", row);
-                }}
-                on:blur={() => dispatch("hover", null)}
-              >
-                <slot name="label" {row}>
-                  <span class:bx--viz-rank-bars__name={true} use:overflowTitle
-                    >{row.item.label}</span
-                  >
-                </slot>
-              </button>
-            {:else if row.items === null && row.item.href}
-              <a class:bx--link={true} href={row.item.href}>
-                <slot name="label" {row}>
-                  <span class:bx--viz-rank-bars__name={true} use:overflowTitle
-                    >{row.item.label}</span
-                  >
-                </slot>
-              </a>
-            {:else}
-              <slot name="label" {row}>
-                <span class:bx--viz-rank-bars__name={true} use:overflowTitle
-                  >{row.item.label}</span
-                >
-              </slot>
-            {/if}
-          </th>
-          <td class:bx--viz-rank-bars__track-cell={true} aria-hidden="true">
-            <div class:bx--viz-rank-bars__bar={true}></div>
-          </td>
-          <td class:bx--viz-rank-bars__value={true}>
-            <slot name="value" {row} formattedValue={write(row)}>
-              <bdi>{write(row)}</bdi>
-            </slot>
-          </td>
-        </tr>
-      {/each}
+<div class:bx--viz-rank-bars__box={true}>
+  <table
+    bind:this={ref}
+    class:bx--viz-rank-bars={true}
+    class:bx--viz-rank-bars--sm={size === "sm"}
+    class:bx--viz-rank-bars--lg={size === "lg"}
+    class:bx--viz-rank-bars--selectable={selectable}
+    aria-busy={loading ? "true" : undefined}
+    style:--bx-viz-color={vizColor(color)}
+    use:rovingButtons={{
+      enabled: selectable,
+      selector: ".bx--viz-rank-bars__button",
+      orientation: "vertical",
+      getActiveIndex: () => tabStopIndex,
+      onMove: moveTo,
+    }}
+    {...$$restProps}
+  >
+    {#if label}
+      <caption class:bx--visually-hidden={true}>
+        {label}
+      </caption>
     {/if}
-  </tbody>
-</table>
+    <thead class:bx--visually-hidden={true}>
+      <tr>
+        {#if !hideRank}
+          <th scope="col">{headers.rank}</th>
+        {/if}
+        <th scope="col">{headers.item}</th>
+        <td></td>
+        <th scope="col">{headers.value}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#if loading}
+        <!-- eslint-disable svelte/no-index-key -- skeleton rows are placeholders -->
+        {#each Array.from({ length: top ?? 5 }) as _, i (i)}
+          <!-- eslint-enable svelte/no-index-key -->
+          <tr aria-hidden="true">
+            {#if !hideRank}
+              <td class:bx--viz-rank-bars__rank={true}>
+                <SkeletonText noMargin width="8px" />
+              </td>
+            {/if}
+            <td class:bx--viz-rank-bars__label={true}>
+              <SkeletonText noMargin width="96px" />
+            </td>
+            <td class:bx--viz-rank-bars__track-cell={true}>
+              <div
+                class:bx--viz-rank-bars__skeleton={true}
+                class:bx--skeleton__placeholder={true}
+                style:--bx-viz-pct={100 / (i + 1)}
+              ></div>
+            </td>
+            <td class:bx--viz-rank-bars__value={true}>
+              <SkeletonText noMargin width="32px" />
+            </td>
+          </tr>
+        {/each}
+      {:else if error}
+        <tr>
+          <td colspan={columnCount}>
+            <div class:bx--viz-state={true} class:bx--viz-state--error={true}>
+              <slot name="error">{errorText}</slot>
+            </div>
+          </td>
+        </tr>
+      {:else if empty}
+        <tr>
+          <td colspan={columnCount}>
+            <div class:bx--viz-state={true}>
+              <slot name="empty">{emptyText}</slot>
+            </div>
+          </td>
+        </tr>
+      {:else}
+        {#each ranks.rows as row, i (row.item.id)}
+          <!-- The row click is a pointer convenience. The button is the accessible path. -->
+          <tr
+            class:bx--viz-rank-bars__row={true}
+            class:bx--viz-rank-bars__row--other={row.items !== null}
+            class:bx--viz-rank-bars__row--selected={selectable &&
+              row.item.id === selected}
+            style:--bx-viz-pct={row.pct}
+            style:--bx-viz-color={row.items === null
+              ? vizColor(row.item.color)
+              : "var(--cds-viz-neutral)"}
+            on:click={selectable ? (event) => select(row, event) : undefined}
+            on:mouseenter={selectable
+              ? () => dispatch("hover", row)
+              : undefined}
+            on:mouseleave={selectable
+              ? () => dispatch("hover", null)
+              : undefined}
+          >
+            {#if !hideRank}
+              <td class:bx--viz-rank-bars__rank={true}>{row.rank ?? ""}</td>
+            {/if}
+            <th scope="row" class:bx--viz-rank-bars__label={true}>
+              {#if selectable}
+                <button
+                  type="button"
+                  class:bx--viz-rank-bars__button={true}
+                  aria-pressed={row.item.id === selected}
+                  tabindex={i === tabStopIndex ? 0 : -1}
+                  on:click|stopPropagation={(event) => select(row, event)}
+                  on:focus={() => {
+                    focusedIndex = i;
+                    dispatch("hover", row);
+                  }}
+                  on:blur={() => dispatch("hover", null)}
+                >
+                  <slot name="label" {row}>
+                    <span class:bx--viz-rank-bars__name={true} use:overflowTitle
+                      >{row.item.label}</span
+                    >
+                  </slot>
+                </button>
+              {:else if row.items === null && row.item.href}
+                <a class:bx--link={true} href={row.item.href}>
+                  <slot name="label" {row}>
+                    <span class:bx--viz-rank-bars__name={true} use:overflowTitle
+                      >{row.item.label}</span
+                    >
+                  </slot>
+                </a>
+              {:else}
+                <slot name="label" {row}>
+                  <span class:bx--viz-rank-bars__name={true} use:overflowTitle
+                    >{row.item.label}</span
+                  >
+                </slot>
+              {/if}
+            </th>
+            <td class:bx--viz-rank-bars__track-cell={true} aria-hidden="true">
+              <div class:bx--viz-rank-bars__bar={true}></div>
+            </td>
+            <td class:bx--viz-rank-bars__value={true}>
+              <slot name="value" {row} formattedValue={write(row)}>
+                <bdi>{write(row)}</bdi>
+              </slot>
+            </td>
+          </tr>
+        {/each}
+      {/if}
+    </tbody>
+  </table>
+</div>
