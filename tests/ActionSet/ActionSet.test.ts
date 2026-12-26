@@ -3,6 +3,7 @@ import { tick } from "svelte";
 import ActionSetKinds from "./ActionSet.kinds.test.svelte";
 import ActionSetSizeOverride from "./ActionSet.sizeOverride.test.svelte";
 import ActionSet from "./ActionSet.test.svelte";
+import ActionSetWrapped from "./ActionSet.wrapped.test.svelte";
 
 describe("ActionSet", () => {
   it("renders slotted Button children inside a presentation wrapper", () => {
@@ -134,6 +135,15 @@ describe("ActionSet", () => {
         warn.mockRestore();
       },
     );
+
+    it("reads the kind of a button in a Popconfirm", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(ActionSetWrapped);
+      await tick();
+
+      expect(warn).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
 
     it("warns about a problem once, however often the actions change", async () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});

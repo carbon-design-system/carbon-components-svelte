@@ -24,11 +24,17 @@
 
   /**
    * The kind of an action from its `bx--btn--{kind}` class, else "other".
+   * The button can be in a wrapper, such as a `Popconfirm`.
    * @param {Element} node
    */
   function kindOf(node) {
+    const button = node.classList.contains("bx--btn")
+      ? node
+      : node.querySelector(
+          ":scope > .bx--btn, :scope > .bx--popconfirm__trigger > .bx--btn",
+        );
     return (
-      KINDS.find((kind) => node.classList.contains(`bx--btn--${kind}`)) ??
+      KINDS.find((kind) => button?.classList.contains(`bx--btn--${kind}`)) ??
       "other"
     );
   }

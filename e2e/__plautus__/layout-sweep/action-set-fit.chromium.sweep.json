@@ -68,5 +68,19 @@
     "kind": "widens page",
     "path": "div[data-testid=\"set-4-1000\"]",
     "message": "div[data-testid=\"set-4-1000\"]: spans 16px to 1016px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-wrapped-lg-800\"]",
+    "message": "div[data-testid=\"set-wrapped-lg-800\"]: spans 16px to 816px"
+  },
+  {
+    "variant": "672",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div[data-testid=\"set-xl-800\"]",
+    "message": "div[data-testid=\"set-xl-800\"]: spans 16px to 816px"
   }
 ]
