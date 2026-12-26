@@ -15,13 +15,25 @@ test("a fluid invalid date picker draws one outline and a divider", async ({
   const picker = page.getByTestId("fluid-date-picker-single-invalid");
   expect.soft(await outlined(picker)).toHaveLength(1);
 
-  const divider = await picker
-    .locator(".bx--date-picker__input")
+  // The divider stays inside the outline. The input's own border would run
+  // from edge to edge and cut it (#6691).
+  const line = await picker
+    .locator(".bx--date-picker-input__wrapper")
     .evaluate((el) => {
-      const { borderBlockEndStyle, borderBlockEndWidth } = getComputedStyle(el);
-      return `${borderBlockEndWidth} ${borderBlockEndStyle}`;
+      const { left, right, borderBottomWidth, borderBottomStyle } =
+        getComputedStyle(el, "::after");
+      return {
+        left,
+        right,
+        border: `${borderBottomWidth} ${borderBottomStyle}`,
+      };
     });
-  expect(divider).toBe("1px solid");
+  expect(line).toEqual({ left: "16px", right: "16px", border: "1px solid" });
+  expect(
+    await picker
+      .locator(".bx--date-picker__input")
+      .evaluate((el) => getComputedStyle(el).borderBottomColor),
+  ).toBe(TRANSPARENT);
 });
 
 const RED = "rgb(218, 30, 40)";

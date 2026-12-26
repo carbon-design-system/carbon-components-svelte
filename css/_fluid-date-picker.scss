@@ -234,22 +234,12 @@
   // never meet in the browser). With no wrapper outline to draw, the
   // single/simple container is outlined instead, so the picker is not left
   // bare until hydration; hydrated, the wrapper takes over and the container
-  // does not match. Its transparent bottom border stands in for the one
-  // `.date-picker` gets below, so the field is the same height.
+  // does not match.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid,
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid,
   .#{$prefix}--date-picker--range .#{$prefix}--date-picker--fluid--invalid {
     @include focus-outline("invalid");
-  }
-
-  .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
-    .#{$prefix}--date-picker--single
-    > .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid,
-  .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
-    .#{$prefix}--date-picker--simple
-    > .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid {
-    border-block-end: 1px solid transparent;
   }
 
   .#{$prefix}--date-picker--fluid
@@ -279,21 +269,40 @@
 
   // Invalid/warn: drop inner bottom border; outline supplies the boundary.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid
-    .#{$prefix}--date-picker,
+    .#{$prefix}--date-picker--range,
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--warn
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker-container {
     border-block-end: 1px solid transparent;
   }
 
-  // Give invalid single/simple the same divider warn gets above its
-  // validation message.
+  // Invalid/warn single/simple: a light divider below the field, inside the
+  // outline, where the other fluid fields have theirs. The input's own
+  // border would cross the outline.
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--simple
-    .#{$prefix}--date-picker__input--invalid,
+    > :not(.#{$prefix}--date-picker--range)
+    .#{$prefix}--date-picker-input__wrapper--invalid,
   .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--single
-    .#{$prefix}--date-picker__input--invalid {
+    > :not(.#{$prefix}--date-picker--range)
+    .#{$prefix}--date-picker-input__wrapper--warn {
+    margin-block-end: 1px;
+
+    &::after {
+      position: absolute;
+      border-block-end: 1px solid $border-subtle;
+      content: "";
+      inset-block-start: 100%;
+      inset-inline: $carbon--spacing-05;
+    }
+
+    .#{$prefix}--date-picker__input {
+      border-block-end: 1px solid transparent;
+    }
+  }
+
+  .#{$prefix}--date-picker--fluid
+    > :not(.#{$prefix}--date-picker--range)
+    > .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--warn {
     border-block-end: 1px solid $border-strong;
   }
 

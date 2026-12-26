@@ -323,7 +323,7 @@
   // The status icon is pinned to the first line of the message, below the
   // taller field, mirroring the fluid text input and select.
   .#{$prefix}--number-input--fluid .#{$prefix}--number__invalid {
-    @include fluid-status-icon(to-rem(73px));
+    @include fluid-status-icon(to-rem(72px));
   }
 
   // Divider: always in DOM for fluid, shown only in invalid/warn states.
@@ -337,14 +337,12 @@
   .#{$prefix}--number-input--fluid
     .#{$prefix}--number__input-wrapper--warning
     .#{$prefix}--number-input__divider {
-    position: absolute;
-    display: block;
-    border: none;
-    margin: 0 to-rem(16px);
-    block-size: to-rem(1px);
-    border-block-end: 1px solid $border-subtle;
-    inline-size: calc(100% - to-rem(32px));
-    inset-block-start: to-rem(63px);
+    @include fluid-divider-rule;
+  }
+
+  .#{$prefix}--number-input--fluid
+    .#{$prefix}--number__input-wrapper--warning {
+    border-block-end: 1px solid $border-strong;
   }
 
   // Invalid/warn: hide field bottom border; divider draws the line, outline the color.
