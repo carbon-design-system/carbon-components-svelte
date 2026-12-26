@@ -112,12 +112,16 @@ $form-row-stack-width: to-rem(416px);
         grid-row: 1;
       }
 
-      .#{$prefix}--form__helper-text {
+      .#{$prefix}--form__helper-text,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > .#{$prefix}--form__helper-text,
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > .#{$prefix}--form__helper-text {
         grid-row: 3;
       }
 
       // An error uses the space below, so what is under the row stays put.
       .#{$prefix}--form-requirement,
+      > .#{$prefix}--form-item > .#{$prefix}--select:not(.#{$prefix}--skeleton) > .#{$prefix}--form-requirement,
+      > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton) > .#{$prefix}--form-requirement,
       .#{$prefix}--toggle__validation-msg {
         grid-row: 3 / -1;
       }
@@ -128,9 +132,13 @@ $form-row-stack-width: to-rem(416px);
       > .#{$prefix}--form-item > .#{$prefix}--number:not(.#{$prefix}--skeleton),
       > .#{$prefix}--form-item > .#{$prefix}--date-picker,
       .#{$prefix}--date-picker-container,
-      > .#{$prefix}--form-item > .#{$prefix}--time-picker,
       .#{$prefix}--time-picker__input {
         grid-row: 1 / -1;
+      }
+
+      // Its message is beside it in the markup, not in it.
+      > .#{$prefix}--form-item > .#{$prefix}--time-picker {
+        grid-row: 1 / 3;
       }
 
       .#{$prefix}--text-input__field-outer-wrapper {
