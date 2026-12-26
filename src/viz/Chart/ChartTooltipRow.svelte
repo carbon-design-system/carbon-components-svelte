@@ -29,6 +29,8 @@
       class:bx--viz-chart-tooltip__swatch--blank={true}
     ></span>
   {/if}
-  <span class:bx--viz-chart-tooltip__label={true}><slot>{label}</slot></span>
+  <span class:bx--viz-chart-tooltip__label={true}
+    ><slot><bdi>{label}</bdi></slot></span
+  >
   <span class:bx--viz-chart-tooltip__value={true}>{value}</span>
 </div>
