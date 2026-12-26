@@ -646,4 +646,28 @@ describe("ProgressIndicator", () => {
       expect(screen.getByTestId("current-index")).toHaveTextContent("2");
     });
   });
+
+  it("adds bx--progress-step--optional class only to steps with a secondaryLabel", () => {
+    render(ProgressIndicator, {
+      props: {
+        steps: [
+          {
+            label: "Address",
+            secondaryLabel: "Savska cesta 41",
+            description: "Step 1",
+            complete: true,
+          },
+          {
+            label: "Review",
+            description: "Step 2",
+            complete: false,
+          },
+        ],
+      },
+    });
+
+    const listItems = screen.getAllByRole("listitem");
+    expect(listItems[0]).toHaveClass("bx--progress-step--optional");
+    expect(listItems[1]).not.toHaveClass("bx--progress-step--optional");
+  });
 });
