@@ -109,6 +109,19 @@ const BASE = {
   g100: { background: "#161616", "text-on-color": "#ffffff", focus: "#ffffff" },
 };
 
+// viz.css declares these aliases on `:root` and the theme classes, where they
+// resolve, so a rule for any other element has to declare them again.
+/** @type {Partial<Record<CarbonToken, string>>} */
+const VIZ_ALIASES = {
+  "border-interactive": "viz-interactive",
+  "icon-secondary": "viz-neutral",
+  "border-strong": "viz-muted",
+  "support-success": "viz-success",
+  "support-error": "viz-error",
+  "support-warning": "viz-warning",
+  "support-info": "viz-info",
+};
+
 /** @type {[foreground: CarbonToken, background: CarbonToken, minimum: number][]} */
 const CHECKS = [
   ["text-on-color", "button-primary", 4.5],
@@ -336,9 +349,14 @@ export function createTheme(options) {
     tokens: result,
     warnings: checkContrast(theme, result),
     css(selector = `:root[theme="${theme}"]`) {
-      const lines = Object.entries(withContextualTokens(result)).map(
-        ([token, value]) => `  --cds-${token}: ${value};`,
-      );
+      const lines = [];
+      for (const [token, value] of Object.entries(
+        withContextualTokens(result),
+      )) {
+        lines.push(`  --cds-${token}: ${value};`);
+        const alias = VIZ_ALIASES[/** @type {CarbonToken} */ (token)];
+        if (alias) lines.push(`  --cds-${alias}: var(--cds-${token});`);
+      }
       return `${selector} {\n${lines.join("\n")}\n}\n`;
     },
   };

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { parseRules } from "crassus";
+import { createTheme } from "../../src/Theme/create-theme.js";
 import { onColor } from "../../src/viz/utils/tokens.js";
 import { compileEntry, resolveTokens } from "./compile";
 import { contrast, THEMES, themeTokens } from "./helpers";
@@ -103,6 +104,21 @@ describe("viz stylesheets", () => {
         Object.fromEntries(vizTokens(css, `.bx--${theme}`)),
       );
     }
+  }, 30_000);
+
+  // An alias resolves where viz.css declares it, above a zone themed with
+  // `createTheme`.
+  it("createTheme().css() repeats each alias of a theme token", async () => {
+    const aliases = [
+      ...vizTokens(await compileEntry("viz.scss"), ":root"),
+    ].filter(([, value]) => value.startsWith("var("));
+    expect(aliases.length).toBeGreaterThan(0);
+
+    const tokens = Object.fromEntries(
+      aliases.map(([, value]) => [value.slice("var(--cds-".length, -1), "red"]),
+    );
+    const css = createTheme({ brand: "#198038", tokens }).css(".brand-zone");
+    expect(vizTokens(css, ".brand-zone")).toEqual(new Map(aliases));
   }, 30_000);
 
   it.each(["white", "g100"])(

@@ -366,6 +366,7 @@ describe("createTheme css", () => {
   --cds-background-brand: #0f62fe;
   --cds-interactive: #4589ff;
   --cds-border-interactive: #4589ff;
+  --cds-viz-interactive: var(--cds-border-interactive);
   --cds-focus-inverse: #0f62fe;
   --cds-link-primary: #78a9ff;
   --cds-link-primary-hover: #a6c8ff;

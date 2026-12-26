@@ -37,7 +37,8 @@ export interface CreateThemeResult {
   /** Pairs below WCAG AA. Empty when every check passes. */
   warnings: ContrastWarning[];
   /**
-   * The tokens as a CSS rule of `--cds-{token}` properties. The default
+   * The tokens as a CSS rule of `--cds-{token}` properties, with the
+   * `--cds-viz-{name}` chart colors that follow them. The default
    * selector, `:root[theme="{theme}"]`, applies only while the base theme is
    * active. Load the rule after `all.css`.
    */
