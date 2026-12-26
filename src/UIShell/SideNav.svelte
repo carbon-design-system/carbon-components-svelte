@@ -138,6 +138,7 @@
     isSideNavCollapsed,
     isSideNavMobile,
     isSideNavRail,
+    isSideNavShown,
     shouldRenderHamburgerMenu,
     sideNavWidth,
   } from "./nav-store.js";
@@ -378,6 +379,7 @@
     $isSideNavCollapsed = !isOpen;
   }
   $: $isSideNavRail = rail;
+  $: $isSideNavShown = isOpen || rail;
   $: resizeEnabled = resizable && !rail;
   // Inlined rather than `clampWidth(width)` so the bounds are dependencies.
   $: renderedWidth = Math.round(Math.max(minWidth, Math.min(maxWidth, width)));
@@ -486,6 +488,7 @@
     isSideNavMobile.set(false);
     isSideNavCollapsed.set(false);
     isSideNavRail.set(false);
+    isSideNavShown.set(false);
     sideNavWidth.set(undefined);
   });
 </script>

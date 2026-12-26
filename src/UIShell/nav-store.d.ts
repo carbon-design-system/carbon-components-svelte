@@ -1,9 +1,12 @@
-import type { Writable } from "svelte/store";
+import type { Readable, Writable } from "svelte/store";
 
 export declare const shouldRenderHamburgerMenu: Writable<boolean>;
 export declare const isSideNavCollapsed: Writable<boolean>;
 export declare const isSideNavRail: Writable<boolean>;
 export declare const isSideNavMobile: Writable<boolean>;
+
+/** Whether a `SideNav` shows, as a rail or open. */
+export declare const isSideNavShown: Writable<boolean>;
 
 /** Whether the links of `HeaderNav` are too wide for the header. */
 export declare const isHeaderNavCrowded: Writable<boolean>;
@@ -19,6 +22,12 @@ export declare const isHeaderRendered: Writable<boolean>;
 
 /** The fixed `Header`'s height in pixels. */
 export declare const UI_SHELL_HEADER_HEIGHT: 48;
+
+/**
+ * The room in pixels that `Header` keeps at the top of the window: `0`
+ * without a header, or where it scrolls with the page.
+ */
+export declare const headerOffset: Readable<number>;
 
 /** The most recently mounted `HamburgerMenu` trigger button. */
 export declare const hamburgerMenuRef: Writable<HTMLButtonElement | null>;

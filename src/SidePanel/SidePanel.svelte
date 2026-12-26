@@ -188,7 +188,7 @@
   import ActionSet from "../ActionSet/ActionSet.svelte";
   import Button from "../Button/Button.svelte";
   import Heading from "../Heading/Heading.svelte";
-  import { isHeaderRendered } from "../UIShell/nav-store.js";
+  import { headerOffset } from "../UIShell/nav-store.js";
   import {
     LAYER_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
@@ -600,7 +600,7 @@
   // The panel docks under a UI Shell `Header`, as a sticky `Toolbar` does,
   // and spans the full height without one. The server can't tell, so it
   // renders the panel under the header.
-  $: noHeader = mounted && !$isHeaderRendered;
+  $: noHeader = mounted && $headerOffset === 0;
   $: lifecycle.syncOpen(open);
   $: syncRendered(open);
   $: resizeEnabled = resizable && rendered;

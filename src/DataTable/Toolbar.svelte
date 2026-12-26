@@ -70,10 +70,7 @@
 
   import { getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
-  import {
-    isHeaderRendered,
-    UI_SHELL_HEADER_HEIGHT,
-  } from "../UIShell/nav-store.js";
+  import { headerOffset } from "../UIShell/nav-store.js";
   import { toCssLength } from "../utils/css-length.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { normalizeToolbarSize } from "../utils/size-aliases.js";
@@ -104,8 +101,7 @@
   $: effectiveAriaLabel =
     ariaLabel ?? (dataTableCtx ? "data table toolbar" : undefined);
   $: effectiveSize = normalizeToolbarSize(size) ?? inheritedSize ?? "default";
-  $: effectiveStickyOffset =
-    stickyOffset ?? ($isHeaderRendered ? UI_SHELL_HEADER_HEIGHT : 0);
+  $: effectiveStickyOffset = stickyOffset ?? $headerOffset;
 
   /**
    * @type {import("svelte/store").Writable<"xs" | "sm" | "default">}

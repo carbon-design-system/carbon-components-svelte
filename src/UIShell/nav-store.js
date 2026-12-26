@@ -1,10 +1,14 @@
 // @ts-check
-import { writable } from "svelte/store";
+import { derived, readable, writable } from "svelte/store";
+import { EXPANSION_BREAKPOINT } from "./expansion-breakpoint.js";
 
 export const shouldRenderHamburgerMenu = writable(false);
 export const isSideNavCollapsed = writable(false);
 export const isSideNavRail = writable(false);
 export const isSideNavMobile = writable(false);
+
+/** Whether a `SideNav` shows, as a rail or open. */
+export const isSideNavShown = writable(false);
 
 /**
  * Whether the links of `HeaderNav` are too wide for the header, with every
@@ -21,11 +25,7 @@ export const isHeaderNavCrowded = writable(false);
  */
 export const sideNavWidth = writable(undefined);
 
-/**
- * Whether a `Header` is currently mounted, so unrelated components (for
- * example a sticky `Toolbar`) can default their offset below the fixed
- * header without requiring the consumer to wire it up manually.
- */
+/** Whether a `Header` is currently mounted. */
 export const isHeaderRendered = writable(false);
 
 /**
@@ -33,6 +33,31 @@ export const isHeaderRendered = writable(false);
  * in _header.scss. `Header` has no prop to change it.
  */
 export const UI_SHELL_HEADER_HEIGHT = 48;
+
+/** Keep in step with the media query at the end of _header.scss. */
+const SHORT_WINDOW = `(max-width: ${EXPANSION_BREAKPOINT / 16 - 0.02}rem) and (max-height: 24rem)`;
+
+const isShortWindow = readable(false, (set) => {
+  if (typeof window === "undefined" || !window.matchMedia) return;
+  const query = window.matchMedia(SHORT_WINDOW);
+  const update = () => set(query.matches);
+  update();
+  query.addEventListener("change", update);
+  return () => query.removeEventListener("change", update);
+});
+
+/**
+ * The room in pixels that `Header` keeps at the top of the window, so
+ * unrelated components (for example a sticky `Toolbar`) can sit below it
+ * without requiring the consumer to wire it up manually. `0` without a
+ * header, or in a short window, where the header scrolls with the page
+ * unless a side nav shows below it.
+ */
+export const headerOffset = derived(
+  [isHeaderRendered, isShortWindow, isSideNavShown],
+  ([rendered, short, navShown]) =>
+    rendered && (!short || navShown) ? UI_SHELL_HEADER_HEIGHT : 0,
+);
 
 let mountedHeaders = 0;
 
