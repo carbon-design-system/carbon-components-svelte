@@ -68,7 +68,7 @@ Import `SpanWaterfall` from `carbon-components-svelte/viz` and load `carbon-comp
 
 A trace is a tree of intervals: each span has a parent and a place in time. Each span is a row, under its parent and indented, on one time axis.
 
-Pass one row per span with `id`, `parent`, `start`, and `duration` accessors. A span with no parent is a root. Starts may be offsets in milliseconds, as here, or times. The axis is labeled with offsets from the first start. Set `label` for the row names and `group` to color spans by service.
+Pass one row per span with `id`, `parent`, `start`, and `duration` accessors. A span with no parent is a root. Starts may be offsets in milliseconds, as here, or times. The axis is labeled with offsets from the first start, in whole seconds, minutes, or hours. Set `label` for the row names and `group` to color spans by service.
 
 <SpanWaterfall data={checkout} id="id" parent="parent" start="start" duration="ms" label="name" group="service" title="POST /checkout, 164 ms" />
 
