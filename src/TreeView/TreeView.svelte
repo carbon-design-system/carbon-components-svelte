@@ -339,14 +339,14 @@
    */
 
   /**
-   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel" | "moveTo" | "moveCancel" | "moveCanceled" | "moveRefused" | "moveDisabled" | "moveIntoItself" | "moveInsideItself" | "moveNameTaken" | "moved" | "moveUndone" | "cut" | "cutMessage"} TreeViewTranslationId
+   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel" | "moveTo" | "moveCancel" | "moveCanceled" | "moveRefused" | "moveDisabled" | "moveIntoItself" | "moveInsideItself" | "moveNameTaken" | "moved" | "moveUndone" | "cut" | "cutMessage" | "moveHeading" | "movePick" | "moveGoes" | "moveHere" | "moveTaken" | "moveBlocked" | "moveBranches" | "moveSubmit" | "moveCancelButton"} TreeViewTranslationId
    */
 
   /**
    * @typedef {object} TreeViewTranslationParams
    * @property {number} [count] - For `loadingMore`, `showMore` and `itemsLeft`
-   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree. For `cutMessage`, `moved` and the reasons a move is refused, the node that moves
-   * @property {string} [parent] - For `moveTo`, `moved` and `moveUndone`, the branch a node goes to, or the label of the tree
+   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree. For `cutMessage`, `moveHeading`, `moved` and the reasons a move is refused, the node that moves
+   * @property {string} [parent] - For `moveTo`, `moveGoes`, `moved` and `moveUndone`, the branch a node goes to, or the label of the tree
    * @property {number} [loaded] - For `branchLoaded`, the number of nodes loaded
    * @property {number} [total] - For `branchLoaded`, the number of nodes in all. For `checkedCount` and `checkedCountMore`, the number of nodes in the branch
    * @property {number} [checked] - For `checkedCount` and `checkedCountMore`, how many of them are checked
@@ -855,7 +855,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel"; moveTo: "moveTo"; moveCancel: "moveCancel"; moveCanceled: "moveCanceled"; moveRefused: "moveRefused"; moveDisabled: "moveDisabled"; moveIntoItself: "moveIntoItself"; moveInsideItself: "moveInsideItself"; moveNameTaken: "moveNameTaken"; moved: "moved"; moveUndone: "moveUndone"; cut: "cut"; cutMessage: "cutMessage" }}
+   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel"; moveTo: "moveTo"; moveCancel: "moveCancel"; moveCanceled: "moveCanceled"; moveRefused: "moveRefused"; moveDisabled: "moveDisabled"; moveIntoItself: "moveIntoItself"; moveInsideItself: "moveInsideItself"; moveNameTaken: "moveNameTaken"; moved: "moved"; moveUndone: "moveUndone"; cut: "cut"; cutMessage: "cutMessage"; moveHeading: "moveHeading"; movePick: "movePick"; moveGoes: "moveGoes"; moveHere: "moveHere"; moveTaken: "moveTaken"; moveBlocked: "moveBlocked"; moveBranches: "moveBranches"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton" }}
    */
   export const translationIds = {
     loadFailed: "loadFailed",
@@ -884,6 +884,15 @@
     moveUndone: "moveUndone",
     cut: "cut",
     cutMessage: "cutMessage",
+    moveHeading: "moveHeading",
+    movePick: "movePick",
+    moveGoes: "moveGoes",
+    moveHere: "moveHere",
+    moveTaken: "moveTaken",
+    moveBlocked: "moveBlocked",
+    moveBranches: "moveBranches",
+    moveSubmit: "moveSubmit",
+    moveCancelButton: "moveCancelButton",
   };
 
   /**
@@ -1262,6 +1271,23 @@
   }
 
   /**
+   * Programmatically open a dialog with the branches of the tree, to pick
+   * where a node goes. It's the way to move one on a touch screen, and in a
+   * tree too long for a drag. Needs `movable`.
+   * @type {(id: Node["id"]) => void}
+   * @example
+   * ```svelte
+   * <ContextMenuOption
+   *   labelText="Move to"
+   *   on:click={() => treeView.openMoveDialog(node.id)}
+   * />
+   * ```
+   */
+  export function openMoveDialog(id) {
+    moveView?.openDialog(id);
+  }
+
+  /**
    * Programmatically take back the last move, as Ctrl+Z does. Resolves to
    * `false` when there is none. Needs `movable`.
    * @type {() => Promise<boolean>}
@@ -1505,6 +1531,15 @@
     [translationIds.moveUndone]: "{name} is back in {parent}",
     [translationIds.cut]: "Cut",
     [translationIds.cutMessage]: "{name} is cut. Paste it into a branch",
+    [translationIds.moveHeading]: "Move {name}",
+    [translationIds.movePick]: "Pick a branch.",
+    [translationIds.moveGoes]: "Goes to {parent}.",
+    [translationIds.moveHere]: "Now here",
+    [translationIds.moveTaken]: "Name taken",
+    [translationIds.moveBlocked]: "Can't go here",
+    [translationIds.moveBranches]: "Branches",
+    [translationIds.moveSubmit]: "Move",
+    [translationIds.moveCancelButton]: "Cancel",
   };
   $: effectiveSize = normalizeTreeViewSize(size);
 

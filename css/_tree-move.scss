@@ -79,6 +79,18 @@
     color: $text-error;
   }
 
+  .#{$prefix}--tree-move__hint {
+    @include type-style("body-compact-01");
+
+    margin-block-end: $carbon--spacing-05;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--tree-move__branches {
+    overflow-y: auto;
+    max-block-size: to-rem(320px);
+  }
+
   @media (forced-colors: active) {
     .#{$prefix}--tree-move__line {
       background-color: Highlight;
