@@ -35,6 +35,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ComboChart: "0.115.0",
   ComparisonBar: "0.115.0",
   ComposedModal: "0.2.0",
+  ConditionBuilder: "0.115.0",
   ConfirmModal: "0.114.0",
   ContainedList: "0.98.0",
   ContentSwitcher: "0.2.0",

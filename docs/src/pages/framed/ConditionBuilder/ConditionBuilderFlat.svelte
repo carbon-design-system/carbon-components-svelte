@@ -1,0 +1,34 @@
+<script>
+  import {
+    ConditionBuilder,
+    defineConditionFields,
+  } from "carbon-components-svelte";
+
+  const fields = defineConditionFields([
+    { id: "amount", text: "Amount", type: "number", unit: "€", min: 0 },
+    { id: "known", text: "Known for", type: "number", unit: "days", min: 0 },
+    {
+      id: "name",
+      text: "Name check",
+      type: "select",
+      items: ["Match", "Close match", "No match", "Not checked"],
+    },
+    { id: "device", text: "Device", type: "select", items: ["Known", "New"] },
+  ]);
+
+  /** @type {import("carbon-components-svelte/src/ConditionBuilder/ConditionBuilder.svelte").ConditionGroup} */
+  let value = {
+    match: "all",
+    items: [
+      { field: "amount", operator: "gte", value: 3000 },
+      { field: "known", operator: "lte", value: 2 },
+    ],
+  };
+</script>
+
+<ConditionBuilder
+  labelText="Hold a payment with"
+  {fields}
+  bind:value
+  maxDepth={1}
+/>
