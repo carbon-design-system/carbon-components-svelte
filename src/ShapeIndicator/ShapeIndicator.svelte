@@ -64,5 +64,5 @@
     size={16}
     class="bx--shape-indicator--{kind}"
   />
-  <slot name="labelChildren">{label}</slot>
+  <span><slot name="labelChildren">{label}</slot></span>
 </div>

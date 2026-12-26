@@ -21,9 +21,10 @@ describe("ShapeIndicator", () => {
     (kind, Shape) => {
       render(ShapeIndicator);
 
-      const indicator = screen.getByText(kind);
+      const indicator = screen
+        .getByText(kind)
+        .closest(".bx--shape-indicator") as HTMLElement;
       const svg = indicator.querySelector("svg");
-      expect(indicator).toHaveClass("bx--shape-indicator");
       expect(svg).toHaveClass(`bx--shape-indicator--${kind}`);
       expect(paths(svg)).toEqual(
         paths(render(Shape).container.querySelector("svg")),
@@ -43,7 +44,7 @@ describe("ShapeIndicator", () => {
       render(ShapeIndicator);
 
       expect(
-        screen.getByText(label).classList.contains("bx--shape-indicator--14"),
+        screen.getByText(label).closest(".bx--shape-indicator--14") !== null,
       ).toBe(hasModifier);
     },
   );

@@ -315,6 +315,18 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
   @return unquote("var(--ccs-rtl, #{$ltr}) var(--ccs-ltr, #{$rtl})");
 }
 
+/// Orders the text by its own direction, so "1 of 2" doesn't read "of 2 1"
+/// in a right-to-left page, and keeps it aligned with its parent. Chrome only
+/// knows the prefixed value.
+/// @access private
+/// @group global-helpers
+/// @example @include ccs-bidi-text;
+@mixin ccs-bidi-text {
+  text-align: match-parent;
+  text-align: -webkit-match-parent;
+  unicode-bidi: plaintext;
+}
+
 /// Sets `inset-inline-start` to `$start` and `inset-inline-end` to `$end`,
 /// which follow the element's own direction. A side left `null` is `auto`,
 /// so a physical offset from Carbon's base rule on that side stops
