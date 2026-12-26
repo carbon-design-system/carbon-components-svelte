@@ -297,6 +297,18 @@ test.describe("UIShell ProfileMenu", () => {
     await expect(card(page)).toBeVisible();
   });
 
+  test("opens under its trigger in a right-to-left page", async ({ page }) => {
+    await page.evaluate(() => {
+      document.documentElement.dir = "rtl";
+    });
+    await trigger(page).click();
+    const button = await trigger(page).boundingBox();
+    const menu = await card(page).boundingBox();
+    if (!button || !menu) throw new Error("no open ProfileMenu");
+    expect(menu.x).toBeLessThanOrEqual(button.x);
+    expect(menu.x + menu.width).toBeGreaterThanOrEqual(button.x + button.width);
+  });
+
   test("stays open when clicking inside the card", async ({ page }) => {
     await trigger(page).click();
     await page.getByText("Plan").click();
