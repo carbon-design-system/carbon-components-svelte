@@ -1,0 +1,129 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// A Button with a second line below its label, in the same color. The icon,
+/// the spinner and the keys of `shortcut` stand on the first line.
+/// @access private
+/// @group components
+@mixin button-secondary-label {
+  // `flex-wrap`, so `align-content` centers the row and `align-items` can
+  // still keep its parts at the top.
+  .#{$prefix}--btn.#{$prefix}--btn--two-line {
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: flex-start;
+    padding: $carbon--spacing-04 $carbon--spacing-05;
+  }
+
+  .#{$prefix}--btn.#{$prefix}--btn--two-line.#{$prefix}--btn--shortcut {
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  // No basis, so a long line wraps in place, not below the icon.
+  .#{$prefix}--btn__labels {
+    max-width: 100%;
+    flex: 1 1 0%;
+    overflow-wrap: break-word;
+  }
+
+  .#{$prefix}--btn__label {
+    display: block;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--btn__secondary-label {
+    display: block;
+    margin-block-start: $carbon--spacing-01;
+  }
+
+  // In the row, as the label takes all the room before the end.
+  .#{$prefix}--btn--two-line .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--two-line .#{$prefix}--btn__icon-slot > svg,
+  .#{$prefix}--btn--two-line .#{$prefix}--btn__loading {
+    position: static;
+    margin-block-start: to-rem(1px);
+  }
+
+  .#{$prefix}--btn--two-line:not(.#{$prefix}--btn--icon-start):not(.#{$prefix}--btn--spinner-over-label) {
+    .#{$prefix}--btn__icon,
+    .#{$prefix}--btn__icon-slot > svg,
+    .#{$prefix}--btn__loading {
+      margin-inline-start: $carbon--spacing-07;
+    }
+
+    &.#{$prefix}--btn--ghost,
+    &.#{$prefix}--btn--danger-ghost {
+      .#{$prefix}--btn__icon,
+      .#{$prefix}--btn__icon-slot > svg,
+      .#{$prefix}--btn__loading {
+        margin-inline-start: $carbon--spacing-03;
+      }
+    }
+
+    // The gap before the keys also follows them.
+    &.#{$prefix}--btn--shortcut-icon {
+      .#{$prefix}--btn__icon,
+      .#{$prefix}--btn__icon-slot > svg,
+      .#{$prefix}--btn__loading {
+        margin-inline-start: $carbon--spacing-03 - $carbon--spacing-05;
+      }
+
+      &.#{$prefix}--btn--ghost,
+      &.#{$prefix}--btn--danger-ghost {
+        .#{$prefix}--btn__icon,
+        .#{$prefix}--btn__icon-slot > svg,
+        .#{$prefix}--btn__loading {
+          margin-inline-start: 0;
+        }
+      }
+    }
+  }
+
+  // As large as the icon it replaces, so the button keeps its width.
+  .#{$prefix}--btn--two-line.#{$prefix}--btn--expressive .#{$prefix}--btn__loading {
+    width: to-rem(20px);
+    height: to-rem(20px);
+  }
+
+  // The 20px keys from the top of the 18px line stand on its baseline.
+  .#{$prefix}--btn--two-line .#{$prefix}--btn__shortcut .#{$prefix}--kbd__platform {
+    margin-block: 0;
+  }
+
+  .#{$prefix}--btn--two-line.#{$prefix}--btn--expressive .#{$prefix}--btn__shortcut {
+    margin-block-start: $carbon--spacing-01;
+  }
+
+  .#{$prefix}--btn--two-line .#{$prefix}--btn__shortcut .#{$prefix}--btn__loading {
+    bottom: to-rem(2px);
+  }
+
+  // Without an icon, no kind has room for the spinner, so it goes over the
+  // hidden lines, as in a ghost button of one line (see `_button-loading`).
+  .#{$prefix}--btn--two-line.#{$prefix}--btn--spinner-over-label {
+    -webkit-text-fill-color: transparent;
+
+    .#{$prefix}--btn__loading {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      margin: auto;
+      @include ccs-inset-inline(0, 0);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--btn--two-line.#{$prefix}--btn--spinner-over-label
+      .#{$prefix}--btn__loading {
+      position: static;
+      margin: to-rem(1px) 0 0;
+      margin-inline-start: $carbon--spacing-03;
+    }
+  }
+}
+
+@include exports("button-secondary-label") {
+  @include button-secondary-label;
+}

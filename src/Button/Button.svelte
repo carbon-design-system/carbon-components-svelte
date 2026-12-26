@@ -8,6 +8,7 @@
    * @restProps {button | a | div}
    * @slot {{ props: { role: "button"; type?: string; tabindex: any; disabled: boolean; href?: string; class: string; [key: string]: any; } }}
    * @slot {{ style: undefined | string; class: string; "aria-hidden": "true"; }} icon - Render your own icon. An `svg` placed directly in the slot is spaced, sized and colored as the `icon` prop's is. For an icon wrapped in other elements, read `class` with `let:class` and put it on the `svg`.
+   * @slot {{}} secondaryChildren - The second line, for more than the text of `secondaryLabel`.
    * @slot {{}} badge - Compose a `BadgeIndicator` overlaid on an icon-only button. Size is set to `lg` automatically.
    * @event {KeyboardEvent} shortcut - Dispatched when `shortcut` is pressed, before the button is clicked. Call `preventDefault()` to skip the click.
    */
@@ -100,6 +101,15 @@
    * @type {string | undefined}
    */
   export let iconDescription = undefined;
+
+  /**
+   * Specify a second line below the label for what comes of pressing the
+   * button, such as a price or a date. It wraps when it's long.
+   * The button is 64px high or more, or 80px with size `"xl"`.
+   * Alternatively, use the "secondaryChildren" slot.
+   * Has no effect on an icon-only button.
+   */
+  export let secondaryLabel = "";
 
   /**
    * Specify a keyboard shortcut for the button, such as `"mod+s"`. `mod` is
@@ -264,6 +274,8 @@
 
   $: hasIconOnly =
     Boolean(icon || $$slots.icon) && (iconOnly ?? !$$slots.default);
+  $: hasSecondaryLabel =
+    !as && !hasIconOnly && Boolean(secondaryLabel || $$slots.secondaryChildren);
 
   // `loading` blocks clicks and sets aria-busy at once. Only the spinner, and
   // the disabled look that comes with it, wait for `loadingDelay`. With no
@@ -516,13 +528,14 @@
   // uses, minus the focus loss.
   $: isDisabled = Boolean(disabled);
   $: isVisuallyDisabled = isDisabled || showSpinner;
-  $: effectiveSize = $$slots.badge
+  $: ownSize = $$slots.badge
     ? "lg"
     : (normalizeButtonSize(size) ??
       $actionSetSize ??
       $inputGroupSize ??
       formButtonSize($formSize) ??
       "default");
+  $: effectiveSize = hasSecondaryLabel && ownSize !== "xl" ? "lg" : ownSize;
   $: iconStyle = hasIconOnly ? "margin-inline-start: 0" : undefined;
   $: iconComponentProps = {
     ...iconProps,
@@ -591,6 +604,7 @@
       fullWidth && "bx--btn--full-width",
       isVisuallyDisabled && "bx--btn--disabled",
       hasIconOnly && "bx--btn--icon-only",
+      hasSecondaryLabel && "bx--btn--two-line",
       hasShortcutHint && "bx--btn--shortcut",
       spinnerInShortcut && "bx--btn--shortcut-end",
       spinnerOverLabel && "bx--btn--spinner-over-label",
@@ -678,7 +692,16 @@
         >
       {/if}
       {#if !hasIconOnly}
-        <slot />
+        {#if hasSecondaryLabel}
+          <span class:bx--btn__labels={true}>
+            <span class:bx--btn__label={true}><slot /></span>
+            <span class:bx--btn__secondary-label={true}>
+              <slot name="secondaryChildren">{secondaryLabel}</slot>
+            </span>
+          </span>
+        {:else}
+          <slot />
+        {/if}
         {#if shortcut}
           <span class:bx--btn__shortcut={true}>
             {#if showSpinner && spinnerInShortcut}
@@ -748,7 +771,16 @@
       >
     {/if}
     {#if !hasIconOnly}
-      <slot />
+      {#if hasSecondaryLabel}
+        <span class:bx--btn__labels={true}>
+          <span class:bx--btn__label={true}><slot /></span>
+          <span class:bx--btn__secondary-label={true}>
+            <slot name="secondaryChildren">{secondaryLabel}</slot>
+          </span>
+        </span>
+      {:else}
+        <slot />
+      {/if}
       {#if shortcut}
         <span class:bx--btn__shortcut={true}>
           {#if showSpinner && spinnerInShortcut}
