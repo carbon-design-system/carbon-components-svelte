@@ -431,7 +431,7 @@ Rows keep the plain number, so sorting, filters and totals work with it. The tab
   ]}
 />
 
-`display` and the `cell` slot still write the cell if you set them. `columnAlign` has no effect on a number column. `toCsv` exports the plain number.
+`display` and the `cell` slot still write the cell if you set them. Arabic and Persian digits line up in a plain value and in the text of `display`, but not in the `cell` slot. `columnAlign` has no effect on a number column. `toCsv` exports the plain number.
 
 ### Horizontal scroll
 
