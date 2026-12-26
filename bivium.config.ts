@@ -155,6 +155,8 @@ export default {
     // passes, and its test only the temporary one it makes.
     "docs/scripts/cache-prune.ts",
     "tests/scripts/docs-cache-prune.test.ts",
+    // Compiles nothing: it reads only the temporary sheets it writes.
+    "tests/scripts/css-cache.test.ts",
   ],
   narrowers: [cssNarrower],
   // Globs that select nothing on purpose. A docs-only PR skips this workflow,

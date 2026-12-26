@@ -5,8 +5,8 @@ import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Glob } from "bun";
 import { transform } from "lightningcss";
+import { compileCached, hashScss } from "./lib/css-cache";
 import { targets } from "./lib/css-targets";
-import { compileSass } from "./lib/sass";
 
 const PARTIAL_FILE_REGEX = /^_/;
 const CACHE_DIR = ".cache/build-css";
@@ -42,13 +42,6 @@ function postprocessCss(css: string, outFile: string): Uint8Array {
   });
   return code;
 }
-
-const SASS_OPTIONS = {
-  style: "compressed" as const,
-  // Resolves `@import "carbon-components/..."` to the vendored tree in
-  // css/vendor (inlined from carbon-components@10.58.15).
-  loadPath: "css/vendor",
-};
 
 function themeEntries() {
   return Array.from(new Glob("*.scss").scanSync({ cwd: "css" }))
@@ -147,6 +140,7 @@ async function build(): Promise<void> {
 
   let compiled = 0;
   let cached = 0;
+  let sourceHash: string | undefined;
   const workStarted = performance.now();
 
   await Promise.all(
@@ -166,7 +160,12 @@ async function build(): Promise<void> {
       console.log("[build-css]", file, "-->", outFile);
       compiled += 1;
 
-      const { css } = await compileSass(file, SASS_OPTIONS);
+      sourceHash ??= hashScss("css");
+      const css = await compileCached(base, {
+        cssDir: "css",
+        sourceHash,
+        style: "compressed",
+      });
       const code = postprocessCss(css, outFile);
 
       await Bun.write(outFile, code);
