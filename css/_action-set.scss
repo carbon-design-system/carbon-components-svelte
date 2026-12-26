@@ -33,12 +33,17 @@
     flex-wrap: wrap;
   }
 
+  // Each action gets a quarter of the row, so these stack sooner.
+  .#{$prefix}--action-set--xl,
+  .#{$prefix}--action-set--2xl {
+    container-name: #{$prefix}--action-set #{$prefix}--action-set-quarters;
+  }
+
   .#{$prefix}--action-set .#{$prefix}--btn {
     @include type-style('body-compact-01');
 
     align-items: center;
     margin: 0;
-    order: 3;
   }
 
   .#{$prefix}--action-set .#{$prefix}--btn.#{$prefix}--btn--expressive {
@@ -60,38 +65,30 @@
 
   // Order: ghost/danger-ghost first, tertiary next, danger then primary
   // last. Reversed when stacking, so the primary action stays closest to
-  // the top (reading order) in both layouts.
-  .#{$prefix}--action-set .#{$prefix}--btn--ghost,
-  .#{$prefix}--action-set .#{$prefix}--btn--danger-ghost {
-    order: 1;
+  // the top (reading order) in both layouts. Kept as properties, so that the
+  // rules that stack by width need no selector per kind.
+  $button: "> .#{$prefix}--btn";
+  $trigger: "> .#{$prefix}--popconfirm__trigger";
+
+  @each $kind, $order, $stacked-order in (ghost 1 5, danger-ghost 1 5, tertiary 2 4, danger-tertiary 2 4, danger 4 2, primary 5 1) {
+    .#{$prefix}--action-set > .#{$prefix}--btn--#{$kind} {
+      --ccs-action-order: #{$order};
+      --ccs-action-stacked-order: #{$stacked-order};
+    }
+
+    // A button in a wrapper gives the wrapper its place.
+    .#{$prefix}--action-set > :has(#{$button}--#{$kind}, #{$trigger} #{$button}--#{$kind}) {
+      --ccs-action-order: #{$order};
+      --ccs-action-stacked-order: #{$stacked-order};
+    }
   }
 
-  .#{$prefix}--action-set .#{$prefix}--btn--tertiary,
-  .#{$prefix}--action-set .#{$prefix}--btn--danger-tertiary {
-    order: 2;
+  .#{$prefix}--action-set > * {
+    order: var(--ccs-action-order, 3);
   }
 
-  .#{$prefix}--action-set .#{$prefix}--btn--danger {
-    order: 4;
-  }
-
-  .#{$prefix}--action-set .#{$prefix}--btn--primary,
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--ghost,
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--danger-ghost {
-    order: 5;
-  }
-
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--tertiary,
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--danger-tertiary {
-    order: 4;
-  }
-
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--danger {
-    order: 2;
-  }
-
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn--primary {
-    order: 1;
+  .#{$prefix}--action-set--stacking > * {
+    order: var(--ccs-action-stacked-order, 3);
   }
 
   // Stacked, the set stays a wrapping row whose buttons each fill a line. In
@@ -100,7 +97,7 @@
     flex-direction: row;
   }
 
-  .#{$prefix}--action-set--stacking .#{$prefix}--btn {
+  .#{$prefix}--action-set--stacking > .#{$prefix}--btn {
     flex: 0 0 100%;
   }
 
@@ -108,20 +105,20 @@
   // or for ghosts in row-single,
   // buttons are 100% width
   .#{$prefix}--action-set.#{$prefix}--action-set--row-single.#{$prefix}--action-set--md
-    .#{$prefix}--btn,
+    > .#{$prefix}--btn,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-single
-    .#{$prefix}--btn--ghost,
+    > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-single
-    .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn--danger-ghost {
     flex: 0 0 100%;
   }
 
   // For ghosts in row-double,
   // buttons are 75% width and expand to use any remaining space
   .#{$prefix}--action-set.#{$prefix}--action-set--row-double
-    .#{$prefix}--btn--ghost,
+    > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-double
-    .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn--danger-ghost {
     flex: 1 1 75%;
   }
 
@@ -129,24 +126,24 @@
   // or row-double in medium or large,
   // buttons are 50% width
   .#{$prefix}--action-set.#{$prefix}--action-set--row-single.#{$prefix}--action-set--lg
-    .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
   .#{$prefix}--action-set.#{$prefix}--action-set--row-double.#{$prefix}--action-set--md
-    .#{$prefix}--btn,
+    > .#{$prefix}--btn,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-double.#{$prefix}--action-set--lg
-    .#{$prefix}--btn,
+    > .#{$prefix}--btn,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
-    .#{$prefix}--btn--ghost,
+    > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
-    .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn--danger-ghost {
     flex: 0 1 50%;
   }
 
   // For ghosts in row-triple,
   // buttons are 50% width and expand to use any remaining space
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
-    .#{$prefix}--btn--ghost,
+    > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
-    .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn--danger-ghost {
     flex: 1 1 50%;
   }
 
@@ -154,11 +151,11 @@
   // or row-quadruple (non-ghost),
   // buttons are 25% width with a max of 232px
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--xl
-    .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--2xl
-    .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--row-quadruple
-    .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
     flex: 0 1 25%;
 
     max-width: to-rem(232px);
@@ -168,16 +165,77 @@
   // above, so it wins by order rather than by an extra class, and the
   // stacked rules at the end tie with it.
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple.#{$prefix}--action-set--lg
-    .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
     flex: 0 1 25%;
     max-width: to-rem(232px);
   }
 
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--row-quadruple
-    .#{$prefix}--btn--ghost,
+    > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--row-quadruple
-    .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn--danger-ghost {
     flex: 1 1 25%;
+  }
+
+  // A button in a wrapper, such as a Popconfirm: the wrapper takes the
+  // button's place and share, and the button fills it. The popover beside
+  // the button keeps its own buttons as they are.
+  $wrapper: ":has(#{$button}, #{$trigger} #{$button})";
+
+  .#{$prefix}--action-set > #{$wrapper} {
+    display: flex;
+    min-width: 0;
+    max-width: var(--ccs-action-max-width, none);
+    flex: var(--ccs-action-flex, 1 1 auto);
+
+    &:not(:first-child, :focus-within) {
+      box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+        $button-separator;
+    }
+
+    #{$trigger} {
+      display: flex;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    #{$button},
+    #{$trigger} #{$button} {
+      max-width: none;
+      flex: 1 1 auto;
+    }
+  }
+
+  // The first button beside a wrapper is the `:first-of-type` that ButtonSet
+  // draws no divider for.
+  .#{$prefix}--action-set > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
+    box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+      $button-separator;
+  }
+
+  .#{$prefix}--action-set--stacking > #{$wrapper}:not(:first-child, :focus-within),
+  .#{$prefix}--action-set--stacking > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
+    box-shadow: 0 to-rem(-1px) 0 0 $button-separator;
+  }
+
+  // The widths above, for the wrappers.
+  .#{$prefix}--action-set--stacking,
+  .#{$prefix}--action-set--row-single.#{$prefix}--action-set--md {
+    --ccs-action-flex: 0 0 100%;
+  }
+
+  .#{$prefix}--action-set--row-single.#{$prefix}--action-set--lg,
+  .#{$prefix}--action-set--row-double.#{$prefix}--action-set--md,
+  .#{$prefix}--action-set--row-double.#{$prefix}--action-set--lg {
+    --ccs-action-flex: 0 1 50%;
+  }
+
+  .#{$prefix}--action-set--xl,
+  .#{$prefix}--action-set--2xl,
+  .#{$prefix}--action-set--row-quadruple,
+  .#{$prefix}--action-set--row-triple.#{$prefix}--action-set--lg {
+    --ccs-action-flex: 0 1 25%;
+    --ccs-action-max-width: #{to-rem(232px)};
   }
 
   // Nested in ModalFooter, ActionSet is the sole flex owner. Fill the
@@ -221,12 +279,15 @@
 /// in JavaScript once it has counted its buttons, so until then (and
 /// without JavaScript) these rules count them with `:nth-last-child`. A
 /// `md` set of three or more buttons stacks, as does any set narrower than
-/// 10rem a button, where its labels would break a letter a line.
+/// 10rem a button, and an `xl` or `2xl` set below 42rem, where a quarter of
+/// the row is too narrow for a label.
 /// @access private
 /// @group components
 @mixin action-set-stacked-buttons {
   flex: 0 0 100%;
   max-width: none;
+
+  order: var(--ccs-action-stacked-order, 3);
 
   &:not(:focus) {
     box-shadow: 0 to-rem(-1px) 0 0 $button-separator;
@@ -235,23 +296,29 @@
   &:is(:first-child, [data-ccs-sticky-sentinel] + *):not(:focus) {
     box-shadow: inherit;
   }
+}
 
-  &.#{$prefix}--btn--primary {
-    order: 1;
-  }
+/// Stacks a set that has `$count` actions or more. An action is a button, or
+/// the wrapper of one.
+/// @param {String} $set - The selector of the set.
+/// @param {Number} $count - The fewest actions that stack.
+/// @access private
+/// @group components
+@mixin action-set-stack($set, $count) {
+  $button: ".#{$prefix}--btn";
+  $wrapper: ":has(> #{$button}, > .#{$prefix}--popconfirm__trigger > #{$button})";
+  // The first action is `:first-child` or the one right after the `sticky`
+  // action's sentinel, which a sticky set in a flex or grid parent holds
+  // first. `:is()` takes its most specific argument, so this is as specific
+  // as plain `:first-child`.
+  $first: ":is(:first-child, [data-ccs-sticky-sentinel] + *):nth-last-child(n + #{$count})";
 
-  &.#{$prefix}--btn--danger {
-    order: 2;
-  }
-
-  &.#{$prefix}--btn--tertiary,
-  &.#{$prefix}--btn--danger-tertiary {
-    order: 4;
-  }
-
-  &.#{$prefix}--btn--ghost,
-  &.#{$prefix}--btn--danger-ghost {
-    order: 5;
+  @each $action in ($button, $wrapper) {
+    #{$set} > #{$action}#{$first},
+    #{$set} > #{$button}#{$first} ~ #{$action},
+    #{$set} > #{$wrapper}#{$first} ~ #{$action} {
+      @include action-set-stacked-buttons;
+    }
   }
 }
 
@@ -260,30 +327,19 @@
 /// @group components
 @mixin action-set-fit {
   // As specific as the per-count and per-size widths above, which apply
-  // once the set has counted its buttons, and later, so it wins. The first
-  // button is `:first-child` or the one right after the `sticky` action's
-  // sentinel, which a sticky set in a flex or grid parent holds first.
-  // `:is()` takes its most specific argument, so this is as specific as
-  // plain `:first-child`.
+  // once the set has counted its buttons, and later, so it wins.
   $set: ".#{$prefix}--action-set.#{$prefix}--btn-set:not(.#{$prefix}--action-set--disable-stacking)";
 
-  #{$set}.#{$prefix}--action-set--md
-    > .#{$prefix}--btn:is(:first-child, [data-ccs-sticky-sentinel] + *):nth-last-child(n + 3),
-  #{$set}.#{$prefix}--action-set--md
-    > .#{$prefix}--btn:is(:first-child, [data-ccs-sticky-sentinel] + *):nth-last-child(n + 3)
-    ~ .#{$prefix}--btn {
-    @include action-set-stacked-buttons;
-  }
+  @include action-set-stack("#{$set}.#{$prefix}--action-set--md", 3);
 
   @each $count, $width in (2: to-rem(320px), 3: to-rem(480px), 4: to-rem(640px)) {
     @container #{$prefix}--action-set (width < #{$width}) {
-      #{$set} > .#{$prefix}--btn:is(:first-child, [data-ccs-sticky-sentinel] + *):nth-last-child(n + #{$count}),
-      #{$set}
-        > .#{$prefix}--btn:is(:first-child, [data-ccs-sticky-sentinel] + *):nth-last-child(n + #{$count})
-        ~ .#{$prefix}--btn {
-        @include action-set-stacked-buttons;
-      }
+      @include action-set-stack($set, $count);
     }
+  }
+
+  @container #{$prefix}--action-set-quarters (width < #{to-rem(672px)}) {
+    @include action-set-stack($set, 1);
   }
 }
 
