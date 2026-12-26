@@ -53,3 +53,25 @@ test("a modal on its own fills the window, at the window's breakpoint", async ({
   // An xs dialog at xlg is 24% of the window.
   expect(dialog?.width).toBeCloseTo(1440 * 0.24, 0);
 });
+
+test("a long modal is 90% of its overlay high in every size", async ({
+  page,
+}) => {
+  await page.goto("/modal-container.html");
+  for (const [id, overlay] of [
+    ["box-1100", 500],
+    ["window", 900],
+  ] as const) {
+    const dialog = page.getByTestId(id).locator(".bx--modal-container");
+    const heights = await dialog.evaluate((node) => {
+      const spacer = document.createElement("div");
+      spacer.style.height = "2000px";
+      node.querySelector(".bx--modal-content")?.append(spacer);
+      return ["", "xs", "sm", "lg"].map((size) => {
+        node.className = `bx--modal-container bx--modal-container--${size}`;
+        return Math.round(node.getBoundingClientRect().height);
+      });
+    });
+    expect(heights, id).toEqual(Array(4).fill(overlay * 0.9));
+  }
+});

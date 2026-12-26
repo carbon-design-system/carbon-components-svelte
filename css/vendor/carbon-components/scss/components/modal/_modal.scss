@@ -90,7 +90,6 @@
 
     @include carbon--breakpoint(lg) {
       width: 60%;
-      max-height: 84%;
     }
 
     @include carbon--breakpoint(xlg) {
@@ -180,7 +179,6 @@
 
     @include carbon--breakpoint(lg) {
       width: 32%;
-      max-height: 48%;
     }
 
     @include carbon--breakpoint(xlg) {
@@ -201,7 +199,6 @@
 
     @include carbon--breakpoint(lg) {
       width: 42%;
-      max-height: 72%;
 
       .#{$prefix}--modal-content > p {
         padding-inline-end: 20%;
@@ -220,7 +217,6 @@
 
     @include carbon--breakpoint(lg) {
       width: 84%;
-      max-height: 96%;
     }
 
     @include carbon--breakpoint(xlg) {
@@ -275,17 +271,15 @@
       position: static;
       width: 60%;
       height: auto;
-      max-height: 84%;
+      max-height: 90%;
     }
 
     .#{$prefix}--modal-container--xs {
       width: 32%;
-      max-height: 48%;
     }
 
     .#{$prefix}--modal-container--sm {
       width: 42%;
-      max-height: 72%;
 
       .#{$prefix}--modal-content > p {
         padding-inline-end: 20%;
@@ -294,7 +288,6 @@
 
     .#{$prefix}--modal-container--lg {
       width: 84%;
-      max-height: 96%;
     }
   }
 
