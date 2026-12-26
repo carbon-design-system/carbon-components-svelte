@@ -167,11 +167,11 @@
     &::before,
     &::after {
       position: absolute;
-      top: to-rem(2px);
+      // ccs: px, as the outline these edges continue, at any root font size.
+      top: 2px;
+      bottom: 2px;
       display: block;
-      width: to-rem(2px);
-      // height: calc(100% - 4px) is calculated differently in Safari
-      height: to-rem(36px);
+      width: 2px;
       background-color: $field;
       content: '';
     }
@@ -440,12 +440,6 @@
 
   .#{$prefix}--number--xl .#{$prefix}--number__control-btn {
     width: to-rem(48px);
-
-    &::before,
-    &::after {
-      // height: calc(100% - 4px) is calculated differently in Safari
-      height: to-rem(44px);
-    }
   }
 
   .#{$prefix}--number--sm input[type='number'],
@@ -459,12 +453,6 @@
 
   .#{$prefix}--number--sm .#{$prefix}--number__control-btn {
     width: to-rem(32px);
-
-    &::before,
-    &::after {
-      // height: calc(100% - 4px) is calculated differently in Safari
-      height: to-rem(28px);
-    }
   }
 
   // ccs: xs size
@@ -479,11 +467,6 @@
 
   .#{$prefix}--number--xs .#{$prefix}--number__control-btn {
     width: to-rem(24px);
-
-    &::before,
-    &::after {
-      height: to-rem(20px);
-    }
   }
 
   .#{$prefix}--number--nolabel
