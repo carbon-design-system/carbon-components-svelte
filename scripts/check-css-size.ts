@@ -5,11 +5,13 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { compileAt } from "crassus/git";
+import { sharedCacheDir } from "./lib/css-cache";
 import {
   type Allowance,
   ALLOWANCE_TRAILER,
@@ -48,7 +50,7 @@ const BASE_REF = values.base as string;
 const GITHUB = values.format === "github";
 
 const ROOT = git("rev-parse", "--show-toplevel");
-const CACHE_DIR = join(ROOT, "node_modules/.cache/ccs-css-size");
+const CACHE_DIR = sharedCacheDir("css-size");
 
 function git(...args: string[]): string {
   const result = spawnSync("git", args, { encoding: "utf-8" });
@@ -124,7 +126,10 @@ async function cachedSizes(
   }
   const sizes = await measure(rev);
   mkdirSync(CACHE_DIR, { recursive: true });
-  writeFileSync(cached, JSON.stringify(sizes));
+  // Another checkout may be reading it.
+  const partial = `${cached}.${process.pid}.tmp`;
+  writeFileSync(partial, JSON.stringify(sizes));
+  renameSync(partial, cached);
   return sizes;
 }
 
