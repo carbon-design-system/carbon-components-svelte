@@ -172,8 +172,7 @@
     }
   }
 
-  .#{$prefix}--text-input:disabled
-    + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only svg {
+  .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:disabled svg {
     cursor: not-allowed;
     fill: $icon-disabled;
   }
@@ -188,8 +187,7 @@
       fill: $icon-primary;
     }
 
-    .#{$prefix}--text-input:disabled
-      + .#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only
+    .#{$prefix}--btn.#{$prefix}--text-input--password__visibility__toggle.#{$prefix}--btn--icon-only:disabled
       svg:hover {
       fill: $icon-disabled;
     }
