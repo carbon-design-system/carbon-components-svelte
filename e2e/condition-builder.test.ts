@@ -190,6 +190,44 @@ test("opens a list over the lines below it", async ({ page }) => {
   expect(isOnTop).toBe(true);
 });
 
+for (const dir of ["ltr", "rtl"]) {
+  test(`cuts no name in an open list, ${dir}`, async ({ page }) => {
+    await open(page, "types&width=600&noteWidth=9rem&locale=en-GB");
+    await page.evaluate((value) => {
+      document.documentElement.dir = value;
+    }, dir);
+    const time = page.getByRole("group", { name: /^Time / });
+    for (const name of ["Field", "Comparison", "From"]) {
+      // biome-ignore lint/performance/noAwaitInLoops: one list at a time
+      await time.getByRole("combobox", { name }).click();
+      const list = page.getByRole("listbox");
+      await expect(list).toBeVisible();
+      const found = await list.evaluate((menu) => {
+        const field = menu.closest(".bx--list-box") as Element;
+        const start = (node: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const { left, right } = range.getBoundingClientRect();
+          return Math.round(document.dir === "rtl" ? right : left);
+        };
+        const options = Array.from(
+          menu.querySelectorAll(".bx--list-box__menu-item__option"),
+        );
+        return {
+          cut: options
+            .filter((option) => option.scrollWidth > option.clientWidth)
+            .map((option) => option.textContent?.trim()),
+          inset:
+            start(options[0]) -
+            start(field.querySelector(".bx--list-box__label") as Element),
+        };
+      });
+      expect(found, name).toEqual({ cut: [], inset: 0 });
+      await page.keyboard.press("Escape");
+    }
+  });
+}
+
 test("keeps the rules between fields in high contrast", async ({
   page,
   browserName,
