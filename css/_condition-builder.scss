@@ -176,6 +176,17 @@
       @include ccs-inset-inline($end: $carbon--spacing-03);
     }
 
+    // As wide as the cell, and wider for a name that would be cut.
+    .#{$prefix}--list-box__menu {
+      inline-size: max-content;
+      min-inline-size: 100%;
+      max-inline-size: 100cqi;
+    }
+
+    .#{$prefix}--list-box__menu-item__option {
+      margin-inline: $condition-builder-inset;
+    }
+
     .#{$prefix}--date-picker__input {
       padding-inline-start: $condition-builder-inset;
     }
