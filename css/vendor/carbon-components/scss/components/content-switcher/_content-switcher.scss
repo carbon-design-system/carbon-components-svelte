@@ -27,6 +27,8 @@
     border-radius: to-rem(4px);
     outline: 1px solid $border-inverse;
     outline-offset: -1px;
+    // ccs: keeps the switches' layers, up to 3, below a sticky bar's 1.
+    isolation: isolate;
   }
 
   .#{$prefix}--content-switcher--low-contrast {
