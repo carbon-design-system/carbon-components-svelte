@@ -207,7 +207,7 @@
     }
 
     .#{$prefix}--user-avatar__status--offline {
-      border-color: GrayText;
+      border-color: Canvas; // GrayText is the user's color, often green or red
       background-color: Canvas;
     }
   }

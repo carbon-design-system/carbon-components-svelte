@@ -1159,7 +1159,7 @@ test.describe("forced colors", () => {
       });
     }
     // Each status differs by shape: online and busy are solid (busy with a
-    // bar), away is half filled over Canvas, offline is a hollow ring.
+    // bar), away is half filled over Canvas, offline is an empty circle.
     const fills = [online, busy].map((dot) => dot.background);
     expect.soft(new Set([...fills, system.Canvas]).size).toBe(3);
     expect.soft(away.background, "away").toBe(system.Canvas);
@@ -1169,7 +1169,7 @@ test.describe("forced colors", () => {
       .not.toBe(busy.background);
     expect.soft(offline).toMatchObject({
       background: system.Canvas,
-      borderColor: system.GrayText,
+      borderColor: system.Canvas,
     });
   });
 
