@@ -61,7 +61,11 @@
     display: block;
     overflow: hidden;
     max-inline-size: min(#{to-rem(192px)}, 30cqi);
+    // A name reads in its own direction, so the ellipsis is at its own end.
+    // `fit-content` keeps a short one at the side where the row starts.
+    inline-size: fit-content;
     text-overflow: ellipsis;
+    unicode-bidi: plaintext;
   }
 
   // The bar lies on top of what the stage lost.

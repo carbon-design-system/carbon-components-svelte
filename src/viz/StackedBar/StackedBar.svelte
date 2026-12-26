@@ -260,7 +260,7 @@
             style:--bx-viz-color={part.color}
           >
             <span class:bx--viz-stacked-bar__swatch={true}></span>
-            <span class:bx--viz-stacked-bar__label={true}>{part.label}</span>
+            <bdi class:bx--viz-stacked-bar__label={true}>{part.label}</bdi>
             <span class:bx--viz-stacked-bar__value={true}
               ><bdi>{part.text}</bdi></span
             >
@@ -272,7 +272,7 @@
               class:bx--viz-stacked-bar__swatch={true}
               class:bx--viz-stacked-bar__swatch--rest={true}
             ></span>
-            <span class:bx--viz-stacked-bar__label={true}>{rest.label}</span>
+            <bdi class:bx--viz-stacked-bar__label={true}>{rest.label}</bdi>
             <span class:bx--viz-stacked-bar__value={true}
               ><bdi>{rest.text}</bdi></span
             >

@@ -236,14 +236,14 @@
                 on:focus={() => (focusedIndex = i)}
               >
                 <span class:bx--viz-waffle__swatch={true}></span>
-                <span class:bx--viz-waffle__label={true}>{part.label}</span>
+                <bdi class:bx--viz-waffle__label={true}>{part.label}</bdi>
                 <span class:bx--viz-waffle__value={true}
                   ><bdi>{part.text}</bdi></span
                 >
               </button>
             {:else}
               <span class:bx--viz-waffle__swatch={true}></span>
-              <span class:bx--viz-waffle__label={true}>{part.label}</span>
+              <bdi class:bx--viz-waffle__label={true}>{part.label}</bdi>
               <span class:bx--viz-waffle__value={true}
                 ><bdi>{part.text}</bdi></span
               >

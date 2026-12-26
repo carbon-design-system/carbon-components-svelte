@@ -232,7 +232,7 @@
       </th>
       {#each error ? [] : columns as column (column.id)}
         <th scope="col" class:bx--viz-funnel-compare__head={true}>
-          {column.label}
+          <bdi>{column.label}</bdi>
         </th>
       {/each}
     </tr>

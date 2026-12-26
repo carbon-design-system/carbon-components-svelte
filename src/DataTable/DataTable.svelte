@@ -3124,7 +3124,9 @@
                             />{:else}{text}{/if}</bdi
                         >
                       {:else}
-                        {header.display ? header.display(value) : value}
+                        <bdi
+                          >{header.display ? header.display(value) : value}</bdi
+                        >
                       {/if}
                     {/if}</slot
                   >
@@ -3384,9 +3386,11 @@
                             />{:else}{text}{/if}</bdi
                         >
                       {:else}
-                        {cell.display
-                          ? cell.display(cell.value, row)
-                          : cell.value}
+                        <bdi
+                          >{cell.display
+                            ? cell.display(cell.value, row)
+                            : cell.value}</bdi
+                        >
                       {/if}
                     </slot>
                   </DataTableRowCells>
@@ -3432,9 +3436,11 @@
                               />{:else}{text}{/if}</bdi
                           >
                         {:else}
-                          {cell.display
-                            ? cell.display(cell.value, row)
-                            : cell.value}
+                          <bdi
+                            >{cell.display
+                              ? cell.display(cell.value, row)
+                              : cell.value}</bdi
+                          >
                         {/if}
                       </slot>
                     </td>
@@ -3492,9 +3498,11 @@
                                     />{:else}{text}{/if}</bdi
                                 >
                               {:else}
-                                {cell.display
-                                  ? cell.display(cell.value, row)
-                                  : cell.value}
+                                <bdi
+                                  >{cell.display
+                                    ? cell.display(cell.value, row)
+                                    : cell.value}</bdi
+                                >
                               {/if}
                             </slot>
                           </DataTableDroppedCells>
@@ -3579,7 +3587,9 @@
                             />{:else}{text}{/if}</bdi
                         >
                       {:else}
-                        {header.display ? header.display(value) : value}
+                        <bdi
+                          >{header.display ? header.display(value) : value}</bdi
+                        >
                       {/if}
                     {/if}</slot
                   >
@@ -3842,9 +3852,11 @@
                             />{:else}{text}{/if}</bdi
                         >
                       {:else}
-                        {cell.display
-                          ? cell.display(cell.value, row)
-                          : cell.value}
+                        <bdi
+                          >{cell.display
+                            ? cell.display(cell.value, row)
+                            : cell.value}</bdi
+                        >
                       {/if}
                     </slot>
                   </DataTableRowCells>
@@ -3890,9 +3902,11 @@
                               />{:else}{text}{/if}</bdi
                           >
                         {:else}
-                          {cell.display
-                            ? cell.display(cell.value, row)
-                            : cell.value}
+                          <bdi
+                            >{cell.display
+                              ? cell.display(cell.value, row)
+                              : cell.value}</bdi
+                          >
                         {/if}
                       </slot>
                     </td>
@@ -3953,9 +3967,11 @@
                                     />{:else}{text}{/if}</bdi
                                 >
                               {:else}
-                                {cell.display
-                                  ? cell.display(cell.value, row)
-                                  : cell.value}
+                                <bdi
+                                  >{cell.display
+                                    ? cell.display(cell.value, row)
+                                    : cell.value}</bdi
+                                >
                               {/if}
                             </slot>
                           </DataTableDroppedCells>
