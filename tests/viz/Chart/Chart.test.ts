@@ -451,6 +451,19 @@ describe("Chart", () => {
     expect(screen.getByTestId("brush").textContent).toBe("");
   });
 
+  it("publishes an initial brush outside [0, 1] on the first render", () => {
+    render(Chart, {
+      data: [
+        { day: 10, region: "a", revenue: 10 },
+        { day: 15, region: "a", revenue: 20 },
+        { day: 20, region: "a", revenue: 30 },
+      ],
+      brush: [12, 18],
+    });
+    expect(screen.getByTestId("probe")).toHaveAttribute("data-brush", "12,18");
+    expect(screen.getByTestId("brush")).toHaveTextContent("12,18");
+  });
+
   it("lets the height follow the width under an aspect ratio", () => {
     render(Chart, { aspectRatio: 2 });
     expect(svg()).toHaveAttribute("viewBox", "0 0 640 320");
