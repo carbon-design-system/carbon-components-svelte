@@ -423,6 +423,17 @@
 /// @access private
 /// @group components
 @mixin search-validation {
+  // A flex or grid parent with a gap takes the field and the text below it as
+  // one item. Without text, the field stays the item itself.
+  .#{$prefix}--search-wrapper {
+    display: contents;
+  }
+
+  .#{$prefix}--search-wrapper--text {
+    display: block;
+    width: 100%;
+  }
+
   // v10 reveals `.bx--form-requirement` only after the field wrappers it
   // lists in `_form.scss`; `.bx--search` isn't one of them.
   .#{$prefix}--search[data-invalid] ~ .#{$prefix}--form-requirement,
