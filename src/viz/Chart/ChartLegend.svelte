@@ -124,7 +124,9 @@
         {:else}
           <span class:bx--viz-legend__swatch={true}></span>
         {/if}
-        <slot series={group.key} hidden={group.hidden}>{group.key}</slot>
+        <slot series={group.key} hidden={group.hidden}
+          ><bdi>{group.key}</bdi></slot
+        >
       </button>
     {/each}
     {#if folded > 0 || expanded}

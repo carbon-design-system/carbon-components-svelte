@@ -161,7 +161,9 @@
   .#{$prefix}--viz-donut__label {
     overflow: hidden;
     min-inline-size: 0;
+    // A name reads in its own direction, so the ellipsis is at its own end.
     text-overflow: ellipsis;
+    unicode-bidi: plaintext;
     white-space: nowrap;
   }
 

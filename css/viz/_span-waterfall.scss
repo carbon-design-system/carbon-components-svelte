@@ -78,7 +78,9 @@
     display: block;
     overflow: hidden;
     max-inline-size: min(#{to-rem(192px)}, 30cqi);
+    // A name reads in its own direction, so the ellipsis is at its own end.
     text-overflow: ellipsis;
+    unicode-bidi: plaintext;
   }
 
   .#{$prefix}--viz-spans__toggle,
