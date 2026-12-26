@@ -583,90 +583,96 @@
   }
 </script>
 
-<Search
-  bind:value
-  bind:ref
-  {id}
-  {size}
-  {labelText}
-  {hideLabel}
-  {placeholder}
-  {disabled}
-  {readonly}
-  searchClass="bx--token-search"
-  dir="ltr"
-  spellcheck="false"
-  autocapitalize="off"
-  role="combobox"
-  tabindex={0}
-  aria-autocomplete="list"
-  aria-haspopup="listbox"
-  aria-expanded={open}
-  aria-controls={open ? menuId : undefined}
-  aria-activedescendant={$highlightedId ?? undefined}
-  aria-invalid={mistakes.length > 0 ? "true" : undefined}
-  {...$$restProps}
-  aria-describedby={joinDescribedBy(
-    message || hint ? lineId : null,
-    $$restProps["aria-describedby"],
-  )}
-  on:search
-  on:clear
-  on:clear={() => tick().then(dispatchChange)}
-  on:input
-  on:input={handleInput}
-  on:focus
-  on:focus={handleFocus}
-  on:blur
-  on:blur={handleBlur}
-  on:keydown
-  on:keydown={handleKeydown}
-  on:keyup
-  on:keyup={handleMove}
-  on:paste
-/>
 <div
-  bind:this={layerRef}
-  hidden={!layerPlaced}
-  aria-hidden="true"
-  dir="ltr"
-  class:bx--token-search__layer={true}
+  class:bx--search-wrapper={true}
+  class:bx--search-wrapper--text={mistakes.length > 0 ||
+    Boolean(hint || reading)}
 >
+  <Search
+    bind:value
+    bind:ref
+    {id}
+    {size}
+    {labelText}
+    {hideLabel}
+    {placeholder}
+    {disabled}
+    {readonly}
+    searchClass="bx--token-search"
+    dir="ltr"
+    spellcheck="false"
+    autocapitalize="off"
+    role="combobox"
+    tabindex={0}
+    aria-autocomplete="list"
+    aria-haspopup="listbox"
+    aria-expanded={open}
+    aria-controls={open ? menuId : undefined}
+    aria-activedescendant={$highlightedId ?? undefined}
+    aria-invalid={mistakes.length > 0 ? "true" : undefined}
+    {...$$restProps}
+    aria-describedby={joinDescribedBy(
+      message || hint ? lineId : null,
+      $$restProps["aria-describedby"],
+    )}
+    on:search
+    on:clear
+    on:clear={() => tick().then(dispatchChange)}
+    on:input
+    on:input={handleInput}
+    on:focus
+    on:focus={handleFocus}
+    on:blur
+    on:blur={handleBlur}
+    on:keydown
+    on:keydown={handleKeydown}
+    on:keyup
+    on:keyup={handleMove}
+    on:paste
+  />
   <div
-    bind:this={layerTextRef}
-    dir="auto"
-    class:bx--token-search__text={true}
-    style:transform={offset ? `translateX(${offset}px)` : undefined}
+    bind:this={layerRef}
+    hidden={!layerPlaced}
+    aria-hidden="true"
+    dir="ltr"
+    class:bx--token-search__layer={true}
   >
-    {#each runs as { text, isFilter, isWrong, start } (start)}<span
-        class:bx--token-search__filter={isFilter}
-        class:bx--token-search__mistake={isWrong}>{text}</span
-      >{/each}
+    <div
+      bind:this={layerTextRef}
+      dir="auto"
+      class:bx--token-search__text={true}
+      style:transform={offset ? `translateX(${offset}px)` : undefined}
+    >
+      {#each runs as { text, isFilter, isWrong, start } (start)}<span
+          class:bx--token-search__filter={isFilter}
+          class:bx--token-search__mistake={isWrong}>{text}</span
+        >{/each}
+    </div>
   </div>
+  <div id={lineId} class:bx--token-search__line={true}>
+    {#each mistakes as mistake (mistake.start)}
+      <p class:bx--token-search__problem={true}>
+        <span>{translateWithId(mistake.code, mistake)}</span>
+        {#if mistake.fix !== undefined && !readonly && !disabled}
+          <button
+            type="button"
+            class:bx--token-search__fix={true}
+            on:click={() => correct(mistake.fix ?? "")}
+            >{translateWithId("didYouMean", { fix: mistake.fixName })}</button
+          >
+        {/if}
+      </p>
+    {/each}
+    {#if hint}
+      <p>{translateWithId(hint.code, hint)}</p>
+    {:else if reading}
+      <p>{reading}</p>
+    {/if}
+  </div>
+  <span role="status" class:bx--visually-hidden={true}>{statusText}</span>
 </div>
-<div id={lineId} class:bx--token-search__line={true}>
-  {#each mistakes as mistake (mistake.start)}
-    <p class:bx--token-search__problem={true}>
-      <span>{translateWithId(mistake.code, mistake)}</span>
-      {#if mistake.fix !== undefined && !readonly && !disabled}
-        <button
-          type="button"
-          class:bx--token-search__fix={true}
-          on:click={() => correct(mistake.fix ?? "")}
-          >{translateWithId("didYouMean", { fix: mistake.fixName })}</button
-        >
-      {/if}
-    </p>
-  {/each}
-  {#if hint}
-    <p>{translateWithId(hint.code, hint)}</p>
-  {:else if reading}
-    <p>{reading}</p>
-  {/if}
-</div>
-<span role="status" class:bx--visually-hidden={true}>{statusText}</span>
 {#if open && ref}
-  <FloatingPortal anchor={ref.parentElement} direction="bottom" {open}>
+  <FloatingPortal anchor={ref?.parentElement ?? null} direction="bottom" {open}>
     <div
       bind:this={menuRef}
       id={menuId}

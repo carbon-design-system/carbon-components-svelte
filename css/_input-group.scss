@@ -37,6 +37,10 @@
   .#{$prefix}--input-group__fields > .#{$prefix}--form-item,
   .#{$prefix}--input-group__fields > .#{$prefix}--list-box__wrapper,
   .#{$prefix}--input-group__fields > .#{$prefix}--search,
+  .#{$prefix}--input-group__fields > .#{$prefix}--search-wrapper,
+  .#{$prefix}--input-group__fields
+    > .#{$prefix}--search-wrapper
+    > .#{$prefix}--search,
   .#{$prefix}--input-group__fields > .#{$prefix}--search-menu {
     min-width: 0;
     flex: 1 1 0;

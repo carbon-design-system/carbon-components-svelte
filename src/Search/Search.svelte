@@ -253,6 +253,7 @@
   import { tooltipPlacement } from "../utils/tooltip-align.js";
   import { getTooltipGroup } from "../utils/tooltip-group.js";
   import { getTranslateContext } from "../utils/translate-context.js";
+  import SearchFrame from "./SearchFrame.svelte";
   import SearchSkeleton from "./SearchSkeleton.svelte";
 
   // A disabled `<fieldset>` around the component disables it too.
@@ -480,7 +481,18 @@
     readonly,
   }));
   $: ({ errorId, warnId, helperId } = buildFieldIds(id));
+  // Fixed by the props the field is given, not by their values: a frame that
+  // came with the first error would mount the input again and lose its focus.
+  const takesText = ["helperText", "invalidText", "warnText"].some(
+    (name) => name in $$props,
+  );
   // Fluid fields render no helper text, as with the other fluid fields.
+  $: showHelper = !isFluid && !showInvalid && !showWarn && Boolean(helperText);
+  $: hasTextBelow =
+    showHelper ||
+    (!isFluid &&
+      ((showInvalid && Boolean(invalidText)) ||
+        (showWarn && Boolean(warnText))));
   $: describedById = resolveStatusDescribedBy({
     showInvalid,
     showWarn,
@@ -536,255 +548,261 @@
     on:mouseleave
   />
 {:else}
-  <div
-    role="search"
-    aria-labelledby="{id}-search"
-    data-invalid={showInvalid || undefined}
-    data-warn={showWarn || undefined}
-    class:bx--search={true}
-    class:bx--search--disabled={effectiveDisabled}
-    class:bx--search--xs={effectiveSize === "xs"}
-    class:bx--search--sm={effectiveSize === "sm"}
-    class:bx--search--lg={effectiveSize === "lg"}
-    class:bx--search--xl={effectiveSize === "xl"}
-    class:bx--search--expandable={expandable}
-    class:bx--search--expanded={expanded}
-    class:bx--search--fluid={isFluid}
-    class:bx--search--fill={variant === "fill" && !isFluid}
-    class:bx--search--ghost={variant === "ghost" && !isFluid}
-    class:bx--search--shortcut={hasShortcutHint}
-    class:bx--search--tags={hasTags}
-    class:bx--search--tags-focused={hasTags && focused}
-    style:--ccs-search-shortcut-width={hasShortcutHint
-      ? `${shortcutWidth}ch`
-      : undefined}
-    class={[searchClass, rootClass].filter(Boolean).join(" ")}
-    style={rootStyle ?? ""}
-  >
-    {#if expandable && !expanded}
+  <SearchFrame enabled={takesText} text={hasTextBelow}>
+    <div
+      role="search"
+      aria-labelledby="{id}-search"
+      data-invalid={showInvalid || undefined}
+      data-warn={showWarn || undefined}
+      class:bx--search={true}
+      class:bx--search--disabled={effectiveDisabled}
+      class:bx--search--xs={effectiveSize === "xs"}
+      class:bx--search--sm={effectiveSize === "sm"}
+      class:bx--search--lg={effectiveSize === "lg"}
+      class:bx--search--xl={effectiveSize === "xl"}
+      class:bx--search--expandable={expandable}
+      class:bx--search--expanded={expanded}
+      class:bx--search--fluid={isFluid}
+      class:bx--search--fill={variant === "fill" && !isFluid}
+      class:bx--search--ghost={variant === "ghost" && !isFluid}
+      class:bx--search--shortcut={hasShortcutHint}
+      class:bx--search--tags={hasTags}
+      class:bx--search--tags-focused={hasTags && focused}
+      style:--ccs-search-shortcut-width={hasShortcutHint
+        ? `${shortcutWidth}ch`
+        : undefined}
+      class={[searchClass, rootClass].filter(Boolean).join(" ")}
+      style={rootStyle ?? ""}
+    >
+      {#if expandable && !expanded}
+        <button
+          type="button"
+          bind:this={searchRef}
+          aria-keyshortcuts={ariaShortcut}
+          class:bx--search-magnifier={true}
+          class:bx--tooltip__trigger={!hideTooltip}
+          class:bx--tooltip--a11y={!hideTooltip}
+          class:bx--tooltip--portal-active={!hideTooltip &&
+            effectivePortalTooltip}
+          class:bx--tooltip--top={inlineTooltip && tooltipPosition === "top"}
+          class:bx--tooltip--right={inlineTooltip &&
+            tooltipPosition === "right"}
+          class:bx--tooltip--bottom={inlineTooltip &&
+            tooltipPosition === "bottom"}
+          class:bx--tooltip--left={inlineTooltip && tooltipPosition === "left"}
+          class:bx--tooltip--align-start={inlineTooltip &&
+            tooltipAlignment === "start"}
+          class:bx--tooltip--align-center={inlineTooltip &&
+            tooltipAlignment === "center"}
+          class:bx--tooltip--align-end={inlineTooltip &&
+            tooltipAlignment === "end"}
+          class:bx--tooltip--hidden={inlineTooltip && $tooltipHidden}
+          class:bx--tooltip--visible={inlineOpen}
+          class:bx--tooltip--instant={inlineTooltip && $tooltipInstant}
+          aria-label={inlineTooltip && !effectiveDisabled
+            ? undefined
+            : magnifierLabel}
+          disabled={effectiveDisabled}
+          on:click={() => {
+            expanded = true;
+          }}
+        >
+          {#if inlineTooltip && !effectiveDisabled}
+            <span bind:this={tooltipRef} class:bx--assistive-text={true}>
+              {magnifierLabel}
+            </span>
+          {/if}
+          {#if showLoading}
+            <span class:bx--search-magnifier-icon={true}>
+              <LoadingSpinner small description={loadingDescription} />
+            </span>
+          {:else}
+            <svelte:component this={icon} class="bx--search-magnifier-icon" />
+          {/if}
+        </button>
+      {:else}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div
+          bind:this={searchRef}
+          class:bx--search-magnifier={true}
+          on:click={() => {
+            if (expandable && !effectiveDisabled) expanded = true;
+          }}
+        >
+          {#if showLoading}
+            <span class:bx--search-magnifier-icon={true}>
+              <LoadingSpinner small description={loadingDescription} />
+            </span>
+          {:else}
+            <svelte:component this={icon} class="bx--search-magnifier-icon" />
+          {/if}
+        </div>
+      {/if}
+      <label
+        id="{id}-search"
+        for={id}
+        class:bx--label={true}
+        class:bx--visually-hidden={hideLabel}
+        class:bx--label--slotted={isFluid && $$slots.labelChildren}
+        use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
+      >
+        <slot name="labelChildren">{labelText}</slot>
+      </label>
+      {#if hasTags}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div class:bx--search__tags={true} on:click={focusFromTags}>
+          <slot name="tags" />
+        </div>
+      {/if}
+      <!-- svelte-ignore a11y-autofocus -->
+      <input
+        use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
+        bind:this={ref}
+        use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
+        use:formReset={handleFormReset}
+        bind:value
+        type="search"
+        class:bx--search-input={true}
+        autofocus={autofocus === true ? true : undefined}
+        {autocomplete}
+        disabled={effectiveDisabled}
+        {readonly}
+        {id}
+        {placeholder}
+        aria-busy={loading ? "true" : undefined}
+        data-invalid={showInvalid || undefined}
+        aria-invalid={showInvalid ? "true" : undefined}
+        data-warn={showWarn || undefined}
+        aria-errormessage={showInvalid && invalidText ? errorId : undefined}
+        aria-keyshortcuts={ariaShortcut}
+        {...controlProps}
+        aria-describedby={joinDescribedBy(
+          describedById,
+          $$restProps["aria-describedby"],
+        )}
+        tabindex={expandable && !expanded ? -1 : $$restProps.tabindex}
+        inert={expandable && !expanded ? true : $$restProps.inert}
+        on:change
+        on:input
+        on:input={() => {
+          dispatchSearch?.(value);
+        }}
+        on:focus
+        on:focus={() => {
+          focused = true;
+          if (expandable && !effectiveDisabled) expanded = true;
+          const skip = skipSelectOnFocus;
+          skipSelectOnFocus = false;
+          if (selectTextOnFocus && !effectiveDisabled && !skip) {
+            tick().then(() => ref?.select());
+          }
+        }}
+        on:blur
+        on:blur={() => {
+          focused = false;
+          if (expanded && (value === "" || value == null)) {
+            expanded = false;
+          }
+        }}
+        on:keydown
+        on:keydown={(event) => {
+          if (event.key === "Escape") {
+            // Escape that cancels an IME composition is not a clear.
+            if (isImeComposition(event)) return;
+            if (!readonly && value !== "" && value != null) {
+              value = /** @type {T} */ ("");
+              dispatchSearch?.cancel();
+              dispatch("clear");
+              event.preventDefault();
+            } else if (expandable && expanded) {
+              expanded = false;
+              event.preventDefault();
+              // Collapsing makes the input inert, so focus would fall to
+              // <body>. Move it to the magnifier button that replaces it.
+              tick().then(() => returnFocus(searchRef, ref));
+            }
+          } else if (event.key === "Enter") {
+            // Enter that commits an IME composition is not a search.
+            if (isImeComposition(event)) return;
+            event.preventDefault();
+            dispatchSearch?.cancel();
+            dispatch("search", value ?? "");
+          }
+        }}
+        on:keyup
+        on:paste
+      />
+      {#if hasShortcutHint}
+        <span class:bx--search__shortcut={true}>
+          <Kbd shortcut={hintShortcut} variant="muted" aria-hidden="true" />
+        </span>
+      {/if}
+      {#if showInvalid}
+        <WarningFilled class="bx--search__invalid-icon" />
+      {/if}
+      {#if showWarn}
+        <WarningAltFilled
+          class="bx--search__invalid-icon bx--search__invalid-icon--warning"
+        />
+      {/if}
       <button
         type="button"
-        bind:this={searchRef}
-        aria-keyshortcuts={ariaShortcut}
-        class:bx--search-magnifier={true}
-        class:bx--tooltip__trigger={!hideTooltip}
-        class:bx--tooltip--a11y={!hideTooltip}
-        class:bx--tooltip--portal-active={!hideTooltip &&
-          effectivePortalTooltip}
-        class:bx--tooltip--top={inlineTooltip && tooltipPosition === "top"}
-        class:bx--tooltip--right={inlineTooltip && tooltipPosition === "right"}
-        class:bx--tooltip--bottom={inlineTooltip &&
-          tooltipPosition === "bottom"}
-        class:bx--tooltip--left={inlineTooltip && tooltipPosition === "left"}
-        class:bx--tooltip--align-start={inlineTooltip &&
-          tooltipAlignment === "start"}
-        class:bx--tooltip--align-center={inlineTooltip &&
-          tooltipAlignment === "center"}
-        class:bx--tooltip--align-end={inlineTooltip &&
-          tooltipAlignment === "end"}
-        class:bx--tooltip--hidden={inlineTooltip && $tooltipHidden}
-        class:bx--tooltip--visible={inlineOpen}
-        class:bx--tooltip--instant={inlineTooltip && $tooltipInstant}
-        aria-label={inlineTooltip && !effectiveDisabled
-          ? undefined
-          : magnifierLabel}
+        aria-label={closeButtonLabelText}
         disabled={effectiveDisabled}
+        class:bx--search-close={true}
+        class:bx--search-close--hidden={readonly ||
+          value === "" ||
+          value == null ||
+          (expandable && !expanded)}
+        on:click
         on:click={() => {
-          expanded = true;
-        }}
-      >
-        {#if inlineTooltip && !effectiveDisabled}
-          <span bind:this={tooltipRef} class:bx--assistive-text={true}>
-            {magnifierLabel}
-          </span>
-        {/if}
-        {#if showLoading}
-          <span class:bx--search-magnifier-icon={true}>
-            <LoadingSpinner small description={loadingDescription} />
-          </span>
-        {:else}
-          <svelte:component this={icon} class="bx--search-magnifier-icon" />
-        {/if}
-      </button>
-    {:else}
-      <!-- svelte-ignore a11y-click-events-have-key-events -->
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
-      <div
-        bind:this={searchRef}
-        class:bx--search-magnifier={true}
-        on:click={() => {
-          if (expandable && !effectiveDisabled) expanded = true;
-        }}
-      >
-        {#if showLoading}
-          <span class:bx--search-magnifier-icon={true}>
-            <LoadingSpinner small description={loadingDescription} />
-          </span>
-        {:else}
-          <svelte:component this={icon} class="bx--search-magnifier-icon" />
-        {/if}
-      </div>
-    {/if}
-    <label
-      id="{id}-search"
-      for={id}
-      class:bx--label={true}
-      class:bx--visually-hidden={hideLabel}
-      class:bx--label--slotted={isFluid && $$slots.labelChildren}
-      use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
-    >
-      <slot name="labelChildren">{labelText}</slot>
-    </label>
-    {#if hasTags}
-      <!-- svelte-ignore a11y-click-events-have-key-events -->
-      <!-- svelte-ignore a11y-no-static-element-interactions -->
-      <div class:bx--search__tags={true} on:click={focusFromTags}>
-        <slot name="tags" />
-      </div>
-    {/if}
-    <!-- svelte-ignore a11y-autofocus -->
-    <input
-      use:fieldsetDisabled={(value) => (inDisabledFieldset = value)}
-      bind:this={ref}
-      use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
-      use:formReset={handleFormReset}
-      bind:value
-      type="search"
-      class:bx--search-input={true}
-      autofocus={autofocus === true ? true : undefined}
-      {autocomplete}
-      disabled={effectiveDisabled}
-      {readonly}
-      {id}
-      {placeholder}
-      aria-busy={loading ? "true" : undefined}
-      data-invalid={showInvalid || undefined}
-      aria-invalid={showInvalid ? "true" : undefined}
-      data-warn={showWarn || undefined}
-      aria-errormessage={showInvalid && invalidText ? errorId : undefined}
-      aria-keyshortcuts={ariaShortcut}
-      {...controlProps}
-      aria-describedby={joinDescribedBy(
-        describedById,
-        $$restProps["aria-describedby"],
-      )}
-      tabindex={expandable && !expanded ? -1 : $$restProps.tabindex}
-      inert={expandable && !expanded ? true : $$restProps.inert}
-      on:change
-      on:input
-      on:input={() => {
-        dispatchSearch?.(value);
-      }}
-      on:focus
-      on:focus={() => {
-        focused = true;
-        if (expandable && !effectiveDisabled) expanded = true;
-        const skip = skipSelectOnFocus;
-        skipSelectOnFocus = false;
-        if (selectTextOnFocus && !effectiveDisabled && !skip) {
-          tick().then(() => ref?.select());
-        }
-      }}
-      on:blur
-      on:blur={() => {
-        focused = false;
-        if (expanded && (value === "" || value == null)) {
-          expanded = false;
-        }
-      }}
-      on:keydown
-      on:keydown={(event) => {
-        if (event.key === "Escape") {
-          // Escape that cancels an IME composition is not a clear.
-          if (isImeComposition(event)) return;
-          if (!readonly && value !== "" && value != null) {
-            value = /** @type {T} */ ("");
-            dispatchSearch?.cancel();
-            dispatch("clear");
-            event.preventDefault();
-          } else if (expandable && expanded) {
-            expanded = false;
-            event.preventDefault();
-            // Collapsing makes the input inert, so focus would fall to
-            // <body>. Move it to the magnifier button that replaces it.
-            tick().then(() => returnFocus(searchRef, ref));
-          }
-        } else if (event.key === "Enter") {
-          // Enter that commits an IME composition is not a search.
-          if (isImeComposition(event)) return;
-          event.preventDefault();
+          if (readonly) return;
+          value = /** @type {T} */ ("");
+          /** @type {HTMLInputElement} */ (ref).focus();
           dispatchSearch?.cancel();
-          dispatch("search", value ?? "");
-        }
-      }}
-      on:keyup
-      on:paste
-    />
-    {#if hasShortcutHint}
-      <span class:bx--search__shortcut={true}>
-        <Kbd shortcut={hintShortcut} variant="muted" aria-hidden="true" />
-      </span>
-    {/if}
-    {#if showInvalid}
-      <WarningFilled class="bx--search__invalid-icon" />
-    {/if}
-    {#if showWarn}
-      <WarningAltFilled
-        class="bx--search__invalid-icon bx--search__invalid-icon--warning"
-      />
-    {/if}
-    <button
-      type="button"
-      aria-label={closeButtonLabelText}
-      disabled={effectiveDisabled}
-      class:bx--search-close={true}
-      class:bx--search-close--hidden={readonly ||
-        value === "" ||
-        value == null ||
-        (expandable && !expanded)}
-      on:click
-      on:click={() => {
-        if (readonly) return;
-        value = /** @type {T} */ ("");
-        /** @type {HTMLInputElement} */ (ref).focus();
-        dispatchSearch?.cancel();
-        dispatch("clear");
-      }}
-    >
-      <svelte:component this={Close} size={effectiveSize === "xl" ? 20 : 16} />
-    </button>
-    {#if isFluid && (showInvalid || showWarn)}
-      <!-- Fluid: the message sits inside the field, under a divider, with
+          dispatch("clear");
+        }}
+      >
+        <svelte:component
+          this={Close}
+          size={effectiveSize === "xl" ? 20 : 16}
+        />
+      </button>
+      {#if isFluid && (showInvalid || showWarn)}
+        <!-- Fluid: the message sits inside the field, under a divider, with
            the status icon beside it, as on the other fluid fields. -->
-      <hr class:bx--search__divider={true} />
-      {#if showInvalid}
-        {#if invalidText}
-          <div id={errorId} class:bx--form-requirement={true} role="alert">
-            {invalidText}
-          </div>
+        <hr class:bx--search__divider={true} />
+        {#if showInvalid}
+          {#if invalidText}
+            <div id={errorId} class:bx--form-requirement={true} role="alert">
+              {invalidText}
+            </div>
+          {/if}
+        {:else if warnText}
+          <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
         {/if}
-      {:else if warnText}
-        <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
       {/if}
+    </div>
+    {#if showHelper}
+      <div
+        id={helperId}
+        class:bx--form__helper-text={true}
+        class:bx--form__helper-text--disabled={effectiveDisabled}
+      >
+        {helperText}
+      </div>
     {/if}
-  </div>
-  {#if !isFluid && !showInvalid && !showWarn && helperText}
-    <div
-      id={helperId}
-      class:bx--form__helper-text={true}
-      class:bx--form__helper-text--disabled={effectiveDisabled}
-    >
-      {helperText}
-    </div>
-  {/if}
-  {#if showInvalid && !isFluid && invalidText}
-    <div id={errorId} class:bx--form-requirement={true} role="alert">
-      {invalidText}
-    </div>
-  {/if}
-  {#if showWarn && !isFluid && warnText}
-    <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
-  {/if}
+    {#if showInvalid && !isFluid && invalidText}
+      <div id={errorId} class:bx--form-requirement={true} role="alert">
+        {invalidText}
+      </div>
+    {/if}
+    {#if showWarn && !isFluid && warnText}
+      <div id={warnId} class:bx--form-requirement={true}>{warnText}</div>
+    {/if}
+  </SearchFrame>
 {/if}
 
 {#if expandable && !expanded && !hideTooltip && effectivePortalTooltip && !effectiveDisabled}
