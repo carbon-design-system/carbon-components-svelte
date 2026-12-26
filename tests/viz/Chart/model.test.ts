@@ -503,4 +503,97 @@ describe("buildScales", () => {
     expect(Number.isFinite(scales.x.map(0.5))).toBe(true);
     expect(Number.isFinite(scales.y.map(0.5))).toBe(true);
   });
+
+  test("keeps enough decimals on small tick steps so labels do not repeat", () => {
+    const rows = [1.55, 1.57, 1.61, 1.6, 1.63, 1.65].map((price, i) => ({
+      day: `Dec ${i + 1}`,
+      price,
+    }));
+    const grouped = buildGroups(rows, {
+      x: (row) => row.day,
+      y: (row) => row.price,
+      series: () => "price",
+    });
+
+    const fixed = buildScales(
+      resolveDomain(grouped, { yDomain: [1.55, 1.65], zero: false }),
+      { width: 640, height: 140 },
+      { locale: "en-US" },
+    );
+    expect(fixed.yTicks).toEqual([1.55, 1.6, 1.65]);
+    expect(fixed.yTicks.map(fixed.yFormat)).toEqual(["1.55", "1.60", "1.65"]);
+    expect(fixed.yFormat(1.57)).toBe("1.57");
+
+    const nice = buildScales(
+      resolveDomain(grouped, { zero: false }),
+      { width: 640, height: 180 },
+      { locale: "en-US" },
+    );
+    const niceLabels = nice.yTicks.map(nice.yFormat);
+    expect(new Set(niceLabels).size).toBe(nice.yTicks.length);
+    expect(niceLabels[0]).toBe("1.54");
+
+    // Very small steps keep matching precision on both axis and tooltip values.
+    const tiny = buildScales(
+      resolveDomain(
+        buildGroups(
+          [
+            { x: 0.001, v: 0.001 },
+            { x: 0.003, v: 0.003 },
+          ],
+          { x: (row) => row.x, y: (row) => row.v, series: () => "s" },
+        ),
+        { zero: false },
+      ),
+      { width: 640, height: 180 },
+      { locale: "en-US" },
+    );
+    expect(new Set(tiny.yTicks.map(tiny.yFormat)).size).toBe(
+      tiny.yTicks.length,
+    );
+    expect(new Set(tiny.xTicks.map(tiny.xFormat)).size).toBe(
+      tiny.xTicks.length,
+    );
+    expect(tiny.yValue(0.001)).toBe("0.001");
+
+    // Narrow ranges of large numbers also avoid collapsing onto the same compact label.
+    const narrowLarge = buildScales(
+      resolveDomain(
+        buildGroups(
+          [
+            { x: 0, v: 10000 },
+            { x: 1, v: 10100 },
+          ],
+          { x: (row) => row.x, y: (row) => row.v, series: () => "s" },
+        ),
+        { zero: false },
+      ),
+      { width: 640, height: 180 },
+      { locale: "en-US" },
+    );
+    const largeLabels = narrowLarge.yTicks.map(narrowLarge.yFormat);
+    expect(new Set(largeLabels).size).toBe(narrowLarge.yTicks.length);
+
+    // Log scales below 1 keep sub-tenth ticks distinct instead of rounding to "0".
+    const smallLog = buildScales(
+      resolveDomain(
+        buildGroups(
+          [
+            { x: "a", v: 0.001 },
+            { x: "b", v: 1 },
+          ],
+          { x: (row) => row.x, y: (row) => row.v, series: () => "s" },
+        ),
+        { yScale: "log", zero: false },
+      ),
+      { width: 480, height: 240 },
+      { locale: "en-US" },
+    );
+    expect(smallLog.yTicks.map(smallLog.yFormat)).toEqual([
+      "0.001",
+      "0.01",
+      "0.1",
+      "1",
+    ]);
+  });
 });
