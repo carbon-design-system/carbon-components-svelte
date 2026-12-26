@@ -43,7 +43,9 @@
     background: $background;
     block-size: $size;
     container: #{$prefix}--bottom-nav / inline-size;
-    grid-auto-columns: minmax(min-content, 1fr);
+    // Columns grow together until each holds its name, so only the longest
+    // names are cut, and "More" stays in the window.
+    grid-auto-columns: minmax(0, auto);
     grid-auto-flow: column;
     inset-block-end: 0;
     inset-inline: 0;
@@ -51,8 +53,11 @@
     padding-block-end: env(safe-area-inset-bottom, 0px);
   }
 
+  // The minimum gives short names equal columns.
   .#{$prefix}--bottom-nav__item {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: to-rem(56px);
   }
 
   .#{$prefix}--bottom-nav__link {
@@ -65,6 +70,8 @@
     color: $text-secondary;
     cursor: pointer;
     gap: $carbon--spacing-02;
+    grid-template-columns: minmax(0, auto);
+    justify-content: center;
     justify-items: center;
     padding-inline: $carbon--spacing-01;
     text-decoration: none;
@@ -118,6 +125,9 @@
   }
 
   .#{$prefix}--bottom-nav__text {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
