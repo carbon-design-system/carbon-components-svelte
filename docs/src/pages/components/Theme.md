@@ -171,7 +171,7 @@ warnings; // []
 
 ### Static CSS
 
-Call `css` to get the tokens as a CSS rule for a stylesheet. The rule applies while the base theme is set on the html element, so load it after `all.css`. Pass a selector to scope it elsewhere.
+Call `css` to get the tokens as a CSS rule for a stylesheet. The rule applies while the base theme is set on the html element, so load it after `all.css`. Pass a selector to scope it elsewhere. Charts from `carbon-components-svelte/viz` inside that scope take its colors too.
 
 ```js
 const { css } = createTheme({ theme: "g100", brand: "#d02670" });
