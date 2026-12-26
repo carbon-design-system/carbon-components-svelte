@@ -1,5 +1,6 @@
-import { contrastOf, contrastRatio, pixels } from "plautus";
+import { contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
+import { kbdColors } from "./helpers/kbd";
 
 test.describe("Button", () => {
   test.beforeEach(async ({ page }) => {
@@ -26,58 +27,74 @@ test.describe("Button", () => {
     await expect(page.getByRole("button", { name: "Secondary" })).toBeVisible();
   });
 
-  // The shortcut keys are text inside the button, so they need 4.5:1 on
-  // its background (WCAG 1.4.3). Disabled keys match the disabled label.
-  test("shortcut keys keep the label's contrast on every kind", async ({
+  // The shortcut's keys need 4.5:1 on the background they stand on (WCAG
+  // 1.4.3). An open button is filled on hover, focus or press, which changes
+  // both colors. Carbon's own label is below 4.5:1 in a pressed ghost button
+  // of g80 and g90; there the keys have at least the label's contrast.
+  for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+    test(`shortcut keys are readable on every kind and state (${theme})`, async ({
+      page,
+    }) => {
+      await page.evaluate((theme) => {
+        document.documentElement.setAttribute("theme", theme);
+      }, theme);
+      const buttons = page.locator(
+        "[data-testid=shortcut-kinds] [data-kind]:not([data-kind=disabled])",
+      );
+      await expect(buttons).toHaveCount(7);
+      for (const button of await buttons.all()) {
+        const kind = await button.getAttribute("data-kind");
+        const check = async (state: string) => {
+          const { fill, surface, text, label } = await kbdColors(button);
+          const name = `${kind} ${state}`;
+          expect.soft(surface, `${name} background`).not.toBe(fill);
+          expect
+            .soft(contrastRatio(text, surface), `${name} contrast`)
+            .toBeGreaterThanOrEqual(Math.min(4.5, contrastRatio(label, fill)));
+        };
+        await page.mouse.move(0, 0);
+        await check("at rest");
+        await button.hover();
+        await check("on hover");
+        await page.mouse.down();
+        await check("pressed");
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await button.focus();
+        await check("on focus");
+        await button.blur();
+      }
+    });
+  }
+
+  // The keys are one box, so a single letter doesn't float at the end.
+  test("shortcut keys share one background, which adds no height", async ({
     page,
   }) => {
-    for (const theme of ["white", "g100"]) {
-      const rows = await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-        return [
-          ...document.querySelectorAll<HTMLElement>(
-            "[data-testid=shortcut-kinds] [data-kind]",
-          ),
-        ].map((button) => {
-          const key = button.querySelector(".bx--kbd__key");
-          if (!key) throw new Error("no key");
-          // A disabled key matches the disabled label, not a fade of it.
-          let alpha = 1;
-          for (
-            let el: Element | null = key;
-            el && el !== button.parentElement;
-            el = el.parentElement
-          )
-            alpha *= Number(getComputedStyle(el).opacity);
-          return {
-            kind: button.dataset.kind ?? "",
-            key: getComputedStyle(key).color,
-            label: getComputedStyle(button).color,
-            alpha,
-          };
-        });
-      }, theme);
+    const button = page.locator(
+      "[data-testid=shortcut-kinds] [data-kind=primary]",
+    );
+    const box = await button
+      .locator(".bx--kbd__platform--other")
+      .evaluate((keys) => {
+        const { height, width } = keys.getBoundingClientRect();
+        const inner = keys.lastElementChild?.getBoundingClientRect();
+        return { height, wider: width > (inner?.width ?? 0) };
+      });
+    expect(box).toEqual({ height: 20, wider: true });
+    expect((await button.boundingBox())?.height).toBe(48);
+  });
 
-      expect(rows).toHaveLength(8);
-      for (const { kind, key, label, alpha } of rows) {
-        expect.soft(key, `${theme} ${kind} color`).toBe(label);
-        expect.soft(alpha, `${theme} ${kind} opacity`).toBe(1);
-        if (kind === "disabled") continue;
-        // The key's color over the button and page behind it, with every
-        // box's opacity applied.
-        // The first key cap: every cap of a shortcut shares its color.
-        const ratio = await contrastOf(
-          page
-            .locator(
-              `[data-testid=shortcut-kinds] [data-kind="${kind}"] .bx--kbd__key`,
-            )
-            .first(),
-        );
-        expect
-          .soft(ratio, `${theme} ${kind} contrast`)
-          .toBeGreaterThanOrEqual(4.5);
-      }
-    }
+  test("disabled shortcut keys have the disabled label's color", async ({
+    page,
+  }) => {
+    const button = page.locator(
+      "[data-testid=shortcut-kinds] [data-kind=disabled]",
+    );
+    const color = (el: Element) => getComputedStyle(el).color;
+    expect(
+      await button.locator(".bx--kbd__platform--other").evaluate(color),
+    ).toBe(await button.evaluate(color));
   });
 
   // The tooltip is inverse: dark in light themes, light in dark ones. Its
