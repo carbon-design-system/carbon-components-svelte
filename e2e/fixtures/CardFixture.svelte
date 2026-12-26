@@ -11,6 +11,8 @@
   import OverflowMenu from "carbon-components-svelte/OverflowMenu/OverflowMenu.svelte";
   import OverflowMenuItem from "carbon-components-svelte/OverflowMenu/OverflowMenuItem.svelte";
   import Star from "carbon-icons-svelte/lib/Star.svelte";
+
+  const params = new URLSearchParams(window.location.search);
 </script>
 
 <main>
@@ -87,4 +89,32 @@
       <CardTitle>Archived report</CardTitle>
     </CardHeader>
   </Card>
+  {#if params.has("row")}
+    <div
+      data-testid="row"
+      style:display="grid"
+      style:grid-template-columns="repeat(3, 1fr)"
+      style:gap="1px"
+    >
+      <Card>
+        <CardHeader><CardTitle>Code Engine</CardTitle></CardHeader>
+        <CardBody>Runs code when something happens.</CardBody>
+        <CardFooter>From €113 a month</CardFooter>
+      </Card>
+      <Card>
+        <AILabel slot="decorator"><p>Suggested from your usage.</p></AILabel>
+        <CardHeader><CardTitle>Functions</CardTitle></CardHeader>
+        <CardBody>Runs code on a schedule.</CardBody>
+        <CardFooter>From €9 a month</CardFooter>
+      </Card>
+      <Card>
+        <CardHeader><CardTitle>Virtual Server for VPC</CardTitle></CardHeader>
+        <CardBody>
+          Servers with a system of your choice, ready in a minute, in ten
+          regions, with a price for each second they run.
+        </CardBody>
+        <CardFooter>From €17 a month</CardFooter>
+      </Card>
+    </div>
+  {/if}
 </main>
