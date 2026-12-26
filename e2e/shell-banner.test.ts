@@ -117,8 +117,13 @@ test.describe("above the header", () => {
       "Billing is read-only on Saturday, December 26.",
       "Reports have a new address.",
     ]);
-    const { banner, header } = await tops(page);
-    expect(header).toBe(banner);
+    // The header follows in the next frame.
+    await expect
+      .poll(async () => {
+        const { banner, header } = await tops(page);
+        return header === banner;
+      })
+      .toBe(true);
     await parity(page).toHold("axe", { include: "#app" });
   });
 
