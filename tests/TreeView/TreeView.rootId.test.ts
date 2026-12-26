@@ -20,7 +20,7 @@ describe.each([
       virtualize,
     });
     await user.tab();
-    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Home}{ArrowDown}");
     expect(treeItemById("workers")).toHaveFocus();
 
     component.rootId = "workers";

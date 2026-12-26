@@ -44,6 +44,11 @@
 
   let treeview: TreeView<TreeNode<number>> | null = null;
   let expandedIds: number[] = [];
+  // `?selected` selects the last root, far below the first window.
+  const last = nodes[nodes.length - 1].id;
+  let selectedIds = new URLSearchParams(location.search).has("selected")
+    ? [last]
+    : [];
   let scrollContainerRef: HTMLUListElement | null = null;
 </script>
 
@@ -58,6 +63,7 @@
 <TreeView
   bind:this={treeview}
   bind:scrollContainerRef
+  bind:selectedIds
   data-testid="tree-view-virtualize"
   labelText="Project files"
   {nodes}
