@@ -53,7 +53,7 @@
    */
   export let ref = null;
 
-  import { formatPercent } from "../utils/format-compact.js";
+  import { formatPartialShare } from "../utils/format-compact.js";
   import { vizColor } from "../utils/tokens.js";
 
   $: share =
@@ -61,11 +61,11 @@
       ? Math.min(Math.max(value / total, 0), 1)
       : null;
   $: write = (/** @type {number} */ ratio) =>
-    [formatPercent(ratio, { locale, digits: fractionDigits }), suffix]
+    [formatPartialShare(ratio, { locale, digits: fractionDigits }), suffix]
       .filter(Boolean)
       .join(" ");
   $: text = share === null ? "" : write(share);
-  $: widestText = write(fractionDigits > 0 ? 8 / 9 : 1);
+  $: widestText = `${fractionDigits > 0 ? ">" : ""}${write(fractionDigits > 0 ? 8 / 9 : 1)}`;
   $: name = [label, text].filter(Boolean).join(": ");
   $: showText = !hideValue && text !== "";
 </script>

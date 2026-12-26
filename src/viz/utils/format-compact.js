@@ -56,6 +56,23 @@ export function formatShare(share, rounded, locale) {
     : formatPercent(rounded / 100, { locale, digits: 0 });
 }
 
+/**
+ * Format a share so that rounding hides neither end: a part above nothing
+ * reads `<1%`, not `0%`, and a part short of the whole `>99%`, not `100%`.
+ *
+ * @param {number} share The exact share, 0 to 1.
+ * @param {FormatOptions} [options]
+ * @returns {string}
+ */
+export function formatPartialShare(share, options = {}) {
+  const write = (/** @type {number} */ ratio) => formatPercent(ratio, options);
+  const text = write(share);
+  const least = 10 ** -(2 + (options.digits ?? 1));
+  if (share > 0 && text === write(0)) return `<${write(least)}`;
+  if (share < 1 && text === write(1)) return `>${write(1 - least)}`;
+  return text;
+}
+
 const UNITS = /** @type {const} */ ([
   ["day", 86_400_000],
   ["hour", 3_600_000],

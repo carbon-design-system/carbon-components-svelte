@@ -65,4 +65,13 @@ describe("ShareOfTotal", () => {
     ).toHaveClass("bx--viz-share__fill--empty");
     expect(pct("over")).toBe("100");
   });
+
+  it("writes a small part as less than one percent, in the name too", () => {
+    render(ShareOfTotal, { value: 3.5 });
+
+    expect(screen.getByTestId("unlabelled")).toHaveTextContent("<1% of total");
+    expect(screen.getByTestId("basic")).toHaveAccessibleName(
+      "Enterprise share: <1% of total",
+    );
+  });
 });

@@ -44,6 +44,15 @@ export function formatShare(
 ): string;
 
 /**
+ * Format a share so that rounding hides neither end: `<1%` for a part above
+ * nothing, `>99%` for a part short of the whole.
+ */
+export function formatPartialShare(
+  share: number,
+  options?: FormatOptions,
+): string;
+
+/**
  * Humanize a millisecond duration using its `largest` most significant
  * units: `4d`, `2h 15m`. Under a minute, seconds keep their tenths: `2.5s`.
  * Units are localized through `Intl.NumberFormat`.

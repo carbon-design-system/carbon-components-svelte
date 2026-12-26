@@ -1,6 +1,7 @@
 import {
   formatCompact,
   formatDuration,
+  formatPartialShare,
   formatPercent,
   resolveFormat,
 } from "../../../src/viz/utils/format-compact.js";
@@ -72,5 +73,20 @@ describe("resolveFormat", () => {
   test("a function passes through untouched", () => {
     const fn = (value: number) => `${value}!`;
     expect(resolveFormat(fn)).toBe(fn);
+  });
+});
+
+describe("formatPartialShare", () => {
+  test.each([
+    [0, 0, "0%"],
+    [0.0035, 0, "<1%"],
+    [0.38, 0, "38%"],
+    [0.998, 0, ">99%"],
+    [1, 0, "100%"],
+    [0.0002, 1, "<0.1%"],
+    [0.9998, 1, ">99.9%"],
+    [0.998, 1, "99.8%"],
+  ])("%d with %d digits reads %s", (share, digits, text) => {
+    expect(formatPartialShare(share, { locale: "en-US", digits })).toBe(text);
   });
 });
