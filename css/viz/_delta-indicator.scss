@@ -8,11 +8,11 @@
 @mixin viz-delta-indicator {
   .#{$prefix}--viz-delta {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: $carbon--spacing-02;
+    column-gap: $carbon--spacing-02;
     font-variant-numeric: tabular-nums;
     vertical-align: middle;
-    white-space: nowrap;
 
     @include type-style("body-compact-01");
   }
@@ -42,6 +42,10 @@
   .#{$prefix}--viz-delta__icon {
     flex-shrink: 0;
     fill: currentColor;
+  }
+
+  .#{$prefix}--viz-delta__value {
+    white-space: nowrap;
   }
 
   .#{$prefix}--viz-delta__label {

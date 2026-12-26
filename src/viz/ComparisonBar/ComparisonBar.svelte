@@ -116,7 +116,7 @@
     <tbody>
       <tr style:--bx-viz-pct={valuePct}>
         <th scope="row" class:bx--viz-comparison-bar__label={true}>
-          {valueLabel}
+          <span class:bx--viz-comparison-bar__name={true}>{valueLabel}</span>
         </th>
         <td class:bx--viz-comparison-bar__track-cell={true} aria-hidden="true">
           <div class:bx--viz-comparison-bar__bar={true}></div>
@@ -131,7 +131,7 @@
         style:--bx-viz-pct={previousPct}
       >
         <th scope="row" class:bx--viz-comparison-bar__label={true}>
-          {previousLabel}
+          <span class:bx--viz-comparison-bar__name={true}>{previousLabel}</span>
         </th>
         <td class:bx--viz-comparison-bar__track-cell={true} aria-hidden="true">
           <div class:bx--viz-comparison-bar__bar={true}></div>

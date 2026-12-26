@@ -105,7 +105,7 @@ Give an item an `href` to link its label.
 
 ## Long names
 
-A name is cut after 192 pixels, so the bars keep their room, and its `title` has all of it. Fill the `label` slot to write it another way.
+A name is cut after 192 pixels, so the bars keep their room, and its `title` has all of it. In a box of 320 pixels or less, the name is on a line above its bar. Fill the `label` slot to write it another way.
 
 <RankBars
   data={[
