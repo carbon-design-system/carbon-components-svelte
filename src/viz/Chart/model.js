@@ -501,6 +501,46 @@ function endTicks([from, to], length, apart, least) {
 }
 
 /**
+ * Number of decimal places needed so consecutive ticks format distinctly.
+ *
+ * @param {ReadonlyArray<number>} values
+ * @returns {number}
+ */
+function tickDecimals(values) {
+  let minStep = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < values.length; i++) {
+    const diff = Math.abs(values[i] - values[i - 1]);
+    if (diff > 0 && diff < minStep) minStep = diff;
+  }
+  if (!Number.isFinite(minStep) || minStep >= 1) return 1;
+  // Two significant digits preserve steps like 0.25 while dropping float noise.
+  const [mantissa, exp = "0"] = minStep.toExponential(1).split("e");
+  const trimmed = mantissa.replace(/\.?0+$/, "");
+  const frac = trimmed.includes(".") ? trimmed.split(".")[1].length : 0;
+  return Math.min(6, Math.max(1, frac - Number(exp)));
+}
+
+/**
+ * Default tick formatter: compact notation for ordinary ranges, or fixed
+ * decimals matching the tick step when small steps would otherwise collide.
+ *
+ * @param {ReadonlyArray<number>} values
+ * @param {string | undefined} locale
+ * @returns {(value: number) => string}
+ */
+function defaultTickFormat(values, locale) {
+  const digits = tickDecimals(values);
+  if (digits <= 1) {
+    return (value) => formatCompact(value, { locale });
+  }
+  const formatter = getNumberFormatter(locale, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return (value) => formatter.format(value);
+}
+
+/**
  * Scales, ticks, formatters, and the plot box for a domain at a size. The
  * left margin is estimated from the labels that sit in it, so it needs no
  * DOM measurement and mount settles without an extra pass.
@@ -528,13 +568,13 @@ export function buildScales(domain, size, options = {}) {
     if (shared) once.set(shared, before + more);
     extra[side] += more;
   }
-  const y2Format = options.y2Format
-    ? resolveFormat(options.y2Format, locale)
-    : (/** @type {number} */ value) => formatCompact(value, { locale });
   // A secondary axis sits opposite the first: on the right, or along the top
   // of a horizontal chart. Its ticks share the first axis's count, so the
   // two line up on the same grid lines.
   const y2Guess = domain.y2 ? ticks(domain.y2[0], domain.y2[1], 5) : [];
+  let y2Format = options.y2Format
+    ? resolveFormat(options.y2Format, locale)
+    : defaultTickFormat(y2Guess, locale);
   let y2Width = 0;
   for (const tick of y2Guess) {
     y2Width = Math.max(y2Width, y2Format(tick).length);
@@ -548,15 +588,15 @@ export function buildScales(domain, size, options = {}) {
       ? Math.round(y2Width * GLYPH_WIDTH * 1.15 + 14)
       : 16) + extra.right;
 
-  const yFormat = options.yFormat
+  let yFormat = options.yFormat
     ? resolveFormat(options.yFormat, locale)
     : (/** @type {number} */ value) => formatCompact(value, { locale });
   // Ticks are compact; a value the reader came for, in a tooltip or the
   // table, keeps its digits unless a format was given for both.
   const full = getNumberFormatter(locale, { maximumFractionDigits: 2 });
   const fullNumber = (/** @type {number} */ value) => full.format(value);
-  const yValue = options.yFormat ? yFormat : fullNumber;
-  const y2Value = options.y2Format ? y2Format : fullNumber;
+  let yValue = options.yFormat ? yFormat : fullNumber;
+  let y2Value = options.y2Format ? y2Format : fullNumber;
   const plotHeight = Math.max(1, size.height - top - bottom);
 
   /**
@@ -640,7 +680,7 @@ export function buildScales(domain, size, options = {}) {
       const linear = scaleLinear({ domain: domain.x, range });
       x = { map: (value) => linear.map(Number(value)), invert: linear.invert };
       xTicks = ticks(domain.x[0], domain.x[1], count);
-      xFormat = (value) => formatCompact(value, { locale });
+      xFormat = defaultTickFormat(xTicks, locale);
       xLabel = xFormat;
     }
 
@@ -696,10 +736,30 @@ export function buildScales(domain, size, options = {}) {
     yTicks = log
       ? logTicks(domain.y[0], domain.y[1])
       : endTicks(domain.y, plotWidth, 90, 44);
+    if (!options.yFormat && !log) {
+      yFormat = defaultTickFormat(yTicks, locale);
+      const yDigits = tickDecimals(yTicks);
+      if (yDigits > 2) {
+        const precise = getNumberFormatter(locale, {
+          maximumFractionDigits: yDigits,
+        });
+        yValue = (value) => precise.format(value);
+      }
+    }
   } else {
     yTicks = log
       ? logTicks(domain.y[0], domain.y[1])
       : endTicks(domain.y, plotHeight, 56, 24);
+    if (!options.yFormat && !log) {
+      yFormat = defaultTickFormat(yTicks, locale);
+      const yDigits = tickDecimals(yTicks);
+      if (yDigits > 2) {
+        const precise = getNumberFormatter(locale, {
+          maximumFractionDigits: yDigits,
+        });
+        yValue = (value) => precise.format(value);
+      }
+    }
     left = leftFor(yTicks.map((tick) => yFormat(tick)));
     const plotWidth = Math.max(1, size.width - right - left);
     band = buildX(
