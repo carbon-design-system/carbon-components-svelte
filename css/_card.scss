@@ -34,6 +34,20 @@
     transition: background-color $duration--fast-02 motion(standard, productive);
   }
 
+  // In a row of cards with one height, the footers line up.
+  .#{$prefix}--card:has(
+      > .#{$prefix}--card__footer,
+      > .#{$prefix}--card__clickable-footer
+    ) {
+    display: flex;
+    flex-direction: column;
+
+    > .#{$prefix}--card__footer,
+    > .#{$prefix}--card__clickable-footer {
+      margin-block-start: auto;
+    }
+  }
+
   .#{$prefix}--card__clickable-footer {
     display: flex;
     align-items: center;
@@ -311,6 +325,8 @@
 
   .#{$prefix}--card__wrapper {
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   // At the header's corner, inside the card's edge: below media on top,
