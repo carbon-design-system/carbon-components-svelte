@@ -154,6 +154,11 @@ export class RowGroup<Row> {
   rows: Row[];
 }
 
+export function groupNameOf<Row extends Record<string, unknown>>(
+  row: Row,
+  groupBy: string | ((row: Row) => string),
+): string;
+
 /**
  * Puts rows in groups. The groups follow the order in which `order` first
  * names them, and rows keep their order in `rows`.

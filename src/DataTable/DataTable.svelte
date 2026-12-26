@@ -115,7 +115,9 @@
 
   /** @typedef {import("./column-filters.js").DataTableFilter} DataTableFilter */
 
-  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup"} DataTableTranslationId */
+  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup" | "reorderColumn" | "reorderRow" | "reorderRows" | "reorderClearSort" | "moveHeading" | "moveUp" | "moveDown" | "moveToTop" | "moveToBottom" | "moveToPosition" | "movePosition" | "movePositionHint" | "movePositionInvalid" | "moveSubmit" | "moveCancelButton" | "moveCanceled" | "rowMoved"} DataTableTranslationId */
+
+  /** @typedef {{ name?: string; count?: number; position?: number; total?: number }} DataTableTranslationParams */
 
   /**
    * @template [Id=any]
@@ -336,6 +338,17 @@
    * @type {object}
    * @property {ReadonlyArray<DataTableHeader<Row>>} shown - The columns in the table
    * @property {ReadonlyArray<DataTableHeader<Row>>} dropped - The columns that have no room
+   */
+
+  /**
+   * Dispatched with `reorderable` when the reader moves rows. The table
+   * doesn't change `rows` itself: set it to `detail.rows`, now or once the
+   * order is saved.
+   * @event row:move
+   * @type {object}
+   * @property {Array<Row["id"]>} ids - The rows that move, in order.
+   * @property {number} index - The new place of the first one in `rows`.
+   * @property {Row[]} rows - All rows in their new order.
    */
 
   /**
@@ -704,6 +717,15 @@
   export let highlightedRowIds = [];
 
   /**
+   * Set to `true` to let the reader put the rows in another order. Each row
+   * gets a handle to drag, and a press on it opens a menu with the same
+   * moves. A selected row takes the rest of the selection along, and with
+   * `groupBy` a row stays in its group. Needs a `row:move` handler. While the
+   * table is sorted, the menu offers to clear the sort instead.
+   */
+  export let reorderable = false;
+
+  /**
    * The ids of all rows after sorting and filtering, in order and on every
    * page. Use it to find the next or previous row. The rows of a collapsed
    * group are left out. Derived from the table; writes to this prop are
@@ -820,17 +842,27 @@
   export let tableHeaderTranslateWithId = undefined;
 
   /**
-   * Override the default translation ids for the expand and select controls.
-   * Unset, it uses `setTranslateContext`, then English.
-   * @type {(id: DataTableTranslationId) => string}
+   * Override the default translation ids for the expand, select and reorder
+   * controls. A text about a row gets its name, position and the like in
+   * `params`. Unset, it uses `setTranslateContext`, then English.
+   * @type {(id: DataTableTranslationId, params?: DataTableTranslationParams) => string}
    */
-  export let translateWithId = function translateWithId(id) {
-    return translate?.(id) ?? defaultTranslations[id];
+  export let translateWithId = function translateWithId(id, params = {}) {
+    return (
+      translate?.(id, params) ??
+      defaultTranslations[id].replace(/\{(\w+)\}/g, (_, key) => {
+        const value =
+          params[/** @type {keyof DataTableTranslationParams} */ (key)];
+        return typeof value === "number"
+          ? value.toLocaleString("en-US")
+          : (value ?? "");
+      })
+    );
   };
 
   /**
    * Default translation ids.
-   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow"; expandAllGroups: "expandAllGroups"; collapseAllGroups: "collapseAllGroups"; noGroup: "noGroup" }}
+   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow"; expandAllGroups: "expandAllGroups"; collapseAllGroups: "collapseAllGroups"; noGroup: "noGroup"; reorderColumn: "reorderColumn"; reorderRow: "reorderRow"; reorderRows: "reorderRows"; reorderClearSort: "reorderClearSort"; moveHeading: "moveHeading"; moveUp: "moveUp"; moveDown: "moveDown"; moveToTop: "moveToTop"; moveToBottom: "moveToBottom"; moveToPosition: "moveToPosition"; movePosition: "movePosition"; movePositionHint: "movePositionHint"; movePositionInvalid: "movePositionInvalid"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton"; moveCanceled: "moveCanceled"; rowMoved: "rowMoved" }}
    */
   export const translationIds = {
     expandAll: "expandAll",
@@ -843,6 +875,23 @@
     expandAllGroups: "expandAllGroups",
     collapseAllGroups: "collapseAllGroups",
     noGroup: "noGroup",
+    reorderColumn: "reorderColumn",
+    reorderRow: "reorderRow",
+    reorderRows: "reorderRows",
+    reorderClearSort: "reorderClearSort",
+    moveHeading: "moveHeading",
+    moveUp: "moveUp",
+    moveDown: "moveDown",
+    moveToTop: "moveToTop",
+    moveToBottom: "moveToBottom",
+    moveToPosition: "moveToPosition",
+    movePosition: "movePosition",
+    movePositionHint: "movePositionHint",
+    movePositionInvalid: "movePositionInvalid",
+    moveSubmit: "moveSubmit",
+    moveCancelButton: "moveCancelButton",
+    moveCanceled: "moveCanceled",
+    rowMoved: "rowMoved",
   };
 
   const translate = getTranslateContext();
@@ -858,6 +907,23 @@
     [translationIds.expandAllGroups]: "Expand all groups",
     [translationIds.collapseAllGroups]: "Collapse all groups",
     [translationIds.noGroup]: "No group",
+    [translationIds.reorderColumn]: "Order",
+    [translationIds.reorderRow]: "Move {name}",
+    [translationIds.reorderRows]: "{count} rows",
+    [translationIds.reorderClearSort]: "Clear the sort to move rows",
+    [translationIds.moveHeading]: "Move {name}",
+    [translationIds.moveUp]: "Move up",
+    [translationIds.moveDown]: "Move down",
+    [translationIds.moveToTop]: "Move to the top",
+    [translationIds.moveToBottom]: "Move to the bottom",
+    [translationIds.moveToPosition]: "Move to position",
+    [translationIds.movePosition]: "Position",
+    [translationIds.movePositionHint]: "1 to {total}. Now {position}.",
+    [translationIds.movePositionInvalid]: "Enter a number from 1 to {total}",
+    [translationIds.moveSubmit]: "Move",
+    [translationIds.moveCancelButton]: "Cancel",
+    [translationIds.moveCanceled]: "Nothing moved",
+    [translationIds.rowMoved]: "{name} moved to position {position} of {total}",
   };
 
   import {
@@ -874,6 +940,7 @@
   import { createStatusAnnouncer } from "../ListBox/menu-status.js";
   import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
   import BuiltinChevronRight from "../icons/ChevronRight.svelte";
+  import BuiltinDraggable from "../icons/Draggable.svelte";
   import { splitAriaNaming } from "../utils/aria-naming.js";
   import { toCssLength } from "../utils/css-length.js";
   import { createLoadingDelay } from "../utils/delayed-loading.js";
@@ -918,6 +985,7 @@
     formatHeaderWidth,
     getDisplayedRows,
     groupHeaders,
+    groupNameOf,
     groupRows,
     headerText,
     resolvePath,
@@ -925,6 +993,7 @@
     shouldIgnoreRowClick,
     summarizeColumn,
   } from "./data-table-utils.js";
+  import { lazyDataTableReorder } from "./lazy-data-table-reorder.js";
   import {
     displayColumnValue,
     formatNumberValue,
@@ -932,7 +1001,8 @@
   } from "./number-column.js";
   import { createPrintView } from "./print-view.js";
 
-  const { ChevronRight = BuiltinChevronRight } = getIconContext();
+  const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
+    getIconContext();
 
   const dispatch = createEventDispatcher();
   /**
@@ -2139,8 +2209,88 @@
     });
   }
 
+  $: if (reorderable) lazyDataTableReorder.load();
+  $: sortDecides = sorting && sortDirection !== "none";
+
+  /** @type {HTMLTableSectionElement | null} */
+  let tbodyRef = null;
+  /** @type {Row["id"] | undefined} */
+  let draggedRowId;
+
+  $: rowHeaderColumn =
+    stableHeaders.find((header) => !header.empty && header.key === rowHeader) ??
+    stableHeaders.find((header) => !header.empty);
+
+  /**
+   * What the handle and the announcements call a row.
+   * @param {Row} row
+   */
+  function rowName(row) {
+    const value = rowHeaderColumn && resolvePath(row, rowHeaderColumn.key);
+    const display =
+      /** @type {((value: unknown, row: Row) => unknown) | undefined} */ (
+        rowHeaderColumn?.display
+      );
+    return String((display ? display(value, row) : value) ?? row.id);
+  }
+
+  /**
+   * The rows that one can change places with: all, or its group.
+   * @param {Row["id"]} id
+   * @returns {ReadonlyArray<Row>}
+   */
+  function reorderPeers(id) {
+    if (groupBy === undefined) return rows;
+    const row = rows.find((row) => row.id === id);
+    if (!row) return [];
+    const name = groupNameOf(row, groupBy);
+    return rows.filter((row) => groupNameOf(row, groupBy) === name);
+  }
+
+  function clearSort() {
+    const applies = dispatch(
+      "sort",
+      { key: null, direction: "none" },
+      { cancelable: true },
+    );
+    if (!applies) return;
+    sortDirection = "none";
+    sortKey = null;
+  }
+
+  /**
+   * The row under a finger has to stay in the page while a virtualized table
+   * scrolls, or the browser ends the touch. It keeps its side of the window,
+   * since moving its element ends the touch too.
+   * @param {ReadonlyArray<Row>} visible
+   * @param {Row | undefined} dragged
+   * @param {"above" | "below" | null} side
+   */
+  function withDraggedRow(visible, dragged, side) {
+    if (!dragged || side === null) return visible;
+    return side === "above" ? [dragged, ...visible] : [...visible, dragged];
+  }
+
+  $: draggedIndex =
+    draggedRowId === undefined || !virtualData?.isVirtualized
+      ? -1
+      : rowsToVirtualize.findIndex((row) => row.id === draggedRowId);
+  /** @type {"above" | "below" | null} */
+  $: draggedSide =
+    draggedIndex === -1 || !virtualData
+      ? null
+      : draggedIndex < virtualData.startIndex
+        ? "above"
+        : draggedIndex >= virtualData.endIndex
+          ? "below"
+          : null;
+
   $: rowsToRender = virtualData?.isVirtualized
-    ? virtualData.visibleItems
+    ? withDraggedRow(
+        virtualData.visibleItems,
+        rowsToVirtualize[draggedIndex],
+        draggedSide,
+      )
     : rowsToVirtualize;
 
   /**
@@ -2293,6 +2443,7 @@
 
   // Calculate total columns for spacer rows and expanded row cells
   $: leadingColumns =
+    (reorderable ? 1 : 0) +
     (hasRowDecorator ? 1 : 0) +
     (expandable || groupsCollapse ? 1 : 0) +
     (isSelectionEnabled ? 1 : 0);
@@ -2747,6 +2898,9 @@
         {/each}
       {:else if hasCustomHeaderWidth}
         <colgroup>
+          {#if reorderable}
+            <col />
+          {/if}
           {#if hasRowDecorator}
             <col />
           {/if}
@@ -2770,6 +2924,17 @@
         {#each headerRows as headerRow (headerRow.id)}
           <TableRow>
             {#if headerRow.id === "top"}
+              {#if reorderable}
+                <th
+                  scope="col"
+                  rowspan={headerRowSpan}
+                  class:bx--table-reorder={true}
+                >
+                  <span class:bx--visually-hidden={true}
+                    >{translateWithId("reorderColumn")}</span
+                  >
+                </th>
+              {/if}
               {#if hasRowDecorator}
                 <th
                   scope="col"
@@ -3012,6 +3177,7 @@
         {/each}
       </TableHead>
       <tbody
+        bind:this={tbodyRef}
         class:bx--data-table--refreshing={selectionLocked && !firstLoad}
         use:focusHandoff={{
           items: "tr[data-row]",
@@ -3068,7 +3234,11 @@
           <!-- Visible rows -->
           {#each rowIdsToRender as rowId, index (rowId)}
             {@const row = lookUpRow(rowId, rowById, retiredRowById)}
-            {@const actualIndex = virtualData.startIndex + index}
+            {@const actualIndex =
+              virtualData.startIndex +
+              index -
+              (draggedSide === "above" ? 1 : 0)}
+            {@const isOutside = draggedSide !== null && rowId === draggedRowId}
             {#if row instanceof RowGroup}
               <DataTableGroupRow
                 group={row}
@@ -3077,6 +3247,7 @@
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
+                {reorderable}
                 {hasRowDecorator}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
@@ -3147,6 +3318,7 @@
               <tr
                 data-row={row.id}
                 data-parent-row={expandable ? true : undefined}
+                hidden={isOutside ? true : undefined}
                 data-zebra-even={zebraVisibleEvenIds?.has(row.id)
                   ? ""
                   : undefined}
@@ -3183,6 +3355,25 @@
                   dispatch("mouseleave:row", row);
                 }}
               >
+                {#if reorderable}
+                  <td
+                    class:bx--table-cell={true}
+                    class:bx--table-reorder={true}
+                  >
+                    <button
+                      type="button"
+                      class:bx--table-reorder__button={true}
+                      class:bx--table-reorder__button--sorted={sortDecides}
+                      aria-label={translateWithId("reorderRow", {
+                        name: rowName(row),
+                      })}
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                    >
+                      <Draggable />
+                    </button>
+                  </td>
+                {/if}
                 {#if hasRowDecorator}
                   <td
                     class="bx--table-column-decorator"
@@ -3446,6 +3637,7 @@
                 <tr
                   id="{id}-expandable-row-{idToken(row.id)}"
                   data-child-row
+                  hidden={isOutside ? true : undefined}
                   class:bx--expandable-row={true}
                   on:mouseenter={() => {
                     if (nonExpandableRowIdsSet.has(row.id)) return;
@@ -3532,6 +3724,7 @@
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
+                {reorderable}
                 {hasRowDecorator}
                 hasExpandColumn={expandable || groupsCollapse}
                 hasSelectionColumn={isSelectionEnabled}
@@ -3643,6 +3836,25 @@
                   dispatch("mouseleave:row", row);
                 }}
               >
+                {#if reorderable}
+                  <td
+                    class:bx--table-cell={true}
+                    class:bx--table-reorder={true}
+                  >
+                    <button
+                      type="button"
+                      class:bx--table-reorder__button={true}
+                      class:bx--table-reorder__button--sorted={sortDecides}
+                      aria-label={translateWithId("reorderRow", {
+                        name: rowName(row),
+                      })}
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                    >
+                      <Draggable />
+                    </button>
+                  </td>
+                {/if}
                 {#if hasRowDecorator}
                   <td
                     class="bx--table-column-decorator"
@@ -3976,6 +4188,13 @@
       {#if $$slots.footerCell}
         <TableFoot>
           <TableRow>
+            {#if reorderable}
+              <td
+                aria-hidden="true"
+                class:bx--table-cell={true}
+                class:bx--table-reorder={true}
+              ></td>
+            {/if}
             {#if hasRowDecorator}
               <td
                 aria-hidden="true"
@@ -4008,6 +4227,25 @@
       {/if}
     </Table>
   </div>
+  {#if reorderable && $lazyDataTableReorder}
+    <svelte:component
+      this={$lazyDataTableReorder}
+      tbody={tbodyRef}
+      {rows}
+      peersOf={reorderPeers}
+      displayedIds={displayedRowIds}
+      selectedIds={selectedRowIds}
+      sorted={sortDecides}
+      virtual={virtualData?.isVirtualized && virtualConfig
+        ? { rows: rowsToVirtualize, itemHeight: virtualConfig.itemHeight }
+        : null}
+      nameOf={rowName}
+      text={translateWithId}
+      bind:draggedId={draggedRowId}
+      on:move={({ detail }) => dispatch("row:move", detail)}
+      on:clearSort={clearSort}
+    />
+  {/if}
   <span role="status" aria-live="polite" class:bx--visually-hidden={true}
     >{statusText}</span
   >

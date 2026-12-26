@@ -38,6 +38,7 @@ export type IconName =
   | "DiamondFill"
   | "Document"
   | "Download"
+  | "Draggable"
   | "Edit"
   | "EditOff"
   | "ErrorFilled"
