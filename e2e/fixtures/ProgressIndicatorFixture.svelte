@@ -30,3 +30,8 @@
   <ProgressStep complete label="Read sources" secondaryLabel="1 min 12 s" />
   <ProgressStep label="Join and convert" secondaryLabel="Running" />
 </ProgressIndicator>
+
+<ProgressIndicator data-testid="progress-indicator-horizontal-secondary">
+  <ProgressStep complete label="Step 1" secondaryLabel="Optional label" />
+  <ProgressStep label="Step 2" />
+</ProgressIndicator>
