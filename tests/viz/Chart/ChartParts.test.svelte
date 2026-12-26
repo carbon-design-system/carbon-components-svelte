@@ -23,6 +23,9 @@
   export let gridX = false;
   export let axisFormat: ((value: number) => string) | undefined = undefined;
   export let axisTitle = "";
+  export let xDomain: [number, number] | undefined = undefined;
+  export let yDomain: [number, number] | "nice" = "nice";
+  export let zoom: [number, number] | null = null;
 </script>
 
 <Chart
@@ -33,6 +36,9 @@
   title="Revenue"
   {width}
   {hidden}
+  {xDomain}
+  {yDomain}
+  {zoom}
 >
   <ChartGrid x={gridX} />
   <ChartAxis

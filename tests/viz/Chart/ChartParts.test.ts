@@ -214,4 +214,26 @@ describe("ChartLine", () => {
       small * 2,
     );
   });
+
+  it("clips to the plot when a fixed domain or a zoom narrows the data", async () => {
+    const clip = () => screen.getByTestId("line").getAttribute("clip-path");
+    const { rerender } = render(ChartParts);
+    expect(clip()).toBeNull();
+
+    await rerender({ xDomain: [1, 2] });
+    const url = clip();
+    expect(url).toMatch(/^url\(#.+\)$/);
+    expect(document.getElementById(url?.slice(5, -1) ?? "")?.tagName).toBe(
+      "clipPath",
+    );
+
+    await rerender({ xDomain: undefined, yDomain: [20, 30] });
+    expect(clip()).toBe(url);
+
+    await rerender({ yDomain: "nice", zoom: [0, 1] });
+    expect(clip()).toBe(url);
+
+    await rerender({ zoom: null });
+    expect(clip()).toBeNull();
+  });
 });
