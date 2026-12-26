@@ -46,3 +46,14 @@ test("lays out the same with the deprecated props", async ({ page }) => {
   ]);
   expect(props).toEqual(plain);
 });
+
+test("lines up the footers in a row of cards", async ({ page }) => {
+  await page.goto("/card.html?row");
+  const footers = page.getByTestId("row").locator(".bx--card__footer");
+  const tops = await footers.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  );
+  expect(tops).toHaveLength(3);
+  // The AI card has a 1px border.
+  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+});
