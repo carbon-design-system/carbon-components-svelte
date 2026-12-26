@@ -503,4 +503,24 @@ describe("buildScales", () => {
     expect(Number.isFinite(scales.x.map(0.5))).toBe(true);
     expect(Number.isFinite(scales.y.map(0.5))).toBe(true);
   });
+
+  test("keeps enough decimals on small tick steps so labels stay distinct", () => {
+    const rows = [1.55, 1.57, 1.61, 1.6, 1.63, 1.65].map((price, i) => ({
+      day: `Dec ${i + 1}`,
+      price,
+    }));
+    const built = buildGroups(rows, {
+      x: (row) => row.day,
+      y: (row) => row.price,
+      series: () => "price",
+    });
+    const domain = resolveDomain(built, { zero: false });
+    const scales = buildScales(domain, { width: 480, height: 240 });
+    const labels = scales.yTicks.map((tick) => scales.yFormat(tick));
+
+    expect(new Set(labels).size).toBe(labels.length);
+    expect(scales.yFormat(1.55)).toBe("1.55");
+    expect(scales.yFormat(1.6)).toBe("1.60");
+    expect(scales.yFormat(1.65)).toBe("1.65");
+  });
 });
