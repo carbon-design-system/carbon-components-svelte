@@ -108,6 +108,10 @@
     }
   }
 
+  .#{$prefix}--token-search__line--disabled {
+    color: $text-disabled;
+  }
+
   .#{$prefix}--token-search__line:empty {
     display: none;
   }
