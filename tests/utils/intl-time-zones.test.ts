@@ -170,15 +170,53 @@ describe("createTimeZoneSource", () => {
     ]);
   });
 
-  it("names the area in the UI locale where a region has its name", () => {
+  it.each([
+    ["in the UI locale", ["Europe/Paris"], undefined, ["Europa"]],
+    [
+      "not at all if one has no name",
+      ["Europe/Paris", "Atlantic/Azores"],
+      undefined,
+      [undefined, undefined],
+    ],
+    [
+      "by groupText",
+      ["Europe/Paris", "Atlantic/Azores"],
+      (area: string, label: string) =>
+        area === "Atlantic" ? "Atlantik" : label,
+      ["Europa", "Atlantik"],
+    ],
+  ])("names the areas %s", (_, values, groupText, headings) => {
     const de = createTimeZoneSource({
       locale: "de",
-      values: ["Europe/Paris", "Atlantic/Azores"],
-      regionName: (code) =>
-        new Intl.DisplayNames("de", { type: "region" }).of(code),
+      values,
+      groupText,
+      regionName: (code) => regionName("de", code),
     });
 
-    expect(de.items.map((item) => item.group)).toEqual(["Europa", "Atlantic"]);
+    expect(de.items.map((item) => item.group)).toEqual(headings);
+  });
+
+  // Chrome has no names for the continents.
+  it("names the areas in English without the browser", () => {
+    const en = createTimeZoneSource({
+      locale: "en-GB",
+      values: ["America/New_York", "Pacific/Auckland", "Atlantic/Azores"],
+    });
+
+    expect(en.items.map((item) => item.group)).toEqual([
+      "Americas",
+      "Oceania",
+      "Atlantic",
+    ]);
+  });
+
+  it("sorts a list without headings by city, after UTC", () => {
+    const de = createTimeZoneSource({ locale: "de" });
+    const cities = de.items.map((item) => item.text);
+
+    expect(cities.slice(0, 3)).toEqual(["UTC", "Abidjan", "Accra"]);
+    expect(cities.indexOf("Berlin")).toBeLessThan(cities.indexOf("Tokyo"));
+    expect(cities.indexOf("New York")).toBeLessThan(cities.indexOf("Paris"));
   });
 
   it("lets a caller rename an area", () => {

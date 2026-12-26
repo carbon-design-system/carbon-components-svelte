@@ -52,6 +52,19 @@ test.describe("TimezonePicker", () => {
     await expect(field).toHaveAttribute("aria-activedescendant", /-UTC$/);
   });
 
+  // Only a browser shows it: Bun and Node name the continents, Chrome doesn't.
+  test("has no headings in English in another language", async ({ page }) => {
+    await page.goto("/timezone-picker.html");
+    await open(page, "Time zone");
+    const headings = page.getByRole("listbox").getByRole("group");
+    await expect(headings.first()).toHaveAccessibleName("Africa");
+
+    await page.goto("/timezone-picker.html?locale=ja");
+    await open(page, "Time zone");
+    await expect(page.getByRole("option").nth(1)).toContainText("Abidjan");
+    await expect(headings).toHaveCount(0);
+  });
+
   test("renders fluid inside a FluidForm and picks from there", async ({
     page,
   }) => {

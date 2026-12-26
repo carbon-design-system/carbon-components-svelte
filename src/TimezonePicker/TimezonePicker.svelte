@@ -83,14 +83,14 @@
   export let ownZoneText = "Your time zone";
 
   /**
-   * Replace an area's heading, which is its name in the UI locale, such as
-   * "Americas". Areas that no region names, such as "Atlantic", arrive in
-   * English.
-   * @type {(area: string, label: string) => string}
+   * Name the areas over the zones. `label` is the name in the UI locale, such
+   * as "Americas", or in English where the browser has none: Chrome for every
+   * area, other browsers for "Atlantic", "Indian" and "Arctic". Without
+   * `groupText`, the list has no headings when one of its areas has no name
+   * in the UI locale.
+   * @type {((area: string, label: string) => string) | undefined}
    */
-  export let groupText = function groupText(_area, label) {
-    return label;
-  };
+  export let groupText = undefined;
 
   /**
    * Add to the `change` event's detail.
