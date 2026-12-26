@@ -53,11 +53,21 @@ Set `size` to control key height. The default is `"default"`, 24px tall. Use `"s
 
 ## Muted
 
-Set `variant` to `"muted"` to run the keys together as secondary text, as a menu shows shortcuts. Here, `"mod+shift+s"` shows <DocKbd shortcut="mod+shift+s" variant="muted" />. A button shows its `shortcut` this way after its label.
+Set `variant` to `"muted"` to run the keys together as secondary text, as a menu shows shortcuts. Here, `"mod+shift+s"` shows <DocKbd shortcut="mod+shift+s" variant="muted" />.
 
 <Stack orientation="horizontal" gap={5} align="center">
   <Kbd shortcut="mod+shift+s" variant="muted" apple />
   <Kbd shortcut="mod+shift+s" variant="muted" apple={false} />
+</Stack>
+
+## Soft
+
+Set `variant` to `"soft"` to put the keys together on one tinted background, so a single letter or sign still reads as a key. The background is a tint of the text, so it shows on any surface. A soft `Kbd` is 20px tall, whatever its `size`. A button shows its `shortcut` this way after its label.
+
+<Stack orientation="horizontal" gap={5} align="center">
+  <Kbd shortcut="/" variant="soft" />
+  <Kbd shortcut="mod+shift+s" variant="soft" apple />
+  <Kbd shortcut="mod+shift+s" variant="soft" apple={false} />
 </Stack>
 
 ## Translations
