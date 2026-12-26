@@ -644,7 +644,11 @@
       >{/each}
   </div>
 </div>
-<div id={lineId} class:bx--token-search__line={true}>
+<div
+  id={lineId}
+  class:bx--token-search__line={true}
+  class:bx--token-search__line--disabled={disabled}
+>
   {#each mistakes as mistake (mistake.start)}
     <p class:bx--token-search__problem={true}>
       <span>{translateWithId(mistake.code, mistake)}</span>
