@@ -24,6 +24,25 @@ describe("TreeView server render", () => {
     expect(stops[0]).toHaveAttribute("data-tree-row-id", "b");
   });
 
+  it.each([
+    ["the selected row", { selectedIds: ["c"] }, "c"],
+    ["the active row", { activeId: "c", selectedIds: ["b", "c"] }, "c"],
+    [
+      "the first row, for a selected one in a closed branch",
+      { selectedIds: ["b1"] },
+      "a",
+    ],
+  ])("gives the tab stop to %s", (_, props, id) => {
+    const { document } = renderSSR(TreeViewSsr, props);
+    const stops = [
+      ...document.querySelectorAll("[role='treeitem'][tabindex='0']"),
+    ];
+
+    expect(stops.map((row) => row.getAttribute("data-tree-row-id"))).toEqual([
+      id,
+    ]);
+  });
+
   it("renders an open branch as loading, without asking for it", () => {
     const loadChildren = vi.fn();
     const { document } = renderSSR(TreeViewLoadChildren, {

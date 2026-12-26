@@ -36,6 +36,31 @@ test.describe("TreeView virtualization", () => {
     expect(inView?.fullyVisible).toBe(true);
   });
 
+  test("Tab goes to a selected row that isn't mounted yet", async ({
+    page,
+  }) => {
+    await page.goto("/tree-view-virtualize.html?selected");
+    const tree = page.getByTestId("tree-view-virtualize");
+    await expect(tree.getByText("root-39", { exact: true })).toHaveCount(0);
+
+    const button = page.getByTestId("jump-deep");
+    await button.focus();
+    await page.keyboard.press("Tab");
+    const focused = page.locator("[data-tree-row-id]:focus");
+    await expect(focused).toHaveText("root-39");
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(button).toBeFocused();
+
+    // Back where the reader was, also after scrolling away.
+    await tree.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await expect(tree.getByText("root-39", { exact: true })).toHaveCount(0);
+    await page.keyboard.press("Tab");
+    await expect(focused).toHaveText("root-39");
+  });
+
   test("scroll container is height-limited and scrollable", async ({
     page,
   }) => {

@@ -262,12 +262,14 @@
     return out;
   }
 
-  /** Tabindex anchor: prefer the focused row when it is currently mounted
-   * and enabled; otherwise the first enabled row in the window.
+  /** Tabindex anchor: the focused row, else the selected one, when it is
+   * currently mounted and enabled; otherwise the first enabled row in the
+   * window.
    * @param {unknown} virtualConfig
    * @param {unknown} virtualIndex
    * @param {{ visibleItems: Array<{ node: { id: string | number; disabled?: boolean } }> } | null | undefined} virtualData
    * @param {string | number | undefined} virtualFocusedId
+   * @param {string | number | undefined} virtualSelectedId
    * @returns {string | number | undefined}
    */
   function resolveVirtualTabAnchorId(
@@ -275,22 +277,41 @@
     virtualIndex,
     virtualData,
     virtualFocusedId,
+    virtualSelectedId,
   ) {
     if (!virtualConfig || !virtualIndex || !virtualData) return undefined;
     const visible = virtualData.visibleItems;
-    if (
-      virtualFocusedId !== undefined &&
-      virtualFocusedId !== "" &&
-      virtualFocusedId != null
-    ) {
+    for (const id of [virtualFocusedId, virtualSelectedId]) {
+      if (id === undefined || id === "" || id === null) continue;
       for (const row of visible) {
-        if (row.node.id === virtualFocusedId && !row.node.disabled) {
-          return virtualFocusedId;
-        }
+        if (row.node.id === id && !row.node.disabled) return id;
       }
     }
     for (const row of visible) {
       if (!row.node.disabled) return row.node.id;
+    }
+    return undefined;
+  }
+
+  /**
+   * The selected row nearest the top, with the active one first. Rows inside a
+   * closed branch aren't in the index.
+   * @param {{ findIndexById: (id: any) => number; getRowAt: (index: number) => { node: { id: string | number; disabled?: boolean } } | null } | null} virtualIndex
+   * @param {string | number} activeId
+   * @param {ReadonlyArray<string | number>} selectedIds
+   * @returns {string | number | undefined}
+   */
+  function resolveVirtualSelectedId(virtualIndex, activeId, selectedIds) {
+    if (!virtualIndex) return undefined;
+    for (const ids of [[activeId], selectedIds]) {
+      const indexes = ids
+        .map((id) => virtualIndex.findIndexById(id))
+        .filter((index) => index >= 0)
+        .sort((a, b) => a - b);
+      for (const index of indexes) {
+        const node = virtualIndex.getRowAt(index)?.node;
+        if (node && !node.disabled) return node.id;
+      }
     }
     return undefined;
   }
@@ -3001,14 +3022,26 @@
 
   /**
    * In server markup, the row that gets the tab stop once the tree mounts
-   * (the first enabled one), so the tree is reachable by keyboard before
-   * scripts run. In the browser the roving tab stop below takes over.
+   * (the selected one, else the first enabled one), so the tree is reachable
+   * by keyboard before scripts run. In the browser the roving tab stop below
+   * takes over.
    * @type {string | number | undefined}
    */
   const serverTabStopId =
-    typeof window === "undefined"
-      ? (rootId ?? nodes.find((node) => !node.disabled)?.id)
-      : undefined;
+    typeof window === "undefined" ? resolveServerTabStopId() : undefined;
+
+  function resolveServerTabStopId() {
+    if (rootId !== null) return rootId;
+    const rows = traverseVisible(nodes, new Set(expandedIds)).filter(
+      (node) => !node.disabled,
+    );
+    const selected = new Set(selectionMode === "checkbox" ? [] : selectedIds);
+    return (
+      rows.find((node) => node.id === activeId) ??
+      rows.find((node) => selected.has(node.id)) ??
+      rows[0]
+    )?.id;
+  }
 
   // In RTL, child rows indent toward the left, so Left expands and Right
   // collapses. A LayoutDirection gives the direction. Without one, read
@@ -3217,7 +3250,14 @@
    */
   const rovingTabStops = new Set();
 
+  /**
+   * The row with the tab stop is neither selected nor one the reader went to,
+   * so a selected row that comes into view takes it.
+   */
+  let isTabStopDefault = false;
+
   function resetNodeTabIndices() {
+    isTabStopDefault = false;
     for (const element of rovingTabStops) {
       if (element.isConnected) element.tabIndex = -1;
     }
@@ -3463,58 +3503,128 @@
   }
 
   /** @type {ReadonlyArray<Node> | null} */
-  let prevNodesForFirstTab = null;
+  let prevNodesForTabStop = null;
   /** @type {null | HTMLElement} */
-  let prevRefForFirstTab = null;
+  let prevRefForTabStop = null;
+  /** @type {Node["id"] | undefined} */
+  let prevActiveIdForTabStop;
+  /** @type {ReadonlyArray<Node["id"]>} */
+  let prevSelectedIdsForTabStop = [];
+  /** @type {ReadonlyArray<Node["id"]>} */
+  let prevExpandedIdsForTabStop = [];
 
   /**
-   * A connected roving tab stop already exists — either the first node from
-   * a previous run of this function, or one the user arrowed to. Leave it
-   * alone: querying and overwriting it here would both redo work for
-   * nothing (new-but-equal `nodes`) and, without a `resetNodeTabIndices()`
-   * call, leave two `tabindex="0"` elements when the tab stop is elsewhere
-   * in the tree. No connected tab stop (initial render, or the previous one
-   * was removed by the new `nodes`) falls back to the first focusable node.
+   * The active row, else the first selected one, unless it's disabled or
+   * inside a closed branch.
+   * @returns {HTMLElement | undefined}
    */
-  function assignFirstTabStopIfNeeded() {
+  function findSelectedRow() {
+    /** @param {Element} row */
+    const canFocus = (row) =>
+      row instanceof HTMLElement &&
+      !row.matches(".bx--tree-node--disabled, .bx--tree-node--hidden") &&
+      !isUnderCollapsedSubtree(row);
+
+    const activeRow = cachedNodeMap?.has(activeId)
+      ? ref?.querySelector(treeRowIdSelector(activeId))
+      : null;
+    if (activeRow && canFocus(activeRow)) {
+      return /** @type {HTMLElement} */ (activeRow);
+    }
+    // A checkbox tree checks nodes, which isn't the selection.
+    if (!ref || isCheckboxMode || selectedIds.length === 0) return undefined;
+    return /** @type {HTMLElement | undefined} */ (
+      [...ref.querySelectorAll(".bx--tree-node--selected")].find(canFocus)
+    );
+  }
+
+  /**
+   * Puts the tab stop on the row with focus, else on the selected row, else on
+   * the first one. A row the reader went to keeps it until the selection
+   * changes, so new-but-equal `nodes` query nothing.
+   * @param {boolean} selectionChanged
+   */
+  function syncTabStop(selectionChanged) {
     if (!ref) return;
 
-    for (const element of rovingTabStops) {
-      if (element.isConnected) return;
+    const [current] = rovingTabStops;
+    const isReachable =
+      current?.isConnected === true && !isUnderCollapsedSubtree(current);
+    const hasSelection =
+      selectedIds.length > 0 || cachedNodeMap?.has(activeId) === true;
+    if (
+      isReachable &&
+      !selectionChanged &&
+      !(isTabStopDefault && hasSelection)
+    ) {
+      return;
     }
 
-    rovingTabStops.clear();
-    const firstFocusableNode = ref.querySelector(
-      ".bx--tree-node:not(.bx--tree-node--disabled):not(.bx--tree-node--hidden)",
-    );
-
-    if (firstFocusableNode instanceof HTMLElement) {
-      setRovingTabStop(firstFocusableNode);
+    const focused = ref.contains(document.activeElement)
+      ? getTreeItemFromTarget(document.activeElement)
+      : null;
+    const row = focused ?? (hasSelection ? findSelectedRow() : null);
+    if (!row && isReachable) {
+      isTabStopDefault = true;
+      return;
     }
+
+    const nextRow =
+      row ??
+      ref.querySelector(
+        ".bx--tree-node:not(.bx--tree-node--disabled):not(.bx--tree-node--hidden)",
+      );
+    if (nextRow !== current) {
+      resetNodeTabIndices();
+      if (nextRow instanceof HTMLElement) setRovingTabStop(nextRow);
+    }
+    isTabStopDefault = !row;
   }
 
   afterUpdate(() => {
+    const selectionChanged =
+      activeId !== prevActiveIdForTabStop ||
+      !sameArrayItems(selectedIds, prevSelectedIdsForTabStop);
+    prevActiveIdForTabStop = activeId;
+    prevSelectedIdsForTabStop = selectedIds;
+
+    // The selection has the tab stop again, unless the reader is in the tree.
+    if (
+      selectionChanged &&
+      virtualConfig &&
+      virtualFocusedId !== undefined &&
+      !scrollContainerRef?.contains(document.activeElement)
+    ) {
+      virtualFocusedId = undefined;
+    }
+
     if (!ref) return;
-    if (shownNodes === prevNodesForFirstTab && ref === prevRefForFirstTab) {
+    if (
+      !selectionChanged &&
+      shownNodes === prevNodesForTabStop &&
+      ref === prevRefForTabStop &&
+      sameArrayItems(expandedIds, prevExpandedIdsForTabStop)
+    ) {
       return;
     }
-    prevNodesForFirstTab = shownNodes;
-    prevRefForFirstTab = ref;
+    prevNodesForTabStop = shownNodes;
+    prevRefForTabStop = ref;
+    prevExpandedIdsForTabStop = expandedIds;
 
     if (rovingTabStops.size === 0) {
       // Nothing tracked yet (initial render, most commonly): no existing
       // element whose `isConnected` could still read stale, so resolve
       // synchronously — this is relied on immediately after mount.
-      assignFirstTabStopIfNeeded();
+      syncTabStop(selectionChanged);
       return;
     }
 
     // A tab stop is already tracked from before this update. `stableNodes`
     // (and therefore `<TreeViewNodeList nodes={stableNodes}>`) can settle
-    // one flush after this callback fires, so `element.isConnected` above
-    // could still read `true` for a row the new `nodes` is in the middle of
-    // removing. Defer to `tick()` so the check reflects the settled DOM.
-    tick().then(assignFirstTabStopIfNeeded);
+    // one flush after this callback fires, so `isConnected` could still read
+    // `true` for a row the new `nodes` is in the middle of removing. Defer to
+    // `tick()` so the check reflects the settled DOM.
+    tick().then(() => syncTabStop(selectionChanged));
   });
 
   afterUpdate(syncBranches);
@@ -4024,11 +4134,18 @@
     if (!node.disabled) focusVirtualRowById(node.id);
   }
 
+  // A checkbox tree checks nodes, which isn't the selection.
+  $: virtualSelectedId = resolveVirtualSelectedId(
+    virtualIndex,
+    activeId,
+    isCheckboxMode ? [] : selectedIds,
+  );
   $: virtualTabAnchorId = resolveVirtualTabAnchorId(
     virtualConfig,
     virtualIndex,
     virtualData,
     virtualFocusedId,
+    virtualSelectedId,
   );
 
   /**
@@ -4131,6 +4248,32 @@
         scrollContainerRef?.querySelector(treeRowIdSelector(targetId))
       )?.focus();
     });
+  }
+
+  /**
+   * Tab into a tree whose row to go to isn't mounted lands on the first row of
+   * the window. Goes on to the right one, before the first row hears of it.
+   * @param {FocusEvent} event
+   */
+  function handleVirtualFocus(event) {
+    const row = event.target;
+    const id = virtualFocusedId ?? virtualSelectedId;
+    const index =
+      id === undefined ? -1 : (virtualIndex?.findIndexById(id) ?? -1);
+    if (
+      id === undefined ||
+      index < 0 ||
+      virtualIndex?.getRowAt(index)?.node.disabled ||
+      id === virtualTabAnchorId ||
+      !(row instanceof Element) ||
+      !row.matches(".bx--tree-node:focus-visible") ||
+      (event.relatedTarget instanceof Element &&
+        scrollContainerRef?.contains(event.relatedTarget))
+    ) {
+      return;
+    }
+    event.stopPropagation();
+    focusVirtualRowById(id);
   }
 
   /** Cancels stale focus from overlapping async `virtualMoveTo` calls
@@ -4742,6 +4885,7 @@
     aria-multiselectable={isMultiselect || isCheckboxMode ? "true" : undefined}
     on:mousedown|capture={syncModifierFromEvent}
     on:selectstart|capture={handleMultiselectSelectStart}
+    on:focus|capture={handleVirtualFocus}
     on:scroll={handleVirtualScroll}
     on:contextmenu={handleContextMenu}
     on:keydown
