@@ -92,6 +92,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function stubBrowser(online: boolean) {
+  const target = new EventTarget();
+  const navigatorStub = { onLine: online };
+  vi.stubGlobal("window", target);
+  vi.stubGlobal("navigator", navigatorStub);
+  return {
+    target,
+    go(next: boolean) {
+      navigatorStub.onLine = next;
+      if (next) target.dispatchEvent(new Event("online"));
+    },
+  };
+}
+
 describe("createAsyncSource", () => {
   describe("creation", () => {
     it("starts no timer, no request and no listener", () => {
@@ -1172,20 +1186,6 @@ describe("createAsyncSource", () => {
   });
 
   describe("offline and online", () => {
-    function stubBrowser(online: boolean) {
-      const target = new EventTarget();
-      const navigatorStub = { onLine: online };
-      vi.stubGlobal("window", target);
-      vi.stubGlobal("navigator", navigatorStub);
-      return {
-        target,
-        go(next: boolean) {
-          navigatorStub.onLine = next;
-          if (next) target.dispatchEvent(new Event("online"));
-        },
-      };
-    }
-
     it("listens for online only while someone is subscribed", () => {
       const { target } = stubBrowser(true);
       const add = vi.spyOn(target, "addEventListener");
@@ -1612,5 +1612,124 @@ describe("createPagedSource", () => {
     source.cancel();
     expect(calls[1].signal.aborted).toBe(true);
     expect(view.last).toMatchObject({ loadingMore: false, data: [1] });
+  });
+
+  describe("loadMore retry and reconnect", () => {
+    async function firstPage(
+      options?: Parameters<
+        typeof createPagedSource<number, string, string, Page>
+      >[1],
+    ) {
+      const { calls, fetcher } = pages();
+      const source = createPagedSource<number, string, string, Page>(
+        fetcher,
+        options,
+      );
+      const view = watch(source);
+      source.set("q");
+      calls[0].resolve({ items: [1], nextCursor: "c1" });
+      await settle();
+      return { calls, source, view };
+    }
+
+    it("tries a failed page again, then sets moreError", async () => {
+      const { calls, source, view } = await firstPage({
+        retry: { count: 1, delay: 100 },
+      });
+      const done = vi.fn();
+      source.loadMore().then(done);
+      calls[1].reject(new Error("down"));
+      await settle();
+      expect(view.last).toMatchObject({
+        loadingMore: true,
+        moreError: undefined,
+      });
+      await vi.advanceTimersByTimeAsync(100);
+      expect(calls).toHaveLength(3);
+      expect(calls[2].cursor).toBe("c1");
+      expect(done).not.toHaveBeenCalled();
+      const error = new Error("still down");
+      calls[2].reject(error);
+      await settle();
+      expect(calls).toHaveLength(3);
+      expect(done).toHaveBeenCalledTimes(1);
+      expect(view.last).toMatchObject({
+        status: "success",
+        data: [1],
+        loadingMore: false,
+        moreError: error,
+      });
+    });
+
+    it("waits for the network between tries", async () => {
+      const browser = stubBrowser(true);
+      const { calls, source, view } = await firstPage({
+        retry: { count: 3, delay: 1 },
+      });
+      browser.go(false);
+      source.loadMore();
+      calls[1].reject(new TypeError("Failed to fetch"));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(calls).toHaveLength(2);
+      expect(view.last.loadingMore).toBe(true);
+      browser.go(true);
+      expect(calls).toHaveLength(3);
+      calls[2].resolve({ items: [2], nextCursor: null });
+      await settle();
+      expect(view.last).toMatchObject({
+        data: [1, 2],
+        loadingMore: false,
+        moreError: undefined,
+      });
+    });
+
+    it("loads a failed page when the browser comes back", async () => {
+      const browser = stubBrowser(true);
+      const { calls, source, view } = await firstPage();
+      browser.go(false);
+      source.loadMore();
+      calls[1].reject(new TypeError("Failed to fetch"));
+      await settle();
+      expect(view.last.moreError).toBeInstanceOf(TypeError);
+      browser.go(true);
+      expect(view.last).toMatchObject({
+        loadingMore: true,
+        moreError: undefined,
+      });
+      expect(calls[2].cursor).toBe("c1");
+      calls[2].resolve({ items: [2], nextCursor: null });
+      await settle();
+      expect(view.last.data).toEqual([1, 2]);
+    });
+
+    it("refetchOnReconnect: false leaves moreError", async () => {
+      const browser = stubBrowser(true);
+      const { calls, source, view } = await firstPage({
+        refetchOnReconnect: false,
+      });
+      source.loadMore();
+      calls[1].reject(new Error("x"));
+      await settle();
+      browser.go(true);
+      expect(calls).toHaveLength(2);
+      expect(view.last.moreError).toBeInstanceOf(Error);
+    });
+
+    it("cancel stops a page that waits to try again", async () => {
+      const browser = stubBrowser(true);
+      const { calls, source, view } = await firstPage({
+        retry: { count: 3, delay: 100 },
+      });
+      source.loadMore();
+      calls[1].reject(new Error("down"));
+      await settle();
+      source.cancel();
+      expect(vi.getTimerCount()).toBe(0);
+      browser.go(false);
+      browser.go(true);
+      await settle();
+      expect(calls).toHaveLength(2);
+      expect(view.last).toMatchObject({ loadingMore: false, data: [1] });
+    });
   });
 });
