@@ -141,4 +141,14 @@ describe("timeTickFormat", () => {
     const format = timeTickFormat("year", "en-US", { utc: true });
     expect(format(Date.UTC(2026, 5, 15))).toBe("2026");
   });
+
+  test.each([
+    ["en-GB", "02:00"],
+    ["es", "02:00"],
+    ["de", "02 Uhr"],
+    ["en-US", "2 AM"],
+  ])("writes an hour in %s as a time of day", (locale, expected) => {
+    const format = timeTickFormat("hour", locale, { utc: true });
+    expect(format(Date.UTC(2026, 5, 15, 2)).replace(/\s/g, " ")).toBe(expected);
+  });
 });
