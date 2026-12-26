@@ -2,7 +2,7 @@
   /**
    * Moves the handles in the header of a `DataTable`. It loads once a column
    * can be resized, and serves every handle.
-   * @event {{ key: string; width: number; widths: Record<string, number> }} resize
+   * @event {{ key: string | null; width: number | null; widths: Record<string, number> }} resize
    */
 
   /**
@@ -36,7 +36,7 @@
   import { noop } from "../utils/noop.js";
   import { pointerDrag } from "../utils/pointer-drag.js";
   import { observeResize } from "../utils/shared-observer.js";
-  import { columnBounds, fittedWidth } from "./column-widths.js";
+  import { columnBounds, fittedWidth, shareRoom } from "./column-widths.js";
 
   const HANDLE = ".bx--table-resize__handle";
   const STEP = 10;
@@ -101,6 +101,11 @@
     return isRtl() === isAtStart(handle) ? 1 : -1;
   }
 
+  /** @param {HTMLElement} cell - A header cell */
+  function headerOf(cell) {
+    return headers.find(({ key }) => headerId(key) === cell.dataset.header);
+  }
+
   /**
    * The width that each column has now. Two decimals, since whole pixels
    * would move every column a little as the first one is resized.
@@ -108,10 +113,9 @@
   function measure() {
     /** @type {Record<string, number>} */
     const widths = {};
-    const cells = [...(tableHead()?.querySelectorAll("th") ?? [])];
-    for (const { key } of headers) {
-      const cell = cells.find((cell) => cell.dataset.header === headerId(key));
-      if (!cell) continue;
+    for (const cell of tableHead()?.querySelectorAll("th") ?? []) {
+      const key = headerOf(cell)?.key;
+      if (key === undefined) continue;
       const { width } = cell.getBoundingClientRect();
       widths[key] = Math.round(width * 100) / 100;
     }
@@ -170,14 +174,14 @@
   }
 
   /**
-   * The width of a column that fits its longest value and its name. The
+   * The width of each column that fits its longest value and its name. The
    * browser lays the table out once without wrapping, which counts padding,
    * icons and slots as they are.
-   * @param {HTMLTableCellElement} cell - The column's header cell
+   * @returns {{ widths: Record<string, number>; leading: number }} `leading` is the width of the columns before the first header
    */
-  function contentWidth(cell) {
-    const table = cell.closest("table");
-    if (!root || !table) return 0;
+  function contentWidths() {
+    const table = root?.querySelector("table");
+    if (!root || !table) return { widths: {}, leading: 0 };
     const elements = [
       root,
       table,
@@ -198,7 +202,12 @@
       "table-layout: auto; width: max-content; min-width: 0; white-space: nowrap";
     table.classList.add("bx--table-resize--measure");
 
-    const { width } = cell.getBoundingClientRect();
+    const widths = measure();
+    let leading = 0;
+    for (const cell of table.tHead?.rows[0]?.cells ?? []) {
+      if (cell.dataset.header !== undefined || cell.scope === "colgroup") break;
+      leading += cell.getBoundingClientRect().width;
+    }
 
     table.classList.remove("bx--table-resize--measure");
     elements.forEach((element, index) => {
@@ -211,20 +220,48 @@
       element.scrollLeft = left;
       element.scrollTop = top;
     }
-    return width;
+    return { widths, leading };
   }
 
   /** @param {Element} handle */
   function fit(handle) {
     const column = columnOf(handle);
-    const cell = handle.closest("th");
-    if (!column || !cell) return;
+    if (!column) return;
     const width = fittedWidth(
       headers[column.index],
-      contentWidth(cell),
+      contentWidths().widths[column.key],
       rootFontSize(),
     );
     commit(column, widthsWith(column, width));
+  }
+
+  /**
+   * Fit every column that has a handle, and share the room they leave in the
+   * table between them.
+   */
+  export function fitAll() {
+    const before = measure();
+    const { widths: content, leading } = contentWidths();
+    const rem = rootFontSize();
+    let others = leading;
+    /** @type {Array<{ key: string; width: number; max: number }>} */
+    const columns = [];
+    for (const cell of tableHead()?.querySelectorAll("th") ?? []) {
+      const header = headerOf(cell);
+      if (header && cell.querySelector(HANDLE)) {
+        const width = fittedWidth(header, content[header.key], rem);
+        const { max } = columnBounds(header, rem);
+        columns.push({ key: header.key, width, max });
+      } else if (header) {
+        others += before[header.key];
+      }
+    }
+    const room = root?.querySelector("table")?.parentElement?.clientWidth ?? 0;
+    const widths = { ...before };
+    for (const [i, width] of shareRoom(columns, room - others).entries()) {
+      widths[columns[i].key] = width;
+    }
+    dispatch("resize", { key: null, width: null, widths });
   }
 
   function handleDblclick() {
