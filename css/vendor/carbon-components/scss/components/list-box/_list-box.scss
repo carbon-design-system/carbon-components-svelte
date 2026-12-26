@@ -23,6 +23,14 @@ $list-box-width: 100%;
 /// @access private
 /// @group list-box
 @mixin listbox {
+  // ccs: a line box is as high as the page's line height, which would move
+  // the field below other fields.
+  :where(.#{$prefix}--list-box__wrapper)
+    > .#{$prefix}--label:where(:not(.#{$prefix}--visually-hidden)) {
+    display: block;
+    width: fit-content;
+  }
+
   .#{$prefix}--list-box__wrapper--inline {
     display: inline-grid;
     align-items: center;
