@@ -80,8 +80,49 @@ test.describe("Tag (Carbon v11)", () => {
     // A container that sizes to the tag takes the cap, not the full label.
     const wrapper = await page
       .getByTestId("shrink-wrapped")
-      .evaluate((node) => node.getBoundingClientRect().width);
-    expect(wrapper).toBeLessThan(240);
+      .evaluate((node) => Math.round(node.getBoundingClientRect().width));
+    expect(wrapper).toBe(208);
+  });
+
+  test("keeps table cells and inline boxes at the tag's 208px cap", async ({
+    page,
+  }) => {
+    const boxes = await page.getByTestId("shrink-boxes").evaluate((node) => {
+      const width = (id: string) => {
+        const box = node.querySelector(`[data-testid="${id}"]`);
+        if (!box) throw new Error(`Missing ${id}`);
+        return Math.round(box.getBoundingClientRect().width);
+      };
+      const inlineIds = [
+        "shrink-static",
+        "shrink-filter",
+        "shrink-sm",
+        "shrink-lg",
+        "shrink-icon",
+        "shrink-filter-icon",
+        "shrink-selectable",
+        "shrink-operational",
+      ];
+      return {
+        cells: {
+          static: width("shrink-cell-static"),
+          filter: width("shrink-cell-filter"),
+        },
+        inline: Object.fromEntries(inlineIds.map((id) => [id, width(id)])),
+      };
+    });
+
+    expect(boxes.cells).toEqual({ static: 209, filter: 209 });
+    expect(boxes.inline).toEqual({
+      "shrink-static": 210,
+      "shrink-filter": 210,
+      "shrink-sm": 210,
+      "shrink-lg": 210,
+      "shrink-icon": 210,
+      "shrink-filter-icon": 210,
+      "shrink-selectable": 210,
+      "shrink-operational": 210,
+    });
   });
 
   test("draws v11 borders, disabled colors and icon padding", async ({
