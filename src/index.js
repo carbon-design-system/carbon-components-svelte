@@ -389,6 +389,7 @@ export { default as UnorderedList } from "./UnorderedList/UnorderedList.svelte";
 export { default as UnsavedChangesPrompt } from "./UnsavedChanges/UnsavedChangesPrompt.svelte";
 export { trackUnsavedChanges } from "./UnsavedChanges/track-unsaved-changes.js";
 export { createUnsavedChanges } from "./UnsavedChanges/unsaved-changes.js";
+export { default as UploadList } from "./UploadList/UploadList.svelte";
 export { default as UserAvatar } from "./UserAvatar/UserAvatar.svelte";
 export { default as UserAvatarGroup } from "./UserAvatarGroup/UserAvatarGroup.svelte";
 export { announce } from "./utils/announcer.js";

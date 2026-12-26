@@ -229,6 +229,7 @@ staggered delay.
 - When your function rejects, the row shows the message of the error. Set `retry: false` on the error when trying again can't help, such as for a file with a password.
 - `uploads.retry()` tries the failed files again. `uploads.pause()` and `uploads.resume()` stop all of them and go on.
 - Without a network the files wait, and go on when it is back.
+- For many files, show the tasks in an [UploadList](/components/UploadList).
 
 <FileSource src="/framed/FileUploader/FileUploaderUploadTasks" />
 

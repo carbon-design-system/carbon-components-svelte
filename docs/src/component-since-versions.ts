@@ -197,6 +197,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   UnorderedList: "0.2.0",
   UnsavedChanges: "0.115.0",
   UptimeBar: "0.115.0",
+  UploadList: "0.115.0",
   UserAvatar: "0.110.0",
   UserAvatarGroup: "0.110.0",
   ValueChange: "0.115.0",

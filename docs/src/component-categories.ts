@@ -113,6 +113,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "DatePicker",
       "FileField",
       "FileUploader",
+      "UploadList",
       "InlineEdit",
       "NumberInput",
       "NumberRangeInput",
