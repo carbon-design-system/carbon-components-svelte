@@ -78,7 +78,7 @@
    * @returns {string}
    */
   function defaultSelectedText(count) {
-    return `${count} selected`;
+    return `${count.toLocaleString()} selected`;
   }
 
   const dispatch = createEventDispatcher();

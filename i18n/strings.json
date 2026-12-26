@@ -474,7 +474,7 @@
       "component": "ComboBox",
       "prop": "filterResultsText",
       "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count} result${count === 1 ? \"\" : \"s\"} available`",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -740,7 +740,7 @@
       "component": "CountryPicker",
       "prop": "filterResultsText",
       "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count} result${count === 1 ? \"\" : \"s\"} available`",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -1545,7 +1545,7 @@
       "component": "LanguagePicker",
       "prop": "filterResultsText",
       "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count} result${count === 1 ? \"\" : \"s\"} available`",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -1888,7 +1888,7 @@
       "component": "MultiSelect",
       "prop": "filterResultsText",
       "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count} result${count === 1 ? \"\" : \"s\"} available`",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
@@ -1972,14 +1972,14 @@
       "component": "MultiSelect",
       "prop": "selectionCountText",
       "type": "(count: number) => string",
-      "default": "(count) => `${count} selected`",
+      "default": "(count) => `${count.toLocaleString()} selected`",
       "defaultKind": "function"
     },
     {
       "component": "MultiSelect",
       "prop": "selectionSummaryText",
       "type": "(count: number, max: number | undefined) => string",
-      "default": "function selectionSummaryText(count, max) {\n  if (!max) return `${count} selected`;\n  return count < max\n    ? `${count} of ${max} selected`\n    : `${count} of ${max}. Remove one to select another`;\n}",
+      "default": "function selectionSummaryText(count, max) {\n  if (!max) return `${count.toLocaleString()} selected`;\n  return count < max\n    ? `${count.toLocaleString()} of ${max.toLocaleString()} selected`\n    : `${count.toLocaleString()} of ${max.toLocaleString()}. Remove one to select another`;\n}",
       "defaultKind": "function"
     },
     {
@@ -2140,7 +2140,7 @@
       "component": "NotificationsPanel",
       "prop": "showItemsText",
       "type": "(count: number) => string",
-      "default": "(count) => `Show all ${count}`",
+      "default": "(count) => `Show all ${count.toLocaleString()}`",
       "defaultKind": "function"
     },
     {
@@ -2343,7 +2343,7 @@
       "component": "PaginationNav",
       "prop": "pageRangeText",
       "type": "(current: number, total: number) => string",
-      "default": "(_current, total) => `of ${total}`",
+      "default": "(_current, total) => `of ${total.toLocaleString()}`",
       "defaultKind": "function"
     },
     {
@@ -2945,7 +2945,7 @@
       "component": "SelectionBar",
       "prop": "selectedText",
       "type": "(count: number) => string",
-      "default": "(count) => `${count} selected`",
+      "default": "(count) => `${count.toLocaleString()} selected`",
       "defaultKind": "function"
     },
     {
@@ -3729,7 +3729,7 @@
       "component": "TimezonePicker",
       "prop": "filterResultsText",
       "type": "(count: number) => string",
-      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count} result${count === 1 ? \"\" : \"s\"} available`",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
       "defaultKind": "function"
     },
     {
