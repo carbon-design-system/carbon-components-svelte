@@ -95,11 +95,14 @@
   // Match base simple width rules at (0,3,0) specificity.
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--simple
-    .#{$prefix}--date-picker__input,
+    .#{$prefix}--date-picker__input {
+    width: 100%;
+  }
+
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--simple
     .#{$prefix}--label {
-    width: 100%;
+    width: calc(100% - to-rem(32px));
   }
 
   .#{$prefix}--date-picker--fluid
