@@ -2285,3 +2285,33 @@ test("forced colors: the lines beside a list box's buttons show", async ({
   await expect(page.locator(disabled).first()).toBeAttached();
   expect(await line(disabled, "::after")).toBe(GrayText);
 });
+
+test("forced colors: a skeleton keeps an edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({
+    forcedColors: "active",
+    reducedMotion: "no-preference",
+  });
+  await page.goto("/skeleton-swap.html");
+  await expect(page.locator("[data-part=skeleton]").last()).toBeAttached();
+  const { CanvasText } = await systemColors(page);
+  const edges = await page.evaluate(() =>
+    [...document.querySelectorAll("[data-part=skeleton] *")]
+      .filter(
+        (el) => getComputedStyle(el, "::before").animationName === "skeleton",
+      )
+      .map((el) => {
+        const { outlineStyle, outlineWidth, outlineColor } =
+          getComputedStyle(el);
+        const shimmer = getComputedStyle(el, "::before").display;
+        return `${el.className}: ${outlineStyle} ${outlineWidth} ${outlineColor}, ${shimmer}`;
+      }),
+  );
+  expect(edges.length).toBeGreaterThan(50);
+  expect(
+    edges.filter((edge) => !edge.endsWith(`: solid 1px ${CanvasText}, none`)),
+  ).toEqual([]);
+});

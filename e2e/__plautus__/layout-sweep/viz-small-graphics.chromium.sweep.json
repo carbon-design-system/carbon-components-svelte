@@ -3,6 +3,13 @@
     "variant": "1280-forced",
     "rule": "borders",
     "kind": "nested edge",
+    "path": "div.bx--stack.bx--stack-vertical > div.bx--viz-kpi.bx--tile:nth-of-type(8) > div.bx--viz-kpi__skeleton:nth-of-type(2) > p.bx--skeleton__text.bx--skeleton__heading",
+    "message": "div.bx--stack.bx--stack-vertical > div.bx--viz-kpi.bx--tile:nth-of-type(8) > div.bx--viz-kpi__skeleton:nth-of-type(2) > p.bx--skeleton__text.bx--skeleton__heading: 1px outline inside 1px outline div#app > div.bx--stack.bx--stack-vertical > div.bx--viz-kpi.bx--tile:nth-of-type(8), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
     "path": "div[data-testid=\"kpi\"] > div.bx--viz-kpi__footer:nth-of-type(5) > div.bx--viz-bullet.bx--viz-bullet--sm > span.bx--viz-bullet__track",
     "message": "div[data-testid=\"kpi\"] > div.bx--viz-kpi__footer:nth-of-type(5) > div.bx--viz-bullet.bx--viz-bullet--sm > span.bx--viz-bullet__track: bordered box inside 2px outline div[data-testid=\"kpi\"], both on rgb(255, 255, 255)"
   }

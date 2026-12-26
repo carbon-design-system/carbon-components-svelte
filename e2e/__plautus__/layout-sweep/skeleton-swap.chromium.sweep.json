@@ -1,5 +1,33 @@
 [
   {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span",
+    "message": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span: 1px outline inside 1px outline div[data-testid=\"code-snippet-single\"] > div:nth-of-type(2) > div.bx--skeleton.bx--snippet, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(1)",
+    "message": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(1): 1px outline inside 1px outline div[data-testid=\"code-snippet-multi\"] > div:nth-of-type(2) > div.bx--skeleton.bx--snippet, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(2)",
+    "message": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(2): 1px outline inside 1px outline div[data-testid=\"code-snippet-multi\"] > div:nth-of-type(2) > div.bx--skeleton.bx--snippet, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(3)",
+    "message": "div:nth-of-type(2) > div.bx--skeleton.bx--snippet > div.bx--snippet-container > span:nth-of-type(3): 1px outline inside 1px outline div[data-testid=\"code-snippet-multi\"] > div:nth-of-type(2) > div.bx--skeleton.bx--snippet, both on rgb(255, 255, 255)"
+  },
+  {
     "variant": "320",
     "rule": "overflow",
     "kind": "scrolls sideways",
