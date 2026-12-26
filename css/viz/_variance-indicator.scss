@@ -42,6 +42,8 @@
     flex: 1 1 auto;
     block-size: var(--bx-viz-size);
     grid-template-columns: 1fr 1fr;
+    // A narrow column holds the number first.
+    min-inline-size: to-rem(32px);
   }
 
   .#{$prefix}--viz-variance__half {
@@ -66,7 +68,7 @@
   .#{$prefix}--viz-variance__value {
     flex: none;
     font-variant-numeric: tabular-nums;
-    min-inline-size: 4ch;
+    min-inline-size: var(--bx-viz-number);
     text-align: end;
   }
 

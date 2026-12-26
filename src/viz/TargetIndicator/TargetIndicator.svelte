@@ -45,6 +45,14 @@
   export let showValue = false;
 
   /**
+   * Specify the room for the written attainment, as a CSS length. Give every
+   * indicator in a column the same one, so their bars line up. Without it,
+   * the text takes the width it needs.
+   * @type {string | undefined}
+   */
+  export let numberWidth = undefined;
+
+  /**
    * Specify how values are written: `Intl.NumberFormat` options or a
    * function.
    * @type {import("../utils/format-compact.js").NumberFormat | undefined}
@@ -154,6 +162,7 @@
   role={label ? "img" : undefined}
   aria-label={label ? name : undefined}
   aria-hidden={label || showValue ? undefined : "true"}
+  style:--bx-viz-number={showValue ? numberWidth : undefined}
   {...$$restProps}
 >
   <!-- Every layer shares one grid cell, so the graphic mirrors in RTL. -->

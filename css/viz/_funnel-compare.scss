@@ -3,6 +3,14 @@
 /// @access private
 /// @group viz
 @mixin viz-funnel-compare {
+  // The table can't be a container itself. The second width is for a parent
+  // that takes the width of its content.
+  .#{$prefix}--viz-funnel-compare__box {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: to-rem(320px);
+    inline-size: 100%;
+  }
+
   // Positioned, as FunnelBars is.
   .#{$prefix}--viz-funnel-compare {
     position: relative;
@@ -133,6 +141,50 @@
     .#{$prefix}--viz-funnel-compare__value {
     color: $text-primary;
     font-weight: 600;
+  }
+
+  // Each name has a line of its own, above its bars.
+  @container (max-width: #{to-rem(320px)}) {
+    .#{$prefix}--viz-funnel-compare tr {
+      display: grid;
+      column-gap: $carbon--spacing-05;
+      grid-template-columns: repeat(var(--bx-viz-funnels, 1), minmax(0, 1fr));
+    }
+
+    .#{$prefix}--viz-funnel-compare td[colspan],
+    .#{$prefix}--viz-funnel-compare .#{$prefix}--viz-funnel-compare__label {
+      grid-column: 1 / -1;
+    }
+
+    .#{$prefix}--viz-funnel-compare thead th:first-child {
+      grid-column: 1 / -1;
+      padding: 0;
+    }
+
+    .#{$prefix}--viz-funnel-compare .#{$prefix}--viz-funnel-compare__head {
+      overflow: hidden;
+      padding-inline-start: 0;
+      text-overflow: ellipsis;
+    }
+
+    .#{$prefix}--viz-funnel-compare .#{$prefix}--viz-funnel-compare__label {
+      padding-block-end: 0;
+      padding-inline-end: 0;
+    }
+
+    .#{$prefix}--viz-funnel-compare .#{$prefix}--viz-funnel-compare__cell {
+      inline-size: auto;
+      padding-inline-start: 0;
+    }
+
+    .#{$prefix}--viz-funnel-compare__foot
+      .#{$prefix}--viz-funnel-compare__cell {
+      border-block-start: 0;
+    }
+
+    .#{$prefix}--viz-funnel-compare__name {
+      max-inline-size: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

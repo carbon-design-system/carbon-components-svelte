@@ -3,6 +3,14 @@
 /// @access private
 /// @group viz
 @mixin viz-rank-bars {
+  // The table can't be a container itself. The second width is for a parent
+  // that takes the width of its content.
+  .#{$prefix}--viz-rank-bars__box {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: to-rem(320px);
+    inline-size: 100%;
+  }
+
   .#{$prefix}--viz-rank-bars {
     --bx-viz-row-size: #{to-rem(8px)};
 
@@ -129,6 +137,44 @@
     .#{$prefix}--viz-rank-bars__row:focus-within {
     outline: 2px solid $focus;
     outline-offset: -2px;
+  }
+
+  // The name and the number share a line, and the bar has the next one.
+  @container (max-width: #{to-rem(320px)}) {
+    .#{$prefix}--viz-rank-bars tbody tr {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .#{$prefix}--viz-rank-bars tbody td[colspan] {
+      grid-column: 1 / -1;
+    }
+
+    .#{$prefix}--viz-rank-bars .#{$prefix}--viz-rank-bars__rank {
+      box-sizing: border-box;
+      min-inline-size: calc(2ch + #{$carbon--spacing-04});
+      text-align: start;
+    }
+
+    .#{$prefix}--viz-rank-bars .#{$prefix}--viz-rank-bars__label {
+      grid-column: 2;
+      padding-inline-end: 0;
+    }
+
+    .#{$prefix}--viz-rank-bars__name {
+      max-inline-size: none;
+    }
+
+    .#{$prefix}--viz-rank-bars__button {
+      inline-size: 100%;
+    }
+
+    .#{$prefix}--viz-rank-bars .#{$prefix}--viz-rank-bars__track-cell {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      inline-size: auto;
+      padding-block-start: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

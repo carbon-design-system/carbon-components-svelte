@@ -6,8 +6,9 @@
     --bx-viz-size: #{to-rem(8px)};
 
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: $carbon--spacing-03;
+    gap: $carbon--spacing-01 $carbon--spacing-03;
     vertical-align: middle;
   }
 
@@ -42,7 +43,6 @@
   .#{$prefix}--viz-share__value {
     color: $text-primary;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 
     @include type-style("label-01");
   }

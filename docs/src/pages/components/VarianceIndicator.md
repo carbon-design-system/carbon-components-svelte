@@ -51,6 +51,8 @@ Set `color` to use one color for both directions, for a change that is neither g
 
 `format` takes `Intl.NumberFormat` options or a function. A sign is always added. Set `showValue` to `false` to draw only the bar, when the number is written elsewhere.
 
+The number has room for a text such as "−999.9K", so the zero lines of a column stand under each other. Set `numberWidth` for longer texts, the same one in the whole column.
+
 <Stack gap={5}>
   <VarianceIndicator value={18000} max={30000} format={{ style: "currency", currency: "USD", notation: "compact" }} label="Revenue against plan" />
   <VarianceIndicator value={-42} max={100} format={(v) => `${v} ms`} positive="down" label="Latency against objective" />

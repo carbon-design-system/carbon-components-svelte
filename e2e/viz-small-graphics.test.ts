@@ -183,4 +183,55 @@ test.describe("viz small graphics", () => {
     expect(await outline(4)).toBe(colors.highlight);
     expect(await outline(3)).toBe(colors.text);
   });
+
+  test("in a narrow box, no text runs out and every bar keeps some length", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html?view=narrow");
+    await expect(page.getByTestId("narrow-kpi")).toBeVisible();
+    const { out, bars } = await page.evaluate(() => {
+      const out: string[] = [];
+      for (const root of document.querySelectorAll<HTMLElement>(
+        "[data-testid^=narrow]",
+      )) {
+        const box = root.closest(".bx--stack")?.getBoundingClientRect();
+        for (const part of [root, ...root.querySelectorAll("*")]) {
+          if (part.closest(".bx--visually-hidden")) continue;
+          if (part.getBoundingClientRect().right > (box?.right ?? 0) + 0.5) {
+            out.push(`${root.dataset.testid}: ${part.className}`);
+          }
+        }
+      }
+      const width = (selector: string) =>
+        document.querySelector(selector)?.getBoundingClientRect().width ?? 0;
+      return {
+        out,
+        bars: [
+          width(".bx--viz-comparison-bar__bar"),
+          width(".bx--viz-rank-bars__bar"),
+          width(".bx--viz-funnel-compare__bar"),
+        ],
+      };
+    });
+    expect(out).toEqual([]);
+    for (const bar of bars) expect(bar).toBeGreaterThan(48);
+  });
+
+  test("in a column, the tracks line up whatever the number beside them", async ({
+    page,
+  }) => {
+    await page.goto("/viz-small-graphics.html?view=column");
+    const tracks = await page.evaluate(() =>
+      ["variance", "bullet", "target"].map(
+        (name) =>
+          new Set(
+            Array.from(
+              document.querySelectorAll(`.bx--viz-${name}__track`),
+              (track) => track.getBoundingClientRect().width.toFixed(1),
+            ),
+          ).size,
+      ),
+    );
+    expect(tracks).toEqual([1, 1, 1]);
+  });
 });
