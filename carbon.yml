@@ -337,6 +337,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ChatLog
+  chat-task:
+    name: Chat task
+    description: A bar above the composer for work of an assistant that takes minutes, with the plan inside.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/chat-task.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ChatTask
   checkbox:
     status: stable
     externalDocsUrl: https://www.carbondesignsystem.com/components/checkbox/usage
