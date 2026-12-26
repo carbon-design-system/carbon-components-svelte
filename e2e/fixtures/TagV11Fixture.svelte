@@ -87,3 +87,54 @@
     <Tag>{long}</Tag>
   </div>
 </div>
+
+<div data-testid="shrink-boxes">
+  <table class="shrink-table">
+    <tbody>
+      <tr>
+        <td data-testid="shrink-cell-static"><Tag>{long}</Tag></td>
+        <td data-testid="shrink-cell-filter"><Tag filter>{long}</Tag></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="shrink-box" data-testid="shrink-static">
+    <Tag>{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-filter">
+    <Tag filter>{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-sm">
+    <Tag size="sm">{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-lg">
+    <Tag size="lg">{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-icon">
+    <Tag icon={IbmCloud}>{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-filter-icon">
+    <Tag filter icon={IbmCloud}>{long}</Tag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-selectable">
+    <SelectableTag>{long}</SelectableTag>
+  </div>
+  <div class="shrink-box" data-testid="shrink-operational">
+    <OperationalTag>{long}</OperationalTag>
+  </div>
+</div>
+
+<style>
+  .shrink-box {
+    display: inline-flex;
+    border: 1px solid;
+  }
+
+  .shrink-table {
+    border-spacing: 0;
+  }
+
+  .shrink-table td {
+    padding: 0;
+    border: 1px solid;
+  }
+</style>

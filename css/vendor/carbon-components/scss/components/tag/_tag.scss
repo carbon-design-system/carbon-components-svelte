@@ -36,6 +36,9 @@
     // ccs: v11 caps a tag at 208px; a longer label truncates, also where
     // the container is narrower
     max-width: min(#{to-rem(208px)}, 100%);
+    // ccs: a percentage cap doesn't count in a table cell or inline box
+    // that sizes to the tag, so subtract the horizontal padding
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(16px)});
     min-height: to-rem(24px);
     align-items: center;
     justify-content: center;
@@ -159,9 +162,11 @@
     // ccs: v11; also clips inside the truncation tooltip's trigger
     display: block;
     overflow: hidden;
-    // A percentage cap doesn't count when a table cell or an inline box
-    // sizes to the tag, so the full label would widen it.
-    max-width: to-rem(208px);
+    // ccs: the variable keeps padding and siblings inside the tag cap
+    max-width: var(
+      --ccs-tag-label-max-width,
+      calc(#{to-rem(208px)} - #{to-rem(16px)})
+    );
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -176,6 +181,8 @@
     padding-top: 0;
     padding-inline-end: 0;
     padding-bottom: 0;
+    // ccs: leading padding plus the 24px close button and its 2px margin
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(34px)});
     cursor: pointer;
   }
 
@@ -274,6 +281,8 @@
 
   .#{$prefix}--tag--sm.#{$prefix}--tag--filter {
     padding-inline-end: 0;
+    // ccs: leading padding plus the 18px close button and its 5px margin
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(31px)});
   }
 
   .#{$prefix}--tag--sm .#{$prefix}--tag__close-icon {
@@ -426,6 +435,8 @@
 
   .#{$prefix}--tag--xs.#{$prefix}--tag--filter {
     padding-inline-end: 0;
+    // Leading padding plus the 16px close button and its 4px start margin.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(28px)});
   }
 
   .#{$prefix}--tag--xs .#{$prefix}--tag__close-icon {
@@ -439,10 +450,13 @@
   .#{$prefix}--tag--lg {
     min-height: to-rem(32px);
     padding: 0 $carbon--spacing-04;
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(24px)});
   }
 
   .#{$prefix}--tag--lg.#{$prefix}--tag--filter {
     padding-inline-end: 0;
+    // 12px leading padding plus the 32px close button and its 2px start margin.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(46px)});
   }
 
   // Match the close button to the tag height, as `--sm` does.
@@ -461,10 +475,32 @@
 @mixin tag-with-icon {
   .#{$prefix}--tag--with-icon {
     padding-inline-start: $carbon--spacing-02;
+    // 4px leading padding plus the 16px icon and its 4px end margin, and
+    // 8px trailing padding.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(32px)});
   }
 
   .#{$prefix}--tag--lg.#{$prefix}--tag--with-icon {
     padding-inline-start: $carbon--spacing-03;
+    // 8px leading padding, the icon and its margin, and 12px trailing padding.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(40px)});
+  }
+
+  .#{$prefix}--tag--filter.#{$prefix}--tag--with-icon {
+    // 4px leading padding, the icon and its margin, and the close button.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(50px)});
+  }
+
+  .#{$prefix}--tag--lg.#{$prefix}--tag--filter.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(62px)});
+  }
+
+  .#{$prefix}--tag--sm.#{$prefix}--tag--filter.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(47px)});
+  }
+
+  .#{$prefix}--tag--xs.#{$prefix}--tag--filter.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(44px)});
   }
 }
 
@@ -513,9 +549,23 @@
     padding-top: 0;
     padding-bottom: 0;
     border: 1px solid $border-inverse;
+    // The border adds 1px on each inline side to the cap.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(18px)});
     background-color: $layer;
     color: $text-primary;
     cursor: pointer;
+  }
+
+  .#{$prefix}--tag--selectable.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(34px)});
+  }
+
+  .#{$prefix}--tag--selectable.#{$prefix}--tag--lg {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(26px)});
+  }
+
+  .#{$prefix}--tag--selectable.#{$prefix}--tag--lg.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(42px)});
   }
 
   .#{$prefix}--tag--selectable-selected {
@@ -608,7 +658,21 @@
     padding-top: 0;
     padding-bottom: 0;
     border: 1px solid get-token-value($tag-colors, "tag-border-gray");
+    // The border adds 1px on each inline side to the cap.
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(18px)});
     font-family: inherit;
+  }
+
+  .#{$prefix}--tag--operational.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(34px)});
+  }
+
+  .#{$prefix}--tag--operational.#{$prefix}--tag--lg {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(26px)});
+  }
+
+  .#{$prefix}--tag--operational.#{$prefix}--tag--lg.#{$prefix}--tag--with-icon {
+    --ccs-tag-label-max-width: calc(#{to-rem(208px)} - #{to-rem(42px)});
   }
 
   @each $type
