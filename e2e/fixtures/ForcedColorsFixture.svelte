@@ -493,6 +493,19 @@
   </div>
 
   <div data-testid="icons">
+    <div data-testid="disabled-icon-buttons">
+      <Button kind="ghost" icon={Add} iconDescription="Add" disabled />
+      <Button kind="ghost" iconDescription="Add" disabled>
+        <Add slot="icon" />
+      </Button>
+      <Button
+        kind="ghost"
+        icon={Add}
+        iconDescription="Add"
+        isSelected
+        disabled
+      />
+    </div>
     <ContentSwitcher size="sm">
       <Switch text="Grid view" icon={Grid} />
       <Switch text="List view" icon={List} />

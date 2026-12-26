@@ -511,6 +511,13 @@
   .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-only .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
     @include high-contrast-mode('icon-fill');
   }
+
+  // ccs: a disabled one is gray, unless it's selected: its icon stays
+  // `HighlightText` on the `Highlight` fill (`button-forced-colors`).
+  .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-only:disabled:not(.#{$prefix}--btn--selected) .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-only:disabled:not(.#{$prefix}--btn--selected) .#{$prefix}--btn__icon-slot > svg {
+    @include high-contrast-mode('disabled');
+  }
 }
 
 @include exports('button') {

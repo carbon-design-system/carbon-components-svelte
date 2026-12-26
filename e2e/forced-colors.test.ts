@@ -1736,6 +1736,12 @@ test.describe("forced colors", () => {
       "[data-testid=batch-actions] .bx--btn:disabled .bx--btn__icon",
       "GrayText",
     ],
+    ["[data-testid=disabled-icon-buttons] .bx--btn__icon", "GrayText"],
+    ["[data-testid=disabled-icon-buttons] .bx--btn__icon-slot svg", "GrayText"],
+    [
+      "[data-testid=disabled-icon-buttons] .bx--btn--selected .bx--btn__icon",
+      "HighlightText",
+    ],
     ["[data-testid=icons] .bx--tree-node__icon", "ButtonText"],
     ["[data-testid=icons] .bx--tree-parent-node__toggle-icon", "ButtonText"],
     [
