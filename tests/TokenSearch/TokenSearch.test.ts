@@ -143,6 +143,11 @@ describe("TokenSearch", () => {
     expect(onsearch).not.toHaveBeenCalled();
   });
 
+  it("greys the line under a disabled field", () => {
+    setup({ value: "status:held", resultCount: 1, props: { disabled: true } });
+    expect(line()).toHaveClass("bx--token-search__line--disabled");
+  });
+
   it.each(["disabled", "readonly"])(
     "suggests nothing when %s",
     async (name) => {
