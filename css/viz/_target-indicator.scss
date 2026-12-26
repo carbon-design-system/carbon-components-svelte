@@ -89,6 +89,8 @@
     flex: none;
     color: $text-primary;
     font-variant-numeric: tabular-nums;
+    min-inline-size: var(--bx-viz-number, auto);
+    text-align: end;
 
     @include type-style("label-01");
   }

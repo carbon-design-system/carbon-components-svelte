@@ -39,6 +39,12 @@
   export let showValue = true;
 
   /**
+   * Specify the room for the written variance, as a CSS length. Give every
+   * indicator in a column the same one, so their zero lines and bars line up.
+   */
+  export let numberWidth = "7ch";
+
+  /**
    * Specify the accessible name, such as the metric. The variance is
    * appended to it. Leave empty when the text around the bar says enough.
    */
@@ -103,6 +109,7 @@
   class:bx--viz-variance--favorable={tone === "favorable"}
   class:bx--viz-variance--unfavorable={tone === "unfavorable"}
   style:--bx-viz-color={plain}
+  style:--bx-viz-number={showValue ? numberWidth : undefined}
   role={label ? "img" : undefined}
   aria-label={label ? `${label}, ${text}` : undefined}
   aria-hidden={label || showValue ? undefined : "true"}
