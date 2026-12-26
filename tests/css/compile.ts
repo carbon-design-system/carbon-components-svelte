@@ -46,6 +46,11 @@ function compileSheet(entry: string): Promise<string> {
   });
 }
 
+// Every theme sheet imports it, and it takes 40 s on a loaded machine.
+// Compiled inside a test, it dies with the test's timeout, since `bun test`
+// kills what a timed-out test started, and the next test starts it again.
+await compileSheet("carbon.scss");
+
 const ROOT_BLOCK = /(?:^|[\n}])\s*(?::root|html)\s*\{([^{}]*)\}/g;
 const VAR = /var\((--[\w-]+)(?:,\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/g;
 
