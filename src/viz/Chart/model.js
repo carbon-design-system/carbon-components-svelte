@@ -446,6 +446,38 @@ export function resolveDomain(
 }
 
 /**
+ * Whether any data lies outside a domain, so a mark can leave the plot. A
+ * category axis shows every slot unless it is zoomed.
+ *
+ * @param {import("./model.js").BuiltGroups<any>} built
+ * @param {ChartDomain} domain
+ * @param {{ include?: ReadonlyArray<number>; includeY2?: ReadonlyArray<number> }} [options]
+ * @returns {boolean}
+ */
+export function leavesDomain(
+  built,
+  domain,
+  { include = [], includeY2 = [] } = {},
+) {
+  /**
+   * @param {[number, number] | null | undefined} extent
+   * @param {[number, number] | null} bounds
+   * @param {ReadonlyArray<number>} [more]
+   */
+  const leaves = (extent, bounds, more = []) => {
+    if (!extent || !bounds) return false;
+    const lo = Math.min(bounds[0], bounds[1]);
+    const hi = Math.max(bounds[0], bounds[1]);
+    return [...extent, ...more].some((value) => value < lo || value > hi);
+  };
+  return (
+    (built.kind !== "category" && leaves(built.xExtent, domain.x)) ||
+    leaves(built.yExtent, domain.y, include) ||
+    leaves(built.y2Extent, domain.y2, includeY2)
+  );
+}
+
+/**
  * Whether two domains plot identically. `Chart` publishes a new domain only
  * when this is false, so an in-range append leaves scales and axes alone.
  *
