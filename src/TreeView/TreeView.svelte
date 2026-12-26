@@ -339,13 +339,14 @@
    */
 
   /**
-   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel"} TreeViewTranslationId
+   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel" | "moveTo" | "moveCancel" | "moveCanceled" | "moveRefused" | "moveDisabled" | "moveIntoItself" | "moveInsideItself" | "moveNameTaken" | "moved" | "moveUndone" | "cut" | "cutMessage"} TreeViewTranslationId
    */
 
   /**
    * @typedef {object} TreeViewTranslationParams
    * @property {number} [count] - For `loadingMore`, `showMore` and `itemsLeft`
-   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree
+   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree. For `cutMessage`, `moved` and the reasons a move is refused, the node that moves
+   * @property {string} [parent] - For `moveTo`, `moved` and `moveUndone`, the branch a node goes to, or the label of the tree
    * @property {number} [loaded] - For `branchLoaded`, the number of nodes loaded
    * @property {number} [total] - For `branchLoaded`, the number of nodes in all. For `checkedCount` and `checkedCountMore`, the number of nodes in the branch
    * @property {number} [checked] - For `checkedCount` and `checkedCountMore`, how many of them are checked
@@ -413,6 +414,25 @@
    * @typedef {object} TreeViewDelete
    * @property {Id} id - Id of the node to delete, along with everything inside it
    * @property {(promise: Promise<unknown>) => void} waitUntil - Hides the node while the promise is pending, and puts it back when it rejects. Call it before the handler returns.
+   */
+
+  /**
+   * @template [Id=(string|number)]
+   * @typedef {object} TreeViewMove
+   * @property {Id} id - Id of the node that moves, along with everything inside it
+   * @property {Id | null} parentId - Id of the branch it goes to, or `null` for the top level
+   * @property {number} index - Its place among the other children of that branch
+   * @property {{ parentId: Id | null; index: number }} from - The place it leaves
+   * @property {boolean} undo - `true` when the reader takes back an earlier move
+   * @property {(promise: Promise<unknown>) => void} waitUntil - Waits with the message and the focus until the promise settles. Call it before the handler returns, when `nodes` changes later.
+   */
+
+  /**
+   * @template [Id=(string|number)]
+   * @typedef {object} TreeViewMoveRefused
+   * @property {Id} id - Id of the node that stays
+   * @property {Id | null} parentId - Id of the branch it can't go to, or `null` for the top level
+   * @property {string} reason - Why, in words, such as what `canMove` returned
    */
 
   /**
@@ -485,6 +505,16 @@
   /**
    * @event delete
    * @type {TreeViewDelete<Node["id"]>}
+   */
+
+  /**
+   * @event move - A node was dropped or pasted. Change `nodes`, for example with `applyTreeMove`.
+   * @type {TreeViewMove<Node["id"]>}
+   */
+
+  /**
+   * @event move:refused - A node was dropped or pasted where it can't go.
+   * @type {TreeViewMoveRefused<Node["id"]>}
    */
 
   /**
@@ -621,6 +651,36 @@
    */
   export let newNodeText = (parent) =>
     parent?.text ? `New item in ${parent.text}` : "New item";
+
+  /**
+   * Set to `true` to let the reader move nodes: by dragging with a mouse or
+   * a pen, or with Ctrl+X and Ctrl+V. Ctrl+Z takes a move back. On a Mac
+   * it's Command. Handle `move` to change `nodes`.
+   */
+  export let movable = false;
+
+  /**
+   * Set to `true` when the order is the reader's own, such as in a menu or
+   * a table of contents. A node then goes between two others, and Alt+Up and
+   * Alt+Down move it by one. Otherwise it goes where its name is.
+   */
+  export let ordered = false;
+
+  /**
+   * Return `true` when a node can go into `parent`, or `null` for the top
+   * level, and else the reason, which the reader sees. A name that's taken,
+   * and a branch inside the node itself, are refused without it.
+   * @type {((node: Node, parent: Node | null) => boolean | string) | undefined}
+   * @example
+   * ```svelte
+   * <TreeView
+   *   movable
+   *   canMove={(node, parent) =>
+   *     parent?.locked ? `${parent.text} is locked` : true}
+   * />
+   * ```
+   */
+  export let canMove = undefined;
 
   /**
    * Specify how a selection is presented.
@@ -775,7 +835,7 @@
   export let emptyText = undefined;
 
   /**
-   * Override the texts of branches that load and of the checked counts. Unset, it uses
+   * Override the texts of branches that load, of the checked counts and of moves. Unset, it uses
    * `setTranslateContext`, which receives the same id and `params`, then
    * English.
    * @type {(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string}
@@ -795,7 +855,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel" }}
+   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel"; moveTo: "moveTo"; moveCancel: "moveCancel"; moveCanceled: "moveCanceled"; moveRefused: "moveRefused"; moveDisabled: "moveDisabled"; moveIntoItself: "moveIntoItself"; moveInsideItself: "moveInsideItself"; moveNameTaken: "moveNameTaken"; moved: "moved"; moveUndone: "moveUndone"; cut: "cut"; cutMessage: "cutMessage" }}
    */
   export const translationIds = {
     loadFailed: "loadFailed",
@@ -812,6 +872,18 @@
     checkedCount: "checkedCount",
     checkedCountMore: "checkedCountMore",
     checkedCountLabel: "checkedCountLabel",
+    moveTo: "moveTo",
+    moveCancel: "moveCancel",
+    moveCanceled: "moveCanceled",
+    moveRefused: "moveRefused",
+    moveDisabled: "moveDisabled",
+    moveIntoItself: "moveIntoItself",
+    moveInsideItself: "moveInsideItself",
+    moveNameTaken: "moveNameTaken",
+    moved: "moved",
+    moveUndone: "moveUndone",
+    cut: "cut",
+    cutMessage: "cutMessage",
   };
 
   /**
@@ -1172,6 +1244,71 @@
   }
 
   /**
+   * Programmatically move a node, such as from a menu: fires `move`, whose
+   * handler changes `nodes`, and focuses the node in its new place. Without
+   * an `index`, it goes where its name is, and with `ordered` to the end.
+   * Resolves to `false` when it can't go there. Needs `movable`.
+   * @type {(id: Node["id"], parentId: Node["id"] | null, index?: number) => Promise<boolean>}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} movable on:move={move} />
+   * <button on:click={() => treeView.moveNode('node-123', 'folder-1')}>
+   *   Move
+   * </button>
+   * ```
+   */
+  export function moveNode(id, parentId, index) {
+    return moveView?.move(id, parentId, index) ?? Promise.resolve(false);
+  }
+
+  /**
+   * Programmatically take back the last move, as Ctrl+Z does. Resolves to
+   * `false` when there is none. Needs `movable`.
+   * @type {() => Promise<boolean>}
+   * @example
+   * ```svelte
+   * <TreeView bind:this={treeView} {nodes} movable on:move={move} />
+   * <button on:click={() => treeView.undoMove()}>Undo</button>
+   * ```
+   */
+  export function undoMove() {
+    return moveView?.undo() ?? Promise.resolve(false);
+  }
+
+  /**
+   * Programmatically cut a node, as Ctrl+X does, for `pasteNode`. Needs
+   * `movable`.
+   * @type {(id: Node["id"]) => void}
+   * @example
+   * ```svelte
+   * <ContextMenuOption
+   *   labelText="Cut"
+   *   on:click={() => treeView.cutNode(node.id)}
+   * />
+   * ```
+   */
+  export function cutNode(id) {
+    moveView?.cut(id);
+  }
+
+  /**
+   * Programmatically move the node that was cut into a branch, or next to a
+   * node that isn't one, as Ctrl+V does. `null` is the top level. Resolves
+   * to `false` when nothing moved. Needs `movable`.
+   * @type {(id: Node["id"] | null) => Promise<boolean>}
+   * @example
+   * ```svelte
+   * <ContextMenuOption
+   *   labelText="Paste"
+   *   on:click={() => treeView.pasteNode(node.id)}
+   * />
+   * ```
+   */
+  export function pasteNode(id) {
+    return moveView?.paste(id) ?? Promise.resolve(false);
+  }
+
+  /**
    * Programmatically go to the next match of `searchText`, and from the last
    * one to the first.
    * @type {() => void}
@@ -1335,6 +1472,7 @@
   import TreeViewSkeleton from "./TreeViewSkeleton.svelte";
   import TreeViewStickyParents from "./TreeViewStickyParents.svelte";
   import { lazyTreeViewLevels } from "./lazy-tree-view-levels.js";
+  import { lazyTreeViewMove } from "./lazy-tree-view-move.js";
 
   const dispatch = createEventDispatcher();
   const { ErrorFilled = BuiltinErrorFilled } = getIconContext();
@@ -1355,6 +1493,18 @@
     [translationIds.checkedCount]: "{checked} of {total}",
     [translationIds.checkedCountMore]: "{checked} of {total}+",
     [translationIds.checkedCountLabel]: "{value} checked",
+    [translationIds.moveTo]: "to {parent}",
+    [translationIds.moveCancel]: "Escape cancels",
+    [translationIds.moveCanceled]: "Nothing moved",
+    [translationIds.moveRefused]: "{name} can't go to {parent}",
+    [translationIds.moveDisabled]: "{name} is disabled",
+    [translationIds.moveIntoItself]: "{name} can't go into itself",
+    [translationIds.moveInsideItself]: "{parent} is inside {name}",
+    [translationIds.moveNameTaken]: "{name} is already there",
+    [translationIds.moved]: "{name} moved to {parent}",
+    [translationIds.moveUndone]: "{name} is back in {parent}",
+    [translationIds.cut]: "Cut",
+    [translationIds.cutMessage]: "{name} is cut. Paste it into a branch",
   };
   $: effectiveSize = normalizeTreeViewSize(size);
 
@@ -2601,7 +2751,7 @@
 
   /**
    * Dispatches an event with a `waitUntil` that takes a promise.
-   * @param {"rename" | "add" | "delete"} type
+   * @param {"rename" | "add" | "delete" | "move"} type
    * @param {Record<string, unknown>} detail
    * @returns {Promise<boolean> | null} Resolves to whether it was saved
    */
@@ -2737,6 +2887,50 @@
     closeEdit();
     await tick();
     if (refocus) restoreFocus(from);
+  }
+
+  /** @type {import("./TreeViewMove.svelte").default | null} */
+  let moveView = null;
+  $: if (movable) lazyTreeViewMove.load();
+
+  /** @type {import("../utils/tree-move.js").TreeMoveModel} */
+  const moveModel = {
+    getNode: (id) => getNode(id),
+    childrenOf,
+    parentIdOf,
+    idOf: nodeIdFromTreeItem,
+    isOpen: (id) => expandedIdsSet.has(id),
+    setOpen(id, open) {
+      const node = getNode(id);
+      if (!node || !isExpandableNode(node)) return;
+      expandNode(node, open);
+      toggleNode(node);
+    },
+    send: (detail) => sendEdit("move", detail),
+    refuse: (detail) => dispatch("move:refused", detail),
+    holdsFocus,
+    show(id, focus) {
+      const parentId = parentIdOf(id);
+      // Not `id` itself, which stays open or closed.
+      if (parentId !== null) {
+        showNode(parentId, { select: false, focus: false });
+        const parent = getNode(parentId);
+        if (parent) expandNode(parent, true);
+      }
+      keepShown(id);
+      if (levels) levelId = parentLevelOf(id);
+      if (focus) tick().then(() => focusRow(id));
+    },
+  };
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {Node | null | undefined} node
+   * @returns {boolean} Whether the key moved a node, or cut it
+   */
+  function handleMoveKey(event, node) {
+    if (!moveView || !node || "branchRow" in node) return false;
+    return moveView.handleKey(event, node.id);
   }
 
   /** @param {Element | null} opener */
@@ -3121,10 +3315,11 @@
     const treeItem = getTreeItemFromTarget(event.target);
     if (!treeItem) return;
 
-    if (hasMenu) {
-      const menuId = nodeIdFromTreeItem(treeItem);
-      const menuNode = menuId === undefined ? null : getNode(menuId);
-      if (handleMenuKey(event, treeItem, menuNode)) return;
+    if (hasMenu || moveView) {
+      const rowId = nodeIdFromTreeItem(treeItem);
+      const rowNode = rowId === undefined ? null : getNode(rowId);
+      if (handleMenuKey(event, treeItem, rowNode)) return;
+      if (handleMoveKey(event, rowNode)) return;
     }
 
     if (handleSearchKey(event)) return;
@@ -4003,6 +4198,7 @@
     if (!item) return;
 
     if (handleMenuKey(event, rowTarget, item.node)) return;
+    if (handleMoveKey(event, item.node)) return;
 
     if (handleSearchKey(event)) return;
 
@@ -4492,6 +4688,7 @@
     tabindex="-1"
     class:bx--tree={true}
     class:bx--tree--menu={hasMenu}
+    class:bx--tree--movable={movable && $lazyTreeViewMove !== null}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
     class:bx--tree--multiselect={isMultiselect}
@@ -4583,6 +4780,7 @@
     bind:this={ref}
     class:bx--tree={true}
     class:bx--tree--menu={hasMenu}
+    class:bx--tree--movable={movable && $lazyTreeViewMove !== null}
     class:bx--tree--default={effectiveSize === "default"}
     class:bx--tree--compact={effectiveSize === "compact"}
     class:bx--tree--multiselect={isMultiselect}
@@ -4628,6 +4826,20 @@
       <slot name="menu" node={menuNode} />
     {/if}
   </TreeViewMenu>
+{/if}
+
+{#if movable && $lazyTreeViewMove}
+  <svelte:component
+    this={$lazyTreeViewMove}
+    bind:this={moveView}
+    tree={levels ? null : virtualConfig ? scrollContainerRef : ref}
+    model={moveModel}
+    {rootId}
+    {ordered}
+    {canMove}
+    text={$branchText}
+    {treeName}
+  />
 {/if}
 
 <TreeViewNameTooltip tree={virtualConfig ? scrollContainerRef : ref} />
