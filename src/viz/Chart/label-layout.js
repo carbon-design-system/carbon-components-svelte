@@ -91,6 +91,87 @@ export function placeLabels(boxes, options = {}) {
 }
 
 /**
+ * Place the labels of vertical rules in rows above the plot. Each is centered
+ * over its rule. Two that would touch turn away from each other, one ending
+ * and one starting at its rule, and a label with no room for that takes a row
+ * below.
+ *
+ * @template K
+ * @param {ReadonlyArray<{ key: K; at: number; text: string }>} markers
+ * @param {number} width The width the labels must stay inside when they turn.
+ * @param {number} [gap]
+ * @returns {{ rows: number; places: Map<K, { anchor: "start" | "middle" | "end"; row: number; connects: boolean }> }}
+ */
+export function placeMarkerLabels(markers, width, gap = 4) {
+  /** @typedef {{ key: K; at: number; w: number; row: number; anchor: "start" | "middle" | "end" }} Placed */
+  /** @type {Placed[]} */
+  const placed = [];
+  /** @param {{ at: number; w: number; anchor: string }} label */
+  const span = ({ at, w, anchor }) => {
+    const x0 = anchor === "start" ? at : anchor === "end" ? at - w : at - w / 2;
+    return [x0, x0 + w];
+  };
+  /**
+   * @param {Placed} label
+   * @param {Placed} [except]
+   */
+  const free = (label, except) => {
+    const [x0, x1] = span(label);
+    if (label.anchor !== "middle" && (x0 < 0 || x1 > width)) return false;
+    return placed.every((other) => {
+      if (other === except || other.row !== label.row) return true;
+      const [o0, o1] = span(other);
+      return x1 + gap <= o0 || o1 + gap <= x0;
+    });
+  };
+  for (const { key, at, text } of [...markers].sort((a, b) => a.at - b.at)) {
+    /** @type {Placed} */
+    const label = { key, at, w: labelWidth(text), row: 0, anchor: "middle" };
+    if (!free(label)) {
+      const previous = [...placed].reverse().find((other) => other.row === 0);
+      const turned = previous && {
+        ...previous,
+        anchor: /** @type {const} */ ("end"),
+      };
+      label.anchor = "start";
+      if (
+        previous &&
+        turned &&
+        at - previous.at >= gap &&
+        free(turned, previous) &&
+        free(label, previous)
+      ) {
+        previous.anchor = "end";
+      } else {
+        do {
+          label.row++;
+          label.anchor = "start";
+          if (!free(label)) label.anchor = "middle";
+        } while (!free(label));
+      }
+    }
+    placed.push(label);
+  }
+  return {
+    rows: Math.max(0, ...placed.map(({ row }) => row + 1)),
+    places: new Map(
+      placed.map(({ key, at, anchor, row }) => [
+        key,
+        {
+          anchor,
+          row,
+          // Whether the rule can run up to its label without crossing another.
+          connects: placed.every((other) => {
+            const [x0, x1] = span(other);
+            return other.row <= row || at < x0 || at > x1;
+          }),
+        },
+      ]),
+    ),
+  };
+}
+
+/**
  * The width of a label in the 12px label style, estimated from its glyph
  * count, since measuring text costs a layout per label.
  * @param {string} text

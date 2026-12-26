@@ -947,6 +947,9 @@
     emphasis,
     highlight: highlightStore,
     named,
+    markers: writable(
+      /** @type {ReadonlyArray<import("./context.js").ChartMarkerLabel>} */ ([]),
+    ),
     texts,
     shapes,
     setShapes,

@@ -94,6 +94,25 @@ describe("LineChart", () => {
     );
   });
 
+  it("keeps the forecast's label off a marker's", () => {
+    render(LineChart, {
+      withMarker: true,
+      forecastFrom: 1,
+      forecastLabel: "Today",
+    });
+
+    const [marker, forecast] = document.querySelectorAll(
+      ".bx--viz-marker__label",
+    );
+    expect(marker).toHaveTextContent("Release 4.2");
+    expect(forecast).toHaveTextContent("Today");
+    expect(
+      Math.abs(
+        Number(marker.getAttribute("y")) - Number(forecast.getAttribute("y")),
+      ),
+    ).toBe(14);
+  });
+
   it("forwards select and legend:toggle, and binds hidden", async () => {
     const onselect = vi.fn();
     const ontoggle = vi.fn();

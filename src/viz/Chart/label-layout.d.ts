@@ -41,5 +41,21 @@ export function placeLabels(
   },
 ): PlacedLabel[];
 
+/**
+ * Place the labels of vertical rules in rows above the plot, so that no two
+ * touch. `connects` is whether the rule can run up to its label.
+ */
+export function placeMarkerLabels<K>(
+  markers: ReadonlyArray<{ key: K; at: number; text: string }>,
+  width: number,
+  gap?: number,
+): {
+  rows: number;
+  places: Map<
+    K,
+    { anchor: "start" | "middle" | "end"; row: number; connects: boolean }
+  >;
+};
+
 /** Estimated width of a label in the 12px label style, with padding. */
 export function labelWidth(text: string, glyph?: number): number;
