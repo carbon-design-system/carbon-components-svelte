@@ -101,11 +101,13 @@ Draw a row for each place to see whether a window falls into its working hours. 
 
 Set `groupText` to change a heading. It receives the IANA area and the default heading.
 
+In languages other than English, set it to name every area. Chrome has no names for continents, and no browser names "Atlantic", "Indian" and "Arctic". Without `groupText`, a list with such an area has no headings and is sorted by city.
+
 <TimezonePicker labelText="Region" values={["America/New_York", "America/Chicago", "Europe/London", "Europe/Berlin"]} groupText={(area, label) => area === "America" ? "North America" : label} />
 
 ## Locale
 
-Set `locale` to write the zone names in another language. The city is always the IANA name, which `Intl` has no translation for. The area headings and the zone names follow the locale, and the field and the open menu rename when it changes at runtime.
+Set `locale` to write the zone names in another language. The city is always the IANA name, which `Intl` has no translation for. The field and the open menu rename when it changes at runtime.
 
 <FileSource src="/framed/TimezonePicker/TimezoneLocale" />
 
