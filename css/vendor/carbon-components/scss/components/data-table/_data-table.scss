@@ -363,6 +363,30 @@
     text-align: right;
   }
 
+  // IBM Plex Sans Arabic has no digits of one width for `tabular-nums`.
+  .#{$prefix}--table-digits {
+    position: relative;
+
+    [data-text]::before {
+      content: attr(data-text);
+    }
+  }
+
+  .#{$prefix}--table-digits__number {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  // Each on its own, or an Arabic separator turns the digits next to it around.
+  .#{$prefix}--table-digits__number > span {
+    display: inline-block;
+  }
+
+  .#{$prefix}--table-digits__number > .#{$prefix}--table-digits__digit {
+    width: 0.6em;
+    text-align: center;
+  }
+
   .#{$prefix}--data-table
     .#{$prefix}--table-column--number
     .#{$prefix}--table-sort { // ccs: flatten

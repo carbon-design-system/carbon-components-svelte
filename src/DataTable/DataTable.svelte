@@ -895,6 +895,7 @@
     virtualize as virtualizeUtil,
   } from "../utils/virtualize.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
+  import DataTableDigits from "./DataTableDigits.svelte";
   import DataTableDroppedCells from "./DataTableDroppedCells.svelte";
   import DataTableGroupRow from "./DataTableGroupRow.svelte";
   import DataTableRowCells from "./DataTableRowCells.svelte";
@@ -924,7 +925,11 @@
     shouldIgnoreRowClick,
     summarizeColumn,
   } from "./data-table-utils.js";
-  import { displayColumnValue, formatNumberValue } from "./number-column.js";
+  import {
+    displayColumnValue,
+    formatNumberValue,
+    hasUnevenDigits,
+  } from "./number-column.js";
   import { createPrintView } from "./print-view.js";
 
   const { ChevronRight = BuiltinChevronRight } = getIconContext();
@@ -3101,6 +3106,11 @@
                     rows={row.rows}
                     >{#if value !== undefined}
                       {#if header.kind === "number"}
+                        {@const text = displayColumnValue(
+                          header,
+                          value,
+                          locale,
+                        )}
                         <bdi
                           dir={numberDirection(
                             {
@@ -3108,7 +3118,10 @@
                               display: header.display,
                             },
                             locale,
-                          )}>{displayColumnValue(header, value, locale)}</bdi
+                          )}
+                          >{#if hasUnevenDigits(text)}<DataTableDigits
+                              {text}
+                            />{:else}{text}{/if}</bdi
                         >
                       {:else}
                         {header.display ? header.display(value) : value}
@@ -3364,8 +3377,11 @@
                       rowExpanded={isExpanded}
                     >
                       {#if cell.kind === "number"}
+                        {@const text = numberText(cell, row, locale)}
                         <bdi dir={numberDirection(cell, locale)}
-                          >{numberText(cell, row, locale)}</bdi
+                          >{#if hasUnevenDigits(text)}<DataTableDigits
+                              {text}
+                            />{:else}{text}{/if}</bdi
                         >
                       {:else}
                         {cell.display
@@ -3409,8 +3425,11 @@
                         rowExpanded={isExpanded}
                       >
                         {#if cell.kind === "number"}
+                          {@const text = numberText(cell, row, locale)}
                           <bdi dir={numberDirection(cell, locale)}
-                            >{numberText(cell, row, locale)}</bdi
+                            >{#if hasUnevenDigits(text)}<DataTableDigits
+                                {text}
+                              />{:else}{text}{/if}</bdi
                           >
                         {:else}
                           {cell.display
@@ -3466,8 +3485,11 @@
                               rowExpanded={true}
                             >
                               {#if cell.kind === "number"}
+                                {@const text = numberText(cell, row, locale)}
                                 <bdi dir={numberDirection(cell, locale)}
-                                  >{numberText(cell, row, locale)}</bdi
+                                  >{#if hasUnevenDigits(text)}<DataTableDigits
+                                      {text}
+                                    />{:else}{text}{/if}</bdi
                                 >
                               {:else}
                                 {cell.display
@@ -3539,6 +3561,11 @@
                     rows={row.rows}
                     >{#if value !== undefined}
                       {#if header.kind === "number"}
+                        {@const text = displayColumnValue(
+                          header,
+                          value,
+                          locale,
+                        )}
                         <bdi
                           dir={numberDirection(
                             {
@@ -3546,7 +3573,10 @@
                               display: header.display,
                             },
                             locale,
-                          )}>{displayColumnValue(header, value, locale)}</bdi
+                          )}
+                          >{#if hasUnevenDigits(text)}<DataTableDigits
+                              {text}
+                            />{:else}{text}{/if}</bdi
                         >
                       {:else}
                         {header.display ? header.display(value) : value}
@@ -3805,8 +3835,11 @@
                       rowExpanded={isExpanded}
                     >
                       {#if cell.kind === "number"}
+                        {@const text = numberText(cell, row, locale)}
                         <bdi dir={numberDirection(cell, locale)}
-                          >{numberText(cell, row, locale)}</bdi
+                          >{#if hasUnevenDigits(text)}<DataTableDigits
+                              {text}
+                            />{:else}{text}{/if}</bdi
                         >
                       {:else}
                         {cell.display
@@ -3850,8 +3883,11 @@
                         rowExpanded={isExpanded}
                       >
                         {#if cell.kind === "number"}
+                          {@const text = numberText(cell, row, locale)}
                           <bdi dir={numberDirection(cell, locale)}
-                            >{numberText(cell, row, locale)}</bdi
+                            >{#if hasUnevenDigits(text)}<DataTableDigits
+                                {text}
+                              />{:else}{text}{/if}</bdi
                           >
                         {:else}
                           {cell.display
@@ -3910,8 +3946,11 @@
                               rowExpanded={true}
                             >
                               {#if cell.kind === "number"}
+                                {@const text = numberText(cell, row, locale)}
                                 <bdi dir={numberDirection(cell, locale)}
-                                  >{numberText(cell, row, locale)}</bdi
+                                  >{#if hasUnevenDigits(text)}<DataTableDigits
+                                      {text}
+                                    />{:else}{text}{/if}</bdi
                                 >
                               {:else}
                                 {cell.display
