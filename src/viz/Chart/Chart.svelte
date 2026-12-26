@@ -712,9 +712,14 @@
       kind: "linear",
     }),
   );
-  // Marks clip to the plot only while zoomed, when they can overflow it.
-  const clip = derived(zoomStore, ($zoom) =>
-    $zoom ? `url(#${clipId})` : undefined,
+  // Marks clip to the plot only when they can overflow it: while zoomed, or
+  // when a fixed domain leaves data outside it.
+  const fixedDomain = writable(false);
+  $: fixedDomain.set(
+    Array.isArray(xDomain) || Array.isArray(yDomain) || Array.isArray(y2Domain),
+  );
+  const clip = derived([zoomStore, fixedDomain], ([$zoom, $fixed]) =>
+    $zoom || $fixed ? `url(#${clipId})` : undefined,
   );
 
   // The brush keeps to the data: clamped when the range moves, dropped when
