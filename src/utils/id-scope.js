@@ -8,7 +8,9 @@ import { uniqueId } from "./unique-id.js";
  * @property {Map<string, number>} [counts] Next index per name, created by the first `useId`.
  */
 
-const ID_SCOPE = Symbol.for("carbon-components-svelte/id-scope");
+// A string, not a symbol: carbon-preprocess-svelte can't read a symbol, and
+// then has to assume that every context may be provided.
+const ID_SCOPE = "carbon:IdScope";
 
 /** @returns {IdScope | undefined} */
 function nearestScope() {
