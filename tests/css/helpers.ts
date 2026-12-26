@@ -4,8 +4,15 @@ import { compileEntry } from "./compile";
 
 export const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
 
+let tokens: ReturnType<typeof readThemeTokens> | undefined;
+
 /** `--*` declarations per theme in all.css, each filled in from white. */
-export async function themeTokens() {
+export function themeTokens() {
+  tokens ??= readThemeTokens();
+  return tokens;
+}
+
+async function readThemeTokens() {
   const rules = parseRules(await compileEntry("all.scss"));
   const block = (selector: string) =>
     Object.fromEntries(
