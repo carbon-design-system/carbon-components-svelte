@@ -271,7 +271,7 @@ Going into a level doesn't add to the browser history. For a back gesture that g
 
 ## Keyboard
 
-The tree is one tab stop; arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
+The tree is one tab stop: the selected node, or the first one while none is selected or it is inside a collapsed parent. Arrow keys move focus between visible rows, skipping disabled rows and rows under collapsed parents.
 
 | Key | Behavior |
 | --- | -------- |
