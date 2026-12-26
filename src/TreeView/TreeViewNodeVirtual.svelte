@@ -26,6 +26,7 @@
   import Checkbox from "../Checkbox/Checkbox.svelte";
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
   import { getIconContext } from "../utils/icon-context.js";
+  import { idToken } from "../utils/id-token.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { toAriaChecked } from "../utils/tree-aria-checked.js";
   import { repeatsTotal } from "../utils/tree-check-rules.js";
@@ -86,9 +87,10 @@
     !(indeterminate && repeatsTotal($checkTallies?.get(id), node));
   // A node placed by hand with no `badgeChildren` keeps its `badge`.
   $: slottedBadge = badgeSlot && $$slots.badgeChildren;
+  $: domId = `${$treeId}-${idToken(id)}`;
   // Without the menu button, which is in the row as well.
   $: rowLabelledBy = hasMenu
-    ? `${$treeId}-${id}__label ${$treeId}-${id}__count ${$treeId}-${id}__status ${$treeId}-${id}__badge`
+    ? `${domId}__label ${domId}__count ${domId}__status ${domId}__badge`
     : undefined;
   $: isLinkLeaf = href !== undefined && !hasChildren;
 
@@ -133,7 +135,7 @@
     <a
       data-tree-row-id={id}
       role="treeitem"
-      id="{$treeId}-{id}"
+      id={domId}
       href={disabled ? undefined : href}
       target={disabled ? undefined : target}
       rel={resolveLinkRel(target)}
@@ -165,17 +167,17 @@
         style:padding-inline-start="{indentRem}rem"
       >
         <svelte:component this={icon} class="bx--tree-node__icon" />
-        <span id="{$treeId}-{id}__label" class:bx--tree-node__label__text={true}
+        <span id="{domId}__label" class:bx--tree-node__label__text={true}
           ><slot node={mergedNode}>{node.text}</slot></span
         >{#if !slottedBadge && (node.status || $statusCounts.has(id))}<TreeViewNodeStatus
             node={mergedNode}
           />{/if}{#if slottedBadge}<span
             class:bx--tree-node__badge={true}
             class:bx--tree-node__badge--slot={true}
-            id="{$treeId}-{id}__badge"
+            id="{domId}__badge"
             ><slot name="badgeChildren" node={mergedNode} /></span
           >{:else if hasBadge}<span
-            id="{$treeId}-{id}__badge"
+            id="{domId}__badge"
             class:bx--visually-hidden={true}
             >, {node.badgeDescription ?? badge}</span
           ><span class:bx--tree-node__badge={true} aria-hidden="true"
@@ -193,7 +195,7 @@
   <li
     data-tree-row-id={id}
     role="treeitem"
-    id="{$treeId}-{id}"
+    id={domId}
     style:height="{itemHeight}px"
     style:padding-inline-start="{indentRem}rem"
     tabindex={disabled ? undefined : isTabAnchor ? 0 : -1}
@@ -239,7 +241,7 @@
       {#if isCheckboxMode}
         <!-- Decorative input; empty label keeps row textContent stable for type-ahead. -->
         <Checkbox
-          id="{$treeId}-{id}-checkbox"
+          id="{domId}-checkbox"
           decorative
           hideLabel
           labelText=""
@@ -272,9 +274,7 @@
           {#if isEditing}
             <TreeViewNodeInput text={node.text} isBranch />
           {:else}
-            <span
-              id="{$treeId}-{id}__label"
-              class:bx--tree-node__label__text={true}
+            <span id="{domId}__label" class:bx--tree-node__label__text={true}
               ><slot node={mergedNode}>{node.text}</slot></span
             >
           {/if}
@@ -286,9 +286,7 @@
             isBranch={Array.isArray(node.nodes)}
           />
         {:else}
-          <span
-            id="{$treeId}-{id}__label"
-            class:bx--tree-node__label__text={true}
+          <span id="{domId}__label" class:bx--tree-node__label__text={true}
             ><slot node={mergedNode}>{node.text}</slot></span
           >{/if}{/if}{#if indeterminate && !isEditing}<TreeViewCheckedCount
           {id}
@@ -296,7 +294,7 @@
           node={mergedNode}
           open={expanded}
         />{/if}{#if isEditing}{:else if matchesInside}<span
-          id="{$treeId}-{id}__badge"
+          id="{domId}__badge"
           class:bx--visually-hidden={true}
           >, {$matchesInsideText(matchesInside)}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
@@ -304,10 +302,10 @@
         >{:else if slottedBadge}<span
           class:bx--tree-node__badge={true}
           class:bx--tree-node__badge--slot={true}
-          id="{$treeId}-{id}__badge"
+          id="{domId}__badge"
           ><slot name="badgeChildren" node={mergedNode} /></span
         >{:else if hasBadge}<span
-          id="{$treeId}-{id}__badge"
+          id="{domId}__badge"
           class:bx--visually-hidden={true}
           >, {node.badgeDescription ?? badge}</span
         ><span class:bx--tree-node__badge={true} aria-hidden="true"
