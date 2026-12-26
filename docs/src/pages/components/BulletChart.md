@@ -42,7 +42,7 @@ The scale starts at `min`, which defaults to 0. Without `max`, it ends at the la
 
 ## Value
 
-Set `showValue` to write the value next to the bar. `format` takes `Intl.NumberFormat` options or a function.
+Set `showValue` to write the value next to the bar. `format` takes `Intl.NumberFormat` options or a function. The value has room for a text such as "999.9K", so the bars of a column line up. Set `numberWidth` for longer texts, the same one in the whole column.
 
 <Stack gap={5}>
   <BulletChart value={270000} target={300000} max={400000} showValue label="Revenue" />

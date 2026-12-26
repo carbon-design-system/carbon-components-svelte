@@ -56,6 +56,12 @@
   export let showValue = false;
 
   /**
+   * Specify the room for the written value, as a CSS length. Give every chart
+   * in a column the same one, so their bars line up.
+   */
+  export let numberWidth = "6ch";
+
+  /**
    * Specify how values are written: `Intl.NumberFormat` options or a function.
    * @type {import("../utils/format-compact.js").NumberFormat | undefined}
    */
@@ -143,6 +149,7 @@
   aria-label={label ? name : undefined}
   aria-hidden={label || showValue ? undefined : "true"}
   style:--bx-viz-color={vizColor(color)}
+  style:--bx-viz-number={showValue ? numberWidth : undefined}
   {...$$restProps}
 >
   <span class:bx--viz-bullet__track={true}>

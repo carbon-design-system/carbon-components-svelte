@@ -33,7 +33,7 @@ The bar changes color behind pace and once the target is met. The tick and the m
 
 Set `positive` to `"down"` when the target is a limit, such as a budget. Past it, the bar takes the error color and the accessible name says "over the limit". Below it, nothing is announced, since reaching a limit is no success.
 
-Set `max` to the end of the track, and give every indicator in a set the same one, so their bars and limits compare. Leave `showValue` off in a set and put the numbers in a column of their own, since a longer text makes its track shorter.
+Set `max` to the end of the track, and give every indicator in a set the same one, so their bars and limits compare. With `showValue`, a longer text makes its track shorter: give the whole set the same `numberWidth`, or put the numbers in a column of their own.
 
 <Stack gap={5}>
   <TargetIndicator value={0.62} target={1} max={1.4} positive="down" format={{ style: "percent" }} label="Storage budget" />
