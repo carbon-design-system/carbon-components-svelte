@@ -126,8 +126,16 @@
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
 
   const dispatch = createEventDispatcher();
-  const { focusedId, moveFocus, add, remove, patch, update, itemsById } =
-    getContext("carbon:OverflowMenu");
+  const {
+    focusedId,
+    moveFocus,
+    add,
+    remove,
+    patch,
+    update,
+    itemsById,
+    shortcutVariant,
+  } = getContext("carbon:OverflowMenu");
 
   $: item = $itemsById[id];
 
@@ -223,7 +231,7 @@
       {#if shortcut}
         <span class:bx--overflow-menu-options__option-shortcut={true}>
           {#if parsable}
-            <Kbd {shortcut} variant="muted" aria-hidden="true" />
+            <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
           {:else}
             <span dir="ltr">{shortcut}</span>
           {/if}
@@ -263,7 +271,7 @@
       {#if shortcut}
         <span class:bx--overflow-menu-options__option-shortcut={true}>
           {#if parsable}
-            <Kbd {shortcut} variant="muted" aria-hidden="true" />
+            <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
           {:else}
             <span dir="ltr">{shortcut}</span>
           {/if}

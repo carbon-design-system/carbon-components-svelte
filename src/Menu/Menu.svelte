@@ -103,6 +103,14 @@
   export let maxHeight = undefined;
 
   /**
+   * Specify how the items show their `shortcut`: `"muted"` as text, `"soft"`
+   * on one tinted background for the whole shortcut. A submenu takes its
+   * parent's. The default is `"muted"`.
+   * @type {"muted" | "soft" | undefined}
+   */
+  export let shortcutVariant = undefined;
+
+  /**
    * DOM node to mount the menu into.
    * When unset, uses the anchor's nearest `<dialog>` or `[popover]`, else the
    * fullscreen element holding the anchor, else `document.body`.
@@ -298,8 +306,15 @@
     animated,
   } = resolveTransition($effectiveTransition, menuPreset));
 
+  /** @type {import("svelte/store").Readable<"muted" | "soft">} */
+  const parentShortcutVariant = parentCtx?.shortcutVariant ?? readable("muted");
+  /** @type {import("svelte/store").Writable<"muted" | "soft">} */
+  const effectiveShortcutVariant = writable(shortcutVariant ?? "muted");
+  $: $effectiveShortcutVariant = shortcutVariant ?? $parentShortcutVariant;
+
   setContext("carbon:Menu", {
     close,
+    shortcutVariant: effectiveShortcutVariant,
     transition: effectiveTransition,
     seededIds,
     registerIndented: indentedColumn.register,

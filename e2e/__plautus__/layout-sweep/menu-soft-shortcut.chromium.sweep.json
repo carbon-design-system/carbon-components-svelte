@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "button.bx--overflow-menu-options__btn > span.bx--overflow-menu-options__option-shortcut > kbd.bx--kbd.bx--kbd--soft > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1)",
+    "message": "button.bx--overflow-menu-options__btn > span.bx--overflow-menu-options__option-shortcut > kbd.bx--kbd.bx--kbd--soft > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1): bordered box inside 1px outline div#app > ul.bx--overflow-menu-options.bx--overflow-menu-options--open:nth-of-type(1), both on rgb(255, 255, 255)"
+  }
+]

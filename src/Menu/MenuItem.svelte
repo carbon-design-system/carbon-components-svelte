@@ -125,6 +125,7 @@
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
   const ctx = getContext("carbon:Menu");
+  const shortcutVariant = ctx.shortcutVariant;
   const ctxGroup = getContext("carbon:MenuItemGroup");
   const ctxRadioGroup = getContext("carbon:MenuItemRadioGroup");
 
@@ -367,7 +368,7 @@
     {:else if shortcut}
       <div class:bx--menu-option__info={true}>
         {#if parsable}
-          <Kbd {shortcut} variant="muted" aria-hidden="true" />
+          <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
         {:else}
           <span dir="ltr">{shortcut}</span>
         {/if}

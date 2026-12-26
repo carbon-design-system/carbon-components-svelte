@@ -100,6 +100,13 @@
   export let maxHeight = undefined;
 
   /**
+   * Specify how the items show their `shortcut`: `"muted"` as text, `"soft"`
+   * on one tinted background for the whole shortcut.
+   * @type {"muted" | "soft"}
+   */
+  export let shortcutVariant = "muted";
+
+  /**
    * Set to `true` to open the menu.
    * @bindable writable
    */
@@ -274,6 +281,7 @@
   {intrinsicAlign}
   size={effectiveSize}
   {maxHeight}
+  {shortcutVariant}
   {transition}
   intrinsicWidth
   bind:open

@@ -2,6 +2,22 @@
 @import "carbon-components/scss/globals/scss/functions";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
+/// Soft keys on a fill: on a darker shade of it.
+/// @param {Color} $color - The color of the keys.
+/// @param {Number} $opacity - The opacity of the shade.
+/// @access private
+/// @group components
+@mixin menu-shortcut-on-fill($color, $opacity) {
+  .#{$prefix}--kbd--soft .#{$prefix}--kbd__platform {
+    color: $color;
+
+    &::after {
+      background-color: $carbon--black-100;
+      opacity: $opacity;
+    }
+  }
+}
+
 /// The `shortcut` of a MenuItem, ContextMenuOption or OverflowMenuItem:
 /// muted keys at the end of the option, in the option's own color when it
 /// changes (disabled, on hover, or a danger option on focus). The color rules
@@ -36,14 +52,59 @@
   // keep their own width.
   .#{$prefix}--menu-option__info,
   .#{$prefix}--overflow-menu-options__option-shortcut {
-    .#{$prefix}--kbd--muted .#{$prefix}--kbd__platform--apple {
+    :is(.#{$prefix}--kbd--muted, .#{$prefix}--kbd--soft)
+      .#{$prefix}--kbd__platform--apple {
       gap: $carbon--spacing-01;
     }
 
-    .#{$prefix}--kbd--muted
+    :is(.#{$prefix}--kbd--muted, .#{$prefix}--kbd--soft)
       .#{$prefix}--kbd__platform--apple
       .#{$prefix}--kbd__key {
       min-width: 1em;
+    }
+  }
+
+  // With `shortcutVariant="soft"`. The hover fill is lighter in dark themes,
+  // where a tint of the text would leave the keys below 4.5:1.
+  @media (any-hover: hover) {
+    .#{$prefix}--menu-option:hover,
+    .#{$prefix}--overflow-menu-options__btn:hover {
+      @include menu-shortcut-on-fill($text-primary, 0.12);
+    }
+
+    .#{$prefix}--menu-option--danger:hover,
+    .#{$prefix}--overflow-menu-options__option--danger
+      .#{$prefix}--overflow-menu-options__btn:hover {
+      @include menu-shortcut-on-fill(inherit, 0.2);
+    }
+
+    // Also without danger: the row's hover color leaves the muted keys below
+    // 4.5:1 in Gray 80.
+    .#{$prefix}--menu-option:hover
+      .#{$prefix}--menu-option__info
+      .#{$prefix}--kbd__key,
+    .#{$prefix}--overflow-menu-options__btn:hover .#{$prefix}--kbd__key {
+      color: inherit;
+    }
+  }
+
+  .#{$prefix}--menu-option--danger:focus,
+  .#{$prefix}--overflow-menu-options__option--danger
+    .#{$prefix}--overflow-menu-options__btn:focus {
+    @include menu-shortcut-on-fill(inherit, 0.2);
+  }
+
+  .#{$prefix}--menu-option--disabled .#{$prefix}--menu-option__info,
+  .#{$prefix}--overflow-menu-options__option--disabled
+    .#{$prefix}--overflow-menu-options__btn
+    .#{$prefix}--overflow-menu-options__option-shortcut {
+    .#{$prefix}--kbd--soft .#{$prefix}--kbd__platform {
+      color: inherit;
+
+      &::after {
+        background-color: currentColor;
+        opacity: 0.1;
+      }
     }
   }
 
@@ -59,17 +120,6 @@
     .#{$prefix}--overflow-menu-options__btn:focus
     .#{$prefix}--kbd__key {
     color: inherit;
-  }
-
-  // Also without danger: the row's hover color leaves the muted keys below
-  // 4.5:1 in Gray 80.
-  @media (any-hover: hover) {
-    .#{$prefix}--menu-option:hover
-      .#{$prefix}--menu-option__info
-      .#{$prefix}--kbd__key,
-    .#{$prefix}--overflow-menu-options__btn:hover .#{$prefix}--kbd__key {
-      color: inherit;
-    }
   }
 }
 
