@@ -657,8 +657,12 @@ const LEGACY_CDS_PROPERTIES = new Set([
 
 // Carbon tokens re-pointed inside a scope, not new names: a classic
 // header's tooltips open over the page, so they take the page's inverse
-// colors (`_ui-shell-classic.scss`).
+// colors (`_ui-shell-classic.scss`). A selected row's links and errors take
+// the step that passes on its fill (`_table-selected-text.scss`).
 const REPOINTED_CDS_TOKENS = new Set([
+  "--cds-link-primary",
+  "--cds-link-secondary",
+  "--cds-text-error",
   "--cds-text-inverse",
   "--cds-background-inverse",
 ]);

@@ -19,6 +19,29 @@ $ccs-text-colors: (
     g90: $carbon__green-30,
     g100: $carbon__green-40,
   ),
+  // The same colors on a selected row's fill and its hover, which are closer
+  // to them than any layer. Gray 80 needs step 10 to pass on #6f6f6f.
+  "link-on-selected": (
+    white: $carbon__blue-70,
+    g10: $carbon__blue-70,
+    g80: $carbon__blue-10,
+    g90: $carbon__blue-20,
+    g100: $carbon__blue-30,
+  ),
+  "text-error-on-selected": (
+    white: $carbon__red-70,
+    g10: $carbon__red-70,
+    g80: $carbon__red-10,
+    g90: $carbon__red-20,
+    g100: $carbon__red-30,
+  ),
+  "text-success-on-selected": (
+    white: $carbon__green-70,
+    g10: $carbon__green-70,
+    g80: $carbon__green-10,
+    g90: $carbon__green-20,
+    g100: $carbon__green-30,
+  ),
 );
 
 /// The name of a theme map, found by its `background`, which every theme sets
