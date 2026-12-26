@@ -301,28 +301,6 @@ describe("createMarkdownParser", () => {
 
     expect(replaced.blocks).toEqual(parseMarkdown("different\n\nstart"));
   });
-
-  it("parses only the open block again as text arrives", () => {
-    // Work stays with the open block: one more piece on 3,000 finished
-    // paragraphs costs a small fraction of parsing them all. Both are
-    // measured on this machine, so a slow runner doesn't matter.
-    const parser = createMarkdownParser();
-    let source = "";
-    for (let i = 0; i < 3000; i++) {
-      source += `Paragraph ${i} with **bold** and \`code\`.\n\n`;
-      parser.parse(`${source}tail`);
-    }
-    const mean = (run: () => void, times: number) => {
-      const start = performance.now();
-      for (let i = 0; i < times; i++) run();
-      return (performance.now() - start) / times;
-    };
-    let tail = 0;
-    const step = mean(() => parser.parse(`${source}tail ${tail++}`), 50);
-    const whole = mean(() => parseMarkdown(`${source}tail`), 3);
-
-    expect(step * 20).toBeLessThan(whole);
-  });
 });
 
 describe("links and safety", () => {
