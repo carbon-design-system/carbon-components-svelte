@@ -1,6 +1,7 @@
 <script lang="ts">
   import { NumberInput } from "carbon-components-svelte";
 
+  const params = new URLSearchParams(window.location.search);
   let value = 10;
   let valueLocale = 1234.5;
   let valueNoWheel = 5;
@@ -70,3 +71,8 @@
   max={100}
 />
 <div data-testid="number-input-scrub-value">{valueScrub}</div>
+
+{#if params.has("invalid")}
+  <NumberInput labelText="Seats left" value={180} invalid />
+  <NumberInput labelText="Warn at, %" locale="de" value={180} invalid />
+{/if}
