@@ -20,6 +20,8 @@
   export let yTitle = "";
   export let hidden: ReadonlyArray<string | number> = [];
   export let withMarker = false;
+  export let xDomain: [number, number] | undefined = undefined;
+  export let yDomain: [number, number] | undefined = undefined;
   export let onselect: (detail: unknown) => void = () => {};
   export let ontoggle: (detail: unknown) => void = () => {};
 </script>
@@ -39,6 +41,8 @@
   {tooltip}
   {curve}
   {yTitle}
+  {xDomain}
+  {yDomain}
   bind:hidden
   data-testid="chart"
   on:select={(e) => onselect(e.detail)}

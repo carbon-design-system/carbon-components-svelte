@@ -262,6 +262,16 @@ export function resolveDomain(
   options: ResolveDomainOptions,
 ): ChartDomain;
 
+/** Whether any data lies outside a domain, so a mark can leave the plot. */
+export function leavesDomain(
+  built: BuiltGroups<unknown>,
+  domain: ChartDomain,
+  options?: {
+    include?: ReadonlyArray<number>;
+    includeY2?: ReadonlyArray<number>;
+  },
+): boolean;
+
 /** Whether two domains plot identically. */
 export function sameDomain(a: ChartDomain | null, b: ChartDomain): boolean;
 

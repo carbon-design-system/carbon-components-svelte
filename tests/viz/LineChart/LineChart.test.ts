@@ -8,6 +8,8 @@ const yLabels = () =>
     document.querySelectorAll(".bx--viz-axis--left .bx--viz-axis__label"),
   ).map((node) => node.textContent);
 
+type Domains = { xDomain?: [number, number]; yDomain?: [number, number] };
+
 describe("LineChart", () => {
   it("composes grid, axes, lines, and a legend", () => {
     render(LineChart);
@@ -108,4 +110,21 @@ describe("LineChart", () => {
     expect(screen.getByTestId("hidden")).toHaveTextContent("b");
     expect(document.querySelectorAll(".bx--viz-line__path")).toHaveLength(1);
   });
+
+  it.each<[string, Domains, boolean]>([
+    ["no domain", {}, false],
+    ["an x domain that holds the data", { xDomain: [0, 3] }, false],
+    ["an x domain that starts after the data", { xDomain: [1, 2] }, true],
+    ["a y domain that holds the data", { yDomain: [40, 80] }, false],
+    ["a y domain that ends below the data", { yDomain: [0, 70] }, true],
+  ])(
+    "clips the lines to the plot only when data lies outside: %s",
+    (_, props, clipped) => {
+      render(LineChart, props);
+
+      expect(
+        document.querySelector(".bx--viz-line")?.hasAttribute("clip-path"),
+      ).toBe(clipped);
+    },
+  );
 });

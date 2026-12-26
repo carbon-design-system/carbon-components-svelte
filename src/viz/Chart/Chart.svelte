@@ -202,8 +202,7 @@
   /**
    * Specify the visible x range, as a `ChartZoomBar` sets it. `null` shows
    * everything. On a category axis the range is category indexes, and may
-   * be fractional. Marks are clipped to the
-   * plot, and the y axis keeps its full range so values stay comparable
+   * be fractional. Marks are clipped to the plot, and the y axis keeps its full range so values stay comparable
    * while the range moves.
    * @type {[number | Date, number | Date] | null}
    */
@@ -410,6 +409,7 @@
     buildScales,
     decorateGroups,
     groupRows,
+    leavesDomain,
     resolveDomain,
     sameDomain,
     yScaleOf,
@@ -712,9 +712,11 @@
       kind: "linear",
     }),
   );
-  // Marks clip to the plot only while zoomed, when they can overflow it.
-  const clip = derived(zoomStore, ($zoom) =>
-    $zoom ? `url(#${clipId})` : undefined,
+  // Marks clip to the plot only while data lies outside it, since the clip
+  // also cuts a point on the edge in half.
+  const spills = writable(false);
+  const clip = derived([zoomStore, spills], ([$zoom, $spills]) =>
+    $zoom || $spills ? `url(#${clipId})` : undefined,
   );
 
   // The brush keeps to the data: clamped when the range moves, dropped when
@@ -1206,16 +1208,22 @@
     ) {
       zoomStore.set(zoomed);
     }
+    const marks = {
+      include: include.filter((e) => e.axis === "y").map((e) => e.value),
+      includeY2: include.filter((e) => e.axis === "y2").map((e) => e.value),
+    };
     const next = resolveDomain(built, {
       xDomain: zoomed ?? (category ? undefined : xD),
       yDomain: yD,
       y2Domain: y2D,
       yScale: scaleKind,
       zero: includeZero,
-      include: include.filter((e) => e.axis === "y").map((e) => e.value),
-      includeY2: include.filter((e) => e.axis === "y2").map((e) => e.value),
       yTicks,
+      ...marks,
     });
+    // Only a fixed domain can leave data out.
+    const fixed = Array.isArray(xD) || Array.isArray(yD) || Array.isArray(y2D);
+    spills.set(fixed && leavesDomain(built, next, marks));
     groups.set(built.groups);
     followData(built.groups);
     // Publish a new domain only when it plots differently, so an in-range

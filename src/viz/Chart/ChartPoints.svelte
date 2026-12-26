@@ -99,6 +99,7 @@
       /** @type {(key: string | number) => import("./shapes.js").Symbol} */ (
         () => "circle"
       ),
+    plot: /** @type {import("./model.js").ChartScales["plot"] | null} */ (null),
   };
 
   /** @param {boolean} on */
@@ -108,13 +109,20 @@
     unregister = on
       ? canvas.register({
           dimOnHover: true,
-          draw: (context, paint) =>
-            paintPoints(
-              context,
-              painted.circles,
-              paint.resolve,
-              painted.shapeOf,
-            ),
+          draw: (context, paint) => {
+            const { circles, shapeOf, plot } = painted;
+            if (plot) {
+              context.beginPath();
+              context.rect(
+                plot.x0,
+                plot.y0,
+                plot.x1 - plot.x0,
+                plot.y1 - plot.y0,
+              );
+              context.clip();
+            }
+            paintPoints(context, circles, paint.resolve, shapeOf);
+          },
         })
       : undefined;
   }
@@ -167,7 +175,7 @@
     symbols.get(key) ?? "circle";
   $: painting = renderer === "canvas";
   $: usePainter(painting);
-  $: paint({ circles, shapeOf });
+  $: paint({ circles, shapeOf, plot: $clip ? $scales.plot : null });
 
   // The hovered point's key, as the circles are keyed: by what identifies
   // the row, not its index.
