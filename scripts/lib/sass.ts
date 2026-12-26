@@ -1,4 +1,5 @@
 // @depends-on css/**
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +10,10 @@ import { pathToFileURL } from "node:url";
 const PACKAGE_JSON = createRequire(import.meta.url).resolve(
   `sass-embedded-${process.platform}-${process.arch}/package.json`,
 );
+/** Names the compiler in a cache key. */
+export const SASS_VERSION: string = JSON.parse(
+  readFileSync(PACKAGE_JSON, "utf8"),
+).version;
 const DART_SASS = path.join(path.dirname(PACKAGE_JSON), "dart-sass/src");
 const COMMAND = [
   path.join(DART_SASS, process.platform === "win32" ? "dart.exe" : "dart"),
