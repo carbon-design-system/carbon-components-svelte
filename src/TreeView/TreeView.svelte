@@ -714,7 +714,7 @@
    * @type {(count: number) => string}
    */
   export let matchesInsideText = (count) =>
-    count === 1 ? "1 match inside" : `${count} matches inside`;
+    count === 1 ? "1 match inside" : `${count.toLocaleString()} matches inside`;
 
   /**
    * Enable virtualization for large trees. Virtualization renders only the
