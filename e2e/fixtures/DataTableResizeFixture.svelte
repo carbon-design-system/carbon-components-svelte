@@ -23,6 +23,7 @@
     ? { id: 120, supplier: 240, project: 200, status: 120, amount: 140 }
     : {};
   let headerClicks = 0;
+  const long = params.has("long");
 </script>
 
 <main dir={params.has("rtl") ? "rtl" : undefined}>
@@ -37,7 +38,13 @@
         value: "Supplier",
         group: grouped ? "What" : undefined,
       },
-      { key: "project", value: "Project", group: grouped ? "What" : undefined },
+      {
+        key: "project",
+        value: long
+          ? "Project the order is charged to, with its cost center"
+          : "Project",
+        group: grouped ? "What" : undefined,
+      },
       { key: "status", value: "Status", columnResizable: false },
       {
         key: "amount",
@@ -52,6 +59,7 @@
       undefined) as ComponentProps<DataTable>["size"]}
     batchSelection={params.has("batch")}
     expandable={params.has("batch")}
+    expandedRowIds={params.has("expanded") ? ["PO-48213"] : []}
     stickyHeader={params.get("sticky") === "page"
       ? "page"
       : params.has("sticky")}
@@ -61,7 +69,10 @@
       headerClicks += 1;
     }}
   >
-    <svelte:fragment slot="expandedRow" let:row>{row.project}</svelte:fragment>
+    <svelte:fragment slot="expandedRow" let:row
+      >{row.project} is charged to the cost center of the team that asked for it,
+      and the finance team checks each invoice before it is paid.</svelte:fragment
+    >
   </DataTable>
   <output hidden>{headerClicks}</output>
 </main>

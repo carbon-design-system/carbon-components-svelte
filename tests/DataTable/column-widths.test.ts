@@ -1,4 +1,7 @@
-import { columnBounds } from "carbon-components-svelte/DataTable/column-widths.js";
+import {
+  columnBounds,
+  fittedWidth,
+} from "carbon-components-svelte/DataTable/column-widths.js";
 
 describe("columnBounds", () => {
   it.each([
@@ -9,5 +12,16 @@ describe("columnBounds", () => {
     [{ minWidth: "300px", maxWidth: 200 }, 300, 300],
   ])("reads %j", (header, min, max) => {
     expect(columnBounds(header, 20)).toEqual({ min, max });
+  });
+});
+
+describe("fittedWidth", () => {
+  it.each([
+    [{}, 200.2, 201],
+    [{}, 900, 480],
+    [{ maxWidth: "40rem" }, 900, 800],
+    [{ minWidth: "6rem" }, 70, 120],
+  ])("fits %j to %d", (header, content, width) => {
+    expect(fittedWidth(header, content, 20)).toBe(width);
   });
 });
