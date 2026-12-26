@@ -33,7 +33,7 @@
 
 /// A Button's `shortcut`: the keys after the label, in the button's own
 /// color on a soft background. In an icon-only button's tooltip, they follow
-/// the description as caps on the tooltip's surface (see `_kbd.scss`).
+/// the description (see `_kbd.scss`).
 /// @access private
 /// @group components
 @mixin button-shortcut {
@@ -181,10 +181,6 @@
       background-color: currentColor;
       opacity: 0.12;
     }
-  }
-
-  .#{$prefix}--btn__tooltip-shortcut .#{$prefix}--kbd__key {
-    color: inherit;
   }
 }
 
