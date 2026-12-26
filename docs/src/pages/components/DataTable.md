@@ -452,7 +452,7 @@ Rows keep the plain number, so sorting, filters and totals work with it. The tab
 
 ### Horizontal scroll
 
-When a table's columns need more space than its container, the table becomes horizontally scrollable.
+When a table's columns need more space than its container, the table becomes horizontally scrollable. To keep a column in view while the rest scrolls, see [Pinned columns](#pinned-columns).
 
 <DataTable
   headers={[
@@ -471,6 +471,16 @@ When a table's columns need more space than its container, the table becomes hor
     { id: "3", name: "Fatima Al-Sayed", email: "fatima.alsayed@example.com", department: "Customer Success", role: "Customer Success Lead", location: "Dubai, UAE", status: "Away", lastActive: "Yesterday" },
   ]}
 />
+
+### Pinned columns
+
+Set `columnPinned` to `"start"` or `"end"` in a header to keep its column in view at that edge while the rest scrolls. `end` is the right edge in left-to-right text and the left edge in right-to-left text. The column shows at its edge, wherever it is in `headers`, and the other columns keep their order. The expand and selection columns stay with the columns at the start.
+
+Pin a few narrow columns. While they leave less than 160px to scroll, the columns at the end scroll with the rest, then all of them do. Their order stays the same.
+
+Give each pinned column a `width` in `px` or `rem`, so that it's in place before the page hydrates. The table measures other widths once it's mounted.
+
+<FileSource src="/framed/DataTable/DataTablePinned" />
 
 ## Column visibility
 
