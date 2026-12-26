@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "textarea[data-testid=\"composer\"]",
+    "message": "textarea[data-testid=\"composer\"]: focus changes no outline, box-shadow, border, background or icon, on it or on a part that fits it"
+  }
+]

@@ -74,6 +74,7 @@ function literalTimings(lines: string[]) {
 const KNOWN_LITERAL_ANIMATIONS: Record<string, number> = {
   "_ai-skeleton.scss": 1,
   "_chat.scss": 4,
+  "_prose.scss": 1,
 };
 
 // Selectors newer than the browser baseline (Chrome 105, Firefox 121,

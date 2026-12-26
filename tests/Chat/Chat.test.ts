@@ -1,5 +1,6 @@
 import { act, render, screen, within } from "@testing-library/svelte";
 import { user } from "../utils/user";
+import ChatPlain from "./Chat.plain.test.svelte";
 import Chat from "./Chat.test.svelte";
 import ChatTyping from "./Chat.typing.test.svelte";
 
@@ -133,5 +134,26 @@ describe("Chat", () => {
     await user.click(screen.getByRole("button", { name: "Retry" }));
 
     expect(component.retries).toBe(1);
+  });
+
+  it("puts the name, the label and the meta of a plain message above its text, and its status under it", () => {
+    render(ChatPlain);
+
+    expect(screen.getByTestId("answer")).toHaveTextContent(
+      /^Assistant\s*AI\s*Granite 4\s*Two nodes ran out of memory\.\s*Sent\s*Copy$/,
+    );
+  });
+
+  it("keeps the name of a plain message for screen readers when it isn't shown", () => {
+    render(ChatPlain, { showAuthor: false });
+
+    expect(screen.getByText("Assistant")).toHaveClass("bx--visually-hidden");
+    expect(screen.getByTestId("answer")).toHaveTextContent(/^Assistant\s*AI/);
+  });
+
+  it("shows a footer once there is something to act on", () => {
+    render(ChatPlain, { typing: true });
+
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
   });
 });

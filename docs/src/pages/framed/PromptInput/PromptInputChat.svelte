@@ -4,9 +4,7 @@
     ChatLog,
     ChatMessage,
     PromptInput,
-    UserAvatar,
   } from "carbon-components-svelte";
-  import Bot from "carbon-icons-svelte/lib/Bot.svelte";
   import { onMount } from "svelte";
 
   let messages = [
@@ -79,14 +77,10 @@
       <ChatMessage
         from={message.from}
         author={message.from === "me" ? "You" : "Assistant"}
+        variant={message.from === "me" ? "bubble" : "plain"}
+        showAuthor={message.from !== "me"}
         streaming={message.streaming}
       >
-        <UserAvatar
-          slot="avatar"
-          size="sm"
-          icon={Bot}
-          backgroundColor="purple"
-        />
         {message.text}
       </ChatMessage>
     {/each}
