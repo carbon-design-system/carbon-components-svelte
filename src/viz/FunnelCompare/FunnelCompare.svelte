@@ -202,164 +202,169 @@
   }
 </script>
 
-<table
-  bind:this={ref}
-  class:bx--viz-funnel-compare={true}
-  class:bx--viz-funnel-compare--sm={size === "sm"}
-  class:bx--viz-funnel-compare--lg={size === "lg"}
-  class:bx--viz-funnel-compare--selectable={selectable}
-  aria-busy={loading ? "true" : undefined}
-  style:--bx-viz-color={vizColor(color)}
-  style:--bx-viz-funnels={columns.length}
-  use:rovingButtons={{
-    enabled: selectable,
-    selector: ".bx--viz-funnel-compare__button",
-    orientation: "grid",
-    getActiveIndex: () => tabStopIndex,
-    onMove: moveTo,
-  }}
-  {...$$restProps}
->
-  {#if label}
-    <caption class:bx--visually-hidden={true}>
-      {label}
-    </caption>
-  {/if}
-  <thead>
-    <tr>
-      <th scope="col">
-        <span class:bx--visually-hidden={true}>{headers.stage}</span>
-      </th>
-      {#each error ? [] : columns as column (column.id)}
-        <th scope="col" class:bx--viz-funnel-compare__head={true}>
-          {column.label}
+<div class:bx--viz-funnel-compare__box={true}>
+  <table
+    bind:this={ref}
+    class:bx--viz-funnel-compare={true}
+    class:bx--viz-funnel-compare--sm={size === "sm"}
+    class:bx--viz-funnel-compare--lg={size === "lg"}
+    class:bx--viz-funnel-compare--selectable={selectable}
+    aria-busy={loading ? "true" : undefined}
+    style:--bx-viz-color={vizColor(color)}
+    style:--bx-viz-funnels={columns.length}
+    use:rovingButtons={{
+      enabled: selectable,
+      selector: ".bx--viz-funnel-compare__button",
+      orientation: "grid",
+      getActiveIndex: () => tabStopIndex,
+      onMove: moveTo,
+    }}
+    {...$$restProps}
+  >
+    {#if label}
+      <caption class:bx--visually-hidden={true}>
+        {label}
+      </caption>
+    {/if}
+    <thead>
+      <tr>
+        <th scope="col">
+          <span class:bx--visually-hidden={true}>{headers.stage}</span>
         </th>
-      {/each}
-    </tr>
-  </thead>
-  <tbody>
-    {#if loading}
-      <!-- eslint-disable svelte/no-index-key -- skeleton rows are placeholders -->
-      {#each SKELETON_WIDTHS as pct, i (i)}
-        <!-- eslint-enable svelte/no-index-key -->
-        <tr aria-hidden="true">
-          <td class:bx--viz-funnel-compare__label={true}>
-            <SkeletonText noMargin width="96px" />
-          </td>
-          <!-- eslint-disable svelte/no-index-key -- skeleton cells are placeholders -->
-          {#each Array.from( { length: Math.max(columns.length, 1) } ) as _, c (c)}
-            <!-- eslint-enable svelte/no-index-key -->
-            <td class:bx--viz-funnel-compare__cell={true}>
-              <div
-                class:bx--viz-funnel-compare__skeleton={true}
-                class:bx--skeleton__placeholder={true}
-                style:--bx-viz-pct={pct}
-              ></div>
-            </td>
-          {/each}
-        </tr>
-      {/each}
-    {:else if error}
-      <tr>
-        <td colspan={columns.length + 1}>
-          <div class:bx--viz-state={true} class:bx--viz-state--error={true}>
-            <slot name="error">{errorText}</slot>
-          </div>
-        </td>
-      </tr>
-    {:else if funnels.length === 0}
-      <tr>
-        <td>
-          <div class:bx--viz-state={true}>
-            <slot name="empty">{emptyText}</slot>
-          </div>
-        </td>
-      </tr>
-    {:else}
-      {#each rows as row (row.id)}
-        <tr class:bx--viz-funnel-compare__row={true}>
-          <th scope="row" class:bx--viz-funnel-compare__label={true}>
-            <span class:bx--viz-funnel-compare__name={true} use:overflowTitle
-              >{row.label}</span
-            >
+        {#each error ? [] : columns as column (column.id)}
+          <th scope="col" class:bx--viz-funnel-compare__head={true}>
+            {column.label}
           </th>
-          {#each row.cells as cell (cell.key)}
-            <!-- One cell per funnel, the bar and its value, so every funnel
+        {/each}
+      </tr>
+    </thead>
+    <tbody>
+      {#if loading}
+        <!-- eslint-disable svelte/no-index-key -- skeleton rows are placeholders -->
+        {#each SKELETON_WIDTHS as pct, i (i)}
+          <!-- eslint-enable svelte/no-index-key -->
+          <tr aria-hidden="true">
+            <td class:bx--viz-funnel-compare__label={true}>
+              <SkeletonText noMargin width="96px" />
+            </td>
+            <!-- eslint-disable svelte/no-index-key -- skeleton cells are placeholders -->
+            {#each Array.from( { length: Math.max(columns.length, 1) } ) as _, c (c)}
+              <!-- eslint-enable svelte/no-index-key -->
+              <td class:bx--viz-funnel-compare__cell={true}>
+                <div
+                  class:bx--viz-funnel-compare__skeleton={true}
+                  class:bx--skeleton__placeholder={true}
+                  style:--bx-viz-pct={pct}
+                ></div>
+              </td>
+            {/each}
+          </tr>
+        {/each}
+      {:else if error}
+        <tr>
+          <td colspan={columns.length + 1}>
+            <div class:bx--viz-state={true} class:bx--viz-state--error={true}>
+              <slot name="error">{errorText}</slot>
+            </div>
+          </td>
+        </tr>
+      {:else if funnels.length === 0}
+        <tr>
+          <td>
+            <div class:bx--viz-state={true}>
+              <slot name="empty">{emptyText}</slot>
+            </div>
+          </td>
+        </tr>
+      {:else}
+        {#each rows as row (row.id)}
+          <tr class:bx--viz-funnel-compare__row={true}>
+            <th scope="row" class:bx--viz-funnel-compare__label={true}>
+              <span class:bx--viz-funnel-compare__name={true} use:overflowTitle
+                >{row.label}</span
+              >
+            </th>
+            {#each row.cells as cell (cell.key)}
+              <!-- One cell per funnel, the bar and its value, so every funnel
                takes the same share of the width. -->
-            <td
-              class:bx--viz-funnel-compare__cell={true}
-              class:bx--viz-funnel-compare__cell--selected={cell.key ===
-                selectedKey}
-              style:--bx-viz-pct={cell.pct}
-              style:--bx-viz-color={cell.column.color}
-            >
-              <span class:bx--viz-funnel-compare__group={true}>
-                {#if cell.row && selectable}
-                  <button
-                    type="button"
-                    class:bx--viz-funnel-compare__button={true}
-                    tabindex={cell.index === tabStopIndex ? 0 : -1}
-                    aria-pressed={cell.key === selectedKey}
-                    aria-label="{cell.column.label}, {row.label}: {formatValue(
-                      cell.row.stats.value,
-                    )}"
-                    on:click={(event) => select(cell, event)}
-                    on:mouseenter={() => dispatch("hover", detailOf(cell))}
-                    on:mouseleave={() => dispatch("hover", null)}
-                    on:focus={() => {
-                      focusedIndex = cell.index;
-                      dispatch("hover", detailOf(cell));
-                    }}
-                    on:blur={() => dispatch("hover", null)}
-                  >
-                    <span class:bx--viz-funnel-compare__bar={true}></span>
-                  </button>
-                {:else}
-                  <span
-                    class:bx--viz-funnel-compare__track={true}
-                    aria-hidden="true"
-                  >
-                    {#if cell.row}
+              <td
+                class:bx--viz-funnel-compare__cell={true}
+                class:bx--viz-funnel-compare__cell--selected={cell.key ===
+                  selectedKey}
+                style:--bx-viz-pct={cell.pct}
+                style:--bx-viz-color={cell.column.color}
+              >
+                <span class:bx--viz-funnel-compare__group={true}>
+                  {#if cell.row && selectable}
+                    <button
+                      type="button"
+                      class:bx--viz-funnel-compare__button={true}
+                      tabindex={cell.index === tabStopIndex ? 0 : -1}
+                      aria-pressed={cell.key === selectedKey}
+                      aria-label="{cell.column
+                        .label}, {row.label}: {formatValue(
+                        cell.row.stats.value,
+                      )}"
+                      on:click={(event) => select(cell, event)}
+                      on:mouseenter={() => dispatch("hover", detailOf(cell))}
+                      on:mouseleave={() => dispatch("hover", null)}
+                      on:focus={() => {
+                        focusedIndex = cell.index;
+                        dispatch("hover", detailOf(cell));
+                      }}
+                      on:blur={() => dispatch("hover", null)}
+                    >
                       <span class:bx--viz-funnel-compare__bar={true}></span>
+                    </button>
+                  {:else}
+                    <span
+                      class:bx--viz-funnel-compare__track={true}
+                      aria-hidden="true"
+                    >
+                      {#if cell.row}
+                        <span class:bx--viz-funnel-compare__bar={true}></span>
+                      {/if}
+                    </span>
+                  {/if}
+                  <span class:bx--viz-funnel-compare__value={true}>
+                    {#if cell.row}
+                      <bdi>{formatValue(cell.row.stats.value)}</bdi>
+                    {:else}
+                      <span class:bx--visually-hidden={true}
+                        >{headers.none}</span
+                      >
+                      <span aria-hidden="true">–</span>
                     {/if}
                   </span>
-                {/if}
+                </span>
+              </td>
+            {/each}
+          </tr>
+        {/each}
+      {/if}
+    </tbody>
+    {#if rate === "overall" && ready}
+      <tfoot>
+        <tr class:bx--viz-funnel-compare__foot={true}>
+          <th scope="row" class:bx--viz-funnel-compare__label={true}>
+            {headers.overall}
+          </th>
+          {#each columns as column (column.id)}
+            <td class:bx--viz-funnel-compare__cell={true}>
+              <span class:bx--viz-funnel-compare__group={true}>
                 <span class:bx--viz-funnel-compare__value={true}>
-                  {#if cell.row}
-                    <bdi>{formatValue(cell.row.stats.value)}</bdi>
-                  {:else}
+                  {#if column.stats.overallRate === null}
                     <span class:bx--visually-hidden={true}>{headers.none}</span>
                     <span aria-hidden="true">–</span>
+                  {:else}
+                    <bdi>{percent(column.stats.overallRate)}</bdi>
                   {/if}
                 </span>
               </span>
             </td>
           {/each}
         </tr>
-      {/each}
+      </tfoot>
     {/if}
-  </tbody>
-  {#if rate === "overall" && ready}
-    <tfoot>
-      <tr class:bx--viz-funnel-compare__foot={true}>
-        <th scope="row" class:bx--viz-funnel-compare__label={true}>
-          {headers.overall}
-        </th>
-        {#each columns as column (column.id)}
-          <td class:bx--viz-funnel-compare__cell={true}>
-            <span class:bx--viz-funnel-compare__group={true}>
-              <span class:bx--viz-funnel-compare__value={true}>
-                {#if column.stats.overallRate === null}
-                  <span class:bx--visually-hidden={true}>{headers.none}</span>
-                  <span aria-hidden="true">–</span>
-                {:else}
-                  <bdi>{percent(column.stats.overallRate)}</bdi>
-                {/if}
-              </span>
-            </span>
-          </td>
-        {/each}
-      </tr>
-    </tfoot>
-  {/if}
-</table>
+  </table>
+</div>

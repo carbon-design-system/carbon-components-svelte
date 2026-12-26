@@ -7,6 +7,9 @@
 
     display: flex;
     align-items: center;
+    container-type: inline-size;
+    // Its width where the parent takes the width of its content.
+    contain-intrinsic-inline-size: to-rem(256px);
     column-gap: $carbon--spacing-05;
     color: $text-primary;
 
@@ -45,6 +48,14 @@
     text-align: start;
   }
 
+  .#{$prefix}--viz-comparison-bar__name {
+    display: block;
+    inline-size: max-content;
+    max-inline-size: 40cqi;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
   .#{$prefix}--viz-comparison-bar__track-cell {
     inline-size: 100%;
   }
@@ -76,6 +87,30 @@
   .#{$prefix}--viz-comparison-bar__row--empty
     .#{$prefix}--viz-comparison-bar__bar {
     visibility: hidden;
+  }
+
+  // The name and the number share a line, and the bar has the next one.
+  @container (max-width: #{to-rem(320px)}) {
+    .#{$prefix}--viz-comparison-bar__table tbody tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .#{$prefix}--viz-comparison-bar__table
+      .#{$prefix}--viz-comparison-bar__label {
+      padding-inline-end: 0;
+    }
+
+    .#{$prefix}--viz-comparison-bar__name {
+      inline-size: auto;
+      max-inline-size: none;
+    }
+
+    .#{$prefix}--viz-comparison-bar__track-cell {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      inline-size: auto;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

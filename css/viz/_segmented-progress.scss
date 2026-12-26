@@ -7,8 +7,9 @@
     --bx-viz-color: var(--cds-viz-interactive);
 
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    column-gap: $carbon--spacing-03;
+    gap: $carbon--spacing-01 $carbon--spacing-03;
     min-inline-size: to-rem(64px);
   }
 
@@ -51,7 +52,7 @@
     flex: 1 1 0;
     background: $border-subtle;
     block-size: 100%;
-    min-inline-size: to-rem(4px);
+    min-inline-size: to-rem(2px);
   }
 
   .#{$prefix}--viz-segments__segment--done {

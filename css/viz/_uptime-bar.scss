@@ -7,8 +7,9 @@
     --bx-viz-size: #{to-rem(24px)};
 
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    column-gap: $carbon--spacing-03;
+    gap: $carbon--spacing-01 $carbon--spacing-03;
     min-inline-size: to-rem(64px);
   }
 
