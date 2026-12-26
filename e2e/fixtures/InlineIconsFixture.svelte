@@ -9,6 +9,16 @@
 </script>
 
 <main>
+  {#each ["default", "sm"] as const as size}
+    <p data-testid="kbd-line-{size}">
+      Press <Kbd {size} apple shortcut="mod+k" />, <Kbd
+        {size}
+        apple
+        shortcut="/"
+      />
+      or <Kbd {size} apple shortcut="escape" />.
+    </p>
+  {/each}
   <p data-testid="kbd">Press <Kbd shortcut="mod+k" /> to search.</p>
   <p data-testid="kbd-sm">
     Press <Kbd size="sm" shortcut="mod+k" /> to search.

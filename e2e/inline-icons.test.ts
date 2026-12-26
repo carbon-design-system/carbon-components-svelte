@@ -20,6 +20,17 @@ test.describe("inline icons", () => {
     expect(height).toBeLessThan(25);
   });
 
+  // An icon has no baseline of its own (#6696).
+  for (const size of ["default", "sm"]) {
+    test(`sets keys with an icon and with a letter at one height (${size})`, async ({
+      page,
+    }) => {
+      const keys = page.getByTestId(`kbd-line-${size}`).locator("> .bx--kbd");
+      await expect(keys).toHaveCount(3);
+      await parity(keys).toHold("aligned", { edge: "top", tolerance: 0.25 });
+    });
+  }
+
   test("sets muted keys on the baseline", async ({ page }) => {
     const sentence = page.getByTestId("kbd-muted");
     // The last key, K, is text on every platform.
