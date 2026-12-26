@@ -116,3 +116,23 @@ test("right-to-left: the outer edges are drawn and rounded, not the inner ones",
     { left: outer, right: inner },
   ]);
 });
+
+test("a bar with a z-index of 1 covers the selected switch", async ({
+  page,
+}) => {
+  await page.goto("/content-switcher.html");
+  const selected = page.getByRole("tab", { selected: true });
+  const onTop = await selected.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const bar = document.createElement("div");
+    bar.style.cssText = "position: fixed; inset: 0; z-index: 1";
+    document.body.append(bar);
+    return (
+      document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      ) === bar
+    );
+  });
+  expect(onTop).toBe(true);
+});
