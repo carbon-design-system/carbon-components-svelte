@@ -366,7 +366,7 @@
   export let filterResultsText = function filterResultsText(count) {
     return count === 0
       ? "No results"
-      : `${count} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
   };
 
   /**

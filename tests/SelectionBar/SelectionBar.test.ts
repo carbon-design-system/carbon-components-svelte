@@ -36,6 +36,13 @@ describe("SelectionBar", () => {
     expect(screen.getByRole("region", { name: "1 selected" })).toBeVisible();
   });
 
+  it("groups the digits of a large count", () => {
+    render(SelectionBar, { count: 1204 });
+    expect(
+      screen.getByRole("region", { name: "1,204 selected" }),
+    ).toBeVisible();
+  });
+
   it("renders no items row without the slot", () => {
     const { container } = render(SelectionBarPlain);
     expect(container.querySelector(".bx--selection-bar__bar")).not.toBeNull();

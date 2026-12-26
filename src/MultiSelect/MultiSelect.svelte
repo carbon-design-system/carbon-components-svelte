@@ -174,10 +174,10 @@
    * @type {(count: number, max: number | undefined) => string}
    */
   export let selectionSummaryText = function selectionSummaryText(count, max) {
-    if (!max) return `${count} selected`;
+    if (!max) return `${count.toLocaleString()} selected`;
     return count < max
-      ? `${count} of ${max} selected`
-      : `${count} of ${max}. Remove one to select another`;
+      ? `${count.toLocaleString()} of ${max.toLocaleString()} selected`
+      : `${count.toLocaleString()} of ${max.toLocaleString()}. Remove one to select another`;
   };
 
   /**
@@ -402,7 +402,7 @@
    * @type {(count: number) => string}
    */
   export let selectionCountText = function selectionCountText(count) {
-    return `${count} selected`;
+    return `${count.toLocaleString()} selected`;
   };
 
   /**
@@ -434,7 +434,7 @@
   export let filterResultsText = function filterResultsText(count) {
     return count === 0
       ? "No results"
-      : `${count} result${count === 1 ? "" : "s"} available`;
+      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
   };
 
   /**
