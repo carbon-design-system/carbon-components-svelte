@@ -1,8 +1,5 @@
 // @ts-check
-import {
-  isHeaderRendered,
-  UI_SHELL_HEADER_HEIGHT,
-} from "../UIShell/nav-store.js";
+import { headerOffset } from "../UIShell/nav-store.js";
 import { observeResize } from "./shared-observer.js";
 import { insertByDomOrder } from "./sort-by-dom-order.js";
 
@@ -21,7 +18,7 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
  * @property {HTMLElement} container
  * @property {StackEntry[]} entries Top-edge sticky elements, in DOM order.
  * @property {Map<HTMLElement, number>} heights
- * @property {boolean} header Whether a UI Shell `Header` covers the top.
+ * @property {number} header Room in pixels that a UI Shell `Header` covers at the top.
  * @property {boolean} queued
  * @property {() => void} stopHeader
  */
@@ -59,7 +56,7 @@ function layout(stack) {
   const fixed = stack.entries.map((entry) =>
     entry.stacked ? 0 : Number.parseFloat(getComputedStyle(entry.node).top),
   );
-  let bottom = stack.header ? UI_SHELL_HEADER_HEIGHT : 0;
+  let bottom = stack.header;
   /** @type {Array<[StackEntry, number]>} */
   const stackedTops = [];
   stack.entries.forEach((entry, index) => {
@@ -117,13 +114,13 @@ export function joinStack(
       container,
       entries: [],
       heights: new Map(),
-      header: false,
+      header: 0,
       queued: false,
       stopHeader: () => {},
     });
     if (container === container.ownerDocument.documentElement) {
-      created.stopHeader = isHeaderRendered.subscribe((rendered) => {
-        created.header = rendered;
+      created.stopHeader = headerOffset.subscribe((offset) => {
+        created.header = offset;
         schedule(created);
       });
     }

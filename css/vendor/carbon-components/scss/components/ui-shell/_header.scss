@@ -481,3 +481,38 @@
 @include exports("header-action-slot-icon") {
   @include header-action-slot-icon;
 }
+
+// carbon-components-svelte patch (header in a short window)
+/// At 400% zoom a laptop's window is 320 by 256px, and a fixed header takes
+/// a fifth of it for good. There it scrolls with the page, but stays while
+/// one of its panels or a side nav is open, since both start under it.
+/// `headerOffset` in nav-store.js reads the same media query.
+/// @access private
+/// @group ui-shell
+@mixin header-short-window {
+  @include carbon--breakpoint-down('lg') {
+    @media (max-height: to-rem(384px)) {
+      .#{$prefix}--header {
+        position: absolute;
+
+        ~ .#{$prefix}--content .#{$prefix}--shell-banner--sticky {
+          top: var(--ccs-shell-offset, 0px);
+        }
+      }
+
+      .#{$prefix}--header:has([aria-expanded='true']),
+      .#{$prefix}--header:has(~ .#{$prefix}--side-nav--rail),
+      .#{$prefix}--header:has(~ .#{$prefix}--side-nav--expanded) {
+        position: fixed;
+
+        ~ .#{$prefix}--content .#{$prefix}--shell-banner--sticky {
+          top: calc(var(--ccs-shell-offset, 0px) + #{mini-units(6)});
+        }
+      }
+    }
+  }
+}
+
+@include exports("header-short-window") {
+  @include header-short-window;
+}
