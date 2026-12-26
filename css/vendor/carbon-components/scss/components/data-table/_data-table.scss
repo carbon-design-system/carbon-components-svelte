@@ -93,6 +93,29 @@
     background: $data-table-column-hover;
     color: $text-primary;
   }
+
+  // The fill is gone in forced colors. A bar, so that a highlighted row
+  // still differs from a selected one, which keeps a fill.
+  @media (forced-colors: active) {
+    :where(.#{$prefix}--data-table--highlighted-row > :first-child) {
+      position: relative;
+    }
+
+    .#{$prefix}--data-table--highlighted-row > :first-child::after {
+      position: absolute;
+      background: Highlight;
+      content: "";
+      forced-color-adjust: none;
+      inline-size: to-rem(3px);
+      inset-block: 0;
+      inset-inline-start: 0;
+    }
+
+    .#{$prefix}--data-table--selected.#{$prefix}--data-table--highlighted-row
+      > :first-child::after {
+      background: HighlightText;
+    }
+  }
 }
 
 @include exports("data-table-highlighted-row") {
