@@ -63,6 +63,25 @@ test.describe("FormRow", () => {
     expect(await distance()).toBe(before);
   });
 
+  test("puts each message under its field", async ({ page }) => {
+    await page.goto("/form-row.html?messages");
+    const fields = [
+      [".bx--number input", "Enter 1 to 100"],
+      ["select", "For reports"],
+      [".bx--time-picker input", "Enter a time"],
+    ];
+    const row = await boxOf(page, "messages", ".bx--form-row__fields");
+    for (const [selector, text] of fields) {
+      const field = await boxOf(page, "messages", selector);
+      const message = await page.getByText(text).boundingBox();
+      expect(message?.x).toBe(field.x);
+      expect(message?.y).toBeGreaterThanOrEqual(bottom(field));
+      // A time field is as wide as a time.
+      if (!selector.includes("time-picker"))
+        expect(Math.abs(field.width - (row.width - 64) / 3)).toBeLessThan(1);
+    }
+  });
+
   test("gives each field a row in a narrow container", async ({ page }) => {
     await page.goto("/form-row.html?narrow");
     const host = await boxOf(page, "checks", "input.bx--text-input");

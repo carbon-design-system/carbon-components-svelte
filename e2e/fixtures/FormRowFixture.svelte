@@ -65,6 +65,26 @@
         invalidText="Enter six digits."
       />
     </FormRow>
+    {#if params.has("messages")}
+      <FormRow columns={3} data-testid="messages">
+        <NumberInput
+          hideSteppers
+          labelText="Warn at, %"
+          value={180}
+          invalid
+          invalidText="Enter 1 to 100"
+        />
+        <Select labelText="Time zone" helperText="For reports">
+          <SelectItem text="Berlin" />
+        </Select>
+        <TimePicker
+          labelText="Send at"
+          value="25:00"
+          invalid
+          invalidText="Enter a time"
+        />
+      </FormRow>
+    {/if}
     <FormRow data-testid="checks">
       <TextInput labelText="Host" value="db-01.fra.example.com" />
       <NumberInput labelText="Port" value={5432} />
