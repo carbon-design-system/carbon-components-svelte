@@ -81,7 +81,7 @@ export type ChartContext<T> = {
     domain: [number, number];
     kind: "time" | "linear" | "category";
   }>;
-  /** `clip-path` value that keeps a mark inside the plot. Set while zoomed. */
+  /** `clip-path` value that keeps a mark inside the plot. Set while data lies outside. */
   clip: Readable<string | undefined>;
   /** The shared canvas behind the SVG, for marks that paint pixels. */
   canvas: import("./canvas-layer.js").CanvasLayer;
