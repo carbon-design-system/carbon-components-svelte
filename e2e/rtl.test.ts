@@ -1404,6 +1404,8 @@ test.describe("right-to-left text fields", () => {
     expect.soft(Object.keys(rtl).sort()).toEqual(Object.keys(ltr).sort());
     // One list, so a failure names every part that stayed put.
     const unmirrored = Object.entries(ltr).flatMap(([name, box]) => {
+      // A code reads from left to right on both pages.
+      if (name.startsWith("fluid-pin-code-invalid input")) return [];
       const actual = rtl[name];
       if (!actual) return [];
       const off =
@@ -2474,17 +2476,30 @@ test.describe("right-to-left tooltips and popovers", () => {
   });
 
   test(
-    "moves between PinCodeInput segments with the inline arrows",
+    "reads a PinCodeInput from left to right, at the right edge",
     { tag: "@webkit" },
     async ({ page }) => {
       await page.goto("/rtl-tooltips.html?dir=rtl");
-      const segments = page.getByTestId("pin-code").locator("input");
+      const field = page.getByTestId("pin-code");
+      const segments = field.locator("input");
 
       await segments.first().focus();
-      // The first segment is the rightmost one, so Left moves to the next.
-      await page.keyboard.press("ArrowLeft");
-      await expect(segments.nth(1)).toBeFocused();
+      await page.keyboard.type("4829");
+      const boxes = await segments.evaluateAll((inputs) =>
+        inputs.map((input) => {
+          const { x, right } = input.getBoundingClientRect();
+          return { x, right, value: (input as HTMLInputElement).value };
+        }),
+      );
+      const seen = boxes.toSorted((a, b) => a.x - b.x);
+      expect(seen.map(({ value }) => value).join("")).toBe("4829");
+      const fieldset = await field.locator("fieldset").boundingBox();
+      expect(seen[3].right).toBe((fieldset?.x ?? 0) + (fieldset?.width ?? 0));
+
+      await segments.first().focus();
       await page.keyboard.press("ArrowRight");
+      await expect(segments.nth(1)).toBeFocused();
+      await page.keyboard.press("ArrowLeft");
       await expect(segments.first()).toBeFocused();
     },
   );
@@ -2874,7 +2889,8 @@ test.describe("right-to-left plain dir", { tag: "@webkit" }, () => {
 
       const segments = region.locator(".bx--pin-code-input__field");
       await segments.first().focus();
-      await page.keyboard.press(forward);
+      // The segments run from left to right in both.
+      await page.keyboard.press("ArrowRight");
       await expect.soft(segments.nth(1), "PinCodeInput").toBeFocused();
 
       const slider = region.getByRole("slider");
