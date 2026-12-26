@@ -36,4 +36,17 @@ test.describe("viz shares and ranks", () => {
       });
     expect(filled / whole).toBeCloseTo((318 + 74) / 512, 1);
   });
+
+  test("the part that's left has an edge in forced colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    for (const part of ["track", "swatch--rest"])
+      await expect(
+        page
+          .getByTestId("disk")
+          .locator(`.bx--viz-stacked-bar__${part}`)
+          .first(),
+      ).toHaveCSS("outline-style", "solid");
+  });
 });
