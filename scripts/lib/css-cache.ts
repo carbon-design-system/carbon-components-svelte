@@ -24,9 +24,13 @@ function cacheHome(): string {
 }
 
 /** Shared by every checkout on the machine, except in CI, which saves it. */
-const CACHE_DIR = process.env.CI
-  ? path.join(import.meta.dir, "../../node_modules/.cache/ccs-css-tests")
-  : path.join(cacheHome(), "carbon-components-svelte/css");
+export function sharedCacheDir(name: string, ciName = `ccs-${name}`): string {
+  return process.env.CI
+    ? path.join(import.meta.dir, "../../node_modules/.cache", ciName)
+    : path.join(cacheHome(), "carbon-components-svelte", name);
+}
+
+const CACHE_DIR = sharedCacheDir("css", "ccs-css-tests");
 
 /** A hash of every `.scss` file under `cssDir`, by path and content. */
 export function hashScss(cssDir: string): string {
