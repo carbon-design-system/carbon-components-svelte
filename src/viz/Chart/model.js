@@ -143,7 +143,7 @@ export function groupRows(
     const label =
       kind === "time"
         ? bandDateLabel(values, locale)
-        : (/** @type {number} */ value) => formatCompact(value, { locale });
+        : defaultTickFormat(values, locale);
     /** @type {Map<number, number>} */
     const slot = new Map();
     values.forEach((value, index) => {
@@ -501,6 +501,77 @@ function endTicks([from, to], length, apart, least) {
 }
 
 /**
+ * Fraction digits needed to tell consecutive ticks apart.
+ *
+ * @param {ReadonlyArray<number>} values
+ * @returns {number}
+ */
+function tickDecimals(values) {
+  let step = Number.POSITIVE_INFINITY;
+  for (let i = 1; i < values.length; i++) {
+    const gap = Math.abs(values[i] - values[i - 1]);
+    if (gap > 0 && gap < step) step = gap;
+  }
+  if (!Number.isFinite(step)) return 0;
+  return Math.min(20, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
+}
+
+/**
+ * Default formatter for numeric ticks: compact when it keeps every tick
+ * distinct, otherwise fixed to the decimals the tick step needs.
+ *
+ * @param {ReadonlyArray<number>} values
+ * @param {string | undefined} locale
+ * @param {boolean} [log]
+ * @returns {(value: number) => string}
+ */
+function defaultTickFormat(values, locale, log = false) {
+  const decimals = tickDecimals(values);
+  /** @param {number} value */
+  const compact = (value) => formatCompact(value, { locale });
+  if (log) {
+    return decimals > 1
+      ? (value) => formatCompact(value, { locale, digits: decimals })
+      : compact;
+  }
+  let collides = false;
+  if (decimals <= 1) {
+    for (let i = 1; i < values.length; i++) {
+      if (
+        values[i] !== values[i - 1] &&
+        compact(values[i]) === compact(values[i - 1])
+      ) {
+        collides = true;
+        break;
+      }
+    }
+  }
+  if (decimals >= 2 || collides) {
+    const formatter = getNumberFormatter(locale, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    return (value) => formatter.format(value);
+  }
+  return compact;
+}
+
+/**
+ * Full-precision formatter for tooltips and tables: keeps at least two
+ * decimals, and more when the axis ticks are finer than that.
+ *
+ * @param {ReadonlyArray<number>} values
+ * @param {string | undefined} locale
+ * @returns {(value: number) => string}
+ */
+function defaultValueFormat(values, locale) {
+  const formatter = getNumberFormatter(locale, {
+    maximumFractionDigits: Math.max(2, tickDecimals(values)),
+  });
+  return (value) => formatter.format(value);
+}
+
+/**
  * Scales, ticks, formatters, and the plot box for a domain at a size. The
  * left margin is estimated from the labels that sit in it, so it needs no
  * DOM measurement and mount settles without an extra pass.
@@ -528,16 +599,17 @@ export function buildScales(domain, size, options = {}) {
     if (shared) once.set(shared, before + more);
     extra[side] += more;
   }
-  const y2Format = options.y2Format
+  const explicitY2Format = options.y2Format
     ? resolveFormat(options.y2Format, locale)
-    : (/** @type {number} */ value) => formatCompact(value, { locale });
+    : null;
   // A secondary axis sits opposite the first: on the right, or along the top
   // of a horizontal chart. Its ticks share the first axis's count, so the
   // two line up on the same grid lines.
   const y2Guess = domain.y2 ? ticks(domain.y2[0], domain.y2[1], 5) : [];
+  const y2GuessFormat = explicitY2Format ?? defaultTickFormat(y2Guess, locale);
   let y2Width = 0;
   for (const tick of y2Guess) {
-    y2Width = Math.max(y2Width, y2Format(tick).length);
+    y2Width = Math.max(y2Width, y2GuessFormat(tick).length);
   }
   const top =
     marginOverride.top ?? 8 + extra.top + (domain.y2 && horizontal ? 20 : 0);
@@ -548,15 +620,9 @@ export function buildScales(domain, size, options = {}) {
       ? Math.round(y2Width * GLYPH_WIDTH * 1.15 + 14)
       : 16) + extra.right;
 
-  const yFormat = options.yFormat
+  const explicitYFormat = options.yFormat
     ? resolveFormat(options.yFormat, locale)
-    : (/** @type {number} */ value) => formatCompact(value, { locale });
-  // Ticks are compact; a value the reader came for, in a tooltip or the
-  // table, keeps its digits unless a format was given for both.
-  const full = getNumberFormatter(locale, { maximumFractionDigits: 2 });
-  const fullNumber = (/** @type {number} */ value) => full.format(value);
-  const yValue = options.yFormat ? yFormat : fullNumber;
-  const y2Value = options.y2Format ? y2Format : fullNumber;
+    : null;
   const plotHeight = Math.max(1, size.height - top - bottom);
 
   /**
@@ -640,7 +706,7 @@ export function buildScales(domain, size, options = {}) {
       const linear = scaleLinear({ domain: domain.x, range });
       x = { map: (value) => linear.map(Number(value)), invert: linear.invert };
       xTicks = ticks(domain.x[0], domain.x[1], count);
-      xFormat = (value) => formatCompact(value, { locale });
+      xFormat = defaultTickFormat(xTicks, locale);
       xLabel = xFormat;
     }
 
@@ -679,6 +745,8 @@ export function buildScales(domain, size, options = {}) {
   let band;
   /** @type {number[]} */
   let yTicks;
+  /** @type {(value: number) => string} */
+  let yFormat;
   /** @type {number} */
   let left;
 
@@ -696,10 +764,12 @@ export function buildScales(domain, size, options = {}) {
     yTicks = log
       ? logTicks(domain.y[0], domain.y[1])
       : endTicks(domain.y, plotWidth, 90, 44);
+    yFormat = explicitYFormat ?? defaultTickFormat(yTicks, locale, log);
   } else {
     yTicks = log
       ? logTicks(domain.y[0], domain.y[1])
       : endTicks(domain.y, plotHeight, 56, 24);
+    yFormat = explicitYFormat ?? defaultTickFormat(yTicks, locale, log);
     left = leftFor(yTicks.map((tick) => yFormat(tick)));
     const plotWidth = Math.max(1, size.width - right - left);
     band = buildX(
@@ -707,6 +777,10 @@ export function buildScales(domain, size, options = {}) {
       Math.max(2, Math.round(plotWidth / 90)),
     );
   }
+
+  // Ticks are compact when distinct; a value the reader came for, in a
+  // tooltip or the table, keeps its digits unless a format was given for both.
+  const yValue = explicitYFormat ?? defaultValueFormat(yTicks, locale);
 
   const x0 = left;
   const x1 = Math.max(left + 1, size.width - right);
@@ -742,6 +816,9 @@ export function buildScales(domain, size, options = {}) {
       ? ticks(domain.y2[0], domain.y2[1], 5)
       : yTicks.map((tick) => secondary.invert(y.map(tick)));
   }
+
+  const y2Format = explicitY2Format ?? defaultTickFormat(y2Ticks, locale);
+  const y2Value = explicitY2Format ?? defaultValueFormat(y2Ticks, locale);
 
   return {
     x: band.x,
