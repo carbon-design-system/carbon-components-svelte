@@ -5,7 +5,7 @@ keywords: ["btn"]
 ---
 
 <script>
-  import { BadgeIndicator, Box, Button, ButtonSkeleton, Stack, TooltipGroup } from "carbon-components-svelte";
+  import { BadgeIndicator, Box, Button, ButtonSet, ButtonSkeleton, Stack, TooltipGroup } from "carbon-components-svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
   import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
   import Login from "carbon-icons-svelte/lib/Login.svelte";
@@ -289,6 +289,30 @@ Set `size="xl"` for extra-large buttons.
 <Button size="xl" kind="tertiary">Tertiary</Button>
 <Button size="xl" kind="ghost">Ghost</Button>
 <Button size="xl" kind="danger">Danger</Button>
+
+## Secondary label
+
+Set `secondaryLabel` to add a second line for what comes of pressing the button, such as a price, a date or a number of files. The button is at least 64px high, or 80px with size `"xl"`. A long second line wraps and the button grows.
+
+<ButtonSet>
+  <Button kind="secondary" secondaryLabel="€189, shelf">As new</Button>
+  <Button secondaryLabel="€158, 6 min to clean">Open box</Button>
+</ButtonSet>
+
+The icon and the keys of `shortcut` stay on the first line.
+
+<FileSource src="/framed/Button/ButtonSecondaryLabel" />
+
+For more than text, use the `secondaryChildren` slot.
+
+<Button kind="tertiary">
+  Book trip
+  <svelte:fragment slot="secondaryChildren">
+    <time datetime="2026-12-28">Dec 28</time>, €718.26
+  </svelte:fragment>
+</Button>
+
+Put an explanation in helper text above the button instead. For a choice that does nothing yet, use a [RadioTile](/components/RadioTile).
 
 ## Full width
 
