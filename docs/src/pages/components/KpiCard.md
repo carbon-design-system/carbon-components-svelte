@@ -4,7 +4,7 @@ description: KPI card shows one metric on a tile, with its name, its value, how 
 ---
 
 <script>
-  import { Column, Grid, Row } from "carbon-components-svelte";
+  import { Button, Column, Grid, Row } from "carbon-components-svelte";
   import { BulletChart, KpiCard, ShareOfTotal, Sparkline } from "carbon-components-svelte/viz";
 
   /** @type {Intl.NumberFormatOptions} */
@@ -100,9 +100,11 @@ Set `href` to make the whole card a link, which suits a dashboard whose cards op
 
 ## Error
 
-Set `error` when the value could not be loaded. The error text takes the value's place, and the `error` slot takes a retry action.
+Set `error` when the value could not be loaded. `errorText` takes the value's place, and the `error` slot below it takes a retry action. Set `errorText` to an empty string to write the message in the slot yourself.
 
-<KpiCard label="Monthly revenue" error />
+<KpiCard label="Monthly revenue" error errorText="Revenue didn't load">
+  <Button slot="error" size="small" kind="ghost">Load again</Button>
+</KpiCard>
 
 ## No data
 

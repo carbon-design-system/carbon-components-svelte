@@ -37,7 +37,10 @@
   /** Set to `true` to show the error state instead of the value */
   export let error = false;
 
-  /** Specify the text shown in the error state */
+  /**
+   * Specify the text shown in the error state, above the `error` slot. Set
+   * to `""` to leave the whole place to the slot.
+   */
   export let errorText = "Could not load this metric";
 
   /** Specify the text shown under the dash of a missing `value` */
@@ -159,7 +162,10 @@
     </div>
   {:else if error}
     <div class:bx--viz-kpi__error={true}>
-      <slot name="error">{errorText}</slot>
+      {#if errorText}
+        <span>{errorText}</span>
+      {/if}
+      <slot name="error" />
     </div>
   {:else}
     <div class:bx--viz-kpi__row={true}>

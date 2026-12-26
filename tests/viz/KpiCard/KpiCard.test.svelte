@@ -5,6 +5,7 @@
 
   export let loading = false;
   export let error = false;
+  export let errorText = "Sales didn't load";
   export let value: number | null = 1280000;
 </script>
 
@@ -42,6 +43,9 @@
   deltaDescription={({ amount }) => `Rückgang um ${amount}`}
   data-testid="link"
 />
+<KpiCard label="Sales" error {errorText} data-testid="retry">
+  <button slot="error" type="button">Load again</button>
+</KpiCard>
 <KpiCard label="Signups" value={412} class="custom" data-testid="bare" />
 <KpiCard label="Checks passed" data-testid="slot">
   <svelte:fragment slot="value">12 of 14</svelte:fragment>

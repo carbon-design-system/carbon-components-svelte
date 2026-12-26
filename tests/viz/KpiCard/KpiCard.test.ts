@@ -98,4 +98,15 @@ describe("KpiCard", () => {
       /^12 of 14$/,
     );
   });
+
+  it("writes the error text above the error slot, unless it is empty", async () => {
+    const { rerender } = render(KpiCard);
+    const place = screen
+      .getByTestId("retry")
+      .querySelector(".bx--viz-kpi__error");
+    expect(place).toHaveTextContent(/^Sales didn't load Load again$/);
+
+    await rerender({ errorText: "" });
+    expect(place).toHaveTextContent(/^Load again$/);
+  });
 });
