@@ -21,8 +21,9 @@
   /**
    * Specify how the keys look: `"keycap"` boxes each key; `"muted"` runs
    * them together as secondary text, as menus show shortcuts: icons run
-   * together on Apple platforms, Ctrl+Shift+P elsewhere.
-   * @type {"keycap" | "muted"}
+   * together on Apple platforms, Ctrl+Shift+P elsewhere; `"soft"` puts them
+   * on one tinted background, at a height of 20px, whatever the `size`.
+   * @type {"keycap" | "muted" | "soft"}
    */
   export let variant = "keycap";
 
@@ -135,6 +136,7 @@
   class:bx--kbd={true}
   class:bx--kbd--sm={size === "sm"}
   class:bx--kbd--muted={variant === "muted"}
+  class:bx--kbd--soft={variant === "soft"}
   class:bx--kbd--apple={isApple}
   class:bx--kbd--both={apple === undefined}
   {...$$restProps}
