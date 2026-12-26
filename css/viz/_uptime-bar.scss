@@ -22,6 +22,8 @@
 
   .#{$prefix}--viz-uptime__track {
     display: flex;
+    // Time runs from left to right in every language, as in Sparkline.
+    direction: ltr;
     isolation: isolate;
     flex: 1 1 auto;
     align-items: flex-end;
