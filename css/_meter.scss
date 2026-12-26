@@ -26,6 +26,12 @@
     @include type-style("label-01");
   }
 
+  .#{$prefix}--meter__label-text,
+  .#{$prefix}--meter__value-text,
+  .#{$prefix}--meter__helper-text {
+    @include ccs-bidi-text;
+  }
+
   // Only the label wraps, unless the value alone would crowd it out.
   .#{$prefix}--meter__value-text {
     flex-shrink: 0;

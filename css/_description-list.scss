@@ -1,4 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 @import "carbon-components/scss/globals/scss/typography";
 @import "./spacing-scale";
@@ -28,6 +29,8 @@
 
   .#{$prefix}--description-list-item dt,
   .#{$prefix}--description-list-item dd {
+    @include ccs-bidi-text;
+
     margin: 0;
   }
 
@@ -67,7 +70,12 @@
   .#{$prefix}--description-list--summary .#{$prefix}--description-list-item dd {
     flex: 0 1 auto;
     font-variant-numeric: tabular-nums;
-    text-align: end;
+    // Not `end`, which would follow the text's own direction.
+    text-align: right;
+
+    [dir="rtl"] & {
+      text-align: ccs-dir(right, left);
+    }
   }
 
   .#{$prefix}--description-list-item--divider,

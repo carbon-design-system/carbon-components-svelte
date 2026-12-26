@@ -43,3 +43,44 @@ test("a Latin name keeps its order and its start in right-to-left", async ({
   expect(read.seen).toBeGreaterThan(20);
   expect(read.wrong).toEqual([]);
 });
+
+test("text props keep their order and their alignment in right-to-left", async ({
+  page,
+}) => {
+  await page.goto("/bidi-names.html");
+  const read = await page.getByTestId("text-props").evaluate((root) => {
+    const wrong: string[] = [];
+    let seen = 0;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      const text = node.data.trim();
+      const box = node.parentElement as Element;
+      if (!/^\d/.test(text) || box.closest(".bx--visually-hidden")) continue;
+      seen++;
+      const range = document.createRange();
+      const start = node.data.indexOf(text);
+      const at = (i: number) => {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        return range.getBoundingClientRect();
+      };
+      const digit = at(start);
+      const next = at(start + 3);
+      if (digit.top === next.top && digit.left >= next.left)
+        wrong.push(`${text}: out of order`);
+      // Each line touches the side the page starts at, or for the detail of
+      // a summary, the side it ends at.
+      const side = box.matches(".bx--description-list--summary dd")
+        ? "left"
+        : "right";
+      range.selectNodeContents(node);
+      const edge = box.getBoundingClientRect()[side];
+      for (const line of range.getClientRects())
+        if (line.width > 1 && Math.abs(line[side] - edge) > 6)
+          wrong.push(`${text}: a line is ${line[side] - edge}px off`);
+    }
+    return { seen, wrong };
+  });
+  expect(read).toEqual({ seen: 11, wrong: [] });
+});

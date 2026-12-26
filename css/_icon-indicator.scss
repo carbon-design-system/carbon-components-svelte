@@ -1,5 +1,6 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/component-tokens";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -31,6 +32,10 @@
     flex: none;
     margin-block-start: 1px;
     margin-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--icon-indicator > span {
+    @include ccs-bidi-text;
   }
 
   .#{$prefix}--icon-indicator--hide-label svg {

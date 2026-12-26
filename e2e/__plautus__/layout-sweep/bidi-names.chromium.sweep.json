@@ -10,7 +10,7 @@
     "variant": "320",
     "rule": "overflow",
     "kind": "widens page",
-    "path": "div#app > div",
-    "message": "div#app > div: spans 0px to 420px"
+    "path": "div#app > div:nth-of-type(1)",
+    "message": "div#app > div:nth-of-type(1): spans 0px to 420px"
   }
 ]

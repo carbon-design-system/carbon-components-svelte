@@ -192,6 +192,12 @@
     box-shadow: none;
   }
 
+  // ccs: a label such as "3 of 5 done" keeps its order in right-to-left.
+  .#{$prefix}--tabs__nav-item-label,
+  .#{$prefix}--tabs__nav-item-secondary-label {
+    @include ccs-bidi-text;
+  }
+
   // ccs: reserves the selected weight's width so selecting a tab doesn't
   // reflow its neighbors. On the label, not the link, so it adds correctly
   // to an icon's width. Slotted content has no `data-label` to reserve.
