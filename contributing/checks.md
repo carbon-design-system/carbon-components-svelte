@@ -50,7 +50,7 @@ bun run test DataTable
 
 The full suite (`bun run test`) is slow and can hit unrelated flaky UIShell focus failures. Scope to the component you touched.
 
-A full run can be killed for lack of memory, with exit code 137. Pass `--parallel=4` to limit the workers; each `bun test` run starts one per core by default.
+`bun run test` starts one worker per two cores and per 4 GB of memory, whichever is fewer ([`test-workers.ts`](../scripts/lib/test-workers.ts)). On an 8 GB M2, a worker per core used twice the CPU of two workers, finished no sooner, and timed out tests that pass. Pass `--parallel=<n>` for another count, and a lower one if a run is killed for lack of memory (exit code 137).
 
 `bun run test:changed` runs every unit test your branch can affect, including uncommitted edits. CI uses the same selection for unit and E2E tests, on pull requests and on pushes to `master`. The selection comes from [bivium](https://github.com/metonym/bivium), configured in [`bivium.config.ts`](../bivium.config.ts). It follows imports, so a `Button` change also runs the `Modal` tests that render a `Button`. `bun run test:plan` prints the plan without running it.
 
