@@ -719,11 +719,27 @@
 
   // The brush keeps to the data: clamped when the range moves, dropped when
   // nothing is left under it.
-  $: brushed = brush
-    ? clampToData([asNumber(brush[0]), asNumber(brush[1])], $fullX.domain)
-    : null;
-  $: brushStore.set(brushed);
-  $: if (brush && brushed === null && measuredOnce) setBrush(null);
+  /**
+   * Sync `brushStore` with `brush`, clamping against the measured x domain so
+   * an initial brush is preserved until `settle` populates `fullX`.
+   * @param {[number | Date, number | Date] | null} range
+   */
+  function syncBrush(range) {
+    const next =
+      range && measuredOnce
+        ? clampToData([asNumber(range[0]), asNumber(range[1])], get(fullX).domain)
+        : null;
+    const current = get(brushStore);
+    if (
+      (next === null) !== (current === null) ||
+      (next &&
+        current &&
+        (next[0] !== current[0] || next[1] !== current[1]))
+    ) {
+      brushStore.set(next);
+    }
+    if (range && next === null && measuredOnce) setBrush(null);
+  }
 
   /**
    * @param {[number, number]} range
@@ -1063,6 +1079,7 @@
     zoom,
     yTicks,
   );
+  $: syncBrush(brush);
 
   /**
    * The rows plus, under `compare`, a prior row per row: the same values
@@ -1169,6 +1186,7 @@
       fullX.set({ domain: unzoomed, kind: built.kind });
     }
     if (rows.length > 0) measuredOnce = true;
+    syncBrush(brush);
     let zoomed = zoomRange
       ? /** @type {[number, number]} */ ([
           Number(zoomRange[0]),
