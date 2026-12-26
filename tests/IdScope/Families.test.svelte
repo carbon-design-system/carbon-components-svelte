@@ -4,6 +4,7 @@
   import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
   import CheckboxGroup from "carbon-components-svelte/Checkbox/CheckboxGroup.svelte";
   import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
+  import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
   import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
   import ContextMenu from "carbon-components-svelte/ContextMenu/ContextMenu.svelte";
@@ -162,6 +163,27 @@
       <SelectItem value="pm" text="PM" />
     </TimePickerSelect>
   </TimePicker>
+{:else if family === "ConditionBuilder"}
+  <ConditionBuilder
+    id="fixed"
+    labelText="Alert when"
+    fields={[
+      { id: "load", text: "Load", type: "number", unit: "%" },
+      { id: "since", text: "Since", type: "date" },
+      { id: "region", text: "Region", type: "select", items: ["eu", "us"] },
+    ]}
+    value={{
+      match: "all",
+      items: [
+        { field: "load", operator: "gte", value: 80 },
+        { field: "since", operator: "gte", value: "2026-12-01" },
+        {
+          match: "any",
+          items: [{ field: "region", operator: "in", value: ["eu"] }],
+        },
+      ],
+    }}
+  />
 {:else if family === "NumberRangeInput"}
   <NumberRangeInput
     id="fixed"

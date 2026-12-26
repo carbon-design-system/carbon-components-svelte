@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/svelte";
+import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import ErrorSummary from "carbon-components-svelte/ErrorSummary/ErrorSummary.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
@@ -303,6 +304,24 @@ export const cases: CollectionCase[] = [
     },
   },
   {
+    name: "ConditionBuilder",
+    component: ConditionBuilder,
+    prop: "fields",
+    props: {
+      value: {
+        match: "all",
+        items: [{ field: "amount", operator: "gte", value: 3000 }],
+      },
+    },
+    initial: () => [{ id: "amount", text: "Amount", type: "number" }],
+    replacement: () => [{ id: "amount", text: "Total", type: "number" }],
+    check: () => {
+      expect(
+        screen.getByRole("group", { name: "Total at least 3,000" }),
+      ).toBeInTheDocument();
+    },
+  },
+  {
     name: "TokenSearch",
     component: TokenSearch,
     prop: "filters",
@@ -536,6 +555,7 @@ const INTERNAL = "internal, not exported; covered through its parent";
 const STARTING_VALUE = "read once, for the first render";
 
 export const exempt: Exemptions = {
+  "ConditionBuilderGroup.path": INTERNAL,
   "AreaChart.hidden": NO_REFERENCE_CHECK,
   "AreaChart.selection": NO_REFERENCE_CHECK,
   "BarChart.hidden": NO_REFERENCE_CHECK,

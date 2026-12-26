@@ -32,4 +32,5 @@ export const FAMILIES = [
   "SearchMenu",
   "ContextMenu",
   "SelectionBar",
+  "ConditionBuilder",
 ];
