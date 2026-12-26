@@ -239,6 +239,7 @@ export const cases: FieldCase[] = [
   {
     name: "Search",
     component: Search,
+    root: () => screen.getByRole("search"),
     control: () => screen.getByRole("searchbox"),
     reset: { initial: "shoes", typed: "x", events: ["input", "change"] },
     state: {},

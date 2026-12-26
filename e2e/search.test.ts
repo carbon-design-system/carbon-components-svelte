@@ -217,3 +217,27 @@ test("a small toolbar's search keeps 8px between its icon and text", async ({
   // The persistent search, then the expandable one.
   expect(gaps).toEqual([8, 8]);
 });
+
+test("in a Stack, the text of a search is under its field and the gap after it", async ({
+  page,
+}) => {
+  await page.goto("/search.html?stack");
+  await expect(page.getByTestId("stack")).toBeVisible();
+  const { gaps, inside } = await page.evaluate(() => {
+    const boxes = (selector: string) =>
+      Array.from(document.querySelectorAll(selector), (el) =>
+        el.getBoundingClientRect(),
+      );
+    const fields = boxes(".bx--stack .bx--search");
+    const texts = boxes(
+      ".bx--stack :is(.bx--search ~ .bx--form__helper-text, .bx--search ~ .bx--form-requirement, .bx--token-search__line)",
+    );
+    return {
+      inside: texts.map((text, i) => text.top - fields[i].bottom),
+      gaps: texts.map((text, i) => fields[i + 1].top - text.bottom),
+    };
+  });
+  expect(inside).toHaveLength(3);
+  for (const space of inside) expect(space).toBeLessThanOrEqual(8);
+  for (const gap of gaps) expect(Math.round(gap)).toBe(32);
+});
