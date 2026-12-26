@@ -268,4 +268,18 @@ test.describe("NumberInput", () => {
     await expect(page.getByLabel("Opacity (%)")).toBeFocused();
     await expect(page.getByTestId("number-input-scrub-value")).toHaveText("50");
   });
+
+  test("frames an invalid field with a locale as one without", async ({
+    page,
+  }) => {
+    await page.goto("/number-input.html?invalid");
+    const outline = (name: string) =>
+      page.getByLabel(name).evaluate((node) => {
+        const { outlineWidth, outlineStyle, outlineColor } =
+          getComputedStyle(node);
+        return `${outlineWidth} ${outlineStyle} ${outlineColor}`;
+      });
+    expect(await outline("Seats left")).toContain("2px solid");
+    expect(await outline("Warn at, %")).toBe(await outline("Seats left"));
+  });
 });
