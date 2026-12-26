@@ -48,7 +48,8 @@ test.describe("Button iconPosition", () => {
       expect(buttons).toHaveLength(16);
       for (const [id, { icon, label, keys }] of buttons) {
         const [first, last] = dir === "ltr" ? [icon, keys] : [keys, icon];
-        const [before, after] = dir === "ltr" ? [8, 16] : [16, 8];
+        const gap = id.includes("ghost") ? 8 : 16;
+        const [before, after] = dir === "ltr" ? [8, gap] : [gap, 8];
         expect.soft(label.left - first.right, id).toBeCloseTo(before, 0);
         expect.soft(last.left - label.right, id).toBeCloseTo(after, 0);
       }

@@ -32,6 +32,16 @@
     margin-inline-end: $carbon--spacing-03 - $carbon--spacing-05;
   }
 
+  // A ghost button's gap is the 8px already.
+  .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-start.#{$prefix}--btn--shortcut,
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--icon-start.#{$prefix}--btn--shortcut {
+    .#{$prefix}--btn__icon,
+    .#{$prefix}--btn__icon-slot > svg,
+    .#{$prefix}--btn__loading {
+      margin-inline-end: 0;
+    }
+  }
+
   // These start at the top, where a line of the label is 2px taller than the
   // icon.
   .#{$prefix}--btn--lg.#{$prefix}--btn--icon-start .#{$prefix}--btn__icon,
@@ -61,6 +71,10 @@
     &.#{$prefix}--btn--sm,
     &.#{$prefix}--btn--xs {
       padding-inline-end: to-rem(12px);
+    }
+
+    &.#{$prefix}--btn--field.#{$prefix}--btn--shortcut {
+      padding-inline-end: to-rem(11px);
     }
 
     // `baseline` would push the label below the icon.

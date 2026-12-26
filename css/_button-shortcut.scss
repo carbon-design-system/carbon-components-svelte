@@ -3,10 +3,37 @@
 @import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
-/// A Button's `shortcut`: the keys after the label, as text in the
-/// button's own color, so they meet its contrast on every kind and when
-/// disabled. In an icon-only button's tooltip, they follow the description
-/// as caps on the tooltip's surface (see `_kbd.scss`).
+/// The keys on a button's fill: its text color on a darker shade.
+/// @access private
+/// @group components
+@mixin button-shortcut-on-fill {
+  .#{$prefix}--btn__shortcut .#{$prefix}--kbd__platform {
+    color: inherit;
+
+    &::after {
+      background-color: $carbon--black-100;
+      opacity: 0.2;
+    }
+  }
+}
+
+/// The keys on a ghost button's hover or press fill, where a dark theme
+/// leaves less contrast.
+/// @access private
+/// @group components
+@mixin button-shortcut-on-ghost-fill {
+  .#{$prefix}--btn__shortcut .#{$prefix}--kbd__platform {
+    color: $text-primary;
+
+    &::after {
+      opacity: 0.08;
+    }
+  }
+}
+
+/// A Button's `shortcut`: the keys after the label, in the button's own
+/// color on a soft background. In an icon-only button's tooltip, they follow
+/// the description as caps on the tooltip's surface (see `_kbd.scss`).
 /// @access private
 /// @group components
 @mixin button-shortcut {
@@ -47,6 +74,11 @@
     padding-inline-end: to-rem(15px);
   }
 
+  // As far from the end as from the top and bottom.
+  .#{$prefix}--btn--field.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
+    padding-inline-end: to-rem(11px);
+  }
+
   .#{$prefix}--btn--sm.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost),
   .#{$prefix}--btn--xs.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost) {
     padding-inline-end: to-rem(12px);
@@ -56,6 +88,12 @@
   // 8px from it: the icon is 1rem from the end and 1rem wide.
   .#{$prefix}--btn.#{$prefix}--btn--shortcut-icon:not(.#{$prefix}--btn--ghost):where(:not(.#{$prefix}--btn--danger-ghost)) {
     padding-inline-end: to-rem(40px);
+  }
+
+  // Without a fill, a wider gap would set the keys apart from their label.
+  .#{$prefix}--btn--ghost.#{$prefix}--btn--shortcut,
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--shortcut {
+    column-gap: $carbon--spacing-03;
   }
 
   // A ghost button's icon follows in the row; 8px from the keys there too.
@@ -70,7 +108,7 @@
     > svg,
   .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--shortcut-icon
     .#{$prefix}--btn__loading {
-    margin-inline-start: $carbon--spacing-03 - $carbon--spacing-05;
+    margin-inline-start: 0;
   }
 
   .#{$prefix}--btn__tooltip-shortcut {
@@ -78,10 +116,73 @@
     margin-inline-start: $carbon--spacing-03;
   }
 
-  // The label's color, not dimmed: muted keys would fall below 4.5:1 on
-  // primary, tertiary, ghost and danger. The gap and the symbols set the
-  // keys apart. Ties the muted key rule and wins on order.
-  .#{$prefix}--btn__shortcut .#{$prefix}--kbd__key,
+  @include button-shortcut-on-fill;
+
+  // Keeps the button as high as its label makes it.
+  .#{$prefix}--btn__shortcut .#{$prefix}--kbd__platform {
+    margin-block: to-rem(-1px);
+  }
+
+  .#{$prefix}--btn--secondary
+    .#{$prefix}--btn__shortcut
+    .#{$prefix}--kbd__platform::after {
+    opacity: 0.28;
+  }
+
+  // Without a fill, a tint of the text. The text is nearer to the page's text
+  // color, or it falls below 4.5:1 on that tint. Not in a notification, whose
+  // surface can be inverse.
+  .#{$prefix}--btn--ghost,
+  .#{$prefix}--btn--tertiary,
+  .#{$prefix}--btn--danger-tertiary,
+  .#{$prefix}--btn--danger-ghost {
+    .#{$prefix}--btn__shortcut .#{$prefix}--kbd__platform::after {
+      background-color: currentColor;
+      opacity: 0.1;
+    }
+
+    &:where(:not(.#{$prefix}--inline-notification__action-button))
+      .#{$prefix}--btn__shortcut
+      .#{$prefix}--kbd__platform {
+      color: color-mix(in srgb, currentColor 65%, $text-primary);
+    }
+  }
+
+  .#{$prefix}--btn--tertiary:focus,
+  .#{$prefix}--btn--tertiary:active,
+  .#{$prefix}--btn--danger-tertiary:focus,
+  .#{$prefix}--btn--danger-tertiary:active,
+  .#{$prefix}--btn--danger-ghost:active {
+    @include button-shortcut-on-fill;
+  }
+
+  .#{$prefix}--btn--ghost:active:where(:not(.#{$prefix}--inline-notification__action-button)) {
+    @include button-shortcut-on-ghost-fill;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--btn--tertiary:hover,
+    .#{$prefix}--btn--danger-tertiary:hover,
+    .#{$prefix}--btn--danger-ghost:hover {
+      @include button-shortcut-on-fill;
+    }
+
+    .#{$prefix}--btn--ghost:hover:where(:not(.#{$prefix}--inline-notification__action-button)) {
+      @include button-shortcut-on-ghost-fill;
+    }
+  }
+
+  .#{$prefix}--btn.#{$prefix}--btn--disabled
+    .#{$prefix}--btn__shortcut
+    .#{$prefix}--kbd__platform {
+    color: inherit;
+
+    &::after {
+      background-color: currentColor;
+      opacity: 0.12;
+    }
+  }
+
   .#{$prefix}--btn__tooltip-shortcut .#{$prefix}--kbd__key {
     color: inherit;
   }

@@ -688,7 +688,7 @@
                 class="bx--btn__loading"
               />
             {/if}
-            <Kbd {shortcut} variant="muted" aria-hidden="true" />
+            <Kbd {shortcut} variant="soft" aria-hidden="true" />
           </span>
         {/if}
       {/if}
@@ -758,7 +758,7 @@
               class="bx--btn__loading"
             />
           {/if}
-          <Kbd {shortcut} variant="muted" aria-hidden="true" />
+          <Kbd {shortcut} variant="soft" aria-hidden="true" />
         </span>
       {/if}
     {/if}
