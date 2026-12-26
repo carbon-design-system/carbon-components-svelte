@@ -231,6 +231,14 @@
       forced-color-adjust: none;
     }
 
+    .#{$prefix}--viz-funnel-bars--tapered
+      .#{$prefix}--viz-funnel-bars__row
+      + .#{$prefix}--viz-funnel-bars__row
+      .#{$prefix}--viz-funnel-bars__track {
+      border-color: Canvas;
+      forced-color-adjust: none;
+    }
+
     .#{$prefix}--viz-funnel-bars__drop {
       border: 1px dashed CanvasText;
       background: none;

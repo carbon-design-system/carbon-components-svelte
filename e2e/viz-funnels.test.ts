@@ -64,4 +64,17 @@ test.describe("viz funnels", () => {
       compare.getByRole("button", { name: "Paid search, Signup: 3K" }),
     ).toBeFocused();
   });
+
+  test("the stages stay apart in forced colors", async ({ page }) => {
+    // Dark, where the theme's own background would not divide them.
+    await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+    const { line, canvas } = await page
+      .locator(".bx--viz-funnel-bars--tapered tbody tr + tr td > div")
+      .first()
+      .evaluate((track) => ({
+        line: getComputedStyle(track).borderTopColor,
+        canvas: getComputedStyle(document.body).backgroundColor,
+      }));
+    expect(line).toBe(canvas);
+  });
 });
