@@ -20,6 +20,8 @@
   export let yTitle = "";
   export let hidden: ReadonlyArray<string | number> = [];
   export let withMarker = false;
+  export let forecastFrom: number | undefined = undefined;
+  export let forecastLabel: string | undefined = undefined;
   export let xDomain: [number, number] | undefined = undefined;
   export let yDomain: [number, number] | undefined = undefined;
   export let onselect: (detail: unknown) => void = () => {};
@@ -43,6 +45,8 @@
   {yTitle}
   {xDomain}
   {yDomain}
+  {forecastFrom}
+  {forecastLabel}
   bind:hidden
   data-testid="chart"
   on:select={(e) => onselect(e.detail)}

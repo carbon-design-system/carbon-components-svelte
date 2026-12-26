@@ -39,6 +39,9 @@ export type ChartLimit = {
   axis: "y" | "y2";
 };
 
+/** The label over a vertical rule at `at` pixels. */
+export type ChartMarkerLabel = { key: object; at: number; text: string };
+
 /**
  * What a mark may read and do. Marks render SVG only, subscribe to the
  * stores they draw from, and never measure the DOM.
@@ -141,6 +144,8 @@ export type ChartContext<T> = {
   emphasis: Writable<ChartSeriesKey | null>;
   /** Whether the marks name every series themselves. */
   named: Writable<boolean>;
+  /** The label over each vertical rule, by a key of the rule's own. */
+  markers: Writable<ReadonlyArray<ChartMarkerLabel>>;
   /** Text at a fixed place, which the labels of points keep clear of. */
   texts: Writable<
     ReadonlyArray<{ x: number; y: number; width: number; height: number }>
