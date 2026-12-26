@@ -214,14 +214,17 @@ describe("DataTable Toolbar", () => {
     });
 
     it("counts totalSelected instead of the selected ids", async () => {
+      const totalSelected = 12_040;
       const { container, rerender } = render(Toolbar, {
         props: {
           testComponent: "ToolbarBatchActions",
           selectedIds: [1, 2, 3],
-          totalSelected: 620,
+          totalSelected,
         },
       });
-      expect(screen.getByText("620 items selected")).toBeInTheDocument();
+      expect(
+        screen.getByText(`${totalSelected.toLocaleString()} items selected`),
+      ).toBeInTheDocument();
 
       // The number of ids stays 3.
       await rerender({ totalSelected: 619 });

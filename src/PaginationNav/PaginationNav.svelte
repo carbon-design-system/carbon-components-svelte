@@ -100,7 +100,7 @@
    * @type {(current: number, total: number) => string}
    */
   export let pageRangeText = function pageRangeText(_current, total) {
-    return `of ${total}`;
+    return `of ${total.toLocaleString()}`;
   };
 
   /**

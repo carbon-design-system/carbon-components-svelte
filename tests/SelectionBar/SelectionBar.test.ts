@@ -29,6 +29,13 @@ describe("SelectionBar", () => {
     ]);
   });
 
+  it("formats the count in the region's accessible name", () => {
+    const count = 12_040;
+    render(SelectionBar, { count });
+    const name = `${count.toLocaleString()} selected`;
+    expect(screen.getByRole("region", { name })).toHaveTextContent(name);
+  });
+
   it("renders nothing at zero", async () => {
     const { rerender } = render(SelectionBar, { count: 0 });
     expect(screen.queryByTestId("bar")).toBeNull();
