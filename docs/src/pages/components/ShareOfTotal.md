@@ -20,13 +20,14 @@ Pass `value` and `total`. Set `label` to name the graphic for screen readers; th
 
 ## Text
 
-Set `suffix` to change the text after the percentage, or to an empty string for none. Set `hideValue` to drop the text. Set `fractionDigits` for more precision.
+Set `suffix` to change the text after the percentage, or to an empty string for none. Set `hideValue` to drop the text. Set `fractionDigits` for more precision. A small part reads `<1%`, not `0%`, and a part just short of the whole `>99%`.
 
 <Stack gap={5}>
   <ShareOfTotal value={380} total={1000} suffix="of revenue" label="Enterprise" />
   <ShareOfTotal value={380} total={1000} suffix="" label="Enterprise" />
   <ShareOfTotal value={380} total={1000} hideValue label="Enterprise" />
   <ShareOfTotal value={1} total={3} fractionDigits={1} label="One third" />
+  <ShareOfTotal value={640} total={182957} label="Refunds" />
 </Stack>
 
 ## Color
