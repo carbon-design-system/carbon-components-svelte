@@ -207,6 +207,27 @@ test.describe("viz small graphics", () => {
     expect(await outline(3)).toBe(colors.text);
   });
 
+  test("under forced colors, keeps the line that joins the ends and the marks", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.goto("/viz-small-graphics.html");
+    for (const line of [
+      page.getByTestId("range").locator(".bx--viz-range__whisker"),
+      page.getByTestId("record").locator(".bx--viz-winloss__track"),
+    ]) {
+      const { image, text } = await line.evaluate((el) => {
+        const probe = document.createElement("div");
+        probe.style.backgroundColor = "CanvasText";
+        document.body.append(probe);
+        const text = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { image: getComputedStyle(el).backgroundImage, text };
+      });
+      expect(image).toBe(`linear-gradient(${text}, ${text})`);
+    }
+  });
+
   test("in a narrow box, no text runs out and every bar keeps some length", async ({
     page,
   }) => {

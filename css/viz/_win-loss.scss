@@ -102,6 +102,16 @@
   }
 
   @media (forced-colors: active) {
+    // The midline is a gradient, which forced colors would drop.
+    .#{$prefix}--viz-winloss__track {
+      background-image: linear-gradient(CanvasText, CanvasText);
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-winloss__result {
+      forced-color-adjust: auto;
+    }
+
     .#{$prefix}--viz-winloss__result::before {
       background: CanvasText;
       forced-color-adjust: none;
