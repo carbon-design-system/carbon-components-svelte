@@ -248,6 +248,12 @@
     }
   }
 
+  @container (max-width: 160px) {
+    .#{$prefix}--viz-spans__tick:nth-child(4n + 3) {
+      display: none;
+    }
+  }
+
   .#{$prefix}--viz-spans__legend {
     display: flex;
     flex-wrap: wrap;

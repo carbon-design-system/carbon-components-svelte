@@ -1,4 +1,5 @@
 // @ts-check
+import { getNumberFormatter } from "../../utils/intl-formatter-cache.js";
 import { formatDuration } from "../utils/format-compact.js";
 import { pinnedColor } from "../utils/page-colors.js";
 import { ticks } from "../utils/ticks.js";
@@ -10,6 +11,18 @@ const FAILED_COLOR = "var(--cds-viz-error)";
 
 /** Times of day are long labels: this many never touch. */
 const MAX_TIME_TICKS = 4;
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+/** Steps that a clock counts in, from a second to a day. */
+const CLOCK_STEPS = [
+  ...[1, 2, 5, 10, 15, 30].map((count) => count * SECOND),
+  ...[1, 2, 5, 10, 15, 30].map((count) => count * MINUTE),
+  ...[1, 2, 3, 6, 12, 24].map((count) => count * HOUR),
+];
 
 /**
  * @template T
@@ -266,9 +279,33 @@ function axisTicks([from, to], length, { absolute, utc, locale }) {
         }));
     }
   }
-  return ticks(0, to - from, 5).map((offset) => ({
+  return offsetTicks(to - from, 5).map((offset) => ({
     value: from + offset,
     pct: (offset / length) * 100,
-    label: formatDuration(offset, { locale, largest: 1 }),
+    label:
+      offset === 0
+        ? getNumberFormatter(locale).format(0)
+        : formatDuration(offset, { locale }),
   }));
+}
+
+/**
+ * About `count` offsets from 0 to `span`, on whole units of time. Under a
+ * second and over a day, the decimal steps of `ticks` do.
+ * @param {number} span
+ * @param {number} count
+ * @returns {number[]}
+ */
+function offsetTicks(span, count) {
+  const wanted = span / count;
+  if (wanted > DAY) return ticks(0, span / DAY, count).map((day) => day * DAY);
+  if (wanted <= SECOND / Math.SQRT2) return ticks(0, span, count);
+
+  const away = (/** @type {number} */ step) =>
+    Math.abs(Math.log(step / wanted));
+  const step = CLOCK_STEPS.reduce((a, b) => (away(b) < away(a) ? b : a));
+  return Array.from(
+    { length: Math.floor(span / step) + 1 },
+    (_, i) => i * step,
+  );
 }

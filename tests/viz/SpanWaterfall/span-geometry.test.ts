@@ -120,7 +120,7 @@ describe("buildSpans", () => {
 
   test("labels the axis with offsets, or with times when absolute", () => {
     const relative = buildSpans(trace, { ...options, locale: "en-US" });
-    expect(relative.ticks[0]).toEqual({ value: 0, pct: 0, label: "0ms" });
+    expect(relative.ticks[0]).toEqual({ value: 0, pct: 0, label: "0" });
     expect(relative.ticks.at(-1)?.label).toBe("150ms");
 
     const at = (ms: number) => new Date(2026, 0, 1, 9, 0, 0, ms).getTime();
@@ -140,11 +140,26 @@ describe("buildSpans", () => {
       { ...options, absolute: true, locale: "en-US" },
     );
     expect(brief.ticks.map((tick) => tick.label)).toEqual([
-      "0ms",
+      "0",
       "50ms",
       "100ms",
       "150ms",
     ]);
+  });
+
+  test.each([
+    [2500, ["0", "500ms", "1s", "1.5s", "2s", "2.5s"]],
+    [70_000, ["0", "15s", "30s", "45s", "1m"]],
+    [41 * 60_000, ["0", "10m", "20m", "30m", "40m"]],
+    [150 * 60_000, ["0", "30m", "1h", "1h 30m", "2h", "2h 30m"]],
+    [60 * 3_600_000, ["0", "12h", "1d", "1d 12h", "2d", "2d 12h"]],
+    [12 * 86_400_000, ["0", "2d", "4d", "6d", "8d", "10d", "12d"]],
+  ])("counts the axis of %d ms in whole units of time", (ms, labels) => {
+    const tree = buildSpans([{ ...trace[0], start: 0, ms }], {
+      ...options,
+      locale: "en-US",
+    });
+    expect(tree.ticks.map((tick) => tick.label)).toEqual(labels);
   });
 
   test("clips to a fixed domain and drops a span with no usable time", () => {
