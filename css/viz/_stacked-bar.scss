@@ -122,6 +122,17 @@
       forced-color-adjust: none;
     }
 
+    // The part that's left takes the color of the page, so draw its edge.
+    .#{$prefix}--viz-stacked-bar__track {
+      outline: 1px solid CanvasText;
+    }
+
+    .#{$prefix}--viz-stacked-bar__swatch--rest {
+      background: Canvas;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
     .#{$prefix}--viz-stacked-bar__segment--selected {
       background: Highlight;
       forced-color-adjust: none;
