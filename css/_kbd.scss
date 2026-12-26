@@ -84,6 +84,12 @@
     font-family: inherit;
   }
 
+  // Gives a key with only an icon a text baseline. Without it, the baseline is
+  // the icon's bottom edge, and the Kbd stands 2px higher in a sentence.
+  .#{$prefix}--kbd__key::before {
+    content: "\200b";
+  }
+
   // Modifier symbols and arrows are Carbon icons at the key's font size,
   // since IBM Plex has no ⌘ and fallback fonts draw the rest unevenly.
   .#{$prefix}--kbd__icon {
