@@ -58,6 +58,14 @@
    */
   export let maxHeight = undefined;
 
+  /**
+   * Specify how the items show their `shortcut`: `"muted"` as text, `"soft"`
+   * on one tinted background for the whole shortcut. A submenu takes its
+   * parent's. The default is `"muted"`.
+   * @type {"muted" | "soft" | undefined}
+   */
+  export let shortcutVariant = undefined;
+
   import {
     afterUpdate,
     createEventDispatcher,
@@ -65,7 +73,7 @@
     onMount,
     setContext,
   } from "svelte";
-  import { writable } from "svelte/store";
+  import { readable, writable } from "svelte/store";
   import { dismiss } from "../utils/dismiss.js";
   import { focusQuietly } from "../utils/focus.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
@@ -246,8 +254,15 @@
     hasPopup.set(popup);
   }
 
+  /** @type {import("svelte/store").Readable<"muted" | "soft">} */
+  const parentShortcutVariant = ctx?.shortcutVariant ?? readable("muted");
+  /** @type {import("svelte/store").Writable<"muted" | "soft">} */
+  const effectiveShortcutVariant = writable(shortcutVariant ?? "muted");
+  $: $effectiveShortcutVariant = shortcutVariant ?? $parentShortcutVariant;
+
   createIdScope($$restProps.id, "context-menu");
   setContext("carbon:ContextMenu", {
+    shortcutVariant: effectiveShortcutVariant,
     focusedIndex,
     position,
     close,

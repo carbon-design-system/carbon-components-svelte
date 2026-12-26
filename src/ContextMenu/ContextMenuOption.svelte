@@ -138,6 +138,7 @@
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
   const ctx = getContext("carbon:ContextMenu");
+  const shortcutVariant = ctx.shortcutVariant;
   const ctxGroup = getContext("carbon:ContextMenuGroup");
   const ctxRadioGroup = getContext("carbon:ContextMenuRadioGroup");
 
@@ -454,7 +455,7 @@
         <slot name="shortcutChildren">
           <slot name="shortcutText">
             {#if parsable && !shortcutText}
-              <Kbd {shortcut} variant="muted" aria-hidden="true" />
+              <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
             {:else if shortcutText || shortcut}
               <!-- "⌘X" has no direction of its own, so RTL would reverse it. -->
               <span dir="ltr">{shortcutText || shortcut}</span>

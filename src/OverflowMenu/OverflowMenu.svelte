@@ -65,6 +65,13 @@
   export let maxHeight = undefined;
 
   /**
+   * Specify how the items show their `shortcut`: `"muted"` as text, `"soft"`
+   * on one tinted background for the whole shortcut.
+   * @type {"muted" | "soft"}
+   */
+  export let shortcutVariant = "muted";
+
+  /**
    * Specify the menu options class.
    * @type {string | undefined}
    */
@@ -472,7 +479,12 @@
   }
 
   createIdScope(id);
+  /** @type {import("svelte/store").Writable<"muted" | "soft">} */
+  const sharedShortcutVariant = writable(shortcutVariant);
+  $: $sharedShortcutVariant = shortcutVariant;
+
   setContext("carbon:OverflowMenu", {
+    shortcutVariant: sharedShortcutVariant,
     focusedId,
     moveFocus,
     items,
