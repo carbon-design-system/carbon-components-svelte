@@ -1,5 +1,5 @@
 // ProfileMenu: an auto-height, anchored account menu that hangs off the header's
-// right side. Unlike the full-height `bx--header-panel`, the card sizes to its
+// inline end. Unlike the full-height `bx--header-panel`, the card sizes to its
 // content. Colors come from theme tokens so the menu themes per active theme;
 // because the card renders as a descendant of the header, the classic variant's
 // g100 token scope makes it dark automatically (see _ui-shell-classic.scss).
@@ -61,7 +61,7 @@
   .#{$prefix}--profile-menu {
     position: absolute;
     top: to-rem(48px);
-    right: 0;
+    inset-inline-end: 0;
     z-index: 9000;
     width: to-rem(320px);
     // The header's width, which leaves out a classic scrollbar. `100vw`
@@ -140,7 +140,7 @@
     margin: 0;
     padding: 0 $carbon--spacing-05;
     color: $text-secondary;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     background-color: transparent;
     border: none;
