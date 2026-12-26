@@ -72,4 +72,16 @@ test.describe("Button iconPosition", () => {
     await expect(page.locator(".bx--btn__loading")).toHaveCount(24);
     expect(await read()).toEqual(before);
   });
+
+  test("an icon at the end is 8px from the keys on each kind", async ({
+    page,
+  }) => {
+    const buttons = Object.entries(await layout(page)).filter(([id]) =>
+      id.endsWith("-end"),
+    );
+    expect(buttons).toHaveLength(4);
+    for (const [id, { icon, keys }] of buttons) {
+      expect.soft(icon.left - keys.right, id).toBeCloseTo(8, 0);
+    }
+  });
 });

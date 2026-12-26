@@ -54,7 +54,7 @@
 
   // With an icon, the button keeps room for the icon only, so the keys sit
   // 8px from it: the icon is 1rem from the end and 1rem wide.
-  .#{$prefix}--btn.#{$prefix}--btn--shortcut-icon:not(.#{$prefix}--btn--ghost) {
+  .#{$prefix}--btn.#{$prefix}--btn--shortcut-icon:not(.#{$prefix}--btn--ghost):where(:not(.#{$prefix}--btn--danger-ghost)) {
     padding-inline-end: to-rem(40px);
   }
 
@@ -63,7 +63,13 @@
   .#{$prefix}--btn--ghost.#{$prefix}--btn--shortcut-icon
     .#{$prefix}--btn__icon-slot
     > svg,
-  .#{$prefix}--btn--ghost.#{$prefix}--btn--shortcut-icon .#{$prefix}--btn__loading {
+  .#{$prefix}--btn--ghost.#{$prefix}--btn--shortcut-icon .#{$prefix}--btn__loading,
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--shortcut-icon .#{$prefix}--btn__icon,
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--shortcut-icon
+    .#{$prefix}--btn__icon-slot
+    > svg,
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--shortcut-icon
+    .#{$prefix}--btn__loading {
     margin-inline-start: $carbon--spacing-03 - $carbon--spacing-05;
   }
 
