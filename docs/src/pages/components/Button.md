@@ -74,6 +74,12 @@ Add an icon to the button using the `icon` prop.
 
 <Button icon={Add}>With icon</Button>
 
+### Icon position
+
+The icon is at the end by default. Set `iconPosition` to `"start"` for an icon that says what the button does. Leave an icon that points somewhere at the end, such as an arrow to another page or a chevron that opens a menu.
+
+<Button icon={Add} iconPosition="start">Add item</Button>
+
 ### Icon props
 
 Pass props to the `icon` component with `iconProps`, such as `loop` on an animated icon. The button's icon class and `aria-hidden` still apply, and a `class` or `style` in `iconProps` is added to them. The button sets the icon's size, so `size` has no effect. `iconProps` is typed from the icon's props.
@@ -385,6 +391,8 @@ Set `loadingDelay` to wait a number of milliseconds after `loading` becomes `tru
 Set `shortcut` to show its keys after the label, as keycaps in the tooltip of an icon-only button, and to the screen reader through `aria-keyshortcuts`. Pressing the keys clicks the button, so `on:click` runs, as does a form's submit or a link's navigation. `mod` is the platform's main modifier, so `"mod+s"` shows <DocKbd shortcut="mod+s" /> on your platform. The examples run in a frame, so click in one before you press its keys.
 
 <FileSource src="/framed/Button/ButtonShortcut" />
+
+With an icon, set `iconPosition` to `"start"`, so the keys are last. While `loading`, the spinner takes the place of the icon and the keys stay.
 
 The button only answers while it's enabled and shown, and while a modal is open, only if it's inside it, so a page's Save never fires behind a dialog. When two shown buttons share a shortcut, the one rendered last answers. A shortcut you bind yourself with `onShortcut` comes first.
 
