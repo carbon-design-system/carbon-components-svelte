@@ -71,7 +71,7 @@ Customize cell rendering with `cell` and `cellHeader` slots.
 
 ### Slotted
 
-Use the `cell` slot to customize cell content. Access row and cell data through `let:row` and `let:cell`. Use the `cellHeader` slot for header cells.
+Use the `cell` slot to customize cell content. Access row and cell data through `let:row` and `let:cell`. For the columns you leave alone, write `let:text`: the value with the `kind`, `format`, `locale` and `display` of its column, and a dash for a missing number. Use the `cellHeader` slot for header cells.
 
 <DataTable
   headers="{[
@@ -132,7 +132,7 @@ Use the `cell` slot to customize cell content. Access row and cell data through 
       {header.value}
     {/if}
   </svelte:fragment>
-  <svelte:fragment slot="cell" let:row let:cell>
+  <svelte:fragment slot="cell" let:cell let:text>
     {#if cell.key === 'rule' && cell.value === 'Round robin'}
       <Tooltip triggerText={cell.value}>
         <p>
@@ -141,7 +141,7 @@ Use the `cell` slot to customize cell content. Access row and cell data through 
         </p>
       </Tooltip>
     {:else}
-      {cell.value}
+      {text}
     {/if}
   </svelte:fragment>
 </DataTable>
