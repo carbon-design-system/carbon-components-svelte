@@ -9,7 +9,7 @@
    * @type {(totalSelected: number) => string}
    */
   export let formatTotalSelected = function formatTotalSelected(totalSelected) {
-    return `${totalSelected} item${totalSelected === 1 ? "" : "s"} selected`;
+    return `${totalSelected.toLocaleString()} item${totalSelected === 1 ? "" : "s"} selected`;
   };
 
   /**

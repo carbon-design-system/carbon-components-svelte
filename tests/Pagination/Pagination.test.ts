@@ -607,7 +607,7 @@ describe("Pagination", () => {
       },
     });
 
-    const select = screen.getByLabelText(/Page number, of 10000 pages/);
+    const select = screen.getByLabelText(/Page number, of 10,000 pages/);
     // Page 5000 is outside the window, so the browser sets the value to "".
     await fireEvent.change(select, { target: { value: "5000" } });
     await tick();
@@ -739,7 +739,7 @@ describe("Pagination", () => {
   ])("caps rendered page numbers %s", (_name, props, length) => {
     render(Pagination, { props: { totalItems: 100_000, ...props } });
 
-    const pageNumbers = screen.getByLabelText(/Page number, of 10000 pages/);
+    const pageNumbers = screen.getByLabelText(/Page number, of 10,000 pages/);
     expect(pageNumbers).toHaveLength(length);
   });
 
@@ -752,7 +752,7 @@ describe("Pagination", () => {
       props: { totalItems: 100_000, pageWindow: 100, page },
     });
 
-    const select = screen.getByLabelText(/Page number, of 10000 pages/);
+    const select = screen.getByLabelText(/Page number, of 10,000 pages/);
     const options = optionTexts(select);
     expect([options[0], options[options.length - 1]]).toEqual([first, last]);
     expect(select).toHaveValue(String(page));
@@ -764,7 +764,7 @@ describe("Pagination", () => {
     });
 
     expect(screen.getByText(/1–10 of 100,000 items/)).toBeInTheDocument();
-    expect(screen.getByText(/of 10,000 pages/)).toBeInTheDocument();
+    expect(screen.getByText("of 10,000 pages")).toBeInTheDocument();
   });
 
   it("handles custom page text", () => {

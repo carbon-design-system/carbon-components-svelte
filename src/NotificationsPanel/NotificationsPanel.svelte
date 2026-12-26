@@ -99,7 +99,7 @@
    * Specify the button that shows the names behind a message.
    * @type {(count: number) => string}
    */
-  export let showItemsText = (count) => `Show all ${count}`;
+  export let showItemsText = (count) => `Show all ${count.toLocaleString()}`;
 
   /** Specify the button that hides the names behind a message */
   export let hideItemsText = "Show less";

@@ -218,14 +218,14 @@ describe("DataTable Toolbar", () => {
         props: {
           testComponent: "ToolbarBatchActions",
           selectedIds: [1, 2, 3],
-          totalSelected: 620,
+          totalSelected: 1620,
         },
       });
-      expect(screen.getByText("620 items selected")).toBeInTheDocument();
+      expect(screen.getByText("1,620 items selected")).toBeInTheDocument();
 
       // The number of ids stays 3.
-      await rerender({ totalSelected: 619 });
-      expect(screen.getByText("619 items selected")).toBeInTheDocument();
+      await rerender({ totalSelected: 1619 });
+      expect(screen.getByText("1,619 items selected")).toBeInTheDocument();
 
       await rerender({ selectedIds: [], totalSelected: 616 });
       const bar = container.querySelector(".bx--batch-actions");

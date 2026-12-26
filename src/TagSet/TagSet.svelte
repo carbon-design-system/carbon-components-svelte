@@ -83,7 +83,11 @@
    * @type {(count: number) => string}
    */
   export let allTagsResultsLabel = (count) =>
-    count === 0 ? "No matching tags" : count === 1 ? "1 tag" : `${count} tags`;
+    count === 0
+      ? "No matching tags"
+      : count === 1
+        ? "1 tag"
+        : `${count.toLocaleString()} tags`;
 
   /**
    * Set to `true` to open the "View all" modal.

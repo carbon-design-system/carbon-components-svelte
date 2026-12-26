@@ -191,7 +191,7 @@
 
   /** @param {number} count */
   function defaultShowMoreText(count) {
-    return `Show ${count} earlier ${count === 1 ? "event" : "events"}`;
+    return `Show ${count.toLocaleString()} earlier ${count === 1 ? "event" : "events"}`;
   }
 
   function defaultShowLessText() {
