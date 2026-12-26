@@ -876,8 +876,10 @@
       stroke: none;
     }
 
+    // Not `GrayText`, which is a bright green or red in many themes.
     .#{$prefix}--viz-grid__line {
-      stroke: GrayText;
+      stroke: CanvasText;
+      stroke-opacity: 0.25;
     }
 
     // A swatch is the one place a series' color is named, so it keeps it;
