@@ -36,6 +36,19 @@ describe("DataTable number columns", () => {
     expect(texts(2)).toEqual(["17.103", "−802", "–"]);
   });
 
+  it("reads Arabic digits as one number", () => {
+    render(DataTableNumberColumn, {
+      props: {
+        locale: "ar-EG",
+        headers: [{ key: "now", value: "Now", kind: "number" }],
+        rows,
+      },
+    });
+
+    expect(texts(1)[0]).toBe("١٧٬١٠٣");
+    expect(screen.getByRole("cell", { name: "١٧٬١٠٣" })).toBeInTheDocument();
+  });
+
   it("separates the thousands of four digits in every locale", () => {
     render(DataTableNumberColumn, {
       props: {

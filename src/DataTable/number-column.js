@@ -60,3 +60,56 @@ export function displayColumnValue(header, value, locale) {
   }
   return value;
 }
+
+/** Arabic (٠) and Persian (۰) digits, which most fonts draw in uneven widths. */
+const UNEVEN_DIGIT = /[٠-٩۰-۹]/;
+
+/**
+ * Whether `tabular-nums` leaves the digits of a text uneven.
+ *
+ * @param {unknown} text
+ * @returns {text is string}
+ */
+export function hasUnevenDigits(text) {
+  return typeof text === "string" && UNEVEN_DIGIT.test(text);
+}
+
+// Bidi treats Arabic digits as Arabic numbers, and Persian ones as European:
+// those take a percent sign, and after a left-to-right mark a sign, along.
+const NUMBER_RUN =
+  /(?:[٠-٩]+(?:[٬٫.,:/][٠-٩]+)*|(?:\u200e[-−+]\u200e?)?[۰-۹]+(?:[٬٫.,:/][۰-۹]+)*[٪%‰]?)/g;
+
+/**
+ * @typedef {Object} DigitRun
+ * @property {number} at - Where it starts in the text.
+ * @property {string} text
+ * @property {Array<{ at: number; text: string; isDigit: boolean }> | null} signs - The signs of a number, which read from left to right in any direction. `null` for the signs, spaces and currencies around numbers.
+ */
+
+/**
+ * Split a number's text into its runs of digits and what is around them.
+ *
+ * @param {string} text
+ * @returns {DigitRun[]}
+ */
+export function digitRuns(text) {
+  /** @type {DigitRun[]} */
+  const runs = [];
+  let end = 0;
+  for (const { 0: run, index } of text.matchAll(NUMBER_RUN)) {
+    if (index > end) {
+      runs.push({ at: end, text: text.slice(end, index), signs: null });
+    }
+    const signs = [...run].map((sign, at) => ({
+      at,
+      text: sign,
+      isDigit: UNEVEN_DIGIT.test(sign),
+    }));
+    runs.push({ at: index, text: run, signs });
+    end = index + run.length;
+  }
+  if (end < text.length) {
+    runs.push({ at: end, text: text.slice(end), signs: null });
+  }
+  return runs;
+}

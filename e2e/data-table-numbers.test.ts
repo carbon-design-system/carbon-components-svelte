@@ -69,3 +69,66 @@ test("number columns end on the right and read from the left in both directions"
     expect.soft(menu, id).toBe(id?.endsWith("menu") ? 0 : null);
   }
 });
+
+test("Arabic and Persian digits stand under each other, in the order of the text", async ({
+  page,
+}) => {
+  await page.goto("/data-table-numbers.html?digits");
+  await expect(page.getByTestId("ltr-fa-IR")).toBeVisible();
+
+  const cells = await page.locator("tbody bdi").evaluateAll((cells) =>
+    cells.map((bdi) => {
+      const middle = ({ left, right }: DOMRect) => (left + right) / 2;
+      // Direction marks take no room, so they have no place of their own.
+      const order = (middles: number[]) =>
+        middles
+          .map((_, i) => i)
+          .filter((i) => /[^\u061c\u200e\u200f]/.test(parts[i].text))
+          .sort((a, b) => middles[a] - middles[b]);
+      const parts = [...bdi.querySelectorAll<HTMLElement>("[data-text]")].map(
+        (part) => ({
+          text: part.dataset.text ?? "",
+          rect: part.getBoundingClientRect(),
+        }),
+      );
+
+      // The same text as the browser lays it out by itself
+      const plain = document.createElement("bdi");
+      plain.dir = (bdi as HTMLElement).dir;
+      plain.style.whiteSpace = "nowrap";
+      const text = document.createTextNode(
+        bdi.querySelector(".bx--visually-hidden")?.textContent ?? "",
+      );
+      plain.append(text);
+      bdi.after(plain);
+      let at = 0;
+      const plainMiddles = parts.map((part) => {
+        const range = document.createRange();
+        range.setStart(text, at);
+        at += part.text.length;
+        range.setEnd(text, at);
+        return middle(range.getBoundingClientRect());
+      });
+      plain.remove();
+
+      return {
+        text: text.data,
+        shown: parts.map((part) => part.text).join(""),
+        order: order(parts.map((part) => middle(part.rect))),
+        plainOrder: order(plainMiddles),
+        digits: new Set(
+          parts
+            .filter((part) => /\p{Nd}/u.test(part.text))
+            .map((part) => part.rect.width.toFixed(1)),
+        ).size,
+      };
+    }),
+  );
+
+  expect(cells).toHaveLength(36);
+  for (const { text, shown, order, plainOrder, digits } of cells) {
+    expect.soft(shown).toBe(text);
+    expect.soft(order, text).toEqual(plainOrder);
+    expect.soft(digits, text).toBe(1);
+  }
+});
