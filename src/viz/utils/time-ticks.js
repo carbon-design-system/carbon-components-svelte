@@ -257,9 +257,19 @@ const FORMATS = {
  * @returns {(ms: number) => string}
  */
 export function timeTickFormat(interval, locale, options = {}) {
-  const formatter = getDateTimeFormatter(locale, {
+  const zone = options.utc ? { timeZone: "UTC" } : null;
+  let formatter = getDateTimeFormatter(locale, {
     ...FORMATS[interval],
-    ...(options.utc ? { timeZone: "UTC" } : null),
+    ...zone,
   });
+  // Where the hour is a bare number, as in British English, "22" reads as an
+  // amount. "10 PM" and the German "22 Uhr" say what they are.
+  if (interval === "hour" && formatter.formatToParts(0).length === 1) {
+    formatter = getDateTimeFormatter(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      ...zone,
+    });
+  }
   return (ms) => formatter.format(ms);
 }
