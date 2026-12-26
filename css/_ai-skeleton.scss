@@ -116,6 +116,7 @@
     .#{$prefix}--skeleton__text--ai::before,
     .#{$prefix}--skeleton__placeholder--ai::before,
     .#{$prefix}--skeleton__icon--ai::before {
+      display: block; // the base skeleton hides its own
       background: Canvas;
       opacity: 1;
     }

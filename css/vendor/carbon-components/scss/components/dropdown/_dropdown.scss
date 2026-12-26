@@ -159,6 +159,11 @@
     @include high-contrast-mode('outline');
   }
 
+  // ccs: a skeleton has an edge of its own.
+  .#{$prefix}--list-box.#{$prefix}--skeleton > .#{$prefix}--list-box__field {
+    outline: none;
+  }
+
   .#{$prefix}--list-box__menu-item__option {
     @include high-contrast-mode {
       outline: none;

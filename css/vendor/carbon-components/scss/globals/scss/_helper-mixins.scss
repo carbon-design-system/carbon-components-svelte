@@ -190,6 +190,17 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
       animation: none;
     }
   }
+
+  // ccs: forced colors turn the fill into Canvas. Draw the edge instead, and
+  // drop the shimmer, which would cover it.
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+
+    &::before {
+      display: none;
+    }
+  }
 }
 
 @include exports('skeleton') {
