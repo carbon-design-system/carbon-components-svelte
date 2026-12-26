@@ -249,6 +249,34 @@ test.describe("NumberInput", () => {
     });
   });
 
+  // The last stepper draws the end of the field's 2px error outline.
+  test("keeps the error outline even at 200% text", async ({ page }) => {
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const input = page.getByTestId("number-input-quantity");
+    await input.fill("200");
+    await input.blur();
+    await expect(input).toHaveAttribute("data-invalid", "true");
+    const edge = await input.evaluate((node) => {
+      const button = node.parentElement?.querySelector(".up-icon");
+      if (!button) throw new Error("no increment button");
+      const { width, top, bottom } = getComputedStyle(button, "::after");
+      return {
+        outline: getComputedStyle(node).outlineWidth,
+        width,
+        top,
+        bottom,
+      };
+    });
+    expect(edge).toEqual({
+      outline: "2px",
+      width: "2px",
+      top: "2px",
+      bottom: "2px",
+    });
+  });
+
   test("scrubbable label changes the value by dragging", async ({ page }) => {
     const label = page.getByText("Opacity (%)", { exact: true });
     await expect(label).toHaveCSS("cursor", "ew-resize");
