@@ -66,3 +66,24 @@ test("an expandable table draws one even line under every row", async ({
     expect.soft(linesAt(100, bottom), `row ${i + 2}, middle`).toBe(1);
   }
 });
+
+test("marks a highlighted row in forced colors", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/data-table-variants.html");
+  const row = page.locator(".bx--data-table--highlighted-row").first();
+  const { bar, canvas } = await row
+    .locator("td")
+    .first()
+    .evaluate((cell) => {
+      const { width, backgroundColor, content } = getComputedStyle(
+        cell,
+        "::after",
+      );
+      return {
+        bar: { width, backgroundColor, content },
+        canvas: getComputedStyle(document.body).backgroundColor,
+      };
+    });
+  expect(bar).toMatchObject({ width: "3px", content: '""' });
+  expect(bar.backgroundColor).not.toBe(canvas);
+});
