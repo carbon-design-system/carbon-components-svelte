@@ -454,6 +454,19 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/ComposedModal
     tags:
       - input-control
+  condition-builder:
+    name: Condition builder
+    description: Conditions in groups, for rules, alerts, segments and saved filters.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/condition-builder.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ConditionBuilder
   confirm-modal:
     name: Confirm modal
     status: stable

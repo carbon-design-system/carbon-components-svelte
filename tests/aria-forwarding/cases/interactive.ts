@@ -8,6 +8,7 @@ import Coachmark from "carbon-components-svelte/Coachmark/Coachmark.svelte";
 import CoachmarkBeacon from "carbon-components-svelte/Coachmark/CoachmarkBeacon.svelte";
 import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
 import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
+import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import ConfirmModal from "carbon-components-svelte/ConfirmModal/ConfirmModal.svelte";
 import ContextMenuDivider from "carbon-components-svelte/ContextMenu/ContextMenuDivider.svelte";
 import ContextMenuGroup from "carbon-components-svelte/ContextMenu/ContextMenuGroup.svelte";
@@ -573,6 +574,14 @@ export const interactive: AriaEntry[] = [
         props: { facets: [], "data-testid": "panel", ...attrs },
       }),
     target: () => screen.getByTestId("panel"),
+  },
+  {
+    name: "ConditionBuilder",
+    render: (attrs) =>
+      render(ConditionBuilder, {
+        props: { "data-testid": "conditions", ...attrs },
+      }),
+    target: () => screen.getByTestId("conditions"),
   },
   {
     name: "TokenSearch",

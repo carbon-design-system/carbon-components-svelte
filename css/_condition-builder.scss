@@ -1,0 +1,419 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// A line with two times, with its note on a line of its own.
+/// @access private
+/// @group components
+@mixin condition-builder-note-below {
+  .#{$prefix}--condition-builder__condition--times.#{$prefix}--condition-builder__condition--note {
+    .#{$prefix}--condition-builder__cell--value {
+      grid-column: 1 / -1;
+    }
+
+    .#{$prefix}--condition-builder__note {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+  }
+}
+
+/// ConditionBuilder: lines of fields with rules between them instead of
+/// boxes. The rules are borders, so they stay where forced colors remove the
+/// fill of the fields.
+/// @access private
+/// @group components
+@mixin condition-builder {
+  $condition-builder-inset: $carbon--spacing-04;
+
+  .#{$prefix}--condition-builder {
+    --ccs-condition-builder-line: #{to-rem(40px)};
+
+    container: #{$prefix}--condition-builder / inline-size;
+    box-sizing: border-box;
+    inline-size: 100%;
+    color: $text-primary;
+  }
+
+  // A container query can't read `noteWidth`. So the part of the note over
+  // the room for it is padding, which a query doesn't count, and the lines
+  // go over that padding.
+  .#{$prefix}--condition-builder--note {
+    --ccs-condition-builder-note-room: 9rem;
+    --ccs-condition-builder-note-excess: max(
+      0px,
+      var(--ccs-condition-builder-note) - var(--ccs-condition-builder-note-room)
+    );
+
+    padding-inline-end: var(--ccs-condition-builder-note-excess);
+
+    > * {
+      margin-inline-end: calc(-1 * var(--ccs-condition-builder-note-excess));
+    }
+  }
+
+  // "10:00 AM" needs more room than "10:00", twice.
+  .#{$prefix}--condition-builder--note.#{$prefix}--condition-builder--day-period {
+    --ccs-condition-builder-note-room: 2rem;
+  }
+
+  .#{$prefix}--condition-builder__header {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    border-block-end: 1px solid $border-subtle;
+    min-block-size: var(--ccs-condition-builder-line);
+    padding-inline-start: $condition-builder-inset;
+  }
+
+  .#{$prefix}--condition-builder__label {
+    @include type-style("heading-compact-01");
+
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--condition-builder__match {
+    flex: none;
+
+    .#{$prefix}--list-box__label {
+      font-weight: 600;
+    }
+
+    .#{$prefix}--list-box__wrapper {
+      display: block;
+    }
+  }
+
+  // Clear of the word before it, where the list has a box.
+  @media (forced-colors: active) {
+    .#{$prefix}--condition-builder__match {
+      margin-inline-start: $carbon--spacing-02;
+    }
+  }
+
+  // In line with the text of the fields when no word stands before it.
+  .#{$prefix}--condition-builder__match:first-child,
+  .#{$prefix}--condition-builder__label.#{$prefix}--visually-hidden
+    + .#{$prefix}--condition-builder__match {
+    margin-inline-start: calc(-1 * #{$carbon--spacing-03});
+  }
+
+  .#{$prefix}--condition-builder__note-header {
+    @include type-style("label-01");
+
+    box-sizing: border-box;
+    flex: none;
+    color: $text-secondary;
+    inline-size: calc(
+      var(--ccs-condition-builder-note) + var(--ccs-condition-builder-line)
+    );
+    margin-inline-start: auto;
+    padding-inline: $condition-builder-inset
+      calc(var(--ccs-condition-builder-line) + #{$condition-builder-inset});
+  }
+
+  .#{$prefix}--condition-builder__note-header--readonly {
+    inline-size: var(--ccs-condition-builder-note);
+    padding-inline-end: $condition-builder-inset;
+  }
+
+  .#{$prefix}--condition-builder__group {
+    border-inline-start: 2px solid $border-subtle;
+    margin-inline-start: calc(#{$carbon--spacing-05} - 2px);
+  }
+
+  .#{$prefix}--condition-builder__condition {
+    @include type-style("body-compact-01");
+
+    display: grid;
+    grid-auto-rows: var(--ccs-condition-builder-line);
+    grid-template-columns:
+      minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.8fr)
+      var(--ccs-condition-builder-line);
+  }
+
+  .#{$prefix}--condition-builder__condition--note {
+    grid-template-columns:
+      minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.8fr)
+      var(--ccs-condition-builder-note)
+      var(--ccs-condition-builder-line);
+  }
+
+  .#{$prefix}--condition-builder__condition--readonly {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.8fr);
+  }
+
+  .#{$prefix}--condition-builder__condition--note.#{$prefix}--condition-builder__condition--readonly {
+    grid-template-columns:
+      minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.8fr)
+      var(--ccs-condition-builder-note);
+  }
+
+  .#{$prefix}--condition-builder__cell {
+    min-inline-size: 0;
+
+    + .#{$prefix}--condition-builder__cell {
+      border-inline-start: 1px solid $border-subtle;
+    }
+
+    .#{$prefix}--list-box,
+    .#{$prefix}--date-picker__input {
+      border-block-end-color: $border-subtle;
+    }
+
+    // Tighter than a field in a form, so the words fit their columns.
+    .#{$prefix}--list-box .#{$prefix}--list-box__field {
+      padding-inline: $condition-builder-inset $carbon--spacing-07;
+    }
+
+    .#{$prefix}--list-box .#{$prefix}--list-box__menu-icon {
+      @include ccs-inset-inline($end: $carbon--spacing-03);
+    }
+
+    .#{$prefix}--date-picker__input {
+      padding-inline-start: $condition-builder-inset;
+    }
+
+    // The field already names the items it has.
+    .#{$prefix}--multi-select .#{$prefix}--tag--filter {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--condition-builder__condition--times
+    .#{$prefix}--condition-builder__cell--value
+    .#{$prefix}--list-box
+    .#{$prefix}--list-box__field {
+    padding-inline-end: to-rem(28px);
+  }
+
+  .#{$prefix}--condition-builder__cell--value {
+    display: flex;
+
+    > * {
+      min-inline-size: 0;
+      flex: 1 1 0;
+    }
+
+    > .#{$prefix}--list-box__wrapper + .#{$prefix}--list-box__wrapper {
+      border-inline-start: 1px solid $border-subtle;
+    }
+  }
+
+  .#{$prefix}--condition-builder__number {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    border-block-end: 1px solid $border-subtle;
+    background-color: $field;
+    // An amount has the direction of its locale. Its digits still stand at
+    // the start of the page's direction, like the fields around them.
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+
+    > .#{$prefix}--form-item {
+      min-inline-size: 0;
+      flex: 1 1 0;
+    }
+
+    .#{$prefix}--number.#{$prefix}--number--nosteppers input {
+      --ccs-number-input-start: #{$condition-builder-inset};
+      --ccs-number-input-end: #{$condition-builder-inset};
+
+      border-block-end-width: 0;
+      background-color: transparent;
+      block-size: calc(var(--ccs-condition-builder-line) - 1px);
+      text-align: inherit;
+    }
+
+    // The ring is around the unit too, and in high contrast the box is.
+    .#{$prefix}--number input,
+    .#{$prefix}--number input:focus {
+      outline: none;
+    }
+
+    &:focus-within {
+      @include focus-outline("outline");
+    }
+
+    @media (forced-colors: active) {
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+
+      &:focus-within {
+        outline: 4px $focus-outline-style Highlight;
+        outline-offset: -4px;
+      }
+    }
+  }
+
+  .#{$prefix}--condition-builder__number--readonly {
+    background-color: transparent;
+
+    // The lists beside it have no such icon.
+    .#{$prefix}--text-input__readonly-icon {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--condition-builder__unit {
+    flex: none;
+    color: $text-secondary;
+    cursor: text;
+    padding-inline-end: $condition-builder-inset;
+    white-space: nowrap;
+
+    &:first-child {
+      padding-inline: $condition-builder-inset 0;
+
+      + .#{$prefix}--form-item .#{$prefix}--number--nosteppers input {
+        --ccs-number-input-start: #{$carbon--spacing-02};
+      }
+    }
+  }
+
+  .#{$prefix}--condition-builder__number--disabled
+    .#{$prefix}--condition-builder__unit {
+    color: $text-disabled;
+    cursor: not-allowed;
+  }
+
+  .#{$prefix}--condition-builder__text {
+    overflow: hidden;
+    box-sizing: border-box;
+    border-block-end: 1px solid $border-subtle;
+    color: $text-secondary;
+    line-height: calc(var(--ccs-condition-builder-line) - 1px);
+    padding-block-start: 1px;
+    padding-inline: $condition-builder-inset;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--condition-builder__note {
+    overflow: hidden;
+    border-block-end: 1px solid $border-subtle;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    line-height: calc(var(--ccs-condition-builder-line) - 1px);
+    padding-block-start: 1px;
+    padding-inline: $condition-builder-inset;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--condition-builder__remove {
+    box-sizing: border-box;
+    border-block-end: 1px solid $border-subtle;
+
+    .#{$prefix}--btn {
+      block-size: 100%;
+      inline-size: 100%;
+      min-block-size: 0;
+    }
+  }
+
+  .#{$prefix}--condition-builder__actions {
+    display: flex;
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--condition-builder__add {
+    @include button-reset($width: false, $omit: (display, padding));
+    @include type-style("body-compact-01");
+
+    display: inline-flex;
+    align-items: center;
+    block-size: var(--ccs-condition-builder-line);
+    color: $link-primary;
+    gap: $carbon--spacing-03;
+    padding-inline: $condition-builder-inset;
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+
+    &:disabled {
+      color: $text-disabled;
+      cursor: not-allowed;
+    }
+
+    @media (any-hover: hover) {
+      &:not(:disabled):hover {
+        background-color: $background-hover;
+        color: $link-primary-hover;
+      }
+    }
+  }
+
+  // By its own width, not the window's: field and comparison, then the value.
+  @container #{$prefix}--condition-builder (width < #{to-rem(576px)}) {
+    .#{$prefix}--condition-builder__header,
+    .#{$prefix}--condition-builder__condition,
+    .#{$prefix}--condition-builder__actions {
+      --ccs-condition-builder-line: #{to-rem(48px)};
+    }
+
+    .#{$prefix}--condition-builder__note-header {
+      display: none;
+    }
+
+    .#{$prefix}--condition-builder__condition,
+    .#{$prefix}--condition-builder__condition--note {
+      grid-template-columns:
+        minmax(0, 1fr) minmax(0, 0.8fr)
+        var(--ccs-condition-builder-line);
+    }
+
+    .#{$prefix}--condition-builder__condition--readonly,
+    .#{$prefix}--condition-builder__condition--note.#{$prefix}--condition-builder__condition--readonly {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+
+    .#{$prefix}--condition-builder__cell .#{$prefix}--list-box,
+    .#{$prefix}--condition-builder__cell .#{$prefix}--date-picker__input {
+      block-size: var(--ccs-condition-builder-line);
+      max-block-size: none;
+    }
+
+    .#{$prefix}--condition-builder__remove {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .#{$prefix}--condition-builder__cell + .#{$prefix}--condition-builder__cell--value {
+      border-inline-start-width: 0;
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .#{$prefix}--condition-builder__condition--note
+      .#{$prefix}--condition-builder__cell--value {
+      grid-column: 1;
+    }
+
+    .#{$prefix}--condition-builder__note {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .#{$prefix}--condition-builder--day-period {
+      @include condition-builder-note-below;
+    }
+  }
+
+  // Two times don't fit beside the note here.
+  @container #{$prefix}--condition-builder (width < #{to-rem(360px)}) {
+    @include condition-builder-note-below;
+  }
+}
+
+@include exports("condition-builder") {
+  @include condition-builder;
+}

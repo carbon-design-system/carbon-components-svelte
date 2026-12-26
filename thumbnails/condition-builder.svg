@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>condition-builder</title>
+    <g id="condition-builder" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="condition">
+            <rect x="64" y="42" width="192" height="24" fill="var(--cds-layer-01, #f4f4f4)"></rect>
+            <rect x="124" y="42" width="1" height="24" fill="var(--cds-border-strong-01, #8d8d8d)"></rect>
+            <rect x="172" y="42" width="1" height="24" fill="var(--cds-border-strong-01, #8d8d8d)"></rect>
+            <rect x="74" y="51" width="36" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+            <rect x="134" y="51" width="24" height="6" fill="var(--cds-text-secondary, #525252)"></rect>
+            <rect x="182" y="51" width="48" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+        </g>
+        <g id="group">
+            <rect x="64" y="82" width="4" height="56" fill="var(--cds-link-primary, #0f62fe)"></rect>
+            <rect x="80" y="82" width="176" height="24" fill="var(--cds-layer-01, #f4f4f4)"></rect>
+            <rect x="80" y="114" width="176" height="24" fill="var(--cds-layer-01, #f4f4f4)"></rect>
+            <rect x="90" y="91" width="28" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+            <rect x="134" y="91" width="16" height="6" fill="var(--cds-text-secondary, #525252)"></rect>
+            <rect x="182" y="91" width="56" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+            <rect x="90" y="123" width="32" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+            <rect x="134" y="123" width="16" height="6" fill="var(--cds-text-secondary, #525252)"></rect>
+            <rect x="182" y="123" width="32" height="6" fill="var(--cds-text-primary, #161616)"></rect>
+        </g>
+    </g>
+</svg>
