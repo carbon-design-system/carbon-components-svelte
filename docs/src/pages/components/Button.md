@@ -388,7 +388,7 @@ Set `loadingDelay` to wait a number of milliseconds after `loading` becomes `tru
 
 ## Keyboard shortcut
 
-Set `shortcut` to show its keys after the label, as keycaps in the tooltip of an icon-only button, and to the screen reader through `aria-keyshortcuts`. Pressing the keys clicks the button, so `on:click` runs, as does a form's submit or a link's navigation. `mod` is the platform's main modifier, so `"mod+s"` shows <DocKbd shortcut="mod+s" /> on your platform. The examples run in a frame, so click in one before you press its keys.
+Set `shortcut` to show its keys after the label, or in the tooltip of an icon-only button, and to the screen reader through `aria-keyshortcuts`. Pressing the keys clicks the button, so `on:click` runs, as does a form's submit or a link's navigation. `mod` is the platform's main modifier, so `"mod+s"` shows <DocKbd shortcut="mod+s" /> on your platform. The examples run in a frame, so click in one before you press its keys.
 
 <FileSource src="/framed/Button/ButtonShortcut" />
 
