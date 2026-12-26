@@ -43,6 +43,15 @@ test.describe("DataTable", () => {
     await expect(sort.locator("tbody tr").nth(2)).toContainText("Zebra");
   });
 
+  test("a table without a title starts at the top of its container", async ({
+    page,
+  }) => {
+    const container = page.locator(".bx--data-table-container").first();
+    const { y } = (await container.boundingBox()) ?? {};
+    const head = await container.locator("thead").boundingBox();
+    expect(head?.y).toBe(y);
+  });
+
   test("expandable: expand button reveals slot content", async ({ page }) => {
     const expand = page.getByTestId("data-table-expand");
     await expand

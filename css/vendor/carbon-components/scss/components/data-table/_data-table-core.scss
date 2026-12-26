@@ -20,8 +20,6 @@
     // table's width and overflows its parent; at 0 it fits the parent and
     // `.data-table-content` below scrolls the table.
     min-width: 0;
-    // Allow space for focus styles
-    padding-top: $spacing-01;
   }
 
   .#{$prefix}--data-table-content {
