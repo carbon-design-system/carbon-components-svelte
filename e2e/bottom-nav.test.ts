@@ -76,6 +76,30 @@ test("five German names fit at 320px", async ({ page }) => {
   expect(text?.width).toBeGreaterThan(40);
 });
 
+for (const width of [320, 360]) {
+  test(`long names are cut before "More" leaves the window at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("/bottom-nav.html?long");
+    const button = page.getByRole("button", { name: "Weitere" });
+    await expect(button).toBeVisible();
+    const box = await button.boundingBox();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+    const cut = await bar(page)
+      .locator(".bx--bottom-nav__text")
+      .evaluateAll((names) =>
+        names
+          .filter((name) => name.scrollWidth > name.clientWidth)
+          .map((name) => name.textContent)
+          .join(),
+      );
+    expect(cut).toContain("Schadensmeldungen");
+    expect(cut).not.toContain("Fahrzeuge");
+    expect(cut).not.toContain("Weitere");
+  });
+}
+
 test("very large text leaves the icons, which keep their names", async ({
   page,
 }) => {

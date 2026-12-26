@@ -33,6 +33,7 @@ Set `badge` to a number that asks somebody to do something, such as open request
 
 - The bar is 56px high and stays above the line at the bottom of an iPhone. For that, the page needs `viewport-fit=cover` in its `viewport` meta tag.
 - On a phone that lies on its side, the bar is at the end of the page and scrolls with it.
+- When the names don't fit, the longest ones are cut. "More" stays in the window.
 - When text is so large that five names don't fit, only the icons show. Screen readers still read the names.
 
 A [NotificationQueue](/components/NotificationQueue) with a bottom `position` covers the bar. Set its `offsetBottom` to keep it above, or use a top position.
