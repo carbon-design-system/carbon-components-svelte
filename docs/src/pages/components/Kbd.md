@@ -62,7 +62,7 @@ Set `variant` to `"muted"` to run the keys together as secondary text, as a menu
 
 ## Soft
 
-Set `variant` to `"soft"` to put the keys together on one tinted background, so a single letter or sign still reads as a key. The background is a tint of the text, so it shows on any surface. A soft `Kbd` is 20px tall, whatever its `size`. A button shows its `shortcut` this way after its label.
+Set `variant` to `"soft"` to put the keys together on one tinted background, so a single letter or sign still reads as a key. The background is a tint of the text, so it shows on any surface. A soft `Kbd` is 20px tall, whatever its `size`. Button, Search and HeaderSearch show their `shortcut` this way.
 
 <Stack orientation="horizontal" gap={5} align="center">
   <Kbd shortcut="/" variant="soft" />
@@ -92,7 +92,7 @@ To translate every key on the page, including the keys a Button, Search or menu 
 
 ## On a tooltip
 
-On a tooltip, dark in light themes and light in dark ones, keycaps take a shade a step off the tooltip's surface and its text color, and fit its line height. An icon-only [Button](/components/Button#keyboard-shortcut) shows its `shortcut` this way.
+On a tooltip, dark in light themes and light in dark ones, both `"keycap"` and `"soft"` take the tooltip's text color and fit its line height. An icon-only [Button](/components/Button#keyboard-shortcut) shows its `shortcut` as soft keys.
 
 ## In a button
 
