@@ -8,6 +8,7 @@
   export let preventChangeOnClick = false;
   export let steps: Array<{
     label: string;
+    secondaryLabel?: string;
     description: string;
     complete: boolean;
     invalid?: boolean;
@@ -28,6 +29,7 @@
   {#each steps as step (step.label)}
     <ProgressStep
       label={step.label}
+      secondaryLabel={step.secondaryLabel}
       description={step.description}
       complete={step.complete}
       invalid={step.invalid}

@@ -127,6 +127,14 @@
     text-align: start;
   }
 
+  // ccs: reserve room for the absolutely positioned secondary label in
+  // horizontal steps so following content does not overlap it
+  .#{$prefix}--progress:not(.#{$prefix}--progress--vertical)
+    .#{$prefix}--progress-step--optional
+    .#{$prefix}--progress-step-button {
+    padding-block-end: 1rem;
+  }
+
   .#{$prefix}--progress-step--current {
     .#{$prefix}--progress-line {
       background-color: $interactive;
