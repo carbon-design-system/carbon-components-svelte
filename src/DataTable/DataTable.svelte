@@ -274,7 +274,7 @@
    * @slot {{ row: Row; rowSelected: boolean; }} expandedRow
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} cellHeader
    * @slot {{ group: string; headers: ReadonlyArray<DataTableHeader<Row>>; }} headerGroup - Replaces the name of a column group.
-   * @slot {{ row: Row; cell: DataTableCell<Row>; rowIndex: number; cellIndex: number; rowSelected: boolean; rowExpanded: boolean; }} cell
+   * @slot {{ row: Row; cell: DataTableCell<Row>; text: string; rowIndex: number; cellIndex: number; rowSelected: boolean; rowExpanded: boolean; }} cell - `text` is what the table would write in the cell.
    * @slot {{ header: DataTableHeader<Row>; index: number; }} footerCell
    * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
    * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
@@ -2959,6 +2959,22 @@
   }
 
   /**
+   * What the table writes in a cell, for the `cell` slot.
+   * @param {{ value: any; kind?: string; display?: (value: any, row: any) => any; format?: Intl.NumberFormatOptions }} cell
+   * @param {Row | undefined} row
+   * @param {string | undefined} locale
+   */
+  function cellText(cell, row, locale) {
+    const text =
+      cell.kind === "number"
+        ? numberText(cell, row, locale)
+        : cell.display
+          ? cell.display(cell.value, row)
+          : cell.value;
+    return text == null ? "" : String(text);
+  }
+
+  /**
    * Resolve `cellClass` for one body cell. Rows come from a lookup by id,
    * so `row` is typed as possibly missing.
    * @param {DataTableCellClass<Row> | undefined} cellClass
@@ -3836,6 +3852,7 @@
                       name="cell"
                       {row}
                       {cell}
+                      text={cellText(cell, row, locale)}
                       {rowIndex}
                       {cellIndex}
                       rowSelected={isSelected}
@@ -3885,6 +3902,7 @@
                         name="cell"
                         {row}
                         {cell}
+                        text={cellText(cell, row, locale)}
                         {rowIndex}
                         cellIndex={j}
                         rowSelected={isSelected}
@@ -3946,6 +3964,7 @@
                               name="cell"
                               {row}
                               {cell}
+                              text={cellText(cell, row, locale)}
                               {rowIndex}
                               {cellIndex}
                               rowSelected={selectedRowIdsSet.has(row.id)}
@@ -4330,6 +4349,7 @@
                       name="cell"
                       {row}
                       {cell}
+                      text={cellText(cell, row, locale)}
                       {rowIndex}
                       {cellIndex}
                       rowSelected={isSelected}
@@ -4379,6 +4399,7 @@
                         name="cell"
                         {row}
                         {cell}
+                        text={cellText(cell, row, locale)}
                         {rowIndex}
                         cellIndex={j}
                         rowSelected={isSelected}
@@ -4442,6 +4463,7 @@
                               name="cell"
                               {row}
                               {cell}
+                              text={cellText(cell, row, locale)}
                               {rowIndex}
                               {cellIndex}
                               rowSelected={isSelected}
