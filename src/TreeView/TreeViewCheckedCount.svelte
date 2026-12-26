@@ -8,6 +8,7 @@
   export let isCopy = false;
 
   import { getContext } from "svelte";
+  import { idToken } from "../utils/id-token.js";
 
   const { treeId, checkTallies, branchText } = getContext("carbon:TreeView");
 
@@ -18,10 +19,11 @@
         total: tally.total,
       })
     : "";
+  $: domId = `${$treeId}-${idToken(id)}`;
 </script>
 
 {#if tally}<span
-    id={isCopy ? undefined : `${$treeId}-${id}__count`}
+    id={isCopy ? undefined : `${domId}__count`}
     class:bx--visually-hidden={true}
     >, {$branchText("checkedCountLabel", { value })}</span
   ><span class:bx--tree-node__count={true} aria-hidden="true"
