@@ -151,4 +151,20 @@ test.describe("PasswordInput sizes", () => {
       .locator(".bx--password-input-wrapper");
     expect(await geometry(field)).toMatchObject({ toggle: 40, eye: 12 });
   });
+
+  for (const forcedColors of ["none", "active"] as const) {
+    test(`grays out the eye of a disabled fluid field, forced colors ${forcedColors}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ forcedColors });
+      await page.goto("/password-input.html?disabled");
+      const fills = await page
+        .locator("button:disabled svg")
+        .evaluateAll((icons) =>
+          icons.map((icon) => getComputedStyle(icon).fill),
+        );
+      expect(fills).toHaveLength(2);
+      expect(fills[1]).toBe(fills[0]);
+    });
+  }
 });
