@@ -55,7 +55,10 @@ export interface TimeZoneSourceOptions {
    * clock replaces it.
    */
   date?: Date | null;
-  /** Replaces an area's heading. */
+  /**
+   * Names the areas. Without it, a list with an area that has no name in the
+   * locale has no headings.
+   */
   groupText?: (area: string, label: string) => string;
   /** Names an area or a country, as `Intl.DisplayNames` does for a region. */
   regionName?: (code: string) => string | undefined;

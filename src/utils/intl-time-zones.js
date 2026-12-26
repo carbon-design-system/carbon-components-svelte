@@ -263,17 +263,32 @@ export function splitTimeZone(zone) {
   return { area, city: city.replace(/_/g, " ") };
 }
 
+const ENGLISH = /^en\b/i;
+
+/** The English headings that differ from the IANA area, as CLDR has them. */
+const ENGLISH_AREAS = new Map([
+  ["America", "Americas"],
+  ["Pacific", "Oceania"],
+]);
+
+/** @param {string} area */
+function englishAreaName(area) {
+  return ENGLISH_AREAS.get(area) ?? area;
+}
+
 /**
- * The area's heading: "America" is "Americas" and "Asia" is "Asia", in the
- * UI locale. Areas that no region names ("Atlantic", "Indian") keep their
- * IANA name.
+ * The area's name in the UI locale. `undefined` for one that no region names
+ * ("Atlantic"), and for every continent in Chrome, which leaves them out of
+ * its data.
  * @param {string} area
+ * @param {string} locale
  * @param {(code: string) => string | undefined} regionName
- * @returns {string}
+ * @returns {string | undefined}
  */
-function areaLabel(area, regionName) {
+function areaName(area, locale, regionName) {
+  if (ENGLISH.test(locale)) return englishAreaName(area);
   const code = AREA_REGIONS.get(area);
-  return (code && regionName(code)) || area;
+  return code && regionName(code);
 }
 
 /**
@@ -319,8 +334,9 @@ function areaLabel(area, regionName) {
  * now. `null` reads no clock and no host zone, for the server render and the
  * first client paint: rows have no offset or name, and search matches the
  * city, the IANA name and the area only.
- * @property {(area: string, label: string) => string} [groupText] Replaces an
- * area's heading.
+ * @property {(area: string, label: string) => string} [groupText] Names the
+ * areas. Without it, a list with an area that has no name in the locale has
+ * no headings.
  * @property {(code: string) => string | undefined} [regionName] Names an
  * area or a country, as `Intl.DisplayNames` does for a region.
  * @property {boolean} [showOffset] Whether the field shows the offset after
@@ -359,15 +375,29 @@ export function createTimeZoneSource(options) {
     if (!zones.includes("UTC")) zones.unshift("UTC");
   }
 
+  /** @type {Map<string, string | undefined>} */
+  const areaNames = new Map();
+  for (const zone of zones) {
+    const { area } = splitTimeZone(zone);
+    if (area && !areaNames.has(area)) {
+      areaNames.set(area, areaName(area, locale, regionName));
+    }
+  }
+  // Headings in two languages are worse than none: each row names its zone.
+  const hasHeadings = !!groupText || [...areaNames.values()].every(Boolean);
+
   /** @type {TimeZoneItem[]} */
   const items = zones.map((zone) => {
     const { area, city } = splitTimeZone(zone);
-    const heading = area ? areaLabel(area, regionName) : "";
+    const heading = area && (areaNames.get(area) || englishAreaName(area));
     const places = [city, countryName(zone), ...zoneCities(cityZone(zone))];
     return {
       id: zone,
       text: city,
-      group: heading ? (groupText?.(area, heading) ?? heading) : undefined,
+      group:
+        heading && hasHeadings
+          ? (groupText?.(area, heading) ?? heading)
+          : undefined,
       area,
       // The other spelling too, so "calcutta" finds Kolkata in any engine.
       search: searchText([...places, zone, otherSpelling(zone) ?? "", heading]),
@@ -390,9 +420,13 @@ export function createTimeZoneSource(options) {
   }
   if (!options.values) {
     const collator = new Intl.Collator("en");
+    // UTC has no area, so it stays first either way.
+    /** @param {TimeZoneItem} item */
+    const section = ({ area }) => (hasHeadings ? area : area && "city");
     items.sort(
       (a, b) =>
-        collator.compare(a.area, b.area) || collator.compare(a.text, b.text),
+        collator.compare(section(a), section(b)) ||
+        collator.compare(a.text, b.text),
     );
   }
 

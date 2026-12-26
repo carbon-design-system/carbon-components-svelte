@@ -3735,9 +3735,9 @@
     {
       "component": "TimezonePicker",
       "prop": "groupText",
-      "type": "(area: string, label: string) => string",
-      "default": "(_area, label) => label",
-      "defaultKind": "function"
+      "type": "((area: string, label: string) => string) | undefined",
+      "default": null,
+      "defaultKind": "none"
     },
     {
       "component": "TimezonePicker",
