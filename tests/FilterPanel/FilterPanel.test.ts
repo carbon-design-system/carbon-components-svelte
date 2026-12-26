@@ -3,6 +3,7 @@ import type { DataTableFilter } from "carbon-components-svelte/DataTable/column-
 import { tick } from "svelte";
 import { stubViewport } from "../utils/match-media";
 import { user } from "../utils/user";
+import FilterPanelKeys from "./FilterPanel.keys.test.svelte";
 import FilterPanel from "./FilterPanel.test.svelte";
 
 const eq = (key: string, ...values: string[]): DataTableFilter => ({
@@ -30,6 +31,13 @@ describe("FilterPanel", () => {
   });
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("names the group of a facet whose key has a space", () => {
+    render(FilterPanelKeys);
+    expect(
+      screen.getByRole("group", { name: "Service group" }),
+    ).toBeInTheDocument();
   });
 
   it("filters at once, and counts with the other groups only", async () => {
