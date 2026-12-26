@@ -169,6 +169,15 @@ Pass a Carbon icon to `icon`.
   <MenuItem on:click={() => console.log("Save as")}>Save as</MenuItem>
 </ComboButton>
 
+### Shortcuts
+
+Set `shortcut` to show an item's keys on the right of the row. The menu only shows the keys: bind the command itself with `onShortcut`. Set `shortcutVariant="soft"` on `ComboButton` to show each shortcut in a filled box instead of plain text.
+
+<ComboButton labelText="Save" shortcutVariant="soft">
+  <MenuItem shortcut="mod+shift+s" on:click={() => console.log("Save as")}>Save as</MenuItem>
+  <MenuItem shortcut="mod+e" on:click={() => console.log("Export")}>Export</MenuItem>
+</ComboButton>
+
 ### Danger
 
 Set `kind="danger"` on `MenuItem` for a destructive action.

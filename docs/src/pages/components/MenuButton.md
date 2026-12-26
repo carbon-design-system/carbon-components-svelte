@@ -189,6 +189,14 @@ Set `shortcut` to show its keys on the right of the row, such as `"mod+x"`, whic
   <MenuItem shortcut="mod+v" on:click={() => console.log("Paste")}>Paste</MenuItem>
 </MenuButton>
 
+Set `shortcutVariant="soft"` to show each shortcut in a filled box.
+
+<MenuButton labelText="Actions" shortcutVariant="soft">
+  <MenuItem icon={Cut} shortcut="mod+x" on:click={() => console.log("Cut")}>Cut</MenuItem>
+  <MenuItem icon={Copy} shortcut="mod+c" on:click={() => console.log("Copy")}>Copy</MenuItem>
+  <MenuItem shortcut="mod+v" on:click={() => console.log("Paste")}>Paste</MenuItem>
+</MenuButton>
+
 ### Danger
 
 Set `kind="danger"` on `MenuItem` for a destructive action.

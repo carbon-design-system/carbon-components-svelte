@@ -32,6 +32,8 @@ Once open, arrow keys move focus between options and wrap at either end. <DocKbd
 | `disabled`      | Non-interactive, dimmed row.                                                                                                                                                                                                                                                                   |
 | `kind`          | `"default"` or `"danger"` for destructive actions.                                                                                                                                                                                                                                               |
 
+Set `shortcutVariant="soft"` on `ContextMenu` to show each shortcut in a filled box instead of plain text. Its submenus use the same look.
+
 For options inside `ContextMenuGroup`, see [Selectable](#selectable), [Selectable (nested)](#selectable-nested), and [Radio group](#radio-group).
 
 <FileSource src="/framed/ContextMenu/ContextMenuOptionProps" />
