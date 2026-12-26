@@ -19,6 +19,17 @@
       or <Kbd {size} apple shortcut="escape" />.
     </p>
   {/each}
+  <p data-testid="kbd-line-soft">
+    Press <Kbd variant="soft" apple shortcut="mod+k" />, <Kbd
+      variant="soft"
+      apple
+      shortcut="/"
+    />
+    or <Kbd variant="soft">Fn</Kbd>.
+  </p>
+  <p data-testid="kbd-layer" style="background-color: var(--cds-layer)">
+    Press <Kbd variant="soft" shortcut="mod+k" /> to search.
+  </p>
   <p data-testid="kbd">Press <Kbd shortcut="mod+k" /> to search.</p>
   <p data-testid="kbd-sm">
     Press <Kbd size="sm" shortcut="mod+k" /> to search.

@@ -1,4 +1,6 @@
+import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
+import { kbdColors } from "./helpers/kbd";
 import { parity } from "./helpers/parity";
 
 // `vertical-align: middle` centers on the x-height, about 1.5px below the
@@ -30,6 +32,56 @@ test.describe("inline icons", () => {
       await parity(keys).toHold("aligned", { edge: "top", tolerance: 0.25 });
     });
   }
+
+  // One background for the whole shortcut, at least as wide as it is high.
+  test("sets a soft shortcut on one 20px box, centered on the capitals", async ({
+    page,
+  }) => {
+    const boxes = await page
+      .getByTestId("kbd-line-soft")
+      .evaluate((sentence) => {
+        const probe = document.createElement("span");
+        probe.style.cssText =
+          "display:inline-block;width:0;height:0;vertical-align:0.35em";
+        sentence.prepend(probe);
+        const middle = probe.getBoundingClientRect().bottom;
+        probe.remove();
+        return [
+          ...sentence.querySelectorAll(
+            ".bx--kbd__platform, .bx--kbd > .bx--kbd__key",
+          ),
+        ].map((box) => {
+          const { top, width, height } = box.getBoundingClientRect();
+          const tint = getComputedStyle(box, "::after");
+          return {
+            height,
+            wide: width >= 20,
+            tint: tint.opacity,
+            offset: top + height / 2 - middle,
+          };
+        });
+      });
+    expect(boxes).toHaveLength(3);
+    for (const { offset, ...box } of boxes) {
+      expect.soft(box).toEqual({ height: 20, wide: true, tint: "0.1" });
+      expect.soft(Math.abs(offset)).toBeLessThan(0.75);
+    }
+  });
+
+  test("a soft shortcut on a layer is readable", async ({ page }) => {
+    for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.setAttribute("theme", theme);
+      }, theme);
+      const { fill, surface, text } = await kbdColors(
+        page.getByTestId("kbd-layer"),
+      );
+      expect.soft(surface, `${theme} background`).not.toBe(fill);
+      expect
+        .soft(contrastRatio(text, surface), `${theme} contrast`)
+        .toBeGreaterThanOrEqual(4.5);
+    }
+  });
 
   test("sets muted keys on the baseline", async ({ page }) => {
     const sentence = page.getByTestId("kbd-muted");

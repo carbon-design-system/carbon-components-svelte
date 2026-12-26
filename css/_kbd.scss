@@ -125,24 +125,86 @@
     vertical-align: baseline;
   }
 
-  .#{$prefix}--kbd--muted .#{$prefix}--kbd__key {
+  .#{$prefix}--kbd--muted .#{$prefix}--kbd__key,
+  .#{$prefix}--kbd--soft .#{$prefix}--kbd__key {
     min-width: 0;
     height: auto;
     padding: 0;
     border: 0;
     background-color: transparent;
-    color: $text-secondary;
+    color: inherit;
     font-size: inherit;
     font-weight: inherit;
     letter-spacing: inherit;
     line-height: inherit;
   }
 
+  .#{$prefix}--kbd--muted .#{$prefix}--kbd__key {
+    color: $text-secondary;
+  }
+
   .#{$prefix}--kbd--muted
+    .#{$prefix}--kbd__platform--other
+    .#{$prefix}--kbd__key
+    + .#{$prefix}--kbd__key::before,
+  .#{$prefix}--kbd--soft
     .#{$prefix}--kbd__platform--other
     .#{$prefix}--kbd__key
     + .#{$prefix}--kbd__key::before {
     content: "+";
+  }
+
+  // Soft: the keys run together on one background. It is on the set of keys,
+  // or on the only key, not on the Kbd, which can keep room for a wider set.
+  .#{$prefix}--kbd--soft {
+    gap: 0;
+    vertical-align: calc(0.35em - 4px);
+  }
+
+  .#{$prefix}--kbd--soft .#{$prefix}--kbd__platform,
+  .#{$prefix}--kbd--soft > .#{$prefix}--kbd__key {
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    justify-content: center;
+    min-width: to-rem(20px);
+    height: to-rem(20px);
+    padding: 0 $carbon--spacing-02;
+    // Transparent until forced colors draw it.
+    border: 1px solid transparent;
+    border-radius: to-rem(2px);
+    // `$text-secondary` alone is below 4.5:1 on the tint of a Gray 80 layer.
+    color: color-mix(in srgb, $text-secondary, $text-primary);
+    font-size: to-rem(12px);
+    letter-spacing: 0;
+    line-height: to-rem(16px);
+  }
+
+  // A tint of the text, so it shows on every surface.
+  .#{$prefix}--kbd--soft .#{$prefix}--kbd__platform::after,
+  .#{$prefix}--kbd--soft > .#{$prefix}--kbd__key::after {
+    position: absolute;
+    z-index: -1;
+    background-color: currentColor;
+    border-radius: inherit;
+    content: "";
+    inset: -1px;
+    opacity: 0.1;
+  }
+
+  .#{$prefix}--assistive-text .#{$prefix}--kbd--soft .#{$prefix}--kbd__platform,
+  .#{$prefix}--assistive-text .#{$prefix}--kbd--soft > .#{$prefix}--kbd__key {
+    min-width: to-rem(18px);
+    height: to-rem(18px);
+    color: inherit;
+    line-height: to-rem(14px);
+  }
+
+  .#{$prefix}--assistive-text
+    .#{$prefix}--kbd--soft
+    .#{$prefix}--kbd__platform::after,
+  .#{$prefix}--assistive-text .#{$prefix}--kbd--soft > .#{$prefix}--kbd__key::after {
+    opacity: 0.14;
   }
 }
 
