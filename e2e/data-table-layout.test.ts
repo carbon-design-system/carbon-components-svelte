@@ -160,3 +160,38 @@ test("a long word in a header stays in its column", async ({ page }) => {
     );
   expect(outside).toEqual([0, 0]);
 });
+
+test("a narrow sortable header breaks between words only", async ({ page }) => {
+  for (const dir of ["ltr", "rtl"]) {
+    const headers = await page
+      .getByTestId(`narrow-sort-${dir}`)
+      .locator("th")
+      .evaluateAll((cells) =>
+        cells.map((cell) => {
+          const label = cell.querySelector(".bx--table-header-label");
+          const node = label?.firstChild as Text;
+          const icon = [...cell.querySelectorAll("svg")].find((svg) =>
+            svg.checkVisibility(),
+          ) as SVGElement;
+          const box = cell.getBoundingClientRect();
+          const arrow = icon.getBoundingClientRect();
+          const range = document.createRange();
+          const broken = [...node.data.matchAll(/\S+/g)].filter(
+            ({ index, 0: word }) => {
+              range.setStart(node, index);
+              range.setEnd(node, index + word.length);
+              return range.getClientRects().length > 1;
+            },
+          );
+          return {
+            broken: broken.map(([word]) => word),
+            // The icon keeps its place, 8px from an edge of the header.
+            edge: Math.min(arrow.left - box.left, box.right - arrow.right),
+          };
+        }),
+      );
+    expect(headers).toHaveLength(9);
+    for (const header of headers)
+      expect(header).toEqual({ broken: [], edge: 8 });
+  }
+});

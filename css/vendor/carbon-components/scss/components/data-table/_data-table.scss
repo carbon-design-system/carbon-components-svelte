@@ -453,6 +453,42 @@
   .#{$prefix}--data-table--fixed-layout .#{$prefix}--table-expand { // ccs: flatten
     width: to-rem(40px);
   }
+
+  // An exact width can be too narrow for a word of the name and the 36px the
+  // sort icon holds while it's hidden. The name leaves that room unless a word
+  // needs it, and only breaks a word that is wider than the header.
+  .#{$prefix}--data-table--fixed-layout
+    th:not(.#{$prefix}--table-header--menu)
+    > .#{$prefix}--table-sort {
+    > .#{$prefix}--table-header-label {
+      width: min-content;
+      min-width: calc(100% - #{to-rem(36px)});
+      max-width: 100%;
+      flex: none;
+    }
+
+    // Adds no width, and covers the end of the name where they meet.
+    > svg {
+      background: inherit;
+      margin-inline: to-rem(-28px) $carbon--spacing-03;
+    }
+  }
+
+  .#{$prefix}--data-table--fixed-layout
+    .#{$prefix}--table-column--align-end:not(.#{$prefix}--table-header--menu)
+    > .#{$prefix}--table-sort
+    > svg {
+    margin-inline: $carbon--spacing-03 to-rem(-28px);
+  }
+
+  // On the left in both directions.
+  .#{$prefix}--data-table--fixed-layout
+    .#{$prefix}--table-column--number:not(.#{$prefix}--table-header--menu)
+    > .#{$prefix}--table-sort
+    > svg {
+    margin-right: to-rem(-28px);
+    margin-left: $carbon--spacing-03;
+  }
 }
 
 @include exports("data-table-fixed-layout") {

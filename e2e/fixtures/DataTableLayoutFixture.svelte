@@ -28,6 +28,12 @@
     { key: "region", value: "Region", columnAlign: "end" },
     { key: "cost", value: "Unterschiedsbetragsberechnung", columnAlign: "end" },
   ] as const;
+  const narrowHeaders = [
+    { key: "quantity", value: "Quantity", width: "6.25rem", kind: "number" },
+    { key: "state", value: "State", width: "5rem", columnAlign: "end" },
+    { key: "due", value: "Next review", width: "6.5rem" },
+  ] as const;
+  const narrowRows = [{ id: 1, quantity: 24, state: "Open", due: "Jan 12" }];
   const wideHeaders = [
     ...headers,
     { key: "id", value: "Reference of the service" },
@@ -88,6 +94,21 @@
     />
   {/each}
 </div>
+
+{#each ["ltr", "rtl"] as const as dir}
+  <div data-testid="narrow-sort-{dir}" {dir} style="width: 284px">
+    {#each ["quantity", "state", "due"] as const as sortKey}
+      <DataTable
+        fixedLayout
+        sortable
+        {sortKey}
+        sortDirection="descending"
+        headers={narrowHeaders}
+        rows={narrowRows}
+      />
+    {/each}
+  </div>
+{/each}
 
 <div data-testid="expand-select" style="max-width: 600px">
   {#each [sortHeaders, fixedFirstHeaders] as headers}
