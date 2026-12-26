@@ -63,3 +63,19 @@ test("a vertical tab stacks its secondary label under its label", async ({
   expect(alerts.secondaryLeft).toBe(alerts.labelLeft);
   expect(alerts.secondaryTop).toBeGreaterThan(alerts.labelTop);
 });
+
+test("vertical tabs keep names that fit whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/tabs-variants.html");
+  const list = page.getByTestId("vertical").getByRole("tablist").nth(1);
+  await list.scrollIntoViewIfNeeded();
+  const before = await list.screenshot();
+  await list.evaluate((node) => {
+    for (const label of node.querySelectorAll<HTMLElement>(
+      ".bx--tabs__nav-item-label",
+    ))
+      if (label.textContent?.trim() === "Two")
+        label.style.setProperty("-webkit-line-clamp", "none");
+  });
+  expect(before.equals(await list.screenshot())).toBe(true);
+});

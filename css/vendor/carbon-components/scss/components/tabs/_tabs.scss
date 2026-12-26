@@ -1297,6 +1297,11 @@
     -webkit-line-clamp: 2;
     text-overflow: ellipsis;
     white-space: normal;
+
+    // The clamp counts the bold copy as a line, and the column's width is fixed.
+    &::after {
+      content: none;
+    }
   }
 
   #{$root} ~ .#{$prefix}--tab-content {
