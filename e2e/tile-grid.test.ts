@@ -62,6 +62,56 @@ test.describe("TileGrid", () => {
     await expect(tiles.nth(1)).toBeFocused();
   });
 
+  test("starts a Latin label under its icon in right-to-left layouts", async ({
+    page,
+  }) => {
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    );
+    const edges = await page
+      .getByTestId("tile-grid")
+      .getByRole("button", { name: "Archive" })
+      .evaluate((tile) => {
+        const icon = tile.querySelector("svg");
+        const label = tile.querySelector(".bx--tile-grid__label-text");
+        if (!icon || !label) throw new Error("no icon or label");
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        return {
+          icon: icon.getBoundingClientRect().right,
+          text: text.getBoundingClientRect().right,
+        };
+      });
+    expect(Math.abs(edges.icon - edges.text)).toBeLessThan(4);
+  });
+
+  // Chrome puts the ellipsis after the aligned line, where the label's own
+  // box cut it off.
+  test("leaves room for the ellipsis of a Latin label in right-to-left layouts", async ({
+    page,
+  }) => {
+    await page.evaluate(() =>
+      document.documentElement.setAttribute("dir", "rtl"),
+    );
+    const room = await page
+      .getByTestId("tile-grid")
+      .getByRole("button", { name: "Cloud Satellite" })
+      .locator(".bx--tile-grid__label-text")
+      .evaluate((label) => {
+        const text = document.createRange();
+        text.selectNodeContents(label);
+        const context = document.createElement("canvas").getContext("2d");
+        if (!context) throw new Error("no canvas");
+        context.font = getComputedStyle(label).font;
+        return (
+          label.getBoundingClientRect().right -
+          text.getBoundingClientRect().right -
+          context.measureText("…").width
+        );
+      });
+    expect(room).toBeGreaterThanOrEqual(0);
+  });
+
   test("dispatches click:tile on Enter", async ({ page }) => {
     await page.keyboard.press("Tab");
     await page.keyboard.press("ArrowRight");
