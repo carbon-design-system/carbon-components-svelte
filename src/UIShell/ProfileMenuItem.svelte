@@ -1,6 +1,7 @@
 <script>
   /**
    * @template {import("../utils/icon-component.js").IconComponent} [Icon=any]
+   * @restProps {a}
    * @slot {{}} avatar - Leading avatar rendered before the label. The label truncates to make room for it.
    */
 
@@ -46,49 +47,27 @@
   }
 </script>
 
-{#if href}
-  <a
-    bind:this={ref}
-    {href}
-    rel={resolveLinkRel($$restProps.target, $$restProps.rel)}
-    class:bx--profile-menu__item={true}
-    {...$$restProps}
-    on:click
-    on:click={handleClick}
-    on:keydown
-  >
-    <span class:bx--profile-menu__item-label={true}>
-      {#if $$slots.avatar}
-        <span class:bx--profile-menu__item-avatar={true} aria-hidden="true"
-          ><slot name="avatar" /></span
-        >
-      {/if}
-      <span class:bx--profile-menu__item-text={true}><slot /></span>
-    </span>
-    {#if $$slots.icon || icon}
-      <slot name="icon"><svelte:component this={icon} size={16} /></slot>
+<svelte:element
+  this={href ? "a" : "button"}
+  bind:this={ref}
+  href={href || undefined}
+  type={href ? undefined : "button"}
+  rel={href ? resolveLinkRel($$restProps.target, $$restProps.rel) : undefined}
+  class:bx--profile-menu__item={true}
+  {...$$restProps}
+  on:click
+  on:click={handleClick}
+  on:keydown
+>
+  <span class:bx--profile-menu__item-label={true}>
+    {#if $$slots.avatar}
+      <span class:bx--profile-menu__item-avatar={true} aria-hidden="true"
+        ><slot name="avatar" /></span
+      >
     {/if}
-  </a>
-{:else}
-  <button
-    bind:this={ref}
-    type="button"
-    class:bx--profile-menu__item={true}
-    {...$$restProps}
-    on:click
-    on:click={handleClick}
-    on:keydown
-  >
-    <span class:bx--profile-menu__item-label={true}>
-      {#if $$slots.avatar}
-        <span class:bx--profile-menu__item-avatar={true} aria-hidden="true"
-          ><slot name="avatar" /></span
-        >
-      {/if}
-      <span class:bx--profile-menu__item-text={true}><slot /></span>
-    </span>
-    {#if $$slots.icon || icon}
-      <slot name="icon"><svelte:component this={icon} size={16} /></slot>
-    {/if}
-  </button>
-{/if}
+    <span class:bx--profile-menu__item-text={true}><slot /></span>
+  </span>
+  {#if $$slots.icon || icon}
+    <slot name="icon"><svelte:component this={icon} size={16} /></slot>
+  {/if}
+</svelte:element>
