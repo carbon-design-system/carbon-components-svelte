@@ -832,7 +832,6 @@
   /** Wrapper of the selected-item tags, for focus tracking. */
   /** @type {null | HTMLDivElement} */
   let selectedTagsRef = null;
-  /** Accumulated characters for first-character typeahead in the non-filterable field. */
   // Rows are items or group headers, told apart by the row index in the
   // template, so the window's row type is `any`.
   /** @type {import("../ListBox/menu-window.js").MenuWindowState<any>} */
@@ -1392,11 +1391,8 @@
 
   afterUpdate(() => {
     syncOpenEvent();
-    // Compare by length, not by IDs. This is intentional: `on:select`
-    // should only fire in response to UI interaction (toggle/clear),
-    // not programmatic `selectedIds` changes. A length check is sufficient
-    // because `selectItem` only ever toggles one item at a time, so user-
-    // driven changes always alter the count.
+    // By length, not ids: `select` fires for the user's changes, which only
+    // add or only remove, not for a new `selectedIds`.
     if (checked.length !== prevChecked.length) {
       prevChecked = checked;
       const nextSelectedIds = checked
