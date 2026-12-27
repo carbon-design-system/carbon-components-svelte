@@ -36,7 +36,6 @@ const consumers = new Set();
 let timeoutId;
 let timeoutAt = Number.POSITIVE_INFINITY;
 let lastFireAt = Number.NEGATIVE_INFINITY;
-let visibilityListening = false;
 
 function isHidden() {
   return typeof document !== "undefined" && document.hidden;
@@ -90,18 +89,6 @@ function handleVisibilityChange() {
   else fire();
 }
 
-function ensureVisibilityListener() {
-  if (visibilityListening || typeof document === "undefined") return;
-  visibilityListening = true;
-  document.addEventListener("visibilitychange", handleVisibilityChange);
-}
-
-function releaseVisibilityListener() {
-  if (!visibilityListening) return;
-  visibilityListening = false;
-  document.removeEventListener("visibilitychange", handleVisibilityChange);
-}
-
 /**
  * Call `callback` once the time `nextChange` returns has come, then ask
  * `nextChange` again. `nextChange` receives the current time and returns
@@ -116,11 +103,13 @@ export function subscribeRelativeTimeTick(nextChange, callback) {
   /** @type {Consumer} */
   const consumer = { nextChange, callback, at: nextChange(Date.now()) };
   consumers.add(consumer);
-  ensureVisibilityListener();
+  if (consumers.size === 1) {
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+  }
   schedule(consumer.at);
   return () => {
     if (!consumers.delete(consumer) || consumers.size > 0) return;
     clearTimer();
-    releaseVisibilityListener();
+    document.removeEventListener("visibilitychange", handleVisibilityChange);
   };
 }

@@ -100,8 +100,6 @@ export function createHeightMeasurer({ onMeasure, includeMargins = false }) {
    * @type {Map<Element, () => void>}
    */
   const observed = new Map();
-  /** Whether measuring is on: set by `sync`, cleared by `disconnect`. */
-  let active = false;
   /**
    * Heights measured since the last frame, by item index. A Map so a second
    * batch reporting the same option supersedes the first rather than queueing
@@ -137,16 +135,12 @@ export function createHeightMeasurer({ onMeasure, includeMargins = false }) {
     frame = 0;
     const measurements = batched;
     batched = null;
-    // A frame can still be pending when the caller tears the measurer down.
-    // Dropping those measurements beats writing into a destroyed component.
-    if (!active || measurements === null) return;
+    if (measurements === null) return;
     record(measurements);
   }
 
   /** @param {ResizeObserverEntry} entry */
   function handleResize(entry) {
-    if (!active) return;
-
     // An element leaving the window is reported as a resize to nothing on
     // its way out. Zero is a real height for one still in the document; for
     // one that has left it only reports the removal.
@@ -214,8 +208,6 @@ export function createHeightMeasurer({ onMeasure, includeMargins = false }) {
       return;
     }
 
-    active = true;
-
     const rendered = new Set(elements);
 
     for (const [element, stop] of observed) {
@@ -249,11 +241,5 @@ export function createHeightMeasurer({ onMeasure, includeMargins = false }) {
     onMeasure(heights, prevHeights);
   }
 
-  /** Stop observing for good. Measurements are kept but never updated again. */
-  function disconnect() {
-    unobserveAll();
-    active = false;
-  }
-
-  return { sync, clear, disconnect };
+  return { sync, clear, disconnect: unobserveAll };
 }
