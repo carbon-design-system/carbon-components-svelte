@@ -598,6 +598,19 @@ describe("NumberInput", () => {
     expect(input).toHaveAttribute("inputmode", "decimal");
   });
 
+  it("keeps the decimals of min when stepping by a whole number", async () => {
+    render(NumberInput, {
+      props: { allowDecimal: true, min: 0.5, max: 2.5, value: 0.5 },
+    });
+
+    await user.click(stepper("Increment"));
+    expect(getBoundText()).toBe("1.5");
+
+    await user.click(stepper("Increment"));
+    await user.click(stepper("Increment"));
+    expect(getBoundText()).toBe("2.5");
+  });
+
   it("should handle increment/decrement with allowDecimal mode", async () => {
     render(NumberInput, { props: { allowDecimal: true, step: 0.1, value: 0 } });
 
