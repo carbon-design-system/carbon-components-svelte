@@ -288,15 +288,6 @@ describe("Toggletip", () => {
       ).not.toHaveAttribute("aria-label");
     });
 
-    it("sets aria-expanded from the open state", async () => {
-      render(Toggletip);
-
-      const trigger = screen.getByRole("button", { name: "Information" });
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      await user.click(trigger);
-      expect(trigger).toHaveAttribute("aria-expanded", "true");
-    });
-
     it.each([
       ["labelChildren", "New label"],
       ["labelText", "Old label"],

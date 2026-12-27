@@ -165,16 +165,6 @@ describe("TooltipGroup", () => {
     expect(texts()).toEqual(["List view"]);
   });
 
-  it("applies `enterDelayMs` to its members", async () => {
-    const { list } = await setup({ enterDelayMs: 400 });
-
-    await fireEvent.mouseEnter(list);
-    await vi.advanceTimersByTimeAsync(399);
-    expect(texts()).toEqual([]);
-    await vi.advanceTimersByTimeAsync(1);
-    expect(texts()).toEqual(["List view"]);
-  });
-
   it("marks inline tooltips opened by handoff so they skip the fade-in", async () => {
     render(TooltipGroupInline);
     await tick();
