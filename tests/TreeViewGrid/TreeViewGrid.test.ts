@@ -1,4 +1,10 @@
-import { render, screen, waitFor, within } from "@testing-library/svelte";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/svelte";
 import type TreeViewGridComponent from "carbon-components-svelte/TreeViewGrid/TreeViewGrid.svelte";
 import type { ComponentEvents, ComponentProps } from "svelte";
 import { treeItemById } from "../utils/tree-item-by-id";
@@ -476,6 +482,72 @@ describe("TreeViewGrid", () => {
 
       await user.keyboard("{Shift>}{ArrowDown}{ArrowDown}{/Shift}");
       expect(selectedOutput()).toHaveTextContent("web,db");
+    });
+  });
+
+  describe("virtualize", () => {
+    // 30 parents with 9 children each: 300 open rows.
+    const nodes = Array.from({ length: 30 }, (_, p) => ({
+      id: `p${p}`,
+      text: `Parent ${p}`,
+      owner: "Ana",
+      status: "live",
+      nodes: Array.from({ length: 9 }, (_, c) => ({
+        id: `p${p}-${c}`,
+        text: `Child ${p}-${c}`,
+        owner: "Ben",
+        status: "live",
+      })),
+    }));
+    const expandedIds = nodes.map((node) => node.id);
+
+    it("renders the rows in view and counts all of them", () => {
+      render(TreeViewGrid, { props: { nodes, expandedIds, virtualize: true } });
+
+      // Ten rows fit, and three more render below them.
+      expect(screen.getAllByRole("rowheader")).toHaveLength(13);
+      expect(screen.getByRole("treegrid")).toHaveAttribute(
+        "aria-rowcount",
+        "301",
+      );
+      expect(treeItemById("p1")).toHaveAttribute("aria-rowindex", "12");
+    });
+
+    it("shows the last rows when a scrolled tree gets much shorter", async () => {
+      const { rerender } = render(TreeViewGrid, {
+        props: { nodes, expandedIds, virtualize: { threshold: 20 } },
+      });
+      const scroller = screen.getByRole("treegrid").parentElement as Element;
+      scroller.scrollTop = 250 * 48;
+      await fireEvent.scroll(scroller);
+      expect(document.querySelector('[data-tree-row-id="p25"]')).not.toBeNull();
+
+      await rerender({ expandedIds: [] });
+      expect(treeItemById("p25")).toBeInTheDocument();
+      expect(treeItemById("p29")).toBeInTheDocument();
+    });
+
+    it("renders every row below the threshold", () => {
+      render(TreeViewGrid, {
+        props: { nodes, expandedIds: ["p0", "p29"], virtualize: true },
+      });
+
+      expect(screen.getAllByRole("rowheader")).toHaveLength(48);
+      expect(screen.getByRole("treegrid")).not.toHaveAttribute("aria-rowcount");
+    });
+
+    it("reaches rows out of view with the keyboard and `showNode`", async () => {
+      const { component } = render(TreeViewGrid, {
+        props: { nodes, expandedIds, virtualize: true },
+      });
+      treeItemById("p0").focus();
+
+      await press("{End}", () => treeItemById("p29-8"));
+      await press("{ArrowLeft}", () => treeItemById("p29"));
+      await press("{Home}", () => treeItemById("p0"));
+
+      component.showNode("p20-4");
+      await waitFor(() => expect(treeItemById("p20-4")).toHaveFocus());
     });
   });
 });

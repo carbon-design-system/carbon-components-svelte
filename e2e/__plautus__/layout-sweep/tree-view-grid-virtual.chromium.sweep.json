@@ -1,0 +1,23 @@
+[
+  {
+    "variant": "1280",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi",
+    "message": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi: truncated \"Folder 1 with a name that is longer than its column and has to be cut\" (439px in 248px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "320",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi",
+    "message": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi: truncated \"Folder 1 with a name that is longer than its column and has to be cut\" (439px in 248px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  },
+  {
+    "variant": "672",
+    "rule": "fits",
+    "kind": "no full text",
+    "path": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi",
+    "message": "td:nth-of-type(1) > div.bx--tree-grid__label > span.bx--tree-grid__text:nth-of-type(2) > bdi: truncated \"Folder 1 with a name that is longer than its column and has to be cut\" (439px in 248px) with no title, aria-label or tooltip holding it, at rest or on hover"
+  }
+]
