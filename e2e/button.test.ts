@@ -2,6 +2,7 @@ import { contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 import { kbdColors } from "./helpers/kbd";
 import { setTheme } from "./helpers/page";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("Button", () => {
   test.beforeEach(async ({ page }) => {
@@ -257,9 +258,7 @@ test("a disabled button has no edge around its fill", async ({ page }) => {
   await page.goto("/button.html");
   await setTheme(page, "g90");
   // The fill fades between themes.
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished)),
-  );
+  await animationsFinished(page);
   const image = await pixels(page.getByTestId("button-disabled"));
   expect(image.at(0, 20)).toEqual(image.at(4, 20));
 });

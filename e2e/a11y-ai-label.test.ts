@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("AILabel a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -18,13 +19,7 @@ test.describe("AILabel a11y", () => {
     // The click leaves the label hovered, so its fill fades in. Scan once
     // it settles: mid-fade, axe reads the text against a half-blended
     // background and reports a contrast failure.
-    await page
-      .locator("#app")
-      .evaluate((app) =>
-        Promise.all(
-          app.getAnimations({ subtree: true }).map((a) => a.finished),
-        ),
-      );
+    await animationsFinished(page);
     await parity(page).toHold("axe", { include: "#app" });
 
     // In RTL the parts swap sides; names and roles stay the same.

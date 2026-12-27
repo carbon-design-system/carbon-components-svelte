@@ -1,6 +1,7 @@
 import { expect, test } from "./helpers/host";
 import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("Swatch a11y", () => {
   for (const theme of ["white", "g100"]) {
@@ -11,9 +12,7 @@ test.describe("Swatch a11y", () => {
         page.getByTestId("palette").locator(".bx--swatch"),
       ).toHaveCount(8);
       // Axe reads colors, which are mid-transition after the theme switch.
-      await page.evaluate(() =>
-        Promise.all(document.getAnimations().map((a) => a.finished)),
-      );
+      await animationsFinished(page);
 
       await parity(page).toHold("axe", { include: "#app" });
     });

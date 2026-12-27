@@ -1,32 +1,21 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { dismissArmed, settled, trackTimers } from "./helpers/timers";
+import {
+  dismissArmed,
+  layoutSettled,
+  settled,
+  trackTimers,
+} from "./helpers/timers";
 import { inlineClip } from "./helpers/tooltip";
 
 // The menu fits its alignment a frame after it opens (`fitIntrinsicAlign`),
-// and the portal moves a frame after that. Read the boxes once the menu has
-// held still for a frame.
+// and the portal moves a frame after that.
 async function openMenu(page: Page, id: string) {
   const group = page.getByTestId(id);
   await group.locator(".bx--combo-button__trigger").click();
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
-  await menu.evaluate(
-    (node) =>
-      new Promise<void>((resolve) => {
-        let prev = "";
-        const check = () => {
-          const { left, width } = node.getBoundingClientRect();
-          const box = `${left},${width}`;
-          if (box === prev) resolve();
-          else {
-            prev = box;
-            requestAnimationFrame(check);
-          }
-        };
-        requestAnimationFrame(check);
-      }),
-  );
+  await layoutSettled(menu);
   const [g, m] = await Promise.all([group.boundingBox(), menu.boundingBox()]);
   const width = await page.evaluate(() => document.documentElement.clientWidth);
   if (!g || !m) throw new Error("no layout");

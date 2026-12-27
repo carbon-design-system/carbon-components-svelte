@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("Modal", { tag: "@webkit" }, () => {
   test.beforeEach(async ({ page }) => {
@@ -138,9 +139,7 @@ test.describe("Modal", { tag: "@webkit" }, () => {
     });
     // The new rule moves the closed container, which runs its own
     // transition. Let it end first.
-    await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((a) => a.finished)),
-    );
+    await animationsFinished(page);
     const trigger = page.getByTestId("open-modal");
     await trigger.focus();
     await page.keyboard.press("Enter");

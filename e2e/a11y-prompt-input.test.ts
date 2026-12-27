@@ -1,6 +1,7 @@
 import { expect, test } from "./helpers/host";
 import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("PromptInput a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -32,9 +33,7 @@ test.describe("PromptInput a11y", () => {
     await page.getByTestId("stream").click();
     await setTheme(page, "g100");
     // Colors fade between themes, and axe would read them mid-way.
-    await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((a) => a.finished)),
-    );
+    await animationsFinished(page);
     await parity(page).toHold("axe", { include: "#app" });
   });
 });

@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("Popconfirm", () => {
   test.beforeEach(async ({ page }) => {
@@ -45,13 +46,7 @@ test.describe("Popconfirm", () => {
     // The Delete button's colors are still fading from the press; axe would
     // read a color between two states.
     await page.mouse.move(0, 0);
-    await page
-      .locator("#app")
-      .evaluate((app) =>
-        Promise.all(
-          app.getAnimations({ subtree: true }).map((a) => a.finished),
-        ),
-      );
+    await animationsFinished(page);
     await parity(page).toHold("axe", { include: "#app" });
   });
 });
