@@ -1,15 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
+import { stubReducedMotion } from "../utils/transition-clock";
 import { user } from "../utils/user";
 import UseCollapse from "./UseCollapse.test.svelte";
 
 describe("use:collapse", () => {
-  beforeEach(() => {
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener() {},
-      removeEventListener() {},
-    }));
-  });
+  beforeEach(() => stubReducedMotion(true));
 
   afterEach(() => {
     vi.unstubAllGlobals();
