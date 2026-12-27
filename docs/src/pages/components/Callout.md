@@ -49,6 +49,9 @@ the user can close it.
 | Feedback on an action, announced when it appears | InlineNotification |
 | Feedback that floats over the page and can time out | [ToastNotification](/components/ToastNotification) |
 
+The [messages guide](/messages) covers the other cases, such as jobs and
+banners.
+
 ## Kinds
 
 Set `kind` to match the message. Callouts are mostly `"info"` or
