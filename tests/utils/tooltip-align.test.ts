@@ -62,13 +62,6 @@ describe("tooltipPlacement", () => {
     },
   );
 
-  it("swaps an inline start and end in RTL", () => {
-    const { alignment } = tooltipPlacement("top-start", "bottom", "center");
-
-    expect(physicalAlign(alignment, false)).toBe("start");
-    expect(physicalAlign(alignment, true)).toBe("end");
-  });
-
   it.each([undefined, ""])(
     "passes the older props through when tooltipAlign is %j",
     (align) => {

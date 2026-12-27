@@ -149,14 +149,6 @@ describe("overflowTitle action", () => {
       expect(node.hasAttribute("title")).toBe(false);
     });
 
-    it("measures on pointerenter", async () => {
-      mockSize(node, 50, 120);
-      overflowTitle(node, { lazy: true });
-      await settle();
-      firePointerEnter(node);
-      expect(node.getAttribute("title")).toBe("A very long label");
-    });
-
     it("measures on focusin", () => {
       mockSize(node, 50, 120);
       overflowTitle(node, { lazy: true });

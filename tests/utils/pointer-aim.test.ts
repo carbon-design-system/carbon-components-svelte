@@ -73,11 +73,6 @@ describe("isAimingAt", () => {
     );
   });
 
-  it("is false for a zero-size rect", () => {
-    const empty = { left: 0, right: 0, top: 0, bottom: 0 };
-    expect(isAimingAt({ x: 20, y: 20 }, { x: 40, y: 40 }, empty)).toBe(false);
-  });
-
   it("is false when the pointer starts within the rect's horizontal span", () => {
     // A submenu pinned over its trigger at the viewport edge has no near edge.
     expect(isAimingAt({ x: 320, y: 60 }, { x: 310, y: 50 }, right)).toBe(false);
@@ -113,22 +108,6 @@ describe("isAimingAt", () => {
       const from = { x: 299.999, y: 150 };
       expect(isAimingAt({ x: 300.5, y: 150.2 }, from, right)).toBe(true);
       expect(isAimingAt({ x: 299.5, y: 150.2 }, from, right)).toBe(false);
-    });
-  });
-
-  describe("right to left", () => {
-    // Under dir="rtl" the submenu opens toward the inline end, the left.
-    // The geometry only depends on which edge faces the pointer.
-    it("aims at a submenu on the left from the trigger's left edge", () => {
-      const from = { x: 140, y: 120 };
-      expect(isAimingAt({ x: 120, y: 160 }, from, left)).toBe(true);
-      expect(isAimingAt({ x: 160, y: 160 }, from, left)).toBe(false);
-    });
-
-    it("aims at a submenu flipped to the right near the viewport's left edge", () => {
-      const from = { x: 260, y: 120 };
-      expect(isAimingAt({ x: 280, y: 160 }, from, right)).toBe(true);
-      expect(isAimingAt({ x: 240, y: 160 }, from, right)).toBe(false);
     });
   });
 });

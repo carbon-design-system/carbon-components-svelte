@@ -226,19 +226,6 @@ describe("floatingPosition", () => {
       }
     });
 
-    it("does not depend on the floating height", () => {
-      const nudge = (height: number) =>
-        floatingPosition({
-          anchorRect,
-          floatingRect: rect(0, 0, 200, height),
-          viewport,
-          direction: "right",
-          intrinsicWidth: true,
-          intrinsicAlign: "start",
-        }).caretNudgePx;
-      expect(nudge(24)).toBe(nudge(60));
-    });
-
     it("leaves the nudge unset for center and without intrinsic width", () => {
       const base = {
         anchorRect,

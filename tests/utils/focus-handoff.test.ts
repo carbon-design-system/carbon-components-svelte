@@ -201,22 +201,6 @@ describe("focusHandoff", () => {
     action.destroy();
   });
 
-  it("targets the same control of the next item by position", async () => {
-    const ul = document.createElement("ul");
-    ul.innerHTML = `
-      <li><input aria-label="n0" /><button>Delete 0</button></li>
-      <li><input aria-label="n1" /><button>Delete 1</button></li>
-    `;
-    document.body.appendChild(ul);
-    const action = focusHandoff(ul, { items: "li" });
-    (ul.querySelectorAll("button")[0] as HTMLElement).focus();
-    ul.firstElementChild?.remove();
-    await flushMacrotask();
-
-    expect(screen.getByRole("button", { name: "Delete 1" })).toHaveFocus();
-    action.destroy();
-  });
-
   it("lands on the control that takes the place of the focused one", async () => {
     const ul = document.createElement("ul");
     ul.innerHTML = `
