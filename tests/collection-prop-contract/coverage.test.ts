@@ -1,20 +1,9 @@
 import { type BinaryExpression, walk } from "svelte-ast";
-import { parseComponent } from "../utils/component-source";
+import { parsedComponents } from "../utils/component-sources";
 import { cases, exempt, NO_REFERENCE_CHECK } from "./cases";
 import { key } from "./contract";
 
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-const name = (path: string) => path.replace(/^.*\/|\.svelte$/g, "");
-
-const components = Object.entries(sources).map(([path, source]) => ({
-  name: name(path),
-  ...parseComponent(source),
-}));
+const components = parsedComponents();
 
 /** Every `Component.prop` whose prop defaults to an empty array. */
 const candidates = components

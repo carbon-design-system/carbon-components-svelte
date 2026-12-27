@@ -1,15 +1,10 @@
 import barrel from "../../src/index.js?raw";
 import vizBarrel from "../../src/viz/index.js?raw";
 import { parseComponent } from "../utils/component-source";
+import { sources } from "../utils/component-sources";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
 const FORWARDS_REST_PROPS = /\$\$restProps|splitAriaNaming/;
-
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
 
 /**
  * Exported components that render no element of their own, so a consumer

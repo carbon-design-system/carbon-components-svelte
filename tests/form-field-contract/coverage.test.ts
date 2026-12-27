@@ -1,22 +1,13 @@
+import type { ComponentSource } from "../utils/component-source";
 import {
-  type ComponentSource,
-  parseComponent,
-} from "../utils/component-source";
+  componentName,
+  parsedComponents,
+  sources,
+} from "../utils/component-sources";
 import { cases, exempt } from "./cases";
 import type { Exemptions } from "./contract";
 
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-const name = (path: string) => path.replace(/^.*\/|\.svelte$/g, "");
-
-const components = Object.entries(sources).map(([path, source]) => ({
-  name: name(path),
-  ...parseComponent(source),
-}));
+const components = parsedComponents();
 
 /** Components that `test` holds for, by file name. */
 const matching = (test: (component: ComponentSource) => boolean) =>
@@ -26,7 +17,7 @@ const matching = (test: (component: ComponentSource) => boolean) =>
     .sort();
 
 const skeletonOwners = Object.keys(sources)
-  .map(name)
+  .map(componentName)
   .filter((file) => /^Fluid\w+Skeleton$/.test(file))
   .map((file) => file.replace(/^Fluid|Skeleton$/g, ""))
   .sort();

@@ -1,16 +1,11 @@
 import { type AST, parseModule, walk } from "svelte-ast";
 import types from "../../src/utils/icon-context.d.ts?raw";
 import { parseComponent } from "./component-source";
+import { sources } from "./component-sources";
 
 // An icon is swappable everywhere the library draws it or nowhere: every
 // component that imports a built-in icon draws it through
 // `getIconContext`, under the name `IconName` lists.
-
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
 
 const ICON_IMPORT = /^(?:\.\.\/)+icons\/(\w+)\.svelte$/;
 

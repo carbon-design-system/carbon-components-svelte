@@ -5,6 +5,7 @@ import {
   type ComponentSource,
   parseComponent,
 } from "../utils/component-source";
+import { sources } from "../utils/component-sources";
 import { entries } from "./cases";
 
 // Elements that take focus or carry a role, written out or implicit.
@@ -21,12 +22,6 @@ const FOCUSABLE = new Set([
 ]);
 const NO_ROLE = /^(presentation|none)/;
 const RELATIVE_SVELTE = /^\.{1,2}\/.*\.svelte$/;
-
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
 
 const components = new Map(
   Object.entries(sources).map(([path, source]) => [
