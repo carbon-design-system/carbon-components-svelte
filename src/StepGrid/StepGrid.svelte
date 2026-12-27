@@ -44,7 +44,7 @@
 
   /**
    * Specify the id of the selected group.
-   * @bindable
+   * @bindable writable
    * @type {StepGridId | undefined}
    */
   export let selectedGroupId = undefined;

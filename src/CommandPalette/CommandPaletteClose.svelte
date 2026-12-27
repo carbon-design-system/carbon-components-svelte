@@ -20,6 +20,5 @@
   iconDescription={text}
   tooltipPosition="bottom"
   tooltipAlignment="end"
-  class="bx--command-palette__close"
   on:click={closeModal}
 />

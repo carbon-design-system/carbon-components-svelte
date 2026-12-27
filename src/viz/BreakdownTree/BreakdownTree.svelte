@@ -197,26 +197,21 @@
   }
 
   /**
-   * The steps of the path that have a column, up to `depth`.
-   * @param {number} depth
-   */
-  function stepsTo(depth) {
-    return path.slice(0, depth);
-  }
-
-  /**
    * @param {number} depth
    * @param {any} group
    */
   function pick(depth, group) {
     const key = splitOf(depth);
     if (key === undefined) return;
-    change([...stepsTo(depth), { key, value: group }], splitOf(depth + 1));
+    change(
+      [...path.slice(0, depth), { key, value: group }],
+      splitOf(depth + 1),
+    );
   }
 
   /** @param {number} depth */
   function goBack(depth) {
-    change(stepsTo(depth), splitOf(depth));
+    change(path.slice(0, depth), splitOf(depth));
   }
 
   /** @param {number} depth */
@@ -378,7 +373,7 @@
                 }))}
                 selectedId={column.dimension.key}
                 on:select={({ detail }) =>
-                  change(stepsTo(depth), detail.selectedId)}
+                  change(path.slice(0, depth), detail.selectedId)}
               />
             {:else}
               <div
