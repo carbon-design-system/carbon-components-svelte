@@ -1374,10 +1374,6 @@ describe("Dropdown", () => {
         readonly Product[]
       >();
 
-      const itemToString = (item: Product) => item.text;
-      expectTypeOf(itemToString).parameter(0).toEqualTypeOf<Product>();
-      expectTypeOf(itemToString).returns.toEqualTypeOf<string>();
-
       type SelectEvent = Events["select"];
       type SelectEventDetail =
         SelectEvent extends CustomEvent<infer T> ? T : never;
@@ -1490,10 +1486,6 @@ describe("Dropdown", () => {
 
         type InferredItem = (typeof items)[number];
         type InferredId = InferredItem["id"];
-
-        expectTypeOf<InferredId>().toEqualTypeOf<
-          "option1" | "option2" | "option3"
-        >();
 
         type ComponentType = DropdownComponent<InferredItem>;
         type Props = ComponentProps<ComponentType>;

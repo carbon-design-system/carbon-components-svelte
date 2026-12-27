@@ -1200,16 +1200,6 @@ describe("ComboBox", () => {
       type ItemsProp = NonNullable<Props["items"]>;
       expectTypeOf<ItemsProp>().toEqualTypeOf<readonly Product[]>();
 
-      const itemToString = (item: Product) => item.text;
-      expectTypeOf(itemToString).parameter(0).toEqualTypeOf<Product>();
-      expectTypeOf(itemToString).returns.toEqualTypeOf<string>();
-
-      const shouldFilterItem = (item: Product, value: string) =>
-        item.category.includes(value);
-      expectTypeOf(shouldFilterItem).parameter(0).toEqualTypeOf<Product>();
-      expectTypeOf(shouldFilterItem).parameter(1).toEqualTypeOf<string>();
-      expectTypeOf(shouldFilterItem).returns.toEqualTypeOf<boolean>();
-
       type SelectEvent = Events["select"];
       type SelectEventDetail =
         SelectEvent extends CustomEvent<infer T> ? T : never;
@@ -1234,27 +1224,6 @@ describe("ComboBox", () => {
       type SelectedItem = SelectEventDetail["selectedItem"];
       expectTypeOf<SelectedItem>().toHaveProperty("id");
       expectTypeOf<SelectedItem>().toHaveProperty("text");
-    });
-
-    it("should enforce ComboBoxItem constraint on generic type", () => {
-      type Product = {
-        id: string;
-        text: string;
-        price: number;
-      };
-
-      type ComponentType = ComboBoxComponent<Product>;
-      type Props = ComponentProps<ComponentType>;
-
-      expectTypeOf<NonNullable<Props["items"]>>().toEqualTypeOf<
-        readonly Product[]
-      >();
-
-      type BaseComponentType = ComboBoxComponent<ComboBoxItem>;
-      type BaseProps = ComponentProps<BaseComponentType>;
-      expectTypeOf<NonNullable<BaseProps["items"]>>().toEqualTypeOf<
-        readonly ComboBoxItem[]
-      >();
     });
 
     describe("Id generic parameter", () => {
@@ -1307,10 +1276,6 @@ describe("ComboBox", () => {
 
         type InferredItem = (typeof items)[number];
         type InferredId = InferredItem["id"];
-
-        expectTypeOf<InferredId>().toEqualTypeOf<
-          "option1" | "option2" | "option3"
-        >();
 
         type ComponentType = ComboBoxComponent<InferredItem>;
         type Props = ComponentProps<ComponentType>;

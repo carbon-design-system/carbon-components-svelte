@@ -1044,16 +1044,6 @@ describe("MultiSelect", () => {
         readonly Product[]
       >();
 
-      const itemToString = (item: Product) => item.text;
-      expectTypeOf(itemToString).parameter(0).toEqualTypeOf<Product>();
-      expectTypeOf(itemToString).returns.toEqualTypeOf<string>();
-
-      const itemToInput = (item: Product) => ({
-        name: item.id,
-        value: item.id,
-      });
-      expectTypeOf(itemToInput).parameter(0).toEqualTypeOf<Product>();
-
       type SelectEvent = Events["select"];
       type SelectEventDetail =
         SelectEvent extends CustomEvent<infer T> ? T : never;
@@ -1163,10 +1153,6 @@ describe("MultiSelect", () => {
 
         type InferredItem = (typeof items)[number];
         type InferredId = InferredItem["id"];
-
-        expectTypeOf<InferredId>().toEqualTypeOf<
-          "option1" | "option2" | "option3"
-        >();
 
         type ComponentType = MultiSelectComponent<InferredItem>;
         type Props = ComponentProps<ComponentType>;

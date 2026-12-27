@@ -165,9 +165,6 @@ describe("Generics", () => {
     expectTypeOf<NonNullable<Props["items"]>>().toEqualTypeOf<
       readonly Product[]
     >();
-
-    const itemToString = (item: Product) => item.text;
-    expectTypeOf(itemToString).parameter(0).toEqualTypeOf<Product>();
   });
 });
 ```
