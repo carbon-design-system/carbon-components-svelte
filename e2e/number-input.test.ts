@@ -66,19 +66,35 @@ test.describe("NumberInput", () => {
       );
     });
 
-    test("formats value on blur after typing decimal with comma", async ({
-      page,
-    }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("3,14");
-      await input.blur();
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "3.14",
-      );
-      await expect(input).toHaveValue("3,14");
-    });
+    for (const [typed, value, shown] of [
+      ["3,14", "3.14", "3,14"],
+      ["1,50", "1.5", "1,5"],
+      ["1,5.", "1.5", "1,5"],
+      ["1.000,5", "1000.5", "1.000,5"],
+    ])
+      test(`parses ${typed} and shows ${shown} on blur`, async ({ page }) => {
+        const section = page.getByTestId("number-input-formatting");
+        const input = section.getByRole("textbox");
+        await input.fill(typed);
+        await input.blur();
+        await expect(page.getByTestId("number-input-locale-value")).toHaveText(
+          value,
+        );
+        await expect(input).toHaveValue(shown);
+      });
+
+    for (const [key, value] of [
+      ["ArrowUp", "5.1"],
+      ["ArrowDown", "4.9"],
+    ])
+      test(`${key} steps the value while focused`, async ({ page }) => {
+        const section = page.getByTestId("number-input-formatting");
+        await section.getByRole("textbox").fill("5");
+        await page.keyboard.press(key);
+        await expect(page.getByTestId("number-input-locale-value")).toHaveText(
+          value,
+        );
+      });
 
     test("stepper updates value with locale-formatted display", async ({
       page,
@@ -98,31 +114,6 @@ test.describe("NumberInput", () => {
   });
 
   test.describe("allowDecimal (text mode via locale)", () => {
-    test("preserves decimal input and value on blur", async ({ page }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("1,50");
-      await input.blur();
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "1.5",
-      );
-    });
-
-    test("normalizes invalid input to last valid value on blur", async ({
-      page,
-    }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("1,5.");
-      await input.blur();
-      await expect(input).toHaveValue("1,5");
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "1.5",
-      );
-    });
-
     test("increment/decrement with decimal step", async ({ page }) => {
       const section = page.getByTestId("number-input-formatting");
       const input = section.getByRole("textbox");
@@ -140,32 +131,6 @@ test.describe("NumberInput", () => {
     });
   });
 
-  test.describe("keyboard in text mode", () => {
-    test("ArrowUp increases value when focused", async ({ page }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("5");
-      await input.focus();
-      await page.keyboard.press("ArrowUp");
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "5.1",
-      );
-    });
-
-    test("ArrowDown decreases value when focused", async ({ page }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("5");
-      await input.focus();
-      await page.keyboard.press("ArrowDown");
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "4.9",
-      );
-    });
-  });
-
   test.describe("min/max validation", () => {
     test("shows invalid state when typed value exceeds max after blur", async ({
       page,
@@ -174,21 +139,6 @@ test.describe("NumberInput", () => {
       await input.fill("150");
       await input.blur();
       await expect(input).toHaveAttribute("aria-invalid", "true");
-    });
-  });
-
-  test.describe("paste", () => {
-    test("parses locale-formatted number with thousands on blur", async ({
-      page,
-    }) => {
-      const section = page.getByTestId("number-input-formatting");
-      const input = section.getByRole("textbox");
-      await input.clear();
-      await input.fill("1.000,5");
-      await input.blur();
-      await expect(page.getByTestId("number-input-locale-value")).toHaveText(
-        "1000.5",
-      );
     });
   });
 
