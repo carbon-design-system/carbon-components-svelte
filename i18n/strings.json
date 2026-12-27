@@ -3159,6 +3159,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "PresenceMark",
+      "prop": "stateText",
+      "type": "(state: PresenceMarkState, name: string) => string",
+      "default": "(state, name) => ({\n  choosing: `${name} is choosing`,\n  given: `Given by ${name}`,\n  conflict: `Given by ${name}, at the same time as someone else`,\n  offline: `${name} lost the connection`,\n})[state]",
+      "defaultKind": "function"
+    },
+    {
       "component": "ProfileMenu",
       "prop": "iconDescription",
       "type": "string",
