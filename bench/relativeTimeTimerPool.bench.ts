@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // subscribeRelativeTimeTick backs every `RelativeTime` instance: one shared
 // `setTimeout` for the whole page, set for the soonest moment any
 // instance's text changes. Three things matter at scale: subscribing and

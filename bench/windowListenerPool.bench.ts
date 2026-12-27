@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // addPooledListener backs the `dismiss` action (outside-click/escape) and
 // FloatingPortal's scroll/resize reposition: every consumer shares one real
 // `window.addEventListener` per (type, options) instead of adding its own.
@@ -40,10 +39,8 @@ group("N consumers registering + unregistering for one window event", () => {
   }
 });
 
-// { gc: true }: the listener's defensive `[...consumers]` copy allocates a
-// fresh array on every one of the 200 dispatches per call — see
-// contributing/performance.md on why allocation-heavy cases need this to avoid a
-// mis-calibrated batch size inflating the numbers 20-60x.
+// gc: each dispatch copies the list of consumers
+// (see contributing/performance.md).
 group(
   "dispatch to N consumers, 200 events",
   () => {

@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // The DatePicker's date helpers. Each day cell formats its label, and every
 // typed commit, value change and date rule goes through parseDate, so the
 // cases time a month's worth of work, not one call.

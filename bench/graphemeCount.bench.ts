@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // graphemeCount backs TextInput/TextArea character counters — called once
 // per keystroke against the field's current value. The question is
 // paste-a-large-document latency: does the Intl.Segmenter walk stay linear
@@ -25,11 +24,7 @@ function buildText(length: number): string {
   return text.slice(0, length);
 }
 
-// `{ gc: true }` forces `Bun.gc(true)` between trials — mitata's per-bench
-// `.gc("inner")` equivalent (see contributing/performance.md). The Intl.Segmenter path
-// allocates a SegmentData object per grapheme cluster it yields —
-// non-trivial at 100k chars. Cross-checked against a plain performance.now()
-// loop before trusting the numbers below.
+// gc: each grapheme allocates a segment object (see contributing/performance.md).
 group(
   "graphemeCount",
   () => {

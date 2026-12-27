@@ -4,19 +4,7 @@ import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import { task } from "ostia";
 import { buildItems } from "./fixtures/items";
 
-// Mirrors multiselect-mount.dom.bench.ts: ComboBox shares the same
-// `virtualize.js` util (already proven O(1) in item count at the pure-logic
-// tier, see virtualize.bench.ts) and the same auto-virtualization threshold
-// (100 items). This checks whether the real component's mount/open cost
-// actually gets the same payoff MultiSelect's did, since ComboBox has never
-// been benched at the component tier — only its filtering (structurally
-// identical to fuzzyMatch, already covered).
-//
-// ComboBox and MultiSelect both gate the item list behind `{#if open}`
-// (same as OverflowMenu). A closed ComboBox never mounts item nodes
-// regardless of item count, so cases below open the menu (either as part
-// of the timed closure, or via `open: true` from the start) instead of
-// measuring a closed mount.
+// A closed menu mounts no options, so every case opens it.
 const items100 = buildItems(100);
 const items1000 = buildItems(1000);
 
