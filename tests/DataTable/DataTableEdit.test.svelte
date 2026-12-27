@@ -25,12 +25,19 @@
 
   type Row = (typeof rows)[number];
 
+  /** What someone else set the forecast to. */
+  export let theirs: number | undefined = undefined;
   export let validateRow: ComponentProps<DataTable<Row>>["validateRow"] = (
     row,
   ) =>
     row.forecast === null
       ? { forecast: "Enter a forecast" }
-      : { reason: row.forecast > row.plan * 1.1 && !row.reason && "Say why" };
+      : {
+          forecast: {
+            warn: theirs !== undefined && `Kofi changed this to ${theirs}`,
+          },
+          reason: row.forecast > row.plan * 1.1 && !row.reason && "Say why",
+        };
 
   type Headers = ComponentProps<DataTable<Row>>["headers"];
   const columns: Headers = [

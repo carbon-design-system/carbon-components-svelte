@@ -794,8 +794,9 @@
 
   /**
    * Check a row with its changes. Return a message for each column that has
-   * a problem, by its key. Runs when the reader leaves the row.
-   * @type {((row: Row) => Record<string, string | undefined | null | false>) | undefined}
+   * a problem, by its key. Runs when the reader leaves the row. Return
+   * `{ warn: "…" }` for something they should know that isn't a problem.
+   * @type {((row: Row) => Record<string, string | { warn: string | undefined | null | false } | undefined | null | false>) | undefined}
    */
   export let validateRow = undefined;
 
@@ -2435,7 +2436,7 @@
   /**
    * @param {Row} row
    * @param {Record<string, Record<string, DataTableValue>>} values
-   * @param {((row: Row) => Record<string, string | undefined | null | false>) | undefined} validate
+   * @param {((row: Row) => Record<string, import("./row-edit.js").RowMessage>) | undefined} validate
    * @param {boolean} isOpen
    * @param {boolean} isChecked
    */
@@ -2447,13 +2448,14 @@
   /**
    * The columns before a message, which starts below the first cell that it
    * is about. A pinned cell isn't above its place in the table.
-   * @param {Record<string, string>} messages
+   * @param {import("./row-edit.js").RowMessages} messages
    * @param {ReadonlyArray<DataTableHeader<Row>>} headers
    * @param {number} leading
    * @param {import("./pinned-columns.js").Pins | null} pins
    */
   function messageOffset(messages, headers, leading, pins) {
-    const at = headers.findIndex(({ key }) => key in messages);
+    const about = { ...messages.errors, ...messages.warnings };
+    const at = headers.findIndex(({ key }) => key in about);
     return at < 0 || pins?.columns[headers[at].key] ? 0 : leading + at;
   }
 
@@ -4627,8 +4629,13 @@
                     </slot>
                     <svelte:fragment slot="field" let:cell>
                       {@const labelText = `${rowName(savedRow)}, ${headerNameOf(cell.key)}`}
-                      {@const invalid = Boolean(rowMessages?.[cell.key])}
-                      {@const describedBy = invalid ? messageId : undefined}
+                      {@const invalid = Boolean(
+                        rowMessages?.errors?.[cell.key],
+                      )}
+                      {@const describedBy =
+                        invalid || rowMessages?.warnings?.[cell.key]
+                          ? messageId
+                          : undefined}
                       {#if cell.editable === true}
                         <slot
                           name="editCell"
