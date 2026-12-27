@@ -148,22 +148,36 @@ The brand becomes `button-primary`. The tokens Carbon pairs with its brand blue 
 
 A Carbon palette color, such as purple 60 (`#8a3ffc`), steps through Carbon's own palette. Any other color keeps its hue and takes the luminance of Carbon's steps, so it keeps Carbon's contrast. `support-info` and `link-visited` keep their Carbon values, since Carbon doesn't tie them to the brand.
 
+### Light brands and tinted grays
+
+A light brand works as the fill of a button, whose text turns dark, but not as the color of a link on a white page. Set `mark` for what stands on the page: links, interactive borders and icons, tertiary buttons, and focus.
+
+Set `neutral` to tint the grays. Each gray of the base theme takes the hue of `neutral` and keeps its luminance, so the theme keeps its contrast. White, black and the support colors don't change.
+
+```js
+createTheme({ brand: "#ffc400", mark: "#161616", neutral: "#84806f" });
+```
+
+### Base themes
+
 The tokens suit their base theme only. If users can switch themes, call `createTheme` for each theme and pass the matching tokens with it.
 
 ### Contrast warnings
 
-`warnings` lists each pair below WCAG AA. `button-primary-text`, or `text-on-color` without it, on `button-primary` and `link-primary` on `background` need 4.5:1, and `focus` on `background` needs 3:1. Each warning has both token names, the ratio, the minimum, and a message.
+`warnings` lists each pair below WCAG AA. Each warning has both token names, the ratio, the minimum, and a message.
 
-Fix a pair with an override in `tokens`. Overrides win over the derived tokens. `text-on-color` applies to every colored surface, such as a danger button, so for a light brand set `button-primary-text`.
+| Foreground | Background | Minimum |
+| :--- | :--- | :--- |
+| `button-primary-text`, or `text-on-color` without it | `button-primary`, `button-primary-hover` | 4.5:1 |
+| `link-primary`, `text-secondary`, `text-helper`, `text-placeholder`, `text-error` | `background`, `layer`, `field` | 4.5:1 |
+| `border-strong`, `interactive`, `focus` | `background`, `layer`, `field` | 3:1 |
+
+Fix the links and borders of a light brand with `mark`, and any other pair with an override in `tokens`. Overrides win over the derived tokens.
 
 ```js
 const { warnings } = createTheme({
   brand: "#f1c21b",
-  tokens: {
-    "button-primary-text": "#161616",
-    "link-primary": "#8e6a00",
-    focus: "#8e6a00",
-  },
+  mark: "#8e6a00",
 });
 
 warnings; // []
