@@ -398,10 +398,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         endOnly = !!end && self.selectedDates[0] === end;
         updateValue();
       }
-      if (daysRef) {
-        redraw();
-        syncYearBounds();
-      }
+      if (daysRef) syncYearBounds();
     };
   }
 
