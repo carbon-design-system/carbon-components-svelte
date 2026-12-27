@@ -1,18 +1,15 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let dropdownRef: Dropdown | undefined = undefined;
+  let dropdownRef: Dropdown | undefined;
 
-  export let items: ComponentProps<Dropdown>["items"] = [
+  const items = [
     { id: "0", text: "Slack" },
     { id: "1", text: "Email" },
     { id: "2", text: "Fax" },
   ];
   export let selectedId: ComponentProps<Dropdown>["selectedId"] = undefined;
-  export let clearOptions: { focus?: boolean; open?: boolean } = {};
 </script>
 
 <Dropdown
@@ -24,9 +21,7 @@
   label="Choose a contact method"
 />
 
-<button type="button" on:click={() => dropdownRef?.clear(clearOptions)}>
-  Clear
-</button>
+<button type="button" on:click={() => dropdownRef?.clear()}> Clear </button>
 <button type="button" on:click={() => dropdownRef?.clear({ focus: false })}>
   Clear (no focus)
 </button>
