@@ -65,7 +65,7 @@ const itemRangeText = (min, max, total) =>
 | `pageRangeText` on Pagination | `(current, total)` |
 | `pageText` on Pagination, PaginationNav | `(page)` |
 | `counterText` on TextInput, TextArea | `(count, max)` |
-| `formatTotalSelected` on ToolbarBatchActions | `(totalSelected)` |
+| `formatTotalSelected` on ToolbarBatchActions | `(totalSelected, hidden)` |
 
 ## Built-in labels with `translateWithId`
 
