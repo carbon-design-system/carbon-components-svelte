@@ -5,9 +5,8 @@ import { user } from "../utils/user";
 import TreeViewCheckbox from "./TreeView.checkbox.test.svelte";
 import { checkboxFor } from "./helpers";
 
-// Collapsed subtrees stay mounted, so accessible-name computation in jsdom
-// picks up descendant text. Look rows up by id instead, matching the
-// convention documented in TreeView.lazyLoad.test.ts.
+// Collapsed subtrees stay mounted, and jsdom counts their text in a row's
+// name, so look rows up by id.
 
 // The checkbox label contributes empty text nodes, so compare the words the
 // tree renders rather than the exact whitespace. Type-ahead trims before it
