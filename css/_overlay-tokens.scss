@@ -9,6 +9,9 @@
   @media (forced-colors: active) {
     .#{$prefix}--list-box__menu,
     .#{$prefix}--menu,
+    .#{$prefix}--header__menu,
+    .#{$prefix}--header-search-menu,
+    .#{$prefix}--header__search-menu-rich,
     .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open,
     .#{$prefix}--overflow-menu-options,
     .#{$prefix}--popover-contents,

@@ -26,7 +26,7 @@ $css--helpers: true;
     // ccs: the table and its pagination are one panel. It lies over the
     // table's shadow.
     position: relative;
-    border: var(--ccs-panel-edge, 0);
+    border: $ccs-table-edge;
     border-top: 0;
   }
 

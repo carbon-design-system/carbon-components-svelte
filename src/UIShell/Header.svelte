@@ -160,16 +160,18 @@
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { overflowTitle } from "../utils/overflow-title.js";
   import { rafThrottle } from "../utils/raf-throttle.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import HamburgerMenu from "./HamburgerMenu.svelte";
   import {
     EXPANSION_BREAKPOINT,
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
   import { atShellEdge, isFreeEscape } from "./focus-mode.js";
-  import { getNavStores } from "./nav-store.js";
+  import { getNavStores, UI_SHELL_HEADER_HEIGHT } from "./nav-store.js";
 
   const {
     contentRef,
+    headerHeight,
     isHeaderNavCrowded,
     isSideNavPressRail,
     shellFocusMode,
@@ -364,7 +366,13 @@
 
   onMount(() => {
     mounted = true;
+    // A header that isn't drawn, as on paper, has no height.
+    const node = /** @type {HTMLElement} */ (headerRef);
+    const stopResize = observeResize(node, () => {
+      $headerHeight = node.offsetHeight || UI_SHELL_HEADER_HEIGHT;
+    });
     return () => {
+      stopResize();
       resetPeek();
       announce("", { channel: "focus-mode" });
     };

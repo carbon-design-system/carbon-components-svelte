@@ -107,6 +107,51 @@ $ccs-no-shadow: 0 0 transparent;
   @return var(--ccs-selected-fill, #{ccs-panel-fill($color)});
 }
 
+/// ccs: the color of a table's rows. A row's own border has it too.
+/// @access private
+/// @group global-helpers
+$ccs-table-row: var(--ccs-table-row, #{$layer});
+
+/// ccs: the color of a table's header and footer cells.
+/// @access private
+/// @group global-helpers
+$ccs-table-head: var(--ccs-table-head, #{$layer-accent});
+
+/// ccs: the line between a table's rows, the space beside a cell's text, and
+/// the edge around a table and its pagination.
+/// @access private
+/// @group global-helpers
+$ccs-table-line: var(--ccs-table-line, #{$border-subtle});
+$ccs-table-pad: var(--ccs-table-pad, #{$spacing-05});
+$ccs-table-edge: var(--ccs-table-edge, var(--ccs-panel-edge, 0));
+
+/// ccs: the height of the UI Shell header. `Header` tells the components that
+/// stay below it.
+/// @access private
+/// @group global-helpers
+$ccs-header-height: var(--ccs-header-height, #{to-rem(48px)});
+
+/// ccs: the size of a radio button's circle. A checkbox's box is 2px smaller.
+/// @access private
+/// @group global-helpers
+$ccs-mark-size: var(--ccs-mark-size, #{to-rem(18px)});
+
+/// ccs: a length of a radio button or checkbox, for a mark of any size. The
+/// mark stays in the middle of its line.
+/// @param {Length} $length - The length at 18px
+/// @param {Number} $share - How much of half the difference to 18px it takes
+/// @access private
+/// @group global-helpers
+@function ccs-mark($length, $share: 1) {
+  @return calc(#{$length} + #{0.5 * $share} * (#{to-rem(18px)} - #{$ccs-mark-size}));
+}
+
+/// ccs: the height of the line below a tab, and below the open one.
+/// @access private
+/// @group global-helpers
+$ccs-tab-rail: var(--ccs-tab-rail, 2px);
+$ccs-tab-line: var(--ccs-tab-line, 2px);
+
 /// ccs: the shadow of a main or second button, in its state. It goes after a
 /// focus ring or a divider.
 /// @access private

@@ -13,17 +13,19 @@
 @import '../../globals/scss/theme';
 
 $shell-header-bg-01: $background;
-$shell-header-bg-02: $background-hover;
-$shell-header-bg-03: $background-active;
-$shell-header-bg-04: $background-hover;
+// ccs: a theme can set what lies on a bar of its own color.
+$shell-header-bg-02: var(--ccs-header-hover, $background-hover);
+$shell-header-bg-03: var(--ccs-header-hover, $background-active);
+$shell-header-bg-04: var(--ccs-header-hover, $background-hover);
 $shell-header-bg-06: $layer;
-$shell-header-border-01: $border-subtle;
-$shell-header-focus: $focus;
-$shell-header-text-01: $text-primary;
-$shell-header-text-02: $text-secondary;
-$shell-header-icon-01: $icon-secondary;
-$shell-header-icon-02: $icon-primary;
-$shell-header-icon-03: $icon-secondary;
+$shell-header-border-01: var(--ccs-header-line, $border-subtle);
+$shell-header-focus: var(--ccs-header-focus, $focus);
+$shell-header-mark: var(--ccs-header-mark, $border-interactive);
+$shell-header-text-01: var(--ccs-header-text, $text-primary);
+$shell-header-text-02: var(--ccs-header-text-quiet, $text-secondary);
+$shell-header-icon-01: var(--ccs-header-text, $icon-secondary);
+$shell-header-icon-02: var(--ccs-header-text, $icon-primary);
+$shell-header-icon-03: var(--ccs-header-text-quiet, $icon-secondary);
 
 $shell-panel-bg-01: $layer;
 $shell-panel-bg-02: $background-hover;

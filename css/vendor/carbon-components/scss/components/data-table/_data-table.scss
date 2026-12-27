@@ -306,14 +306,14 @@
   .#{$prefix}--data-table tfoot {
     @include type-style("heading-compact-01");
 
-    background-color: $layer-accent;
+    background-color: ccs-until($layer-accent, "ccs-table-head");
   }
 
   .#{$prefix}--data-table tfoot td,
   .#{$prefix}--data-table tfoot .#{$prefix}--table-expand {
     border-top: 1px solid $layer-active;
     border-bottom: 0;
-    background-color: $layer-accent;
+    background-color: $ccs-table-head;
     color: $text-primary;
   }
 
@@ -401,7 +401,7 @@
     .#{$prefix}--table-column--align-end
     .#{$prefix}--table-sort { // ccs: flatten
     flex-direction: row-reverse;
-    padding-inline: 0 $carbon--spacing-05;
+    padding-inline: 0 $ccs-table-pad;
   }
 
   // `kind: "number"`: the right edge in both directions, as every language
@@ -439,7 +439,7 @@
     .#{$prefix}--table-column--number
     .#{$prefix}--table-sort { // ccs: flatten
     flex-direction: row-reverse;
-    padding-right: $carbon--spacing-05;
+    padding-right: $ccs-table-pad;
     padding-left: 0;
     text-align: inherit;
 
@@ -812,7 +812,7 @@
     position: sticky;
     display: inline-block;
     max-width: 100%;
-    inset-inline: $carbon--spacing-05;
+    inset-inline: $ccs-table-pad;
   }
 
   .#{$prefix}--table-row-group__count {
@@ -873,8 +873,8 @@
 
   @media (any-hover: hover) {
     .#{$prefix}--data-table .#{$prefix}--data-table--skeleton-row:hover > .#{$prefix}--table-cell {
-      border-color: $border-subtle;
-      background-color: $layer;
+      border-color: $ccs-table-line;
+      background-color: $ccs-table-row;
     }
   }
 }
@@ -925,15 +925,15 @@
 
   .#{$prefix}--data-table .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group {
     position: relative;
-    padding: 0 $carbon--spacing-05;
+    padding: 0 $ccs-table-pad;
     vertical-align: middle;
   }
 
   // Keeps the name in view while the columns under it scroll sideways.
   .#{$prefix}--table-header-group__label {
     position: sticky;
-    right: $carbon--spacing-05;
-    left: $carbon--spacing-05;
+    right: $ccs-table-pad;
+    left: $ccs-table-pad;
     width: fit-content;
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -1006,13 +1006,13 @@
   }
 
   .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header-group {
-    border-bottom-color: $layer-accent;
+    border-bottom-color: $ccs-table-head;
   }
 
   // A stuck header leaves its collapsed borders behind, so its cells draw the
   // line between groups and fill the gap between the two header rows.
   .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header--group-start {
-    border-inline-start-color: $layer-accent;
+    border-inline-start-color: $ccs-table-head;
   }
 
   .#{$prefix}--data-table--sticky-header .#{$prefix}--table-head--grouped .#{$prefix}--table-header--group-start::before {
@@ -1031,7 +1031,7 @@
     bottom: -1px;
     left: 0;
     height: 1px;
-    background-color: $layer-accent;
+    background-color: $ccs-table-head;
     content: "";
   }
 }
@@ -1093,11 +1093,11 @@
 
   .#{$prefix}--data-table .#{$prefix}--table-header--menu:where(:has(> .#{$prefix}--table-header__menu > *)) {
     .#{$prefix}--table-sort {
-      padding-inline-end: $carbon--spacing-07;
+      padding-inline-end: calc(#{$ccs-table-pad} + #{$carbon--spacing-05});
     }
 
     > .#{$prefix}--table-header-label {
-      padding-inline-end: $carbon--spacing-05;
+      padding-inline-end: $ccs-table-pad;
     }
 
     // Hidden from view only: it still tells a screen reader what a click does.
@@ -1114,38 +1114,38 @@
 
   .#{$prefix}--data-table .#{$prefix}--table-column--align-end:where(:has(> .#{$prefix}--table-header__menu > *)) {
     .#{$prefix}--table-sort {
-      padding-inline: $carbon--spacing-07 $carbon--spacing-05;
+      padding-inline: calc(#{$ccs-table-pad} + #{$carbon--spacing-05}) $ccs-table-pad;
     }
 
     > .#{$prefix}--table-header-label {
-      padding-inline: $carbon--spacing-05 0;
+      padding-inline: $ccs-table-pad 0;
     }
   }
 
   .#{$prefix}--data-table .#{$prefix}--table-column--number:where(:has(> .#{$prefix}--table-header__menu > *)) {
     .#{$prefix}--table-sort {
-      padding-right: $carbon--spacing-05;
-      padding-left: $carbon--spacing-07;
+      padding-right: $ccs-table-pad;
+      padding-left: calc(#{$ccs-table-pad} + #{$carbon--spacing-05});
     }
 
     > .#{$prefix}--table-header-label {
       padding-right: 0;
-      padding-left: $carbon--spacing-05;
+      padding-left: $ccs-table-pad;
     }
   }
 
   // A sortable table's cells have no padding of their own.
   .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-header--menu:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
-    padding-inline: $carbon--spacing-05 $carbon--spacing-07;
+    padding-inline: $ccs-table-pad calc(#{$ccs-table-pad} + #{$carbon--spacing-05});
   }
 
   .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-column--align-end:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
-    padding-inline: $carbon--spacing-07 $carbon--spacing-05;
+    padding-inline: calc(#{$ccs-table-pad} + #{$carbon--spacing-05}) $ccs-table-pad;
   }
 
   .#{$prefix}--data-table.#{$prefix}--data-table--sort .#{$prefix}--table-column--number:where(:has(> .#{$prefix}--table-header__menu > *)) > .#{$prefix}--table-header-label {
-    padding-right: $carbon--spacing-05;
-    padding-left: $carbon--spacing-07;
+    padding-right: $ccs-table-pad;
+    padding-left: calc(#{$ccs-table-pad} + #{$carbon--spacing-05});
   }
 
   // `opacity` keeps the button in the tab order.

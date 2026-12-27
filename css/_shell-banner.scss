@@ -115,7 +115,7 @@ $-kind-accents-inverse: (
   .#{$prefix}--shell-banner--sticky {
     position: sticky;
     z-index: z("overlay") - 1;
-    top: calc(var(--ccs-shell-offset, 0px) + #{to-rem(48px)});
+    top: calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height});
   }
 
   .#{$prefix}--shell-banner__body {

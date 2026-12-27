@@ -38,7 +38,7 @@ $ccs-side-panel-sizes: (
     // below.
     top: var(
       --ccs-side-panel-top,
-      calc(var(--ccs-shell-offset, 0px) + #{$carbon--spacing-09})
+      calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height})
     );
     bottom: 0;
     display: grid;

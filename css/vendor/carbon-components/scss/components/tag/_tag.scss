@@ -45,6 +45,7 @@
     padding: $carbon--spacing-02 $carbon--spacing-03;
     // ccs: v11 drops v10's outer margin; the container spaces tags
     border-radius: var(--ccs-radius-tag, #{to-rem(15px)});
+    box-shadow: var(--ccs-tag-edge, none);
     cursor: default;
     // ccs: a link tag (`href`) drops the anchor's underline
     text-decoration: none;

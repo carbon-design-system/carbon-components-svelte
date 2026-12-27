@@ -20,7 +20,7 @@
     // table's width and overflows its parent; at 0 it fits the parent and
     // `.data-table-content` below scrolls the table.
     min-width: 0;
-    border: var(--ccs-panel-edge, 0);
+    border: $ccs-table-edge;
     background: var(--ccs-panel-fill, none);
     box-shadow: var(--ccs-panel-shadow, none);
   }
@@ -70,14 +70,14 @@
   .#{$prefix}--data-table thead {
     @include type-style('heading-compact-01');
 
-    background-color: $layer-accent;
+    background-color: ccs-until($layer-accent, 'ccs-table-head');
   }
 
   .#{$prefix}--data-table tbody {
     @include type-style('body-compact-01');
 
     width: 100%;
-    background-color: $layer;
+    background-color: ccs-until($layer, 'ccs-table-row');
     // ccs: a hand-written `<td>` has no `bx--table-cell` marker. It
     // inherits v11's cell color here and shows this background.
     color: $text-secondary;
@@ -136,9 +136,9 @@
   // ccs: a row header (`rowHeader`) carries `bx--table-cell` and takes the
   // rules of a `td` instead, at their specificity, so a row's state shows.
   .#{$prefix}--data-table th:where(:not(.#{$prefix}--table-cell)) {
-    padding-right: $spacing-05;
-    padding-left: $spacing-05;
-    background-color: $layer-accent;
+    padding-right: $ccs-table-pad;
+    padding-left: $ccs-table-pad;
+    background-color: $ccs-table-head;
     color: $text-primary;
   }
 
@@ -150,10 +150,10 @@
 
   .#{$prefix}--data-table :is(td, th:where(.#{$prefix}--table-cell)),
   .#{$prefix}--data-table tbody > tr > th:where(:not(.#{$prefix}--table-cell)) {
-    padding-right: $spacing-05;
-    padding-left: $spacing-05;
-    border-top: 1px solid $layer;
-    border-bottom: 1px solid $border-subtle;
+    padding-right: $ccs-table-pad;
+    padding-left: $ccs-table-pad;
+    border-top: 1px solid $ccs-table-row;
+    border-bottom: 1px solid $ccs-table-line;
   }
 
   // ccs: flatten. Cells the library renders carry `bx--table-cell`, so a
@@ -162,7 +162,7 @@
   // header stays on the element selector.
   .#{$prefix}--table-cell,
   .#{$prefix}--data-table tbody > tr > th:where(:not(.#{$prefix}--table-cell)) {
-    background: $layer;
+    background: $ccs-table-row;
     color: $text-secondary;
   }
 
@@ -266,7 +266,7 @@
     > tbody
     > tr:not(.#{$prefix}--parent-row):nth-child(odd)
     > :is(td, th) {
-    border-bottom: 1px solid $layer;
+    border-bottom: 1px solid $ccs-table-row;
   }
 
   .#{$prefix}--data-table--zebra
@@ -298,23 +298,23 @@
   // ccs: the box, check and dash are 2px lower than in the 20px label, so
   // they are in the middle of this one.
   .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox-label::before {
-    top: to-rem(3px);
+    top: ccs-mark(to-rem(3px));
   }
 
   .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox-label::after {
-    top: to-rem(7px);
+    top: ccs-mark(to-rem(7px));
   }
 
   .#{$prefix}--table-column-checkbox
     .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::after {
-    top: to-rem(11px);
+    top: ccs-mark(to-rem(11px), 0.625);
   }
 
   .#{$prefix}--data-table th.#{$prefix}--table-column-checkbox { // ccs: element
     // Do not use `position: relative`, as its behavior is undefined for many table elements: https://www.w3.org/TR/CSS21/visuren.html#propdef-position
     position: static;
     // (upstream's `width: 32px` here never won: the 2.5rem below outranked it) // ccs: dedupe
-    background: $layer-accent;
+    background: $ccs-table-head;
     transition: background-color $duration--fast-01 motion(entrance, productive);
   }
 
@@ -342,9 +342,9 @@
   }
 
   .#{$prefix}--data-table .#{$prefix}--table-column-checkbox { // ccs: flatten
-    width: 2.5rem;
+    width: calc(#{$ccs-table-pad} + 1.5rem);
     // spacing between checkbox / chevron and next cell should be 8px / 0.5rem
-    padding-inline: 1rem to-rem(4px);
+    padding-inline: $ccs-table-pad to-rem(4px);
   }
 
   .#{$prefix}--data-table .#{$prefix}--table-expand { // ccs: flatten
@@ -425,7 +425,24 @@
     width: 48px;
   }
 
+  // ccs: a smaller circle takes a press in as much room as before.
+  .#{$prefix}--table-column-radio .#{$prefix}--radio-button__label {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      content: '';
+      inset-block: min(0px, (#{$ccs-mark-size} - #{to-rem(18px)}) / 4);
+      inset-inline: 0 min(0px, #{$ccs-mark-size} - #{to-rem(18px)});
+    }
+  }
+
+  .#{$prefix}--data-table--short .#{$prefix}--table-column-radio .#{$prefix}--radio-button-wrapper {
+    margin-block: to-rem(-2px); // ccs: as the checkbox of this size
+  }
+
   .#{$prefix}--table-column-radio .#{$prefix}--radio-button__appearance {
+    margin-block-end: to-rem(2px); // ccs: lets a theme's lower rows be low
     margin-inline-end: to-rem(-2px);
   }
 
@@ -621,7 +638,7 @@
   }
 
   .#{$prefix}--data-table_inner-container {
-    background-color: $layer-accent;
+    background-color: ccs-until($layer-accent, 'ccs-table-head');
     overflow: auto; // ccs: keep table layout: inner container is the scroll region, not thead/tbody
     transform: translateZ(0);
   }

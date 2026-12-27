@@ -29,8 +29,8 @@
     min-height: 100%;
     align-items: center;
     justify-content: space-between;
-    padding-inline-start: $spacing-05;
-    background-color: $layer-accent;
+    padding-inline-start: $ccs-table-pad;
+    background-color: ccs-until($layer-accent, 'ccs-table-head');
     color: $text-primary;
     font: inherit;
     text-align: start;
@@ -55,8 +55,8 @@
   .#{$prefix}--data-table.#{$prefix}--data-table--sort
     th
     > .#{$prefix}--table-header-label {
-    padding-right: $spacing-05;
-    padding-left: $spacing-05;
+    padding-right: $ccs-table-pad;
+    padding-left: $ccs-table-pad;
   }
 
   .#{$prefix}--table-sort .#{$prefix}--table-sort__icon {
@@ -73,7 +73,7 @@
   }
 
   .#{$prefix}--table-sort.#{$prefix}--table-sort--active {
-    background: $data-table-column-hover;
+    background: var(--ccs-table-sorted, $data-table-column-hover);
   }
 
   .#{$prefix}--table-sort.#{$prefix}--table-sort--active

@@ -389,16 +389,16 @@
   // The box, check and dash are 2px lower than in a 20px label, as in
   // DataTable, so they are in the middle of the row.
   .#{$prefix}--tree--checkbox .#{$prefix}--checkbox-label::before {
-    top: to-rem(3px);
+    top: ccs-mark(to-rem(3px));
   }
 
   .#{$prefix}--tree--checkbox .#{$prefix}--checkbox-label::after {
-    top: to-rem(7px);
+    top: ccs-mark(to-rem(7px));
   }
 
   .#{$prefix}--tree--checkbox
     .#{$prefix}--checkbox-label[data-contained-checkbox-state="mixed"]::after {
-    top: to-rem(11px);
+    top: ccs-mark(to-rem(11px), 0.625);
   }
 }
 

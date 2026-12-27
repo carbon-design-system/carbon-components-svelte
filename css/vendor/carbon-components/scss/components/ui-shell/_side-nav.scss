@@ -143,7 +143,7 @@
 
   .#{$prefix}--side-nav__overlay {
     position: fixed;
-    top: calc(var(--ccs-shell-offset, 0px) + #{to-rem(48px)}); // ccs: below a `ShellBanner`
+    top: calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height}); // ccs: below a `ShellBanner`
     left: 0;
     width: 0;
     height: 0;
@@ -168,8 +168,8 @@
   // When used alongside the header, we update the `top` positioning so that we
   // can fit both widgets on the same page without overlapping.
   .#{$prefix}--header ~ .#{$prefix}--side-nav {
-    top: calc(var(--ccs-shell-offset, 0px) + #{mini-units(6)}); // ccs: below a `ShellBanner`
-    height: calc(100% - #{mini-units(6)} - var(--ccs-shell-offset, 0px)); // ccs
+    top: calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height}); // ccs: below a `ShellBanner`
+    height: calc(100% - #{$ccs-header-height} - var(--ccs-shell-offset, 0px)); // ccs
   }
 
   .#{$prefix}--side-nav--collapsed {

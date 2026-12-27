@@ -35,6 +35,13 @@
     background: none;
   }
 
+  // ccs: these fill their tabs on their own.
+  .#{$prefix}--tabs--container,
+  .#{$prefix}--tabs--vertical {
+    --ccs-tab-fill: initial;
+    --ccs-tab-radius: initial;
+  }
+
   .#{$prefix}--tabs--container {
     min-height: $size-large;
   }
@@ -155,7 +162,8 @@
     height: $size-medium;
     padding: ccs-size-space($spacing-04, 'medium') $spacing-05
       ccs-size-space($spacing-03, 'medium');
-    border-bottom: $tab-underline-color;
+    border-bottom: $ccs-tab-rail solid $border-subtle;
+    border-radius: var(--ccs-tab-radius, 0);
     margin: 0;
     color: $text-secondary;
     font-weight: 400;
@@ -178,7 +186,8 @@
   a.#{$prefix}--tabs__nav-link--selected:active { // ccs: flatten
     @include type-style('heading-compact-01');
 
-    border-bottom: 2px solid $interactive;
+    border-bottom: $ccs-tab-line solid $interactive;
+    background: var(--ccs-tab-fill, none);
     color: $text-primary;
   }
 
@@ -222,14 +231,14 @@
   }
 
   .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link {
-    border-bottom: $tab-underline-disabled;
+    border-bottom: $ccs-tab-rail solid $field;
     color: $tab-text-disabled;
     pointer-events: none;
   }
 
   .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link:focus,
   .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link:active {
-    border-bottom: $tab-underline-disabled;
+    border-bottom: $ccs-tab-rail solid $field;
     outline: none;
   }
 
@@ -495,7 +504,7 @@
 
     .#{$prefix}--tabs__nav-item:hover:not(.#{$prefix}--tabs__nav-item--selected):not(.#{$prefix}--tabs__nav-item--disabled)
       .#{$prefix}--tabs__nav-link {
-      border-bottom: $tab-underline-color-hover;
+      border-bottom: $ccs-tab-rail solid $border-strong;
       color: $text-primary;
     }
 
@@ -506,7 +515,7 @@
     }
 
     .#{$prefix}--tabs__nav-item--disabled:hover .#{$prefix}--tabs__nav-link {
-      border-bottom: $tab-underline-disabled;
+      border-bottom: $ccs-tab-rail solid $field;
       cursor: no-drop;
     }
 
@@ -898,12 +907,12 @@
   // Default variant: move the bottom underline from the link to the item.
   .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
     .#{$prefix}--tabs__nav-item {
-    border-block-end: 2px solid $border-subtle;
+    border-block-end: $ccs-tab-rail solid $border-subtle;
   }
 
   .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
     .#{$prefix}--tabs__nav-item--selected:not(.#{$prefix}--tabs__nav-item--disabled) {
-    border-block-end-color: $interactive;
+    border-block-end: $ccs-tab-line solid $interactive;
   }
 
   .#{$prefix}--tabs--dismissible:not(.#{$prefix}--tabs--container)
@@ -1501,7 +1510,7 @@ $tabs-sizes: (
           // indicator snaps on mousedown (`:active`) instead of easing.
           transition: box-shadow $duration--fast-01
             motion(standard, productive);
-          box-shadow: inset 0 -2px 0 0 $border-subtle;
+          box-shadow: inset 0 calc(-1 * #{$ccs-tab-rail}) 0 0 $border-subtle;
         }
 
         // ccs: `--default` (not selected, not disabled) replaces the
@@ -1510,7 +1519,7 @@ $tabs-sizes: (
         @media (any-hover: hover) {
           .#{$prefix}--tabs__nav-item.#{$prefix}--tabs__nav-item--default.#{$prefix}--tabs__nav-item--default:hover
             .#{$prefix}--tabs__nav-link {
-            box-shadow: inset 0 -2px 0 0 $border-strong;
+            box-shadow: inset 0 calc(-1 * #{$ccs-tab-rail}) 0 0 $border-strong;
           }
         }
 
@@ -1518,12 +1527,12 @@ $tabs-sizes: (
           .#{$prefix}--tabs__nav-link,
           .#{$prefix}--tabs__nav-link:focus,
           .#{$prefix}--tabs__nav-link:active {
-            box-shadow: inset 0 -2px 0 0 $interactive;
+            box-shadow: inset 0 calc(-1 * #{$ccs-tab-line}) 0 0 $interactive;
           }
         }
 
         .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link {
-          box-shadow: inset 0 -2px 0 0 $field;
+          box-shadow: inset 0 calc(-1 * #{$ccs-tab-rail}) 0 0 $field;
         }
       }
     }
@@ -1597,6 +1606,12 @@ $tabs-sizes: (
 /// @group tabs
 @mixin tabs-forced-colors {
   @media (forced-colors: active) {
+    .#{$prefix}--tabs {
+      --ccs-tab-fill: initial;
+      --ccs-tab-line: initial;
+      --ccs-tab-rail: initial;
+    }
+
     // Outranks the element-qualified base link (`a.bx--tabs__nav-link`).
     .#{$prefix}--tabs__nav-item .#{$prefix}--tabs__nav-link {
       outline-style: none;
