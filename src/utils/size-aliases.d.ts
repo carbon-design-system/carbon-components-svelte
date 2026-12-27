@@ -64,6 +64,19 @@ export function normalizeDataTableSize<T>(
   | undefined;
 
 /**
+ * DataGrid row heights: v11 `xs` 24px through `xl` 64px.
+ */
+export function normalizeDataGridSize<T>(
+  size: T,
+):
+  | Exclude<T, "xs" | "sm" | "md" | "lg" | "xl">
+  | "compact"
+  | "short"
+  | "medium"
+  | "default"
+  | "tall";
+
+/**
  * DataTable `Toolbar`: v11 `lg` is the 48px default.
  */
 export function normalizeToolbarSize<T>(size: T): Exclude<T, "lg"> | "default";

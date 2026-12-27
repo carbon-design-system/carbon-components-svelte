@@ -269,5 +269,6 @@ $ccs-theme-switching: false !default;
 @import "./table-edit";
 @import "./tree-move";
 @import "./nastaliq";
+@import "./data-grid";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";

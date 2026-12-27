@@ -607,6 +607,8 @@ export const exempt: Exemptions = {
   "ChatSteps.steps": NO_REFERENCE_CHECK,
   "ChatTask.steps": NO_REFERENCE_CHECK,
   "ComboBox.items": NO_REFERENCE_CHECK,
+  "DataGrid.columns": NO_REFERENCE_CHECK,
+  "DataGrid.rows": NO_REFERENCE_CHECK,
   "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
   "DataTable.displayedRowIds": OUTPUT,
   "DataTable.filters": NO_REFERENCE_CHECK,

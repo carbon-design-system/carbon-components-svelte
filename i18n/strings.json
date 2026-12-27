@@ -961,6 +961,62 @@
       "defaultKind": "text"
     },
     {
+      "component": "DataGrid",
+      "prop": "copyDescription",
+      "type": "(rows: number, columns: number) => string",
+      "default": "(rows, columns) => `Copied ${rows} ${rows === 1 ? \"row\" : \"rows\"} by ${columns} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "emptyCellDescription",
+      "type": "string",
+      "default": "None",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No rows",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "pasteDescription",
+      "type": "(rows: number, columns: number) => string",
+      "default": "(rows, columns) => `Pasted ${rows} ${rows === 1 ? \"row\" : \"rows\"} by ${columns} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "rowHeaderText",
+      "type": "(rowIndex: number) => string",
+      "default": "(rowIndex) => String(rowIndex + 1)",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "selectAllDescription",
+      "type": "string",
+      "default": "Select all",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "selectionDescription",
+      "type": "(rows: number, columns: number) => string",
+      "default": "(rows, columns) => `${rows} ${rows === 1 ? \"row\" : \"rows\"} by ${columns} ${columns === 1 ? \"column\" : \"columns\"} selected`",
+      "defaultKind": "function"
+    },
+    {
       "component": "DataTable",
       "prop": "emptyText",
       "type": "string",
