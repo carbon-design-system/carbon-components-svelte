@@ -7,10 +7,6 @@ import TooltipDefinitionPortal from "./TooltipDefinitionPortal.test.svelte";
 
 describe("TooltipDefinition", () => {
   describe("in a TooltipGroup", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     it("shows at once without the fade-in on focus", async () => {
       render(TooltipDefinitionGroup);
       const trigger = screen.getByRole("button", { name: "APR" });
@@ -188,10 +184,6 @@ describe("TooltipDefinition", () => {
   describe("enterDelayMs / leaveDelayMs", () => {
     beforeEach(() => {
       vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
     });
 
     it("should delay showing tooltip on mouseenter by enterDelayMs", async () => {

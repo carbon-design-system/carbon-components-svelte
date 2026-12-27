@@ -294,10 +294,6 @@ describe("TooltipIcon", () => {
   });
 
   describe("in a TooltipGroup", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     it("uses the group's enter delay and opens instantly after a group Button", async () => {
       vi.useFakeTimers();
       render(TooltipIconGroup);
@@ -499,10 +495,6 @@ describe("TooltipIcon", () => {
   describe("enterDelayMs / leaveDelayMs", () => {
     beforeEach(() => {
       vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
     });
 
     it("should delay showing tooltip on mouseenter by enterDelayMs", async () => {
