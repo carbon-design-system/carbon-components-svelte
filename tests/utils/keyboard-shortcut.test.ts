@@ -19,71 +19,23 @@ function key(init: KeyboardEventInit) {
 }
 
 describe("parseShortcut", () => {
+  const none = {
+    mod: false,
+    meta: false,
+    ctrl: false,
+    alt: false,
+    shift: false,
+  };
+
   it.each([
-    [
-      "mod+k",
-      {
-        key: "k",
-        mod: true,
-        meta: false,
-        ctrl: false,
-        alt: false,
-        shift: false,
-      },
-    ],
-    [
-      "Ctrl+Shift+P",
-      {
-        key: "p",
-        mod: false,
-        meta: false,
-        ctrl: true,
-        alt: false,
-        shift: true,
-      },
-    ],
-    [
-      "cmd+esc",
-      {
-        key: "escape",
-        mod: false,
-        meta: true,
-        ctrl: false,
-        alt: false,
-        shift: false,
-      },
-    ],
-    [
-      "mod++",
-      {
-        key: "+",
-        mod: true,
-        meta: false,
-        ctrl: false,
-        alt: false,
-        shift: false,
-      },
-    ],
-    [
-      "/",
-      {
-        key: "/",
-        mod: false,
-        meta: false,
-        ctrl: false,
-        alt: false,
-        shift: false,
-      },
-    ],
+    ["mod+k", { ...none, key: "k", mod: true }],
+    ["Ctrl+Shift+P", { ...none, key: "p", ctrl: true, shift: true }],
+    ["cmd+esc", { ...none, key: "escape", meta: true }],
+    ["mod++", { ...none, key: "+", mod: true }],
+    ["/", { ...none, key: "/" }],
+    ["shift+F12", { ...none, key: "f12", shift: true }],
   ])("parses %s", (shortcut, expected) => {
     expect(parseShortcut(shortcut)).toEqual(expected);
-  });
-
-  it("parses a function key", () => {
-    expect(parseShortcut("shift+F12")).toMatchObject({
-      key: "f12",
-      shift: true,
-    });
   });
 
   it.each(["", "hyper+k", "⌘C", "ctrl+save", "f25", "mod+", "constructor"])(
