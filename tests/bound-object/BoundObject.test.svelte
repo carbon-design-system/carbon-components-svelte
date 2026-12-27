@@ -26,6 +26,7 @@
   import TabsVertical from "carbon-components-svelte/Tabs/TabsVertical.svelte";
   import SelectableTile from "carbon-components-svelte/Tile/SelectableTile.svelte";
   import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
+  import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
   import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
 
   export let component: string;
@@ -157,6 +158,13 @@
       <Tab id="{key}1" label="1" />
       <Tab id="{key}2" label="2" />
     </TabsVertical>
+  {:else if component === "TokenSearch"}
+    <TokenSearch
+      labelText={key}
+      facets={[{ key: "name", label: "Name", type: "list", options: [] }]}
+      bind:value={state[key]}
+      bind:query={state[`${key}Query`]}
+    />
   {:else if component === "ToolbarSearch"}
     <DataTable {headers} {rows}>
       <Toolbar>
