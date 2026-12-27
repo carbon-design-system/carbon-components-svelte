@@ -1234,6 +1234,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "DueScale",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "EmptyState",
       "prop": "resultsText",
       "type": "((count: number) => string) | undefined",
