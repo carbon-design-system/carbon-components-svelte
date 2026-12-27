@@ -22,7 +22,7 @@
 
   .#{$prefix}--combo-box.#{$prefix}--list-box--expanded
     .#{$prefix}--text-input {
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--combo-box .#{$prefix}--list-box__field,
@@ -53,7 +53,7 @@
   }
 
   .#{$prefix}--combo-box--readonly .#{$prefix}--text-input {
-    border-block-end-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--combo-box--readonly .#{$prefix}--list-box__menu-icon,

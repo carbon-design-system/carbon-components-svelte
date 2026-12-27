@@ -65,18 +65,17 @@ $list-box-width: 100%;
     width: $list-box-width;
     height: $size-medium;
     max-height: $size-medium;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    @include field-edge;
     background-color: $field;
     color: $text-primary;
     cursor: pointer;
     // ccs: only background-color (hover, expanded, inline) and
-    // border-bottom-color (expanded, disabled) animate. Height/border-width
+    // border-color (expanded, disabled) animate. Height/border-width
     // modifiers are layout and the invalid outline is a ring, so they snap;
     // avoid `all` so the browser doesn't interpolate the rest of the
     // animatable property set.
     transition: background-color $duration--fast-01 motion(standard, productive),
-      border-bottom-color $duration--fast-01 motion(standard, productive);
+      border-color $duration--fast-01 motion(standard, productive);
 
     &:hover {
       // ccs: v11 hovers a field with field-hover, which differs from
@@ -97,7 +96,7 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box--expanded {
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--list-box--expanded:hover {
@@ -149,7 +148,7 @@ $list-box-width: 100%;
   .#{$prefix}--list-box--disabled,
   .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field,
   .#{$prefix}--list-box--disabled .#{$prefix}--list-box__field:focus {
-    border-bottom-color: transparent;
+    border-color: $ccs-field-edge-disabled;
     outline: none;
   }
 
@@ -193,6 +192,7 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box.#{$prefix}--list-box--inline {
+    --ccs-field-edge: 0px;
     border-width: 0;
     background-color: transparent;
 
@@ -252,20 +252,19 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box__field {
-    @include button-reset($omit: (display, padding));
+    @include button-reset($width: false, $omit: (display, padding));
 
     position: relative;
     display: inline-flex;
     overflow: hidden;
-    // Account for the border in `.bx--list-box`
-    height: calc(100% + 1px);
     align-items: center;
     padding-block: 0;
-    padding-inline: $carbon--spacing-05 $carbon--spacing-09;
+    padding-inline: $ccs-field-pad $carbon--spacing-09;
     outline: none;
     text-overflow: ellipsis;
     vertical-align: top;
     white-space: nowrap;
+    @include over-field-edge;
   }
 
   .#{$prefix}--list-box__field:focus {
@@ -457,10 +456,9 @@ $list-box-width: 100%;
 
     position: absolute;
     z-index: z('dropdown');
-    right: 0;
-    left: 0;
-    width: $list-box-width;
+    width: calc(100% + #{$ccs-field-edge-start} + #{$ccs-field-edge});
     background-color: $layer;
+    inset-inline: calc(-1 * #{$ccs-field-edge-start}) calc(-1 * #{$ccs-field-edge});
     overflow-y: auto;
     transition: max-height $duration--fast-02 motion(standard, productive);
 
@@ -566,7 +564,7 @@ $list-box-width: 100%;
     border-top: 1px solid transparent;
     border-top-color: $border-subtle;
     border-bottom: 1px solid transparent;
-    margin: 0 $carbon--spacing-05;
+    margin: 0 $ccs-field-pad;
     color: $text-secondary;
     font-weight: normal;
     line-height: 1rem;

@@ -21,7 +21,12 @@
   .#{$prefix}--input-group__fields {
     display: flex;
     align-items: flex-end;
-    gap: 1px;
+    gap: max(0px, 1px - #{$ccs-field-edge});
+  }
+
+  // The edge of the field before it separates the two.
+  .#{$prefix}--input-group__fields > :not(:first-child) {
+    --ccs-field-edge-start: 0px;
   }
 
   // A button, or a wrapper sized for an addon field, keeps its width.
@@ -46,16 +51,16 @@
 
   // It has the fill of a field, so it carries on the field's bottom line.
   .#{$prefix}--input-group__fields > .#{$prefix}--copy-btn {
-    border-bottom: 1px solid $border-strong;
+    @include field-edge;
 
     &:disabled,
     &.#{$prefix}--copy-btn--ghost {
-      border-bottom-color: transparent;
+      border-color: transparent;
     }
   }
 
   // A text area's 11px padding makes one row 43px tall, 3px taller than
-  // the button. Split what the 20px line and 1px border leave of the field
+  // the button. Split what the 20px line and the border leave of the field
   // height, so one row matches the button and more rows grow from there.
   // The text area's 40px minimum height would keep a smaller row tall.
   @each $size, $height in (
@@ -67,7 +72,9 @@
     $group: if($size == md, "", ".#{$prefix}--input-group--#{$size} ");
     #{$group}.#{$prefix}--input-group__fields .#{$prefix}--text-area {
       min-height: $height;
-      padding-block: calc((#{$height} - #{to-rem(21px)}) / 2);
+      padding-block: calc(
+        (#{$height} - #{to-rem(20px)} - #{$ccs-field-edge} - #{$ccs-field-line}) / 2
+      );
     }
   }
 }

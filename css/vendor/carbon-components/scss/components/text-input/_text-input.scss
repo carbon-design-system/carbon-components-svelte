@@ -24,9 +24,9 @@
 
     width: 100%;
     height: $size-medium;
-    padding: 0 $carbon--spacing-05;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    padding-block: 0;
+    padding-inline: $ccs-field-pad-start $ccs-field-pad-end;
+    @include field-edge;
     background-color: $field;
     color: $text-primary;
     transition: background-color $duration--fast-01 motion(standard, productive);
@@ -196,7 +196,7 @@
   .#{$prefix}--text-input:disabled {
     @include focus-outline('reset');
 
-    border-bottom: 1px solid transparent;
+    border-color: $ccs-field-edge-disabled;
     background-color: $field;
 
     color: $text-disabled;
@@ -338,7 +338,7 @@
   .#{$prefix}--text-input-wrapper--readonly .#{$prefix}--text-input {
     background: transparent;
     // ccs: match v11's subtle read-only bottom border, as TextArea and Select do
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   // Windows HCM fix

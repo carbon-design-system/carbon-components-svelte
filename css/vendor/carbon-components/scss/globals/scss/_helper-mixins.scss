@@ -102,6 +102,38 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
   }
 }
 
+// ccs: what a theme can change about a field: the line around it, the thicker one
+// below, and the space beside its text. A field after another one in the same
+// row leaves out its start edge, so the line between them isn't double.
+$ccs-field-edge: var(--ccs-field-edge, 0px);
+$ccs-field-edge-start: var(--ccs-field-edge-start, #{$ccs-field-edge});
+$ccs-field-edge-disabled: var(--ccs-field-edge-disabled, transparent);
+$ccs-field-line: max(1px, #{$ccs-field-edge}, var(--ccs-field-line, 1px));
+$ccs-field-pad: var(--ccs-field-pad, 1rem);
+// Inside the edge, so the text stays in place when a theme adds one.
+$ccs-field-pad-start: calc(#{$ccs-field-pad} - #{$ccs-field-edge-start});
+$ccs-field-pad-end: calc(#{$ccs-field-pad} - #{$ccs-field-edge});
+$ccs-field-radius: var(--ccs-field-radius, var(--ccs-radius-control, 0));
+
+/// The edge of a field: a line below, and around it if a theme sets one
+/// @access private
+/// @group global-helpers
+@mixin field-edge {
+  border: solid var(--ccs-field-edge-color, $border-strong);
+  border-width: $ccs-field-edge $ccs-field-edge $ccs-field-line;
+  border-inline-start-width: $ccs-field-edge-start;
+}
+
+/// Puts a part inside of a field over the field's edge
+/// @access private
+/// @group global-helpers
+@mixin over-field-edge {
+  width: calc(100% + #{$ccs-field-edge-start} + #{$ccs-field-edge});
+  height: calc(100% + #{$ccs-field-edge} + #{$ccs-field-line});
+  margin: calc(-1 * #{$ccs-field-edge}) calc(-1 * #{$ccs-field-edge}) 0;
+  margin-inline-start: calc(-1 * #{$ccs-field-edge-start});
+}
+
 /// Adds styles to hide content
 /// @access public
 /// @group global-helpers

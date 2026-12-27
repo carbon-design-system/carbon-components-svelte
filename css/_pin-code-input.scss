@@ -71,7 +71,7 @@
   // Read-only: same treatment as text input read-only.
   .#{$prefix}--pin-code-input--readonly .#{$prefix}--pin-code-input__field {
     background-color: transparent;
-    border-bottom-color: $text-helper;
+    border-color: $text-helper;
   }
 
   .#{$prefix}--pin-code-input__field.#{$prefix}--text-input--xs {

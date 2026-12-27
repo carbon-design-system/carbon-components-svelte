@@ -49,8 +49,7 @@
     display: block;
     width: 100%;
     height: $size-medium;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    @include field-edge;
     background-color: $field;
     color: $text-primary;
     cursor: pointer;
@@ -81,7 +80,7 @@
   }
 
   .#{$prefix}--dropdown--open {
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--dropdown--invalid {
@@ -104,7 +103,7 @@
 
   // V11: Possibly deprecate
   .#{$prefix}--dropdown--disabled {
-    border-bottom-color: transparent;
+    border-color: $ccs-field-edge-disabled;
 
     &:hover {
       background-color: $field;
@@ -133,7 +132,7 @@
   .#{$prefix}--dropdown--inline {
     display: inline-block;
     width: auto;
-    border-bottom-color: transparent;
+    border-color: transparent;
     background-color: transparent;
     justify-self: start;
     transition: background $duration--fast-01 motion(entrance, productive);
@@ -187,12 +186,12 @@
   .#{$prefix}--dropdown--readonly,
   .#{$prefix}--dropdown--readonly:hover {
     background-color: transparent;
-    border-block-end-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--dropdown--inline.#{$prefix}--dropdown--readonly,
   .#{$prefix}--dropdown--inline.#{$prefix}--dropdown--readonly:hover {
-    border-block-end-color: transparent;
+    border-color: transparent;
   }
 
   .#{$prefix}--dropdown--readonly .#{$prefix}--list-box__field,

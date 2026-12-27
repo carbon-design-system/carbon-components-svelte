@@ -17,14 +17,14 @@
     min-width: 0;
     flex-direction: column;
     background-color: $field;
-    border-block-end: 1px solid $border-strong;
+    @include field-edge;
   }
 
   // The composer shows the ring, so the text area inside takes the surface
   // and leaves its own border and ring off.
   .#{$prefix}--prompt-input .#{$prefix}--text-area {
     min-height: $size-large;
-    border-block-end: none;
+    border: none;
     background-color: transparent;
     outline: none;
     resize: none;
@@ -53,7 +53,7 @@
   }
 
   .#{$prefix}--prompt-input--disabled {
-    border-block-end-color: transparent;
+    border-color: $ccs-field-edge-disabled;
     color: $text-disabled;
   }
 

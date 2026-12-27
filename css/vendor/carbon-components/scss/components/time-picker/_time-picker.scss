@@ -26,7 +26,8 @@
 
     // ccs: 1px before each select, after the time or the select before it:
     // the same seam as an InputGroup's (Carbon: 2px, between selects only).
-    margin-inline-start: to-rem(1px);
+    margin-inline-start: max(0px, #{to-rem(1px)} - #{$ccs-field-edge});
+    --ccs-field-edge-start: 0px;
   }
 
   .#{$prefix}--time-picker__input {
@@ -128,7 +129,7 @@
 @mixin time-picker-readonly {
   .#{$prefix}--time-picker--readonly .#{$prefix}--time-picker__input-field[readonly] {
     background: transparent;
-    border-bottom-color: $icon-disabled;
+    border-color: $icon-disabled;
     cursor: text;
   }
 
@@ -139,7 +140,7 @@
   // or directly on a `TimePickerSelect` (for standalone use).
   .#{$prefix}--time-picker--readonly .#{$prefix}--select-input,
   .#{$prefix}--time-picker__select.#{$prefix}--select--readonly .#{$prefix}--select-input {
-    border-bottom-color: $icon-disabled;
+    border-color: $icon-disabled;
     cursor: default;
 
     &:hover {

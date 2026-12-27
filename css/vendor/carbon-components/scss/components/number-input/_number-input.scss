@@ -43,19 +43,18 @@
     box-sizing: border-box;
     // ccs: the steppers' room is `--ccs-number-input-end`, so a right-to-left
     // field can put it back on the page's inline end (number-input-plaintext).
-    --ccs-number-input-start: #{$carbon--spacing-05};
+    --ccs-number-input-start: #{$ccs-field-pad-start};
     --ccs-number-input-end: #{to-rem(128px)};
     // A `prefix` or `suffix` sets the `--ccs-field-*` pair (_field-affix.scss).
     padding-inline: var(--ccs-field-start, var(--ccs-number-input-start))
       var(--ccs-field-end, var(--ccs-number-input-end));
-    border: 0;
-    border-bottom: to-rem(1px) solid $border-strong;
+    @include field-edge;
 
     // Firefox: Hide spinner (up and down buttons)
     -moz-appearance: textfield;
     appearance: textfield;
     background-color: $field;
-    border-radius: var(--ccs-radius-control, 0);
+    border-radius: $ccs-field-radius;
     color: $text-primary;
     font-family: carbon--font-family('sans');
     transition: background-color $duration--fast-01 motion(standard, productive);
@@ -125,7 +124,7 @@
 
   .#{$prefix}--number input[type='number']:disabled,
   .#{$prefix}--number input[type='text']:disabled {
-    border-bottom-color: transparent;
+    border-color: $ccs-field-edge-disabled;
     background-color: $field;
     color: $disabled;
     cursor: not-allowed;
@@ -149,8 +148,9 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
+    padding-block-start: $ccs-field-edge;
     transform: translateY(-50%);
-    @include ccs-inset-inline($end: 0);
+    @include ccs-inset-inline($end: $ccs-field-edge);
   }
 
   .#{$prefix}--number__control-btn {
@@ -161,7 +161,7 @@
     height: 100%;
     align-items: center;
     justify-content: center;
-    border-bottom: to-rem(1px) solid $border-strong;
+    border-bottom: $ccs-field-line solid var(--ccs-field-edge-color, $border-strong);
     color: $icon-primary;
 
     &::before,
@@ -171,7 +171,7 @@
       top: 2px;
       bottom: 2px;
       display: block;
-      width: 2px;
+      width: max(0px, 2px - #{$ccs-field-edge});
       background-color: $field;
       content: '';
     }
@@ -215,7 +215,7 @@
     }
 
     &:disabled {
-      border-bottom-color: transparent;
+      border-bottom-color: $ccs-field-edge-disabled;
       color: $disabled;
       cursor: not-allowed;
     }
@@ -493,7 +493,7 @@
   .#{$prefix}--number--readonly input[type='number'],
   .#{$prefix}--number--readonly input[type='text'] {
     // ccs: match v11's subtle read-only bottom border
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
     background: transparent;
   }
 

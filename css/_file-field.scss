@@ -15,12 +15,12 @@
     min-block-size: $size-medium;
     align-items: center;
     background-color: $field;
-    border-block-end: 1px solid $border-strong;
     color: $text-primary;
     inline-size: 100%;
     // Forced colors show it, as around a text input.
     outline: 2px solid transparent;
     outline-offset: -2px;
+    @include field-edge;
   }
 
   .#{$prefix}--file-field--xs {
@@ -35,8 +35,7 @@
     min-block-size: $size-large;
   }
 
-  // Over the border at the bottom, so that the focus ring has the height of
-  // the field.
+  // Over the border, so that the focus ring has the height of the field.
   .#{$prefix}--file-field__button,
   .#{$prefix}--file-field__action {
     display: flex;
@@ -50,14 +49,15 @@
     cursor: pointer;
     font: inherit;
     letter-spacing: inherit;
-    margin-block-end: -1px;
+    margin-block: calc(-1 * #{$ccs-field-edge}) calc(-1 * #{$ccs-field-line});
   }
 
   .#{$prefix}--file-field__button {
     min-inline-size: 0;
     flex: 1;
     gap: $carbon--spacing-03;
-    padding-inline: $carbon--spacing-05;
+    margin-inline-start: calc(-1 * #{$ccs-field-edge-start});
+    padding-inline: $ccs-field-pad $carbon--spacing-05;
     text-align: start;
   }
 
@@ -205,7 +205,7 @@
 
   .#{$prefix}--file-field--readonly {
     background-color: transparent;
-    border-block-end-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--file-field--readonly .#{$prefix}--file-field__button {
@@ -223,7 +223,7 @@
   }
 
   .#{$prefix}--file-field--disabled {
-    border-block-end-color: transparent;
+    border-color: $ccs-field-edge-disabled;
     color: $text-disabled;
     cursor: not-allowed;
   }

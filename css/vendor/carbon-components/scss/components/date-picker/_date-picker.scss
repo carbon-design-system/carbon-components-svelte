@@ -95,9 +95,9 @@
     display: block;
     overflow: hidden;
     height: $size-medium;
-    padding: 0 $carbon--spacing-05;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    padding-block: 0;
+    padding-inline: $ccs-field-pad-start $ccs-field-pad-end;
+    @include field-edge;
     background-color: $field;
     color: $text-primary;
     text-overflow: ellipsis;
@@ -113,7 +113,7 @@
     }
 
     &:disabled {
-      border-bottom: 1px solid transparent;
+      border-color: $ccs-field-edge-disabled;
       background-color: $field;
       color: $text-disabled;
       cursor: not-allowed;
@@ -121,12 +121,6 @@
 
     &:disabled::placeholder {
       color: $text-disabled;
-    }
-
-    @media (any-hover: hover) {
-      &:disabled:hover {
-        border-bottom: 1px solid transparent;
-      }
     }
 
     &::placeholder {
@@ -233,7 +227,13 @@
 
   .#{$prefix}--date-picker--range
     > .#{$prefix}--date-picker-container:first-child {
-    margin-inline-end: to-rem(1px);
+    margin-inline-end: max(0px, #{to-rem(1px)} - #{$ccs-field-edge});
+  }
+
+  .#{$prefix}--date-picker--range
+    > .#{$prefix}--date-picker-container
+    + .#{$prefix}--date-picker-container {
+    --ccs-field-edge-start: 0px;
   }
 
   .#{$prefix}--date-picker--range .#{$prefix}--date-picker-container,
@@ -302,7 +302,7 @@
 
   .#{$prefix}--date-picker-input__wrapper--readonly .#{$prefix}--date-picker__input {
     background: transparent;
-    border-bottom-color: $icon-disabled;
+    border-color: $icon-disabled;
     cursor: text;
   }
 

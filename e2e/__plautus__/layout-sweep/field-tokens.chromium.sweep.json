@@ -1,0 +1,268 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"Error\"] > div.bx--list-box__wrapper:nth-of-type(3) > div.bx--combo-box.bx--list-box--clearable:nth-of-type(1), both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--multi-select.bx--combo-box, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper.bx--date-picker-input__wrapper--invalid:nth-of-type(1) > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item:nth-of-type(6) > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input",
+    "message": "div.bx--form-item:nth-of-type(6) > div.bx--select.bx--select--invalid > div.bx--select-input__wrapper:nth-of-type(1) > select.bx--select-input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item:nth-of-type(7) > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input",
+    "message": "div.bx--form-item:nth-of-type(7) > div.bx--number.bx--number--helpertext > div.bx--number__input-wrapper:nth-of-type(1) > input: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid",
+    "message": "div.bx--form-item.bx--text-input-wrapper:nth-of-type(1) > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper:nth-of-type(1) > input.bx--text-input.bx--text-input--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > input.bx--tag-input__input: focus shows an outline 2px #0f62fe over #da1e28 on its frame 3, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"Error\"] > div.bx--form-item:nth-of-type(9) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid",
+    "message": "div[data-testid=\"Error\"] > div.bx--form-item:nth-of-type(9) > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area.bx--text-area--invalid: focus shows an outline 2px #0f62fe over #da1e28, 1.00:1, under 3:1"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box--clearable > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable > div > div.bx--list-box__field > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"At rest\"] > div.bx--list-box__wrapper:nth-of-type(3) > div.bx--combo-box.bx--list-box--clearable, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"Error\"] > div.bx--list-box__wrapper:nth-of-type(3) > div.bx--combo-box.bx--list-box--clearable:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--disabled > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--disabled > div > button.bx--list-box__field: 1px outline inside bordered box div[data-testid=\"Disabled\"] > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--invalid:nth-of-type(1) > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--invalid:nth-of-type(1) > div > button.bx--list-box__field: 1px outline inside bordered box div[data-testid=\"Error\"] > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--readonly > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--readonly > div > button.bx--list-box__field: 1px outline inside bordered box div[data-testid=\"Read-only\"] > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--warning:nth-of-type(1) > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--warning:nth-of-type(1) > div > button.bx--list-box__field: 1px outline inside bordered box div[data-testid=\"Warning\"] > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--dropdown--warning:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--list-box > div > button.bx--list-box__field",
+    "message": "div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--list-box > div > button.bx--list-box__field: 1px outline inside bordered box div[data-testid=\"At rest\"] > div.bx--dropdown__wrapper.bx--list-box__wrapper:nth-of-type(2) > div.bx--dropdown.bx--list-box, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"Error\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"At rest\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside bordered box div[data-testid=\"Warning\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"At rest\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--multi-select.bx--combo-box, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box:nth-of-type(1) > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box:nth-of-type(1) > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside bordered box div[data-testid=\"Error\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--multi-select.bx--combo-box:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--invalid:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--selected:nth-of-type(1) > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside bordered box div[data-testid=\"At rest\"] > div.bx--form-item:nth-of-type(10) > div.bx--tag-input, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled",
+    "message": "div.bx--tag-input.bx--tag-input--disabled > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--disabled: 1px outline inside bordered box div[data-testid=\"Disabled\"] > div.bx--form-item:nth-of-type(10) > div.bx--tag-input.bx--tag-input--disabled, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside bordered box div[data-testid=\"Error\"] > div.bx--form-item:nth-of-type(10) > div.bx--tag-input.bx--tag-input--invalid:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--truncate",
+    "message": "div.bx--tag-input.bx--tag-input--readonly > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--truncate: 1px outline inside bordered box div[data-testid=\"Read-only\"] > div.bx--form-item:nth-of-type(10) > div.bx--tag-input.bx--tag-input--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter",
+    "message": "div.bx--tag-input.bx--tag-input--status:nth-of-type(1) > div.bx--tag-input__tags.bx--tag-set > div.bx--tag-set__space.bx--stack > div.bx--tag.bx--tag--filter: 1px outline inside bordered box div[data-testid=\"Warning\"] > div.bx--form-item:nth-of-type(10) > div.bx--tag-input.bx--tag-input--status:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"Error\"] > div.bx--list-box__wrapper:nth-of-type(3) > div.bx--combo-box.bx--list-box--clearable:nth-of-type(1), both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--multi-select.bx--combo-box, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input",
+    "message": "div.bx--combo-box.bx--list-box--clearable:nth-of-type(1) > div > div.bx--list-box__field > input.bx--text-input: 2px outline inside bordered box div[data-testid=\"Error\"] > div.bx--list-box__wrapper:nth-of-type(3) > div.bx--combo-box.bx--list-box--clearable:nth-of-type(1), both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--combo-box > div > div.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(5) > div.bx--multi-select.bx--combo-box, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--readonly > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px box-shadow ring inside bordered box div[data-testid=\"Read-only\"] > div.bx--multi-select__wrapper.bx--list-box__wrapper:nth-of-type(4) > div.bx--multi-select.bx--multi-select--readonly, both on rgb(255, 255, 255)"
+  }
+]
