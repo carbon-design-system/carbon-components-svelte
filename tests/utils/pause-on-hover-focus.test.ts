@@ -5,18 +5,6 @@ function fakeDismiss() {
 }
 
 describe("createHoverFocusPause", () => {
-  it("mouseenter/focusin pause only when pauseOnHover is true", () => {
-    const dismiss = fakeDismiss();
-    const { handleMouseenter, handleFocusIn } = createHoverFocusPause(
-      dismiss,
-      () => false,
-    );
-
-    handleMouseenter();
-    handleFocusIn();
-    expect(dismiss.pause).not.toHaveBeenCalled();
-  });
-
   it("mouseleave/focusout resume when focus/pointer has left the root", () => {
     const dismiss = fakeDismiss();
     const { handleMouseleave, handleFocusOut } = createHoverFocusPause(

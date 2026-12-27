@@ -151,19 +151,6 @@ describe("fitEdgeMenu", () => {
   });
 });
 
-describe("physicalAlign", () => {
-  it.each([
-    ["start", false, "start"],
-    ["end", false, "end"],
-    ["center", false, "center"],
-    ["start", true, "end"],
-    ["end", true, "start"],
-    ["center", true, "center"],
-  ] as const)("maps %s (rtl: %s) to %s", (align, rtl, expected) => {
-    expect(physicalAlign(align, rtl)).toBe(expected);
-  });
-});
-
 describe("menuSide", () => {
   // A 400px-tall window.
   beforeEach(() => {

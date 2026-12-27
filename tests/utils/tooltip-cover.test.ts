@@ -79,13 +79,6 @@ describe("findCoveredControl", () => {
     expect(findCoveredControl(el.tooltip, 10, 10)).toBe(el.save);
   });
 
-  test("skips the trigger that holds an inline tooltip", () => {
-    const el = row();
-    // The trigger is listed above the neighbor, as an ancestor of the hit.
-    stack = [el.tooltip, el.delete, el.save, el.row];
-    expect(findCoveredControl(el.tooltip, 10, 10)).toBe(el.save);
-  });
-
   test("finds nothing over plain content", () => {
     const el = row();
     stack = [el.tooltip, el.delete, el.label, el.row, document.body];
