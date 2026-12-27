@@ -157,8 +157,7 @@
    */
   const useNavigation = writable(navigation);
   const useIconOnly = writable(false);
-  // Icon-only tabs hand their tooltips off to each other, and to the rest
-  // of an enclosing `TooltipGroup`.
+  // Tooltips in the tabs and panels hand off to each other.
   provideTooltipGroup();
 
   /** @type {null | HTMLUListElement} */
