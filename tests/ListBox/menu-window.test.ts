@@ -5,7 +5,7 @@ import {
 } from "../../src/ListBox/menu-window.js";
 import { VIRTUAL_INDEX_ATTRIBUTE } from "../../src/utils/height-measurer.js";
 import { virtualWindow } from "../../src/utils/virtual-window.js";
-import { nextFrame } from "../utils/next-frame";
+import { installManualResizeObserver } from "../utils/manual-resize-observer";
 import { rect } from "../utils/rect";
 
 type Item = { id: number; text: string };
@@ -74,64 +74,6 @@ function renderOptions(
     option.getBoundingClientRect = () => rect({ height });
     container.appendChild(option);
   });
-}
-
-/**
- * Stub `ResizeObserver` so its batches are delivered by hand. jsdom lays
- * nothing out, so a real one would never fire, and a test wants to arrive
- * between an interaction and the measurement it triggers: the state in between
- * is what it is looking at.
- */
-function installManualResizeObserver() {
-  const instances: ManualResizeObserver[] = [];
-
-  class ManualResizeObserver {
-    callback: ResizeObserverCallback;
-    observed = new Set<Element>();
-
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-      instances.push(this);
-    }
-
-    observe(element: Element) {
-      this.observed.add(element);
-    }
-
-    unobserve(element: Element) {
-      this.observed.delete(element);
-    }
-
-    disconnect() {
-      this.observed.clear();
-    }
-  }
-
-  vi.stubGlobal("ResizeObserver", ManualResizeObserver);
-
-  return {
-    /**
-     * Report every observed option at the height `renderOptions` gave it, and
-     * resolve on the frame the measurer reports it: a batch is deliberately
-     * not acted on from inside the observer's own callback.
-     */
-    deliverAll() {
-      const instance = instances.at(-1);
-      if (!instance) throw new Error("no ResizeObserver was constructed");
-      const entries = Array.from(instance.observed, (target) => {
-        const { height } = target.getBoundingClientRect();
-        return {
-          target,
-          contentRect: rect({ height }),
-          borderBoxSize: [{ blockSize: height, inlineSize: 0 }],
-          contentBoxSize: [],
-          devicePixelContentBoxSize: [],
-        };
-      }) as unknown as ResizeObserverEntry[];
-      instance.callback(entries, instance as unknown as ResizeObserver);
-      return nextFrame();
-    },
-  };
 }
 
 function setup({ scrollHeight }: { scrollHeight?: number } = {}) {
