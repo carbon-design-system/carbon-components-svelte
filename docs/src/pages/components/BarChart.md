@@ -108,6 +108,12 @@ Omit `series` to draw one bar per category. The legend is hidden for a single se
 
 <BarChart data={single} x="quarter" y="revenue" title="Cloud revenue" height={220} />
 
+### Highlighted bars
+
+With one series, set `highlight` to the bars that matter. They keep the color of the series and the rest turn gray.
+
+<BarChart data={single} x="quarter" y="revenue" title="Cloud revenue" highlight={["Q3"]} height={220} />
+
 ### Negative values
 
 A negative value hangs below the zero line.
