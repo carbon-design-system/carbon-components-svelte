@@ -13,14 +13,12 @@
   // A field recorded when the user commits it (on change), left to the
   // browser while they type: the case for `fields: "fallthrough"`.
   let committed = "";
-  let applied: string[] = [];
   const history = createHistory();
   const { canUndo } = history;
   const snapshots = history.snapshots({
     initial: "",
     apply: (next) => {
       committed = next;
-      applied = [...applied, next];
     },
   });
 
@@ -50,7 +48,6 @@
       >
       <output data-testid="committed">{committed}</output>
       <output data-testid="committed-undoable">{$canUndo}</output>
-      <output data-testid="applied">{applied.join("|")}</output>
     </Stack>
   </section>
 </Stack>

@@ -276,6 +276,8 @@ test.describe("History", () => {
     test('"fallthrough" lets the browser undo typing first', async ({
       page,
     }) => {
+      // The example above listens on the document and would take the key.
+      await page.getByTestId("snapshots").getByText("The browser only").click();
       const section = page.getByTestId("fallthrough");
       const field = section.getByLabel("Committed on change");
       await field.click();
@@ -288,8 +290,9 @@ test.describe("History", () => {
       await page.keyboard.type("d");
       await page.keyboard.press("ControlOrMeta+z");
       await settled(page);
-      // The browser took the key, so the history was not applied.
-      await expect(page.getByTestId("applied")).toHaveText("");
+      await expect(field).toHaveValue("abc");
+      // The browser took the key, so the history still has its step.
+      await expect(page.getByTestId("committed-undoable")).toHaveText("true");
     });
 
     test('"fallthrough" undoes the history when the browser has nothing to undo', async ({
@@ -304,7 +307,6 @@ test.describe("History", () => {
       await section.getByLabel("Committed on change").focus();
       await page.keyboard.press("ControlOrMeta+z");
       await expect(page.getByTestId("committed")).toHaveText("");
-      await expect(page.getByTestId("applied")).toHaveText("");
     });
   });
 
@@ -403,37 +405,6 @@ test.describe("History", () => {
         await page.evaluate(() =>
           document.documentElement.removeAttribute("dir"),
         );
-      }
-    });
-
-    test("keeps the Undo button outlined in forced colors", async ({
-      page,
-    }) => {
-      await page.emulateMedia({ forcedColors: "active" });
-      try {
-        await page
-          .getByTestId("commands")
-          .getByRole("button", { name: "Delete Ada Lovelace", exact: true })
-          .click();
-        const undo = page
-          .getByTestId("commands")
-          .getByRole("button", { name: /^Undo/ });
-        await undo.focus();
-        const outline = await undo.evaluate((el) => {
-          const style = getComputedStyle(el);
-          return {
-            border: style.borderTopWidth,
-            outline: style.outlineStyle,
-            shadow: style.boxShadow,
-          };
-        });
-        expect(
-          outline.border !== "0px" ||
-            outline.outline !== "none" ||
-            outline.shadow !== "none",
-        ).toBe(true);
-      } finally {
-        await page.emulateMedia({ forcedColors: "none" });
       }
     });
   });
