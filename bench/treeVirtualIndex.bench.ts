@@ -1,14 +1,5 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
-// TreeView's own virtualization index (src/utils/tree-virtual-index.js) documents
-// specific complexity claims in its module docstring:
-//   - build: O(n)
-//   - getRowAt / findIndexById: O(siblings along the path) — flat/wide lists
-//     are O(index), not O(depth)
-//   - collectRows: one cursor walk, O(path-to-start + window), not
-//     O(width × window) from independent getRowAt calls
-// This verifies those claims empirically rather than trusting the comment,
-// and directly validates the collectRows optimization against the naive
-// per-row alternative it's documented as improving on.
+// Checks the complexity that src/utils/tree-virtual-index.js documents, and
+// collectRows against the getRowAt loop it replaces.
 import { group, range, task } from "ostia";
 import { createTreeVirtualIndex } from "../src/utils/tree-virtual-index.js";
 import { buildTree, type Node } from "./fixtures/tree";

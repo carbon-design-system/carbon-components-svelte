@@ -2,11 +2,6 @@ import { cleanup, render } from "@testing-library/svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { group, range, task } from "ostia";
 
-// Bridges the gap the pure-logic tier left open: treeVirtualIndex.bench.ts
-// already confirmed the *windowing math* is O(1) in tree size, but that
-// doesn't prove TreeView.svelte's actual mount cost benefits — Svelte still
-// has to create and diff whatever DOM the component asks for. This mounts
-// the real component both ways to check.
 type TreeNode = { id: number; text: string; nodes?: TreeNode[] };
 
 // Matches tests/TreeView/TreeView.virtualize.test.svelte's fixture shape:
@@ -26,14 +21,6 @@ function buildTree(totalRoots: number, childrenPerRoot = 3): TreeNode[] {
   }
   return out;
 }
-
-// No forced GC here, unlike the pure-logic tier's allocation-heavy cases:
-// forcing a real GC after every iteration over a large jsdom DOM object
-// graph (not plain JS objects/arrays) induced sustained thermal throttling
-// in testing — mitata's own reported CPU clock collapsed from ~3GHz to
-// ~0.01GHz partway through, invalidating every number after that point
-// (including the unrelated Dropdown case earlier in the same run). Default
-// batching is what dropdown.dom.bench.ts already uses successfully.
 
 // Every collapsed root becomes a real jsdom DOM node — jsdom element
 // creation is slow, so this range is capped well below the virtualized

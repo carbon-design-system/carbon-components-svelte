@@ -1,7 +1,4 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
-// Mirrors DataTable.svelte's `$: sortedRows` reactive block exactly —
-// [...rows].sort((a, b) => compareValues(resolvePath(a, key), resolvePath(b, key), ascending))
-// — which recomputes on every rows/sortKey/sortDirection change.
+// DataTable's default comparator, over a whole sort.
 import { group, range, task } from "ostia";
 import {
   compareValues,
@@ -9,14 +6,7 @@ import {
 } from "../src/DataTable/data-table-utils.js";
 import { buildRows } from "./fixtures/rows";
 
-// `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
-// mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md). Without
-// it, these two cases (which each allocate a fresh sorted array per call)
-// mis-calibrate batch size and report numbers inflated by 20-60x — e.g. the
-// nested-string case below measured 9.38s/iter at 10k rows without this
-// flag, vs. ~180ms/iter with it (confirmed against a plain performance.now()
-// loop). Cross-check any surprising absolute number from an
-// allocation-heavy bench against a manual loop before trusting it.
+// gc: each call copies the rows (see contributing/performance.md).
 
 // Flat numeric key: resolvePath's `path in object` fast path, compareValues'
 // numeric fast path.

@@ -2,16 +2,6 @@ import { cleanup, render } from "@testing-library/svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import { group, range, task } from "ostia";
 
-// DataTable's equivalent of treeview-mount.dom.bench.ts: dataTableSort.bench.ts
-// and virtualize.bench.ts already proved the sort/windowing math in isolation
-// — this checks whether the real component's mount cost actually benefits
-// from virtualization the same way TreeView's did.
-//
-// No forced GC here — see treeview-mount.dom.bench.ts's comment. Forcing a
-// real GC after every iteration over a large jsdom DOM object graph (rather
-// than plain JS objects/arrays) induced real thermal throttling there;
-// default batching (as dropdown.dom.bench.ts already uses) is safe.
-
 const headers = [
   { key: "name", value: "Name" },
   { key: "protocol", value: "Protocol" },
@@ -57,9 +47,7 @@ group("mount DataTable, virtualized", () => {
   }
 });
 
-// Cell records used to be built for every `rows` entry, even when
-// virtualize/pagination only painted a window. Wide tables make that
-// rows×columns allocation visible at mount.
+// A wide table shows a cost that grows with rows × columns, not the window.
 const wideHeaders = Array.from({ length: 20 }, (_, i) => ({
   key: `col${i}`,
   value: `Col ${i}`,

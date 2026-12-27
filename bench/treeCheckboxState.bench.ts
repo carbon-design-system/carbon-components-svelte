@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // resolveCheckboxState walks the whole tree on every checkedIds change (see its
 // docstring), so it's the hottest path for a large TreeView with checkboxes.
 import { group, range, task } from "ostia";
@@ -65,8 +64,7 @@ group("toggleCheckboxNode (cascade uncheck)", () => {
 // subtreeIds are all recursive, so cost could in principle track *depth* rather
 // than node count — a shape the bushy tree never stresses. These two shapes
 // isolate that: a chain (branching=1, depth == node count) and a flat tree
-// (branching == node count, depth 2). Confirmed safe to 20k depth with no
-// stack overflow (see stack-check probe) before picking this range.
+// (branching == node count, depth 2).
 group("resolveCheckboxState (cascade) — deep/narrow (chain)", () => {
   for (const size of range(100, 10_000)) {
     const nodes = buildTree(size, 1);

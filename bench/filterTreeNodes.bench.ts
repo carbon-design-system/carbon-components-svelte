@@ -1,4 +1,3 @@
-// Pure-logic benchmark: no jsdom, no Svelte, run directly via bun (`bunx ostia bench bench/<this file>.bench.ts`, optionally filtered — see contributing/performance.md).
 // filterTreeNodes filters a hierarchical tree by a predicate function, with options
 // to include/exclude children and ancestors of matching nodes.
 import { group, range, task } from "ostia";
@@ -29,12 +28,7 @@ const predicateMatchNone = (n: TreeNode) => n.text.includes("zzz");
 const predicateMatchFew = (n: TreeNode) => n.id % 100 === 0;
 const predicateMatchAll = (_n: TreeNode) => true;
 
-// `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
-// mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md).
-// filterTreeNodes does recursive cloning and filtering, which is
-// allocation-heavy, so without it numbers inflate by 20-60x. See
-// contributing/performance.md and dataTableSort.bench.ts for details.
-
+// gc: each call clones the nodes it keeps (see contributing/performance.md).
 const withFamily = { includeChildren: true, includeAncestors: true };
 
 const CASES: Array<

@@ -5,14 +5,8 @@ import { tick } from "svelte";
 
 type TreeNode = { id: number; text: string; nodes?: TreeNode[] };
 
-// One root -> one "big" node with `childCount` flat leaf children. Isolates
-// the cost the lazy-subtree-mount fix (perf(tree-view): mount collapsed
-// subtrees lazily on first expansion, eabe9c3dc) moved from initial mount to
-// first expansion: a huge collapsed subtree no longer pays for itself until
-// someone actually opens it, but that first open now pays a real,
-// previously-hidden mount cost of its own. This measures that cost
-// directly, and contrasts it with steady-state re-toggling of the same
-// already-mounted subtree.
+// A collapsed subtree mounts on its first expansion. This times that against
+// toggling the same subtree once it is mounted.
 function buildBigChildTree(childCount: number): TreeNode[] {
   const children: TreeNode[] = [];
   for (let i = 0; i < childCount; i++) {

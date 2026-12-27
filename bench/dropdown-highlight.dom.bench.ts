@@ -5,12 +5,7 @@ import { buildItems } from "./fixtures/items";
 
 const items1000 = buildItems(1000);
 
-// Both instances persist for the whole file's run (ostia's suite files
-// register every task up front; there's no per-task teardown hook the way
-// mitata's run() drove one generator to completion before the next
-// started). Queries are scoped via `within(instance.container)` instead of
-// the instance-global `getByRole` mitata's version used, since that would
-// otherwise be ambiguous with two Dropdowns in the same document.
+// Two Dropdowns share the document, so each query is scoped to its container.
 const notVirtualized = render(Dropdown, {
   props: {
     items: items1000,
