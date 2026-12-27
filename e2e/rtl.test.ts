@@ -1596,38 +1596,48 @@ test.describe("right-to-left text fields", () => {
           .soft(offsets, `input ${index} ${value}`)
           .toEqual([...Array(value.length + 1).keys()]);
       }
-      // Each range label's characters in visual order, left to right.
-      const labels = await page
-        .locator(
-          "[data-testid=slider] .bx--slider__range-label, [data-testid=range-slider] .bx--slider__range-label",
-        )
-        .evaluateAll((nodes) =>
-          nodes.map((node) => {
-            const text = node.firstChild;
-            const range = document.createRange();
-            const chars: { char: string; left: number }[] = [];
-            for (let i = 0; text && i < (text.textContent ?? "").length; i++) {
-              range.setStart(text, i);
-              range.setEnd(text, i + 1);
-              chars.push({
-                char: range.toString(),
-                left: range.getBoundingClientRect().left,
-              });
-            }
-            return chars
-              .sort((a, b) => a.left - b.left)
-              .map(({ char }) => char)
-              .join("");
-          }),
-        );
-      expect(labels).toEqual(["-10", "10", "-10", "10"]);
+      const labels = page.locator(
+        "[data-testid=slider] .bx--slider__range-label, [data-testid=range-slider] .bx--slider__range-label",
+      );
+      expect(await visualText(labels)).toEqual(["-10", "10", "-10", "10"]);
     },
   );
 });
 
 /**
- * A field's caret offsets from its left edge to its right one. Text that
- * reads left to right gives 0, 1, 2 and on.
+ * Each element's characters as painted, left to right, without spaces, bidi
+ * marks and what a hidden element inside it holds.
+ */
+function visualText(elements: Locator) {
+  return elements.evaluateAll((nodes) =>
+    nodes.map((el) => {
+      const range = document.createRange();
+      const chars: { char: string; left: number }[] = [];
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const hidden = node.parentElement?.closest(
+          ".bx--visually-hidden, [aria-hidden=true]",
+        );
+        if (hidden && hidden !== el && el.contains(hidden)) continue;
+        for (const [i, char] of [...(node.textContent ?? "")].entries()) {
+          if (/[\s\u200e\u200f\u061c]/.test(char)) continue;
+          range.setStart(node, i);
+          range.setEnd(node, i + 1);
+          chars.push({ char, left: range.getBoundingClientRect().left });
+        }
+      }
+      return chars
+        .sort((a, b) => a.left - b.left)
+        .map(({ char }) => char)
+        .join("");
+    }),
+  );
+}
+
+/**
+ * A field's caret offsets from its left edge to its right one, and the space
+ * before its first character and after its last. Text that reads left to
+ * right gives 0, 1, 2 and on.
  */
 function caretOffsets(field: Locator) {
   return field.evaluate((node: HTMLInputElement) => {
@@ -1638,12 +1648,20 @@ function caretOffsets(field: Locator) {
     const top = box.top + Number.parseFloat(style.paddingTop);
     const bottom = box.bottom - Number.parseFloat(style.paddingBottom);
     const offsets: number[] = [];
+    const xs: number[] = [];
     for (let x = Math.ceil(box.left); x < box.right; x++) {
       const position = document.caretPositionFromPoint(x, (top + bottom) / 2);
       if (position?.offsetNode !== node) continue;
-      if (offsets.at(-1) !== position.offset) offsets.push(position.offset);
+      if (offsets.at(-1) === position.offset) continue;
+      offsets.push(position.offset);
+      xs.push(x);
     }
-    return { value: node.value, offsets };
+    return {
+      value: node.value,
+      offsets,
+      startGap: (xs[1] ?? box.left) - box.left,
+      endGap: box.right - (xs.at(-1) ?? box.right),
+    };
   });
 }
 
@@ -2412,40 +2430,16 @@ test.describe("right-to-left tooltips and popovers", () => {
   );
 
   test('keeps "+N" overflow counts reading left to right', async ({ page }) => {
-    // Each count's characters in visual order, left to right. In an RTL
-    // paragraph, bidi moves a sign that sits next to a number to the far
-    // side: "+1" paints as "1+".
-    const counts = () =>
-      page.evaluate(() =>
-        [
-          ...document.querySelectorAll(
-            "[data-testid=plus-counts] .bx--tag-set-overflow__popover-trigger [aria-hidden=true], [data-testid=plus-counts] .bx--user-avatar-group__overflow .bx--user-avatar__text",
-          ),
-        ].map((count) => {
-          const range = document.createRange();
-          const chars: { char: string; left: number }[] = [];
-          const walker = document.createTreeWalker(count, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            for (let i = 0; i < (node.textContent ?? "").length; i++) {
-              range.setStart(node, i);
-              range.setEnd(node, i + 1);
-              chars.push({
-                char: range.toString(),
-                left: range.getBoundingClientRect().left,
-              });
-            }
-          }
-          return chars
-            .sort((a, b) => a.left - b.left)
-            .map(({ char }) => char)
-            .join("");
-        }),
-      );
+    // In an RTL paragraph, bidi moves a sign that sits next to a number to the
+    // far side: "+1" paints as "1+".
+    const counts = page.locator(
+      "[data-testid=plus-counts] .bx--tag-set-overflow__popover-trigger [aria-hidden=true], [data-testid=plus-counts] .bx--user-avatar-group__overflow .bx--user-avatar__text",
+    );
     const expected = ["+1", "+2", "+1", "99+"];
     await page.goto("/rtl-tooltips.html");
-    expect(await counts()).toEqual(expected);
+    expect(await visualText(counts)).toEqual(expected);
     await page.goto("/rtl-tooltips.html?dir=rtl");
-    expect(await counts()).toEqual(expected);
+    expect(await visualText(counts)).toEqual(expected);
   });
 
   test(
@@ -2699,71 +2693,23 @@ test.describe("right-to-left date picker", () => {
       // RTL page showed "PM 2:30 03/15/2024". Read left to right, the field's
       // caret offsets must run from the start of the text to its end, and the
       // overlay's characters must spell the date in order.
-      const read = (testId: string) =>
-        page.getByTestId(testId).evaluate((root) => {
-          const input = root.querySelector("input");
-          if (!input) throw new Error("no input");
-          input.scrollIntoView({ block: "center" });
-          const rect = input.getBoundingClientRect();
-          const y = rect.top + rect.height / 2;
-          const offsets: number[] = [];
-          const xs: number[] = [];
-          for (let x = Math.ceil(rect.left); x < rect.right; x++) {
-            const position = document.caretPositionFromPoint(x, y);
-            if (position?.offsetNode !== input) continue;
-            if (offsets.at(-1) !== position.offset) {
-              offsets.push(position.offset);
-              xs.push(x);
-            }
-          }
-          const chars: { char: string; left: number }[] = [];
-          const overlay = root.querySelector(".bx--date-picker__input-overlay");
-          const range = document.createRange();
-          // Each date is a span of its own.
-          const walker = overlay
-            ? document.createTreeWalker(overlay, NodeFilter.SHOW_TEXT)
-            : null;
-          for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
-            for (let i = 0; i < (text.textContent ?? "").length; i++) {
-              if (/\s/.test(text.textContent?.[i] ?? "")) continue;
-              range.setStart(text, i);
-              range.setEnd(text, i + 1);
-              chars.push({
-                char: text.textContent?.[i] ?? "",
-                left: range.getBoundingClientRect().left,
-              });
-            }
-          }
-          return {
-            offsets,
-            length: input.value.length,
-            // Space before the text's first character and after its last.
-            startGap: (xs[1] ?? rect.left) - rect.left,
-            endGap: rect.right - (xs.at(-1) ?? rect.right),
-            overlay: chars
-              .sort((a, b) => a.left - b.left)
-              .map(({ char }) => char)
-              .join(""),
-          };
-        });
-
+      const input = page.getByTestId("time").locator("input");
+      const overlay = page
+        .getByTestId("time-multiple")
+        .locator(".bx--date-picker__input-overlay");
       await page.evaluate(() => document.fonts.ready);
       for (const dir of ["ltr", "rtl"] as const) {
         await setDirection(page, dir);
-        const field = await read("time");
-        expect(field.length, dir).toBeGreaterThan(0);
-        expect(field.offsets, dir).toEqual(
-          Array.from({ length: field.length + 1 }, (_, index) => index),
-        );
+        const { value, offsets, startGap, endGap } = await caretOffsets(input);
+        expect(value.length, dir).toBeGreaterThan(0);
+        expect(offsets, dir).toEqual([...Array(value.length + 1).keys()]);
         // The text stays at the page's inline start.
         if (dir === "rtl") {
-          expect(field.endGap).toBeLessThan(field.startGap);
+          expect(endGap).toBeLessThan(startGap);
         } else {
-          expect(field.startGap).toBeLessThan(field.endGap);
+          expect(startGap).toBeLessThan(endGap);
         }
-        expect((await read("time-multiple")).overlay, dir).toBe(
-          "03/15/20242:30PM",
-        );
+        expect(await visualText(overlay), dir).toEqual(["03/15/20242:30PM"]);
       }
     },
   );
@@ -2773,67 +2719,16 @@ test.describe("right-to-left numbers", () => {
   test("keeps BigNumber values, totals and deltas in their locale's order", async ({
     page,
   }) => {
-    // Each number's characters in screen order, left to right, without
-    // spaces, bidi marks and the total's slash. In an RTL paragraph, bidi moves the sign of
-    // "+12%" to the far side, so it paints as "12%+".
-    const numbers = () =>
-      page.evaluate(() =>
-        [...document.querySelectorAll("[data-testid=big-numbers] figure")].map(
-          (figure) =>
-            [
-              ".bx--big-number__value",
-              ".bx--big-number__denominator",
-              ".bx--big-number__delta-value",
-            ].flatMap((selector) => {
-              const part = figure.querySelector(selector);
-              if (!part) return [];
-              const range = document.createRange();
-              const chars: { char: string; left: number }[] = [];
-              const walker = document.createTreeWalker(
-                part,
-                NodeFilter.SHOW_TEXT,
-              );
-              for (
-                let node = walker.nextNode();
-                node;
-                node = walker.nextNode()
-              ) {
-                if (
-                  node.parentElement?.closest(
-                    ".bx--visually-hidden, [aria-hidden=true]",
-                  )
-                ) {
-                  continue;
-                }
-                const text = node.textContent ?? "";
-                for (let i = 0; i < text.length; i++) {
-                  if (/[\s‎‏؜]/.test(text[i])) continue;
-                  range.setStart(node, i);
-                  range.setEnd(node, i + 1);
-                  chars.push({
-                    char: text[i],
-                    left: range.getBoundingClientRect().left,
-                  });
-                }
-              }
-              return [
-                chars
-                  .sort((a, b) => a.left - b.left)
-                  .map(({ char }) => char)
-                  .join(""),
-              ];
-            }),
-        ),
-      );
-    const expected = [
-      ["-1.2K", "2K", "+12%"],
-      ["٪١٢", "٪١٢+"],
-      ["2", "نويلم-1.2"],
-    ];
+    // In an RTL paragraph, bidi moves the sign of "+12%" to the far side, so it
+    // paints as "12%+".
+    const numbers = page.locator(
+      "[data-testid=big-numbers] figure :is(.bx--big-number__value, .bx--big-number__denominator, .bx--big-number__delta-value)",
+    );
+    const expected = ["-1.2K", "2K", "+12%", "٪١٢", "٪١٢+", "2", "نويلم-1.2"];
     await page.goto("/rtl.html");
-    expect(await numbers()).toEqual(expected);
+    expect(await visualText(numbers)).toEqual(expected);
     await setDirection(page, "rtl");
-    expect(await numbers()).toEqual(expected);
+    expect(await visualText(numbers)).toEqual(expected);
   });
 });
 
