@@ -194,8 +194,7 @@
   let fileLabel;
 
   // Determine if this is icon-only (has icon but no label content)
-  $: hasIconOnly =
-    icon && !$$slots.labelChildren && (!labelText || labelText === "");
+  $: hasIconOnly = icon && !$$slots.labelChildren && !labelText;
 
   $: hasTooltip = hasIconOnly && !hideTooltip;
 
@@ -304,28 +303,21 @@
   class:bx--btn--lg={effectiveSize === "lg"}
   class:bx--btn--xl={effectiveSize === "xl"}
   class:bx--btn--icon-only={hasIconOnly}
-  class:bx--tooltip__trigger={hasIconOnly && !hideTooltip}
-  class:bx--tooltip--a11y={hasIconOnly && !hideTooltip}
-  class:bx--btn--icon-only--top={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--tooltip__trigger={hasTooltip}
+  class:bx--tooltip--a11y={hasTooltip}
+  class:bx--btn--icon-only--top={hasTooltip &&
     effectiveTooltipPosition === "top"}
-  class:bx--btn--icon-only--right={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--btn--icon-only--right={hasTooltip &&
     effectiveTooltipPosition === "right"}
-  class:bx--btn--icon-only--bottom={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--btn--icon-only--bottom={hasTooltip &&
     effectiveTooltipPosition === "bottom"}
-  class:bx--btn--icon-only--left={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--btn--icon-only--left={hasTooltip &&
     effectiveTooltipPosition === "left"}
-  class:bx--tooltip--align-start={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--tooltip--align-start={hasTooltip &&
     effectiveTooltipAlignment === "start"}
-  class:bx--tooltip--align-center={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--tooltip--align-center={hasTooltip &&
     effectiveTooltipAlignment === "center"}
-  class:bx--tooltip--align-end={hasIconOnly &&
-    !hideTooltip &&
+  class:bx--tooltip--align-end={hasTooltip &&
     effectiveTooltipAlignment === "end"}
   class:bx--tooltip--hidden={hasTooltip && $tooltipHidden}
   class:bx--tooltip--visible={hasTooltip && $tooltipOpen}
