@@ -75,19 +75,6 @@ test.describe("Link", () => {
     expect(Math.abs(offset)).toBeLessThanOrEqual(0.5);
   });
 
-  function color(page: Page, testId: string) {
-    return page
-      .getByTestId(testId)
-      .evaluate((el) => getComputedStyle(el).color);
-  }
-
-  test("muted link inherits the parent text color", async ({ page }) => {
-    // Parent paragraph sets color: rgb(10, 20, 30).
-    expect(await color(page, "link-muted")).toBe("rgb(10, 20, 30)");
-    // A non-muted link keeps Carbon's link color.
-    expect(await color(page, "link-default")).not.toBe("rgb(10, 20, 30)");
-  });
-
   /** Reads a computed style once the color transition has finished. */
   function style(page: Page, testId: string, property: string) {
     return page.getByTestId(testId).evaluate(async (el, property) => {
@@ -95,6 +82,15 @@ test.describe("Link", () => {
       return getComputedStyle(el).getPropertyValue(property);
     }, property);
   }
+
+  test("muted link inherits the parent text color", async ({ page }) => {
+    // Parent paragraph sets color: rgb(10, 20, 30).
+    expect(await style(page, "link-muted", "color")).toBe("rgb(10, 20, 30)");
+    // A non-muted link keeps Carbon's link color.
+    expect(await style(page, "link-default", "color")).not.toBe(
+      "rgb(10, 20, 30)",
+    );
+  });
 
   test("matches v11 inline, active and focus styles", async ({ page }) => {
     expect.soft(await style(page, "link-default", "display")).toBe("inline");
@@ -194,7 +190,7 @@ test.describe("Link", () => {
   test("recolors the links in one toggletip through a hook", async ({
     page,
   }) => {
-    const aiLabel = await color(page, "link-ai-label");
+    const aiLabel = await style(page, "link-ai-label", "color");
     await page
       .getByTestId("link-toggletip")
       .evaluate((el) =>
@@ -217,6 +213,6 @@ test.describe("Link", () => {
 
   test("reads v11's link color custom properties", async ({ page }) => {
     // The fixture sets `--cds-link-text-color` on the link itself.
-    expect(await color(page, "link-themed")).toBe("rgb(0, 128, 0)");
+    expect(await style(page, "link-themed", "color")).toBe("rgb(0, 128, 0)");
   });
 });

@@ -59,12 +59,6 @@ test.describe("MenuButton", () => {
     const trigger = page.getByRole("button", { name: "Actions" });
     await trigger.focus();
     await page.keyboard.press("Enter");
-    // dismiss.js defers registering its window listeners (including this
-    // Escape handler) past the enabling keypress by a macrotask (setTimeout),
-    // so the menu already being visible isn't enough - that happens
-    // synchronously, before the deferred registration runs. Wait past that
-    // macrotask boundary, or Escape can race the registration and be dropped.
-    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
     await page.keyboard.press("Escape");
 
     await expect(trigger).toBeFocused();

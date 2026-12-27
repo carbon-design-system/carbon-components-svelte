@@ -1,6 +1,7 @@
-import type { Locator, Page } from "statius/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { layoutSettled } from "./helpers/timers";
+import { isFullyInView, readMenuScrollTop } from "./measured-menu";
 
 const COMPONENTS = ["Dropdown", "ComboBox", "MultiSelect"] as const;
 
@@ -28,21 +29,6 @@ const OPEN_FIXTURE = {
         )
       : page.goto("/listbox-virtualized.html?component=MultiSelect"),
 };
-
-/** Whether the element is wholly inside its menu's scroll viewport. */
-function isFullyInView(option: Locator) {
-  return option.evaluate((el) => {
-    const menu = el.closest('[role="listbox"]');
-    if (!menu) return null;
-    const box = el.getBoundingClientRect();
-    const menuBox = menu.getBoundingClientRect();
-    return box.top >= menuBox.top - 1 && box.bottom <= menuBox.bottom + 1;
-  });
-}
-
-function readMenuScrollTop(page: Page) {
-  return page.getByRole("listbox").evaluate((el) => el.scrollTop);
-}
 
 for (const component of COMPONENTS) {
   for (const optimizeFastScroll of [false, true]) {

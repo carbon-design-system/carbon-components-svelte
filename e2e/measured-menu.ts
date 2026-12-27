@@ -115,7 +115,7 @@ export function readMenuMetrics(page: Page) {
 }
 
 /** Where the menu is scrolled to, which is what "the menu moved" means. */
-async function readMenuScrollTop(page: Page) {
+export async function readMenuScrollTop(page: Page) {
   return (await readMenuMetrics(page)).scrollTop;
 }
 
