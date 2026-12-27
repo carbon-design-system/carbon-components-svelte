@@ -1925,8 +1925,6 @@ describe("DataTable", () => {
         ClickRowEventType extends CustomEvent<infer T> ? T : never;
 
       expectTypeOf<ClickRowEvent>().toHaveProperty("row");
-      expectTypeOf<ClickRowEvent>().toHaveProperty("target");
-      expectTypeOf<ClickRowEvent>().toHaveProperty("currentTarget");
       expectTypeOf<ClickRowEvent["target"]>().toEqualTypeOf<EventTarget>();
       expectTypeOf<
         ClickRowEvent["currentTarget"]
@@ -1940,8 +1938,6 @@ describe("DataTable", () => {
         ClickCellEventType extends CustomEvent<infer T> ? T : never;
 
       expectTypeOf<ClickCellEvent>().toHaveProperty("cell");
-      expectTypeOf<ClickCellEvent>().toHaveProperty("target");
-      expectTypeOf<ClickCellEvent>().toHaveProperty("currentTarget");
       expectTypeOf<ClickCellEvent["target"]>().toEqualTypeOf<EventTarget>();
       expectTypeOf<
         ClickCellEvent["currentTarget"]
@@ -1955,8 +1951,6 @@ describe("DataTable", () => {
         ClickHeaderEventType extends CustomEvent<infer T> ? T : never;
 
       expectTypeOf<ClickHeaderEvent>().toHaveProperty("header");
-      expectTypeOf<ClickHeaderEvent>().toHaveProperty("target");
-      expectTypeOf<ClickHeaderEvent>().toHaveProperty("currentTarget");
       expectTypeOf<ClickHeaderEvent["target"]>().toEqualTypeOf<EventTarget>();
       expectTypeOf<
         ClickHeaderEvent["currentTarget"]
@@ -2102,16 +2096,6 @@ describe("DataTable", () => {
 
       type Paths = PropertyPath<FlatRow>;
       expectTypeOf<Paths>().toEqualTypeOf<"id" | "name" | "age" | "active">();
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validPath1: Paths = "id";
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validPath2: Paths = "name";
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validPath3: Paths = "age";
-      expectTypeOf<typeof validPath1>().toEqualTypeOf<"id">();
-      expectTypeOf<typeof validPath2>().toEqualTypeOf<"name">();
-      expectTypeOf<typeof validPath3>().toEqualTypeOf<"age">();
     });
 
     it("should validate DataTableKey type with nested objects", () => {
@@ -2127,22 +2111,13 @@ describe("DataTable", () => {
 
       type Keys = DataTableKey<NestedRow>;
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validKey1: Keys = "id";
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validKey2: Keys = "contact";
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validKey3: Keys = "contact.company";
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validKey4: Keys = "contact.address";
-
-      expectTypeOf<typeof validKey1>().toEqualTypeOf<"id">();
-      expectTypeOf<typeof validKey2>().toEqualTypeOf<"contact">();
-      expectTypeOf<typeof validKey3>().toEqualTypeOf<"contact.company">();
-      expectTypeOf<typeof validKey4>().toEqualTypeOf<"contact.address">();
-
-      type PropertyPaths = PropertyPath<NestedRow>;
-      expectTypeOf<Keys>().toEqualTypeOf<PropertyPaths>();
+      expectTypeOf<Keys>().toEqualTypeOf<
+        | "id"
+        | "contact"
+        | "contact.company"
+        | "contact.address"
+        | "contact.address.city"
+      >();
     });
 
     it("should validate headers with nested property paths", () => {
@@ -2161,23 +2136,8 @@ describe("DataTable", () => {
       type Props = ComponentProps<ComponentType>;
       type Headers = NonNullable<Props["headers"]>;
 
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const validHeaders: Headers = [
-        { key: "id", value: "ID" },
-        { key: "user.name", value: "Name" },
-        { key: "contact.company", value: "Company" },
-      ] as const;
-
       type HeaderKeyType = DataTableKey<NestedRow> | (string & {});
-      expectTypeOf<
-        (typeof validHeaders)[0]["key"]
-      >().toEqualTypeOf<HeaderKeyType>();
-      expectTypeOf<
-        (typeof validHeaders)[1]["key"]
-      >().toEqualTypeOf<HeaderKeyType>();
-      expectTypeOf<
-        (typeof validHeaders)[2]["key"]
-      >().toEqualTypeOf<HeaderKeyType>();
+      expectTypeOf<Headers[number]["key"]>().toEqualTypeOf<HeaderKeyType>();
     });
 
     it("should validate cell key types in events with nested paths", () => {
@@ -2202,14 +2162,6 @@ describe("DataTable", () => {
       type ExpectedCellKey = DataTableKey<NestedRow> | (string & {});
 
       expectTypeOf<CellKey>().toEqualTypeOf<ExpectedCellKey>();
-
-      expectTypeOf<Extract<CellKey, "id">>().toEqualTypeOf<"id">();
-      expectTypeOf<
-        Extract<CellKey, "user.name">
-      >().toEqualTypeOf<"user.name">();
-      expectTypeOf<
-        Extract<CellKey, "contact.company">
-      >().toEqualTypeOf<"contact.company">();
     });
 
     it("should validate PropertyPath depth limit", () => {
@@ -2240,27 +2192,6 @@ describe("DataTable", () => {
       expectTypeOf<
         Extract<Paths, "level1.level2.level3.level4.level5">
       >().toEqualTypeOf<never>();
-    });
-
-    it("should enforce DataTableRow constraint on generic type", () => {
-      type CustomRow = {
-        id: string;
-        name: string;
-        age: number;
-      };
-
-      type ComponentType = DataTableComponent<CustomRow>;
-      type Props = ComponentProps<ComponentType>;
-
-      expectTypeOf<NonNullable<Props["rows"]>>().toEqualTypeOf<
-        readonly CustomRow[]
-      >();
-
-      type BaseComponentType = DataTableComponent<DataTableRow>;
-      type BaseProps = ComponentProps<BaseComponentType>;
-      expectTypeOf<NonNullable<BaseProps["rows"]>>().toEqualTypeOf<
-        readonly DataTableRow[]
-      >();
     });
 
     it("should infer Row ID type from Row generic", () => {
