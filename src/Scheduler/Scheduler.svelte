@@ -98,7 +98,7 @@
 
   /**
    * Specify the times with a line and a text. Defaults to the starts of the
-   * open spans, or the hours of a single one.
+   * open spans, or with a single one to at most 12 round times in it.
    * @type {ReadonlyArray<number> | undefined}
    */
   export let ticks = undefined;

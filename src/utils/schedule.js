@@ -5,7 +5,7 @@
 // measured width.
 
 /** The width of a closed span, in pixels. */
-export const STRIP_WIDTH = 16;
+const STRIP_WIDTH = 16;
 
 /**
  * @typedef {import("./schedule.js").SchedulePieces} SchedulePieces
@@ -189,7 +189,7 @@ const TICK_STEPS = [5, 10, 15, 30, 60, 120, 180, 240, 360, 720, 1440];
 const MAX_TICKS = 12;
 
 /**
- * The starts of the open spans, or with one span its hours.
+ * The starts of the open spans, or with one span at most 12 round times in it.
  * @param {SchedulePieces} plan
  * @returns {number[]}
  */
@@ -212,16 +212,7 @@ export function planTicks({ pieces }) {
  * the start of that block; past it, and past one that can't, when it moves
  * on. `null` when there is no such place.
  *
- * @param {object} move
- * @param {SchedulePieces} move.plan
- * @param {ReadonlyArray<ScheduleBlock>} move.others - The other blocks of the row
- * @param {number} move.from - The start to try
- * @param {number} move.length - The open time that the block takes
- * @param {-1 | 0 | 1} [move.direction]
- * @param {number} [move.gap]
- * @param {number} [move.grid] - A start is a multiple of it, unless it's beside a block
- * @param {(time: number) => number} [move.snap]
- * @param {number} [move.home] - Where it was taken, which may stick out of the plan
+ * @param {SchedulePlace} move
  * @returns {number | null}
  */
 export function findPlace({
@@ -311,7 +302,7 @@ export function findPlace({
 /**
  * One press of an arrow key: `step` on, or to the start of the next block
  * if that comes first.
- * @param {Parameters<typeof findPlace>[0] & { step: number }} move
+ * @param {SchedulePlace & { step: number }} move
  * @returns {number | null}
  */
 export function stepPlace({ step, ...move }) {
@@ -325,7 +316,7 @@ export function stepPlace({ step, ...move }) {
       if (block.movable && start > now && start < next) next = start;
     }
   }
-  /** @param {Parameters<typeof findPlace>[0]} place */
+  /** @param {SchedulePlace} place */
   const find = (place) => {
     const at = findPlace(place);
     // A `snap` can send it back to where it is.
