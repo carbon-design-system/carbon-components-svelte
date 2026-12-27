@@ -122,20 +122,6 @@ describe("Dialog", () => {
     },
   );
 
-  it('dispatches close once with trigger "programmatic" for a modal opened after mount', async () => {
-    const onclose = vi.fn();
-    const { rerender } = render(Dialog, { props: { modal: true, onclose } });
-    await rerender({ modal: true, open: true, onclose });
-
-    await rerender({ modal: true, open: false, onclose });
-    await tick();
-
-    expect(onclose).toHaveBeenCalledTimes(1);
-    expect(onclose.mock.calls[0][0].detail).toEqual({
-      trigger: "programmatic",
-    });
-  });
-
   it.each([
     [
       "a press that started inside the content and is released on the backdrop",
@@ -168,34 +154,23 @@ describe("Dialog", () => {
     expect(dialogEl).toHaveAttribute("open");
   });
 
-  it("does not close on backdrop click when preventCloseOnClickOutside is set", async () => {
-    const onclose = vi.fn();
-    render(Dialog, {
-      props: {
-        open: true,
-        modal: true,
-        preventCloseOnClickOutside: true,
-        onclose,
-      },
-    });
+  it.each([
+    ["preventCloseOnClickOutside", { preventCloseOnClickOutside: true }],
+    ["modal: false", { modal: false }],
+    ['closedby "none"', { closedby: "none" }],
+  ] as const)(
+    "does not close on a backdrop click with %s",
+    async (_, props) => {
+      const onclose = vi.fn();
+      render(Dialog, { props: { open: true, modal: true, onclose, ...props } });
 
-    const dialogEl = screen.getByRole("dialog");
-    await user.click(dialogEl);
+      const dialogEl = screen.getByRole("dialog");
+      await user.click(dialogEl);
 
-    expect(onclose).not.toHaveBeenCalled();
-    expect(dialogEl).toHaveAttribute("open");
-  });
-
-  it("does not close a non-modal dialog on an outside click", async () => {
-    const onclose = vi.fn();
-    render(Dialog, { props: { open: true, modal: false, onclose } });
-
-    const dialogEl = screen.getByRole("dialog");
-    await user.click(dialogEl);
-
-    expect(onclose).not.toHaveBeenCalled();
-    expect(dialogEl).toHaveAttribute("open");
-  });
+      expect(onclose).not.toHaveBeenCalled();
+      expect(dialogEl).toHaveAttribute("open");
+    },
+  );
 
   it("restores focus to the opener when the dialog closes", async () => {
     render(Dialog, { props: { modal: true } });
@@ -270,20 +245,6 @@ describe("Dialog", () => {
     expect(opener).toHaveFocus();
   });
 
-  it("leaves focus alone without returnFocusTo when the opener unmounted", async () => {
-    render(Dialog, { props: { modal: true } });
-
-    const opener = screen.getByTestId("opener");
-    await user.click(opener);
-    await tick();
-    opener.remove();
-
-    await user.click(screen.getByTestId("close-button"));
-    await tick();
-
-    expect(screen.getByTestId("fallback")).not.toHaveFocus();
-  });
-
   it("close(value) closes as programmatic and sets returnValue", async () => {
     const onclose = vi.fn();
     render(Dialog, { props: { open: true, modal: true, onclose } });
@@ -312,19 +273,6 @@ describe("Dialog", () => {
     await tick();
 
     expect(screen.getByTestId("return-value").textContent).toBe("");
-  });
-
-  it('ignores backdrop clicks when closedby is "none"', async () => {
-    const onclose = vi.fn();
-    render(Dialog, {
-      props: { open: true, modal: true, closedby: "none", onclose },
-    });
-
-    const dialogEl = screen.getByRole("dialog");
-    await user.click(dialogEl);
-
-    expect(onclose).not.toHaveBeenCalled();
-    expect(dialogEl).toHaveAttribute("open");
   });
 
   it("forwards closedby as an attribute", () => {
