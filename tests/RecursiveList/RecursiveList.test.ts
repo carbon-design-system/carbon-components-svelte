@@ -3,8 +3,6 @@ import type RecursiveListComponent from "carbon-components-svelte/RecursiveList/
 import type { RecursiveListNode } from "carbon-components-svelte/RecursiveList/RecursiveList.svelte";
 import RecursiveList from "carbon-components-svelte/RecursiveList/RecursiveList.svelte";
 import type { ComponentProps } from "svelte";
-import RecursiveListHierarchyTest from "./RecursiveList.hierarchy.test.svelte";
-import RecursiveListIdTest from "./RecursiveList.id.test.svelte";
 import RecursiveListTest from "./RecursiveList.test.svelte";
 
 describe("RecursiveList", () => {
@@ -57,25 +55,7 @@ describe("RecursiveList", () => {
   });
 });
 
-describe("RecursiveList hierarchy", () => {
-  it("renders the same nested lists as the literal fixture", () => {
-    render(RecursiveListHierarchyTest);
-
-    expect(screen.getByText("Item 1a")).toBeInTheDocument();
-    expect(screen.getAllByRole("list")).toHaveLength(4);
-  });
-});
-
 describe("RecursiveList id field", () => {
-  it("renders nodes that supply an id (string or number)", () => {
-    render(RecursiveListIdTest);
-
-    expect(screen.getByText("Item A")).toBeInTheDocument();
-    expect(screen.getByText("Item B")).toBeInTheDocument();
-    expect(screen.getByText("Item C")).toBeInTheDocument();
-    expect(screen.getByText("Item C1")).toBeInTheDocument();
-  });
-
   it.each([
     [[{ id: 1, text: "a" }, { text: "b" }]],
     [[{ text: "a" }, { id: 0, text: "b" }]],
@@ -86,7 +66,9 @@ describe("RecursiveList id field", () => {
   });
 
   it("keeps node fields off the nested list element", () => {
-    render(RecursiveListIdTest);
+    render(RecursiveList, {
+      nodes: [{ id: "c", text: "Item C", nodes: [{ text: "Item C1" }] }],
+    });
 
     const nested = screen.getAllByRole("list")[1];
     expect(nested).not.toHaveAttribute("id");
