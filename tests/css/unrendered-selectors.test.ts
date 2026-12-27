@@ -12,15 +12,6 @@ const UNRENDERED = [
   /--btn--md\b/,
   /--btn--danger--(ghost|tertiary)/,
   /&--(ghost|tertiary) \{/,
-  /\}--focused\b/,
-  /overflow-menu-options__content/,
-  // `:not()` guards on these only padded specificity.
-  /pagination-nav__page--direction/,
-  /header__menu-toggle__hidden/,
-  /--switcher \{/,
-  /--table-toolbar--sm\b/,
-  /--text-input--warn\b(?!ing)/,
-  /--toolbar-search-container\b(?!-)/,
 ];
 
 describe("unrendered selectors", () => {

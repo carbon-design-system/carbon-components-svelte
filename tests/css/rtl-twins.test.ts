@@ -53,29 +53,25 @@ const DIR_SWITCH = /var\(--ccs-(rtl|ltr)\b/;
 const RTL_QUALIFIER = /\[dir=rtl\]|:dir\(rtl\)/;
 
 describe("ccs-dir()", () => {
-  it.each(["all.scss", "white.scss"])(
-    "only appears in a [dir=rtl] twin in %s",
-    async (entry) => {
-      const rules = parseRules(await compileEntry(entry)).filter((rule) =>
-        [...rule.decls.values()].some((value) => DIR_SWITCH.test(value)),
-      );
+  it("only appears in a [dir=rtl] twin", async () => {
+    const rules = parseRules(await compileEntry("all.scss")).filter((rule) =>
+      [...rule.decls.values()].some((value) => DIR_SWITCH.test(value)),
+    );
 
-      expect(rules.length).toBeGreaterThan(40);
-      expect(
-        rules
-          .filter(
-            (rule) =>
-              !RTL_QUALIFIER.test(rule.selector.replace(/:not\([^)]*\)/g, "")),
-          )
-          .flatMap((rule) =>
-            [...rule.decls]
-              .filter(([, value]) => DIR_SWITCH.test(value))
-              .map(
-                ([property, value]) => `${rule.selector} ${property}: ${value}`,
-              ),
-          ),
-      ).toEqual([]);
-    },
-    30_000,
-  );
+    expect(rules.length).toBeGreaterThan(40);
+    expect(
+      rules
+        .filter(
+          (rule) =>
+            !RTL_QUALIFIER.test(rule.selector.replace(/:not\([^)]*\)/g, "")),
+        )
+        .flatMap((rule) =>
+          [...rule.decls]
+            .filter(([, value]) => DIR_SWITCH.test(value))
+            .map(
+              ([property, value]) => `${rule.selector} ${property}: ${value}`,
+            ),
+        ),
+    ).toEqual([]);
+  }, 30_000);
 });

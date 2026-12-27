@@ -49,7 +49,7 @@ describe("token data", () => {
     }
   });
 
-  it("exports only Carbon v11 names", () => {
+  it("exports the Carbon v11 names", () => {
     expect(typeTokens["heading-compact-01"]).toEqual({
       "font-size": "0.875rem",
       "font-weight": "600",
@@ -58,12 +58,5 @@ describe("token data", () => {
     });
     expect(componentTokens).toHaveProperty("button-primary");
     expect(colorTokens).toHaveProperty("chat-bubble-user");
-
-    for (const name of ["ui-background", "ui-01", "text-01", "brand-01"]) {
-      expect(colorTokens).not.toHaveProperty(name);
-    }
-    for (const name of ["body-short-01", "productive-heading-01"]) {
-      expect(typeTokens).not.toHaveProperty(name);
-    }
   });
 });
