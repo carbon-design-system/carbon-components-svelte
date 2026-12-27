@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import type SelectableTileGroupComponent from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
 import { type ComponentEvents, type ComponentProps, tick } from "svelte";
 import { flushMacrotask } from "../utils/flush-macrotask";
+import { shiftClick } from "../utils/shift-click";
 import { user } from "../utils/user";
 import SelectableTileGroupSlot from "./SelectableTileGroup.slot.test.svelte";
 import SelectableTileGroup from "./SelectableTileGroup.test.svelte";
@@ -288,9 +289,7 @@ describe("SelectableTileGroup", () => {
 
       await user.click(checkboxes[0]);
 
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[2]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[2]);
 
       // Every tile between the anchor and the shift-clicked tile is selected.
       expect(checkboxes[0]).toBeChecked();
@@ -299,9 +298,7 @@ describe("SelectableTileGroup", () => {
 
       // Shift+click the middle tile: the anchor is now the last-toggled
       // tile (index 2), so this deselects the range back to it.
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[1]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[1]);
 
       expect(checkboxes[0]).toBeChecked();
       expect(checkboxes[1]).not.toBeChecked();
@@ -316,9 +313,7 @@ describe("SelectableTileGroup", () => {
       await user.click(checkboxes[0]);
       log.mockClear();
 
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[2]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[2]);
 
       // option1 was already selected, so only the newly selected tiles fire.
       expect(log.mock.calls).toEqual([
@@ -330,9 +325,7 @@ describe("SelectableTileGroup", () => {
 
       await user.click(checkboxes[0]);
       log.mockClear();
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[2]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[2]);
 
       expect(log.mock.calls).toEqual([
         ["deselect", "option2"],
@@ -346,9 +339,7 @@ describe("SelectableTileGroup", () => {
       const checkboxes = screen.getAllByRole("checkbox");
 
       await user.click(checkboxes[0]);
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[2]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[2]);
 
       expect(component.outer).toEqual(["outer-1", "outer-2"]);
       expect(component.inner).toEqual([]);
@@ -359,9 +350,7 @@ describe("SelectableTileGroup", () => {
       render(SelectableTileGroup);
       const checkboxes = screen.getAllByRole("checkbox");
 
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[2]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[2]);
 
       expect(checkboxes[0]).not.toBeChecked();
       expect(checkboxes[1]).not.toBeChecked();
@@ -374,9 +363,7 @@ describe("SelectableTileGroup", () => {
       await user.click(screen.getByRole("checkbox", { name: "A" }));
       await rerender({ showFirst: false });
 
-      await user.keyboard("{Shift>}");
-      await user.click(screen.getByRole("checkbox", { name: "D" }));
-      await user.keyboard("{/Shift}");
+      await shiftClick(screen.getByRole("checkbox", { name: "D" }));
 
       expect(screen.getByRole("checkbox", { name: "B" })).not.toBeChecked();
       expect(screen.getByRole("checkbox", { name: "C" })).not.toBeChecked();
@@ -389,9 +376,7 @@ describe("SelectableTileGroup", () => {
       expect(checkboxes[2]).toBeDisabled();
 
       await user.click(checkboxes[0]);
-      await user.keyboard("{Shift>}");
-      await user.click(checkboxes[3]);
-      await user.keyboard("{/Shift}");
+      await shiftClick(checkboxes[3]);
 
       expect(checkboxes[0]).toBeChecked();
       expect(checkboxes[1]).toBeChecked();

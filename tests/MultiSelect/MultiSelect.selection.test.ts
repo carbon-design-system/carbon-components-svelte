@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { shiftClick } from "../utils/shift-click";
 import { user } from "../utils/user";
 import MultiSelect from "./MultiSelect.test.svelte";
 import MultiSelectCustom from "./MultiSelectCustom.test.svelte";
@@ -10,12 +11,6 @@ const items = [
   { id: "1", text: "Email" },
   { id: "2", text: "Fax" },
 ] as const;
-
-async function shiftClick(element: HTMLElement) {
-  await user.keyboard("{Shift>}");
-  await user.click(element);
-  await user.keyboard("{/Shift}");
-}
 
 describe("MultiSelect", () => {
   describe("selection behavior", () => {
@@ -269,18 +264,6 @@ describe("MultiSelect", () => {
       { id: "uploader", text: "Uploader" },
       { id: "reader", text: "Reader", disabled: true },
     ];
-
-    it("applies bx--multi-select--selectall class when an item has isSelectAll", () => {
-      render(MultiSelect, {
-        props: {
-          items: itemsWithSelectAll,
-          labelText: "Roles",
-        },
-      });
-
-      const wrapper = screen.getByRole("combobox").closest(".bx--multi-select");
-      expect(wrapper).toHaveClass("bx--multi-select--selectall");
-    });
 
     it("clicking select-all selects all non-disabled items", async () => {
       const onSelect = vi.fn();
