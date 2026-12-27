@@ -162,11 +162,12 @@ const SELECTABLE_DAY =
 
 /** @param {Event} event */
 function eventTarget(event) {
-  return /** @type {any} */ (
-    typeof event.composedPath === "function"
-      ? (event.composedPath()[0] ?? event.target)
-      : event.target
-  );
+  return /** @type {any} */ (event.composedPath()[0] ?? event.target);
+}
+
+/** @param {Date} a @param {Date} b */
+function byTime(a, b) {
+  return a.getTime() - b.getTime();
 }
 
 /** A set of listeners that can be removed together. */
@@ -287,8 +288,6 @@ export function createCalendarEngine(element, userConfig = {}) {
   /** @type {HTMLElement} */ let monthNavRef;
   /** @type {HTMLButtonElement} */ let prevMonthNavRef;
   /** @type {HTMLButtonElement} */ let nextMonthNavRef;
-  /** @type {HTMLElement} */ let bodyRef;
-  /** @type {HTMLElement} */ let mainRef;
   /** @type {HTMLElement} */ let daysRef;
   /** @type {HTMLElement} The first month's day grid, or the month/quarter/year grid. */
   let monthDaysRef;
@@ -484,14 +483,9 @@ export function createCalendarEngine(element, userConfig = {}) {
     // in the previous ISO week. Number the week the row shows instead: the
     // ISO week of its middle day.
     config.getWeek = (/** @type {Date} */ date) => {
-      const offset = (date.getDay() - self.l10n.firstDayOfWeek + 7) % 7;
-      return isoWeek(
-        new Date(
-          date.getFullYear(),
-          date.getMonth(),
-          date.getDate() - offset + 3,
-        ),
-      );
+      const day = weekStartOf(date);
+      day.setDate(day.getDate() + 3);
+      return isoWeek(day);
     };
   }
   // The week picker selects a single date and highlights its week.
@@ -577,10 +571,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       self.selectedDates.length === 1 &&
       self.selectedDates[0] === dates[1];
     if (isRange) {
-      self.selectedDates.sort(
-        (/** @type {Date} */ a, /** @type {Date} */ b) =>
-          a.getTime() - b.getTime(),
-      );
+      self.selectedDates.sort(byTime);
     }
   }
 
@@ -1224,15 +1215,17 @@ export function createCalendarEngine(element, userConfig = {}) {
     return state;
   }
 
+  function dayCells() {
+    return /** @type {Cell[]} */ ([
+      ...daysRef.querySelectorAll(".bx--date-picker__day"),
+    ]);
+  }
+
   /** Updates the built days for a new selection, in place. */
   function refreshDays() {
     self.selectedDateElem = undefined;
     const context = dayContext();
-    for (const day of /** @type {NodeListOf<Cell>} */ (
-      daysRef.querySelectorAll(".bx--date-picker__day")
-    )) {
-      applyDayState(day, context);
-    }
+    for (const day of dayCells()) applyDayState(day, context);
     if (pickerMode === "week") highlightWeek();
     if (isRange && self.selectedDates.length === 1) previewRange();
   }
@@ -1440,9 +1433,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!selected) return;
     const start = weekStartOf(selected).getTime();
     const end = start + 7 * DAY_MS;
-    for (const day of /** @type {NodeListOf<Cell>} */ (
-      daysRef.querySelectorAll(".bx--date-picker__day")
-    )) {
+    for (const day of dayCells()) {
       const time = day.dateObj.getTime();
       // Compare by day so a daylight-saving hour cannot drop an edge day.
       if (time >= start - DAY_MS / 2 && time < end - DAY_MS / 2) {
@@ -1459,9 +1450,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     const day = eventTarget(event).closest?.(".bx--date-picker__day");
     if (!day?.dateObj) return;
     const start = weekStartOf(day.dateObj).getTime();
-    for (const cell of /** @type {NodeListOf<Cell>} */ (
-      daysRef.querySelectorAll(".bx--date-picker__day")
-    )) {
+    for (const cell of dayCells()) {
       const time = cell.dateObj.getTime();
       toggleClass(
         cell,
@@ -1488,9 +1477,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     const day = eventTarget(event).closest?.(".bx--date-picker__day");
     if (!day?.dateObj) return;
     const [from, to] = orderedTimes(multipleAnchor, day.dateObj);
-    for (const cell of /** @type {NodeListOf<Cell>} */ (
-      daysRef.querySelectorAll(".bx--date-picker__day")
-    )) {
+    for (const cell of dayCells()) {
       const time = cell.dateObj.getTime();
       toggleClass(cell, IN_RANGE, time >= from && time <= to);
     }
@@ -1582,7 +1569,7 @@ export function createCalendarEngine(element, userConfig = {}) {
     buildMonthSelect();
     fragment.appendChild(buildMonthNav());
     if (monthSelect) fragment.appendChild(monthSelect.grid);
-    bodyRef = createElement("div", "bx--date-picker__body");
+    const bodyRef = createElement("div", "bx--date-picker__body");
     if (config.weekNumbers) {
       const wrapper = createElement("div", "bx--date-picker__week-numbers");
       wrapper.appendChild(
@@ -1599,7 +1586,7 @@ export function createCalendarEngine(element, userConfig = {}) {
       wrapper.appendChild(weekNumbersRef);
       bodyRef.appendChild(wrapper);
     }
-    mainRef = createElement("div", "bx--date-picker__main");
+    const mainRef = createElement("div", "bx--date-picker__main");
     if (pickerMode === "year") {
       // The decade label stands in for the month and year inputs.
       decadeRef = createElement("span", "bx--date-picker__decade");
@@ -1891,10 +1878,7 @@ export function createCalendarEngine(element, userConfig = {}) {
         endOnly = false;
         self.selectedDates.push(selected);
         if (compareDays(selected, self.selectedDates[0]) !== 0) {
-          self.selectedDates.sort(
-            (/** @type {Date} */ a, /** @type {Date} */ b) =>
-              a.getTime() - b.getTime(),
-          );
+          self.selectedDates.sort(byTime);
         }
       }
     } else if (pickerMode === "week") {
@@ -2045,55 +2029,47 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (weekdaysRef) buildWeekdays();
   }
 
-  /** @type {Record<string, Array<() => void>>} */
+  /** @type {Record<string, () => void>} */
   const CALLBACKS = {
-    locale: [applyL10n],
-    firstDayOfWeek: [applyL10n],
-    allowInput: [syncReadonly],
-    prevLabel: [labelNavButtons],
-    nextLabel: [labelNavButtons],
-    animate: [
-      () =>
-        toggleClass(
-          self.calendarContainer,
-          "bx--date-picker__calendar--animate",
-          config.animate,
-        ),
-    ],
+    locale: applyL10n,
+    firstDayOfWeek: applyL10n,
+    allowInput: syncReadonly,
+    prevLabel: labelNavButtons,
+    nextLabel: labelNavButtons,
+    animate: () =>
+      toggleClass(
+        self.calendarContainer,
+        "bx--date-picker__calendar--animate",
+        config.animate,
+      ),
     // A replaced array would drop the range's second input, which would then
     // close the calendar when it took focus.
-    ignoredFocusElements: [
-      () => {
-        config.ignoredFocusElements = [...(config.ignoredFocusElements ?? [])];
-        if (secondInput && !config.ignoredFocusElements.includes(secondInput)) {
-          config.ignoredFocusElements.push(secondInput);
-        }
-      },
-    ],
-    showMonths: [
-      () => {
-        toggleClass(
-          self.calendarContainer,
-          "bx--date-picker__calendar--multi-month",
-          config.showMonths > 1,
-        );
-        if (filled) {
-          buildMonths();
-          buildWeekdays();
-        }
-        triggerEvent("onMonthChange");
-      },
-    ],
-    minDate: [() => jumpToDate()],
-    maxDate: [() => jumpToDate()],
-    positionElement: [
-      () => {
-        self._positionElement = config.positionElement || self._input;
-      },
-    ],
-    clickOpens: [bindOpenTriggers],
-    inert: [syncInert],
-    static: [placeContainer],
+    ignoredFocusElements: () => {
+      config.ignoredFocusElements = [...(config.ignoredFocusElements ?? [])];
+      if (secondInput && !config.ignoredFocusElements.includes(secondInput)) {
+        config.ignoredFocusElements.push(secondInput);
+      }
+    },
+    showMonths: () => {
+      toggleClass(
+        self.calendarContainer,
+        "bx--date-picker__calendar--multi-month",
+        config.showMonths > 1,
+      );
+      if (filled) {
+        buildMonths();
+        buildWeekdays();
+      }
+      triggerEvent("onMonthChange");
+    },
+    minDate: () => jumpToDate(),
+    maxDate: () => jumpToDate(),
+    positionElement: () => {
+      self._positionElement = config.positionElement || self._input;
+    },
+    clickOpens: bindOpenTriggers,
+    inert: syncInert,
+    static: placeContainer,
   };
 
   /**
@@ -2101,21 +2077,10 @@ export function createCalendarEngine(element, userConfig = {}) {
    * @param {unknown} [value]
    */
   function set(option, value) {
-    const keys =
-      option !== null && typeof option === "object"
-        ? Object.keys(option)
-        : [option];
-    if (option !== null && typeof option === "object") {
-      Object.assign(config, option);
-      for (const key of keys) {
-        for (const callback of CALLBACKS[key] ?? []) callback();
-      }
-    } else {
-      config[option] = value;
-      if (CALLBACKS[option]) {
-        for (const callback of CALLBACKS[option]) callback();
-      }
-    }
+    const options = typeof option === "object" ? option : { [option]: value };
+    const keys = Object.keys(options);
+    Object.assign(config, options);
+    for (const key of keys) CALLBACKS[key]?.();
     // Only options that change the grid redraw it; the rest change how the
     // calendar behaves, or only the field's text.
     if (keys.every((key) => QUIET_OPTIONS.has(key) || HOOKS.includes(key))) {
@@ -2416,11 +2381,7 @@ export function createCalendarEngine(element, userConfig = {}) {
    */
   function focusDate(date) {
     const find = () =>
-      /** @type {import("./calendar.js").DayElement[]} */ ([
-        .../** @type {NodeListOf<Cell>} */ (
-          daysRef.querySelectorAll(".bx--date-picker__day")
-        ),
-      ]).find(
+      dayCells().find(
         (cell) =>
           cell.dateObj.getTime() === date.getTime() &&
           !cell.classList.contains("bx--date-picker__day--hidden"),
@@ -2516,20 +2477,17 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (target) focusDate(target);
   }
 
-  /** @param {any} current @param {number} offset */
-  function focusOnDay(current, offset) {
+  /** @param {number} offset */
+  function focusOnDay(offset) {
     const active = /** @type {HTMLElement} */ (document.activeElement);
     const dayFocused = isDayFocused(active || document.body);
-    const start =
-      current === undefined
-        ? dayFocused
-          ? active
-          : self.selectedDateElem && isInView(self.selectedDateElem)
-            ? self.selectedDateElem
-            : self.todayDateElem && isInView(self.todayDateElem)
-              ? self.todayDateElem
-              : firstAvailableDay(offset > 0 ? 1 : -1)
-        : current;
+    const start = dayFocused
+      ? active
+      : self.selectedDateElem && isInView(self.selectedDateElem)
+        ? self.selectedDateElem
+        : self.todayDateElem && isInView(self.todayDateElem)
+          ? self.todayDateElem
+          : firstAvailableDay(offset > 0 ? 1 : -1);
     if (start === undefined) self._input.focus();
     else if (dayFocused) nextAvailableDay(start, offset);
     else focusDay(start);
@@ -2608,7 +2566,7 @@ export function createCalendarEngine(element, userConfig = {}) {
                   new Date(self.currentYear, self.currentMonth + delta, 1),
                 );
               } else {
-                focusOnDay(undefined, delta);
+                focusOnDay(delta);
               }
             }
           }
@@ -2625,7 +2583,7 @@ export function createCalendarEngine(element, userConfig = {}) {
                 new Date(self.currentYear - delta, self.currentMonth, 1),
               );
             } else {
-              focusOnDay(undefined, delta * 7);
+              focusOnDay(delta * 7);
             }
           } else if (target === yearInputRef) {
             changeYear(self.currentYear - delta);
@@ -2898,15 +2856,16 @@ export function createCalendarEngine(element, userConfig = {}) {
     if (!Number.isNaN(year) && target.value.length >= 4) changeYear(year);
   }
 
+  /**
+   * @param {EventTarget | undefined} target
+   * @param {string} type
+   * @param {(event: any) => void} handler
+   */
+  function on(target, type, handler) {
+    if (target) listeners.add(target, type, handler);
+  }
+
   function bindEvents() {
-    /**
-     * @param {EventTarget | undefined} target
-     * @param {string} type
-     * @param {(event: any) => void} handler
-     */
-    const on = (target, type, handler) => {
-      if (target) listeners.add(target, type, handler);
-    };
     on(self._input, "keydown", onKeyDown);
     on(secondInput, "keydown", onKeyDown);
     if (!filled) {
@@ -2959,14 +2918,6 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   /** Listeners on the header and grid, bound once they are built. */
   function bindContentEvents() {
-    /**
-     * @param {EventTarget | undefined} target
-     * @param {string} type
-     * @param {(event: any) => void} handler
-     */
-    const on = (target, type, handler) => {
-      if (target) listeners.add(target, type, handler);
-    };
     on(monthNavRef, "click", onNavClick);
     if (monthSelect) {
       for (const heading of [monthNavRef, monthSelect.grid]) {
@@ -3037,7 +2988,6 @@ export function createCalendarEngine(element, userConfig = {}) {
     daysRef =
       monthDaysRef =
       monthNavRef =
-      mainRef =
       weekdaysRef =
         /** @type {any} */ (undefined);
   }
