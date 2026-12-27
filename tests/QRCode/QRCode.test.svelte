@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
   import type { ComponentProps } from "svelte";

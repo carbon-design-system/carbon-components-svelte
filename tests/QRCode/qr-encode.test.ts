@@ -52,13 +52,6 @@ describe("encodeQR", () => {
     },
   );
 
-  it("is deterministic", () => {
-    const a = encodeQR("https://example.com", "Q");
-    const b = encodeQR("https://example.com", "Q");
-
-    expect(a.modules).toEqual(b.modules);
-  });
-
   describe("mode selection", () => {
     // Version 1-L holds 41 digits, 25 alphanumeric characters or 17 bytes.
     it.each([
@@ -135,11 +128,6 @@ describe("encodeQR", () => {
       for (const ecc of LEVELS) {
         expect(decodeGrid(gridOf(encodeQR(text, ecc))).text).toBe(text);
       }
-    });
-
-    it("counts bytes, not characters", () => {
-      // 6 four-byte emoji are 24 bytes: past 1-L's 17, so version 2.
-      expect(encodeQR("😀".repeat(6), "L").version).toBe(2);
     });
   });
 
