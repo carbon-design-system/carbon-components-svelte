@@ -91,6 +91,7 @@ describe("zone names", () => {
     ["Asia/Calcutta", "Asia/Kolkata"],
     ["Europe/Kiev", "Europe/Kyiv"],
     ["Europe/Kyiv", "Europe/Kiev"],
+    ["America/Argentina/Buenos_Aires", "America/Buenos_Aires"],
     ["Etc/UTC", "UTC"],
     ["GMT", "UTC"],
   ])("resolves %s against a list that spells it %s", (value, listed) => {

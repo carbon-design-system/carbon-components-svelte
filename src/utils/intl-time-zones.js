@@ -5,6 +5,7 @@
 import { BoundedFifoCache } from "./bounded-fifo-cache.js";
 import { matchesTokens, parseQuery, searchText } from "./intl-search.js";
 import { zoneCities, zoneCountry } from "./time-zone-places.js";
+import { CURRENT_NAME } from "./zoned-time.js";
 
 /**
  * Engines list the zones under the names their ICU build knows, and some
@@ -25,26 +26,6 @@ const RENAMED = new Map([
   ["Pacific/Truk", "Chuuk"],
 ]);
 
-/**
- * The same renames as full IANA names, old to current. V8 canonicalizes an
- * alias to the old name, JavaScriptCore keeps whatever it is given, and the
- * engines list different spellings, so a value saved in one browser is looked
- * up under both. The full set of differences is a job for a shared util.
- */
-const CURRENT_NAMES = new Map([
-  ["Africa/Asmera", "Africa/Asmara"],
-  ["America/Godthab", "America/Nuuk"],
-  ["Asia/Calcutta", "Asia/Kolkata"],
-  ["Asia/Katmandu", "Asia/Kathmandu"],
-  ["Asia/Rangoon", "Asia/Yangon"],
-  ["Asia/Saigon", "Asia/Ho_Chi_Minh"],
-  ["Atlantic/Faeroe", "Atlantic/Faroe"],
-  ["Europe/Kiev", "Europe/Kyiv"],
-  ["Pacific/Enderbury", "Pacific/Kanton"],
-  ["Pacific/Ponape", "Pacific/Pohnpei"],
-  ["Pacific/Truk", "Pacific/Chuuk"],
-]);
-
 /** @type {Map<string, string> | undefined} */
 let otherSpellings;
 
@@ -57,9 +38,9 @@ let otherSpellings;
 function otherSpelling(zone) {
   if (!otherSpellings) {
     otherSpellings = new Map();
-    for (const [old, current] of CURRENT_NAMES) {
+    for (const [old, current] of Object.entries(CURRENT_NAME)) {
       otherSpellings.set(old, current);
-      otherSpellings.set(current, old);
+      if (current !== "UTC") otherSpellings.set(current, old);
     }
     for (const alias of "Etc/UTC Etc/UCT Etc/GMT Etc/Universal Etc/Zulu GMT UCT Universal Zulu".split(
       " ",

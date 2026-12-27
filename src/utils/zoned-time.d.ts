@@ -50,6 +50,9 @@ export function isTimeZone(timeZone: unknown): timeZone is string;
  */
 export function hostTimeZone(): string;
 
+/** The old names of renamed zones, each with its current one. */
+export const CURRENT_NAME: Readonly<Record<string, string>>;
+
 /**
  * One spelling per zone, the same in every engine, for comparing a saved
  * zone with a zone from a list (`Asia/Calcutta` and `Asia/Kolkata` both give
