@@ -26,10 +26,12 @@ function buildItems(count: number, prefix = "Item"): Item[] {
  * A menu whose geometry this test owns outright, since jsdom computes none:
  * the container clamps a written scroll position to a scrollable range the
  * test states, and every rendered option reports the height it was stamped
- * with.
+ * with. `scrollIntoViewWithin` finds it by its role and gives up on a menu that
+ * cannot scroll, hence the scroll height.
  */
 function buildContainer(scrollHeight = 100_000) {
   const container = document.createElement("div");
+  container.setAttribute("role", "listbox");
   let scrollTop = 0;
   const maxScroll = Math.max(0, scrollHeight - CONTAINER_HEIGHT);
 
@@ -42,6 +44,10 @@ function buildContainer(scrollHeight = 100_000) {
   });
   Object.defineProperty(container, "clientHeight", {
     value: CONTAINER_HEIGHT,
+    configurable: true,
+  });
+  Object.defineProperty(container, "scrollHeight", {
+    value: scrollHeight,
     configurable: true,
   });
   container.getBoundingClientRect = () => rect({ bottom: CONTAINER_HEIGHT });
@@ -491,19 +497,11 @@ describe("createMenuWindow: the menu's maximum height", () => {
 describe("createMenuWindow: measured heights", () => {
   it("re-enters the heights it measured without the caller carrying them", async () => {
     const observer = installManualResizeObserver();
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(300);
 
-    const update = () =>
-      menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop: 0,
-      });
-
-    let state = update();
+    let state = update(harness, items);
     expect(state.isMeasured).toBe(true);
     // Nothing measured yet, so every option is laid out at the seed.
     expect(state.totalHeight).toBe(300 * ITEM_HEIGHT);
@@ -512,7 +510,7 @@ describe("createMenuWindow: measured heights", () => {
     await menu.sync();
     await observer.deliverAll();
 
-    state = update();
+    state = update(harness, items);
     // The measured options carry their real height; the rest take the average
     // of what has been measured, which is that same height.
     expect(state.totalHeight).toBe(300 * MEASURED_HEIGHT);
@@ -523,13 +521,7 @@ describe("createMenuWindow: measured heights", () => {
     const harness = setup();
     const items = buildItems(300);
 
-    const state = harness.menu.update({
-      items,
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    const state = update(harness, items);
     renderOptions(harness.container, state);
     await harness.menu.sync();
 
@@ -545,16 +537,11 @@ describe("createMenuWindow: measured heights", () => {
 
   it("leaves offsets on the seed while the list is under the threshold", async () => {
     const observer = installManualResizeObserver();
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(50);
 
-    const state = menu.update({
-      items,
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    const state = update(harness, items);
     expect(state.isVirtualized).toBe(false);
 
     renderOptions(container, state);
@@ -564,13 +551,7 @@ describe("createMenuWindow: measured heights", () => {
     // option out itself, so there is no offset for a height to sharpen.
     expect(() => observer.deliverAll()).toThrow();
 
-    const next = menu.update({
-      items,
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    const next = update(harness, items);
     expect(next.totalHeight).toBe(50 * ITEM_HEIGHT);
   });
 
@@ -579,22 +560,14 @@ describe("createMenuWindow: measured heights", () => {
     // the one-shot fallback read measures every option at zero. Nothing can be
     // windowed against heights like those, and the list still renders.
     vi.stubGlobal("ResizeObserver", undefined);
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(300);
 
-    const update = () =>
-      menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop: 0,
-      });
-
-    renderOptions(container, update(), () => 0);
+    renderOptions(container, update(harness, items), () => 0);
     await menu.sync();
 
-    expect(update().itemsToRender).toHaveLength(300);
+    expect(update(harness, items).itemsToRender).toHaveLength(300);
   });
 });
 
@@ -670,17 +643,12 @@ describe("createMenuWindow: bringing an option into view", () => {
   });
 
   it("reports the position the container took, not the one asked for", () => {
-    const { container, menu, scrollTops, maxScroll } = setup({
+    const harness = setup({
       scrollHeight: 1000,
     });
+    const { container, menu, scrollTops, maxScroll } = harness;
 
-    menu.update({
-      items: buildItems(300),
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    update(harness, buildItems(300));
     menu.scrollIntoView(299, "top");
 
     // Reporting the request instead would leave the caller's mirror, the value
@@ -690,15 +658,10 @@ describe("createMenuWindow: bringing an option into view", () => {
   });
 
   it("bounds a top-aligned request by the end of the list", () => {
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
 
-    menu.update({
-      items: buildItems(300),
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    update(harness, buildItems(300));
     menu.scrollIntoView(299, "top");
 
     // Putting the last option at the top of the viewport would scroll past the
@@ -708,15 +671,10 @@ describe("createMenuWindow: bringing an option into view", () => {
   });
 
   it("sends a measured menu to the top when there is nothing to show", () => {
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
 
-    menu.update({
-      items: buildItems(300),
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    update(harness, buildItems(300));
     container.scrollTop = 1200;
     menu.scrollIntoView(-1, "top");
 
@@ -770,24 +728,16 @@ describe("createMenuWindow: bringing an option into view", () => {
 
   it("places a top-aligned option against the heights measured so far", async () => {
     const observer = installManualResizeObserver();
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(300);
 
-    const update = (scrollTop: number) =>
-      menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop,
-      });
-
-    let state = update(0);
+    let state = update(harness, items);
     renderOptions(container, state);
     await menu.sync();
     await observer.deliverAll();
 
-    state = update(container.scrollTop);
+    state = update(harness, items);
     menu.scrollIntoView(50, "top");
 
     // The options above it are all measured at MEASURED_HEIGHT by now, so the
@@ -797,19 +747,11 @@ describe("createMenuWindow: bringing an option into view", () => {
 
   it("re-places a measured request as the heights sharpen", async () => {
     const observer = installManualResizeObserver();
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(300);
 
-    const update = (scrollTop: number) =>
-      menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop,
-      });
-
-    let state = update(0);
+    let state = update(harness, items);
     renderOptions(container, state);
 
     // Asked for before anything has been measured: the only placement
@@ -817,12 +759,12 @@ describe("createMenuWindow: bringing an option into view", () => {
     menu.scrollIntoView(50, "top");
     expect(container.scrollTop).toBe(50 * ITEM_HEIGHT);
 
-    state = update(container.scrollTop);
+    state = update(harness, items);
     renderOptions(container, state);
     await menu.sync();
     await observer.deliverAll();
 
-    state = update(container.scrollTop);
+    state = update(harness, items);
     renderOptions(container, state);
     await menu.sync();
 
@@ -860,30 +802,22 @@ describe("createMenuWindow: bringing an option into view", () => {
 
   it("a reader's own scroll supersedes an outstanding request", async () => {
     const observer = installManualResizeObserver();
-    const { container, menu } = setup();
+    const harness = setup();
+    const { container, menu } = harness;
     const items = buildItems(300);
 
-    const update = (scrollTop: number) =>
-      menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop,
-      });
-
-    let state = update(0);
+    let state = update(harness, items);
     renderOptions(container, state);
     menu.scrollIntoView(50, "top");
 
     container.scrollTop = 900;
     menu.noteScroll(900);
 
-    state = update(900);
+    state = update(harness, items);
     renderOptions(container, state);
     await menu.sync();
     await observer.deliverAll();
-    state = update(container.scrollTop);
+    state = update(harness, items);
     renderOptions(container, state);
     await menu.sync();
 
@@ -1027,13 +961,7 @@ describe("createMenuWindow: closing and teardown", () => {
     const harness = setup();
     const items = buildItems(300);
 
-    const state = harness.menu.update({
-      items,
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: 0,
-    });
+    const state = update(harness, items);
     renderOptions(harness.container, state);
     await harness.menu.sync();
 
@@ -1043,15 +971,7 @@ describe("createMenuWindow: closing and teardown", () => {
     await tick();
 
     expect(harness.changeCount).toBe(before);
-    expect(
-      harness.menu.update({
-        items,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop: 0,
-      }).totalHeight,
-    ).toBe(300 * ITEM_HEIGHT);
+    expect(update(harness, items).totalHeight).toBe(300 * ITEM_HEIGHT);
   });
 });
 
@@ -1065,79 +985,36 @@ describe("createMenuWindow: the measured scroll position", () => {
   function setupPlaced({
     optionHeights = {},
     defaultHeight = ITEM_HEIGHT,
-    itemCount = 300,
   }: {
     /** Rendered height by item index; anything omitted is `defaultHeight`. */
     optionHeights?: Record<number, number>;
     defaultHeight?: number;
-    itemCount?: number;
   } = {}) {
-    const items = buildItems(itemCount);
+    const items = buildItems(300);
     const heightOf = (index: number) => optionHeights[index] ?? defaultHeight;
     const topOf = (index: number) => {
       let top = 0;
       for (let i = 0; i < index; i++) top += heightOf(i);
       return top;
     };
-    const scrollHeight = topOf(itemCount);
-    const maxScroll = Math.max(0, scrollHeight - CONTAINER_HEIGHT);
-
-    const container = document.createElement("div");
-    // The menu's own scroll container, which is what bounds the one adjustment
-    // only the DOM can work out.
-    container.setAttribute("role", "listbox");
-    Object.defineProperty(container, "clientHeight", {
-      value: CONTAINER_HEIGHT,
-      configurable: true,
-    });
-    Object.defineProperty(container, "scrollHeight", {
-      value: scrollHeight,
-      configurable: true,
-    });
-    let scrollTop = 0;
-    Object.defineProperty(container, "scrollTop", {
-      get: () => scrollTop,
-      set: (next: number) => {
-        scrollTop = Math.max(0, Math.min(next, maxScroll));
-      },
-      configurable: true,
-    });
-    container.getBoundingClientRect = () => rect({ bottom: CONTAINER_HEIGHT });
-    document.body.appendChild(container);
-
-    const scrollTops: number[] = [];
-    const menu = createMenuWindow<Item>({
-      getContainer: () => container,
-      onScrollTop: (next) => scrollTops.push(next),
-    });
+    const harness = setup({ scrollHeight: topOf(items.length) });
+    const { container, menu } = harness;
 
     /** Resolve the window at the menu's current position and render it. */
     function render(collection: Item[] = items) {
-      const state = menu.update({
-        items: collection,
-        shouldVirtualize: true,
-        virtualize: true,
-        wrapOptions: true,
-        scrollTop: container.scrollTop,
-      });
-      container.innerHTML = "";
-      state.itemsToRender.forEach((item, index) => {
+      const state = update(harness, collection);
+      renderOptions(container, state);
+      Array.from(container.children).forEach((option, index) => {
         const itemIndex = state.startIndex + index;
-        const height = heightOf(itemIndex);
-        const option = document.createElement("div");
-        option.setAttribute(VIRTUAL_INDEX_ATTRIBUTE, String(itemIndex));
-        option.textContent = item.text;
         option.getBoundingClientRect = () =>
-          rect({ top: topOf(itemIndex) - container.scrollTop, height });
-        const marker = document.createElement("span");
-        marker.setAttribute("data-measured-height", String(height));
-        option.appendChild(marker);
-        container.appendChild(option);
+          rect({
+            top: topOf(itemIndex) - container.scrollTop,
+            height: heightOf(itemIndex),
+          });
       });
-      return state;
     }
 
-    return { container, menu, scrollTops, maxScroll, render };
+    return { container, menu, render };
   }
 
   it("finishes a settled request by asking the DOM about the option itself", async () => {
@@ -1291,31 +1168,11 @@ describe("createMenuWindow: the measured scroll position", () => {
 describe("createMenuWindow: measured, below the threshold", () => {
   const UNWINDOWED_COUNT = 50;
 
-  /**
-   * A menu that scrolls and whose options sit where a browser would put them:
-   * stacked at `ITEM_HEIGHT`, moving under the container as it scrolls.
-   * `buildContainer` leaves both out, the cases above placing by arithmetic
-   * without ever asking the DOM. `scrollIntoViewWithin` needs both, since
-   * it reads rects and gives up on a menu that cannot scroll.
-   */
+  /** A menu whose options stack at `ITEM_HEIGHT` and move as it scrolls. */
   function setupUnwindowed() {
-    const harness = setup();
-    const { container, menu } = harness;
-    const items = buildItems(UNWINDOWED_COUNT);
-
-    container.setAttribute("role", "listbox");
-    Object.defineProperty(container, "scrollHeight", {
-      value: UNWINDOWED_COUNT * ITEM_HEIGHT,
-      configurable: true,
-    });
-
-    const state = menu.update({
-      items,
-      shouldVirtualize: true,
-      virtualize: true,
-      wrapOptions: true,
-      scrollTop: container.scrollTop,
-    });
+    const harness = setup({ scrollHeight: UNWINDOWED_COUNT * ITEM_HEIGHT });
+    const { container } = harness;
+    const state = update(harness, buildItems(UNWINDOWED_COUNT));
 
     // The premise every case here rests on: measured heights resolved, no
     // window to hold them.
