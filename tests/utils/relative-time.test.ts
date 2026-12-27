@@ -12,6 +12,19 @@ const DAY = 24 * HOUR;
 describe("formatRelativeTime", () => {
   const now = 0;
 
+  it("goes by UTC when the engine names a host zone it rejects", () => {
+    const options = new Intl.DateTimeFormat().resolvedOptions();
+    const spy = vi
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ ...options, timeZone: "Etc/Unknown" });
+    const now = Date.UTC(2026, 0, 1, 12);
+
+    expect(formatRelativeTime(now + 86_400_000, { now, locale: "en" })).toBe(
+      "tomorrow",
+    );
+    spy.mockRestore();
+  });
+
   it.each([
     [MINUTE, "in 1 minute"],
     [HOUR, "in 1 hour"],
