@@ -65,8 +65,10 @@
   <ModalBody
     bind:ref
     hasScrollingContent
-    class="bx--interstitial-screen__body"
     {...$$restProps}
+    class={["bx--interstitial-screen__body", $$restProps.class]
+      .filter(Boolean)
+      .join(" ")}
   >
     <div
       bind:this={carouselContainer}

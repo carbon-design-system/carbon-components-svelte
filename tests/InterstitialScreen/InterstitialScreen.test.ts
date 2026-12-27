@@ -36,6 +36,24 @@ describe("InterstitialScreen", () => {
   describe.each([false, true])("isFullScreen=%s", (isFullScreen) => {
     const region = isFullScreen ? "main" : "dialog";
 
+    it("adds a consumer class to the body's and footer's own", () => {
+      render(InterstitialScreenTest, {
+        props: {
+          open: true,
+          isFullScreen,
+          bodyClass: "my-body",
+          footerClass: "my-footer",
+        },
+      });
+
+      expect(document.querySelector(".my-body")).toHaveClass(
+        "bx--interstitial-screen__body",
+      );
+      expect(document.querySelector(".my-footer")).toHaveClass(
+        "bx--interstitial-screen__footer",
+      );
+    });
+
     it("single view: shows only the Get Started button and no progress indicator", () => {
       render(InterstitialScreenTest, {
         props: { open: true, isFullScreen, stepCount: 1 },
