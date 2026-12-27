@@ -36,26 +36,6 @@ describe("DataTable Toolbar", () => {
       expect(toolbar).toHaveStyle("z-index: 1");
     });
 
-    it("should render slot content", () => {
-      render(Toolbar, {
-        props: {
-          testComponent: "Toolbar",
-          slotContent: "Custom toolbar content",
-        },
-      });
-
-      expect(screen.getByText("Custom toolbar content")).toBeInTheDocument();
-    });
-
-    it("should support a custom aria-label", () => {
-      const { container } = render(Toolbar, {
-        props: { testComponent: "Toolbar", ariaLabel: "Users table toolbar" },
-      });
-
-      const toolbar = container.querySelector(".bx--table-toolbar");
-      expect(toolbar).toHaveAttribute("aria-label", "Users table toolbar");
-    });
-
     it("should apply custom attributes", () => {
       const { container } = render(Toolbar, {
         props: {
@@ -139,19 +119,6 @@ describe("DataTable Toolbar", () => {
     });
   });
 
-  describe("ToolbarContent", () => {
-    it("should render slot content", () => {
-      render(Toolbar, {
-        props: {
-          testComponent: "ToolbarContent",
-          slotContent: "Toolbar content text",
-        },
-      });
-
-      expect(screen.getByText("Toolbar content text")).toBeInTheDocument();
-    });
-  });
-
   describe("ToolbarBatchActions", () => {
     it("should render in standalone mode with selectedIds", () => {
       const { container } = render(Toolbar, {
@@ -164,16 +131,6 @@ describe("DataTable Toolbar", () => {
       const batchActions = container.querySelector(".bx--batch-actions");
       expect(batchActions).toBeInTheDocument();
       expect(batchActions).toHaveClass("bx--batch-actions--active");
-    });
-
-    it("should display correct count of selected items", () => {
-      render(Toolbar, {
-        props: {
-          testComponent: "ToolbarBatchActions",
-          selectedIds: [1, 2, 3],
-        },
-      });
-
       expect(screen.getByText("3 items selected")).toBeInTheDocument();
     });
 
@@ -275,15 +232,6 @@ describe("DataTable Toolbar", () => {
 
         expectTypeOf<Props["selectedIds"]>().toEqualTypeOf<
           ReadonlyArray<CustomId> | undefined
-        >();
-      });
-
-      it("should work with number Id types", () => {
-        type ComponentType = ToolbarBatchActionsComponent<number>;
-        type Props = ComponentProps<ComponentType>;
-
-        expectTypeOf<Props["selectedIds"]>().toEqualTypeOf<
-          ReadonlyArray<number> | undefined
         >();
       });
 

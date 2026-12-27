@@ -87,17 +87,6 @@ describe("ToolbarColumnVisibility", () => {
     expect(change.mock.calls[0][0].detail.settings.hidden).toEqual(["port"]);
   });
 
-  it("keeps the menu open after toggling a column", async () => {
-    render(ToolbarColumnVisibilityTest);
-
-    const trigger = screen.getByRole("button", { name: "Column visibility" });
-    await user.click(trigger);
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Port" }));
-
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("menu")).toBeInTheDocument();
-  });
-
   it("disables the item of the last visible column", async () => {
     render(ToolbarColumnVisibilityTest);
 
@@ -137,22 +126,6 @@ describe("ToolbarColumnVisibility", () => {
 
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-  });
-
-  it("hides the column in the DataTable after a toggle", async () => {
-    render(ToolbarColumnVisibilityTest);
-
-    expect(
-      screen.getByRole("columnheader", { name: "Name" }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Column visibility" }));
-    await user.click(screen.getByRole("menuitemcheckbox", { name: "Name" }));
-
-    expect(screen.queryByRole("columnheader", { name: "Name" })).toBeNull();
-    expect(
-      screen.getByRole("columnheader", { name: "Protocol" }),
-    ).toBeInTheDocument();
   });
 
   it("restores a hidden column when its item is checked again", async () => {

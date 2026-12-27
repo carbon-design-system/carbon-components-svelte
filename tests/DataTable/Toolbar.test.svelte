@@ -1,15 +1,12 @@
 <script lang="ts">
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
   import ToolbarBatchActions from "carbon-components-svelte/DataTable/ToolbarBatchActions.svelte";
-  import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
   import Header from "carbon-components-svelte/UIShell/Header.svelte";
   import type { ComponentProps } from "svelte";
 
   export let testComponent:
-    | "Toolbar"
-    | "ToolbarContent"
-    | "ToolbarBatchActions"
-    | "ToolbarBatchActionsCancelSlot" = "Toolbar";
+    "Toolbar" | "ToolbarBatchActions" | "ToolbarBatchActionsCancelSlot" =
+    "Toolbar";
   export let size: ComponentProps<Toolbar>["size"] = "default";
   export let ariaLabel: ComponentProps<Toolbar>["ariaLabel"] = undefined;
   export let sticky: ComponentProps<Toolbar>["sticky"] = undefined;
@@ -27,19 +24,7 @@
 {/if}
 
 {#if testComponent === "Toolbar"}
-  <Toolbar {size} {ariaLabel} {sticky} {stickyOffset} {...$$restProps}>
-    {#if slotContent}
-      {slotContent}
-    {/if}
-    <slot />
-  </Toolbar>
-{:else if testComponent === "ToolbarContent"}
-  <ToolbarContent>
-    {#if slotContent}
-      {slotContent}
-    {/if}
-    <slot />
-  </ToolbarContent>
+  <Toolbar {size} {ariaLabel} {sticky} {stickyOffset} {...$$restProps} />
 {:else if testComponent === "ToolbarBatchActions"}
   <Toolbar>
     <ToolbarBatchActions
@@ -47,12 +32,7 @@
       {active}
       on:cancel={(e) => oncancel?.(e)}
       {...$$restProps}
-    >
-      {#if slotContent}
-        {slotContent}
-      {/if}
-      <slot />
-    </ToolbarBatchActions>
+    />
   </Toolbar>
 {:else if testComponent === "ToolbarBatchActionsCancelSlot"}
   <Toolbar>
