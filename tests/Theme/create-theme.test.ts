@@ -261,15 +261,12 @@ describe("createTheme warnings", () => {
 
   it("flags a light brand on a light theme", () => {
     const { warnings } = createTheme({ brand: "#f1c21b" });
-    expect(warnings).toEqual([
-      {
-        foreground: "text-on-color",
-        background: "button-primary",
-        ratio: 1.68,
-        minimum: 4.5,
-        message:
-          "text-on-color (#ffffff) on button-primary (#f1c21b) has a contrast of 1.68:1. WCAG AA needs 4.5:1.",
-      },
+    expect(warnings.map((w) => `${w.foreground} on ${w.background}`)).toEqual(
+      ["link-primary", "interactive", "focus"].flatMap((foreground) =>
+        ["background", "layer", "field"].map((bg) => `${foreground} on ${bg}`),
+      ),
+    );
+    expect(warnings.filter((w) => w.background === "background")).toEqual([
       {
         foreground: "link-primary",
         background: "background",
@@ -277,6 +274,14 @@ describe("createTheme warnings", () => {
         minimum: 4.5,
         message:
           "link-primary (#f1c21b) on background (#ffffff) has a contrast of 1.68:1. WCAG AA needs 4.5:1.",
+      },
+      {
+        foreground: "interactive",
+        background: "background",
+        ratio: 1.68,
+        minimum: 3,
+        message:
+          "interactive (#f1c21b) on background (#ffffff) has a contrast of 1.68:1. WCAG AA needs 3:1.",
       },
       {
         foreground: "focus",
@@ -311,19 +316,44 @@ describe("createTheme warnings", () => {
       tokens: {
         "text-on-color": "#161616",
         "link-primary": "#8e6a00",
+        interactive: "#8e6a00",
         focus: "#161616",
       },
     });
     expect(fixed.warnings).toEqual([]);
+    expect(fixed.tokens).not.toHaveProperty("button-primary-text");
 
-    const background = createTheme({
+    const field = createTheme({
       brand: "#0f62fe",
-      tokens: { background: "#0043ce" },
+      tokens: { field: "#c6c6c6" },
     });
-    expect(background.warnings.map((w) => w.foreground)).toEqual([
-      "link-primary",
-      "focus",
+    expect(
+      field.warnings.map((w) => `${w.foreground} on ${w.background}`),
+    ).toEqual([
+      "link-primary on field",
+      "text-helper on field",
+      "text-placeholder on field",
+      "text-error on field",
+      "border-strong on field",
+      "interactive on field",
+      "focus on field",
     ]);
+  });
+
+  it("puts dark text on a brand too light for white", () => {
+    const light = createTheme({ brand: "#f1c21b" });
+    expect(light.tokens["button-primary-text"]).toBe("#161616");
+    // White has 4.48:1 here and the dark text only 4.04:1.
+    const middle = createTheme({ brand: "#777777" });
+    expect(middle.tokens).not.toHaveProperty("button-primary-text");
+    expect(middle.warnings[0].foreground).toBe("text-on-color");
+
+    const kept = createTheme({
+      brand: "#f1c21b",
+      tokens: { "button-primary-text": undefined },
+    });
+    expect(kept.tokens).not.toHaveProperty("button-primary-text");
+    expect(kept.warnings[0].foreground).toBe("text-on-color");
   });
 
   it("checks the button's own text color when it is set", () => {
@@ -339,8 +369,12 @@ describe("createTheme warnings", () => {
 
   it("skips a pair it can't measure", () => {
     const { warnings } = createTheme({
-      brand: "#f1c21b",
-      tokens: { "text-on-color": "var(--brand-text)", background: "#fff8" },
+      brand: "#0f62fe",
+      tokens: {
+        "button-primary": "#f1c21b",
+        "text-on-color": "var(--brand-text)",
+        background: "#fff8",
+      },
     });
     expect(warnings).toEqual([]);
   });
@@ -348,7 +382,7 @@ describe("createTheme warnings", () => {
   it("rounds the ratio down so a failing pair never shows 4.5", () => {
     // White on #008580 is 4.49995:1.
     const { warnings } = createTheme({ brand: "#008580" });
-    expect(warnings.map((w) => w.ratio)).toEqual([4.49, 4.49]);
+    expect(warnings.slice(0, 2).map((w) => w.ratio)).toEqual([4.49, 4.49]);
   });
 });
 

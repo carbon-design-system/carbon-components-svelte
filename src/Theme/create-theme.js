@@ -1,4 +1,5 @@
 // @ts-check
+import { colorTokens, componentTokens } from "../tokens/index.js";
 import {
   contrastRatio,
   parseHex,
@@ -96,19 +97,6 @@ const STEPS = {
   g100: { ...DARK, highlight: 30 },
 };
 
-/** @type {Record<CarbonTheme, Record<string, string>>} */
-const BASE = {
-  white: {
-    background: "#ffffff",
-    "text-on-color": "#ffffff",
-    focus: "#0f62fe",
-  },
-  g10: { background: "#f4f4f4", "text-on-color": "#ffffff", focus: "#0f62fe" },
-  g80: { background: "#393939", "text-on-color": "#ffffff", focus: "#ffffff" },
-  g90: { background: "#262626", "text-on-color": "#ffffff", focus: "#ffffff" },
-  g100: { background: "#161616", "text-on-color": "#ffffff", focus: "#ffffff" },
-};
-
 // viz.css declares these aliases on `:root` and the theme classes, where they
 // resolve, so a rule for any other element has to declare them again.
 /** @type {Partial<Record<CarbonToken, string>>} */
@@ -122,12 +110,25 @@ const VIZ_ALIASES = {
   "support-info": "viz-info",
 };
 
-/** @type {[foreground: CarbonToken, background: CarbonToken, minimum: number][]} */
-const CHECKS = [
-  ["text-on-color", "button-primary", 4.5],
-  ["link-primary", "background", 4.5],
-  ["focus", "background", 3],
+/** @type {[foreground: CarbonToken, minimum: number][]} */
+const ON_PAGE = [
+  ["link-primary", 4.5],
+  ["text-secondary", 4.5],
+  ["text-helper", 4.5],
+  ["text-placeholder", 4.5],
+  ["text-error", 4.5],
+  ["border-strong", 3],
+  ["interactive", 3],
+  ["focus", 3],
 ];
+
+/** @type {CarbonToken[]} */
+const PAGE = ["background", "layer", "field"];
+
+/** @type {CarbonToken[]} */
+const BRAND_FILLS = ["button-primary", "button-primary-hover"];
+
+const DARK_TEXT = "#161616";
 
 /** @type {Map<string, { family: string; index: number }> | undefined} */
 let paletteIndex;
@@ -270,6 +271,18 @@ function createRamp(hex) {
 }
 
 /**
+ * The value of a token in the base theme.
+ * @param {CarbonTheme} theme
+ * @param {CarbonToken} token
+ * @returns {string}
+ */
+function baseValue(theme, token) {
+  /** @type {Record<string, Record<CarbonTheme, string>>} */
+  const values = token in colorTokens ? colorTokens : componentTokens;
+  return values[token][theme];
+}
+
+/**
  * @param {CarbonTheme} theme
  * @param {ThemeTokens} tokens
  * @returns {ContrastWarning[]}
@@ -277,15 +290,16 @@ function createRamp(hex) {
 function checkContrast(theme, tokens) {
   /** @type {ContrastWarning[]} */
   const warnings = [];
-  for (const [text, background, minimum] of CHECKS) {
-    const foreground =
-      background === "button-primary" && tokens["button-primary-text"]
-        ? "button-primary-text"
-        : text;
-    const fg = tokens[foreground] ?? BASE[theme][foreground];
-    const bg = tokens[background] ?? BASE[theme][background];
+  /**
+   * @param {CarbonToken} foreground
+   * @param {CarbonToken} background
+   * @param {number} minimum
+   */
+  function check(foreground, background, minimum) {
+    const fg = tokens[foreground] ?? baseValue(theme, foreground);
+    const bg = tokens[background] ?? baseValue(theme, background);
     const ratio = contrastRatio(fg, bg);
-    if (ratio === null || ratio >= minimum) continue;
+    if (ratio === null || ratio >= minimum) return;
     const shown = Math.floor(ratio * 100) / 100;
     warnings.push({
       foreground,
@@ -294,6 +308,14 @@ function checkContrast(theme, tokens) {
       minimum,
       message: `${foreground} (${fg}) on ${background} (${bg}) has a contrast of ${shown}:1. WCAG AA needs ${minimum}:1.`,
     });
+  }
+
+  const onBrand = tokens["button-primary-text"]
+    ? "button-primary-text"
+    : "text-on-color";
+  for (const fill of BRAND_FILLS) check(onBrand, fill, 4.5);
+  for (const [foreground, minimum] of ON_PAGE) {
+    for (const background of PAGE) check(foreground, background, minimum);
   }
   return warnings;
 }
@@ -307,10 +329,10 @@ function checkContrast(theme, tokens) {
  * luminance of Carbon's steps, so contrast carries over.
  *
  * `tokens` are set as given and win over derived tokens; set one to
- * `undefined` to keep the base theme's value. `warnings` lists pairs below
- * WCAG AA: `button-primary-text`, or `text-on-color` without it, on
- * `button-primary` and `link-primary` on `background` (4.5:1), and `focus`
- * on `background` (3:1).
+ * `undefined` to keep the base theme's value. On a brand too light for white
+ * text, `button-primary-text` is dark. `warnings` lists pairs below WCAG AA:
+ * the button's text on its fill, and text, links, borders and focus on
+ * `background`, `layer` and `field`.
  * @param {{ theme?: CarbonTheme; brand: string; tokens?: ThemeTokens }} options
  * @returns {{ theme: CarbonTheme; tokens: ThemeTokens; warnings: ContrastWarning[]; css: (selector?: string) => string }}
  * @example
@@ -338,6 +360,18 @@ export function createTheme(options) {
     merged[token] = ramp(step);
   }
   Object.assign(merged, tokens);
+  if (!("button-primary-text" in tokens)) {
+    const text = merged["text-on-color"] ?? baseValue(theme, "text-on-color");
+    const fill = merged["button-primary"] ?? baseValue(theme, "button-primary");
+    const ratio = contrastRatio(text, fill);
+    // Down to 4.25:1, white is still easier to read than the dark text.
+    if (
+      ratio !== null &&
+      ratio < Math.min(4.5, contrastRatio(DARK_TEXT, fill) ?? 0)
+    ) {
+      merged["button-primary-text"] = DARK_TEXT;
+    }
+  }
   /** @type {ThemeTokens} */
   const result = {};
   for (const [token, value] of Object.entries(merged)) {
