@@ -160,7 +160,7 @@
 
   .#{$prefix}--multi-select
     .#{$prefix}--list-box__field--wrapper--input-focused {
-    @include focus-outline('outline');
+    @include focus-outline('outline', $offset: $ccs-focus-offset);
   }
 
   .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--selected

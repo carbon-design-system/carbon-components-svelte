@@ -32,42 +32,43 @@ $transition--base: 250ms;
 $transition--expansion: 300ms;
 
 /// New easing durations
+/// ccs: a theme can change them. `src/motion/tokens.js` has the same ones.
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--fast-01: 70ms;
+$duration--fast-01: var(--ccs-duration-fast-01, 70ms);
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--fast-02: 110ms;
+$duration--fast-02: var(--ccs-duration-fast-02, 110ms);
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--moderate-01: 150ms;
+$duration--moderate-01: var(--ccs-duration-moderate-01, 150ms);
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--moderate-02: 240ms;
+$duration--moderate-02: var(--ccs-duration-moderate-02, 240ms);
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--slow-01: 400ms;
+$duration--slow-01: var(--ccs-duration-slow-01, 400ms);
 
 /// Expansion duration
 /// @type Number
 /// @access public
 /// @group global-motion
-$duration--slow-02: 700ms; // ccs: match @carbon/motion and Carbon v11 (was 720ms)
+$duration--slow-02: var(--ccs-duration-slow-02, 700ms); // ccs: match @carbon/motion and Carbon v11 (was 720ms)
 
 /// Default ease-out for components
 /// @access public

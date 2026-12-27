@@ -139,7 +139,7 @@
 
   .#{$prefix}--viz-rank-bars--selectable
     .#{$prefix}--viz-rank-bars__row:focus-within {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 

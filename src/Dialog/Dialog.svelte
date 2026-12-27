@@ -55,6 +55,7 @@
 
   import { createEventDispatcher } from "svelte";
   import { DIALOG_CLOSE_MS } from "../constants/timing.js";
+  import { durationToken } from "../utils/duration-token.js";
   import { restoreFocus } from "../utils/focus.js";
   import { addOpenDialog } from "../utils/open-dialogs.js";
   import { createOutsideDismiss } from "../utils/outside-dismiss.js";
@@ -181,7 +182,10 @@
     }
 
     const node = dialog;
-    const timer = setTimeout(finish, DIALOG_CLOSE_MS);
+    const timer = setTimeout(
+      finish,
+      durationToken(node, "moderate-02", DIALOG_CLOSE_MS),
+    );
     /** @param {TransitionEvent} event */
     const onEnd = (event) => {
       if (event.target === node && event.propertyName === "transform") finish();

@@ -138,7 +138,7 @@
   .#{$prefix}--radio-button:focus
     + .#{$prefix}--radio-button__label
     .#{$prefix}--radio-button__appearance {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1.5px;
   }
 

@@ -1,4 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
@@ -71,8 +72,8 @@
 
   .#{$prefix}--file-field__button:focus,
   .#{$prefix}--file-field__action:focus {
-    outline: 2px solid $focus;
-    outline-offset: -2px;
+    outline: $ccs-focus-width solid $focus;
+    outline-offset: $ccs-focus-offset;
   }
 
   .#{$prefix}--file-field__action {

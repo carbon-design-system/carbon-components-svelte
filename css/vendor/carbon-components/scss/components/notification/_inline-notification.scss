@@ -276,7 +276,7 @@
   .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:focus {
     border-color: transparent;
     box-shadow: none;
-    outline: 2px solid $focus-inverse;
+    outline: $ccs-focus-width solid $focus-inverse;
     outline-offset: -2px;
   }
 
@@ -311,7 +311,7 @@
     transition: background-color $duration--fast-02 motion(standard, productive);
 
     &:focus {
-      outline: 2px solid $focus-inverse;
+      outline: $ccs-focus-width solid $focus-inverse;
       outline-offset: -2px;
     }
 

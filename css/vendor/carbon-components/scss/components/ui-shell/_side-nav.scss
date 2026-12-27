@@ -101,7 +101,7 @@
     max-width: mini-units(32);
     background-color: $shell-side-nav-bg-01;
     color: $shell-side-nav-text-01;
-    transition: width 0.11s cubic-bezier(0.2, 0, 1, 0.9);
+    transition: width $duration--fast-02 motion(exit, productive);
     @include ccs-inset-inline($start: 0);
   }
 

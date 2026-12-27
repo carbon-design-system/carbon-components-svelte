@@ -34,6 +34,8 @@
     .#{$prefix}--list-box__field,
   .#{$prefix}--combo-box.#{$prefix}--list-box--disabled.#{$prefix}--list-box--warning
     .#{$prefix}--list-box__field {
+    // The input draws the ring, which can lie outside the field.
+    overflow: visible;
     padding: 0;
   }
 }

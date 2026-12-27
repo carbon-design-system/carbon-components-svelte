@@ -61,7 +61,7 @@
   .#{$prefix}--viz-stacked-bar--selectable
     .#{$prefix}--viz-stacked-bar__segment:focus-visible {
     z-index: 1;
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 

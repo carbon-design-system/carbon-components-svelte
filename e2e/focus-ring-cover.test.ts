@@ -136,3 +136,17 @@ test("draws every side of a multi-line snippet's ring", async ({ page }) => {
   await expect(code).toBeFocused();
   await expect(code).toHaveCSS("outline-style", "none");
 });
+
+test("draws every side of a ComboBox's ring outside its field", async ({
+  page,
+}) => {
+  await page.goto("/combobox.html");
+  await setTheme(page, "g100");
+  await page.evaluate(() => {
+    document.body.style.padding = "1rem";
+    document.documentElement.style.setProperty("--ccs-focus-offset", "2px");
+  });
+  const input = page.getByRole("combobox").first();
+  await input.focus();
+  expect(await coveredSides(page, input, { outset: 4 })).toEqual([]);
+});

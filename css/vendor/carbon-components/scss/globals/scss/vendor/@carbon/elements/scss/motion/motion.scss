@@ -35,7 +35,10 @@ $carbon--easings: (
   @if map-has-key($easings, $name) {
     $easing: map-get($easings, $name);
     @if map-has-key($easing, $mode) {
-      @return map-get($easing, $mode);
+      // ccs: a theme can change the curve, as `--ccs-ease-enter-expressive`
+      $token: if($name == entrance, enter, $name);
+      $token: if($mode == expressive, #{$token}-expressive, $token);
+      @return var(--ccs-ease-#{$token}, #{map-get($easing, $mode)});
     } @else {
       @error 'Unable to find a mode for the easing #{$easing} called: #{$mode}.';
     }

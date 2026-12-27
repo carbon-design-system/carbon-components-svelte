@@ -109,7 +109,7 @@
     transition: background-color $duration--fast-01 motion(standard, productive);
 
     &:focus { // ccs: dropped unrendered .bx--focused
-      @include focus-outline('outline');
+      @include focus-outline('outline', $offset: $ccs-focus-offset);
     }
 
     &:disabled {

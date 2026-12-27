@@ -39,9 +39,11 @@ function sassEasings() {
 describe("motion tokens", () => {
   it("durations equal the Sass $duration--* values", () => {
     const sass = Object.fromEntries(
-      [...durations.matchAll(/^\$duration--([\w-]+):\s*(\d+)ms/gm)].map(
-        ([, name, ms]) => [name.replace("-", ""), Number(ms)],
-      ),
+      [
+        ...durations.matchAll(
+          /^\$duration--([\w-]+):\s*var\([\w-]+, (\d+)ms\);/gm,
+        ),
+      ].map(([, name, ms]) => [name.replace("-", ""), Number(ms)]),
     );
     expect(sass).toEqual({ ...duration });
   });

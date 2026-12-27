@@ -49,7 +49,7 @@
     transition: background-color $duration--fast-02 motion(standard, productive);
 
     &:focus {
-      @include focus-outline('outline');
+      @include focus-outline('outline', $offset: $ccs-focus-offset);
     }
 
     &::placeholder {

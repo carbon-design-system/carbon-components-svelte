@@ -88,7 +88,7 @@
     .#{$prefix}--viz-uptime__period:focus-visible {
     position: relative;
     z-index: 2;
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 

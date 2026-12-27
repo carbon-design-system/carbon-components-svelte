@@ -143,7 +143,7 @@
   }
 
   .#{$prefix}--column-settings__button:focus-visible {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 

@@ -195,7 +195,7 @@
     border: 2px solid transparent;
     border-radius: 50%;
     // Close to the 690 ms turn of Carbon's Loading spinner.
-    animation: prompt-input-spin $duration--slow-02 linear infinite;
+    animation: prompt-input-spin 700ms linear infinite;
     border-block-start-color: ccs-on-brand();
     content: "";
     inset: to-rem(4px);
@@ -313,7 +313,7 @@
   .#{$prefix}--prompt-input__progress--indeterminate > span {
     width: 40%;
     // Carbon's indeterminate ProgressBar sweeps in 1.4 s.
-    animation: prompt-input-indeterminate ($duration--slow-02 * 2) linear
+    animation: prompt-input-indeterminate 1400ms linear
       infinite;
   }
 

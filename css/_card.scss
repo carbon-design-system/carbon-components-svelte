@@ -388,7 +388,7 @@
   }
 
   .#{$prefix}--card--clickable:focus {
-    @include focus-outline("outline");
+    @include focus-outline("outline", $offset: $ccs-focus-offset);
   }
 
   // Forced colors drop the card's fill, so a card without a border loses

@@ -52,7 +52,7 @@
     height: calc(var(--ccs-coachmark-beacon-size, #{to-rem(24px)}) / 3);
     // Two pulses, about 4 s, then the ring rests at its last frame
     // (invisible). A looping pulse would not stop (WCAG 2.2.2).
-    animation: coachmark-beacon-pulse $duration--slow-02 * 3
+    animation: coachmark-beacon-pulse 2100ms
       motion(entrance, productive) 2 forwards;
     background-color: $support-info;
     border-radius: 50%;

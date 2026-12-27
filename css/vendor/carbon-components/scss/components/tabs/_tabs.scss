@@ -884,7 +884,7 @@
   // Move the focus outline from the link to the whole nav item so it wraps the
   // label and the close button as a single target.
   .#{$prefix}--tabs--dismissible .#{$prefix}--tabs__nav-item:focus-within {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 

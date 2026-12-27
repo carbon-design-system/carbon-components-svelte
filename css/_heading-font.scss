@@ -1,0 +1,36 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The font of headings and large numbers, `--ccs-font-heading`. `:not(html)`
+/// makes it as specific as the reset's `font: inherit`, and no more, so any
+/// font set on one of these still wins.
+/// @access private
+/// @group components
+@mixin heading-font {
+  :where(
+      h1,
+      h2,
+      h3,
+      h4,
+      .#{$prefix}--type-heading-03,
+      .#{$prefix}--type-heading-04,
+      .#{$prefix}--type-heading-05,
+      .#{$prefix}--type-heading-06,
+      .#{$prefix}--type-heading-07,
+      .#{$prefix}--big-number__value-row,
+      .#{$prefix}--card__title-text-row,
+      .#{$prefix}--data-table-header__title,
+      .#{$prefix}--empty-state__title,
+      .#{$prefix}--error-summary__title,
+      .#{$prefix}--interstitial-screen__title,
+      .#{$prefix}--modal-header__heading,
+      .#{$prefix}--side-panel__title,
+      .#{$prefix}--tearsheet__title
+    ):not(html) {
+    font-family: var(--ccs-font-heading, inherit);
+  }
+}
+
+@include exports("heading-font") {
+  @include heading-font;
+}

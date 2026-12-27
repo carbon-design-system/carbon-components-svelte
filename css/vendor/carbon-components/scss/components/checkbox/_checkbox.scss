@@ -171,7 +171,7 @@
   .#{$prefix}--checkbox:focus + .#{$prefix}--checkbox-label::before,
   .#{$prefix}--checkbox:checked:focus + .#{$prefix}--checkbox-label::before,
   .#{$prefix}--checkbox:indeterminate:focus + .#{$prefix}--checkbox-label::before {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 

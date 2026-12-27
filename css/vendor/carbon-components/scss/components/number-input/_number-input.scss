@@ -61,7 +61,7 @@
     transition: background-color $duration--fast-01 motion(standard, productive);
 
     &:focus {
-      @include focus-outline('outline');
+      @include focus-outline('outline', $offset: $ccs-focus-offset);
     }
 
     &:disabled ~ .#{$prefix}--number__controls {

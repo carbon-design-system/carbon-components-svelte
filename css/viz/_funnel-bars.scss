@@ -203,7 +203,7 @@
 
   .#{$prefix}--viz-funnel-bars--selectable
     .#{$prefix}--viz-funnel-bars__row:focus-within {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 
