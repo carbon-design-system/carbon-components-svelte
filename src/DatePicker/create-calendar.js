@@ -36,7 +36,7 @@ const MIRRORED_ATTRIBUTES = [
 ];
 
 /**
- * flatpickr copies the original input's attributes onto its `altInput` once,
+ * The engine copies the original input's attributes onto its `altInput` once,
  * at creation. Svelte keeps updating the original, which is hidden, so keep
  * the visible one in sync for state that changes later (`disabled`,
  * `readonly`, `invalid`).
@@ -49,7 +49,7 @@ function mirrorInputState(source, target) {
   function sync() {
     for (const name of MIRRORED_ATTRIBUTES) {
       if (name === "class") {
-        // Only Carbon's classes: both inputs carry flatpickr's own as well.
+        // Only Carbon's classes: the engine puts its own on the target.
         for (const token of [...target.classList]) {
           if (token.startsWith("bx--") && !source.classList.contains(token)) {
             target.classList.remove(token);
@@ -249,8 +249,8 @@ function buildCalendar({ options, base, input, dispatch, isDayBlocked }) {
       errorHandler: handleParseError,
     });
   } catch (error) {
-    // Report an init failure like flatpickr did: log it and return no
-    // calendar, so callers never treat it as one.
+    // Log an init failure and return no calendar, so callers never treat it
+    // as one.
     console.error(error);
     return null;
   }

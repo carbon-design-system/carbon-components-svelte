@@ -1297,14 +1297,8 @@
     engine?.set("clickOpens", interactive.clickOpens);
   }
 
-  // A form reset restores each input's DOM value without firing any event,
-  // and the calendar's own `selectedDates` (and any `altInput` text) are
-  // untouched by the browser entirely — neither the input DOM value change
-  // nor the calendar-internal state gets pushed anywhere on its own. Read
-  // what the browser just put in the DOM (not a value captured at creation,
-  // so a value a parent sets after mount is never discarded), and push it
-  // through `calendar.setDate(...)`, the same call `afterUpdate` already
-  // uses for every other externally-set value change.
+  // A reset restores the inputs without an event and leaves the calendar
+  // alone. Read the DOM, since a parent may have changed the value after mount.
   function handleFormReset() {
     if ($range) {
       const nextFrom = inputRef?.value ?? "";
@@ -1320,22 +1314,13 @@
       return;
     }
 
-    // usesDisplayFormat's altInput is the only element a native reset
-    // actually restores in that mode: a plain text input the calendar
-    // builds, with no `value` attribute or `defaultValue`, so it always
-    // resets to "". The underlying NAMED input, which the calendar turns
-    // `type="hidden"`, is never touched by a native reset at all —
-    // browsers skip hidden inputs entirely — so reading `inputRef.value`
-    // here would read the stale, pre-reset text back in instead.
+    // With `displayFormat` the named input is hidden, and a reset skips
+    // hidden inputs, so read the visible one.
     const next = engine?.altInput
       ? engine.altInput.value
       : (inputRef?.value ?? "");
     inputValue.set(next);
     prevValue = next;
-    // calendar.setDate's own updateValue() writes both self.input.value
-    // (== inputRef, including the hidden named input in displayFormat mode)
-    // and self.altInput.value, so — unlike the range branch above — no
-    // extra manual DOM write is needed here.
     if (engine) engine.setDate(next);
     syncSelectedDatesFromCalendar();
   }
