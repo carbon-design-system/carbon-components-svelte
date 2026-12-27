@@ -85,7 +85,7 @@ export function pinOfHeading(pins, headers) {
 
 /**
  * The properties that the cells' styles point to: how far each pinned column
- * is from its edge of the table.
+ * is from its edge of the table, and the width of all of them.
  * @param {import("./pinned-columns.js").Pins} pins
  * @param {(name: string) => string | null | undefined} widthOf - The width of a column, as a CSS length
  */
@@ -94,13 +94,19 @@ export function pinnedOffsets(pins, widthOf) {
     .flatMap((side) => {
       /** @type {string[]} */
       const before = [];
-      return pins[side].map((name, index) => {
-        const offset =
-          before.length > 1 ? `calc(${before.join(" + ")})` : before[0];
+      const sum = () =>
+        before.length > 1
+          ? `calc(${before.join(" + ")})`
+          : (before[0] ?? "0px");
+      const offsets = pins[side].map((name, index) => {
+        const offset = sum();
         const width = widthOf(name);
         before.push(width && LENGTH.test(width) ? width.trim() : "0px");
-        return `--ccs-pinned-${side}-${index}: ${offset ?? "0px"}`;
+        return `--ccs-pinned-${side}-${index}: ${offset}`;
       });
+      return before.length > 0
+        ? [...offsets, `--ccs-pinned-${side}: ${sum()}`]
+        : offsets;
     })
     .join("; ");
 }

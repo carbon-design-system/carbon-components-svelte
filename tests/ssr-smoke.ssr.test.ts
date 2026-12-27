@@ -64,6 +64,8 @@ const NEEDS_PARENT = new Set([
   "TableColumnMenu", // DataTable
   "TableOfContentsItem", // TableOfContents
   "TabContent", // Tabs or TabsVertical
+  "TimelineAxis", // DataTable
+  "TimelineBar", // DataTable
   "ToolbarMenuItem", // ToolbarMenu
 ]);
 
