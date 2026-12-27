@@ -17,8 +17,6 @@ export type PointCircle = {
   cx: number;
   cy: number;
   r: number;
-  /** The size value, or `null` without a `size` accessor. */
-  size: number | null;
   color: string;
 };
 

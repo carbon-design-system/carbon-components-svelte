@@ -10,8 +10,6 @@ export type BarOptions = {
   mode?: BarMode;
   /** Gap between slots, as a fraction of the slot. @default 0.2 */
   padding?: number;
-  /** Gap between grouped bars, as a fraction of a bar. @default 0.1 */
-  groupPadding?: number;
   /** Widest a bar may grow, in pixels. @default 48 */
   maxBarWidth?: number;
 };

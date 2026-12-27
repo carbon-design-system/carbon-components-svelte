@@ -22,12 +22,7 @@ import { yScaleOf } from "./model.js";
  * @returns {BarRect[]}
  */
 export function buildBars(groups, scales, options = {}) {
-  const {
-    mode = "grouped",
-    padding = 0.2,
-    groupPadding = 0.1,
-    maxBarWidth = 48,
-  } = options;
+  const { mode = "grouped", padding = 0.2, maxBarWidth = 48 } = options;
   const step = scales.step;
   const visible = groups.filter((group) => !group.hidden);
   if (!step || visible.length === 0) return [];
@@ -36,10 +31,8 @@ export function buildBars(groups, scales, options = {}) {
   const stacked = mode !== "grouped";
   const lanes = stacked ? 1 : visible.length;
   const lane = slot / lanes;
-  const width = Math.max(
-    1,
-    Math.min(maxBarWidth, lane * (stacked ? 1 : 1 - groupPadding)),
-  );
+  // A tenth of each lane separates grouped bars; stacked ones share a lane.
+  const width = Math.max(1, Math.min(maxBarWidth, lane * (stacked ? 1 : 0.9)));
 
   /** @type {Map<number, number>} */
   const totals = new Map();

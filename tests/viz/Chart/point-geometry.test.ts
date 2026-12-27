@@ -42,7 +42,6 @@ describe("buildPoints", () => {
       cx: scales.x.map(1),
       cy: scales.y.map(10),
       r: 4,
-      size: null,
     });
     expect(circles.every((c) => c.r === 4)).toBe(true);
   });
@@ -60,7 +59,6 @@ describe("buildPoints", () => {
     expect(small.r).toBeCloseTo(2);
     // Half the value is half the area between the ends, not half the radius.
     expect(mid.r ** 2).toBeCloseTo((2 ** 2 + 10 ** 2) / 2);
-    expect(mid.size).toBe(50);
   });
 
   test("keeps sizes stable when a series is hidden", () => {
