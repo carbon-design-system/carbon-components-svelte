@@ -90,12 +90,8 @@ test.describe("ActionBar", () => {
     await trigger.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menu")).toBeVisible();
-    await page
-      .getByRole("menuitem", { name: "Copy" })
-      .or(page.getByRole("menuitemcheckbox", { name: "Italic" }))
-      .first()
-      .click();
-    await expect(page.getByTestId("clicks")).not.toHaveText("");
+    await page.getByRole("menuitem", { name: "Copy" }).click();
+    await expect(page.getByTestId("clicks")).toHaveText("copy");
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(trigger).toBeFocused();
   });
