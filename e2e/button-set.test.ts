@@ -20,9 +20,7 @@ test.describe("ButtonSet", () => {
     const widths = await buttons.evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().width),
     );
-    for (const width of widths) {
-      expect(width).toBeLessThanOrEqual(196);
-    }
+    expect(widths).toEqual([196, 196]);
   });
 
   test("buttons keep their labels on one line when the set sizes to its content", async ({
