@@ -72,12 +72,7 @@
    */
   export let tag = /** @type {Tag} */ ("p");
 
-  $: resolvedMaxWidth =
-    maxWidth == null
-      ? undefined
-      : typeof maxWidth === "number"
-        ? `${maxWidth}px`
-        : maxWidth;
+  import { toCssLength } from "../utils/css-length.js";
 
   $: truncated = lines !== undefined;
   $: multiline = truncated && /** @type {number} */ (lines) > 1;
@@ -103,7 +98,7 @@
 <svelte:element
   this={tag}
   {...$$restProps}
-  style:max-width={resolvedMaxWidth}
+  style:max-width={toCssLength(maxWidth)}
   style:--ccs-truncate-lines={multiline ? lines : undefined}
   class={textClass}
   class:bx--text-truncate--multiline={multiline}
