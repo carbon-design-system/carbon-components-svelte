@@ -3,6 +3,7 @@
   import {
     appendPage,
     branchRowId,
+    isUnloadedBranch,
     mergeBranches,
     ROOT_BRANCH,
   } from "../utils/tree-branches.js";
@@ -10,7 +11,7 @@
     fingerprintTree,
     matchesFingerprint,
   } from "../utils/tree-fingerprint.js";
-  import { isTypeaheadKey } from "../utils/typeahead.js";
+  import { createTypeaheadBuffer, isTypeaheadKey } from "../utils/typeahead.js";
   import { TREE_ROW_ID_ATTR, treeRowIdSelector } from "./tree-row-id.js";
 
   /** @param {Element} node */
@@ -1457,11 +1458,9 @@
   import { writable } from "svelte/store";
   import { observeBreakpoint } from "../Breakpoint/breakpoint-observer.js";
   import { breakpoints } from "../Breakpoint/breakpoints.js";
-  import { TYPEAHEAD_RESET_MS } from "../constants/timing.js";
   import BuiltinErrorFilled from "../icons/ErrorFilled.svelte";
   import { createAnnouncerChannel } from "../utils/announcer.js";
   import { sameArrayItems, sameItemSet } from "../utils/array-set-ops.js";
-  import { createDelayedSetter } from "../utils/delayed-setter.js";
   import { focusQuietly } from "../utils/focus.js";
   import { getScrollableAncestors } from "../utils/get-scrollable-ancestors.js";
   import { getIconContext } from "../utils/icon-context.js";
@@ -2103,7 +2102,7 @@
     if (unknown.length === 0) return unknown;
     const checked = new Set(ids);
     for (const node of nodeMap.values()) {
-      if (!isUnloaded(node)) continue;
+      if (!isUnloadedBranch(node)) continue;
       // The user cleared this parent's subtree, so only another parent can
       // still hold a saved check.
       if (uncheckedUnloadedIds.has(node.id) && !checked.has(node.id)) continue;
@@ -2121,12 +2120,6 @@
    */
   const uncheckedUnloadedIds = new Set();
 
-  /** @type {(node: TreeNode<any>) => boolean} */
-  function isUnloaded(node) {
-    const loaded = Array.isArray(node.nodes) && node.nodes.length > 0;
-    return node.hasChildren === true && !loaded;
-  }
-
   /**
    * Records the unloaded lazy parents in `nodes` and their subtrees as
    * unchecked, and adds every id visited to `visited`.
@@ -2136,7 +2129,7 @@
   function markUncheckedUnloaded(nodes, visited) {
     for (const node of nodes) {
       visited?.add(node.id);
-      if (isUnloaded(node)) uncheckedUnloadedIds.add(node.id);
+      if (isUnloadedBranch(node)) uncheckedUnloadedIds.add(node.id);
       if (Array.isArray(node.nodes)) markUncheckedUnloaded(node.nodes, visited);
     }
   }
@@ -2153,7 +2146,7 @@
     const dropped = new Set();
     for (const id of [...uncheckedUnloadedIds]) {
       const node = cachedNodeMap?.get(id);
-      if (node && isUnloaded(node)) continue;
+      if (node && isUnloadedBranch(node)) continue;
       uncheckedUnloadedIds.delete(id);
       if (node?.nodes && !checked.has(id)) {
         markUncheckedUnloaded(node.nodes, dropped);
@@ -3286,9 +3279,7 @@
     return target.closest(".bx--tree-node");
   }
 
-  /** Type-ahead search buffer, reset after `TYPEAHEAD_RESET_MS` of inactivity. */
-  let typeAheadBuffer = "";
-  const resetTypeAheadBuffer = createDelayedSetter();
+  const typeAhead = createTypeaheadBuffer();
 
   /**
    * Append the typed key to the buffer (re-arming the reset timer) and return
@@ -3299,15 +3290,10 @@
    * @returns {string}
    */
   function pushTypeAheadChar(event) {
-    typeAheadBuffer += event.key.toLowerCase();
-    resetTypeAheadBuffer(TYPEAHEAD_RESET_MS, () => {
-      typeAheadBuffer = "";
-    });
-
+    const query = typeAhead.push(event.key);
     const isRepeatedChar =
-      typeAheadBuffer.length > 1 &&
-      [...typeAheadBuffer].every((c) => c === typeAheadBuffer[0]);
-    return isRepeatedChar ? typeAheadBuffer[0] : typeAheadBuffer;
+      query.length > 1 && [...query].every((c) => c === query[0]);
+    return isRepeatedChar ? query[0] : query;
   }
 
   /** @returns {Element[]} Visible (non-disabled, non-hidden) tree items in document order. */
@@ -3638,7 +3624,7 @@
     return () => {
       stopObservingBreakpoint();
       setMultiselectKeyListeners(false);
-      resetTypeAheadBuffer.cancel();
+      typeAhead.clear();
       stopObserving();
       for (const job of jobs.values()) job.abort();
       jobs.clear();
