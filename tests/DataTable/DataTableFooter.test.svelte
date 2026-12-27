@@ -28,40 +28,17 @@
 
   export let expandable = false;
   export let selectable = false;
-  export let pageSize = 0;
-  export let page = 0;
   export let virtualize: ComponentProps<DataTable>["virtualize"] = undefined;
-  export let withFooter = true;
 
   $: totalPort = rows.reduce((total, row) => total + row.port, 0);
 </script>
 
-{#if withFooter}
-  <DataTable
-    {headers}
-    {rows}
-    {expandable}
-    {selectable}
-    {pageSize}
-    {page}
-    {virtualize}
-  >
-    <svelte:fragment slot="footerCell" let:header let:index>
-      {#if header.key === "port"}
-        {totalPort}
-      {:else if index === 0}
-        Total
-      {/if}
-    </svelte:fragment>
-  </DataTable>
-{:else}
-  <DataTable
-    {headers}
-    {rows}
-    {expandable}
-    {selectable}
-    {pageSize}
-    {page}
-    {virtualize}
-  />
-{/if}
+<DataTable {headers} {rows} {expandable} {selectable} {virtualize}>
+  <svelte:fragment slot="footerCell" let:header let:index>
+    {#if header.key === "port"}
+      {totalPort}
+    {:else if index === 0}
+      Total
+    {/if}
+  </svelte:fragment>
+</DataTable>

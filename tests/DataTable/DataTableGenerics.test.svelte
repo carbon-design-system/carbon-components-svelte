@@ -100,14 +100,6 @@
         direction: "ascending" | "descending";
       };
 
-  function readSortDetail(detail: ProductSortDetail) {
-    if (detail.direction === "none") {
-      return detail.key;
-    }
-    return detail.key;
-  }
-  void readSortDetail;
-
   export let onRowSelect: ((row: Row) => void) | undefined = undefined;
   export let onNumericRowSelect: ((row: NumericRow) => void) | undefined =
     undefined;
@@ -154,10 +146,7 @@
   bind:expandedRowIds={productExpandedRowIds}
   on:click:row={(e) => onProductRowClick?.(e.detail.row)}
   on:click:row--expand={(e) => onProductRowExpand?.(e.detail.row)}
-  on:sort={(e) => {
-    readSortDetail(e.detail);
-    onProductSort?.(e);
-  }}
+  on:sort={(e) => onProductSort?.(e)}
 >
   <svelte:fragment slot="expandedRow" let:row>
     <p>Expanded content for {row.name}</p>

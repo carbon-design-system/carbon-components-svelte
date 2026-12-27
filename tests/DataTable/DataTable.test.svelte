@@ -70,7 +70,6 @@
   export let stickyHeader: ComponentProps<DataTable>["stickyHeader"] = false;
   export let stickyHeaderMaxHeight: ComponentProps<DataTable>["stickyHeaderMaxHeight"] =
     undefined;
-  export let useStaticWidth = false;
   export let fixedLayout = false;
   export let expandable = false;
   export let batchExpansion = false;
@@ -94,8 +93,6 @@
   export let sortKey: ComponentProps<DataTable>["sortKey"] = undefined;
   export let sortDirection: ComponentProps<DataTable>["sortDirection"] = "none";
   export let virtualize: ComponentProps<DataTable>["virtualize"] = undefined;
-  export let scrollContainerRef: ComponentProps<DataTable>["scrollContainerRef"] =
-    null;
   export let tableHeaderTranslateWithId: ComponentProps<DataTable>["tableHeaderTranslateWithId"] =
     undefined;
   export let sortStatusText: ComponentProps<DataTable>["sortStatusText"] =
@@ -140,7 +137,6 @@
   {sort}
   {stickyHeader}
   {stickyHeaderMaxHeight}
-  {useStaticWidth}
   {fixedLayout}
   {expandable}
   {batchExpansion}
@@ -165,7 +161,6 @@
   {sortDirection}
   {virtualize}
   {filterMode}
-  bind:scrollContainerRef
   {tableHeaderTranslateWithId}
   {sortStatusText}
   on:click={(e) => onevent?.("click", e.detail)}
