@@ -21,14 +21,6 @@ const VAR_RE = /^var\((.*)\)$/;
 const CDS_PREFIX_RE = /^--cds-/;
 const SASS_PREFIX_RE = /^\$/;
 
-export const TOKEN_THEMES: CarbonTheme[] = [
-  "white",
-  "g10",
-  "g80",
-  "g90",
-  "g100",
-];
-
 /**
  * A group matches a token whose name is `prefix` or starts with `prefix-`,
  * or that is listed in `names`.
@@ -36,7 +28,6 @@ export const TOKEN_THEMES: CarbonTheme[] = [
 export interface TokenGroupDefinition {
   id: string;
   label: string;
-  description: string;
   prefix?: string;
   names?: string[];
 }
@@ -49,7 +40,6 @@ export interface ColorRow {
 export interface TokenGroup<Row> {
   id: string;
   label: string;
-  description: string;
   rows: Row[];
 }
 
@@ -68,84 +58,66 @@ export const COLOR_GROUPS: TokenGroupDefinition[] = [
   {
     id: "background",
     label: "Background",
-    description:
-      "The page background, and its hover, active and selected states.",
     prefix: "background",
   },
   {
     id: "layer",
     label: "Layer",
-    description:
-      "Surfaces on top of the background, such as tiles and menus. Numbered tokens set the layer level.",
     prefix: "layer",
   },
   {
     id: "field",
     label: "Field",
-    description: "Backgrounds of form inputs, by layer level.",
     prefix: "field",
   },
   {
     id: "border",
     label: "Border",
-    description: "Dividers, outlines and the borders of controls.",
     prefix: "border",
   },
   {
     id: "text",
     label: "Text",
-    description: "Body copy, labels, helper text and placeholders.",
     prefix: "text",
   },
   {
     id: "link",
     label: "Link",
-    description: "Links and their hover, active and visited states.",
     prefix: "link",
   },
   {
     id: "icon",
     label: "Icon",
-    description: "Icon fills.",
     prefix: "icon",
   },
   {
     id: "support",
     label: "Support",
-    description:
-      "Status colors for errors, warnings, success, information and caution.",
     prefix: "support",
   },
   {
     id: "focus",
     label: "Focus",
-    description: "Focus rings, including the inset and inverse variants.",
     prefix: "focus",
   },
   {
     id: "miscellaneous",
     label: "Miscellaneous",
-    description:
-      "Interactive accents, highlights, overlays, toggles and shadows.",
     names: ["interactive", "highlight", "overlay", "toggle-off", "shadow"],
   },
   {
     id: "skeleton",
     label: "Skeleton",
-    description: "Loading placeholders.",
     prefix: "skeleton",
   },
   {
     id: "ai",
     label: "AI",
-    description: "The AI label, aura, borders, popovers and skeletons.",
     prefix: "ai",
   },
   {
     id: "chat",
     label: "Chat",
-    description:
-      "The chat shell, header, bubbles, avatars, buttons and prompt.",
     prefix: "chat",
   },
 ];
@@ -154,32 +126,26 @@ export const COMPONENT_GROUPS: TokenGroupDefinition[] = [
   {
     id: "button",
     label: "Button",
-    description: "Button fills by kind, and their hover and active states.",
     prefix: "button",
   },
   {
     id: "tag",
     label: "Tag",
-    description: "Tag backgrounds, text, hover and border colors, by tag type.",
     prefix: "tag",
   },
   {
     id: "notification",
     label: "Notification",
-    description:
-      "Notification backgrounds by kind, and the action button colors.",
     prefix: "notification",
   },
   {
     id: "content-switcher",
     label: "Content switcher",
-    description: "The low contrast switcher's container, hover and selection.",
     prefix: "content-switcher",
   },
   {
     id: "status",
     label: "Status",
-    description: "Status indicator fills and outlines, by color.",
     prefix: "status",
   },
 ];
@@ -188,7 +154,6 @@ export const TYPE_GROUPS: TokenGroupDefinition[] = [
   {
     id: "type-utility",
     label: "Utility",
-    description: "Labels, helper text, legal copy and code.",
     names: [
       "label-01",
       "label-02",
@@ -203,20 +168,16 @@ export const TYPE_GROUPS: TokenGroupDefinition[] = [
   {
     id: "type-body",
     label: "Body",
-    description: "Running text. Compact styles have a tighter line height.",
     prefix: "body",
   },
   {
     id: "type-heading",
     label: "Heading",
-    description: "Fixed headings. Compact styles have a tighter line height.",
     prefix: "heading",
   },
   {
     id: "type-fluid",
     label: "Fluid",
-    description:
-      "Headings, paragraphs, quotations and display styles that grow with the viewport. The values are for the smallest breakpoint.",
     prefix: "fluid",
   },
 ];
@@ -251,14 +212,12 @@ function buildGroups<Row>(
   const result = definitions.map((definition) => ({
     id: definition.id,
     label: definition.label,
-    description: definition.description,
     rows: (groups.get(definition.id) ?? []).map(toRow),
   }));
   if (ungrouped.length) {
     result.push({
       id: `${definitions[0].id}-other`,
       label: "Other",
-      description: "Tokens without a group yet.",
       rows: ungrouped.map(toRow),
     });
   }
@@ -297,37 +256,24 @@ export const scaleGroups: TokenGroup<ScaleRow>[] = [
   {
     id: "spacing",
     label: "Spacing",
-    description:
-      "Space between and inside elements. Fluid spacing scales with the viewport width.",
     rows: scaleRows(spacingTokens),
   },
   {
     id: "layout",
     label: "Layout",
-    description: "Space between larger regions of a page.",
     rows: scaleRows(layoutTokens),
   },
   {
     id: "container",
     label: "Container",
-    description: "Heights of containers such as buttons and inputs.",
     rows: scaleRows(containerTokens),
   },
   {
     id: "size",
     label: "Size",
-    description: "Control heights and icon sizes.",
     rows: scaleRows(sizeTokens),
   },
 ];
-
-export function cssVar(name: string) {
-  return `var(--cds-${name})`;
-}
-
-export function sassVar(name: string) {
-  return `$${name}`;
-}
 
 export function remToPx(value: string) {
   const match = REM_RE.exec(value);
@@ -355,7 +301,6 @@ export function matchesToken(
   name: string,
   values: Iterable<string>,
 ) {
-  if (!query) return true;
   if (name.includes(query)) return true;
   for (const value of values) {
     if (compact(value).includes(query)) return true;

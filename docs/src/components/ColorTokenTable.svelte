@@ -14,7 +14,8 @@
   import { themes } from "carbon-components-svelte/src/Theme/Theme.svelte";
   import type { CarbonTheme } from "carbon-components-svelte/tokens";
   import { colorTokens } from "carbon-components-svelte/tokens";
-  import { type ColorRow, TOKEN_THEMES } from "../token-reference";
+  import { DOC_THEMES } from "../store";
+  import type { ColorRow } from "../token-reference";
   import TokenName from "./TokenName.svelte";
 
   export let label: string;
@@ -35,7 +36,7 @@
           <StructuredListCell head class="token-name-column">
             Token
           </StructuredListCell>
-          {#each TOKEN_THEMES as theme (theme)}
+          {#each DOC_THEMES as theme (theme)}
             <StructuredListCell head>
               <Stack
                 orientation="horizontal"
@@ -58,7 +59,7 @@
             <StructuredListCell>
               <TokenName name={row.name} />
             </StructuredListCell>
-            {#each TOKEN_THEMES as theme (theme)}
+            {#each DOC_THEMES as theme (theme)}
               {@const value = row.values[theme]}
               <StructuredListCell>
                 <Stack gap={2}>

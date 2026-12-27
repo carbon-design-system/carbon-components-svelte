@@ -1,6 +1,5 @@
 <script lang="ts">
   import { CopyText, Stack, Text } from "carbon-components-svelte";
-  import { cssVar, sassVar } from "../token-reference";
 
   export let name: string;
   /** Set to `false` for tokens without a single CSS or Sass variable. */
@@ -13,7 +12,7 @@
     {name}
   </Text>
   {#if copyable}
-    {#each [{ label: "CSS variable", text: cssVar(name) }, { label: "Sass variable", text: sassVar(name) }] as copy (copy.label)}
+    {#each [{ label: "CSS variable", text: `var(--cds-${name})` }, { label: "Sass variable", text: `$${name}` }] as copy (copy.label)}
       <CopyText
         text={copy.text}
         iconDescription="Copy {copy.label}"

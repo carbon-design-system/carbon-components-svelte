@@ -27,8 +27,6 @@
   /** Token overrides, keyed by token name. */
   export let overrides: Tokens = {};
 
-  const groups = editableGroups.map((group) => ({ ...group, description: "" }));
-
   let query = "";
 
   // Text typed into a row that isn't a color yet. It stays in the field and
@@ -36,7 +34,7 @@
   let drafts: Record<string, string> = {};
 
   $: normalized = normalizeQuery(query);
-  $: visible = filterGroups(groups, normalized, (row) => [
+  $: visible = filterGroups(editableGroups, normalized, (row) => [
     current(derived, row),
   ]);
   $: count = Object.keys(overrides).length;
