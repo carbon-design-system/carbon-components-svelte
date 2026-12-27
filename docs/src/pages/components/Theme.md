@@ -297,6 +297,53 @@ A fill is a `background`, so it can be a gradient. An edge is a `border`. A shad
 
 A fill replaces the hover color, so set a lift with it. For dark text on a light second button, set the `button-secondary-text` token. For a selected fill that the theme's text can't be read on, set `--ccs-selected-text`, and `--ccs-selected-color` to the darkest or lightest color of the fill. High contrast mode drops shadows, gradients and the edges you set, and draws Carbon's lines.
 
+### Header, tabs and tables
+
+These CSS custom properties draw a `Header`, line tabs, a `ContentSwitcher`, the rows of a `DataTable`, and the small parts in them. A header of its own color needs its own text. What opens from the header keeps the colors of the page.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-header-text` | `--cds-text-primary` | Name, icons and the open page in a `Header` |
+| `--ccs-header-text-quiet` | `--cds-text-secondary` | The other pages in a `Header` |
+| `--ccs-header-mark` | `--cds-border-interactive` | Line under the open page |
+| `--ccs-header-line` | `--cds-border-subtle` | Line below a `Header`, and beside its pages |
+| `--ccs-header-hover` | `--cds-background-hover` | Background of a link or action on hover |
+| `--ccs-header-focus` | `--cds-focus` | Focus ring in a `Header` |
+| `--ccs-header-height` | `3rem` | Height of a `Header`. The side nav, the content and the header's panels start below it |
+| `--ccs-tab-rail` | `2px` | Height of the line under each tab |
+| `--ccs-tab-line` | `2px` | Height of the line under the open tab |
+| `--ccs-tab-fill` | `none` | Background of the open tab |
+| `--ccs-tab-radius` | `0` | Corners of the open tab |
+| `--ccs-switcher-line` | `--cds-border-inverse` | Line around a `ContentSwitcher`, and between its switches, which have `--cds-border-subtle` without it |
+| `--ccs-switcher-selected` | `--cds-layer-selected-inverse` | Color of the selected switch |
+| `--ccs-switcher-text` | `--cds-text-inverse` | Text of the selected switch |
+| `--ccs-table-head` | `--cds-layer-accent` | Color of the header and footer of a table |
+| `--ccs-table-sorted` | `--cds-layer-selected-hover` | Color of the header of a sorted column |
+| `--ccs-table-row` | `--cds-layer` | Color of a table's rows |
+| `--ccs-table-line` | `--cds-border-subtle` | Color of the line between rows |
+| `--ccs-table-pad` | `1rem` | Space beside the text of a cell |
+| `--ccs-table-edge` | `--ccs-panel-edge` | `border` of a table and its `Pagination` |
+| `--ccs-mark-size` | `1.125rem` | Size of a radio button's circle. A checkbox is `0.125rem` smaller. Both take a press in as much room as before |
+| `--ccs-tag-edge` | `none` | `box-shadow` of a `Tag`, such as `inset 0 0 0 1px currentcolor` for a line in the color of its text |
+
+```css
+:root {
+  --ccs-bar-fill: #161616;
+  --ccs-header-text: #f4f4f4;
+  --ccs-header-text-quiet: #c6c6c6;
+  --ccs-header-line: #393939;
+  --ccs-header-hover: #393939;
+  --ccs-tab-rail: 0px;
+  --ccs-tab-line: 0px;
+  --ccs-tab-fill: var(--cds-layer-selected);
+  --ccs-tab-radius: 1.25rem;
+  --ccs-table-row: transparent;
+  --ccs-panel-color: var(--cds-layer-01);
+}
+```
+
+Give each length a unit, also for zero. The `--ccs-tab-*` properties set line tabs, not `type="container"` or vertical ones. With transparent rows, set `--ccs-panel-color`: columns that stay in view need a color of their own. A header that sticks needs one too, in `--ccs-table-head`. High contrast mode keeps the lines of the tabs, and the lines and space of a table.
+
 ### Overlays
 
 Three CSS custom properties draw what opens above the page. Its corners come from `--ccs-radius-overlay`.
