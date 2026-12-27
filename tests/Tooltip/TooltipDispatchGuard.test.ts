@@ -1,43 +1,55 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
+import Toggletip from "../Toggletip/Toggletip.test.svelte";
+import TooltipDefinition from "../TooltipDefinition/TooltipDefinition.test.svelte";
+import TooltipIcon from "../TooltipIcon/TooltipIcon.test.svelte";
 import {
   absorbUnhandledRejection,
   flushRejectionQueue,
   isConsumerBoom,
 } from "../utils/absorb-unhandled-rejection";
-import TooltipDispatchGuard from "./TooltipDispatchGuard.test.svelte";
+import { user } from "../utils/user";
+import Tooltip from "./TooltipDispatchGuard.test.svelte";
 
-describe("Tooltip dispatch guard", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("updates the previous-open guard before dispatching, so a throwing on:open handler does not prevent the dispatch itself from firing exactly once", async () => {
+describe.each([
+  [
+    "Tooltip",
+    Tooltip,
+    () => user.keyboard("{Tab}"),
+    () => user.keyboard("{Escape}"),
+  ],
+  [
+    "TooltipIcon",
+    TooltipIcon,
+    () => user.hover(screen.getByRole("button")),
+    () => user.unhover(screen.getByRole("button")),
+  ],
+  [
+    "TooltipDefinition",
+    TooltipDefinition,
+    () => user.hover(screen.getByText("Tooltip trigger")),
+    () => user.unhover(screen.getByText("Tooltip trigger")),
+  ],
+  [
+    "Toggletip",
+    Toggletip,
+    () => user.click(screen.getByRole("button", { name: "Information" })),
+    () => user.click(screen.getByRole("button", { name: "Information" })),
+  ],
+])("%s dispatch guard", (_name, Fixture, open, close) => {
+  it("dispatches open exactly once when on:open throws", async () => {
     const onOpen = vi.fn(() => {
       throw new Error("consumer boom");
     });
-    const onClose = vi.fn();
     const trap = absorbUnhandledRejection(isConsumerBoom);
 
-    render(TooltipDispatchGuard, {
-      props: { open: false, onOpen, onClose },
-    });
-
-    const trigger = screen.getByRole("button");
+    render(Fixture, { props: { open: false, onOpen } });
 
     try {
-      await fireEvent.mouseEnter(trigger);
-      await vi.advanceTimersByTimeAsync(100);
+      await open();
     } catch {
       // Framework-version-dependent: some Svelte versions surface this
       // synchronously here, others only via absorbUnhandledRejection below.
     }
-    // Real timers so `flushRejectionQueue`'s setImmediate can actually fire;
-    // fake timers leave it (and thus this whole race) hanging.
-    vi.useRealTimers();
     await Promise.race([trap.wait, flushRejectionQueue()]);
     trap.dispose();
 
@@ -48,18 +60,13 @@ describe("Tooltip dispatch guard", () => {
     const onOpen = vi.fn();
     const onClose = vi.fn();
 
-    render(TooltipDispatchGuard, {
-      props: { open: false, onOpen, onClose },
-    });
+    render(Fixture, { props: { open: false, onOpen, onClose } });
 
-    const trigger = screen.getByRole("button");
-    await fireEvent.mouseEnter(trigger);
-    await vi.advanceTimersByTimeAsync(100);
+    await open();
     expect(onOpen).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
 
-    const tooltip = screen.getByRole("dialog");
-    await fireEvent.keyDown(tooltip, { key: "Escape" });
+    await close();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

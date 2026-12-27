@@ -20,12 +20,7 @@ import TooltipTwoInstancesFocus from "./TooltipTwoInstancesFocus.test.svelte";
 
 describe("Tooltip", () => {
   describe("in a TooltipGroup", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
     it("opens instantly after a group Button and closes when the Button's tooltip opens", async () => {
-      vi.useFakeTimers();
       render(TooltipGroup);
 
       const edit = screen.getByRole("button", { name: "Edit" });
@@ -43,7 +38,6 @@ describe("Tooltip", () => {
     });
 
     it("stays open when opened by keyboard and another tooltip opens", async () => {
-      vi.useFakeTimers();
       render(TooltipGroup);
 
       const edit = screen.getByRole("button", { name: "Edit" });
@@ -537,10 +531,6 @@ describe("Tooltip", () => {
   });
 
   describe("reposition performance", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it("should not remeasure geometry on unrelated re-renders while open", async () => {
       const { rerender } = render(Tooltip, {
         open: true,

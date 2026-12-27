@@ -25,7 +25,7 @@
 <div on:keydown={onParentKeydown}>
   <TooltipDefinition
     {tooltipText}
-    {open}
+    bind:open
     {align}
     {direction}
     {id}

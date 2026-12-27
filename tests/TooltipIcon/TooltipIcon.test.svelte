@@ -24,7 +24,7 @@
 
 <TooltipIcon
   {tooltipText}
-  {open}
+  bind:open
   {disabled}
   {align}
   {direction}
