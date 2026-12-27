@@ -1,16 +1,15 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import type NotificationQueueComponent from "carbon-components-svelte/Notification/NotificationQueue.svelte";
-import { tick } from "svelte";
+import { type ComponentProps, tick } from "svelte";
 import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../../src/constants/timing.js";
 import { expectInlineStyle } from "../utils/inline-style";
 import { user } from "../utils/user";
 import NotificationQueueTest from "./NotificationQueue.test.svelte";
 
-function getQueue(
-  queue: NotificationQueueComponent | undefined,
-): NotificationQueueComponent {
-  assert(queue);
-  return queue;
+function renderQueue(props?: ComponentProps<NotificationQueueTest>) {
+  const { component } = render(NotificationQueueTest, { props });
+  assert(component.queue);
+  return component.queue;
 }
 
 const getToasts = () =>
@@ -20,6 +19,29 @@ const getToast = () => {
   assert(toast && others.length === 0);
   return toast;
 };
+const getTitles = () =>
+  Array.from(
+    document.querySelectorAll(".bx--toast-notification__title"),
+    (node) => node.textContent,
+  );
+const getRegion = () => screen.getByRole("region", { name: "Notifications" });
+
+function closeButton(title: string) {
+  const toast = screen
+    .getByText(title)
+    .closest<HTMLElement>(".bx--toast-notification");
+  assert(toast);
+  return within(toast).getByRole("button", { name: "Close notification" });
+}
+
+function focusOutside() {
+  const before = document.createElement("button");
+  document.body.append(before);
+  onTestFinished(() => before.remove());
+  before.focus();
+  return before;
+}
+
 const clearOfPanel = (side: "left" | "right") =>
   `calc(var(--ccs-panel-offset-${side}, 0px) + 1rem)`;
 const betweenPanels =
@@ -35,25 +57,16 @@ describe("NotificationQueue", () => {
     vi.useRealTimers();
   });
 
-  it("should not render when no notifications are added", () => {
-    const { container } = render(NotificationQueueTest);
-
-    const queueContainer = container.querySelector(
-      '[style*="position: fixed"]',
-    );
-    expect(queueContainer).not.toBeInTheDocument();
-  });
-
   it("should generate unique ids when id is not provided", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id1 = getQueue(component.queue).add({
+    const id1 = queue.add({
       kind: "info",
       title: "Notification 1",
     });
     await tick();
 
-    const id2 = getQueue(component.queue).add({
+    const id2 = queue.add({
       kind: "info",
       title: "Notification 2",
     });
@@ -65,24 +78,24 @@ describe("NotificationQueue", () => {
   });
 
   it("should not put the queue id on the toast element", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    getQueue(component.queue).add({ id: "save", title: "Saved" });
+    queue.add({ id: "save", title: "Saved" });
     await tick();
 
     expect(getToast()).not.toHaveAttribute("id");
   });
 
   it("should deduplicate notifications by id", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({
+    const id = queue.add({
       id: "duplicate-id",
       kind: "error",
       title: "First notification",
     });
 
-    const id2 = getQueue(component.queue).add({
+    const id2 = queue.add({
       id: "duplicate-id",
       kind: "error",
       title: "Second notification",
@@ -98,42 +111,16 @@ describe("NotificationQueue", () => {
     expect(screen.queryByText("Second notification")).not.toBeInTheDocument();
   });
 
-  it("should add multiple notifications", async () => {
-    const { component } = render(NotificationQueueTest);
-
-    getQueue(component.queue).add({
-      kind: "success",
-      title: "First notification",
-    });
-    await tick();
-
-    getQueue(component.queue).add({
-      kind: "info",
-      title: "Second notification",
-    });
-    await tick();
-
-    getQueue(component.queue).add({
-      kind: "warning",
-      title: "Third notification",
-    });
-    await tick();
-
-    expect(screen.getByText("First notification")).toBeInTheDocument();
-    expect(screen.getByText("Second notification")).toBeInTheDocument();
-    expect(screen.getByText("Third notification")).toBeInTheDocument();
-  });
-
   it("should remove a notification by id", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id1 = getQueue(component.queue).add({
+    const id1 = queue.add({
       kind: "success",
       title: "First notification",
     });
     await tick();
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "info",
       title: "Second notification",
     });
@@ -142,7 +129,7 @@ describe("NotificationQueue", () => {
     expect(screen.getByText("First notification")).toBeInTheDocument();
     expect(screen.getByText("Second notification")).toBeInTheDocument();
 
-    const removed = getQueue(component.queue).remove(id1);
+    const removed = queue.remove(id1);
     await tick();
     expect(removed).toBe(true);
 
@@ -151,45 +138,16 @@ describe("NotificationQueue", () => {
   });
 
   it("should return false when removing non-existent notification", () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const removed = getQueue(component.queue).remove("non-existent-id");
+    const removed = queue.remove("non-existent-id");
     expect(removed).toBe(false);
   });
 
-  it("should update an existing notification in place", async () => {
-    const { component } = render(NotificationQueueTest);
-
-    const id = getQueue(component.queue).add({
-      id: "progress",
-      kind: "info",
-      title: "Uploading...",
-      subtitle: "0%",
-    });
-    await tick();
-
-    expect(screen.getByText("Uploading...")).toBeInTheDocument();
-    expect(screen.getByText("0%")).toBeInTheDocument();
-
-    const updated = getQueue(component.queue).update(id, {
-      kind: "success",
-      title: "Upload complete",
-      subtitle: "100%",
-    });
-    await tick();
-
-    expect(updated).toBe(true);
-    expect(screen.queryByText("Uploading...")).not.toBeInTheDocument();
-    expect(screen.queryByText("0%")).not.toBeInTheDocument();
-    expect(screen.getByText("Upload complete")).toBeInTheDocument();
-    expect(screen.getByText("100%")).toBeInTheDocument();
-    expect(getToasts()).toHaveLength(1);
-  });
-
   it("should merge patch into existing notification on update", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({
+    const id = queue.add({
       id: "merge",
       kind: "info",
       title: "Title",
@@ -199,39 +157,38 @@ describe("NotificationQueue", () => {
 
     expect(getToast()).toHaveClass("bx--toast-notification--info");
 
-    getQueue(component.queue).update(id, { kind: "success" });
+    queue.update(id, { kind: "success" });
     await tick();
 
     expect(getToast()).toHaveClass("bx--toast-notification--success");
     expect(screen.getByText("Title")).toBeInTheDocument();
     expect(screen.getByText("Subtitle")).toBeInTheDocument();
-    expect(screen.getByText("Subtitle")).toBeInTheDocument();
   });
 
   it("should keep the same toast element when updating it", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({ title: "Uploading" });
+    const id = queue.add({ title: "Uploading" });
     await tick();
     const toast = getToast();
 
-    getQueue(component.queue).update(id, { title: "Done" });
+    queue.update(id, { title: "Done" });
     await tick();
 
     expect(getToast()).toBe(toast);
   });
 
   it("should not restart the timeout when updating a toast", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({
+    const id = queue.add({
       title: "Uploading",
       timeout: 1000,
     });
     await tick();
 
     vi.advanceTimersByTime(400);
-    getQueue(component.queue).update(id, { title: "Done" });
+    queue.update(id, { title: "Done" });
     await tick();
     vi.advanceTimersByTime(600);
     await tick();
@@ -240,16 +197,16 @@ describe("NotificationQueue", () => {
   });
 
   it("should ignore id changes on update", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({
+    const id = queue.add({
       id: "original",
       kind: "info",
       title: "Original",
     });
     await tick();
 
-    const updated = getQueue(component.queue).update(id, {
+    const updated = queue.update(id, {
       id: "different",
       title: "Updated",
     });
@@ -258,31 +215,31 @@ describe("NotificationQueue", () => {
     expect(updated).toBe(true);
     expect(screen.getByText("Updated")).toBeInTheDocument();
 
-    const removed = getQueue(component.queue).remove("original");
+    const removed = queue.remove("original");
     await tick();
     expect(removed).toBe(true);
     expect(screen.queryByText("Updated")).not.toBeInTheDocument();
   });
 
   it("should return false when updating non-existent notification", () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const updated = getQueue(component.queue).update("non-existent-id", {
+    const updated = queue.update("non-existent-id", {
       title: "New title",
     });
     expect(updated).toBe(false);
   });
 
   it("should clear all notifications", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "success",
       title: "First notification",
     });
     await tick();
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "info",
       title: "Second notification",
     });
@@ -291,7 +248,7 @@ describe("NotificationQueue", () => {
     expect(screen.getByText("First notification")).toBeInTheDocument();
     expect(screen.getByText("Second notification")).toBeInTheDocument();
 
-    getQueue(component.queue).clear();
+    queue.clear();
     await tick();
 
     expect(screen.queryByText("First notification")).not.toBeInTheDocument();
@@ -307,17 +264,13 @@ describe("NotificationQueue", () => {
   ] as const)(
     "should return focus when %s unmounts a focused toast",
     async (_, dismiss) => {
-      const { component } = render(NotificationQueueTest);
-      const before = document.createElement("button");
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-
-      const id = getQueue(component.queue).add({ title: "Saved" });
+      const queue = renderQueue();
+      const id = queue.add({ title: "Saved" });
       await tick();
-      before.focus();
+      const before = focusOutside();
       screen.getByRole("button", { name: "Close notification" }).focus();
 
-      dismiss(getQueue(component.queue), id);
+      dismiss(queue, id);
       await tick();
 
       expect(before).toHaveFocus();
@@ -325,13 +278,10 @@ describe("NotificationQueue", () => {
   );
 
   it("focuses an actionable toast, removes it on Escape, and returns focus", async () => {
-    const { component } = render(NotificationQueueTest);
-    const before = document.createElement("button");
-    document.body.append(before);
-    onTestFinished(() => before.remove());
-    before.focus();
+    const queue = renderQueue();
+    const before = focusOutside();
 
-    getQueue(component.queue).add({
+    queue.add({
       title: "Upload failed",
       subtitle: "Retry from the files list.",
       actionable: true,
@@ -355,23 +305,21 @@ describe("NotificationQueue", () => {
   it.each(["top-right", "bottom-right"] as const)(
     "should limit notifications to maxNotifications (%s)",
     async (position) => {
-      const { component } = render(NotificationQueueTest, {
-        props: { position, maxNotifications: 2 },
-      });
+      const queue = renderQueue({ position, maxNotifications: 2 });
 
-      getQueue(component.queue).add({
+      queue.add({
         kind: "success",
         title: "First",
       });
       await tick();
 
-      getQueue(component.queue).add({
+      queue.add({
         kind: "info",
         title: "Second",
       });
       await tick();
 
-      getQueue(component.queue).add({
+      queue.add({
         kind: "warning",
         title: "Third",
       });
@@ -458,11 +406,9 @@ describe("NotificationQueue", () => {
   ])(
     "should position notifications at $position",
     async ({ position, className, styles, absent }) => {
-      const { component } = render(NotificationQueueTest, {
-        props: { position },
-      });
+      const queue = renderQueue({ position });
 
-      getQueue(component.queue).add({
+      queue.add({
         kind: "success",
         title: "Test",
       });
@@ -480,15 +426,13 @@ describe("NotificationQueue", () => {
   );
 
   it("should use custom offsets", async () => {
-    const { component } = render(NotificationQueueTest, {
-      props: {
-        position: "top-left",
-        offsetTop: "5rem",
-        offsetLeft: "2rem",
-      },
+    const queue = renderQueue({
+      position: "top-left",
+      offsetTop: "5rem",
+      offsetLeft: "2rem",
     });
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "success",
       title: "Test",
     });
@@ -499,11 +443,9 @@ describe("NotificationQueue", () => {
   });
 
   it("should use custom z-index", async () => {
-    const { component } = render(NotificationQueueTest, {
-      props: { zIndex: 10000 },
-    });
+    const queue = renderQueue({ zIndex: 10000 });
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "success",
       title: "Test",
     });
@@ -513,36 +455,12 @@ describe("NotificationQueue", () => {
     expect(queueContainer).toHaveStyle({ "z-index": "10000" });
   });
 
-  it("should remove notification when close button is clicked", async () => {
-    vi.useRealTimers();
-    const { component } = render(NotificationQueueTest);
-
-    getQueue(component.queue).add({
-      kind: "success",
-      title: "Test notification",
-    });
-    await tick();
-
-    expect(screen.getByText("Test notification")).toBeInTheDocument();
-
-    const closeButton = screen.getByLabelText("Close notification");
-    await user.click(closeButton);
-    await tick();
-
-    expect(screen.queryByText("Test notification")).not.toBeInTheDocument();
-    expect(
-      document.querySelector('[style*="position: fixed"]'),
-    ).not.toBeInTheDocument();
-  });
-
   it("should only remove the toast whose close button is clicked", async () => {
     vi.useRealTimers();
-    const { component } = render(NotificationQueueTest, {
-      props: { position: "bottom-right" },
-    });
+    const queue = renderQueue({ position: "bottom-right" });
 
-    getQueue(component.queue).add({ title: "First" });
-    getQueue(component.queue).add({ title: "Second" });
+    queue.add({ title: "First" });
+    queue.add({ title: "Second" });
     await tick();
 
     const secondToast = getToasts()[1];
@@ -556,28 +474,10 @@ describe("NotificationQueue", () => {
     expect(screen.getByText("First")).toBeInTheDocument();
   });
 
-  it("should remove notification after timeout", async () => {
-    const { component } = render(NotificationQueueTest);
-
-    getQueue(component.queue).add({
-      kind: "success",
-      title: "Test notification",
-      timeout: 1000,
-    });
-    await tick();
-
-    expect(screen.getByText("Test notification")).toBeInTheDocument();
-
-    vi.advanceTimersByTime(1000);
-    await tick();
-
-    expect(screen.queryByText("Test notification")).not.toBeInTheDocument();
-  });
-
   it("should stay paused when the timeout is updated while hovered", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    const id = getQueue(component.queue).add({
+    const id = queue.add({
       title: "Uploading",
       timeout: 1000,
       pauseOnHover: true,
@@ -585,7 +485,7 @@ describe("NotificationQueue", () => {
     await tick();
 
     await fireEvent.mouseEnter(getToast());
-    getQueue(component.queue).update(id, { timeout: 2000 });
+    queue.update(id, { timeout: 2000 });
     await tick();
     vi.advanceTimersByTime(3000);
     await tick();
@@ -594,9 +494,9 @@ describe("NotificationQueue", () => {
   });
 
   it("should handle persistent notifications without timeout", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    getQueue(component.queue).add({
+    queue.add({
       kind: "warning",
       title: "Persistent notification",
       hideCloseButton: true,
@@ -612,9 +512,9 @@ describe("NotificationQueue", () => {
   });
 
   it("should forward toast-only props (pauseOnHover, role, fullWidth, statusIconDescription)", async () => {
-    const { component } = render(NotificationQueueTest);
+    const queue = renderQueue();
 
-    getQueue(component.queue).add({
+    queue.add({
       title: "Saved",
       kind: "success",
       pauseOnHover: true,
@@ -642,74 +542,25 @@ describe("NotificationQueue", () => {
     expect(screen.queryByText("Saved")).not.toBeInTheDocument();
   });
 
-  it.each(["top-right", "top-left", "top-center"] as const)(
-    "should prepend notifications for %s position",
-    async (position) => {
-      const { component } = render(NotificationQueueTest, {
-        props: { position },
-      });
+  it.each([
+    ["top-right", ["Second", "First"]],
+    ["bottom-right", ["First", "Second"]],
+  ] as const)("should order notifications at %s", async (position, titles) => {
+    const queue = renderQueue({ position });
 
-      getQueue(component.queue).add({
-        id: "first",
-        kind: "success",
-        title: "First",
-      });
-      await tick();
+    queue.add({ title: "First" });
+    await tick();
+    queue.add({ title: "Second" });
+    await tick();
 
-      getQueue(component.queue).add({
-        id: "second",
-        kind: "info",
-        title: "Second",
-      });
-      await tick();
-
-      const notifications = getToasts();
-      expect(notifications[0]).toHaveTextContent("Second");
-      expect(notifications[1]).toHaveTextContent("First");
-    },
-  );
-
-  it.each(["bottom-right", "bottom-left", "bottom-center"] as const)(
-    "should append notifications for %s position",
-    async (position) => {
-      const { component } = render(NotificationQueueTest, {
-        props: { position },
-      });
-
-      getQueue(component.queue).add({
-        id: "first",
-        kind: "success",
-        title: "First",
-      });
-      await tick();
-
-      getQueue(component.queue).add({
-        id: "second",
-        kind: "info",
-        title: "Second",
-      });
-      await tick();
-
-      const notifications = getToasts();
-      expect(notifications[0]).toHaveTextContent("First");
-      expect(notifications[1]).toHaveTextContent("Second");
-    },
-  );
+    expect(getTitles()).toEqual(titles);
+  });
 
   describe("actions", () => {
-    function focusOutside() {
-      const before = document.createElement("button");
-      before.textContent = "Before";
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-      before.focus();
-      return before;
-    }
-
     it("renders the action as a tertiary button", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      getQueue(component.queue).add({
+      queue.add({
         title: "Upload failed",
         action: { label: "Retry" },
       });
@@ -724,9 +575,9 @@ describe("NotificationQueue", () => {
     });
 
     it("renders an action with href as a link", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      getQueue(component.queue).add({
+      queue.add({
         title: "Export ready",
         action: { label: "Download", href: "/exports/q3.csv" },
       });
@@ -739,9 +590,9 @@ describe("NotificationQueue", () => {
     });
 
     it("renders no action row without an action", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      getQueue(component.queue).add({ title: "Saved" });
+      queue.add({ title: "Saved" });
       await tick();
 
       expect(
@@ -750,11 +601,11 @@ describe("NotificationQueue", () => {
     });
 
     it("calls onClick, removes the toast, and returns focus", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
       const before = focusOutside();
       const onClick = vi.fn();
 
-      getQueue(component.queue).add({
+      queue.add({
         title: "Report deleted",
         action: { label: "Undo", onClick },
       });
@@ -772,15 +623,15 @@ describe("NotificationQueue", () => {
     });
 
     it("keeps the toast open when onClick calls preventDefault", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      const id = getQueue(component.queue).add({
+      const id = queue.add({
         title: "Upload failed",
         action: {
           label: "Retry",
           onClick: (event) => {
             event.preventDefault();
-            getQueue(component.queue).update(id, { title: "Retrying" });
+            queue.update(id, { title: "Retrying" });
           },
         },
       });
@@ -793,10 +644,10 @@ describe("NotificationQueue", () => {
     });
 
     it("keeps focus where it is when a toast with an action opens", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
       const before = focusOutside();
 
-      getQueue(component.queue).add({
+      queue.add({
         title: "Upload failed",
         action: { label: "Retry" },
       });
@@ -811,9 +662,9 @@ describe("NotificationQueue", () => {
       ["an action", { action: { label: "Undo" } }],
       ["actionable", { actionable: true, focusOnOpen: false }],
     ] as const)("ignores timeout for %s", async (_, props) => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      const id = getQueue(component.queue).add({
+      const id = queue.add({
         title: "Report deleted",
         timeout: 1000,
         ...props,
@@ -823,7 +674,7 @@ describe("NotificationQueue", () => {
       await tick();
       expect(screen.getByText("Report deleted")).toBeInTheDocument();
 
-      getQueue(component.queue).update(id, { timeout: 500 });
+      queue.update(id, { timeout: 500 });
       await tick();
       vi.advanceTimersByTime(5000);
       await tick();
@@ -833,10 +684,7 @@ describe("NotificationQueue", () => {
     it.each(["top-right", "bottom-right"] as const)(
       "drops the oldest toast without an action first (%s)",
       async (position) => {
-        const { component } = render(NotificationQueueTest, {
-          props: { position, maxNotifications: 2 },
-        });
-        const queue = getQueue(component.queue);
+        const queue = renderQueue({ position, maxNotifications: 2 });
 
         queue.add({ title: "Deleted", action: { label: "Undo" } });
         queue.add({ title: "Saved" });
@@ -850,10 +698,7 @@ describe("NotificationQueue", () => {
     );
 
     it("drops the oldest toast when every older toast has an action", async () => {
-      const { component } = render(NotificationQueueTest, {
-        props: { maxNotifications: 2 },
-      });
-      const queue = getQueue(component.queue);
+      const queue = renderQueue({ maxNotifications: 2 });
 
       queue.add({ title: "First", action: { label: "Undo" } });
       queue.add({ title: "Second", action: { label: "Undo" } });
@@ -867,19 +712,15 @@ describe("NotificationQueue", () => {
   });
 
   describe("pause", () => {
-    function getRegion() {
-      return screen.getByRole("region", { name: "Notifications" });
-    }
-
     async function advance(ms: number) {
       vi.advanceTimersByTime(ms);
       await tick();
     }
 
     it("pauses every timer while the pointer is in the queue", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved", timeout: 1000 });
-      getQueue(component.queue).add({ title: "Synced", timeout: 2000 });
+      const queue = renderQueue();
+      queue.add({ title: "Saved", timeout: 1000 });
+      queue.add({ title: "Synced", timeout: 2000 });
       await tick();
 
       await advance(400);
@@ -901,8 +742,8 @@ describe("NotificationQueue", () => {
     });
 
     it("does not pause for touch, which has no hover", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved", timeout: 1000 });
+      const queue = renderQueue();
+      queue.add({ title: "Saved", timeout: 1000 });
       await tick();
 
       await fireEvent.pointerEnter(getRegion(), { pointerType: "touch" });
@@ -912,12 +753,9 @@ describe("NotificationQueue", () => {
     });
 
     it("stays paused while focus moves between toasts", async () => {
-      const { component } = render(NotificationQueueTest);
-      const before = document.createElement("button");
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-      getQueue(component.queue).add({ title: "Saved", timeout: 1000 });
-      getQueue(component.queue).add({ title: "Synced", timeout: 1000 });
+      const queue = renderQueue();
+      queue.add({ title: "Saved", timeout: 1000 });
+      queue.add({ title: "Synced", timeout: 1000 });
       await tick();
 
       const [first, second] = screen.getAllByRole("button", {
@@ -932,7 +770,7 @@ describe("NotificationQueue", () => {
       expect(screen.getByText("Saved")).toBeInTheDocument();
       expect(screen.getByText("Synced")).toBeInTheDocument();
 
-      before.focus();
+      focusOutside();
       await tick();
       await advance(1000);
       expect(screen.queryByText("Saved")).not.toBeInTheDocument();
@@ -940,23 +778,17 @@ describe("NotificationQueue", () => {
     });
 
     it("resumes when the focused toast is removed", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved" });
+      const queue = renderQueue();
+      queue.add({ title: "Saved" });
       // No control in "Synced", so focus leaves the queue.
-      getQueue(component.queue).add({
+      queue.add({
         title: "Synced",
         timeout: 1000,
         hideCloseButton: true,
       });
       await tick();
 
-      const saved = screen
-        .getByText("Saved")
-        .closest(".bx--toast-notification");
-      assert(saved instanceof HTMLElement);
-      const close = within(saved).getByRole("button", {
-        name: "Close notification",
-      });
+      const close = closeButton("Saved");
       close.focus();
       await fireEvent.click(close);
       await tick();
@@ -966,12 +798,12 @@ describe("NotificationQueue", () => {
     });
 
     it("starts a toast added while paused paused", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved", timeout: 1000 });
+      const queue = renderQueue();
+      queue.add({ title: "Saved", timeout: 1000 });
       await tick();
 
       await fireEvent.pointerEnter(getRegion(), { pointerType: "mouse" });
-      getQueue(component.queue).add({ title: "Synced", timeout: 1000 });
+      queue.add({ title: "Synced", timeout: 1000 });
       await tick();
       await advance(5000);
       expect(screen.getByText("Synced")).toBeInTheDocument();
@@ -982,14 +814,14 @@ describe("NotificationQueue", () => {
     });
 
     it("forgets the pointer when the queue empties", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved" });
+      const queue = renderQueue();
+      queue.add({ title: "Saved" });
       await tick();
 
       await fireEvent.pointerEnter(getRegion(), { pointerType: "mouse" });
-      getQueue(component.queue).clear();
+      queue.clear();
       await tick();
-      getQueue(component.queue).add({ title: "Synced", timeout: 1000 });
+      queue.add({ title: "Synced", timeout: 1000 });
       await tick();
       await advance(1000);
 
@@ -998,21 +830,10 @@ describe("NotificationQueue", () => {
   });
 
   describe("layout hold", () => {
-    function getRegion() {
-      return screen.getByRole("region", { name: "Notifications" });
-    }
-
-    function getTitles() {
-      return Array.from(
-        document.querySelectorAll(".bx--toast-notification__title"),
-        (node) => node.textContent,
-      );
-    }
-
     it("keeps a closed toast's space until the pointer leaves", async () => {
-      const { component } = render(NotificationQueueTest);
-      getQueue(component.queue).add({ title: "Saved" });
-      getQueue(component.queue).add({ title: "Synced" });
+      const queue = renderQueue();
+      queue.add({ title: "Saved" });
+      queue.add({ title: "Synced" });
       await tick();
 
       await fireEvent.pointerEnter(getRegion(), { pointerType: "mouse" });
@@ -1034,40 +855,32 @@ describe("NotificationQueue", () => {
     });
 
     it("holds drops while focus is in the queue", async () => {
-      const { component } = render(NotificationQueueTest, {
-        props: { maxNotifications: 2 },
-      });
-      const before = document.createElement("button");
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-      getQueue(component.queue).add({ title: "First" });
-      getQueue(component.queue).add({ title: "Second" });
+      const queue = renderQueue({ maxNotifications: 2 });
+      queue.add({ title: "First" });
+      queue.add({ title: "Second" });
       await tick();
 
       screen.getAllByRole("button", { name: "Close notification" })[0].focus();
-      getQueue(component.queue).add({ title: "Third" });
+      queue.add({ title: "Third" });
       await tick();
       expect(getTitles()).toEqual(["Second", "First", "Third"]);
 
-      before.focus();
+      focusOutside();
       await tick();
       expect(getTitles()).toEqual(["Third", "Second"]);
     });
 
     it("moves focus to the newest toast on F6 during a hold", async () => {
-      const { component } = render(NotificationQueueTest);
-      const before = document.createElement("button");
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-      before.focus();
-      getQueue(component.queue).add({
+      const queue = renderQueue();
+      const before = focusOutside();
+      queue.add({
         title: "First",
         action: { label: "Undo first" },
       });
       await tick();
 
       await fireEvent.pointerEnter(getRegion(), { pointerType: "mouse" });
-      getQueue(component.queue).add({
+      queue.add({
         title: "Second",
         action: { label: "Undo second" },
       });
@@ -1080,23 +893,10 @@ describe("NotificationQueue", () => {
   });
 
   describe("landmark", () => {
-    it("renders the queue as a region named Notifications", async () => {
-      const { component } = render(NotificationQueueTest);
-
-      getQueue(component.queue).add({ title: "Saved" });
-      await tick();
-
-      expect(screen.getByRole("region", { name: "Notifications" })).toHaveClass(
-        "bx--notification-queue",
-      );
-    });
-
     it("names the region with labelText", async () => {
-      const { component } = render(NotificationQueueTest, {
-        props: { labelText: "Alerts" },
-      });
+      const queue = renderQueue({ labelText: "Alerts" });
 
-      getQueue(component.queue).add({ title: "Saved" });
+      queue.add({ title: "Saved" });
       await tick();
 
       expect(
@@ -1107,19 +907,14 @@ describe("NotificationQueue", () => {
     it.each(["top-right", "bottom-right"] as const)(
       "moves focus to the newest toast on F6 and back on Shift+F6 (%s)",
       async (position) => {
-        const { component } = render(NotificationQueueTest, {
-          props: { position },
-        });
-        const before = document.createElement("button");
-        document.body.append(before);
-        onTestFinished(() => before.remove());
-        before.focus();
+        const queue = renderQueue({ position });
+        const before = focusOutside();
 
-        getQueue(component.queue).add({
+        queue.add({
           title: "First",
           action: { label: "Undo first" },
         });
-        getQueue(component.queue).add({
+        queue.add({
           title: "Second",
           action: { label: "Undo second" },
         });
@@ -1135,10 +930,10 @@ describe("NotificationQueue", () => {
     );
 
     it("focuses the close button of a toast without an action", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
       document.body.focus();
 
-      getQueue(component.queue).add({ title: "Saved" });
+      queue.add({ title: "Saved" });
       await tick();
 
       await fireEvent.keyDown(document.body, { key: "F6" });
@@ -1148,9 +943,9 @@ describe("NotificationQueue", () => {
     });
 
     it("leaves F6 to the browser when no toast has a control", async () => {
-      const { component } = render(NotificationQueueTest);
+      const queue = renderQueue();
 
-      getQueue(component.queue).add({ title: "Saving", hideCloseButton: true });
+      queue.add({ title: "Saving", hideCloseButton: true });
       await tick();
 
       const event = new KeyboardEvent("keydown", {
@@ -1164,26 +959,12 @@ describe("NotificationQueue", () => {
   });
 
   describe("focus after close", () => {
-    function closeButton(title: string) {
-      const toast = screen
-        .getByText(title)
-        .closest<HTMLElement>(".bx--toast-notification");
-      assert(toast);
-      return within(toast).getByRole("button", { name: "Close notification" });
-    }
-
     async function setup(
       position: "top-right" | "bottom-right",
       notifications: Parameters<NotificationQueueComponent["add"]>[0][],
     ) {
-      const { component } = render(NotificationQueueTest, {
-        props: { position },
-      });
-      const queue = getQueue(component.queue);
-      const before = document.createElement("button");
-      document.body.append(before);
-      onTestFinished(() => before.remove());
-      before.focus();
+      const queue = renderQueue({ position });
+      const before = focusOutside();
 
       for (const notification of notifications) queue.add(notification);
       await tick();

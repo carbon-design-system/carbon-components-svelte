@@ -9,11 +9,7 @@
     "top-right";
   export let offsetTop: ComponentProps<NotificationQueue>["offsetTop"] =
     undefined;
-  export let offsetBottom: ComponentProps<NotificationQueue>["offsetBottom"] =
-    undefined;
   export let offsetLeft: ComponentProps<NotificationQueue>["offsetLeft"] =
-    undefined;
-  export let offsetRight: ComponentProps<NotificationQueue>["offsetRight"] =
     undefined;
   export let zIndex: ComponentProps<NotificationQueue>["zIndex"] = undefined;
   export let maxNotifications: ComponentProps<NotificationQueue>["maxNotifications"] =
@@ -32,9 +28,7 @@
 <NotificationQueue
   {position}
   {offsetTop}
-  {offsetBottom}
   {offsetLeft}
-  {offsetRight}
   {zIndex}
   {maxNotifications}
   {moreText}
