@@ -141,7 +141,7 @@
   let mounted = false;
 
   // `$autosave` is `undefined` with no store, so the props stay in charge.
-  /** @type {import("../utils/autosave.js").AutosaveView} */
+  /** @type {Pick<import("../utils/autosave.js").AutosaveView, "status" | "savedAt" | "error" | "attempts">} */
   $: view = autosave
     ? /** @type {import("../utils/autosave.js").AutosaveView} */ ($autosave)
     : {
@@ -149,10 +149,6 @@
         savedAt: savedAt === undefined ? undefined : +savedAt,
         error,
         attempts,
-        dirty: false,
-        saving: status === "saving",
-        retrying: false,
-        online: status !== "offline",
       };
   $: rawStatus = view.status;
 
@@ -239,9 +235,6 @@
     };
   });
 
-  /** @type {"sm" | "md"} */
-  $: iconSize = size === "sm" ? "sm" : "md";
-
   $: detailsMessage =
     typeof view.error === "string"
       ? view.error
@@ -279,7 +272,7 @@
     {#if shown === "saving"}
       <!-- Spoken by the live regions below, never by the spinner. -->
       <InlineLoading
-        size={iconSize}
+        {size}
         status="active"
         description={savingText}
         role={undefined}
