@@ -102,6 +102,13 @@ describe("DataTable print", () => {
     print.mockRestore();
   });
 
+  it("prints the other tables beside one with no columns", () => {
+    setup({ print: true, headers: [] });
+    setup({ print: true, title: "Services" });
+
+    expect(printed()[0][0]).toEqual(["Services"]);
+  });
+
   it("leaves nothing behind when the table goes away while it prints", () => {
     const { unmount } = setup({ print: true });
     window.dispatchEvent(new Event("beforeprint"));

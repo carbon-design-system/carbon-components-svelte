@@ -1931,10 +1931,12 @@
     const container = scrollContainerRef?.closest(".bx--data-table-container");
     if (!print || printView || !container) return;
 
+    const columns = columnHeaders.filter((header) => !header.empty);
+    if (columns.length === 0) return;
+
     const options = print === true ? {} : print;
     const given = loadedPrintRows ?? options.rows?.();
     if (given instanceof Promise) given.catch(noop);
-    const columns = columnHeaders.filter((header) => !header.empty);
     // The last one: an expanded row can hold a table with its own footer.
     const footerCells = $$slots.footerCell
       ? [...container.querySelectorAll("tfoot td")].slice(
