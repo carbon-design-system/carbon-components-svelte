@@ -82,7 +82,12 @@ describe("Histogram", () => {
   it("marks values inside the bins only", () => {
     render(Histogram, {
       options: {
-        markers: [{ x: 3, label: "p50" }, { x: 8.5, label: "p95" }, { x: 99 }],
+        markers: [
+          { x: 3, label: "p50" },
+          { x: 8.5, label: "p95" },
+          { x: 99 },
+          { x: Number.NaN, label: "p99" },
+        ],
       },
     });
     expect(

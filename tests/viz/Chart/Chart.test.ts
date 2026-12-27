@@ -477,6 +477,9 @@ describe("Chart", () => {
       /^As of .*9:41/,
     );
 
+    await rerender({ asOf: new Date("later") });
+    expect(document.querySelector(".bx--viz-chart__as-of")).toBeNull();
+
     await rerender({ error: true, errorText: "Lost the connection" });
     expect(document.querySelector(".bx--viz-chart__error")).toHaveTextContent(
       "Lost the connection",
