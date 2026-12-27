@@ -5161,7 +5161,7 @@
     {
       "component": "TableColumnMenu",
       "prop": "translateWithId",
-      "type": "(id: TableColumnMenuTranslationId, params: { name: string }) => string",
+      "type": "(id: TableColumnMenuTranslationId, params: { name: string; position?: number; total?: number }) => string",
       "ids": {
         "columnMenu": "{name} column",
         "columnMenuFiltered": "{name} column, filtered",
@@ -5177,7 +5177,17 @@
         "notSorted": "Not sorted",
         "groupByColumn": "Group by {name}",
         "stopGrouping": "Stop grouping",
-        "hideColumn": "Hide column"
+        "pinStart": "Pin to start",
+        "pinEnd": "Pin to end",
+        "unpinColumn": "Unpin",
+        "moveBefore": "Move before {name}",
+        "moveAfter": "Move after {name}",
+        "fitColumn": "Fit to content",
+        "hideColumn": "Hide column",
+        "columnPosition": "{name}, position {position} of {total}",
+        "columnPinnedStart": "{name} pinned to start",
+        "columnPinnedEnd": "{name} pinned to end",
+        "columnUnpinned": "{name} unpinned"
       }
     },
     {
@@ -5498,6 +5508,7 @@
     "findColumn": "Find a column",
     "findOption": "Find in {name}",
     "findValue": "Find a value",
+    "fitColumn": "Fit to content",
     "fitColumns": "Fit all columns",
     "forwardDel": "Fwd Del",
     "forwardDelete": "Forward Delete",
@@ -5524,6 +5535,8 @@
     "missing": "{count} missing",
     "missingValue": "{name} needs a value.",
     "mostResults": "Most results are from {from} to {to}",
+    "moveAfter": "Move after {name}",
+    "moveBefore": "Move before {name}",
     "moveBlocked": "Can't go here",
     "moveBranches": "Branches",
     "moveCancel": "Escape cancels",
@@ -5638,6 +5651,7 @@
     "unknownFilter": "There is no filter “{name}”.",
     "unknownValue": "{name} has no “{value}”.",
     "unpin": "Unpin",
+    "unpinColumn": "Unpin",
     "values": "{count} values",
     "veryDissatisfied": "Very dissatisfied",
     "verySatisfied": "Very satisfied",

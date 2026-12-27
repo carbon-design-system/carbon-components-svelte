@@ -5,6 +5,8 @@
 
   type Headers = NonNullable<ComponentProps<DataTable>["headers"]>;
 
+  const arrange = new URLSearchParams(location.search).has("arrange");
+
   const rows = [
     {
       id: "4100",
@@ -59,6 +61,7 @@
     sortable
     sortKey="plan"
     sortDirection="descending"
+    resizable={arrange}
     {headers}
     {rows}
     {groupBy}
@@ -67,6 +70,8 @@
       <TableColumnMenu
         {header}
         groupable={header.key === "region"}
+        pinnable={arrange}
+        movable={arrange}
         bind:headers
         bind:groupBy
       />

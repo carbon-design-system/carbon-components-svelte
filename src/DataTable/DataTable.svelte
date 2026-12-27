@@ -1708,8 +1708,8 @@
   // collide with this table's own `{id}-{header.key}` and `{id}-{row.id}`.
   createIdScope(`${id}-slot`);
   /**
-   * Changes the width of every column, while the reader can resize them.
-   * @type {import("svelte/store").Writable<{ fit: () => void; reset: () => void } | null>}
+   * Changes the width of one column or all, while the reader can resize them.
+   * @type {import("svelte/store").Writable<{ canFit: (key: string) => boolean; fit: (key?: string) => void; reset: () => void } | null>}
    */
   const columnSizing = writable(null);
   /** Keys of the columns with a `priority` that have no room. */
@@ -2739,12 +2739,19 @@
     }
   }
 
-  /** @type {{ fitAll: () => void } | null} */
+  /** @type {{ fitAll: () => void; fitColumn: (key: string) => void } | null} */
   let resizeRef = null;
   $: columnSizing.set(
     hasResizable && resizeRef
       ? {
-          fit: () => resizeRef?.fitAll(),
+          canFit: (key) =>
+            visibleHeaders.some(
+              (header) => header.key === key && isResizable(header, resizable),
+            ),
+          fit(key) {
+            if (key === undefined) resizeRef?.fitAll();
+            else resizeRef?.fitColumn(key);
+          },
           reset() {
             if (Object.keys(columnWidths ?? {}).length === 0) return;
             resize({ key: null, width: null, widths: {} });
