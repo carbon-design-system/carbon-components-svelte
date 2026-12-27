@@ -42,9 +42,6 @@ export type SchedulePlace = {
   home?: number;
 };
 
-/** The width of a closed span, in pixels. */
-export const STRIP_WIDTH: number;
-
 /** Puts the spans next to each other. What is between two has no width. */
 export function toPieces(
   spans: ReadonlyArray<{ from: number; to: number; closed?: boolean }>,
@@ -98,7 +95,7 @@ export function timeAtPixel(
   width: number,
 ): number;
 
-/** The starts of the open spans, or with one span its hours. */
+/** The starts of the open spans, or with one span at most 12 round times in it. */
 export function planTicks(plan: SchedulePieces): number[];
 
 /** Where a held block lands, or `null` when there is no such place. */

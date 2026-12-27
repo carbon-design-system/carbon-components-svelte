@@ -31,9 +31,6 @@ export type ImageFrame = {
   maxZoom: number;
 };
 
-/** The size of the whole picture in the frame. */
-export function fitImage(frame: ImageFrame): { width: number; height: number };
-
 /** The nearest view that leaves no empty edge the picture could fill. */
 export function clampView(view: ImageView, frame: ImageFrame): ImageView;
 

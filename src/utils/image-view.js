@@ -23,7 +23,7 @@ function clamp(value, min, max, fallback) {
 }
 
 /** @param {ImageFrame} frame */
-export function fitImage({ width, height, ratio }) {
+function fitImage({ width, height, ratio }) {
   const fitted = Math.min(width, height * ratio);
   return { width: fitted, height: fitted / ratio };
 }
