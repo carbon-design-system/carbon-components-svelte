@@ -18,6 +18,9 @@
    * @property {number} [total] - Number of rows in the table
    */
 
+  /** Set to `true` to show the number of rows without a filter too, so that the first filter doesn't move the table */
+  export let persistent = false;
+
   /**
    * Override what a tag says of its filter, after the name of the column.
    * Unset, or for a filter it returns `undefined` for, the header's `display`
@@ -219,11 +222,13 @@
   });
 </script>
 
-{#if tags.length > 0}
+{#if tags.length > 0 || persistent}
   <div
     bind:this={ref}
-    role="group"
-    aria-label={translateWithId("activeFilters", {})}
+    role={tags.length > 0 ? "group" : undefined}
+    aria-label={tags.length > 0
+      ? translateWithId("activeFilters", {})
+      : undefined}
     {...$$restProps}
     class:bx--table-filters={true}
     class:bx--table-filters--sm={small}
@@ -241,13 +246,15 @@
           )}>{text}</Tag
       >
     {/each}
-    <Button
-      kind="ghost"
-      size={small ? "xs" : "small"}
-      bind:ref={clearRef}
-      on:click={() => change([], clearRef)}
-      >{translateWithId("clearFilters", {})}</Button
-    >
+    {#if tags.length > 0}
+      <Button
+        kind="ghost"
+        size={small ? "xs" : "small"}
+        bind:ref={clearRef}
+        on:click={() => change([], clearRef)}
+        >{translateWithId("clearFilters", {})}</Button
+      >
+    {/if}
     <span class:bx--table-filters__count={true}><bdi>{countText}</bdi></span>
   </div>
 {/if}

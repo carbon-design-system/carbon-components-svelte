@@ -1,0 +1,49 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The row under the column names of a `DataTable` (`headerBelow`). It is part
+/// of the header, so it stays with the names. Carbon has none.
+/// @access private
+/// @group components
+@mixin table-below {
+  .#{$prefix}--table-below > td {
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    // A collapsed border doesn't move with a header that sticks.
+    border-block: 0;
+    background-color: $layer;
+    box-shadow: inset 0 -1px 0 $border-strong;
+    vertical-align: top;
+
+    @include type-style("body-compact-01");
+  }
+
+  // A toolbar button can turn its content off.
+  .#{$prefix}--table-below:not(:has(> td > *)) {
+    display: none;
+  }
+
+  // The names stick on their own, at the top of the table. A row under them
+  // needs the header to stick as one.
+  .#{$prefix}--data-table--sticky-header > .#{$prefix}--table-head--below {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+  }
+
+  .#{$prefix}--data-table.#{$prefix}--data-table--sticky-header > .#{$prefix}--table-head--below th {
+    position: relative;
+    border-block-end: 0;
+    inset-block-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--table-below > td {
+      border-block-end: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("table-below") {
+  @include table-below;
+}

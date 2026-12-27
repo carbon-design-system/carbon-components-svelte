@@ -280,6 +280,7 @@
    * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerDecorator
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerMenu - A menu for each column, such as `TableColumnMenu`. It shows while the header is hovered, focused or open, and always on a touch screen.
+   * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} headerBelow - A row under the column names that stays with them, such as a `ColumnProfile` for each column. It hides while the slot has no element.
    * @slot {{ row: Row; }} rowDecorator
    * @slot {{}} empty - Replaces `emptyText` in the row shown when `rows` is empty.
    * @slot {{}} noResults - Replaces `noResultsText` in the row shown when a filter matches no rows.
@@ -2595,19 +2596,16 @@
   $: groupsShareHandles =
     reorderable && groupsCollapse && !expandable && !hasRowDecorator;
   $: hasHandleColumn = reorderable && !groupsShareHandles;
-  $: leadingColumns =
-    (hasHandleColumn ? 1 : 0) +
-    (hasRowDecorator ? 1 : 0) +
-    (expandable || groupsCollapse ? 1 : 0) +
-    (isSelectionEnabled ? 1 : 0);
-  $: totalColumns = leadingColumns + visibleHeaders.length;
-
-  $: pins = pinColumns(visibleHeaders, [
+  $: leadingNames = [
     ...(hasHandleColumn ? [REORDER] : []),
     ...(hasRowDecorator ? [DECORATOR] : []),
     ...(expandable || groupsCollapse ? [EXPAND] : []),
     ...(isSelectionEnabled ? [SELECTION] : []),
-  ]);
+  ];
+  $: leadingColumns = leadingNames.length;
+  $: totalColumns = leadingColumns + visibleHeaders.length;
+
+  $: pins = pinColumns(visibleHeaders, leadingNames);
   $: startPinned = pins !== null && Object.keys(pins.leading).length > 0;
   /**
    * The widths that the pinned columns have, and the room of the table.
@@ -3167,7 +3165,10 @@
         </colgroup>
       {/if}
       <TableHead
-        class={hasHeaderGroups ? "bx--table-head--grouped" : undefined}
+        class={joinClasses(
+          hasHeaderGroups ? "bx--table-head--grouped" : undefined,
+          $$slots.headerBelow ? "bx--table-head--below" : undefined,
+        )}
         style={virtualScrollContainer
           ? `position: sticky; top: 0; z-index: ${pins ? 3 : 1};`
           : undefined}
@@ -3467,6 +3468,26 @@
             {/each}
           </TableRow>
         {/each}
+        {#if $$slots.headerBelow}
+          <tr class:bx--table-below={true}>
+            {#each leadingNames as name (name)}
+              <td
+                class:bx--table-column--pinned-start={startPinned}
+                style={pins?.leading[name]}
+              ></td>
+            {/each}
+            {#each visibleHeaders as header (header.key)}
+              <td
+                class={columnClass(header, pins?.columns[header.key])}
+                style={pins?.columns[header.key]?.style}
+              >
+                {#if !header.empty}
+                  <slot name="headerBelow" {header} />
+                {/if}
+              </td>
+            {/each}
+          </tr>
+        {/if}
       </TableHead>
       <tbody
         bind:this={tbodyRef}

@@ -196,9 +196,11 @@
 
   /** The bottom of the header, which can stick over the rows. */
   function headBottom() {
-    const cells = tbody
-      ?.closest("table")
-      ?.tHead?.querySelectorAll(":scope > tr:last-child > th");
+    const head = tbody?.closest("table")?.tHead;
+    if (head?.matches(".bx--table-head--below")) {
+      return head.getBoundingClientRect().bottom;
+    }
+    const cells = head?.querySelectorAll(":scope > tr:last-child > th");
     return cells?.[cells.length - 1]?.getBoundingClientRect().bottom ?? 0;
   }
 
