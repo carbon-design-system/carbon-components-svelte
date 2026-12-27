@@ -322,6 +322,7 @@
 
   import { createEventDispatcher, onMount, tick } from "svelte";
   import { columnBounds, fittedWidth } from "../DataTable/column-widths.js";
+  import { createStatusAnnouncer } from "../ListBox/menu-status.js";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinArrowsVertical from "../icons/ArrowsVertical.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
@@ -416,6 +417,7 @@
   let scrollStart = 0;
   let lead = 0;
   let announcement = "";
+  const announceStatus = createStatusAnnouncer((text) => (announcement = text));
   /**
    * The column whose handle is dragged.
    * @type {{ column: number; x: number; width: number } | null}
@@ -564,7 +566,7 @@
   $: {
     const missing = activeRow >= 0 && activeRow < rowCount && !rows[activeRow];
     if (awaitingRow && !missing && rows[activeRow] && columns[activeColumn]) {
-      announcement = cellText(rows[activeRow], columns[activeColumn]);
+      announceStatus(cellText(rows[activeRow], columns[activeColumn]));
     }
     awaitingRow = missing;
   }
@@ -619,7 +621,7 @@
     reportedSortKey = sortKey;
     reportedSortDirection = sortDirection;
     if (column) {
-      announcement = sortStatusText(column, sortDirection);
+      announceStatus(sortStatusText(column, sortDirection));
     }
   }
   $: if (!rangesEqual(selection, reportedSelection)) {
@@ -748,9 +750,11 @@
 
   /** @param {DataGridRange} range */
   function announceSelection(range) {
-    announcement = selectionDescription(
-      range.endRow - range.startRow + 1,
-      range.endColumn - range.startColumn + 1,
+    announceStatus(
+      selectionDescription(
+        range.endRow - range.startRow + 1,
+        range.endColumn - range.startColumn + 1,
+      ),
     );
   }
 
@@ -1143,7 +1147,7 @@
   /** @param {"cut" | "clear"} type */
   function clear(type) {
     if (coversMissing(currentRange())) {
-      announcement = missingDescription;
+      announceStatus(missingDescription);
       return;
     }
     change(type, getChanges([[""]], currentRange(), rows, columns));
@@ -1191,7 +1195,7 @@
       const value = parseCell(text, definition, current);
       if (value === undefined) {
         editing.invalid = true;
-        announcement = invalidText;
+        announceStatus(invalidText);
         return false;
       }
       const previous = current[key];
@@ -1466,12 +1470,12 @@
       return;
     }
     if (missing) {
-      announcement = missingDescription;
+      announceStatus(missingDescription);
       return;
     }
     event.clipboardData.setData("text/plain", toTsv(matrix));
     event.clipboardData.setData("text/html", toHtmlTable(matrix));
-    announcement = copyDescription(matrix.length, matrix[0]?.length ?? 0);
+    announceStatus(copyDescription(matrix.length, matrix[0]?.length ?? 0));
     if (event.type === "cut") clear("cut");
   }
 
@@ -1490,7 +1494,7 @@
     });
     if (!target) return;
     if (coversMissing(target.range)) {
-      announcement = missingDescription;
+      announceStatus(missingDescription);
       return;
     }
     const accepted = dispatch(
@@ -1511,13 +1515,15 @@
     select(target.range);
     reveal(activeCell);
     focusActiveCell();
-    announcement = pasteDescription(
+    const pasted = pasteDescription(
       target.range.endRow - target.range.startRow + 1,
       target.range.endColumn - target.range.startColumn + 1,
     );
-    if (result.refused > 0) {
-      announcement += `. ${refusedDescription(result.refused)}`;
-    }
+    announceStatus(
+      result.refused > 0
+        ? `${pasted}. ${refusedDescription(result.refused)}`
+        : pasted,
+    );
   }
 
   /** @type {DOMRect | null} */
