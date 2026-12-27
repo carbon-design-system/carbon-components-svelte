@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { tick } from "svelte";
 import { flushMacrotask } from "../utils/flush-macrotask";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { findRowById, treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewCheckbox from "./TreeView.checkbox.test.svelte";
@@ -356,17 +357,7 @@ describe("TreeView (virtualize)", () => {
   });
 
   it("shares one ResizeObserver across trees with a relative container height", async () => {
-    let created = 0;
-    const Base = globalThis.ResizeObserver;
-    vi.stubGlobal(
-      "ResizeObserver",
-      class extends Base {
-        constructor(callback: ResizeObserverCallback) {
-          super(callback);
-          created++;
-        }
-      },
-    );
+    const observer = stubResizeObserver();
     try {
       for (let i = 0; i < 3; i++) {
         render(TreeViewVirtualize, {
@@ -376,25 +367,14 @@ describe("TreeView (virtualize)", () => {
         });
       }
       await tick();
-      expect(created).toBe(1);
+      expect(observer.created).toBe(1);
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
   it("windows rows to the measured height of a relative container", async () => {
-    let deliver: ResizeObserverCallback = () => {};
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(callback: ResizeObserverCallback) {
-          deliver = callback;
-        }
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    );
+    const { deliver } = stubResizeObserver();
     try {
       render(TreeViewVirtualize, {
         totalRoots: 500,
@@ -405,15 +385,12 @@ describe("TreeView (virtualize)", () => {
       // Until measured, the window falls back to maxVisibleRows.
       expect(countRows()).toBe(13);
 
-      deliver(
-        [
-          {
-            target: screen.getByRole("tree"),
-            contentRect: { height: 640 },
-          },
-        ] as unknown as ResizeObserverEntry[],
-        {} as ResizeObserver,
-      );
+      deliver([
+        {
+          target: screen.getByRole("tree"),
+          contentRect: { height: 640 },
+        },
+      ]);
       await tick();
 
       // The window is recomputed on the next scroll: ceil(641 / 32) + the

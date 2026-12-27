@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { nextFrame } from "../utils/next-frame";
 import { rect } from "../utils/rect";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { advance, setupUser } from "../utils/transition-clock";
 import { user } from "../utils/user";
 import TableOfContentsGroups from "./TableOfContents.groups.test.svelte";
@@ -482,62 +483,33 @@ describe("TableOfContents", () => {
     });
 
     it("shares one ResizeObserver across instances", async () => {
-      let created = 0;
-      const Base = globalThis.ResizeObserver;
-      vi.stubGlobal(
-        "ResizeObserver",
-        class extends Base {
-          constructor(callback: ResizeObserverCallback) {
-            super(callback);
-            created++;
-          }
-        },
-      );
+      const observer = stubResizeObserver();
       for (let i = 0; i < 3; i++) {
         render(TableOfContents, { noScrollSpy: true });
       }
       await nextFrame();
-      expect(created).toBe(1);
+      expect(observer.created).toBe(1);
     });
 
     it("re-places the bar when the observer reports the nav resized and stops on unmount", async () => {
-      let deliver: ResizeObserverCallback = () => {};
-      const observed = new Set<Element>();
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          constructor(callback: ResizeObserverCallback) {
-            deliver = callback;
-          }
-          observe(element: Element) {
-            observed.add(element);
-          }
-          unobserve(element: Element) {
-            observed.delete(element);
-          }
-          disconnect() {}
-        },
-      );
+      const { targets, deliver } = stubResizeObserver();
       const { offsetHeight, unmount } = renderMeasured(32);
       await nextFrame();
 
       const nav = screen.getByTestId("toc");
       const bar = nav.querySelector(".bx--toc__bar");
-      expect(observed.has(nav)).toBe(true);
+      expect(targets.has(nav)).toBe(true);
       expect(bar).toHaveStyle({ height: "32px" });
 
       // A wrapping item changes the active row's height without a selection
       // or item change.
       offsetHeight.mockReturnValue(48);
-      deliver(
-        [{ target: nav }] as unknown as ResizeObserverEntry[],
-        {} as ResizeObserver,
-      );
+      deliver([{ target: nav }]);
       await nextFrame();
       expect(bar).toHaveStyle({ height: "48px" });
 
       unmount();
-      expect(observed.size).toBe(0);
+      expect(targets.size).toBe(0);
     });
   });
 });

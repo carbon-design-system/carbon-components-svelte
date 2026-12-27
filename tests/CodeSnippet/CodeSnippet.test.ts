@@ -6,6 +6,7 @@ import {
   mockSnippetOverflowHeight,
   waitForSnippetMeasurement,
 } from "../utils/mock-snippet-overflow-height";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import CodeSnippetAsync from "./CodeSnippetAsync.test.svelte";
 import CodeSnippetBindShowMoreLess from "./CodeSnippetBindShowMoreLess.test.svelte";
@@ -389,28 +390,8 @@ describe("CodeSnippet", () => {
   // An emptied <pre> still has its padding box, so it must clear
   // the expand control; only a hidden snippet (no box) keeps its state.
   it("drops show more when the code is cleared, but not while hidden", async () => {
-    let deliver: ResizeObserverCallback = () => {};
-    const observed = new Set<Element>();
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(callback: ResizeObserverCallback) {
-          deliver = callback;
-        }
-        observe(element: Element) {
-          observed.add(element);
-        }
-        unobserve(element: Element) {
-          observed.delete(element);
-        }
-        disconnect() {}
-      },
-    );
-    const resize = () =>
-      deliver(
-        [...observed].map((target) => ({ target }) as ResizeObserverEntry),
-        {} as ResizeObserver,
-      );
+    const { targets, deliver } = stubResizeObserver();
+    const resize = () => deliver([...targets].map((target) => ({ target })));
     const nativeGetComputedStyle = window.getComputedStyle;
     const style = vi
       .spyOn(window, "getComputedStyle")
@@ -428,7 +409,7 @@ describe("CodeSnippet", () => {
       const { container, rerender } = render(CodeSnippet, {
         props: { type: "multi", code },
       });
-      await waitFor(() => expect(observed.size).toBe(2));
+      await waitFor(() => expect(targets.size).toBe(2));
       resize();
       await user.click(await screen.findByText("Show more"));
 
@@ -947,57 +928,28 @@ describe("CodeSnippet", () => {
   });
 
   it("shares one ResizeObserver across multi-line snippets", async () => {
-    let created = 0;
-    const Base = globalThis.ResizeObserver;
-    vi.stubGlobal(
-      "ResizeObserver",
-      class extends Base {
-        constructor(callback: ResizeObserverCallback) {
-          super(callback);
-          created++;
-        }
-      },
-    );
+    const observer = stubResizeObserver();
     try {
       const code = Array.from({ length: 20 }, (_, i) => `line ${i}`).join("\n");
       for (let i = 0; i < 3; i++) {
         render(CodeSnippet, { props: { type: "multi", code } });
       }
-      await waitFor(() => expect(created).toBe(1));
+      await waitFor(() => expect(observer.created).toBe(1));
     } finally {
       vi.unstubAllGlobals();
     }
   });
 
   it("measures the height once when content and container resize together", async () => {
-    let deliver: ResizeObserverCallback = () => {};
-    const observed = new Set<Element>();
-    vi.stubGlobal(
-      "ResizeObserver",
-      class {
-        constructor(callback: ResizeObserverCallback) {
-          deliver = callback;
-        }
-        observe(element: Element) {
-          observed.add(element);
-        }
-        unobserve(element: Element) {
-          observed.delete(element);
-        }
-        disconnect() {}
-      },
-    );
+    const { targets, deliver } = stubResizeObserver();
     const getComputedStyle = vi.spyOn(window, "getComputedStyle");
     try {
       const code = Array.from({ length: 20 }, (_, i) => `line ${i}`).join("\n");
       render(CodeSnippet, { props: { type: "multi", code } });
-      await waitFor(() => expect(observed.size).toBe(2));
+      await waitFor(() => expect(targets.size).toBe(2));
 
       getComputedStyle.mockClear();
-      const entries = [...observed].map(
-        (target) => ({ target }) as ResizeObserverEntry,
-      );
-      deliver(entries, {} as ResizeObserver);
+      deliver([...targets].map((target) => ({ target })));
       // One measurement: the code's own style is read once.
       const reads = getComputedStyle.mock.calls.filter(
         ([element]) => element instanceof HTMLPreElement,

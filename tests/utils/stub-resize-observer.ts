@@ -1,3 +1,8 @@
+type Entry = {
+  target: Element;
+  contentRect?: { width?: number; height?: number };
+};
+
 /**
  * Stub `ResizeObserver` with one that reports the sizes a test sets, since
  * jsdom lays nothing out. The shared observer keeps one per constructor, so
@@ -6,10 +11,12 @@
 export function stubResizeObserver() {
   const targets = new Set<Element>();
   let callback: ResizeObserverCallback = () => {};
+  let created = 0;
 
   class FakeResizeObserver {
     constructor(cb: ResizeObserverCallback) {
       callback = cb;
+      created++;
     }
     observe(element: Element) {
       targets.add(element);
@@ -21,8 +28,16 @@ export function stubResizeObserver() {
   }
   vi.stubGlobal("ResizeObserver", FakeResizeObserver);
 
+  function deliver(entries: Entry[]) {
+    callback(entries as ResizeObserverEntry[], {} as ResizeObserver);
+  }
+
   return {
     targets,
+    get created() {
+      return created;
+    },
+    deliver,
     /** Report every observed element in one batch, as the browser does. */
     report(inlineSizeOf: (element: Element) => number, blockSize: number) {
       const entries = [...targets].map((target) => {
@@ -36,7 +51,7 @@ export function stubResizeObserver() {
           devicePixelContentBoxSize: [],
         };
       });
-      callback(entries, {} as ResizeObserver);
+      deliver(entries);
     },
   };
 }

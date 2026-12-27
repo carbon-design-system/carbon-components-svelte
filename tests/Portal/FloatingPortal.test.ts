@@ -3,6 +3,7 @@ import { type ComponentProps, tick } from "svelte";
 import { expectInlineStyle } from "../utils/inline-style";
 import { nextFrame } from "../utils/next-frame";
 import { rect } from "../utils/rect";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import FloatingPortalTest from "./FloatingPortal.test.svelte";
 import { countCalls, createTarget, renderOpen, stubLayout } from "./helpers";
 
@@ -530,17 +531,7 @@ describe("FloatingPortal", () => {
     });
 
     it("shares one ResizeObserver across open portals", async () => {
-      let created = 0;
-      const Base = globalThis.ResizeObserver;
-      vi.stubGlobal(
-        "ResizeObserver",
-        class extends Base {
-          constructor(callback: ResizeObserverCallback) {
-            super(callback);
-            created++;
-          }
-        },
-      );
+      const observer = stubResizeObserver();
 
       for (let i = 0; i < 3; i++) {
         render(FloatingPortalTest, { props: { open: true } });
@@ -551,27 +542,11 @@ describe("FloatingPortal", () => {
       expect(document.querySelectorAll("[data-floating-portal]")).toHaveLength(
         3,
       );
-      expect(created).toBe(1);
+      expect(observer.created).toBe(1);
     });
 
     it("repositions when the observer reports the floating content resized and stops on close", async () => {
-      let deliver: ResizeObserverCallback = () => {};
-      const observed = new Set<Element>();
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          constructor(callback: ResizeObserverCallback) {
-            deliver = callback;
-          }
-          observe(element: Element) {
-            observed.add(element);
-          }
-          unobserve(element: Element) {
-            observed.delete(element);
-          }
-          disconnect() {}
-        },
-      );
+      const { targets, deliver } = stubResizeObserver();
       const getBoundingClientRect = vi.spyOn(
         Element.prototype,
         "getBoundingClientRect",
@@ -583,22 +558,19 @@ describe("FloatingPortal", () => {
       const floating = await screen.findByText("Floating content");
       await tick();
       await tick();
-      expect(observed.has(floating)).toBe(true);
+      expect(targets.has(floating)).toBe(true);
 
       const readsOfFloating = () =>
         getBoundingClientRect.mock.contexts.filter((el) => el === floating)
           .length;
       const before = readsOfFloating();
 
-      deliver(
-        [{ target: floating }] as unknown as ResizeObserverEntry[],
-        {} as ResizeObserver,
-      );
+      deliver([{ target: floating }]);
       expect(readsOfFloating()).toBeGreaterThan(before);
 
       await rerender({ open: false });
       await tick();
-      expect(observed.size).toBe(0);
+      expect(targets.size).toBe(0);
     });
   });
 });

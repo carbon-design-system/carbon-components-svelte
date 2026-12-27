@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import TagSetCustomTooltipFixture from "./TagSet.customTooltip.test.svelte";
 import TagSetFixture from "./TagSet.test.svelte";
@@ -352,61 +353,32 @@ describe("TagSet", () => {
     });
 
     it("shares one ResizeObserver across instances", async () => {
-      let created = 0;
-      const Base = globalThis.ResizeObserver;
-      vi.stubGlobal(
-        "ResizeObserver",
-        class extends Base {
-          constructor(callback: ResizeObserverCallback) {
-            super(callback);
-            created++;
-          }
-        },
-      );
+      const observer = stubResizeObserver();
       for (let i = 0; i < 3; i++) {
         render(TagSetFixture);
       }
       await tick();
-      expect(created).toBe(1);
+      expect(observer.created).toBe(1);
     });
 
     it("re-measures when the observer reports the wrapper resized and stops on unmount", async () => {
-      let deliver: ResizeObserverCallback = () => {};
-      const observed = new Set<Element>();
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          constructor(callback: ResizeObserverCallback) {
-            deliver = callback;
-          }
-          observe(element: Element) {
-            observed.add(element);
-          }
-          unobserve(element: Element) {
-            observed.delete(element);
-          }
-          disconnect() {}
-        },
-      );
+      const { targets, deliver } = stubResizeObserver();
       const { container, unmount } = render(TagSetFixture);
       await tick();
 
       const wrapper = container.querySelector(".bx--tag-set");
       assert(wrapper instanceof HTMLElement);
-      expect(observed.has(wrapper)).toBe(true);
+      expect(targets.has(wrapper)).toBe(true);
 
       stubMeasurements(container, 110, 50);
-      deliver(
-        [{ target: wrapper }] as unknown as ResizeObserverEntry[],
-        {} as ResizeObserver,
-      );
+      deliver([{ target: wrapper }]);
 
       await waitFor(() => {
         expect(screen.getByText("+3")).toBeInTheDocument();
       });
 
       unmount();
-      expect(observed.size).toBe(0);
+      expect(targets.size).toBe(0);
     });
   });
 });

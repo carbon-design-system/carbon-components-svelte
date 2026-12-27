@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { getBoundText } from "../utils/get-bound-text";
 import { nextFrame } from "../utils/next-frame";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import TextArea from "./TextArea.test.svelte";
 import TextAreaCustom from "./TextAreaCustom.test.svelte";
@@ -612,63 +613,32 @@ describe("TextArea", () => {
     });
 
     it("shares one ResizeObserver across instances", async () => {
-      let created = 0;
-      const Base = globalThis.ResizeObserver;
-      vi.stubGlobal(
-        "ResizeObserver",
-        class extends Base {
-          constructor(callback: ResizeObserverCallback) {
-            super(callback);
-            created++;
-          }
-        },
-      );
+      const observer = stubResizeObserver();
       for (let i = 0; i < 3; i++) {
         render(TextArea, { props: { grow: true } });
       }
       await tick();
-      expect(created).toBe(1);
+      expect(observer.created).toBe(1);
     });
 
     it("re-fits the height when the observer reports a new width and stops on unmount", async () => {
-      let deliver: ResizeObserverCallback = () => {};
-      const observed = new Set<Element>();
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          constructor(callback: ResizeObserverCallback) {
-            deliver = callback;
-          }
-          observe(element: Element) {
-            observed.add(element);
-          }
-          unobserve(element: Element) {
-            observed.delete(element);
-          }
-          disconnect() {}
-        },
-      );
+      const { targets, deliver } = stubResizeObserver();
       const { unmount } = render(TextArea, { props: { grow: true } });
       await tick();
 
       const textarea = getTextarea();
-      expect(observed.has(textarea)).toBe(true);
+      expect(targets.has(textarea)).toBe(true);
       await nextFrame();
 
       setScrollHeight(textarea, 90);
       expect(textarea.style.height).not.toBe("90px");
-      deliver(
-        [
-          { target: textarea, contentRect: { width: 300 } },
-        ] as unknown as ResizeObserverEntry[],
-        {} as ResizeObserver,
-      );
+      deliver([{ target: textarea, contentRect: { width: 300 } }]);
       await nextFrame();
 
       expect(textarea.style.height).toBe("90px");
 
       unmount();
-      expect(observed.size).toBe(0);
+      expect(targets.size).toBe(0);
     });
   });
 });
