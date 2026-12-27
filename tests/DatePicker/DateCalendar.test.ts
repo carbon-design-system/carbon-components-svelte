@@ -21,6 +21,22 @@ describe("DateCalendar", () => {
     );
   });
 
+  it.each([
+    ["{PageUp}", new Date(2024, 2, 31), "Thursday, February 29, 2024"],
+    ["{PageDown}", new Date(2024, 0, 31), "Thursday, February 29, 2024"],
+    ["{PageDown}", new Date(2024, 11, 31), "Friday, January 31, 2025"],
+  ])(
+    "stays in the next month over on %s from the 31st",
+    async (key, value, expected) => {
+      render(DateCalendar, { value, today: value });
+
+      screen.getByRole("gridcell", { selected: true }).focus();
+      await user.keyboard(key);
+
+      expect(document.activeElement).toHaveAccessibleName(expected);
+    },
+  );
+
   it("disables days when minDate changes after mount", async () => {
     const { rerender } = render(DateCalendar, {
       month: new Date(2024, 2, 15),
