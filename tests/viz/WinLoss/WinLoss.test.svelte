@@ -30,7 +30,6 @@
     tie: "Remis",
     ties: "Remis",
   }}
-  data-testid="selectable"
   on:select={(e) => onselect(e.detail)}
 />
 <output data-testid="selected">{selected ?? ""}</output>

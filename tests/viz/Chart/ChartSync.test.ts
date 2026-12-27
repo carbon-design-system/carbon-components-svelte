@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import { rect } from "../../utils/rect";
 import { user } from "../../utils/user";
 import ChartSync from "./ChartSync.test.svelte";
 
@@ -38,18 +39,7 @@ describe("Chart syncId", () => {
     render(ChartSync);
     const svg = traffic().parentElement?.querySelector("svg");
     assert(svg);
-    svg.getBoundingClientRect = () =>
-      ({
-        left: 0,
-        top: 0,
-        width: 400,
-        height: 288,
-        right: 400,
-        bottom: 288,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      }) as DOMRect;
+    svg.getBoundingClientRect = () => rect({ width: 400, height: 288 });
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
     // In and out before the delay: neither tooltip, on either chart.
@@ -80,7 +70,7 @@ describe("Chart syncId", () => {
     first.unmount();
 
     const { rerender } = render(ChartSync, {
-      share: ["hover", "selection", "brush", "zoom"],
+      share: ["hover", "selection", "brush"],
     });
     traffic().focus();
     await user.keyboard("{ArrowRight}{ArrowRight}{Enter}");
@@ -95,18 +85,7 @@ describe("Chart syncId", () => {
       .querySelector(".bx--viz-brush__hit") as Element;
     const svg = traffic().parentElement?.querySelector("svg");
     assert(svg);
-    svg.getBoundingClientRect = () =>
-      ({
-        left: 0,
-        top: 0,
-        width: 400,
-        height: 288,
-        right: 400,
-        bottom: 288,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      }) as DOMRect;
+    svg.getBoundingClientRect = () => rect({ width: 400, height: 288 });
     hit.setPointerCapture = () => {};
     hit.releasePointerCapture = () => {};
     await fireEvent.pointerDown(hit, {

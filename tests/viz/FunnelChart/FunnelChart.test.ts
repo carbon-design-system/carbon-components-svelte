@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/svelte";
+import { rowTexts } from "../../utils/row-texts";
 import { user } from "../../utils/user";
 import FunnelChart from "./FunnelChart.test.svelte";
 
@@ -43,16 +44,7 @@ describe("FunnelChart", () => {
   it("shows the overall conversion for each stage by default", () => {
     render(FunnelChart);
 
-    expect(
-      within(table())
-        .getAllByRole("row")
-        .slice(1)
-        .map((row) =>
-          Array.from(row.children)
-            .map((cell) => cell.textContent?.trim() ?? "")
-            .filter(Boolean),
-        ),
-    ).toEqual([
+    expect(rowTexts(table()).slice(1)).toEqual([
       ["Visitors", "10K", "100%"],
       ["Signup", "6K", "60%"],
       ["Paid", "900", "9%"],

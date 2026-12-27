@@ -11,7 +11,6 @@
   ];
   export let selectedB: { series: string | number; index: number } | null =
     null;
-  export let zoomB: [number | Date, number | Date] | null = null;
   export let brushB: [number | Date, number | Date] | null = null;
   export let onbrushA: (detail: unknown) => void = () => {};
 
@@ -43,7 +42,6 @@
   syncId={syncB}
   sync={share}
   bind:selected={selectedB}
-  bind:zoom={zoomB}
   bind:brush={brushB}
   on:hover={(e) => onhoverB(e.detail)}
 >
@@ -58,7 +56,6 @@
 <output data-testid="selected-b"
   >{selectedB ? `${selectedB.series}:${selectedB.index}` : ""}</output
 >
-<output data-testid="zoom-b">{zoomB ? zoomB.join(",") : ""}</output>
 <output data-testid="brush-b"
   >{brushB ? brushB.map((v) => Math.round(Number(v))).join(",") : ""}</output
 >

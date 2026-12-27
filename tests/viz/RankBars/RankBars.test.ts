@@ -1,16 +1,9 @@
 import { render, screen, within } from "@testing-library/svelte";
+import { rowTexts } from "../../utils/row-texts";
 import { user } from "../../utils/user";
 import RankBars from "./RankBars.test.svelte";
 
-const cells = (id: string) =>
-  within(screen.getByTestId(id))
-    .getAllByRole("row")
-    .slice(1)
-    .map((row) =>
-      Array.from(row.children)
-        .map((cell) => cell.textContent?.trim() ?? "")
-        .filter(Boolean),
-    );
+const cells = (id: string) => rowTexts(screen.getByTestId(id)).slice(1);
 
 describe("RankBars", () => {
   it("is a captioned table of ranked rows, sorted by value", () => {

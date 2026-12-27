@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
+import { rowTexts } from "../../utils/row-texts";
 import { user } from "../../utils/user";
 import Histogram from "./Histogram.test.svelte";
 
@@ -71,14 +72,7 @@ describe("Histogram", () => {
         view: "table",
       },
     });
-    const table = screen.getByRole("table");
-    expect(
-      within(table)
-        .getAllByRole("row")
-        .map((row) =>
-          Array.from(row.children, (cell) => cell.textContent?.trim()),
-        ),
-    ).toEqual([
+    expect(rowTexts(screen.getByRole("table"))).toEqual([
       ["Milliseconds", "Count"],
       ["0 to 5 ms", "3"],
       ["5 to 10 ms", "6"],

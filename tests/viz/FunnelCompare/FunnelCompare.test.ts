@@ -1,17 +1,11 @@
 import { render, screen, within } from "@testing-library/svelte";
+import { rowTexts } from "../../utils/row-texts";
 import { user } from "../../utils/user";
 import FunnelCompare from "./FunnelCompare.test.svelte";
 
 const table = () =>
   screen.getByRole("table", { name: "Signup funnel by channel" });
-const rowText = () =>
-  within(table())
-    .getAllByRole("row")
-    .map((row) =>
-      Array.from(row.children)
-        .map((cell) => cell.textContent?.replace(/\s+/g, " ").trim() ?? "")
-        .filter(Boolean),
-    );
+const rowText = () => rowTexts(table());
 const pcts = () =>
   Array.from(
     table().querySelectorAll<HTMLElement>(

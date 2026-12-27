@@ -22,7 +22,6 @@
   export let showDuration = false;
   export let highlight: string = "none";
   export let scale: "linear" | "sqrt" = "linear";
-  export let align: "start" | "center" = "start";
   export let selectable = false;
   export let selected: string | undefined = undefined;
   export let loading = false;
@@ -55,7 +54,6 @@
     {showDuration}
     {highlight}
     {scale}
-    {align}
     {selectable}
     {loading}
     {error}
