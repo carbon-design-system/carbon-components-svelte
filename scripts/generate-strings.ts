@@ -81,6 +81,7 @@ const TRANSLATE_PROP = /translateWithId/i;
 const IMPORTED_COMPONENT = /import\("[^"]*?(\w+)\.svelte"\)/;
 const ID_PARAMETER = /\(id: ([^)]*)\)/;
 const QUOTED_ID = /"(\w+)"/g;
+const OBJECT_END = /\n *};/;
 
 const isTextProp = (prop: ApiProp) =>
   prop.kind === "let" &&
@@ -106,30 +107,18 @@ function describeDefault(
   return { default: prop.value ?? def.raw, defaultKind: "described" };
 }
 
-/** The English text by id from a `const defaultTranslations = { ... }` block. */
-function readDefaultTranslations(source: string): Record<string, string> {
-  const start = source.indexOf("const defaultTranslations = {");
-  if (start === -1) return {};
-  const end = source.indexOf("\n  };", start);
-  const block = source.slice(start, end);
+/** The English text by id from the object literal that `opening` starts. */
+function readTranslations(
+  source: string,
+  opening: string,
+): Record<string, string> {
+  const [, rest = ""] = source.split(opening);
+  const [block] = rest.split(OBJECT_END);
   const out: Record<string, string> = {};
   for (const match of block.matchAll(
-    /\[translationIds\.(\w+)\]:\s*("(?:[^"\\]|\\.)*")/g,
+    /^\s+(?:\[translationIds\.(\w+)\]|(\w+)):\s*("(?:[^"\\]|\\.)*")/gm,
   )) {
-    out[match[1]] = JSON.parse(match[2]);
-  }
-  return out;
-}
-
-/** The English key names `Kbd` shows, from `src/Kbd/kbd-keys.js`. */
-function readKbdTranslations(source: string): Record<string, string> {
-  const start = source.indexOf("export const KBD_TRANSLATIONS = {");
-  const end = source.indexOf("\n};", start);
-  const out: Record<string, string> = {};
-  for (const match of source
-    .slice(start, end)
-    .matchAll(/^\s+(\w+):\s*("(?:[^"\\]|\\.)*"),/gm)) {
-    out[match[1]] = JSON.parse(match[2]);
+    out[match[1] ?? match[2]] = JSON.parse(match[3]);
   }
   return out;
 }
@@ -155,8 +144,11 @@ export function buildStrings(
     const source = read(component.filePath);
     const english =
       component.moduleName === "Kbd"
-        ? readKbdTranslations(read("src/Kbd/kbd-keys.js"))
-        : readDefaultTranslations(source);
+        ? readTranslations(
+            read("src/Kbd/kbd-keys.js"),
+            "export const KBD_TRANSLATIONS = {",
+          )
+        : readTranslations(source, "const defaultTranslations = {");
     const ids = Object.keys(
       (idsProp.defaultValue?.value as Record<string, string>) ?? {},
     );
