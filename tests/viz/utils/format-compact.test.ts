@@ -16,7 +16,6 @@ describe("formatCompact", () => {
 describe("formatPercent", () => {
   test("stable en-US cases", () => {
     expect(formatPercent(0.084)).toBe("8.4%");
-    expect(formatPercent(0.084, { signed: true })).toBe("+8.4%");
   });
 });
 

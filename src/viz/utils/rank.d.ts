@@ -24,8 +24,6 @@ export type RankRow<Id extends string | number = string> = {
 };
 
 export type Ranks<Id extends string | number = string> = {
-  total: number;
-  max: number;
   rows: RankRow<Id>[];
 };
 

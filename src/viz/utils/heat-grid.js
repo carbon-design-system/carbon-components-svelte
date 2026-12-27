@@ -129,5 +129,5 @@ export function buildHeatGrid(rows, options) {
     };
   }
 
-  return { columns, rows: grid, min, max, domain };
+  return { columns, rows: grid, domain };
 }

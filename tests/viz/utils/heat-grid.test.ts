@@ -29,7 +29,7 @@ describe("buildHeatGrid", () => {
       [4, 6, null],
     ]);
     expect(grid.rows[1].cells[1]?.data).toHaveLength(2);
-    expect([grid.min, grid.max]).toEqual([0, 10]);
+    expect(grid.domain).toEqual([0, 10]);
   });
 
   test("colors from the low to the high end, with readable labels", () => {
@@ -73,8 +73,6 @@ describe("buildHeatGrid", () => {
     expect(buildHeatGrid([], accessors)).toEqual({
       columns: [],
       rows: [],
-      min: 0,
-      max: 0,
       domain: [0, 0],
     });
   });

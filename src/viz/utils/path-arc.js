@@ -3,7 +3,6 @@
 // 12 o'clock, increasing clockwise.
 
 /** @typedef {import("./path-arc.d.ts").ArcOptions} ArcOptions */
-/** @typedef {import("./path-arc.d.ts").PieOptions} PieOptions */
 /** @typedef {import("./path-arc.d.ts").PieSlice} PieSlice */
 
 const TAU = Math.PI * 2;
@@ -65,21 +64,15 @@ export function pathArc({
 }
 
 /**
- * Divide an angular span among `values` in proportion. Negative and
+ * Divide a full turn among `values` in proportion. Negative and
  * non-finite values count as zero. When every value is zero, slices are all
  * zero-width rather than `NaN`.
  *
  * @param {ReadonlyArray<number>} values
- * @param {PieOptions} [options]
+ * @param {{ padAngle?: number }} [options]
  * @returns {PieSlice[]}
  */
-export function pieAngles(values, options = {}) {
-  const {
-    startAngle = 0,
-    endAngle = TAU,
-    padAngle = 0,
-    sort = false,
-  } = options;
+export function pieAngles(values, { padAngle = 0 } = {}) {
   const n = values.length;
   /** @type {number[]} */
   const clean = new Array(n);
@@ -90,16 +83,11 @@ export function pieAngles(values, options = {}) {
     total += clean[i];
   }
 
-  /** @type {number[]} */
-  const order = Array.from({ length: n }, (_, i) => i);
-  if (sort) order.sort((a, b) => clean[b] - clean[a] || a - b);
-
-  const span = endAngle - startAngle;
   /** @type {PieSlice[]} */
   const slices = new Array(n);
-  let angle = startAngle;
-  for (const index of order) {
-    const sweep = total > 0 ? (clean[index] / total) * span : 0;
+  let angle = 0;
+  for (let index = 0; index < n; index++) {
+    const sweep = total > 0 ? (clean[index] / total) * TAU : 0;
     slices[index] = {
       index,
       value: clean[index],

@@ -97,7 +97,7 @@ describe("pathArc", () => {
 });
 
 describe("pieAngles", () => {
-  test("divides the span proportionally and sums to the span", () => {
+  test("divides a full turn in proportion", () => {
     const slices = pieAngles([1, 3]);
     expect(slices[0].startAngle).toBe(0);
     expect(slices[0].endAngle).toBeCloseTo(Math.PI / 2);
@@ -119,19 +119,5 @@ describe("pieAngles", () => {
     expect(slices[1].value).toBe(0);
     expect(slices[2].value).toBe(10);
     expect(slices[2].endAngle - slices[2].startAngle).toBeCloseTo(Math.PI * 2);
-  });
-
-  test("sort: true lays out the largest value first but keeps input order in the output", () => {
-    const slices = pieAngles([1, 5, 2], { sort: true });
-    expect(slices.map((slice) => slice.index)).toEqual([0, 1, 2]);
-    expect(slices[1].startAngle).toBe(0);
-    expect(slices[1].startAngle).toBeLessThan(slices[2].startAngle);
-    expect(slices[2].startAngle).toBeLessThan(slices[0].startAngle);
-  });
-
-  test("accepts a custom start/end span", () => {
-    const slices = pieAngles([1, 1], { startAngle: 0.5, endAngle: 1.5 });
-    expect(slices[0].startAngle).toBeCloseTo(0.5);
-    expect(slices[1].endAngle).toBeCloseTo(1.5);
   });
 });
