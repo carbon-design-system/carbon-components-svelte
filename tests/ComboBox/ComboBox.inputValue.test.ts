@@ -138,6 +138,22 @@ describe("ComboBox", () => {
     expect(input).toHaveValue("Email");
   });
 
+  it("should show the item Tab picked when clearFilterOnOpen emptied the field", async () => {
+    const onSelect = vi.fn();
+    render(ComboBox, {
+      props: { clearFilterOnOpen: true, selectedId: "1", onSelect },
+    });
+
+    const input = getInput();
+    await user.click(input);
+    await user.keyboard("{ArrowDown}{Tab}");
+
+    expect(onSelect).toHaveBeenCalledWith(
+      expect.objectContaining({ selectedId: "2" }),
+    );
+    expect(input).toHaveValue("Fax");
+  });
+
   it("keeps the first letter typed over a selection with clearFilterOnOpen", async () => {
     render(ComboBox, { props: { clearFilterOnOpen: true, selectedId: "1" } });
 
