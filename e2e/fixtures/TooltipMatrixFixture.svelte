@@ -1,10 +1,6 @@
 <script lang="ts">
-  // Renders the full direction x alignment matrix for every component that
-  // includes the `tooltip--trigger` / `tooltip--placement` mixins (see
-  // css/vendor/carbon-components/scss/globals/scss/_tooltip.scss), so a CSS
-  // refactor of those mixins can be verified byte-for-byte via the
-  // computed-style snapshot (`crassus capture`). Imported by direct path,
-  // like the other fixtures that don't need the full barrel.
+  // Every direction and alignment of the components that include the tooltip
+  // mixins, for the computed-style snapshot (`crassus capture`).
   import Button from "carbon-components-svelte/Button/Button.svelte";
   import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
   import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
@@ -110,19 +106,9 @@
 
 <section data-testid="tooltip-nested-trigger">
   <!--
-    The `--cds-tooltip-*` custom properties written by the direction x
-    alignment modifier classes (see css/vendor/carbon-components/scss/
-    globals/scss/_tooltip.scss's `tooltip--geometry-*` mixins) inherit down
-    the DOM tree like any custom property. A trigger nested inside another
-    trigger's subtree could pick up the ancestor's values for any var its
-    own rules don't set. The outer trigger below is `direction="left"`; the
-    inner one (raw markup carrying the real trigger classes, not a second
-    component instance - the components here are all `<button>`s, which
-    can't validly nest) is `top`/`align-start`. If any leaf rule ever
-    regressed to a partial custom-property set instead of the complete one
-    each leaf writes today, this inner element's geometry would drift
-    toward the outer's `left` values instead of its own `top` ones - the
-    computed-style snapshot equivalence check asserts against this fixture.
+    `--cds-tooltip-*` inherits, so the top/start trigger must keep its own
+    geometry inside the left one. It is raw markup, since a button can't
+    nest in a button.
   -->
   <TooltipIcon
     data-testid="ti-nested-outer"

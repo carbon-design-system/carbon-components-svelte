@@ -23,8 +23,7 @@
   Open modal
 </button>
 
-<!-- bind:selectedIds from MultiSelect. Outside the Modal so it stays on screen
-     when the dialog closes; this pair failed to update during the bug. -->
+<!-- Outside the Modal, so it stays on screen when the dialog closes. -->
 <p data-testid="notification-ids">{[...notificationIds].sort().join(",")}</p>
 <p data-testid="notification-count">{notificationIds.length}</p>
 
