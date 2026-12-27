@@ -167,7 +167,7 @@ The failing run prints a trailer with the measured amounts. The trailer applies 
 
 When `check:css:overrides` reports a pair, work out which of the two values is the intended one before deleting anything. The checker proves the earlier declaration never wins; it does not know whether the later one is right. Deleting the flagged half of a `right: $carbon--spacing-03` / `right: auto` pair is how the fluid `CopyInput` button lost its offset.
 
-Delete a selector family only after confirming no component in `src/` renders the class, including classes built from interpolated strings. Then add its pattern to `tests/css/unrendered-selectors.test.ts` so a vendored re-sync cannot bring it back, and drop its class from `KNOWN_UNRENDERED` in `tests/css/unrendered-classes.test.ts`.
+Delete a selector family only after confirming no component in `src/` renders the class, including classes built from interpolated strings. If a vendored re-sync brings the class back, `tests/css/unrendered-classes.test.ts` fails. It skips a class that starts with a prefix `src/` interpolates, such as `bx--btn--`: add a pattern for one of those to `tests/css/unrendered-selectors.test.ts`.
 
 jsdom does not resolve `::before`/`::after` or `:hover` cascades. To confirm one, load the built `css/carbon.css` and `css/all.css` into Playwright with `page.setContent(...)` (a page with no URL can't resolve `all.css`'s `@import`) and a minimal copy of the component markup, `page.hover()` the trigger, and read `getComputedStyle(el, "::before")`. Record the values before your change and compare them after.
 

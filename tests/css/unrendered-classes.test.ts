@@ -27,11 +27,6 @@ const PUBLIC_UTILITIES = new Set([
   "bx--grid-column-hang",
 ]);
 
-// Styled but never rendered, as found when this check landed. Removing the
-// rules behind one means deleting it here; the set only shrinks. A new
-// entry means the stylesheet grew a selector nothing can match.
-const KNOWN_UNRENDERED = new Set([]);
-
 describe("unrendered classes", () => {
   it("every class in all.css is one a component can render", async () => {
     const css = await compileEntry("all.scss");
@@ -69,6 +64,6 @@ describe("unrendered classes", () => {
     expect(
       [...styled].filter((name) => literal.has(name)).length,
     ).toBeGreaterThan(1000);
-    expect(unrendered).toEqual([...KNOWN_UNRENDERED].sort());
+    expect(unrendered).toEqual([]);
   }, 30_000);
 });
