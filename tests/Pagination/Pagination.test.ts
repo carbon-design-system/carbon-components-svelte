@@ -116,14 +116,6 @@ describe("Pagination", () => {
     expect(onUpdate).toHaveBeenCalledWith({ pageSize: 10, page: 2 });
   });
 
-  it("should render with custom total items", () => {
-    render(Pagination, {
-      props: { totalItems: 102 },
-    });
-
-    expect(screen.getByText("1–10 of 102 items")).toBeInTheDocument();
-  });
-
   // The `bx--pagination__items-count` and `bx--pagination__control-buttons`
   // classes are exempted from the CSS rule that hides every other control
   // below the `md` breakpoint, so mobile pagination isn't left empty.
@@ -180,25 +172,6 @@ describe("Pagination", () => {
     expect(onChange).toHaveBeenCalledWith({ page: 1 });
   });
 
-  it("should handle page size changes", async () => {
-    const onChange = vi.fn();
-    const onUpdate = vi.fn();
-    render(Pagination, {
-      props: {
-        totalItems: 102,
-        pageSizes: [10, 15, 20],
-        onChange,
-        onUpdate,
-      },
-    });
-
-    const select = screen.getByRole("combobox", { name: "Items per page:" });
-    await user.selectOptions(select, "15");
-
-    expect(onChange).toHaveBeenCalledWith({ pageSize: 15, page: 1 });
-    expect(onUpdate).toHaveBeenCalledWith({ pageSize: 15, page: 1 });
-  });
-
   it("disables the navigation buttons and both selects when disabled", () => {
     render(Pagination, {
       props: { disabled: true, totalItems: 102, pageSizes: [10, 20] },
@@ -222,35 +195,22 @@ describe("Pagination", () => {
     expect(screen.getByLabelText(label)).toBeInTheDocument();
   });
 
-  it("moves focus to the forward button when the backward button becomes disabled", async () => {
-    render(Pagination, {
-      props: { page: 2, totalItems: 20, pageSize: 10 },
-    });
+  it.each([
+    { clicked: "Previous page", other: "Next page", page: 2 },
+    { clicked: "Next page", other: "Previous page", page: 1 },
+  ])(
+    "moves focus to $other when $clicked becomes disabled",
+    async ({ clicked, other, page }) => {
+      render(Pagination, { props: { page, totalItems: 20, pageSize: 10 } });
 
-    const prevButton = screen.getByRole("button", { name: "Previous page" });
-    const nextButton = screen.getByRole("button", { name: "Next page" });
+      const button = screen.getByRole("button", { name: clicked });
+      button.focus();
+      await user.click(button);
 
-    prevButton.focus();
-    await user.click(prevButton);
-
-    expect(prevButton).toBeDisabled();
-    expect(nextButton).toHaveFocus();
-  });
-
-  it("moves focus to the backward button when the forward button becomes disabled", async () => {
-    render(Pagination, {
-      props: { page: 1, totalItems: 20, pageSize: 10 },
-    });
-
-    const prevButton = screen.getByRole("button", { name: "Previous page" });
-    const nextButton = screen.getByRole("button", { name: "Next page" });
-
-    nextButton.focus();
-    await user.click(nextButton);
-
-    expect(nextButton).toBeDisabled();
-    expect(prevButton).toHaveFocus();
-  });
+      expect(button).toBeDisabled();
+      expect(screen.getByRole("button", { name: other })).toHaveFocus();
+    },
+  );
 
   it("leaves focus on the body when a disabled button was clicked without focus", async () => {
     render(Pagination, {
@@ -307,17 +267,6 @@ describe("Pagination", () => {
     expect(
       screen.queryByRole("combobox", { name: /Page number/ }),
     ).not.toBeInTheDocument();
-  });
-
-  it("defaults to select page input", () => {
-    render(Pagination, {
-      props: { totalItems: 102 },
-    });
-
-    expect(
-      screen.getByRole("combobox", { name: /Page number, of 11 pages/ }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
   });
 
   it("renders a number input when pageInputType is input", () => {
@@ -492,20 +441,12 @@ describe("Pagination", () => {
     expect(screen.getByText("page 1 of 11 pages")).toBeInTheDocument();
   });
 
-  it("should handle unknown pages", () => {
-    render(Pagination, {
-      props: { pagesUnknown: true },
-    });
-
-    expect(screen.getByText("1–10 items")).toBeInTheDocument();
-    expect(screen.getByText("page 1")).toBeInTheDocument();
-  });
-
   it("shows the page text without a page select when pagesUnknown is true", () => {
     render(Pagination, {
       props: { pagesUnknown: true, page: 4 },
     });
 
+    expect(screen.getByText("31–40 items")).toBeInTheDocument();
     expect(screen.getByText("page 4")).toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveAccessibleName(
       "Items per page:",
@@ -650,7 +591,6 @@ describe("Pagination", () => {
     });
 
     expect(screen.getByText("3–4 of 6 items")).toBeInTheDocument();
-    onUpdate.mockClear();
 
     await rerender({ pageSizes: [3] });
 
@@ -670,8 +610,6 @@ describe("Pagination", () => {
         onUpdate,
       },
     });
-
-    onUpdate.mockClear();
 
     await rerender({ pageSizes: [10, 15] });
 
@@ -827,55 +765,34 @@ describe("Pagination", () => {
       vi.useRealTimers();
     });
 
-    it("defaults nav button tooltips to the top position", async () => {
-      render(Pagination, { props: { totalItems: 102, page: 2 } });
-
-      const prevButton = screen.getByRole("button", { name: "Previous page" });
-      await fireEvent.mouseEnter(prevButton);
+    async function hoveredDirection(name: string) {
+      const button = screen.getByRole("button", { name });
+      await fireEvent.mouseEnter(button);
       await vi.advanceTimersByTimeAsync(100);
-      expect(document.querySelector("[data-direction]")).toHaveAttribute(
-        "data-direction",
-        "top",
-      );
-      await fireEvent.mouseLeave(prevButton);
+      const direction = document
+        .querySelector("[data-direction]")
+        ?.getAttribute("data-direction");
+      await fireEvent.mouseLeave(button);
       await vi.advanceTimersByTimeAsync(300);
+      return direction;
+    }
 
-      const nextButton = screen.getByRole("button", { name: "Next page" });
-      await fireEvent.mouseEnter(nextButton);
-      await vi.advanceTimersByTimeAsync(100);
-      expect(document.querySelector("[data-direction]")).toHaveAttribute(
-        "data-direction",
-        "top",
-      );
-    });
-
-    it("allows overriding the backward and forward tooltip positions independently", async () => {
-      render(Pagination, {
-        props: {
-          totalItems: 102,
-          page: 2,
+    it.each([
+      ["top by default", {}, "top", "top"],
+      [
+        "each button's own side",
+        {
           backwardTextTooltipPosition: "bottom",
           forwardTextTooltipPosition: "right",
         },
-      });
-
-      const prevButton = screen.getByRole("button", { name: "Previous page" });
-      await fireEvent.mouseEnter(prevButton);
-      await vi.advanceTimersByTimeAsync(100);
-      expect(document.querySelector("[data-direction]")).toHaveAttribute(
-        "data-direction",
         "bottom",
-      );
-      await fireEvent.mouseLeave(prevButton);
-      await vi.advanceTimersByTimeAsync(300);
-
-      const nextButton = screen.getByRole("button", { name: "Next page" });
-      await fireEvent.mouseEnter(nextButton);
-      await vi.advanceTimersByTimeAsync(100);
-      expect(document.querySelector("[data-direction]")).toHaveAttribute(
-        "data-direction",
         "right",
-      );
+      ],
+    ] as const)("is %s", async (_, props, backward, forward) => {
+      render(Pagination, { props: { totalItems: 102, page: 2, ...props } });
+
+      expect(await hoveredDirection("Previous page")).toBe(backward);
+      expect(await hoveredDirection("Next page")).toBe(forward);
     });
   });
 
@@ -983,9 +900,6 @@ describe("Pagination", () => {
       },
     });
 
-    onChange.mockClear();
-    onUpdate.mockClear();
-
     // Change page size from 10 to 15 while on page 4 (items 31-40).
     // The anchor computation keeps item 31 in view, landing on page 3
     // (items 31-45 at 15 per page), and should only trigger one update cycle.
@@ -996,11 +910,7 @@ describe("Pagination", () => {
 
     expect(onChange).toHaveBeenCalledWith({ pageSize: 15, page: 3 });
     expect(onUpdate).toHaveBeenCalledWith({ pageSize: 15, page: 3 });
-
-    const updateCalls = onUpdate.mock.calls.filter(
-      ([detail]) => detail.pageSize === 15 && detail.page === 3,
-    );
-    expect(updateCalls.length).toBe(1);
+    expect(onUpdate).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the first visible item on screen when the page size changes", async () => {

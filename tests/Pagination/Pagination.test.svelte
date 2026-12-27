@@ -30,7 +30,6 @@
   export let itemRangeText: ComponentProps<Pagination>["itemRangeText"] =
     undefined;
   export let id: ComponentProps<Pagination>["id"] = undefined;
-  export let size: ComponentProps<Pagination>["size"] = undefined;
   export let customClass = "";
   export let forwardButtonDisabled: ComponentProps<Pagination>["forwardButtonDisabled"] =
     undefined;
@@ -75,7 +74,6 @@
   {pageSelectLabelText}
   {itemRangeText}
   {id}
-  {size}
   {forwardButtonDisabled}
   {backButtonDisabled}
   class={customClass}
