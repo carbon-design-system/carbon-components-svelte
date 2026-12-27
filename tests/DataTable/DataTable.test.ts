@@ -1949,6 +1949,7 @@ describe("DataTable", () => {
           company: string;
           address: {
             city: string;
+            geo: { lat: number };
           };
         };
       };
@@ -1961,6 +1962,8 @@ describe("DataTable", () => {
         | "contact.company"
         | "contact.address"
         | "contact.address.city"
+        | "contact.address.geo"
+        | "contact.address.geo.lat"
       >();
     });
 
