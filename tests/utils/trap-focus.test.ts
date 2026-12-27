@@ -202,6 +202,20 @@ describe("trapFocus", () => {
     expect(document.activeElement).toBe(visible);
   });
 
+  it("skips an element inside a display:none ancestor", () => {
+    const { container, buttons } = setup(2);
+    const hidden = document.createElement("div");
+    hidden.style.display = "none";
+    hidden.append(document.createElement("button"));
+    container.append(hidden);
+    buttons[1].focus();
+    const { event } = tabEvent();
+
+    trapFocus({ container, event });
+
+    expect(document.activeElement).toBe(buttons[0]);
+  });
+
   it("uses checkVisibility when available instead of computed styles", () => {
     const { container, buttons } = setup(3);
     const getComputedStyle = vi.spyOn(window, "getComputedStyle");

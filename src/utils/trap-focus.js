@@ -46,8 +46,16 @@ export function trapFocus({ container, event }) {
 
     // `visibility: hidden` elements keep their layout box, so this can only
     // be detected via computed style, not geometry.
-    const style = getComputedStyle(node);
-    return style.visibility !== "hidden" && style.display !== "none";
+    if (getComputedStyle(node).visibility === "hidden") return false;
+    // `display: none` isn't inherited, so ask each ancestor.
+    // Only an element with no `offsetParent` can be inside one that is hidden.
+    /** @type {Element | null} */
+    let el = node.offsetParent === null ? node : null;
+    while (el && el !== container) {
+      if (getComputedStyle(el).display === "none") return false;
+      el = el.parentElement;
+    }
+    return true;
   });
 
   if (tabbable.length === 0) {
