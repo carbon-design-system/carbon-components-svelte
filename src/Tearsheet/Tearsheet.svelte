@@ -233,7 +233,7 @@
     clearTimeout(slideTimer);
     slideTimer = undefined;
     dispatch("transitionend", { open });
-    if (!open) focusReturn.restore(ref);
+    if (!open) focusReturn.restore(ref, returnFocusTo);
   }
 
   /** @param {boolean} nextOpen */
