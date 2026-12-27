@@ -15,10 +15,7 @@
   <Toolbar>
     {#if showMenu}
       <ToolbarMenu {...menuProps} {...$$restProps}>
-        {#if slotContent}
-          {slotContent}
-        {/if}
-        <slot />
+        {slotContent}
       </ToolbarMenu>
     {/if}
   </Toolbar>
@@ -30,10 +27,7 @@
         on:keydown={() => onevent?.("keydown")}
         {...$$restProps}
       >
-        {#if slotContent}
-          {slotContent}
-        {/if}
-        <slot />
+        {slotContent}
       </ToolbarMenuItem>
     </ToolbarMenu>
   </Toolbar>

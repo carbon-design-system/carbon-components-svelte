@@ -106,103 +106,27 @@ describe("Table Sub-Components", () => {
     });
   });
 
-  describe("TableCell", () => {
-    it("should handle click events", async () => {
+  it.each([
+    ["TableCell", "td"],
+    ["TableRow", "tr"],
+    ["TableHead", "thead"],
+  ] as const)(
+    "forwards click and hover events from %s",
+    async (testComponent, tag) => {
       const onevent = vi.fn();
       const { container } = render(TableSubComponents, {
-        props: { testComponent: "TableCell", slotContent: "Click me", onevent },
+        props: { testComponent, onevent },
       });
 
-      const td = container.querySelector("td");
-      assert(td);
-      await user.click(td);
-      expect(onevent).toHaveBeenCalledWith("click");
-    });
-
-    it("should handle mouse events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(TableSubComponents, {
-        props: { testComponent: "TableCell", slotContent: "Hover me", onevent },
-      });
-
-      const td = container.querySelector("td");
-      assert(td);
-      await user.hover(td);
-      expect(onevent).toHaveBeenCalledWith("mouseover");
-      expect(onevent).toHaveBeenCalledWith("mouseenter");
-
-      await user.unhover(td);
-      expect(onevent).toHaveBeenCalledWith("mouseleave");
-    });
-  });
-
-  describe("TableRow", () => {
-    it("should handle click events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(TableSubComponents, {
-        props: { testComponent: "TableRow", slotContent: "Click row", onevent },
-      });
-
-      const tr = container.querySelector("tr");
-      assert(tr);
-      await user.click(tr);
-      expect(onevent).toHaveBeenCalledWith("click");
-    });
-
-    it("should handle mouse events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(TableSubComponents, {
-        props: { testComponent: "TableRow", slotContent: "Hover row", onevent },
-      });
-
-      const tr = container.querySelector("tr");
-      assert(tr);
-      await user.hover(tr);
-      expect(onevent).toHaveBeenCalledWith("mouseover");
-      expect(onevent).toHaveBeenCalledWith("mouseenter");
-
-      await user.unhover(tr);
-      expect(onevent).toHaveBeenCalledWith("mouseleave");
-    });
-  });
-
-  describe("TableHead", () => {
-    it("should handle click events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(TableSubComponents, {
-        props: {
-          testComponent: "TableHead",
-          slotContent: "Click head",
-          onevent,
-        },
-      });
-
-      const thead = container.querySelector("thead");
-      assert(thead);
-      await user.click(thead);
-      expect(onevent).toHaveBeenCalledWith("click");
-    });
-
-    it("should handle mouse events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(TableSubComponents, {
-        props: {
-          testComponent: "TableHead",
-          slotContent: "Hover head",
-          onevent,
-        },
-      });
-
-      const thead = container.querySelector("thead");
-      assert(thead);
-      await user.hover(thead);
-      expect(onevent).toHaveBeenCalledWith("mouseover");
-      expect(onevent).toHaveBeenCalledWith("mouseenter");
-
-      await user.unhover(thead);
-      expect(onevent).toHaveBeenCalledWith("mouseleave");
-    });
-  });
+      const element = container.querySelector(tag);
+      assert(element);
+      await user.click(element);
+      await user.unhover(element);
+      for (const name of ["mouseover", "mouseenter", "click", "mouseleave"]) {
+        expect(onevent).toHaveBeenCalledWith(name);
+      }
+    },
+  );
 
   describe("TableFoot", () => {
     it("should render as tfoot element", () => {
