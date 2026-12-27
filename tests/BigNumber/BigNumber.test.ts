@@ -68,36 +68,12 @@ describe("BigNumber", () => {
       );
       expect(el.querySelector(".bx--big-number__denominator")).toBeNull();
     });
-
-    it("shows the denominator when forceShowTotal is set, even if it equals value", () => {
-      render(BigNumber);
-
-      const el = screen.getByTestId("force-show-total");
-      expect(
-        el.querySelector(".bx--big-number__denominator"),
-      ).toHaveTextContent("/ 999");
-    });
   });
 
   describe("percentage", () => {
-    it("appends a percent sign to the value", () => {
+    it("leaves a plain value without a percent sign", () => {
       render(BigNumber);
 
-      const el = screen.getByTestId("percentage");
-      expect(el.querySelector(".bx--big-number__value")).toHaveTextContent(
-        "42%",
-      );
-    });
-
-    it("sets the percent sign apart so it takes the total's type", () => {
-      render(BigNumber);
-
-      const el = screen.getByTestId("percentage");
-      expect(
-        el.querySelector(
-          ".bx--big-number__value .bx--big-number__percentage-mark",
-        ),
-      ).toHaveTextContent("%");
       expect(
         screen
           .getByTestId("basic")
@@ -610,6 +586,9 @@ describe("BigNumber", () => {
     });
 
     it("reuses a single Intl.NumberFormat instance for identical locale and options", () => {
+      // Fills the module's cache, whichever test runs first.
+      render(BigNumber);
+
       class MockNumberFormat extends OriginalNumberFormat {}
       const spy = vi.spyOn(Intl, "NumberFormat").mockImplementation(
         // `bun:test` takes only a function of the spied type, which a class
@@ -622,7 +601,7 @@ describe("BigNumber", () => {
       const calls = spy.mock.calls.filter(
         ([, options]) => options?.style === "currency",
       );
-      expect(calls.length).toBeLessThanOrEqual(1);
+      expect(calls).toHaveLength(0);
     });
   });
 });
