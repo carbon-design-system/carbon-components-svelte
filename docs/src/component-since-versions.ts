@@ -209,6 +209,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   TreeView: "0.39.0",
   Truncate: "0.29.0",
   UIShell: "0.3.0",
+  UnitChart: "0.115.0",
   UnorderedList: "0.2.0",
   UnsavedChanges: "0.115.0",
   UptimeBar: "0.115.0",
