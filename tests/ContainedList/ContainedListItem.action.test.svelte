@@ -4,12 +4,11 @@
   import ContainedListItem from "carbon-components-svelte/ContainedList/ContainedListItem.svelte";
   import Close from "carbon-icons-svelte/lib/Close.svelte";
 
-  export let onItemClick: (() => void) | undefined = undefined;
   export let onActionClick: (() => void) | undefined = undefined;
 </script>
 
 <ContainedList labelText="List title">
-  <ContainedListItem interactive on:click={() => onItemClick?.()}>
+  <ContainedListItem interactive>
     Item 1
     <Button
       slot="action"

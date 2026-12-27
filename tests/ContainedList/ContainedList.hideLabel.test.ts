@@ -4,22 +4,13 @@ import ContainedListLabelChildren from "./ContainedList.labelChildren.test.svelt
 import ContainedList from "./ContainedList.test.svelte";
 
 describe("ContainedList hideLabel", () => {
-  it("should not render the header bar when hideLabel is true", () => {
+  it("should name the list without the header bar when hideLabel is true", () => {
     const { container } = render(ContainedList, {
       props: { hideLabel: true },
     });
 
-    const header = container.querySelector(".bx--contained-list__header");
-    expect(header).toBeNull();
-  });
-
-  it("should still resolve the accessible name when hideLabel is true", () => {
-    render(ContainedList, {
-      props: { hideLabel: true, labelText: "List title" },
-    });
-
-    const list = screen.getByRole("list");
-    expect(list).toHaveAccessibleName("List title");
+    expect(container.querySelector(".bx--contained-list__header")).toBeNull();
+    expect(screen.getByRole("list")).toHaveAccessibleName("List title");
   });
 
   it("should hide a labelChildren label without the header bar", () => {

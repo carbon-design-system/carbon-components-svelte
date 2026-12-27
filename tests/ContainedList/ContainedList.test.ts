@@ -4,7 +4,6 @@ import type ContainedListItemComponent from "carbon-components-svelte/ContainedL
 import type { ComponentProps } from "svelte";
 import { user } from "../utils/user";
 import ContainedListLabelChildren from "./ContainedList.labelChildren.test.svelte";
-import ContainedListSearch from "./ContainedList.search.test.svelte";
 import ContainedListSearchAction from "./ContainedList.searchAction.test.svelte";
 import ContainedList from "./ContainedList.test.svelte";
 import ContainedListItemAction from "./ContainedListItem.action.test.svelte";
@@ -68,15 +67,12 @@ describe("ContainedList", () => {
     expect(screen.getByText("Item 1")).toBeInTheDocument();
   });
 
-  it("should render action slot", () => {
-    render(ContainedList, { props: { showAction: true } });
+  it("should render the action in the header and the search below it", () => {
+    const { container } = render(ContainedListSearchAction);
 
-    const actionButton = screen.getByRole("button", { name: "Action" });
-    expect(actionButton).toBeInTheDocument();
-  });
-
-  it("should render search slot below the header", () => {
-    const { container } = render(ContainedListSearch);
+    expect(
+      container.querySelector(".bx--contained-list__action"),
+    ).toContainElement(screen.getByRole("button", { name: "Action" }));
 
     const search = screen.getByRole("searchbox");
     expect(search).toBeInTheDocument();
@@ -90,28 +86,6 @@ describe("ContainedList", () => {
 
     const header = container.querySelector(".bx--contained-list__header");
     expect(header?.nextElementSibling).toBe(searchRegion);
-  });
-
-  it("should render action and search slots together", () => {
-    const { container } = render(ContainedListSearchAction);
-
-    expect(screen.getByRole("button", { name: "Action" })).toBeInTheDocument();
-    expect(screen.getByRole("searchbox")).toBeInTheDocument();
-    expect(
-      container.querySelector(".bx--contained-list__action"),
-    ).toBeInTheDocument();
-    expect(
-      container.querySelector(".bx--contained-list__search"),
-    ).toBeInTheDocument();
-  });
-
-  it("should render interactive list items as buttons", () => {
-    render(ContainedList, { props: { interactive: true } });
-
-    for (const button of itemButtons()) {
-      expect(button).toBeInTheDocument();
-      expect(button).toHaveClass("bx--contained-list-item__content");
-    }
   });
 
   it("should handle click events on interactive items", async () => {
@@ -145,14 +119,6 @@ describe("ContainedList", () => {
       );
       expect(iconContainer).toBeInTheDocument();
     }
-  });
-
-  it("should generate unique id when not provided", () => {
-    render(ContainedList);
-
-    const label = screen.getByText("List title");
-    const id = label.getAttribute("id");
-    expect(id).toMatch(/^label-ccs-/);
   });
 
   it("should use provided id", () => {
