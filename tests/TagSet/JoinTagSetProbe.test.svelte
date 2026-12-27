@@ -1,7 +1,7 @@
 <script lang="ts">
   import { joinTagSet } from "carbon-components-svelte/TagSet/join-tag-set.js";
 
-  export let label = "Probe";
+  const label = "Probe";
 
   let node: HTMLButtonElement;
   const { navigation, overflow, tabindex } = joinTagSet(() => ({

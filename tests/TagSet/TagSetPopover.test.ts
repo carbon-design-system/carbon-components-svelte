@@ -36,8 +36,9 @@ describe("TagSet overflowMode=popover", () => {
   });
 
   it("closes a hidden tag from the popover and keeps focus there", async () => {
+    const onClose = vi.fn();
     const onTagClose = vi.fn();
-    const { container } = await renderPopover({ onTagClose });
+    const { container } = await renderPopover({ onClose, onTagClose });
 
     await user.click(indicator(3));
     const popover = popoverOf(container);
@@ -45,6 +46,7 @@ describe("TagSet overflowMode=popover", () => {
     await user.keyboard("{Enter}");
     await tick();
 
+    expect(onClose).toHaveBeenCalledExactlyOnceWith("Tag 4");
     expect(onTagClose).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         index: 3,
@@ -56,22 +58,6 @@ describe("TagSet overflowMode=popover", () => {
         within(popoverOf(container)).getByRole("button", { name: /Tag 5/ }),
       ).toHaveFocus();
     });
-  });
-
-  it("fires the hidden tag's own close event when closed from the popover", async () => {
-    const onClose = vi.fn();
-    const onTagClose = vi.fn();
-    const { container } = await renderPopover({ onClose, onTagClose });
-
-    await user.click(indicator(3));
-    await user.click(
-      within(popoverOf(container)).getByRole("button", { name: /Tag 4/ }),
-    );
-
-    expect(onClose).toHaveBeenCalledExactlyOnceWith("Tag 4");
-    expect(onTagClose).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ index: 3 }),
-    );
   });
 
   it("keeps arrow keys inside the popover in a roving set", async () => {

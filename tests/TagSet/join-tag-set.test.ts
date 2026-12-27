@@ -1,10 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
-import JoinTagSet from "./JoinTagSet.test.svelte";
+import JoinTagSetProbe from "./JoinTagSetProbe.test.svelte";
 
 describe("joinTagSet", () => {
   it("is inert outside a TagSet", () => {
-    render(JoinTagSet);
-    const probe = screen.getByRole("button", { name: "Standalone" });
+    render(JoinTagSetProbe);
+    const probe = screen.getByRole("button", { name: "Probe" });
 
     expect(probe).toHaveAttribute("data-navigation", "tab");
     expect(probe).toHaveAttribute("data-overflow", "false");

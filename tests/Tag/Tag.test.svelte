@@ -2,8 +2,6 @@
   import Tag from "carbon-components-svelte/Tag/Tag.svelte";
   import Add from "carbon-icons-svelte/lib/Add.svelte";
 
-  export let onFilterClick: () => void = () => {};
-  export let onFilterClose: () => void = () => {};
   export let onInteractiveClick: () => void = () => {};
   export let onBodyClick: () => void = () => {};
   export let onBodyClose: () => void = () => {};
@@ -38,15 +36,11 @@
 
 <Tag type="outline">outline</Tag>
 
-<Tag filter on:click={() => onFilterClick()} on:close={() => onFilterClose()}>
-  Filterable
-</Tag>
+<Tag filter>Filterable</Tag>
 
 <Tag icon={Add}>Custom icon</Tag>
 
 <Tag interactive on:click={() => onInteractiveClick()}>Text</Tag>
-
-<Tag skeleton />
 
 <Tag size="sm">Small tag</Tag>
 

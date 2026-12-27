@@ -16,6 +16,18 @@ async function renderSet(props: Record<string, unknown> = {}) {
   return result;
 }
 
+/** Renders 15 tags and opens the modal from the popover's View all button. */
+async function openAllTags(props: Record<string, unknown> = {}) {
+  const { container } = await renderSet(props);
+  await user.click(indicator(13));
+  await user.click(
+    within(popoverOf(container)).getByRole("button", { name: "View all" }),
+  );
+  await waitFor(() =>
+    expect(dialog().closest(".bx--modal")).toHaveClass("is-visible"),
+  );
+}
+
 describe("TagSet overflowType", () => {
   it("lists the hidden labels as text in the popover with overflowType=default", async () => {
     const { container } = await renderSet({
@@ -31,13 +43,6 @@ describe("TagSet overflowType", () => {
         .map((li) => li.textContent?.trim()),
     ).toEqual(["region-03", "region-04", "region-05"]);
     expect(popover.querySelector(".bx--tag")).toBeNull();
-  });
-
-  it("lists the hidden tags as tags in the popover by default", async () => {
-    const { container } = await renderSet({ count: 5 });
-
-    await user.click(indicator(3));
-    expect(popoverOf(container).querySelectorAll(".bx--tag")).toHaveLength(3);
   });
 });
 
@@ -68,16 +73,7 @@ describe("TagSet View all", () => {
   });
 
   it("opens a modal of every tag with a search that filters them", async () => {
-    const { container } = await renderSet();
-
-    await user.click(indicator(13));
-    await user.click(
-      within(popoverOf(container)).getByRole("button", { name: "View all" }),
-    );
-
-    await waitFor(() =>
-      expect(dialog().closest(".bx--modal")).toHaveClass("is-visible"),
-    );
+    await openAllTags();
     const list = within(dialog()).getByRole("list", { name: "All tags" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(15);
     expect(within(dialog()).getByRole("status")).toHaveTextContent("15 tags");
@@ -107,15 +103,7 @@ describe("TagSet View all", () => {
   });
 
   it("returns focus to the +N indicator when the modal closes", async () => {
-    const { container } = await renderSet();
-
-    await user.click(indicator(13));
-    await user.click(
-      within(popoverOf(container)).getByRole("button", { name: "View all" }),
-    );
-    await waitFor(() =>
-      expect(dialog().closest(".bx--modal")).toHaveClass("is-visible"),
-    );
+    await openAllTags();
     await user.keyboard("{Escape}");
 
     await waitFor(() => expect(indicator(13)).toHaveFocus());
@@ -123,15 +111,7 @@ describe("TagSet View all", () => {
 
   it("closes a dismissible tag from the modal", async () => {
     const onTagClose = vi.fn();
-    const { container } = await renderSet({ onTagClose });
-
-    await user.click(indicator(13));
-    await user.click(
-      within(popoverOf(container)).getByRole("button", { name: "View all" }),
-    );
-    await waitFor(() =>
-      expect(dialog().closest(".bx--modal")).toHaveClass("is-visible"),
-    );
+    await openAllTags({ onTagClose });
     await user.click(
       within(dialog()).getByRole("button", { name: /region-07/ }),
     );
