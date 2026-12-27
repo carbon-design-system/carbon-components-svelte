@@ -19,7 +19,7 @@ To check a change against master, `bun run bench:ab` runs every pure-logic file 
 
 Numbers from this tier are representative of real-browser V8 behavior (no jsdom involved), so it's the right tier for validating algorithmic or data-structure choices — proving a `Set`-over-`Array` change actually helps, or that a function stays O(n) instead of drifting to O(n²), with real measurements instead of a guess.
 
-**Component tier** (`bench/*.dom.bench.ts`) mounts a real component. [`bench/dom-preload.ts`](../bench/dom-preload.ts) installs jsdom globals, with the mocks [`tests/utils/setup-globals.ts`](../tests/utils/setup-globals.ts) gives the unit tests, and compiles `.svelte` files with the Svelte compiler. A `projects` entry in `ostia.config.ts` gives `bench/*.dom.bench.ts` that preload and the `browser` condition below, so pure-logic files run without them. Run the whole component tier with:
+**Component tier** (`bench/*.dom.bench.ts`) mounts a real component. [`bench/dom-preload.ts`](../bench/dom-preload.ts) installs jsdom globals and stubs `matchMedia`, `ResizeObserver` and `scrollIntoView`, which jsdom lacks, and compiles `.svelte` files with the Svelte compiler. A `projects` entry in `ostia.config.ts` gives `bench/*.dom.bench.ts` that preload and the `browser` condition below, so pure-logic files run without them. Run the whole component tier with:
 
 ```sh
 bun run bench
