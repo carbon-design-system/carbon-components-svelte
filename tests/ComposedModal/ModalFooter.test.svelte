@@ -5,11 +5,8 @@
   import ModalHeader from "carbon-components-svelte/ComposedModal/ModalHeader.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let open = true;
   export let primaryButtonText: ComponentProps<ModalFooter>["primaryButtonText"] =
     "";
-  export let primaryButtonIcon: ComponentProps<ModalFooter>["primaryButtonIcon"] =
-    undefined;
   export let primaryButtonDisabled: ComponentProps<ModalFooter>["primaryButtonDisabled"] = false;
   export let primaryButtonLoading: ComponentProps<ModalFooter>["primaryButtonLoading"] = false;
   export let primaryButtonLoadingDescription: ComponentProps<ModalFooter>["primaryButtonLoadingDescription"] =
@@ -25,7 +22,6 @@
     [];
   export let secondaryClass: ComponentProps<ModalFooter>["secondaryClass"] =
     undefined;
-  export let danger: ComponentProps<ModalFooter>["danger"] = false;
   export let slotContent = "";
   /** When true, `on:click:button--secondary` calls preventDefault() so the modal stays open. */
   export let preventSecondaryDefault = false;
@@ -37,7 +33,7 @@
 </script>
 
 <ComposedModal
-  bind:open
+  open
   on:submit={() => onsubmit?.()}
   on:click:button--primary={() => onprimary?.()}
   on:close={() => onclose?.()}
@@ -46,7 +42,6 @@
   <ModalBody>Content</ModalBody>
   <ModalFooter
     {primaryButtonText}
-    {primaryButtonIcon}
     {primaryButtonDisabled}
     {primaryButtonLoading}
     {primaryButtonLoadingDescription}
@@ -56,7 +51,6 @@
     {secondaryButtonLoadingDescription}
     {secondaryButtons}
     {secondaryClass}
-    {danger}
     on:click:button--secondary={(e) => {
       onsecondary?.(e);
       if (preventSecondaryDefault) e.preventDefault();

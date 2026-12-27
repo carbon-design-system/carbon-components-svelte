@@ -1,19 +1,7 @@
 import { screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { flushProgrammaticClose, getOverlay } from "../utils/modal";
 import { user } from "../utils/user";
-
-/** Settles the deferred `programmatic` close dispatch after `open` flips to false. */
-export async function flushProgrammaticClose() {
-  await tick();
-  await tick();
-}
-
-/** Returns the `.bx--modal` overlay element. */
-export function getOverlay() {
-  const overlay = document.querySelector(".bx--modal");
-  assert(overlay);
-  return overlay;
-}
 
 /** Ways to close an open Modal, keyed by the `close` event's `trigger` detail. */
 export const closeVia = {
@@ -36,27 +24,3 @@ export const closeVia = {
     await flushProgrammaticClose();
   },
 };
-
-/** Dispatches the `transform` `transitionend` that ends a Modal's closing transition. */
-export async function finishClose() {
-  getOverlay().dispatchEvent(
-    new TransitionEvent("transitionend", { propertyName: "transform" }),
-  );
-  await tick();
-}
-
-/**
- * Reports a closing transition on the dialog (jsdom has none), so focus is
- * restored only by `transitionend`. Call `mockRestore()` on the result.
- */
-export function reportClosingTransition() {
-  const getComputedStyle = window.getComputedStyle.bind(window);
-  return vi
-    .spyOn(window, "getComputedStyle")
-    .mockImplementation((element, pseudo) =>
-      element instanceof HTMLElement &&
-      element.getAttribute("role") === "dialog"
-        ? ({ transitionDuration: "0.24s" } as CSSStyleDeclaration)
-        : getComputedStyle(element, pseudo),
-    );
-}

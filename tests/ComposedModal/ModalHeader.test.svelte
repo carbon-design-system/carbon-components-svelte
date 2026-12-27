@@ -4,7 +4,6 @@
   import ModalHeader from "carbon-components-svelte/ComposedModal/ModalHeader.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let open = true;
   export let title: ComponentProps<ModalHeader>["title"] = "";
   export let label: ComponentProps<ModalHeader>["label"] = "";
   export let labelClass: ComponentProps<ModalHeader>["labelClass"] = "";
@@ -18,7 +17,7 @@
   export let onclick: (() => void) | undefined = undefined;
 </script>
 
-<ComposedModal bind:open>
+<ComposedModal open>
   <ModalHeader
     {title}
     {label}
