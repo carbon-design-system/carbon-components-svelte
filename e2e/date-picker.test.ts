@@ -1,6 +1,14 @@
-import type { Page } from "statius/test";
+import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { animationsFinished } from "./helpers/timers";
+
+const calendarOf = (page: Page, type: string) =>
+  page.getByTestId(`date-picker-${type}`).getByLabel(/^Choose a /);
+
+const dayIn = (calendar: Locator, day: number) =>
+  calendar
+    .locator(".bx--date-picker__day:not(.bx--date-picker__day--outside-month)")
+    .filter({ hasText: new RegExp(`^${day}$`) });
 
 test.describe("DatePicker", () => {
   test.beforeEach(async ({ page }) => {
@@ -52,9 +60,7 @@ test.describe("DatePicker", () => {
   test("PageDown, Home and Space work in the calendar", async ({ page }) => {
     const input = page.getByLabel("Blackout dates");
     await input.click();
-    const calendar = page
-      .getByTestId("date-picker-multiple")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "multiple");
     await expect(calendar).toBeVisible();
     const focused = () =>
       page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
@@ -86,9 +92,7 @@ test.describe("DatePicker", () => {
 
     const input = page.getByLabel("Meeting date");
     await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "single");
     await expect(calendar).toBeVisible();
 
     await page.keyboard.press("ArrowDown");
@@ -102,9 +106,7 @@ test.describe("DatePicker", () => {
   test("click inside the calendar keeps it open", async ({ page }) => {
     const input = page.getByLabel("Meeting date");
     await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "single");
     await expect(calendar).toHaveClass(/open/);
     // Month nav doesn't pick a date; the calendar should stay open.
     await calendar.locator(".bx--date-picker__month-nav").click();
@@ -114,9 +116,7 @@ test.describe("DatePicker", () => {
   test("min/max: disabled days not selectable", async ({ page }) => {
     const input = page.getByLabel("Meeting date");
     await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "single");
     await expect(calendar).toBeVisible();
     // With min 03/01 and max 03/31, days outside March get --disabled
     const disabledDay = calendar
@@ -146,19 +146,11 @@ test.describe("DatePicker", () => {
 
   test("range: selecting range updates both inputs", async ({ page }) => {
     await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range");
     await expect(calendar).toBeVisible();
 
-    const day10 = calendar
-      .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-      .filter({ hasText: /^10$/ });
-    const day20 = calendar
-      .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-      .filter({ hasText: /^20$/ });
-    await day10.click();
-    await day20.click();
+    await dayIn(calendar, 10).click();
+    await dayIn(calendar, 20).click();
 
     await expect(page.getByTestId("date-picker-range-start")).toHaveValue(
       "03/10/2024",
@@ -175,9 +167,7 @@ test.describe("DatePicker", () => {
     // picker; Carbon's own default is now animate: false, which would make
     // this no-replay assertion trivially true.
     await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range");
     await expect(calendar).toHaveClass(/open/);
 
     // Wait for the initial open animation to finish before instrumenting so we
@@ -217,9 +207,7 @@ test.describe("DatePicker", () => {
     // this no-replay assertion trivially true.
     const input = page.getByLabel("Meeting date");
     await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "single");
     await expect(calendar).toHaveClass(/open/);
 
     // Wait for the initial open animation to finish before instrumenting.
@@ -255,9 +243,7 @@ test.describe("DatePicker", () => {
 
   test("range: Escape closes calendar", async ({ page }) => {
     await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range");
     await expect(calendar).toHaveClass(/open/);
     await page.getByTestId("date-picker-range-start").focus();
     await page.keyboard.press("Escape");
@@ -266,9 +252,7 @@ test.describe("DatePicker", () => {
 
   test("range: click inside the calendar keeps it open", async ({ page }) => {
     await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range");
     await expect(calendar).toHaveClass(/open/);
     // Month nav doesn't pick a date; the calendar should stay open.
     await calendar.locator(".bx--date-picker__month-nav").click();
@@ -278,9 +262,7 @@ test.describe("DatePicker", () => {
   test("range: closing the calendar lets it reopen from either input", async ({
     page,
   }) => {
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range");
 
     // Open from start, close with outside click, reopen from end. calendarOpen
     // should flip correctly for both inputs.
@@ -299,9 +281,7 @@ test.describe("DatePicker", () => {
     page,
   }) => {
     await page.getByTestId("date-picker-range-limited-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range-limited")
-      .getByLabel(/^Choose a /);
+    const calendar = calendarOf(page, "range-limited");
     await calendar.getByLabel("March 10, 2024").click();
 
     await calendar.getByLabel("March 10, 2024").focus();
@@ -320,9 +300,7 @@ test.describe("DatePicker", () => {
     }) => {
       const input = page.getByLabel("Meeting date");
       await input.click();
-      const calendar = page
-        .getByTestId("date-picker-single")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "single");
       await expect(calendar).toHaveClass(/open/);
 
       await page.getByTestId("outside-date-picker").click();
@@ -338,9 +316,7 @@ test.describe("DatePicker", () => {
     }) => {
       const input = page.getByLabel("Meeting date");
       await input.click();
-      const calendar = page
-        .getByTestId("date-picker-single")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "single");
       await expect(calendar).toHaveClass(/open/);
 
       const viewport = page.viewportSize();
@@ -360,9 +336,7 @@ test.describe("DatePicker", () => {
         .getByTestId("date-picker-single")
         .locator(".bx--date-picker__icon");
       await calendarIcon.click({ force: true });
-      const calendar = page
-        .getByTestId("date-picker-single")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "single");
       await expect(calendar).toHaveClass(/open/);
 
       await page.getByTestId("outside-date-picker").click();
@@ -376,15 +350,10 @@ test.describe("DatePicker", () => {
     test("single: select when choosing a day", async ({ page }) => {
       const input = page.getByLabel("Meeting date");
       await input.click();
-      const calendar = page
-        .getByTestId("date-picker-single")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "single");
       await expect(calendar).toHaveClass(/open/);
 
-      const day20 = calendar
-        .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-        .filter({ hasText: /^20$/ });
-      await day20.click();
+      await dayIn(calendar, 20).click();
 
       await expect(input).toHaveValue("03/20/2024");
       await expect(calendar).not.toHaveClass(/open/);
@@ -396,9 +365,7 @@ test.describe("DatePicker", () => {
     test("single: escape-key on Escape", async ({ page }) => {
       const input = page.getByLabel("Meeting date");
       await input.click();
-      const calendar = page
-        .getByTestId("date-picker-single")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "single");
       await expect(calendar).toHaveClass(/open/);
 
       await input.focus();
@@ -412,15 +379,10 @@ test.describe("DatePicker", () => {
 
     test("range: outside-click after partial selection", async ({ page }) => {
       await page.getByTestId("date-picker-range-start").click();
-      const calendar = page
-        .getByTestId("date-picker-range")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "range");
       await expect(calendar).toHaveClass(/open/);
 
-      const day10 = calendar
-        .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-        .filter({ hasText: /^10$/ });
-      await day10.click();
+      await dayIn(calendar, 10).click();
       await page.getByTestId("outside-date-picker").click();
 
       await expect(calendar).not.toHaveClass(/open/);
@@ -431,19 +393,11 @@ test.describe("DatePicker", () => {
 
     test("range: select when both dates are chosen", async ({ page }) => {
       await page.getByTestId("date-picker-range-start").click();
-      const calendar = page
-        .getByTestId("date-picker-range")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "range");
       await expect(calendar).toHaveClass(/open/);
 
-      const day10 = calendar
-        .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-        .filter({ hasText: /^10$/ });
-      const day20 = calendar
-        .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-        .filter({ hasText: /^20$/ });
-      await day10.click();
-      await day20.click();
+      await dayIn(calendar, 10).click();
+      await dayIn(calendar, 20).click();
 
       await expect(calendar).not.toHaveClass(/open/);
       await expect(
@@ -457,9 +411,7 @@ test.describe("DatePicker", () => {
       const input = page.getByLabel("Billing month");
       await input.click();
 
-      const calendar = page
-        .getByTestId("date-picker-month")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "month");
       await expect(calendar).toBeVisible();
       await expect(calendar.locator(".bx--date-picker__grid-cell")).toHaveCount(
         12,
@@ -471,9 +423,7 @@ test.describe("DatePicker", () => {
       const input = page.getByLabel("Billing month");
       await input.click();
 
-      const calendar = page
-        .getByTestId("date-picker-month")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "month");
       await calendar.getByText("Sep", { exact: true }).click();
 
       await expect(input).toHaveValue("September 2024");
@@ -486,9 +436,7 @@ test.describe("DatePicker", () => {
       const input = page.getByLabel("Billing month");
       await input.click();
 
-      const calendar = page
-        .getByTestId("date-picker-month")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "month");
       const yearInput = calendar.locator("input.bx--date-picker__year-input");
       await expect(yearInput).toHaveValue("2024");
 
@@ -528,17 +476,10 @@ test.describe("DatePicker", () => {
       const input = page.getByTestId("date-picker-blackout-dates");
       await input.click();
 
-      const calendar = page
-        .getByTestId("date-picker-multiple")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "multiple");
       await expect(calendar).toBeVisible();
 
-      const day = (n: number) =>
-        calendar
-          .locator(
-            ".bx--date-picker__day:not(.bx--date-picker__day--outside-month):not(.bx--date-picker__day--outside-month)",
-          )
-          .filter({ hasText: new RegExp(`^${n}$`) });
+      const day = (n: number) => dayIn(calendar, n);
 
       await day(20).click();
       await day(25).click({ modifiers: ["Shift"] });
@@ -565,17 +506,10 @@ test.describe("DatePicker", () => {
       const input = page.getByTestId("date-picker-blackout-dates");
       await input.click();
 
-      const calendar = page
-        .getByTestId("date-picker-multiple")
-        .getByLabel(/^Choose a /);
+      const calendar = calendarOf(page, "multiple");
       await expect(calendar).toBeVisible();
 
-      const day = (n: number) =>
-        calendar
-          .locator(
-            ".bx--date-picker__day:not(.bx--date-picker__day--outside-month):not(.bx--date-picker__day--outside-month)",
-          )
-          .filter({ hasText: new RegExp(`^${n}$`) });
+      const day = (n: number) => dayIn(calendar, n);
 
       const startBox = await day(9).boundingBox();
       const endBox = await day(25).boundingBox();
