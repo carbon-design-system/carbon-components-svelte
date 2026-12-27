@@ -321,6 +321,21 @@ describe("DataGrid", () => {
       expect(mustCell(2, 1)).toHaveAttribute("tabindex", "0");
     });
 
+    it("keeps its place and the focus while there are no rows", async () => {
+      const { rows, columns } = makeGrid(20, 5);
+      const { rerender } = render(DataGrid, { rows, columns });
+      mustCell(0, 0).focus();
+      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowRight}");
+
+      await rerender({ rows: [] });
+      await settle();
+      await rerender({ rows });
+      await settle();
+
+      expect(active()).toBe("2,1");
+      expect(mustCell(2, 1)).toHaveFocus();
+    });
+
     it("keeps the focus when its row or every row goes", async () => {
       const { rerender } = render(DataGrid, makeGrid(20, 5));
       mustCell(0, 0).focus();
