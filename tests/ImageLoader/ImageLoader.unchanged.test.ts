@@ -71,26 +71,11 @@ const cases: {
 describe("ImageLoader without the responsive and placeholder options", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
-    (Element.prototype as { animate?: unknown }).animate = undefined;
   });
 
   it.each(cases)(
     "renders as it did with $name",
     async ({ props, loading, loaded }) => {
-      // Svelte 5 runs `transition:fade` through the Web Animations API.
-      if (!Element.prototype.animate) {
-        Element.prototype.animate = () => {
-          const animation = {
-            cancel() {},
-            finish() {},
-            pause() {},
-            play() {},
-            onfinish: null as (() => void) | null,
-          };
-          queueMicrotask(() => animation.onfinish?.());
-          return animation as unknown as Animation;
-        };
-      }
       const preloads = stubPreloader();
       const { container } = render(ImageLoader, {
         props: { src: "a.jpg", alt: "A", ...props },

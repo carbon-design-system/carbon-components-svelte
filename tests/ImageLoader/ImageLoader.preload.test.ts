@@ -1,36 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
 import { tick } from "svelte";
-import ImageLoaderRetry from "./ImageLoaderRetry.test.svelte";
-import { settlePreload, stubPreloader } from "./preloader";
-
-/** The `<img>` the user sees: the hidden server-render `<img>` is excluded. */
-const visibleImg = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll("img")).find(
-    (img) => img.style.display !== "none",
-  );
+import ImageLoaderLazyToggle from "./ImageLoaderLazyToggle.test.svelte";
+import { settlePreload, stubPreloader, visibleImg } from "./preloader";
 
 describe("ImageLoader preload", () => {
-  beforeEach(() => {
-    // Svelte 5 runs `transition:fade` through the Web Animations API, which jsdom lacks.
-    if (!Element.prototype.animate) {
-      Element.prototype.animate = function animate() {
-        const animation = {
-          currentTime: 0,
-          onfinish: null as (() => void) | null,
-          cancel() {},
-          finish() {},
-          pause() {},
-          play() {},
-        };
-        queueMicrotask(() => animation.onfinish?.());
-        return animation as unknown as Animation;
-      };
-    }
-  });
-
   afterEach(() => {
-    (Element.prototype as { animate?: unknown }).animate = undefined;
     vi.unstubAllGlobals();
   });
 
@@ -151,7 +126,7 @@ describe("ImageLoader preload", () => {
   it("shows an image the document already has without the loading state", async () => {
     stubPreloader({ cached: true });
     const load = vi.fn();
-    const { container } = render(ImageLoaderRetry, {
+    const { container } = render(ImageLoaderLazyToggle, {
       props: { src: "cached.jpg", onload: load },
     });
     // Rendered loading first, as the server did.
@@ -166,13 +141,15 @@ describe("ImageLoader preload", () => {
 
   it("loads again from the error slot with retry", async () => {
     const preloads = stubPreloader();
-    const { container } = render(ImageLoaderRetry, { props: { src: "a.jpg" } });
+    const { container } = render(ImageLoaderLazyToggle, {
+      props: { src: "a.jpg" },
+    });
     await settlePreload(preloads[0], "onerror");
 
-    await fireEvent.click(screen.getByTestId("retry"));
+    await fireEvent.click(screen.getByTestId("error-state"));
 
     expect(preloads).toHaveLength(2);
-    expect(screen.queryByTestId("retry")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("error-state")).not.toBeInTheDocument();
     expect(screen.getByTestId("loading-state")).toBeInTheDocument();
 
     await settlePreload(preloads[1], "onload");

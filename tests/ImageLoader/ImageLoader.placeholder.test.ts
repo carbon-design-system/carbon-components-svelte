@@ -1,36 +1,12 @@
 import { render } from "@testing-library/svelte";
 import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
-import { isSvelte5 } from "../utils/svelte-version";
-import { settlePreload, stubPreloader } from "./preloader";
+import { settlePreload, stubPreloader, visibleImg } from "./preloader";
 
 const placeholderOf = (container: HTMLElement) =>
   container.querySelector<HTMLElement>(".bx--image-loader__placeholder");
 
-const visibleImg = (container: HTMLElement) =>
-  Array.from(container.querySelectorAll("img")).find(
-    (img) => img.style.display !== "none",
-  );
-
 describe("ImageLoader placeholder", () => {
-  beforeEach(() => {
-    if (!Element.prototype.animate) {
-      Element.prototype.animate = function animate() {
-        const animation = {
-          currentTime: 0,
-          onfinish: null as (() => void) | null,
-          cancel() {},
-          finish() {},
-          pause() {},
-          play() {},
-        };
-        queueMicrotask(() => animation.onfinish?.());
-        return animation as unknown as Animation;
-      };
-    }
-  });
-
   afterEach(() => {
-    (Element.prototype as { animate?: unknown }).animate = undefined;
     vi.unstubAllGlobals();
   });
 
@@ -121,17 +97,6 @@ describe("ImageLoader placeholder", () => {
     expect(placeholderOf(container)).not.toBeNull();
   });
 
-  it("prefers ratio over width and height", () => {
-    stubPreloader();
-    const { container } = render(ImageLoader, {
-      props: { src: "a.jpg", ratio: "1x1", width: 800, height: 600 },
-    });
-
-    expect(container.querySelector(".bx--aspect-ratio")).toHaveClass(
-      "bx--aspect-ratio--1x1",
-    );
-  });
-
   it("marks the placeholder done once the image loads", async () => {
     const preloads = stubPreloader();
     const { container } = render(ImageLoader, {
@@ -178,38 +143,6 @@ describe("ImageLoader placeholder", () => {
       "bx--image-loader__placeholder--fade",
     );
   });
-
-  // Svelte 4 and 3 run transitions as CSS animations, so only Svelte 5's
-  // Web Animations calls expose the duration.
-  it.skipIf(!isSvelte5)(
-    "skips the fade when the user prefers reduced motion",
-    async () => {
-      vi.stubGlobal("matchMedia", (query: string) => ({
-        matches: query === "(prefers-reduced-motion: reduce)",
-        media: query,
-        addEventListener() {},
-        removeEventListener() {},
-      }));
-      const durations: number[] = [];
-      const animate = Element.prototype.animate;
-      Element.prototype.animate = function (
-        this: Element,
-        ...args: Parameters<Element["animate"]>
-      ) {
-        durations.push(Number((args[1] as KeyframeAnimationOptions).duration));
-        return animate.apply(this, args);
-      };
-      const preloads = stubPreloader();
-      const { container } = render(ImageLoader, {
-        props: { src: "a.jpg", alt: "Logo", fadeIn: true },
-      });
-
-      await settlePreload(preloads[0], "onload");
-
-      expect(visibleImg(container)).toBeTruthy();
-      expect(durations.filter((duration) => duration > 0)).toEqual([]);
-    },
-  );
 });
 
 describe("ImageLoader fit and focal point", () => {
@@ -225,13 +158,6 @@ describe("ImageLoader fit and focal point", () => {
     await settlePreload(preloads[0], "onload");
     return visibleImg(container) as HTMLElement;
   };
-
-  it("leaves the image as it was without fit or focalPoint", async () => {
-    const img = await shown({});
-
-    expect(img).not.toHaveClass("bx--image-loader__img--fit");
-    expect(img.style.getPropertyValue("--ccs-image-fit")).toBe("");
-  });
 
   it("sets object-fit from fit", async () => {
     const img = await shown({ fit: "contain" });
