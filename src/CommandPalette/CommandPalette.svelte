@@ -44,7 +44,7 @@
    * @property {CommandPaletteItem | undefined} step - What was chosen in the item's step.
    * @property {string | null} group - The `id` of the item's group, or `null` for a recent item.
    * @property {string} query
-   * @event showall Fires when the "All" row of a group is chosen, before the palette closes. Call `event.preventDefault()` to keep it open.
+   * @event view:all Fires when the "All" row of a group is chosen, before the palette closes. Call `event.preventDefault()` to keep it open.
    * @property {string} group
    * @property {string} query
    * @event {null} open
@@ -432,7 +432,7 @@
     let proceed;
     if (row.type === "all") {
       proceed = dispatch(
-        "showall",
+        "view:all",
         { group: /** @type {string} */ (group), query: typed },
         { cancelable: true },
       );

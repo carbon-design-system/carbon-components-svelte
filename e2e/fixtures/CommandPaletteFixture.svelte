@@ -71,7 +71,7 @@
     deleting = detail.item.id === "delete";
     last = [detail.item.text, detail.step?.text].filter(Boolean).join(": ");
   }}
-  on:showall={({ detail }) => {
+  on:view:all={({ detail }) => {
     last = `All ${detail.group}: ${detail.query}`;
   }}
 >
