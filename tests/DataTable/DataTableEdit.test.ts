@@ -182,6 +182,28 @@ describe("DataTable editable columns", () => {
     );
   });
 
+  it("says a warning without stopping the reader", async () => {
+    const component = mount({ theirs: 112 });
+    await open("Compute");
+    await user.keyboard("108{Enter}");
+    await waitFor(() => expect(button("Edit Compute")).toHaveFocus());
+    expect(component.read().editingRowId).toBeNull();
+    expect(message()).toHaveTextContent("Kofi changed this to 112");
+
+    await open("Compute");
+    expect(field("Compute, Forecast")).toBeValid();
+    expect(field("Compute, Forecast")).toHaveAccessibleDescription(
+      "Kofi changed this to 112",
+    );
+    await user.keyboard("150{Enter}");
+    await waitFor(() => expect(field("Compute, Reason")).toHaveFocus());
+    expect(message()).toHaveTextContent("Say why Kofi changed this to 112");
+
+    await user.keyboard("{Escape}");
+    await user.click(button("Undo changes to Compute"));
+    expect(message()).toBeNull();
+  });
+
   it("opens the cell that is pressed, but not in a locked row", async () => {
     const onClick = vi.fn();
     const component = mount({ onClick });

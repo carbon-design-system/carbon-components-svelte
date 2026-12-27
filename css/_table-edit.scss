@@ -111,11 +111,32 @@
 
     // In view while the table scrolls sideways.
     position: sticky;
-    display: flex;
     width: fit-content;
+    inset-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--table-row-message__line {
+    display: flex;
     color: $text-error;
     column-gap: $carbon--spacing-03;
-    inset-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--table-row-message__line + .#{$prefix}--table-row-message__line {
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--table-row-message__line--warning {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--table-row-message__icon--warning {
+    flex-shrink: 0;
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--table-row-message__icon--warning path[fill] {
+    fill: $carbon__black-100;
+    opacity: 1;
   }
 
   .#{$prefix}--child-row-inner-container > .#{$prefix}--table-row-message__text {

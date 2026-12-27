@@ -1,5 +1,19 @@
 type Changes = Readonly<Record<string, any>>;
 
+/** A problem, or with `warn` something to know that stops nobody. */
+export type RowMessage =
+  | string
+  | { warn: string | undefined | null | false }
+  | undefined
+  | null
+  | false;
+
+/** The messages of a row by column key. One of the two is set. */
+export type RowMessages = {
+  errors: Record<string, string> | null;
+  warnings: Record<string, string> | null;
+};
+
 /** A row with its unsaved values. */
 export function withChanges<Row>(
   row: Row,
@@ -22,10 +36,8 @@ export function setCellChange<T extends Changes>(
   saved: unknown,
 ): T;
 
-/** The messages of a row that has a problem, by column key. */
+/** What `validateRow` says about a row, by column key. */
 export function messagesOf<Row>(
-  validateRow:
-    | ((row: Row) => Record<string, string | undefined | null | false>)
-    | undefined,
+  validateRow: ((row: Row) => Record<string, RowMessage>) | undefined,
   row: Row,
-): Record<string, string> | null;
+): RowMessages | null;

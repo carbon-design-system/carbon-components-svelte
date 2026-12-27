@@ -52,18 +52,28 @@ export function setCellChange(changes, id, key, value, saved) {
 }
 
 /**
- * The messages of a row that has a problem, by column key.
+ * What `validateRow` says about a row, by column key.
  * @template Row
- * @param {((row: Row) => Record<string, string | undefined | null | false>) | undefined} validateRow
+ * @param {((row: Row) => Record<string, import("./row-edit.js").RowMessage>) | undefined} validateRow
  * @param {Row} row
- * @returns {Record<string, string> | null}
+ * @returns {import("./row-edit.js").RowMessages | null}
  */
 export function messagesOf(validateRow, row) {
   if (!validateRow || !row) return null;
   /** @type {Record<string, string>} */
-  const messages = {};
-  for (const [key, text] of Object.entries(validateRow(row) ?? {})) {
-    if (text) messages[key] = text;
+  const errors = {};
+  /** @type {Record<string, string>} */
+  const warnings = {};
+  for (const [key, message] of Object.entries(validateRow(row) ?? {})) {
+    if (!message) continue;
+    if (typeof message === "string") errors[key] = message;
+    else if (message.warn) warnings[key] = message.warn;
   }
-  return Object.keys(messages).length > 0 ? messages : null;
+  const hasErrors = Object.keys(errors).length > 0;
+  const hasWarnings = Object.keys(warnings).length > 0;
+  if (!hasErrors && !hasWarnings) return null;
+  return {
+    errors: hasErrors ? errors : null,
+    warnings: hasWarnings ? warnings : null,
+  };
 }

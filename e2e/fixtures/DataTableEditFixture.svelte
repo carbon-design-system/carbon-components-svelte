@@ -65,10 +65,13 @@
 
   function validateRow(row: Center) {
     if (row.forecast === null) return { forecast: "Enter a forecast" };
+    const forecast = row.id === theirs && {
+      warn: "Kofi Mensah changed this to 1,250. Keep yours, or undo",
+    };
     const over = Math.round((100 * (row.forecast - row.plan)) / row.plan);
     return Math.abs(over) > 10 && !row.reason
-      ? { reason: `Say why the forecast is ${over}% over the plan` }
-      : {};
+      ? { forecast, reason: `Say why the forecast is ${over}% over the plan` }
+      : { forecast };
   }
 
   const CHANGES = {
@@ -78,6 +81,7 @@
     },
     invalid: { compute: { forecast: 1410 }, support: { forecast: 98 } },
   };
+  const theirs = params.get("theirs");
   const start = params.get("changes") as keyof typeof CHANGES | null;
   let changes: Record<string, Record<string, unknown>> = start
     ? CHANGES[start]

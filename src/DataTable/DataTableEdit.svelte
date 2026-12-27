@@ -29,7 +29,7 @@
    */
   export let checked = false;
 
-  /** @type {((row: any) => Record<string, string | undefined | null | false>) | undefined} */
+  /** @type {((row: any) => Record<string, import("./row-edit.js").RowMessage>) | undefined} */
   export let validateRow = undefined;
 
   /**
@@ -101,7 +101,12 @@
     const messages = before ? messagesOf(validateRow, changedRow(id)) : null;
     checked = messages !== null;
     await tick();
-    if (openId === id) focusField(id, key ?? Object.keys(messages ?? {})[0]);
+    if (openId === id) focusField(id, key ?? firstKey(messages));
+  }
+
+  /** @param {import("./row-edit.js").RowMessages | null} messages */
+  function firstKey(messages) {
+    return Object.keys(messages?.errors ?? messages?.warnings ?? {})[0];
   }
 
   /** @param {any} id */
@@ -191,9 +196,9 @@
     changes = lastChanges;
   }
 
-  /** @param {Record<string, string>} messages */
-  function say(messages) {
-    announcer.announce(Object.values(messages).join(". "));
+  /** @param {import("./row-edit.js").RowMessages} messages */
+  function say({ errors, warnings }) {
+    announcer.announce(Object.values({ ...warnings, ...errors }).join(". "));
   }
 
   /**
@@ -206,11 +211,11 @@
     const messages = changes?.[id]
       ? messagesOf(validateRow, changedRow(id))
       : null;
-    if (messages && !left) {
+    if (messages?.errors && !left) {
       checked = true;
       const active = document.activeElement;
       await tick();
-      focusField(id, Object.keys(messages)[0]);
+      focusField(id, firstKey(messages));
       // A field that takes the focus is read with its message.
       if (document.activeElement === active) say(messages);
       return;
