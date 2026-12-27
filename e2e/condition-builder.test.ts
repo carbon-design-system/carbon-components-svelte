@@ -195,7 +195,6 @@ for (const dir of ["ltr", "rtl"]) {
     }, dir);
     const time = page.getByRole("group", { name: /^Time / });
     for (const name of ["Field", "Comparison", "From"]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one list at a time
       await time.getByRole("combobox", { name }).click();
       const list = page.getByRole("listbox");
       await expect(list).toBeVisible();

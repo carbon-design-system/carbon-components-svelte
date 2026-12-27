@@ -207,7 +207,6 @@ for (const name of Object.keys(TRIGGERS) as Name[]) {
         await page.setViewportSize({ width: WIDTH, height: HEIGHT });
         for (const align of ALIGNS) {
           for (const edge of EDGES) {
-            // biome-ignore lint/performance/noAwaitInLoops: one case at a time
             await page.goto(
               `/icon-tooltip-side-edge.html?direction=${direction}&align=${align}&edge=${edge}&component=${name}${dir === "rtl" ? "&dir=rtl" : ""}`,
             );
@@ -240,7 +239,6 @@ test("a tooltip beside its trigger stays in the window at the top and bottom", a
         .getByTestId(`${name}-${edge}`)
         .locator(TRIGGERS[name])
         .first();
-      // biome-ignore lint/performance/noAwaitInLoops: one tooltip at a time
       await trigger.focus();
       const tooltip = page.locator(".bx--tooltip-portal");
       await expect(tooltip, label).toBeVisible();

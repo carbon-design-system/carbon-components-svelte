@@ -62,7 +62,6 @@ const queueToasts = (page: Page) =>
 
 async function addToQueue(page: Page, count = 1) {
   for (let i = 0; i < count; i++) {
-    // biome-ignore lint/performance/noAwaitInLoops: one toast at a time, in order
     await page.getByTestId("queue-add").click();
   }
   await expect(queueToasts(page)).toHaveCount(count);
@@ -192,7 +191,6 @@ test.describe("Motion on notifications", () => {
       const end = performance.now() + 600;
       while (performance.now() < end) {
         samples.push(toast.getBoundingClientRect().y);
-        // biome-ignore lint/performance/noAwaitInLoops: one sample per frame
         await new Promise((resolve) => requestAnimationFrame(resolve));
       }
       return samples;

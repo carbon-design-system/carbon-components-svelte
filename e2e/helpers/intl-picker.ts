@@ -21,7 +21,7 @@ export function missing(field: Locator, entries: Entry[]) {
     for (const { query, id } of entries) {
       set?.call(input, query);
       input.dispatchEvent(new Event("input", { bubbles: true }));
-      // biome-ignore lint/performance/noAwaitInLoops: one query at a time, so each is answered before the next
+      // One query at a time, so each is answered before the next.
       await new Promise((resolve) => setTimeout(resolve));
       const found = document.querySelector(`[role=option][id$="-${id}"]`);
       if (!found) lost.push(`${id} (${query})`);

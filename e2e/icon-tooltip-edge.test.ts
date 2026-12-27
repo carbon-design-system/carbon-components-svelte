@@ -50,7 +50,6 @@ test("icon tooltips at the window's inline edges stay in the window", async ({
   await page.setViewportSize({ width: 900, height: 700 });
   for (const [mode, query, names] of CASES) {
     for (const dir of ["ltr", "rtl"] as const) {
-      // biome-ignore lint/performance/noAwaitInLoops: one page at a time
       await page.goto(`/icon-tooltip-edge.html?${query}`);
       await page.evaluate((dir) => {
         document.documentElement.dir = dir;

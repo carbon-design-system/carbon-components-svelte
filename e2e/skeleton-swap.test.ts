@@ -103,7 +103,6 @@ test("skeletons are as tall as the components they stand in for", async ({
     const frame = () => new Promise(requestAnimationFrame);
     let last = JSON.stringify(read());
     for (let still = 0, frames = 0; still < 2 && frames < 120; frames++) {
-      // biome-ignore lint/performance/noAwaitInLoops: one frame at a time
       await frame();
       const now = JSON.stringify(read());
       still = now === last ? still + 1 : 0;

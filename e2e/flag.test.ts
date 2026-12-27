@@ -18,7 +18,6 @@ test.describe("Flag", () => {
 
     for (const size of SIZES) {
       for (const testid of [`flag-JP-${size}`, `badge-${size}`]) {
-        // biome-ignore lint/performance/noAwaitInLoops: one box at a time
         const box = await page.getByTestId(testid).boundingBox();
         expect(box?.width, testid).toBe(size);
         expect(box?.height, testid).toBe((size * 3) / 4);
@@ -32,7 +31,6 @@ test.describe("Flag", () => {
     await page.goto("/flag.html");
 
     for (const size of SIZES) {
-      // biome-ignore lint/performance/noAwaitInLoops: one box at a time
       const badge = await page.getByTestId(`badge-${size}`).evaluate((el) => ({
         text: el.textContent,
         font: Number.parseFloat(getComputedStyle(el).fontSize),
@@ -114,13 +112,9 @@ test.describe("Flag", () => {
     // Flags are not directional, so an asymmetric one must look the same.
     const shots: Record<string, Buffer[]> = { ltr: [], rtl: [] };
     for (const dir of ["ltr", "rtl"]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one direction at a time
       await page.goto(`/flag.html?dir=${dir}`);
       for (const code of ["US", "ZA", "PK", "GB"]) {
-        shots[dir].push(
-          // biome-ignore lint/performance/noAwaitInLoops: one flag at a time
-          await page.getByTestId(`flag-${code}-32`).screenshot(),
-        );
+        shots[dir].push(await page.getByTestId(`flag-${code}-32`).screenshot());
       }
     }
 
@@ -155,7 +149,6 @@ test.describe("Flag", () => {
 
   test("passes axe on White, Gray 100 and RTL", async ({ page }) => {
     for (const query of ["", "theme=g100", "dir=rtl"]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one theme at a time
       await page.goto(`/flag.html?${query}`);
       await parity(page, query).toHold("axe", { include: "#app" });
     }

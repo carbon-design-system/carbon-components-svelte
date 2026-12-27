@@ -142,7 +142,6 @@ test.describe("ErrorSummary, auto errors", () => {
   }) => {
     for (const field of FIELDS) {
       // A fresh form per field, as a reader who follows one link.
-      // biome-ignore lint/performance/noAwaitInLoops: one field at a time
       await submit(page, "auto");
       await followLink(page, field);
     }
@@ -163,7 +162,6 @@ test.describe("ErrorSummary, manual errors", () => {
     for (const type of ["TextInput", "RadioButtonGroup"]) {
       const field = FIELDS.find((entry) => entry.type === type);
       if (!field) throw new Error(`no ${type} field`);
-      // biome-ignore lint/performance/noAwaitInLoops: one field at a time
       await submit(page, "manual");
       await followLink(page, field);
     }

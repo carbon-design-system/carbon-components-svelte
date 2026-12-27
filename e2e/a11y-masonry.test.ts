@@ -16,7 +16,6 @@ test.describe("Masonry a11y", () => {
 
     await expect(page.getByTestId("js")).toHaveClass(/bx--masonry--placed/);
     for (const theme of ["white", "g100"]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one theme at a time
       await setTheme(page, theme);
       const results = await new AxeBuilder({ page }).include("#app").analyze();
       expect.soft(results.violations, theme).toEqual([]);

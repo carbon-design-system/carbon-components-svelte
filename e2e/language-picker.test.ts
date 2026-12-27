@@ -110,7 +110,6 @@ test.describe("LanguagePicker", () => {
       ["ar", "الفرنسية"],
       ["ja", "フランス語"],
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one locale at a time
       await page.getByTestId(`locale-${locale}`).click();
       const field = page.getByRole("combobox", {
         name: "Supported",

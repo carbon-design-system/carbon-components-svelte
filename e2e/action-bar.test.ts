@@ -191,7 +191,6 @@ test.describe("ActionBar", () => {
     await page.goto("/action-bar-many.html");
     const many = page.getByRole("toolbar", { name: "Many tools" });
     for (const width of [1400, 700, 300, 700, 1400]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one width at a time
       await resize(page, width, "#many");
       const shown = await many
         .locator(".bx--action-bar__button")

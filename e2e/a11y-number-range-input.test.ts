@@ -19,7 +19,6 @@ test.describe("NumberRangeInput a11y", () => {
 
     for (const theme of ["white", "g100"]) {
       for (const dir of ["ltr", "rtl"]) {
-        // biome-ignore lint/performance/noAwaitInLoops: one state at a time
         await page.evaluate(
           ([theme, dir]) => {
             document.documentElement.dir = dir;
