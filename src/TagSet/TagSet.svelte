@@ -335,13 +335,12 @@
   $: if (overflowCount === 0) overflowOpen = false;
 
   /**
-   * A dismissible tag in the overflow popover was closed. Click the hidden
-   * original's close button, so its own `close` fires before `close:tag`, as
-   * it would from the row. The indicator keeps focus among the remaining
-   * popover tags.
-   * @param {CustomEvent<TagSetItem>} event
+   * A dismissible tag in the overflow popover or the modal was closed. Click
+   * the hidden original's close button, so its own `close` fires before
+   * `close:tag`, as it would from the row. Both lists keep focus themselves.
+   * @param {TagSetItem} item
    */
-  function handleOverflowTagClose({ detail: item }) {
+  function handleOverflowTagClose(item) {
     /** @type {HTMLElement | null | undefined} */ (
       item.node?.querySelector(".bx--tag__close-icon:not(:disabled)")
     )?.click();
@@ -517,18 +516,6 @@
     allTagsOpen = true;
   }
 
-  /**
-   * A dismissible tag in the modal was closed: close the original, as the
-   * popover does.
-   * @param {TagSetItem} item
-   */
-  function handleAllTagsClose(item) {
-    // The list keeps focus itself (see `focusHandoff` in `TagSetAllTags`).
-    handleOverflowTagClose(
-      /** @type {CustomEvent<TagSetItem>} */ ({ detail: item }),
-    );
-  }
-
   function handleTriggerClick() {
     const proceed = dispatch(
       "click:overflow",
@@ -572,11 +559,7 @@
     align="center"
     {gap}
     wrap={multiline ? "wrap" : "nowrap"}
-    justify={align === "start"
-      ? "start"
-      : align === "center"
-        ? "center"
-        : "end"}
+    justify={align}
     class="bx--tag-set__space"
   >
     <slot />
@@ -603,7 +586,7 @@
       {overflowLabel}
       size={$sharedSize}
       on:trigger={handleTriggerClick}
-      on:close={handleOverflowTagClose}
+      on:close={({ detail }) => handleOverflowTagClose(detail)}
       on:empty={handleOverflowEmpty}
       on:viewall={openAllTags}
     >
@@ -628,6 +611,6 @@
     searchLabel={allTagsSearchLabel}
     resultsLabel={allTagsResultsLabel}
     size={$sharedSize}
-    on:close={({ detail }) => handleAllTagsClose(detail)}
+    on:close={({ detail }) => handleOverflowTagClose(detail)}
   />
 {/if}
