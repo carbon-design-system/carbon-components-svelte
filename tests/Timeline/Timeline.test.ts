@@ -230,28 +230,9 @@ describe("Timeline", () => {
       expect(spoken()).toBe("");
     });
 
-    it("announces an event added after the first render", async () => {
+    it("announces a new event, and not the earlier ones that came with it", async () => {
       const { container, rerender } = render(Timeline, { items, live: true });
       expect(spoken()).toBe("");
-
-      await rerender({
-        items: [
-          ...items,
-          {
-            id: "d",
-            time: at("2026-11-06T14:00:00Z"),
-            titleText: "Signed for",
-          },
-        ],
-      });
-      await vi.waitFor(() => expect(spoken()).toBe("New event: Signed for"));
-      // The timeline has no live region of its own.
-      expect(container.querySelector("[role=status]")).toBeNull();
-    });
-
-    it("announces a new event, and not the earlier ones that came with it", async () => {
-      const { rerender } = render(Timeline, { items, live: true });
-
       await rerender({
         items: [
           { id: "0", time: at("2026-10-01T10:00:00Z"), titleText: "Quoted" },
@@ -265,6 +246,8 @@ describe("Timeline", () => {
         ],
       });
       await vi.waitFor(() => expect(spoken()).toBe("New event: Signed for"));
+      // The timeline has no live region of its own.
+      expect(container.querySelector("[role=status]")).toBeNull();
     });
 
     it("speaks what liveDescription returns", async () => {
