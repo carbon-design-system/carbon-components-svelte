@@ -1,29 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import ActionBar from "./ActionBar.test.svelte";
 
-/**
- * A `ResizeObserver` that reports the sizes a test sets, since jsdom lays
- * nothing out. The shared observer keeps one per constructor, so each test
- * gets a fresh class and a fresh observer.
- */
-function stubResizeObserver() {
-  const targets = new Set<Element>();
-  let callback: ResizeObserverCallback = () => {};
-  class FakeResizeObserver {
-    constructor(cb: ResizeObserverCallback) {
-      callback = cb;
-    }
-    observe(element: Element) {
-      targets.add(element);
-    }
-    unobserve(element: Element) {
-      targets.delete(element);
-    }
-    disconnect() {}
-  }
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+function stubSizes() {
+  const observer = stubResizeObserver();
 
   const widthOf = (element: Element) =>
     element.classList.contains("bx--action-bar__divider")
@@ -41,17 +23,7 @@ function stubResizeObserver() {
   /** Report every observed element in one batch, as the browser does. */
   async function report(barWidth = bar) {
     bar = barWidth;
-    const entries = [...targets].map((target) => {
-      const size = widthOf(target);
-      return {
-        target,
-        contentRect: new DOMRect(0, 0, size, 40),
-        borderBoxSize: [{ inlineSize: size, blockSize: 40 }],
-        contentBoxSize: [{ inlineSize: size, blockSize: 40 }],
-        devicePixelContentBoxSize: [],
-      };
-    });
-    callback(entries as unknown as ResizeObserverEntry[], {} as ResizeObserver);
+    observer.report(widthOf, 40);
     await tick();
     await tick();
   }
@@ -257,7 +229,7 @@ describe("ActionBar overflow", () => {
   const ROOM = 40 * 8 + 17 * 2;
 
   async function renderOverflowing(room: number) {
-    const observer = stubResizeObserver();
+    const observer = stubSizes();
     const result = await renderBar();
     await observer.report(room);
     return { ...result, ...observer };
