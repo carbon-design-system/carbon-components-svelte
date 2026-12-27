@@ -466,11 +466,14 @@ function migrateProps(context, node, name, ancestors, imports) {
     if (attributes.has("selectTextOnFocus")) {
       edits.push(removeAttribute(context.text, node, selectOnFocus));
     } else {
-      const start = selectOnFocus.start;
+      const { start, end } = selectOnFocus;
+      const isShorthand = context.text[start] === "{";
       edits.push({
         start,
-        end: start + "selectOnFocus".length,
-        text: "selectTextOnFocus",
+        end: isShorthand ? end : start + "selectOnFocus".length,
+        text: isShorthand
+          ? "selectTextOnFocus={selectOnFocus}"
+          : "selectTextOnFocus",
       });
     }
   }

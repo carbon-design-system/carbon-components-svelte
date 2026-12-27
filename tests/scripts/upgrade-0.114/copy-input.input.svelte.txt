@@ -2,8 +2,10 @@
   import { CopyInput, TextInput } from "carbon-components-svelte";
 
   export let apiKey = "";
+  export let selectOnFocus = true;
 </script>
 
 <CopyInput selectOnFocus value={apiKey} />
 <CopyInput selectOnFocus={false} value={apiKey} />
+<CopyInput {selectOnFocus} value={apiKey} />
 <TextInput selectOnFocus labelText="Not CopyInput" />
