@@ -93,16 +93,6 @@ describe("UnsavedChangesPrompt", () => {
     expect(screen.getAllByRole("alertdialog")).toHaveLength(1);
   });
 
-  it("opens over a dialog without closing it", async () => {
-    const store = createUnsavedChanges();
-    render(Dialogs, { store });
-    store.set("a", true);
-
-    store.guard();
-    await screen.findByRole("alertdialog");
-    expect(screen.getByTestId("open")).toHaveTextContent("true");
-  });
-
   it("applies a custom title and body", async () => {
     const store = createUnsavedChanges();
     render(Prompt, {

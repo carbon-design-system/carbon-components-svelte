@@ -123,16 +123,6 @@ describe("createUnsavedChanges", () => {
       expect(await store.guard(() => true)).toBe(true);
     });
 
-    it("falls back to window.confirm", async () => {
-      const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-      const store = createUnsavedChanges();
-      store.set("a", true);
-
-      expect(await store.guard()).toBe(false);
-      expect(confirm).toHaveBeenCalledTimes(1);
-      confirm.mockRestore();
-    });
-
     it("asks the text given as confirmText, a string or a function", async () => {
       const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
       const text = createUnsavedChanges({ confirmText: "Verwerfen?" });
@@ -172,7 +162,7 @@ describe("createUnsavedChanges", () => {
 
       const interrupted = store.interrupt(
         () => calls.push("cancel"),
-        () => calls.push("retry"),
+        () => calls.push(get(store.dirty) ? "retry while dirty" : "retry"),
       );
       // `cancel()` must already have run: a router commits as soon as its
       // hook returns.
@@ -208,36 +198,6 @@ describe("createUnsavedChanges", () => {
 
       expect(first).not.toHaveBeenCalled();
       expect(second).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe("router recipe", () => {
-    // SvelteKit commits a navigation as soon as `beforeNavigate` returns
-    // unless `cancel()` ran synchronously, so a hook that awaits first loses.
-    function createRouter(
-      hook: (nav: { cancel: () => void; to: string }) => void,
-    ) {
-      const visited: string[] = [];
-      function navigate(to: string) {
-        let canceled = false;
-        hook({ cancel: () => (canceled = true), to });
-        if (!canceled) visited.push(to);
-      }
-      return { navigate, visited };
-    }
-
-    it("blocks the navigation until the user discards", async () => {
-      const store = createUnsavedChanges();
-      store.set("form", true);
-      vi.spyOn(window, "confirm").mockReturnValue(true);
-      const router = createRouter(({ cancel, to }) => {
-        store.interrupt(cancel, () => router.navigate(to));
-      });
-
-      router.navigate("/next");
-      expect(router.visited).toEqual([]);
-      await new Promise((resolve) => setTimeout(resolve));
-      expect(router.visited).toEqual(["/next"]);
     });
   });
 

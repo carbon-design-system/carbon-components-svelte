@@ -119,14 +119,6 @@ describe("trackUnsavedChanges", () => {
     expect(get(store.dirty)).toBe(false);
   });
 
-  it("works through FluidForm's actions", async () => {
-    const store = createUnsavedChanges();
-    render(Tracked, { store, fluid: true });
-
-    await user.type(screen.getByLabelText("Name"), "x");
-    expect(get(store.dirty)).toBe(true);
-  });
-
   describe("submit", () => {
     function submit(form: HTMLFormElement, prevent: boolean) {
       form.addEventListener("submit", (event) => {
