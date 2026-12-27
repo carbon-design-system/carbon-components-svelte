@@ -41,6 +41,7 @@ export type ComponentApiEvent = {
 
 export type ComponentApiEntry = {
   moduleName: string;
+  filePath: string;
   props: ComponentApiProp[];
   typedefs: ComponentApiTypedef[];
   slots: ComponentApiSlot[];
@@ -68,7 +69,6 @@ export const LEADING_SVELTE_SCRIPT_BLOCK_RE =
 const FILE_SOURCE_SRC_ATTR_RE = /src="([^"]+)"/i;
 const FILE_SOURCE_START_RE = /^\s*<FileSource\b/;
 const HAS_SCRIPT_TAG_RE = /<script\b/i;
-const ICON_NAME_RE = /[A-Z][a-z]*/;
 
 export const componentApi = JSON.parse(
   fs.readFileSync(
@@ -79,6 +79,25 @@ export const componentApi = JSON.parse(
 
 const componentNames = new Set(
   componentApi.components.map((c) => c.moduleName),
+);
+
+const vizNames = new Set(
+  componentApi.components
+    .filter((c) => c.filePath.startsWith("src/viz/"))
+    .map((c) => c.moduleName),
+);
+
+/** The packages with one component per file, by the name of each file. */
+const iconPackages = new Map(
+  [
+    "carbon-pictograms-svelte/lib/Robot.svelte",
+    "carbon-icons-svelte/lib/Add.svelte",
+  ].flatMap((file) =>
+    fs
+      .readdirSync(path.dirname(Bun.resolveSync(file, import.meta.dir)))
+      .filter((name) => name.endsWith(".svelte"))
+      .map((name) => [path.basename(name, ".svelte"), path.dirname(file)]),
+  ),
 );
 
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
@@ -153,7 +172,7 @@ export function inlineFileSources(body: string) {
 }
 
 function isIconName(text: string): boolean {
-  return ICON_NAME_RE.test(text) && !componentNames.has(text);
+  return iconPackages.has(text) && !componentNames.has(text);
 }
 
 function injectImportsIntoSvelteSnippet(code: string): string {
@@ -173,7 +192,9 @@ function injectImportsIntoSvelteSnippet(code: string): string {
         enter(node) {
           if (node.type === "Component") {
             if (isIconName(node.name)) icons.add(node.name);
-            else inlineComponents.add(node.name);
+            else if (componentNames.has(node.name)) {
+              inlineComponents.add(node.name);
+            }
           } else if (node.type === "ExpressionTag") {
             const expr = node.expression;
             if (expr.type === "Identifier" && isIconName(expr.name)) {
@@ -190,10 +211,12 @@ function injectImportsIntoSvelteSnippet(code: string): string {
     return code;
   }
 
-  const ccsImports = [...inlineComponents, ...actions].sort();
+  const names = [...inlineComponents, ...actions].sort();
+  const ccsImports = names.filter((name) => !vizNames.has(name));
+  const vizImports = names.filter((name) => vizNames.has(name));
   const iconImports = [...icons].sort();
 
-  if (ccsImports.length === 0 && iconImports.length === 0) return code;
+  if (names.length === 0 && iconImports.length === 0) return code;
 
   const scriptLines = [
     "<script>",
@@ -202,9 +225,14 @@ function injectImportsIntoSvelteSnippet(code: string): string {
           `  import { ${ccsImports.join(", ")} } from "carbon-components-svelte";`,
         ]
       : []),
+    ...(vizImports.length
+      ? [
+          `  import { ${vizImports.join(", ")} } from "carbon-components-svelte/viz";`,
+        ]
+      : []),
     ...iconImports.map(
       (icon) =>
-        `  import ${icon} from "carbon-icons-svelte/lib/${icon}.svelte";`,
+        `  import ${icon} from "${iconPackages.get(icon)}/${icon}.svelte";`,
     ),
     "</script>",
     "",
