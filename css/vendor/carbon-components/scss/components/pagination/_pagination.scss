@@ -379,6 +379,9 @@ $css--helpers: true;
     justify-content: flex-end;
     border-top: 0;
     background-color: transparent;
+    // ccs: simple sizes to its content (width: auto in a flex row);
+    // inline-size containment would collapse that width to 0.
+    container-type: normal;
   }
 
   .#{$prefix}--pagination--simple .#{$prefix}--pagination__right {
