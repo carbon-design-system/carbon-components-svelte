@@ -660,10 +660,7 @@ export function createForm(options) {
     const rows = getIn(values, path);
     const length = Array.isArray(rows) ? rows.length : 0;
     const ids = (rowIds.get(path) ?? []).slice(0, length);
-    while (ids.length < length) {
-      ids.push(`row-${rowCount}`);
-      rowCount += 1;
-    }
+    while (ids.length < length) ids.push(`row-${rowCount++}`);
     rowIds.set(path, ids);
     return ids;
   }
@@ -690,11 +687,7 @@ export function createForm(options) {
     moveEntries(rowIds, path, to);
     rowIds.set(
       path,
-      ids.map((id) => {
-        if (id !== undefined) return id;
-        rowCount += 1;
-        return `row-${rowCount - 1}`;
-      }),
+      ids.map((id) => id ?? `row-${rowCount++}`),
     );
     if (status === "sent") status = "idle";
     refreshErrors(path);
@@ -745,9 +738,7 @@ export function createForm(options) {
       next.splice(to, 0, list[from]);
       return next;
     };
-    const order = arrange(
-      rows.map((/** @type {any} */ _, /** @type {number} */ i) => i),
-    );
+    const order = arrange([...rows.keys()]);
     arrangeRows(path, arrange, (i) => order.indexOf(i));
   }
 

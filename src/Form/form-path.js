@@ -41,7 +41,6 @@ export function parentPath(path) {
  * @returns {any}
  */
 export function getIn(source, path) {
-  if (path === "") return source;
   let node = source;
   for (const key of parsePath(path)) {
     if (node == null) return undefined;
@@ -60,7 +59,6 @@ export function getIn(source, path) {
  * @returns {any}
  */
 export function setIn(source, path, value) {
-  if (path === "") return value;
   const keys = parsePath(path);
   /**
    * @param {any} node
@@ -110,13 +108,7 @@ export function templatePath(path) {
  * @returns {boolean}
  */
 export function isWithin(path, prefix) {
-  return (
-    prefix === "" ||
-    path === prefix ||
-    (path.length > prefix.length &&
-      path.startsWith(prefix) &&
-      path[prefix.length] === ".")
-  );
+  return prefix === "" || path === prefix || path.startsWith(`${prefix}.`);
 }
 
 /**
