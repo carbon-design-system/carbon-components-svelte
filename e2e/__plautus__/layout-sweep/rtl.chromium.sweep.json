@@ -33,5 +33,26 @@
     "kind": "nested edge",
     "path": "div[data-testid=\"snippet-skeleton\"] > div.bx--snippet-container > span:nth-of-type(3)",
     "message": "div[data-testid=\"snippet-skeleton\"] > div.bx--snippet-container > span:nth-of-type(3): 1px outline inside 1px outline div[data-testid=\"snippet-skeleton\"], both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(3) > td:nth-of-type(1)",
+    "message": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(3) > td:nth-of-type(1): border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(3) > td:nth-of-type(2)",
+    "message": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(3) > td:nth-of-type(2): border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div[data-testid=\"tree-grid\"] > div.bx--data-table-content > table.bx--data-table.bx--tree-grid",
+    "message": "2 rings in div[data-testid=\"tree-grid\"] > div.bx--data-table-content > table.bx--data-table.bx--tree-grid, at most 1 allowed"
   }
 ]

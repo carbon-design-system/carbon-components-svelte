@@ -12,6 +12,7 @@ import TileGrid from "carbon-components-svelte/TileGrid/TileGrid.svelte";
 import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
 import TokenSearch from "carbon-components-svelte/TokenSearch/TokenSearch.svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
+import TreeViewGrid from "carbon-components-svelte/TreeViewGrid/TreeViewGrid.svelte";
 import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import { Chart } from "carbon-components-svelte/viz";
 import DatePicker from "../DatePicker/DatePicker.test.svelte";
@@ -467,6 +468,46 @@ export const cases: CollectionCase[] = [
     },
   },
   {
+    name: "TreeViewGrid",
+    component: TreeViewGrid,
+    prop: "nodes",
+    props: { labelText: "Tree" },
+    initial: () => [{ id: "a", text: "Alpha" }],
+    replacement: () => [{ id: "c", text: "Charlie" }],
+    check: async (instance) => {
+      (instance as TreeViewGrid).showNode("c");
+      expect(
+        await screen.findByRole("row", { name: "Charlie", selected: true }),
+      ).toBeInTheDocument();
+    },
+  },
+  {
+    name: "TreeViewGrid",
+    component: TreeViewGrid,
+    prop: "selectedIds",
+    props: { labelText: "Tree", nodes: treeNodes() },
+    initial: () => ["a"],
+    replacement: () => ["b"],
+    check: () => {
+      expect(
+        screen.getByRole("row", { name: "Bravo", selected: true }),
+      ).toBeInTheDocument();
+    },
+  },
+  {
+    name: "TreeViewGrid",
+    component: TreeViewGrid,
+    prop: "expandedIds",
+    props: { labelText: "Tree", nodes: treeNodes() },
+    initial: () => ["a"],
+    replacement: () => ["b"],
+    check: () => {
+      expect(
+        screen.getByRole("row", { name: "Bravo", expanded: true }),
+      ).toBeInTheDocument();
+    },
+  },
+  {
     name: "PromptInput",
     component: PromptInput,
     prop: "attachments",
@@ -718,6 +759,7 @@ export const exempt: Exemptions = {
   "ToolbarViews.views": NO_REFERENCE_CHECK,
   "TreeView.indeterminateIds": OUTPUT,
   "TreeView.matchIds": OUTPUT,
+  "TreeViewGrid.headers": NO_REFERENCE_CHECK,
   "TreeViewLevels.nodes": INTERNAL,
   "TreeViewLevels.path": INTERNAL,
   "TreeViewLevels.rows": INTERNAL,

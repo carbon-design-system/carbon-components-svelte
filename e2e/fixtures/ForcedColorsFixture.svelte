@@ -92,6 +92,7 @@
     TooltipDefinition,
     TooltipIcon,
     TreeView,
+    TreeViewGrid,
     Truncate,
     UserAvatar,
   } from "carbon-components-svelte";
@@ -684,4 +685,17 @@
       </TooltipDefinition>
     </div>
   </div>
+  <TreeViewGrid
+    labelText="Tree grid"
+    headers={[
+      { key: "text", value: "Name" },
+      { key: "owner", value: "Owner" },
+    ]}
+    nodes={[
+      { id: "g-plain", text: "Plain", owner: "Ana" },
+      { id: "g-selected", text: "Selected", owner: "Ben" },
+      { id: "g-disabled", text: "Disabled", owner: "Cy", disabled: true },
+    ]}
+    selectedIds={["g-selected"]}
+  />
 </main>
