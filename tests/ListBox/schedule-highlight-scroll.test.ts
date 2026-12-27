@@ -21,88 +21,28 @@ const baseOptions = {
 };
 
 describe("scheduleHighlightScroll", () => {
-  it("returns highlightedIndex unchanged as the new prevHighlightedIndex", () => {
-    const menuWindow = buildMenuWindow();
-    const next = scheduleHighlightScroll({ ...baseOptions, menuWindow });
-    expect(next).toBe(2);
-  });
-
   it("scrolls the highlighted option into view once ticked", async () => {
     const menuWindow = buildMenuWindow();
-    scheduleHighlightScroll({ ...baseOptions, menuWindow });
+    const next = scheduleHighlightScroll({ ...baseOptions, menuWindow });
 
     await Promise.resolve();
     await Promise.resolve();
 
+    expect(next).toBe(2);
     expect(menuWindow.scrollIntoView).toHaveBeenCalledWith(2, "nearest");
   });
 
-  it("does nothing when the menu is closed", async () => {
+  it.each([
+    ["the menu is closed", { open: false }],
+    ["not virtualized", { shouldVirtualize: false }],
+    ["the index did not change", { highlightedIndex: 1 }],
+    ["highlightedIndex is negative", { highlightedIndex: -1 }],
+    ["there is no list ref", { listRef: null }],
+  ])("does nothing when %s", async (_, options) => {
     const menuWindow = buildMenuWindow();
     const next = scheduleHighlightScroll({
       ...baseOptions,
-      open: false,
-      menuWindow,
-    });
-
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(next).toBe(1);
-    expect(menuWindow.scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when not virtualized", async () => {
-    const menuWindow = buildMenuWindow();
-    const next = scheduleHighlightScroll({
-      ...baseOptions,
-      shouldVirtualize: false,
-      menuWindow,
-    });
-
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(next).toBe(1);
-    expect(menuWindow.scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when the index did not change", async () => {
-    const menuWindow = buildMenuWindow();
-    const next = scheduleHighlightScroll({
-      ...baseOptions,
-      highlightedIndex: 1,
-      prevHighlightedIndex: 1,
-      menuWindow,
-    });
-
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(next).toBe(1);
-    expect(menuWindow.scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when highlightedIndex is negative", async () => {
-    const menuWindow = buildMenuWindow();
-    const next = scheduleHighlightScroll({
-      ...baseOptions,
-      highlightedIndex: -1,
-      menuWindow,
-    });
-
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(next).toBe(1);
-    expect(menuWindow.scrollIntoView).not.toHaveBeenCalled();
-  });
-
-  it("does nothing when there is no list ref", async () => {
-    const menuWindow = buildMenuWindow();
-    const next = scheduleHighlightScroll({
-      ...baseOptions,
-      listRef: null,
+      ...options,
       menuWindow,
     });
 
