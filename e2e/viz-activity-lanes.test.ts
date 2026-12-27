@@ -1,0 +1,45 @@
+import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
+
+test.describe("viz activity lanes", () => {
+  test("have no accessibility violations", async ({ page }) => {
+    await page.goto("/viz-activity-lanes.html");
+    await page.getByRole("button", { name: "to Nils" }).first().click();
+
+    await parity(page).toHold("axe", { include: "#app" });
+  });
+
+  test("walks a lane, and to the nearest event of another", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await page.goto("/viz-activity-lanes.html");
+    const bar = (name: string) => page.getByRole("button", { name });
+
+    await bar("18:43, Ines Albrecht").focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(bar("18:45, Ines Albrecht")).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(bar("18:45, Farid Rahimi")).toBeFocused();
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowDown");
+    await expect(bar("18:44, Agent")).toBeFocused();
+  });
+
+  test("puts bars below each other where they would touch", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 500 });
+    await page.goto("/viz-activity-lanes.html");
+    const top = async (name: string) =>
+      (await page.getByRole("button", { name }).boundingBox())?.y;
+
+    await expect
+      .poll(async () => (await top("Tue 06:00")) === (await top("to Piotr")))
+      .toBe(true);
+    await page.setViewportSize({ width: 300, height: 500 });
+    await expect
+      .poll(async () => (await top("Tue 06:00")) === (await top("to Piotr")))
+      .toBe(false);
+  });
+});

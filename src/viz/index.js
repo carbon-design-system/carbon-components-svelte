@@ -1,5 +1,6 @@
 // `carbon-components-svelte/viz`. Its styles are in css/viz.css.
 // It may import from the rest of src/, which must never import from here.
+export { default as ActivityLanes } from "./ActivityLanes/ActivityLanes.svelte";
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BarChart } from "./BarChart/BarChart.svelte";
 export { default as BreakdownTree } from "./BreakdownTree/BreakdownTree.svelte";

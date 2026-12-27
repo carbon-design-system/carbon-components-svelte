@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div.bx--viz-lanes__lane:nth-of-type(2) > ul.bx--viz-lanes__bars > li:nth-of-type(1) > button.bx--viz-lanes__bar",
+    "message": "div.bx--viz-lanes__lane:nth-of-type(2) > ul.bx--viz-lanes__bars > li:nth-of-type(1) > button.bx--viz-lanes__bar: focus shows an outline 2px #0f62fe over #c6c6c6, 2.93:1, under 3:1"
+  }
+]
