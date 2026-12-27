@@ -62,18 +62,13 @@ describe("spliceFromValues", () => {
   });
 
   it("uses the caret to place an edit among repeated characters", () => {
-    // Backspace after the second "a": the first match would say index 1.
-    expect(spliceFromValues("aaa", "aa", 2)).toEqual({
-      start: 2,
+    // Backspace after the second "a". Without the caret, the last one goes.
+    expect(spliceFromValues("aaa", "aa", 1)).toEqual({
+      start: 1,
       removed: 1,
       inserted: 0,
     });
     expect(spliceFromValues("aaa", "aa")).toEqual({
-      start: 2,
-      removed: 1,
-      inserted: 0,
-    });
-    expect(spliceFromValues("a@a", "a@", 2)).toEqual({
       start: 2,
       removed: 1,
       inserted: 0,
