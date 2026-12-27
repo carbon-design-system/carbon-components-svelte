@@ -2,7 +2,6 @@
   import {
     Accordion,
     AccordionItem,
-    Button,
     Search,
     Stack,
     Text,
@@ -12,7 +11,6 @@
     CarbonTheme,
     CarbonToken,
   } from "carbon-components-svelte/src/Theme/Theme.svelte";
-  import Reset from "carbon-icons-svelte/lib/Reset.svelte";
   import { editableGroups, type EditableRow } from "../theme-builder";
   import { filterGroups, normalizeQuery } from "../token-reference";
 
@@ -27,17 +25,18 @@
   /** Token overrides, keyed by token name. */
   export let overrides: Tokens = {};
 
-  let query = "";
+  /**
+   * Text typed into a row that isn't a color yet. It stays in the field and
+   * stays out of the theme, so the preview doesn't flash while you type.
+   */
+  export let drafts: Record<string, string> = {};
 
-  // Text typed into a row that isn't a color yet. It stays in the field and
-  // stays out of the theme, so the preview doesn't flash while you type.
-  let drafts: Record<string, string> = {};
+  let query = "";
 
   $: normalized = normalizeQuery(query);
   $: visible = filterGroups(editableGroups, normalized, (row) => [
     current(derived, row),
   ]);
-  $: count = Object.keys(overrides).length;
 
   function current(tokens: Tokens, row: EditableRow) {
     const base = typeof row.base === "string" ? row.base : row.base[theme];
@@ -56,11 +55,6 @@
     if (trimmed) next[name as CarbonToken] = trimmed;
     else delete next[name as CarbonToken];
     overrides = next;
-  }
-
-  function reset() {
-    overrides = {};
-    drafts = {};
   }
 
   // A native color input only takes #rrggbb, so expand #rgb and read the
@@ -87,21 +81,6 @@
 </script>
 
 <Stack gap={5}>
-  <Stack orientation="horizontal" justify="space-between" align="center">
-    <Text tag="h2" type="heading-compact-01" color="primary">
-      Customize tokens
-    </Text>
-    <Button
-      kind="ghost"
-      size="sm"
-      icon={Reset}
-      disabled={count === 0}
-      on:click={reset}
-    >
-      Reset {count > 0 ? `(${count})` : ""}
-    </Button>
-  </Stack>
-
   <Search
     size="sm"
     labelText="Filter tokens"
