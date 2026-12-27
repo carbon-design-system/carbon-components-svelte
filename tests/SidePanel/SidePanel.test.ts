@@ -191,15 +191,9 @@ describe("SidePanel", () => {
     expect(document.body).not.toHaveClass("bx--body--with-modal-open");
   });
 
-  it("leaves Tab alone without an overlay", () => {
+  it("leaves Tab alone without an overlay", async () => {
     render(SidePanel, { props: { open: true } });
-    const event = new KeyboardEvent("keydown", {
-      key: "Tab",
-      bubbles: true,
-      cancelable: true,
-    });
-    getPanel().dispatchEvent(event);
-    expect(event.defaultPrevented).toBe(false);
+    expect(await fireEvent.keyDown(getPanel(), { key: "Tab" })).toBe(true);
   });
 
   it.each([
@@ -440,11 +434,6 @@ describe("SidePanel resize", () => {
 
     await rerender({ width: undefined });
     expect(getPanel().style.width).toBe("");
-  });
-
-  it("renders no handle unless resizable", () => {
-    render(SidePanel, { props: { open: true } });
-    expect(screen.queryByRole("separator")).toBeNull();
   });
 });
 

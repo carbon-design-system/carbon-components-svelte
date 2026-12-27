@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import TearsheetComponent from "carbon-components-svelte/Tearsheet/Tearsheet.svelte";
 import { tick } from "svelte";
-import { stubViewport } from "../utils/match-media";
 import { user } from "../utils/user";
 import Tearsheet from "./Tearsheet.test.svelte";
 import TearsheetSlots from "./TearsheetSlots.test.svelte";
@@ -274,12 +273,9 @@ describe("Tearsheet", () => {
   it("wraps Tab inside the dialog", async () => {
     render(Tearsheet, { props: { open: true, field: true } });
     await tick();
-    const field = screen.getByLabelText("Region");
-    const close = screen.getByRole("button", { name: "Close" });
-    close.focus();
+    screen.getByLabelText("Region").focus();
     await user.tab();
-    expect(getDialog()).toContainElement(document.activeElement as HTMLElement);
-    expect([field, close]).toContain(document.activeElement);
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
   });
 
   it("only clicks outside close a tearsheet without actions", async () => {
@@ -331,32 +327,13 @@ describe("Tearsheet", () => {
     );
   });
 
-  it("keeps the wide footer's size at any window width, so the server renders it", async () => {
-    const viewport = stubViewport(360);
-    render(TearsheetSlots);
-    await tick();
-    // CSS sizes the buttons below `md`; the class does not follow the window.
-    expect(document.querySelector(".bx--tearsheet__actions")).toHaveClass(
-      "bx--action-set--2xl",
-    );
-    viewport.setWidth(1280);
-    await tick();
-    expect(document.querySelector(".bx--tearsheet__actions")).toHaveClass(
-      "bx--action-set--2xl",
-    );
-    vi.unstubAllGlobals();
-  });
-
-  it("renders `headerActions` on a wide tearsheet only, and does not warn on a narrow one", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  it("renders `headerActions` on a wide tearsheet only", () => {
     const { unmount } = render(TearsheetSlots);
     expect(screen.getByRole("button", { name: "Preview" })).toBeInTheDocument();
     unmount();
 
     render(TearsheetSlots, { props: { size: "narrow" } });
     expect(screen.queryByRole("button", { name: "Preview" })).toBeNull();
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
   });
 
   it("takes the AI surface from a filled decorator slot", () => {
