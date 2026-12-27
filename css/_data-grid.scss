@@ -100,6 +100,69 @@
     color: $text-secondary;
   }
 
+  // A column outside a group: its header covers both rows, with the name in
+  // line with the other columns'.
+  .#{$prefix}--data-grid__header--tall {
+    height: calc(2 * var(--ccs-data-grid-row-height));
+    // Not `top`, which places a frozen cell in the grid, not in its row.
+    margin-block-start: calc(-1 * var(--ccs-data-grid-row-height));
+    padding-block-start: var(--ccs-data-grid-row-height);
+  }
+
+  .#{$prefix}--data-grid__header--group,
+  .#{$prefix}--data-grid__header--group-end {
+    border-inline-end-color: $border-subtle-selected;
+  }
+
+  // Keeps the name in view while the columns under it scroll sideways.
+  .#{$prefix}--data-grid__header--group:not(.#{$prefix}--data-grid__frozen) > .#{$prefix}--data-grid__text {
+    position: sticky;
+    @include ccs-inset-inline($start: calc(var(--ccs-data-grid-frozen-width) + #{$carbon--spacing-05}));
+  }
+
+  // Across from the name, and 4px into the padding so the icon lines up
+  // with it.
+  .#{$prefix}--data-grid__sort {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    width: $carbon--spacing-06;
+    height: $carbon--spacing-06;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    fill: $icon-primary;
+    margin-inline: auto calc(-1 * #{$carbon--spacing-02});
+  }
+
+  .#{$prefix}--data-grid__cell--align-end > .#{$prefix}--data-grid__sort {
+    order: -1;
+    margin-inline: calc(-1 * #{$carbon--spacing-02}) auto;
+  }
+
+  .#{$prefix}--data-grid__sort:focus {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--data-grid__sort--descending > svg {
+    transform: rotate(180deg);
+  }
+
+  // Like DataTable, a column that isn't sorted shows its icon when pointed at.
+  @media (any-hover: hover) {
+    .#{$prefix}--data-grid__sort:not(.#{$prefix}--data-grid__sort--active, :focus) {
+      opacity: 0;
+    }
+
+    .#{$prefix}--data-grid__header:hover > .#{$prefix}--data-grid__sort {
+      opacity: 1;
+    }
+
+    .#{$prefix}--data-grid__sort:hover {
+      background-color: $background-hover;
+    }
+  }
+
   // Each value takes its direction from its own first strong character, as
   // a `<bdi>` would, with no element per cell. A value with none, such as
   // "-4.2" or "3 / 4", reads left to right on a right-to-left page.

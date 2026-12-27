@@ -59,6 +59,12 @@ export function findOffsetIndex(
   x: number,
 ): number;
 
+/** The runs of neighbors with the same `group`, with `end` inclusive. A run ends at the last frozen column, since the rest scrolls away from it. */
+export function getColumnGroups(
+  columns: ReadonlyArray<{ group?: string }>,
+  frozenColumns: number,
+): Array<{ group: string; start: number; end: number }>;
+
 /** The columns to paint after the frozen ones, as a half-open range. */
 export function getColumnWindow(options: {
   offsets: ReadonlyArray<number>;
@@ -77,6 +83,8 @@ export function getRowWindow(options: {
   scrollTop: number;
   viewportHeight: number;
   overscan: number;
+  /** The height of the column headers. One row by default. */
+  headerHeight?: number;
   lead?: number;
 }): { start: number; end: number };
 
@@ -135,6 +143,7 @@ export function getRevealScroll(options: {
   scrollTop: number;
   viewportWidth: number;
   viewportHeight: number;
+  headerHeight?: number;
   /** Scroll to the top when the cell is in a frozen row. */
   resetRow?: boolean;
   /** Scroll to the inline start when the cell is in a frozen column. */
@@ -153,6 +162,7 @@ export function getCellAtPoint(options: {
   gutterWidth: number;
   scrollStart: number;
   scrollTop: number;
+  headerHeight?: number;
 }): DataGridCell;
 
 /** Cells as tab-separated text, quoting a field that holds a tab, a line break or a quote as spreadsheets do. */

@@ -18,6 +18,9 @@
   // Every column but the first takes typing, all but column 1 a number.
   const edit = params.get("edit") === "1";
   const footer = params.get("footer") === "1";
+  const sortable = params.get("sort") === "1";
+  // Every three columns after the first share a heading.
+  const groups = params.get("groups") === "1";
   // The last column takes the rest of the width.
   const grow = params.get("grow") === "1";
   // A `format` that needs its row.
@@ -40,6 +43,8 @@
     grow: grow && c === columnCount - 1,
     format,
     editable: edit && c > 0,
+    sortable,
+    group: groups && c > 0 ? `Group ${Math.ceil(c / 3)}` : undefined,
     parse:
       c > 1
         ? (text) => (text ? Number(text.replaceAll(",", "")) : null)

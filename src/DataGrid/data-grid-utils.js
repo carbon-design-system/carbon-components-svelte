@@ -135,6 +135,7 @@ export function getColumnWindow({
  * @param {number} options.scrollTop
  * @param {number} options.viewportHeight
  * @param {number} options.overscan
+ * @param {number} [options.headerHeight]
  * @param {number} [options.lead] - Signed rows the last scroll moved. The window reaches that far ahead.
  * @returns {{ start: number, end: number }}
  */
@@ -145,16 +146,19 @@ export function getRowWindow({
   scrollTop,
   viewportHeight,
   overscan,
+  headerHeight = rowHeight,
   lead = 0,
 }) {
   const first = Math.min(Math.max(frozenRows, 0), Math.max(rowCount, 0));
   if (first >= rowCount || !(rowHeight > 0)) {
     return { start: rowCount, end: rowCount };
   }
-  // The column header is one row tall, so the first row below the frozen
-  // ones is `first` plus the rows scrolled away.
+  // The first row below the frozen ones is `first` plus the rows scrolled
+  // away.
   const top = first + Math.floor(Math.max(scrollTop, 0) / rowHeight);
-  const bottom = Math.ceil((scrollTop + viewportHeight) / rowHeight) - 1;
+  const bottom = Math.ceil(
+    (scrollTop + viewportHeight - headerHeight) / rowHeight,
+  );
   const ahead = Math.max(0, lead);
   const behind = Math.max(0, -lead);
   const start = Math.min(rowCount, Math.max(first, top - overscan - behind));
@@ -305,6 +309,7 @@ export function extendRange(selection, active, far) {
  * @param {number} options.scrollTop
  * @param {number} options.viewportWidth
  * @param {number} options.viewportHeight
+ * @param {number} [options.headerHeight]
  * @param {boolean} [options.resetRow] - Scroll to the top for a frozen row. The cell moved to it along the block axis.
  * @param {boolean} [options.resetColumn] - Scroll to the inline start for a frozen column. The cell moved to it along the inline axis.
  * @returns {{ scrollStart: number, scrollTop: number }}
@@ -321,6 +326,7 @@ export function getRevealScroll({
   scrollTop,
   viewportWidth,
   viewportHeight,
+  headerHeight = rowHeight,
   resetRow = false,
   resetColumn = false,
 }) {
@@ -348,12 +354,15 @@ export function getRevealScroll({
   if (cell.row < frozenRows) {
     if (resetRow) nextTop = 0;
   } else if (cell.row < rowCount) {
-    const stuck = rowHeight * (Math.min(frozenRows, rowCount) + 1);
-    const from = rowHeight * (cell.row + 1);
+    const stuck = headerHeight + rowHeight * Math.min(frozenRows, rowCount);
+    const from = headerHeight + rowHeight * cell.row;
     const to = from + rowHeight;
     if (from < scrollTop + stuck) nextTop = from - stuck;
     else if (to > scrollTop + viewportHeight) nextTop = to - viewportHeight;
-    const maxTop = Math.max(0, rowHeight * (rowCount + 1) - viewportHeight);
+    const maxTop = Math.max(
+      0,
+      headerHeight + rowHeight * rowCount - viewportHeight,
+    );
     nextTop = Math.min(Math.max(nextTop, 0), maxTop);
   }
 
@@ -372,6 +381,7 @@ export function getRevealScroll({
  * @param {number} options.gutterWidth
  * @param {number} options.scrollStart
  * @param {number} options.scrollTop
+ * @param {number} [options.headerHeight]
  * @returns {DataGridCell}
  */
 export function getCellAtPoint({
@@ -385,12 +395,13 @@ export function getCellAtPoint({
   gutterWidth,
   scrollStart,
   scrollTop,
+  headerHeight = rowHeight,
 }) {
   const columnCount = offsets.length - 1;
   const stuckWidth =
     gutterWidth + offsets[Math.min(Math.max(frozenColumns, 0), columnCount)];
   const stuckHeight =
-    rowHeight * (Math.min(Math.max(frozenRows, 0), rowCount) + 1);
+    headerHeight + rowHeight * Math.min(Math.max(frozenRows, 0), rowCount);
   const contentX = x < stuckWidth ? x : x + scrollStart;
   const contentY = y < stuckHeight ? y : y + scrollTop;
 
@@ -399,9 +410,12 @@ export function getCellAtPoint({
       ? -1
       : findOffsetIndex(offsets, contentX - gutterWidth);
   const row =
-    contentY < rowHeight
+    contentY < headerHeight
       ? -1
-      : Math.min(rowCount - 1, Math.floor(contentY / rowHeight) - 1);
+      : Math.min(
+          rowCount - 1,
+          Math.floor((contentY - headerHeight) / rowHeight),
+        );
   return { row, column };
 }
 
@@ -650,4 +664,27 @@ export function applyDataGridChange(rows, { changes }) {
     /** @type {Record<string, any>} */ (next[row])[key] = value;
   }
   return next;
+}
+
+/**
+ * @param {ReadonlyArray<{ group?: string }>} columns
+ * @param {number} frozenColumns
+ */
+export function getColumnGroups(columns, frozenColumns) {
+  /** @type {Array<{ group: string; start: number; end: number }>} */
+  const groups = [];
+  for (const [index, { group }] of columns.entries()) {
+    if (group === undefined) continue;
+    const last = groups[groups.length - 1];
+    if (
+      last?.group === group &&
+      last.end === index - 1 &&
+      index !== frozenColumns
+    ) {
+      last.end = index;
+    } else {
+      groups.push({ group, start: index, end: index });
+    }
+  }
+  return groups;
 }

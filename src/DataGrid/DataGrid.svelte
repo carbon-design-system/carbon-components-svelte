@@ -29,6 +29,14 @@
    */
 
   /**
+   * Fires when people sort by a column. The grid doesn't reorder `rows`:
+   * sort them in the handler. Call `preventDefault()` to leave `sortKey` and
+   * `sortDirection` as they are.
+   * @event sort
+   * @type {{ key: string; direction: "ascending" | "descending" } | { key: null; direction: "none" }}
+   */
+
+  /**
    * @typedef {Record<string, any>} DataGridRow
    */
 
@@ -37,6 +45,8 @@
    * @property {string} key - The row property the column shows.
    * @property {string} [title] - The column header text. Defaults to `key`.
    * @property {number} [width] - Width in px. Defaults to `defaultColumnWidth`.
+   * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
+   * @property {boolean} [sortable] - Add a button that sorts by the column. It dispatches `sort`.
    * @property {boolean} [grow] - Let the column take the width the others leave, with `width` as its least. Columns that grow share it.
    * @property {"start" | "end" | "center"} [align] - Alignment of the cells. Logical, so `end` is the right edge in LTR and the left edge in RTL.
    * @property {(value: any, row: DataGridRow) => string} [format] - Text for a cell, shown and copied. Defaults to `String(value ?? "")`.
@@ -152,6 +162,31 @@
   export let rowHeaderText = (rowIndex) => String(rowIndex + 1);
 
   /**
+   * Specify the `key` of the column the rows are sorted by.
+   * @type {string | null}
+   */
+  export let sortKey = null;
+
+  /**
+   * Specify the direction the rows are sorted in.
+   * @type {"none" | "ascending" | "descending"}
+   */
+  export let sortDirection = "none";
+
+  /**
+   * Override the name of the button that sorts by a column.
+   * @type {(title: string) => string}
+   */
+  export let sortButtonText = (title) => `Sort by ${title}`;
+
+  /**
+   * Override the text announced after `sortKey` or `sortDirection` changes.
+   * For `"none"`, `title` is the column that was sorted before.
+   * @type {(title: string, direction: "none" | "ascending" | "descending") => string}
+   */
+  export let sortStatusText = defaultSortStatusText;
+
+  /**
    * Specify the visually hidden name of the corner cell, which selects
    * every cell.
    */
@@ -216,6 +251,8 @@
   }
 
   import { createEventDispatcher, onMount, tick } from "svelte";
+  import BuiltinArrowUp from "../icons/ArrowUp.svelte";
+  import BuiltinArrowsVertical from "../icons/ArrowsVertical.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
   import { getIconContext } from "../utils/icon-context.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -234,6 +271,7 @@
     extendRange,
     getCellAtPoint,
     getChanges,
+    getColumnGroups,
     getColumnWindow,
     getFarCorner,
     getPasteRange,
@@ -253,7 +291,11 @@
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
-  const { WarningFilled = BuiltinWarningFilled } = getIconContext();
+  const {
+    ArrowUp = BuiltinArrowUp,
+    ArrowsVertical = BuiltinArrowsVertical,
+    WarningFilled = BuiltinWarningFilled,
+  } = getIconContext();
 
   const ROW_OVERSCAN = 6;
   const COLUMN_OVERSCAN = 2;
@@ -308,7 +350,11 @@
   $: totalWidth = gutterWidth + layout.total;
   // With no rows, one row holds the empty state.
   $: footerHeight = footerRow ? rowHeight : 0;
-  $: totalHeight = rowHeight * (Math.max(rowCount, 1) + 1) + footerHeight;
+  $: columnGroups = getColumnGroups(columns, frozenColumnCount);
+  $: headerRows = columnGroups.length > 0 ? 2 : 1;
+  $: headerHeight = rowHeight * headerRows;
+  $: totalHeight =
+    headerHeight + rowHeight * Math.max(rowCount, 1) + footerHeight;
   $: editable = columns.some((column) => column.editable);
   $: maxHeight = typeof height === "number" ? `${height}px` : height;
 
@@ -319,6 +365,7 @@
     scrollTop,
     viewportHeight,
     overscan: ROW_OVERSCAN,
+    headerHeight,
     lead,
   });
   $: rowStart = rowWindow.start;
@@ -382,6 +429,13 @@
     [],
   );
 
+  $: paintedGroups = columnGroups.filter(
+    ({ start, end }) =>
+      start < frozenColumnCount ||
+      (start < columnEnd && end >= columnStart) ||
+      (activeColumn >= start && activeColumn <= end),
+  );
+
   // A selection that is out of range after `rows` or `columns` shrinks.
   $: if (
     selection &&
@@ -414,9 +468,33 @@
   ) {
     editing = null;
   }
+  let reportedSortKey = sortKey;
+  let reportedSortDirection = sortDirection;
+  $: if (
+    sortKey !== reportedSortKey ||
+    sortDirection !== reportedSortDirection
+  ) {
+    const key = sortDirection === "none" ? reportedSortKey : sortKey;
+    const column = columns.find((column) => column.key === key);
+    reportedSortKey = sortKey;
+    reportedSortDirection = sortDirection;
+    if (column) {
+      announcement = sortStatusText(column.title ?? column.key, sortDirection);
+    }
+  }
   $: if (!rangesEqual(selection, reportedSelection)) {
     reportedSelection = selection;
     dispatch("selection:change", { selection });
+  }
+
+  /**
+   * @param {string} title
+   * @param {"none" | "ascending" | "descending"} direction
+   */
+  function defaultSortStatusText(title, direction) {
+    return direction === "none"
+      ? "Not sorted"
+      : `Sorted by ${title}, ${direction}`;
   }
 
   /**
@@ -574,6 +652,7 @@
         scrollTop: gridRef.scrollTop,
         viewportWidth,
         viewportHeight: viewportHeight - footerHeight,
+        headerHeight,
         resetRow: !!from && from.row !== cell.row,
         resetColumn: !!from && from.column !== cell.column,
       }),
@@ -605,9 +684,63 @@
     }
   }
 
+  /** @param {DataGridColumn} column */
+  function sortBy({ key }) {
+    if (!commit()) return;
+    const current = key === sortKey ? sortDirection : "none";
+    /** @type {{ key: string; direction: "ascending" | "descending" } | { key: null; direction: "none" }} */
+    const next =
+      current === "descending"
+        ? { key: null, direction: "none" }
+        : {
+            key,
+            direction: current === "none" ? "ascending" : "descending",
+          };
+    if (!dispatch("sort", next, { cancelable: true })) return;
+    sortKey = next.key;
+    sortDirection = next.direction;
+  }
+
+  /**
+   * Move to the sort button above a column, which is out of the tab order.
+   * @param {number} column
+   */
+  async function focusSortButton(column) {
+    const next = { row: 0, column };
+    reveal(next, activeCell ?? undefined);
+    activeCell = next;
+    await tick();
+    const button = gridRef?.querySelector(`[data-sort="${column}"]`);
+    if (button instanceof HTMLElement) button.focus({ preventScroll: true });
+  }
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {number} column
+   */
+  function handleSortKeydown(event, column) {
+    const { key } = event;
+    if (key === "ArrowDown" || key === "Escape") {
+      event.preventDefault();
+      if (rowCount === 0) return;
+      const next = { row: 0, column };
+      reveal(next, activeCell ?? undefined);
+      activeCell = next;
+      focusActiveCell();
+      return;
+    }
+    const movement = inlineKey(key, $layoutDirection, gridRef);
+    if (movement !== "ArrowLeft" && movement !== "ArrowRight") return;
+    event.preventDefault();
+    const step = movement === "ArrowRight" ? 1 : -1;
+    let next = column + step;
+    while (columns[next] && !columns[next].sortable) next += step;
+    if (columns[next]) focusSortButton(next);
+  }
+
   function pageSize() {
     const body =
-      viewportHeight - footerHeight - rowHeight * (frozenRowCount + 1);
+      viewportHeight - footerHeight - headerHeight - rowHeight * frozenRowCount;
     const average = columnCount
       ? layout.total / columnCount
       : defaultColumnWidth;
@@ -779,6 +912,10 @@
       handleEditorKeydown(event);
       return;
     }
+    if (target.dataset.sort !== undefined) {
+      handleSortKeydown(event, Number(target.dataset.sort));
+      return;
+    }
     const cell = target.closest('[role="gridcell"]');
 
     // A control inside a cell keeps its own keys. Escape hands focus back
@@ -887,6 +1024,18 @@
       event.preventDefault();
       select(extendRange(selection, activeCell, far));
       reveal(far, from);
+      return;
+    }
+
+    if (
+      movement === "ArrowUp" &&
+      !ctrl &&
+      activeCell.row === 0 &&
+      columns[activeColumn].sortable
+    ) {
+      event.preventDefault();
+      select(null);
+      focusSortButton(activeColumn);
       return;
     }
 
@@ -1005,6 +1154,7 @@
       gutterWidth,
       scrollStart: Math.abs(gridRef.scrollLeft),
       scrollTop: gridRef.scrollTop,
+      headerHeight,
     });
   }
 
@@ -1079,12 +1229,20 @@
         endColumn: last.column,
       });
     } else if (row < 0 && column >= 0) {
-      activeCell = { row: Math.max(activeRow, 0), column };
+      // The headings of the groups are the first of two rows.
+      const group =
+        event.clientY - bounds.top < headerHeight - rowHeight
+          ? columnGroups.find(
+              ({ start, end }) => column >= start && column <= end,
+            )
+          : undefined;
+      const startColumn = group?.start ?? column;
+      activeCell = { row: Math.max(activeRow, 0), column: startColumn };
       select({
         startRow: 0,
-        startColumn: column,
+        startColumn,
         endRow: last.row,
-        endColumn: column,
+        endColumn: group?.end ?? column,
       });
     } else if (column < 0) {
       activeCell = { row, column: Math.max(activeColumn, 0) };
@@ -1169,7 +1327,7 @@
     );
     const dy = edgeSpeed(
       y,
-      rowHeight * (frozenRowCount + 1),
+      headerHeight + rowHeight * frozenRowCount,
       gridRef.clientHeight - footerHeight,
     );
     if (!dx && !dy) return;
@@ -1276,12 +1434,14 @@
   tabindex="-1"
   class="bx--data-grid {$$restProps.class ?? ''}"
   aria-label={labelText || $$restProps["aria-label"] || undefined}
-  aria-rowcount={Math.max(rowCount, 1) + 1 + (footerRow ? 1 : 0)}
+  aria-rowcount={headerRows + Math.max(rowCount, 1) + (footerRow ? 1 : 0)}
   aria-colcount={columnCount + (rowHeaders ? 1 : 0)}
   aria-multiselectable="true"
   aria-readonly={editable ? undefined : "true"}
   style:max-height={maxHeight}
   style:--ccs-data-grid-row-height="{rowHeight}px"
+  style:--ccs-data-grid-frozen-width="{gutterWidth +
+    layout.offsets[frozenColumnCount]}px"
   style:--ccs-data-grid-empty-description={cssString(emptyCellDescription)}
   use:pointerDrag={{
     onStart: handlePointerStart,
@@ -1306,6 +1466,29 @@
     style:width="{totalWidth}px"
     style:height="{totalHeight}px"
   >
+    {#if headerRows === 2}
+      <div
+        role="row"
+        class="bx--data-grid__row bx--data-grid__row--header"
+        aria-rowindex="1"
+        style:top="0px"
+      >
+        {#each paintedGroups as { group, start, end } (start)}
+          <div
+            role="columnheader"
+            class="bx--data-grid__header bx--data-grid__header--group"
+            class:bx--data-grid__frozen={start < frozenColumnCount}
+            class:bx--data-grid__frozen--edge={end === frozenColumnCount - 1}
+            aria-colindex={start + columnOffset}
+            aria-colspan={end - start + 1}
+            style:width="{layout.offsets[end + 1] - layout.offsets[start]}px"
+            style:--ccs-data-grid-x="{gutterWidth + layout.offsets[start]}px"
+          >
+            <span class="bx--data-grid__text">{group}</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
     {#each rowIndices as rowIndex (rowIndex)}
       {@const header = rowIndex < 0}
       {@const row = rows[rowIndex]}
@@ -1317,14 +1500,15 @@
         class:bx--data-grid__row--header={header}
         class:bx--data-grid__row--frozen={!header && rowIndex < frozenRowCount}
         class:bx--data-grid__row--frozen-edge={rowIndex === frozenRowCount - 1}
-        aria-rowindex={rowIndex + 2}
-        style:top="{(rowIndex + 1) * rowHeight}px"
+        aria-rowindex={rowIndex + 1 + headerRows}
+        style:top="{headerHeight + rowIndex * rowHeight}px"
       >
         {#if rowHeaders}
           {#if header}
             <div
               role="columnheader"
               class="bx--data-grid__header bx--data-grid__header--corner bx--data-grid__frozen"
+              class:bx--data-grid__header--tall={headerRows === 2}
               class:bx--data-grid__frozen--edge={frozenColumnCount === 0}
               aria-colindex="1"
               style:width="{gutterWidth}px"
@@ -1355,9 +1539,17 @@
             columnIndex <= selectionEndColumn}
           {@const x = gutterWidth + layout.offsets[columnIndex]}
           {#if header}
+            {@const title = column.title ?? column.key}
+            {@const direction = column.key === sortKey ? sortDirection : "none"}
             <div
               role="columnheader"
               class="bx--data-grid__header bx--data-grid__header--column"
+              class:bx--data-grid__header--tall={headerRows === 2 &&
+                column.group === undefined}
+              class:bx--data-grid__header--group-end={headerRows === 2 &&
+                column.group !== columns[columnIndex + 1]?.group}
+              aria-sort={column.sortable ? direction : undefined}
+              aria-label={column.sortable ? title : undefined}
               class:bx--data-grid__frozen={frozen}
               class:bx--data-grid__frozen--edge={columnIndex ===
                 frozenColumnCount - 1}
@@ -1371,10 +1563,27 @@
               style:--ccs-data-grid-x="{x}px"
             >
               <slot name="columnHeader" {column} {columnIndex}>
-                <span class="bx--data-grid__text"
-                  >{column.title ?? column.key}</span
-                >
+                <span class="bx--data-grid__text">{title}</span>
               </slot>
+              {#if column.sortable}
+                <button
+                  type="button"
+                  class="bx--data-grid__sort"
+                  class:bx--data-grid__sort--active={direction !== "none"}
+                  class:bx--data-grid__sort--descending={direction ===
+                    "descending"}
+                  tabindex="-1"
+                  data-sort={columnIndex}
+                  aria-label={sortButtonText(title)}
+                  on:click={() => sortBy(column)}
+                >
+                  {#if direction === "none"}
+                    <ArrowsVertical />
+                  {:else}
+                    <ArrowUp />
+                  {/if}
+                </button>
+              {/if}
             </div>
           {:else}
             {@const selected = rowSelected && columnSelected}
@@ -1468,8 +1677,8 @@
       <div
         role="row"
         class="bx--data-grid__row"
-        aria-rowindex="2"
-        style:top="{rowHeight}px"
+        aria-rowindex={headerRows + 1}
+        style:top="{headerHeight}px"
       >
         <div
           role="gridcell"
@@ -1490,7 +1699,7 @@
       <div
         role="row"
         class="bx--data-grid__row bx--data-grid__row--footer"
-        aria-rowindex={Math.max(rowCount, 1) + 2}
+        aria-rowindex={headerRows + Math.max(rowCount, 1) + 1}
       >
         {#if rowHeaders}
           <div
