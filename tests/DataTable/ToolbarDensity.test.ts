@@ -109,17 +109,11 @@ describe("ToolbarDensity", () => {
       await user.click(screen.getByRole("button", { name: "Row height" }));
 
       const menu = screen.getByRole("menu");
-      for (const className of [
-        "bx--menu--xs",
-        "bx--menu--md",
-        "bx--menu--lg",
-      ]) {
-        if (expectedClasses.includes(className)) {
-          expect(menu).toHaveClass(className);
-        } else {
-          expect(menu).not.toHaveClass(className);
-        }
-      }
+      expect(
+        [...menu.classList].filter((name) =>
+          /^bx--menu--(xs|md|lg)$/.test(name),
+        ),
+      ).toEqual(expectedClasses);
     },
   );
 
@@ -138,13 +132,16 @@ describe("DataTable Toolbar size inheritance", () => {
   const toolbar = (container: HTMLElement) =>
     container.querySelector(".bx--table-toolbar");
 
-  it("inherits the small toolbar from a short DataTable", () => {
-    const { container } = render(ToolbarDensity, {
-      props: { tableSize: "short" },
-    });
+  it.each([
+    [undefined, "normal"],
+    ["medium", "normal"],
+    ["tall", "normal"],
+    ["short", "small"],
+    ["compact", "xs"],
+  ] as const)("sizes the toolbar for a %s table as %s", (tableSize, size) => {
+    const { container } = render(ToolbarDensity, { props: { tableSize } });
 
-    expect(toolbar(container)).toHaveClass("bx--table-toolbar--small");
-    expect(toolbar(container)).not.toHaveClass("bx--table-toolbar--normal");
+    expect(toolbar(container)).toHaveClass(`bx--table-toolbar--${size}`);
   });
 
   it('maps a DataTable\'s Carbon v11 "sm" to the short toolbar and item', async () => {
@@ -170,26 +167,6 @@ describe("DataTable Toolbar size inheritance", () => {
       "aria-checked",
       "true",
     );
-  });
-
-  it("inherits the extra small toolbar from a compact DataTable", () => {
-    const { container } = render(ToolbarDensity, {
-      props: { tableSize: "compact" },
-    });
-
-    expect(toolbar(container)).toHaveClass("bx--table-toolbar--xs");
-    expect(toolbar(container)).not.toHaveClass("bx--table-toolbar--small");
-  });
-
-  it("inherits the default toolbar from medium/tall/unset DataTable sizes", () => {
-    for (const tableSize of [undefined, "medium", "tall"] as const) {
-      const { container } = render(ToolbarDensity, {
-        props: { tableSize },
-      });
-
-      expect(toolbar(container)).toHaveClass("bx--table-toolbar--normal");
-      expect(toolbar(container)).not.toHaveClass("bx--table-toolbar--small");
-    }
   });
 
   it("lets an explicit toolbar size override the inherited size", () => {

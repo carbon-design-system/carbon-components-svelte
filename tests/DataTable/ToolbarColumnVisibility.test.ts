@@ -34,17 +34,11 @@ describe("ToolbarColumnVisibility", () => {
       );
 
       const menu = screen.getByRole("menu");
-      for (const className of [
-        "bx--menu--xs",
-        "bx--menu--md",
-        "bx--menu--lg",
-      ]) {
-        if (expectedClasses.includes(className)) {
-          expect(menu).toHaveClass(className);
-        } else {
-          expect(menu).not.toHaveClass(className);
-        }
-      }
+      expect(
+        [...menu.classList].filter((name) =>
+          /^bx--menu--(xs|md|lg)$/.test(name),
+        ),
+      ).toEqual(expectedClasses);
     },
   );
 
@@ -53,19 +47,11 @@ describe("ToolbarColumnVisibility", () => {
 
     await user.click(screen.getByRole("button", { name: "Column visibility" }));
 
-    expect(screen.getByRole("menu")).toBeInTheDocument();
     expect(
-      screen.getByRole("menuitemcheckbox", { name: "Name" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitemcheckbox", { name: "Protocol" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitemcheckbox", { name: "Port" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("menuitemcheckbox", { name: "actions" }),
-    ).toBeNull();
+      screen
+        .getAllByRole("menuitemcheckbox")
+        .map((item) => item.textContent?.trim()),
+    ).toEqual(["Name", "Protocol", "Port"]);
   });
 
   it("unchecking a column hides it on the bound array and dispatches change", async () => {

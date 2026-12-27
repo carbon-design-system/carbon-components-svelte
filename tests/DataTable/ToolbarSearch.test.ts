@@ -173,14 +173,10 @@ describe("ToolbarSearch does not refilter on unrelated updates", () => {
     const onFilterRows = vi.fn();
     render(ToolbarSearchExtraUpdates, { props: { onFilterRows } });
 
-    // Snapshot the call count after mount; we don't assert an exact mount
-    // count since the initial filter may legitimately run during setup.
+    // Mounting filters once.
     expect(onFilterRows).toHaveBeenCalled();
     onFilterRows.mockClear();
 
-    // Click a button that only bumps an unrelated reactive value (which
-    // changes ToolbarSearch's `tabindex` prop). This should NOT trigger a
-    // refilter; the search value, rows, and shouldFilterRows are unchanged.
     await user.click(screen.getByRole("button", { name: "Bump unrelated" }));
     expect(onFilterRows).not.toHaveBeenCalled();
   });
@@ -188,13 +184,8 @@ describe("ToolbarSearch does not refilter on unrelated updates", () => {
 
 describe("ToolbarSearch unsubscribes from tableRows before resubscribing", () => {
   it("keeps exactly one live subscriber after toggling shouldFilterRows repeatedly", async () => {
-    // "Change rows" produces a genuinely different `rows` value, which the
-    // active `ToolbarSearch` independently replays through `filterRows`, so
-    // even a single live subscriber sees more than one emission from it.
-    // Comparing a toggled instance against a freshly mounted control (never
-    // toggled, so it can only ever have exactly one live subscriber) isolates
-    // the thing this test actually guards -- extra emissions from LEAKED
-    // subscribers -- from that unrelated, expected replay fan-out.
+    // Changing rows also replays the filter, so one live subscriber sees more
+    // than one emission: compare with a search never toggled.
     const onControlTableRows = vi.fn();
     const control = render(ToolbarSearchUnsubscribe, {
       props: { onTableRows: onControlTableRows },
@@ -213,8 +204,6 @@ describe("ToolbarSearch unsubscribes from tableRows before resubscribing", () =>
       name: "Toggle filter",
     });
 
-    // Mounts with `shouldFilterRows = true` (one live subscription), then
-    // toggles true -> false -> true -> false -> true.
     for (let i = 0; i < 4; i++) {
       // eslint-disable-next-line no-await-in-loop -- sequential execution is intentional
       await user.click(toggleButton);
@@ -226,9 +215,6 @@ describe("ToolbarSearch unsubscribes from tableRows before resubscribing", () =>
       within(container).getByRole("button", { name: "Change rows" }),
     );
 
-    // Before the fix, each `false -> true` toggle leaked the previous
-    // subscription, so a toggled instance would see more emissions than the
-    // control instead of matching it exactly.
     expect(onTableRows).toHaveBeenCalledTimes(controlDelta);
   });
 });

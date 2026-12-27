@@ -24,6 +24,12 @@ describe("DataTableSearch", () => {
     expect(getNextPageButton()).toBeEnabled();
     expect(getPrevPageButton()).toBeDisabled();
   };
+  const onlyPage = (items: string) => {
+    expect(screen.getByText(items)).toBeInTheDocument();
+    expect(screen.getByText("of 1 page")).toBeInTheDocument();
+    expect(getNextPageButton()).toBeDisabled();
+    expect(getPrevPageButton()).toBeDisabled();
+  };
 
   it.each([
     [undefined, "bx--search--xl"],
@@ -57,10 +63,7 @@ describe("DataTableSearch", () => {
     expect(searchInput).toHaveValue("dns");
     expect(searchInput).toHaveFocus();
     expect(searchBar).toHaveClass("bx--toolbar-search-container-active");
-    expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–5 of 5 items");
 
     const tableRows = getTableRows();
     expect(tableRows).toHaveLength(5);
@@ -97,10 +100,7 @@ describe("DataTableSearch", () => {
     expect(searchInput).toHaveValue("dns");
     expect(searchInput).toHaveFocus();
     expect(searchBar).not.toHaveClass("bx--toolbar-search-container-active");
-    expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–5 of 5 items");
 
     const tableRows = getTableRows();
     expect(tableRows).toHaveLength(5);
@@ -123,10 +123,7 @@ describe("DataTableSearch", () => {
     const searchBar = screen.getByRole("search");
     expect(searchBar).toHaveClass("bx--toolbar-search-container-active");
 
-    expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–5 of 5 items");
 
     let tableRows = getTableRows();
     expect(tableRows).toHaveLength(5);
@@ -140,10 +137,7 @@ describe("DataTableSearch", () => {
     expect(tableRows).toHaveLength(1);
     expect(tableRows[0]).toHaveTextContent("No results");
 
-    expect(screen.getByText("0 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("0 items");
   });
 
   it("can filter with a custom filter function", async () => {
@@ -164,10 +158,7 @@ describe("DataTableSearch", () => {
     await user.type(searchInput, "round");
     expect(searchInput).toHaveValue("round");
     expect(searchInput).toHaveFocus();
-    expect(screen.getByText("1–2 of 2 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–2 of 2 items");
 
     const tableRows = getTableRows();
     expect(tableRows).toHaveLength(2);
@@ -186,10 +177,7 @@ describe("DataTableSearch", () => {
     await user.type(searchInput, "round");
     expect(searchInput).toHaveValue("round");
     expect(searchInput).toHaveFocus();
-    expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–5 of 5 items");
 
     const toggleButton = screen.getByRole("button", { name: "Toggle rows" });
     await user.click(toggleButton);
@@ -197,10 +185,7 @@ describe("DataTableSearch", () => {
     expect(searchInput).toHaveValue("round");
     expect(searchInput).not.toHaveFocus();
 
-    expect(screen.getByText("1–2 of 2 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–2 of 2 items");
 
     const tableRows = getTableRows();
     expect(tableRows).toHaveLength(2);
@@ -211,10 +196,7 @@ describe("DataTableSearch", () => {
     await user.click(toggleButton);
     expect(searchInput).toHaveValue("round");
     expect(searchInput).not.toHaveFocus();
-    expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
-    expect(screen.getByText("of 1 page")).toBeInTheDocument();
-    expect(getNextPageButton()).toBeDisabled();
-    expect(getPrevPageButton()).toBeDisabled();
+    onlyPage("1–5 of 5 items");
   });
 });
 

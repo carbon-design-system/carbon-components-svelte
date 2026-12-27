@@ -39,67 +39,37 @@ describe("DataTable Toolbar Menu", () => {
   });
 
   describe("ToolbarMenuItem", () => {
-    it("should render with default props when menu is open", async () => {
-      const { container } = render(ToolbarMenuTest, {
-        props: {
-          testComponent: "ToolbarMenuItem",
-          slotContent: "Menu item text",
-        },
-      });
-
-      const button = container.querySelector(".bx--overflow-menu");
-      assert(button);
-      await user.click(button);
-
-      const menuItem = container.querySelector(
-        ".bx--overflow-menu-options__option",
-      );
-      expect(menuItem).toBeInTheDocument();
-      expect(screen.getByText("Menu item text")).toBeInTheDocument();
-    });
-
-    it("should handle click events", async () => {
+    async function renderOpen(props: Record<string, unknown> = {}) {
       const onevent = vi.fn();
       const { container } = render(ToolbarMenuTest, {
         props: {
           testComponent: "ToolbarMenuItem",
-          slotContent: "Clickable item",
+          slotContent: "Item",
           onevent,
+          ...props,
         },
       });
-
       const button = container.querySelector(".bx--overflow-menu");
       assert(button);
       await user.click(button);
+      return { container, onevent };
+    }
 
-      const menuButton = container.querySelector(
-        ".bx--overflow-menu-options__btn",
-      );
-      assert(menuButton);
-      await user.click(menuButton);
+    it("should handle click events", async () => {
+      const { onevent } = await renderOpen();
+
+      await user.click(screen.getByText("Item"));
 
       expect(onevent).toHaveBeenCalledWith("click");
     });
 
     it("should handle keydown events", async () => {
-      const onevent = vi.fn();
-      const { container } = render(ToolbarMenuTest, {
-        props: {
-          testComponent: "ToolbarMenuItem",
-          slotContent: "Keyboard item",
-          onevent,
-        },
-      });
-
-      const button = container.querySelector(".bx--overflow-menu");
-      assert(button);
-      await user.click(button);
+      const { container, onevent } = await renderOpen();
 
       const menuItem = container.querySelector(
         ".bx--overflow-menu-options__option",
       );
       assert(menuItem instanceof HTMLElement);
-
       menuItem.focus();
       await user.keyboard("{Enter}");
 
@@ -107,22 +77,9 @@ describe("DataTable Toolbar Menu", () => {
     });
 
     it("should apply custom attributes", async () => {
-      const { container } = render(ToolbarMenuTest, {
-        props: {
-          testComponent: "ToolbarMenuItem",
-          "data-testid": "custom-menu-item",
-          slotContent: "Item",
-        },
-      });
+      await renderOpen({ "data-testid": "custom-menu-item" });
 
-      const button = container.querySelector(".bx--overflow-menu");
-      assert(button);
-      await user.click(button);
-
-      const menuItem = container.querySelector(
-        "[data-testid='custom-menu-item']",
-      );
-      expect(menuItem).toBeInTheDocument();
+      expect(screen.getByTestId("custom-menu-item")).toBeInTheDocument();
     });
   });
 });
