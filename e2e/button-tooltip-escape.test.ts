@@ -1,12 +1,5 @@
-import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
-
-/** `clip` of an inline tooltip's text: `auto` while it shows. */
-const inlineClip = (button: Locator) =>
-  button.evaluate(
-    (el) =>
-      getComputedStyle(el.querySelector(".bx--assistive-text") as Element).clip,
-  );
+import { inlineClip } from "./helpers/tooltip";
 
 test.describe("Icon-only Button and CopyButton tooltips with Escape", () => {
   test.beforeEach(async ({ page }) => {

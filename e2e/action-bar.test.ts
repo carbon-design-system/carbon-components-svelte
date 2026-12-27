@@ -17,9 +17,9 @@ const names = (page: Page) =>
         ),
     );
 
-/** Resize the first bar and wait for the layout to settle. */
-async function resize(page: Page, width: number) {
-  await page.locator("#basic").evaluate((node, value) => {
+/** Resize the bar and wait for the layout to settle. */
+async function resize(page: Page, width: number, selector = "#basic") {
+  await page.locator(selector).evaluate((node, value) => {
     node.style.width = `${value}px`;
   }, width);
   await page.evaluate(
@@ -192,15 +192,7 @@ test.describe("ActionBar", () => {
     const many = page.getByRole("toolbar", { name: "Many tools" });
     for (const width of [1400, 700, 300, 700, 1400]) {
       // biome-ignore lint/performance/noAwaitInLoops: one width at a time
-      await page.locator("#many").evaluate((node, value) => {
-        node.style.width = `${value}px`;
-      }, width);
-      await page.evaluate(
-        () =>
-          new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          ),
-      );
+      await resize(page, width, "#many");
       const shown = await many
         .locator(".bx--action-bar__button")
         .evaluateAll(

@@ -1,14 +1,6 @@
-import type { Locator, Page } from "statius/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-
-/** `clip` of an inline tooltip's text: `auto` while it shows. */
-function inlineClip(trigger: Locator) {
-  return trigger.evaluate(
-    (element) =>
-      getComputedStyle(element.querySelector(".bx--assistive-text") as Element)
-        .clip,
-  );
-}
+import { inlineClip } from "./helpers/tooltip";
 
 function portalTooltips(page: Page) {
   return page.locator(".bx--tooltip-portal__content");

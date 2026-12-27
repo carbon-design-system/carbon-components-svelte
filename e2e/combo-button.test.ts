@@ -1,6 +1,7 @@
-import type { Locator, Page } from "statius/test";
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { dismissArmed, settled, trackTimers } from "./helpers/timers";
+import { inlineClip } from "./helpers/tooltip";
 
 // The menu fits its alignment a frame after it opens (`fitIntrinsicAlign`),
 // and the portal moves a frame after that. Read the boxes once the menu has
@@ -31,13 +32,6 @@ async function openMenu(page: Page, id: string) {
   if (!g || !m) throw new Error("no layout");
   return { g, m, width };
 }
-
-/** `clip` of the trigger's tooltip text: `auto` while it shows. */
-const tooltipClip = (trigger: Locator) =>
-  trigger.evaluate(
-    (el) =>
-      getComputedStyle(el.querySelector(".bx--assistive-text") as Element).clip,
-  );
 
 test.describe("ComboButton", () => {
   test.beforeEach(async ({ page }) => {
@@ -101,7 +95,7 @@ test.describe("ComboButton", () => {
     }) => {
       const trigger = page.getByRole("button", { name: "Additional actions" });
       await trigger.hover();
-      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await expect.poll(() => inlineClip(trigger)).toBe("auto");
       await trigger.click();
       await expect(
         page.getByRole("menuitem", { name: "Save as" }),
@@ -113,13 +107,13 @@ test.describe("ComboButton", () => {
       await expect(page.getByRole("menu")).toBeHidden();
       // Past the tooltip's enter and leave delays.
       await settled(page);
-      expect(await tooltipClip(trigger)).not.toBe("auto");
+      expect(await inlineClip(trigger)).not.toBe("auto");
 
       await page.mouse.move(0, 0);
       await trigger.hover();
-      await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+      await expect.poll(() => inlineClip(trigger)).toBe("auto");
       await page.mouse.move(0, 0);
-      await expect.poll(() => tooltipClip(trigger)).not.toBe("auto");
+      await expect.poll(() => inlineClip(trigger)).not.toBe("auto");
     });
   }
 
@@ -128,7 +122,7 @@ test.describe("ComboButton", () => {
   }) => {
     const trigger = page.getByRole("button", { name: "Additional actions" });
     await trigger.focus();
-    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+    await expect.poll(() => inlineClip(trigger)).toBe("auto");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("menuitem", { name: "Save as" })).toBeFocused();
     await dismissArmed(page);
@@ -136,12 +130,12 @@ test.describe("ComboButton", () => {
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
     await settled(page);
-    expect(await tooltipClip(trigger)).not.toBe("auto");
+    expect(await inlineClip(trigger)).not.toBe("auto");
 
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(trigger).toBeFocused();
-    await expect.poll(() => tooltipClip(trigger)).toBe("auto");
+    await expect.poll(() => inlineClip(trigger)).toBe("auto");
   });
 });
 

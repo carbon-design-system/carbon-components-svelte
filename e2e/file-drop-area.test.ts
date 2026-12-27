@@ -2,36 +2,23 @@ import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
-/** Drag files onto the first element that matches, as the browser reports it. */
-function drag(
-  page: Page,
-  selector: string,
-  types: string[],
-  files: Array<[name: string, type: string]>,
-) {
-  return page.evaluate(
-    ([selector, types, files]) => {
-      const data = new DataTransfer();
-      for (const [name, type] of files) {
-        data.items.add(new File(["x"], name, { type }));
-      }
-      const target = document.querySelector(selector);
-      return types.map((type) => {
-        const event = new DragEvent(type, {
+/** Drag a PDF and a PNG over the heading, as the browser reports it. */
+function drag(page: Page, types: string[]) {
+  return page.evaluate((types) => {
+    const data = new DataTransfer();
+    data.items.add(new File(["x"], "a.pdf", { type: "application/pdf" }));
+    data.items.add(new File(["x"], "b.png", { type: "image/png" }));
+    for (const type of types) {
+      document.querySelector("h1")?.dispatchEvent(
+        new DragEvent(type, {
           bubbles: true,
           cancelable: true,
           dataTransfer: data,
-        });
-        target?.dispatchEvent(event);
-        return event.defaultPrevented;
-      });
-    },
-    [selector, types, files] as const,
-  );
+        }),
+      );
+    }
+  }, types);
 }
-
-const pdf: [string, string] = ["a.pdf", "application/pdf"];
-const png: [string, string] = ["b.png", "image/png"];
 
 test.describe("FileUploaderDropContainer around content", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -42,7 +29,7 @@ test.describe("FileUploaderDropContainer around content", () => {
 
   test("covers the window while files hang over it", async ({ page }) => {
     await page.goto("/file-drop-area.html");
-    await drag(page, "h1", ["dragenter", "dragover"], [pdf, png]);
+    await drag(page, ["dragenter", "dragover"]);
 
     const overlay = page.locator(".bx--file-drop-overlay");
     await expect(overlay).toContainText("Add 2 files to Contracts");
@@ -58,13 +45,13 @@ test.describe("FileUploaderDropContainer around content", () => {
     });
     expect(hit).toBe(false);
 
-    await drag(page, "h1", ["dragleave"], [pdf, png]);
+    await drag(page, ["dragleave"]);
     await expect(overlay).toHaveCount(0);
   });
 
   test("adds what fits and names the rest", async ({ page }) => {
     await page.goto("/file-drop-area.html");
-    await drag(page, "h1", ["drop"], [pdf, png]);
+    await drag(page, ["drop"]);
 
     await expect(page.getByRole("cell", { name: "a.pdf" })).toBeVisible();
     await expect(page.getByRole("alert")).toContainText(

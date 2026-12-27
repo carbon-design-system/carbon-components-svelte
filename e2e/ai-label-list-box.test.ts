@@ -46,14 +46,7 @@ test.describe("AILabel in list boxes", () => {
       const textEnd = field.x + field.width - paddingRight;
       expect(textEnd).toBeLessThanOrEqual(Math.min(...icons.map((i) => i.x)));
     });
-  }
 
-  for (const testId of [
-    "dropdown",
-    "dropdown-invalid",
-    "dropdown-warning",
-    "combobox-invalid",
-  ]) {
     test(`${testId}: the label stays clickable above the field`, async ({
       page,
     }) => {

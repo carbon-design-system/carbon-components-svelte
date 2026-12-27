@@ -2,6 +2,8 @@ import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 const dialog = (page: Page, id: string) => page.locator(`#${id}-content`);
+const firstBeacon = (page: Page) =>
+  page.getByRole("button", { name: "Show coachmark" }).first();
 
 /** The box sits inside the window. */
 async function expectInViewport(page: Page, box: Locator) {
@@ -25,9 +27,7 @@ test.describe("Coachmark", () => {
     test("opens from the beacon, takes focus and returns it on Escape", async ({
       page,
     }) => {
-      const beacon = page
-        .getByRole("button", { name: "Show coachmark" })
-        .first();
+      const beacon = firstBeacon(page);
       await beacon.click();
 
       await expect(dialog(page, "cm-basic")).toBeVisible();
@@ -42,10 +42,7 @@ test.describe("Coachmark", () => {
     });
 
     test("keeps Escape from an unrelated field to itself", async ({ page }) => {
-      await page
-        .getByRole("button", { name: "Show coachmark" })
-        .first()
-        .click();
+      await firstBeacon(page).click();
       await expect(dialog(page, "cm-basic")).toBeVisible();
 
       await page.getByTestId("unrelated").focus();
@@ -71,10 +68,7 @@ test.describe("Coachmark", () => {
     test("closes on an outside click and leaves focus alone", async ({
       page,
     }) => {
-      await page
-        .getByRole("button", { name: "Show coachmark" })
-        .first()
-        .click();
+      await firstBeacon(page).click();
       await expect(dialog(page, "cm-basic")).toBeVisible();
 
       await page.getByTestId("unrelated").click();
@@ -210,9 +204,7 @@ test.describe("Coachmark", () => {
       if (!(box && share)) return;
       expect(box.x + box.width / 2).toBeCloseTo(share.x, 0);
 
-      const beacon = page
-        .getByRole("button", { name: "Show coachmark" })
-        .first();
+      const beacon = firstBeacon(page);
       await beacon.click();
       const content = await dialog(page, "cm-basic")
         .locator(".bx--popover-contents")
@@ -234,10 +226,7 @@ test.describe("Coachmark", () => {
           (dir) => document.documentElement.setAttribute("dir", dir),
           dir,
         );
-        await page
-          .getByRole("button", { name: "Show coachmark" })
-          .first()
-          .click();
+        await firstBeacon(page).click();
         const m = await dialog(page, "cm-basic").evaluate((el) => {
           const content = el.querySelector(".bx--coachmark-content");
           const icon = el.querySelector(".bx--coachmark__close svg");
@@ -250,7 +239,6 @@ test.describe("Coachmark", () => {
           const rtl = getComputedStyle(content).direction === "rtl";
           return {
             end: rtl ? i.left - c.left : c.right - i.right,
-            top: i.top - c.top,
             offCenter: i.top + i.height / 2 - (t.top + line / 2),
           };
         });
@@ -287,10 +275,7 @@ test.describe("Coachmark", () => {
       page,
     }) => {
       await page.emulateMedia({ forcedColors: "active" });
-      await page
-        .getByRole("button", { name: "Show coachmark" })
-        .first()
-        .click();
+      await firstBeacon(page).click();
 
       const read = (selector: string) =>
         page.evaluate((sel) => {
