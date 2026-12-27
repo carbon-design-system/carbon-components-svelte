@@ -119,7 +119,7 @@
   export let search = undefined;
 
   /** With `search`, the placeholder and the label of the search field */
-  export let searchText = "Search";
+  export let searchLabelText = "Search";
 
   /** With `search`, the text of the button that clears the search */
   export let clearSearchText = "Clear search input";
@@ -1552,7 +1552,7 @@
           {#if search}
             <ListBoxSearch
               id="search-{id}"
-              labelText={searchText}
+              labelText={searchLabelText}
               clearText={clearSearchText}
               listId={menuId}
               {highlightedId}
