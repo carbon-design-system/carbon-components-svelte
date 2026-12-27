@@ -8,4 +8,4 @@ export const FLATPICKR_RENAMES: Record<string, string>;
 export function flatpickrAdvice(key: string): string;
 export function propertyClass(
   property: string | undefined,
-): "border" | "bg" | "color" | "icon" | "*" | undefined;
+): "border" | "bg" | "icon" | "*" | undefined;
