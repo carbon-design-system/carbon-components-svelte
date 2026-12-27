@@ -52,7 +52,7 @@ Set `placement` to choose where the banner sits.
 
 ### Sticky
 
-Set `sticky` to keep a `"content"` banner under the header while the page scrolls. It also stays under an above-header banner.
+Set `sticky` to keep a `"content"` banner under the header while the page scrolls. It also stays under an above-header banner, and the bars that stack, such as a `PageHeader` with `stickyOffset="stack"`, stay under it.
 
 <FileSource src="/framed/ShellBanner/ShellBannerContent" />
 
