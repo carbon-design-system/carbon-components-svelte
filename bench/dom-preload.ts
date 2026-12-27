@@ -49,14 +49,9 @@ for (const key of Object.getOwnPropertyNames(dom.window)) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- bulk global copy
     (globalThis as any)[key] = (dom.window as any)[key];
   } catch {
-    // A handful of jsdom window properties are getter-only on globalThis
-    // (e.g. `self`) — skip rather than throw.
+    // `Infinity`, `NaN` and `undefined` are read-only.
   }
 }
-
-globalThis.window = dom.window as unknown as Window & typeof globalThis;
-globalThis.document = dom.window.document;
-globalThis.navigator = dom.window.navigator;
 
 // jsdom does not implement matchMedia. Default to "no match" so components
 // that observe breakpoints (e.g. Tabs via breakpointObserver) render as
@@ -117,66 +112,6 @@ class ResizeObserverMock {
 
 globalThis.ResizeObserver =
   ResizeObserverMock as unknown as typeof ResizeObserver;
-
-if (typeof DataTransfer === "undefined") {
-  class DataTransferMock {
-    items: DataTransferItemList;
-    files: FileList = [] as unknown as FileList;
-    private fileList: File[] = [];
-
-    constructor() {
-      this.items = {
-        add: (file: File) => {
-          this.fileList.push(file);
-          this.updateFiles();
-          return null as unknown as DataTransferItem;
-        },
-        length: 0,
-      } as unknown as DataTransferItemList;
-
-      this.updateFiles();
-    }
-
-    private updateFiles() {
-      const fileList = Object.create(Array.prototype);
-      this.fileList.forEach((file, index) => {
-        fileList[index] = file;
-      });
-      fileList.length = this.fileList.length;
-      fileList.item = (index: number) => this.fileList[index] || null;
-
-      fileList[Symbol.iterator] = function* () {
-        for (let i = 0; i < this.length; i++) {
-          yield this[i];
-        }
-      };
-
-      this.files = fileList as FileList;
-    }
-  }
-
-  globalThis.DataTransfer = DataTransferMock as unknown as typeof DataTransfer;
-}
-
-// jsdom reflects the `open` attribute but does not implement showModal()/show()/close().
-// https://github.com/jsdom/jsdom/issues/3294
-if (
-  typeof HTMLDialogElement !== "undefined" &&
-  !HTMLDialogElement.prototype.showModal
-) {
-  HTMLDialogElement.prototype.showModal = function () {
-    this.setAttribute("open", "");
-  };
-  HTMLDialogElement.prototype.show = function () {
-    this.setAttribute("open", "");
-  };
-  HTMLDialogElement.prototype.close = function () {
-    if (this.hasAttribute("open")) {
-      this.removeAttribute("open");
-      this.dispatchEvent(new Event("close"));
-    }
-  };
-}
 
 Element.prototype.scrollIntoView = () => {};
 
