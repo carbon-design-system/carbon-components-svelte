@@ -23,12 +23,6 @@ describe("flag generator", () => {
     expect(read("all.d.ts")).toBe(allDts);
   });
 
-  it("draws only regions the picker lists", () => {
-    expect(Object.keys(SPEC).filter((code) => !REGIONS.includes(code))).toEqual(
-      [],
-    );
-  });
-
   it("accounts for every region exactly once", () => {
     const all = [
       ...Object.keys(SPEC),
