@@ -45,6 +45,28 @@ describe("MultiSelect", () => {
       });
     });
 
+    it("finds an item without text by its label", async () => {
+      const contacts = [
+        { id: "ines@acme.io", text: undefined as unknown as string },
+        { id: "paul@acme.io", text: "Paul Weber" },
+      ];
+      render(MultiSelect, {
+        props: {
+          items: contacts,
+          itemToString: (item) => item.text ?? item.id,
+          filterable: true,
+          placeholder: "Filter contacts...",
+        },
+      });
+
+      const input = screen.getByPlaceholderText("Filter contacts...");
+      await user.click(input);
+      await user.type(input, "INES");
+
+      expect(screen.getByText("ines@acme.io")).toBeInTheDocument();
+      expect(screen.queryByText("Paul Weber")).not.toBeInTheDocument();
+    });
+
     it.each([
       { closer: "Escape", close: () => user.keyboard("{Escape}") },
       { closer: "an outside click", close: () => user.click(document.body) },

@@ -202,14 +202,16 @@
   /**
    * Override the filtering logic.
    * The default matches items whose `text` contains the typed value,
-   * ignoring case and leading or trailing whitespace.
+   * ignoring case and leading or trailing whitespace. An item without `text`
+   * is matched by what `itemToString` returns.
    * @type {(item: Item, value: string) => boolean}
    */
   export let filterItem = function filterItem(item, value) {
     const query = value.trim().toLowerCase();
     return (
-      item.text.toLowerCase().includes(query) ||
-      !!item.description?.toLowerCase().includes(query)
+      String(item.text ?? itemToString(item))
+        .toLowerCase()
+        .includes(query) || !!item.description?.toLowerCase().includes(query)
     );
   };
 
