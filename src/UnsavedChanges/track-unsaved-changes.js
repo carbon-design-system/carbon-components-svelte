@@ -76,9 +76,10 @@ export function trackUnsavedChanges(node, params) {
 
   return {
     update(next) {
-      const sameTarget = next.store === store;
-      if (explicit && next.dirty !== undefined && sameTarget && !next.id) {
-        store.set(id, next.dirty);
+      // Svelte also calls this when an edit gives the same params again.
+      const sameSource = next.store === store && (next.id ?? id) === id;
+      if (sameSource && explicit === (next.dirty !== undefined)) {
+        if (explicit) store.set(id, !!next.dirty);
         return;
       }
       stop();
