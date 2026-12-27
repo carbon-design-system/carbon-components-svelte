@@ -20,90 +20,46 @@ const checkedIds50 = Array.from({ length: 50 }, (_, i) => i * 200);
 // query-ambiguity concern the way there would be with a DOM query spanning
 // multiple instances (see dropdown-highlight.dom.bench.ts).
 
-{
-  const fullTree = tree10k;
-  const predicateA = (node: TreeNode) => node.text.includes("1");
-  const predicateB = (node: TreeNode) => node.text.includes("2");
-
-  // Pre-compute both filtered variants to measure only component update cost,
-  // not filterTreeNodes cost
-  const filteredA = filterTreeNodes(fullTree, predicateA);
-  const filteredB = filterTreeNodes(fullTree, predicateB);
-
-  // Alternating predicates guarantee the prop genuinely changes every
-  // iteration — without this, the framework might short-circuit updates.
-  let predicateCount = 0;
+const registerFilterCase = (
+  title: string,
+  tree: TreeNode[],
+  props: Record<string, unknown>,
+): void => {
+  // Filtered up front, so the task times only the component's update.
+  const filteredA = filterTreeNodes(tree, (node) => node.text.includes("1"));
+  const filteredB = filterTreeNodes(tree, (node) => node.text.includes("2"));
 
   const result = render(TreeView, {
-    props: { nodes: filteredA, labelText: "Tree", virtualize: true },
+    props: { nodes: filteredA, labelText: "Tree", ...props },
   });
 
-  task("filter keystroke, TreeView 10000 nodes (virtualized)", async () => {
-    const filtered = predicateCount++ % 2 === 0 ? filteredA : filteredB;
-    result.rerender({
-      nodes: filtered,
-      labelText: "Tree",
-      virtualize: true,
-    });
+  // Alternate, so the prop changes on every call.
+  let n = 0;
+  task(title, async () => {
+    const nodes = n++ % 2 === 0 ? filteredA : filteredB;
+    result.rerender({ nodes, labelText: "Tree", ...props });
     await tick();
   });
-}
+};
 
-{
-  const fullTree = tree1k;
-  const predicateA = (node: TreeNode) => node.text.includes("1");
-  const predicateB = (node: TreeNode) => node.text.includes("2");
-
-  const filteredA = filterTreeNodes(fullTree, predicateA);
-  const filteredB = filterTreeNodes(fullTree, predicateB);
-
-  let predicateCount = 0;
-
-  const result = render(TreeView, {
-    props: { nodes: filteredA, labelText: "Tree" },
-  });
-
-  task("filter keystroke, TreeView 1000 nodes (not virtualized)", async () => {
-    const filtered = predicateCount++ % 2 === 0 ? filteredA : filteredB;
-    result.rerender({ nodes: filtered, labelText: "Tree" });
-    await tick();
-  });
-}
-
-{
-  const fullTree = tree10k;
-  const predicateA = (node: TreeNode) => node.text.includes("1");
-  const predicateB = (node: TreeNode) => node.text.includes("2");
-
-  const filteredA = filterTreeNodes(fullTree, predicateA);
-  const filteredB = filterTreeNodes(fullTree, predicateB);
-
-  let predicateCount = 0;
-
-  // Checkbox mode runs resolveCheckboxState on every nodes change,
-  // this case measures that delta vs the plain virtualized case.
-  const result = render(TreeView, {
-    props: {
-      nodes: filteredA,
-      labelText: "Tree",
-      virtualize: true,
-      selectionMode: "checkbox",
-      checkedIds: checkedIds50,
-    },
-  });
-
-  task(
-    "filter keystroke, TreeView 10000 nodes (virtualized, checkbox mode)",
-    async () => {
-      const filtered = predicateCount++ % 2 === 0 ? filteredA : filteredB;
-      result.rerender({
-        nodes: filtered,
-        labelText: "Tree",
-        virtualize: true,
-        selectionMode: "checkbox",
-        checkedIds: checkedIds50,
-      });
-      await tick();
-    },
-  );
-}
+registerFilterCase(
+  "filter keystroke, TreeView 10000 nodes (virtualized)",
+  tree10k,
+  { virtualize: true },
+);
+registerFilterCase(
+  "filter keystroke, TreeView 1000 nodes (not virtualized)",
+  tree1k,
+  {},
+);
+// Checkbox mode runs resolveCheckboxState on every nodes change; compare with
+// the plain virtualized case.
+registerFilterCase(
+  "filter keystroke, TreeView 10000 nodes (virtualized, checkbox mode)",
+  tree10k,
+  {
+    virtualize: true,
+    selectionMode: "checkbox",
+    checkedIds: checkedIds50,
+  },
+);

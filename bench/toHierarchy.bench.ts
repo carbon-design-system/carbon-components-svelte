@@ -60,57 +60,26 @@ group(
   { gc: true },
 );
 
-// Flat tree: every node a root. Tree has height 1, width = size.
-// Exercises the root-only path in toHierarchy.
-group(
-  "toHierarchy flat",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const flat = buildFlatNodes(size, flatParent);
-      task(`${size} nodes`, () =>
-        toHierarchy(
-          flat.map((n) => ({ ...n })),
-          (n) => n.pid,
-        ),
-      );
-    }
-  },
-  { gc: true },
-);
+const SHAPES: Array<[string, (i: number) => number | null]> = [
+  ["flat", flatParent],
+  ["bushy", bushyParent],
+  ["chain", chainParent],
+];
 
-// Bushy tree: 10 children per node, roughly breadth-first fill.
-// Exercises parent-child linking in the typical case.
-group(
-  "toHierarchy bushy",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const flat = buildFlatNodes(size, bushyParent);
-      task(`${size} nodes`, () =>
-        toHierarchy(
-          flat.map((n) => ({ ...n })),
-          (n) => n.pid,
-        ),
-      );
-    }
-  },
-  { gc: true },
-);
-
-// Chain tree: node i's parent is i - 1, so every node has exactly one child.
-// Tree has height = size, width 1. Exercises deep recursion-like behavior
-// in data structure with linear parent-child chains.
-group(
-  "toHierarchy chain",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const flat = buildFlatNodes(size, chainParent);
-      task(`${size} nodes`, () =>
-        toHierarchy(
-          flat.map((n) => ({ ...n })),
-          (n) => n.pid,
-        ),
-      );
-    }
-  },
-  { gc: true },
-);
+for (const [name, parentOf] of SHAPES) {
+  group(
+    `toHierarchy ${name}`,
+    () => {
+      for (const size of range(100, 10_000)) {
+        const flat = buildFlatNodes(size, parentOf);
+        task(`${size} nodes`, () =>
+          toHierarchy(
+            flat.map((n) => ({ ...n })),
+            (n) => n.pid,
+          ),
+        );
+      }
+    },
+    { gc: true },
+  );
+}
