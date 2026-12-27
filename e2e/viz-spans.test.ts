@@ -1,6 +1,5 @@
+import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
-import { parity } from "./helpers/parity";
 
 test.describe("viz spans", () => {
   test.beforeEach(async ({ page }) => {
@@ -8,13 +7,7 @@ test.describe("viz spans", () => {
     await expect(page.getByTestId("run")).toBeAttached();
   });
 
-  for (const theme of ["white", "g100"]) {
-    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
-      await setTheme(page, theme);
-
-      await parity(page).toHold("axe", { include: "#app" });
-    });
-  }
+  testAxeInThemes();
 
   for (const dir of ["ltr", "rtl"]) {
     test(`a length never covers a name in ${dir}`, async ({ page }) => {

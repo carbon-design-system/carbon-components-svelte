@@ -275,38 +275,28 @@ test.describe("in the content", () => {
     });
   }
 
-  test("sticks under the header while the page scrolls", async ({ page }) => {
-    await page.goto("/shell-banner.html?placement=content&sticky");
-    await page.mouse.wheel(0, 600);
+  for (const [where, offset, top] of [
+    ["the header while the page scrolls", null, 48],
+    ["an above-header banner too", "40px", 88],
+  ] as const) {
+    test(`sticks under ${where}`, async ({ page }) => {
+      await page.goto("/shell-banner.html?placement=content&sticky");
+      // The first case leaves the property unset, so the fallback applies.
+      if (offset) {
+        await page.evaluate((offset) => {
+          document.documentElement.style.setProperty(
+            "--ccs-shell-offset",
+            offset,
+          );
+        }, offset);
+      }
+      await page.mouse.wheel(0, 600);
 
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            document.querySelector(".bx--shell-banner")?.getBoundingClientRect()
-              .top,
-        ),
-      )
-      .toBe(48);
-  });
-
-  test("sticks under an above-header banner too", async ({ page }) => {
-    await page.goto("/shell-banner.html?placement=content&sticky");
-    await page.evaluate(() => {
-      document.documentElement.style.setProperty("--ccs-shell-offset", "40px");
+      await expect
+        .poll(async () => (await page.locator(BANNER).boundingBox())?.y)
+        .toBe(top);
     });
-    await page.mouse.wheel(0, 600);
-
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            document.querySelector(".bx--shell-banner")?.getBoundingClientRect()
-              .top,
-        ),
-      )
-      .toBe(88);
-  });
+  }
 });
 
 test.describe("RTL", () => {

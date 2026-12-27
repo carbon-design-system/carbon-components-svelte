@@ -1,6 +1,6 @@
+import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
-import { setDirection, setTheme } from "./helpers/page";
-import { parity } from "./helpers/parity";
+import { setDirection } from "./helpers/page";
 
 test.describe("viz charts", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,13 +10,7 @@ test.describe("viz charts", () => {
     ).toBeAttached();
   });
 
-  for (const theme of ["white", "g100"]) {
-    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
-      await setTheme(page, theme);
-
-      await parity(page).toHold("axe", { include: "#app" });
-    });
-  }
+  testAxeInThemes();
 
   test("a chart without a title is as tall as its height, zoomed or not", async ({
     page,
