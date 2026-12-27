@@ -10,24 +10,17 @@
 </script>
 
 {#if show}
-  {#if kind === "overlay"}
-    <Loading
+  {#if kind === "inline"}
+    <InlineLoading
       {transition}
-      description="Saving"
-      data-testid="target"
-      on:outroend={onOutroEnd}
-    />
-  {:else if kind === "bare"}
-    <Loading
-      {transition}
-      withOverlay={false}
       description="Saving"
       data-testid="target"
       on:outroend={onOutroEnd}
     />
   {:else}
-    <InlineLoading
+    <Loading
       {transition}
+      withOverlay={kind === "overlay"}
       description="Saving"
       data-testid="target"
       on:outroend={onOutroEnd}
