@@ -61,7 +61,6 @@
   /** Block size of the container, once the script has placed the items. */
   let height = 0;
   let placed = false;
-  let mounted = false;
 
   /** @type {null | { root: HTMLElement; native: boolean; stop: () => void }} */
   let engine = null;
@@ -247,18 +246,9 @@
     engine = { root, native, stop: start(root) };
   }
 
-  onMount(() => {
-    mounted = true;
-    sync();
-    return () => {
-      engine?.stop();
-      engine = null;
-    };
-  });
+  onMount(() => () => engine?.stop());
 
-  afterUpdate(() => {
-    if (mounted) sync();
-  });
+  afterUpdate(sync);
 </script>
 
 <svelte:element this={tag} bind:this={ref} {...props}>
