@@ -21,14 +21,6 @@ describe.each(storageCases)("$name", ({ Component, area, defaultKey }) => {
     expect(store().getItem(defaultKey)).toBe("test-value");
   });
 
-  it("saves primitive value to storage on mount", () => {
-    render(StorageHarness, {
-      props: { Component, key: "test-key", value: "test-value" },
-    });
-
-    expect(store().getItem("test-key")).toBe("test-value");
-  });
-
   it("loads existing primitive value from storage", async () => {
     store().setItem("test-key", "existing-value");
 
@@ -201,18 +193,23 @@ describe.each(storageCases)("$name", ({ Component, area, defaultKey }) => {
   });
 
   describe("clearItem and clearAll", () => {
-    const renderProgrammatic = () =>
-      render(StorageHarness, {
+    const renderProgrammatic = () => {
+      const onUpdate = vi.fn();
+      const { component } = render(StorageHarness, {
         props: {
           Component,
           key: "programmatic-key",
           value: "programmatic-value",
+          onUpdate,
         },
       });
+      return { component, onUpdate };
+    };
+    const resetUpdate = { prevValue: "programmatic-value", value: undefined };
 
     it("clearItem removes the key from storage and resets the bound value", async () => {
       const removeItem = vi.spyOn(Storage.prototype, "removeItem");
-      const { component } = renderProgrammatic();
+      const { component, onUpdate } = renderProgrammatic();
       await tick();
       store().setItem("other-key", "kept");
 
@@ -223,11 +220,12 @@ describe.each(storageCases)("$name", ({ Component, area, defaultKey }) => {
       expect(store().getItem("programmatic-key")).toBeNull();
       expect(store().getItem("other-key")).toBe("kept");
       expect(component.value).toBeUndefined();
+      expect(onUpdate).toHaveBeenCalledWith(resetUpdate);
     });
 
     it("clearAll empties storage and resets the bound value", async () => {
       const clear = vi.spyOn(Storage.prototype, "clear");
-      const { component } = renderProgrammatic();
+      const { component, onUpdate } = renderProgrammatic();
       await tick();
       store().setItem("other-key", "gone");
 
@@ -238,28 +236,8 @@ describe.each(storageCases)("$name", ({ Component, area, defaultKey }) => {
       expect(store().getItem("programmatic-key")).toBeNull();
       expect(store().getItem("other-key")).toBeNull();
       expect(component.value).toBeUndefined();
+      expect(onUpdate).toHaveBeenCalledWith(resetUpdate);
     });
-
-    it.each(["clearItem", "clearAll"] as const)(
-      "%s resets the bound value",
-      async (method) => {
-        const onUpdate = vi.fn();
-        const { component } = render(StorageHarness, {
-          props: { Component, key: "k", value: "on", onUpdate },
-        });
-        await tick();
-
-        component.ref?.[method]();
-        await tick();
-
-        expect(component.value).toBeUndefined();
-        expect(store().getItem("k")).toBeNull();
-        expect(onUpdate).toHaveBeenCalledWith({
-          prevValue: "on",
-          value: undefined,
-        });
-      },
-    );
 
     it("clearItem and clearAll do not throw when storage is blocked", async () => {
       const restore = blockStorage(area);

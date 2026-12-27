@@ -22,22 +22,9 @@ describe.each(storageCases)("$name errors", ({ Component, area }) => {
     sessionStorage.clear();
   });
 
-  it("dispatches error event when a write fails", async () => {
-    const quotaError = new Error("QuotaExceededError");
-    failWrites(quotaError);
-
-    const onError = vi.fn();
-    render(StorageHarness, {
-      props: { Component, key: "test-key", value: "test-value", onError },
-    });
-    await tick();
-
-    expect(onError).toHaveBeenCalledTimes(1);
-    expect(onError).toHaveBeenCalledWith({ error: quotaError });
-  });
-
   it("still saves and keeps the value on mount when setItem throws", async () => {
-    failWrites(new DOMException("QuotaExceededError"));
+    const quotaError = new DOMException("QuotaExceededError");
+    failWrites(quotaError);
 
     const onSave = vi.fn();
     const onError = vi.fn();
@@ -48,6 +35,7 @@ describe.each(storageCases)("$name errors", ({ Component, area }) => {
 
     expect(onSave).toHaveBeenCalled();
     expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith({ error: quotaError });
     expect(component.value).toBe("fresh");
   });
 

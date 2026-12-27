@@ -1,13 +1,15 @@
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import StorageHarness from "./Storage.test.svelte";
-import { fireStorageEvent, storageCases } from "./helpers";
+import { storageCases } from "./helpers";
 
 describe.each(storageCases)("$name sync", ({ Component, area, other }) => {
   const store = () => window[area];
   /** Fires a `storage` event for this case's storage area. */
   const fire = (init: StorageEventInit) =>
-    fireStorageEvent({ storageArea: store(), ...init });
+    window.dispatchEvent(
+      new StorageEvent("storage", { storageArea: store(), ...init }),
+    );
 
   afterEach(() => {
     localStorage.clear();
@@ -75,26 +77,9 @@ describe.each(storageCases)("$name sync", ({ Component, area, other }) => {
       expect(component.value).toBe("mine");
     });
 
-    it("resets value when another document removes the key", async () => {
-      const { component } = render(StorageHarness, {
-        props: { Component, key: "test-key", value: "initial" },
-      });
-      await tick();
-
-      // removeItem("test-key") elsewhere fires a storage event with
-      // newValue === null.
-      fire({ key: "test-key", newValue: null });
-      await tick();
-
-      // The in-memory value should not silently retain the stale data;
-      // otherwise the next local mutation re-persists it and defeats
-      // the removal.
-      expect(component.value).toBeUndefined();
-    });
-
-    it("dispatches update with prevValue when another document removes the key", async () => {
+    it("resets value and dispatches update when another document removes the key", async () => {
       const onUpdate = vi.fn();
-      render(StorageHarness, {
+      const { component } = render(StorageHarness, {
         props: { Component, key: "test-key", value: "initial", onUpdate },
       });
       await tick();
@@ -102,6 +87,8 @@ describe.each(storageCases)("$name sync", ({ Component, area, other }) => {
       fire({ key: "test-key", newValue: null });
       await tick();
 
+      // A stale value would be written back by the next local change.
+      expect(component.value).toBeUndefined();
       expect(onUpdate).toHaveBeenCalledWith({
         prevValue: "initial",
         value: undefined,

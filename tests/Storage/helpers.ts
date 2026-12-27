@@ -21,11 +21,6 @@ export const storageCases = [
 
 type StorageArea = (typeof storageCases)[number]["area"];
 
-/** Dispatches a real `storage` event on `window`, as another document writing `storageArea` would. */
-export function fireStorageEvent(init: StorageEventInit) {
-  window.dispatchEvent(new StorageEvent("storage", init));
-}
-
 /** Makes reading `window[area]` throw, as blocked storage does; returns a function that restores it. */
 export function blockStorage(area: StorageArea) {
   const original = Object.getOwnPropertyDescriptor(window, area);
