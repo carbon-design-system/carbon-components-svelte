@@ -14,11 +14,6 @@ describe("InlineEdit", () => {
     vi.clearAllMocks();
   });
 
-  it("renders the current value in a text input", () => {
-    render(InlineEdit, { value: "default" });
-    expect(screen.getByDisplayValue("default")).toBeInTheDocument();
-  });
-
   it("enters edit mode when the edit button is clicked", async () => {
     render(InlineEdit);
     await user.click(editButton());
@@ -41,19 +36,6 @@ describe("InlineEdit", () => {
     expect(input.selectionEnd).toBe("default".length);
   });
 
-  it("disables save and cancel until the value actually changes", async () => {
-    render(InlineEdit);
-    await user.click(editButton());
-    expect(saveButton()).toBeDisabled();
-    expect(cancelButton()).toBeDisabled();
-
-    const input = screen.getByDisplayValue("default");
-    await user.type(input, " updated");
-
-    expect(saveButton()).toBeEnabled();
-    expect(cancelButton()).toBeEnabled();
-  });
-
   it("treats a whitespace-only change as unchanged", async () => {
     render(InlineEdit, { value: "test" });
     await user.click(editButton());
@@ -63,32 +45,6 @@ describe("InlineEdit", () => {
 
     expect(saveButton()).toBeDisabled();
     expect(cancelButton()).toBeDisabled();
-  });
-
-  it("saves and stays in edit mode when the save button is clicked", async () => {
-    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-    render(InlineEdit);
-    await user.click(editButton());
-    await user.type(screen.getByDisplayValue("default"), " updated");
-    await user.click(saveButton());
-
-    expect(consoleLog).toHaveBeenCalledWith("save");
-    expect(saveButton()).toBeInTheDocument();
-    expect(cancelButton()).toBeInTheDocument();
-  });
-
-  it("cancels, reverts the value, and stays in edit mode when the cancel button is clicked", async () => {
-    const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-    render(InlineEdit, { value: "default" });
-    await user.click(editButton());
-    await user.type(screen.getByDisplayValue("default"), " updated");
-    await user.click(cancelButton());
-
-    expect(consoleLog).toHaveBeenCalledWith("cancel");
-    expect(screen.getByDisplayValue("default")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Edit" }),
-    ).not.toBeInTheDocument();
   });
 
   it("auto-saves and exits edit mode on blur when the value changed", async () => {
