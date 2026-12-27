@@ -1354,13 +1354,13 @@
     typeahead.clear();
   });
 
-  let prevSelectedPushed = selectedIds;
-  let prevExpandedPushed = expandedIds;
+  let prevSelectedPushed = selectedIds.slice();
+  let prevExpandedPushed = expandedIds.slice();
 
   $: if (!sameArrayItems(selectedIds, prevSelectedPushed)) {
     const was = prevSelectedPushed;
-    prevSelectedPushed = selectedIds;
     const next = selectedIds.slice();
+    prevSelectedPushed = next;
     const wasSet = new Set(was);
     const nextSet = new Set(next);
     const added = next.filter((nodeId) => !wasSet.has(nodeId));
@@ -1372,8 +1372,8 @@
 
   $: if (!sameArrayItems(expandedIds, prevExpandedPushed)) {
     const was = prevExpandedPushed;
-    prevExpandedPushed = expandedIds;
     const next = expandedIds.slice();
+    prevExpandedPushed = next;
     const wasSet = new Set(was);
     const nextSet = new Set(next);
     const added = next.filter((nodeId) => !wasSet.has(nodeId));
