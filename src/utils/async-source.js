@@ -476,7 +476,13 @@ function build(fetcher, options, paged) {
     abortRun();
     if (pending) {
       ({ current, dataKey, dataQuery, acc } = settled);
-      emit(settled.state, "cancel");
+      // The page it may have been loading was stopped with the last answer.
+      emit(
+        settled.state.loadingMore
+          ? { ...settled.state, loadingMore: false }
+          : settled.state,
+        "cancel",
+      );
     } else if (loadingMore) {
       emit({ ...state, loadingMore: false }, "cancel");
     }

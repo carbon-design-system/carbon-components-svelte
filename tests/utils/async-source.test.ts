@@ -1263,6 +1263,25 @@ describe("createAsyncSource", () => {
 describe("createPagedSource", () => {
   type Page = { items: number[]; nextCursor?: string | null; total?: number };
 
+  it("cancel after a new query leaves no page loading", async () => {
+    const { calls, fetcher } = manual();
+    const source = createPagedSource<number, string, string, Page>(fetcher);
+    const view = watch(source);
+    source.set("a");
+    calls[0].resolve({ items: [1], nextCursor: "c1" });
+    await settle();
+
+    source.loadMore();
+    source.set("b");
+    source.cancel();
+
+    expect(view.last).toMatchObject({
+      status: "success",
+      data: [1],
+      loadingMore: false,
+    });
+  });
+
   it("holds the first page and asks for the next with the cursor", async () => {
     const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
