@@ -574,9 +574,12 @@ export function createCalendarEngine(element, userConfig = {}) {
 
   const placeholderIsValue =
     element.placeholder && element.value === element.placeholder;
-  const preloaded =
-    config.defaultDate || (placeholderIsValue ? null : element.value);
-  if (preloaded) setSelectedDate(preloaded, config.dateFormat);
+  const hasDefaultDate = !!config.defaultDate || config.defaultDate === 0;
+  if (hasDefaultDate) {
+    setSelectedDate(config.defaultDate, config.dateFormat);
+  } else if (element.value && !placeholderIsValue) {
+    setSelectedDate(element.value, config.dateFormat);
+  }
   if (secondInput?.value) {
     const second = self.parseDate(secondInput.value);
     if (second) {
