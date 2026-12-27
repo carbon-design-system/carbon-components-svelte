@@ -1,27 +1,28 @@
 import { render, screen } from "@testing-library/svelte";
-import UnorderedList from "../UnorderedList/UnorderedList.test.svelte";
+import OrderedList from "carbon-components-svelte/OrderedList/OrderedList.svelte";
+import UnorderedList from "carbon-components-svelte/UnorderedList/UnorderedList.svelte";
 import { user } from "../utils/user";
-import OrderedList from "./OrderedList.test.svelte";
+import List from "./OrderedList.test.svelte";
 
-/** Behavior `OrderedList` and `UnorderedList` share; each row picks the fixture, root tag and base class. */
+/** Behavior `OrderedList` and `UnorderedList` share; each row picks the component, root tag and base class. */
 const variants = [
   {
     name: "OrderedList",
-    Fixture: OrderedList,
+    component: OrderedList,
     tag: "OL",
     baseClass: "bx--list--ordered",
   },
   {
     name: "UnorderedList",
-    Fixture: UnorderedList,
+    component: UnorderedList,
     tag: "UL",
     baseClass: "bx--list--unordered",
   },
 ] as const;
 
-describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
+describe.each(variants)("$name (shared)", ({ component, tag, baseClass }) => {
   it("should render with default props", () => {
-    render(Fixture);
+    render(List, { props: { component } });
 
     const list = screen.getByRole("list");
     expect(list).toHaveClass(baseClass);
@@ -31,8 +32,9 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
   });
 
   it("should support nested lists", () => {
-    render(Fixture, {
+    render(List, {
       props: {
+        component,
         nested: true,
         nestedItems: ["Nested 1", "Nested 2"],
       },
@@ -58,7 +60,7 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
   describe("events", () => {
     it("should emit click event", async () => {
       const mock = vi.fn();
-      render(Fixture, { props: { onclick: mock } });
+      render(List, { props: { component, onclick: mock } });
       const list = screen.getByRole("list");
 
       await user.click(list);
@@ -71,7 +73,7 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
       ["mouseleave", "onmouseleave"],
     ])("should emit %s event", (eventName, propName) => {
       const mock = vi.fn();
-      render(Fixture, { props: { [propName]: mock } });
+      render(List, { props: { component, [propName]: mock } });
       const list = screen.getByRole("list");
 
       const event = new MouseEvent(eventName);
@@ -83,7 +85,7 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
 
   describe("accessibility", () => {
     it("should have correct ARIA role", () => {
-      render(Fixture);
+      render(List, { props: { component } });
 
       const list = screen.getByRole("list");
       expect(list.tagName).toBe(tag);
@@ -95,8 +97,9 @@ describe.each(variants)("$name (shared)", ({ Fixture, tag, baseClass }) => {
     });
 
     it("should maintain list structure with nested items", () => {
-      render(Fixture, {
+      render(List, {
         props: {
+          component,
           nested: true,
           nestedItems: ["Nested 1", "Nested 2"],
         },
