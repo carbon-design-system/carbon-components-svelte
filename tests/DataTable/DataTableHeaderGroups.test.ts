@@ -31,6 +31,13 @@ const columnHeaders = () =>
       header.getAttribute("rowspan"),
     ]);
 
+/** The text of each element an id-list attribute points at. */
+const labels = (node: Element, attribute = "headers") =>
+  node
+    .getAttribute(attribute)
+    ?.split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent?.trim());
+
 describe("DataTable header groups", () => {
   it("puts a heading over the neighbors in a group", () => {
     render(DataTable, { props: { headers, rows } });
@@ -66,22 +73,16 @@ describe("DataTable header groups", () => {
         ],
       },
     });
-    const names = (node: Element, attribute: string) =>
-      node
-        .getAttribute(attribute)
-        ?.split(/\s+/)
-        .map((id) => document.getElementById(id)?.textContent?.trim());
-
     expect(
       ["Invoices", "Yes", "No"].map((name) =>
-        names(screen.getByRole("cell", { name }), "headers"),
+        labels(screen.getByRole("cell", { name })),
       ),
     ).toEqual([["Permission"], ["Finance", "Editor"], ["Finance", "Viewer"]]);
 
     const controls = [...container.querySelectorAll("[aria-controls]")];
     expect(controls.length).toBeGreaterThan(0);
     for (const control of controls) {
-      expect(names(control, "aria-controls")).not.toContain(undefined);
+      expect(labels(control, "aria-controls")).not.toContain(undefined);
     }
   });
 
@@ -120,12 +121,11 @@ describe("DataTable header groups", () => {
     });
 
     const total = screen.getByRole("cell", { name: "62" });
-    expect(
-      total
-        .getAttribute("headers")
-        ?.split(" ")
-        .map((id) => document.getElementById(id)?.textContent?.trim()),
-    ).toEqual(["Q2", "Actual", expect.stringContaining("Core")]);
+    expect(labels(total)).toEqual([
+      "Q2",
+      "Actual",
+      expect.stringContaining("Core"),
+    ]);
   });
 
   it("prints the group in each column's name", () => {
@@ -149,11 +149,6 @@ describe("DataTable header groups", () => {
     render(DataTable, { props: { headers, rows } });
 
     const [name, , , , actual] = within(getTableRows()[1]).getAllByRole("cell");
-    const labels = (cell: HTMLElement) =>
-      cell
-        .getAttribute("headers")
-        ?.split(" ")
-        .map((id) => document.getElementById(id)?.textContent?.trim());
     expect(labels(name)).toEqual(["Cost center"]);
     expect(labels(actual)).toEqual(["Q2", "Actual"]);
   });

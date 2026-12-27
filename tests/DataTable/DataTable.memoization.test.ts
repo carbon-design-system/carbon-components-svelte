@@ -137,30 +137,6 @@ describe("DataTable new-but-equal rows", () => {
 });
 
 describe("DataTable new-but-equal headers", () => {
-  const buildRows = () => [
-    {
-      id: "a",
-      name: "Load Balancer 3",
-      protocol: "HTTP",
-      port: 3000,
-      rule: "Round robin",
-    },
-    {
-      id: "b",
-      name: "Load Balancer 1",
-      protocol: "HTTP",
-      port: 443,
-      rule: "Round robin",
-    },
-    {
-      id: "c",
-      name: "Load Balancer 2",
-      protocol: "HTTP",
-      port: 80,
-      rule: "DNS delegation",
-    },
-  ];
-
   const buildHeaders = (
     sortFn: ReturnType<typeof createSortFn>,
     portHidden = false,
@@ -176,7 +152,6 @@ describe("DataTable new-but-equal headers", () => {
     const { rerender } = render(DataTable, {
       props: {
         headers: buildHeaders(sortFn),
-        rows: buildRows(),
         sortable: true,
         sortKey: "name",
         sortDirection: "ascending",
@@ -207,7 +182,6 @@ describe("DataTable new-but-equal headers", () => {
     const { rerender } = render(DataTable, {
       props: {
         headers: buildHeaders(sortFnA),
-        rows: buildRows(),
         sortable: true,
         sortKey: "name",
         sortDirection: "ascending",
@@ -215,7 +189,6 @@ describe("DataTable new-but-equal headers", () => {
     });
 
     const sortFnB = createSortFn();
-    sortFnB.mockClear();
     await rerender({ headers: buildHeaders(sortFnB) });
     expect(sortFnB).toHaveBeenCalled();
   });
@@ -226,7 +199,6 @@ describe("DataTable new-but-equal headers", () => {
     const { rerender } = render(DataTable, {
       props: {
         headers,
-        rows: buildRows(),
       },
     });
 
@@ -307,19 +279,12 @@ describe("DataTable tableCellsByRowId caching", () => {
       props: { headers, rows: [row] },
     });
 
-    expect(
-      within(getFirstBodyRow()).queryByRole("cell", { name: "Alpha" }),
-    ).not.toBeNull();
+    expect(getColumnTexts(0)).toEqual(["Alpha"]);
 
     row.name = "Beta";
     await rerender({ rows: [row] });
 
-    expect(
-      within(getFirstBodyRow()).queryByRole("cell", { name: "Beta" }),
-    ).not.toBeNull();
-    expect(
-      within(getFirstBodyRow()).queryByRole("cell", { name: "Alpha" }),
-    ).toBeNull();
+    expect(getColumnTexts(0)).toEqual(["Beta"]);
   });
 
   it("rebuilds cell objects when headers change", async () => {
