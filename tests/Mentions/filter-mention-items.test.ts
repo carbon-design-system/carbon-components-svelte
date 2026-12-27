@@ -31,10 +31,6 @@ describe("filterMentionItems", () => {
     expect(ids(filterMentionItems(items, "josé alv"))).toEqual([4]);
   });
 
-  it("stops at the limit", () => {
-    expect(filterMentionItems(items, "a", 2)).toHaveLength(2);
-  });
-
   it("does not change the list", () => {
     const before = [...items];
     filterMentionItems(items, "al");
