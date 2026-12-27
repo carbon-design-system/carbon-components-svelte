@@ -361,6 +361,35 @@ test.describe("DataGrid", () => {
     await page.mouse.up();
   });
 
+  test("a drag over the frozen rows and columns scrolls nothing back", async ({
+    page,
+  }) => {
+    await page.goto(`/data-grid.html?${BIG}`);
+    const place = () =>
+      grid(page).evaluate((node) => [node.scrollLeft, node.scrollTop]);
+    await grid(page).evaluate((node) => node.scrollTo(800, 800));
+    await expect.poll(place).toEqual([800, 800]);
+
+    for (const [row, column] of [
+      [30, 0],
+      [0, 10],
+    ]) {
+      const from = await cell(page, row, column).boundingBox();
+      assert(from);
+      await page.mouse.move(from.x + 10, from.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 14, from.y + 14, { steps: 4 });
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      await page.mouse.up();
+      expect(await place()).toEqual([800, 800]);
+    }
+  });
+
   test("a finger scrolls without losing the selection, and a tap moves", async ({
     browser,
     baseURL,
