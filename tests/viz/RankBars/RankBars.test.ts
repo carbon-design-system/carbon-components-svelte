@@ -57,6 +57,26 @@ describe("RankBars", () => {
     );
   });
 
+  it("grays the rows that aren't highlighted", async () => {
+    const { rerender } = render(RankBars, { highlight: ["safari"] });
+    const gray = (id = "basic") =>
+      Array.from(
+        screen
+          .getByTestId(id)
+          .querySelectorAll<HTMLElement>(".bx--viz-rank-bars__row"),
+        (row) =>
+          row.style.getPropertyValue("--bx-viz-color").includes("border"),
+      );
+    expect(gray()).toEqual([true, false, true, true, true]);
+    await rerender({ highlight: ["netscape"] });
+    expect(gray()).toEqual([false, false, false, false, false]);
+
+    await rerender({ highlight: ["edge"] });
+    expect(gray()).toEqual([true, true, true, false, true]);
+    // Edge is one of the rest here, so no row shows it.
+    expect(gray("top")).toEqual([false, false, false, false]);
+  });
+
   it("links a row that has an href", () => {
     render(RankBars);
 

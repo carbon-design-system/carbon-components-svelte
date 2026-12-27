@@ -67,6 +67,12 @@
   export let palette = "distinct";
 
   /**
+   * Specify the ids of the parts that matter. The rest turn gray.
+   * @type {ReadonlyArray<Id> | undefined}
+   */
+  export let highlight = undefined;
+
+  /**
    * Specify the cell size.
    * @type {"sm" | "md" | "lg"}
    */
@@ -128,6 +134,7 @@
     formatValue: resolveFormat(format, locale),
     locale,
     pinned: $pageColors,
+    highlight,
   });
   // Depends on the shares and the grid only, so selection never lays out.
   $: cells = layoutCells(

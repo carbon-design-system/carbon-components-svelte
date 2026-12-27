@@ -9,15 +9,24 @@
     { id: "opera", label: "Opera", value: 8 },
   ];
   export let selected: string | undefined = undefined;
+  export let highlight: string[] | undefined = undefined;
   export let loading = false;
   export let error = false;
   export let onselect: (detail: unknown) => void = () => {};
   export let onhover: (detail: unknown) => void = () => {};
 </script>
 
-<RankBars {data} {loading} {error} label="Browser share" data-testid="basic" />
 <RankBars
   {data}
+  {highlight}
+  {loading}
+  {error}
+  label="Browser share"
+  data-testid="basic"
+/>
+<RankBars
+  {data}
+  {highlight}
   top={3}
   other
   otherLabel="Rest"

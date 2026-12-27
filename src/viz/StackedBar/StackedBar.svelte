@@ -78,6 +78,12 @@
   export let palette = "distinct";
 
   /**
+   * Specify the ids of the parts that matter. The rest turn gray.
+   * @type {ReadonlyArray<Id> | undefined}
+   */
+  export let highlight = undefined;
+
+  /**
    * Specify the size.
    * @type {"sm" | "md" | "lg"}
    */
@@ -141,6 +147,7 @@
     formatValue: resolveFormat(format, locale),
     locale,
     pinned: $pageColors,
+    highlight,
   });
   $: rest =
     shares.rest > 0 && restLabel
