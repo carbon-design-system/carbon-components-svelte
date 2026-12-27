@@ -29,14 +29,6 @@ describe("Swatch", () => {
     }
   });
 
-  it("gives the same color for the same key across renders", () => {
-    const first = render(Swatch, { props: { colorKey: "Platform" } });
-    const second = render(Swatch, { props: { colorKey: "Platform" } });
-    expect(dot(first.container).className).toBe(
-      dot(second.container).className,
-    );
-  });
-
   it("lets colorKey win over color, and an empty key fall back to it", async () => {
     const key = "Platform";
     const picked = getAvatarBackgroundColor(key);

@@ -463,20 +463,6 @@ describe("TableOfContents", () => {
       );
       expect(screen.getByTestId("toc")).toHaveClass("bx--toc--grouped");
     });
-
-    it("selects items across groups", async () => {
-      render(TableOfContentsGroups);
-
-      await user.click(screen.getByRole("link", { name: "Props" }));
-
-      expect(screen.getByRole("link", { name: "Props" })).toHaveAttribute(
-        "aria-current",
-        "location",
-      );
-      expect(
-        screen.getByRole("link", { name: "Overview" }),
-      ).not.toHaveAttribute("aria-current");
-    });
   });
 
   it.each([

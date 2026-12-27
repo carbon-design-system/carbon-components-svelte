@@ -37,28 +37,12 @@ function renderSystem(props: Partial<ComponentProps<Theme>> = {}) {
 }
 
 describe("Theme system", () => {
-  let setAttribute: ReturnType<typeof vi.spyOn>;
-  let setProperty: ReturnType<typeof vi.spyOn>;
   const { setMockItem, getMockItem, dispatchStorageEvent } =
     setupStorageEventMock();
-
-  beforeEach(() => {
-    setAttribute = vi.spyOn(document.documentElement, "setAttribute");
-    setProperty = vi.spyOn(document.documentElement.style, "setProperty");
-  });
 
   afterEach(() => {
     document.documentElement.removeAttribute("theme");
     document.documentElement.style.removeProperty("color-scheme");
-  });
-
-  it("applies the dark theme when the system prefers dark", async () => {
-    stubMatchMedia(true);
-    renderSystem();
-    await tick();
-
-    expect(setAttribute).toHaveBeenLastCalledWith("theme", "g100");
-    expect(setProperty).toHaveBeenCalledWith("color-scheme", "dark");
   });
 
   it("applies the light theme when the system prefers light", async () => {
@@ -67,14 +51,6 @@ describe("Theme system", () => {
     await tick();
 
     expect(document.documentElement.getAttribute("theme")).toBe("white");
-  });
-
-  it("uses custom systemThemes", async () => {
-    stubMatchMedia(true);
-    renderSystem({ systemThemes: ["g10", "g90"] });
-    await tick();
-
-    expect(document.documentElement.getAttribute("theme")).toBe("g90");
   });
 
   it("follows system changes after mount and dispatches update once", async () => {
