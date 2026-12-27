@@ -80,9 +80,10 @@
     height={160}
   />
   <LineChart
-    data={none}
+    {data}
     x="date"
     y="revenue"
+    series="region"
     title="On its way"
     loading
     height={160}
