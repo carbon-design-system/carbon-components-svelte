@@ -590,7 +590,7 @@ Measure positions and sizes in the browser (`getBoundingClientRect`, computed st
 | ARIA pattern | The pull request names the APG pattern and each deviation. Example: color swatches use `listbox` because in a `radiogroup` arrow keys select each swatch they pass. |
 | Screen readers | Test with VoiceOver, and NVDA for new patterns. Add an axe test in `e2e/a11y-<component>.test.ts`. |
 | Target size | At least 24 × 24 px (WCAG 2.5.8), or a documented exception. |
-| Touch | Works with touch input. Controls that appear on hover also appear on focus, and always appear under `(any-hover: none)`. |
+| Touch | Works with touch input. Controls that appear on hover also appear on focus, and always appear under `(any-hover: none)`. A control smaller than 44 px answers in the empty space around it under `(pointer: coarse)`, up to 44 px or halfway to the next control, and looks the same. Add it to `css/_touch-areas.scss` and to `e2e/touch-areas.test.ts`. |
 | Motion | Each animation has a reason from [Motion](#motion). Test with `prefers-reduced-motion: reduce` emulated in Chromium. |
 | Text | Markup contains no hard-coded English. Strings follow [UI text](#ui-text). |
 | Icons | Decorative icons are hidden from assistive technology. Status uses color, shape and text. See [Icons and pictograms](#icons-and-pictograms). |
