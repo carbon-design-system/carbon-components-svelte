@@ -659,6 +659,7 @@ const REPOINTED_CDS_TOKENS = new Set([
   "--cds-text-error",
   "--cds-text-inverse",
   "--cds-background-inverse",
+  "--cds-focus",
 ]);
 
 // v11's link hooks, re-pointed for the links inside a scope, as v11 does

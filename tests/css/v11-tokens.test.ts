@@ -76,8 +76,9 @@ const V11_HOOKS = new Set([
   "grid-gutter",
   "grid-columns",
   "grid-margin",
-  // Not in v11: unset, a primary button's text is `text-on-color`.
+  // Not in v11: unset, the text of these buttons is `text-on-color`.
   "button-primary-text",
+  "button-secondary-text",
 ]);
 
 // Scopes that re-point the link hooks for the links inside them, as v11

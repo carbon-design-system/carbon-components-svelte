@@ -76,9 +76,10 @@
     }
 
     .#{$prefix}--toggle__switch--checked {
-      background-color: $support-success;
+      background-color: ccs-choice($support-success);
 
       &::before {
+        background-color: ccs-choice-mark($icon-on-color);
         transform: translateX(to-rem(24px));
       }
     }
@@ -255,11 +256,11 @@
       + .#{$prefix}--toggle-input__label
       > .#{$prefix}--toggle__switch {
       &::before {
-        background-color: $support-success;
+        background-color: ccs-choice($support-success);
       }
 
       &::after {
-        background-color: $icon-on-color;
+        background-color: ccs-choice-mark($icon-on-color);
         // ccs: travels toward the inline end
         transform: translateX(calc(#{to-rem(24px)} * var(--ccs-inline-sign, 1)));
       }

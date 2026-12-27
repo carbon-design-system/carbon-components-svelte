@@ -19,6 +19,12 @@
     @include reset;
   }
 
+  // ccs: tiles stacked in a group touch until a theme sets a gap
+  .#{$prefix}--tile-group > div > .#{$prefix}--tile:not(:first-of-type),
+  .#{$prefix}--tile-group > div > .#{$prefix}--tile__wrapper--decorator:not(:first-of-type) {
+    margin-block-start: var(--ccs-panel-gap, 0);
+  }
+
   .#{$prefix}--tile {
     // ccs: set body text like `.#{$prefix}--tile--clickable` does, rather
     // than inheriting the reset's `line-height: 1`
@@ -28,7 +34,9 @@
     min-width: 8rem;
     min-height: 4rem;
     padding: $spacing-05;
-    background-color: $layer;
+    border: var(--ccs-panel-edge, 0);
+    background: ccs-panel-fill($layer);
+    box-shadow: var(--ccs-panel-shadow, none);
     outline: 2px solid transparent;
     outline-offset: -2px;
 
@@ -57,7 +65,7 @@
     cursor: pointer;
 
     &:hover {
-      background: $layer-hover;
+      background: ccs-lifted('panel', ccs-panel-fill($layer-hover));
     }
   }
   .#{$prefix}--tile--expandable .#{$prefix}--link {
@@ -113,7 +121,7 @@
 
   .#{$prefix}--tile--clickable:hover.#{$prefix}--link--disabled {
     display: block;
-    background-color: $field;
+    background: ccs-panel-fill($field);
     color: $text-disabled;
   }
 
@@ -121,7 +129,7 @@
     position: relative;
     // ccs: the inline end, so the checkbox clears the text in RTL too
     padding-inline-end: $carbon--spacing-09;
-    border: 1px solid transparent;
+    border: var(--ccs-panel-edge, 1px solid transparent);
   }
 
   .#{$prefix}--tile__checkmark,
@@ -135,11 +143,11 @@
   }
 
   .#{$prefix}--tile__checkmark {
-    top: 1rem;
+    top: $spacing-05;
     height: 1rem;
     opacity: 0;
     // ccs: the inline end, as in v11
-    @include ccs-inset-inline($end: 1rem);
+    @include ccs-inset-inline($end: $spacing-05);
 
     svg {
       border-radius: 50%;
@@ -159,11 +167,11 @@
 
   .#{$prefix}--tile__chevron {
     position: absolute;
-    bottom: $carbon--spacing-05;
+    bottom: $spacing-05;
     display: flex;
     height: 1rem;
     align-items: flex-end;
-    @include ccs-inset-inline($end: $carbon--spacing-05); // ccs: mirrors in RTL
+    @include ccs-inset-inline($end: $spacing-05); // ccs: mirrors in RTL
 
     svg {
       margin-inline-start: $carbon--spacing-03; // ccs: logical
@@ -195,7 +203,6 @@
     position: relative;
     overflow: hidden;
     width: 100%;
-    border: 0;
     color: inherit;
     font-size: inherit;
     text-align: start; // ccs: a <button> centers its text by default
@@ -247,7 +254,14 @@
   }
 
   .#{$prefix}--tile--is-selected {
-    border: 1px solid $border-inverse;
+    border: var(--ccs-selected-edge, 1px solid $border-inverse);
+    background: ccs-selected-fill($layer);
+    box-shadow: var(--ccs-selected-shadow, var(--ccs-panel-shadow, none));
+    color: var(--ccs-selected-text, inherit);
+
+    &:hover {
+      background: ccs-lifted('panel', ccs-selected-fill($layer-hover));
+    }
   }
 
   .#{$prefix}--tile--is-selected .#{$prefix}--tile__checkmark {
@@ -255,7 +269,7 @@
   }
 
   .#{$prefix}--tile--is-selected .#{$prefix}--tile__checkmark svg {
-    fill: $layer-selected-inverse;
+    fill: var(--ccs-selected-text, $layer-selected-inverse);
 
     // Windows, Firefox HCM Fix
     @media screen and (prefers-contrast) {
@@ -284,7 +298,7 @@
   }
 
   .#{$prefix}--tile--disabled.#{$prefix}--tile--selectable {
-    background-color: $layer;
+    background: ccs-panel-fill($layer);
     color: $text-disabled;
     cursor: not-allowed;
   }

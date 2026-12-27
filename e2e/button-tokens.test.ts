@@ -65,13 +65,13 @@ test.describe("--ccs-button-* tokens", () => {
     const send = page.locator("[data-testid=sets] .bx--btn--primary").first();
     await expect(cancel).toHaveCSS("border-radius", "8px");
     await expect(send).toHaveCSS("border-radius", "8px");
-    await expect(send).toHaveCSS("box-shadow", / 0px 0px 0px 0px$/);
+    await expect(send).toHaveCSS("box-shadow", / 0px 0px 0px 0px,/);
 
     await page.locator(".page").evaluate((node: HTMLElement) => {
       node.style.setProperty("--ccs-button-set-gap", "0px");
     });
     await expect(cancel).toHaveCSS("border-radius", "8px 0px 0px 8px");
     await expect(send).toHaveCSS("border-radius", "0px 8px 8px 0px");
-    await expect(send).toHaveCSS("box-shadow", / -1px 0px 0px 0px$/);
+    await expect(send).toHaveCSS("box-shadow", / -1px 0px 0px 0px,/);
   });
 });

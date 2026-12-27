@@ -24,7 +24,18 @@
   @include button-padding($button-padding, 'large');
   // Fix to remove added margins on buttons in safari (see #5155)
   margin: 0;
-  border-radius: $ccs-button-radius;
+  // A group of buttons sets the corners that they share. A theme can give one
+  // length per corner instead.
+  --ccs-btn-radius: #{$ccs-button-radius};
+  --ccs-btn-ss: var(--ccs-btn-radius);
+  --ccs-btn-se: var(--ccs-btn-radius);
+  --ccs-btn-es: var(--ccs-btn-radius);
+  --ccs-btn-ee: var(--ccs-btn-radius);
+  border-radius: var(
+    --ccs-button-corners,
+    ccs-button-corner(ss, se) ccs-button-corner(se, ss) ccs-button-corner(ee, es)
+      ccs-button-corner(es, ee)
+  );
   column-gap: $ccs-button-gap;
   cursor: pointer;
   font-weight: var(--ccs-button-weight, var(--#{$custom-property-prefix}-body-compact-01-font-weight));
@@ -59,6 +70,8 @@
 }
 
 /// Button variant styles
+/// @param {String} $token - The kind's name in `--ccs-*-fill`, `-edge` and
+///   `-shadow`, for a kind that a theme can draw
 /// @access private
 /// @group button
 @mixin button-theme(
@@ -66,26 +79,52 @@
   $border-color,
   $font-color,
   $hover-bg-color,
-  $active-color
+  $active-color,
+  $token: null
 ) {
-  border-width: $button-outline-width;
-  border-style: solid;
-  border-color: $border-color;
-  background-color: $bg-color;
   color: $font-color;
 
-  &:hover {
-    background-color: $hover-bg-color;
+  @if $token {
+    $fill: '--ccs-#{$token}-fill';
+    $shadow: var(--ccs-#{$token}-shadow, #{$ccs-no-shadow});
+
+    --ccs-button-depth: #{$shadow};
+    border: var(--ccs-#{$token}-edge, #{$button-outline-width solid $border-color});
+    background: var(#{$fill}, $bg-color);
+    // A gradient runs under the border too, instead of starting over there.
+    background-origin: border-box;
+    box-shadow: $ccs-button-depth;
+
+    &:hover {
+      background: ccs-lifted('button', var(#{$fill}, #{$hover-bg-color}));
+      background-origin: border-box;
+    }
+
+    &:active {
+      --ccs-button-depth: var(--ccs-#{$token}-shadow-active, #{$shadow});
+      background: var(#{$fill}, $active-color);
+      background-origin: border-box;
+    }
+  } @else {
+    border-width: $button-outline-width;
+    border-style: solid;
+    border-color: $border-color;
+    background-color: $bg-color;
+
+    &:hover {
+      background-color: $hover-bg-color;
+    }
+
+    &:active {
+      background-color: $active-color;
+    }
   }
 
   &:focus {
     border-color: $focus;
     box-shadow: inset 0 0 0 $button-outline-width $focus,
-      inset 0 0 0 $button-border-width $background;
-  }
-
-  &:active {
-    background-color: $active-color;
+      inset 0 0 0 $button-border-width $background,
+      if($token, $ccs-button-depth, null);
   }
 }
 

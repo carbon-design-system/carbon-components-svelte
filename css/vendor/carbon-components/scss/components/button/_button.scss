@@ -47,7 +47,8 @@
       transparent,
       $button-primary-text,
       $button-primary-hover,
-      $button-primary-active
+      $button-primary-active,
+      'button-primary'
     );
 
     &:hover {
@@ -56,17 +57,21 @@
   }
 
   .#{$prefix}--btn--secondary {
+    // ccs: unset by default, for a light second button.
+    $button-secondary-text: var(--#{$custom-property-prefix}-button-secondary-text, #{$text-on-color});
+
     @include button-theme(
       $button-secondary,
       transparent,
-      $text-on-color,
+      $button-secondary-text,
       $button-secondary-hover,
-      $button-secondary-active
+      $button-secondary-active,
+      'button-secondary'
     );
 
     &:hover,
     &:focus {
-      color: $text-on-color;
+      color: $button-secondary-text;
     }
   }
 
@@ -116,7 +121,7 @@
     );
 
     padding: ccs-size-space(nth($button-padding-ghost, 1), 'large')
-      nth($button-padding-ghost, 2);
+      $spacing-05;
 
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
@@ -143,18 +148,18 @@
 
     &.#{$prefix}--btn--sm {
       padding: ccs-size-space(nth($button-padding-ghost-sm, 1), 'small')
-        nth($button-padding-ghost-sm, 2);
+        $spacing-05;
     }
 
     // ccs: xs size
     &.#{$prefix}--btn--xs {
-      padding: ccs-size-space(to-rem(2px), 'xsmall') $carbon--spacing-05;
+      padding: ccs-size-space(to-rem(2px), 'xsmall') $spacing-05;
     }
 
     // V11: remove field
     &.#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
       padding: ccs-size-space(nth($button-padding-ghost-field, 1), 'medium')
-        nth($button-padding-ghost-field, 2);
+        $spacing-05;
     }
   }
 
@@ -309,7 +314,7 @@
       );
 
       padding: ccs-size-space(nth($button-padding-ghost, 1), 'large')
-      nth($button-padding-ghost, 2);
+      $spacing-05;
 
       .#{$prefix}--btn__icon,
       .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
@@ -336,18 +341,18 @@
 
       &.#{$prefix}--btn--sm {
         padding: ccs-size-space(nth($button-padding-ghost-sm, 1), 'small')
-        nth($button-padding-ghost-sm, 2);
+        $spacing-05;
       }
 
       // ccs: xs size
       &.#{$prefix}--btn--xs {
-        padding: ccs-size-space(to-rem(2px), 'xsmall') $carbon--spacing-05;
+        padding: ccs-size-space(to-rem(2px), 'xsmall') $spacing-05;
       }
 
       // V11: Remove field
       &.#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
         padding: ccs-size-space(nth($button-padding-ghost-field, 1), 'medium')
-        nth($button-padding-ghost-field, 2);
+        $spacing-05;
       }
     }
   }
@@ -473,11 +478,12 @@
     // under `dir="rtl"`
     &:not(:focus) {
       box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
-        $button-separator;
+        $button-separator,
+        $ccs-button-depth;
     }
 
     &:first-of-type:not(:focus) {
-      box-shadow: inherit;
+      box-shadow: $ccs-button-depth;
     }
   }
 
@@ -487,15 +493,15 @@
   }
 
   .#{$prefix}--btn-set .#{$prefix}--btn:focus + .#{$prefix}--btn {
-    box-shadow: inherit;
+    box-shadow: $ccs-button-depth;
   }
 
   .#{$prefix}--btn-set--stacked .#{$prefix}--btn:not(:focus) {
-    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator, $ccs-button-depth;
   }
 
   .#{$prefix}--btn-set--stacked .#{$prefix}--btn:first-of-type:not(:focus) {
-    box-shadow: inherit;
+    box-shadow: $ccs-button-depth;
   }
 
   .#{$prefix}--btn-set .#{$prefix}--btn.#{$prefix}--btn--disabled {

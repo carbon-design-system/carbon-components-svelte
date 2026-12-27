@@ -20,7 +20,9 @@
 @mixin card {
   .#{$prefix}--card {
     position: relative;
-    background-color: $layer;
+    border: var(--ccs-panel-edge, 0);
+    background: ccs-panel-fill($layer);
+    box-shadow: var(--ccs-panel-shadow, none);
     color: $text-primary;
   }
 
@@ -28,7 +30,7 @@
   // `pointer-events: none` on the disabled card blocks hover and press.
   .#{$prefix}--card--clickable {
     display: block;
-    border: 1px solid $border-tile;
+    border: var(--ccs-panel-edge, 1px solid $border-tile);
     cursor: pointer;
     text-decoration: none;
     transition: background-color $duration--fast-02 motion(standard, productive);
@@ -375,14 +377,14 @@
 
   // Hover only where a pointer can hover, so a tap does not leave it stuck.
   @media (any-hover: hover) {
-    .#{$prefix}--card--clickable:hover {
-      background-color: $layer-hover;
+    .#{$prefix}--card--clickable:where(:not(.#{$prefix}--card--ai-label)):hover {
+      background: ccs-lifted("panel", ccs-panel-fill($layer-hover));
     }
   }
 
   // After the hover block, so a press and the focus ring win over hover.
-  .#{$prefix}--card--clickable:active {
-    background-color: $layer-active;
+  .#{$prefix}--card--clickable:where(:not(.#{$prefix}--card--ai-label)):active {
+    background: ccs-panel-fill($layer-active);
   }
 
   .#{$prefix}--card--clickable:focus {

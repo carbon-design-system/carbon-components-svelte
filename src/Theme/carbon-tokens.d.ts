@@ -1,7 +1,8 @@
 /**
  * A Carbon theme token, the name of a `--cds-*` custom property that
- * `css/all.css` declares on `:root`. `button-primary-text` is read but not
- * declared; unset, it is `text-on-color`.
+ * `css/all.css` declares on `:root`. `button-primary-text` and
+ * `button-secondary-text` are read but not declared; unset, they are
+ * `text-on-color`.
  * `tests/css/carbon-tokens-type.test.ts` keeps this list in sync with the CSS.
  */
 export type CarbonToken =
@@ -82,6 +83,7 @@ export type CarbonToken =
   | "button-secondary"
   | "button-secondary-active"
   | "button-secondary-hover"
+  | "button-secondary-text"
   | "button-separator"
   | "button-tertiary"
   | "button-tertiary-active"

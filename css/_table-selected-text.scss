@@ -4,7 +4,8 @@
 
 /// Colored text in a selected or highlighted `DataTable` row, on a fill that
 /// Carbon's link and error colors don't reach 4.5:1 on. Set as tokens, so a
-/// ghost button and text in a slot follow too.
+/// ghost button and text in a slot follow too. A theme's
+/// `--ccs-selected-text` replaces these colors.
 /// @access private
 /// @group components
 @mixin table-selected-text {
@@ -14,6 +15,13 @@
     --cds-link-secondary: #{ccs-text-color("link-on-selected")};
     --cds-text-error: #{ccs-text-color("text-error-on-selected")};
     --ccs-text-success: #{ccs-text-color("text-success-on-selected")};
+  }
+
+  .#{$prefix}--data-table--selected {
+    --cds-link-primary: var(--ccs-selected-text, #{ccs-text-color("link-on-selected")});
+    --cds-link-secondary: var(--ccs-selected-text, #{ccs-text-color("link-on-selected")});
+    --cds-text-error: var(--ccs-selected-text, #{ccs-text-color("text-error-on-selected")});
+    --ccs-text-success: var(--ccs-selected-text, #{ccs-text-color("text-success-on-selected")});
   }
 }
 

@@ -295,5 +295,6 @@ $ccs-theme-switching: false !default;
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
 @import "./overlay-tokens";
+@import "./surface-tokens";
 // Last: ties with the screen rules it replaces.
 @import "./print";
