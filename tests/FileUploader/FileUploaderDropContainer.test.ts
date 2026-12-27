@@ -216,6 +216,22 @@ describe("FileUploaderDropContainer", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it("keeps its files when a drop holds none, such as dragged text", async () => {
+    const addHandler = vi.fn();
+    const changeHandler = vi.fn();
+    const existing = makeFile("kept.txt");
+    const { component, container } = render(FileUploaderDropContainer, {
+      props: { files: [existing], onadd: addHandler, onchange: changeHandler },
+    });
+
+    dropFiles(container, []);
+    await tick();
+
+    expect(addHandler).not.toHaveBeenCalled();
+    expect(changeHandler).not.toHaveBeenCalled();
+    expect(component.files).toEqual([existing]);
+  });
+
   it("should apply validateFiles after size and duplicate checks", async () => {
     const existing = makeFile("kept.txt", 2, { lastModified: 1 });
     const validateFiles = vi.fn((files: File[]) =>
