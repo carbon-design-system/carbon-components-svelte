@@ -76,15 +76,19 @@ export function getDueLine({
   return { waited, left: { kind, start, end: at(due) } };
 }
 
+/** No scale has room for the hours of a year, which take seconds to draw. */
+const MAX_SPAN = 366 * 24 * HOUR;
+
 /**
- * Every full hour between two times, on the clock of a time zone.
+ * Every full hour between two times, on the clock of a time zone. None when
+ * they are more than a year apart.
  * @param {number} from
  * @param {number} to
  * @param {string} [timeZone]
  * @returns {number[]}
  */
 export function getFullHours(from, to, timeZone) {
-  if (!(to > from)) return [];
+  if (!(to > from) || to - from > MAX_SPAN) return [];
   const minute = Number(
     getDateTimeFormatter("en-US", { minute: "numeric", timeZone }).format(from),
   );

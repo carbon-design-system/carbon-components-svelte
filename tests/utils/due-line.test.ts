@@ -74,6 +74,10 @@ describe("getFullHours", () => {
       at(8, 30),
     ]);
   });
+
+  it("has none over years, such as up to a date that stands for no end", () => {
+    expect(getFullHours(at(7), Date.UTC(9999, 11, 31), "UTC")).toEqual([]);
+  });
 });
 
 describe("fitHours", () => {
