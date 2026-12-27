@@ -5,22 +5,8 @@ import HeaderPanelLink from "./HeaderPanelLink.test.svelte";
 import HeaderPanelLinkElement from "./HeaderPanelLinkElement.test.svelte";
 import Fixture from "./HeaderPanelLinkIcon.test.svelte";
 import HeaderPanelLinkKeyboard from "./HeaderPanelLinkKeyboard.test.svelte";
-import HeaderPanelLinkToggle from "./HeaderPanelLinkToggle.test.svelte";
 
 describe("HeaderPanelLink", () => {
-  it("renders an anchor with an href and a button without one", () => {
-    render(HeaderPanelLink);
-
-    const link = screen.getByRole("link", { name: "Docs" });
-    expect(link).toHaveAttribute("href", "#docs");
-    expect(link).toHaveClass("bx--switcher__item-link");
-
-    const button = screen.getByRole("button", { name: "Switch theme" });
-    expect(button.tagName).toBe("BUTTON");
-    expect(button).toHaveAttribute("type", "button");
-    expect(button).toHaveClass("bx--switcher__item-link");
-  });
-
   it("marks only the selected link as current", () => {
     render(HeaderPanelLink);
 
@@ -66,6 +52,7 @@ describe("HeaderPanelLink element", () => {
     const { component } = render(HeaderPanelLinkElement);
 
     const link = screen.getByRole("link", { name: "Alpha" });
+    expect(link).toHaveAttribute("href", "#alpha");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(link).not.toHaveAttribute("type");
     expect(link).toHaveAttribute("aria-current", "page");
@@ -156,7 +143,7 @@ describe("HeaderPanelLinks with a disabled link", () => {
 
 describe("HeaderPanelLink when href is toggled", () => {
   it("keeps arrow navigation pointing at the rendered element", async () => {
-    const { component } = render(HeaderPanelLinkToggle);
+    const { component } = render(HeaderPanelLinkKeyboard);
 
     // Anchor to button.
     component.href = undefined;

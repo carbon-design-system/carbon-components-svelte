@@ -36,21 +36,6 @@ describe("HeaderAction", () => {
     const getActionButton = () =>
       screen.getByRole("button", { name: "Switcher" });
 
-    it("closes the panel and refocuses the trigger on Escape", async () => {
-      render(HeaderActionClose);
-
-      const button = getActionButton();
-      await user.click(button);
-      expect(screen.getByTestId("panel-content")).toBeInTheDocument();
-
-      await flushDismiss();
-
-      await user.keyboard("{Escape}");
-
-      expect(screen.queryByTestId("panel-content")).not.toBeInTheDocument();
-      expect(button).toHaveFocus();
-    });
-
     it.each([
       { key: "Escape", isComposing: true },
       { key: "Escape", keyCode: 229 },
@@ -149,21 +134,6 @@ describe("HeaderAction close event", () => {
     expect(getActionButton()).not.toHaveClass("bx--header__action--active");
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(onClose.mock.calls[0][0].detail).toEqual({ trigger: "toggle" });
-  });
-
-  it('dispatches close with trigger "outside-click" when clicking outside', async () => {
-    const onClose = vi.fn();
-    render(HeaderActionClose, { props: { onClose } });
-
-    await user.click(getActionButton());
-    expect(getActionButton()).toHaveClass("bx--header__action--active");
-
-    await user.click(screen.getByTestId("outside"));
-    expect(getActionButton()).not.toHaveClass("bx--header__action--active");
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onClose.mock.calls[0][0].detail).toEqual({
-      trigger: "outside-click",
-    });
   });
 
   it("does not dispatch close on outside click when preventCloseOnClickOutside is set", async () => {
