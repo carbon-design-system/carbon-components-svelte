@@ -1846,9 +1846,8 @@ test("forced colors: a ProfileMenuItem icon reads ButtonText", async ({
   );
 });
 
-// The header's avatar is wider than the 40px frame that clips it to a circle,
-// so the `UserAvatar` edge that forced colors draw is clipped away. The frame
-// draws the circle instead.
+// The header's frame used to clip its `lg` avatar, and with it the edge that
+// forced colors draw.
 test("forced colors: the ProfileMenuHeader avatar keeps its circle", async ({
   page,
   browserName,
@@ -1856,12 +1855,16 @@ test("forced colors: the ProfileMenuHeader avatar keeps its circle", async ({
   test.skip(browserName === "webkit", "WebKit does not force colors");
   await page.emulateMedia({ forcedColors: "active" });
   await page.goto("/profile-menu.html");
-  const frame = ".bx--profile-menu__header .bx--profile-menu__avatar";
-  await expect(page.locator(frame).first()).toBeVisible();
+  const avatar = ".bx--profile-menu__header .bx--user-avatar";
+  await expect(page.locator(avatar).first()).toBeVisible();
   const system = await systemColors(page);
-  expect(await style(page, frame)).toMatchObject({
+  expect(await style(page, avatar)).toMatchObject({
     outline: "solid 1px",
     outlineColor: system.CanvasText,
+  });
+  expect(await page.locator(avatar).first().boundingBox()).toMatchObject({
+    width: 40,
+    height: 40,
   });
 });
 
