@@ -27,14 +27,12 @@ describe("getRanks", () => {
     expect(result.rows[0].pct).toBe(100);
     expect(result.rows[1].pct).toBeCloseTo(29.6875);
     expect(result.rows[0].share).toBe(0.64);
-    expect(result.total).toBe(100);
   });
 
   test("keeps the top rows and drops the rest without other", () => {
     const result = getRanks(browsers, { top: 2 });
 
     expect(result.rows.map((row) => row.item.id)).toEqual(["chrome", "safari"]);
-    expect(result.total).toBe(100);
   });
 
   test("folds the remainder into an unranked trailing row", () => {
@@ -58,7 +56,6 @@ describe("getRanks", () => {
       { top: 1, other: true },
     );
 
-    expect(result.max).toBe(24);
     expect(result.rows[1].pct).toBe(100);
     expect(result.rows[0].pct).toBeCloseTo(41.667, 2);
   });

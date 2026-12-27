@@ -17,17 +17,6 @@ export type ArcOptions = {
   padAngle?: number;
 };
 
-export type PieOptions = {
-  /** @default 0 */
-  startAngle?: number;
-  /** @default 2π */
-  endAngle?: number;
-  /** Carried onto each slice for `pathArc`. @default 0 */
-  padAngle?: number;
-  /** Lay slices out largest first. Output stays in input order. @default false */
-  sort?: boolean;
-};
-
 export type PieSlice = {
   /** Index into the input `values`. */
   index: number;
@@ -45,11 +34,14 @@ export type PieSlice = {
 export function pathArc(options: ArcOptions): string;
 
 /**
- * Divide an angular span among `values` in proportion. Negative and
+ * Divide a full turn among `values` in proportion. Negative and
  * non-finite values count as zero. When every value is zero, slices are all
  * zero-width rather than `NaN`.
  */
 export function pieAngles(
   values: ReadonlyArray<number>,
-  options?: PieOptions,
+  options?: {
+    /** Carried onto each slice for `pathArc`. @default 0 */
+    padAngle?: number;
+  },
 ): PieSlice[];

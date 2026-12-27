@@ -12,8 +12,6 @@ describe("getHistogramGeometry", () => {
     const result = getHistogramGeometry(bins);
 
     expect(result.bars.map((bar) => bar.pct)).toEqual([25, 100, 50, 0]);
-    expect(result.total).toBe(14);
-    expect(result.max).toBe(8);
     expect(result.domain).toEqual([0, 40]);
     expect(result.markerPct).toBeNull();
     expect(result.bars.some((bar) => bar.marked)).toBe(false);
@@ -48,8 +46,6 @@ describe("getHistogramGeometry", () => {
   test("handles no bins and a zero-width domain", () => {
     expect(getHistogramGeometry([], 5)).toEqual({
       bars: [],
-      total: 0,
-      max: 0,
       domain: [0, 0],
       markerPct: null,
     });

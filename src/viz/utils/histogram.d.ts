@@ -11,10 +11,6 @@ export type HistogramBar = {
 
 export type HistogramGeometry = {
   bars: HistogramBar[];
-  /** Sum of every count. */
-  total: number;
-  /** The largest count. */
-  max: number;
   domain: [number, number];
   /** Position of the marker across the domain, 0 to 100, or `null`. */
   markerPct: number | null;

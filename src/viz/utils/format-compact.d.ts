@@ -24,14 +24,8 @@ export type NumberFormat =
 /** Compact notation: `10K`, `1.2M`. */
 export function formatCompact(value: number, options?: FormatOptions): string;
 
-/**
- * Format a ratio as a percentage: `0.084` becomes `8.4%`. `signed` adds a
- * plus sign to positive values, for deltas.
- */
-export function formatPercent(
-  ratio: number,
-  options?: FormatOptions & { signed?: boolean },
-): string;
+/** Format a ratio as a percentage: `0.084` becomes `8.4%`. */
+export function formatPercent(ratio: number, options?: FormatOptions): string;
 
 /**
  * Write a share in whole percent, or `<1%` for a part above zero that rounds

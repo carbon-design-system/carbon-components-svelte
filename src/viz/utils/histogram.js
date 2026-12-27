@@ -14,11 +14,9 @@
 export function getHistogramGeometry(bins, marker) {
   const n = bins.length;
   let max = 0;
-  let total = 0;
   for (let i = 0; i < n; i++) {
     const count = bins[i].count;
     if (count > max) max = count;
-    total += Math.max(count, 0);
   }
 
   const x0 = n > 0 ? bins[0].x0 : 0;
@@ -56,8 +54,6 @@ export function getHistogramGeometry(bins, marker) {
 
   return {
     bars,
-    total,
-    max,
     domain: [x0, x1],
     markerPct: hasMarker
       ? span > 0

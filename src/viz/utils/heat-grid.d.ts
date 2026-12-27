@@ -34,8 +34,6 @@ export type HeatCell<T> = {
 export type HeatGrid<T> = {
   columns: string[];
   rows: Array<{ key: string; index: number; cells: Array<HeatCell<T> | null> }>;
-  min: number;
-  max: number;
   domain: [number, number];
 };
 

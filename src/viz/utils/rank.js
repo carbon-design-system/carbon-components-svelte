@@ -82,5 +82,5 @@ export function getRanks(
     row.rounded = rounded[i];
   });
 
-  return { total, max, rows };
+  return { rows };
 }

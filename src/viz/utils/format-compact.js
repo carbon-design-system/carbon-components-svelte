@@ -23,21 +23,16 @@ export function formatCompact(value, { locale, digits = 1 } = {}) {
 }
 
 /**
- * Format a ratio as a percentage: `0.084` becomes `8.4%`. `signed` adds a
- * plus sign to positive values, for deltas.
+ * Format a ratio as a percentage: `0.084` becomes `8.4%`.
  *
  * @param {number} ratio
- * @param {FormatOptions & { signed?: boolean }} [options]
+ * @param {FormatOptions} [options]
  * @returns {string}
  */
-export function formatPercent(
-  ratio,
-  { locale, digits = 1, signed = false } = {},
-) {
+export function formatPercent(ratio, { locale, digits = 1 } = {}) {
   return getNumberFormatter(locale, {
     style: "percent",
     maximumFractionDigits: digits,
-    signDisplay: signed ? "exceptZero" : "auto",
   }).format(ratio);
 }
 
