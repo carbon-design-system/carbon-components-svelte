@@ -152,15 +152,10 @@
   /** @type {null | HTMLInputElement} */
   let inputRef = null;
 
-  // Guards ported from Carbon React's EditInPlace: `escaping` suppresses the
-  // blur handler's own auto-save/cancel when Escape/Enter already triggered
-  // it explicitly (calling `.blur()` fires a synchronous, bubbling
-  // `focusout`); `clickingWithin` tells the blur handler a toolbar button
-  // was pressed, so it can tell "moved to an enabled button" (stay in edit
-  // mode, let the button's own click handler act) apart from "moved to a
-  // disabled button, then away" (exit edit mode).
+  // Suppresses the blur handler's own auto-save/cancel when Escape/Enter
+  // already triggered it: calling `.blur()` fires a synchronous, bubbling
+  // `focusout`.
   let escaping = false;
-  let clickingWithin = false;
 
   // Matches TextInput's own showInvalid convention: disabled/readonly take
   // precedence over validation styling.
@@ -255,23 +250,8 @@
 
   /** @param {FocusEvent} event */
   function handleBlur(event) {
-    const clickedWithin = clickingWithin;
-    const targetingChild = isTargetingChild(event.relatedTarget);
-
-    // Clicked an enabled toolbar button: let its own click handler act.
-    if (clickedWithin && targetingChild) {
-      clickingWithin = false;
-      return;
-    }
-    // Clicked a disabled toolbar button, then focus left: fall through and exit.
-    if (clickedWithin && !targetingChild) {
-      clickingWithin = false;
-    }
-    // Tabbing to a toolbar button: allow it, don't exit edit mode.
-    if (!clickedWithin && targetingChild) {
-      return;
-    }
-    if (escaping) return;
+    // Focus on a toolbar button stays in edit mode; its own click acts.
+    if (escaping || isTargetingChild(event.relatedTarget)) return;
 
     dispatch("blur", event);
     if (canSave) {
@@ -306,7 +286,6 @@
     const button = /** @type {HTMLElement} */ (event.target).closest("button");
     if (!button) return;
 
-    clickingWithin = true;
     const isDisabled =
       button.hasAttribute("disabled") ||
       button.getAttribute("aria-disabled") === "true";
