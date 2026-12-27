@@ -19,22 +19,18 @@
   ];
 
   let activeId = "acme";
-  let isOpen = false;
 
   $: active = accounts.find((account) => account.id === activeId);
 </script>
 
 <Header companyName="IBM" platformName="Cloud">
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
-  <HeaderSwitcher text={active.name} bind:isOpen>
+  <HeaderSwitcher text={active.name}>
     <ProfileMenuList>
       {#each accounts as account (account.id)}
         <ProfileMenuItem
           icon={account.id === activeId ? Checkmark : undefined}
-          on:click={() => {
-            activeId = account.id;
-            isOpen = false;
-          }}
+          on:click={() => (activeId = account.id)}
         >
           {account.name}
         </ProfileMenuItem>

@@ -2,7 +2,6 @@
   import { Mentions, TextArea } from "carbon-components-svelte";
 
   let ref = null;
-  let value = "";
 
   const given = [
     "Priya",
@@ -35,7 +34,6 @@
 
 <TextArea
   bind:ref
-  bind:value
   labelText="Comment"
   helperText="Searches 10,000 accounts as you type"
 />

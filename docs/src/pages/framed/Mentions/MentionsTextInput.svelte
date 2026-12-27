@@ -2,7 +2,6 @@
   import { Mentions, TextInput } from "carbon-components-svelte";
 
   let ref = null;
-  let value = "";
 
   const people = [
     { id: "u-1042", text: "Priya Raman", secondary: "@praman" },
@@ -13,7 +12,6 @@
 
 <TextInput
   bind:ref
-  bind:value
   labelText="Assign to"
   placeholder="Type @ to search teammates"
 />

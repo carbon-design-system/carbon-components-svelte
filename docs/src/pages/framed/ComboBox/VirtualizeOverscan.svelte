@@ -5,9 +5,6 @@
     id: i,
     text: `Server ${i + 1}`,
   }));
-
-  let value = "";
-  let selectedId;
 </script>
 
 <ComboBox
@@ -17,6 +14,4 @@
   {items}
   shouldFilterItem={(item, value) =>
     item.text.toLowerCase().includes(value.toLowerCase())}
-  bind:selectedId
-  bind:value
 />

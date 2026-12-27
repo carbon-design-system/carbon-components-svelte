@@ -7,7 +7,6 @@
     { key: "minutes", value: "Minutes", columnAlign: "end" },
   ];
 
-  let selectedRowIds = [];
   let rows = [
     { step: "Open a bridge with the on-call leads", owner: "Ana", minutes: 5 },
     { step: "Put up the status page notice", owner: "Kofi", minutes: 3 },
@@ -22,7 +21,6 @@
   reorderable
   sortable
   batchSelection
-  bind:selectedRowIds
   title="Database failover"
   description="Drag a step, or press its handle"
   {headers}

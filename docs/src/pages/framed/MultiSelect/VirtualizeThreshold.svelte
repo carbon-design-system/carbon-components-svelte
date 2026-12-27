@@ -5,8 +5,6 @@
     id: i,
     text: `Team ${i + 1}`,
   }));
-
-  let selectedIds = [50];
 </script>
 
 <MultiSelect
@@ -14,5 +12,5 @@
   filterable
   labelText="Custom threshold (threshold: 200)"
   {items}
-  bind:selectedIds
+  selectedIds={[50]}
 />

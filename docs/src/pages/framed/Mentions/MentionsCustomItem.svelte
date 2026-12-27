@@ -2,7 +2,6 @@
   import { Mentions, TextArea, UserAvatar } from "carbon-components-svelte";
 
   let ref = null;
-  let value = "";
 
   const people = [
     { id: "u-1042", text: "Priya Raman", secondary: "Platform engineering" },
@@ -12,7 +11,7 @@
   ];
 </script>
 
-<TextArea bind:ref bind:value labelText="Comment" />
+<TextArea bind:ref labelText="Comment" />
 <Mentions
   field={ref}
   size="lg"

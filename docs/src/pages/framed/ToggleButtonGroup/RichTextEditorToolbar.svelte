@@ -26,11 +26,6 @@
     { id: "h2", text: "Heading 2" },
     { id: "h3", text: "Heading 3" },
   ];
-
-  let paragraphStyle = "paragraph";
-  let formatting = ["bold"];
-  let alignment = ["left"];
-  let list = [];
 </script>
 
 <Box
@@ -52,16 +47,12 @@
     hideLabel
     labelText="Paragraph style"
     items={paragraphStyles}
-    bind:selectedId={paragraphStyle}
+    selectedId="paragraph"
   />
 
   <Divider orientation="vertical" />
 
-  <ToggleButtonGroup
-    size="sm"
-    labelText="Text formatting"
-    bind:selected={formatting}
-  >
+  <ToggleButtonGroup size="sm" labelText="Text formatting" selected={["bold"]}>
     <ToggleButton value="bold" icon={TextBold} iconDescription="Bold" />
     <ToggleButton value="italic" icon={TextItalic} iconDescription="Italic" />
     <ToggleButton
@@ -83,7 +74,7 @@
     selectionMode="single"
     required
     labelText="Text alignment"
-    bind:selected={alignment}
+    selected={["left"]}
   >
     <ToggleButton
       value="left"
@@ -104,12 +95,7 @@
 
   <Divider orientation="vertical" />
 
-  <ToggleButtonGroup
-    size="sm"
-    selectionMode="single"
-    labelText="Lists"
-    bind:selected={list}
-  >
+  <ToggleButtonGroup size="sm" selectionMode="single" labelText="Lists">
     <ToggleButton
       value="bulleted"
       icon={ListBulleted}

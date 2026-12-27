@@ -3,7 +3,6 @@
 
   let activeId = 0;
   let selectedIds = [0];
-  let expandedIds = [1, 2];
   const nodes = [
     { id: 0, text: "AI / Machine learning" },
     {
@@ -39,7 +38,7 @@
       {nodes}
       bind:activeId
       bind:selectedIds
-      bind:expandedIds
+      expandedIds={[1, 2]}
     />
   </div>
   <Stack gap={4}>

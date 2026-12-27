@@ -23,7 +23,6 @@
   } from "carbon-components-svelte";
 
   let isSideNavOpen = false;
-  let isOpen = false;
 </script>
 
 <Header
@@ -45,7 +44,7 @@
     <HeaderNavItem href="/status" text="Status" />
   </HeaderNav>
   <HeaderUtilities>
-    <HeaderAction bind:isOpen>
+    <HeaderAction>
       <HeaderPanelLinks>
         <HeaderPanelGroup label="Switch product">
           <HeaderPanelLink href="/cloud">Cloud console</HeaderPanelLink>

@@ -3,7 +3,6 @@
 
   let open = false;
   let ref = null;
-  let value = "";
 
   const people = [
     { id: "u-1042", text: "Priya Raman", secondary: "@praman" },
@@ -23,6 +22,6 @@
   on:click:button--secondary={() => (open = false)}
   on:submit={() => (open = false)}
 >
-  <TextArea bind:ref bind:value labelText="Message" rows={4} />
+  <TextArea bind:ref labelText="Message" rows={4} />
   <Mentions field={ref} triggers={[{ char: "@", items: people }]} />
 </Modal>

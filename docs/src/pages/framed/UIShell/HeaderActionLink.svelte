@@ -12,11 +12,9 @@
   } from "carbon-components-svelte";
   import LogoGithub from "carbon-icons-svelte/lib/LogoGithub.svelte";
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
-
-  let isSideNavOpen = false;
 </script>
 
-<Header companyName="IBM" platformName="Cloud" bind:isSideNavOpen>
+<Header companyName="IBM" platformName="Cloud">
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderUtilities>
     <HeaderActionLink

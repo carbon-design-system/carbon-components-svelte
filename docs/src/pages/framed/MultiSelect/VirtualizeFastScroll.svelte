@@ -5,8 +5,6 @@
     id: i,
     text: `SKU-${i + 1}`,
   }));
-
-  let selectedIds = [1000];
 </script>
 
 <MultiSelect
@@ -14,5 +12,5 @@
   filterable
   labelText="Optimized for fast scrolling (10,000 items)"
   {items}
-  bind:selectedIds
+  selectedIds={[1000]}
 />

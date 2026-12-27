@@ -1,9 +1,6 @@
 <script>
   import { TreeView } from "carbon-components-svelte";
 
-  let activeId = "secrets";
-  let expandedIds = ["clusters", "frankfurt", "payments"];
-
   const nodes = [
     {
       id: "clusters",
@@ -38,6 +35,6 @@
   labelText="Resources"
   {nodes}
   levelsBelow="md"
-  bind:activeId
-  bind:expandedIds
+  activeId="secrets"
+  expandedIds={["clusters", "frankfurt", "payments"]}
 />

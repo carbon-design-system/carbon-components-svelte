@@ -2,7 +2,6 @@
   import { Mentions, TextArea } from "carbon-components-svelte";
 
   let ref = null;
-  let value = "";
 
   const directory = [
     { id: "u-1042", text: "Priya Raman", secondary: "Platform engineering" },
@@ -37,7 +36,6 @@
 
 <TextArea
   bind:ref
-  bind:value
   labelText="Comment"
   helperText="Results load from a simulated directory service"
 />

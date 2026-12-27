@@ -26,14 +26,13 @@
   ];
 
   let activeId = "acme";
-  let isOpen = false;
 
   $: active = workspaces.find((workspace) => workspace.id === activeId);
 </script>
 
 <Header companyName="IBM" platformName="Cloud">
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
-  <HeaderSwitcher text={active.name} bind:isOpen>
+  <HeaderSwitcher text={active.name}>
     <svelte:fragment slot="avatar">
       <UserAvatar
         name={active.name}
@@ -46,10 +45,7 @@
       {#each workspaces as workspace (workspace.id)}
         <ProfileMenuItem
           icon={workspace.id === activeId ? Checkmark : undefined}
-          on:click={() => {
-            activeId = workspace.id;
-            isOpen = false;
-          }}
+          on:click={() => (activeId = workspace.id)}
         >
           <svelte:fragment slot="avatar">
             <UserAvatar

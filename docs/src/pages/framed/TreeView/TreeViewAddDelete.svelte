@@ -14,7 +14,6 @@
   let toasts;
   let toastId;
   let offline = false;
-  let expandedIds = ["config"];
   let undos = [];
   let undoing = false;
   let nodes = [
@@ -176,7 +175,7 @@
   <div>
     <TreeView
       bind:this={treeView}
-      bind:expandedIds
+      expandedIds={["config"]}
       labelText="Resources"
       {nodes}
       editable

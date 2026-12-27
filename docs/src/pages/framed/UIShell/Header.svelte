@@ -10,11 +10,9 @@
     Row,
     SkipToContent,
   } from "carbon-components-svelte";
-
-  let isSideNavOpen = false;
 </script>
 
-<Header companyName="IBM" platformName="Cloud" bind:isSideNavOpen>
+<Header companyName="IBM" platformName="Cloud">
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderNav>
     <HeaderNavItem href="/catalog" text="Catalog" />
