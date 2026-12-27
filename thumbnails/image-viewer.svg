@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>image-viewer</title>
+    <g id="image-viewer" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="bar" fill="var(--cds-text-disabled, #c6c6c6)" x="84" y="38" width="152" height="14"></rect>
+        <rect id="zoom-out" fill="var(--cds-border-strong, #8d8d8d)" x="90" y="42" width="6" height="6"></rect>
+        <rect id="zoom-in" fill="var(--cds-border-strong, #8d8d8d)" x="104" y="42" width="6" height="6"></rect>
+        <rect id="frame" stroke="var(--cds-border-strong, #8d8d8d)" x="84.5" y="38.5" width="151" height="103"></rect>
+        <rect id="line-1" fill="var(--cds-text-disabled, #c6c6c6)" x="96" y="66" width="64" height="8"></rect>
+        <rect id="line-2" fill="var(--cds-text-disabled, #c6c6c6)" x="96" y="82" width="48" height="8"></rect>
+        <rect id="line-3" fill="var(--cds-text-disabled, #c6c6c6)" x="96" y="98" width="56" height="8"></rect>
+        <rect id="mark" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" x="172" y="62" width="50" height="24"></rect>
+        <rect id="mark-text" fill="var(--cds-border-strong, #8d8d8d)" x="180" y="70" width="32" height="8"></rect>
+        <rect id="map" stroke="var(--cds-border-strong, #8d8d8d)" x="196.5" y="114.5" width="31" height="19"></rect>
+        <rect id="view" stroke="var(--cds-background-brand, #0f62fe)" x="210.5" y="117.5" width="13" height="8"></rect>
+    </g>
+</svg>
