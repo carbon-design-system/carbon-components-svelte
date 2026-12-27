@@ -74,12 +74,12 @@
    */
   export let ref = null;
 
+  import { pathArea } from "../utils/path-area.js";
+  import { pathLine } from "../utils/path-line.js";
   import {
     getSparklineBars,
     getSparklinePoints,
     normalizeSparklineValues,
-    toAreaPath,
-    toLinePath,
   } from "../utils/sparkline.js";
   import { vizColor } from "../utils/tokens.js";
 
@@ -109,11 +109,11 @@
       : undefined;
   $: linePath =
     kind === "line"
-      ? toLinePath(cut === undefined ? points : points.slice(0, cut + 1))
+      ? pathLine(cut === undefined ? points : points.slice(0, cut + 1))
       : "";
-  $: forecastPath = cut === undefined ? "" : toLinePath(points.slice(cut));
+  $: forecastPath = cut === undefined ? "" : pathLine(points.slice(cut));
   $: areaPath =
-    kind === "line" && fill ? toAreaPath(points, height - linePadding) : "";
+    kind === "line" && fill ? pathArea(points, height - linePadding) : "";
   $: bars =
     kind === "bar"
       ? getSparklineBars(normalizedValues, {
@@ -169,7 +169,7 @@
       <path
         class:bx--sparkline__line={true}
         class:bx--sparkline__end={true}
-        d={toLinePath([lastPoint])}
+        d={pathLine([lastPoint])}
         stroke-width={END_POINT_SIZE}
         vector-effect="non-scaling-stroke"
       />

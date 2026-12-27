@@ -1,8 +1,6 @@
 // @ts-check
 // Sparkline geometry math, kept DOM-free so it can be unit-tested without
 // rendering the component.
-import { pathArea } from "./path-area.js";
-import { pathLine } from "./path-line.js";
 
 /**
  * A plotted point in SVG user units.
@@ -137,30 +135,6 @@ export function getSparklinePoints(
     const y = padding + ((domain.max - clamped) / span) * innerHeight;
     return { x, y };
   });
-}
-
-/**
- * An SVG path `d` for a polyline through `points`. A `null` point is a gap:
- * the line stops and resumes after it. A lone point becomes a zero-length
- * segment, which the round line caps paint as a dot.
- *
- * @param {ReadonlyArray<SparklinePoint | null>} points
- * @returns {string}
- */
-export function toLinePath(points) {
-  return pathLine(points);
-}
-
-/**
- * An SVG path `d` for the filled area under the polyline through `points`,
- * closed down to `baselineY`. Each run between gaps closes on its own.
- *
- * @param {ReadonlyArray<SparklinePoint | null>} points
- * @param {number} baselineY
- * @returns {string}
- */
-export function toAreaPath(points, baselineY) {
-  return pathArea(points, baselineY);
 }
 
 /**

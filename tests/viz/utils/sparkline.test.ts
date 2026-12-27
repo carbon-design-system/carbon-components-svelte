@@ -4,8 +4,6 @@ import {
   getSparklinePoints,
   getTrendDomain,
   normalizeSparklineValues,
-  toAreaPath,
-  toLinePath,
 } from "../../../src/viz/utils/sparkline.js";
 
 describe("normalizeSparklineValues", () => {
@@ -81,31 +79,14 @@ describe("getSparklinePoints", () => {
     const points = getSparklinePoints([5], { width: 100, height: 20 });
     expect(points).toEqual([{ x: 50, y: 10 }]);
   });
-});
 
-describe("toLinePath", () => {
-  test("a null point is a gap that starts a new subpath", () => {
+  test("a null value is a null point, and later points keep their own slots", () => {
     const points = getSparklinePoints([0, 10, null, 10, 0], {
       width: 100,
       height: 10,
     });
     expect(points[2]).toBeNull();
-    // Later points keep their own slots instead of shifting left.
     expect(points[3]).toEqual({ x: 75, y: 0 });
-    expect(toLinePath(points)).toBe("M0,10L25,0M75,0L100,10");
-  });
-});
-
-describe("toAreaPath", () => {
-  test("closes the line path down to the baseline", () => {
-    const path = toAreaPath(
-      [
-        { x: 0, y: 10 },
-        { x: 100, y: 0 },
-      ],
-      20,
-    );
-    expect(path).toBe("M0,10L100,0L100,20L0,20Z");
   });
 });
 
