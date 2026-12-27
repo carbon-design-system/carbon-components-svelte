@@ -75,6 +75,12 @@ const editableNames = new Set(
   editableGroups.flatMap((group) => group.rows.map((row) => row.name)),
 );
 
+const colorNames = new Set(
+  editableGroups.flatMap((group) =>
+    group.rows.filter((row) => row.property === "color").map((row) => row.name),
+  ),
+);
+
 const OVERRIDE_LINE = /^(?:--cds-)?([a-z0-9-]+)\s*:\s*(.+?);?$/;
 const BARE_KEY = /^[a-z]\w*$/i;
 
@@ -197,7 +203,9 @@ export function parseBuilderState(
   themes: readonly CarbonTheme[],
 ): Partial<BuilderState> {
   const hex = (value: string) =>
-    /^[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value) ? `#${value}` : value;
+    /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value)
+      ? `#${value}`
+      : value;
   const state: Partial<BuilderState> = {};
   const theme = params.get("theme");
   if (theme && themes.includes(theme as CarbonTheme)) {
@@ -210,10 +218,12 @@ export function parseBuilderState(
     state.overrides = tokens
       .split(";")
       .map((pair) => {
-        const [token, ...value] = pair.split(":");
-        return token.trim() && value.length
-          ? `${token.trim()}: ${hex(value.join(":").trim())}`
-          : "";
+        const [name, ...rest] = pair.split(":");
+        const token = name.trim();
+        const value = rest.join(":").trim();
+        if (!token || rest.length === 0) return "";
+        // A font weight of 600 is no color.
+        return `${token}: ${colorNames.has(token) ? hex(value) : value}`;
       })
       .filter(Boolean)
       .join("\n");
