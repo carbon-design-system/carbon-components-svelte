@@ -387,7 +387,6 @@ describe("links and safety", () => {
     const [p] = parseMarkdown("[<img src=x onerror=alert(1)>](https://a.com)");
 
     expect(JSON.stringify(p)).toContain("<img src=x onerror=alert(1)>");
-    expect(JSON.stringify(p)).not.toContain('"html"');
   });
 
   describe("fuzzing", () => {

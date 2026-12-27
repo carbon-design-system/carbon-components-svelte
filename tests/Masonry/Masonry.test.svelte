@@ -7,9 +7,7 @@
   export let columnWidth: ComponentProps<Masonry>["columnWidth"] = "16rem";
   export let gap: ComponentProps<Masonry>["gap"] = 5;
   export let native: ComponentProps<Masonry>["native"] = true;
-  export let hideUntilPlaced: ComponentProps<Masonry>["hideUntilPlaced"] = false;
   export let tag: "div" | "ul" | "section" = "div";
-  export let ref: HTMLElement | null = null;
 </script>
 
 <Masonry
@@ -20,9 +18,7 @@
   {columnWidth}
   {gap}
   {native}
-  {hideUntilPlaced}
   {tag}
-  bind:ref
 >
   {#each heights as height, i}
     <div data-testid="item-{i}" data-height={height}>Item {i}</div>

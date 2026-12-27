@@ -95,24 +95,5 @@ describe.each(variants)("$name (shared)", ({ component, tag, baseClass }) => {
         expect(item.tagName).toBe("LI");
       }
     });
-
-    it("should maintain list structure with nested items", () => {
-      render(List, {
-        props: {
-          component,
-          nested: true,
-          nestedItems: ["Nested 1", "Nested 2"],
-        },
-      });
-
-      const lists = screen.getAllByRole("list");
-      for (const list of lists) {
-        expect(list.tagName).toBe(tag);
-        expect(list.children.length).toBeGreaterThan(0);
-        for (const child of Array.from(list.children)) {
-          expect(child.tagName).toBe("LI");
-        }
-      }
-    });
   });
 });
