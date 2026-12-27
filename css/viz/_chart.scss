@@ -163,7 +163,13 @@
     background: var(--bx-viz-surface, #{$background});
   }
 
-  // What is cut out of a mark takes the color of the card it lies on.
+  // What is cut out of a mark takes the color of what the chart stands on.
+  .#{$prefix}--side-panel,
+  .#{$prefix}--tearsheet__container,
+  .#{$prefix}--modal-container,
+  .#{$prefix}--dialog,
+  .#{$prefix}--popover-contents,
+  .#{$prefix}--card,
   .#{$prefix}--tile {
     --bx-viz-surface: #{$layer};
   }

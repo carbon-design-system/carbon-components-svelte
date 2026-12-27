@@ -20,6 +20,37 @@ test.describe("viz charts", () => {
     });
   }
 
+  test("label halos have the color of the surface around the chart", async ({
+    page,
+  }) => {
+    const wrong = await page.evaluate(() => {
+      const surfaces = [
+        "side-panel",
+        "tearsheet__container",
+        "modal-container",
+        "dialog",
+        "popover-contents",
+        "card",
+        "tile",
+      ];
+      return surfaces.filter((name) => {
+        const surface = document.createElement("div");
+        surface.className = `bx--${name}`;
+        surface.style.transition = "none";
+        surface.innerHTML =
+          '<svg><text class="bx--viz-labels__label">9</text></svg>';
+        document.body.append(surface);
+        const halo = getComputedStyle(
+          surface.querySelector("text") as SVGTextElement,
+        ).stroke;
+        const color = getComputedStyle(surface).backgroundColor;
+        surface.remove();
+        return halo !== color;
+      });
+    });
+    expect(wrong).toEqual([]);
+  });
+
   test("a chart without a title is as tall as its height, zoomed or not", async ({
     page,
   }) => {
