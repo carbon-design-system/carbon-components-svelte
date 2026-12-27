@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { user } from "../utils/user";
 import AccordionBatchDisable from "./Accordion.batch-disable.test.svelte";
 import AccordionDisabledOpen from "./Accordion.disabled-open.test.svelte";
-import AccordionDisabled from "./Accordion.disabled.test.svelte";
 import AccordionLazy from "./Accordion.lazy.test.svelte";
 import AccordionNested from "./Accordion.nested.test.svelte";
 import AccordionSingle from "./Accordion.single.test.svelte";
@@ -12,6 +11,10 @@ import Accordion from "./Accordion.test.svelte";
 describe("Accordion", () => {
   const itemIsDisabled = (name: string | RegExp) => {
     expect(screen.getByRole("button", { name })).toBeDisabled();
+  };
+
+  const itemIsEnabled = (name: string | RegExp) => {
+    expect(screen.getByRole("button", { name })).toBeEnabled();
   };
 
   const itemIsCollapsed = (name: string | RegExp) => {
@@ -51,10 +54,7 @@ describe("Accordion", () => {
     itemIsCollapsed(/Language Translator/);
 
     const accordion = screen.getByRole("list");
-    expect(accordion).toHaveAttribute(
-      "class",
-      expect.stringContaining("bx--accordion"),
-    );
+    expect(accordion).toHaveClass("bx--accordion");
 
     const buttons = screen.getAllByRole("button");
     expect(buttons).toHaveLength(3);
@@ -98,46 +98,12 @@ describe("Accordion", () => {
     itemIsCollapsed(/Language Translator/);
   });
 
-  it("disables all items when Accordion disabled prop is true", () => {
-    render(AccordionDisabled);
-
-    const item1 = screen.getByRole("button", {
-      name: /Natural Language Classifier/,
-    });
-    const item2 = screen.getByRole("button", {
-      name: /Natural Language Understanding/,
-    });
-    const item3 = screen.getByRole("button", { name: /Language Translator/ });
-
-    expect(item1).toBeDisabled();
-    expect(item2).toBeDisabled();
-    expect(item3).toBeDisabled();
-  });
-
-  it("prevents items from being clicked when Accordion is disabled", async () => {
-    render(AccordionDisabled);
-
-    const item1 = screen.getByRole("button", {
-      name: /Natural Language Classifier/,
-    });
-
-    await user.click(item1);
-
-    itemIsCollapsed(/Natural Language Classifier/);
-  });
-
   it("programmatically toggles disabled state and collapses items", async () => {
     render(AccordionBatchDisable);
 
-    expect(
-      screen.getByRole("button", { name: /Natural Language Classifier/ }),
-    ).not.toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: /Natural Language Understanding/ }),
-    ).not.toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: /Language Translator/ }),
-    ).not.toBeDisabled();
+    itemIsEnabled(/Natural Language Classifier/);
+    itemIsEnabled(/Natural Language Understanding/);
+    itemIsEnabled(/Language Translator/);
 
     const expandButton = screen.getByRole("button", { name: /Expand all/i });
     await user.click(expandButton);
@@ -160,15 +126,9 @@ describe("Accordion", () => {
     const enableButton = screen.getByRole("button", { name: /Enable all/i });
     await user.click(enableButton);
 
-    expect(
-      screen.getByRole("button", { name: /Natural Language Classifier/ }),
-    ).not.toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: /Natural Language Understanding/ }),
-    ).not.toBeDisabled();
-    expect(
-      screen.getByRole("button", { name: /Language Translator/ }),
-    ).not.toBeDisabled();
+    itemIsEnabled(/Natural Language Classifier/);
+    itemIsEnabled(/Natural Language Understanding/);
+    itemIsEnabled(/Language Translator/);
   });
 
   it("does not toggle an item when the Accordion is disabled", async () => {
@@ -191,25 +151,13 @@ describe("Accordion", () => {
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(4);
 
-    expect(items[0]).toHaveAttribute(
-      "class",
-      expect.stringContaining(
-        "bx--accordion__item bx--accordion__item--active",
-      ),
+    expect(items[0]).toHaveClass(
+      "bx--accordion__item",
+      "bx--accordion__item--active",
     );
-
-    expect(items[1]).toHaveAttribute(
-      "class",
-      expect.not.stringContaining("bx--accordion__item--active"),
-    );
-    expect(items[2]).toHaveAttribute(
-      "class",
-      expect.not.stringContaining("bx--accordion__item--active"),
-    );
-    expect(items[3]).toHaveAttribute(
-      "class",
-      expect.not.stringContaining("bx--accordion__item--active"),
-    );
+    for (const item of items.slice(1)) {
+      expect(item).not.toHaveClass("bx--accordion__item--active");
+    }
   });
 
   it("renders no active skeleton item when open is false", () => {
@@ -397,10 +345,7 @@ describe("Accordion", () => {
     const { component } = render(Accordion);
 
     expect(component.ref).toBeInstanceOf(HTMLButtonElement);
-    expect(component.ref).toHaveAttribute(
-      "class",
-      expect.stringContaining("bx--accordion__heading"),
-    );
+    expect(component.ref).toHaveClass("bx--accordion__heading");
   });
 
   it('closes other items when type is "single"', async () => {
