@@ -141,7 +141,7 @@
 
   $: stars = Array.from({ length: max }, (_, index) => index + 1);
   // A disabled rating takes no pointerleave, so drop the preview now.
-  $: if (effectiveDisabled) hovered = 0;
+  $: if (effectiveDisabled || readonly) hovered = 0;
   $: shown = hovered || value;
   /** Set when the rating, required and empty, blocked form submission. */
   let requiredError = false;
