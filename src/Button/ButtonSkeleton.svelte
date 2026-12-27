@@ -1,4 +1,6 @@
 <script>
+  /** @restProps {a} */
+
   /**
    * Set the `href` to use an anchor link.
    * @type {string | undefined}
@@ -26,45 +28,25 @@
     normalizeButtonSize(size) ?? formButtonSize($formSize) ?? "default";
 </script>
 
-{#if href}
-  <a
-    {href}
-    rel={resolveLinkRel($$restProps.target)}
-    role="button"
-    tabindex="-1"
-    aria-hidden="true"
-    class:bx--skeleton={true}
-    class:bx--btn={true}
-    class:bx--btn--field={effectiveSize === "field"}
-    class:bx--btn--xs={effectiveSize === "xs"}
-    class:bx--btn--sm={effectiveSize === "small"}
-    class:bx--btn--lg={effectiveSize === "lg"}
-    class:bx--btn--xl={effectiveSize === "xl"}
-    {...$$restProps}
-    on:click
-    on:focus
-    on:blur
-    on:mouseover
-    on:mouseenter
-    on:mouseleave
-  >
-    {""}
-  </a>
-{:else}
-  <div
-    class:bx--skeleton={true}
-    class:bx--btn={true}
-    class:bx--btn--field={effectiveSize === "field"}
-    class:bx--btn--xs={effectiveSize === "xs"}
-    class:bx--btn--sm={effectiveSize === "small"}
-    class:bx--btn--lg={effectiveSize === "lg"}
-    class:bx--btn--xl={effectiveSize === "xl"}
-    {...$$restProps}
-    on:click
-    on:focus
-    on:blur
-    on:mouseover
-    on:mouseenter
-    on:mouseleave
-  ></div>
-{/if}
+<svelte:element
+  this={href ? "a" : "div"}
+  href={href || undefined}
+  rel={href ? resolveLinkRel($$restProps.target) : undefined}
+  role={href ? "button" : undefined}
+  tabindex={href ? -1 : undefined}
+  aria-hidden={href ? "true" : undefined}
+  class:bx--skeleton={true}
+  class:bx--btn={true}
+  class:bx--btn--field={effectiveSize === "field"}
+  class:bx--btn--xs={effectiveSize === "xs"}
+  class:bx--btn--sm={effectiveSize === "small"}
+  class:bx--btn--lg={effectiveSize === "lg"}
+  class:bx--btn--xl={effectiveSize === "xl"}
+  {...$$restProps}
+  on:click
+  on:focus
+  on:blur
+  on:mouseover
+  on:mouseenter
+  on:mouseleave
+/>
