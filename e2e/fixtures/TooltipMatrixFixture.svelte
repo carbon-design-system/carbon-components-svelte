@@ -1,48 +1,17 @@
 <script lang="ts">
   // Every direction and alignment of the components that include the tooltip
-  // mixins, for the computed-style snapshot (`crassus capture`).
+  // mixins, for the computed-style snapshot (`crassus capture`), less
+  // TooltipDefinition and TooltipIcon, which `TooltipAlignsFixture` holds.
   import Button from "carbon-components-svelte/Button/Button.svelte";
   import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
   import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
   import PasswordInput from "carbon-components-svelte/TextInput/PasswordInput.svelte";
-  import TooltipDefinition from "carbon-components-svelte/TooltipDefinition/TooltipDefinition.svelte";
   import TooltipIcon from "carbon-components-svelte/TooltipIcon/TooltipIcon.svelte";
   import Information from "carbon-icons-svelte/lib/Information.svelte";
 
   const directions4 = ["top", "right", "bottom", "left"] as const;
-  // TooltipDefinition only supports top/bottom, matching upstream Carbon.
-  const directions2 = ["top", "bottom"] as const;
   const aligns = ["start", "center", "end"] as const;
 </script>
-
-<section data-testid="tooltip-definition-matrix">
-  {#each directions2 as direction (direction)}
-    {#each aligns as align (align)}
-      <TooltipDefinition
-        data-testid="td-{direction}-{align}"
-        tooltipText="Definition tooltip {direction}/{align}"
-        {direction}
-        {align}
-      >
-        Trigger {direction}/{align}
-      </TooltipDefinition>
-    {/each}
-  {/each}
-</section>
-
-<section data-testid="tooltip-icon-matrix">
-  {#each directions4 as direction (direction)}
-    {#each aligns as align (align)}
-      <TooltipIcon
-        data-testid="ti-{direction}-{align}"
-        tooltipText="Icon tooltip {direction}/{align}"
-        icon={Information}
-        {direction}
-        {align}
-      />
-    {/each}
-  {/each}
-</section>
 
 <section data-testid="button-icon-only-matrix">
   {#each directions4 as tooltipPosition (tooltipPosition)}
@@ -58,7 +27,9 @@
   {/each}
 </section>
 
-<section data-testid="password-input-matrix">
+<!-- Inset, so the pointer the host parks in the window's corner opens no
+     tooltip at its edge. -->
+<section data-testid="password-input-matrix" style="width: 70%">
   {#each directions4 as tooltipPosition (tooltipPosition)}
     {#each aligns as tooltipAlignment (tooltipAlignment)}
       <PasswordInput

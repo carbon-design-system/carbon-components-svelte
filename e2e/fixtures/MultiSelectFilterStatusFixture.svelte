@@ -49,4 +49,13 @@
       {items}
     />
   </div>
+  <div data-testid="select-only">
+    <MultiSelect
+      invalid
+      invalidText="Select at least one item"
+      labelText="Fruits"
+      label="Select fruits"
+      {items}
+    />
+  </div>
 </div>

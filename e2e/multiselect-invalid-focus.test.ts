@@ -12,9 +12,10 @@ async function colorAt(locator: Locator, x: number, y: number) {
 test("an invalid MultiSelect shows the focus outline while focused", async ({
   page,
 }) => {
-  await page.goto("/multiselect-invalid-focus.html");
-  const listBox = page.locator(".bx--multi-select");
-  const field = page.getByRole("combobox", { name: /Fruits/ });
+  await page.goto("/multiselect-filter-status.html");
+  const scope = page.getByTestId("select-only");
+  const listBox = scope.locator(".bx--multi-select");
+  const field = scope.getByRole("combobox");
 
   // Invalid and unfocused: the red invalid outline.
   const box = await listBox.boundingBox();
@@ -26,7 +27,7 @@ test("an invalid MultiSelect shows the focus outline while focused", async ({
   // Focused: the blue focus outline paints over it, as in Dropdown.
   await field.focus();
   await expect(
-    page.locator(".bx--list-box__field--wrapper--input-focused"),
+    scope.locator(".bx--list-box__field--wrapper--input-focused"),
   ).toHaveCount(1);
   const focused = await colorAt(listBox, 1, edgeY);
   expect(focused.b).toBeGreaterThan(focused.r);

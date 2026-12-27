@@ -8,8 +8,10 @@ test.use({ viewport: { width: 1440, height: 900 } });
 test("a narrow notification moves its action under the text", async ({
   page,
 }) => {
-  await page.goto("/inline-notification-width.html");
-  await expect(page.locator(".bx--inline-notification")).toHaveCount(2);
+  await page.goto("/notification-fit.html");
+  await expect(
+    page.locator("[data-width] .bx--inline-notification"),
+  ).toHaveCount(2);
 
   const layout = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>("[data-width]")].map((box) => {
