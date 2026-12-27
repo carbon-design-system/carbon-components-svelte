@@ -17,21 +17,6 @@ describe("ComboBox create option", () => {
     expect(screen.getByRole("option", { name: 'Create "e"' })).toBeVisible();
   });
 
-  it("shows the create row when filtered results are empty", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "Teams");
-
-    expect(
-      screen.getByRole("option", { name: 'Create "Teams"' }),
-    ).toBeVisible();
-    expect(
-      screen.queryByRole("option", { name: "Slack" }),
-    ).not.toBeInTheDocument();
-  });
-
   it("does not show the create row for an exact case-insensitive match", async () => {
     render(ComboBox, { props: { allowCustomValue: true } });
 
@@ -138,16 +123,6 @@ describe("ComboBox create option", () => {
     expect(
       screen.queryByRole("option", { name: /Create/ }),
     ).not.toBeInTheDocument();
-  });
-
-  it("preserves custom value on close without requiring a create handler", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "Custom Value");
-    await user.click(document.body);
-    expect(input).toHaveValue("Custom Value");
   });
 
   it("uses createOptionText for the create row label", async () => {

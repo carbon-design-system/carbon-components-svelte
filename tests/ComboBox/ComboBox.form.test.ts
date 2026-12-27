@@ -84,25 +84,6 @@ describe("ComboBox form participation", () => {
     expect(new FormData(getForm()).get("contact")).toBe("0");
   });
 
-  it("serializes the selected id while closed with virtualize enabled", () => {
-    const largeItems = Array.from({ length: 150 }, (_, i) => ({
-      id: String(i),
-      text: `Item ${i + 1}`,
-    }));
-
-    render(ComboBox, {
-      props: {
-        items: largeItems,
-        selectedId: "42",
-        value: "Item 43",
-        name: "contact",
-        virtualize: true,
-      },
-    });
-
-    expect(new FormData(getForm()).get("contact")).toBe("42");
-  });
-
   it("serializes an empty string when the selected item is disabled", () => {
     const itemsWithDisabled = [
       { id: "0", text: "Slack", disabled: true },

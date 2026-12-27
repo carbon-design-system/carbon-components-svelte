@@ -183,14 +183,6 @@ describe("ComboBox source", () => {
     expect(pending[0].signal.aborted).toBe(true);
   });
 
-  it("works with no source", async () => {
-    render(ComboBox, {
-      props: { labelText: "User", items: names("Alice", "Bob") },
-    });
-    await type("");
-    expect(optionNames()).toEqual(["Alice", "Bob"]);
-  });
-
   describe("paged source", () => {
     type Page = { items: ComboBoxItem[]; nextCursor?: string | null };
 

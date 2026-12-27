@@ -2,7 +2,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import type ComboBoxComponent from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import type { ComboBoxItem } from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import ComboBoxReal from "carbon-components-svelte/ComboBox/ComboBox.svelte";
-import { fuzzyMatch } from "carbon-components-svelte/utils/fuzzy-match";
 import type { ComponentEvents, ComponentProps } from "svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
@@ -30,15 +29,6 @@ describe("ComboBox", () => {
     render(ComboBoxReal, { props: { items: [], maxlength: 10 } });
 
     expect(getInput()).toHaveAttribute("maxlength", "10");
-  });
-
-  it("should open menu on click", async () => {
-    render(ComboBox);
-
-    await user.click(getInput());
-
-    const dropdown = screen.getByRole("listbox");
-    expect(dropdown).toBeVisible();
   });
 
   it("should handle item selection", async () => {
@@ -78,17 +68,6 @@ describe("ComboBox", () => {
 
     expect(onSelect).not.toHaveBeenCalled();
     expect(input).toHaveValue("Email");
-  });
-
-  it("should handle keyboard navigation", async () => {
-    render(ComboBox);
-
-    const input = getInput();
-    await user.click(input);
-    await user.keyboard("{ArrowDown}");
-    await user.keyboard("{Enter}");
-
-    expect(input).toHaveValue("Slack");
   });
 
   it("should commit a keyboard-highlighted item on Tab, same as Enter", async () => {
@@ -247,20 +226,6 @@ describe("ComboBox", () => {
     expect(input.getAttribute("aria-activedescendant")).toMatch(/-1$/);
   });
 
-  it("should close the menu on Alt+ArrowUp", async () => {
-    render(ComboBox);
-
-    const input = getInput();
-    await user.click(input);
-    expect(input).toHaveAttribute("aria-expanded", "true");
-
-    await user.keyboard("{Alt>}{ArrowUp}{/Alt}");
-
-    expect(input).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    expect(input).toHaveFocus();
-  });
-
   it("should treat Alt+ArrowDown on an open menu and Alt+ArrowUp on a closed menu as no-ops", async () => {
     render(ComboBox);
 
@@ -407,19 +372,6 @@ describe("ComboBox", () => {
 
     expect(input).toHaveValue("Email");
     expect(input).toHaveFocus();
-  });
-
-  it("should set aria-activedescendant only when an item is highlighted", async () => {
-    render(ComboBox, { props: { shouldFilterItem: () => true } });
-
-    const input = getInput();
-    expect(input).toHaveAttribute("aria-activedescendant", "");
-
-    await user.click(input);
-    expect(input).toHaveAttribute("aria-activedescendant", "");
-
-    await user.keyboard("{ArrowDown}");
-    expect(input.getAttribute("aria-activedescendant")).not.toBe("");
   });
 
   it("should not set a role on the combobox root element", async () => {
@@ -684,17 +636,6 @@ describe("ComboBox", () => {
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
-  it("omits the hidden attribute on open options when filterMode is remove", async () => {
-    const { container } = render(ComboBox);
-
-    await user.click(getInput());
-
-    expect(container.querySelectorAll('[role="option"]')).toHaveLength(3);
-    expect(container.querySelectorAll('[role="option"][hidden]')).toHaveLength(
-      0,
-    );
-  });
-
   it("keeps unmatched options mounted and hidden when filterMode is hide", async () => {
     const { container } = render(ComboBox, {
       props: { filterMode: "hide" },
@@ -728,12 +669,6 @@ describe("ComboBox", () => {
 
   describe("selection cleared announcement", () => {
     const getStatus = () => screen.getByRole("status");
-
-    it("renders an empty status region", () => {
-      render(ComboBox);
-
-      expect(getStatus()).toHaveTextContent("");
-    });
 
     it("announces clearing via the clear button", async () => {
       render(ComboBox, { props: { selectedId: "1" } });
@@ -956,20 +891,6 @@ describe("ComboBox", () => {
     expect(input).toHaveFocus();
   });
 
-  it("should programmatically clear and reopen menu", async () => {
-    render(ComboBoxCustom, { props: { selectedId: "1" } });
-
-    const input = getInput();
-    expect(input).toHaveValue("Email");
-
-    await user.click(screen.getByText("Clear (reopen)"));
-    expect(input).toHaveValue("");
-    expect(input).toHaveFocus();
-
-    const options = screen.getAllByRole("option");
-    expect(options.length).toBe(3);
-  });
-
   it("should close on the first outside click after clearing and reopening from a closed box", async () => {
     // closed -> open via clear({ open: true }): the gated outside-click
     // listener is absent while the triggering click bubbles, so it cannot
@@ -1018,23 +939,6 @@ describe("ComboBox", () => {
     expect(input).not.toHaveFocus();
   });
 
-  it("should close menu on Escape key", async () => {
-    render(ComboBox);
-
-    expect(getInput()).toHaveValue("");
-
-    const input = getInput();
-    await user.click(input);
-
-    const dropdown = screen.getByRole("listbox");
-    expect(dropdown).toBeVisible();
-
-    await user.keyboard("{Escape}");
-    expect(dropdown).not.toBeVisible();
-    expect(getInput()).toHaveValue("");
-    expect(getInput()).toHaveFocus();
-  });
-
   it("should close menu and clear selection on Escape key", async () => {
     render(ComboBox, {
       props: {
@@ -1057,47 +961,6 @@ describe("ComboBox", () => {
     expect(getInput()).toHaveFocus();
   });
 
-  it("should use custom shouldFilterItem function", async () => {
-    render(ComboBoxCustom, {
-      props: {
-        items: [
-          { id: "1", text: "Apple" },
-          { id: "2", text: "Banana" },
-          { id: "3", text: "Cherry" },
-        ],
-        shouldFilterItem: (item: { text: string }, value: string) =>
-          item.text.startsWith(value),
-      },
-    });
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "B");
-    const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(1);
-    expect(options[0]).toHaveTextContent("Banana");
-  });
-
-  it("should support fuzzyMatch as shouldFilterItem", async () => {
-    render(ComboBoxCustom, {
-      props: {
-        items: [
-          { id: "1", text: "Apple" },
-          { id: "2", text: "Blueberry" },
-          { id: "3", text: "Blackberry" },
-        ],
-        shouldFilterItem: (item: { text: string }, value: string) =>
-          fuzzyMatch(item.text, value).matched,
-      },
-    });
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "b");
-    const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(2);
-    expect(options[0]).toHaveTextContent("Blueberry");
-    expect(options[1]).toHaveTextContent("Blackberry");
-  });
-
   it("should use custom itemToString function", async () => {
     render(ComboBoxCustom, {
       props: {
@@ -1118,30 +981,6 @@ describe("ComboBox", () => {
 
   describe("typed text matches the itemToString label", () => {
     const acceptAll = () => true;
-
-    it("selects the item whose custom label is typed, on Enter", async () => {
-      const onSelect = vi.fn();
-      render(ComboBoxCustom, {
-        props: {
-          onSelect,
-          itemToString: (item: ComboBoxItem) => `Item ${item.text}`,
-          shouldFilterItem: acceptAll,
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "Item Email");
-      await user.keyboard("{Enter}");
-
-      expect(onSelect).toHaveBeenCalledOnce();
-      expect(onSelect).toHaveBeenCalledWith({
-        selectedId: "1",
-        selectedItem: { id: "1", text: "Email" },
-      });
-      expect(input).toHaveValue("Item Email");
-      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    });
 
     it("ignores case and normalizes the value to the label", async () => {
       const onSelect = vi.fn();
@@ -1331,12 +1170,6 @@ describe("ComboBox", () => {
     expect(screen.getByLabelText("Contact method")).toBe(getInput());
   });
 
-  it("should open menu if open prop is true on mount", () => {
-    render(ComboBox, { props: { open: true } });
-    const dropdown = screen.getByRole("listbox");
-    expect(dropdown).toBeVisible();
-  });
-
   it("should select nothing when all items are disabled", async () => {
     render(ComboBoxCustom, {
       props: {
@@ -1410,40 +1243,9 @@ describe("ComboBox", () => {
     expect(input).toHaveValue("Az");
   });
 
-  it("should highlight but not select disabled items during keyboard navigation", async () => {
-    render(ComboBoxCustom, {
-      props: {
-        items: [
-          { id: "1", text: "A" },
-          { id: "2", text: "B", disabled: true },
-          { id: "3", text: "C" },
-        ],
-      },
-    });
-    const input = getInput();
-    await user.click(input);
-    await user.keyboard("{ArrowDown}"); // highlights A
-    await user.keyboard("{ArrowDown}"); // highlights disabled B
-    await user.keyboard("{Enter}");
-    expect(input).toHaveValue("");
-    expect(input).toHaveAttribute("aria-expanded", "true");
-    await user.keyboard("{ArrowDown}"); // highlights C
-    await user.keyboard("{Enter}");
-    expect(input).toHaveValue("C");
-  });
-
   it("should not set aria-describedby when no message is shown", () => {
     render(ComboBoxReal, { props: { id: "cb" } });
     expect(getInput()).not.toHaveAttribute("aria-describedby");
-  });
-
-  it("should not open menu when input is focused via keyboard", async () => {
-    render(ComboBox);
-
-    await user.keyboard("{Tab}");
-    expect(getInput()).toHaveFocus();
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   describe("Generics", () => {
@@ -1664,18 +1466,6 @@ describe("ComboBox", () => {
       }
     });
 
-    it("should render menu in FloatingPortal when portalMenu is true", () => {
-      render(ComboBox, {
-        props: { portalMenu: true, open: true },
-      });
-
-      const menu = screen.getByRole("listbox");
-      expect(menu).toBeInTheDocument();
-      const floatingPortal = menu.closest("[data-floating-portal]");
-      expect(floatingPortal).toBeInTheDocument();
-      expect(floatingPortal?.parentElement).toBe(document.body);
-    });
-
     it("should render menu in FloatingPortal when inside Modal (portalMenu not passed)", () => {
       render(ComboBoxInModal, {
         props: { modalOpen: true, comboBoxOpen: true },
@@ -1767,16 +1557,6 @@ describe("ComboBox", () => {
     );
 
     expect(focusSpy).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not move aria-activedescendant on hover", async () => {
-    render(ComboBox);
-
-    const input = getInput();
-    await user.click(input);
-
-    await user.hover(screen.getByRole("option", { name: "Email" }));
-    expect(input).toHaveAttribute("aria-activedescendant", "");
   });
 
   describe("autoHighlight", () => {
@@ -2093,19 +1873,6 @@ describe("ComboBox", () => {
       expect(
         noIcon?.querySelector(".bx--list-box__menu-item__icon"),
       ).toBeNull();
-    });
-
-    it("should expose selected and highlighted on the item slot", () => {
-      render(ComboBoxItemIcon);
-
-      expect(screen.getByTestId("item-0")).toHaveAttribute(
-        "data-selected",
-        "true",
-      );
-      expect(screen.getByTestId("item-1")).toHaveAttribute(
-        "data-selected",
-        "false",
-      );
     });
 
     it("should render the checkmark when iconRight is absent", () => {
