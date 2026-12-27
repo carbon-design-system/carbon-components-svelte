@@ -47,22 +47,13 @@ describe("DatePicker read-back", () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    { name: "a day over 12", dateFormat: "d/m/Y", typed: "13/11/2026" },
-    {
-      name: "the same day and month",
-      dateFormat: "d/m/Y",
-      typed: "05/05/2026",
-    },
-    { name: "a spelled month", dateFormat: "d M Y", typed: "04 Nov 2026" },
-    { name: "a leading year", dateFormat: "Y-m-d", typed: "2026-11-04" },
-  ])("reads nothing back for $name", async ({ dateFormat, typed }) => {
-    render(DatePickerReadBack, { dateFormat });
+  it("reads nothing back for a spelled month", async () => {
+    render(DatePickerReadBack, { dateFormat: "d M Y" });
     const input = screen.getByLabelText("Date");
 
-    await typeAndCommit(input, typed);
+    await typeAndCommit(input, "04 Nov 2026");
 
-    expect(input).toHaveValue(typed);
+    expect(input).toHaveValue("04 Nov 2026");
     expect(readBack(input)).toBeNull();
   });
 

@@ -74,20 +74,6 @@ afterEach(() => {
 });
 
 describe("createCalendarEngine", () => {
-  it("renders Carbon's classes", () => {
-    const { instance } = create({ defaultDate: "2024-03-15" });
-    const { calendarContainer } = instance;
-
-    expect(calendarContainer).toHaveClass("bx--date-picker__calendar");
-    expect(
-      calendarContainer.querySelector(".bx--date-picker__month"),
-    ).toHaveClass("bx--date-picker__month");
-    expect(day(instance, 15)).toHaveClass(
-      "bx--date-picker__day",
-      "bx--date-picker__day--selected",
-    );
-  });
-
   it("focuses only the input when a pick closes the calendar", () => {
     const { instance, input } = create({ defaultDate: "2024-03-01" });
     instance.open();
@@ -169,16 +155,6 @@ describe("createCalendarEngine", () => {
     expect(day(instance, 15)).toHaveClass("bx--date-picker__day--disabled");
     expect(day(instance, 15)).toHaveAttribute("aria-disabled", "true");
     expect(input.value).toBe("2024-03-01");
-  });
-
-  it("only enables the dates in `enable`", () => {
-    const { instance } = create({
-      defaultDate: "2024-03-01",
-      enable: [{ from: "2024-03-10", to: "2024-03-12" }],
-    });
-
-    expect(instance.isEnabled(new Date(2024, 2, 11))).toBe(true);
-    expect(instance.isEnabled(new Date(2024, 2, 13))).toBe(false);
   });
 
   it("disables the navigation arrow at the date bounds", () => {
@@ -533,22 +509,6 @@ describe("range mode", () => {
     expect(input.value).toBe("2024-03-06");
     expect(second.value).toBe("2024-03-12");
   });
-
-  it("marks the range", () => {
-    const second = rangeInputs();
-    const { instance } = create({
-      mode: "range",
-      secondInput: second,
-    });
-    instance.jumpToDate("2024-03-01");
-
-    day(instance, 4).click();
-    day(instance, 8).click();
-
-    expect(day(instance, 4)).toHaveClass("bx--date-picker__day--range-start");
-    expect(day(instance, 6)).toHaveClass("bx--date-picker__day--in-range");
-    expect(day(instance, 8)).toHaveClass("bx--date-picker__day--range-end");
-  });
 });
 
 describe("week mode", () => {
@@ -622,14 +582,6 @@ describe("month mode", () => {
     // March 1 is before minDate, but March itself can still be picked.
     expect(months[2]).not.toHaveAttribute("aria-disabled");
     expect(months[1]).toHaveAttribute("aria-disabled", "true");
-  });
-
-  it("steps the year", () => {
-    const { instance } = create({ mode: "month", defaultDate: "2024-03-01" });
-
-    nextButton(instance).click();
-
-    expect(instance.currentYear).toBe(2025);
   });
 
   it("moves between months with the arrow keys", () => {

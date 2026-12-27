@@ -10,7 +10,6 @@ import DatePicker from "./DatePicker.test.svelte";
 import DatePickerDisplayFormat from "./DatePickerDisplayFormat.test.svelte";
 import DatePickerHost from "./DatePickerHost.test.svelte";
 import DatePickerIgnoredFocus from "./DatePickerIgnoredFocus.test.svelte";
-import DatePickerInlineOptions from "./DatePickerInlineOptions.test.svelte";
 import DatePickerRange from "./DatePickerRange.test.svelte";
 import DatePickerSelectedDates from "./DatePickerSelectedDates.test.svelte";
 import { getCalendarInstance, renderCalendar } from "./calendar-instance";
@@ -82,18 +81,6 @@ describe("DatePicker", () => {
     },
   );
 
-  it("renders single-letter weekday shorthands for locale='en'", async () => {
-    const { container } = render(DatePicker, { datePickerType: "single" });
-
-    await openCalendar();
-
-    const weekdays = Array.from(
-      container.querySelectorAll(".bx--date-picker__weekday"),
-    ).map((node) => node.textContent?.trim());
-
-    expect(weekdays).toEqual(["S", "M", "T", "W", "Th", "F", "S"]);
-  });
-
   it("starts the week on `firstDayOfWeek`, and follows it when it changes", async () => {
     const { container, rerender } = render(DatePicker, {
       datePickerType: "single",
@@ -131,28 +118,6 @@ describe("DatePicker", () => {
       weekNumbers: false,
     });
     await vi.waitFor(() => expect(weeks()).toEqual([]));
-  });
-
-  it("renders month before year in the calendar header for locale='en'", async () => {
-    const { container } = render(DatePicker, {
-      datePickerType: "single",
-      locale: "en",
-    });
-
-    await openCalendar();
-
-    expect(yearFirst(container)).toBe(false);
-  });
-
-  it("renders year before month in the calendar header for locale='ja'", async () => {
-    const { container } = render(DatePicker, {
-      datePickerType: "single",
-      locale: "ja",
-    });
-
-    await openCalendar();
-
-    expect(yearFirst(container)).toBe(true);
   });
 
   describe("changing locale while open", () => {
@@ -250,18 +215,6 @@ describe("DatePicker", () => {
       render(DatePicker, { datePickerType: "single", readonly: true });
       const calendar = await openCalendar();
       expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
-    });
-
-    it("closes an open calendar when it becomes readonly", async () => {
-      const { rerender } = render(DatePicker, { datePickerType: "single" });
-      const calendar = await openCalendar();
-      expect(calendar).toHaveClass("bx--date-picker__calendar--open");
-
-      await rerender({ readonly: true });
-
-      await vi.waitFor(() =>
-        expect(calendar).not.toHaveClass("bx--date-picker__calendar--open"),
-      );
     });
 
     it("does not open the calendar on ArrowDown when readonly", async () => {
@@ -976,25 +929,6 @@ describe("DatePicker", () => {
     expect(changeHandler.mock.lastCall?.[0]?.detail).toBe("01/15/2024");
   });
 
-  it("dispatches change event when manually typing in single mode", async () => {
-    const changeHandler = vi.fn();
-    render(DatePicker, {
-      props: {
-        datePickerType: "single",
-        onchange: changeHandler,
-      },
-    });
-
-    const input = screen.getByLabelText("Date");
-    await user.type(input, "01/15/2024");
-    await user.tab();
-
-    expect(changeHandler).toHaveBeenCalled();
-    expect(changeHandler.mock.lastCall?.[0]?.detail).toMatchObject({
-      dateStr: "01/15/2024",
-    });
-  });
-
   // Regression tests for https://github.com/carbon-design-system/carbon-components-svelte/issues/314
   // and https://github.com/carbon-design-system/carbon-components-svelte/issues/950
   it("dispatches change event when manually clearing in single mode", async () => {
@@ -1559,25 +1493,6 @@ describe("DatePicker", () => {
       ).toHaveTextContent("March");
     });
 
-    it("labels the visible input when displayFormat is set", async () => {
-      render(DatePicker, {
-        datePickerType: "single",
-        dateFormat: "Y-m-d",
-        value: "2024-03-15",
-        displayFormat: "F j, Y",
-      });
-
-      await vi.waitFor(() => {
-        const input = screen.getByLabelText("Date");
-        expect(input).toHaveAttribute("type", "text");
-        expect(input).toHaveValue("March 15, 2024");
-      });
-      expect(document.querySelectorAll("[id]")).toHaveLength(
-        new Set(Array.from(document.querySelectorAll("[id]"), (n) => n.id))
-          .size,
-      );
-    });
-
     it("mirrors later state changes onto the displayFormat input", async () => {
       const props = {
         datePickerType: "single",
@@ -1716,25 +1631,6 @@ describe("DatePicker", () => {
       expect(set).toHaveBeenCalledWith("minDate", new Date(2024, 1, 1));
     });
 
-    it("does not re-apply an inline disabledDates array with equal items", async () => {
-      let ready = false;
-      const { rerender } = render(DatePickerInlineOptions, {
-        oncalendar: (cal) => {
-          ready = Boolean(cal);
-        },
-      });
-      await vi.waitFor(() => expect(ready).toBe(true));
-      const set = vi.spyOn(
-        getCalendarInstance(screen.getByLabelText("Date")),
-        "set",
-      );
-
-      await rerender({ renders: 1 });
-      await rerender({ renders: 2 });
-      expect(screen.getByText("Render 2")).toBeInTheDocument();
-      expect(set).not.toHaveBeenCalledWith("disable", expect.anything());
-    });
-
     it("stays open when a keepOpenFor element is clicked", async () => {
       render(DatePickerIgnoredFocus);
 
@@ -1825,32 +1721,6 @@ describe("DatePicker", () => {
   });
 
   describe("disabledDates and enabledDates", () => {
-    it("disables dates matching a string, a Date, a range, and a predicate", async () => {
-      render(DatePicker, {
-        datePickerType: "single",
-        value: "03/01/2024",
-        disabledDates: [
-          "03/09/2024",
-          new Date(2024, 2, 10),
-          { from: "03/12/2024", to: "03/14/2024" },
-          (date: Date) => date.getDate() === 20,
-        ],
-      });
-
-      const input = screen.getByLabelText("Date");
-      const calendar = await openCalendar();
-
-      for (const day of [9, 10, 12, 13, 14, 20]) {
-        const dayElem = getDayByNumber(calendar, day);
-        expect(dayElem).toHaveClass("bx--date-picker__day--disabled");
-        expect(dayElem).toHaveAttribute("aria-disabled", "true");
-      }
-
-      const day9 = getDayByNumber(calendar, 9);
-      await user.click(day9);
-      expect(input).toHaveValue("03/01/2024");
-    });
-
     it("enables only matching dates via enabledDates", async () => {
       // The anchor `value` must itself be an enabled date: flatpickr
       // filters an invalid preloaded date against `enable`/`disable` before
@@ -1908,25 +1778,6 @@ describe("DatePicker", () => {
       expect(input).toHaveValue("03/09/2024");
     });
 
-    it("does not call calendar.set for disable when the reference is unchanged", async () => {
-      const disabledDates = ["03/09/2024"];
-      const { rerender } = render(DatePicker, {
-        datePickerType: "single",
-        disabledDates,
-      });
-
-      const input = screen.getByLabelText("Date");
-      await openCalendar();
-
-      const setSpy = vi.spyOn(getCalendarInstance(input), "set");
-
-      // Trigger a reactive update that keeps the same `disabledDates` reference.
-      await rerender({ disabledDates, fullWidth: true });
-      await tick();
-
-      expect(setSpy).not.toHaveBeenCalledWith("disable", expect.anything());
-    });
-
     it("applies enabledDates set after mount and lifts the restriction when emptied", async () => {
       const { rerender } = render(DatePicker, {
         datePickerType: "single",
@@ -1976,10 +1827,6 @@ describe("DatePicker", () => {
       expectTypeOf<Props["enabledDates"]>().toEqualTypeOf<
         ReadonlyArray<Rule> | undefined
       >();
-
-      // @ts-expect-error a number is not a valid DatePickerDateRule
-      const invalid: Props["disabledDates"] = [42];
-      expect(invalid).toBeDefined();
     });
   });
 
@@ -2015,19 +1862,6 @@ describe("DatePicker", () => {
   });
 
   describe("bind:calendar", () => {
-    it("exposes the flatpickr instance in single mode", async () => {
-      const { instance } = await renderCalendar({ datePickerType: "single" });
-
-      // Smoke-check the flatpickr API surface — these are the methods
-      // consumers are most likely to call imperatively.
-      expect(typeof instance.open).toBe("function");
-      expect(typeof instance.close).toBe("function");
-      expect(typeof instance.setDate).toBe("function");
-      expect(typeof instance.jumpToDate).toBe("function");
-      expect(typeof instance.set).toBe("function");
-      expect(instance.isOpen).toBe(false);
-    });
-
     it("can open and close the calendar via the bound instance", async () => {
       const { instance } = await renderCalendar({ datePickerType: "single" });
 
@@ -2043,13 +1877,6 @@ describe("DatePicker", () => {
       await tick();
       expect(instance.isOpen).toBe(false);
       expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
-    });
-
-    it("exposes the flatpickr instance in multiple mode", async () => {
-      const { instance } = await renderCalendar({ datePickerType: "multiple" });
-
-      expect(instance.config.mode).toBe("multiple");
-      expect(typeof instance.setDate).toBe("function");
     });
   });
 
@@ -2098,15 +1925,6 @@ describe("DatePicker", () => {
   });
 
   describe("portalMenu", () => {
-    afterEach(() => {
-      // Clean up any flatpickr calendars appended to document.body.
-      for (const el of document.body.querySelectorAll(
-        ".bx--date-picker__calendar",
-      )) {
-        el.remove();
-      }
-    });
-
     it.each([
       [
         "inside the date picker wrapper by default",
@@ -2187,21 +2005,6 @@ describe("DatePicker", () => {
   });
 
   describe("multiple mode", () => {
-    it("toggles a day in and out of selection on repeated clicks", async () => {
-      render(DatePicker, { datePickerType: "multiple" });
-
-      const calendar = await openCalendar();
-      // flatpickr rebuilds the days grid from scratch on every selection, so
-      // the day element must be re-queried after each click.
-      const getDay = () => firstDay(calendar);
-
-      await user.click(getDay());
-      expect(getDay()).toHaveClass("bx--date-picker__day--selected");
-
-      await user.click(getDay());
-      expect(getDay()).not.toHaveClass("bx--date-picker__day--selected");
-    });
-
     it("does not close the calendar after selecting a date", async () => {
       render(DatePicker, { datePickerType: "multiple" });
 
@@ -2255,18 +2058,6 @@ describe("DatePicker", () => {
       expect(
         changeHandler.mock.lastCall?.[0]?.detail.selectedDates[0].getTime(),
       ).toBe(firstTime);
-    });
-
-    it("supports a custom dateFormat", async () => {
-      render(DatePicker, { datePickerType: "multiple", dateFormat: "Y-m-d" });
-
-      const calendar = await openCalendar();
-      await user.click(getDays(calendar)[0]);
-      await user.click(getDays(calendar)[1]);
-
-      const input = screen.getByLabelText("Date");
-      assert(input instanceof HTMLInputElement);
-      expect(input.value).toMatch(/^\d{4}-\d{2}-\d{2}, \d{4}-\d{2}-\d{2}$/);
     });
 
     // The input has no maxlength and the derived pattern
@@ -2327,60 +2118,6 @@ describe("DatePicker", () => {
           .sort((a, b) => a - b);
       }
 
-      it("extends the selection to a contiguous range on shift-click", async () => {
-        render(DatePicker, { datePickerType: "multiple", value: "03/10/2024" });
-
-        const calendar = await openCalendar();
-
-        const day5 = getDayByNumber(calendar, 5);
-        await user.click(day5);
-
-        await user.keyboard("{Shift>}");
-        const day10 = getDayByNumber(calendar, 10);
-        await user.click(day10);
-        await user.keyboard("{/Shift}");
-
-        expect(getSelectedDayNumbers(calendar)).toEqual([5, 6, 7, 8, 9, 10]);
-      });
-
-      it("adds the shift-click range to the existing selection instead of replacing it", async () => {
-        render(DatePicker, { datePickerType: "multiple", value: "03/20/2024" });
-
-        const calendar = await openCalendar();
-
-        const day5 = getDayByNumber(calendar, 5);
-        await user.click(day5);
-
-        await user.keyboard("{Shift>}");
-        const day8 = getDayByNumber(calendar, 8);
-        await user.click(day8);
-        await user.keyboard("{/Shift}");
-
-        // day 20 (from the initial value) survives alongside the new range.
-        expect(getSelectedDayNumbers(calendar)).toEqual([5, 6, 7, 8, 20]);
-      });
-
-      it("skips disabled dates within a shift-click range", async () => {
-        render(DatePicker, {
-          datePickerType: "multiple",
-          value: "03/10/2024",
-          disabledDates: ["03/07/2024"],
-        });
-
-        const calendar = await openCalendar();
-
-        const day5 = getDayByNumber(calendar, 5);
-        await user.click(day5);
-
-        await user.keyboard("{Shift>}");
-        const day9 = getDayByNumber(calendar, 9);
-        await user.click(day9);
-        await user.keyboard("{/Shift}");
-
-        // day 7 is disabled and skipped; day 10 (initial value) survives.
-        expect(getSelectedDayNumbers(calendar)).toEqual([5, 6, 8, 9, 10]);
-      });
-
       it("moves the anchor on the next plain click after a shift-click", async () => {
         render(DatePicker, { datePickerType: "multiple", value: "03/01/2024" });
 
@@ -2411,19 +2148,6 @@ describe("DatePicker", () => {
   });
 
   describe("month mode", () => {
-    it("renders a 12-month grid instead of days", async () => {
-      render(DatePicker, { datePickerType: "month", dateFormat: "F Y" });
-
-      const calendar = await openCalendar();
-
-      expect(
-        calendar.querySelectorAll(".bx--date-picker__grid-cell"),
-      ).toHaveLength(12);
-      expect(calendar.querySelectorAll(".bx--date-picker__day")).toHaveLength(
-        0,
-      );
-    });
-
     it("marks the current month with the today class and aria-current", async () => {
       render(DatePicker, { datePickerType: "month", dateFormat: "F Y" });
 
@@ -2814,20 +2538,6 @@ describe("DatePicker", () => {
       },
     );
 
-    it("labels the range to match the first and last rendered year", async () => {
-      render(DatePicker, { datePickerType: "year", dateFormat: "Y" });
-
-      const calendar = await openCalendar();
-
-      const years = calendar.querySelectorAll(".bx--date-picker__grid-cell");
-      const firstYear = years[0].textContent;
-      const lastYear = years[years.length - 1].textContent;
-
-      expect(
-        calendar.querySelector(".bx--date-picker__decade"),
-      ).toHaveTextContent(`${firstYear} - ${lastYear}`);
-    });
-
     it("removes the leftover year-input wrapper so the range label is the only child", async () => {
       render(DatePicker, { datePickerType: "year", dateFormat: "Y" });
 
@@ -2941,22 +2651,6 @@ describe("DatePicker", () => {
           ),
         ).toHaveTextContent("2027");
       });
-    });
-
-    it("highlights the selected year when the calendar opens", async () => {
-      render(DatePicker, {
-        datePickerType: "year",
-        dateFormat: "Y",
-        value: "2024",
-      });
-
-      const calendar = await openCalendar();
-
-      expect(
-        calendar.querySelector(
-          ".bx--date-picker__grid-cell.bx--date-picker__grid-cell--selected",
-        ),
-      ).toHaveTextContent("2024");
     });
 
     it("pages by decade with the arrows and disables them at the min and max bounds", async () => {

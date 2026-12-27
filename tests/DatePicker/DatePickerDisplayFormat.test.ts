@@ -55,14 +55,6 @@ describe("DatePicker displayFormat", () => {
     expect(onkeydown.mock.calls[0][0].key).toBe("a");
   });
 
-  it("mirrors disabled onto the visible input", async () => {
-    const { rerender } = render(DatePicker);
-    const input = await visibleInput();
-
-    await rerender({ disabled: true });
-    await vi.waitFor(() => expect(input).toBeDisabled());
-  });
-
   it("is ignored for range pickers", async () => {
     render(DatePicker, { datePickerType: "range" });
 

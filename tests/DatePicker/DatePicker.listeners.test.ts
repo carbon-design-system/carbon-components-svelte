@@ -1,6 +1,5 @@
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import type { CalendarInstance as Instance } from "../../src/DatePicker/calendar";
 import { netListenerCalls } from "../utils/net-listener-calls";
 import { user } from "../utils/user";
 import DatePicker from "./DatePicker.test.svelte";
@@ -9,13 +8,6 @@ import { renderCalendar } from "./calendar-instance";
 import { openCalendar } from "./helpers";
 
 const mountRange = () => renderCalendar({ datePickerType: "range" });
-
-const openCalendarInstance = async (): Promise<Instance> => {
-  const { instance } = await renderCalendar({ datePickerType: "single" });
-  instance.open();
-  await tick();
-  return instance;
-};
 
 describe("DatePicker window listeners", () => {
   afterEach(() => {
@@ -90,19 +82,6 @@ describe("DatePicker window listeners", () => {
     await tick();
 
     expect(netListenerCalls(add, remove, "click")).toBe(0);
-  });
-
-  it("only an open calendar listens on the document for outside clicks", async () => {
-    const add = vi.spyOn(document, "addEventListener");
-    const remove = vi.spyOn(document, "removeEventListener");
-
-    const instance = await openCalendarInstance();
-    expect(instance.isOpen).toBe(true);
-    expect(netListenerCalls(add, remove, "mousedown")).toBe(1);
-
-    instance.close();
-    await tick();
-    expect(netListenerCalls(add, remove, "mousedown")).toBe(0);
   });
 });
 

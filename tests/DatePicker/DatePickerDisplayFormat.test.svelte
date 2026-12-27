@@ -10,7 +10,6 @@
   // `undefined` would fall back to the default above, so toggle separately.
   export let enabled = true;
   export let value = "2024-03-15";
-  export let disabled = false;
   export let onfocus: ((event: FocusEvent) => void) | undefined = undefined;
   export let onkeydown: ((event: KeyboardEvent) => void) | undefined =
     undefined;
@@ -26,7 +25,6 @@
     <DatePickerInput
       labelText="Date"
       name="meeting"
-      {disabled}
       on:focus={(e) => onfocus?.(e)}
       on:keydown={(e) => onkeydown?.(e)}
     />
