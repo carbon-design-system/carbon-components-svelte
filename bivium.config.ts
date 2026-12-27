@@ -152,6 +152,9 @@ export default {
     "e2e/render.ts",
     // Reads only the case lists the CI job writes to its temp directory.
     "e2e/helpers/bivium-cases.ts",
+    // Lists the fixture folder for the sweeps, which name the pages they open
+    // in `@depends-on-each`.
+    "e2e/helpers/fixture-pages.ts",
     // The docs' cache pruner reads only the cache directory its caller
     // passes, and its test only the temporary one it makes.
     "docs/scripts/cache-prune.ts",
