@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { animationsFinished } from "./helpers/timers";
 
 /** A number field is a spinbutton, and a formatted one a textbox. */
 const input = (scope: Locator, side: "Minimum" | "Maximum") =>
@@ -30,9 +31,7 @@ test.describe("NumberRangeInput a11y", () => {
           [theme, dir],
         );
         // Axe reads colors, so let the theme's color transitions finish.
-        await page.evaluate(() =>
-          Promise.all(document.getAnimations().map((a) => a.finished)),
-        );
+        await animationsFinished(page);
 
         const results = await new AxeBuilder({ page })
           .include("#app")

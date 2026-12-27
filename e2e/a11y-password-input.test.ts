@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("PasswordInput a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -16,13 +17,7 @@ test.describe("PasswordInput a11y", () => {
     // The click leaves the toggle hovered and focused, so its "Hide password"
     // tooltip fades in. Scan once it is opaque: mid-fade, axe reads the text
     // against a half-transparent background and reports a contrast failure.
-    await page
-      .locator("#app")
-      .evaluate((app) =>
-        Promise.all(
-          app.getAnimations({ subtree: true }).map((a) => a.finished),
-        ),
-      );
+    await animationsFinished(page);
 
     await parity(page).toHold("axe", { include: "#app" });
   });

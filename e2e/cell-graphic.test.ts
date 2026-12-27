@@ -2,6 +2,7 @@ import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { setDirection, setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 const box = (page: Page, selector: string, nth = 0) =>
   page
@@ -22,9 +23,7 @@ test.describe("CellGraphic", () => {
       await page.goto("/cell-graphic.html");
       await setTheme(page, theme);
       // Axe reads colors, which are mid-transition after the theme switch.
-      await page.evaluate(() =>
-        Promise.all(document.getAnimations().map((a) => a.finished)),
-      );
+      await animationsFinished(page);
 
       await parity(page).toHold("axe", { include: "#app" });
     });

@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("SidePanel a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -24,9 +25,7 @@ test.describe("SidePanel a11y", () => {
     await page.goto("/side-panel-header-actions.html");
     await expect(page.getByRole("dialog")).toBeVisible();
     // Contrast reads the colors mid-fade while the panel slides in.
-    await page.evaluate(() =>
-      Promise.all(document.getAnimations().map((a) => a.finished)),
-    );
+    await animationsFinished(page);
 
     await parity(page).toHold("axe", { include: "#app" });
   });

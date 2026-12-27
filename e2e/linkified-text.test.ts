@@ -1,6 +1,8 @@
 import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("LinkifiedText", () => {
   test.beforeEach(async ({ page }) => {
@@ -13,12 +15,8 @@ test.describe("LinkifiedText", () => {
       page,
     }) => {
       // Colors fade between themes; axe must read the settled ones.
-      await page.evaluate(async (theme) => {
-        document.documentElement.setAttribute("theme", theme);
-        await Promise.all(
-          document.getAnimations().map((animation) => animation.finished),
-        );
-      }, theme);
+      await setTheme(page, theme);
+      await animationsFinished(page);
 
       await parity(page).toHold("axe", { include: "#app" });
     });

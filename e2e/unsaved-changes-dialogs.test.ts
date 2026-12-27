@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 const kinds = ["modal", "composed", "sidepanel"] as const;
 
@@ -90,11 +91,7 @@ for (const kind of kinds) {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("alertdialog")).toBeVisible();
       // Axe reads a half-faded dialog as low contrast.
-      await page.evaluate(() =>
-        Promise.allSettled(
-          document.getAnimations().map((animation) => animation.finished),
-        ),
-      );
+      await animationsFinished(page);
 
       await parity(page).toHold("axe", { include: "#app" });
     });

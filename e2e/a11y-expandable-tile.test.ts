@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("ExpandableTile a11y", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
@@ -15,13 +16,7 @@ test.describe("ExpandableTile a11y", () => {
     );
     // The content below the fold fades in. Scan once it is opaque: mid-fade,
     // axe reads the faint text and reports a contrast failure.
-    await page
-      .locator("#app")
-      .evaluate((app) =>
-        Promise.all(
-          app.getAnimations({ subtree: true }).map((a) => a.finished),
-        ),
-      );
+    await animationsFinished(page);
 
     await parity(page).toHold("axe", { include: "#app" });
   });
