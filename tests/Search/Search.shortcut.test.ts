@@ -101,21 +101,12 @@ describe("Search shortcut", () => {
     expect(width("arrows")).toBe("6ch");
   });
 
-  it("expands a collapsed search and focuses it", async () => {
+  it("keeps the shortcut as the search expands and collapses", async () => {
     render(SearchShortcut);
     const magnifier = screen
       .getByTestId("expandable")
       .querySelector(".bx--search-magnifier");
     expect(magnifier).toHaveAttribute("aria-keyshortcuts", "Control+Shift+F");
-
-    press({ key: "f", ctrlKey: true, shiftKey: true });
-    await tick();
-    await tick();
-    expect(input("expandable")).toHaveFocus();
-  });
-
-  it("keeps the shortcut as the search expands and collapses", async () => {
-    render(SearchShortcut);
     const shortcut = { key: "f", ctrlKey: true, shiftKey: true };
 
     press(shortcut);

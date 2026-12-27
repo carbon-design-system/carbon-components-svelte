@@ -1,7 +1,6 @@
 <script lang="ts">
   import Search from "carbon-components-svelte/Search/Search.svelte";
 
-  export let fluid = false;
   export let disabled = false;
   export let labelText = "Expandable search";
   export let placeholder = "Search expandable...";
@@ -16,7 +15,6 @@
   bind:expanded
   bind:value
   expandable
-  {fluid}
   {disabled}
   {labelText}
   {placeholder}
