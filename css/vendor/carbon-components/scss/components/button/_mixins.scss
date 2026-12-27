@@ -17,11 +17,11 @@
   position: relative;
   display: inline-flex;
   max-width: to-rem(320px);
-  min-height: $button-height;
+  min-height: $size-large;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
-  @include button-padding($button-padding);
+  @include button-padding($button-padding, 'large');
   // Fix to remove added margins on buttons in safari (see #5155)
   margin: 0;
   border-radius: $button-border-radius;
@@ -100,9 +100,12 @@
 // so it follows `dir="rtl"`.
 /// Sets a four-value `padding` shorthand, such as `$button-padding`, with
 /// its right side at the inline end and its left side at the inline start.
+/// @param {List} $padding - Top, end, bottom and start
+/// @param {String} $size - The `--cds-size-*` token of the button's height
 /// @access private
 /// @group button
-@mixin button-padding($padding) {
-  padding-block: nth($padding, 1) nth($padding, 3);
+@mixin button-padding($padding, $size) {
+  padding-block: ccs-size-space(nth($padding, 1), $size)
+    ccs-size-space(nth($padding, 3), $size);
   padding-inline: nth($padding, 4) nth($padding, 2);
 }

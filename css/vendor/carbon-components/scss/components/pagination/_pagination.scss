@@ -32,7 +32,7 @@ $css--helpers: true;
 
     display: flex;
     width: calc(100% - 1px);
-    min-height: $size-md;
+    min-height: $size-medium;
     align-items: center;
     justify-content: space-between;
     border-top: 1px solid $border-subtle;
@@ -67,11 +67,11 @@ $css--helpers: true;
   }
 
   .#{$prefix}--pagination--sm {
-    min-height: $size-sm;
+    min-height: $size-small;
   }
 
   .#{$prefix}--pagination--lg {
-    min-height: $size-lg;
+    min-height: $size-large;
   }
 
   .#{$prefix}--pagination .#{$prefix}--select {
@@ -201,9 +201,9 @@ $css--helpers: true;
     @include reset;
 
     display: flex;
-    width: $size-md;
-    height: $size-md;
-    min-height: $size-sm;
+    width: $size-medium;
+    height: $size-medium;
+    min-height: $size-small;
     align-items: center;
     justify-content: center;
     border: none;
@@ -218,15 +218,15 @@ $css--helpers: true;
   .#{$prefix}--pagination--sm .#{$prefix}--pagination__button,
   .#{$prefix}--pagination--sm
     .#{$prefix}--btn--ghost.#{$prefix}--pagination__button {
-    width: $size-sm;
-    height: $size-sm;
+    width: $size-small;
+    height: $size-small;
   }
 
   .#{$prefix}--pagination--lg .#{$prefix}--pagination__button,
   .#{$prefix}--pagination--lg
     .#{$prefix}--btn--ghost.#{$prefix}--pagination__button {
-    width: $size-lg;
-    height: $size-lg;
+    width: $size-large;
+    height: $size-large;
   }
 
   // ccs: previous and next point to the inline start and end.
@@ -354,7 +354,7 @@ $css--helpers: true;
 /// @group components
 @mixin pagination-xs {
   .#{$prefix}--pagination--xs {
-    min-height: $size-xs;
+    min-height: $size-xsmall;
   }
 
   .#{$prefix}--pagination--xs .#{$prefix}--select-input {
@@ -364,9 +364,9 @@ $css--helpers: true;
   .#{$prefix}--pagination--xs .#{$prefix}--pagination__button,
   .#{$prefix}--pagination--xs
     .#{$prefix}--btn--ghost.#{$prefix}--pagination__button {
-    width: $size-xs;
-    height: $size-xs;
-    min-height: $size-xs;
+    width: $size-xsmall;
+    height: $size-xsmall;
+    min-height: $size-xsmall;
   }
 }
 
@@ -425,8 +425,8 @@ $css--helpers: true;
         #{$carbon--spacing-05 * 2} + #{to-rem(4px)}
     );
     min-width: to-rem(64px);
-    height: $size-md;
-    min-height: $size-md;
+    height: $size-medium;
+    min-height: $size-medium;
     border: none;
     border-inline-start: 1px solid $border-subtle;
     padding-inline: $carbon--spacing-05;
@@ -451,24 +451,24 @@ $css--helpers: true;
     .#{$prefix}--pagination__page-number-input
     .#{$prefix}--number
     :where(input) {
-    height: $size-xs;
-    min-height: $size-xs;
+    height: $size-xsmall;
+    min-height: $size-xsmall;
   }
 
   .#{$prefix}--pagination--sm
     .#{$prefix}--pagination__page-number-input
     .#{$prefix}--number
     :where(input) {
-    height: $size-sm;
-    min-height: $size-sm;
+    height: $size-small;
+    min-height: $size-small;
   }
 
   .#{$prefix}--pagination--lg
     .#{$prefix}--pagination__page-number-input
     .#{$prefix}--number
     :where(input) {
-    height: $size-lg;
-    min-height: $size-lg;
+    height: $size-large;
+    min-height: $size-large;
   }
 }
 

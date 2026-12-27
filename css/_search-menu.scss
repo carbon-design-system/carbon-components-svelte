@@ -14,10 +14,10 @@
   // input height (xs 24px / sm 32px / lg 40px / xl 48px) so each menu row
   // tracks the height of the input it sits under.
   $search-menu-insets: (
-    "xs": ($carbon--spacing-06, $carbon--spacing-02, $carbon--spacing-06),
-    "sm": ($carbon--spacing-07, $carbon--spacing-03, $carbon--spacing-07),
-    "lg": ($carbon--spacing-08, $carbon--spacing-04, $carbon--spacing-08),
-    "xl": ($carbon--spacing-09, $carbon--spacing-05, $carbon--spacing-09),
+    "xs": ($carbon--spacing-06, $carbon--spacing-02, $size-xsmall),
+    "sm": ($carbon--spacing-07, $carbon--spacing-03, $size-small),
+    "lg": ($carbon--spacing-08, $carbon--spacing-04, $size-medium),
+    "xl": ($carbon--spacing-09, $carbon--spacing-05, $size-large),
   );
 
   // Top margin on group headers after the first. lg/xl use the unscoped default;
@@ -81,7 +81,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    min-height: $carbon--spacing-08;
+    min-height: $size-medium;
     padding-inline-end: $carbon--spacing-05;
     color: $text-secondary;
     cursor: pointer;
@@ -178,7 +178,7 @@
     justify-content: space-between;
     // label-01 line box rounds to 15.98px; min-height pins the header at 2rem to
     // match sm result rows.
-    min-height: $carbon--spacing-07;
+    min-height: $size-small;
     padding-top: $carbon--spacing-03;
     // Header only ever renders alongside its group's items, so keep this
     // tighter than padding-top to read with the item list directly below.

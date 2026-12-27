@@ -23,7 +23,7 @@
   // The composer shows the ring, so the text area inside takes the surface
   // and leaves its own border and ring off.
   .#{$prefix}--prompt-input .#{$prefix}--text-area {
-    min-height: to-rem(48px);
+    min-height: $size-large;
     border-block-end: none;
     background-color: transparent;
     outline: none;

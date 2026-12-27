@@ -63,8 +63,8 @@ $list-box-width: 100%;
 
     position: relative;
     width: $list-box-width;
-    height: to-rem(40px);
-    max-height: to-rem(40px);
+    height: $size-medium;
+    max-height: $size-medium;
     border: none;
     border-bottom: 1px solid $border-strong;
     background-color: $field;
@@ -87,13 +87,13 @@ $list-box-width: 100%;
 
   .#{$prefix}--list-box--xl,
   .#{$prefix}--list-box--lg {
-    height: to-rem(48px);
-    max-height: to-rem(48px);
+    height: $size-large;
+    max-height: $size-large;
   }
 
   .#{$prefix}--list-box--sm {
-    height: to-rem(32px);
-    max-height: to-rem(32px);
+    height: $size-small;
+    max-height: $size-small;
   }
 
   .#{$prefix}--list-box--expanded {
@@ -345,7 +345,7 @@ $list-box-width: 100%;
     position: absolute;
     display: flex;
     width: to-rem(24px);
-    height: to-rem(24px);
+    height: $size-xsmall;
     align-items: center;
     justify-content: center;
     outline: none;
@@ -376,7 +376,7 @@ $list-box-width: 100%;
     /* to preserve .5rem space between icons according to spec top/transform used to center the combobox clear selection icon in IE11 */
     display: flex;
     width: to-rem(24px);
-    height: to-rem(24px);
+    height: $size-xsmall;
     align-items: center;
     justify-content: center;
     transform: translateY(-50%);
@@ -409,7 +409,7 @@ $list-box-width: 100%;
     top: auto;
     display: flex;
     width: auto;
-    height: to-rem(24px);
+    height: $size-xsmall;
     align-items: center;
     justify-content: space-between;
     padding: to-rem(8px);
@@ -499,7 +499,7 @@ $list-box-width: 100%;
     @include type-style('body-compact-01');
 
     position: relative;
-    height: to-rem(40px);
+    height: $size-medium;
     color: $text-secondary;
     cursor: pointer;
     transition: background $duration--fast-01 motion(standard, productive);
@@ -515,12 +515,12 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box--sm .#{$prefix}--list-box__menu-item {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--list-box--xl .#{$prefix}--list-box__menu-item,
   .#{$prefix}--list-box--lg .#{$prefix}--list-box__menu-item {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--list-box--disabled .#{$prefix}--list-box__menu-item:hover {
@@ -560,8 +560,8 @@ $list-box-width: 100%;
 
     display: block;
     overflow: hidden;
-    height: to-rem(40px);
-    padding: to-rem(11px) 0;
+    height: $size-medium;
+    padding: ccs-size-space(to-rem(11px), 'medium') 0;
     padding-inline-end: $carbon--spacing-06;
     border-top: 1px solid transparent;
     border-top-color: $border-subtle;
@@ -579,7 +579,7 @@ $list-box-width: 100%;
     &:focus {
       @include focus-outline('outline');
 
-      padding: to-rem(12px) to-rem(16px); // ccs: v11
+      padding: ccs-size-space(to-rem(12px), 'medium') to-rem(16px); // ccs: v11
       border-color: transparent;
       margin: 0;
     }
@@ -591,16 +591,16 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box--sm .#{$prefix}--list-box__menu-item__option {
-    height: to-rem(32px);
-    padding-top: to-rem(7px);
-    padding-bottom: to-rem(7px);
+    height: $size-small;
+    padding-top: ccs-size-space(to-rem(7px), 'small');
+    padding-bottom: ccs-size-space(to-rem(7px), 'small');
   }
 
   .#{$prefix}--list-box--xl .#{$prefix}--list-box__menu-item__option,
   .#{$prefix}--list-box--lg .#{$prefix}--list-box__menu-item__option {
-    height: to-rem(48px);
-    padding-top: to-rem(15px);
-    padding-bottom: to-rem(15px);
+    height: $size-large;
+    padding-top: ccs-size-space(to-rem(15px), 'large');
+    padding-bottom: ccs-size-space(to-rem(15px), 'large');
   }
 
   .#{$prefix}--list-box--disabled
@@ -853,7 +853,7 @@ $list-box-width: 100%;
 /// @group components
 @mixin list-box-xs {
   .#{$prefix}--list-box--xs {
-    block-size: to-rem(24px);
+    block-size: $size-xsmall;
     max-block-size: to-rem(24px);
   }
 
@@ -865,12 +865,12 @@ $list-box-width: 100%;
 
   .#{$prefix}--list-box--xs .#{$prefix}--list-box__menu-item,
   .#{$prefix}--list-box--xs .#{$prefix}--list-box__menu-item__option {
-    block-size: to-rem(24px);
+    block-size: $size-xsmall;
   }
 
   // 3px padding centers the 1rem line in 24px (same math as sm/lg).
   .#{$prefix}--list-box--xs .#{$prefix}--list-box__menu-item__option {
-    padding-block: to-rem(3px);
+    padding-block: ccs-size-space(to-rem(3px), 'xsmall');
   }
 
   .#{$prefix}--list-box--up.#{$prefix}--list-box--xs

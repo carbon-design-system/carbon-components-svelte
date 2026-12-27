@@ -52,7 +52,7 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    block-size: to-rem(40px);
+    block-size: $size-medium;
     color: $text-secondary;
     // Wide enough for "to" without the number fields shrinking for it.
     min-inline-size: to-rem(16px);
@@ -64,15 +64,15 @@
   }
 
   .#{$prefix}--number-range-input--xs .#{$prefix}--number-range-input__separator {
-    block-size: to-rem(24px);
+    block-size: $size-xsmall;
   }
 
   .#{$prefix}--number-range-input--sm .#{$prefix}--number-range-input__separator {
-    block-size: to-rem(32px);
+    block-size: $size-small;
   }
 
   .#{$prefix}--number-range-input--xl .#{$prefix}--number-range-input__separator {
-    block-size: to-rem(48px);
+    block-size: $size-large;
   }
 
   // A visible label is 16px tall with 8px under it.

@@ -240,7 +240,7 @@
   }
 
   .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {
-    height: to-rem(32px);
+    height: $size-small;
     margin-bottom: $carbon--spacing-03;
     margin-inline-start: $carbon--spacing-08;
 

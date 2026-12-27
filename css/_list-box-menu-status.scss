@@ -19,7 +19,7 @@
     @include type-style("body-compact-01");
 
     display: flex;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     align-items: center;
     padding: 0 $carbon--spacing-05;
     color: $text-secondary;
@@ -27,16 +27,16 @@
   }
 
   .#{$prefix}--list-box--xs .#{$prefix}--list-box__menu-status {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
   }
 
   .#{$prefix}--list-box--sm .#{$prefix}--list-box__menu-status {
-    min-height: to-rem(32px);
+    min-height: $size-small;
   }
 
   .#{$prefix}--list-box--lg .#{$prefix}--list-box__menu-status,
   .#{$prefix}--list-box--xl .#{$prefix}--list-box__menu-status {
-    min-height: to-rem(48px);
+    min-height: $size-large;
   }
 
   .#{$prefix}--list-box--inline .#{$prefix}--list-box__menu-status {
@@ -59,7 +59,7 @@
     justify-content: space-between;
     border-block-start: 1px solid $border-subtle;
     background-color: $field;
-    block-size: to-rem(40px);
+    block-size: $size-medium;
     color: $text-secondary;
     column-gap: $carbon--spacing-05;
     cursor: default;

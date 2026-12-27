@@ -51,7 +51,7 @@
   // class (32px) nor any other Button size lands on 24px, so shrink further
   // on top of the "small" size already passed to both buttons.
   .#{$prefix}--combo-button--xs .#{$prefix}--btn {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
     padding-top: 0;
     padding-bottom: 0;
   }

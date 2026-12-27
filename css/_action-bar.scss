@@ -16,21 +16,21 @@
   .#{$prefix}--action-bar {
     display: flex;
     min-width: 0;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     align-items: center;
     overflow: hidden;
   }
 
   .#{$prefix}--action-bar--xs {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
   }
 
   .#{$prefix}--action-bar--sm {
-    min-height: to-rem(32px);
+    min-height: $size-small;
   }
 
   .#{$prefix}--action-bar--lg {
-    min-height: to-rem(48px);
+    min-height: $size-large;
   }
 
   .#{$prefix}--action-bar__items {

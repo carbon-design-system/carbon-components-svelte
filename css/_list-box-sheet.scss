@@ -91,7 +91,7 @@
     flex-shrink: 0;
     border-block-end: 1px solid $border-subtle;
     background-color: $background;
-    block-size: to-rem(48px);
+    block-size: $size-large;
   }
 
   // Text below 16px makes iOS zoom into the page.
@@ -118,7 +118,7 @@
   }
 
   .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__selection {
-    block-size: to-rem(48px);
+    block-size: $size-large;
     inline-size: to-rem(48px);
     inset-inline-end: 0;
 
@@ -157,7 +157,7 @@
     @include type-style("body-compact-01");
 
     background-color: $layer;
-    block-size: to-rem(64px);
+    block-size: $size-xlarge;
     column-gap: 0;
     margin-block-start: auto;
   }

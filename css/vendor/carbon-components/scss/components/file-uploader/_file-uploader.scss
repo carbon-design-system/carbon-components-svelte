@@ -154,7 +154,7 @@
   .#{$prefix}--file__selected-file {
     display: grid;
     max-width: to-rem(320px);
-    min-height: $carbon--spacing-09;
+    min-height: $size-large;
     align-items: center;
     margin-bottom: $carbon--spacing-03;
     background-color: $field;
@@ -197,12 +197,12 @@
 
   // V11: Remove --field
   .#{$prefix}--file__selected-file--md {
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     gap: $carbon--spacing-03 $carbon--spacing-05;
   }
 
   .#{$prefix}--file__selected-file--sm {
-    min-height: to-rem(32px);
+    min-height: $size-small;
     gap: $carbon--spacing-02 $carbon--spacing-05;
   }
 
@@ -414,7 +414,7 @@
 // `FileUploaderItem size="xs"`, per the condensed Carbon spec.
 @mixin file-uploader-xs {
   .#{$prefix}--file__selected-file--xs {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
     gap: 0 $carbon--spacing-05;
   }
 

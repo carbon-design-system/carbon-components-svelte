@@ -19,7 +19,7 @@
   // class (32px) nor any other Button size lands on 24px, so shrink further
   // on top of the "small" size already passed to the trigger.
   .#{$prefix}--menu-button__trigger--xs {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
     padding-top: 0;
     padding-bottom: 0;
   }

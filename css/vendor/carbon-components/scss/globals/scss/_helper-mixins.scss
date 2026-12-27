@@ -315,6 +315,29 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
   @return unquote("var(--ccs-rtl, #{$ltr}) var(--ccs-ltr, #{$rtl})");
 }
 
+/// A space above or below one line of text in a part whose height is the
+/// `--cds-size-*` token `$size`: it takes half of what a theme adds to or
+/// takes from that height, so the text stays in the middle.
+/// @param {Number} $space - The space at the token's default height
+/// @param {String} $size - `xsmall`, `small`, `medium`, `large` or `xlarge`
+/// @access private
+/// @group global-helpers
+/// @example padding-block: ccs-size-space(to-rem(7px), 'small');
+@function ccs-size-space($space, $size) {
+  $default: map-get(
+    (
+      'xsmall': to-rem(24px),
+      'small': to-rem(32px),
+      'medium': to-rem(40px),
+      'large': to-rem(48px),
+      'xlarge': to-rem(64px)
+    ),
+    $size
+  );
+
+  @return calc(#{$space} + (var(--cds-size-#{$size}) - #{$default}) / 2);
+}
+
 /// Orders the text by its own direction, so "1 of 2" doesn't read "of 2 1"
 /// in a right-to-left page, and keeps it aligned with its parent. Chrome only
 /// knows the prefixed value.

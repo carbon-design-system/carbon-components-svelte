@@ -29,7 +29,7 @@
     // `min-height` so a label that wraps grows the segment instead of
     // overflowing it; the group's default `align-items: stretch` keeps every
     // segment the height of the tallest.
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     align-items: center;
     justify-content: center;
     column-gap: $carbon--spacing-03;
@@ -211,7 +211,7 @@
 
   // xs, to sit beside 24px fields in an InputGroup.
   .#{$prefix}--toggle-button-group--xs .#{$prefix}--toggle-button {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
     padding-block: 0;
   }
 
@@ -220,7 +220,7 @@
   }
 
   .#{$prefix}--toggle-button-group--sm .#{$prefix}--toggle-button {
-    min-height: to-rem(32px);
+    min-height: $size-small;
   }
 
   .#{$prefix}--toggle-button-group--sm .#{$prefix}--toggle-button--icon-only {
@@ -228,7 +228,7 @@
   }
 
   .#{$prefix}--toggle-button-group--lg .#{$prefix}--toggle-button {
-    min-height: to-rem(48px);
+    min-height: $size-large;
   }
 
   .#{$prefix}--toggle-button-group--lg .#{$prefix}--toggle-button--icon-only {

@@ -267,7 +267,7 @@
     .#{$prefix}--tearsheet--wide
       .#{$prefix}--tearsheet__actions
       .#{$prefix}--btn--xl:not(.#{$prefix}--btn--icon-only) {
-      min-height: to-rem(48px);
+      min-height: $size-large;
       padding-top: nth($button-padding, 1);
     }
 

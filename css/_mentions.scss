@@ -39,38 +39,38 @@
   }
 
   .#{$prefix}--mentions__menu .#{$prefix}--list-box__menu-item {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--mentions__menu .#{$prefix}--list-box__menu-item__option {
     display: flex;
-    height: to-rem(32px);
+    height: $size-small;
     align-items: center;
-    padding-top: to-rem(7px);
-    padding-bottom: to-rem(7px);
+    padding-top: ccs-size-space(to-rem(7px), 'small');
+    padding-bottom: ccs-size-space(to-rem(7px), 'small');
     gap: $carbon--spacing-03;
   }
 
   .#{$prefix}--mentions__menu--md .#{$prefix}--list-box__menu-item {
-    height: to-rem(40px);
+    height: $size-medium;
   }
 
   .#{$prefix}--mentions__menu--md
     .#{$prefix}--list-box__menu-item__option {
-    height: to-rem(40px);
-    padding-top: to-rem(11px);
-    padding-bottom: to-rem(11px);
+    height: $size-medium;
+    padding-top: ccs-size-space(to-rem(11px), 'medium');
+    padding-bottom: ccs-size-space(to-rem(11px), 'medium');
   }
 
   .#{$prefix}--mentions__menu--lg .#{$prefix}--list-box__menu-item {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--mentions__menu--lg
     .#{$prefix}--list-box__menu-item__option {
-    height: to-rem(48px);
-    padding-top: to-rem(15px);
-    padding-bottom: to-rem(15px);
+    height: $size-large;
+    padding-top: ccs-size-space(to-rem(15px), 'large');
+    padding-bottom: ccs-size-space(to-rem(15px), 'large');
   }
 
   // A handle such as `@praman` keeps its `@` at its start under `dir="rtl"`

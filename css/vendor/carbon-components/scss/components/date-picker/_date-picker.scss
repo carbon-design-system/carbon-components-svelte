@@ -94,7 +94,7 @@
     position: relative;
     display: block;
     overflow: hidden;
-    height: to-rem(40px);
+    height: $size-medium;
     padding: 0 $carbon--spacing-05;
     border: none;
     border-bottom: 1px solid $border-strong;
@@ -135,11 +135,11 @@
   }
 
   .#{$prefix}--date-picker__input--xl {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--date-picker__input--sm {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   // Chromium/Firefox/WebKit only render `text-overflow: ellipsis` on an
@@ -397,7 +397,7 @@
 // `size="xs"`. v10 only ships sm/md/xl.
 @mixin date-picker-xs {
   .#{$prefix}--date-picker__input--xs {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 }
 

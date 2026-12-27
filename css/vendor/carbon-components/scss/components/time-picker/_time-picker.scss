@@ -58,7 +58,7 @@
 
     display: flex;
     width: 4.875rem;
-    height: to-rem(40px);
+    height: $size-medium;
     align-items: center;
     transition: background-color $duration--fast-01 motion(standard, productive);
 
@@ -80,14 +80,14 @@
 
   .#{$prefix}--time-picker--sm .#{$prefix}--select-input,
   .#{$prefix}--time-picker--sm .#{$prefix}--time-picker__input-field {
-    height: to-rem(32px);
-    max-height: to-rem(32px);
+    height: $size-small;
+    max-height: $size-small;
   }
 
   .#{$prefix}--time-picker--xl .#{$prefix}--select-input,
   .#{$prefix}--time-picker--xl .#{$prefix}--time-picker__input-field {
-    height: to-rem(48px);
-    max-height: to-rem(48px);
+    height: $size-large;
+    max-height: $size-large;
   }
 }
 
@@ -163,8 +163,8 @@
 @mixin time-picker-xs {
   .#{$prefix}--time-picker--xs .#{$prefix}--select-input,
   .#{$prefix}--time-picker--xs .#{$prefix}--time-picker__input-field {
-    height: to-rem(24px);
-    max-height: to-rem(24px);
+    height: $size-xsmall;
+    max-height: $size-xsmall;
   }
 }
 

@@ -18,14 +18,14 @@
     position: relative;
     display: flex;
     width: 100%;
-    min-height: $spacing-09;
+    min-height: $size-large;
     background-color: $layer;
   }
 
   .#{$prefix}--toolbar-content {
     display: flex;
     width: 100%;
-    min-height: $spacing-09; // ccs: grow for a taller (lg/xl) button instead of clipping it
+    min-height: $size-large; // ccs: grow for a taller (lg/xl) button instead of clipping it
     justify-content: flex-end;
     transform: translate3d(0, 0, 0);
     transition: transform $duration--fast-02 motion(standard, productive),
@@ -55,7 +55,7 @@
     .#{$prefix}--toolbar-search-container-expandable {
     position: relative;
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
     box-shadow: none;
     cursor: pointer;
     transition: width $transition--expansion $carbon--standard-easing,
@@ -83,7 +83,7 @@
   .#{$prefix}--toolbar-search-container-expandable.#{$prefix}--search
     .#{$prefix}--search-magnifier-icon {
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
     padding: $spacing-05;
     fill: $icon-primary;
     @include ccs-inset-inline($start: 0);
@@ -108,7 +108,7 @@
   .#{$prefix}--toolbar-search-container-expandable.#{$prefix}--search
     .#{$prefix}--search-close {
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
 
     &::before {
       top: to-rem(2px);
@@ -181,7 +181,7 @@
 
     display: flex;
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
     padding: $spacing-05;
     transition: background $duration--fast-02 motion(entrance, productive);
   }
@@ -192,7 +192,7 @@
 
     display: flex;
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
     transition: background $duration--fast-02 motion(entrance, productive);
   }
 
@@ -229,7 +229,7 @@
   .#{$prefix}--toolbar-search-container-persistent {
     position: relative;
     width: 100%;
-    height: $spacing-09;
+    height: $size-large;
     opacity: 1;
   }
 
@@ -249,7 +249,7 @@
   }
 
   .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-input {
-    height: $spacing-09;
+    height: $size-large;
     padding: 0 $spacing-09;
     border: none;
   }
@@ -261,7 +261,7 @@
 
   .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-close {
     width: $spacing-09;
-    height: $spacing-09;
+    height: $size-large;
   }
 
   .#{$prefix}--batch-actions--active ~ .#{$prefix}--toolbar-content {
@@ -375,7 +375,7 @@
     z-index: 100000;
     left: 0;
     display: flex;
-    min-height: 3rem;
+    min-height: $size-large;
     align-items: center;
     padding: 0 $spacing-05;
     background-color: $background-brand;
@@ -389,19 +389,19 @@
 
   // V11: remove --small
   .#{$prefix}--table-toolbar--small {
-    min-height: to-rem(32px); // ccs: grow for a taller (lg/xl) button instead of clipping it
+    min-height: $size-small; // ccs: grow for a taller (lg/xl) button instead of clipping it
 
     .#{$prefix}--toolbar-search-container-expandable,
     .#{$prefix}--toolbar-search-container-persistent,
     .#{$prefix}--toolbar-search-container-expandable .#{$prefix}--search-input,
     .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-input { // ccs: dedupe
-      height: to-rem(32px);
+      height: $size-small;
     }
 
     .#{$prefix}--toolbar-search-container-expandable .#{$prefix}--search-close,
     .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-close {
       width: to-rem(32px);
-      height: to-rem(32px);
+      height: $size-small;
     }
 
     .#{$prefix}--toolbar-search-container-expandable
@@ -409,7 +409,7 @@
     .#{$prefix}--toolbar-search-container-persistent
       .#{$prefix}--search-magnifier-icon {
       width: to-rem(32px);
-      height: to-rem(32px);
+      height: $size-small;
       padding: $spacing-03;
     }
 
@@ -479,11 +479,11 @@
       width: to-rem(32px);
       //:after element is 2rem but w/o this trigger button is for some reason 28px
       min-width: to-rem(32px);
-      height: to-rem(32px);
+      height: $size-small;
     }
 
     .#{$prefix}--toolbar-content {
-      min-height: to-rem(32px); // ccs: grow for a taller (lg/xl) button instead of clipping it
+      min-height: $size-small; // ccs: grow for a taller (lg/xl) button instead of clipping it
     }
   }
 
@@ -495,19 +495,19 @@
   .#{$prefix}--table-toolbar--small
     .#{$prefix}--batch-actions
     .#{$prefix}--action-list {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   // V11: remove --small selector block
   .#{$prefix}--table-toolbar--small .#{$prefix}--toolbar-action {
     width: to-rem(32px);
-    height: to-rem(32px);
+    height: $size-small;
     padding: $spacing-03 0;
   }
 
   // V11: remove --small selector block
   .#{$prefix}--table-toolbar--small .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) { // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
-    height: to-rem(32px);
+    height: $size-small;
     min-height: auto;
     padding-top: calc(0.375rem - 3px);
     padding-bottom: calc(0.375rem - 3px);
@@ -524,12 +524,12 @@
     .#{$prefix}--toolbar-action
     ~ .#{$prefix}--btn {
     overflow: hidden;
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   // V11: remove --small selector block
   .#{$prefix}--table-toolbar--small .#{$prefix}--batch-summary {
-    min-height: 2rem;
+    min-height: $size-small;
   }
 }
 
@@ -540,19 +540,19 @@
 // carbon-components-svelte patch (data-table-toolbar)
 @mixin data-table-toolbar-xs {
   .#{$prefix}--table-toolbar--xs {
-    min-height: $carbon--spacing-06; // ccs: grow for a taller (lg/xl) button instead of clipping it
+    min-height: $size-xsmall; // ccs: grow for a taller (lg/xl) button instead of clipping it
 
     .#{$prefix}--toolbar-search-container-expandable,
     .#{$prefix}--toolbar-search-container-persistent,
     .#{$prefix}--toolbar-search-container-expandable .#{$prefix}--search-input,
     .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-input { // ccs: dedupe
-      height: $carbon--spacing-06;
+      height: $size-xsmall;
     }
 
     .#{$prefix}--toolbar-search-container-expandable .#{$prefix}--search-close,
     .#{$prefix}--toolbar-search-container-persistent .#{$prefix}--search-close {
       width: $carbon--spacing-06;
-      height: $carbon--spacing-06;
+      height: $size-xsmall;
     }
 
     .#{$prefix}--toolbar-search-container-expandable
@@ -560,7 +560,7 @@
     .#{$prefix}--toolbar-search-container-persistent
       .#{$prefix}--search-magnifier-icon {
       width: $carbon--spacing-06;
-      height: $carbon--spacing-06;
+      height: $size-xsmall;
       padding: $carbon--spacing-02;
     }
 
@@ -629,29 +629,29 @@
     .#{$prefix}--overflow-menu.#{$prefix}--toolbar-action {
       width: $carbon--spacing-06;
       min-width: $carbon--spacing-06;
-      height: $carbon--spacing-06;
+      height: $size-xsmall;
     }
 
     .#{$prefix}--toolbar-content {
-      min-height: $carbon--spacing-06; // ccs: grow for a taller (lg/xl) button instead of clipping it
+      min-height: $size-xsmall; // ccs: grow for a taller (lg/xl) button instead of clipping it
     }
   }
 
   .#{$prefix}--table-toolbar--xs
     .#{$prefix}--batch-actions
     .#{$prefix}--action-list {
-    height: $carbon--spacing-06;
+    height: $size-xsmall;
   }
 
   .#{$prefix}--table-toolbar--xs .#{$prefix}--toolbar-action {
     width: $carbon--spacing-06;
-    height: $carbon--spacing-06;
+    height: $size-xsmall;
     padding: $carbon--spacing-02 0;
   }
 
   // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
   .#{$prefix}--table-toolbar--xs .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) {
-    height: $carbon--spacing-06;
+    height: $size-xsmall;
     min-height: auto;
     padding-top: 0;
     padding-bottom: 0;
@@ -666,11 +666,11 @@
     .#{$prefix}--toolbar-action
     ~ .#{$prefix}--btn {
     overflow: hidden;
-    height: $carbon--spacing-06;
+    height: $size-xsmall;
   }
 
   .#{$prefix}--table-toolbar--xs .#{$prefix}--batch-summary {
-    min-height: $carbon--spacing-06;
+    min-height: $size-xsmall;
   }
 }
 

@@ -141,7 +141,7 @@
 
   .#{$prefix}--slider-text-input {
     width: to-rem(64px);
-    height: to-rem(40px);
+    height: $size-medium;
     -moz-appearance: textfield;
     appearance: textfield;
     text-align: center;
@@ -812,7 +812,7 @@
 // default size.
 @mixin slider-xs {
   .#{$prefix}--slider-text-input--xs {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 }
 

@@ -5,6 +5,7 @@ import {
   VIRTUAL_INDEX_ATTRIBUTE,
 } from "../utils/height-measurer.js";
 import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
+import { resolveSizeToken } from "../utils/size-token.js";
 import { syncPinnedWindow } from "../utils/virtual-window.js";
 import {
   getBoundedScrollTop,
@@ -24,6 +25,15 @@ import { getMenuItemHeight, getMenuMaxHeight } from "./list-box-utils.js";
 /**
  * @typedef {import("./menu-window.js").MenuWindowState} MenuWindowState
  */
+
+/** @type {Record<string, "xsmall" | "small" | "medium" | "large">} */
+const SIZE_TOKENS = {
+  xs: "xsmall",
+  sm: "small",
+  md: "medium",
+  lg: "large",
+  xl: "large",
+};
 
 /**
  * The consumer's `virtualize` prop with any `measured` key dropped.
@@ -99,6 +109,12 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
    */
   let prevOptions = null;
   /**
+   * The height of an option under the menu's theme, read once for each menu
+   * element, which is once for each time the menu opens.
+   * @type {null | { container: HTMLElement | null, size: string, height: number }}
+   */
+  let row = null;
+  /**
    * The outstanding request.
    * @type {null | {
    *   index: number,
@@ -124,6 +140,20 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
   let scrollDelta = 0;
 
   const measurer = createHeightMeasurer({ onMeasure: handleMeasured });
+
+  /** @param {"xs" | "sm" | "md" | "lg" | "xl"} [size] */
+  function getRowHeight(size = "md") {
+    const container = getContainer() ?? null;
+    if (row?.container !== container || row.size !== size) {
+      const height = resolveSizeToken(
+        container,
+        SIZE_TOKENS[size] ?? "medium",
+        getMenuItemHeight(size),
+      );
+      row = { container, size, height };
+    }
+    return row.height;
+  }
 
   /** Hand the caller a state resolved again, unless it is about to be told. */
   function notifyChange() {
@@ -412,7 +442,10 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
         shouldVirtualize,
         virtualize: withoutMeasured(virtualizeProp),
         defaults: {
-          itemHeight: getMenuItemHeight(size, { fluid, twoLine }),
+          itemHeight:
+            shouldVirtualize && !fluid && !twoLine
+              ? getRowHeight(size)
+              : getMenuItemHeight(size, { fluid, twoLine }),
           measured: wrapOptions,
           ...(containerHeight && containerHeight > 0
             ? { containerHeight }
@@ -505,6 +538,11 @@ export function createMenuWindow({ getContainer, onScrollTop, onState }) {
    * @returns {void | Promise<void>}
    */
   function sync() {
+    // The menu has opened. Its own theme can differ from the page's.
+    const before = row;
+    if (before && getRowHeight(prevOptions?.size) !== before.height) {
+      notifyChange();
+    }
     if (measured) return tick().then(syncMeasurement);
     syncMeasurement();
   }

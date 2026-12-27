@@ -18,7 +18,7 @@
   .#{$prefix}--content-switcher {
     display: flex;
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     // ccs: start-aligned, not space-evenly. Text switches fill the row
     // either way; icon switches, at fixed widths, sit together.
     justify-content: flex-start;
@@ -37,15 +37,15 @@
 
   // ccs: xs, to sit beside 24px fields in an InputGroup.
   .#{$prefix}--content-switcher--xs {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 
   .#{$prefix}--content-switcher--sm {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--content-switcher--xl {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--content-switcher-btn {

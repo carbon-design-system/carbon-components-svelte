@@ -159,7 +159,7 @@
   }
 
   .#{$prefix}--pagination-nav__page--select {
-    max-height: $button-min-width;
+    max-height: $size-large;
     appearance: none;
     text-indent: calc(50% - 4.5px);
     // Override some Firefox user-agent styles

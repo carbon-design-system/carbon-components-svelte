@@ -16,7 +16,7 @@
   .#{$prefix}--table-reorder__button {
     display: flex;
     width: to-rem(32px);
-    height: to-rem(32px);
+    height: $size-small;
     align-items: center;
     justify-content: center;
     padding: 0;

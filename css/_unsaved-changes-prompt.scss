@@ -23,7 +23,7 @@
 
     #{$footer} > .#{$prefix}--btn {
       width: 100%;
-      min-height: to-rem(48px);
+      min-height: $size-large;
       flex: none;
     }
   }

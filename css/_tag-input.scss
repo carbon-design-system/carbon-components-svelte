@@ -13,7 +13,7 @@
     position: relative;
     display: flex;
     width: 100%;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     align-items: center;
     // The bottom padding is 1px short of the top, for the border: an empty
     // field lands on its size's height, as a TextInput's does, rather than
@@ -27,19 +27,19 @@
 
   // 4px around the 16px `xs` tag (less 1px at the bottom for the border).
   .#{$prefix}--tag-input--xs {
-    min-height: to-rem(24px);
+    min-height: $size-xsmall;
     padding-top: to-rem(4px);
     padding-bottom: to-rem(3px);
   }
 
   .#{$prefix}--tag-input--sm {
-    min-height: to-rem(32px);
+    min-height: $size-small;
     padding-top: to-rem(7px);
     padding-bottom: to-rem(6px);
   }
 
   .#{$prefix}--tag-input--xl {
-    min-height: to-rem(48px);
+    min-height: $size-large;
   }
 
   // Room for the status icon, which `bx--text-input__invalid-icon` pins to

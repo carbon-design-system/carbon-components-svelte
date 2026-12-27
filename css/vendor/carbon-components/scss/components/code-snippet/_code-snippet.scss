@@ -154,7 +154,7 @@
     @include bx--snippet;
 
     display: flex;
-    height: $carbon--spacing-08;
+    height: $size-medium;
     align-items: center;
     padding-inline-end: $carbon--spacing-08;
   }
@@ -353,7 +353,7 @@
     z-index: 10;
     top: $carbon--spacing-03;
     width: $carbon--spacing-07;
-    height: $carbon--spacing-07;
+    height: $size-small;
     @include ccs-inset-inline($end: $carbon--spacing-03);
   }
 

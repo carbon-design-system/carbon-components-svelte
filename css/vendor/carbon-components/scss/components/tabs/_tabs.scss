@@ -30,13 +30,13 @@
     position: relative;
     width: 100%;
     height: auto;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     color: $text-primary;
     background: none;
   }
 
   .#{$prefix}--tabs--container {
-    min-height: to-rem(48px);
+    min-height: $size-large;
   }
 
   // The native scrollbar is hidden; scrolling is driven by the overflow
@@ -142,7 +142,7 @@
       padding: $spacing-03 $spacing-05;
       border-bottom: none;
       // height - vertical padding
-      line-height: calc(#{to-rem(48px)} - (#{$spacing-03} * 2));
+      line-height: calc(#{$size-large} - (#{$spacing-03} * 2));
     }
   }
 
@@ -152,8 +152,9 @@
     display: inline-block;
     overflow: hidden;
     width: auto;
-    height: to-rem(40px);
-    padding: $spacing-04 $spacing-05 $spacing-03;
+    height: $size-medium;
+    padding: ccs-size-space($spacing-04, 'medium') $spacing-05
+      ccs-size-space($spacing-03, 'medium');
     border-bottom: $tab-underline-color;
     margin: 0;
     color: $text-secondary;
@@ -213,11 +214,11 @@
   // ccs: a floor, not a fixed height, so a tab stretches to a row made
   // taller by a sibling's secondary label (`tabs-tall`).
   .#{$prefix}--tabs--container .#{$prefix}--tabs__nav-link {
-    min-height: to-rem(48px);
+    min-height: $size-large;
     padding: $spacing-03 $spacing-05;
     border-bottom: none;
     // Height - vertical padding
-    line-height: calc(#{to-rem(48px)} - (#{$spacing-03} * 2));
+    line-height: calc(#{$size-large} - (#{$spacing-03} * 2));
   }
 
   .#{$prefix}--tabs__nav-item--disabled .#{$prefix}--tabs__nav-link {
@@ -292,11 +293,11 @@
     display: flex;
     width: 100%;
     height: auto;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     color: $text-primary;
 
     &.#{$prefix}--tabs--scrollable--container {
-      min-height: to-rem(48px);
+      min-height: $size-large;
     }
 
     .#{$prefix}--tabs--scrollable__nav {
@@ -483,7 +484,7 @@
         box-shadow: inset 0 2px 0 0 $interactive;
         // height - vertical padding
         // Draws the border without affecting the inner-content
-        line-height: calc(#{to-rem(48px)} - (#{$spacing-03} * 2));
+        line-height: calc(#{$size-large} - (#{$spacing-03} * 2));
       }
 
       .#{$prefix}--tabs__nav-link:focus,
@@ -589,7 +590,7 @@
     gap: 0;
     inline-size: $icon-tab-size;
     min-inline-size: $icon-tab-size;
-    block-size: $icon-tab-size;
+    block-size: $size-medium;
     padding: 0;
   }
 
@@ -624,7 +625,7 @@
     .#{$prefix}--tabs__nav-link--icon-only:active {
     inline-size: $icon-tab-size-container;
     min-inline-size: $icon-tab-size-container;
-    block-size: $icon-tab-size-container;
+    block-size: $size-large;
     padding: 0;
   }
 
@@ -634,13 +635,13 @@
       .#{$prefix}--tabs__nav-link--icon-only {
       inline-size: $icon-tab-size-lg;
       min-inline-size: $icon-tab-size-lg;
-      block-size: $icon-tab-size-lg;
+      block-size: $size-large;
 
       &:focus,
       &:active {
         inline-size: $icon-tab-size-lg;
         min-inline-size: $icon-tab-size-lg;
-        block-size: $icon-tab-size-lg;
+        block-size: $size-large;
       }
     }
 
@@ -720,7 +721,7 @@
   @include carbon--breakpoint(md) {
     #{$tall}.#{$prefix}--tabs--container,
     #{$tall} .#{$prefix}--tabs__nav-item {
-      min-height: to-rem(64px);
+      min-height: $size-xlarge;
     }
   }
 
@@ -949,7 +950,7 @@
     align-items: center;
     justify-content: center;
     inline-size: $carbon--spacing-06;
-    block-size: $carbon--spacing-06;
+    block-size: $size-xsmall;
     padding: $carbon--spacing-02;
     border: 0;
     margin: 0;
@@ -1049,7 +1050,7 @@
     .#{$prefix}--tabs__nav-item--selected:not(.#{$prefix}--tabs__nav-item--disabled) {
     display: flex;
     flex: none;
-    block-size: $carbon--spacing-09;
+    block-size: $size-large;
     inline-size: auto;
     margin: 0;
     background-color: $layer-accent;
@@ -1163,7 +1164,7 @@
 
   #{$root} .#{$prefix}--tabs__nav-item {
     flex: none;
-    block-size: $carbon--spacing-10;
+    block-size: $size-xlarge;
     inline-size: 100%;
     margin: 0;
     background-color: $layer;
@@ -1362,22 +1363,22 @@
 @mixin tabs-vertical-size-column($root) {
   #{$root}.#{$prefix}--layout--size-sm
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-sm;
+    block-size: $size-small;
   }
 
   #{$root}.#{$prefix}--layout--size-md
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-md;
+    block-size: $size-medium;
   }
 
   #{$root}.#{$prefix}--layout--size-lg
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-lg;
+    block-size: $size-large;
   }
 
   #{$root}.#{$prefix}--layout--size-xl
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-xl;
+    block-size: $size-xlarge;
   }
 
   #{$root}.#{$prefix}--layout--size-sm
@@ -1392,12 +1393,12 @@
 @mixin tabs-vertical-size-row($root) {
   #{$root}.#{$prefix}--layout--size-sm
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-sm;
+    block-size: $size-small;
   }
 
   #{$root}.#{$prefix}--layout--size-md
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-md;
+    block-size: $size-medium;
   }
 
   // `xl` caps at `lg` in the row; both match the default row height.
@@ -1405,7 +1406,7 @@
     .#{$prefix}--tabs__nav-item,
   #{$root}.#{$prefix}--layout--size-xl
     .#{$prefix}--tabs__nav-item {
-    block-size: $size-lg;
+    block-size: $size-large;
   }
 }
 
@@ -1442,10 +1443,10 @@
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 $tabs-sizes: (
-  sm: $size-sm,
-  md: $size-md,
-  lg: $size-lg,
-  xl: $size-xl,
+  sm: $size-small,
+  md: $size-medium,
+  lg: $size-large,
+  xl: $size-xlarge,
 );
 
 /// Line and container tabs size variants (Carbon React `size` on `TabList`).
@@ -1534,12 +1535,12 @@ $tabs-sizes: (
   // the size loop so it wins the tie with the `xl` root rule.
   @include carbon--breakpoint-down(md) {
     .#{$prefix}--tabs--vertical--responsive.#{$prefix}--layout--size-xl {
-      min-block-size: $size-lg;
+      min-block-size: $size-large;
     }
   }
 
   .#{$prefix}--tabs--vertical--row.#{$prefix}--layout--size-xl {
-    min-block-size: $size-lg;
+    min-block-size: $size-large;
   }
 
   // ccs: sized container tabs with a secondary label lay out like unsized

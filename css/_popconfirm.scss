@@ -77,7 +77,7 @@
   // A finger needs more than the 32px small button.
   @media (pointer: coarse) {
     .#{$prefix}--popconfirm__actions .#{$prefix}--btn {
-      min-block-size: to-rem(40px);
+      min-block-size: $size-medium;
     }
   }
 }

@@ -29,8 +29,8 @@
 
     position: relative;
     display: flex;
-    width: $carbon--spacing-08;
-    height: $carbon--spacing-08;
+    width: $size-medium;
+    height: $size-medium;
     align-items: center;
     justify-content: center;
     padding: 0;
@@ -176,23 +176,23 @@
   // Sizes (square dimensions matching Button's xs/small/lg/xl heights;
   // `default` keeps Carbon's native 2.5rem)
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--xs {
-    width: to-rem(24px);
-    height: to-rem(24px);
+    width: $size-xsmall;
+    height: $size-xsmall;
   }
 
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--sm {
-    width: to-rem(32px);
-    height: to-rem(32px);
+    width: $size-small;
+    height: $size-small;
   }
 
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--lg {
-    width: to-rem(48px);
-    height: to-rem(48px);
+    width: $size-large;
+    height: $size-large;
   }
 
   .#{$prefix}--copy-btn.#{$prefix}--copy-btn--xl {
-    width: to-rem(64px);
-    height: to-rem(64px);
+    width: $size-xlarge;
+    height: $size-xlarge;
   }
 
   // Grow the icon on the larger squares so it stays visually centered rather
