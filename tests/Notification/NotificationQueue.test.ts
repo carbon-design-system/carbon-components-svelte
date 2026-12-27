@@ -196,6 +196,28 @@ describe("NotificationQueue", () => {
     expect(screen.queryByText("Done")).not.toBeInTheDocument();
   });
 
+  it("closes a toast after the timeout of toastProps", async () => {
+    const queue = renderQueue({ toastProps: { timeout: 1000 } });
+
+    queue.add({ title: "Saved" });
+    await tick();
+    vi.advanceTimersByTime(1000);
+    await tick();
+
+    expect(screen.queryByText("Saved")).not.toBeInTheDocument();
+  });
+
+  it("keeps a toast that toastProps makes actionable, whatever its timeout", async () => {
+    const queue = renderQueue({ toastProps: { actionable: true } });
+
+    queue.add({ title: "Saved", timeout: 1000 });
+    await tick();
+    vi.advanceTimersByTime(5000);
+    await tick();
+
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+  });
+
   it("should ignore id changes on update", async () => {
     const queue = renderQueue();
 

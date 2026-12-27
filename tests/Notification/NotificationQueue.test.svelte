@@ -22,6 +22,9 @@
   export let labelText: ComponentProps<NotificationQueue>["labelText"] =
     undefined;
 
+  export let toastProps: ComponentProps<NotificationQueue>["toastProps"] =
+    undefined;
+
   export let queue: NotificationQueueComponent | undefined = undefined;
 </script>
 
@@ -34,5 +37,6 @@
   {moreText}
   {onMore}
   {labelText}
+  {toastProps}
   bind:this={queue}
 />
