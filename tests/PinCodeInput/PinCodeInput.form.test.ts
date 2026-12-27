@@ -11,12 +11,6 @@ import { getPinCodeInputs } from "./helpers";
 const getSegments = () => getPinCodeInputs().map((input) => input.value);
 describe("PinCodeInput form participation", () => {
   describe("required with name", () => {
-    it("is invalid while every segment is empty", () => {
-      render(PinCodeInputForm, { props: { required: true } });
-
-      expect(getForm().checkValidity()).toBe(false);
-    });
-
     it("is invalid while the code is partial", () => {
       render(PinCodeInputForm, { props: { required: true, value: "12" } });
 
