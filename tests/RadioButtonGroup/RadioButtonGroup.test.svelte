@@ -22,7 +22,6 @@
   export let warnText: ComponentProps<RadioButtonGroup>["warnText"] = "";
   export let allowDeselect: ComponentProps<RadioButtonGroup>["allowDeselect"] = false;
   export let customClass = "";
-  export let useSlot = false;
   export let readonly: ComponentProps<RadioButtonGroup>["readonly"] = false;
   export let readonlyText: ComponentProps<RadioButtonGroup>["readonlyText"] =
     undefined;
@@ -32,54 +31,27 @@
   export let onRadioChange: () => void = () => {};
 </script>
 
-{#if useSlot}
-  <RadioButtonGroup
-    bind:selected
-    {disabled}
-    {required}
-    {name}
-    {labelPosition}
-    {orientation}
-    {id}
-    {helperText}
-    {invalid}
-    {invalidText}
-    {warn}
-    {warnText}
-    {allowDeselect}
-    {readonly}
-    {readonlyText}
-    class={customClass}
-    on:change={(e) => onChange(e.detail)}
-  >
-    <span slot="legendChildren">Custom Legend</span>
-    <RadioButton labelText="Option 1" value="1" />
-    <RadioButton labelText="Option 2" value="2" on:change={onRadioChange} />
-    <RadioButton labelText="Option 3" value="3" />
-  </RadioButtonGroup>
-{:else}
-  <RadioButtonGroup
-    bind:selected
-    {disabled}
-    {required}
-    {name}
-    {legendText}
-    {labelPosition}
-    {orientation}
-    {id}
-    {helperText}
-    {invalid}
-    {invalidText}
-    {warn}
-    {warnText}
-    {allowDeselect}
-    {readonly}
-    {readonlyText}
-    class={customClass}
-    on:change={(e) => onChange(e.detail)}
-  >
-    <RadioButton labelText="Option 1" value="1" />
-    <RadioButton labelText="Option 2" value="2" on:change={onRadioChange} />
-    <RadioButton labelText="Option 3" value="3" />
-  </RadioButtonGroup>
-{/if}
+<RadioButtonGroup
+  bind:selected
+  {disabled}
+  {required}
+  {name}
+  {legendText}
+  {labelPosition}
+  {orientation}
+  {id}
+  {helperText}
+  {invalid}
+  {invalidText}
+  {warn}
+  {warnText}
+  {allowDeselect}
+  {readonly}
+  {readonlyText}
+  class={customClass}
+  on:change={(e) => onChange(e.detail)}
+>
+  <RadioButton labelText="Option 1" value="1" />
+  <RadioButton labelText="Option 2" value="2" on:change={onRadioChange} />
+  <RadioButton labelText="Option 3" value="3" />
+</RadioButtonGroup>
