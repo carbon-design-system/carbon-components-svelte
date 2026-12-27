@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import SplitterComponent from "carbon-components-svelte/Splitter/Splitter.svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { rect } from "../utils/rect";
 import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
@@ -563,10 +564,7 @@ describe("Splitter", () => {
     });
 
     it("grows a pixel size as the separator is dragged left in RTL", async () => {
-      document.documentElement.style.direction = "rtl";
-      onTestFinished(() => {
-        document.documentElement.style.removeProperty("direction");
-      });
+      setPageDirection("rtl");
       const { separator } = setup({ size: "100px" });
       report(400, 200);
       await tick();

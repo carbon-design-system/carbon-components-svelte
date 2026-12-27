@@ -7,6 +7,7 @@ import {
   inlineStep,
 } from "../../src/DatePicker/calendar.js";
 import { stubIntersectionObserver } from "../utils/intersection-observer-mock";
+import { setPageDirection } from "../utils/page-direction";
 import { rect } from "../utils/rect";
 import { getDayByNumber } from "./helpers";
 
@@ -827,14 +828,10 @@ describe("right to left", () => {
     const { instance } = create({ defaultDate: "2024-03-10" });
     instance.open();
     day(instance, 10).focus();
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
 
-    try {
-      press("ArrowLeft", 37);
-      expect(focusedDate()).toBe(new Date(2024, 2, 11).toDateString());
-    } finally {
-      document.documentElement.style.removeProperty("direction");
-    }
+    press("ArrowLeft", 37);
+    expect(focusedDate()).toBe(new Date(2024, 2, 11).toDateString());
   });
 
   it.each([

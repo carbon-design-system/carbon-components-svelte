@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import type ContextMenuOptionComponent from "carbon-components-svelte/ContextMenu/ContextMenuOption.svelte";
 import type { ComponentProps } from "svelte";
 import { netListenerCalls } from "../utils/net-listener-calls";
+import { setPageDirection } from "../utils/page-direction";
 import { rect } from "../utils/rect";
 import { advance, setupUser } from "../utils/transition-clock";
 import { user } from "../utils/user";
@@ -381,7 +382,7 @@ describe("ContextMenu", () => {
   });
 
   it("opens a submenu with ArrowLeft and closes it with ArrowRight in RTL", async () => {
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
     render(ContextMenu, {
       props: { open: true, withSubmenu: true, x: 100, y: 100 },
     });
@@ -389,23 +390,19 @@ describe("ContextMenu", () => {
       name: "Option with submenu",
     });
 
-    try {
-      trigger.focus();
-      await user.keyboard("{ArrowRight}");
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
+    trigger.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
 
-      await user.keyboard("{ArrowLeft}");
-      expect(trigger).toHaveAttribute("aria-expanded", "true");
-      expect(
-        screen.getByRole("menuitem", { name: "Submenu option 1" }),
-      ).toHaveFocus();
+    await user.keyboard("{ArrowLeft}");
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByRole("menuitem", { name: "Submenu option 1" }),
+    ).toHaveFocus();
 
-      await user.keyboard("{ArrowRight}");
-      expect(trigger).toHaveAttribute("aria-expanded", "false");
-      expect(trigger).toHaveFocus();
-    } finally {
-      document.documentElement.style.removeProperty("direction");
-    }
+    await user.keyboard("{ArrowRight}");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
   });
 
   // Regression tests for https://github.com/carbon-design-system/carbon-components-svelte/issues/1847
@@ -545,16 +542,12 @@ describe("ContextMenu", () => {
       ["opens left of the pointer in RTL", 200, "50px"],
       ["flips right of the pointer near the left edge in RTL", 100, "100px"],
     ])("%s", async (_, x, left) => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       const menu = renderClosedMenu();
 
-      try {
-        await rightClickAt(x, 80);
-        expect(menu.style.left).toBe(left);
-        expect(menu.style.top).toBe("80px");
-      } finally {
-        document.documentElement.style.removeProperty("direction");
-      }
+      await rightClickAt(x, 80);
+      expect(menu.style.left).toBe(left);
+      expect(menu.style.top).toBe("80px");
     });
 
     it("reopens at the pointer after closing", async () => {

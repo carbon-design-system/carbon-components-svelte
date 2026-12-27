@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import HeaderNavBreakpoint from "./HeaderNavBreakpoint.test.svelte";
 import Fixture from "./HeaderNavMenubar.test.svelte";
@@ -180,23 +181,19 @@ describe("HeaderSideNavItems menubar", () => {
     });
 
     it("opens on Left and closes on Right in RTL", async () => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       render(Fixture, { props });
 
-      try {
-        trigger().focus();
-        await user.keyboard("{ArrowRight}");
-        expect(trigger()).toHaveAttribute("aria-expanded", "false");
+      trigger().focus();
+      await user.keyboard("{ArrowRight}");
+      expect(trigger()).toHaveAttribute("aria-expanded", "false");
 
-        await user.keyboard("{ArrowLeft}");
-        expect(menuItem("Menu Item 1")).toHaveFocus();
+      await user.keyboard("{ArrowLeft}");
+      expect(menuItem("Menu Item 1")).toHaveFocus();
 
-        await user.keyboard("{ArrowRight}");
-        expect(trigger()).toHaveFocus();
-        expect(trigger()).toHaveAttribute("aria-expanded", "false");
-      } finally {
-        document.documentElement.style.removeProperty("direction");
-      }
+      await user.keyboard("{ArrowRight}");
+      expect(trigger()).toHaveFocus();
+      expect(trigger()).toHaveAttribute("aria-expanded", "false");
     });
 
     it("closes an open menu when Down leaves its trigger", async () => {

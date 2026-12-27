@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { type ComponentProps, tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import ContentSwitcherCustom from "./ContentSwitcher.custom.test.svelte";
 import ContentSwitcherDisabledNav from "./ContentSwitcher.disabledNav.test.svelte";
@@ -187,21 +188,17 @@ describe("ContentSwitcher", () => {
   });
 
   it("swaps ArrowLeft and ArrowRight in RTL", async () => {
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
     await renderAndFlush(ContentSwitcher);
     const tabs = screen.getAllByRole("tab");
 
-    try {
-      await user.tab();
-      await user.keyboard("{ArrowLeft}");
-      expect(tabs[1]).toHaveFocus();
-      expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
+    await user.tab();
+    await user.keyboard("{ArrowLeft}");
+    expect(tabs[1]).toHaveFocus();
+    expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
 
-      await user.keyboard("{ArrowRight}{ArrowRight}");
-      expect(tabs[2]).toHaveFocus();
-    } finally {
-      document.documentElement.style.removeProperty("direction");
-    }
+    await user.keyboard("{ArrowRight}{ArrowRight}");
+    expect(tabs[2]).toHaveFocus();
   });
 
   it("ignores nested [role='tab'] elements inside switch slots when navigating", async () => {

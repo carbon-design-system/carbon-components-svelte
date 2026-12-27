@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import TabsDirection from "./TabsDirection.test.svelte";
 
@@ -9,10 +10,6 @@ async function press(key: string, name: string) {
 }
 
 describe("Tabs writing direction", () => {
-  afterEach(() => {
-    document.documentElement.style.removeProperty("direction");
-  });
-
   it.each([
     ["Tabs", undefined],
     ["TabsVertical in a row", "horizontal" as const],
@@ -50,7 +47,7 @@ describe("Tabs writing direction", () => {
     screen.getByRole("tab", { name: "Overview" }).focus();
     await press("ArrowRight", "Logs");
 
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
     await press("ArrowRight", "Overview");
   });
 });
