@@ -61,39 +61,21 @@ test.describe("PasswordInput at narrow widths", () => {
     expect(overflow).toBeLessThanOrEqual(360);
   });
 
-  test("shows the tooltip fully within the viewport on hover", async ({
-    page,
-  }) => {
-    const toggle = page.getByRole("button", { name: "Show password" });
-    await toggle.hover();
+  for (const how of ["hover", "focus"] as const) {
+    test(`shows the tooltip fully within the viewport on ${how}`, async ({
+      page,
+    }) => {
+      await page.getByRole("button", { name: "Show password" })[how]();
 
-    const tooltip = page.getByText("Show password");
-    await expect(tooltip).toBeVisible();
+      const tooltip = page.getByText("Show password");
+      await expect(tooltip).toBeVisible();
 
-    const box = await tooltip.boundingBox();
-    expect(box).not.toBeNull();
-    if (box) {
+      const box = await tooltip.boundingBox();
+      if (!box) throw new Error("no tooltip box");
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(360);
-    }
-  });
-
-  test("shows the tooltip fully within the viewport on focus", async ({
-    page,
-  }) => {
-    const toggle = page.getByRole("button", { name: "Show password" });
-    await toggle.focus();
-
-    const tooltip = page.getByText("Show password");
-    await expect(tooltip).toBeVisible();
-
-    const box = await tooltip.boundingBox();
-    expect(box).not.toBeNull();
-    if (box) {
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(360);
-    }
-  });
+    });
+  }
 });
 
 test.describe("PasswordInput sizes", () => {

@@ -15,15 +15,15 @@ declare global {
  * paint that scroll position before the list catches up, so this is the blank
  * space a fast scroll would flash.
  */
-async function recordGaps(list: Locator) {
-  await list.evaluate((el) => {
+async function recordGaps(list: Locator, selector = ".row") {
+  await list.evaluate((el, selector) => {
     const gaps: number[] = [];
     window.scrollGaps = gaps;
     document.addEventListener(
       "scroll",
       (event) => {
         if (event.target !== el) return;
-        const rows = el.querySelectorAll(".row");
+        const rows = el.querySelectorAll(selector);
         const box = el.getBoundingClientRect();
         const top = rows[0].getBoundingClientRect().top - box.top;
         const bottom =
@@ -32,7 +32,7 @@ async function recordGaps(list: Locator) {
       },
       true,
     );
-  });
+  }, selector);
 }
 
 async function flick(page: Page, list: Locator, delta: number, count = 20) {
@@ -232,24 +232,7 @@ test.describe("Dropdown optimizeFastScroll", () => {
 
   test("a fast scroll shows options, not blank space", async ({ page }) => {
     const menu = page.getByRole("listbox");
-    await menu.evaluate((el) => {
-      const gaps: number[] = [];
-      window.scrollGaps = gaps;
-      document.addEventListener(
-        "scroll",
-        (event) => {
-          if (event.target !== el) return;
-          const options = el.querySelectorAll('[role="option"]');
-          const box = el.getBoundingClientRect();
-          const top = options[0].getBoundingClientRect().top - box.top;
-          const bottom =
-            options[options.length - 1].getBoundingClientRect().bottom -
-            box.top;
-          gaps.push(Math.max(0, top) + Math.max(0, el.clientHeight - bottom));
-        },
-        true,
-      );
-    });
+    await recordGaps(menu, '[role="option"]');
 
     await flick(page, menu, 800);
     const gaps: number[] = await page.evaluate(() => window.scrollGaps);

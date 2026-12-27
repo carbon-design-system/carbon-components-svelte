@@ -76,29 +76,19 @@ test.describe("VirtualList spacerTag", () => {
   test.describe("in a narrow viewport where rows wrap", () => {
     test.use({ viewport: { width: 240, height: 800 } });
 
-    test("UnorderedList scrolls steadily and reaches the last row", async ({
-      page,
-    }) => {
-      expectSteadyForward(await stepScroll(page, "unordered-scroller", 30));
+    for (const [list, testId, setsize] of [
+      ["UnorderedList", "unordered-scroller", 3000],
+      ["ContainedList", "contained-scroller", 5000],
+    ] as const) {
+      test(`${list} scrolls steadily and reaches the last row`, async ({
+        page,
+      }) => {
+        expectSteadyForward(await stepScroll(page, testId, 30));
 
-      const last = await scrollToEnd(page, "unordered-scroller", 3000);
-      expect(last).toMatchObject({
-        isLastChild: true,
-        inView: true,
+        const last = await scrollToEnd(page, testId, setsize);
+        expect(last).toMatchObject({ isLastChild: true, inView: true });
       });
-    });
-
-    test("ContainedList scrolls steadily and reaches the last row", async ({
-      page,
-    }) => {
-      expectSteadyForward(await stepScroll(page, "contained-scroller", 30));
-
-      const last = await scrollToEnd(page, "contained-scroller", 5000);
-      expect(last).toMatchObject({
-        isLastChild: true,
-        inView: true,
-      });
-    });
+    }
   });
 
   test("ContainedList advances rows by their overlapped height", async ({

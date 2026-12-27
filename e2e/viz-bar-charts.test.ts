@@ -1,6 +1,5 @@
+import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
-import { parity } from "./helpers/parity";
 
 test.describe("viz bar charts", () => {
   test.beforeEach(async ({ page }) => {
@@ -10,13 +9,7 @@ test.describe("viz bar charts", () => {
     ).toBeAttached();
   });
 
-  for (const theme of ["white", "g100"]) {
-    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
-      await setTheme(page, theme);
-
-      await parity(page).toHold("axe", { include: "#app" });
-    });
-  }
+  testAxeInThemes();
 
   test("no value label is cut by the chart or crosses an axis", async ({
     page,

@@ -1,6 +1,5 @@
+import { testAxeInThemes } from "./helpers/axe-themes";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
-import { parity } from "./helpers/parity";
 
 test.describe("viz funnels", () => {
   test.beforeEach(async ({ page }) => {
@@ -8,13 +7,7 @@ test.describe("viz funnels", () => {
     await expect(page.getByTestId("compare")).toBeAttached();
   });
 
-  for (const theme of ["white", "g100"]) {
-    test(`have no accessibility violations in ${theme}`, async ({ page }) => {
-      await setTheme(page, theme);
-
-      await parity(page).toHold("axe", { include: "#app" });
-    });
-  }
+  testAxeInThemes();
 
   for (const dir of ["ltr", "rtl"]) {
     test(`bars start at the inline start of their track in ${dir}`, async ({
