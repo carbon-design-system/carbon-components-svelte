@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { tick } from "svelte";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { findRowById, treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewCheckbox from "./TreeView.checkbox.test.svelte";
@@ -153,13 +154,9 @@ describe("TreeView (virtualize)", () => {
   });
 
   it("setting activeId externally selects the matching virtual row", async () => {
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      showNodeId: 4,
-    });
+    const { component } = render(TreeViewVirtualize);
 
-    await user.click(screen.getByTestId("set-active"));
+    component.activeId = 4;
     await tick();
 
     const row = treeItemById(4);
@@ -471,13 +468,9 @@ describe("TreeView (virtualize)", () => {
   it("showNode focuses a row at the very end of the list, clamping the scroll position", async () => {
     // Last root (#499) has id 1996; its last child is 1999. Reaching it
     // requires expanding the branch and scrolling past the clamped maximum.
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      showNodeId: 1999,
-    });
+    const { component } = render(TreeViewVirtualize);
 
-    await user.click(screen.getByTestId("show-node"));
+    component.showNode(1999);
 
     await waitFor(() => {
       expect(treeItemById(1999)).toHaveFocus();
@@ -488,12 +481,7 @@ describe("TreeView (virtualize)", () => {
   });
 
   it("showNode focuses the target when the consumer expands a branch in the same pass", async () => {
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      expandBeforeShowId: 1996,
-      showNodeId: 1999,
-    });
+    const { component } = render(TreeViewVirtualize);
 
     // Scroll somewhere unrelated first so the target starts far offscreen.
     const ul = screen.getByRole("tree");
@@ -501,7 +489,7 @@ describe("TreeView (virtualize)", () => {
     ul.dispatchEvent(new Event("scroll"));
     await tick();
 
-    await user.click(screen.getByTestId("expand-and-show-node"));
+    component.expandAndShowNode(1996, 1999);
 
     await waitFor(() => {
       expect(treeItemById(1999)).toHaveFocus();
@@ -509,28 +497,22 @@ describe("TreeView (virtualize)", () => {
   });
 
   it("showNode leaves the scroll position alone when the row is already visible", async () => {
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      showNodeId: 4, // root #1, within the initial window
-    });
+    const { component } = render(TreeViewVirtualize);
 
-    await user.click(screen.getByTestId("show-node"));
+    // Root #1, within the initial window.
+    component.showNode(4);
 
     await waitFor(() => expect(treeItemById(4)).toHaveFocus());
     expect(screen.getByRole("tree").scrollTop).toBe(0);
   });
 
   it("showNode scrolls back to a row before the scroll event arrives", async () => {
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      showNodeId: 4,
-    });
+    const { component } = render(TreeViewVirtualize);
 
     const ul = screen.getByRole("tree");
     ul.scrollTop = 3200;
-    await user.click(screen.getByTestId("show-node"));
+    component.showNode(4);
+    await flushMacrotask();
     ul.dispatchEvent(new Event("scroll"));
 
     await waitFor(() => expect(treeItemById(4)).toHaveFocus());
@@ -539,13 +521,9 @@ describe("TreeView (virtualize)", () => {
 
   it("showNode scrolls a deep, offscreen node into view and focuses it", async () => {
     // root #300's id = 1200; target one of its children (id 1201).
-    render(TreeViewVirtualize, {
-      totalRoots: 500,
-      childrenPerRoot: 3,
-      showNodeId: 1201,
-    });
+    const { component } = render(TreeViewVirtualize);
 
-    await user.click(screen.getByTestId("show-node"));
+    component.showNode(1201);
 
     await waitFor(() => {
       expect(treeItemById(1201)).toHaveFocus();

@@ -97,24 +97,24 @@ describe("TreeView", () => {
   });
 
   it("expandNodes() with no arguments expands all nodes", async () => {
-    render(TreeView);
+    const { component } = render(TreeView);
 
     noExpandedItems();
 
-    const expandNodesButton = screen.getByText("Expand nodes (no filter)");
-    await user.click(expandNodesButton);
+    component.expandNodes();
+    await tick();
 
     expect(getAllExpandedItems()).toHaveLength(5);
     expect(treeItemById(3)).toHaveAttribute("aria-level", "3");
   });
 
   it("can expand some nodes", async () => {
-    render(TreeView);
+    const { component } = render(TreeView);
 
     noExpandedItems();
 
-    const expandSomeNodesButton = screen.getByText("Expand some nodes");
-    await user.click(expandSomeNodesButton);
+    component.expandNodes((node) => /^IBM/.test(node.text));
+    await tick();
 
     expect(getAllExpandedItems()).toHaveLength(2);
 
@@ -122,26 +122,26 @@ describe("TreeView", () => {
   });
 
   it("can collapse all nodes", async () => {
-    render(TreeView);
+    const { component } = render(TreeView);
 
-    const expandAllButton = screen.getByText("Expand all");
-    await user.click(expandAllButton);
+    component.expandAll();
+    await tick();
     expect(getAllExpandedItems()).toHaveLength(5);
 
-    const collapseAllButton = screen.getByText("Collapse all");
-    await user.click(collapseAllButton);
+    component.collapseAll();
+    await tick();
 
     noExpandedItems();
   });
 
   it("can collapse some nodes", async () => {
-    render(TreeView);
+    const { component } = render(TreeView);
 
-    const expandAllButton = screen.getByText("Expand all");
-    await user.click(expandAllButton);
+    component.expandAll();
+    await tick();
 
-    const collapseSomeNodesButton = screen.getByText("Collapse some nodes");
-    await user.click(collapseSomeNodesButton);
+    component.collapseNodes((node) => /^IBM/.test(node.text));
+    await tick();
 
     expect(getAllExpandedItems()).toHaveLength(4);
   });
