@@ -27,35 +27,6 @@ describe("Portal", () => {
     expect(finalPortals).toHaveLength(0);
   });
 
-  it("handles conditional rendering", async () => {
-    const { rerender } = render(PortalTest, {
-      props: { showPortal: false },
-    });
-
-    let portalContent = screen.queryByText("Portal content");
-    expect(portalContent).not.toBeInTheDocument();
-
-    let portalElement = document.querySelector("[data-portal]");
-    expect(portalElement).not.toBeInTheDocument();
-
-    await rerender({ showPortal: true });
-
-    portalContent = await screen.findByText("Portal content");
-    expect(portalContent).toBeInTheDocument();
-
-    portalElement = portalContent.closest("[data-portal]");
-    expect(portalElement).toBeInTheDocument();
-
-    await rerender({ showPortal: false });
-    await tick();
-
-    portalContent = screen.queryByText("Portal content");
-    expect(portalContent).not.toBeInTheDocument();
-
-    portalElement = document.querySelector("[data-portal]");
-    expect(portalElement).not.toBeInTheDocument();
-  });
-
   it("uses custom tag when tag prop is specified", async () => {
     const { portal } = await renderPortal({ tag: "section" });
 
@@ -73,14 +44,6 @@ describe("Portal", () => {
     expect(component.ref?.tagName).toBe("DIV");
     expect(component.ref?.parentElement).toBe(document.body);
     expect(component.ref).toHaveTextContent("Portal content");
-  });
-
-  it("binds ref to the portal element", async () => {
-    const { component, portal } = await renderPortal();
-
-    expect(component.ref).toBeInstanceOf(HTMLElement);
-    expect(component.ref).toBe(portal);
-    expect(component.ref).toHaveAttribute("data-portal");
   });
 
   it("ref updates when portal is conditionally shown", async () => {
@@ -103,6 +66,7 @@ describe("Portal", () => {
     await tick();
 
     expect(component.ref).toBeNull();
+    expect(portalElement).not.toBeInTheDocument();
   });
 
   it("forwards rest props to the portal element", async () => {
