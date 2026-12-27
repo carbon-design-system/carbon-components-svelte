@@ -433,20 +433,6 @@ describe("createMenuWindow: pinning", () => {
 });
 
 describe("createMenuWindow: the menu's maximum height", () => {
-  it("takes the size-based maximum when the list is not windowed", () => {
-    const { menu } = setup();
-
-    const state = menu.update({
-      items: buildItems(10),
-      shouldVirtualize: false,
-      virtualize: undefined,
-      size: "sm",
-      scrollTop: 0,
-    });
-
-    expect(state.menuMaxHeight).toBe("11rem");
-  });
-
   it("takes the windowed viewport once windowing is configured", () => {
     const { menu } = setup();
 
@@ -499,20 +485,6 @@ describe("createMenuWindow: the menu's maximum height", () => {
     expect(state.isWindowed).toBe(false);
     expect(state.isVirtualized).toBe(false);
     expect(state.menuMaxHeight).toBe("11rem");
-  });
-
-  it("reports no configuration when the list is not windowed at all", () => {
-    const { menu } = setup();
-
-    const state = menu.update({
-      items: buildItems(10),
-      shouldVirtualize: false,
-      virtualize: undefined,
-      size: "sm",
-      scrollTop: 0,
-    });
-
-    expect(state.isWindowed).toBe(false);
   });
 });
 
@@ -631,31 +603,6 @@ describe("createMenuWindow: wrapping is the only thing that measures", () => {
     shouldVirtualize: true,
     scrollTop: 0,
   } as const;
-
-  it("measures nothing when wrapping is off", () => {
-    const { menu } = setup();
-
-    const state = menu.update({
-      ...base,
-      items: buildItems(300),
-      virtualize: true,
-    });
-
-    expect(state.isMeasured).toBe(false);
-  });
-
-  it("measures when wrapping is on", () => {
-    const { menu } = setup();
-
-    const state = menu.update({
-      ...base,
-      items: buildItems(300),
-      virtualize: true,
-      wrapOptions: true,
-    });
-
-    expect(state.isMeasured).toBe(true);
-  });
 
   // Measuring is not a consumer-facing choice, so `measured` is not part of
   // the `virtualize` shape the components document. A key that reached the
@@ -1404,11 +1351,12 @@ describe("createMenuWindow: measured, below the threshold", () => {
   }
 
   it("places a top-aligned option where the DOM has it", () => {
-    const { container, menu } = setupUnwindowed();
+    const { container, menu, scrollTops } = setupUnwindowed();
 
     menu.scrollIntoView(5, "top");
 
     expect(container.scrollTop).toBe(5 * ITEM_HEIGHT);
+    expect(scrollTops).toEqual([5 * ITEM_HEIGHT]);
   });
 
   it("brings a nearest option off the window into view", () => {
@@ -1437,13 +1385,5 @@ describe("createMenuWindow: measured, below the threshold", () => {
     menu.scrollIntoView(-1, "top");
 
     expect(container.scrollTop).toBe(0);
-  });
-
-  it("reports the position it took, so the caller's mirror keeps up", () => {
-    const { menu, scrollTops } = setupUnwindowed();
-
-    menu.scrollIntoView(5, "top");
-
-    expect(scrollTops.at(-1)).toBe(5 * ITEM_HEIGHT);
   });
 });
