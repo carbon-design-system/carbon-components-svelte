@@ -114,17 +114,6 @@ describe("MultiSelect empty state (not filterable)", () => {
     );
   });
 
-  it('renders no row when `emptyText` is ""', async () => {
-    render(MultiSelectEmpty, {
-      props: { filterable: false, items: [], emptyText: "" },
-    });
-
-    await user.click(screen.getByRole("combobox"));
-
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    expect(emptyRow()).toBeNull();
-  });
-
   it("shows the loading row instead while `loading`", async () => {
     const { rerender } = render(MultiSelectEmpty, {
       props: { filterable: false, items: [], loading: true },

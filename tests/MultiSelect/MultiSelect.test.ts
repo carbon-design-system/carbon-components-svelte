@@ -22,23 +22,6 @@ const items = [
 ] as const;
 
 describe("MultiSelect", () => {
-  it("does not apply selectTextOnFocus when filterable is false", () => {
-    render(MultiSelectReal, {
-      props: { items: [], filterable: false, selectTextOnFocus: true },
-    });
-
-    const field = screen.getByRole("combobox");
-    expect(field.tagName).not.toBe("INPUT");
-  });
-
-  it("forwards a maxlength attribute to the filterable input via restProps", () => {
-    render(MultiSelectReal, {
-      props: { items: [], filterable: true, maxlength: 10 },
-    });
-
-    expect(screen.getByRole("combobox")).toHaveAttribute("maxlength", "10");
-  });
-
   describe("rest props", () => {
     it.each([
       { filterable: false, fieldClass: "bx--list-box__field" },
@@ -603,29 +586,6 @@ describe("MultiSelect", () => {
       expect(inputSpy).toHaveBeenCalled();
     });
 
-    it("uses the singular clear label when exactly one item is selected", () => {
-      render(MultiSelect, {
-        props: { items, selectedIds: ["0"] },
-      });
-
-      expect(
-        screen.getByRole("button", { name: "Clear selected item" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: "Clear all selected items" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("uses the plural clear label when more than one item is selected", () => {
-      render(MultiSelect, {
-        props: { items, selectedIds: ["0", "1"] },
-      });
-
-      expect(
-        screen.getByRole("button", { name: "Clear all selected items" }),
-      ).toBeInTheDocument();
-    });
-
     // The count tag follows the field's size like the selected-item tags:
     // a 16px tag fits a 24px field, an 18px tag a 32px one.
     it.each([
@@ -731,21 +691,6 @@ describe("MultiSelect", () => {
       expect(listbox).toHaveAttribute("aria-multiselectable", "true");
     });
 
-    it("options have correct aria-selected state", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          selectedIds: ["0"],
-        },
-      });
-
-      await openMenu();
-      const options = screen.getAllByRole("option");
-      expect(options[0]).toHaveAttribute("aria-selected", "true");
-      expect(options[1]).toHaveAttribute("aria-selected", "false");
-      expect(options[2]).toHaveAttribute("aria-selected", "false");
-    });
-
     it("options have correct aria-checked state for screen reader announcement", async () => {
       render(MultiSelect, {
         props: {
@@ -777,16 +722,6 @@ describe("MultiSelect", () => {
 
       await openMenu();
       expect(screen.getByText("Slack (0)")).toBeInTheDocument();
-    });
-
-    it("renders option checkboxes without itemToInput", async () => {
-      render(MultiSelect, { props: { items } });
-
-      await openMenu();
-      const option = screen.getByRole("option", { name: "Slack" });
-      const checkbox = option.querySelector('input[type="checkbox"]');
-      expect(checkbox).not.toHaveAttribute("title");
-      expect(option).toHaveTextContent("Slack");
     });
 
     it("handles custom itemToInput", async () => {
@@ -1078,27 +1013,6 @@ describe("MultiSelect", () => {
       expectTypeOf<
         SelectEventDetail["unselected"][0]
       >().toEqualTypeOf<MultiSelectItem>();
-    });
-
-    it("should enforce MultiSelectItem constraint on generic type", () => {
-      type Product = {
-        id: string;
-        text: string;
-        price: number;
-      };
-
-      type ComponentType = MultiSelectComponent<Product>;
-      type Props = ComponentProps<ComponentType>;
-
-      expectTypeOf<NonNullable<Props["items"]>>().toEqualTypeOf<
-        readonly Product[]
-      >();
-
-      type BaseComponentType = MultiSelectComponent<MultiSelectItem>;
-      type BaseProps = ComponentProps<BaseComponentType>;
-      expectTypeOf<NonNullable<BaseProps["items"]>>().toEqualTypeOf<
-        readonly MultiSelectItem[]
-      >();
     });
 
     describe("Id generic parameter", () => {

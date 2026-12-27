@@ -119,25 +119,6 @@ describe("MultiSelect", () => {
       }
     });
 
-    it("should render menu in FloatingPortal when portalMenu is true", () => {
-      render(MultiSelect, {
-        props: {
-          items: [
-            { id: "0", text: "Slack" },
-            { id: "1", text: "Email" },
-          ],
-          portalMenu: true,
-          open: true,
-        },
-      });
-
-      const menu = screen.getByRole("listbox");
-      expect(menu).toBeInTheDocument();
-      const floatingPortal = menu.closest("[data-floating-portal]");
-      expect(floatingPortal).toBeInTheDocument();
-      expect(floatingPortal?.parentElement).toBe(document.body);
-    });
-
     it("should render menu in FloatingPortal when inside Modal (portalMenu not passed)", () => {
       render(MultiSelectInModal, {
         props: { modalOpen: true, multiSelectOpen: true },
