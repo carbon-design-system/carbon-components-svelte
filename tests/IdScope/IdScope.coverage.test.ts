@@ -88,26 +88,21 @@ const files = Object.entries(sources).map(([path, source]) => {
 const parents = files.filter(({ sets }) => sets.size > 0);
 
 describe("a parent whose children draw ids", () => {
-  it.each(parents.map(({ name }) => ({ name })))(
-    "$name starts an id scope or is exempt",
-    ({ name }) => {
-      const parent = files.find((file) => file.name === name);
-      assert(parent);
-      const children = files
-        .filter(
-          (file) =>
-            file !== parent &&
-            file.usesId &&
-            [...parent.sets].some((key) => file.gets.has(key)),
-        )
-        .map((file) => file.name);
-      if (children.length === 0 || name in EXEMPT) return;
-      expect(
-        parent.scoped,
-        `${name} provides context to ${children.join(", ")}, which call useId`,
-      ).toBe(true);
-    },
-  );
+  it.each(parents)("$name starts an id scope or is exempt", (parent) => {
+    const children = files
+      .filter(
+        (file) =>
+          file !== parent &&
+          file.usesId &&
+          [...parent.sets].some((key) => file.gets.has(key)),
+      )
+      .map((file) => file.name);
+    if (children.length === 0 || parent.name in EXEMPT) return;
+    expect(
+      parent.scoped,
+      `${parent.name} provides context to ${children.join(", ")}, which call useId`,
+    ).toBe(true);
+  });
 
   it.each(Object.keys(EXEMPT))("%s is still a parent", (name) => {
     expect(parents.some((file) => file.name === name)).toBe(true);

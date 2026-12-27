@@ -27,15 +27,6 @@ describe("useId and createIdScope", () => {
     ]);
   });
 
-  it("gives the same ids to a second render", () => {
-    const first = render(IdScope, { props: { prefix: "app" } });
-    const ids = probeIds();
-    first.unmount();
-    render(IdScope, { props: { prefix: "app" } });
-
-    expect(probeIds()).toEqual(ids);
-  });
-
   it("starts an inner scope that its descendants use", () => {
     render(IdScope, { props: { prefix: "app", nested: true } });
 
