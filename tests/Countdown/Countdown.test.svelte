@@ -16,15 +16,7 @@
 </script>
 
 {#if withSlot}
-  <Countdown
-    {seconds}
-    bind:remaining
-    bind:running
-    {format}
-    on:end={() => (ends += 1)}
-    let:formatted
-    let:fraction
-  >
+  <Countdown {seconds} let:formatted let:fraction>
     <span data-testid="custom">{formatted} {fraction.toFixed(2)}</span>
   </Countdown>
 {:else}
