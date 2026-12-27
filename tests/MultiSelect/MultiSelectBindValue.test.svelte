@@ -5,9 +5,8 @@
   export let items: ComponentProps<MultiSelect>["items"] = [];
   export let filterable = false;
   export let value = "";
-  export let open: ComponentProps<MultiSelect>["open"] = false;
 </script>
 
-<MultiSelect {items} {filterable} bind:value bind:open labelText="Test" />
+<MultiSelect {items} {filterable} bind:value labelText="Test" />
 
 <div data-testid="bound-value">{value}</div>

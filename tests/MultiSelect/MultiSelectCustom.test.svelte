@@ -1,19 +1,16 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let multiSelectRef: MultiSelect | undefined = undefined;
+  let multiSelectRef: MultiSelect | undefined;
 
-  export let items: ComponentProps<MultiSelect>["items"] = [
+  const items = [
     { id: "0", text: "Slack" },
     { id: "1", text: "Email" },
     { id: "2", text: "Fax" },
   ];
   export let selectedIds: ComponentProps<MultiSelect>["selectedIds"] = [];
   export let filterable: ComponentProps<MultiSelect>["filterable"] = false;
-  export let clearOptions: { focus?: boolean; open?: boolean } = {};
 </script>
 
 <MultiSelect
@@ -25,9 +22,7 @@
   label="Select contact methods..."
 />
 
-<button type="button" on:click={() => multiSelectRef?.clear(clearOptions)}>
-  Clear
-</button>
+<button type="button" on:click={() => multiSelectRef?.clear()}>Clear</button>
 <button type="button" on:click={() => multiSelectRef?.clear({ focus: false })}>
   Clear (no focus)
 </button>
