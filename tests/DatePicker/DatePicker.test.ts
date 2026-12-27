@@ -1082,6 +1082,15 @@ describe("DatePicker", () => {
       const unicodeRe = new RegExp(`^(?:${pattern})$`, "u");
       expect(unicodeRe.test("02/10/2026, 02/15/2026")).toBe(true);
     });
+
+    it("derives a pattern that accepts dates joined by a custom conjunction", () => {
+      render(DatePicker, { datePickerType: "multiple", conjunction: " | " });
+
+      const pattern = screen.getByLabelText("Date").getAttribute("pattern");
+      const re = new RegExp(`^(?:${pattern})$`, "u");
+      expect(re.test("02/10/2026 | 02/15/2026")).toBe(true);
+      expect(re.test("02/10/2026, 02/15/2026")).toBe(false);
+    });
   });
 
   describe("minDate and maxDate", () => {
