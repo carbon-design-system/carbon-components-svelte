@@ -44,6 +44,14 @@ async function markScrollable(
   await tick();
 }
 
+function getScrollElement(container: HTMLElement) {
+  const element = container.querySelector(
+    ".bx--scroll-gradient__scroll-element",
+  );
+  assert(element instanceof HTMLElement);
+  return element;
+}
+
 /** [top, bottom, left, right], matching the component's sentinel markup order. */
 function getSentinels(container: HTMLElement) {
   return Array.from(
@@ -68,9 +76,7 @@ describe("ScrollGradient", () => {
     const { container } = render(ScrollGradient);
     await tick();
 
-    const scrollElement = container.querySelector(
-      ".bx--scroll-gradient__scroll-element",
-    );
+    const scrollElement = getScrollElement(container);
     const content = container.querySelector(".bx--scroll-gradient__content");
     const observed = observe.mock.calls.map(([element]) => element);
     expect(observed).toContain(scrollElement);
@@ -115,10 +121,7 @@ describe("ScrollGradient", () => {
 
   it("shows no gradients when content does not overflow", async () => {
     const { container } = render(ScrollGradient);
-    const scrollElement = container.querySelector(
-      ".bx--scroll-gradient__scroll-element",
-    );
-    assert(scrollElement instanceof HTMLElement);
+    const scrollElement = getScrollElement(container);
 
     await markScrollable(scrollElement, {});
     const observer = getObserverFor(scrollElement);
@@ -143,11 +146,8 @@ describe("ScrollGradient", () => {
     "with overflow %j, the content has classes %j and lacks %j",
     async (overflow, present, absent) => {
       const { container } = render(ScrollGradient);
-      const scrollElement = container.querySelector<HTMLElement>(
-        ".bx--scroll-gradient__scroll-element",
-      );
+      const scrollElement = getScrollElement(container);
       const content = container.querySelector(".bx--scroll-gradient__content");
-      assert(scrollElement);
       assert(content);
 
       await markScrollable(scrollElement, overflow);
@@ -167,10 +167,7 @@ describe("ScrollGradient", () => {
 
   it("shows the top and bottom gradients once scrolled past the start", async () => {
     const { container } = render(ScrollGradient);
-    const scrollElement = container.querySelector(
-      ".bx--scroll-gradient__scroll-element",
-    );
-    assert(scrollElement instanceof HTMLElement);
+    const scrollElement = getScrollElement(container);
 
     await markScrollable(scrollElement, { y: true });
     expect(
@@ -206,10 +203,7 @@ describe("ScrollGradient", () => {
     const { container } = render(ScrollGradient, {
       props: { hideStartGradient: true },
     });
-    const scrollElement = container.querySelector(
-      ".bx--scroll-gradient__scroll-element",
-    );
-    assert(scrollElement instanceof HTMLElement);
+    const scrollElement = getScrollElement(container);
 
     await markScrollable(scrollElement, { x: true, y: true });
     const [top, bottom, left, right] = getSentinels(container);
@@ -295,10 +289,7 @@ describe("ScrollGradient", () => {
     const onScroll = vi.fn();
     const { container } = render(ScrollGradient, { props: { onScroll } });
 
-    const scrollElement = container.querySelector(
-      ".bx--scroll-gradient__scroll-element",
-    );
-    assert(scrollElement);
+    const scrollElement = getScrollElement(container);
     await fireEvent.scroll(scrollElement);
 
     expect(onScroll).toHaveBeenCalledTimes(1);
@@ -316,11 +307,8 @@ describe("ScrollGradient", () => {
     const wrapper = container.querySelector<HTMLElement>(
       ".bx--scroll-gradient",
     );
-    const scrollElement = container.querySelector<HTMLElement>(
-      ".bx--scroll-gradient__scroll-element",
-    );
+    const scrollElement = getScrollElement(container);
     assert(wrapper);
-    assert(scrollElement);
     // Static theme sheets define no `--cds-*` properties, so a token name
     // must not become an inline `var(--cds-*)`.
     expect(wrapper).toHaveClass("bx--scroll-gradient--color-background", "x");

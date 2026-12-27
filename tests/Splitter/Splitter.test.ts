@@ -11,6 +11,9 @@ const boundSize = () => screen.getByTestId("bound-size");
 /** Returns the "bound-collapsed" element that mirrors the bound `collapsed`. */
 const boundCollapsed = () => screen.getByTestId("bound-collapsed");
 
+const toggleCollapsed = () =>
+  user.click(screen.getByRole("button", { name: "Toggle collapsed" }));
+
 /** Presses the separator at `from`, moves it to `to` and releases it along `axis`. */
 async function drag(
   separator: HTMLElement,
@@ -183,16 +186,13 @@ describe("Splitter", () => {
   });
 
   describe("collapsed", () => {
-    const toggle = () =>
-      user.click(screen.getByRole("button", { name: "Toggle collapsed" }));
-
     it("collapses on mount and restores the given size", async () => {
       const { separator } = setup({ size: 40, min: 10, collapsed: true });
 
       expect(separator).toHaveAttribute("aria-valuenow", "10");
       expect(boundSize()).toHaveTextContent("10");
 
-      await toggle();
+      await toggleCollapsed();
 
       expect(separator).toHaveAttribute("aria-valuenow", "40");
       expect(boundCollapsed()).toHaveTextContent("false");
@@ -201,9 +201,9 @@ describe("Splitter", () => {
     it("collapses and restores when set, without firing resize", async () => {
       const { onResize, separator } = setup({ size: 40, min: 10 });
 
-      await toggle();
+      await toggleCollapsed();
       expect(separator).toHaveAttribute("aria-valuenow", "10");
-      await toggle();
+      await toggleCollapsed();
       expect(separator).toHaveAttribute("aria-valuenow", "40");
 
       expect(onResize).not.toHaveBeenCalled();
@@ -220,7 +220,7 @@ describe("Splitter", () => {
 
       await user.keyboard("{ArrowRight}{Home}");
       expect(boundCollapsed()).toHaveTextContent("true");
-      await toggle();
+      await toggleCollapsed();
       expect(separator).toHaveAttribute("aria-valuenow", "41");
     });
 
@@ -240,15 +240,13 @@ describe("Splitter", () => {
       const { separator } = setup({ size: 20, min: 20, max: 80 });
 
       expect(boundCollapsed()).toHaveTextContent("true");
-      await toggle();
+      await toggleCollapsed();
 
       expect(separator).toHaveAttribute("aria-valuenow", "50");
     });
   });
 
   describe("collapsedSize", () => {
-    const boundCollapsed = () => screen.getByTestId("bound-collapsed");
-
     it("collapses below min on Enter and restores", async () => {
       const { separator, startPane } = setup({
         size: 40,
@@ -308,9 +306,7 @@ describe("Splitter", () => {
       expect(separator).toHaveAttribute("aria-valuenow", "0");
       expect(boundCollapsed()).toHaveTextContent("true");
 
-      await user.click(
-        screen.getByRole("button", { name: "Toggle collapsed" }),
-      );
+      await toggleCollapsed();
       expect(separator).toHaveAttribute("aria-valuenow", "60");
     });
 
@@ -318,7 +314,7 @@ describe("Splitter", () => {
       const { separator } = setup({ size: 12, min: 20, collapsedSize: 0 });
 
       expect(separator).toHaveAttribute("aria-valuenow", "20");
-      expect(screen.getByTestId("bound-size")).toHaveTextContent("12");
+      expect(boundSize()).toHaveTextContent("12");
     });
 
     it("never collapses further than min when larger than min", async () => {
@@ -547,9 +543,7 @@ describe("Splitter", () => {
       expect(startPane.style.flexBasis).toBe("0px");
       expect(boundCollapsed()).toHaveTextContent("true");
 
-      await user.click(
-        screen.getByRole("button", { name: "Toggle collapsed" }),
-      );
+      await toggleCollapsed();
       expect(boundSize()).toHaveTextContent("240px");
       expect(onResize.mock.calls).toEqual([[{ size: "0px" }]]);
     });
