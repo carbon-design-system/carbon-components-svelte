@@ -26,9 +26,10 @@
     min-width: 10rem;
     height: 100%;
     min-height: $size-medium;
-    padding: ccs-size-space(to-rem(11px), 'medium') $carbon--spacing-05;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    padding-block: calc(#{ccs-size-space(to-rem(11px), 'medium')} - #{$ccs-field-edge})
+      ccs-size-space(to-rem(11px), 'medium');
+    padding-inline: $ccs-field-pad-start $ccs-field-pad-end;
+    @include field-edge;
     background-color: $field;
     color: $text-primary;
     resize: vertical;
@@ -63,7 +64,7 @@
   }
 
   .#{$prefix}--text-area:disabled {
-    border-bottom: 1px solid transparent;
+    border-color: $ccs-field-edge-disabled;
     background-color: $field;
     color: $text-disabled;
     cursor: not-allowed;
@@ -113,7 +114,7 @@
 @mixin text-area-readonly {
   .#{$prefix}--text-area__wrapper--readonly .#{$prefix}--text-area {
     background: transparent;
-    border-block-end-color: $border-subtle;
+    border-color: $border-subtle;
   }
 }
 

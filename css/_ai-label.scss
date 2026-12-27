@@ -623,7 +623,7 @@ $ai-label-sizes: (
   }
 
   .#{$prefix}--list-box--ai-label .#{$prefix}--text-input {
-    border-bottom-color: ai-token("ai-border-strong");
+    border-color: ai-token("ai-border-strong");
   }
 
   // DatePicker: left of the calendar (or invalid) icon

@@ -23,9 +23,13 @@
     // as Dropdown's focused field does.
     position: relative;
     display: inline-flex;
-    width: 100%;
-    height: calc(100% + 1px);
     align-items: center;
+    @include over-field-edge;
+  }
+
+  // Inside of the wrapper, which covers the edge.
+  .#{$prefix}--multi-select .#{$prefix}--list-box__field--wrapper > * {
+    --ccs-field-edge: 0px;
   }
 
   .#{$prefix}--multi-select .#{$prefix}--list-box__field:focus {
@@ -35,12 +39,12 @@
   .#{$prefix}--multi-select .#{$prefix}--tag {
     min-width: auto;
     margin-block: 0;
-    margin-inline: $spacing-05 $spacing-03;
+    margin-inline: $ccs-field-pad $spacing-03;
   }
 
   .#{$prefix}--multi-select--filterable .#{$prefix}--tag {
     margin-block: 0;
-    margin-inline: $carbon--spacing-05 $carbon--spacing-03;
+    margin-inline: $ccs-field-pad $carbon--spacing-03;
   }
 
   .#{$prefix}--multi-select .#{$prefix}--list-box__menu {
@@ -119,7 +123,7 @@
     position: absolute;
     z-index: 1;
     inset-block: 0;
-    inset-inline: $spacing-05 $spacing-09;
+    inset-inline: $ccs-field-pad $spacing-09;
   }
 
   .#{$prefix}--list-box[data-invalid]
@@ -174,13 +178,13 @@
   .#{$prefix}--multi-select--filterable
     .#{$prefix}--list-box__selection--multi {
     margin-block: 0;
-    margin-inline: $spacing-05 0;
+    margin-inline: $ccs-field-pad 0;
   }
 
   .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--inline,
   .#{$prefix}--multi-select--filterable.#{$prefix}--multi-select--inline
     .#{$prefix}--text-input {
-    border-bottom: 0;
+    border: 0;
     background-color: transparent;
   }
 
@@ -232,7 +236,7 @@
   .#{$prefix}--multi-select--readonly,
   .#{$prefix}--multi-select--readonly:hover {
     background-color: transparent;
-    border-block-end-color: $border-subtle;
+    border-color: $border-subtle;
   }
 
   .#{$prefix}--multi-select--readonly

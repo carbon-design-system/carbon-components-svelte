@@ -35,8 +35,7 @@
     width: 100%;
     order: 1;
     padding: 0 $carbon--spacing-08;
-    border: none;
-    border-bottom: 1px solid $border-strong;
+    @include field-edge;
     appearance: none;
     background-color: $field;
     color: $text-primary;
@@ -60,7 +59,7 @@
   }
 
   .#{$prefix}--search-input[disabled] {
-    border-bottom: 1px solid transparent;
+    border-color: $ccs-field-edge-disabled;
     background-color: $field;
     color: $disabled;
     cursor: not-allowed;
@@ -143,7 +142,7 @@
     }
 
     &:hover {
-      border-bottom: 1px solid $border-strong;
+      border-bottom: $ccs-field-line solid var(--ccs-field-edge-color, $border-strong);
 
       &::before {
         background-color: $field-hover;
@@ -163,9 +162,12 @@
     height: $size-medium;
     align-items: center;
     justify-content: center;
-    border-width: 1px 0;
+    max-height: calc(100% - #{$ccs-field-edge});
+    border-width: 1px 0 $ccs-field-line;
     border-style: solid;
     border-color: transparent;
+    margin-block-start: $ccs-field-edge;
+    margin-inline-end: $ccs-field-edge;
     fill: $icon-primary;
     opacity: 1;
     transition: opacity $duration--fast-02 motion(standard, productive),
@@ -577,7 +579,7 @@
   .#{$prefix}--search--ghost .#{$prefix}--search-input,
   .#{$prefix}--search--ghost .#{$prefix}--search-close,
   .#{$prefix}--search--ghost .#{$prefix}--search-close:hover {
-    border-bottom-color: transparent;
+    border-color: transparent;
   }
 
   .#{$prefix}--search--ghost .#{$prefix}--search-input,

@@ -15,27 +15,28 @@
     width: 100%;
     min-height: $size-medium;
     align-items: center;
-    // The bottom padding is 1px short of the top, for the border: an empty
-    // field lands on its size's height, as a TextInput's does, rather than
-    // 1px over it.
-    padding: $carbon--spacing-03 $carbon--spacing-05
-      calc(#{$carbon--spacing-03} - 1px);
-    border-bottom: 1px solid $border-strong;
+    // The border comes off the padding: an empty field lands on its size's
+    // height, as a TextInput's does, rather than 1px over it.
+    padding-block: calc(#{$carbon--spacing-03} - #{$ccs-field-edge})
+      calc(#{$carbon--spacing-03} - #{$ccs-field-line});
+    padding-inline: $ccs-field-pad-start $ccs-field-pad-end;
+    @include field-edge;
+
     background-color: $field;
     cursor: text;
   }
 
-  // 4px around the 16px `xs` tag (less 1px at the bottom for the border).
+  // 4px around the 16px `xs` tag, less the border.
   .#{$prefix}--tag-input--xs {
     min-height: $size-xsmall;
-    padding-top: to-rem(4px);
-    padding-bottom: to-rem(3px);
+    padding-block: calc(#{to-rem(4px)} - #{$ccs-field-edge})
+      calc(#{to-rem(4px)} - #{$ccs-field-line});
   }
 
   .#{$prefix}--tag-input--sm {
     min-height: $size-small;
-    padding-top: to-rem(7px);
-    padding-bottom: to-rem(6px);
+    padding-block: calc(#{to-rem(7px)} - #{$ccs-field-edge})
+      calc(#{to-rem(7px)} - #{$ccs-field-line});
   }
 
   .#{$prefix}--tag-input--xl {
@@ -75,12 +76,12 @@
   }
 
   .#{$prefix}--tag-input--disabled {
-    border-bottom-color: transparent;
+    border-color: $ccs-field-edge-disabled;
     cursor: not-allowed;
   }
 
   .#{$prefix}--tag-input--readonly {
-    border-bottom-color: $border-subtle;
+    border-color: $border-subtle;
     background-color: transparent;
     cursor: default;
   }

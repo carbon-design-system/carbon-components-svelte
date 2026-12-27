@@ -35,15 +35,21 @@
   $control: var(--ccs-radius-control, 0);
   $container: var(--ccs-radius-container, 0);
   $overlay: var(--ccs-radius-overlay, 0);
-  $joined: ".#{$prefix}--btn, .#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
+  $joined: ".#{$prefix}--btn, .#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--list-box__field--wrapper, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
 
   .#{$prefix}--text-input,
   .#{$prefix}--text-area,
   .#{$prefix}--list-box,
+  .#{$prefix}--list-box__field,
+  .#{$prefix}--list-box__field--wrapper,
   .#{$prefix}--search-input,
   .#{$prefix}--date-picker__input,
   .#{$prefix}--tag-input,
   .#{$prefix}--file-field,
+  .#{$prefix}--prompt-input {
+    border-radius: $ccs-field-radius;
+  }
+
   .#{$prefix}--file__drop-container,
   .#{$prefix}--file__selected-file,
   .#{$prefix}--toggle-button,
@@ -54,15 +60,10 @@
     border-radius: $control;
   }
 
-  .#{$prefix}--list-box__field,
-  .#{$prefix}--list-box__field--wrapper {
-    border-radius: inherit;
-  }
-
   // The last button of a field reaches its corner.
   .#{$prefix}--search-close,
   .#{$prefix}--number__control-btn.up-icon {
-    @include corners-of("inline-end", $control);
+    @include corners-of("inline-end", $ccs-field-radius);
   }
 
   // It draws the field's end edge over the input, inside the corner.
@@ -70,7 +71,7 @@
     overflow: hidden;
   }
 
-  // Fluid fields fill a form, and a bar's buttons fill the bar.
+  // Fluid fields fill a form, and those in a bar or a cell have its lines.
   .#{$prefix}--form--fluid,
   .#{$prefix}--text-input--fluid,
   .#{$prefix}--text-area--fluid,
@@ -83,6 +84,18 @@
   .#{$prefix}--list-box__wrapper--fluid,
   .#{$prefix}--table-toolbar,
   .#{$prefix}--pagination,
+  .#{$prefix}--condition-builder,
+  .#{$prefix}--contained-list {
+    --ccs-field-edge: initial;
+    --ccs-field-edge-color: initial;
+    --ccs-field-edge-disabled: initial;
+    --ccs-field-line: initial;
+    --ccs-field-pad: initial;
+    --ccs-field-radius: 0;
+    --ccs-radius-control: 0;
+  }
+
+  // Buttons fill a bar.
   .#{$prefix}--modal-footer,
   .#{$prefix}--card__action,
   .#{$prefix}--action-set,
@@ -94,7 +107,8 @@
   // Parts that touch share the corners of the whole.
   .#{$prefix}--btn-set:not(.#{$prefix}--btn-set--stacked),
   .#{$prefix}--combo-button,
-  .#{$prefix}--input-group__fields {
+  .#{$prefix}--input-group__fields,
+  .#{$prefix}--time-picker__input > .#{$prefix}--stack {
     > :not(:last-child),
     > :not(:last-child) :is(#{$joined}) {
       @include corners-of("inline-end", 0);
@@ -102,6 +116,16 @@
 
     > :not(:first-child),
     > :not(:first-child) :is(#{$joined}) {
+      @include corners-of("inline-start", 0);
+    }
+  }
+
+  .#{$prefix}--date-picker--range > .#{$prefix}--date-picker-container {
+    &:first-child .#{$prefix}--date-picker__input {
+      @include corners-of("inline-end", 0);
+    }
+
+    + .#{$prefix}--date-picker-container .#{$prefix}--date-picker__input {
       @include corners-of("inline-start", 0);
     }
   }
