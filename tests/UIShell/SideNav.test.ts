@@ -10,6 +10,7 @@ import {
   sideNavWidth,
 } from "../../src/UIShell/nav-store.js";
 import { flushMacrotask } from "../utils/flush-macrotask";
+import { nextFrame } from "../utils/next-frame";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
 import SideNavDividerTest from "./SideNavDivider.test.svelte";
@@ -83,9 +84,6 @@ describe("SideNav link press", () => {
     vi.unstubAllGlobals();
     location.hash = "";
   });
-
-  const nextFrame = () =>
-    new Promise((resolve) => requestAnimationFrame(resolve));
 
   it("closes the nav that covers the page and shows the page from its top", async () => {
     const onClose = vi.fn();
@@ -248,33 +246,16 @@ describe("SideNav rail hover delay", () => {
   const ENTER = "--ccs-side-nav-rail-enter-delay";
   const LEAVE = "--ccs-side-nav-rail-leave-delay";
 
-  function getNav(container: HTMLElement) {
-    return container.querySelector(".bx--side-nav") as HTMLElement;
-  }
+  it.each([
+    [{ rail: true }, "100ms", "0ms"],
+    [{ rail: true, enterDelayMs: 300, leaveDelayMs: 200 }, "300ms", "200ms"],
+    [{ rail: false }, "", ""],
+  ])("with %o sets the delays to '%s' and '%s'", (props, enter, leave) => {
+    const { container } = render(SideNav, { props });
 
-  it("sets the default delays on a rail", () => {
-    const { container } = render(SideNav, { props: { rail: true } });
-    const nav = getNav(container);
-    expect(nav.style.getPropertyValue(ENTER)).toBe("100ms");
-    expect(nav.style.getPropertyValue(LEAVE)).toBe("0ms");
-  });
-
-  it("sets custom delays", () => {
-    const { container } = render(SideNav, {
-      props: { rail: true, enterDelayMs: 300, leaveDelayMs: 200 },
-    });
-    const nav = getNav(container);
-    expect(nav.style.getPropertyValue(ENTER)).toBe("300ms");
-    expect(nav.style.getPropertyValue(LEAVE)).toBe("200ms");
-  });
-
-  it("omits the delays without rail", () => {
-    const { container } = render(SideNav, {
-      props: { rail: false },
-    });
-    const nav = getNav(container);
-    expect(nav.style.getPropertyValue(ENTER)).toBe("");
-    expect(nav.style.getPropertyValue(LEAVE)).toBe("");
+    const nav = container.querySelector(".bx--side-nav") as HTMLElement;
+    expect(nav.style.getPropertyValue(ENTER)).toBe(enter);
+    expect(nav.style.getPropertyValue(LEAVE)).toBe(leave);
   });
 });
 

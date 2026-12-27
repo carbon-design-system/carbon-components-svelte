@@ -28,28 +28,16 @@ describe("SideNav active item orientation", () => {
     scrollCalls.length = 0;
   });
 
-  it("self-expands a SideNavMenu containing the active item", async () => {
-    render(SideNavActiveItemOrientationTest, {
-      props: { activeItem: "shallow" },
-    });
-    await tick();
-
-    expect(screen.getByTestId("menu-1")).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
-    expect(screen.getByTestId("menu-2")).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-  });
-
-  it("expands every ancestor SideNavMenu of a nested active item", async () => {
+  it("expands only the ancestor menus of a nested active item", async () => {
     render(SideNavActiveItemOrientationTest, {
       props: { activeItem: "nested" },
     });
     await tick();
 
+    expect(screen.getByTestId("menu-1")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     expect(screen.getByTestId("menu-2")).toHaveAttribute(
       "aria-expanded",
       "true",
