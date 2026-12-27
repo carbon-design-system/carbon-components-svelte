@@ -28,6 +28,7 @@ function buildBigChildTree(childCount: number): TreeNode[] {
 }
 
 const CHILD_COUNT = 5000;
+const BIG_NODE_TOGGLE = '[data-tree-row-id="1"] .bx--tree-parent-node__toggle';
 
 // No forced GC — component-tier DOM bench, see contributing/performance.md.
 
@@ -43,42 +44,27 @@ const CHILD_COUNT = 5000;
 // global `cleanup()` — cleanup() tears down every instance rendered so
 // far, including the persistent steady-state instances below, not just
 // this sample's.
-task("first expand, 5000-child node (not virtualized)", async () => {
-  const { container, unmount } = render(TreeView, {
-    props: {
-      nodes: buildBigChildTree(CHILD_COUNT),
-      labelText: "Tree",
-      expandedIds: [0], // root pre-expanded so "Big Node" is visible; "Big Node" itself is collapsed and never mounted its children yet
+for (const virtualize of [false, true]) {
+  task(
+    `first expand, 5000-child node (${virtualize ? "virtualized" : "not virtualized"})`,
+    async () => {
+      const { container, unmount } = render(TreeView, {
+        props: {
+          nodes: buildBigChildTree(CHILD_COUNT),
+          labelText: "Tree",
+          // The root only, so "Big Node" is on show but still collapsed.
+          expandedIds: [0],
+          virtualize,
+        },
+      });
+
+      await fireEvent.click(container.querySelector(BIG_NODE_TOGGLE));
+      await tick();
+
+      unmount();
     },
-  });
-
-  const toggle = container.querySelector(
-    '[data-tree-row-id="1"] .bx--tree-parent-node__toggle',
   );
-  await fireEvent.click(toggle);
-  await tick();
-
-  unmount();
-});
-
-task("first expand, 5000-child node (virtualized)", async () => {
-  const { container, unmount } = render(TreeView, {
-    props: {
-      nodes: buildBigChildTree(CHILD_COUNT),
-      labelText: "Tree",
-      expandedIds: [0],
-      virtualize: true,
-    },
-  });
-
-  const toggle = container.querySelector(
-    '[data-tree-row-id="1"] .bx--tree-parent-node__toggle',
-  );
-  await fireEvent.click(toggle);
-  await tick();
-
-  unmount();
-});
+}
 
 // Steady-state: "Big Node" is expanded from the very first render (via
 // expandedIds including id 1), so it mounts immediately — same timing as
@@ -87,35 +73,21 @@ task("first expand, 5000-child node (virtualized)", async () => {
 // interaction-bench rule; each closure only fires the collapse/expand
 // click, scoped to its own container so it doesn't collide with the
 // per-iteration instances above.
-const steadyNotVirtualized = render(TreeView, {
-  props: {
-    nodes: buildBigChildTree(CHILD_COUNT),
-    labelText: "Tree",
-    expandedIds: [0, 1],
-  },
-});
+for (const virtualize of [false, true]) {
+  const { container } = render(TreeView, {
+    props: {
+      nodes: buildBigChildTree(CHILD_COUNT),
+      labelText: "Tree",
+      expandedIds: [0, 1],
+      virtualize,
+    },
+  });
 
-task("steady-state re-toggle, 5000-child node (not virtualized)", async () => {
-  const toggle = steadyNotVirtualized.container.querySelector(
-    '[data-tree-row-id="1"] .bx--tree-parent-node__toggle',
+  task(
+    `steady-state re-toggle, 5000-child node (${virtualize ? "virtualized" : "not virtualized"})`,
+    async () => {
+      await fireEvent.click(container.querySelector(BIG_NODE_TOGGLE));
+      await tick();
+    },
   );
-  await fireEvent.click(toggle);
-  await tick();
-});
-
-const steadyVirtualized = render(TreeView, {
-  props: {
-    nodes: buildBigChildTree(CHILD_COUNT),
-    labelText: "Tree",
-    expandedIds: [0, 1],
-    virtualize: true,
-  },
-});
-
-task("steady-state re-toggle, 5000-child node (virtualized)", async () => {
-  const toggle = steadyVirtualized.container.querySelector(
-    '[data-tree-row-id="1"] .bx--tree-parent-node__toggle',
-  );
-  await fireEvent.click(toggle);
-  await tick();
-});
+}

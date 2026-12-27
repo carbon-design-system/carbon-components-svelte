@@ -35,87 +35,45 @@ const predicateMatchAll = (_n: TreeNode) => true;
 // allocation-heavy, so without it numbers inflate by 20-60x. See
 // contributing/performance.md and dataTableSort.bench.ts for details.
 
-// Bushy tree, match-none predicate, default options (includeAncestors: true)
-group(
-  "filterTreeNodes bushy, match none",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildBushyTree(size);
-      task(`${size} nodes`, () => filterTreeNodes(tree, predicateMatchNone));
-    }
-  },
-  { gc: true },
-);
+const withFamily = { includeChildren: true, includeAncestors: true };
 
-// Bushy tree, match-few predicate, default options
-group(
-  "filterTreeNodes bushy, match few",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildBushyTree(size);
-      task(`${size} nodes`, () => filterTreeNodes(tree, predicateMatchFew));
-    }
-  },
-  { gc: true },
-);
+const CASES: Array<
+  [
+    name: string,
+    build: (totalNodes: number) => TreeNode[],
+    predicate: (node: TreeNode) => boolean,
+    options?: typeof withFamily,
+  ]
+> = [
+  ["bushy, match none", buildBushyTree, predicateMatchNone],
+  ["bushy, match few", buildBushyTree, predicateMatchFew],
+  ["bushy, match all", buildBushyTree, predicateMatchAll],
+  [
+    "bushy, match few, includeChildren",
+    buildBushyTree,
+    predicateMatchFew,
+    withFamily,
+  ],
+  // A matching root with includeChildren clones the whole tree, so this one
+  // match costs about as much as matching every node.
+  [
+    "bushy, match root only, includeChildren",
+    buildBushyTree,
+    (n) => n.id === 0,
+    withFamily,
+  ],
+  ["chain, match few", buildChainTree, predicateMatchFew],
+];
 
-// Bushy tree, match-all predicate, default options
-group(
-  "filterTreeNodes bushy, match all",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildBushyTree(size);
-      task(`${size} nodes`, () => filterTreeNodes(tree, predicateMatchAll));
-    }
-  },
-  { gc: true },
-);
-
-// Bushy tree, match-few predicate, with includeChildren and includeAncestors
-group(
-  "filterTreeNodes bushy, match few, includeChildren",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildBushyTree(size);
-      task(`${size} nodes`, () =>
-        filterTreeNodes(tree, predicateMatchFew, {
-          includeChildren: true,
-          includeAncestors: true,
-        }),
-      );
-    }
-  },
-  { gc: true },
-);
-
-// Bushy tree, match root only, with includeChildren and includeAncestors.
-// Matching the root with includeChildren deep-clones the entire subtree via cloneNode,
-// so a single match near the root approaches match-all cost — this is the worst-case allocation path.
-group(
-  "filterTreeNodes bushy, match root only, includeChildren",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildBushyTree(size);
-      task(`${size} nodes`, () =>
-        filterTreeNodes(tree, (n: TreeNode) => n.id === 0, {
-          includeChildren: true,
-          includeAncestors: true,
-        }),
-      );
-    }
-  },
-  { gc: true },
-);
-
-// Chain tree, match-few predicate, default options.
-// Tests filterTreeNodes on deep/narrow structure (opposite of bushy).
-group(
-  "filterTreeNodes chain, match few",
-  () => {
-    for (const size of range(100, 10_000)) {
-      const tree = buildChainTree(size);
-      task(`${size} nodes`, () => filterTreeNodes(tree, predicateMatchFew));
-    }
-  },
-  { gc: true },
-);
+for (const [name, build, predicate, options] of CASES) {
+  group(
+    `filterTreeNodes ${name}`,
+    () => {
+      for (const size of range(100, 10_000)) {
+        const tree = build(size);
+        task(`${size} nodes`, () => filterTreeNodes(tree, predicate, options));
+      }
+    },
+    { gc: true },
+  );
+}
