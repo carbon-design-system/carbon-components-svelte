@@ -1,6 +1,6 @@
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const open = async (page: Page, query = "") => {
   await page.goto(`/condition-builder.html?${query}`);
@@ -28,10 +28,7 @@ for (const theme of ["white", "g100"]) {
         document.documentElement.setAttribute("theme", name);
         document.documentElement.classList.add(`bx--${name}`);
       }, theme);
-      const { violations } = await new AxeBuilder({ page })
-        .include("#app")
-        .analyze();
-      expect.soft(violations, query).toEqual([]);
+      await parity.soft(page, query).toHold("axe", { include: "#app" });
     }
   });
 }

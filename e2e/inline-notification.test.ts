@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 test.describe("InlineNotification", () => {
   test.beforeEach(async ({ page }) => {
@@ -93,12 +93,10 @@ test.describe("InlineNotification", () => {
             .toHaveCSS("text-decoration-line", "underline");
         }
       }
-      const results = await new AxeBuilder({ page })
-        .include('[data-testid$="-link-low"]')
-        .include('[data-testid$="-link-high"]')
-        .withRules(["link-in-text-block"])
-        .analyze();
-      expect.soft(results.violations, theme).toEqual([]);
+      await parity.soft(page, theme).toHold("axe", {
+        include: ['[data-testid$="-link-low"]', '[data-testid$="-link-high"]'],
+        runOnly: ["link-in-text-block"],
+      });
     }
   });
 });

@@ -1,9 +1,9 @@
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 // Opens every DatePicker docs example and checks the calendar's layout:
 // nothing spills past the calendar, each day grid has seven columns under
@@ -161,12 +161,7 @@ test.describe("DatePicker docs examples", () => {
 
       expect(await page.evaluate(layoutProblems)).toEqual([]);
 
-      const { violations } = await new AxeBuilder({ page })
-        .disableRules(PAGE_RULES)
-        .analyze();
-      expect(
-        violations.map(({ id, nodes }) => `${id} (${nodes.length})`),
-      ).toEqual([]);
+      await parity(page).toHold("axe", { disableRules: PAGE_RULES });
     });
   }
 });
