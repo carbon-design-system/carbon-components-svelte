@@ -170,7 +170,7 @@ export function hostTimeZone() {
  *
  * @type {Readonly<Record<string, string>>}
  */
-const CURRENT_NAME = {
+export const CURRENT_NAME = {
   "Africa/Asmera": "Africa/Asmara",
   "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
   "America/Catamarca": "America/Argentina/Catamarca",
