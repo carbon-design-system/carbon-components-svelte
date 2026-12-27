@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { valueFits } from "./helpers/page";
 
 test.describe("NumberInput", () => {
   test.beforeEach(async ({ page }) => {
@@ -165,24 +166,7 @@ test.describe("NumberInput", () => {
       const budget = page
         .getByTestId("number-input-narrow")
         .getByLabel("Budget");
-      // An input's scrollWidth doesn't grow with clipped text, so measure
-      // the value against the room inside its padding.
-      const fits = await budget.evaluate(async (node: HTMLInputElement) => {
-        await document.fonts.ready;
-        const style = getComputedStyle(node);
-        const context = document.createElement("canvas").getContext("2d");
-        if (!context) return false;
-        context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-        const spacing = Number.parseFloat(style.letterSpacing) || 0;
-        const text =
-          context.measureText(node.value).width + spacing * node.value.length;
-        const room =
-          node.clientWidth -
-          Number.parseFloat(style.paddingLeft) -
-          Number.parseFloat(style.paddingRight);
-        return text <= room;
-      });
-      expect(fits).toBe(true);
+      expect(await valueFits(budget)).toBe(true);
     });
   });
 

@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
+import { setDirection, setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 const box = (page: Page, selector: string, nth = 0) =>
@@ -30,13 +30,11 @@ test.describe("CellGraphic", () => {
     });
   }
 
-  for (const dir of ["ltr", "rtl"]) {
+  for (const dir of ["ltr", "rtl"] as const) {
     test(`puts the scale over the graphics, ${dir}`, async ({ page }) => {
       await page.setViewportSize({ width: 1200, height: 700 });
       await page.goto("/cell-graphic.html");
-      await page.evaluate((dir) => {
-        document.dir = dir;
-      }, dir);
+      await setDirection(page, dir);
       // The four columns: their scales, and the graphics of the first row.
       const columns = await Promise.all(
         [0, 1, 2, 3].map((i) =>

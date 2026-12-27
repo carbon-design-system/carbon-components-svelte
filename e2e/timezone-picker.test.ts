@@ -1,3 +1,4 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { missing, open, optionTexts } from "./helpers/intl-picker";
 import { parity } from "./helpers/parity";
@@ -258,17 +259,13 @@ test.describe("TimezonePicker", () => {
     await field.press("ArrowDown");
 
     await parity(page.getByRole("listbox")).toHold("ring");
+    const highlightText = await cssColor(page, "HighlightText");
     // The row's text color eases in, so wait for it to settle.
     await expect
       .poll(() =>
         page
           .locator(".bx--list-box__menu-item--highlighted")
-          .evaluate((row) => {
-            const probe = document.createElement("div");
-            probe.style.color = "HighlightText";
-            document.body.append(probe);
-            const highlightText = getComputedStyle(probe).color;
-            probe.remove();
+          .evaluate((row, highlightText) => {
             const pick = (selector: string) => {
               const el = row.querySelector(selector);
               return el ? getComputedStyle(el).color === highlightText : null;
@@ -278,7 +275,7 @@ test.describe("TimezonePicker", () => {
               secondary: pick(".bx--intl-picker__secondary"),
               trailing: pick(".bx--intl-picker__trailing"),
             };
-          }),
+          }, highlightText),
       )
       .toEqual({ text: true, secondary: true, trailing: true });
   });

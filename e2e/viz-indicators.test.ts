@@ -1,7 +1,7 @@
 import type { Page } from "statius/test";
 import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
+import { setDirection, setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 const background = (page: Page, selector: string) =>
@@ -69,9 +69,7 @@ test.describe("viz indicators", () => {
         });
       });
     const ltr = await starts();
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     const rtl = await starts();
     for (const [i, value] of rtl.entries())
       expect(value).toBeCloseTo(ltr[i], 0);

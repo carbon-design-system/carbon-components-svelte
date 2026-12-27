@@ -1,5 +1,6 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
+import { setDirection, setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("viz small graphics", () => {
@@ -17,9 +18,7 @@ test.describe("viz small graphics", () => {
     page,
   }) => {
     await page.goto("/viz-small-graphics.html");
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     // Texts whose characters aren't painted from left to right.
     const flipped = await page.evaluate(() => {
       const bad: string[] = [];
@@ -91,9 +90,7 @@ test.describe("viz small graphics", () => {
         };
       });
     expect((await gap()).share).toBeCloseTo(0.5, 1);
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     expect(await gap()).toEqual({
       share: expect.closeTo(0.5, 1),
       direction: "rtl",
@@ -102,9 +99,7 @@ test.describe("viz small graphics", () => {
 
   test("time runs from left to right in right-to-left", async ({ page }) => {
     await page.goto("/viz-small-graphics.html");
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     for (const marks of [
       ".bx--viz-uptime__period",
       ".bx--viz-winloss__result",
@@ -146,9 +141,7 @@ test.describe("viz small graphics", () => {
     };
 
     expect(await expectAligned()).toBeGreaterThan(20);
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     expect(await expectAligned()).toBeLessThan(-20);
   });
 
@@ -175,25 +168,12 @@ test.describe("viz small graphics", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("/viz-small-graphics.html");
-    const colors = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      document.body.append(probe);
-      const resolve = (name: string) => {
-        probe.style.backgroundColor = name;
-        return getComputedStyle(probe).backgroundColor;
-      };
-      const out = {
-        text: resolve("CanvasText"),
-        highlight: resolve("Highlight"),
-      };
-      probe.remove();
-      return out;
-    });
+    const text = await cssColor(page, "CanvasText");
     expect(
       await page
         .locator(".bx--viz-segments__segment--partial")
         .evaluate((el) => getComputedStyle(el, "::before").backgroundColor),
-    ).toBe(colors.text);
+    ).toBe(text);
 
     const periods = page.getByTestId("uptime").getByRole("button");
     const outline = (at: number) =>
@@ -201,8 +181,8 @@ test.describe("viz small graphics", () => {
     await periods.nth(3).focus();
     await page.keyboard.press("ArrowRight");
     await expect(periods.nth(4)).toBeFocused();
-    expect(await outline(4)).toBe(colors.highlight);
-    expect(await outline(3)).toBe(colors.text);
+    expect(await outline(4)).toBe(await cssColor(page, "Highlight"));
+    expect(await outline(3)).toBe(text);
   });
 
   test("under forced colors, keeps the line that joins the ends and the marks", async ({
@@ -210,18 +190,14 @@ test.describe("viz small graphics", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("/viz-small-graphics.html");
+    const text = await cssColor(page, "CanvasText");
     for (const line of [
       page.getByTestId("range").locator(".bx--viz-range__whisker"),
       page.getByTestId("record").locator(".bx--viz-winloss__track"),
     ]) {
-      const { image, text } = await line.evaluate((el) => {
-        const probe = document.createElement("div");
-        probe.style.backgroundColor = "CanvasText";
-        document.body.append(probe);
-        const text = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        return { image: getComputedStyle(el).backgroundImage, text };
-      });
+      const image = await line.evaluate(
+        (el) => getComputedStyle(el).backgroundImage,
+      );
       expect(image).toBe(`linear-gradient(${text}, ${text})`);
     }
   });
