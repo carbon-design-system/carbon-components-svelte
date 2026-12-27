@@ -340,13 +340,12 @@
   $: fieldText = multiple ? multipleButtonText : buttonText;
   $: showField = !(multiple && readonly && files.length > 0);
 
-  $: errorText = resolveErrorText(
-    invalid,
-    invalidText,
-    missing && files.length === 0 ? requiredInvalidText : "",
-    current ? "" : multiple ? "" : notice,
-    currentTask?.error,
-  );
+  $: errorText = invalid
+    ? invalidText
+    : (missing && files.length === 0 && requiredInvalidText) ||
+      (!current && !multiple && notice) ||
+      currentTask?.error ||
+      "";
   $: hasError = invalid || errorText !== "";
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
     invalid: hasError,
@@ -360,16 +359,6 @@
   $: textId = `${id}-text`;
   $: replaceId = `${id}-replace`;
   $: hasLabel = !!labelText || !!$$slots.labelChildren;
-
-  /**
-   * @param {boolean} isInvalid
-   * @param {string} text
-   * @param {...(string | undefined)} own What the field itself found.
-   * @returns {string}
-   */
-  function resolveErrorText(isInvalid, text, ...own) {
-    return isInvalid ? text : (own.find(Boolean) ?? "");
-  }
 
   /** @param {FileRejection[]} rejected */
   function refuse(rejected) {
