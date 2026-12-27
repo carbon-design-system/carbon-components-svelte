@@ -63,7 +63,7 @@
   import { toAccessor } from "../utils/accessor.js";
   import { CHART_CONTEXT } from "./context.js";
   import { labelWidth, placeLabels } from "./label-layout.js";
-  import { pickGroups } from "./model.js";
+  import { datumAt, pickGroups } from "./model.js";
   import { buildPoints, paintPoints } from "./point-geometry.js";
   import { assignShapes, symbolPath, SYMBOLS } from "./shapes.js";
 
@@ -206,7 +206,7 @@
     const byKey = new Map(current.map((group) => [group.key, group]));
     const boxes = points.map((circle) => {
       const group = byKey.get(circle.series);
-      const datum = group?.rows[circle.index];
+      const datum = group && datumAt(group, circle.index);
       const write = group?.axis === "y2" ? scale.y2Format : scale.yFormat;
       const text =
         read && datum !== undefined

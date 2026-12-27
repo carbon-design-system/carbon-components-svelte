@@ -407,6 +407,7 @@
   import { CHART_COLORS_CONTEXT, CHART_CONTEXT } from "./context.js";
   import {
     buildScales,
+    datumAt,
     decorateGroups,
     groupRows,
     leavesDomain,
@@ -1442,7 +1443,7 @@
     const current = get(scales);
     const point = {
       series: group.key,
-      datum: group.rows[entry.j],
+      datum: datumAt(group, entry.j),
       index: entry.j,
       y: group.ys[entry.j],
       py: yScaleOf(current, group).map(group.ys[entry.j]),
@@ -1499,7 +1500,7 @@
       }
       points.push({
         series: group.key,
-        datum: group.rows[index],
+        datum: datumAt(group, index),
         index,
         y: group.ys[index],
         py: yScaleOf(current, group).map(group.ys[index]),

@@ -301,6 +301,25 @@ describe("Chart", () => {
     });
   });
 
+  it("gives the row of a compared point, not its wrapper", async () => {
+    const onhover = vi.fn();
+    const data = [
+      { day: 0, region: "a", revenue: 10 },
+      { day: 1, region: "a", revenue: 20 },
+    ];
+    render(Chart, { data, onhover, compare: { period: 1 } });
+
+    slider().focus();
+    await user.keyboard("{End}");
+    expect(onhover).toHaveBeenLastCalledWith({
+      x: 1,
+      points: [
+        { datum: data[1], series: "a", index: 1, y: 20 },
+        { datum: data[0], series: "a (prior)", index: 0, y: 10 },
+      ],
+    });
+  });
+
   it("does not read a lone series by the old title", async () => {
     // Without the fixture, whose other props would group the rows again.
     const { rerender } = render(PlainChart<{ day: number; revenue: number }>, {
