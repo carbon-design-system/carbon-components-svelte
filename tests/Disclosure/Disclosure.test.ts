@@ -1,29 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import DisclosureComponent from "carbon-components-svelte/Disclosure/Disclosure.svelte";
 import { user } from "../utils/user";
 import Disclosure from "./Disclosure.test.svelte";
-import DisclosureSummaryProp from "./DisclosureSummaryProp.test.svelte";
 
 describe("Disclosure", () => {
   it("should render the summary prop when no summary slot is provided", () => {
-    render(DisclosureSummaryProp);
+    render(DisclosureComponent, { props: { summary: "Show details" } });
 
     expect(
       screen.getByRole("button", { name: "Show details" }),
     ).toBeInTheDocument();
-  });
-
-  it("should render with default props", () => {
-    render(Disclosure);
-
-    const control = screen.getByRole("button", { name: "Show details" });
-    expect(control).toHaveAttribute("aria-expanded", "false");
-    expect(control.closest(".bx--disclosure")).toHaveClass(
-      "bx--disclosure--end",
-    );
-
-    expect(control.closest(".bx--disclosure")).not.toHaveClass(
-      "bx--disclosure--open",
-    );
   });
 
   it("should toggle open state on click", async () => {
@@ -68,6 +54,7 @@ describe("Disclosure", () => {
 
     const control = screen.getByRole("button", { name: "Show details" });
     const wrapper = control.closest(".bx--disclosure");
+    expect(wrapper).toHaveClass("bx--disclosure--end");
     expect(wrapper).not.toHaveClass("bx--disclosure--open");
 
     await user.click(control);

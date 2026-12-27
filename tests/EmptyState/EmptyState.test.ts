@@ -57,13 +57,11 @@ describe("EmptyState", () => {
   });
 
   it("renders the `subtitleText` prop when there is no subtitle slot", () => {
-    render(EmptyState, { withSlots: false });
+    render(EmptyStateComponent, { subtitleText: "Nothing here" });
 
-    expect(
-      screen.getByText(
-        "Projects hold the files and people for one piece of work.",
-      ),
-    ).toHaveClass("bx--empty-state__subtitle");
+    expect(screen.getByText("Nothing here")).toHaveClass(
+      "bx--empty-state__subtitle",
+    );
   });
 
   it("caps the heading level at 6 inside a level 6 Section", () => {
@@ -91,7 +89,10 @@ describe("EmptyState", () => {
   });
 
   it("omits the illustration, subtitle and actions when not given", () => {
-    render(EmptyState, { withSlots: false, subtitleText: "" });
+    render(EmptyStateComponent, {
+      titleText: "No projects yet",
+      "data-testid": "empty",
+    });
 
     const root = screen.getByTestId("empty");
     expect(root.querySelector(".bx--empty-state__illustration")).toBeNull();
