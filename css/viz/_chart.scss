@@ -468,13 +468,6 @@
     padding-inline-start: $carbon--spacing-05;
   }
 
-  // The rows past `maxRows`, as one line. Inverse surfaces have one text
-  // token, so it reads in the same color as the rows and sits where their
-  // labels start.
-  .#{$prefix}--viz-chart-tooltip__more {
-    color: $text-inverse;
-  }
-
   .#{$prefix}--viz-legend {
     display: flex;
     flex-wrap: wrap;
@@ -673,10 +666,6 @@
     .#{$prefix}--viz-area__fill--dimmed,
     .#{$prefix}--viz-area__line--dimmed {
       transition: none;
-    }
-
-    .#{$prefix}--viz-chart__skeleton {
-      animation: none;
     }
   }
 
