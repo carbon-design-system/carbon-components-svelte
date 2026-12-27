@@ -20,6 +20,7 @@
   bind:ref
   {selectedIndex}
   class={customClass}
+  {...$$restProps}
   on:change={(e) => onChange(e.detail)}
   on:click={onClick}
   on:mouseover={onMouseover}
