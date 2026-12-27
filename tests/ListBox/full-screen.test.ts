@@ -56,8 +56,6 @@ describe("fullScreen on a phone", () => {
         items,
         selectedIds: ["1"],
         filterable: true,
-        filterItem: (item: { text: string }, value: string) =>
-          item.text.toLowerCase().includes(value.toLowerCase()),
         fullScreen: true,
         closeText: "Close the list",
       },
