@@ -1,13 +1,11 @@
 import { render, screen } from "@testing-library/svelte";
-import LoadingComponent from "carbon-components-svelte/Loading/Loading.svelte";
+import Loading from "carbon-components-svelte/Loading/Loading.svelte";
 import { tick } from "svelte";
-import Loading from "./Loading.test.svelte";
 import LoadingDelay from "./LoadingDelay.test.svelte";
 
 describe("Loading", () => {
   it("renders with default props", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("default-loader");
+    const { container: wrapper } = render(Loading);
 
     expect(wrapper.querySelector(".bx--loading-overlay")).toBeInTheDocument();
 
@@ -17,7 +15,7 @@ describe("Loading", () => {
 
     // The <title> names the spinner and the overlay dialog announces it,
     // so the spinner is not a live region.
-    expect(loader).not.toHaveAttribute("aria-live");
+    expect(wrapper.querySelector("[aria-live]")).toBeNull();
     expect(loader).not.toHaveAttribute("aria-atomic");
 
     expect(wrapper.querySelector(".bx--loading__stroke")).toHaveAttribute(
@@ -30,8 +28,9 @@ describe("Loading", () => {
   });
 
   it("renders without overlay", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("loader-no-overlay");
+    const { container: wrapper } = render(Loading, {
+      props: { withOverlay: false },
+    });
 
     expect(
       wrapper.querySelector(".bx--loading-overlay"),
@@ -41,8 +40,9 @@ describe("Loading", () => {
   });
 
   it("supports small variant", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("loader-small");
+    const { container: wrapper } = render(Loading, {
+      props: { withOverlay: false, small: true },
+    });
 
     const loader = wrapper.querySelector(".bx--loading");
     expect(loader).toHaveClass("bx--loading--small");
@@ -56,26 +56,19 @@ describe("Loading", () => {
   });
 
   it("passes rest props to the overlay", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("loader-rest");
+    const { container: wrapper } = render(Loading, {
+      props: { id: "rest-overlay", "data-extra": "yes" },
+    });
 
     const overlay = wrapper.querySelector(".bx--loading-overlay");
     expect(overlay).toHaveAttribute("id", "rest-overlay");
     expect(overlay).toHaveAttribute("data-extra", "yes");
   });
 
-  it("renders no live region in any variant", () => {
-    const { container } = render(Loading);
-    const spinners = container.querySelectorAll(".bx--loading");
-
-    expect(spinners.length).toBeGreaterThan(4);
-    expect(container.querySelectorAll("[aria-live]")).toHaveLength(0);
-  });
-
   it.each([true, false])(
     "hides the spinner from screen readers when decorative (overlay: %s)",
     (withOverlay) => {
-      render(LoadingComponent, {
+      render(Loading, {
         props: { withOverlay, decorative: true, description: "Saving" },
       });
       expect(screen.queryByRole("img")).toBeNull();
@@ -87,8 +80,9 @@ describe("Loading", () => {
   );
 
   it("supports custom description", () => {
-    render(Loading);
-    const wrapper = screen.getByTestId("loader-description");
+    const { container: wrapper } = render(Loading, {
+      props: { description: "Processing data..." },
+    });
 
     const title = wrapper.querySelector("title");
     expect(title).toHaveTextContent("Processing data...");
