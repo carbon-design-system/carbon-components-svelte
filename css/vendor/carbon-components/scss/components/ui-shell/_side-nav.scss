@@ -518,7 +518,10 @@
   // nav's current-page treatment (selected surface and leading accent bar)
   // instead of the header bar's bottom underline.
   .#{$prefix}--side-nav .#{$prefix}--header__menu-item[aria-current='page'],
-  .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current {
+  .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current,
+  .#{$prefix}--side-nav
+    .#{$prefix}--header__submenu--current
+    > .#{$prefix}--header__menu-title[aria-expanded='false'] {
     background-color: $layer-selected;
     color: $text-primary;
     isolation: isolate;
@@ -526,7 +529,10 @@
 
   .#{$prefix}--side-nav
     .#{$prefix}--header__menu-item[aria-current='page']::after,
-  .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after {
+  .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after,
+  .#{$prefix}--side-nav
+    .#{$prefix}--header__submenu--current
+    > .#{$prefix}--header__menu-title[aria-expanded='false']::after {
     // Offset by the item's 2px transparent border so the bar lines up with
     // `SideNavLink`'s at the panel edge.
     z-index: -1;
@@ -727,7 +733,8 @@
     .#{$prefix}--side-nav__link--current::before,
     .#{$prefix}--side-nav
       .#{$prefix}--header__menu-item[aria-current='page']::after,
-    .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after {
+    .#{$prefix}--side-nav .#{$prefix}--header__menu-item--current::after,
+    .#{$prefix}--side-nav .#{$prefix}--header__submenu--current > .#{$prefix}--header__menu-title::after {
       background-color: Highlight;
     }
 

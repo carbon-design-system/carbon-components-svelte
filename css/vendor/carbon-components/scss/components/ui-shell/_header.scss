@@ -247,22 +247,22 @@
     position: relative;
   }
 
-  .#{$prefix}--header__submenu--current::after {
+  // ccs: drawn by the title, whose background covers its list item. An open
+  // menu shows the current item itself.
+  .#{$prefix}--header__submenu--current
+    > .#{$prefix}--header__menu-title[aria-expanded='false']::after {
     position: absolute;
     top: 0;
     right: 0;
-    bottom: 0;
+    bottom: -2px;
     left: 0;
     width: 100%;
     border-bottom: 3px solid $border-interactive;
     content: '';
   }
 
-  .#{$prefix}--header__submenu--current:focus {
-    border: 2px solid $focus;
-  }
-
-  .#{$prefix}--header__submenu--current:focus::after {
+  .#{$prefix}--header__submenu--current
+    > .#{$prefix}--header__menu-title[aria-expanded='false']:focus::after {
     border: 0;
   }
 
@@ -339,6 +339,17 @@
     .#{$prefix}--header__menu-item:hover {
     background-color: $layer-hover;
     color: $shell-header-text-01;
+  }
+
+  // ccs: a line below the current item would divide the rows. A bar at its
+  // start marks it, as in `SideNav`.
+  .#{$prefix}--header__menu
+    .#{$prefix}--header__menu-item[aria-current='page']::after {
+    top: -2px;
+    width: 3px;
+    border-bottom: 0;
+    background-color: $border-interactive;
+    @include ccs-inset-inline($start: -2px, $end: auto);
   }
 
   .#{$prefix}--header__menu-title[aria-expanded='true']
@@ -439,8 +450,12 @@
     // The line under the current page takes the link color otherwise.
     .#{$prefix}--header__menu-item[aria-current='page']::after,
     .#{$prefix}--header__menu-item--current::after,
-    .#{$prefix}--header__submenu--current::after {
+    .#{$prefix}--header__submenu--current > .#{$prefix}--header__menu-title::after {
       border-bottom-color: Highlight;
+    }
+
+    .#{$prefix}--header__menu .#{$prefix}--header__menu-item[aria-current='page']::after {
+      background-color: Highlight;
     }
   }
 }

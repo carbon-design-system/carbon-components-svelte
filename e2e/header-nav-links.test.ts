@@ -33,6 +33,38 @@ test.describe("HeaderNav links", () => {
     await expect(page.getByRole("link", { name: "Dashboard" })).toBeFocused();
   });
 
+  test("a closed menu shows that its page is open, and an open one shows which", async ({
+    page,
+  }) => {
+    const mark = (selector: string) =>
+      page
+        .locator(selector)
+        .filter({ visible: true })
+        .first()
+        .evaluate((node) => {
+          const { content, width, borderBottomWidth } = getComputedStyle(
+            node,
+            "::after",
+          );
+          return content === "none" ? null : [width, borderBottomWidth];
+        });
+    const title = ".bx--header__menu-title";
+    const item = ".bx--header__menu [aria-current=page]";
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/header-nav-links.html?current=Budgets");
+    expect((await mark(title))?.[1]).toBe("3px");
+
+    await page.getByRole("button", { name: "Manage" }).click();
+    expect(await mark(title)).toBeNull();
+    expect(await mark(item)).toEqual(["3px", "0px"]);
+
+    await page.setViewportSize({ width: 375, height: 720 });
+    await page.goto("/header-nav-links.html?current=Budgets");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    expect(await mark(title)).toEqual(["3px", "0px"]);
+  });
+
   for (const { place, width } of [
     { place: "header", width: 1280 },
     { place: "side nav", width: 375 },
