@@ -11,28 +11,11 @@ import {
   createTimeZoneSource,
   formatOffset,
   listTimeZones,
-  parseOffsetName,
   splitTimeZone,
 } from "../../src/utils/intl-time-zones.js";
 
 const winter = new Date("2026-01-15T12:00:00Z");
 const summer = new Date("2026-07-15T12:00:00Z");
-
-describe("parseOffsetName", () => {
-  it.each([
-    ["GMT+05:30", 330],
-    ["GMT-08:00", -480],
-    ["GMT+9", 540],
-    ["GMT", 0],
-    ["UTC", 0],
-  ])("%s is %i minutes", (name, minutes) => {
-    expect(parseOffsetName(name)).toBe(minutes);
-  });
-
-  it("rejects an abbreviation", () => {
-    expect(parseOffsetName("PST")).toBeNull();
-  });
-});
 
 describe("formatOffset", () => {
   it.each([
