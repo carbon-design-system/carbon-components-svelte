@@ -155,13 +155,6 @@ export interface CatalogAsset {
   demoLinks?: { url?: string }[];
 }
 
-/**
- * Docs pages deliberately left out of `carbon.yml`. Empty for now; add a
- * page here, and to thumbnails/README.md, only when the maintainers decide
- * it doesn't belong in the catalog.
- */
-export const UNCATALOGED_PAGES = new Set<string>();
-
 const DOCS_PAGE_URL = /\/components\/([A-Za-z]+)/;
 const THUMBNAIL_PATH = /^\.\/thumbnails\/([a-z0-9-]+)\.svg$/;
 const ACRONYM = /^[A-Z0-9]{2,}$/;
@@ -240,7 +233,7 @@ export function auditCatalog(
   }
 
   for (const page of pageNames) {
-    if (!catalogedPages.has(page) && !UNCATALOGED_PAGES.has(page)) {
+    if (!catalogedPages.has(page)) {
       problems.push(`${page} has no carbon.yml asset`);
     }
   }
