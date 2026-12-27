@@ -240,6 +240,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "StackedBar",
       "TargetIndicator",
       "TimelineBar",
+      "UnitChart",
       "UptimeBar",
       "VarianceIndicator",
       "WaffleChart",
