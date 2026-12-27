@@ -7,33 +7,49 @@
    * @property {number} [count] - How many results there are then
    */
 
-  /** @typedef {"oneResult" | "results"} EmptyStateTranslationId */
+  /** @typedef {"oneResult" | "results" | "errorTitle" | "errorSubtitle" | "permissionTitle" | "permissionSubtitle" | "notFoundTitle" | "notFoundSubtitle" | "noDataTitle" | "noDataSubtitle" | "offlineTitle" | "offlineSubtitle"} EmptyStateTranslationId */
 
   /**
    * @typedef {object} EmptyStateTranslationParams
-   * @property {number} count - How many results there are
+   * @property {number} [count] - How many results there are
    */
 
   /**
    * @event {EmptyStateSuggestion} select - The suggestion that was pressed
+   * @event {null} retry - Dispatched when the Retry button of `kind="error"` is clicked.
    * @restProps {div}
-   * @slot {{}} - Actions, such as buttons, under the subtitle.
+   * @slot {{}} - Actions, such as buttons, under the subtitle. With `kind="error"`, replaces the Retry button.
    * @slot {{}} illustration - Decorative art above the title, hidden from assistive technology. Use a pictogram; it draws at 64px, or 48px at `size="sm"`. An icon draws at its own size, so give it `size={32}`.
    * @slot {{}} titleChildren
    * @slot {{}} subtitleChildren
    */
 
   /**
+   * Set a preset for a common reason the area is empty. It sets the default
+   * title and subtitle, which `titleText`, `subtitleText` and their slots
+   * replace. `"error"` also shows a Retry button that dispatches `retry`;
+   * actions in the default slot replace it. The illustration stays yours to
+   * set.
+   * @type {undefined | "error" | "permission" | "not-found" | "no-data" | "offline"}
+   */
+  export let kind = undefined;
+
+  /**
    * Specify the title.
    * Alternatively, use the named slot "titleChildren".
+   * Defaults to the `kind`'s title.
    */
   export let titleText = "";
 
   /**
    * Specify one or two short lines under the title.
    * Alternatively, use the named slot "subtitleChildren", such as for a link.
+   * Defaults to the `kind`'s subtitle.
    */
   export let subtitleText = "";
+
+  /** Specify the text of the Retry button of `kind="error"`. */
+  export let retryText = "Retry";
 
   /**
    * Set the size: `"lg"` for a page or panel, `"sm"` for a card, drawer or
@@ -73,6 +89,16 @@
   export const translationIds = /** @type {const} */ ({
     oneResult: "oneResult",
     results: "results",
+    errorTitle: "errorTitle",
+    errorSubtitle: "errorSubtitle",
+    permissionTitle: "permissionTitle",
+    permissionSubtitle: "permissionSubtitle",
+    notFoundTitle: "notFoundTitle",
+    notFoundSubtitle: "notFoundSubtitle",
+    noDataTitle: "noDataTitle",
+    noDataSubtitle: "noDataSubtitle",
+    offlineTitle: "offlineTitle",
+    offlineSubtitle: "offlineSubtitle",
   });
 
   /**
@@ -85,7 +111,7 @@
       translate?.(id, params) ??
       defaultTranslations[id].replace(
         "{count}",
-        formatCount(params.count, locale),
+        formatCount(params.count ?? 0, locale),
       )
     );
   };
@@ -99,6 +125,7 @@
   export let headingLevel = undefined;
 
   import { createEventDispatcher, getContext } from "svelte";
+  import Button from "../Button/Button.svelte";
   import { getTranslateContext } from "../utils/translate-context.js";
 
   const dispatch = createEventDispatcher();
@@ -108,7 +135,48 @@
   const defaultTranslations = {
     [translationIds.oneResult]: "1 result",
     [translationIds.results]: "{count} results",
+    [translationIds.errorTitle]: "Something went wrong",
+    [translationIds.errorSubtitle]:
+      "This content couldn't load. Try again, or come back later.",
+    [translationIds.permissionTitle]: "You don't have access",
+    [translationIds.permissionSubtitle]:
+      "Ask an administrator to give you access.",
+    [translationIds.notFoundTitle]: "Not found",
+    [translationIds.notFoundSubtitle]:
+      "It may have been moved or deleted. Check the link, or search for it.",
+    [translationIds.noDataTitle]: "No data yet",
+    [translationIds.noDataSubtitle]: "Add data to see it here.",
+    [translationIds.offlineTitle]: "You're offline",
+    [translationIds.offlineSubtitle]:
+      "Connect to the internet to see this content.",
   };
+
+  /**
+   * The title and subtitle ids of each kind.
+   * @type {Record<string, [EmptyStateTranslationId, EmptyStateTranslationId]>}
+   */
+  const kindIds = {
+    error: [translationIds.errorTitle, translationIds.errorSubtitle],
+    permission: [
+      translationIds.permissionTitle,
+      translationIds.permissionSubtitle,
+    ],
+    "not-found": [
+      translationIds.notFoundTitle,
+      translationIds.notFoundSubtitle,
+    ],
+    "no-data": [translationIds.noDataTitle, translationIds.noDataSubtitle],
+    offline: [translationIds.offlineTitle, translationIds.offlineSubtitle],
+  };
+
+  /**
+   * @param {typeof translateWithId} translate
+   * @param {EmptyStateTranslationId | undefined} id
+   */
+  function kindText(translate, id) {
+    if (!id) return "";
+    return translate?.(id, {}) ?? defaultTranslations[id];
+  }
 
   /**
    * @param {number} count
@@ -124,6 +192,11 @@
   $: headingTag = `h${
     headingLevel ?? (sectionLevel ? Math.min($sectionLevel + 1, 6) : 3)
   }`;
+  // An unknown kind, such as a typo, is no preset.
+  $: ids = kind ? kindIds[kind] : undefined;
+  $: title = titleText || kindText(translateWithId, ids?.[0]);
+  $: subtitle = subtitleText || kindText(translateWithId, ids?.[1]);
+  $: retry = kind === "error";
   $: rows = suggestions.map((suggestion) => ({
     suggestion,
     ...describeCount(suggestion.count, resultsText, translateWithId, locale),
@@ -157,14 +230,14 @@
       <slot name="illustration" />
     </div>
   {/if}
-  {#if titleText || $$slots.titleChildren}
+  {#if title || $$slots.titleChildren}
     <svelte:element this={headingTag} class:bx--empty-state__title={true}>
-      <slot name="titleChildren">{titleText}</slot>
+      <slot name="titleChildren">{title}</slot>
     </svelte:element>
   {/if}
-  {#if subtitleText || $$slots.subtitleChildren}
+  {#if subtitle || $$slots.subtitleChildren}
     <p class:bx--empty-state__subtitle={true}>
-      <slot name="subtitleChildren">{subtitleText}</slot>
+      <slot name="subtitleChildren">{subtitle}</slot>
     </p>
   {/if}
   {#if rows.length > 0}
@@ -194,9 +267,19 @@
       {/each}
     </ul>
   {/if}
-  {#if $$slots.default}
+  {#if $$slots.default || retry}
     <div class:bx--empty-state__actions={true}>
-      <slot />
+      <slot>
+        {#if retry}
+          <Button
+            kind="tertiary"
+            size={size === "sm" ? "small" : undefined}
+            on:click={() => dispatch("retry")}
+          >
+            {retryText}
+          </Button>
+        {/if}
+      </slot>
     </div>
   {/if}
 </div>
