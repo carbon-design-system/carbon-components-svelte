@@ -1858,7 +1858,12 @@ describe("DatePicker", () => {
     render(DatePicker, { datePickerType: "single", value: 0 });
     const input = screen.getByLabelText("Date");
     assert(input instanceof HTMLInputElement);
-    await vi.waitFor(() => expect(input.value).not.toBe(""));
+    const epochDay = new Date(0).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    await vi.waitFor(() => expect(input.value).toBe(epochDay));
   });
 
   it.each([
