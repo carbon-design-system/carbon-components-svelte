@@ -14,6 +14,10 @@
 /// @access private
 /// @group components
 @mixin action-set {
+  // What each of two or four actions takes of the row, less the gaps.
+  $half: calc(50% - #{$ccs-footer-gap} / 2);
+  $quarter: calc(25% - #{$ccs-footer-gap} * 0.75);
+
   // As upstream: actions that don't fill the row sit at the inline end,
   // so the primary action stays in the trailing corner.
   .#{$prefix}--action-set {
@@ -23,6 +27,7 @@
   // Carbon v11 fills the set, so ghost actions sit on the same surface as
   // the rest. Contextual, so a set on a layer steps up with it.
   .#{$prefix}--action-set {
+    padding: $ccs-footer-inset;
     background-color: $layer;
   }
 
@@ -59,6 +64,8 @@
     .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set:not(.#{$prefix}--action-set--stacking)
     .#{$prefix}--btn--danger-ghost {
+    // A ghost action that doesn't fill its place stays at the start.
+    margin-inline-end: auto;
     padding-inline-start: $carbon--spacing-05;
   }
 
@@ -104,12 +111,15 @@
   // or for ghosts in row-single,
   // buttons are 100% width
   .#{$prefix}--action-set.#{$prefix}--action-set--row-single.#{$prefix}--action-set--md
-    > .#{$prefix}--btn,
-  .#{$prefix}--action-set.#{$prefix}--action-set--row-single
-    > .#{$prefix}--btn--ghost,
-  .#{$prefix}--action-set.#{$prefix}--action-set--row-single
-    > .#{$prefix}--btn--danger-ghost {
+    > .#{$prefix}--btn {
     flex: 0 0 100%;
+  }
+
+  $ghost: ".#{$prefix}--btn:is(.#{$prefix}--btn--ghost, .#{$prefix}--btn--danger-ghost)";
+
+  .#{$prefix}--action-set.#{$prefix}--action-set--row-single
+    > #{$ghost} {
+    flex: var(--ccs-footer-ghost, 0 0 100%);
   }
 
   // For ghosts in row-double,
@@ -118,7 +128,7 @@
     > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-double
     > .#{$prefix}--btn--danger-ghost {
-    flex: 1 1 75%;
+    flex: var(--ccs-footer-ghost, 1 1 calc(75% - #{$ccs-footer-gap}));
   }
 
   // For row-single in large (non-ghost),
@@ -134,7 +144,15 @@
     > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
     > .#{$prefix}--btn--danger-ghost {
-    flex: 0 1 50%;
+    flex: 0 1 $half;
+  }
+
+  .#{$prefix}--action-set.#{$prefix}--action-set--row-double:is(
+      .#{$prefix}--action-set--md,
+      .#{$prefix}--action-set--lg
+    )
+    > #{$ghost} {
+    flex: var(--ccs-footer-ghost, 0 1 #{$half});
   }
 
   // For ghosts in row-triple,
@@ -143,7 +161,7 @@
     > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple
     > .#{$prefix}--btn--danger-ghost {
-    flex: 1 1 50%;
+    flex: var(--ccs-footer-ghost, 1 1 calc(50% - #{$ccs-footer-gap}));
   }
 
   // For any non-ghosts in extra large or 2xl,
@@ -155,7 +173,7 @@
     > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost),
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--row-quadruple
     > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
-    flex: 0 1 25%;
+    flex: 0 1 $quarter;
 
     max-width: to-rem(232px);
   }
@@ -165,7 +183,7 @@
   // stacked rules at the end tie with it.
   .#{$prefix}--action-set.#{$prefix}--action-set--row-triple.#{$prefix}--action-set--lg
     > .#{$prefix}--btn:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
-    flex: 0 1 25%;
+    flex: 0 1 $quarter;
     max-width: to-rem(232px);
   }
 
@@ -173,7 +191,7 @@
     > .#{$prefix}--btn--ghost,
   .#{$prefix}--action-set.#{$prefix}--btn-set.#{$prefix}--action-set--row-quadruple
     > .#{$prefix}--btn--danger-ghost {
-    flex: 1 1 25%;
+    flex: var(--ccs-footer-ghost, 1 1 calc(25% - #{$ccs-footer-gap}));
   }
 
   // A button in a wrapper, such as a Popconfirm: the wrapper takes the
@@ -188,7 +206,7 @@
     flex: var(--ccs-action-flex, 1 1 auto);
 
     &:not(:first-child, :focus-within) {
-      box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+      box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
         $button-separator;
     }
 
@@ -208,13 +226,13 @@
   // The first button beside a wrapper is the `:first-of-type` that ButtonSet
   // draws no divider for.
   .#{$prefix}--action-set > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
-    box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+    box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
       $button-separator;
   }
 
   .#{$prefix}--action-set--stacking > #{$wrapper}:not(:first-child, :focus-within),
   .#{$prefix}--action-set--stacking > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
-    box-shadow: 0 to-rem(-1px) 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
   }
 
   // The widths above, for the wrappers.
@@ -226,14 +244,14 @@
   .#{$prefix}--action-set--row-single.#{$prefix}--action-set--lg,
   .#{$prefix}--action-set--row-double.#{$prefix}--action-set--md,
   .#{$prefix}--action-set--row-double.#{$prefix}--action-set--lg {
-    --ccs-action-flex: 0 1 50%;
+    --ccs-action-flex: 0 1 #{$half};
   }
 
   .#{$prefix}--action-set--xl,
   .#{$prefix}--action-set--2xl,
   .#{$prefix}--action-set--row-quadruple,
   .#{$prefix}--action-set--row-triple.#{$prefix}--action-set--lg {
-    --ccs-action-flex: 0 1 25%;
+    --ccs-action-flex: 0 1 #{$quarter};
     --ccs-action-max-width: #{to-rem(232px)};
   }
 
@@ -244,6 +262,7 @@
     width: 100%;
     max-width: none;
     min-width: 0;
+    padding: 0;
   }
 
   // Same label line as a plain ModalFooter's buttons.
@@ -289,7 +308,7 @@
   order: var(--ccs-action-stacked-order, 3);
 
   &:not(:focus) {
-    box-shadow: 0 to-rem(-1px) 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
   }
 
   &:is(:first-child, [data-ccs-sticky-sentinel] + *):not(:focus) {

@@ -32,8 +32,8 @@
 /// @access private
 /// @group components
 @mixin corners {
-  $control: var(--ccs-radius-control, 0);
-  $container: var(--ccs-radius-container, 0);
+  $control: min(var(--ccs-radius-control, 0px), #{$ccs-corner-limit});
+  $container: var(--ccs-radius-container, 0px);
   $overlay: var(--ccs-radius-overlay, 0);
   $joined: ".#{$prefix}--btn, .#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--list-box__field--wrapper, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
 
@@ -92,18 +92,15 @@
     --ccs-field-line: initial;
     --ccs-field-pad: initial;
     --ccs-field-radius: 0;
-    --ccs-radius-control: 0;
+    --ccs-corner-limit: 0px;
   }
 
-  // Buttons fill a bar.
+  // Buttons fill a bar until a theme gives them room.
   .#{$prefix}--modal-footer,
   .#{$prefix}--card__action,
-  .#{$prefix}--action-set,
-  .#{$prefix}--side-panel__actions,
-  .#{$prefix}--tearsheet__actions {
-    --ccs-button-radius: 0;
-    --ccs-button-set-gap: 0px;
-    --ccs-radius-control: 0;
+  .#{$prefix}--action-set {
+    --ccs-button-set-gap: #{$ccs-footer-gap};
+    --ccs-corner-limit: calc(min(#{$ccs-footer-inset}, #{$ccs-footer-gap}) * 999);
   }
 
   // Buttons that touch share the corners of the set. With a gap, each has all
@@ -185,14 +182,17 @@
     }
   }
 
-  // As do the actions of its footer.
+  // As do the actions of its footer. With room around them, their corners
+  // follow the card's.
+  $footer: max(#{$ccs-button-radius}, #{$container} - #{$ccs-footer-inset});
+
   .#{$prefix}--card__footer:last-child > .#{$prefix}--card__action {
     &:first-child > .#{$prefix}--btn {
-      border-end-start-radius: $container;
+      border-end-start-radius: $footer;
     }
 
     &:last-child > .#{$prefix}--btn {
-      border-end-end-radius: $container;
+      border-end-end-radius: $footer;
     }
   }
 
@@ -204,11 +204,11 @@
 
     .#{$prefix}--modal-footer {
       > :first-child {
-        border-end-start-radius: $container;
+        border-end-start-radius: $footer;
       }
 
       > :last-child {
-        border-end-end-radius: $container;
+        border-end-end-radius: $footer;
       }
     }
   }
@@ -229,9 +229,12 @@
     }
 
     > .#{$prefix}--table-toolbar:first-child {
-      .#{$prefix}--toolbar-content,
-      .#{$prefix}--toolbar-content > :last-child {
+      .#{$prefix}--toolbar-content {
         border-start-end-radius: inherit;
+      }
+
+      .#{$prefix}--toolbar-content > :last-child {
+        border-start-end-radius: max(#{$ccs-button-radius}, #{$container} - var(--ccs-toolbar-room, 0px));
       }
 
       .#{$prefix}--batch-actions {

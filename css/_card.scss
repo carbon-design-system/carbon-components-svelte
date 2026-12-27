@@ -108,9 +108,9 @@
   // Firefox 121 to 125 don't re-match one in an `:is()` list.
   .#{$prefix}--card__footer:has(> .#{$prefix}--card__action),
   .#{$prefix}--card__footer.#{$prefix}--card__footer--action-set {
-    padding: 0;
+    padding: $ccs-footer-inset;
     border-top: 1px solid $border-subtle;
-    gap: 1px;
+    gap: max(1px, #{$ccs-footer-gap});
   }
 
   // Text actions share the row.

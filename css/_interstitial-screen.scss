@@ -139,7 +139,8 @@
     }
 
     .#{$prefix}--interstitial-screen__footer .#{$prefix}--btn--ghost {
-      flex: 1 1 auto;
+      flex: var(--ccs-footer-ghost, 1 1 auto);
+      margin-inline-end: auto;
       width: auto;
     }
   }

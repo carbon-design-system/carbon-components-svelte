@@ -358,18 +358,20 @@ $ccs-side-panel-sizes: (
   }
 
   .#{$prefix}--side-panel__actions .#{$prefix}--btn {
-    height: $size-xlarge;
+    $height: ccs-footer-height($size-xlarge);
+
+    height: $height;
     min-height: 0;
-    padding-top: $carbon--spacing-05;
-    padding-bottom: $carbon--spacing-07;
+    @include footer-button-space($height, to-rem(14px), to-rem(30px));
   }
 
   .#{$prefix}--side-panel--condensed-actions
     .#{$prefix}--side-panel__actions
     .#{$prefix}--btn {
-    height: $size-large;
-    padding-top: calc(#{to-rem(14px)} - 3px);
-    padding-bottom: calc(#{to-rem(14px)} - 3px);
+    $height: min(#{ccs-footer-height($size-large)}, #{$size-large});
+
+    height: $height;
+    @include footer-button-space($height, calc(#{to-rem(14px)} - 3px));
   }
 
   // Resize handle: an 8px hit target over the free edge, with a 2px line

@@ -42,6 +42,30 @@
     padding-inline: $carbon--spacing-05;
   }
 
+  // ccs: a theme can give the buttons room. It is at most what the toolbar's
+  // height leaves around a label.
+  .#{$prefix}--toolbar-content,
+  .#{$prefix}--toolbar-content__items {
+    > .#{$prefix}--btn:not(.#{$prefix}--btn--icon-only) {
+      --ccs-toolbar-room: min(var(--ccs-toolbar-inset, 0px), var(--ccs-toolbar-room-limit, 0.875rem));
+      --ccs-corner-limit: calc(var(--ccs-toolbar-room) * 999);
+
+      margin: var(--ccs-toolbar-room);
+    }
+
+    > .#{$prefix}--btn:not(
+        .#{$prefix}--btn--icon-only,
+        .#{$prefix}--btn--xs,
+        .#{$prefix}--btn--sm,
+        .#{$prefix}--btn--field,
+        .#{$prefix}--btn--lg,
+        .#{$prefix}--btn--xl
+      ) {
+      min-height: calc(#{$size-large} - 2 * var(--ccs-toolbar-room));
+      padding-block: max(0px, #{ccs-size-space(nth($button-padding, 1), 'large')} - var(--ccs-toolbar-room));
+    }
+  }
+
   .#{$prefix}--batch-actions ~ .#{$prefix}--toolbar-content {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
@@ -395,6 +419,8 @@
 
   // V11: remove --small
   .#{$prefix}--table-toolbar--small {
+    --ccs-toolbar-room-limit: 0.375rem;
+
     min-height: $size-small; // ccs: grow for a taller (lg/xl) button instead of clipping it
 
     .#{$prefix}--toolbar-search-container-expandable,
@@ -513,10 +539,10 @@
 
   // V11: remove --small selector block
   .#{$prefix}--table-toolbar--small .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) { // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
-    height: $size-small;
+    height: calc(#{$size-small} - 2 * var(--ccs-toolbar-room, 0px));
     min-height: auto;
-    padding-top: calc(0.375rem - 3px);
-    padding-bottom: calc(0.375rem - 3px);
+    padding-top: max(0px, 0.375rem - 3px - var(--ccs-toolbar-room, 0px));
+    padding-bottom: max(0px, 0.375rem - 3px - var(--ccs-toolbar-room, 0px));
   }
 
   // V11: remove --small selector block
@@ -546,6 +572,8 @@
 // carbon-components-svelte patch (data-table-toolbar)
 @mixin data-table-toolbar-xs {
   .#{$prefix}--table-toolbar--xs {
+    --ccs-toolbar-room-limit: 0.125rem;
+
     min-height: $size-xsmall; // ccs: grow for a taller (lg/xl) button instead of clipping it
 
     .#{$prefix}--toolbar-search-container-expandable,
@@ -657,7 +685,7 @@
 
   // ccs: resize every button kind, not only primary; leave an explicit lg/xl size alone
   .#{$prefix}--table-toolbar--xs .#{$prefix}--btn:not(.#{$prefix}--btn--lg):not(.#{$prefix}--btn--xl) {
-    height: $size-xsmall;
+    height: calc(#{$size-xsmall} - 2 * var(--ccs-toolbar-room, 0px));
     min-height: auto;
     padding-top: 0;
     padding-bottom: 0;
