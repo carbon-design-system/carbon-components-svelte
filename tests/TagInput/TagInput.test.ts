@@ -581,21 +581,14 @@ describe("TagInput", () => {
       expect(input()).toBeDisabled();
     });
 
-    // A 24px field takes the 16px tag, clear of its 2px focus outline.
-    it("gives an xs field xs tags", () => {
-      render(TagInput, { value: ["a"], config: { size: "xs" } });
+    it.each([
+      // A 24px field takes the 16px tag, clear of its 2px focus outline.
+      { size: "xs", tagClass: "bx--tag--xs" },
+      { size: "xl", tagClass: "bx--tag--lg" },
+    ] as const)("gives an $size field $tagClass tags", ({ size, tagClass }) => {
+      render(TagInput, { value: ["a"], config: { size } });
 
-      expect(screen.getByText("a").closest(".bx--tag")).toHaveClass(
-        "bx--tag--xs",
-      );
-    });
-
-    it("scales tags with the field size", () => {
-      render(TagInput, { value: ["a"], config: { size: "xl" } });
-
-      expect(screen.getByText("a").closest(".bx--tag")).toHaveClass(
-        "bx--tag--lg",
-      );
+      expect(screen.getByText("a").closest(".bx--tag")).toHaveClass(tagClass);
     });
 
     it("renders the tags below the field with tagPlacement=below", () => {
