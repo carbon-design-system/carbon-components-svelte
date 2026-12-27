@@ -85,11 +85,8 @@
     }
   }
 
-  // Ghost icon-only buttons render their icon in $icon-primary/$icon-disabled (see
-  // the .bx--btn--ghost.bx--btn--icon-only `color` rules in
-  // components/button/_button.scss) — mirror that for the spinner stroke.
-  // The `.bx--btn--disabled` loading state does not get $icon-disabled `color`,
-  // so the stroke rule below is still needed for it.
+  // A ghost icon-only button's icon is `$icon-primary`, not `currentColor`, so
+  // the spinner's stroke is too.
   .#{$prefix}--btn--ghost.#{$prefix}--btn--icon-only .#{$prefix}--btn__loading .#{$prefix}--loading__stroke {
     stroke: $icon-primary;
   }
@@ -102,16 +99,10 @@
     stroke: $icon-disabled;
   }
 
-  // Every kind's disabled styling (components/button/_mixins.scss and the
-  // per-kind blocks in _button.scss) zeroes out the focus ring for
-  // `.bx--btn--disabled:focus`, on the assumption that a disabled button can
-  // never actually receive focus. `loading` breaks that assumption — it
-  // applies the same class without the native `disabled` attribute, so the
-  // button stays focusable — meaning `:focus` here can only ever match a
-  // loading button, never a truly disabled one. Restore the same ring an
-  // enabled button gets. Matches `.bx--btn.bx--btn--disabled:focus` (not the
-  // bare class) so this ties the per-kind overrides on specificity and wins
-  // on source order instead of silently losing to them.
+  // Carbon hides the focus ring on `.bx--btn--disabled`. A loading button has
+  // that class but not the `disabled` attribute, so it still takes focus and
+  // needs the ring. With `.bx--btn` the selector ties the per-kind rules, and
+  // wins on order.
   .#{$prefix}--btn.#{$prefix}--btn--disabled:focus {
     border-color: $focus;
     box-shadow: inset 0 0 0 $button-outline-width $focus,

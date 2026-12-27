@@ -217,21 +217,12 @@
       background-color: transparent;
     }
 
-    // Default fluid (no error/warn footer): hover the full wrapper.
-    // `--neutral` is set by the component only when none of
-    // invalid/warning/disabled/readonly apply, so it already encodes the
-    // same condition a `:not()` chain would spell out. It only has to beat
-    // the wrapper's own base background above, which is lower specificity
-    // and earlier in the file either way.
+    // Hover the full wrapper, unless invalid, warning, disabled or read-only.
     .#{$prefix}--list-box__wrapper--fluid.#{$prefix}--list-box__wrapper--fluid--neutral:hover {
       background-color: $field-hover;
     }
 
-    // Invalid/warn fluid (matches fluid-select): hover tint only the input
-    // cell. `--hoverable` is set by the component only when neither disabled
-    // nor readonly apply, so it already encodes the same condition the two
-    // `:not()` clauses it replaces spelled out. `:not(:focus-within)` is not
-    // a state marker (it tracks live DOM focus, not a prop), so it stays.
+    // Invalid or warning: tint only the input cell, as fluid Select does.
     .#{$prefix}--list-box__wrapper--fluid--invalid.#{$prefix}--list-box__wrapper--fluid--hoverable:not(
         :focus-within
       )

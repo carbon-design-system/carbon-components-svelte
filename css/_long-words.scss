@@ -5,8 +5,7 @@
 /// notification) can
 /// hold a word longer than its line: a compound word, a URL, an id. It
 /// breaks inside the word rather than running past the component, and
-/// only when nothing else fits. `word-break: break-word` rather than
-/// `overflow-wrap: anywhere` (Safari 15.4+); both let the box shrink.
+/// only when nothing else fits. `word-break: break-word` lets the box shrink.
 /// Truncating text (`white-space: nowrap`) is unaffected.
 /// @access private
 /// @group components

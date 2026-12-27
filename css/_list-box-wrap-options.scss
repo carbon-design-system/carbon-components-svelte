@@ -6,23 +6,12 @@
 /// `Dropdown`, `ComboBox`, and `MultiSelect` share the option markup, so they
 /// share this.
 ///
-/// Carbon confines an option to one fixed-height line and truncates the
-/// overflow with an ellipsis. At the WCAG 1.4.10 Reflow test condition
-/// (320x256 CSS px) that loses text with no way to reach it, so this releases
-/// the height and lets the label take as many lines as it needs.
+/// Carbon cuts an option to one line with an ellipsis. At the WCAG 1.4.10
+/// Reflow size (320x256 CSS px) that hides text with no way to reach it, so
+/// the label takes as many lines as it needs.
 ///
-/// Unbounded on purpose: any line limit brings back the loss of information
-/// wrapping exists to remove. `overflow-wrap: break-word` reflows a single long
-/// unbroken token instead of forcing horizontal scroll, while ordinary words
-/// still break at their boundaries. `word-break: break-all` would break
-/// every word at the line edge, splitting a highlighted match mid-word.
-/// `overflow-wrap: anywhere` would work too.
-///
-/// The marker class sits on the menu rather than the component root, since the
-/// menu can be portaled out of that root's subtree.
-///
-/// Nothing here declares a color, so every shipped theme renders a wrapped
-/// option the way it renders an unwrapped one.
+/// The class sits on the menu, not the component root, since the menu can be
+/// portaled out of that root.
 /// @access private
 /// @group list-box
 @mixin list-box-wrap-options {
@@ -46,13 +35,9 @@
     overflow-wrap: break-word;
   }
 
-  // `MultiSelect` renders each option as a checkbox whose label carries the
-  // text, and that label is confined to one line twice over: on the label by
-  // `_multi-select.scss`, and on the text span inside it by `_list-box.scss`.
-  // The rule above reaches both only by inheritance, which loses to a
-  // declaration on the element, so each is released by name. The first matches
-  // the specificity of the rule it outranks and wins on order, this partial
-  // being imported last; the second outranks its two-class rule outright.
+  // `_multi-select.scss` confines a checkbox option's label to one line, and
+  // `_list-box.scss` the text span inside it. Each outranks a value inherited
+  // from the option, so both are released by name.
   .#{$prefix}--list-box__menu--wrap-options
     .#{$prefix}--list-box__menu-item__option
     .#{$prefix}--checkbox-label,
@@ -64,19 +49,10 @@
     white-space: normal;
   }
 
-  // The text span carries the gap between the checkbox and the words. Inline
-  // padding is drawn once at the start of the whole inline box rather than at
-  // the start of every line it breaks into, so on one line it reads as the gap
-  // and on three as a first-line indent with the rest hanging 6px to its left.
-  // A block box puts every line at the same left edge.
-  //
-  // `block` and not `inline-block`: an inline-block is sized shrink-to-fit,
-  // never narrower than the content's minimum, and `overflow-wrap: break-word`,
-  // unlike `anywhere`, does not lower that minimum for an unbreakable token. So
-  // an inline-block grows to the width of a long unbroken identifier, which
-  // stops it wrapping and pushes the option into overflow, bringing back both
-  // the reflow failure and the `title` tooltip. A block box takes the width it
-  // is given and lets the token break inside it.
+  // Inline padding indents only the first line, so a block box keeps the lines
+  // even. An `inline-block` would grow to fit an unbroken word, since
+  // `overflow-wrap: break-word` doesn't lower its minimum width, and the word
+  // would never wrap.
   .#{$prefix}--list-box__menu--wrap-options
     .#{$prefix}--list-box__menu-item
     .#{$prefix}--checkbox-label-text {
