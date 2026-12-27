@@ -8,6 +8,7 @@ import Coachmark from "carbon-components-svelte/Coachmark/Coachmark.svelte";
 import CoachmarkBeacon from "carbon-components-svelte/Coachmark/CoachmarkBeacon.svelte";
 import CodeSnippet from "carbon-components-svelte/CodeSnippet/CodeSnippet.svelte";
 import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
+import CommandPalette from "carbon-components-svelte/CommandPalette/CommandPalette.svelte";
 import ConditionBuilder from "carbon-components-svelte/ConditionBuilder/ConditionBuilder.svelte";
 import ConfirmModal from "carbon-components-svelte/ConfirmModal/ConfirmModal.svelte";
 import ContextMenuDivider from "carbon-components-svelte/ContextMenu/ContextMenuDivider.svelte";
@@ -1045,6 +1046,12 @@ export const interactive: AriaEntry[] = [
         props: { open: true, title: "Delete this project?", ...attrs },
       }),
     target: () => screen.getByRole("alertdialog"),
+  },
+  {
+    name: "CommandPalette",
+    render: (attrs) =>
+      render(CommandPalette, { props: { open: true, ...attrs } }),
+    target: () => screen.getByRole("dialog"),
   },
   {
     name: "QRCode",

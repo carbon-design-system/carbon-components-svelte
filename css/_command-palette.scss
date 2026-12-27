@@ -1,0 +1,241 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// CommandPalette: a search over pages, commands and other groups, in a
+/// modal that keeps one height while results come and go. Under the `md`
+/// breakpoint it fills the window above the on-screen keyboard.
+/// @access private
+/// @group components
+@mixin command-palette {
+  // The name, over the modal's widths per breakpoint and container.
+  .#{$prefix}--command-palette .#{$prefix}--modal-container {
+    grid-template-rows: minmax(0, 1fr);
+
+    @include carbon--breakpoint(md) {
+      width: to-rem(640px);
+      max-width: calc(100% - #{$carbon--spacing-07});
+      height: to-rem(480px);
+      max-height: calc(100% - #{$carbon--spacing-10} - #{$carbon--spacing-05});
+      margin-top: $carbon--spacing-10;
+      align-self: flex-start;
+    }
+
+    @include carbon--breakpoint-down(md) {
+      top: var(--ccs-command-palette-top, 0);
+      height: var(--ccs-command-palette-height, 100%);
+    }
+  }
+
+  .#{$prefix}--command-palette__box {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .#{$prefix}--command-palette__header {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: $carbon--spacing-09;
+    border-bottom: 1px solid $border-subtle;
+    padding-inline-start: $carbon--spacing-05;
+  }
+
+  // The field has no box of its own, so the row it is in has the ring.
+  .#{$prefix}--command-palette__header--focus {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--command-palette__search-icon {
+    flex: none;
+    fill: $icon-secondary;
+  }
+
+  .#{$prefix}--tag.#{$prefix}--command-palette__step {
+    flex: none;
+    max-width: 50%;
+    margin-inline-start: $carbon--spacing-04;
+  }
+
+  .#{$prefix}--command-palette__field {
+    @include type-style("body-compact-02");
+
+    min-width: 0;
+    height: 100%;
+    flex: 1;
+    border: 0;
+    margin-inline-start: $carbon--spacing-04;
+    background: none;
+    color: $text-primary;
+    outline: none;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      color: $text-placeholder;
+      opacity: 1;
+    }
+  }
+
+  .#{$prefix}--btn.#{$prefix}--command-palette__clear {
+    flex: none;
+  }
+
+  .#{$prefix}--command-palette__list {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    outline: none;
+    padding-bottom: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--command-palette__heading {
+    @include type-style("label-01");
+
+    padding: $carbon--spacing-05 $carbon--spacing-05 $carbon--spacing-02;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--command-palette__row {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    min-height: to-rem(40px);
+    align-items: center;
+    padding: $carbon--spacing-02 $carbon--spacing-05;
+    color: $text-primary;
+    cursor: pointer;
+    gap: $carbon--spacing-04;
+    text-decoration: none;
+
+    @include carbon--breakpoint-down(md) {
+      min-height: $carbon--spacing-09;
+
+      > .#{$prefix}--kbd {
+        display: none;
+      }
+    }
+  }
+
+  .#{$prefix}--command-palette__row--active {
+    background-color: $layer-hover;
+  }
+
+  // As wide as the search icon, so the names start where the field does.
+  .#{$prefix}--command-palette__icon {
+    display: flex;
+    width: to-rem(20px);
+    flex: none;
+    justify-content: center;
+    color: $icon-secondary;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--command-palette__text {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  .#{$prefix}--command-palette__text .#{$prefix}--list-box__match {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .#{$prefix}--command-palette__end {
+    max-width: 50%;
+    flex: none;
+    color: $text-secondary;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--command-palette__row--all {
+    color: $link-primary;
+
+    > svg {
+      flex: none;
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--command-palette__row--error
+    .#{$prefix}--command-palette__icon {
+    color: $support-error;
+  }
+
+  .#{$prefix}--command-palette__retry {
+    flex: none;
+    color: $link-primary;
+  }
+
+  .#{$prefix}--skeleton__text.#{$prefix}--command-palette__waiting {
+    margin: 0;
+    margin-inline-start: $carbon--spacing-07;
+  }
+
+  .#{$prefix}--command-palette__similar,
+  .#{$prefix}--command-palette__nothing {
+    @include type-style("body-compact-01");
+
+    padding: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--command-palette__similar {
+    padding-bottom: 0;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--command-palette__nothing > p {
+    @include type-style("body-compact-01");
+
+    margin-bottom: $carbon--spacing-03;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--command-palette__keys {
+    @include type-style("label-01");
+
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    border-top: 1px solid $border-subtle;
+    padding: $carbon--spacing-03 $carbon--spacing-05;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-06;
+    row-gap: $carbon--spacing-02;
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: $carbon--spacing-02;
+    }
+
+    // A phone has none of these keys.
+    @include carbon--breakpoint-down(md) {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--command-palette__escape {
+    margin-inline-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--command-palette__row--active {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("command-palette") {
+  @include command-palette;
+}

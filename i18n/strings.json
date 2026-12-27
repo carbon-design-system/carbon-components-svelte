@@ -807,6 +807,111 @@
       "defaultKind": "text"
     },
     {
+      "component": "CommandPalette",
+      "prop": "backText",
+      "type": "string",
+      "default": "Back",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "chooseText",
+      "type": "string",
+      "default": "Choose",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "clearText",
+      "type": "string",
+      "default": "Clear",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "errorText",
+      "type": "(label: string) => string",
+      "default": "(label) => label ? `${label} couldn't be searched.` : \"The search failed.\"",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Search",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Searching",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "noResultsText",
+      "type": "(query: string) => string",
+      "default": "(value) => `Nothing found for \"${value}\".`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "openText",
+      "type": "string",
+      "default": "Open",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "prefixText",
+      "type": "(label: string) => string",
+      "default": "(label) => `Only ${label.toLowerCase()}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "recentText",
+      "type": "string",
+      "default": "Recent",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "resultsText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 1 ? \"1 result\" : `${count} results`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Try again",
+      "defaultKind": "text"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "showAllText",
+      "type": "(count: number, label: string) => string",
+      "default": "(count, label) => `All ${count} ${label.toLowerCase()}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "CommandPalette",
+      "prop": "similarText",
+      "type": "(query: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
+    },
+    {
       "component": "ComparisonBar",
       "prop": "deltaDescription",
       "type": "string | ((change: { direction: \"up\" | \"down\" | \"flat\" | \"none\"; amount: string }) => string) | undefined",
