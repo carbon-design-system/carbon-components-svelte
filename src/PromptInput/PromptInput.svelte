@@ -265,7 +265,6 @@
   $: failed = attachments.some((item) => item.status === "error");
   $: filled = (value ?? "").trim() !== "" || attachments.length > 0;
   $: complete = !disabled && filled && !uploading && !failed && !over;
-  $: canSend = complete && !busy;
   $: hintId = `${id}-hint`;
   $: hint =
     typeof hintText === "function"
@@ -314,8 +313,6 @@
     dispatch("stop");
     ref?.focus();
   }
-
-  // -- History -------------------------------------------------------------
 
   /** Where in `history` the field is, or -1 while it holds the draft. */
   let browsing = -1;
@@ -386,8 +383,6 @@
       event.target.closest("button")?.focus();
     }
   }
-
-  // -- Attachments ---------------------------------------------------------
 
   /** @param {ReadonlyArray<File>} files */
   function addFiles(files) {
@@ -501,8 +496,6 @@
     addFiles([...(event.dataTransfer?.files ?? [])]);
     ref?.focus();
   }
-
-  // -- Previews ------------------------------------------------------------
 
   /** @type {Map<string, { file: File, url: string }>} */
   const previews = new Map();
@@ -710,7 +703,7 @@
           aria-busy={status === "submitted" ? "true" : undefined}
           tooltipPosition="top"
           tooltipAlignment="end"
-          disabled={busy ? disabled : !canSend}
+          disabled={busy ? disabled : !complete}
           on:click={() => (busy ? stop() : send())}
         />
       </span>
