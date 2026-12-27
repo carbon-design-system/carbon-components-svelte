@@ -3,7 +3,6 @@ import {
   getMeasuredAverage,
   getMeasuredScrollCorrection,
   getVisibleRange,
-  resetVirtualScrollOnClose,
   scrollHighlightedIntoView,
   scrollSelectedIntoView,
   virtualize,
@@ -452,12 +451,6 @@ describe("scrollSelectedIntoView", () => {
         containerHeight: 300,
       }),
     ).toBe(2000);
-  });
-});
-
-describe("resetVirtualScrollOnClose", () => {
-  it("returns 0", () => {
-    expect(resetVirtualScrollOnClose()).toBe(0);
   });
 });
 

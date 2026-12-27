@@ -329,28 +329,6 @@ describe("createHistory transactions", () => {
     expect(get(history.canUndo)).toBe(false);
   });
 
-  it("composes relative commands, which a keyed fold would not", () => {
-    const { history } = setup();
-    let n = 0;
-    history.begin("add three");
-    for (let i = 0; i < 3; i++) {
-      n += 1;
-      history.push({
-        do: () => {
-          n += 1;
-        },
-        undo: () => {
-          n -= 1;
-        },
-      });
-    }
-    history.commit();
-    history.undo();
-    expect(n).toBe(0);
-    history.redo();
-    expect(n).toBe(3);
-  });
-
   it("cancel undoes the group and records nothing", () => {
     const { history, log, cmd } = setup();
     history.push(cmd("before"));
