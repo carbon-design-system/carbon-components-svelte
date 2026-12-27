@@ -39,6 +39,7 @@
 <StackedBar
   {data}
   labels="below"
+  {max}
   selectable
   bind:selected
   label="Pick a device"
