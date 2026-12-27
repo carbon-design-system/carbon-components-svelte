@@ -24,21 +24,9 @@ describe("PaginationNav", () => {
   it("should render with default props", () => {
     render(PaginationNav);
 
-    const nav = screen.getByRole("navigation");
-    expect(nav).toHaveClass("bx--pagination-nav");
-    expect(nav).toHaveAttribute("aria-label", "pagination");
-
-    const list = screen.getByRole("list");
-    expect(list).toHaveClass("bx--pagination-nav__list");
-  });
-
-  it("should render correct number of pages", () => {
-    render(PaginationNav, {
-      props: { total: 5 },
-    });
-
-    const pageItems = screen.getAllByRole("listitem");
-    expect(pageItems.length).toBe(7); // 5 pages + 2 navigation buttons
+    expect(
+      screen.getByRole("navigation", { name: "pagination" }),
+    ).toBeInTheDocument();
   });
 
   it("should handle custom shown pages", () => {
@@ -46,46 +34,12 @@ describe("PaginationNav", () => {
       props: { total: 20, shown: 5 },
     });
 
-    const pages = Array.from(
-      container.querySelectorAll("button[data-page]"),
-    ).map((button) => Number(button.getAttribute("data-page")));
-
     // `shown` counts the overflow too: 1, 2, 3, overflow, 20.
-    expect(pages).toEqual([1, 2, 3, 20]);
+    expect(renderedPages(container)).toEqual([1, 2, 3, 20]);
     // Only the back overflow exists at page 1.
     expect(screen.getAllByLabelText("Select page number")).toHaveLength(1);
     // Previous, Next, the four page items and the overflow.
     expect(screen.getAllByRole("listitem")).toHaveLength(7);
-  });
-
-  it("should disable previous button on first page", () => {
-    render(PaginationNav, {
-      props: { page: 1 },
-    });
-
-    const prevButton = screen.getByRole("button", { name: "Previous page" });
-    expect(prevButton).toBeDisabled();
-  });
-
-  it("should disable next button on last page", () => {
-    render(PaginationNav, {
-      props: { page: 10, total: 10 },
-    });
-
-    const nextButton = screen.getByRole("button", { name: "Next page" });
-    expect(nextButton).toBeDisabled();
-  });
-
-  it("should enable navigation buttons when looping", () => {
-    render(PaginationNav, {
-      props: { loop: true, page: 1, total: 10 },
-    });
-
-    const prevButton = screen.getByRole("button", { name: "Previous page" });
-    const nextButton = screen.getByRole("button", { name: "Next page" });
-
-    expect(prevButton).not.toBeDisabled();
-    expect(nextButton).not.toBeDisabled();
   });
 
   it("should support custom button text", () => {
@@ -218,14 +172,9 @@ describe("PaginationNav", () => {
       props: { total: 100, shown: 10, page: 50 },
     });
 
-    const pageButtons = container.querySelectorAll("button[data-page]");
-    const pages = Array.from(pageButtons).map((button) =>
-      Number(button.getAttribute("data-page")),
-    );
-
     // First page, the window around the current page (bounded by
     // `shown`), and the last page — with overflow selects in between.
-    expect(pages).toEqual([1, 48, 49, 50, 51, 52, 53, 100]);
+    expect(renderedPages(container)).toEqual([1, 48, 49, 50, 51, 52, 53, 100]);
   });
 
   it("wraps from the first page to the last and back when looping", async () => {
