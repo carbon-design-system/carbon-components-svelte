@@ -35,6 +35,15 @@ export const sideNavWidth = writable(undefined);
 export const isHeaderRendered = writable(false);
 
 /**
+ * Whether the `Header` is in focus mode. It sets this while its script runs,
+ * so the server renders the side nav and content in their final place.
+ */
+export const shellFocusMode = writable(false);
+
+/** Whether the shell that focus mode hides shows over the page for now. */
+export const shellPeek = writable(false);
+
+/**
  * The fixed `Header`'s height in pixels: `.bx--header`'s `mini-units(6)`
  * in _header.scss. `Header` has no prop to change it.
  */
@@ -56,13 +65,13 @@ const isShortWindow = readable(false, (set) => {
  * The room in pixels that `Header` keeps at the top of the window, so
  * unrelated components (for example a sticky `Toolbar`) can sit below it
  * without requiring the consumer to wire it up manually. `0` without a
- * header, or in a short window, where the header scrolls with the page
- * unless a side nav shows below it.
+ * header, in focus mode, or in a short window, where the header scrolls
+ * with the page unless a side nav shows below it.
  */
 export const headerOffset = derived(
-  [isHeaderRendered, isShortWindow, isSideNavShown],
-  ([rendered, short, navShown]) =>
-    rendered && (!short || navShown) ? UI_SHELL_HEADER_HEIGHT : 0,
+  [isHeaderRendered, isShortWindow, isSideNavShown, shellFocusMode],
+  ([rendered, short, navShown, focusMode]) =>
+    rendered && !focusMode && (!short || navShown) ? UI_SHELL_HEADER_HEIGHT : 0,
 );
 
 /** The height in pixels of a `ShellBanner` above the `Header`. */

@@ -154,3 +154,17 @@ export const RELATIVE_TIME_MAX_WAIT_MS: 3600000;
  * burst reads as one count ("3 new notifications") and not one per item.
  */
 export const ANNOUNCE_BATCH_MS: 300;
+
+/**
+ * Time the pointer rests at the top or inline-start edge of the window, in
+ * the focus mode of `Header`, before the hidden shell slides back over the
+ * page. A pointer that passes the edge on its way to the browser's tabs or
+ * scrollbar shows nothing.
+ */
+export const SHELL_PEEK_ENTER_DELAY_MS: 200;
+
+/**
+ * Time that shell stays after the pointer leaves it, so a pointer that
+ * overshoots a header action keeps it.
+ */
+export const SHELL_PEEK_LEAVE_DELAY_MS: 300;

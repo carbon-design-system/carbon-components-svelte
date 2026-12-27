@@ -7,6 +7,7 @@ import {
   isSideNavCollapsed,
   isSideNavRail,
   isSideNavShown,
+  shellFocusMode,
 } from "../../src/UIShell/nav-store.js";
 import NavStoreUnmount from "./nav-store.test.svelte";
 
@@ -73,5 +74,14 @@ describe("headerOffset", () => {
     change();
     stop();
     expect(offsets).toEqual([0, 48, 0, 48, 0, 48]);
+  });
+
+  it("is 0 in focus mode", () => {
+    isHeaderRendered.set(true);
+    shellFocusMode.set(true);
+    expect(get(headerOffset)).toBe(0);
+
+    shellFocusMode.set(false);
+    expect(get(headerOffset)).toBe(48);
   });
 });

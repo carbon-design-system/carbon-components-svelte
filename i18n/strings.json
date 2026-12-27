@@ -2116,6 +2116,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "Header",
+      "prop": "exitFocusModeText",
+      "type": "string",
+      "default": "Exit focus mode",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Header",
+      "prop": "focusModeDescription",
+      "type": "(focusMode: boolean) => string",
+      "default": "(on) => on ? \"Focus mode on\" : \"Focus mode off\"",
+      "defaultKind": "function"
+    },
+    {
       "component": "HeaderAction",
       "prop": "iconDescription",
       "type": "string | undefined",
