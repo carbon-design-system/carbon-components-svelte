@@ -32,15 +32,10 @@ export function trapFocus({ container, event }) {
       });
     }
 
-    // Cheap geometry check first, so the (layout/style-recalc-forcing)
-    // `getComputedStyle` call below is only reached for elements not
-    // already excluded by it. `offsetParent` is `null` both when the
-    // browser hasn't computed real layout for the element (not attached,
-    // inside a `display: none` ancestor) and for visible `position: fixed`
-    // elements — and, in test environments like jsdom that don't compute
-    // layout at all, for every element unconditionally. Requiring
-    // `offsetParent !== null` before trusting zero dimensions avoids
-    // treating "no layout information" as "hidden".
+    // Geometry first: `getComputedStyle` forces a style recalc. A zero size
+    // only counts beside a non-null `offsetParent`, which is null for a
+    // `position: fixed` element, inside a `display: none` ancestor, and for
+    // every element in jsdom.
     if (
       node.offsetParent !== null &&
       node.offsetWidth === 0 &&

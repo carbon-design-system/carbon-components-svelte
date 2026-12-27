@@ -1,5 +1,4 @@
 // @ts-check
-// Map a `Form` field size to the button size of the same height.
 
 /** @type {Record<string, "xs" | "small" | "default">} */
 const BUTTON_SIZE_BY_FORM_SIZE = {

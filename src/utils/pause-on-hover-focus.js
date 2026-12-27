@@ -1,10 +1,8 @@
 // @ts-check
 
 /**
- * Pause/resume a `createTimeoutDismiss()` timer while the pointer is over a
- * root element or focus is inside it. Shared by `ToastNotification` and
- * `InlineNotification`, whose `pauseOnHover` mouse/focus handling was
- * previously duplicated verbatim.
+ * Pause/resume a timer while the pointer is over a root element or focus is
+ * inside it.
  *
  * Hover and focus are tracked separately, so the timer stays paused until
  * both the pointer and focus have left the root. A `relatedTarget` still

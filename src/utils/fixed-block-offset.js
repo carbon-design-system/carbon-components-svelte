@@ -1,5 +1,4 @@
 // @ts-check
-// Where `position: fixed` measures from, for a box placed in `el`.
 
 /** Properties that, set, make an element the containing block of fixed boxes. */
 const CONTAINING_PROPERTIES = [
