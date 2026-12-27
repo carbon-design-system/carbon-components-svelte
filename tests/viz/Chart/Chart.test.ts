@@ -301,6 +301,27 @@ describe("Chart", () => {
     });
   });
 
+  it("doesn't select at the end of a pan", async () => {
+    const onselect = vi.fn();
+    render(Chart, { onselect, zoomable: true, zoom: [0, 1] });
+    svg().getBoundingClientRect = () => rect({ width: 640, height: 288 });
+    svg().setPointerCapture = () => {};
+    svg().releasePointerCapture = () => {};
+    slider().focus();
+    await user.keyboard("{ArrowRight}");
+
+    const drag = async (to: number) => {
+      const from = { pointerId: 1, clientX: 300, shiftKey: true };
+      await fireEvent.pointerDown(svg(), { ...from, button: 0 });
+      await fireEvent.pointerUp(svg(), { ...from, clientX: to });
+      await fireEvent.click(svg(), { ...from, clientX: to });
+    };
+    await drag(200);
+    expect(onselect).not.toHaveBeenCalled();
+    await drag(300);
+    expect(onselect).toHaveBeenCalledTimes(1);
+  });
+
   it("gives the row of a compared point, not its wrapper", async () => {
     const onhover = vi.fn();
     const data = [

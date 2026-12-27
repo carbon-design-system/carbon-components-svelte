@@ -1567,6 +1567,7 @@
    * @param {PointerEvent} event
    */
   function onPointerDown(event) {
+    panned = false;
     if (onPanStart(event)) return;
     if (event.pointerType !== "mouse") onPointerMove(event);
   }
@@ -1621,6 +1622,8 @@
   // Shift with a drag pans the zoom window across the data.
   /** @type {{ pointerId: number; at: number; range: [number, number] } | null} */
   let pan = null;
+  /** Whether the click to come is the end of a pan. */
+  let panned = false;
 
   /** @param {PointerEvent} event */
   function onPanStart(event) {
@@ -1651,6 +1654,7 @@
   function onPanEnd(event) {
     if (!pan) return;
     svg?.releasePointerCapture(event.pointerId);
+    panned = Math.abs(event.clientX - pan.at) >= 3;
     pan = null;
     setZoom(get(zoomStore));
   }
@@ -1670,6 +1674,7 @@
 
   /** @param {MouseEvent} event */
   function onClick(event) {
+    if (panned) return;
     selectCurrent(event);
     if (get(pinned)) pinned.set(false);
     else if (get(hover)) pinned.set(true);
