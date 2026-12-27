@@ -223,11 +223,16 @@
     );
   }
 
+  /** @param {ReturnType<typeof stops>} list */
+  function holdsTabStop(list) {
+    return list.some((stop) => stop.id === $tabStopId);
+  }
+
   // The tab stop sits on an entry that shows; else on "More", where the
   // user's place went, else on the first.
   function syncTabStop() {
     const list = stops();
-    if (list.some((stop) => stop.id === $tabStopId)) return;
+    if (holdsTabStop(list)) return;
     const wasHidden = $entries.some(
       (entry) => entry.id === $tabStopId && $hidden.has(entry.id),
     );
@@ -332,7 +337,7 @@
       dispatch("overflow:change", { count: ids.length, ids });
     }
 
-    if (changed || $tabStopId === null) {
+    if (changed || !holdsTabStop(stops())) {
       tick().then(() => {
         syncTabStop();
         if (losing && moreRef) {

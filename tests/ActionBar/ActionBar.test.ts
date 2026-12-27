@@ -81,6 +81,20 @@ describe("ActionBar roving focus", () => {
     expect(button("Bold")).toHaveFocus();
   });
 
+  it.each([
+    ["is removed", { undo: false }],
+    ["can't take focus any more", { undoFocusable: false }],
+  ])("moves the tab stop on when its button %s", async (_, props) => {
+    const { report } = stubSizes();
+    const { rerender } = await renderBar();
+    await report();
+
+    await rerender(props);
+    await waitFor(() => {
+      expect(button("Bold")).toHaveAttribute("tabindex", "0");
+    });
+  });
+
   it("moves with the arrows, Home and End, and wraps", async () => {
     await renderBar();
     button("Undo").focus();

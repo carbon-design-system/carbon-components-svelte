@@ -14,6 +14,7 @@
   export let orientation: "horizontal" | "vertical" = "horizontal";
   export let preserveFocus = false;
   export let undoFocusable = true;
+  export let undo = true;
   let clicks: string[] = [];
   let align = "left";
   export let field = false;
@@ -34,13 +35,15 @@
   on:overflow:change={(event) => (overflow = event.detail.count)}
   on:exit={() => (exits += 1)}
 >
-  <ActionBarButton
-    labelText="Undo"
-    icon={Undo}
-    disabled
-    focusableWhenDisabled={undoFocusable}
-    on:click={log("undo")}
-  />
+  {#if undo}
+    <ActionBarButton
+      labelText="Undo"
+      icon={Undo}
+      disabled
+      focusableWhenDisabled={undoFocusable}
+      on:click={log("undo")}
+    />
+  {/if}
   <ActionBarButton
     labelText="Bold"
     icon={Add}
