@@ -63,6 +63,21 @@ describe.each([
     expect(await stops({ expandedIds: [] })).toEqual(["sender"]);
   });
 
+  it("leaves a branch that closes by a change to the same array", async () => {
+    const expandedIds = ["marks"];
+    const { rerender } = render(TreeViewTabStop, {
+      selectedIds: ["fragile"],
+      expandedIds,
+      virtualize,
+    });
+    await tick();
+
+    expandedIds.pop();
+    await rerender({ expandedIds });
+
+    expect(await tabIn()).toBe("sender");
+  });
+
   it("stays on the row the arrow keys went to", async () => {
     render(TreeViewTabStop, { selectedIds: ["consignee"], virtualize });
     before().focus();
