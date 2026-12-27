@@ -13,6 +13,7 @@
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
   import PortalTooltip from "../Portal/PortalTooltip.svelte";
+  import { iconTooltipPortalGaps } from "../Portal/icon-tooltip-portal-gaps.js";
   import { MODAL_CONTEXT_KEY } from "../constants/context-keys.js";
   import { dismiss } from "../utils/dismiss.js";
   import { createOpenCloseDispatcher } from "../utils/dispatch-open-close.js";
@@ -195,39 +196,7 @@
     !tooltipHidden &&
     (hovered || focused || open);
 
-  const PORTAL_HORIZONTAL_GAP_LEFT_PX = 2;
-  const PORTAL_HORIZONTAL_GAP_RIGHT_PX = 2;
-  const PORTAL_VERTICAL_GAP_TOP_PX = 1;
-  const PORTAL_VERTICAL_GAP_BOTTOM_PX = 1;
-  const PORTAL_VERTICAL_ALIGN_OFFSET_LEFT_START_PX = -3;
-  const PORTAL_VERTICAL_ALIGN_OFFSET_RIGHT_END_PX = 1;
-
-  $: portalHorizontalGapLeft =
-    direction === "left" || direction === "right"
-      ? PORTAL_HORIZONTAL_GAP_LEFT_PX
-      : 0;
-  $: portalHorizontalGapRight =
-    direction === "left" || direction === "right"
-      ? PORTAL_HORIZONTAL_GAP_RIGHT_PX
-      : 0;
-
-  $: portalGapTop =
-    direction === "top" || direction === "bottom"
-      ? PORTAL_VERTICAL_GAP_TOP_PX
-      : 0;
-  $: portalGapBottom =
-    direction === "top" || direction === "bottom"
-      ? PORTAL_VERTICAL_GAP_BOTTOM_PX
-      : 0;
-
-  $: portalVerticalAlignOffsetLeft =
-    direction === "left" && align === "start"
-      ? PORTAL_VERTICAL_ALIGN_OFFSET_LEFT_START_PX
-      : 0;
-  $: portalVerticalAlignOffsetRight =
-    direction === "right" && align === "end"
-      ? PORTAL_VERTICAL_ALIGN_OFFSET_RIGHT_END_PX
-      : 0;
+  $: portalGaps = iconTooltipPortalGaps(direction, align);
 
   onMount(() => {
     return () => {
@@ -404,12 +373,12 @@
     text={tooltipText}
     tooltipType="icon"
     contentClass={tooltipClass}
-    horizontalGapLeft={portalHorizontalGapLeft}
-    horizontalGapRight={portalHorizontalGapRight}
-    gapTop={portalGapTop}
-    gapBottom={portalGapBottom}
-    verticalAlignOffsetLeft={portalVerticalAlignOffsetLeft}
-    verticalAlignOffsetRight={portalVerticalAlignOffsetRight}
+    horizontalGapLeft={portalGaps.horizontalGapLeft}
+    horizontalGapRight={portalGaps.horizontalGapRight}
+    gapTop={portalGaps.gapTop}
+    gapBottom={portalGaps.gapBottom}
+    verticalAlignOffsetLeft={portalGaps.verticalAlignOffsetLeft}
+    verticalAlignOffsetRight={portalGaps.verticalAlignOffsetRight}
     intrinsicAlign={align}
     {id}
     on:mouseenter={() => {
