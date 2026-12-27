@@ -40,15 +40,7 @@
     rest_props?: ComponentApiRestProps;
   };
 
-  export let component: ComponentApiData = {
-    moduleName: "",
-    filePath: "",
-    props: [],
-    slots: [],
-    events: [],
-    typedefs: [],
-    rest_props: undefined,
-  };
+  export let component: ComponentApiData;
 
   import {
     Box,
@@ -64,6 +56,7 @@
     UnorderedList,
   } from "carbon-components-svelte";
   import { eagerContent } from "../router";
+  import ApiHeading from "./ApiHeading.svelte";
   import CodeBlock from "./CodeBlock.svelte";
 
   /**
@@ -139,14 +132,7 @@
   </OutboundLink>
 </Box>
 
-<h2 id="component-api-props" class="bx--type-heading-04">
-  Props
-  <a
-    class="heading-anchor"
-    href="#component-api-props"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-props">Props</ApiHeading>
 
 {#if component.props.length > 0}
   <div
@@ -215,7 +201,7 @@
                       <CodeBlock
                         language="typescript"
                         type="inline"
-                        code={typeMap[type] ?? type}
+                        code={typeMap[type]}
                         portalTooltip
                       />
                     </div>
@@ -266,7 +252,7 @@
                   <CodeBlock
                     language="typescript"
                     type={codeBlockType(prop.value)}
-                    code={prop.value ?? ""}
+                    code={prop.value}
                     portalTooltip
                   />
                 {/if}
@@ -281,14 +267,7 @@
   <p class="my-layout-01-03">No props.</p>
 {/if}
 
-<h2 id="component-api-typedefs" class="bx--type-heading-04">
-  Typedefs
-  <a
-    class="heading-anchor"
-    href="#component-api-typedefs"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-typedefs">Typedefs</ApiHeading>
 
 {#if component.typedefs.length > 0}
   <div class="my-layout-01-03">
@@ -301,14 +280,7 @@
   <p class="my-layout-01-03">No typedefs.</p>
 {/if}
 
-<h2 id="component-api-slots" class="bx--type-heading-04">
-  Slots
-  <a
-    class="heading-anchor"
-    href="#component-api-slots"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-slots">Slots</ApiHeading>
 {#if component.slots.length > 0}
   <div
     class="overflow"
@@ -348,14 +320,7 @@
   <p class="my-layout-01-03">No slots.</p>
 {/if}
 
-<h2 id="component-api-forwarded-events" class="bx--type-heading-04">
-  Forwarded events
-  <a
-    class="heading-anchor"
-    href="#component-api-forwarded-events"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-forwarded-events">Forwarded events</ApiHeading>
 {#if forwarded_events.length > 0}
   <UnorderedList class="my-layout-01-03">
     {#each forwarded_events as forwarded_event (forwarded_event.name)}
@@ -366,14 +331,7 @@
   <p class="my-layout-01-03">No forwarded events.</p>
 {/if}
 
-<h2 id="component-api-dispatched-events" class="bx--type-heading-04">
-  Dispatched events
-  <a
-    class="heading-anchor"
-    href="#component-api-dispatched-events"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-dispatched-events">Dispatched events</ApiHeading>
 
 {#if dispatched_events.length > 0}
   {@const hasDescription = dispatched_events.find((el) => el.description)}
@@ -414,14 +372,7 @@
   <p class="my-layout-01-03">No dispatched events.</p>
 {/if}
 
-<h2 id="component-api-rest-props" class="bx--type-heading-04">
-  $$restProps
-  <a
-    class="heading-anchor"
-    href="#component-api-rest-props"
-    aria-label="Copy link to this heading">#</a
-  >
-</h2>
+<ApiHeading id="component-api-rest-props">$$restProps</ApiHeading>
 
 <div class="my-layout-01-03">
   {#if component.rest_props}
@@ -449,7 +400,6 @@
 
   .cell {
     position: relative;
-    z-index: 9;
     min-height: 1.25rem;
     margin-bottom: var(--cds-spacing-02);
   }
