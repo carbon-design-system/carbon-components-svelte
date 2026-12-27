@@ -111,16 +111,6 @@ html {
   z-index: calc(10000 + 1);
 }
 
-[aria-label="Navigation"] ~ [data-components] {
-  z-index: calc(8000 + 1);
-}
-
-@media (max-width: 65.98rem) {
-  [aria-label="Navigation"] ~ [data-components] {
-    z-index: 1;
-  }
-}
-
 .prose > p > .bx--link {
   font-size: inherit;
   text-decoration: underline;
@@ -211,13 +201,11 @@ html {
   margin-left: var(--cds-spacing-03);
 }
 
-[data-components],
 .component-body {
   position: relative;
   display: flex;
 }
 
-[data-components] .bx--grid,
 .component-body .bx--grid {
   width: 100%;
 }
@@ -269,10 +257,6 @@ html {
   padding: var(--cds-spacing-03);
 }
 
-#select-theme {
-  width: auto;
-}
-
 .code-01 {
   font-size: var(--cds-code-01-font-size);
   font-weight: var(--cds-code-01-font-weight);
@@ -282,23 +266,6 @@ html {
 
 .bx--col > h1 {
   margin-bottom: var(--cds-spacing-05);
-}
-
-.big-paragraph {
-  font-size: var(--cds-fluid-heading-03-font-size);
-  font-weight: var(--cds-fluid-heading-03-font-weight);
-  letter-spacing: var(--cds-fluid-heading-03-letter-spacing);
-  line-height: var(--cds-fluid-heading-03-line-height);
-  margin-top: var(--cds-spacing-07);
-  margin-bottom: var(--cds-spacing-12);
-}
-
-.big-link,
-.bx--col > .big-paragraph > code {
-  font-size: var(--cds-fluid-heading-03-font-size);
-  font-weight: var(--cds-fluid-heading-03-font-weight);
-  letter-spacing: var(--cds-fluid-heading-03-letter-spacing);
-  line-height: var(--cds-fluid-heading-03-line-height);
 }
 
 .prose > p:not(.prose-section-intro) {
@@ -497,14 +464,6 @@ h3:hover .heading-anchor,
   padding-inline: 0;
 }
 
-.breakout {
-  margin-inline: calc(-1 * var(--cds-spacing-07));
-}
-
-.example-band {
-  padding-block: var(--cds-spacing-07);
-}
-
 /* Content padding plus grid gutters inset content 3rem on mobile. Cut it
    to 1rem. Scoped to doc page shells so framed grid examples keep their
    gutters. */
@@ -534,10 +493,6 @@ h3:hover .heading-anchor,
   .band {
     margin-inline: calc(-1 * var(--cds-spacing-05));
     padding-inline: var(--cds-spacing-05);
-  }
-
-  .breakout {
-    margin-inline: calc(-1 * var(--cds-spacing-05));
   }
 }
 
@@ -574,10 +529,6 @@ h3:hover .heading-anchor,
 
 .section--foundation {
   margin-top: var(--cds-spacing-13);
-}
-
-.section--foundation .principle-row {
-  margin-top: var(--cds-spacing-09);
 }
 
 .section--metrics {
