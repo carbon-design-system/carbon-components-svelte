@@ -53,9 +53,12 @@ export interface CreateThemeResult {
  * uses Carbon's own steps; any other color keeps its hue and matches the
  * luminance of Carbon's steps, so contrast carries over.
  *
- * `warnings` lists pairs below WCAG AA: `button-primary-text`, or
- * `text-on-color` without it, on `button-primary` and `link-primary` on
- * `background` (4.5:1), and `focus` on `background` (3:1). Throws a
+ * On a brand too light for white text, `button-primary-text` is dark.
+ *
+ * `warnings` lists pairs below WCAG AA: the primary button's text on its
+ * fill, and `link-primary`, `text-secondary`, `text-helper`,
+ * `text-placeholder`, `text-error` (4.5:1), `border-strong`, `interactive`
+ * and `focus` (3:1) on `background`, `layer` and `field`. Throws a
  * `TypeError` for an unknown theme or a brand that is not a hex color.
  *
  * @example
