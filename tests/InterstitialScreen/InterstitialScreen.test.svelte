@@ -24,6 +24,9 @@
   export let loadingAction: ComponentProps<InterstitialScreenFooter>["loadingAction"] =
     "";
 
+  export let bodyClass: string | undefined = undefined;
+  export let footerClass: string | undefined = undefined;
+
   export let onclose: ((event: CustomEvent) => void) | undefined = undefined;
   export let onaction: ((event: CustomEvent) => void) | undefined = undefined;
 </script>
@@ -44,7 +47,7 @@
   on:close={(e) => onclose?.(e)}
 >
   <InterstitialScreenHeader {hideProgressIndicator} />
-  <InterstitialScreenBody>
+  <InterstitialScreenBody class={bodyClass}>
     {#each Array.from({ length: stepCount }) as _, i}
       {#if i + 1 !== hiddenStep}
         <InterstitialScreenView stepTitle={`Step ${i + 1}`}>
@@ -54,6 +57,7 @@
     {/each}
   </InterstitialScreenBody>
   <InterstitialScreenFooter
+    class={footerClass}
     {skipButtonText}
     bind:loadingAction
     on:action={(e) => onaction?.(e)}

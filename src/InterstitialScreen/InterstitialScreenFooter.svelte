@@ -136,7 +136,12 @@
     {/if}
   </div>
 {:else}
-  <ModalFooter class="bx--interstitial-screen__footer" {...$$restProps}>
+  <ModalFooter
+    {...$$restProps}
+    class={["bx--interstitial-screen__footer", $$restProps.class]
+      .filter(Boolean)
+      .join(" ")}
+  >
     {#if showSkip}
       <Button
         size="default"
