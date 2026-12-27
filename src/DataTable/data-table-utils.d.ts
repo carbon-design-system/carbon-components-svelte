@@ -14,6 +14,9 @@ export function rowsEqual<T>(
  */
 export function shouldIgnoreRowClick(target: EventTarget | null): boolean;
 
+/** The keys of a nested path like "contact.company". */
+export function splitPath(path: string): ReadonlyArray<string>;
+
 /**
  * Resolves a nested property path in an object.
  * Supports both direct property access and nested paths like "contact.company".

@@ -1,5 +1,23 @@
 // @ts-check
 
+import { splitPath } from "./data-table-utils.js";
+
+/**
+ * @param {Record<string, any>} target
+ * @param {string} path
+ * @param {unknown} value
+ */
+function setPath(target, path, value) {
+  const segments = path in target ? [path] : splitPath(path);
+  let parent = target;
+  for (const segment of segments.slice(0, -1)) {
+    const inner = parent[segment];
+    parent[segment] = Array.isArray(inner) ? [...inner] : { ...inner };
+    parent = parent[segment];
+  }
+  parent[segments[segments.length - 1]] = value;
+}
+
 /**
  * A row with its unsaved values.
  * @template Row
@@ -8,7 +26,12 @@
  * @returns {Row}
  */
 export function withChanges(row, values) {
-  return row && values ? { ...row, ...values } : row;
+  if (!row || !values) return row;
+  const next = { ...row };
+  for (const [path, value] of Object.entries(values)) {
+    setPath(next, path, value);
+  }
+  return next;
 }
 
 /**
