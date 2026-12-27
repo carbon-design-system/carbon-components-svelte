@@ -144,19 +144,12 @@
     mounted = true;
   });
 
-  /**
-   * @param {string | undefined} name
-   * @returns {number}
-   */
-  function claimAvatar(name) {
-    return claims.claim(name);
-  }
-
   setContext("carbon:UserAvatarGroup", {
     items,
     max: sharedMax,
     size: sharedSize,
-    claimAvatar,
+    /** @type {(name: string | undefined) => number} */
+    claimAvatar: claims.claim,
     /** @param {{ id: string; name: string; node?: HTMLElement }} item */
     register: ({ id, name, node }) => {
       batchedItemsUpdate((current) =>
