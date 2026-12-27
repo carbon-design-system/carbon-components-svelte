@@ -26,6 +26,15 @@
     visibility: hidden;
   }
 
+  // ccs: a menu that hangs from a button, not a context menu or a submenu.
+  .#{$prefix}--menu[data-floating-menu-direction='bottom'] {
+    @include menu-shadow(below);
+  }
+
+  .#{$prefix}--menu[data-floating-menu-direction='top'] {
+    @include menu-shadow(above);
+  }
+
   .#{$prefix}--menu--open {
     visibility: visible;
 
