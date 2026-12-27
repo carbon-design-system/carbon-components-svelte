@@ -93,12 +93,9 @@
     );
   }
 
-  /**
-   * @param {number} year
-   * @param {number} month
-   */
-  function monthValue(year, month) {
-    return year * 12 + month;
+  /** @param {Date} date */
+  function monthValue(date) {
+    return date.getFullYear() * 12 + date.getMonth();
   }
 </script>
 
@@ -643,11 +640,9 @@
   // In an InputGroup the picker takes its share of the row, like a field.
   const inInputGroup = !!getContext("carbon:InputGroup");
 
-  $: usesInline = inline;
-  $: usesWeekNumbers = weekNumbers;
   // An inline calendar lives in the layout, so there is nothing to portal.
   $: effectivePortalMenu =
-    !usesInline && (portalMenu === undefined ? !!insideModal : portalMenu);
+    !inline && (portalMenu === undefined ? !!insideModal : portalMenu);
   // Set for one open when the in-place calendar turns out to be cut off by
   // a box around it (a scrolling panel, a DataTable): it moves to a portal
   // instead. Only when `portalMenu` is left unset.
@@ -844,7 +839,7 @@
    * @param {boolean} withWeekNumbers
    */
   function fittingMonths(count, withWeekNumbers) {
-    const field = usesInline ? datePickerRef : (anchor ?? datePickerRef);
+    const field = inline ? datePickerRef : (anchor ?? datePickerRef);
     if (count < 2 || !field) return count;
     const { left, right } = field.getBoundingClientRect();
     const windowWidth = document.documentElement.clientWidth;
@@ -852,7 +847,7 @@
     if (windowWidth === 0) return count;
     const fromLeft = windowWidth - left;
     const fromStart = isRtl() ? right : fromLeft;
-    const room = usesInline ? fromStart : Math.max(fromLeft, right);
+    const room = inline ? fromStart : Math.max(fromLeft, right);
     const months =
       room - CALENDAR_PADDING - (withWeekNumbers ? WEEK_COLUMN : 0);
     return Math.min(count, Math.max(1, Math.floor(months / MONTH_WIDTH)));
@@ -903,19 +898,14 @@
     console.warn(message);
   }
   let prevDatePickerType = datePickerType;
-  let prevUsesInline = inline;
-  let prevUsesWeekNumbers = weekNumbers;
+  let prevInline = inline;
+  let prevWeekNumbers = weekNumbers;
   let prevMonthSelect = monthSelect;
   let prevDisplayFormat = displayFormat;
   let prevUsesDisplayFormat = !!displayFormat && datePickerType !== "range";
   let calendarUsesFixedPositioning = false;
-  /** @type {(ReturnType<typeof rafThrottle> & { cancel: () => void }) | null} */
-  let onCalendarReposition = null;
   /** @type {(() => void) | null} */
-  let unlistenReposition = null;
-  /** @type {(() => void) | null} */
-  let unlistenRepositionResize = null;
-  const SCROLL_LISTENER_OPTIONS = { capture: true, passive: true };
+  let detachReposition = null;
   /** @type {HTMLElement | null} */
   let topLayerAncestor = null;
   // Set from onOpen/onClose. Outside-click listener attaches only while open.
@@ -1052,32 +1042,22 @@
   }
 
   function attachFixedRepositionListeners() {
-    if (!engine || onCalendarReposition) return;
+    if (!engine || detachReposition) return;
     // Repositioning reads the calendar's children and the input's rect, so
     // coalesce to one pass per frame. Capture catches scroll on any ancestor;
     // passive tells the browser the handler never blocks scrolling.
     const reposition = rafThrottle(() => {
       if (engine) positionCalendarFixed(engine);
     });
-    onCalendarReposition = reposition;
-    unlistenReposition = addPooledListener(
-      "scroll",
-      reposition,
-      SCROLL_LISTENER_OPTIONS,
-    );
-    unlistenRepositionResize = addPooledListener("resize", reposition, {
-      passive: true,
-    });
-  }
-
-  function detachFixedRepositionListeners() {
-    if (!onCalendarReposition) return;
-    unlistenReposition?.();
-    unlistenReposition = null;
-    unlistenRepositionResize?.();
-    unlistenRepositionResize = null;
-    onCalendarReposition.cancel();
-    onCalendarReposition = null;
+    const unlisteners = [
+      addPooledListener("scroll", reposition, { capture: true, passive: true }),
+      addPooledListener("resize", reposition, { passive: true }),
+    ];
+    detachReposition = () => {
+      for (const unlisten of unlisteners) unlisten();
+      reposition.cancel();
+      detachReposition = null;
+    };
   }
 
   /**
@@ -1253,7 +1233,7 @@
    * the prop reports the `"programmatic"` trigger, like Modal's.
    */
   function applyOpenProp() {
-    if (!engine || usesInline || open === calendarOpen) return;
+    if (!engine || inline || open === calendarOpen) return;
     if (open) {
       if ($readonlyAny || $disabledAny) return;
       engine.open();
@@ -1442,35 +1422,22 @@
    * to `[]` restores the "no rule" state exactly once. */
   function applyDisabledDates() {
     if (sameValue(disabledDates, prevDisabledDates)) return;
-    const hadOverride = prevDisabledDates.length > 0;
     prevDisabledDates = [...disabledDates];
     rulesEpoch += 1;
-    if (disabledDates.length > 0) {
-      /** @type {NonNullable<typeof engine>} */ (engine).set(
-        "disable",
-        disabledDates,
-      );
-    } else if (hadOverride) {
-      /** @type {NonNullable<typeof engine>} */ (engine).set("disable", []);
-    }
+    /** @type {NonNullable<typeof engine>} */ (engine).set(
+      "disable",
+      disabledDates,
+    );
   }
 
   function applyEnabledDates() {
     if (sameValue(enabledDates, prevEnabledDates)) return;
-    const hadOverride = prevEnabledDates.length > 0;
     prevEnabledDates = [...enabledDates];
-    if (enabledDates.length > 0) {
-      /** @type {NonNullable<typeof engine>} */ (engine).set(
-        "enable",
-        enabledDates,
-      );
-    } else if (hadOverride) {
-      // An empty `enable` array would enable nothing; `undefined` is no rule.
-      /** @type {NonNullable<typeof engine>} */ (engine).set(
-        "enable",
-        undefined,
-      );
-    }
+    // An empty `enable` array would enable nothing; `undefined` is no rule.
+    /** @type {NonNullable<typeof engine>} */ (engine).set(
+      "enable",
+      enabledDates.length > 0 ? enabledDates : undefined,
+    );
   }
 
   /**
@@ -1487,27 +1454,16 @@
     );
     if (!parsed) return null;
 
-    let year = parsed.getFullYear();
-    let month = parsed.getMonth();
     const { minDate: resolvedMinDate, maxDate: resolvedMaxDate } =
       /** @type {NonNullable<typeof engine>} */ (engine).config;
-    if (
-      resolvedMaxDate &&
-      monthValue(year, month) >
-        monthValue(resolvedMaxDate.getFullYear(), resolvedMaxDate.getMonth())
-    ) {
-      year = resolvedMaxDate.getFullYear();
-      month = resolvedMaxDate.getMonth();
+    let view = parsed;
+    if (resolvedMaxDate && monthValue(view) > monthValue(resolvedMaxDate)) {
+      view = resolvedMaxDate;
     }
-    if (
-      resolvedMinDate &&
-      monthValue(year, month) <
-        monthValue(resolvedMinDate.getFullYear(), resolvedMinDate.getMonth())
-    ) {
-      year = resolvedMinDate.getFullYear();
-      month = resolvedMinDate.getMonth();
+    if (resolvedMinDate && monthValue(view) < monthValue(resolvedMinDate)) {
+      view = resolvedMinDate;
     }
-    return new Date(year, month, 1);
+    return new Date(view.getFullYear(), view.getMonth(), 1);
   }
 
   /**
@@ -1615,9 +1571,7 @@
           } else if (event === "close") {
             calendarOpen = false;
             open = false;
-            if (calendarUsesFixedPositioning) {
-              detachFixedRepositionListeners();
-            }
+            if (calendarUsesFixedPositioning) detachReposition?.();
             if (portalWhenClipped) unportal();
             const reason =
               /** @type {import("./calendar.js").CalendarCloseReason | undefined} */ (
@@ -1657,19 +1611,7 @@
     // runs the calendar's `jumpToDate()` (no selection means "jump to
     // today"), which would otherwise silently yank the view away from
     // `initialMonth`.
-    prevAppliedOptions = {
-      minDate: options.minDate,
-      maxDate: options.maxDate,
-      locale: options.locale,
-      firstDayOfWeek: options.firstDayOfWeek,
-      dateFormat: options.dateFormat,
-      clickOpens: options.clickOpens,
-      allowInput: options.allowInput,
-      inert: options.inert,
-    };
-    appliedPropOptions = Object.fromEntries(
-      Object.keys(propOptions).map((option) => [option, options[option]]),
-    );
+    prevAppliedOptions = { ...options };
     initCalendar(options);
 
     const stringValueEmpty = $range
@@ -1685,7 +1627,7 @@
     if (open) applyOpenProp();
     engine?.calendarContainer?.setAttribute(
       "role",
-      usesInline ? "group" : "dialog",
+      inline ? "group" : "dialog",
     );
     engine.calendarContainer?.addEventListener(
       "keydown",
@@ -1729,7 +1671,7 @@
   }
 
   function destroyCalendar() {
-    detachFixedRepositionListeners();
+    detachReposition?.();
     if (!engine) return;
     engine.calendarContainer?.removeEventListener(
       "keydown",
@@ -1864,7 +1806,7 @@
     applyInitialMonth();
   }
   $: fitMonths(engine, months, weekNumbers);
-  $: fitMonthsOnResize(!!engine && months > 1 && (calendarOpen || usesInline));
+  $: fitMonthsOnResize(!!engine && months > 1 && (calendarOpen || inline));
   $: interactionBlocked = $readonlyAny || $disabledAny;
   // A range writes to two inputs, and the calendar has no alt input for
   // the second.
@@ -1898,16 +1840,14 @@
   }
   // An inline calendar, the week number column and the button of
   // `monthSelect` are built at creation only.
-  $: if (monthSelect !== prevMonthSelect) {
+  $: if (
+    monthSelect !== prevMonthSelect ||
+    inline !== prevInline ||
+    weekNumbers !== prevWeekNumbers
+  ) {
     prevMonthSelect = monthSelect;
-    recreateCalendar();
-  }
-  $: if (usesInline !== prevUsesInline) {
-    prevUsesInline = usesInline;
-    recreateCalendar();
-  }
-  $: if (usesWeekNumbers !== prevUsesWeekNumbers) {
-    prevUsesWeekNumbers = usesWeekNumbers;
+    prevInline = inline;
+    prevWeekNumbers = weekNumbers;
     recreateCalendar();
   }
   $: if (datePickerType !== prevDatePickerType) {
@@ -1932,7 +1872,7 @@
       ...(disabledDates.length > 0 && { disable: disabledDates }),
       ...(enabledDates.length > 0 && { enable: enabledDates }),
       ...(usesDisplayFormat && { altInput: true, altFormat: displayFormat }),
-      ...(usesInline && { inline: true }),
+      ...(inline && { inline: true }),
       ...(weekNumbers && { weekNumbers: true }),
       ...(monthSelect && { monthSelect: true }),
       ...(firstDayOfWeek !== undefined && { firstDayOfWeek }),
@@ -1973,13 +1913,9 @@
     `Choose a ${GRID_MODES.has(datePickerType) ? datePickerType : "date"}`;
   $: engine?.calendarContainer.setAttribute("aria-label", calendarLabel);
 
-  /** @type {Record<string, unknown>} */
-  let appliedPropOptions = {};
   $: if (engine) {
     for (const [option, value] of Object.entries(propOptions)) {
-      if (sameValue(appliedPropOptions[option], value)) continue;
-      appliedPropOptions[option] = value;
-      engine.set(option, value);
+      applyOptionIfChanged(option, value);
     }
   }
 
@@ -2004,8 +1940,8 @@
   $: showsToday = (() => {
     if (!engine || !shownMonth) return true;
     const { now, config } = engine;
-    const first = monthValue(shownMonth.getFullYear(), shownMonth.getMonth());
-    const today = monthValue(now.getFullYear(), now.getMonth());
+    const first = monthValue(shownMonth);
+    const today = monthValue(now);
     return today >= first && today < first + (config.showMonths ?? 1);
   })();
 
@@ -2058,7 +1994,7 @@
   function pickPreset(date) {
     if (!engine) return;
     engine.setDate(date, true);
-    if (!closeOnSelect || usesInline) return;
+    if (!closeOnSelect || inline) return;
     // Before the close: an input that takes focus opens the calendar.
     (engine.altInput ?? inputRef)?.focus();
     engine.close();
@@ -2171,7 +2107,7 @@
       datePickerType === "week" ||
       datePickerType === "multiple"}
     class:bx--date-picker--range={datePickerType === "range"}
-    class:bx--date-picker--inline={usesInline && $hasCalendar}
+    class:bx--date-picker--inline={inline && $hasCalendar}
   >
     <slot />
     {#if engine && (hasDayLine || shortcuts.length > 0)}
