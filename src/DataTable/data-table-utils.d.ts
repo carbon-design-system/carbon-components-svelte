@@ -151,6 +151,16 @@ export function toCsv<Row extends Record<string, unknown>>(
   options?: ToCsvOptions,
 ): string;
 
+/**
+ * Serializes data table headers and rows to a JSON string, an array with one
+ * object per row and one key per column. Like `toCsv`, it skips empty and
+ * hidden columns and applies `display`. A missing value is `null`.
+ */
+export function toJson<Row extends Record<string, unknown>>(
+  headers: ReadonlyArray<ToCsvHeader<Row>>,
+  rows: ReadonlyArray<Row>,
+): string;
+
 /** A heading among the rendered rows. */
 export class RowGroup<Row> {
   constructor(id: string, name: string);
