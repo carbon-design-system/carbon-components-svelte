@@ -56,7 +56,7 @@
    */
   export let labels = "none";
 
-  import { getContext } from "svelte";
+  import { getContext, onMount } from "svelte";
   import { CHART_CONTEXT } from "./context.js";
   import { namesRoom, namesThatFit, placeNames } from "./end-names.js";
   import { labelWidth, placeLabels } from "./label-layout.js";
@@ -90,6 +90,21 @@
     releaseNames = px > 0 ? reserveMargin("right", px) : undefined;
   }
 
+  let naming = false;
+  /**
+   * @param {boolean} auto Whether the names stand in for a legend.
+   * @param {boolean} on
+   */
+  function setNamed(auto, on) {
+    if (auto || naming) named.set(auto && on);
+    naming = auto;
+  }
+
+  onMount(() => () => {
+    reserveNames(0);
+    setNamed(false, false);
+  });
+
   // Highlighted lines paint last, over the gray ones.
   $: drawn = $groups
     .filter((group) => !group.hidden && (!series || series.includes(group.key)))
@@ -110,7 +125,7 @@
       : drawn.map((group) => group.key);
   $: autoLabels = nameKeys.length > 0 ? "end" : "none";
   $: shown = labels === "auto" ? autoLabels : labels;
-  $: if (labels === "auto") named.set(shown === "end");
+  $: setNamed(labels === "auto", shown === "end");
   $: namesWidth = shown === "end" ? namesRoom(nameKeys) : 0;
   $: reserveNames(namesWidth);
   $: budget = downsample
