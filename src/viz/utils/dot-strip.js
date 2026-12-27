@@ -1,5 +1,6 @@
 // @ts-check
 // Dot strip math: values, grid lines, and a marker on a linear or log scale.
+import { sortedFinite } from "./quantiles.js";
 
 /**
  * @param {ReadonlyArray<number>} sorted
@@ -31,17 +32,9 @@ export function getDotStripGeometry({
     typeof v === "number" && Number.isFinite(v) && (!log || v > 0);
 
   // Ascending, so the largest dots are drawn over the crowd below them.
-  const sorted = values
-    .filter((v) => typeof v === "number" && Number.isFinite(v))
-    .map(Number)
-    .sort((a, b) => a - b);
+  const sorted = sortedFinite(values);
 
-  const auto = ends(
-    [...sorted, marker]
-      .filter(placeable)
-      .map(Number)
-      .sort((a, b) => a - b),
-  );
+  const auto = ends(sortedFinite([...sorted, marker]).filter(placeable));
   const low = placeable(domain?.[0]) ? Number(domain?.[0]) : auto?.[0];
   const high = placeable(domain?.[1]) ? Number(domain?.[1]) : auto?.[1];
 

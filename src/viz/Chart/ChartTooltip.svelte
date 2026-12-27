@@ -117,13 +117,7 @@
     fixed && $hover
       ? freeCorner(
           { x0: 0, y0: 0, x1: $size.width, y1: $size.height },
-          estimateTooltipSize(
-            xLabel,
-            points.map((point) => ({
-              label: String(point.series),
-              value: point.value,
-            })),
-          ),
+          estimate,
           segments,
           4,
         )

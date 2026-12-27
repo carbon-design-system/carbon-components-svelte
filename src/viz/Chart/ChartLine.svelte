@@ -128,36 +128,24 @@
       dashed === true ||
       (Array.isArray(dashed) && dashed.includes(group.key)) ||
       group.ghost !== undefined;
-    if (cut === undefined) {
-      return [
-        {
-          key: group.key,
-          color: group.color,
-          dashed: wantsDash,
-          ghost: group.ghost !== undefined,
-          d: buildLinePath(group, $scales, { curve, budget }),
-        },
-      ];
-    }
+    /**
+     * @param {typeof group} part
+     * @param {string | number} key
+     * @param {boolean} dash
+     */
+    const toPath = (part, key, dash) => ({
+      key,
+      color: group.color,
+      dashed: dash,
+      ghost: group.ghost !== undefined,
+      d: buildLinePath(part, $scales, { curve, budget }),
+    });
+    if (cut === undefined) return [toPath(group, group.key, wantsDash)];
     const { before, after } = splitAt(group, cut);
     const out = [];
-    if (before) {
-      out.push({
-        key: group.key,
-        color: group.color,
-        dashed: wantsDash,
-        ghost: group.ghost !== undefined,
-        d: buildLinePath(before, $scales, { curve, budget }),
-      });
-    }
+    if (before) out.push(toPath(before, group.key, wantsDash));
     if (after) {
-      out.push({
-        key: JSON.stringify([group.key, "forecast"]),
-        color: group.color,
-        dashed: true,
-        ghost: group.ghost !== undefined,
-        d: buildLinePath(after, $scales, { curve, budget }),
-      });
+      out.push(toPath(after, JSON.stringify([group.key, "forecast"]), true));
     }
     return out;
   });

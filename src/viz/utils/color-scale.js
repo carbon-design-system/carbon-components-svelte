@@ -29,14 +29,9 @@ function stepAt(t, steps) {
  * @param {{ minStep?: number }} [options]
  * @returns {string}
  */
-export function sequentialColor(t, hue = "blue", { minStep = 1 } = {}) {
+export function sequentialColor(t, hue = "blue", options = {}) {
   if (!Number.isFinite(t)) return "transparent";
-  const first = Math.min(
-    VIZ_SEQUENTIAL_STEPS,
-    Math.max(1, Math.floor(minStep)),
-  );
-  const step = first - 1 + stepAt(t, VIZ_SEQUENTIAL_STEPS - first + 1);
-  return `var(--cds-viz-seq-${hue}-${pad(step)})`;
+  return `var(--cds-viz-seq-${hue}-${pad(sequentialStep(t, options))})`;
 }
 
 /**
@@ -70,10 +65,7 @@ export function sequentialStep(t, { minStep = 1 } = {}) {
  */
 export function divergingColor(t, palette = "red-cyan") {
   if (!Number.isFinite(t)) return "transparent";
-  const mid = (VIZ_DIVERGING_STEPS + 1) / 2;
-  const clamped = Math.min(1, Math.max(-1, t));
-  const step = mid + Math.round(clamped * (mid - 1));
-  return `var(--cds-viz-div-${palette}-${pad(step)})`;
+  return `var(--cds-viz-div-${palette}-${pad(divergingStep(t))})`;
 }
 
 /**

@@ -38,9 +38,8 @@ export function bin(values, options = {}) {
   let lo = domain ? Math.min(domain[0], domain[1]) : min;
   let hi = domain ? Math.max(domain[0], domain[1]) : max;
   if (lo === hi) {
-    return [
-      { x0: lo, x1: hi, count: domain ? countWithin(finite, lo, hi) : n },
-    ];
+    const count = finite.filter((value) => value === lo).length;
+    return [{ x0: lo, x1: hi, count }];
   }
 
   let count;
@@ -84,18 +83,4 @@ export function bin(values, options = {}) {
     out[index].count += 1;
   }
   return out;
-}
-
-/**
- * @param {ReadonlyArray<number>} finite
- * @param {number} lo
- * @param {number} hi
- * @returns {number}
- */
-function countWithin(finite, lo, hi) {
-  let count = 0;
-  for (let i = 0; i < finite.length; i++) {
-    if (finite[i] >= lo && finite[i] <= hi) count += 1;
-  }
-  return count;
 }
