@@ -129,20 +129,17 @@
    */
   export let ref = null;
 
-  import { getContext, onMount, setContext } from "svelte";
-  import { readable, writable } from "svelte/store";
+  import { getContext } from "svelte";
+  import { readable } from "svelte/store";
   import Button from "../Button/Button.svelte";
   import Menu from "../Menu/Menu.svelte";
-  import {
-    FORM_SIZE_CONTEXT_KEY,
-    MENU_OPEN_CONTEXT_KEY,
-  } from "../constants/context-keys.js";
+  import { FORM_SIZE_CONTEXT_KEY } from "../constants/context-keys.js";
   import { BUTTON_SIZE_BY_MENU_SIZE } from "../constants/sizes.js";
   import BuiltinChevronDown from "../icons/ChevronDown.svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
   import { blurOnMouseClose } from "../utils/blur-on-mouse-close.js";
   import { getIconContext } from "../utils/icon-context.js";
-  import { listenMenuArrowOpen } from "../utils/menu-arrow-open.js";
+  import { createMenuArrowOpen } from "../utils/menu-arrow-open.js";
 
   /**
    * The overflow menu scale is offset from MenuButton's: its unclassed
@@ -187,31 +184,12 @@
 
   // ArrowDown or ArrowUp on the closed trigger opens the menu on its first
   // or last item.
-  /** @type {import("svelte/store").Writable<null | "ArrowDown" | "ArrowUp">} */
-  const openKey = writable(null);
-  setContext(MENU_OPEN_CONTEXT_KEY, openKey);
-
-  /** @type {(key: "ArrowDown" | "ArrowUp") => boolean} */
-  function openFromArrow(key) {
+  const arrowOpen = createMenuArrowOpen(() => {
     if (open || disabled) return false;
-    openKey.set(key);
     open = true;
     return true;
-  }
-
-  /** @type {HTMLElement | null} */
-  let arrowTrigger = null;
-  let stopArrowOpen = () => {};
-  /** @param {HTMLElement | null} node */
-  function listenToTrigger(node) {
-    // A bound ref invalidates on every update; only rebind a new element.
-    if (node === arrowTrigger) return;
-    stopArrowOpen();
-    arrowTrigger = node;
-    stopArrowOpen = listenMenuArrowOpen(node, openFromArrow);
-  }
-  $: listenToTrigger(ref);
-  onMount(() => () => stopArrowOpen());
+  });
+  $: arrowOpen.listen(ref);
 
   // An unsized menu button takes the height of the fields beside it.
   /** @type {Record<string, "xs" | "sm" | "lg">} */
