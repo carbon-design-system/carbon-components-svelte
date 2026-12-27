@@ -52,14 +52,6 @@ $ccs-classic-side-nav: ".#{$prefix}--side-nav--ui-shell-classic";
   color: var(--cds-text-primary);
 }
 
-// The dark blocks set `color-scheme: dark`; a light zone nested in one
-// resets it.
-.#{$prefix}--white,
-.#{$prefix}--g10,
-.#{$prefix}--system {
-  color-scheme: light;
-}
-
 // <html theme="system">: White, or Gray 100 when the operating system
 // prefers dark, with no JavaScript. Like `Theme`'s default `systemThemes`.
 // The white block above covers light; dark adds what Gray 100 changes.
