@@ -101,21 +101,6 @@
     pending: "in-progress",
   };
 
-  /**
-   * @param {Date | number | string | undefined} value
-   * @param {Intl.DateTimeFormatOptions} format
-   * @param {string | undefined} zone
-   * @param {string | undefined} language
-   */
-  function formatAbsolute(value, format, zone, language) {
-    const stamp = toTimestamp(value);
-    if (Number.isNaN(stamp)) return "";
-    return getDateTimeFormatter(
-      language,
-      zone ? { ...format, timeZone: zone } : format,
-    ).format(stamp);
-  }
-
   // The server and the first client render know no clock, locale or zone of
   // the browser, so they print "en" and UTC with no relative time. Once
   // mounted, the browser's values take over.
@@ -133,7 +118,12 @@
   $: timestamp = toTimestamp(time);
   $: valid = !Number.isNaN(timestamp);
   $: iso = valid ? new Date(timestamp).toISOString() : undefined;
-  $: absolute = formatAbsolute(time, timeFormat, zone, language);
+  $: absolute = valid
+    ? getDateTimeFormatter(
+        language,
+        zone ? { ...timeFormat, timeZone: zone } : timeFormat,
+      ).format(timestamp)
+    : "";
   $: relative =
     reference !== undefined &&
     isWithinRelative(timestamp, reference, relativeWithin);
