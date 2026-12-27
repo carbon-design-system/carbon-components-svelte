@@ -16,17 +16,13 @@
 
   /** @param {string} kind @param {number | string | undefined} value @param {number} min */
   function scaleClass(kind, value, min) {
-    if (value == null) return undefined;
     return isScaleStep(value, min) ? `bx--box-${kind}-${value}` : undefined;
   }
 
   /** @param {number | string | undefined} value @param {number} min */
   function scaleStyle(value, min) {
-    if (value == null) return undefined;
-    if (isScaleStep(value, min)) return undefined;
     if (typeof value === "string") return value;
-    if (value === 0) return "0";
-    return undefined;
+    return value === 0 && min > 0 ? "0" : undefined;
   }
 
   /** @param {"p" | "px" | "py" | "pt" | "pr" | "pb" | "pl" | "ps" | "pe" | "m" | "mx" | "my" | "mt" | "mr" | "mb" | "ml" | "ms" | "me" | "gap" | "height" | "min-height" | "max-height"} kind @param {SpacingValue | undefined} value */

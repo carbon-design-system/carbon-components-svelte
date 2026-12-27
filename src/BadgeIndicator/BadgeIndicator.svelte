@@ -26,12 +26,7 @@
   $: hasCount =
     (typeof count === "number" && count > 0) ||
     (typeof count === "string" && count.length > 0);
-  $: countLabel =
-    typeof count === "string"
-      ? count
-      : typeof count === "number" && count > 999
-        ? "999+"
-        : count;
+  $: countLabel = typeof count === "number" && count > 999 ? "999+" : count;
 </script>
 
 <div
