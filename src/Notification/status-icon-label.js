@@ -1,5 +1,4 @@
 // @ts-check
-// Default screen reader labels for the notification status icons.
 
 const LABELS = {
   error: "Error",
