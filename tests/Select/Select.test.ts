@@ -5,6 +5,7 @@ import type { ComponentProps } from "svelte";
 import { user } from "../utils/user";
 import SelectFalsy from "./Select.falsy.test.svelte";
 import SelectGroup from "./Select.group.test.svelte";
+import SelectItemValues from "./Select.itemValues.test.svelte";
 import SelectManyItems from "./Select.manyItems.test.svelte";
 import Select from "./Select.test.svelte";
 import SelectToggle from "./Select.toggle.test.svelte";
@@ -20,6 +21,41 @@ describe("Select", () => {
 
     expect(onUpdate).toHaveBeenCalledWith(39);
   });
+
+  it.each([
+    {
+      title: "keeps another item selected",
+      selected: "b",
+      values: ["z", "b"],
+      expected: "b",
+    },
+    {
+      title: "follows a selected first item to its new value",
+      selected: undefined,
+      values: ["z", "b"],
+      expected: "z",
+    },
+    {
+      title: "keeps the value of a first item that moved down",
+      selected: "a",
+      values: ["z", "a", "b"],
+      expected: "a",
+    },
+  ])(
+    "$title when the first item's value changes",
+    async ({ selected, values, expected }) => {
+      const { rerender } = render(SelectItemValues, {
+        props: { values: ["a", "b"], selected },
+      });
+
+      await rerender({ values: [...values] });
+
+      await vi.waitFor(() => {
+        expect(screen.getByTestId("selected")).toHaveTextContent(expected);
+        expect(screen.getByLabelText("Select label")).toHaveValue(expected);
+      });
+    },
+  );
 
   it("renders with default props", () => {
     render(Select);
