@@ -576,6 +576,26 @@ describe("DataGrid", () => {
       expect(store["text/plain"]).toBe("r2c3");
     });
 
+    it("announces a second copy with the same text", async () => {
+      render(DataGrid, makeGrid(20, 5));
+      mustCell(2, 3).focus();
+      await fireEvent.copy(mustCell(2, 3), { clipboardData: clipboard().data });
+      await settle();
+      const status = announced();
+      assert(status);
+      const text = status.textContent;
+      const onChange = vi.fn();
+      const observer = new MutationObserver(onChange);
+      observer.observe(status, { characterData: true, subtree: true });
+
+      await fireEvent.copy(mustCell(2, 3), { clipboardData: clipboard().data });
+      await settle();
+
+      expect(onChange).toHaveBeenCalled();
+      observer.disconnect();
+      expect(status.textContent).toBe(text);
+    });
+
     it("lets a copy listener cancel the copy", async () => {
       const onCopy = vi.fn((event: CustomEvent) => event.preventDefault());
       render(DataGrid, { ...makeGrid(20, 5), onCopy });
@@ -1118,6 +1138,7 @@ describe("DataGrid", () => {
 
       await rerender({ ...partial(10), rowsFailed: false });
       expect(mustCell(3, 1)).toHaveFocus();
+      await settle();
       expect(announced()).toHaveTextContent("r3c1");
     });
 
