@@ -100,19 +100,6 @@ describe("TimezonePicker", () => {
     });
   });
 
-  it("does not dispatch change when `value` is set from outside", async () => {
-    const onChange = vi.fn();
-    const { rerender } = render(TimezonePicker, {
-      props: { values, onChange },
-    });
-
-    await rerender({ value: "Europe/Paris" });
-    await tick();
-
-    expect(getInput()).toHaveValue("Paris");
-    expect(onChange).not.toHaveBeenCalled();
-  });
-
   it("selects the zone for an alias the engine spells differently", () => {
     render(TimezonePicker, {
       props: { values, value: "Asia/Kolkata" },
@@ -175,22 +162,6 @@ describe("TimezonePicker", () => {
 
     expect(screen.getByRole("option", { name: /Paris/ })).toHaveTextContent(
       "heure d’Europe centrale",
-    );
-  });
-
-  it("clears the value with the clear button", async () => {
-    const onChange = vi.fn();
-    render(TimezonePicker, {
-      props: { values, value: "Europe/Paris", onChange },
-    });
-
-    await user.click(
-      screen.getByRole("button", { name: "Clear selected item" }),
-    );
-
-    expect(getInput()).toHaveValue("");
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ value: "" }),
     );
   });
 

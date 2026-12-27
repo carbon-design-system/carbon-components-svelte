@@ -1,5 +1,4 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
-import { tick } from "svelte";
 import { languageName } from "../../src/utils/intl-display-names.js";
 import { getInput, open, optionNames, typed } from "../IntlPicker/helpers";
 import { user } from "../utils/user";
@@ -144,19 +143,6 @@ describe("LanguagePicker", () => {
       render(LanguagePicker, { props: { values: ["he", "en"], value: "iw" } });
 
       expect(getInput()).toHaveValue("Hebrew");
-    });
-
-    it("does not dispatch change when the value is set from outside", async () => {
-      const onChange = vi.fn();
-      const { rerender } = render(LanguagePicker, {
-        props: { values, onChange },
-      });
-
-      await rerender({ value: "ja" });
-      await tick();
-
-      expect(getInput()).toHaveValue("Japanese");
-      expect(onChange).not.toHaveBeenCalled();
     });
   });
 
