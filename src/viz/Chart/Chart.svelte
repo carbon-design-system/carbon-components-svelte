@@ -469,6 +469,9 @@
   const hiddenStore = writable(hidden);
   /** @type {import("svelte/store").Writable<"ready" | "loading" | "empty" | "error">} */
   const stateStore = writable("ready");
+  const overlay = writable(
+    /** @type {import("./context.js").ChartOverlay | null} */ (null),
+  );
   const viewStore = writable(view);
   const titleStore = writable(title);
   const xHeaderStore = writable("");
@@ -727,10 +730,7 @@
   function syncBrush(range) {
     const next =
       range && measuredOnce
-        ? clampToData(
-            [asNumber(range[0]), asNumber(range[1])],
-            get(fullX).domain,
-          )
+        ? clampToData([asNumber(range[0]), asNumber(range[1])], get(fullX))
         : null;
     const current = get(brushStore);
     if (
@@ -744,13 +744,14 @@
 
   /**
    * @param {[number, number]} range
-   * @param {[number, number]} full
+   * @param {{ domain: [number, number]; kind: string }} full
    * @returns {[number, number] | null}
    */
-  function clampToData(range, full) {
-    const lo = Math.max(range[0], full[0]);
-    const hi = Math.min(range[1], full[1]);
-    return lo < hi ? [lo, hi] : null;
+  function clampToData(range, { domain, kind }) {
+    const lo = Math.max(range[0], domain[0]);
+    const hi = Math.min(range[1], domain[1]);
+    // One category is a range too.
+    return lo < hi || (lo === hi && kind === "category") ? [lo, hi] : null;
   }
 
   /** @param {[number, number] | null} range */
@@ -943,6 +944,7 @@
     markers: writable(
       /** @type {ReadonlyArray<import("./context.js").ChartMarkerLabel>} */ ([]),
     ),
+    overlay,
     shapes,
     setShapes,
   };
@@ -2119,6 +2121,9 @@
       </defs>
       <slot />
     </svg>
+    {#if $overlay}
+      <svelte:component this={$overlay.component} {...$overlay.props} />
+    {/if}
     <slot name="tooltip" />
     {#if loading}
       <div

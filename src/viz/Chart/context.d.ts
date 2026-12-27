@@ -39,6 +39,12 @@ export type ChartLimit = {
   axis: "y" | "y2";
 };
 
+/** Controls over the plot, which can't be part of its drawing. */
+export type ChartOverlay = {
+  component: typeof import("./ChartBrushHandles.svelte.js").default;
+  props: { startLabel: string; endLabel: string };
+};
+
 /** The label over a vertical rule at `at` pixels. */
 export type ChartMarkerLabel = { key: object; at: number; text: string };
 
@@ -128,6 +134,8 @@ export type ChartContext<T> = {
   isolateSeries(key: ChartSeriesKey): void;
   /** Put the ruler and the tooltip at an x value, or take them away with `null`. */
   showAt(x: number | null): void;
+  /** What stands over the drawing, such as the handles of a brush. */
+  overlay: Writable<ChartOverlay | null>;
   /** The brushed x range in data space, or `null`. */
   brush: Readable<[number, number] | null>;
   /** Set the brush; `live` while a drag is in progress, so nothing fires until it ends. */

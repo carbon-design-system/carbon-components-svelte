@@ -71,6 +71,7 @@
     clip,
     selectedKeys,
     emphasis,
+    brush,
     highlight,
     setShapes,
     ids,
@@ -166,14 +167,20 @@
   // Those keep the series color, since a color each reads as more series.
   $: context =
     mine.length === 1 ? contextColors($scales.categories, $highlight) : {};
+  /** @type {(slot: number) => boolean} */
+  let outside;
+  $: outside = (slot) =>
+    $brush !== null && (slot < $brush[0] || slot > $brush[1]);
   $: colors = new Map(
     bars.map((bar) => [
       bar.key,
-      (colorOf
-        ? vizColor(colorOf(bar.datum, bar.index, bar.series))
-        : context[$scales.categories[bar.slot]] === CONTEXT_COLOR
-          ? CONTEXT_COLOR
-          : undefined) ?? bar.color,
+      (mine.length === 1 && outside(bar.slot)
+        ? CONTEXT_COLOR
+        : colorOf
+          ? vizColor(colorOf(bar.datum, bar.index, bar.series))
+          : context[$scales.categories[bar.slot]] === CONTEXT_COLOR
+            ? CONTEXT_COLOR
+            : undefined) ?? bar.color,
     ]),
   );
   /** @param {string | undefined} color */
@@ -299,7 +306,8 @@
       class:bx--viz-bars__bar={true}
       class:bx--viz-bars__bar--dimmed={($hover !== null &&
         $hover.x !== bar.slot) ||
-        ($emphasis !== null && $emphasis !== bar.series)}
+        ($emphasis !== null && $emphasis !== bar.series) ||
+        (mine.length > 1 && outside(bar.slot))}
       class:bx--viz-bars__bar--selected={$selectedKeys.has(bar.key)}
       x={bar.x + ($scales.horizontal && bar.value > 0 ? cut : 0)}
       y={bar.y + (!$scales.horizontal && bar.value < 0 ? cut : 0)}
