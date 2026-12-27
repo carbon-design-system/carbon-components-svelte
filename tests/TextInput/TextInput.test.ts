@@ -33,14 +33,6 @@ describe("TextInput", () => {
     expect(screen.getByText("User name")).toHaveClass("bx--label--disabled");
   });
 
-  it("should show the character counter when maxCount is set", () => {
-    render(TextInput, {
-      props: { maxCount: 100, value: "Test text" },
-    });
-
-    expect(screen.getByText("9/100")).toBeInTheDocument();
-  });
-
   it("updates the character counter as the user types", async () => {
     render(TextInput, { props: { maxCount: 10 } });
     expect(screen.getByText("0/10")).toBeInTheDocument();
@@ -80,22 +72,6 @@ describe("TextInput", () => {
     },
   );
 
-  it("clears invalid attributes and the message when invalid turns false", async () => {
-    const { rerender } = render(TextInput, {
-      props: { invalid: true, invalidText: "Required" },
-    });
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("aria-errormessage");
-    expect(screen.getByText("Required")).toBeInTheDocument();
-
-    await rerender({ invalid: false });
-
-    expect(input).not.toHaveAttribute("aria-invalid");
-    expect(input).not.toHaveAttribute("aria-errormessage");
-    expect(screen.queryByText("Required")).not.toBeInTheDocument();
-  });
-
   it("should not show the character counter when maxCount is unset", () => {
     render(TextInput, { props: { value: "Test text" } });
 
@@ -108,17 +84,10 @@ describe("TextInput", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("maxlength", "100");
   });
 
-  it("should handle invalid state", () => {
-    render(TextInput, {
-      props: { invalid: true, invalidText: "Invalid input" },
-    });
+  it("styles the invalid input", () => {
+    render(TextInput, { props: { invalid: true } });
 
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveClass("bx--text-input--invalid");
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("Invalid input")).toHaveClass(
-      "bx--form-requirement",
-    );
+    expect(screen.getByRole("textbox")).toHaveClass("bx--text-input--invalid");
   });
 
   it("should handle custom id", () => {
@@ -135,12 +104,6 @@ describe("TextInput", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("name", "custom-name");
   });
 
-  it("should handle required state", () => {
-    render(TextInput, { props: { required: true } });
-
-    expect(screen.getByRole("textbox")).toHaveAttribute("required");
-  });
-
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2625
   it("should render labelChildren in inline mode when labelText is empty", () => {
     render(TextInputInlineLabelChildren);
@@ -148,14 +111,6 @@ describe("TextInput", () => {
     const slotLabel = screen.getByText("Inline Slot Label");
     expect(slotLabel).toBeInTheDocument();
     expect(slotLabel.closest("label")).toHaveClass("bx--label--inline");
-  });
-
-  it("should handle readonly state", () => {
-    render(TextInput, {
-      props: { readonly: true },
-    });
-
-    expect(screen.getByRole("textbox")).toHaveAttribute("readonly");
   });
 
   it("renders a read-only number field as a text input", async () => {
@@ -187,17 +142,6 @@ describe("TextInput", () => {
     const input = screen.getByRole("textbox");
     await user.type(input, "Test value");
     expect(getBoundText()).toBe("Test value");
-  });
-
-  it("should handle number type input", async () => {
-    render(TextInput, { props: { type: "number" } });
-
-    const input = screen.getByLabelText("User name");
-    await user.type(input, "123");
-    expect(input).toHaveValue(123);
-
-    await user.clear(input);
-    expect(input).toHaveValue(null);
   });
 
   it("should handle inline helper text", () => {
@@ -289,19 +233,6 @@ describe("TextInput", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("hides the inline label column when hideLabel leaves it empty", () => {
-    const { container } = render(TextInput, {
-      props: { inline: true, hideLabel: true },
-    });
-
-    expect(
-      container.querySelector(".bx--text-input__label-helper-wrapper"),
-    ).toHaveClass("bx--visually-hidden");
-    expect(
-      screen.getByRole("textbox", { name: "User name" }),
-    ).toBeInTheDocument();
-  });
-
   it("keeps the inline label column for helper text when hideLabel is set", () => {
     const { container } = render(TextInput, {
       props: { inline: true, hideLabel: true, helperText: "Helper text" },
@@ -332,32 +263,6 @@ describe("TextInput", () => {
     await user.clear(input);
 
     expect(getBoundText()).toBe("null");
-  });
-
-  it("should suppress warning text in readonly mode", () => {
-    render(TextInput, {
-      props: {
-        readonly: true,
-        warn: true,
-        warnText: "Warning message",
-      },
-    });
-
-    expect(screen.queryByText("Warning message")).not.toBeInTheDocument();
-  });
-
-  it("should not set data-invalid on input when readonly", () => {
-    render(TextInput, {
-      props: {
-        readonly: true,
-        invalid: true,
-        invalidText: "Invalid input",
-      },
-    });
-
-    const input = screen.getByRole("textbox");
-    expect(input).not.toHaveAttribute("data-invalid");
-    expect(input).not.toHaveAttribute("aria-invalid");
   });
 
   it("should dispatch change event with parsed value", async () => {

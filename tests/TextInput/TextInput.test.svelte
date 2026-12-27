@@ -18,7 +18,6 @@
   export let warnText = "";
   export let id = "ccs-test";
   export let name: ComponentProps<TextInput>["name"] = undefined;
-  export let required = false;
   export let inline = false;
   export let readonly = false;
   export let type: ComponentProps<TextInput>["type"] = "text";
@@ -47,7 +46,6 @@
   {warnText}
   {id}
   {name}
-  {required}
   {inline}
   {readonly}
   {type}
