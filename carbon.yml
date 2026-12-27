@@ -2353,6 +2353,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Timeline
+  timeline-bar:
+    name: Timeline bar
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/timeline-bar.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/TimelineBar
   timezone-picker:
     name: Timezone picker
     status: stable

@@ -615,7 +615,7 @@ Use the `headerGroup` slot to replace the text of a heading. It receives the `gr
 
 ## Below the header
 
-Use the `headerBelow` slot for a row under the column names, such as a [ColumnProfile](/components/ColumnProfile) for each column. The row stays with the names when the header sticks, and its cells follow the columns when they are pinned, resized or hidden. The row hides while the slot has no element, so a toolbar button can turn it off.
+Use the `headerBelow` slot for a row under the column names, such as a [ColumnProfile](/components/ColumnProfile) for each column. The row stays with the names when the header sticks, and its cells follow the columns when they are pinned, resized or hidden. The row hides while the slot has no element, so a toolbar button can turn it off. A [TimelineAxis](/components/TimelineBar) goes there too, for a column of dates.
 
 <FileSource src="/framed/ColumnProfile/ColumnProfileTable" />
 

@@ -193,6 +193,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   TileGrid: "0.115.0",
   TimePicker: "0.2.0",
   Timeline: "0.115.0",
+  TimelineBar: "0.115.0",
   TimezonePicker: "0.115.0",
   ToastNotification: "0.2.0",
   Toggle: "0.2.0",

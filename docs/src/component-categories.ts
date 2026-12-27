@@ -238,6 +238,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Sparkline",
       "StackedBar",
       "TargetIndicator",
+      "TimelineBar",
       "UptimeBar",
       "VarianceIndicator",
       "WaffleChart",
