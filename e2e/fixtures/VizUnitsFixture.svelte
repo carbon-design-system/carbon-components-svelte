@@ -59,7 +59,7 @@
     <UnitChart
       value={297}
       hollow={241}
-      group
+      grouped
       label="New cards"
       data-testid="fill"
     />

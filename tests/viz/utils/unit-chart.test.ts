@@ -50,7 +50,7 @@ describe("getUnitChartGeometry", () => {
     const grouped = getUnitChartGeometry({
       value: 220,
       columns: 20,
-      group: true,
+      grouped: true,
     });
 
     expect(plain).toMatchObject({ width: 198, height: 108 });
@@ -63,12 +63,12 @@ describe("getUnitChartGeometry", () => {
 describe("fitColumns", () => {
   test("fits what a row of that many squares needs", () => {
     for (const size of ["sm", "md", "lg"] as const) {
-      for (const group of [false, true]) {
+      for (const grouped of [false, true]) {
         for (const columns of [1, 10, 11, 64]) {
-          const width = getRowWidth(columns, size, group);
-          expect(fitColumns(width, size, group)).toBe(columns);
+          const width = getRowWidth(columns, size, grouped);
+          expect(fitColumns(width, size, grouped)).toBe(columns);
           if (columns > 1) {
-            expect(fitColumns(width - 1, size, group)).toBe(columns - 1);
+            expect(fitColumns(width - 1, size, grouped)).toBe(columns - 1);
           }
         }
       }
