@@ -214,4 +214,25 @@ describe("ChartLine", () => {
       small * 2,
     );
   });
+
+  it("writes the values of a secondary series in its axis' format", () => {
+    render(ChartParts, {
+      labels: "all",
+      secondary: ["b"],
+      data: [
+        { day: 0, region: "a", revenue: 0 },
+        { day: 1, region: "a", revenue: 10 },
+        { day: 2, region: "a", revenue: 20 },
+        { day: 0, region: "b", revenue: 0.1 },
+        { day: 1, region: "b", revenue: 0.25 },
+        { day: 2, region: "b", revenue: 0.4 },
+      ],
+    });
+
+    const texts = Array.from(
+      document.querySelectorAll(".bx--viz-labels__label"),
+    ).map((node) => node.textContent?.trim());
+    expect(texts).toContain("10");
+    expect(texts).toContain("25%");
+  });
 });

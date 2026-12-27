@@ -1,7 +1,9 @@
 <script lang="ts">
   import Chart from "carbon-components-svelte/viz/Chart/Chart.svelte";
+  import ChartArea from "carbon-components-svelte/viz/Chart/ChartArea.svelte";
   import ChartAxis from "carbon-components-svelte/viz/Chart/ChartAxis.svelte";
   import ChartGrid from "carbon-components-svelte/viz/Chart/ChartGrid.svelte";
+  import ChartLegend from "carbon-components-svelte/viz/Chart/ChartLegend.svelte";
   import ChartLine from "carbon-components-svelte/viz/Chart/ChartLine.svelte";
 
   type Row = { day: number; region: string; revenue: number | null };
@@ -23,6 +25,11 @@
   export let gridX = false;
   export let axisFormat: ((value: number) => string) | undefined = undefined;
   export let axisTitle = "";
+  export let mark: "line" | "area" | null = "line";
+  export let labels: "none" | "auto" | "all" = "none";
+  export let forecastFrom: number | undefined = undefined;
+  export let compare: { period: number } | null = null;
+  export let secondary: ReadonlyArray<string> = [];
 </script>
 
 <Chart
@@ -33,6 +40,9 @@
   title="Revenue"
   {width}
   {hidden}
+  {compare}
+  {secondary}
+  y2Format={{ style: "percent" }}
 >
   <ChartGrid x={gridX} />
   <ChartAxis
@@ -42,5 +52,18 @@
     data-testid="axis-x"
   />
   <ChartAxis position="left" data-testid="axis-y" />
-  <ChartLine {curve} {points} {dashed} {downsample} data-testid="line" />
+  {#if mark === "line"}
+    <ChartLine
+      {curve}
+      {points}
+      {dashed}
+      {downsample}
+      {labels}
+      {forecastFrom}
+      data-testid="line"
+    />
+  {:else if mark === "area"}
+    <ChartArea labels={labels === "all" ? "none" : labels} />
+  {/if}
+  <ChartLegend slot="legend" auto />
 </Chart>

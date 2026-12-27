@@ -211,10 +211,11 @@
     for (const group of shownGroups) {
       if (group.xs.length > MAX_POINTS) continue;
       const y = yScaleOf(scale, group);
+      const write = group.axis === "y2" ? scale.y2Format : scale.yFormat;
       for (let i = 0; i < group.xs.length; i++) {
         const py = y.map(group.ys[i]);
         if (!Number.isFinite(py)) continue;
-        const text = scale.yFormat(group.ys[i]);
+        const text = write(group.ys[i]);
         const width = labelWidth(text);
         const px = scale.x.map(group.xs[i]);
         boxes.push({
