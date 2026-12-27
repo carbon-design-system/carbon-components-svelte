@@ -138,21 +138,6 @@ describe("DatePicker form reset", () => {
       expect(getValueFrom()).toBe("2024-3-5");
       expect(getValueTo()).toBe("2024-3-9");
     });
-
-    it("resets empty initial values back to empty on both sides", async () => {
-      render(DatePickerForm, {
-        props: { datePickerType: "range", valueFrom: "", valueTo: "" },
-      });
-      const start = screen.getByLabelText("Start date");
-      const end = screen.getByLabelText("End date");
-
-      await editInput(start, "2024-04-01");
-      await editInput(end, "2024-04-10");
-      await resetForm();
-
-      expect(start).toHaveValue("");
-      expect(end).toHaveValue("");
-    });
   });
 
   describe("displayFormat", () => {

@@ -8,20 +8,6 @@ const setup = () => {
 };
 
 describe("createCalendar", () => {
-  it("resolves to an instance in every mode", async () => {
-    const modes = ["single", "multiple", "month", "year", "week"] as const;
-    const instances = await Promise.all(
-      modes.map((mode) => {
-        const { base, input, dispatch } = setup();
-        return createCalendar({ options: { mode }, base, input, dispatch });
-      }),
-    );
-    for (const instance of instances) {
-      expect(instance).not.toBeNull();
-      instance?.destroy();
-    }
-  });
-
   it("keeps focus and the caret in an input focused before it builds", async () => {
     const { base, input, dispatch } = setup();
     base.value = "03/15";

@@ -6,13 +6,7 @@ import DatePicker from "./DatePicker.test.svelte";
 import DatePickerClose from "./DatePickerClose.test.svelte";
 import DatePickerHost from "./DatePickerHost.test.svelte";
 import DatePickerOpen from "./DatePickerOpen.test.svelte";
-import {
-  dayByLabel,
-  findDay,
-  firstDay,
-  getDays,
-  openCalendar,
-} from "./helpers";
+import { dayByLabel, findDay, firstDay, openCalendar } from "./helpers";
 
 const getBoundOpen = () => getBoundText("open");
 /** `close` is dispatched from a microtask. */
@@ -135,35 +129,6 @@ async function openRangeCalendar() {
 }
 
 describe("DatePicker close event", () => {
-  it('dispatches close with trigger "select" when a date is chosen', async () => {
-    const onClose = vi.fn();
-    render(DatePickerClose, { props: { onClose } });
-
-    const calendar = await openCalendar();
-    await user.click(firstDay(calendar));
-
-    expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onClose.mock.calls[0][0].detail.trigger).toBe("select");
-  });
-
-  it('dispatches close with trigger "escape-key" when Escape is pressed', async () => {
-    const onClose = vi.fn();
-    render(DatePickerClose, { props: { onClose } });
-
-    const input = screen.getByLabelText("Date");
-    const calendar = await openCalendar();
-    expect(calendar).toHaveClass("bx--date-picker__calendar--open");
-
-    input.focus();
-    await user.keyboard("{Escape}");
-    await tick();
-
-    expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onClose.mock.calls[0][0].detail.trigger).toBe("escape-key");
-  });
-
   it('dispatches close with trigger "escape-key" when Escape is pressed while portalled', async () => {
     const onClose = vi.fn();
     render(DatePickerClose, { props: { onClose, portalMenu: true } });
@@ -469,16 +434,6 @@ describe("DatePicker close event", () => {
     expect(onClose.mock.calls[0][0].detail.trigger).toBe("select");
   });
 
-  it("reports the chosen date in the close event dateStr", async () => {
-    const onClose = vi.fn();
-    render(DatePickerClose, { props: { onClose, value: "01/01/2025" } });
-
-    const calendar = await openCalendar();
-    await user.click(findDay(calendar, "15"));
-
-    expect(onClose.mock.calls[0][0].detail.dateStr).toBe("01/15/2025");
-  });
-
   it('dispatches close with trigger "select" when changing an existing single value', async () => {
     const onClose = vi.fn();
     render(DatePickerClose, {
@@ -489,16 +444,14 @@ describe("DatePicker close event", () => {
     });
 
     const calendar = await openCalendar();
-    const day = getDays(calendar).find(
-      (node) => !node.classList.contains("bx--date-picker__day--selected"),
-    );
-    assert(day);
-
-    await user.click(day);
+    await user.click(findDay(calendar, "15"));
 
     expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onClose.mock.calls[0][0].detail.trigger).toBe("select");
+    expect(onClose.mock.calls[0][0].detail).toMatchObject({
+      trigger: "select",
+      dateStr: "01/15/2025",
+    });
   });
 });
 

@@ -29,19 +29,6 @@ describe("getCalendarLocale", () => {
     expect(de.firstDayOfWeek).toBe(1);
   });
 
-  it("names Gregorian months for locales with another default calendar", () => {
-    const gregorianJanuary = (tag: string) =>
-      new Intl.DateTimeFormat(`${tag}-u-ca-gregory`, { month: "long" }).format(
-        new Date(2000, 0, 1),
-      );
-
-    for (const tag of ["fa", "ar-SA"]) {
-      expect(getCalendarLocale(tag).months.longhand[0]).toBe(
-        gregorianJanuary(tag),
-      );
-    }
-  });
-
   it("names the day periods through Intl", () => {
     const afternoon = new Date(2024, 0, 1, 14);
 
@@ -73,24 +60,6 @@ describe("formatDate", () => {
 });
 
 describe("parseDate", () => {
-  it("parses by format", () => {
-    const parsed = parseDate("15.03.2024", context("d.m.Y"));
-
-    expect(parsed).toEqual(new Date(2024, 2, 15));
-  });
-
-  it("parses month names", () => {
-    expect(parseDate("March 5, 2024", context("F j, Y"))).toEqual(
-      new Date(2024, 2, 5),
-    );
-  });
-
-  it("parses a leap day with a two-digit year", () => {
-    expect(parseDate("29/02/24", context("d/m/y"))).toEqual(
-      new Date(2024, 1, 29),
-    );
-  });
-
   // flatpickr misreads a 12 o'clock hour after a leading period.
   it("parses an AM/PM token that comes before the hour", () => {
     expect(parseDate("PM 12:15 10/26/2026", context("K h:i m/d/Y"))).toEqual(

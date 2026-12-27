@@ -95,14 +95,6 @@ describe("ThemeZone", () => {
     });
 
     describe("DatePicker", () => {
-      afterEach(() => {
-        for (const el of document.body.querySelectorAll(
-          ".bx--date-picker__calendar",
-        )) {
-          el.remove();
-        }
-      });
-
       it("keeps a portalled calendar in the zone's theme", async () => {
         const { rerender } = render(ThemeZoneDatePickerTest);
         const calendar = await openCalendar();
