@@ -600,10 +600,7 @@ describe("Dropdown", () => {
     const button = screen.getByRole("combobox");
     await user.click(button);
 
-    const menuItemText = screen.getByText("Email");
-    const menuItem = menuItemText.closest(".bx--list-box__menu-item");
-    assert(menuItem);
-    await user.click(menuItem);
+    await user.click(screen.getByRole("option", { name: "Email" }));
 
     expect(selectHandler).toHaveBeenCalledTimes(1);
     expect(selectHandler).toHaveBeenCalledWith(
@@ -697,8 +694,7 @@ describe("Dropdown", () => {
     await user.click(button);
     expect(screen.getByRole("listbox")).toBeVisible();
 
-    const fax = screen.getByText("Fax").closest(".bx--list-box__menu-item");
-    assert(fax);
+    const fax = screen.getByRole("option", { name: "Fax" });
     await user.hover(fax);
     expect(fax).not.toHaveClass("bx--list-box__menu-item--highlighted");
 
@@ -877,10 +873,9 @@ describe("Dropdown", () => {
     const button = screen.getByRole("combobox");
     await user.click(button);
 
-    const menuItemText = screen.getByText("Email");
-    const menuItem = menuItemText.closest(".bx--list-box__menu-item");
-    expect(menuItem).not.toBeNull();
-    expect(menuItem).toHaveAttribute("disabled");
+    expect(screen.getByRole("option", { name: "Email" })).toHaveAttribute(
+      "disabled",
+    );
   });
 
   describe("disabled option pointer interaction", () => {
@@ -1083,9 +1078,7 @@ describe("Dropdown", () => {
         readonly Product[]
       >();
 
-      type SelectEvent = Events["select"];
-      type SelectEventDetail =
-        SelectEvent extends CustomEvent<infer T> ? T : never;
+      type SelectEventDetail = Events["select"]["detail"];
       expectTypeOf<
         SelectEventDetail["selectedItem"]
       >().toEqualTypeOf<Product>();
@@ -1100,9 +1093,7 @@ describe("Dropdown", () => {
         readonly DropdownItem[]
       >();
 
-      type SelectEvent = Events["select"];
-      type SelectEventDetail =
-        SelectEvent extends CustomEvent<infer T> ? T : never;
+      type SelectEventDetail = Events["select"]["detail"];
       expectTypeOf<
         SelectEventDetail["selectedItem"]
       >().toEqualTypeOf<DropdownItem>();
@@ -1117,9 +1108,7 @@ describe("Dropdown", () => {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Testing default any type
         expectTypeOf<Props["selectedId"]>().toEqualTypeOf<any | undefined>();
 
-        type SelectEvent = Events["select"];
-        type SelectEventDetail =
-          SelectEvent extends CustomEvent<infer T> ? T : never;
+        type SelectEventDetail = Events["select"]["detail"];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Testing default any type
         expectTypeOf<SelectEventDetail["selectedId"]>().toEqualTypeOf<any>();
       });
@@ -1141,8 +1130,7 @@ describe("Dropdown", () => {
         type UnionItem = { id: UnionId; text: string };
         type UnionComponent = DropdownComponent<UnionItem>;
         type UnionEvents = ComponentEvents<UnionComponent>;
-        type UnionSelectDetail =
-          UnionEvents["select"] extends CustomEvent<infer T> ? T : never;
+        type UnionSelectDetail = UnionEvents["select"]["detail"];
         expectTypeOf<
           UnionSelectDetail["selectedId"]
         >().toEqualTypeOf<UnionId>();
@@ -1166,9 +1154,8 @@ describe("Dropdown", () => {
           InferredId | undefined
         >();
 
-        type SelectEvent = ComponentEvents<ComponentType>["select"];
         type SelectEventDetail =
-          SelectEvent extends CustomEvent<infer T> ? T : never;
+          ComponentEvents<ComponentType>["select"]["detail"];
         expectTypeOf<
           SelectEventDetail["selectedId"]
         >().toEqualTypeOf<InferredId>();
@@ -1527,10 +1514,7 @@ describe("Dropdown", () => {
       await user.click(button);
       expect(screen.getByRole("listbox")).toBeInTheDocument();
 
-      const menuItemText = screen.getByText("Email");
-      const menuItem = menuItemText.closest(".bx--list-box__menu-item");
-      assert(menuItem);
-      await user.click(menuItem);
+      await user.click(screen.getByRole("option", { name: "Email" }));
 
       expect(selectHandler).toHaveBeenCalledWith(
         expect.objectContaining({
