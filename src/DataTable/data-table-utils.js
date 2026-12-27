@@ -364,6 +364,33 @@ export function toCsv(headers, rows, options = {}) {
 }
 
 /**
+ * Serializes data table headers and rows to a JSON string, an array with one
+ * object per row and one key per column. Like `toCsv`, it skips empty and
+ * hidden columns and applies `display`. A missing value is `null`.
+ * @template {Record<string, unknown>} Row
+ * @param {ReadonlyArray<ToCsvHeader>} headers - The data table headers
+ * @param {ReadonlyArray<Row>} rows - The rows to serialize
+ * @returns {string} The JSON string
+ */
+export function toJson(headers, rows) {
+  const columns = headers.filter(
+    (header) => !header.empty && !header.columnHidden,
+  );
+  return JSON.stringify(
+    rows.map((row) =>
+      Object.fromEntries(
+        columns.map(({ key, display }) => {
+          const value = resolvePath(row, key);
+          return [key, (display ? display(value, row) : value) ?? null];
+        }),
+      ),
+    ),
+    null,
+    2,
+  );
+}
+
+/**
  * A heading among the rendered rows. It has an `id`, like a row, so the row
  * blocks can iterate both.
  * @template Row

@@ -5322,6 +5322,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ToolbarExport",
+      "prop": "formatText",
+      "type": "(format: \"csv\" | \"tsv\" | \"json\") => string",
+      "default": "(format) => `Export ${format.toUpperCase()}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ToolbarExport",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Export",
+      "defaultKind": "text"
+    },
+    {
       "component": "ToolbarSearch",
       "prop": "labelText",
       "type": "string",

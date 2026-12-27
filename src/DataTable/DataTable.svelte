@@ -1733,6 +1733,7 @@
     setColumnAILabel,
     tableSort,
     sortColumn,
+    getExport,
   });
 
   let expanded = false;
@@ -1882,6 +1883,29 @@
     };
   }
 
+  /** Every row that matches the filters, on all pages, in the table's order. */
+  function rowsInOrder() {
+    return hideMode
+      ? sortedRows.filter((row) => matchedRowIdsSet.has(row.id))
+      : sortedRows;
+  }
+
+  /**
+   * What `ToolbarExport` writes. Columns that have no room are part of it.
+   * @param {"filtered" | "page" | "selected"} rowScope
+   */
+  function getExport(rowScope) {
+    let exported = hasGroups
+      ? groups.flatMap((group) => group.rows)
+      : rowsInOrder();
+    if (rowScope === "page" && isPaged) {
+      exported = getDisplayedRows(exported, shownPage, pageSize);
+    } else if (rowScope === "selected") {
+      exported = exported.filter((row) => selectedRowIdsSet.has(row.id));
+    }
+    return { headers: orderByPin(columnHeaders), rows: exported };
+  }
+
   /** @type {HTMLElement | null} */
   let printView = null;
   /** @type {ReadonlyArray<Row> | null} */
@@ -1918,11 +1942,7 @@
         )
       : null;
 
-    const printedRows = Array.isArray(given)
-      ? given
-      : hideMode
-        ? sortedRows.filter((row) => matchedRowIdsSet.has(row.id))
-        : sortedRows;
+    const printedRows = Array.isArray(given) ? given : rowsInOrder();
     // Collapsed groups print their rows too.
     const items =
       groupBy === undefined
