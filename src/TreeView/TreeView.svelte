@@ -3329,6 +3329,16 @@
     if (event.key !== "Escape" && event.key !== "Tab") event.stopPropagation();
   }
 
+  /** @param {Element[]} treeItems */
+  function selectTreeItems(treeItems) {
+    const nodeIds = [...selectedIds];
+    for (const treeItem of treeItems) {
+      const id = nodeIdFromTreeItem(treeItem);
+      if (id !== undefined) nodeIds.push(id);
+    }
+    setSelectedIds([...new Set(nodeIds)]);
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     stopTreeKey(event);
@@ -3394,56 +3404,25 @@
       (event.code === "KeyA" || event.key === "a" || event.key === "A") &&
       (event.ctrlKey || event.metaKey);
 
-    if (isHomeOrEnd || isSelectAll) {
-      /** @type {Array<string | number>} */
-      const nodeIds = [];
-
-      if (isHomeOrEnd) {
-        if (
-          isMultiselect &&
-          event.shiftKey &&
-          (event.ctrlKey || event.metaKey) &&
-          treeItem instanceof HTMLElement
-        ) {
-          const hid = nodeIdFromTreeItem(treeItem);
-          if (hid !== undefined) nodeIds.push(hid);
-        }
-        while (
-          event.key === "Home"
-            ? treeWalker.previousNode()
-            : treeWalker.nextNode()
-        ) {
-          nextFocusNode = treeWalker.currentNode;
-          if (
-            isMultiselect &&
-            event.shiftKey &&
-            (event.ctrlKey || event.metaKey) &&
-            nextFocusNode instanceof Element
-          ) {
-            const nid = nodeIdFromTreeItem(nextFocusNode);
-            if (nid !== undefined) nodeIds.push(nid);
-          }
-        }
+    if (isHomeOrEnd) {
+      const passed = [treeItem];
+      while (
+        event.key === "Home" ? treeWalker.previousNode() : treeWalker.nextNode()
+      ) {
+        nextFocusNode = treeWalker.currentNode;
+        passed.push(/** @type {Element} */ (nextFocusNode));
       }
-
-      if (isSelectAll) {
-        event.preventDefault();
-        const visibleEls = new Map(
-          Array.from(
-            ref?.querySelectorAll(
-              '[role="treeitem"]:not(.bx--tree-node--hidden)',
-            ) ?? [],
-          ).map((element) => [element.getAttribute(TREE_ROW_ID_ATTR), element]),
-        );
-        for (const n of traverse(treeNodes)) {
-          if (n.disabled) continue;
-          const element = visibleEls.get(String(n.id));
-          if (!element || isUnderCollapsedSubtree(element)) continue;
-          nodeIds.push(n.id);
-        }
-      }
-
-      setSelectedIds([...new Set(selectedIds.concat(nodeIds))]);
+      const extend =
+        isMultiselect && event.shiftKey && (event.ctrlKey || event.metaKey);
+      selectTreeItems(extend ? passed : []);
+    } else if (isSelectAll) {
+      event.preventDefault();
+      const enabled = ref.querySelectorAll(
+        '[role="treeitem"]:not(.bx--tree-node--hidden):not(.bx--tree-node--disabled)',
+      );
+      selectTreeItems(
+        Array.from(enabled).filter((el) => !isUnderCollapsedSubtree(el)),
+      );
     }
 
     if (nextFocusNode && nextFocusNode !== treeItem) {
@@ -4140,6 +4119,9 @@
     return true;
   }
 
+  /** Cancels stale focus from overlapping calls, as in a fast type-ahead. */
+  let virtualFocusGen = 0;
+
   /**
    * Scroll a virtual row into view and focus it.
    * @param {string | number} targetId
@@ -4147,9 +4129,11 @@
   function focusVirtualRowById(targetId) {
     if (!scrollVirtualRowIntoView(targetId)) return;
 
+    const gen = ++virtualFocusGen;
     virtualFocusedId = targetId;
 
     tick().then(() => {
+      if (gen !== virtualFocusGen) return;
       /** @type {HTMLElement | null | undefined} */ (
         scrollContainerRef?.querySelector(treeRowIdSelector(targetId))
       )?.focus();
@@ -4182,40 +4166,10 @@
     focusVirtualRowById(id);
   }
 
-  /** Cancels stale focus from overlapping async `virtualMoveTo` calls
-   * (e.g. multi-character type-ahead). */
-  let virtualMoveGen = 0;
-
   /** @param {number} index */
-  async function virtualMoveTo(index) {
-    if (
-      !virtualConfig ||
-      !virtualIndex ||
-      index < 0 ||
-      index >= virtualIndex.totalCount
-    )
-      return;
-    const target = virtualIndex.getRowAt(index);
-    if (!target) return;
-    const gen = ++virtualMoveGen;
-    // Match non-virtual arrows: move focus only, do not mutate activeId.
-    virtualFocusedId = target.node.id;
-    const top = index * virtualConfig.itemHeight;
-    if (top < scrollTop + stickyHeight) {
-      virtualSetScrollTop(topBelowSticky(index));
-    } else if (
-      top + virtualConfig.itemHeight >
-      scrollTop + getVirtualContainerHeight()
-    ) {
-      virtualSetScrollTop(
-        top + virtualConfig.itemHeight - getVirtualContainerHeight(),
-      );
-    }
-    await tick();
-    if (gen !== virtualMoveGen) return;
-    /** @type {HTMLElement | null | undefined} */ (
-      scrollContainerRef?.querySelector(treeRowIdSelector(target.node.id))
-    )?.focus();
+  function virtualMoveTo(index) {
+    const target = virtualIndex?.getRowAt(index);
+    if (target) focusVirtualRowById(target.node.id);
   }
 
   /**
@@ -4252,6 +4206,7 @@
   function handleVirtualKeydown(event) {
     stopTreeKey(event);
     if (!virtualConfig || !virtualIndex) return;
+    const rows = virtualIndex;
 
     // When focus sits on the scroll container after a row unmounted, resume
     // from virtualFocusedId / first enabled row.
@@ -4267,15 +4222,7 @@
       if (virtualFocusedId != null && virtualFocusedId !== "") {
         activeIdx = virtualIndex.findIndexById(virtualFocusedId);
       }
-      if (activeIdx < 0) {
-        for (let i = 0; i < virtualIndex.totalCount; i++) {
-          const row = virtualIndex.getRowAt(i);
-          if (row && !row.node.disabled) {
-            activeIdx = i;
-            break;
-          }
-        }
-      }
+      if (activeIdx < 0) activeIdx = nextEnabled(0, 1);
     }
     if (activeIdx < 0) return;
     const item = virtualIndex.getRowAt(activeIdx);
@@ -4317,19 +4264,17 @@
     /** @param {number} from @param {1 | -1} dir */
     function nextEnabled(from, dir) {
       let i = from;
-      while (
-        i >= 0 &&
-        i <
-          /** @type {NonNullable<typeof virtualIndex>} */ (virtualIndex)
-            .totalCount
-      ) {
-        const row = /** @type {NonNullable<typeof virtualIndex>} */ (
-          virtualIndex
-        ).getRowAt(i);
-        if (row && !row.node.disabled) return i;
-        i += dir;
+      while (rows.getRowAt(i)?.node.disabled) i += dir;
+      return rows.getRowAt(i) ? i : -1;
+    }
+
+    /** @param {number} from @param {number} to Inclusive. */
+    function selectRange(from, to) {
+      const nodeIds = [...selectedIds];
+      for (const { node } of rows.collectRows(from, to + 1)) {
+        if (!node.disabled && !node.branchRow) nodeIds.push(node.id);
       }
-      return -1;
+      setSelectedIds([...new Set(nodeIds)]);
     }
 
     const isHomeOrEnd = event.key === "Home" || event.key === "End";
@@ -4338,75 +4283,40 @@
       (event.code === "KeyA" || event.key === "a" || event.key === "A") &&
       (event.ctrlKey || event.metaKey);
 
-    if (isHomeOrEnd || isSelectAll) {
-      /** @type {Array<string | number>} */
-      const nodeIds = [];
-
-      if (isHomeOrEnd) {
-        event.preventDefault();
-        event.stopPropagation();
-        const targetIdx =
-          event.key === "Home"
-            ? nextEnabled(0, 1)
-            : nextEnabled(virtualIndex.totalCount - 1, -1);
-        if (
-          isMultiselect &&
-          event.shiftKey &&
-          (event.ctrlKey || event.metaKey) &&
-          targetIdx >= 0
-        ) {
-          const from = Math.min(activeIdx, targetIdx);
-          const to = Math.max(activeIdx, targetIdx);
-          for (let i = from; i <= to; i++) {
-            const row = virtualIndex.getRowAt(i);
-            if (row && !row.node.disabled && !row.node.branchRow) {
-              nodeIds.push(row.node.id);
-            }
-          }
-          setSelectedIds([...new Set(selectedIds.concat(nodeIds))]);
-        }
-        if (targetIdx >= 0) virtualMoveTo(targetIdx);
-        return;
+    if (isHomeOrEnd) {
+      event.preventDefault();
+      event.stopPropagation();
+      const target =
+        event.key === "Home"
+          ? nextEnabled(0, 1)
+          : nextEnabled(rows.totalCount - 1, -1);
+      if (target < 0) return;
+      if (isMultiselect && event.shiftKey && (event.ctrlKey || event.metaKey)) {
+        selectRange(Math.min(activeIdx, target), Math.max(activeIdx, target));
       }
+      virtualMoveTo(target);
+      return;
+    }
 
-      if (isSelectAll) {
-        event.preventDefault();
-        event.stopPropagation();
-        for (let i = 0; i < virtualIndex.totalCount; i++) {
-          const row = virtualIndex.getRowAt(i);
-          if (row && !row.node.disabled && !row.node.branchRow) {
-            nodeIds.push(row.node.id);
-          }
-        }
-        setSelectedIds([...new Set(selectedIds.concat(nodeIds))]);
-        return;
-      }
+    if (isSelectAll) {
+      event.preventDefault();
+      event.stopPropagation();
+      selectRange(0, rows.totalCount - 1);
+      return;
     }
 
     switch (treeKey(event)) {
-      case "ArrowDown": {
-        event.preventDefault();
-        event.stopPropagation();
-        const next = nextEnabled(activeIdx + 1, 1);
-        if (next >= 0) {
-          virtualMoveTo(next);
-          if (isShiftArrowSelect(event)) {
-            const row = virtualIndex.getRowAt(next);
-            if (row && !row.node.branchRow) shiftArrowToggle(row.node);
-          }
-        }
-        break;
-      }
+      case "ArrowDown":
       case "ArrowUp": {
         event.preventDefault();
         event.stopPropagation();
-        const prev = nextEnabled(activeIdx - 1, -1);
-        if (prev >= 0) {
-          virtualMoveTo(prev);
-          if (isShiftArrowSelect(event)) {
-            const row = virtualIndex.getRowAt(prev);
-            if (row && !row.node.branchRow) shiftArrowToggle(row.node);
-          }
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        const next = nextEnabled(activeIdx + step, step);
+        const row = rows.getRowAt(next);
+        if (!row) break;
+        virtualMoveTo(next);
+        if (isShiftArrowSelect(event) && !row.node.branchRow) {
+          shiftArrowToggle(row.node);
         }
         break;
       }
