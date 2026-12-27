@@ -1,0 +1,142 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ProposedChange: a dashed box around a value that doesn't hold yet.
+/// @access private
+/// @group components
+@mixin proposed-change {
+  // Positioned, so the hidden words stay inside a container that scrolls.
+  .#{$prefix}--proposed-change {
+    position: relative;
+  }
+
+  // Over the space around the value, so nothing moves when it is accepted.
+  .#{$prefix}--proposed-change--proposed {
+    // The box takes the place of a field's own line.
+    --ccs-field-edge-color: transparent;
+
+    display: grid;
+    box-sizing: content-box;
+    align-items: center;
+    padding: $carbon--spacing-02;
+    border: 0;
+    margin: calc(-1 * #{$carbon--spacing-02});
+    background-color: transparent;
+    color: $text-primary;
+    column-gap: $carbon--spacing-03;
+    font: inherit;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+    letter-spacing: inherit;
+    outline: 1px dashed $border-interactive;
+    outline-offset: -1px;
+    text-align: start;
+  }
+
+  // Fields take the tint. Not transparent, as menus use the token too.
+  .#{$prefix}--proposed-change--selected {
+    --cds-field: #{$highlight};
+
+    background-color: $highlight;
+  }
+
+  .#{$prefix}--proposed-change--removed {
+    min-block-size: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--proposed-change__from {
+    @include type-style("label-01");
+
+    color: $text-secondary;
+    grid-column: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--proposed-change--end > .#{$prefix}--proposed-change__from {
+    grid-column: 2;
+  }
+
+  .#{$prefix}--proposed-change__warning {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .#{$prefix}--proposed-change--end > .#{$prefix}--proposed-change__warning {
+    grid-column: 3;
+  }
+
+  .#{$prefix}--proposed-change__warning > svg {
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--proposed-change__warning path[fill] {
+    fill: $carbon__black-100;
+    opacity: 1;
+  }
+
+  // In a sentence, on each line that it takes.
+  .#{$prefix}--proposed-change--proposed.#{$prefix}--proposed-change--inline {
+    display: inline;
+    padding: 0 $carbon--spacing-02;
+    border: 1px dashed $border-interactive;
+    margin: 0;
+    box-decoration-break: clone;
+    color: inherit;
+    inline-size: auto;
+    outline: none;
+    // One piece among words in the other direction.
+    unicode-bidi: isolate;
+  }
+
+  .#{$prefix}--proposed-change--inline > :is(.#{$prefix}--proposed-change__from, .#{$prefix}--proposed-change__warning) {
+    margin-inline-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--proposed-change--inline > .#{$prefix}--proposed-change__warning {
+    display: inline-flex;
+    vertical-align: text-bottom;
+  }
+
+  // As high as the words around it.
+  .#{$prefix}--proposed-change--inline.#{$prefix}--proposed-change--removed::before {
+    margin-inline-start: $carbon--spacing-06;
+    content: "\200b";
+  }
+
+  // A button is as high as its line, and would touch the box above.
+  .#{$prefix}--proposed-change--pressable.#{$prefix}--proposed-change--inline {
+    line-height: normal;
+  }
+
+  .#{$prefix}--proposed-change--pressable {
+    cursor: pointer;
+
+    &:focus-visible {
+      border-color: transparent;
+      outline: 2px solid $focus;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--proposed-change--pressable:not(.#{$prefix}--proposed-change--selected):hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--proposed-change--selected {
+      border-color: Highlight;
+      outline: 2px dashed Highlight;
+    }
+
+    .#{$prefix}--proposed-change--selected.#{$prefix}--proposed-change--inline {
+      border-width: 2px;
+    }
+  }
+}
+
+@include exports("proposed-change") {
+  @include proposed-change;
+}

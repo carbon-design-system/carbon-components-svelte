@@ -3299,6 +3299,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ProposedChange",
+      "prop": "descriptionText",
+      "type": "(from: string | number | undefined, removed: boolean) => string",
+      "default": "(from, removed) => {\n  const text = removed ? \"Proposed to remove\" : \"Proposed\";\n  return from === undefined || from === \"\" ? text : `${text}, today ${from}`;\n}",
+      "defaultKind": "function"
+    },
+    {
+      "component": "ProposedChange",
+      "prop": "warnText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Prose",
       "prop": "codeLabelText",
       "type": "string",
