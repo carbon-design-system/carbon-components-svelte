@@ -17,7 +17,6 @@
     StructuredListCell,
     StructuredListHead,
     StructuredListRow,
-    Tag,
     Text,
   } from "carbon-components-svelte";
   import ColorPalette from "carbon-icons-svelte/lib/ColorPalette.svelte";
@@ -28,6 +27,7 @@
   import DocSection from "../components/DocSection.svelte";
   import DocSectionHeader from "../components/DocSectionHeader.svelte";
   import DocThemePicker from "../components/DocThemePicker.svelte";
+  import TokenGroup from "../components/TokenGroup.svelte";
   import TokenName from "../components/TokenName.svelte";
   import TokenTocNav from "../components/TokenTocNav.svelte";
   import { theme } from "../store";
@@ -53,6 +53,15 @@
     "600": "Semibold",
   };
 
+  const TYPE_COLUMNS = [
+    "Token",
+    "Specimen",
+    "Font size",
+    "Line height",
+    "Weight",
+    "Letter spacing",
+  ];
+
   const SPECIMEN = "Deploy the billing service to us-south";
 
   let query = "";
@@ -75,6 +84,16 @@
     return px ? `${value} (${px})` : value;
   }
 
+  function typeMetrics({ style }: TypeRow) {
+    const weight = style["font-weight"];
+    return [
+      withPx(style["font-size"]),
+      style["line-height"],
+      weight ? `${weight} ${WEIGHT_NAMES[weight] ?? ""}` : "—",
+      style["letter-spacing"],
+    ];
+  }
+
   function countRows(groups: { rows: unknown[] }[]) {
     return groups.reduce((total, group) => total + group.rows.length, 0);
   }
@@ -85,6 +104,10 @@
   $: components = filterGroups(componentGroups, normalized, colorValues);
   $: types = filterGroups(typeGroups, normalized, typeValues);
   $: scales = filterGroups(scaleGroups, normalized, scaleValues);
+  $: colorSections = [
+    { id: "color", title: "Color tokens", groups: colors },
+    { id: "component", title: "Component tokens", groups: components },
+  ];
   $: sections = [
     { id: "color", label: "Color", groups: colors },
     { id: "component", label: "Component", groups: components },
@@ -157,87 +180,29 @@
           {/if}
         </div>
 
-        {#if colors.length}
-          <DocSection>
-            <Box id="color" class="token-anchor">
-              <DocSectionHeader title="Color tokens" wide />
-            </Box>
-            {#each colors as group (group.id)}
-              <Row>
-                <Column>
-                  <Box marginBottom={9}>
-                    <Stack gap={5}>
-                      <Stack orientation="horizontal" gap={3} align="center">
-                        <Text
-                          tag="h3"
-                          id={group.id}
-                          class="token-anchor"
-                          type="heading-03"
-                          color="primary"
-                        >
-                          {group.label}
-                        </Text>
-                        <Tag size="xs" type="gray">{group.rows.length}</Tag>
-                      </Stack>
-                      <LazyMount
-                        estimatedHeight={(group.rows.length + 1) *
-                          COLOR_ROW_HEIGHT}
-                      >
-                        <SkeletonText slot="placeholder" paragraph lines={4} />
-                        <ColorTokenTable
-                          label={group.label}
-                          rows={group.rows}
-                          {currentTheme}
-                        />
-                      </LazyMount>
-                    </Stack>
-                  </Box>
-                </Column>
-              </Row>
-            {/each}
-          </DocSection>
-        {/if}
-
-        {#if components.length}
-          <DocSection>
-            <Box id="component" class="token-anchor">
-              <DocSectionHeader title="Component tokens" wide />
-            </Box>
-            {#each components as group (group.id)}
-              <Row>
-                <Column>
-                  <Box marginBottom={9}>
-                    <Stack gap={5}>
-                      <Stack orientation="horizontal" gap={3} align="center">
-                        <Text
-                          tag="h3"
-                          id={group.id}
-                          class="token-anchor"
-                          type="heading-03"
-                          color="primary"
-                        >
-                          {group.label}
-                        </Text>
-                        <Tag size="xs" type="gray">{group.rows.length}</Tag>
-                      </Stack>
-                      <LazyMount
-                        estimatedHeight={(group.rows.length + 1) *
-                          COLOR_ROW_HEIGHT}
-                      >
-                        <SkeletonText slot="placeholder" paragraph lines={4} />
-                        <ColorTokenTable
-                          label={group.label}
-                          rows={group.rows}
-                          {currentTheme}
-                        />
-                      </LazyMount>
-                    </Stack>
-                  </Box>
-                </Column>
-              </Row>
-            {/each}
-          </DocSection>
-        {/if}
+        {#each colorSections as section (section.id)}
+          {#if section.groups.length}
+            <DocSection>
+              <Box id={section.id} class="token-anchor">
+                <DocSectionHeader title={section.title} wide />
+              </Box>
+              {#each section.groups as group (group.id)}
+                <TokenGroup {group}>
+                  <LazyMount
+                    estimatedHeight={(group.rows.length + 1) * COLOR_ROW_HEIGHT}
+                  >
+                    <SkeletonText slot="placeholder" paragraph lines={4} />
+                    <ColorTokenTable
+                      label={group.label}
+                      rows={group.rows}
+                      {currentTheme}
+                    />
+                  </LazyMount>
+                </TokenGroup>
+              {/each}
+            </DocSection>
+          {/if}
+        {/each}
 
         {#if types.length}
           <DocSection>
@@ -250,118 +215,53 @@
               </DocSectionHeader>
             </Box>
             {#each types as group (group.id)}
-              <Row>
-                <Column>
-                  <Box marginBottom={9}>
-                    <Stack gap={5}>
-                      <Stack orientation="horizontal" gap={3} align="center">
-                        <Text
-                          tag="h3"
-                          id={group.id}
-                          class="token-anchor"
-                          type="heading-03"
-                          color="primary"
-                        >
-                          {group.label}
-                        </Text>
-                        <Tag size="xs" type="gray">{group.rows.length}</Tag>
-                      </Stack>
-                      <Box overflowX="auto" class="token-scroll">
-                        <Box minWidth="48rem">
-                          <StructuredList
-                            condensed
-                            flush
-                            aria-label="{group.label} type tokens"
-                          >
-                            <StructuredListHead>
-                              <StructuredListRow head>
-                                <StructuredListCell head
-                                  >Token</StructuredListCell
+              <TokenGroup {group}>
+                <Box overflowX="auto" class="token-scroll">
+                  <Box minWidth="48rem">
+                    <StructuredList
+                      condensed
+                      flush
+                      aria-label="{group.label} type tokens"
+                    >
+                      <StructuredListHead>
+                        <StructuredListRow head>
+                          {#each TYPE_COLUMNS as column (column)}
+                            <StructuredListCell head
+                              >{column}</StructuredListCell
+                            >
+                          {/each}
+                        </StructuredListRow>
+                      </StructuredListHead>
+                      <StructuredListBody>
+                        {#each group.rows as row (row.name)}
+                          <StructuredListRow>
+                            <StructuredListCell>
+                              <TokenName name={row.name} copyable={false} />
+                            </StructuredListCell>
+                            <StructuredListCell>
+                              <Text type={row.name} color="primary">
+                                {SPECIMEN}
+                              </Text>
+                            </StructuredListCell>
+                            {#each typeMetrics(row) as metric}
+                              <StructuredListCell>
+                                <Text
+                                  tag="span"
+                                  type="label-01"
+                                  color="secondary"
+                                  wrap="nowrap"
                                 >
-                                <StructuredListCell head
-                                  >Specimen</StructuredListCell
-                                >
-                                <StructuredListCell head
-                                  >Font size</StructuredListCell
-                                >
-                                <StructuredListCell head
-                                  >Line height</StructuredListCell
-                                >
-                                <StructuredListCell head
-                                  >Weight</StructuredListCell
-                                >
-                                <StructuredListCell head
-                                  >Letter spacing</StructuredListCell
-                                >
-                              </StructuredListRow>
-                            </StructuredListHead>
-                            <StructuredListBody>
-                              {#each group.rows as row (row.name)}
-                                {@const weight = row.style["font-weight"]}
-                                <StructuredListRow>
-                                  <StructuredListCell>
-                                    <TokenName
-                                      name={row.name}
-                                      copyable={false}
-                                    />
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Text type={row.name} color="primary">
-                                      {SPECIMEN}
-                                    </Text>
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Text
-                                      tag="span"
-                                      type="label-01"
-                                      color="secondary"
-                                      wrap="nowrap"
-                                    >
-                                      {withPx(row.style["font-size"])}
-                                    </Text>
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Text
-                                      tag="span"
-                                      type="label-01"
-                                      color="secondary"
-                                      wrap="nowrap"
-                                    >
-                                      {row.style["line-height"]}
-                                    </Text>
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Text
-                                      tag="span"
-                                      type="label-01"
-                                      color="secondary"
-                                      wrap="nowrap"
-                                    >
-                                      {weight
-                                        ? `${weight} ${WEIGHT_NAMES[weight] ?? ""}`
-                                        : "—"}
-                                    </Text>
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Text
-                                      tag="span"
-                                      type="label-01"
-                                      color="secondary"
-                                      wrap="nowrap"
-                                    >
-                                      {row.style["letter-spacing"]}
-                                    </Text>
-                                  </StructuredListCell>
-                                </StructuredListRow>
-                              {/each}
-                            </StructuredListBody>
-                          </StructuredList>
-                        </Box>
-                      </Box>
-                    </Stack>
+                                  {metric}
+                                </Text>
+                              </StructuredListCell>
+                            {/each}
+                          </StructuredListRow>
+                        {/each}
+                      </StructuredListBody>
+                    </StructuredList>
                   </Box>
-                </Column>
-              </Row>
+                </Box>
+              </TokenGroup>
             {/each}
           </DocSection>
         {/if}
@@ -375,86 +275,62 @@
               />
             </Box>
             {#each scales as group (group.id)}
-              <Row>
-                <Column>
-                  <Box marginBottom={9}>
-                    <Stack gap={5}>
-                      <Stack orientation="horizontal" gap={3} align="center">
-                        <Text
-                          tag="h3"
-                          id={group.id}
-                          class="token-anchor"
-                          type="heading-03"
-                          color="primary"
-                        >
-                          {group.label}
-                        </Text>
-                        <Tag size="xs" type="gray">{group.rows.length}</Tag>
-                      </Stack>
-                      <Box overflowX="auto" class="token-scroll">
-                        <Box minWidth="40rem">
-                          <StructuredList
-                            condensed
-                            flush
-                            class="token-table"
-                            aria-label="{group.label} tokens"
+              <TokenGroup {group}>
+                <Box overflowX="auto" class="token-scroll">
+                  <Box minWidth="40rem">
+                    <StructuredList
+                      condensed
+                      flush
+                      class="token-table"
+                      aria-label="{group.label} tokens"
+                    >
+                      <StructuredListHead>
+                        <StructuredListRow head>
+                          <StructuredListCell head class="token-name-column"
+                            >Token</StructuredListCell
                           >
-                            <StructuredListHead>
-                              <StructuredListRow head>
-                                <StructuredListCell
-                                  head
-                                  class="token-name-column"
-                                  >Token</StructuredListCell
+                          <StructuredListCell head class="token-metric-column"
+                            >Value</StructuredListCell
+                          >
+                          <StructuredListCell head>Scale</StructuredListCell>
+                        </StructuredListRow>
+                      </StructuredListHead>
+                      <StructuredListBody>
+                        {#each group.rows as row (row.name)}
+                          <StructuredListRow>
+                            <StructuredListCell>
+                              <TokenName name={row.name} />
+                            </StructuredListCell>
+                            <StructuredListCell>
+                              <CopyText
+                                text={row.value}
+                                iconDescription="Copy value"
+                              >
+                                <Text
+                                  tag="span"
+                                  type="label-01"
+                                  color="secondary"
                                 >
-                                <StructuredListCell
-                                  head
-                                  class="token-metric-column"
-                                  >Value</StructuredListCell
-                                >
-                                <StructuredListCell head
-                                  >Scale</StructuredListCell
-                                >
-                              </StructuredListRow>
-                            </StructuredListHead>
-                            <StructuredListBody>
-                              {#each group.rows as row (row.name)}
-                                <StructuredListRow>
-                                  <StructuredListCell>
-                                    <TokenName name={row.name} />
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <CopyText
-                                      text={row.value}
-                                      iconDescription="Copy value"
-                                    >
-                                      <Text
-                                        tag="span"
-                                        type="label-01"
-                                        color="secondary"
-                                      >
-                                        {withPx(row.value)}
-                                      </Text>
-                                    </CopyText>
-                                  </StructuredListCell>
-                                  <StructuredListCell>
-                                    <Box
-                                      width={row.value}
-                                      height={5}
-                                      fill="brand"
-                                      class="token-bar"
-                                      aria-hidden="true"
-                                    />
-                                  </StructuredListCell>
-                                </StructuredListRow>
-                              {/each}
-                            </StructuredListBody>
-                          </StructuredList>
-                        </Box>
-                      </Box>
-                    </Stack>
+                                  {withPx(row.value)}
+                                </Text>
+                              </CopyText>
+                            </StructuredListCell>
+                            <StructuredListCell>
+                              <Box
+                                width={row.value}
+                                height={5}
+                                fill="brand"
+                                class="token-bar"
+                                aria-hidden="true"
+                              />
+                            </StructuredListCell>
+                          </StructuredListRow>
+                        {/each}
+                      </StructuredListBody>
+                    </StructuredList>
                   </Box>
-                </Column>
-              </Row>
+                </Box>
+              </TokenGroup>
             {/each}
           </DocSection>
         {/if}

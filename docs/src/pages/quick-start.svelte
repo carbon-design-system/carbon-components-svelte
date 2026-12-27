@@ -61,6 +61,24 @@
   } from "../quick-start-snippets";
   import { theme } from "../store";
 
+  const icons = [
+    { name: "Add", component: Add },
+    { name: "Edit", component: Edit },
+    { name: "Search", component: Search },
+    { name: "Settings", component: Settings },
+    { name: "Notification", component: Notification },
+    { name: "Calendar", component: Calendar },
+    { name: "UserAvatar", component: UserAvatar },
+    { name: "TrashCan", component: TrashCan },
+  ];
+
+  const pictograms = [
+    { name: "Analytics", component: Analytics },
+    { name: "Cloud", component: Cloud },
+    { name: "Code", component: Code },
+    { name: "DataStorage", component: DataStorage },
+  ];
+
   const iconSizes = [16, 20, 24, 32];
   let iconSizeIndex = 0;
   $: iconSize = iconSizes[iconSizeIndex];
@@ -358,55 +376,18 @@
                     { value: 3, label: "32" },
                   ]}
                 />
-                <div class="glyph-grid glyph-grid--icons">
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Add</Text>
-                    <div class="glyph-icon">
-                      <Add size={iconSize} />
+                <div class="glyph-grid">
+                  {#each icons as icon (icon.name)}
+                    <div class="glyph-cell">
+                      <Text type="label-01" color="secondary">{icon.name}</Text>
+                      <div class="glyph-icon">
+                        <svelte:component
+                          this={icon.component}
+                          size={iconSize}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Edit</Text>
-                    <div class="glyph-icon">
-                      <Edit size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Search</Text>
-                    <div class="glyph-icon">
-                      <Search size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Settings</Text>
-                    <div class="glyph-icon">
-                      <Settings size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Notification</Text>
-                    <div class="glyph-icon">
-                      <Notification size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Calendar</Text>
-                    <div class="glyph-icon">
-                      <Calendar size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">UserAvatar</Text>
-                    <div class="glyph-icon">
-                      <UserAvatar size={iconSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">TrashCan</Text>
-                    <div class="glyph-icon">
-                      <TrashCan size={iconSize} />
-                    </div>
-                  </div>
+                  {/each}
                 </div>
               </Box>
             </Stack>
@@ -467,34 +448,21 @@
                     { value: 64, label: "64" },
                   ]}
                 />
-                <div class="glyph-grid glyph-grid--pictograms">
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Analytics</Text>
-                    <div class="glyph-icon glyph-icon--pictogram">
-                      <Analytics width={pictogramSize} height={pictogramSize} />
+                <div class="glyph-grid">
+                  {#each pictograms as pictogram (pictogram.name)}
+                    <div class="glyph-cell">
+                      <Text type="label-01" color="secondary">
+                        {pictogram.name}
+                      </Text>
+                      <div class="glyph-icon glyph-icon--pictogram">
+                        <svelte:component
+                          this={pictogram.component}
+                          width={pictogramSize}
+                          height={pictogramSize}
+                        />
+                      </div>
                     </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Cloud</Text>
-                    <div class="glyph-icon glyph-icon--pictogram">
-                      <Cloud width={pictogramSize} height={pictogramSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">Code</Text>
-                    <div class="glyph-icon glyph-icon--pictogram">
-                      <Code width={pictogramSize} height={pictogramSize} />
-                    </div>
-                  </div>
-                  <div class="glyph-cell">
-                    <Text type="label-01" color="secondary">DataStorage</Text>
-                    <div class="glyph-icon glyph-icon--pictogram">
-                      <DataStorage
-                        width={pictogramSize}
-                        height={pictogramSize}
-                      />
-                    </div>
-                  </div>
+                  {/each}
                 </div>
               </Box>
             </Stack>
@@ -595,18 +563,13 @@
   .glyph-grid {
     display: grid;
     gap: var(--cds-spacing-06) var(--cds-spacing-05);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: 8.75rem;
     color: var(--cds-icon-primary);
   }
 
-  .glyph-grid--icons,
-  .glyph-grid--pictograms {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    min-height: 8.75rem;
-  }
-
   @media (max-width: 41.98rem) {
-    .glyph-grid--icons,
-    .glyph-grid--pictograms {
+    .glyph-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
