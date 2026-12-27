@@ -3,11 +3,6 @@
   import Coachmark from "../../src/Coachmark/Coachmark.svelte";
 
   export let open: ComponentProps<Coachmark>["open"] = false;
-  export let titleText: ComponentProps<Coachmark>["titleText"] =
-    "Export in bulk";
-  export let closeOnOutsideClick: ComponentProps<Coachmark>["closeOnOutsideClick"] = true;
-  export let selectorPrimaryFocus: ComponentProps<Coachmark>["selectorPrimaryFocus"] =
-    "[data-modal-primary-focus]";
   export let withActions = false;
   export let onOpen: (detail: { trigger: string }) => void = () => {};
   export let onClose: (detail: { trigger: string }) => void = () => {};
@@ -21,9 +16,7 @@
 <Coachmark
   id="cm"
   bind:open
-  {titleText}
-  {closeOnOutsideClick}
-  {selectorPrimaryFocus}
+  titleText="Export in bulk"
   {...$$restProps}
   on:open={(e) => onOpen(e.detail)}
   on:close={(e) => {
