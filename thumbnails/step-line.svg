@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>step-line</title>
+    <g id="step-line" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="line-1" fill="var(--cds-border-strong, #8d8d8d)" x="80" y="89" width="44" height="2"></rect>
+        <rect id="line-2" fill="var(--cds-border-strong, #8d8d8d)" x="140" y="89" width="44" height="2"></rect>
+        <rect id="line-3" fill="var(--cds-border-subtle, #e0e0e0)" x="200" y="89" width="44" height="2"></rect>
+        <circle id="mark-1" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="2" cx="72" cy="90" r="7"></circle>
+        <circle id="mark-2" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="2" cx="132" cy="90" r="7"></circle>
+        <circle id="mark-3" fill="var(--cds-background-brand, #0f62fe)" cx="192" cy="90" r="8"></circle>
+        <circle id="mark-4" stroke="var(--cds-border-strong, #8d8d8d)" stroke-width="2" stroke-dasharray="3 2" cx="252" cy="90" r="7"></circle>
+    </g>
+</svg>
