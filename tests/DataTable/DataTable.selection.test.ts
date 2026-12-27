@@ -1,4 +1,4 @@
-import { render } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
@@ -65,6 +65,96 @@ describe("DataTable form attribute", () => {
   });
 });
 
+describe("DataTable row control names", () => {
+  const headers = [
+    { key: "does", value: "Does" },
+    { key: "name", value: "Agent" },
+  ] as const;
+
+  const rows = [
+    { id: "a", name: "Bee", does: "Stripes" },
+    { id: "b", name: "Paper", does: "Sizes" },
+  ];
+
+  it("names each checkbox and expand button after its row", async () => {
+    render(DataTable, {
+      props: {
+        headers,
+        rows,
+        rowHeader: "name",
+        batchSelection: true,
+        expandable: true,
+      },
+    });
+
+    expect(getRowInput("a")).toHaveAccessibleName("Select row, Bee");
+    expect(getRowInput("b")).toHaveAccessibleName("Select row, Paper");
+
+    await user.click(
+      screen.getByRole("button", { name: "Expand current row, Paper" }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: "Collapse current row, Paper" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Expand current row, Bee" }),
+    ).toBeInTheDocument();
+  });
+
+  it("names each radio button after the first column without a rowHeader", () => {
+    const { container } = render(DataTable, {
+      props: { headers, rows, radio: true },
+    });
+
+    expect(getRowInput("a")).toHaveAccessibleName("Select row, Stripes");
+    expect(getRowInput("b")).toHaveAccessibleName("Select row, Sizes");
+    // The column header is about no row, so it ends without a comma.
+    expect(container.querySelector("thead th")?.textContent?.trim()).toBe(
+      "Select row",
+    );
+  });
+
+  it("leaves out the comma for a row with an empty name", () => {
+    render(DataTable, {
+      props: {
+        headers,
+        rows: [{ id: "a", name: "", does: "Stripes" }],
+        rowHeader: "name",
+        selectable: true,
+      },
+    });
+
+    expect(getRowInput("a")).toHaveAccessibleName("Select row");
+  });
+
+  it("follows a change of rowHeader", async () => {
+    const { rerender } = render(DataTable, {
+      props: { headers, rows, rowHeader: "name", selectable: true },
+    });
+    expect(getRowInput("a")).toHaveAccessibleName("Select row, Bee");
+
+    await rerender({ rowHeader: "does" });
+
+    expect(getRowInput("a")).toHaveAccessibleName("Select row, Stripes");
+  });
+
+  it("passes the row name to translateWithId", () => {
+    render(DataTable, {
+      props: {
+        headers,
+        rows,
+        rowHeader: "name",
+        selectable: true,
+        translateWithId: (id: string, params?: { name?: string }) =>
+          `${id}:${params?.name ?? ""}`,
+      },
+    });
+
+    expect(getRowInput("a")).toHaveAccessibleName("selectRow:Bee");
+  });
+});
+
 describe("DataTable radio selection clearing", () => {
   const headers = [{ key: "name", value: "Name" }] as const;
 
@@ -84,7 +174,7 @@ describe("DataTable radio selection clearing", () => {
     });
 
     expect(getRowInput("a")).toBeChecked();
-    expect(getRowInput("a")).toHaveAccessibleName("Select row");
+    expect(getRowInput("a")).toHaveAccessibleName("Select row, api-gateway");
 
     await rerender({ selectedRowIds: [] });
 

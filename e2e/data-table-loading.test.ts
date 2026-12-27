@@ -9,7 +9,9 @@ test("a loading DataTable has no detectable accessibility violations", async ({
   page,
 }) => {
   await expect(
-    page.getByTestId("refresh").getByRole("cell", { name: "PO-4120" }),
+    page
+      .getByTestId("refresh")
+      .getByRole("cell", { name: "PO-4120", exact: true }),
   ).toBeVisible();
   await parity(page).toHold("axe", {
     include: "#app",
