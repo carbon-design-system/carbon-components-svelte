@@ -950,11 +950,11 @@
   };
   setContext(CHART_CONTEXT, context);
 
-  const defaultSeries = () => title || "value";
-
   $: xAccessor = toAccessor(x);
   $: yAccessor = toAccessor(y);
-  $: seriesAccessor = series ? toAccessor(series) : defaultSeries;
+  // Apart from the accessor, so a new title regroups only a lone series.
+  $: loneSeries = series ? "" : title || "value";
+  $: seriesAccessor = series ? toAccessor(series) : () => loneSeries;
   $: keyAccessor = key === undefined ? undefined : toAccessor(key);
   $: hiddenStore.set(hidden);
   $: viewStore.set(view);
@@ -1988,7 +1988,7 @@
    */
   function sayValue(point, scale) {
     const value = (point.axis === "y2" ? scale.y2Value : scale.yValue)(point.y);
-    return $groups.length === 1 && point.series === defaultSeries()
+    return $groups.length === 1 && point.series === (title || "value")
       ? value
       : `${point.series} ${value}`;
   }
