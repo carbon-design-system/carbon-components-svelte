@@ -312,7 +312,6 @@ export function pickGroups<G extends { key: ChartSeriesKey }>(
 ): ReadonlyArray<G>;
 
 /** A point the tooltip lists: the hovered x's value in one series. */
-// biome-ignore lint/suspicious/noExplicitAny: the row type defaults to any, as the generated component types do
 export type TooltipPoint<T = any> = {
   series: ChartSeriesKey;
   datum: T;
@@ -328,7 +327,6 @@ export type TooltipPoint<T = any> = {
  * The order of the tooltip's rows: as the series are, the stack's top first,
  * by value, or a comparison of two points.
  */
-// biome-ignore lint/suspicious/noExplicitAny: the row type defaults to any, as the generated component types do
 export type TooltipSort<T = any> =
   | "series"
   | "stack"
@@ -337,7 +335,6 @@ export type TooltipSort<T = any> =
   | ((a: TooltipPoint<T>, b: TooltipPoint<T>) => number);
 
 /** Options a preset's `tooltip` prop forwards to `ChartTooltip`. */
-// biome-ignore lint/suspicious/noExplicitAny: the row type defaults to any, as the generated component types do
 export type TooltipOptions<T = any> = {
   /** Milliseconds a pointer rests before the tooltip shows. Default 150. */
   delay?: number;

@@ -33,7 +33,6 @@
   export let keyboard: "slider" | "application" = "slider";
   export let brush: [number, number] | null = null;
   let chart: Chart<Row> | undefined;
-  // biome-ignore lint/correctness/noUnusedVariables: read in the template
   let nextDay = 100;
   export let zoom: [number, number] | null = null;
   export let onScales: (scales: unknown) => void = () => {};
