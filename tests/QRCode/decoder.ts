@@ -23,8 +23,7 @@ export interface Decoded {
   corrected: number;
 }
 
-// --- GF(256), primitive polynomial 0x11d, without lookup tables ---
-
+// Carry-less multiplication modulo 0x11d, the primitive polynomial.
 function clmul(x: number, y: number): number {
   let p = 0;
   let a = x;
@@ -37,7 +36,7 @@ function clmul(x: number, y: number): number {
   }
   return p;
 }
-// Every product, computed once by carry-less multiplication. No log tables.
+// Every product, computed once.
 const PRODUCTS = new Uint8Array(256 * 256);
 for (let a = 0; a < 256; a++) {
   for (let b = 0; b < 256; b++) PRODUCTS[(a << 8) | b] = clmul(a, b);
@@ -50,8 +49,6 @@ function gpow(a: number, n: number): number {
 }
 const ginv = (a: number) => gpow(a, 254);
 const alpha = (n: number) => gpow(2, ((n % 255) + 255) % 255);
-
-// --- format information ---
 
 /** BCH(15,5) codeword for 5 data bits, XOR-masked with 101010000010010. */
 function formatWord(data: number): number {
@@ -94,8 +91,6 @@ function readFormat(g: Grid, n: number) {
   if (best.dist > 3) throw new Error("unreadable format information");
   return { ecc: ECC_FROM_BITS[best.data >> 3], mask: best.data & 7 };
 }
-
-// --- function pattern map ---
 
 function alignmentCenters(version: number): number[] {
   if (version === 1) return [];
@@ -152,28 +147,22 @@ const MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0,
 ];
 
-// --- Reed-Solomon ---
+/** Horner evaluation of `word` at alpha^j. */
+function syndrome(word: number[], j: number): number {
+  const root = alpha(j);
+  let s = 0;
+  for (const c of word) s = gmul(s, root) ^ c;
+  return s;
+}
 
 /** Whether the first `count` syndromes vanish, stopping at the first that does not. */
 function clean(word: number[], count: number): boolean {
-  for (let j = 0; j < count; j++) {
-    const root = alpha(j);
-    let s = 0;
-    for (const c of word) s = gmul(s, root) ^ c;
-    if (s) return false;
-  }
+  for (let j = 0; j < count; j++) if (syndrome(word, j)) return false;
   return true;
 }
 
 function syndromes(word: number[], count: number): number[] {
-  const out: number[] = [];
-  for (let j = 0; j < count; j++) {
-    const root = alpha(j);
-    let s = 0;
-    for (const c of word) s = gmul(s, root) ^ c;
-    out.push(s);
-  }
-  return out;
+  return Array.from({ length: count }, (_, j) => syndrome(word, j));
 }
 
 /** Berlekamp-Massey, Chien search and Forney. Returns the repaired word. */
@@ -241,8 +230,6 @@ function correct(
   return { word: fixed, fixed: positions.length };
 }
 
-// --- bit stream ---
-
 /** Words of block `j` in the interleaved stream: data, then ecc. */
 function blockOf(codewords: number[], s: Structure, j: number) {
   const { blocks, eccPerBlock } = s;
@@ -285,10 +272,6 @@ function parse(data: number[], version: number): string {
   while (at + 4 <= bits.length) {
     const mode = take(4);
     if (mode === 0) break;
-    if (mode === 7) {
-      take(8);
-      continue;
-    }
     if (mode === 1) {
       flush();
       let n = take([10, 12, 14][tier]);
