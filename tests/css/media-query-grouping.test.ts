@@ -49,9 +49,9 @@ const KNOWN_EXTRA_BLOCKS: Record<string, number> = {
   // The header's block stays ahead of the stepper's `:active::after` and
   // disabled `::after` rules; the day block stays ahead of the range states.
   "_date-picker-calendar.scss": 3,
-  // The invalid field, the neutral divider, the disabled steppers and the
+  // The invalid field with the neutral divider, the disabled steppers and the
   // readonly field, each beside the resting rule it overrides.
-  "_fluid-number-input.scss": 5,
+  "_fluid-number-input.scss": 4,
   // Upstream's hover rules, guarded where they stand among the unguarded
   // rules around them.
   "components/data-table/_data-table-action.scss": 3,
