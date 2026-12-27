@@ -2,6 +2,7 @@ import {
   createHeightMeasurer,
   VIRTUAL_INDEX_ATTRIBUTE,
 } from "../../src/utils/height-measurer.js";
+import { installManualResizeObserver } from "./manual-resize-observer";
 import { nextFrame } from "./next-frame";
 import { rect } from "./rect";
 
@@ -27,78 +28,8 @@ function optionAt(container: Element, index: number) {
   return element;
 }
 
-/**
- * Replace the global `ResizeObserver` with one whose batches this test
- * delivers by hand, so heights can differ per element and arrive on demand.
- *
- * `deliver` resolves on the frame after the batch, when the measurer reports
- * it. `deliverWithoutFrame` stops short of that frame, for a test looking at
- * the state in between.
- */
-function installResizeObserver() {
-  const instances: FakeResizeObserver[] = [];
-
-  class FakeResizeObserver {
-    callback: ResizeObserverCallback;
-    observed = new Set<Element>();
-
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-      instances.push(this);
-    }
-
-    observe(element: Element) {
-      this.observed.add(element);
-    }
-
-    unobserve(element: Element) {
-      this.observed.delete(element);
-    }
-
-    disconnect() {
-      this.observed.clear();
-    }
-  }
-
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
-
-  function current() {
-    const instance = instances.at(-1);
-    if (!instance) throw new Error("no ResizeObserver was constructed");
-    return instance;
-  }
-
-  return {
-    get observed() {
-      return instances.length === 0 ? new Set<Element>() : current().observed;
-    },
-    get instanceCount() {
-      return instances.length;
-    },
-    deliverWithoutFrame(
-      measurements: Array<{ target: Element; height: number }>,
-    ) {
-      const instance = current();
-      instance.callback(
-        measurements.map(({ target, height }) => ({
-          target,
-          contentRect: rect({ height }),
-          borderBoxSize: [{ blockSize: height, inlineSize: 0 }],
-          contentBoxSize: [],
-          devicePixelContentBoxSize: [],
-        })) as unknown as ResizeObserverEntry[],
-        instance as unknown as ResizeObserver,
-      );
-    },
-    deliver(measurements: Array<{ target: Element; height: number }>) {
-      this.deliverWithoutFrame(measurements);
-      return nextFrame();
-    },
-  };
-}
-
 function setup(indices: number[], options?: { includeMargins: boolean }) {
-  const resize = installResizeObserver();
+  const resize = installManualResizeObserver();
   const onMeasure = vi.fn();
   const measurer = createHeightMeasurer({ onMeasure, ...options });
   return { resize, onMeasure, measurer, container: buildWindow(indices) };
@@ -372,7 +303,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("shares one observer across measurers and reports each only its own options", async () => {
-    const resize = installResizeObserver();
+    const resize = installManualResizeObserver();
     const onFirst = vi.fn();
     const onSecond = vi.fn();
     const first = createHeightMeasurer({ onMeasure: onFirst });
