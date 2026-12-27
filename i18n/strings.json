@@ -3635,6 +3635,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "StepGrid",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "StepGrid",
+      "prop": "stepDescription",
+      "type": "(step: StepGridStep, counts: StepGridCounts) => string",
+      "default": "function stepDescription(\n  step,\n  { done, partial, empty },\n) {\n  const parts = [\n    `${done} done`,\n    partial > 0 ? `${partial} partly done` : \"\",\n    `${empty} not begun`,\n  ];\n  return `${step.text}: ${parts.filter(Boolean).join(\", \")}`;\n}",
+      "defaultKind": "function"
+    },
+    {
       "component": "Stepper",
       "prop": "backText",
       "type": "string",

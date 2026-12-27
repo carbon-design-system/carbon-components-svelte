@@ -1,0 +1,264 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/grid/mixins";
+
+/// StepGrid: a column of squares for each item and a row for each step.
+/// Heads, squares and boxes find their place from the same gaps, so they
+/// line up at any width.
+/// @access private
+/// @group components
+@mixin step-grid {
+  .#{$prefix}--step-grid {
+    @include type-style("body-compact-01");
+
+    // The row before the first step, if there are heads.
+    --ccs-step-grid-head: 0;
+    --ccs-step-grid-gap: 2px;
+    // Between two groups, on top of the gap between two squares.
+    --ccs-step-grid-group-gap: 4px;
+    position: relative;
+    display: grid;
+    column-gap: $carbon--spacing-05;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    color: $text-primary;
+  }
+
+  .#{$prefix}--step-grid--heads {
+    --ccs-step-grid-head: 1;
+  }
+
+  .#{$prefix}--step-grid__heads {
+    min-width: 0;
+    margin-block-end: $carbon--spacing-02;
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .#{$prefix}--step-grid__groups {
+    flex-wrap: wrap;
+  }
+
+  .#{$prefix}--step-grid__groups,
+  .#{$prefix}--step-grid__lines {
+    display: flex;
+    gap: calc(var(--ccs-step-grid-gap) + var(--ccs-step-grid-group-gap));
+  }
+
+  // As wide as its squares and the gaps between them.
+  .#{$prefix}--step-grid__group,
+  .#{$prefix}--step-grid__lines > * {
+    box-sizing: border-box;
+    flex: var(--ccs-step-grid-count) 1
+      calc((var(--ccs-step-grid-count) - 1) * var(--ccs-step-grid-gap));
+  }
+
+  // Wider than its squares when the name needs it, so names never touch.
+  .#{$prefix}--step-grid__group {
+    @include button-reset($width: false, $omit: (display, padding));
+    @include type-style("body-compact-01");
+
+    display: flex;
+    min-width: max-content;
+    flex-direction: column;
+    padding: $carbon--spacing-02 $carbon--spacing-01;
+    color: $text-primary;
+    text-align: start;
+
+    // At the end, so a narrow group before it has room for its name.
+    &:last-child:not(:first-child) {
+      text-align: end;
+    }
+
+    &:focus-visible {
+      @include focus-outline("outline");
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--step-grid__group[aria-pressed]:hover {
+      background-color: $background-hover;
+    }
+  }
+
+  .#{$prefix}--step-grid__group--selected {
+    @include carbon--font-weight("semibold");
+  }
+
+  .#{$prefix}--step-grid__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .#{$prefix}--step-grid__line {
+    background-color: $border-subtle;
+    block-size: 2px;
+  }
+
+  .#{$prefix}--step-grid__line--selected {
+    background-color: $border-interactive;
+  }
+
+  .#{$prefix}--step-grid__step {
+    align-self: center;
+    grid-column: 1;
+    grid-row: calc(var(--ccs-step-grid-head) + var(--ccs-step-grid-row) + 1);
+    overflow-wrap: anywhere;
+  }
+
+  .#{$prefix}--step-grid__squares {
+    display: flex;
+    align-self: center;
+    block-size: to-rem(20px);
+    gap: var(--ccs-step-grid-gap);
+    grid-column: 2;
+    grid-row: calc(var(--ccs-step-grid-head) + var(--ccs-step-grid-row) + 1);
+    margin-block: to-rem(6px);
+  }
+
+  .#{$prefix}--step-grid__square {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 0;
+    flex: 1 1 0;
+    align-items: flex-end;
+    border: 1px solid $border-strong;
+  }
+
+  .#{$prefix}--step-grid__square--first {
+    margin-inline-start: var(--ccs-step-grid-group-gap);
+  }
+
+  .#{$prefix}--step-grid__square--done {
+    background-color: $border-strong;
+  }
+
+  // The least and the most it fills still read as begun and not done.
+  .#{$prefix}--step-grid__square--partial {
+    border-color: $border-interactive;
+
+    &::before {
+      background-color: $border-interactive;
+      block-size: clamp(2px, var(--ccs-step-grid-share), 100% - 2px);
+      content: "";
+      inline-size: 100%;
+    }
+  }
+
+  // An outline, so a box at the edge doesn't widen what holds the grid.
+  .#{$prefix}--step-grid__box {
+    --ccs-step-grid-square: calc(
+      (
+          100% - (var(--ccs-step-grid-columns) - 1) *
+            var(--ccs-step-grid-gap) - (var(--ccs-step-grid-runs) - 1) *
+            var(--ccs-step-grid-group-gap)
+        ) /
+        var(--ccs-step-grid-columns)
+    );
+    position: absolute;
+    outline: 1px dashed $border-interactive;
+    // In the gap to the next square.
+    outline-offset: calc(var(--ccs-step-grid-gap) - 1px);
+    grid-column: 2;
+    grid-row: calc(var(--ccs-step-grid-head) + var(--ccs-step-grid-row) + 1) /
+      calc(var(--ccs-step-grid-head) + var(--ccs-step-grid-row-end) + 1);
+    inline-size: calc(
+      var(--ccs-step-grid-count) * var(--ccs-step-grid-square) +
+        (var(--ccs-step-grid-count) - 1) * var(--ccs-step-grid-gap) +
+        var(--ccs-step-grid-gaps-inside) * var(--ccs-step-grid-group-gap)
+    );
+    inset-block: $carbon--spacing-02;
+    inset-inline-start: calc(
+      var(--ccs-step-grid-start) *
+        (var(--ccs-step-grid-square) + var(--ccs-step-grid-gap)) +
+        var(--ccs-step-grid-gaps-before) * var(--ccs-step-grid-group-gap)
+    );
+    pointer-events: none;
+  }
+
+  // The name of a step stands over its squares, which take the whole width.
+  @include carbon--breakpoint-down(md) {
+    .#{$prefix}--step-grid {
+      --ccs-step-grid-gap: 1px;
+      --ccs-step-grid-group-gap: 2px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .#{$prefix}--step-grid__heads,
+    .#{$prefix}--step-grid__step,
+    .#{$prefix}--step-grid__squares,
+    .#{$prefix}--step-grid__box {
+      grid-column: 1;
+    }
+
+    .#{$prefix}--step-grid__step {
+      @include type-style("label-01");
+
+      grid-row: calc(
+        var(--ccs-step-grid-head) + 2 * var(--ccs-step-grid-row) + 1
+      );
+    }
+
+    .#{$prefix}--step-grid__squares {
+      grid-row: calc(
+        var(--ccs-step-grid-head) + 2 * var(--ccs-step-grid-row) + 2
+      );
+    }
+
+    .#{$prefix}--step-grid__box {
+      grid-row: calc(
+          var(--ccs-step-grid-head) + 2 * var(--ccs-step-grid-row) + 2
+        ) /
+        calc(
+          var(--ccs-step-grid-head) + 2 * var(--ccs-step-grid-row-end) + 1
+        );
+    }
+  }
+
+  // Too narrow for squares: each row is one band, filled item by item.
+  .#{$prefix}--step-grid--dense {
+    --ccs-step-grid-gap: 0px;
+
+    .#{$prefix}--step-grid__square {
+      border-inline-width: 0;
+    }
+  }
+
+  // The fills are pictures of a share, so they keep a system color.
+  @media (forced-colors: active) {
+    .#{$prefix}--step-grid__square,
+    .#{$prefix}--step-grid__line {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--step-grid__square {
+      border-color: CanvasText;
+    }
+
+    .#{$prefix}--step-grid__square--done,
+    .#{$prefix}--step-grid__line {
+      background-color: CanvasText;
+    }
+
+    .#{$prefix}--step-grid__square--partial {
+      border-color: Highlight;
+
+      &::before {
+        background-color: Highlight;
+      }
+    }
+
+    .#{$prefix}--step-grid__line--selected {
+      background-color: Highlight;
+    }
+
+    .#{$prefix}--step-grid__box {
+      outline-color: Highlight;
+    }
+  }
+}
+
+@include exports("step-grid") {
+  @include step-grid;
+}
