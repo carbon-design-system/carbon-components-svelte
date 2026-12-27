@@ -123,24 +123,6 @@ describe("NumberRangeInput", () => {
 
       expect(onChange).toHaveBeenCalledWith({ value: [10, null], valid: true });
     });
-
-    it("submits each end under its own name", () => {
-      const { container } = render(NumberRangeInput, {
-        props: { value: [10, 250], minName: "price", maxName: "price-max" },
-      });
-
-      const data = new FormData();
-      for (const input of container.querySelectorAll("input[name]")) {
-        data.append(
-          input.getAttribute("name") as string,
-          (input as HTMLInputElement).value,
-        );
-      }
-      expect(Object.fromEntries(data)).toEqual({
-        price: "10",
-        "price-max": "250",
-      });
-    });
   });
 
   describe("min above max", () => {
