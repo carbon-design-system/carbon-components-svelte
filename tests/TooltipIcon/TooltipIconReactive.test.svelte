@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import TooltipIcon from "carbon-components-svelte/TooltipIcon/TooltipIcon.svelte";
   import Carbon from "carbon-icons-svelte/lib/Carbon.svelte";
