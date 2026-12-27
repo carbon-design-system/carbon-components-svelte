@@ -4,6 +4,8 @@ import HighlightCursorMenu from "./HighlightCursorMenu.test.svelte";
 
 const HIGHLIGHT = "bx--list-box__menu-item--highlighted";
 
+const option = (name: string) => screen.getByRole("option", { name });
+
 describe("ListBoxMenu highlight cursor", () => {
   it("highlights only the option whose id matches highlightedId", async () => {
     const { rerender } = render(HighlightCursorMenu, {
@@ -11,22 +13,14 @@ describe("ListBoxMenu highlight cursor", () => {
     });
     await tick();
 
-    expect(screen.getByText("Alpha").closest("[role='option']")).toHaveClass(
-      HIGHLIGHT,
-    );
-    expect(screen.getByText("Beta").closest("[role='option']")).not.toHaveClass(
-      HIGHLIGHT,
-    );
+    expect(option("Alpha")).toHaveClass(HIGHLIGHT);
+    expect(option("Beta")).not.toHaveClass(HIGHLIGHT);
 
     rerender({ highlightedId: "hl-b" });
     await tick();
 
-    expect(
-      screen.getByText("Alpha").closest("[role='option']"),
-    ).not.toHaveClass(HIGHLIGHT);
-    expect(screen.getByText("Beta").closest("[role='option']")).toHaveClass(
-      HIGHLIGHT,
-    );
+    expect(option("Alpha")).not.toHaveClass(HIGHLIGHT);
+    expect(option("Beta")).toHaveClass(HIGHLIGHT);
   });
 
   it("moves the highlight class off an active option with the cursor", async () => {
@@ -38,14 +32,8 @@ describe("ListBoxMenu highlight cursor", () => {
     rerender({ highlightedId: "hl-a" });
     await tick();
 
-    expect(
-      screen.getByText("Gamma").closest("[role='option']"),
-    ).not.toHaveClass(HIGHLIGHT);
-    expect(screen.getByText("Gamma").closest("[role='option']")).toHaveClass(
-      "bx--list-box__menu-item--active",
-    );
-    expect(screen.getByText("Alpha").closest("[role='option']")).toHaveClass(
-      HIGHLIGHT,
-    );
+    expect(option("Gamma")).not.toHaveClass(HIGHLIGHT);
+    expect(option("Gamma")).toHaveClass("bx--list-box__menu-item--active");
+    expect(option("Alpha")).toHaveClass(HIGHLIGHT);
   });
 });
