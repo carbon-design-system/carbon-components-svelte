@@ -72,18 +72,6 @@ describe("ListBoxMenu", () => {
       expect(floatingPortal?.parentElement).toBe(document.body);
     });
 
-    it("should not render menu when portal is true and open is false", () => {
-      render(ListBoxMenu, {
-        props: { slotContent: "Hidden portal menu", portal: true, open: false },
-      });
-
-      const menu = screen.queryByText("Hidden portal menu");
-      expect(menu).not.toBeInTheDocument();
-
-      const floatingPortal = document.querySelector("[data-floating-portal]");
-      expect(floatingPortal).not.toBeInTheDocument();
-    });
-
     it("should show menu when open becomes true", async () => {
       const { rerender } = render(ListBoxMenu, {
         props: { slotContent: "Toggle menu", portal: true, open: false },

@@ -12,7 +12,6 @@
   export let warn: ComponentProps<ListBox>["warn"] = false;
   export let warnText: ComponentProps<ListBox>["warnText"] = "";
   export let warnId: ComponentProps<ListBox>["warnId"] = undefined;
-  export let slotContent = "";
   export let onkeydown: ((event: KeyboardEvent) => void) | undefined =
     undefined;
   export let onclick: ((event: MouseEvent) => void) | undefined = undefined;
@@ -32,8 +31,4 @@
   on:keydown={(e) => onkeydown?.(e)}
   on:click={(e) => onclick?.(e)}
   {...$$restProps}
->
-  {#if slotContent}
-    {slotContent}
-  {/if}
-</ListBox>
+/>
