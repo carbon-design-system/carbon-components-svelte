@@ -498,9 +498,7 @@
   }
 
   /** @type {Map<string, { file: File, url: string }>} */
-  const previews = new Map();
-  /** @type {Record<string, string>} */
-  let previewUrls = {};
+  let previews = new Map();
 
   /** @param {ReadonlyArray<PromptAttachment>} items */
   function syncPreviews(items) {
@@ -525,11 +523,7 @@
         changed = true;
       }
     }
-    if (changed) {
-      previewUrls = Object.fromEntries(
-        [...previews].map(([key, { url }]) => [key, url]),
-      );
-    }
+    if (changed) previews = previews;
   }
 
   $: if (mounted) syncPreviews(attachments);
@@ -581,8 +575,8 @@
           class:bx--prompt-input__chip--error={attachment.status === "error"}
         >
           <span class:bx--prompt-input__thumb={true}>
-            {#if previewUrls[attachment.id]}
-              <img src={previewUrls[attachment.id]} alt="" />
+            {#if previews.has(attachment.id)}
+              <img src={previews.get(attachment.id)?.url} alt="" />
             {:else}
               <Document />
             {/if}
