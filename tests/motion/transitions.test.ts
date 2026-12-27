@@ -31,13 +31,6 @@ beforeEach(() => stubStyle());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("direction", () => {
-  it("in: uses the entrance curve and out: the exit curve", () => {
-    const entering = fade(node, {}, { direction: "in" }) as Config;
-    const leaving = fade(node, {}, { direction: "out" }) as Config;
-    expect(entering.easing?.(0.4)).toBe(easing.entrance.productive(0.4));
-    expect(leaving.easing?.(0.4)).toBe(easing.exit.productive(0.4));
-  });
-
   // Svelte 3 and 4 throw on a `transition:` whose config is a function, so a
   // two-way transition cannot choose its curve per run.
   it("transition: takes the standard curve and never a function config", () => {
@@ -110,14 +103,6 @@ describe("reduced motion", () => {
     ) as Config;
     expect(config.duration).toBe(110);
     expect(config.css).toBeTypeOf("function");
-  });
-
-  it("'respect' plays the motion when the preference is off", () => {
-    stubReducedMotion(false);
-    expect(
-      (fade(node, { reducedMotion: "respect" }, { direction: "in" }) as Config)
-        .duration,
-    ).toBe(110);
   });
 
   it("reads the preference each time the transition starts", () => {

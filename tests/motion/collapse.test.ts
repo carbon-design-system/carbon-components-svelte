@@ -1,31 +1,14 @@
 import { collapse } from "../../src/motion/collapse.js";
 import { duration, easingCss } from "../../src/motion/tokens.js";
+import { stubReducedMotion } from "../utils/transition-clock";
 
 type FakeAnimation = { cancel: () => void; onfinish: (() => void) | null };
 
 describe("collapse", () => {
-  let reduce = false;
   let animations: FakeAnimation[] = [];
   let animate: ReturnType<typeof vi.fn>;
 
-  beforeAll(() => {
-    // The reduced-motion module caches its MediaQueryList, so a single stub
-    // whose `matches` is flipped per test keeps it in sync.
-    vi.stubGlobal("matchMedia", () => ({
-      get matches() {
-        return reduce;
-      },
-      addEventListener() {},
-      removeEventListener() {},
-    }));
-  });
-
-  afterAll(() => {
-    vi.unstubAllGlobals();
-  });
-
   beforeEach(() => {
-    reduce = false;
     animations = [];
     animate = vi.fn(() => {
       const animation: FakeAnimation = { cancel: vi.fn(), onfinish: null };
@@ -39,6 +22,7 @@ describe("collapse", () => {
     // Restore jsdom's missing API.
     Reflect.deleteProperty(Element.prototype, "animate");
     document.body.innerHTML = "";
+    vi.unstubAllGlobals();
   });
 
   function createNode() {
@@ -150,7 +134,7 @@ describe("collapse", () => {
   });
 
   it("jumps to the new state under reduced motion", () => {
-    reduce = true;
+    stubReducedMotion(true);
     const node = createNode();
     const action = collapse(node, true);
 

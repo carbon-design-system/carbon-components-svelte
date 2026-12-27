@@ -23,11 +23,9 @@ describe("cubicBezier", () => {
     expect(cubicBezier(0.42, 0, 0.58, 1)(0.5)).toBeCloseTo(0.5, 5);
   });
 
-  it("solves a curve whose x slope is flat at the start", () => {
-    // x1 = 0 makes the slope zero at s = 0, so Newton's method must fall back.
-    const ease = cubicBezier(0, 0, 0.38, 0.9);
-    expect(ease(0.001)).toBeGreaterThanOrEqual(0);
-    expect(ease(0.5)).toBeGreaterThan(0.5);
+  it("bisects where Newton's method diverges", () => {
+    // The x slope is zero at the midpoint of this curve.
+    expect(cubicBezier(1, 0, 0, 1)(0.49)).toBeCloseTo(0.3014, 3);
   });
 
   it("is monotonic for every Carbon curve", () => {
