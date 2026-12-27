@@ -13,8 +13,8 @@ const orders = () =>
 
 describe("ColumnProfile", () => {
   it("filters the table by a bar, and removes the filter on the next pick", async () => {
-    const onpick = vi.fn();
-    render(ColumnProfileTest, { props: { onpick } });
+    const onselect = vi.fn();
+    render(ColumnProfileTest, { props: { onselect } });
 
     const delivered = screen.getByRole("button", {
       name: "Delivered, 3 of 3 rows",
@@ -22,7 +22,7 @@ describe("ColumnProfile", () => {
     await user.click(delivered);
     expect(orders()).toEqual(["PO-1", "PO-3", "PO-4"]);
     expect(delivered).toHaveAttribute("aria-pressed", "true");
-    expect(onpick).toHaveBeenLastCalledWith({
+    expect(onselect).toHaveBeenLastCalledWith({
       key: "status",
       op: "eq",
       values: ["Delivered"],
@@ -30,7 +30,7 @@ describe("ColumnProfile", () => {
 
     await user.click(delivered);
     expect(orders()).toHaveLength(4);
-    expect(onpick).toHaveBeenLastCalledWith(null);
+    expect(onselect).toHaveBeenLastCalledWith(null);
   });
 
   it("shows what a filter leaves in the other columns, not in its own", () => {
@@ -81,10 +81,10 @@ describe("ColumnProfile", () => {
   });
 
   it("shows counts from a server", async () => {
-    const onpick = vi.fn();
+    const onselect = vi.fn();
     render(ColumnProfileTest, {
       props: {
-        onpick,
+        onselect,
         headers: [{ key: "amount", value: "Amount", kind: "number" }],
         rows: [{ id: "PO-1", amount: 20 }],
         profiles: {
@@ -120,7 +120,7 @@ describe("ColumnProfile", () => {
     ]);
     expect(screen.getByText("12 to 19,990")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /^10,000/ }));
-    expect(onpick).toHaveBeenCalledWith({
+    expect(onselect).toHaveBeenCalledWith({
       key: "amount",
       op: "between",
       values: [10_000, 20_000],
