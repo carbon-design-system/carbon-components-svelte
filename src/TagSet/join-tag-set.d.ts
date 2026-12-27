@@ -21,6 +21,8 @@ export type TagSetMember = {
   tabindex: Readable<0 | -1 | undefined>;
   /** Sync changed fields to the set. */
   update: (patch: Partial<TagSetMemberItem>) => void;
+  /** Sync the label to the set, if its text changed. */
+  syncLabel: () => void;
   /** Tell the set the tag's close button was clicked. */
   notifyClose: () => void;
 };

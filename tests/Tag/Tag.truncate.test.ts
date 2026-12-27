@@ -198,4 +198,19 @@ describe("Tag truncation", () => {
     expect(tag).toHaveAttribute("title", label);
     expect(tag?.querySelector(".bx--tag__label-tooltip")).toBeNull();
   });
+
+  it.each<[string, Props]>([
+    ["Tag", { filter: true }],
+    ["SelectableTag", { kind: "selectable", disabled: true }],
+    ["OperationalTag", { kind: "operational", disabled: true }],
+  ])("shows the new text of a truncated %s", async (_, props) => {
+    mockOverflow(true);
+    const { rerender } = await renderTag(props);
+
+    // The label stays at its cap, so no resize reports the change.
+    await rerender({ label: `${label} OR region:eu-de` });
+    await flushMacrotask();
+
+    expect(screen.getByTitle(`${label} OR region:eu-de`)).toBeInTheDocument();
+  });
 });
