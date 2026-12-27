@@ -1562,10 +1562,7 @@
       !item.disabled &&
       item.id !== selectedId
     ) {
-      value = itemToString(item);
-      selectedItem = item;
-      selectedId = item.id;
-      return true;
+      return commitOnLeave(item);
     }
     return false;
   }
