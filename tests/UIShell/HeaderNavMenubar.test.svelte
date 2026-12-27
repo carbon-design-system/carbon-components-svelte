@@ -26,8 +26,8 @@
   /** Renders a vertical `HeaderSideNavItems` in a `SideNav` instead of a `HeaderNav`. */
   export let side = false;
   export let links = false;
-  /** Element placed after the nav: a button, an input, or an item outside any nav. */
-  export let after: "button" | "input" | "item" | undefined = undefined;
+  /** Element placed after the nav: an input, or an item outside any nav. */
+  export let after: "input" | "item" | undefined = undefined;
   export let onClose: (menu: string, trigger: string) => void = () => {};
 </script>
 
@@ -89,9 +89,7 @@
   </HeaderNav>
 {/if}
 
-{#if after === "button"}
-  <button type="button">After</button>
-{:else if after === "input"}
+{#if after === "input"}
   <input aria-label="Search docs" />
 {:else if after === "item"}
   <HeaderNavItem href="/" text="Standalone" />

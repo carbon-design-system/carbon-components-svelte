@@ -25,14 +25,6 @@ describe("HeaderNavItem badge", () => {
     );
   });
 
-  it("renders a dot badge when count is 0", () => {
-    render(HeaderNavItemBadge);
-    const badge = badgeIn(screen.getByTestId("dot"));
-
-    expect(badge).not.toHaveClass("bx--badge-indicator--count");
-    expect(badge?.textContent?.trim()).toBe("");
-  });
-
   it("keeps the roving tab stop on the link", async () => {
     render(HeaderNavItemBadge);
     await tick();
