@@ -130,29 +130,20 @@ describe("Stepper", () => {
     expect(await screen.findByText("Step 2 content")).toBeVisible();
   });
 
-  it("focuses the first invalid field when validate fails", async () => {
+  it.each([
+    ["the first invalid field", "addressInvalid", "Address"],
+    ["an input inside a wrapper marked invalid", "wrapperInvalid", "Wrapped"],
+  ] as const)("focuses %s when validate fails", async (_case, prop, name) => {
     const { component } = render(Stepper, { currentIndex: 1 });
     component.validate = () => {
-      component.addressInvalid = true;
+      component[prop] = true;
       return false;
     };
     await tick();
 
     await user.click(continueButton());
 
-    expect(screen.getByRole("textbox", { name: "Address" })).toHaveFocus();
-  });
-
-  it("runs submit and marks the flow submitted once it resolves", async () => {
-    render(Stepper, { currentIndex: 2, submit: () => Promise.resolve() });
-
-    await user.click(screen.getByRole("button", { name: "Place order" }));
-
-    const confirmation = await screen.findByText("Order placed");
-    expect(confirmation).toBeVisible();
-    expect(confirmation.parentElement).toHaveFocus();
-    // The confirmation isn't the step it replaced.
-    expect(screen.queryByRole("group", { name: "Payment" })).toBeNull();
+    expect(screen.getByRole("textbox", { name })).toHaveFocus();
   });
 
   it("marks the flow submitted when a sync submit returns", async () => {
@@ -163,7 +154,7 @@ describe("Stepper", () => {
     expect(await screen.findByText("Order placed")).toBeVisible();
   });
 
-  it("shows the loading state and disables Back while a submit promise is pending", async () => {
+  it("shows the loading state until a submit promise resolves, then the confirmation", async () => {
     let finish = () => {};
     const submit = () => new Promise<void>((resolve) => (finish = resolve));
     render(Stepper, { currentIndex: 2, submit });
@@ -173,20 +164,11 @@ describe("Stepper", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeDisabled();
 
     finish();
-    expect(await screen.findByText("Order placed")).toBeVisible();
-  });
-
-  it("focuses an input inside a wrapper marked invalid", async () => {
-    const { component } = render(Stepper, { currentIndex: 1 });
-    component.validate = () => {
-      component.wrapperInvalid = true;
-      return false;
-    };
-    await tick();
-
-    await user.click(continueButton());
-
-    expect(screen.getByRole("textbox", { name: "Wrapped" })).toHaveFocus();
+    const confirmation = await screen.findByText("Order placed");
+    expect(confirmation).toBeVisible();
+    expect(confirmation.parentElement).toHaveFocus();
+    // The confirmation isn't the step it replaced.
+    expect(screen.queryByRole("group", { name: "Payment" })).toBeNull();
   });
 
   it("reports a failed submit and focuses the submit button", async () => {

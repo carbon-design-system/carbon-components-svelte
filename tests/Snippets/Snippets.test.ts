@@ -16,12 +16,10 @@ describe("Svelte 5 Snippets", () => {
     it("should render custom expand icon via expandIcon snippet with expanded, row, and props", async () => {
       const { container } = render(Snippets);
 
-      screen.getByTestId("datatable-expand-icon-snippet-container");
-
       const customIcons = screen.getAllByTestId(
         "datatable-expand-icon-snippet",
       );
-      expect(customIcons.length).toBeGreaterThanOrEqual(2);
+      expect(customIcons).toHaveLength(2);
 
       const firstExpandButton = screen.getAllByRole("button", {
         name: /expand/i,
@@ -214,11 +212,8 @@ describe("Svelte 5 Snippets", () => {
     it("should render snippet with theme argument", () => {
       render(Snippets);
 
-      const themeValue = screen.getByTestId("theme-value");
-
-      expect(themeValue).toHaveTextContent("Current theme:");
-      expect(themeValue.textContent).toMatch(
-        /Current theme: (white|g10|g80|g90|g100)/,
+      expect(screen.getByTestId("theme-value")).toHaveTextContent(
+        "Current theme: white",
       );
     });
   });

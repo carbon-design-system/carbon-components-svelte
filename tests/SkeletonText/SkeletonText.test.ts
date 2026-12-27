@@ -30,33 +30,15 @@ describe("SkeletonText", () => {
     expect(element).toHaveStyle({ width: "50%" });
   });
 
-  it("should render paragraph with pixel width", () => {
-    render(SkeletonText, { props: { paragraph: true, width: "200px" } });
+  it.each([
+    ["200px", ["198px", "136px", "168px"]],
+    ["50px", ["49px", "7px", "28px"]],
+    ["50%", ["calc(50% - 73px)", "calc(50% - 11px)", "calc(50% - 43px)"]],
+  ])("should shorten each paragraph line of width %s", (width, expected) => {
+    render(SkeletonText, { props: { paragraph: true, width } });
 
     const elements = screen.getAllByRole("paragraph", { hidden: true });
-    for (const element of elements) {
-      const width = element.style.width;
-      expect(width).toMatch(/^\d+px$/);
-      const numWidth = Number.parseInt(width, 10);
-      expect(numWidth).toBeGreaterThanOrEqual(125); // 200 - 75
-      expect(numWidth).toBeLessThanOrEqual(200);
-    }
-  });
-
-  it("should not render a negative paragraph line width for narrow pixel widths", () => {
-    render(SkeletonText, { props: { paragraph: true, width: "50px" } });
-
-    for (const element of screen.getAllByRole("paragraph", { hidden: true })) {
-      expect(element.style.width).toMatch(/^\d+px$/);
-    }
-  });
-
-  it("should subtract a random pixel offset from percentage paragraph widths", () => {
-    render(SkeletonText, { props: { paragraph: true, width: "50%" } });
-
-    for (const element of screen.getAllByRole("paragraph", { hidden: true })) {
-      expect(element.style.width).toMatch(/^calc\(50% - \d+px\)$/);
-    }
+    expect(elements.map((element) => element.style.width)).toEqual(expected);
   });
 
   it("should remove the bottom margin of only the last paragraph line with `noMargin`", () => {

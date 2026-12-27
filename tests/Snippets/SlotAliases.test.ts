@@ -2,12 +2,38 @@ import { render, screen } from "@testing-library/svelte";
 import SlotAliases from "./SlotAliases.test.svelte";
 
 describe("Svelte 5 snippets for renamed slots", () => {
-  it("renders the Toggletip labelChildren snippet as the label", () => {
+  it.each([
+    [
+      "Toggletip labelChildren",
+      "toggletip-label-children",
+      "bx--toggletip-label",
+    ],
+    ["Modal labelChildren", "modal-label-children", "bx--modal-header__label"],
+    ["CardTitle labelChildren", "card-title-label-children", "bx--card__label"],
+    [
+      "TooltipIcon tooltipChildren",
+      "tooltip-icon-tooltip-children",
+      "bx--assistive-text",
+    ],
+    [
+      "Tooltip triggerChildren",
+      "tooltip-trigger-children",
+      "bx--tooltip__label",
+    ],
+    [
+      "ContextMenuOption shortcutChildren",
+      "context-menu-shortcut-children",
+      "bx--menu-option__info",
+    ],
+    [
+      "MenuItem shortcutChildren",
+      "menu-item-shortcut-children",
+      "bx--menu-option__info",
+    ],
+  ])("renders the %s snippet in its slot", (_snippet, testId, className) => {
     render(SlotAliases);
 
-    expect(
-      screen.getByTestId("toggletip-label-children").parentElement,
-    ).toHaveClass("bx--toggletip-label");
+    expect(screen.getByTestId(testId).parentElement).toHaveClass(className);
   });
 
   it("renders the HeaderNavMenu textChildren snippet in the trigger", () => {
@@ -18,53 +44,5 @@ describe("Svelte 5 snippets for renamed slots", () => {
       screen.getByTestId("header-nav-menu-text-children"),
     );
     expect(trigger).not.toHaveTextContent("Ignored");
-  });
-
-  it("renders the Modal labelChildren snippet as the label", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("modal-label-children").parentElement,
-    ).toHaveClass("bx--modal-header__label");
-  });
-
-  it("renders the CardTitle labelChildren snippet above the title", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("card-title-label-children").parentElement,
-    ).toHaveClass("bx--card__label");
-  });
-
-  it("renders the TooltipIcon tooltipChildren snippet in the tooltip", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("tooltip-icon-tooltip-children").parentElement,
-    ).toHaveClass("bx--assistive-text");
-  });
-
-  it("renders the Tooltip triggerChildren snippet beside the icon", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("tooltip-trigger-children").parentElement,
-    ).toHaveClass("bx--tooltip__label");
-  });
-
-  it("renders the ContextMenuOption shortcutChildren snippet", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("context-menu-shortcut-children").parentElement,
-    ).toHaveClass("bx--menu-option__info");
-  });
-
-  it("renders the MenuItem shortcutChildren snippet", () => {
-    render(SlotAliases);
-
-    expect(
-      screen.getByTestId("menu-item-shortcut-children").parentElement,
-    ).toHaveClass("bx--menu-option__info");
   });
 });
