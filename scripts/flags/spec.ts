@@ -95,39 +95,6 @@ const CHINA_BIG: Point = [0.167, 0.25];
 /** The centre of Singapore's ring of stars, and its radius in grid units. */
 const SG_STARS = [0.24, 0.25, 2] as const;
 
-export const UNION_JACK: FlagSpec = [
-  ["fill", "navy"],
-  ["saltire", "white", 5],
-  ["saltire", "red", 2],
-  ["cross", "white", 8],
-  ["cross", "red", 5],
-];
-
-const SOUTHERN_CROSS = (red: boolean): FlagSpec => {
-  const stars: Array<readonly [number, number, number]> = red
-    ? [
-        [0.75, 0.18, 0.075],
-        [0.75, 0.82, 0.075],
-        [0.64, 0.5, 0.075],
-        [0.86, 0.4, 0.075],
-      ]
-    : [
-        [0.75, 0.14, 0.085],
-        [0.75, 0.85, 0.085],
-        [0.62, 0.47, 0.085],
-        [0.88, 0.37, 0.085],
-        [0.82, 0.62, 0.05],
-      ];
-  return stars.flatMap(([x, y, r]): FlagSpec =>
-    red
-      ? [
-          ["star", "white", x, y, r + 0.025, 5] as const,
-          ["star", "red", x, y, r, 5] as const,
-        ]
-      : [["star", "white", x, y, r, 7, 0, 0.45] as const],
-  );
-};
-
 export const SPEC: Record<string, FlagSpec> = {
   // Emblems, simplified. Each keeps the real emblem's colors and mass and
   // drops text, small charges and shading.
@@ -561,7 +528,13 @@ export const SPEC: Record<string, FlagSpec> = {
     ["rect", "white", 0.21875, 0.3958, 0.5625, 0.2083],
     ["rect", "white", 0.421875, 0.1667, 0.15625, 0.6667],
   ],
-  GB: UNION_JACK,
+  GB: [
+    ["fill", "navy"],
+    ["saltire", "white", 5],
+    ["saltire", "red", 2],
+    ["cross", "white", 8],
+    ["cross", "red", 5],
+  ],
   JM: [
     ["fill", "green"],
     [
@@ -623,12 +596,23 @@ export const SPEC: Record<string, FlagSpec> = {
     ["fill", "navy"],
     ["canton", 0.5, 0.5, [["ref", "GB"]]],
     ["star", "white", 0.25, 0.75, 0.17, 7, 0, 0.45],
-    ...SOUTHERN_CROSS(false),
+    ["star", "white", 0.75, 0.14, 0.085, 7, 0, 0.45],
+    ["star", "white", 0.75, 0.85, 0.085, 7, 0, 0.45],
+    ["star", "white", 0.62, 0.47, 0.085, 7, 0, 0.45],
+    ["star", "white", 0.88, 0.37, 0.085, 7, 0, 0.45],
+    ["star", "white", 0.82, 0.62, 0.05, 7, 0, 0.45],
   ],
   NZ: [
     ["fill", "navy"],
     ["canton", 0.5, 0.5, [["ref", "GB"]]],
-    ...SOUTHERN_CROSS(true),
+    ["star", "white", 0.75, 0.18, 0.1, 5],
+    ["star", "red", 0.75, 0.18, 0.075, 5],
+    ["star", "white", 0.75, 0.82, 0.1, 5],
+    ["star", "red", 0.75, 0.82, 0.075, 5],
+    ["star", "white", 0.64, 0.5, 0.1, 5],
+    ["star", "red", 0.64, 0.5, 0.075, 5],
+    ["star", "white", 0.86, 0.4, 0.1, 5],
+    ["star", "red", 0.86, 0.4, 0.075, 5],
   ],
   CL: [
     ["h", "white", "red"],
