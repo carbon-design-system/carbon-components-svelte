@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import PlainChart from "carbon-components-svelte/viz/Chart/Chart.svelte";
 import { tick } from "svelte";
 import { rect } from "../../utils/rect";
 import { user } from "../../utils/user";
@@ -251,6 +252,26 @@ describe("Chart", () => {
         datum: { day: 1, region: "b", revenue: 60 },
       });
       expect(screen.getByTestId("selected")).toHaveTextContent("b:1");
+    });
+
+    it("selects in the focused series when another has no point there", async () => {
+      const onselect = vi.fn();
+      render(Chart, {
+        onselect,
+        data: [
+          { day: 0, region: "a", revenue: 10 },
+          { day: 0, region: "b", revenue: 20 },
+          { day: 1, region: "b", revenue: 30 },
+          { day: 0, region: "c", revenue: 40 },
+          { day: 1, region: "c", revenue: 50 },
+        ],
+      });
+
+      slider().focus();
+      await user.keyboard("{ArrowRight}{ArrowDown}{ArrowRight}{Enter}");
+      expect(onselect).toHaveBeenCalledWith(
+        expect.objectContaining({ series: "b", index: 1 }),
+      );
     });
 
     it("keeps a selection on its datum when rows are added before it, and drops it when the row goes", async () => {

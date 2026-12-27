@@ -1674,12 +1674,29 @@
     else if (get(hover)) pinned.set(true);
   }
 
+  /** The series that the arrow keys go through. */
+  function steppedSeries() {
+    return get(groups).filter((group) => !group.hidden && group.xs.length > 0);
+  }
+
+  /**
+   * The point of the series that the arrow keys are on, or else the first.
+   * @param {import("./context.js").ChartHover<T> | null} current
+   */
+  function focusedPoint(current) {
+    const visible = steppedSeries();
+    const key = visible[Math.min(focusSeries, visible.length - 1)]?.key;
+    return (
+      current?.points.find((point) => point.series === key) ??
+      current?.points[0]
+    );
+  }
+
   /** @param {Event} event */
   function selectCurrent(event) {
     const current = get(hover);
-    if (!current || current.points.length === 0) return;
-    const point =
-      current.points[Math.min(focusSeries, current.points.length - 1)];
+    const point = focusedPoint(current);
+    if (!point) return;
     const all = get(groups);
     const key = {
       series: point.series,
@@ -1791,9 +1808,7 @@
       }
     }
     if (pointRequests > 0) return onPointKeydown(event);
-    const visible = get(groups).filter(
-      (group) => !group.hidden && group.xs.length > 0,
-    );
+    const visible = steppedSeries();
     if (visible.length === 0) return;
     hoverOrigin.set("keyboard");
     const group = visible[Math.min(focusSeries, visible.length - 1)];
@@ -1958,8 +1973,7 @@
     said = "";
     onKeydown(event);
     const current = get(hover);
-    const point =
-      current?.points[Math.min(focusSeries, current.points.length - 1)];
+    const point = focusedPoint(current);
     if (!current || !point) return;
     if (series === focusSeries && before === selection) return;
     // One name is enough: the point as a whole was read on the way here.
