@@ -43,6 +43,16 @@
   box-shadow: 0 2px 6px $shadow;
 }
 
+/// ccs: the shadow of a menu that hangs from a button or field. None falls on
+/// the side where the two meet, or the menu looks as if it lay above its own
+/// button.
+/// @param {String} $side - Where the menu is: `below` or `above`
+/// @access private
+/// @group global-helpers
+@mixin menu-shadow($side) {
+  box-shadow: 0 if($side == above, -6px, 6px) 6px -2px $shadow;
+}
+
 /// ccs: `solid`, or `dotted` under `prefers-contrast`. One custom property set
 /// on `:root` replaces a `@media` block after every focus outline.
 /// @access private

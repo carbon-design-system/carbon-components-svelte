@@ -452,7 +452,7 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box__menu {
-    @include box-shadow();
+    @include menu-shadow(below);
 
     position: absolute;
     z-index: z('dropdown');
@@ -723,7 +723,14 @@ $list-box-width: 100%;
   }
 
   .#{$prefix}--list-box--up .#{$prefix}--list-box__menu {
+    @include menu-shadow(above);
+
     bottom: 2.5rem;
+  }
+
+  // ccs: in a portal, which can turn the menu around.
+  [data-floating-direction='top'] > * > .#{$prefix}--list-box__menu {
+    @include menu-shadow(above);
   }
 
   .#{$prefix}--list-box--up.#{$prefix}--dropdown--sm
