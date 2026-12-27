@@ -216,45 +216,21 @@ describe("TextInput", () => {
     );
   });
 
-  it("should dispatch keydown event", async () => {
-    const mockHandler = vi.fn();
-    render(TextInput, { props: { onkeydown: mockHandler } });
+  it("forwards keydown, keyup, focus and blur", async () => {
+    const handlers = {
+      onkeydown: vi.fn(),
+      onkeyup: vi.fn(),
+      onfocus: vi.fn(),
+      onblur: vi.fn(),
+    };
+    render(TextInput, { props: handlers });
 
-    const input = screen.getByRole("textbox");
-    await user.type(input, "{Enter}");
-
-    expect(mockHandler).toHaveBeenCalled();
-  });
-
-  it("should dispatch keyup event", async () => {
-    const mockHandler = vi.fn();
-    render(TextInput, { props: { onkeyup: mockHandler } });
-
-    const input = screen.getByRole("textbox");
-    await user.type(input, "a");
-
-    expect(mockHandler).toHaveBeenCalled();
-  });
-
-  it("should dispatch focus event", async () => {
-    const mockHandler = vi.fn();
-    render(TextInput, { props: { onfocus: mockHandler } });
-
-    const input = screen.getByRole("textbox");
-    await user.click(input);
-
-    expect(mockHandler).toHaveBeenCalled();
-  });
-
-  it("should dispatch blur event", async () => {
-    const mockHandler = vi.fn();
-    render(TextInput, { props: { onblur: mockHandler } });
-
-    const input = screen.getByRole("textbox");
-    await user.click(input);
+    await user.type(screen.getByRole("textbox"), "a");
     await user.tab();
 
-    expect(mockHandler).toHaveBeenCalled();
+    for (const handler of Object.values(handlers)) {
+      expect(handler).toHaveBeenCalled();
+    }
   });
 
   it("should render readonly icon when readonly", () => {
