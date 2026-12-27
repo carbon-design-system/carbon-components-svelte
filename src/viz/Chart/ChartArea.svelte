@@ -148,6 +148,16 @@
     releaseNames?.();
     releaseNames = px > 0 ? reserveMargin("right", px) : undefined;
   }
+  let naming = false;
+  /**
+   * @param {boolean} auto Whether the names stand in for a legend.
+   * @param {boolean} on
+   */
+  function setNamed(auto, on) {
+    if (auto || naming) named.set(auto && on);
+    naming = auto;
+  }
+
   $: nameKeys = mine
     .filter((group) => !group.hidden && group.ghost === undefined)
     .map((group) => group.key);
@@ -155,7 +165,7 @@
     labels === "end" ||
     (labels === "auto" &&
       prefersNames(nameKeys, $size.width, $highlight.length > 0));
-  $: if (labels === "auto") named.set(atEnds);
+  $: setNamed(labels === "auto", atEnds);
   $: reserveNames(atEnds ? namesRoom(nameKeys) : 0);
   $: lastX = Math.max(...layers.map((layer) => Math.max(...layer.tops.keys())));
   // A name sits in the middle of its layer's end, which is what it names. On a
@@ -194,6 +204,8 @@
 
   onMount(() => () => {
     for (const release of releases) release();
+    reserveNames(0);
+    setNamed(false, false);
   });
 </script>
 

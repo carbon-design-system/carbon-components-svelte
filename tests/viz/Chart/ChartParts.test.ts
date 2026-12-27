@@ -256,3 +256,31 @@ describe("ChartLine", () => {
     expect(dimmed()).toEqual([false, true, false, true]);
   });
 });
+
+describe.each(["line", "area"] as const)("names beside a %s", (mark) => {
+  it("give back their room and the legend when it goes", async () => {
+    const plotWidth = () =>
+      document.querySelector("clipPath rect")?.getAttribute("width");
+    const data = ["North America", "Asia Pacific"].flatMap((region, i) => [
+      { day: 0, region, revenue: 10 + i * 40 },
+      { day: 1, region, revenue: 20 + i * 40 },
+    ]);
+    const item = () => screen.queryByRole("button", { name: "Asia Pacific" });
+    const { rerender } = render(ChartParts, { data, mark: null });
+    const width = plotWidth();
+    expect(item()).toBeInTheDocument();
+
+    await rerender({ mark, labels: "auto" });
+    expect(plotWidth()).not.toBe(width);
+    expect(item()).toBeNull();
+
+    await rerender({ mark, labels: "none" });
+    expect(plotWidth()).toBe(width);
+    expect(item()).toBeInTheDocument();
+
+    await rerender({ mark, labels: "auto" });
+    await rerender({ mark: null });
+    expect(plotWidth()).toBe(width);
+    expect(item()).toBeInTheDocument();
+  });
+});
