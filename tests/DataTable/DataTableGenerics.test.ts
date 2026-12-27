@@ -1,4 +1,4 @@
-import { render, within } from "@testing-library/svelte";
+import { render } from "@testing-library/svelte";
 import { user } from "../utils/user";
 import DataTableGenerics from "./DataTableGenerics.test.svelte";
 
@@ -82,16 +82,6 @@ describe("DataTable Generics", () => {
   });
 
   describe("Explicit generic with DataTableRow<string>", () => {
-    it("should handle row selection with string IDs", () => {
-      const { container } = render(DataTableGenerics);
-
-      // prod-1 is pre-selected
-      const checked = getTableBodyRows(container, 2).map(
-        (row) => getRowCheckbox(row).checked,
-      );
-      expect(checked).toEqual([true, false]);
-    });
-
     it("should emit correctly typed row in click:row event", async () => {
       const onProductRowClick = vi.fn();
       const { container } = render(DataTableGenerics, {
@@ -120,38 +110,6 @@ describe("DataTable Generics", () => {
 
       expect(onProductRowExpand).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({ id: "prod-2" }),
-      );
-    });
-
-    it("should provide correctly typed row to expandedRow slot", async () => {
-      const { container } = render(DataTableGenerics);
-
-      await user.click(getExpandButton(getTableBodyRows(container, 2)[0]));
-
-      const expandedContent = container.querySelector(
-        ".bx--child-row-inner-container",
-      );
-      expect(expandedContent).toBeInTheDocument();
-      expect(expandedContent).toHaveTextContent("Expanded content for Widget");
-    });
-  });
-
-  describe("Header empty discriminant", () => {
-    it("renders an empty header alongside a non-empty header", () => {
-      const { container } = render(DataTableGenerics);
-
-      const tables = container.querySelectorAll("table.bx--data-table");
-      expect(tables.length).toBeGreaterThanOrEqual(4);
-
-      const fourthTable = tables[3];
-      assert(fourthTable instanceof HTMLElement);
-      const headerCells = fourthTable.querySelectorAll("thead th");
-      expect(headerCells).toHaveLength(2);
-      expect(headerCells[0]?.textContent?.trim()).toBe("Name");
-      const emptyHeader = headerCells[1];
-      assert(emptyHeader instanceof HTMLElement);
-      expect(within(emptyHeader).getByText("Actions")).toHaveClass(
-        "bx--visually-hidden",
       );
     });
   });

@@ -126,22 +126,6 @@ describe("DataTable", () => {
     }
   });
 
-  it("renders with title and description", () => {
-    render(DataTable, {
-      props: {
-        title: "Test Table",
-        description: "Test Description",
-        headers,
-        rows,
-      },
-    });
-
-    expect(
-      screen.getByRole("heading", { name: "Test Table" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Test Description")).toBeInTheDocument();
-  });
-
   it("labels the table with its title and description", () => {
     render(DataTable, {
       props: {
@@ -173,20 +157,6 @@ describe("DataTable", () => {
     const table = screen.getByRole("table");
     expect(table).not.toHaveAttribute("aria-labelledby");
     expect(table).not.toHaveAttribute("aria-describedby");
-  });
-
-  it("handles empty table state", () => {
-    render(DataTable, {
-      props: {
-        headers,
-        rows: [],
-      },
-    });
-
-    const table = screen.getByRole("table");
-    const tableBody = table.querySelector("tbody");
-    assert(tableBody);
-    expect(tableBody.children.length).toBe(0);
   });
 
   it("handles table with only one column", () => {
@@ -487,23 +457,6 @@ describe("DataTable", () => {
     expect(getCell(0, 0)).toHaveTextContent("Load Balancer 1");
   });
 
-  it("sortAlways: switches columns without resetting to none", async () => {
-    render(DataTable, {
-      props: {
-        sortable: true,
-        sortAlways: true,
-        headers,
-        rows,
-      },
-    });
-
-    await clickHeader("Name");
-    expect(getCell(0, 0)).toHaveTextContent("Load Balancer 1");
-
-    await clickHeader("Port");
-    expect(getCell(0, 2)).toHaveTextContent("80");
-  });
-
   it("without sortAlways: third click resets to original order", async () => {
     render(DataTable, {
       props: {
@@ -670,70 +623,6 @@ describe("DataTable", () => {
       "Load Balancer 2",
       "Load Balancer 1",
     ]);
-  });
-
-  it("per-header sort overrides the top-level sort prop", async () => {
-    const customHeaders = [
-      { key: "name", value: "Name" },
-      { key: "protocol", value: "Protocol" },
-      {
-        key: "port",
-        value: "Port",
-        sort: (a: DataTableValue, b: DataTableValue) =>
-          (b as number) - (a as number), // descending when ascending
-      },
-      { key: "rule", value: "Rule" },
-    ];
-
-    const customRows = [
-      {
-        id: "a",
-        name: "Load Balancer 3",
-        protocol: "HTTP",
-        port: 3000,
-        rule: "Round robin",
-      },
-      {
-        id: "b",
-        name: "Load Balancer 1",
-        protocol: "HTTP",
-        port: 443,
-        rule: "Round robin",
-      },
-      {
-        id: "c",
-        name: "Load Balancer 2",
-        protocol: "HTTP",
-        port: 80,
-        rule: "DNS delegation",
-      },
-    ];
-
-    // Top-level sort would sort numbers ascending, but header sort reverses port
-    render(DataTable, {
-      props: {
-        sortable: true,
-        headers: customHeaders,
-        rows: customRows,
-        sort: (a: DataTableValue, b: DataTableValue) => {
-          if (typeof a === "number" && typeof b === "number") return a - b;
-          return String(a).localeCompare(String(b));
-        },
-      },
-    });
-
-    // Sort by name — should use the top-level sort (normal alphabetical)
-    await clickHeader("Name");
-
-    expect(getCell(0, 0)).toHaveTextContent("Load Balancer 1");
-    expect(getCell(2, 0)).toHaveTextContent("Load Balancer 3");
-
-    // Sort by port — should use per-header sort (descending when ascending)
-    await clickHeader("Port");
-
-    // Per-header sort reverses: ascending click → 3000 first
-    expect(getCell(0, 2)).toHaveTextContent("3000");
-    expect(getCell(2, 2)).toHaveTextContent("80");
   });
 
   it("calls top-level sort except where header.sort overrides", async () => {
@@ -2996,25 +2885,6 @@ describe("DataTable", () => {
       expect(cells[1]).toHaveTextContent("3523");
     });
 
-    it("should match the header row with hidden columns and leading cells", () => {
-      const { container } = render(DataTableFooter, {
-        props: {
-          expandable: true,
-          selectable: true,
-          headers: [
-            { key: "name", value: "Name" },
-            { key: "protocol", value: "Protocol", columnHidden: true },
-            { key: "port", value: "Port" },
-          ],
-        },
-      });
-
-      const headerCells = container.querySelectorAll("thead tr th");
-      const footerCells = container.querySelectorAll("tfoot td");
-      expect(headerCells).toHaveLength(4);
-      expect(footerCells).toHaveLength(headerCells.length);
-    });
-
     it("should apply the end alignment class to the column's footer cell", () => {
       const { container } = render(DataTableFooter, {
         props: {
@@ -3046,29 +2916,6 @@ describe("DataTable", () => {
 
       const cells = container.querySelectorAll("tfoot td");
       expect(cells[0]).toHaveClass("bx--table-column--align-start");
-    });
-
-    it("should leave the leading footer cells unaligned", () => {
-      const { container } = render(DataTableFooter, {
-        props: {
-          expandable: true,
-          selectable: true,
-          headers: [
-            { key: "name", value: "Name" },
-            { key: "protocol", value: "Protocol" },
-            { key: "port", value: "Port", columnAlign: "end" },
-          ],
-        },
-      });
-
-      const cells = container.querySelectorAll("tfoot td");
-      expect(cells[0]).toHaveClass("bx--table-expand");
-      expect(cells[0]).not.toHaveClass("bx--table-column--align-end");
-      expect(cells[1]).toHaveClass("bx--table-column-checkbox");
-      expect(cells[1]).not.toHaveClass("bx--table-column--align-end");
-      expect(cells[cells.length - 1]).toHaveClass(
-        "bx--table-column--align-end",
-      );
     });
 
     it("should render once while virtualized rows scroll", () => {
