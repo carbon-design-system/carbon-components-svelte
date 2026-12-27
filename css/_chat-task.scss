@@ -78,7 +78,7 @@
 
   .#{$prefix}--chat-task__progress--indeterminate {
     width: 25%;
-    animation: chat-task-indeterminate ($duration--slow-02 * 2) linear infinite;
+    animation: chat-task-indeterminate 1400ms linear infinite;
   }
 
   .#{$prefix}--chat-task--waiting .#{$prefix}--chat-task__progress {

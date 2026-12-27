@@ -182,13 +182,23 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
   }
 }
 
+/// ccs: the width of a focus ring. A theme can't make it thinner.
+/// @access private
+/// @group global-helpers
+$ccs-focus-width: max(2px, var(--ccs-focus-width, 2px));
+
+/// ccs: the space between a ring and the control, for one that no box clips.
+/// @access private
+/// @group global-helpers
+$ccs-focus-offset: var(--ccs-focus-offset, -2px);
+
 /// Adds outline styles depending on specific type
 /// @access public
 /// @param {String} $type ['border'] - Type of outline from: `border`, `blurred`, `outline`, `invalid`, `reset`
 /// @param {List} $omit [()] - Properties this mixin should not emit, for includers that always re-set them afterward
 /// @example @include focus-outline('outline');
 /// @group global-helpers
-@mixin focus-outline($type: 'border', $omit: ()) {
+@mixin focus-outline($type: 'border', $omit: (), $offset: -2px) {
   @if ($type == 'border') {
     @if not index($omit, outline) {
       outline: 1px $focus-outline-style $focus;
@@ -201,9 +211,9 @@ $focus-outline-style: var(--#{$custom-property-prefix}-focus-outline-style, soli
   }
 
   @if ($type == 'outline') {
-    outline: 2px $focus-outline-style $focus;
+    outline: $ccs-focus-width $focus-outline-style $focus;
     @if not index($omit, outline-offset) {
-      outline-offset: -2px;
+      outline-offset: $offset;
     }
   }
 

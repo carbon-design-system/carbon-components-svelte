@@ -99,7 +99,7 @@
 
   .#{$prefix}--viz-spans__toggle:focus,
   .#{$prefix}--viz-spans__button:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 0;
   }
 

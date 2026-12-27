@@ -38,7 +38,7 @@
 
   .#{$prefix}--text-area:focus,
   .#{$prefix}--text-area:active {
-    @include focus-outline('outline');
+    @include focus-outline('outline', $offset: $ccs-focus-offset);
   }
 
   .#{$prefix}--text-area::placeholder {

@@ -148,6 +148,7 @@
   import { NOTIFICATION_QUEUE_COLLAPSE_MS } from "../constants/timing.js";
   import { announce as announceMessage } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { durationToken } from "../utils/duration-token.js";
   import { returnFocus } from "../utils/focus.js";
   import { useId } from "../utils/id-scope.js";
   import { observeResize } from "../utils/shared-observer.js";
@@ -325,7 +326,10 @@
   function handlePointerLeave() {
     if (!held) return;
     clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(release, NOTIFICATION_QUEUE_COLLAPSE_MS);
+    releaseTimer = setTimeout(
+      release,
+      durationToken(ref, "moderate-01", NOTIFICATION_QUEUE_COLLAPSE_MS),
+    );
   }
 
   // Touch has no hover, and a keyboard close has no pointer to protect.

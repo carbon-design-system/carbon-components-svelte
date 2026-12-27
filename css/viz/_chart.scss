@@ -140,7 +140,7 @@
   }
 
   .#{$prefix}--viz-data-table:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 
@@ -290,7 +290,7 @@
   }
 
   .#{$prefix}--viz-chart__svg:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 2px;
   }
 
@@ -309,7 +309,7 @@
 
   .#{$prefix}--viz-chart__slider:focus-visible
     + .#{$prefix}--viz-chart__svg {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 2px;
   }
 
@@ -514,7 +514,7 @@
   }
 
   .#{$prefix}--viz-legend__item:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 
@@ -628,7 +628,7 @@
   }
 
   .#{$prefix}--viz-zoom__handle:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 

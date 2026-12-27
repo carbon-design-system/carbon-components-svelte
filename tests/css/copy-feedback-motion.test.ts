@@ -6,9 +6,10 @@ import { compileEntry } from "./compile";
 // exit curve, at fast-02 (110 ms). It fades the inline caret, the code
 // snippet's and the portalled tooltip alike, and swaps at once under
 // reduced motion.
-const FADE_IN = /^110ms cubic-bezier\(0,0,0\.38,0\.9\) show-feedback$/;
+const FADE_IN =
+  /^var\(--ccs-duration-fast-02,110ms\) var\(--ccs-ease-enter,cubic-bezier\(0,0,0\.38,0\.9\)\) show-feedback$/;
 const FADE_OUT =
-  /^110ms cubic-bezier\(0\.2,0,1,0\.9\) hide-feedback( forwards)?$/;
+  /^var\(--ccs-duration-fast-02,110ms\) var\(--ccs-ease-exit,cubic-bezier\(0\.2,0,1,0\.9\)\) hide-feedback( forwards)?$/;
 const REDUCED = "@media (prefers-reduced-motion:reduce)";
 
 const SELECTORS = {

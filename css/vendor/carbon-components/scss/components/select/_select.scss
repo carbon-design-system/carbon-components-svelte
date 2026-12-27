@@ -72,7 +72,7 @@
     }
 
     &:focus {
-      @include focus-outline('outline');
+      @include focus-outline('outline', $offset: $ccs-focus-offset);
 
       color: $text-primary;
     }

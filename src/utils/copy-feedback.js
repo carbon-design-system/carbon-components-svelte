@@ -1,6 +1,7 @@
 // @ts-check
 
 import { COPY_FEEDBACK_FADE_MS } from "../constants/timing.js";
+import { durationToken } from "./duration-token.js";
 
 /** Default time (ms) copy feedback stays visible. */
 export const COPY_FEEDBACK_TIMEOUT_MS = 2000;
@@ -79,7 +80,10 @@ export function createCopyFeedbackState(onSync) {
     animation = "fade-out";
     // `animationend` does not fire for an element that is hidden or has no
     // animation, which would leave the feedback open and copying blocked.
-    fadeTimeout = setTimeout(finish, COPY_FEEDBACK_FADE_MS + 50);
+    fadeTimeout = setTimeout(
+      finish,
+      durationToken(null, "fast-02", COPY_FEEDBACK_FADE_MS) + 50,
+    );
     notify();
   }
 

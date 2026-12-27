@@ -195,7 +195,7 @@
     transition: background-color $transition--base;
 
     &:focus {
-      outline: 2px solid $focus-inverse;
+      outline: $ccs-focus-width solid $focus-inverse;
       outline-offset: -2px;
     }
   }

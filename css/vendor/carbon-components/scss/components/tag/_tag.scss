@@ -174,7 +174,7 @@
 
   // ccs: v11 focus ring, outside the tag
   .#{$prefix}--tag--interactive:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 
@@ -601,7 +601,7 @@
   // After the hover block: its `outline: none` ties on specificity, and a
   // hovered tag that has focus keeps its ring.
   .#{$prefix}--tag--selectable:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: 1px;
   }
 

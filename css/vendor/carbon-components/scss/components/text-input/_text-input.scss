@@ -34,7 +34,7 @@
 
     &:focus,
     &:active {
-      @include focus-outline('outline');
+      @include focus-outline('outline', $offset: $ccs-focus-offset);
     }
 
     &-wrapper svg[hidden] {

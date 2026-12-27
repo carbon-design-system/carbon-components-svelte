@@ -62,7 +62,7 @@
   }
 
   .#{$prefix}--upload-list__title:focus-visible {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
   }
 
   .#{$prefix}--upload-list__subtitle,
@@ -205,7 +205,7 @@
   }
 
   .#{$prefix}--upload-list__toggle:focus {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 

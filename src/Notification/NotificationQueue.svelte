@@ -253,6 +253,7 @@
   import { fly } from "../motion/transitions.js";
   import { getAnnouncer } from "../utils/announcer.js";
   import { focusActionableNotification } from "../utils/dismissible-notification.js";
+  import { durationToken } from "../utils/duration-token.js";
   import { returnFocus } from "../utils/focus.js";
   import { isBehindDialog, openDialogs } from "../utils/open-dialogs.js";
   import NotificationActionButton from "./NotificationActionButton.svelte";
@@ -716,11 +717,14 @@
     collapsing = true;
     clearTimeout(collapseTimer);
     // Not `transitionend`, which does not fire under reduced motion.
-    collapseTimer = setTimeout(() => {
-      collapsing = false;
-      notifications = notifications.filter(isToast);
-      settle();
-    }, NOTIFICATION_QUEUE_COLLAPSE_MS);
+    collapseTimer = setTimeout(
+      () => {
+        collapsing = false;
+        notifications = notifications.filter(isToast);
+        settle();
+      },
+      durationToken(queueRef, "moderate-01", NOTIFICATION_QUEUE_COLLAPSE_MS),
+    );
   }
 
   /**

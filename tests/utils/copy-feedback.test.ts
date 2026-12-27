@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { COPY_FEEDBACK_FADE_MS } from "../../src/constants/timing.js";
 import { createCopyFeedbackState } from "../../src/utils/copy-feedback.js";
 

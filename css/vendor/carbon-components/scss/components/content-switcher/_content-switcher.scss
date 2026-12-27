@@ -475,7 +475,7 @@
       // and an `::after` shadow, their corner curves leave a seam.
       &:focus {
         box-shadow: none;
-        outline: to-rem(2px) solid $focus;
+        outline: $ccs-focus-width solid $focus;
         outline-offset: to-rem(-2px);
       }
 

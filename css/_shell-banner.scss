@@ -235,7 +235,7 @@ $-kind-accents-inverse: (
 
   .#{$prefix}--shell-banner--high-contrast
     .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost:focus {
-    outline: 2px solid $focus-inverse;
+    outline: $ccs-focus-width solid $focus-inverse;
     outline-offset: -2px;
   }
 
@@ -250,7 +250,7 @@ $-kind-accents-inverse: (
 
   .#{$prefix}--shell-banner--high-contrast
     .#{$prefix}--inline-notification__close-button:focus {
-    outline: 2px solid $focus-inverse;
+    outline: $ccs-focus-width solid $focus-inverse;
     outline-offset: -2px;
   }
 

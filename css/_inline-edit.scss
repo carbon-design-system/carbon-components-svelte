@@ -85,7 +85,7 @@
   // Show the outline on the whole component only while the input itself
   // has focus. It replaces the red invalid ring.
   .#{$prefix}--edit-in-place--focused:focus-within {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 

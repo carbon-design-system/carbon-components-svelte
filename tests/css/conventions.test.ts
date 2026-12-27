@@ -72,11 +72,16 @@ function literalTimings(lines: string[]) {
 
 // Looping indicators whose period is a cadence, not a transition: the AI
 // skeleton shimmer (Carbon v11's 1250ms), the chat caret blink and the
-// typing dots with their staggered delays. Exact counts that only shrink.
+// typing dots with their staggered delays, the prompt's working ring and
+// spinner, a running task and the coachmark beacon. A theme's durations
+// don't change them. Exact counts that only shrink.
 const KNOWN_LITERAL_ANIMATIONS: Record<string, number> = {
   "_ai-skeleton.scss": 1,
+  "_chat-task.scss": 1,
   "_chat.scss": 4,
+  "_coachmark-beacon.scss": 1,
   "_markdown.scss": 1,
+  "_prompt-input.scss": 2,
   "_prose.scss": 1,
 };
 

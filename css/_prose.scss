@@ -579,7 +579,7 @@ $ccs-prose-variants: (
 
   .#{$prefix}--prose__heading-anchor:focus-visible {
     opacity: 1;
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
   }
 
   // Link colors come from the root (`linkTone`), so a nested Prose keeps
@@ -841,7 +841,7 @@ $ccs-prose-variants: (
   // A code block that scrolls sideways takes keyboard focus (`Prose` adds
   // the tab stop). The ring sits inside it, as on CodeSnippet.
   #{$p} pre#{$x}:focus-visible {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
     outline-offset: -2px;
   }
 
@@ -879,7 +879,7 @@ $ccs-prose-variants: (
   }
 
   #{$p} summary#{$x}:focus-visible {
-    outline: 2px solid $focus;
+    outline: $ccs-focus-width solid $focus;
   }
 
   // A border, not a background, so the rule stays in forced colors.

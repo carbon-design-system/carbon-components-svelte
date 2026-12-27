@@ -1,6 +1,7 @@
 // Carbon v10 has no `NotificationQueue`, so this lives in its own partial.
 
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/layout";
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
@@ -157,7 +158,7 @@
     cursor: pointer;
 
     &:focus {
-      outline: 2px solid $focus-inverse;
+      outline: $ccs-focus-width solid $focus-inverse;
       outline-offset: -2px;
     }
 
