@@ -2,15 +2,10 @@
   import { Button, ButtonSet, Stack, TreeView } from "carbon-components-svelte";
   import { tick } from "svelte";
 
-  function generateNodes(count) {
-    const nodes = [];
-    for (let i = 0; i < count; i++) {
-      nodes.push({ id: i, text: `Node ${i + 1}` });
-    }
-    return nodes;
-  }
-
-  let nodes = generateNodes(5000);
+  let nodes = Array.from({ length: 5000 }, (_, i) => ({
+    id: i,
+    text: `Node ${i + 1}`,
+  }));
   let lastLabel = "";
   let lastDuration = null;
 

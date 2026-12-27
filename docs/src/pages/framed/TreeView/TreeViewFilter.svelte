@@ -94,28 +94,16 @@
   ];
 
   let searchValue = "";
-  let expandedIds = [];
+
+  const collectIds = (nodes) =>
+    nodes.flatMap((node) => [node.id, ...collectIds(node.nodes ?? [])]);
 
   $: filteredNodes =
     searchValue.trim() === ""
       ? allNodes
       : filterTreeByText(allNodes, searchValue);
 
-  $: if (searchValue.trim() !== "" && filteredNodes.length > 0) {
-    const extractIds = (nodes) => {
-      const ids = [];
-      for (const node of nodes) {
-        ids.push(node.id);
-        if (node.nodes) {
-          ids.push(...extractIds(node.nodes));
-        }
-      }
-      return ids;
-    };
-    expandedIds = extractIds(filteredNodes);
-  } else {
-    expandedIds = [];
-  }
+  $: expandedIds = searchValue.trim() === "" ? [] : collectIds(filteredNodes);
 </script>
 
 <Stack gap={6}>

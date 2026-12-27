@@ -105,9 +105,7 @@
       const fname = fileNames[(i + depth) % fileNames.length];
       const file = { id: id(), text: fname, icon: iconFor(fname) };
       node.nodes.push(file);
-      if (depth === fanout.maxDepth) {
-        deepFile = { id: file.id, path: `${name}/${fname}` };
-      }
+      if (depth === fanout.maxDepth) deepFile = file;
     }
     if (depth < fanout.maxDepth) {
       for (let i = 0; i < fanout.folders; i++) {
@@ -130,16 +128,9 @@
 
   /** Expandable ids only — leaves are no-ops for TreeView expansion. */
   function expandableIds(list) {
-    const ids = [];
-    for (const node of list) {
-      const hasLoadedChildren =
-        Array.isArray(node.nodes) && node.nodes.length > 0;
-      if (hasLoadedChildren || node.hasChildren === true) {
-        ids.push(node.id);
-      }
-      if (hasLoadedChildren) ids.push(...expandableIds(node.nodes));
-    }
-    return ids;
+    return list.flatMap((node) =>
+      node.nodes?.length ? [node.id, ...expandableIds(node.nodes)] : [],
+    );
   }
 
   // Defer ~100k+ node allocation so the framed preview shell can paint first
@@ -216,10 +207,7 @@
       kind="tertiary"
       size="small"
       disabled={!ready}
-      on:click={() => {
-        treeview?.collapseAll();
-        expandedIds = [];
-      }}
+      on:click={() => treeview?.collapseAll()}
     >
       Collapse all
     </Button>
@@ -282,10 +270,7 @@
             bind:expandedIds
             {size}
             virtualize={{ containerHeight: "100%" }}
-            let:node
-          >
-            {node.text}
-          </TreeView>
+          />
         </Box>
       {:else}
         <TreeView
@@ -296,10 +281,7 @@
           bind:expandedIds
           {size}
           virtualize={{ containerHeight: 480 }}
-          let:node
-        >
-          {node.text}
-        </TreeView>
+        />
       {/if}
     {:else}
       <p>No files match "{searchValue}".</p>

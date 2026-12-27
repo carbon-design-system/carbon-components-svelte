@@ -53,14 +53,12 @@
 
   function generateDeepTree() {
     let idCounter = 0;
-    let lastId = 0;
 
     function createNestedNode(depth, maxDepth) {
       const node = {
         id: idCounter++,
         text: `Approval Step ${depth + 1}`,
       };
-      lastId = node.id;
 
       if (depth < maxDepth) {
         node.nodes = [createNestedNode(depth + 1, maxDepth)];
@@ -70,15 +68,11 @@
     }
 
     const rootNode = createNestedNode(0, 100);
-    return { nodes: [rootNode], count: idCounter, lastId };
+    return { nodes: [rootNode], count: idCounter };
   }
 
   const genStart = performance.now();
-  const initialTree = generateLargeTree();
-  let nodes = initialTree.nodes;
-  let nodeCount = initialTree.count;
-  let treeType = "large";
-  let lastDeepNodeId = null;
+  let { nodes, count: nodeCount } = generateLargeTree();
   let selectedIndex = 0;
 
   $: hasTiming =
@@ -89,14 +83,11 @@
 
   onMount(async () => {
     await tick();
-    const end = performance.now();
-    performanceInfo.generate = end - genStart;
-    performanceInfo = performanceInfo;
+    performanceInfo.generate = performance.now() - genStart;
   });
 
   async function handleTreeSwitch(event) {
-    const index = event.detail;
-    selectedIndex = index;
+    selectedIndex = event.detail;
 
     performanceInfo = {
       generate: 0,
@@ -106,56 +97,29 @@
     };
 
     const start = performance.now();
-    if (index === 0) {
-      const result = generateLargeTree();
-      nodes = result.nodes;
-      nodeCount = result.count;
-      treeType = "large";
-      lastDeepNodeId = null;
-    } else {
-      const result = generateDeepTree();
-      nodes = result.nodes;
-      nodeCount = result.count;
-      lastDeepNodeId = result.lastId;
-      treeType = "deep";
-    }
+    ({ nodes, count: nodeCount } =
+      selectedIndex === 0 ? generateLargeTree() : generateDeepTree());
 
     await tick();
-    const end = performance.now();
-    performanceInfo.generate = end - start;
-    performanceInfo = performanceInfo;
+    performanceInfo.generate = performance.now() - start;
   }
 
   function handleExpandAll() {
     const start = performance.now();
     treeview?.expandAll();
-    const end = performance.now();
-    performanceInfo.expandAll = end - start;
-    performanceInfo = performanceInfo;
+    performanceInfo.expandAll = performance.now() - start;
   }
 
   function handleCollapseAll() {
     const start = performance.now();
     treeview?.collapseAll();
-    const end = performance.now();
-    performanceInfo.collapseAll = end - start;
-    performanceInfo = performanceInfo;
+    performanceInfo.collapseAll = performance.now() - start;
   }
 
   function handleShowNode() {
     const start = performance.now();
-    const targetId =
-      treeType === "large"
-        ? 999
-        : lastDeepNodeId === null
-          ? 100
-          : lastDeepNodeId;
-    if (treeview) {
-      treeview.showNode(targetId);
-    }
-    const end = performance.now();
-    performanceInfo.showNode = end - start;
-    performanceInfo = performanceInfo;
+    treeview?.showNode(selectedIndex === 0 ? 999 : nodeCount - 1);
+    performanceInfo.showNode = performance.now() - start;
   }
 </script>
 
@@ -193,7 +157,7 @@
   <div>
     <TreeView
       bind:this={treeview}
-      labelText={treeType === "large"
+      labelText={selectedIndex === 0
         ? "Large Tree (1000+ nodes)"
         : "Deep Tree (100 levels)"}
       {nodes}

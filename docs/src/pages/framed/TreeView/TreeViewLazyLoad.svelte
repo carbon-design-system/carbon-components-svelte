@@ -45,9 +45,7 @@
   labelText="Cloud Products (lazy-loaded)"
   {nodes}
   on:toggle={handleToggle}
-  let:node
 >
-  {node.text}
   <svelte:fragment slot="childNodes" let:node>
     <InlineLoading status="active" description="Loading {node.text}…" />
   </svelte:fragment>
