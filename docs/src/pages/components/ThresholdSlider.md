@@ -49,9 +49,9 @@ Set `side` to `"below"` when the limit lets through what is under it.
 
 ## Logarithmic height
 
-Set `log` when most cases are on one side and the others are too low to see.
+Set `scale` to `"log"` when most cases are on one side and the others are too low to see.
 
-<ThresholdSlider labelText="Sent at once up to" log side="below" bins={amounts} value={5000} format={euro} />
+<ThresholdSlider labelText="Sent at once up to" scale="log" side="below" bins={amounts} value={5000} format={euro} />
 
 To compare the bars of several sliders, set the same `maxCount` on them.
 
