@@ -10,17 +10,19 @@ Carbon Components Svelte keeps focus for the components that remove their own co
 
 ## Where focus goes
 
-When the item that holds focus is removed, focus moves to the first of these that can take it:
+When the control that holds focus is removed, hidden or disabled, focus moves to the first of these that can take it:
 
 | Order | Target | Example |
 | :--- | :--- | :--- |
 | 1 | The same control, found again (`find`) | A Cancel button replaced by a Retry button |
-| 2 | The same control of the next item | The Delete button of the next row |
-| 3 | The same control of the previous item | The Delete button of the row above, when the last row is deleted |
-| 4 | `fallback` | The button that opened a panel, or a "Reset filters" button |
-| 5 | The container | The list, which gets `tabindex="-1"` |
+| 2 | The control in its place, when the item is still there | An Undo button where Hold was, or the button after one that is disabled |
+| 3 | The same control of the next item | The Delete button of the next row |
+| 4 | The same control of the previous item | The Delete button of the row above, when the last row is deleted |
+| 5 | The items around this one, when `items` nest | The next section, when the list in this one is empty |
+| 6 | `fallback` | The button that opened a panel, or a "Reset filters" button |
+| 7 | The container | The list, which gets `tabindex="-1"` |
 
-Focus only moves when it was inside the removed item and nothing else has taken it since. An item the app removes while focus is elsewhere, such as a row that a timer drops, leaves focus where it is.
+Focus only moves when it was inside the item and nothing else has taken it since. An item the app removes while focus is elsewhere, such as a row that a timer drops, leaves focus where it is.
 
 ## What the components do
 
@@ -48,11 +50,11 @@ Call `restore` in the same handler, not in `afterUpdate`. Svelte 5 runs `afterUp
 
 ## Keep focus in a list
 
-When many code paths remove items, put the `focusHandoff` action on the list instead. It watches the list's DOM, so it does not matter which code removes an item or when Svelte patches it. It acts only when the removed item held focus.
+When many code paths remove items, put the `focusHandoff` action on the list instead. It watches the list's DOM, so it does not matter which code removes an item or when Svelte patches it. It also acts when the focused control is hidden with a class or `hidden`, `disabled` or `inert`, on the control or on an element around it inside the container. It acts only when that item held focus.
 
 <FileSource src="/framed/FocusManagement/DeleteWithAction" />
 
-Set `items` to a selector for the items when they are not the list's direct children. When the last item is gone, focus falls back to the list, which gets `tabindex="-1"` then. The action does not see the list itself being removed. Use `captureFocusTarget` for that.
+Set `items` to a selector for the items when they are not the list's direct children. Items can nest, so `items: "section, li"` on a page tries the rest of a list, then the other sections. When the last item is gone, focus falls back to the list, which gets `tabindex="-1"` then. The action does not see the list itself being removed. Use `captureFocusTarget` for that.
 
 ## Dismissible tags
 
@@ -80,7 +82,7 @@ A keyed `{#each}` moves a node by removing and inserting it, which drops focus f
 
 ## Announce the move
 
-Focus moving to the next row is silent for a screen reader that was reading the deleted one. Pass `announce` to say what happened. It receives the target, the removed item, and why focus moved: `"next"`, `"previous"`, `"fallback"`, or `"same"`.
+Focus moving to the next row is silent for a screen reader that was reading the deleted one. Pass `announce` to say what happened. It receives the target, the removed item, and why focus moved: `"next"`, `"previous"`, `"same"` (the same item), or `"fallback"` (anything further away).
 
 ```js
 import { announce, captureFocusTarget } from "carbon-components-svelte";
@@ -97,12 +99,12 @@ captureFocusTarget(row, {
 | Option | Type | Description |
 | :--- | :--- | :--- |
 | `siblings` | `string \| () => Iterable<Element>` | The item and its neighbors, in order. Default: the item's parent's children. |
-| `target` | `string \| (item) => HTMLElement` | The control to focus in a neighbor. Default: the one in the same position. |
+| `target` | `string \| (item) => HTMLElement` | The control to focus in the item or in a neighbor. Default: the one in the same position. |
 | `fallback` | `HTMLElement \| () => HTMLElement` | Where focus goes when no neighbor can take it. |
 | `find` | `() => HTMLElement` | The same control again, tried first. |
 | `announce` | `({ reason, target, removed }) => void` | Called after focus moves. |
-| `items` | `string` | `focusHandoff` only. The selector for the items in the container. |
-| `subtree` | `boolean` | `focusHandoff` only. Set to `false` to watch only the container's direct children. |
+| `items` | `string` | `focusHandoff` only. The selector for the items in the container. Items can nest. |
+| `subtree` | `boolean` | `focusHandoff` only. Set to `false` to see only the container's direct children being removed. |
 | `enabled` | `boolean` | `focusHandoff` only. Set to `false` to switch it off. |
 
 A neighbor that is hidden, `inert`, or has no control that can take focus is skipped.
@@ -111,11 +113,11 @@ A neighbor that is hidden, `inert`, or has no control that can take focus is ski
 
 | Do | Why |
 | :--- | :--- |
-| Keep a control that starts work in the page, and show the work with `loading`. | A button that is removed or `disabled` while it has focus loses it. |
+| Keep a control that starts work in the page, and show the work with `loading`. | A button that is removed or `disabled` while it has focus loses it, and the best the action can do is a control beside it. |
 | Give a control that reaches the end of its range, such as Move up on the first item, `aria-disabled="true"`, not `disabled`. | A `disabled` button that has focus drops it in Firefox and Safari, and keeps it in Chrome. |
 | Call `captureFocusTarget` before the state change and `restore` after it. | The helper reads where focus is before the DOM changes. |
 | Give `fallback` a stable element, such as the opener or the list. | If the last item goes and nothing is left, focus still has somewhere to go. |
-| Hide with `{#if}` or `{#each}`, not `display: none`. | The helper watches for removal. A hidden control stays in the page, and the browser decides what to do with focus. |
+| Hide with a class, `hidden` or `{#if}`, not an inline `style`. | The action does not watch `style`. It then depends on the browser to report that the control lost focus. |
 | Don't call `.focus()` in your own handler as well. | The helper skips the move if focus is already somewhere else, so yours wins, but two moves are harder to follow. |
 
 ## Browser notes
