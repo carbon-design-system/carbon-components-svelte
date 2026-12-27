@@ -11,7 +11,6 @@
   export let pattern: ComponentProps<PinCodeInput>["pattern"] = undefined;
   export let mask: ComponentProps<PinCodeInput>["mask"] = false;
   export let uppercase: ComponentProps<PinCodeInput>["uppercase"] = false;
-  export let complete: ComponentProps<PinCodeInput>["complete"] = false;
   export let disabled: ComponentProps<PinCodeInput>["disabled"] = false;
   export let readonly: ComponentProps<PinCodeInput>["readonly"] = false;
   export let invalid: ComponentProps<PinCodeInput>["invalid"] = false;
@@ -21,18 +20,17 @@
   export let labelText: ComponentProps<PinCodeInput>["labelText"] =
     "Verification code";
   export let helperText: ComponentProps<PinCodeInput>["helperText"] = "";
-  export let hideLabel: ComponentProps<PinCodeInput>["hideLabel"] = false;
   export let placeholder: ComponentProps<PinCodeInput>["placeholder"] =
     undefined;
   export let id: ComponentProps<PinCodeInput>["id"] = undefined;
   export let selectTextOnFocus: ComponentProps<PinCodeInput>["selectTextOnFocus"] = false;
-  export let size: ComponentProps<PinCodeInput>["size"] = "default";
   export let fluid: ComponentProps<PinCodeInput>["fluid"] = false;
   export let name: ComponentProps<PinCodeInput>["name"] = undefined;
   export let required: ComponentProps<PinCodeInput>["required"] = false;
   export let groups: ComponentProps<PinCodeInput>["groups"] = undefined;
   export let segmentLabelText: ComponentProps<PinCodeInput>["segmentLabelText"] =
     undefined;
+  export let pinCodeInput: PinCodeInput | undefined = undefined;
   export let onChange: (detail: unknown) => void = () => {};
   export let onComplete: (detail: unknown) => void = () => {};
   export let onClear: () => void = () => {};
@@ -40,11 +38,10 @@
 </script>
 
 <PinCodeInput
+  bind:this={pinCodeInput}
   {count}
   bind:value
   bind:code
-  bind:complete
-  {size}
   {type}
   {pattern}
   {mask}
@@ -57,7 +54,6 @@
   {warnText}
   {labelText}
   {helperText}
-  {hideLabel}
   {placeholder}
   {id}
   {selectTextOnFocus}
