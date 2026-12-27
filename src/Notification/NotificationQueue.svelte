@@ -642,6 +642,11 @@
     return id;
   }
 
+  /** @param {QueuedNotification} entry */
+  function withDefaults(entry) {
+    return { ...toastProps, ...entry };
+  }
+
   /**
    * With `moreText`, nothing drops: the toasts over the limit wait unseen.
    * @param {number} limit
@@ -651,8 +656,8 @@
       .filter(isToast)
       .sort((a, b) => arrivalOf(b) - arrivalOf(a));
     const ranked = [
-      ...newestFirst.filter(persists),
-      ...newestFirst.filter((entry) => !persists(entry)),
+      ...newestFirst.filter((entry) => persists(withDefaults(entry))),
+      ...newestFirst.filter((entry) => !persists(withDefaults(entry))),
     ];
     overflow = new Set(ranked.slice(limit).map(({ id }) => id));
   }
@@ -669,7 +674,8 @@
       .sort((a, b) => arrivalOf(a) - arrivalOf(b));
     if (oldestFirst.length <= Math.max(maxNotifications, 0)) return;
     while (oldestFirst.length > Math.max(maxNotifications, 0)) {
-      const [dropped] = oldestFirst.splice(dropIndex(oldestFirst, false), 1);
+      const index = dropIndex(oldestFirst.map(withDefaults), false);
+      const [dropped] = oldestFirst.splice(index, 1);
       arrivals.delete(dropped.id);
       closeMessage(dropped.id);
       notifications.splice(notifications.indexOf(dropped), 1);
@@ -972,7 +978,7 @@
         {@const id = entry.id}
         {@const action = entry.action}
         {@const progress = entry.message?.progress}
-        {@const timeout = resolveTimeout(entry)}
+        {@const timeout = resolveTimeout({ ...toastProps, ...entry })}
         {@const icon = iconProps({ ...toastProps, ...entry })}
         {@const motion = toastTransition(
           entry.transition ?? queueTransition,
