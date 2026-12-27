@@ -7,6 +7,7 @@ import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
 import Native from "./TrackUnsavedChanges.native.test.svelte";
 import Plain from "./TrackUnsavedChanges.plain.test.svelte";
+import Row from "./TrackUnsavedChanges.row.test.svelte";
 import Tracked from "./TrackUnsavedChanges.test.svelte";
 
 function unloadPrevented() {
@@ -90,6 +91,40 @@ describe("trackUnsavedChanges", () => {
 
     await user.type(screen.getByLabelText("Extra"), "x");
     expect(get(store.dirty)).toBe(true);
+  });
+
+  it("stays dirty when an edit gives the action new params", async () => {
+    const store = createUnsavedChanges();
+    render(Row, { store });
+    await flushMacrotask();
+
+    await user.type(screen.getByLabelText("Name"), "!");
+    await flushMacrotask();
+    expect(get(store.dirty)).toBe(true);
+    await user.type(screen.getByLabelText("Name"), "{Backspace}");
+    expect(get(store.dirty)).toBe(false);
+  });
+
+  it("does not turn clean between two edits when it mirrors a flag", async () => {
+    const store = createUnsavedChanges();
+    render(Row, { store, mirror: true });
+    const seen: boolean[] = [];
+    const stop = store.dirty.subscribe((dirty) => seen.push(dirty));
+
+    await user.type(screen.getByLabelText("Name"), "abc");
+    stop();
+    expect(seen).toEqual([false, true]);
+  });
+
+  it("takes a new baseline when the id changes", async () => {
+    const store = createUnsavedChanges();
+    const { rerender } = render(Row, { store });
+    await user.type(screen.getByLabelText("Name"), "!");
+    expect(get(store.dirty)).toBe(true);
+
+    await rerender({ row: { id: "row-2", name: "Grace" } });
+    await flushMacrotask();
+    expect(get(store.dirty)).toBe(false);
   });
 
   it("clears the source when the form unmounts", async () => {
