@@ -3,15 +3,11 @@ import { createFocusOpener } from "../../src/ListBox/open-on-focus.js";
 describe("createFocusOpener", () => {
   const inside = document.createElement("button");
   const outside = document.createElement("button");
-  const input = document.createElement("input");
   const opener = () => createFocusOpener((node) => node === inside);
   const focus = (relatedTarget: EventTarget | null) =>
     new FocusEvent("focus", { relatedTarget });
-  const blur = (relatedTarget: EventTarget | null) => {
-    const event = new FocusEvent("blur", { relatedTarget });
-    Object.defineProperty(event, "target", { value: input });
-    return event;
-  };
+  const blur = (relatedTarget: EventTarget | null) =>
+    new FocusEvent("blur", { relatedTarget });
 
   afterEach(() => {
     vi.restoreAllMocks();

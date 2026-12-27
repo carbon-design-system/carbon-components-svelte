@@ -8,6 +8,13 @@ import {
 
 type Entry = { id: string; group?: string; checked?: boolean };
 
+const items: Entry[] = [
+  { id: "all" },
+  { id: "a", group: "West" },
+  { id: "b", group: "West" },
+  { id: "c", group: "East" },
+];
+
 const ids = (entries: ReadonlyArray<{ id: string }>) =>
   entries.map((entry) => entry.id);
 
@@ -97,13 +104,6 @@ describe("hoistWithinGroups", () => {
 });
 
 describe("createGroupRows", () => {
-  const items: Entry[] = [
-    { id: "all" },
-    { id: "a", group: "West" },
-    { id: "b", group: "West" },
-    { id: "c", group: "East" },
-  ];
-
   it("inserts a header row before each group and maps indexes both ways", () => {
     const { rows, itemIndexByRow, rowIndexByItem, groupIndexByRow, headers } =
       createGroupRows<Entry>()(items);
@@ -157,12 +157,7 @@ describe("createGroupRows", () => {
 });
 
 describe("splitGroupRuns", () => {
-  const groupRows = createGroupRows<Entry>()([
-    { id: "all" },
-    { id: "a", group: "West" },
-    { id: "b", group: "West" },
-    { id: "c", group: "East" },
-  ]);
+  const groupRows = createGroupRows<Entry>()(items);
 
   it("splits rows into one run per group, keyed by the group's header", () => {
     const runs = splitGroupRuns(groupRows.rows, 0, groupRows);
