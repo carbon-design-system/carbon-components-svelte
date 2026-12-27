@@ -130,7 +130,9 @@ $ccs-button-align: var(--ccs-button-align, space-between);
 $ccs-button-gap: var(--ccs-button-gap, 0px);
 $ccs-button-icon-order: var(--ccs-button-icon-order, 0);
 $ccs-button-icon-position: var(--ccs-button-icon-position, absolute);
-$ccs-button-radius: var(--ccs-button-radius, var(--ccs-radius-control, 0));
+// A bar whose buttons reach its edge sets the limit to zero.
+$ccs-corner-limit: var(--ccs-corner-limit, 999px);
+$ccs-button-radius: min(var(--ccs-button-radius, var(--ccs-radius-control, 0px)), #{$ccs-corner-limit});
 $ccs-button-set-gap: var(--ccs-button-set-gap, 0px);
 // Next to a label that has the icon after it, less the gap a theme adds.
 $ccs-button-icon-space: max(0px, 0.5rem - #{$ccs-button-gap});
@@ -145,6 +147,39 @@ $ccs-button-set-seam: min(0px, #{$ccs-button-set-gap} - 0.0625rem);
 /// @group global-helpers
 @function ccs-button-space($side, $space) {
   @return var(--ccs-button-#{$side}, #{$space});
+}
+
+// ccs: what a theme can change about the buttons that end a modal, side panel,
+// tearsheet, card or action set.
+$ccs-footer-inset: var(--ccs-footer-inset, 0px);
+$ccs-footer-gap: var(--ccs-footer-gap, 0px);
+
+/// The height of a footer's buttons
+/// @param {Number} $height - The height when a theme sets none
+/// @return {String} The height
+/// @access private
+/// @group global-helpers
+@function ccs-footer-height($height) {
+  @return var(--ccs-footer-height, #{$height});
+}
+
+/// The space above and below a label at the top of a footer's button. A low
+/// button has its label in the middle.
+/// @param {Number} $height - The height of the button
+/// @param {Number} $top - The space above the label
+/// @param {Number} $bottom [$top] - The space below the label
+/// @access private
+/// @group global-helpers
+@mixin footer-button-space($height, $top, $bottom: $top) {
+  $middle: calc((#{$height} - 1.25rem) / 2);
+
+  padding-top: min(#{$top}, #{$middle});
+
+  @if $bottom == $top {
+    padding-bottom: min(#{$bottom}, #{$middle});
+  } @else {
+    padding-bottom: min(#{$bottom}, max(#{$middle}, #{$height} - 1.25rem - #{$top}));
+  }
 }
 
 /// The edge of a field: a line below, and around it if a theme sets one
