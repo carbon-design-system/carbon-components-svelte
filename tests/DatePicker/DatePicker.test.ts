@@ -1832,6 +1832,19 @@ describe("DatePicker", () => {
     });
   });
 
+  it.each(["simple", "single", "multiple"] as const)(
+    "takes a timestamp as the value of a %s picker",
+    async (datePickerType) => {
+      const value = new Date(2024, 0, 15).getTime();
+      render(DatePicker, { datePickerType, value });
+      const input = screen.getByLabelText("Date");
+      assert(input instanceof HTMLInputElement);
+      await vi.waitFor(() => expect(input.value).not.toBe(""));
+      const overlay = document.querySelector(".bx--date-picker__input-overlay");
+      if (overlay) expect(overlay).toHaveTextContent(input.value);
+    },
+  );
+
   it("does not clear the input when value is an epoch (0) timestamp", async () => {
     render(DatePicker, { datePickerType: "single", value: 0 });
     const input = screen.getByLabelText("Date");

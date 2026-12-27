@@ -120,7 +120,7 @@
   import { requiredInvalid } from "../utils/required-invalid.js";
   import { normalizeFieldSize } from "../utils/size-aliases.js";
   import { titleWhenTruncated } from "../utils/title-when-truncated.js";
-  import { getCalendarLocale } from "./calendar-dates.js";
+  import { formatDate, getCalendarLocale } from "./calendar-dates.js";
   import { isCalendarEvent } from "./calendar-registry.js";
   import {
     dateFormatToMultiplePattern,
@@ -285,13 +285,23 @@
   // deliberate lag would otherwise leave the overlay showing stale text
   // while the (invisible) real input already has the freshly typed value.
   $: overlayValue = currentValue;
+  // The calendar formats a timestamp in the input only, not in `value`.
+  $: overlayText =
+    typeof overlayValue === "number"
+      ? formatDate(
+          new Date(overlayValue),
+          $dateFormat ?? "m/d/Y",
+          getCalendarLocale($locale),
+        )
+      : overlayValue;
   // Each date is its own inline-block, so the ellipsis hides whole dates
   // and never cuts one in the middle.
-  $: overlayDates = overlayValue
-    ? $conjunction
-      ? overlayValue.split($conjunction)
-      : [overlayValue]
-    : [];
+  $: overlayDates =
+    $multiple && overlayText
+      ? $conjunction
+        ? overlayText.split($conjunction)
+        : [overlayText]
+      : [];
   // While the input has focus, the overlay hides and the input shows its
   // own text, scrolled to the caret, so the part being edited is visible.
   let focused = false;
