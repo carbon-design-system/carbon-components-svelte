@@ -189,6 +189,7 @@
     ($multiple ? dateFormatToMultiplePattern : dateFormatToPattern)(
       $dateFormat ?? "m/d/Y",
       getCalendarLocale($locale),
+      $conjunction,
     );
   $: if (ref) declareRef({ id, ref });
   $: setReadonly(id, readonly);

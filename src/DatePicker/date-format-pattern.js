@@ -63,12 +63,14 @@ export function dateFormatToPattern(fmt, l10n) {
 
 /**
  * `datePickerType="multiple"` joins the selected dates into one input value,
- * so the pattern allows repeats. It knows only the default `conjunction`.
+ * so the pattern allows repeats, with `conjunction` between them.
  *
  * @param {string} fmt
  * @param {CalendarLocale} l10n
+ * @param {string} [conjunction]
  */
-export function dateFormatToMultiplePattern(fmt, l10n) {
+export function dateFormatToMultiplePattern(fmt, l10n, conjunction = ", ") {
   const single = dateFormatToPattern(fmt, l10n);
-  return `${single}(, ${single})*`;
+  const separator = conjunction.replace(REGEX_SPECIAL_CHARS, "\\$&");
+  return `${single}(${separator}${single})*`;
 }
