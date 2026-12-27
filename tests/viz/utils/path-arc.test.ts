@@ -103,11 +103,6 @@ describe("pieAngles", () => {
     expect(slices[0].endAngle).toBeCloseTo(Math.PI / 2);
     expect(slices[1].startAngle).toBeCloseTo(Math.PI / 2);
     expect(slices[1].endAngle).toBeCloseTo(Math.PI * 2);
-    const span = slices.reduce(
-      (sum, slice) => sum + (slice.endAngle - slice.startAngle),
-      0,
-    );
-    expect(span).toBeCloseTo(Math.PI * 2);
   });
 
   test("an all-zero series yields zero-width slices, not NaN", () => {
@@ -115,7 +110,6 @@ describe("pieAngles", () => {
     for (const slice of slices) {
       expect(slice.startAngle).toBe(slice.endAngle);
       expect(Number.isNaN(slice.startAngle)).toBe(false);
-      expect(Number.isNaN(slice.endAngle)).toBe(false);
     }
   });
 

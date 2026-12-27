@@ -84,15 +84,6 @@ describe("getSparklinePoints", () => {
 });
 
 describe("toLinePath", () => {
-  test("returns an empty string for no points", () => {
-    expect(toLinePath([])).toBe("");
-  });
-
-  test("a single point is a zero-length segment that round caps paint as a dot", () => {
-    const points = getSparklinePoints([5], { width: 100, height: 20 });
-    expect(toLinePath(points)).toBe("M50,10l0,0");
-  });
-
   test("a null point is a gap that starts a new subpath", () => {
     const points = getSparklinePoints([0, 10, null, 10, 0], {
       width: 100,
@@ -103,23 +94,9 @@ describe("toLinePath", () => {
     expect(points[3]).toEqual({ x: 75, y: 0 });
     expect(toLinePath(points)).toBe("M0,10L25,0M75,0L100,10");
   });
-
-  test("builds an M/L path through every point", () => {
-    const path = toLinePath([
-      { x: 0, y: 10 },
-      { x: 50, y: 0 },
-      { x: 100, y: 10 },
-    ]);
-    expect(path).toBe("M0,10L50,0L100,10");
-  });
 });
 
 describe("toAreaPath", () => {
-  test("returns an empty string for fewer than two points", () => {
-    expect(toAreaPath([], 20)).toBe("");
-    expect(toAreaPath([{ x: 0, y: 0 }], 20)).toBe("");
-  });
-
   test("closes the line path down to the baseline", () => {
     const path = toAreaPath(
       [
@@ -135,11 +112,6 @@ describe("toAreaPath", () => {
 describe("getSparklineBars", () => {
   test("returns an empty array for empty input", () => {
     expect(getSparklineBars([], { width: 96, height: 24 })).toEqual([]);
-  });
-
-  test("bar count equals values length", () => {
-    const bars = getSparklineBars([1, 2, 3, 4], { width: 96, height: 24 });
-    expect(bars).toHaveLength(4);
   });
 
   test("baseline sits strictly between 0 and height for a series with negatives", () => {

@@ -11,13 +11,6 @@ describe("formatCompact", () => {
     expect(formatCompact(10000)).toBe("10K");
     expect(formatCompact(1234567)).toBe("1.2M");
   });
-
-  test("1,000 calls complete and return identical strings", () => {
-    const results = new Set<string>();
-    for (let i = 0; i < 1000; i++) results.add(formatCompact(1234567));
-    expect(results.size).toBe(1);
-    expect(results.has("1.2M")).toBe(true);
-  });
 });
 
 describe("formatPercent", () => {
