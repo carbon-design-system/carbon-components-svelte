@@ -4,8 +4,8 @@
  *
  *   bun e2e/render.ts MasonrySsrFixture.svelte '{"native":true}'
  *
- * Playwright runs the tests in Node, so e2e/helpers/ssr.ts runs this with
- * Bun, whose svelte-bun plugin compiles the fixture for the server.
+ * e2e/helpers/ssr.ts runs this in its own process, where the svelte-bun
+ * plugin compiles the fixture for the server.
  */
 import path from "node:path";
 import { svelte } from "svelte-bun";

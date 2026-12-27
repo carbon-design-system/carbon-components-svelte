@@ -23,7 +23,6 @@ async function inlineImports(file: string, files: string[]): Promise<string> {
   let last = 0;
   for (const match of css.matchAll(RELATIVE_IMPORT)) {
     parts.push(css.slice(last, match.index));
-    // eslint-disable-next-line no-await-in-loop -- each import is inlined in order
     parts.push(
       await inlineImports(path.resolve(path.dirname(file), match[1]), files),
     );

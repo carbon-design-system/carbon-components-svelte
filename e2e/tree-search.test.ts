@@ -40,7 +40,6 @@ for (const mode of ["recursive", "virtual"]) {
     await expectInView(page, mode);
     await expect(field(page)).toBeFocused();
     for (let i = 0; i < 12; i++) {
-      // eslint-disable-next-line no-await-in-loop -- one step at a time
       await page.getByRole("button", { name: "Next" }).click();
     }
     await expect(page.locator(".bx--tree-node--current-match")).toHaveAttribute(
