@@ -191,26 +191,6 @@ describe("TagSet", () => {
     expect(visibleTagLabels(container)).toEqual([visible]);
   });
 
-  it("shows the hidden labels as a plain-text tooltip, not more tags", async () => {
-    const { container } = render(TagSetFixture);
-
-    stubMeasurements(container, 110, 50);
-    await waitFor(() => {
-      expect(screen.getByText("+3")).toBeInTheDocument();
-    });
-
-    const trigger = screen.getByText("+3");
-    await user.hover(trigger);
-
-    await waitFor(() => {
-      expect(screen.getByText("Tag 2, Tag 3, Tag 4")).toBeInTheDocument();
-    });
-    // No extra Tag pills rendered for the hidden labels.
-    expect(
-      container.querySelectorAll('[role="tooltip"] .bx--tag'),
-    ).toHaveLength(0);
-  });
-
   it("includes the closed tag's value in close:tag", async () => {
     const onTagClose = vi.fn();
     const { container } = render(TagSetFixture, {

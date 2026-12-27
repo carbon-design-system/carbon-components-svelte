@@ -10,21 +10,17 @@ import TagTruncation from "./TagTruncation.test.svelte";
 type Props = ComponentProps<TagTruncation>;
 
 describe("Tag truncation", () => {
-  let clientWidthSpy: ReturnType<typeof vi.spyOn>;
-  let scrollWidthSpy: ReturnType<typeof vi.spyOn>;
-
   function mockOverflow(truncated: boolean) {
-    clientWidthSpy = vi
-      .spyOn(HTMLElement.prototype, "clientWidth", "get")
-      .mockReturnValue(truncated ? 40 : 200);
-    scrollWidthSpy = vi
-      .spyOn(HTMLElement.prototype, "scrollWidth", "get")
-      .mockReturnValue(truncated ? 200 : 40);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(
+      truncated ? 40 : 200,
+    );
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(
+      truncated ? 200 : 40,
+    );
   }
 
   afterEach(() => {
-    clientWidthSpy?.mockRestore();
-    scrollWidthSpy?.mockRestore();
+    vi.restoreAllMocks();
   });
 
   const label =
@@ -140,12 +136,7 @@ describe("Tag truncation", () => {
     },
   );
 
-  it.each([
-    ["interactive tag", { interactive: true }],
-    ["link tag", { href: "https://example.com" }],
-    ["OperationalTag", { kind: "operational" }],
-    ["SelectableTag", { kind: "selectable" }],
-  ] as [string, Props][])(
+  it.each(hosts)(
     "falls back to title on a disabled, truncated %s",
     async (_, props) => {
       mockOverflow(true);

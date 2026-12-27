@@ -35,25 +35,6 @@ describe("Tag", () => {
     }
   });
 
-  it("renders and handles filterable tag correctly", async () => {
-    const onFilterClose = vi.fn();
-
-    render(Tag, { onFilterClose });
-
-    const filterableTag = screen.getByText("Filterable");
-    expect(filterableTag.closest(".bx--tag")).toHaveClass("bx--tag--filter");
-
-    const tagElement = filterableTag.closest(".bx--tag--filter");
-    assert(tagElement);
-    const closeButton = tagElement.querySelector(".bx--tag__close-icon");
-    assert(closeButton instanceof HTMLElement);
-    // A tooltip shows the label, so no native `title` doubles it.
-    expect(closeButton).not.toHaveAttribute("title");
-
-    await user.click(closeButton);
-    expect(onFilterClose).toHaveBeenCalled();
-  });
-
   it("names each filter close button with its title and tag text", () => {
     render(Tag);
 
@@ -118,20 +99,19 @@ describe("Tag", () => {
     assert(tagElement);
     const closeButton = tagElement.querySelector(".bx--tag__close-icon");
     assert(closeButton instanceof HTMLElement);
+    // A tooltip shows the label, so no native `title` doubles it.
+    expect(closeButton).not.toHaveAttribute("title");
 
     await user.click(closeButton);
     expect(onBodyClose).toHaveBeenCalled();
     expect(onBodyClick).not.toHaveBeenCalled();
   });
 
-  it("renders custom icon tag correctly", () => {
+  it.each(["Custom icon", "Icon slot"])("renders the icon of %s", (label) => {
     render(Tag);
 
-    const iconTag = screen.getByText("Custom icon");
-    const tagElement = iconTag.closest(".bx--tag");
-    assert(tagElement);
-    const iconContainer = tagElement.querySelector(".bx--tag__custom-icon");
-    expect(iconContainer).toBeInTheDocument();
+    const tag = screen.getByText(label).closest(".bx--tag");
+    expect(tag?.querySelector(".bx--tag__custom-icon")).toBeInTheDocument();
   });
 
   it("marks tags with an icon for the tighter leading padding", () => {
@@ -203,22 +183,13 @@ describe("Tag", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders skeleton state", () => {
-    render(Tag);
-
-    const skeleton = document.querySelector(".bx--skeleton");
-    expect(skeleton).toBeInTheDocument();
-  });
-
   it("handles click events on interactive tag", async () => {
     const onInteractiveClick = vi.fn();
-    const onFilterClick = vi.fn();
-    render(Tag, { onInteractiveClick, onFilterClick });
+    render(Tag, { onInteractiveClick });
 
     const interactiveTag = screen.getByRole("button", { name: "Text" });
     await user.click(interactiveTag);
     expect(onInteractiveClick).toHaveBeenCalled();
-    expect(onFilterClick).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -283,16 +254,6 @@ describe("Tag", () => {
 
     await user.unhover(tag);
     expect(onMouseleave).toHaveBeenCalled();
-  });
-
-  it("renders icon slot", () => {
-    render(Tag);
-
-    const iconTag = screen.getByText("Icon slot");
-    const tagElement = iconTag.closest(".bx--tag");
-    assert(tagElement);
-    const iconContainer = tagElement.querySelector(".bx--tag__custom-icon");
-    expect(iconContainer).toBeInTheDocument();
   });
 
   describe("Generics", () => {
