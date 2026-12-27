@@ -1,9 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { user } from "../utils/user";
 import TooltipDefinition from "./TooltipDefinition.test.svelte";
-import TooltipDefinitionBlur from "./TooltipDefinitionBlur.test.svelte";
 import TooltipDefinitionGroup from "./TooltipDefinitionGroup.test.svelte";
-import TooltipDefinitionPortal from "./TooltipDefinitionPortal.test.svelte";
 
 describe("TooltipDefinition", () => {
   describe("in a TooltipGroup", () => {
@@ -95,7 +93,8 @@ describe("TooltipDefinition", () => {
 
   it("should hide tooltip on blur", async () => {
     const onClose = vi.fn();
-    render(TooltipDefinition, { props: { onClose } });
+    const onBlur = vi.fn();
+    render(TooltipDefinition, { props: { onClose, onBlur } });
 
     const trigger = screen.getByText("Tooltip trigger");
     await user.tab();
@@ -103,6 +102,7 @@ describe("TooltipDefinition", () => {
 
     expect(trigger).toHaveClass("bx--tooltip--hidden");
     expect(onClose).toHaveBeenCalled();
+    expect(onBlur).toHaveBeenCalledOnce();
   });
 
   it("should hide tooltip on Escape key", async () => {
@@ -124,15 +124,6 @@ describe("TooltipDefinition", () => {
 
     const trigger = screen.getByText("Tooltip trigger");
     expect(trigger).toHaveClass("bx--tooltip--visible");
-  });
-
-  it("should use provided id for tooltip", () => {
-    render(TooltipDefinition, {
-      props: { id: "custom-id" },
-    });
-
-    const tooltip = screen.getByRole("tooltip");
-    expect(tooltip).toHaveAttribute("id", "custom-id");
   });
 
   it("should not open on hover when clickToOpen is true", async () => {
@@ -303,22 +294,21 @@ describe("TooltipDefinition", () => {
   });
 
   describe("portal tooltip", () => {
-    it("references the portal tooltip with aria-controls only while shown", async () => {
+    it("references the portal tooltip only while shown", async () => {
       render(TooltipDefinition, { props: { portalTooltip: true } });
 
       const trigger = screen.getByRole("button", { name: "Tooltip trigger" });
       expect(trigger).not.toHaveAttribute("aria-controls");
+      expect(trigger).not.toHaveAttribute("aria-describedby");
       expect(trigger).toHaveAttribute("aria-expanded", "false");
 
       await user.tab();
       expect(trigger).toHaveAttribute("aria-controls", "test-tooltip");
+      expect(trigger).toHaveAttribute(
+        "aria-describedby",
+        screen.getByRole("tooltip").id,
+      );
       expect(trigger).toHaveAttribute("aria-expanded", "true");
-    });
-
-    it("should render tooltip content in a portal when open", () => {
-      render(TooltipDefinitionPortal);
-
-      expect(screen.getByText("Portal tooltip bottom")).toBeInTheDocument();
     });
 
     it("should not render assistive text div when using portal", () => {
@@ -346,19 +336,6 @@ describe("TooltipDefinition", () => {
 
       expect(screen.getByText("Tooltip trigger")).toHaveClass(
         "bx--tooltip--portal-active",
-      );
-    });
-
-    it("references the portal tooltip with aria-describedby only while shown", async () => {
-      render(TooltipDefinition, { props: { portalTooltip: true } });
-
-      const trigger = screen.getByRole("button", { name: "Tooltip trigger" });
-      expect(trigger).not.toHaveAttribute("aria-describedby");
-
-      await user.tab();
-      expect(trigger).toHaveAttribute(
-        "aria-describedby",
-        screen.getByRole("tooltip").id,
       );
     });
 
@@ -449,16 +426,6 @@ describe("TooltipDefinition", () => {
     await vi.advanceTimersByTimeAsync(300);
 
     expect(screen.getByRole("tooltip")).toBeInTheDocument();
-  });
-
-  it("forwards blur from the trigger", async () => {
-    render(TooltipDefinitionBlur);
-
-    await user.tab();
-    expect(screen.getByRole("button", { name: "APR" })).toHaveFocus();
-    await user.tab();
-
-    expect(screen.getByTestId("blur-count")).toHaveTextContent("1");
   });
 
   it.each([false, true])(

@@ -18,6 +18,7 @@
   export let tabindex: number | undefined = undefined;
   export let onOpen: () => void = () => {};
   export let onClose: () => void = () => {};
+  export let onBlur: () => void = () => {};
   export let onParentKeydown: (event: KeyboardEvent) => void = () => {};
 </script>
 
@@ -37,6 +38,7 @@
     {tabindex}
     on:open={onOpen}
     on:close={onClose}
+    on:blur={onBlur}
   >
     {triggerContent}
   </TooltipDefinition>
