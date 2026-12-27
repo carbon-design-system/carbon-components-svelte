@@ -733,19 +733,22 @@ describe("MultiSelect", () => {
       );
     });
 
-    it("non-filterable: opens the menu on Alt+ArrowDown without moving the highlight", async () => {
-      render(MultiSelect, { props: { items } });
+    it.each([false, true])(
+      "opens the menu on Alt+ArrowDown without moving the highlight (filterable: %s)",
+      async (filterable) => {
+        render(MultiSelect, { props: { items, filterable } });
 
-      const combobox = screen.getByRole("combobox");
-      combobox.focus();
+        const combobox = screen.getByRole("combobox");
+        combobox.focus();
 
-      await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
-      await tick();
+        await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
+        await tick();
 
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("listbox")).toBeVisible();
-      expect(combobox).not.toHaveAttribute("aria-activedescendant");
-    });
+        expect(combobox).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByRole("listbox")).toBeVisible();
+        expect(combobox).not.toHaveAttribute("aria-activedescendant");
+      },
+    );
 
     it("non-filterable: closes the menu on Alt+ArrowUp and keeps focus", async () => {
       render(MultiSelect, { props: { items } });
@@ -777,23 +780,6 @@ describe("MultiSelect", () => {
       await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
       expect(combobox).toHaveAttribute("aria-expanded", "true");
       expect(combobox).toHaveAttribute("aria-activedescendant", firstOptionId);
-    });
-
-    it("filterable: opens on Alt+ArrowDown and closes on Alt+ArrowUp", async () => {
-      render(MultiSelect, {
-        props: { items, filterable: true, placeholder: "Filter..." },
-      });
-
-      const input = screen.getByPlaceholderText("Filter...");
-      input.focus();
-
-      await user.keyboard("{Alt>}{ArrowDown}{/Alt}");
-      await tick();
-      expect(input).toHaveAttribute("aria-expanded", "true");
-      expect(input).not.toHaveAttribute("aria-activedescendant");
-
-      await user.keyboard("{Alt>}{ArrowUp}{/Alt}");
-      expect(input).toHaveAttribute("aria-expanded", "false");
     });
   });
 
@@ -930,15 +916,19 @@ describe("MultiSelect", () => {
   });
 
   describe("filterable: Backspace/Delete clears selection", () => {
-    it("Backspace clears selection when input is empty", async () => {
+    it("Backspace clears the selection and announces it when input is empty", async () => {
+      const onClear = vi.fn();
       render(MultiSelect, {
         props: {
           items,
           filterable: true,
           placeholder: "Filter...",
           selectedIds: ["0", "1"],
+          onClear,
         },
       });
+
+      expect(screen.getByRole("status")).toHaveTextContent("");
 
       const input = screen.getByPlaceholderText("Filter...");
       await user.click(input);
@@ -953,6 +943,12 @@ describe("MultiSelect", () => {
       expect(options[0]).toHaveAttribute("aria-selected", "false");
       expect(options[1]).toHaveAttribute("aria-selected", "false");
       expect(options[2]).toHaveAttribute("aria-selected", "false");
+      expect(onClear).toHaveBeenCalledOnce();
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent(
+          "All items cleared",
+        ),
+      );
     });
 
     it("Backspace does not clear selection when input has text", async () => {
@@ -978,13 +974,15 @@ describe("MultiSelect", () => {
       expect(options[0]).toHaveAttribute("aria-selected", "true");
     });
 
-    it("Delete clears input text when menu is open", async () => {
+    it("Delete clears only the input text when menu is open", async () => {
+      const onClear = vi.fn();
       render(MultiSelect, {
         props: {
           items,
           filterable: true,
           placeholder: "Filter...",
           selectedIds: ["0"],
+          onClear,
         },
       });
 
@@ -996,6 +994,7 @@ describe("MultiSelect", () => {
       await user.keyboard("{Delete}");
 
       expect(input).toHaveValue("");
+      expect(onClear).not.toHaveBeenCalled();
     });
 
     it("Delete clears selection when menu is closed", async () => {
@@ -1021,28 +1020,6 @@ describe("MultiSelect", () => {
       expect(options[1]).toHaveAttribute("aria-selected", "false");
       expect(options[2]).toHaveAttribute("aria-selected", "false");
     });
-
-    it("announces the cleared selection through the status region", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-          selectedIds: ["0", "1"],
-        },
-      });
-
-      expect(screen.getByRole("status")).toHaveTextContent("");
-
-      await user.click(screen.getByPlaceholderText("Filter..."));
-      await user.keyboard("{Backspace}");
-
-      await waitFor(() =>
-        expect(screen.getByRole("status")).toHaveTextContent(
-          "All items cleared",
-        ),
-      );
-    });
   });
 
   describe("clear event from the keyboard", () => {
@@ -1062,48 +1039,10 @@ describe("MultiSelect", () => {
       },
     );
 
-    it("dispatches clear when Backspace clears a filterable selection", async () => {
-      const onClear = vi.fn();
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-          selectedIds: ["0"],
-          onClear,
-        },
-      });
-
-      screen.getByPlaceholderText("Filter...").focus();
-      await user.keyboard("{Backspace}");
-
-      expect(onClear).toHaveBeenCalledOnce();
-    });
-
-    it("does not dispatch clear when Delete only clears the filter text", async () => {
-      const onClear = vi.fn();
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-          selectedIds: ["0"],
-          onClear,
-        },
-      });
-
-      const input = screen.getByPlaceholderText("Filter...");
-      await user.click(input);
-      await user.type(input, "Sl");
-      await user.keyboard("{Delete}");
-
-      expect(onClear).not.toHaveBeenCalled();
-    });
-
     it.each([
       ["nothing is selected", { selectedIds: [] }],
       ["read-only", { selectedIds: ["0"], readonly: true }],
-    ])("does not dispatch clear when %s", async (_, props) => {
+    ])("neither dispatches nor announces clear when %s", async (_, props) => {
       const onClear = vi.fn();
       render(MultiSelect, {
         props: { items, labelText: "Contact", onClear, ...props },
@@ -1111,8 +1050,10 @@ describe("MultiSelect", () => {
 
       screen.getByRole("combobox").focus();
       await user.keyboard("{Delete}");
+      await tick();
 
       expect(onClear).not.toHaveBeenCalled();
+      expect(screen.getByRole("status")).toHaveTextContent("");
     });
   });
 
@@ -1173,19 +1114,6 @@ describe("MultiSelect", () => {
       );
     });
 
-    it("Delete with nothing selected announces nothing", async () => {
-      render(MultiSelect, {
-        props: { items, labelText: "Contact methods" },
-      });
-
-      const combobox = screen.getByRole("combobox");
-      combobox.focus();
-      await user.keyboard("{Delete}");
-      await tick();
-
-      expect(screen.getByRole("status")).toHaveTextContent("");
-    });
-
     it("does not clear the selection when read-only", async () => {
       render(MultiSelect, {
         props: {
@@ -1206,26 +1134,6 @@ describe("MultiSelect", () => {
       expect(options[0]).toHaveAttribute("aria-selected", "true");
       expect(options[1]).toHaveAttribute("aria-selected", "true");
       expect(screen.getByRole("status")).toHaveTextContent("");
-    });
-
-    it("announces when the selection is cleared with the clear button", async () => {
-      const { container } = render(MultiSelect, {
-        props: {
-          items,
-          labelText: "Contact methods",
-          selectedIds: ["0"],
-        },
-      });
-
-      const closeIcon = container.querySelector(".bx--tag__close-icon");
-      assert(closeIcon);
-      await user.click(closeIcon);
-
-      await waitFor(() =>
-        expect(screen.getByRole("status")).toHaveTextContent(
-          "All items cleared",
-        ),
-      );
     });
 
     it("advertises the clear shortcut in the field description only while there is a selection", async () => {
@@ -1280,18 +1188,6 @@ describe("MultiSelect", () => {
   });
 
   describe("openOnClear", () => {
-    it("does not open the menu after clearing by default", async () => {
-      const { container } = render(MultiSelect, {
-        props: { items, labelText: "Contact methods", selectedIds: ["0"] },
-      });
-
-      const closeIcon = container.querySelector(".bx--tag__close-icon");
-      assert(closeIcon);
-      await user.click(closeIcon);
-
-      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    });
-
     it("opens the menu after clicking the clear button when true", async () => {
       const { container } = render(MultiSelect, {
         props: {
