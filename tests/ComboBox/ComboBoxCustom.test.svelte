@@ -1,11 +1,9 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import type { ComboBoxItem } from "carbon-components-svelte/ComboBox/ComboBox.svelte";
   import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let comboBoxRef: ComboBox | undefined = undefined;
+  let comboBoxRef: ComboBox | undefined;
 
   export let items: ComponentProps<ComboBox>["items"] = [
     { id: "0", text: "Slack" },

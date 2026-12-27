@@ -25,8 +25,6 @@
   export let placeholder = "Select contact method";
   export let invalidText = "";
   export let warnText = "";
-  export let helperText = "";
-  export let hideLabel = false;
   export let size: ComponentProps<ComboBox>["size"] = undefined;
   export let shouldFilterItem: ComponentProps<ComboBox>["shouldFilterItem"] = (
     item,
@@ -40,7 +38,6 @@
   export let createOptionText:
     string | ((query: string) => string) | undefined = undefined;
   export let clearFilterOnOpen = false;
-  export let selectTextOnFocus = false;
   export let openOnClear = false;
   export let typeahead = false;
   export let autoHighlight: ComponentProps<ComboBox>["autoHighlight"] = "none";
@@ -62,8 +59,6 @@
   {fluid}
   {condensed}
   {disabled}
-  {helperText}
-  {hideLabel}
   {invalid}
   {invalidText}
   {items}
@@ -81,7 +76,6 @@
   {allowCustomValue}
   {createOptionText}
   {clearFilterOnOpen}
-  {selectTextOnFocus}
   {openOnClear}
   {typeahead}
   {autoHighlight}
