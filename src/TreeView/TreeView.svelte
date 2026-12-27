@@ -266,32 +266,22 @@
   /** Tabindex anchor: the focused row, else the selected one, when it is
    * currently mounted and enabled; otherwise the first enabled row in the
    * window.
-   * @param {unknown} virtualConfig
-   * @param {unknown} virtualIndex
    * @param {{ visibleItems: Array<{ node: { id: string | number; disabled?: boolean } }> } | null | undefined} virtualData
    * @param {string | number | undefined} virtualFocusedId
    * @param {string | number | undefined} virtualSelectedId
    * @returns {string | number | undefined}
    */
   function resolveVirtualTabAnchorId(
-    virtualConfig,
-    virtualIndex,
     virtualData,
     virtualFocusedId,
     virtualSelectedId,
   ) {
-    if (!virtualConfig || !virtualIndex || !virtualData) return undefined;
-    const visible = virtualData.visibleItems;
-    for (const id of [virtualFocusedId, virtualSelectedId]) {
-      if (id === undefined || id === "" || id === null) continue;
-      for (const row of visible) {
-        if (row.node.id === id && !row.node.disabled) return id;
-      }
-    }
-    for (const row of visible) {
-      if (!row.node.disabled) return row.node.id;
-    }
-    return undefined;
+    const rows = virtualData?.visibleItems.filter((row) => !row.node.disabled);
+    const row =
+      rows?.find((row) => row.node.id === virtualFocusedId) ??
+      rows?.find((row) => row.node.id === virtualSelectedId) ??
+      rows?.[0];
+    return row?.node.id;
   }
 
   /**
@@ -4127,8 +4117,6 @@
     isCheckboxMode ? [] : selectedIds,
   );
   $: virtualTabAnchorId = resolveVirtualTabAnchorId(
-    virtualConfig,
-    virtualIndex,
     virtualData,
     virtualFocusedId,
     virtualSelectedId,
@@ -4151,23 +4139,8 @@
    * focus on the scroll container so the next Arrow key still works.
    */
   function preserveVirtualFocusAfterScroll() {
-    if (!scrollContainerRef) return;
-    const active = document.activeElement;
-    if (!(active instanceof HTMLElement)) return;
-    if (!scrollContainerRef.contains(active)) {
-      // Focus already left the tree (e.g. body after unmount).
-      if (
-        active === document.body ||
-        !document.body.contains(active) ||
-        !active.isConnected
-      ) {
-        scrollContainerRef.focus({ preventScroll: true });
-      }
-      return;
-    }
-    // Still inside the tree but might be a detached orphan in some envs.
-    if (!active.isConnected) {
-      scrollContainerRef.focus({ preventScroll: true });
+    if (document.activeElement === document.body) {
+      scrollContainerRef?.focus({ preventScroll: true });
     }
   }
 
@@ -4176,12 +4149,7 @@
     scrollTop = event.currentTarget.scrollTop;
     // Only recover focus when the tree already owned it at scroll start.
     // Otherwise incidental wheel scroll would steal focus from body / elsewhere.
-    const active = document.activeElement;
-    const hadTreeFocus =
-      active instanceof HTMLElement &&
-      scrollContainerRef != null &&
-      (active === scrollContainerRef || scrollContainerRef.contains(active));
-    if (!hadTreeFocus) return;
+    if (!scrollContainerRef?.contains(document.activeElement)) return;
     // Wait a microtask so Svelte can unmount off-window rows first.
     tick().then(preserveVirtualFocusAfterScroll);
   }
@@ -4382,7 +4350,6 @@
 
     if (handleVirtualTypeAhead(event, activeIdx)) {
       event.preventDefault();
-      event.stopPropagation();
       return;
     }
 
@@ -4391,7 +4358,6 @@
       (event.key === "Enter" || event.key === " " || event.key === "ArrowRight")
     ) {
       event.preventDefault();
-      event.stopPropagation();
       if (event.key !== "ArrowRight") activateBranchRow(item.node);
       return;
     }
@@ -4495,7 +4461,6 @@
       case "ArrowRight": {
         if (!item.hasChildren) break;
         event.preventDefault();
-        event.stopPropagation();
         if ($expandedIdSet.has(item.node.id)) {
           // Already expanded: focus the first child. A branch that is empty
           // or still loading has none.
@@ -4511,7 +4476,6 @@
       }
       case "ArrowLeft": {
         event.preventDefault();
-        event.stopPropagation();
         if (item.hasChildren && $expandedIdSet.has(item.node.id)) {
           expandNode(item.node, false);
           toggleNode(item.node);
@@ -4532,11 +4496,9 @@
           event.target instanceof HTMLAnchorElement &&
           event.target.hasAttribute("href")
         ) {
-          event.stopPropagation();
           break;
         }
         event.preventDefault();
-        event.stopPropagation();
         // Match recursive TreeViewNodeList: Space only activates (check /
         // select); Enter also toggles expansion on parents.
         if (event.key === "Enter" && item.hasChildren) {
