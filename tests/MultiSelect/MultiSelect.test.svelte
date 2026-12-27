@@ -9,10 +9,8 @@
   export let value: ComponentProps<MultiSelect>["value"] = "";
   export let filterable = false;
   export let filterItem: ComponentProps<MultiSelect>["filterItem"] = undefined;
-  export let selectTextOnFocus: ComponentProps<MultiSelect>["selectTextOnFocus"] = false;
   export let placeholder = "";
   export let labelText = "";
-  export let hideLabel = false;
   export let size: ComponentProps<MultiSelect>["size"] = undefined;
   export let type: ComponentProps<MultiSelect>["type"] = "default";
   export let invalid = false;
@@ -34,8 +32,6 @@
     "top-after-reopen";
   export let maxSelectedItems: ComponentProps<MultiSelect>["maxSelectedItems"] =
     undefined;
-  export let translateWithIdSelection: ComponentProps<MultiSelect>["translateWithIdSelection"] =
-    undefined;
   export let itemToString: ComponentProps<MultiSelect>["itemToString"] = (
     item,
   ) => item.text;
@@ -44,7 +40,6 @@
   export let helperText: ComponentProps<MultiSelect>["helperText"] = "";
   export let virtualize: ComponentProps<MultiSelect>["virtualize"] = undefined;
   export let portalMenu: ComponentProps<MultiSelect>["portalMenu"] = false;
-  export let wrapOptions: ComponentProps<MultiSelect>["wrapOptions"] = false;
   export let sortItem: ComponentProps<MultiSelect>["sortItem"] = undefined;
   export let open: ComponentProps<MultiSelect>["open"] = undefined;
   export let onSelect: (detail: unknown) => void = () => {};
@@ -54,7 +49,6 @@
   export let fluid = false;
   export let condensed = false;
   export let id: ComponentProps<MultiSelect>["id"] = undefined;
-  export let direction: ComponentProps<MultiSelect>["direction"] = undefined;
 </script>
 
 <MultiSelect
@@ -65,10 +59,8 @@
   {value}
   {filterable}
   {filterItem}
-  {selectTextOnFocus}
   {placeholder}
   {labelText}
-  {hideLabel}
   {size}
   {type}
   {invalid}
@@ -84,18 +76,15 @@
   {filterResultsText}
   {selectionFeedback}
   {maxSelectedItems}
-  {translateWithIdSelection}
   {itemToString}
   {itemToInput}
   {helperText}
   {virtualize}
   {portalMenu}
-  {wrapOptions}
   {sortItem}
   {open}
   {fluid}
   {condensed}
-  {direction}
   bind:sortedItems
   on:select={(e) => onSelect(e.detail)}
   on:clear={(e) => onClear(e.detail)}
