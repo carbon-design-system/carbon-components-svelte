@@ -1376,8 +1376,8 @@
     {
       "component": "DataTable",
       "prop": "sortStatusText",
-      "type": "(header: DataTableHeader<Row> | undefined, direction: \"none\" | \"ascending\" | \"descending\") => string",
-      "default": "function sortStatusText(header, direction) {\n  if (direction === \"none\" || !header) return \"Not sorted\";\n  return `Sorted by ${headerText(header)}, ${direction}`;\n}",
+      "type": "(header: DataTableHeader<Row> | undefined, direction: \"none\" | \"ascending\" | \"descending\", sorted: ReadonlyArray<{ header: DataTableHeader<Row>; direction: \"ascending\" | \"descending\" }>) => string",
+      "default": "function sortStatusText(\n  header,\n  direction,\n  sorted,\n) {\n  if (direction === \"none\" || !header) return \"Not sorted\";\n  return `Sorted by ${sorted\n    .map(({ header, direction }) => `${headerText(header)}, ${direction}`)\n    .join(\"; then \")}`;\n}",
       "defaultKind": "function"
     },
     {
@@ -5336,6 +5336,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "ToolbarSortBy",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Sort",
+      "defaultKind": "text"
+    },
+    {
       "component": "ToolbarViews",
       "prop": "shareText",
       "type": "string | undefined",
@@ -5965,10 +5972,12 @@
     {
       "component": "DataTable",
       "prop": "tableHeaderTranslateWithId",
-      "type": "((id: import(\"./TableHeader.svelte\").TableHeaderTranslationId) => string) | undefined",
+      "type": "((id: import(\"./TableHeader.svelte\").TableHeaderTranslationId, params?: { position: number; total: number }) => string) | undefined",
       "ids": {
         "columnSortAscending": "Sort rows by this header in ascending order",
         "columnSortDescending": "Sort rows by this header in descending order",
+        "columnSortedAscending": "Sorted ascending, {position} of {total}",
+        "columnSortedDescending": "Sorted descending, {position} of {total}",
         "columnResize": "Resize column"
       }
     },
@@ -6311,10 +6320,12 @@
     {
       "component": "TableHeader",
       "prop": "translateWithId",
-      "type": "(id: TableHeaderTranslationId) => string",
+      "type": "(id: TableHeaderTranslationId, params?: { position: number; total: number }) => string",
       "ids": {
         "columnSortAscending": "Sort rows by this header in ascending order",
         "columnSortDescending": "Sort rows by this header in descending order",
+        "columnSortedAscending": "Sorted ascending, {position} of {total}",
+        "columnSortedDescending": "Sorted descending, {position} of {total}",
         "columnResize": "Resize column"
       }
     },
@@ -6429,6 +6440,27 @@
       }
     },
     {
+      "component": "ToolbarSortBy",
+      "prop": "translateWithId",
+      "type": "(id: ToolbarSortByTranslationId, params: ToolbarSortByTranslationParams) => string",
+      "ids": {
+        "notSorted": "Not sorted",
+        "columnDirection": "{name}, {direction}",
+        "sortTextAscending": "A to Z",
+        "sortTextDescending": "Z to A",
+        "sortNumberAscending": "Smallest first",
+        "sortNumberDescending": "Largest first",
+        "sortDateAscending": "Oldest first",
+        "sortDateDescending": "Newest first",
+        "columnSortActions": "Move or remove {name}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "removeColumn": "Remove",
+        "addColumn": "Add column",
+        "clearSort": "Clear"
+      }
+    },
+    {
       "component": "ToolbarViews",
       "prop": "translateWithId",
       "type": "(id: ToolbarViewsTranslationId, params: { name?: string }) => string",
@@ -6526,6 +6558,7 @@
     "aboveMax": "Enter {limit} or less.",
     "active": "in progress",
     "activeFilters": "Active filters",
+    "addColumn": "Add column",
     "addCondition": "Condition",
     "addConditionDescription": "Add condition",
     "addConditionGroup": "Group",
@@ -6579,12 +6612,14 @@
     "clearFilter": "Clear",
     "clearFilters": "Clear filters",
     "clearSelection": "Clear selected item",
+    "clearSort": "Clear",
     "close": "Close menu",
     "closeViewDialog": "Close",
     "collapseAll": "Collapse all rows",
     "collapseAllGroups": "Collapse all groups",
     "collapseRow": "Collapse current row",
     "columnActions": "Move or pin {name}",
+    "columnDirection": "{name}, {direction}",
     "columnFilter": "{name}: {value}",
     "columnMenu": "{name} column",
     "columnMenuFiltered": "{name} column, filtered",
@@ -6595,8 +6630,11 @@
     "columnsFitted": "Columns fitted",
     "columnsNotPinned": "Not pinned",
     "columnSort": "Sort",
+    "columnSortActions": "Move or remove {name}",
     "columnSortAscending": "Sort rows by this header in ascending order",
     "columnSortDescending": "Sort rows by this header in descending order",
+    "columnSortedAscending": "Sorted ascending, {position} of {total}",
+    "columnSortedDescending": "Sorted descending, {position} of {total}",
     "columnsPinnedEnd": "Pinned to end",
     "columnsPinnedStart": "Pinned to start",
     "columnsReset": "Columns reset",
@@ -6781,6 +6819,7 @@
     "refresh": "Refresh",
     "refreshNow": "Refresh now",
     "refreshOff": "Off",
+    "removeColumn": "Remove",
     "removeCondition": "Remove {field}",
     "removeFilter": "Remove filter",
     "renameNode": "Rename {name}",

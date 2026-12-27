@@ -21,4 +21,5 @@ export { default as ToolbarExport } from "./ToolbarExport.svelte";
 export { default as ToolbarMenu } from "./ToolbarMenu.svelte";
 export { default as ToolbarMenuItem } from "./ToolbarMenuItem.svelte";
 export { default as ToolbarSearch } from "./ToolbarSearch.svelte";
+export { default as ToolbarSortBy } from "./ToolbarSortBy.svelte";
 export { default as ToolbarViews } from "./ToolbarViews.svelte";

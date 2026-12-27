@@ -558,6 +558,12 @@ export const navigation: AriaEntry[] = [
     target: () => screen.getByRole("button"),
   },
   {
+    name: "ToolbarSortBy",
+    render: (attrs) =>
+      render(ToolbarActionsFixture, { props: { under: "sort", ...attrs } }),
+    target: () => screen.getByRole("button"),
+  },
+  {
     name: "ToolbarViews",
     render: (attrs) =>
       render(ToolbarViews, {

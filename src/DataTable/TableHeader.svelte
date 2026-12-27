@@ -4,7 +4,7 @@
    */
 
   /**
-   * @typedef {"columnSortAscending" | "columnSortDescending" | "columnResize"} TableHeaderTranslationId
+   * @typedef {"columnSortAscending" | "columnSortDescending" | "columnSortedAscending" | "columnSortedDescending" | "columnResize"} TableHeaderTranslationId
    */
 
   /** Set to `true` for the sortable variant */
@@ -18,6 +18,13 @@
 
   /** Set to `true` if the column sorting */
   export let active = false;
+
+  /**
+   * The place of the column when more than one sorts the rows. Shown next to
+   * the arrow. Set by `DataTable`.
+   * @type {{ position: number; total: number } | undefined}
+   */
+  export let sortPosition = undefined;
 
   /**
    * Set to `false` to leave out the `menu` slot. Unset, the header has a
@@ -43,16 +50,24 @@
   export const translationIds = /** @type {const} */ ({
     columnSortAscending: "columnSortAscending",
     columnSortDescending: "columnSortDescending",
+    columnSortedAscending: "columnSortedAscending",
+    columnSortedDescending: "columnSortedDescending",
     columnResize: "columnResize",
   });
 
   /**
-   * Override the default translation ids. Unset, it uses
+   * Override the default translation ids. `columnSortedAscending` and
+   * `columnSortedDescending` have a `position` and a `total`. Unset, it uses
    * `setTranslateContext`, then English.
-   * @type {(id: TableHeaderTranslationId) => string}
+   * @type {(id: TableHeaderTranslationId, params?: { position: number; total: number }) => string}
    */
-  export let translateWithId = function translateWithId(id) {
-    return translate?.(id) ?? defaultTranslations[id];
+  export let translateWithId = function translateWithId(id, params) {
+    return (
+      translate?.(id, params) ??
+      defaultTranslations[id]
+        .replace("{position}", String(params?.position))
+        .replace("{total}", String(params?.total))
+    );
   };
 
   /** Set an id for the top-level element */
@@ -78,6 +93,10 @@
       "Sort rows by this header in ascending order",
     [translationIds.columnSortDescending]:
       "Sort rows by this header in descending order",
+    [translationIds.columnSortedAscending]:
+      "Sorted ascending, {position} of {total}",
+    [translationIds.columnSortedDescending]:
+      "Sorted descending, {position} of {total}",
     [translationIds.columnResize]: "Resize column",
   };
 
@@ -90,6 +109,7 @@
   $: ariaLabel =
     translateWithId?.(translationId) ?? defaultTranslations[translationId];
 
+  $: sortPositionId = sortPosition ? `${id}-sort-position` : undefined;
   $: labelId = `${id}-label`;
   $: resizeLabel =
     translateWithId?.(translationIds.columnResize) ??
@@ -115,7 +135,9 @@
 {#if sortable}
   <th
     {id}
-    aria-sort={active ? sortDirection : "none"}
+    aria-sort={active && !(sortPosition && sortPosition.position > 1)
+      ? sortDirection
+      : "none"}
     {scope}
     aria-labelledby={resize ? labelId : undefined}
     data-header={id}
@@ -135,8 +157,16 @@
           class:bx--table-sort--active={active}
           class:bx--table-sort--ascending={active &&
             sortDirection === "descending"}
+          aria-describedby={sortPositionId}
           on:click
+          on:keydown
+          on:mousedown
         >
+          {#if sortPosition}
+            <span aria-hidden="true" class:bx--table-sort__position={true}
+              >{sortPosition.position}</span
+            >
+          {/if}
           <div
             id={resize ? labelId : undefined}
             class:bx--table-header-label={true}
@@ -169,8 +199,16 @@
         class:bx--table-sort--active={active}
         class:bx--table-sort--ascending={active &&
           sortDirection === "descending"}
+        aria-describedby={sortPositionId}
         on:click
+        on:keydown
+        on:mousedown
       >
+        {#if sortPosition}
+          <span aria-hidden="true" class:bx--table-sort__position={true}
+            >{sortPosition.position}</span
+          >
+        {/if}
         <div
           id={resize ? labelId : undefined}
           class:bx--table-header-label={true}
@@ -188,6 +226,16 @@
           class="bx--table-sort__icon-unsorted"
         />
       </button>
+    {/if}
+    {#if sortPosition}
+      <span id={sortPositionId} hidden
+        >{translateWithId(
+          sortDirection === "descending"
+            ? translationIds.columnSortedDescending
+            : translationIds.columnSortedAscending,
+          sortPosition,
+        )}</span
+      >
     {/if}
     {#if hasMenu}
       <div class:bx--table-header__menu={true}><slot name="menu" /></div>

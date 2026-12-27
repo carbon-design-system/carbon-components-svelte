@@ -238,6 +238,20 @@ export const cases: CollectionCase[] = [
   {
     name: "DataTable",
     component: DataTable,
+    prop: "sortBy",
+    props: { sortable: true, headers: nameHeader, rows: twoRows },
+    initial: () => [{ key: "name", direction: "ascending" }],
+    replacement: () => [{ key: "name", direction: "descending" }],
+    check: () => {
+      expect(screen.getByRole("columnheader")).toHaveAttribute(
+        "aria-sort",
+        "descending",
+      );
+    },
+  },
+  {
+    name: "DataTable",
+    component: DataTable,
     prop: "selectedRowIds",
     props: { selectable: true, headers: nameHeader, rows: twoRows },
     initial: () => ["a"],

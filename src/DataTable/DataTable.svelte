@@ -172,6 +172,13 @@
 
   /**
    * @template [Row=DataTableRow]
+   * @typedef {object} DataTableSortRule
+   * @property {DataTableKey<Row>} key
+   * @property {"ascending" | "descending"} direction
+   */
+
+  /**
+   * @template [Row=DataTableRow]
    * @typedef {object} DataTableEmptyHeader
    * @property {DataTableKey<Row> | (string & {})} key
    * @property {true} empty - Whether the header is empty
@@ -358,9 +365,10 @@
    */
 
   /**
-   * @event {{ key: null; direction: "none" } | { key: DataTableKey<Row>; direction: "ascending" | "descending" }} sort - Dispatched when a sortable column header would change the active sort. The event is cancelable: call `preventDefault()` to skip updating `sortKey` / `sortDirection` and skip client side sorting for that click (for example full server side sorting while still reading `detail.key` / `detail.direction` for your API). If not cancelled, the table applies the new sort and sorts the current `rows` client side, unless `externalSort` is set. Typical uses: server side sorting, URL or query string sync, analytics, and persisting sort preferences.
+   * @event {{ key: null; direction: "none"; sortBy?: ReadonlyArray<DataTableSortRule<Row>> } | { key: DataTableKey<Row>; direction: "ascending" | "descending"; sortBy?: ReadonlyArray<DataTableSortRule<Row>> }} sort - Dispatched when a sortable column header would change the active sort. The event is cancelable: call `preventDefault()` to skip updating `sortKey` / `sortDirection` / `sortBy` and skip client side sorting for that click (for example full server side sorting while still reading `detail.key` / `detail.direction` for your API). If not cancelled, the table applies the new sort and sorts the current `rows` client side, unless `externalSort` is set. Typical uses: server side sorting, URL or query string sync, analytics, and persisting sort preferences.
    * @property {DataTableKey<Row> | null} key - Proposed sort column (`header.key`), or `null` when the proposed `direction` is `none`.
    * @property {"ascending" | "descending" | "none"} direction - Proposed sort direction for this click (applied internally unless the event is cancelled).
+   * @property {ReadonlyArray<DataTableSortRule<Row>>} [sortBy] - With `sortBy`, every column to sort by. `key` and `direction` are those of the first.
    */
 
   /**
@@ -641,6 +649,16 @@
   export let sortDirection = "none";
 
   /**
+   * Bind a list to sort by more than one column. Rows that are equal in the
+   * first column go by the next one. Shift with a click or Enter on a header
+   * adds the column, and a click without it sorts by that column only.
+   * Set, `sortKey` and `sortDirection` have no effect.
+   * @type {ReadonlyArray<DataTableSortRule<Row>> | undefined}
+   * @bindable writable
+   */
+  export let sortBy = undefined;
+
+  /**
    * Set to `true` when `rows` already arrive in sorted order, for example
    * from a server. The headers still reflect `sortKey` and `sortDirection`,
    * and a header click still dispatches `sort` and updates both, but rows
@@ -686,14 +704,20 @@
   export let rowDecoratorDescription = "AI label";
 
   /**
-   * Override the text announced after `sortKey` or `sortDirection` changes.
-   * `header` is the sorted column. For `"none"`, it is the column that was
-   * sorted before.
-   * @type {(header: DataTableHeader<Row> | undefined, direction: "none" | "ascending" | "descending") => string}
+   * Override the text announced after the sort changes. `header` is the
+   * sorted column. For `"none"`, it is the column that was sorted before.
+   * `sorted` has every sorted column, more than one only with `sortBy`.
+   * @type {(header: DataTableHeader<Row> | undefined, direction: "none" | "ascending" | "descending", sorted: ReadonlyArray<{ header: DataTableHeader<Row>; direction: "ascending" | "descending" }>) => string}
    */
-  export let sortStatusText = function sortStatusText(header, direction) {
+  export let sortStatusText = function sortStatusText(
+    header,
+    direction,
+    sorted,
+  ) {
     if (direction === "none" || !header) return "Not sorted";
-    return `Sorted by ${headerText(header)}, ${direction}`;
+    return `Sorted by ${sorted
+      .map(({ header, direction }) => `${headerText(header)}, ${direction}`)
+      .join("; then ")}`;
   };
 
   /**
@@ -932,7 +956,7 @@
   /**
    * Override the default table header translation ids. Unset, a header uses
    * `setTranslateContext`, then English.
-   * @type {((id: import("./TableHeader.svelte").TableHeaderTranslationId) => string) | undefined}
+   * @type {((id: import("./TableHeader.svelte").TableHeaderTranslationId, params?: { position: number; total: number }) => string) | undefined}
    */
   export let tableHeaderTranslateWithId = undefined;
 
@@ -1094,7 +1118,6 @@
   import { columnBounds, columnWidth } from "./column-widths.js";
   import {
     clampPage,
-    compareValues,
     flattenGroups,
     formatHeaderWidth,
     getDisplayedRows,
@@ -1128,6 +1151,7 @@
   } from "./pinned-columns.js";
   import { createPrintView } from "./print-view.js";
   import { copyChanges, messagesOf, withChanges } from "./row-edit.js";
+  import { setSortRule, sortRows, sortRulesEqual } from "./sort-rules.js";
 
   const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
     getIconContext();
@@ -1144,14 +1168,14 @@
    */
   const tableRows = writable(rows);
   /**
-   * The table's sort, for the menu of a column header.
-   * @type {import("svelte/store").Writable<{ sortKey: DataTableKey<Row> | null; sortDirection: "none" | "ascending" | "descending"; sortable: boolean; sortAlways: boolean; isSortable: (header: DataTableHeader<Row>) => boolean }>}
+   * The table's sort, for the menu of a column header and `ToolbarSortBy`.
+   * @type {import("svelte/store").Writable<{ rules: ReadonlyArray<DataTableSortRule<Row>>; multiple: boolean; headers: ReadonlyArray<DataTableHeader<Row>>; sortsAlways: (header: DataTableHeader<Row>) => boolean; isSortable: (header: DataTableHeader<Row>) => boolean }>}
    */
   const tableSort = writable({
-    sortKey,
-    sortDirection,
-    sortable,
-    sortAlways,
+    rules: sortRulesOf(sortBy, sortKey, sortDirection),
+    multiple: sortBy !== undefined,
+    headers,
+    sortsAlways,
     isSortable: isHeaderSortable,
   });
   /**
@@ -1732,7 +1756,7 @@
     refreshCells,
     setColumnAILabel,
     tableSort,
-    sortColumn,
+    applySort,
     getExport,
   });
 
@@ -1818,13 +1842,64 @@
     return sortable;
   }
 
-  $: tableSort.set({
-    sortKey,
-    sortDirection,
-    sortable,
-    sortAlways,
-    isSortable: isHeaderSortable,
-  });
+  /**
+   * @param {typeof sortBy} rules
+   * @param {typeof sortKey} key
+   * @param {typeof sortDirection} direction
+   * @returns {ReadonlyArray<DataTableSortRule<Row>>}
+   */
+  function sortRulesOf(rules, key, direction) {
+    if (rules) return rules;
+    return key == null || direction === "none" ? [] : [{ key, direction }];
+  }
+
+  /** @param {DataTableHeader<Row>} header */
+  function sortsAlways(header) {
+    return (
+      ("sortAlways" in header ? header.sortAlways : undefined) ?? sortAlways
+    );
+  }
+
+  /**
+   * The props that show a column's sort in its header.
+   * @param {typeof sortBy} rules
+   * @param {typeof sortKey} activeKey
+   * @param {typeof sortDirection} direction
+   */
+  function headerSortOf(rules, activeKey, direction) {
+    /**
+     * @param {DataTableKey<Row>} key
+     * @returns {{ active: boolean; sortDirection: "none" | "ascending" | "descending"; sortPosition?: { position: number; total: number } }}
+     */
+    return (key) => {
+      if (!rules) {
+        const active = activeKey === key;
+        return { active, sortDirection: active ? direction : "none" };
+      }
+      const index = rules.findIndex((rule) => rule.key === key);
+      if (index === -1) return { active: false, sortDirection: "none" };
+      return {
+        active: true,
+        sortDirection: rules[index].direction,
+        sortPosition:
+          rules.length > 1
+            ? { position: index + 1, total: rules.length }
+            : undefined,
+      };
+    };
+  }
+
+  $: sortRules = sortRulesOf(sortBy, sortKey, sortDirection);
+  $: {
+    void [sortable, sortAlways];
+    tableSort.set({
+      rules: sortRules,
+      multiple: sortBy !== undefined,
+      headers: stableHeaders,
+      sortsAlways,
+      isSortable: isHeaderSortable,
+    });
+  }
 
   /**
    * Build cell objects for one row. Always new objects so `display` columns re-run.
@@ -2079,21 +2154,26 @@
   // One status region announces sorts, loading and the empty row.
   let statusText = "";
   const announceStatus = createStatusAnnouncer((text) => (statusText = text));
-  let prevSortKey = sortKey;
-  let prevSortDirection = sortDirection;
+  let prevSortRules = sortRulesOf(sortBy, sortKey, sortDirection);
 
   // Announce each sort once from a status region. The rows are not a live
   // region: a reorder would read every row again.
-  $: if (sortKey !== prevSortKey || sortDirection !== prevSortDirection) {
-    const statusKey = sortDirection === "none" ? prevSortKey : sortKey;
-    prevSortKey = sortKey;
-    prevSortDirection = sortDirection;
+  $: if (!sortRulesEqual(sortRules, prevSortRules)) {
+    const sorted = sortRules.flatMap(({ key, direction }) => {
+      const header = headers.find((header) => header.key === key);
+      return header ? [{ header, direction }] : [];
+    });
+    const [first] = sorted;
     announceSort(
-      sortStatusText(
-        headers.find((header) => header.key === statusKey),
-        sortDirection,
-      ),
+      first
+        ? sortStatusText(first.header, first.direction, sorted)
+        : sortStatusText(
+            headers.find((header) => header.key === prevSortRules[0]?.key),
+            "none",
+            sorted,
+          ),
     );
+    prevSortRules = sortRules;
   }
 
   let loadingIsSlow = false;
@@ -2156,35 +2236,24 @@
   $: firstLoad = Boolean(loading) && !hasLoaded;
   $: selectionLocked = Boolean(loading) && loadingIsSlow;
 
-  $: ascending = sortDirection === "ascending";
-  $: sortingHeader = stableHeaders.find((header) => header.key === sortKey);
-  $: sorting =
-    sortKey != null &&
-    (sortingHeader ? isHeaderSortable(sortingHeader) : sortable);
-  $: sortPath = sortKey == null ? "" : String(sortKey);
-  $: sortedRows =
-    !externalSort && sorting && sortDirection !== "none"
-      ? [...$tableRows].sort((a, b) => {
-          const itemA = sortValueAt(a, sortPath);
-          const itemB = sortValueAt(b, sortPath);
-          const headerSort = sortingHeader?.sort;
-
-          if (typeof headerSort === "function") {
-            return compareValues(itemA, itemB, ascending, headerSort);
-          }
-
-          if (sort) {
-            const result = sort(itemA, itemB, {
-              key: sortingKey(),
-              ascending,
-              row_a: a,
-              row_b: b,
-            });
-            return ascending ? result : -result;
-          }
-          return compareValues(itemA, itemB, ascending);
-        })
-      : $tableRows;
+  // A key without a header sorts too, when the table is `sortable`.
+  $: activeRules = sortRules.flatMap(({ key, direction }) => {
+    const header = stableHeaders.find((header) => header.key === key);
+    if (header ? !isHeaderSortable(header) : !sortable) return [];
+    const compare = header?.sort;
+    return {
+      key,
+      path: String(key),
+      direction,
+      ascending: direction === "ascending",
+      compare: typeof compare === "function" ? compare : undefined,
+    };
+  });
+  $: sorting = activeRules.length > 0;
+  $: headerSort = headerSortOf(sortBy, sortKey, sortDirection);
+  $: sortedRows = externalSort
+    ? $tableRows
+    : sortRows($tableRows, activeRules, sort);
   // `"page"` sticks the header to the page instead of a box around the table.
   $: boxHeader = !!stickyHeader && stickyHeader !== "page";
 
@@ -2255,13 +2324,18 @@
   /** @type {ReadonlyArray<RowGroup<Row>>} */
   const NO_GROUPS = [];
   // A sort moves rows inside their group, or the groups when it sorts by them.
+  $: groupRule = activeRules.findIndex(({ key }) => key === groupBy);
   $: groups =
     groupBy === undefined
       ? NO_GROUPS
       : groupRows(
           sortedRows,
           groupBy,
-          sorting && sortKey === groupBy ? sortedRows : stableRows,
+          groupRule === -1
+            ? stableRows
+            : groupRule === 0 || externalSort
+              ? sortedRows
+              : sortRows($tableRows, [activeRules[groupRule]], sort),
           (name) => groupId(id, name),
         );
   $: syncDisplayedRowIds(
@@ -2410,7 +2484,6 @@
   }
 
   $: if (reorderable) lazyDataTableReorder.load();
-  $: sortDecides = sorting && sortDirection !== "none";
 
   /** @type {HTMLTableSectionElement | null} */
   let tbodyRef = null;
@@ -2532,17 +2605,6 @@
     return rows.filter((row) => groupNameOf(row, groupBy) === name);
   }
 
-  function clearSort() {
-    const applies = dispatch(
-      "sort",
-      { key: null, direction: "none" },
-      { cancelable: true },
-    );
-    if (!applies) return;
-    sortDirection = "none";
-    sortKey = null;
-  }
-
   /**
    * The row under a finger has to stay in the page while a virtualized table
    * scrolls, or the browser ends the touch. It keeps its side of the window,
@@ -2577,24 +2639,6 @@
         draggedSide,
       )
     : rowsToVirtualize;
-
-  /**
-   * A row's value at a sort key: one of its cell values.
-   * @param {Row} row
-   * @param {string} path
-   * @returns {DataTableSortValue<Row>}
-   */
-  function sortValueAt(row, path) {
-    return /** @type {DataTableSortValue<Row>} */ (resolvePath(row, path));
-  }
-
-  /**
-   * The key a sort runs by: set whenever `sorting` is.
-   * @returns {DataTableKey<Row>}
-   */
-  function sortingKey() {
-    return /** @type {DataTableKey<Row>} */ (sortKey);
-  }
 
   /**
    * Every id a live row block renders comes from these rows, so `get` finds it.
@@ -3073,20 +3117,40 @@
 
   /**
    * Dispatch `sort`, and sort unless a handler cancels it.
-   * @param {DataTableKey<Row>} key
-   * @param {"none" | "ascending" | "descending"} direction
+   * @param {ReadonlyArray<DataTableSortRule<Row>>} rules
    */
-  function sortColumn(key, direction) {
-    const nextSortKey = direction === "none" ? null : key;
-    const applySort = dispatch(
+  function applySort(rules) {
+    const { key, direction } = rules[0] ?? { key: null, direction: "none" };
+    const applies = dispatch(
       "sort",
-      { key: nextSortKey, direction },
+      sortBy ? { key, direction, sortBy: rules } : { key, direction },
       { cancelable: true },
     );
-    if (applySort) {
+    if (!applies) return;
+    if (sortBy) {
+      sortBy = rules;
+    } else {
       sortDirection = direction;
-      sortKey = nextSortKey;
+      sortKey = key;
     }
+  }
+
+  // Firefox leaves Shift out of the click that a key press makes.
+  let shiftKeyPress = false;
+
+  /** @param {KeyboardEvent} event */
+  function trackShift({ key, shiftKey }) {
+    shiftKeyPress = shiftKey && (key === "Enter" || key === " ");
+  }
+
+  /**
+   * A click with Shift would select the text up to the header.
+   * @param {MouseEvent} event
+   */
+  function keepSelection(event) {
+    if (!sortBy || !event.shiftKey) return;
+    event.preventDefault();
+    /** @type {HTMLElement} */ (event.currentTarget).focus();
   }
 
   /**
@@ -3108,23 +3172,23 @@
 
     // A computed column never sorts: it has no value to sort by.
     if (header.sort !== false && isHeaderSortable(header)) {
-      const currentSortDirection =
-        sortKey === header.key ? sortDirection : "none";
-      const effectiveSortAlways = header.sortAlways ?? sortAlways;
-      /** @type {Record<"none" | "ascending" | "descending", "none" | "ascending" | "descending">} */
-      const sortDirectionMap = effectiveSortAlways
-        ? {
-            none: "ascending",
-            ascending: "descending",
-            descending: "ascending",
-          }
-        : {
-            none: "ascending",
-            ascending: "descending",
-            descending: "none",
-          };
-      const nextSortDirection = sortDirectionMap[currentSortDirection];
-      sortColumn(header.key, nextSortDirection);
+      const { shiftKey, detail } = /** @type {MouseEvent} */ (event);
+      const adds =
+        sortBy !== undefined && (shiftKey || (detail === 0 && shiftKeyPress));
+      shiftKeyPress = false;
+      const current = sortRules.find(({ key }) => key === header.key);
+      // With `sortAlways`, one column has to stay.
+      const clearable = !sortsAlways(header) || (adds && sortRules.length > 1);
+      /** @type {"none" | "ascending" | "descending"} */
+      const nextSortDirection =
+        current?.direction === "ascending"
+          ? "descending"
+          : current && clearable
+            ? "none"
+            : "ascending";
+      applySort(
+        setSortRule(adds ? sortRules : [], header.key, nextSortDirection, adds),
+      );
       dispatch("click:header", {
         header,
         sortDirection: nextSortDirection,
@@ -3610,16 +3674,15 @@
                       pins?.columns[header.key]?.style,
                     )}
                     sortable={isHeaderSortable(header)}
-                    sortDirection={sortKey === header.key
-                      ? sortDirection
-                      : "none"}
-                    active={sortKey === header.key}
+                    {...headerSort(header.key)}
                     resize={resizeOf(header)}
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
                     menu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
+                    on:keydown={trackShift}
+                    on:mousedown={keepSelection}
                   >
                     <slot name="cellHeader" {header}
                       >{#if isResizable(header, resizable)}<span
@@ -3645,16 +3708,15 @@
                       pins?.columns[header.key]?.style,
                     )}
                     sortable={isHeaderSortable(header)}
-                    sortDirection={sortKey === header.key
-                      ? sortDirection
-                      : "none"}
-                    active={sortKey === header.key}
+                    {...headerSort(header.key)}
                     resize={resizeOf(header)}
                     {...tableHeaderTranslateWithId
                       ? { translateWithId: tableHeaderTranslateWithId }
                       : {}}
                     menu={Boolean($$slots.headerMenu)}
                     on:click={(event) => handleHeaderClick(event, header)}
+                    on:keydown={trackShift}
+                    on:mousedown={keepSelection}
                   >
                     <slot name="cellHeader" {header}
                       >{#if isResizable(header, resizable)}<span
@@ -3902,7 +3964,7 @@
                   <button
                     type="button"
                     class:bx--table-reorder__button={true}
-                    class:bx--table-reorder__button--sorted={sortDecides}
+                    class:bx--table-reorder__button--sorted={sorting}
                     aria-label={translateWithId("reorderRow", {
                       name: rowName(row),
                     })}
@@ -4480,7 +4542,7 @@
       peersOf={reorderPeers}
       displayedIds={displayedRowIds}
       selectedIds={selectedRowIds}
-      sorted={sortDecides}
+      sorted={sorting}
       virtual={virtualData?.isVirtualized && virtualConfig
         ? { rows: rowsToVirtualize, itemHeight: virtualConfig.itemHeight }
         : null}
@@ -4488,7 +4550,7 @@
       text={translateWithId}
       bind:draggedId={draggedRowId}
       on:move={({ detail }) => dispatch("row:move", detail)}
-      on:clearSort={clearSort}
+      on:clearSort={() => applySort([])}
     />
   {/if}
   <span role="status" aria-live="polite" class:bx--visually-hidden={true}

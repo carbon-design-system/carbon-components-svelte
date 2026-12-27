@@ -160,6 +160,7 @@
   import { columnType, headerText } from "./data-table-utils.js";
   import { columnEdge } from "./number-column.js";
   import { orderByPin } from "./pinned-columns.js";
+  import { setSortRule, SORT_TEXTS } from "./sort-rules.js";
 
   const {
     Filter = BuiltinFilter,
@@ -198,26 +199,11 @@
     [translationIds.columnUnpinned]: "{name} unpinned",
   };
 
-  /** @type {Record<"text" | "number" | "date", ["ascending" | "descending", TableColumnMenuTranslationId][]>} */
-  const SORT_ITEMS = {
-    text: [
-      ["ascending", "sortTextAscending"],
-      ["descending", "sortTextDescending"],
-    ],
-    number: [
-      ["ascending", "sortNumberAscending"],
-      ["descending", "sortNumberDescending"],
-    ],
-    date: [
-      ["ascending", "sortDateAscending"],
-      ["descending", "sortDateDescending"],
-    ],
-  };
-
   const CAPITALIZED = /^\p{Lu}\p{Ll}/u;
 
   const table = getContext("carbon:DataTable");
   const tableRows = table?.tableRows ?? readable([]);
+  /** @type {import("svelte/store").Readable<undefined | import("./sort-rules.js").TableSort>} */
   const tableSort = table?.tableSort ?? readable(undefined);
   /** @type {import("svelte/store").Readable<null | { canFit: (key: string) => boolean; fit: (key?: string) => void }>} */
   const columnSizing = table?.columnSizing ?? readable(null);
@@ -265,13 +251,10 @@
   );
   $: sortable = $tableSort?.isSortable(header) ?? false;
   $: sorted =
-    $tableSort && $tableSort.sortKey === header.key
-      ? $tableSort.sortDirection
-      : "none";
-  $: clearable = !(
-    /** @type {{ sortAlways?: boolean }} */ (header).sortAlways ??
-    $tableSort?.sortAlways
-  );
+    $tableSort?.rules.find(({ key }) => key === header.key)?.direction ??
+    "none";
+  $: clearable =
+    !$tableSort?.sortsAlways(header) || $tableSort.rules.length > 1;
   $: sortType = type ?? columnType($tableRows, header);
   $: grouped = groupBy === header.key;
   // The first column names the row.
@@ -314,7 +297,8 @@
 
   /** @param {"none" | "ascending" | "descending"} direction */
   function sort(direction) {
-    if (direction !== sorted) table?.sortColumn(header.key, direction);
+    if (!$tableSort || direction === sorted) return;
+    table?.applySort(setSortRule($tableSort.rules, header.key, direction));
   }
 
   /** @param {ReadonlyArray<import("./DataTable.svelte").DataTableHeader<Row>>} next */
@@ -408,7 +392,7 @@
         labelText={translateWithId("columnSort", { name })}
         selectedId={sorted}
       >
-        {#each SORT_ITEMS[sortType] as [direction, textId] (direction)}
+        {#each SORT_TEXTS[sortType] as [direction, textId] (direction)}
           <MenuItem id={direction} on:click={() => sort(direction)}
             >{translateWithId(textId, { name })}</MenuItem
           >
