@@ -18,7 +18,7 @@
 
   /**
    * Specify the limit. A value between two edges shows at the closest one.
-   * @bindable
+   * @bindable writable
    * @type {number | undefined}
    */
   export let value = undefined;
