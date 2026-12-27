@@ -118,7 +118,7 @@ Override default Carbon theme tokens using the `tokens` prop.
 
 `Theme` sets CSS custom properties as `--cds-{token}`. Not every token name maps directly to component styles. Components often use semantic tokens (like `layer-01`) rather than component-specific ones.
 
-For example, primary buttons use `button-primary` for background, with separate `button-primary-hover` and `button-primary-active` tokens. Their text uses `text-on-color`, which other colored surfaces use too. On a light color, set `button-primary-text` for the text and icons on `button-primary` and `background-brand`, such as the primary button, a selected day and the selection bar. Check component CSS or Carbon docs to see which tokens affect a given component.
+For example, primary buttons use `button-primary` for background, with separate `button-primary-hover` and `button-primary-active` tokens. Their text uses `text-on-color`, which other colored surfaces use too. On a light color, set `button-primary-text` for the text and icons on `button-primary` and `background-brand`, such as the primary button, a selected day and the selection bar. Set `button-secondary-text` for those of the secondary button. Check component CSS or Carbon docs to see which tokens affect a given component.
 
 <FileSource src="/framed/Theme/ThemeTokens" />
 
@@ -157,7 +157,7 @@ Six CSS custom properties round the corners. Set them on `:root`, or on an eleme
 | `--ccs-radius-control` | `0` | Buttons, fields, single and multi-line code snippets |
 | `--ccs-radius-container` | `0` | Tiles, cards, tables, pagination, notifications, modals |
 | `--ccs-radius-overlay` | `0`, or `2px` for tooltips and popovers | Menus, calendars, tooltips, popovers |
-| `--ccs-radius-small` | `2px` or `4px` | Content switcher, inline code, keys, search tokens |
+| `--ccs-radius-small` | `2px` or `4px` | Content switcher, inline code, keys, search tokens, days of a calendar |
 | `--ccs-radius-mark` | `2px` | Checkboxes |
 | `--ccs-radius-tag` | Fully round | Tags |
 
@@ -209,6 +209,7 @@ A button has its label at the start and its icon in the far corner. These CSS cu
 | `--ccs-button-icon-order` | `0` | `-1` puts the icon before the label |
 | `--ccs-button-weight` | `400` | Weight of the label |
 | `--ccs-button-radius` | `--ccs-radius-control` | Corners |
+| `--ccs-button-corners` | `--ccs-button-radius` | Corners that differ, such as `0.875rem 0`. A button in a set, a footer or a toolbar has all of them too |
 | `--ccs-button-set-gap` | `0px` | Space between the buttons of a `ButtonSet` |
 
 For centered labels with the icon in front, set these together:
@@ -225,7 +226,7 @@ For centered labels with the icon in front, set these together:
 }
 ```
 
-Give each length a unit, also for zero: `0px`. The buttons of a set share its corners while they touch, and each has its own when there is a gap. Ghost buttons keep the space beside their label. A button with a `secondaryLabel` and a `MenuButton` keep the icon at the end. The buttons of a modal, side panel, tearsheet, card footer or toolbar fill it, so they stay square and touch until you give them [room](#bars).
+Give each length a unit, also for zero: `0px`. The buttons of a set share its corners while they touch, and each has its own when there is a gap. A ghost button has the `spacing-05` token beside its label. A button with a `secondaryLabel` and a `MenuButton` keep the icon at the end. The buttons of a modal, side panel, tearsheet, card footer or toolbar fill it, so they stay square and touch until you give them [room](#bars).
 
 ### Bars
 
@@ -251,6 +252,50 @@ The buttons at the end of a modal, side panel, tearsheet, card or `ActionSet` fi
 ```
 
 Give each length a unit, also for zero. The buttons get the corners of other buttons once a footer has both an inset and a gap, or a toolbar has an inset. A toolbar keeps its height: its buttons get lower, down to the height of a label. The buttons of an `ActionSet` and a card take their height from their `size`.
+
+### Surfaces
+
+Six surfaces have a fill, an edge and a shadow, as in `--ccs-panel-fill`, `--ccs-panel-edge` and `--ccs-panel-shadow`.
+
+| Surface | Properties start with | What reads it |
+| :--- | :--- | :--- |
+| Page | `--ccs-page` | `Content` |
+| Bar | `--ccs-bar` | `Header` |
+| Panel | `--ccs-panel` | Tiles, `Card`, and `DataTable` with its title and toolbar |
+| Selected panel | `--ccs-selected` | A selected tile. Without them, the fill and shadow of a panel |
+| Main button | `--ccs-button-primary` | `Button` |
+| Second button | `--ccs-button-secondary` | `Button` with `kind="secondary"` |
+
+A fill is a `background`, so it can be a gradient. An edge is a `border`. A shadow is a `box-shadow`, so it can be a glow, a bevel or several layers. Each looks as it does today until you set it.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-panel-lift` | `transparent` | Color over the fill of a tile or card on hover |
+| `--ccs-button-lift` | `transparent` | Color over the fill of a main or second button on hover |
+| `--ccs-button-primary-shadow-active` | The shadow at rest | Shadow of a pressed main button |
+| `--ccs-button-secondary-shadow-active` | The shadow at rest | Shadow of a pressed second button |
+| `--ccs-panel-color` | `--cds-layer` | One plain color for `Pagination` and for chart labels on a tile |
+| `--ccs-selected-text` | The theme's colors | Text, errors, links, icons and the check mark on a selected tile or table row |
+| `--ccs-choice-color` | `--cds-icon-primary`, or `--cds-support-success` for a toggle | Color of a checked checkbox, radio button and toggle |
+| `--ccs-choice-mark` | `--cds-icon-inverse`, or `--cds-icon-on-color` for a toggle | The check mark or the handle on it |
+| `--ccs-selected-color` | `--cds-layer-selected` | One plain color for a selected table row |
+| `--ccs-panel-gap` | `0` in a `TileGroup`, `1px` in a `TileGrid` | Space between tiles |
+| `--ccs-corner-shape` | `round` | `corner-shape` of the corners that `--ccs-radius-*` rounds. Chrome and Edge only; other browsers keep round corners |
+
+```css
+:root {
+  --ccs-page-fill: linear-gradient(var(--cds-background), var(--cds-layer-accent-01));
+  --ccs-panel-fill: linear-gradient(var(--cds-layer-01), var(--cds-background));
+  --ccs-panel-edge: 1px solid var(--cds-border-subtle);
+  --ccs-panel-shadow: 0 0.25rem 0.75rem -0.25rem rgb(0 0 0 / 0.35);
+  --ccs-panel-lift: rgb(69 137 255 / 0.12);
+  --ccs-button-primary-fill: linear-gradient(#4589ff, #0043ce);
+  --ccs-button-primary-shadow-active: inset 0 0.125rem 0.25rem #001141;
+  --ccs-button-lift: rgb(255 255 255 / 0.15);
+}
+```
+
+A fill replaces the hover color, so set a lift with it. For dark text on a light second button, set the `button-secondary-text` token. For a selected fill that the theme's text can't be read on, set `--ccs-selected-text`, and `--ccs-selected-color` to the darkest or lightest color of the fill. High contrast mode drops shadows, gradients and the edges you set, and draws Carbon's lines.
 
 ### Overlays
 
