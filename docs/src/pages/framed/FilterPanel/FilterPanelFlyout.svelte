@@ -12,23 +12,17 @@
   import Filter from "carbon-icons-svelte/lib/Filter.svelte";
 
   const payments = [
-    ["E2E-7Q4M-20611", "Banca Adriatica", "settled", 18450, "2026-12-11"],
-    ["E2E-7Q4M-20614", "Banca Adriatica", "settled", 18450, "2026-12-11"],
-    ["E2E-7Q4M-20702", "Crédit Lumière", "rejected", 320.5, "2026-12-11"],
-    ["E2E-7Q4M-20719", "Banco del Norte", "settled", 74.9, "2026-12-11"],
-    ["E2E-7Q4M-20733", "Polder Spaarbank", "returned", 1250, "2026-12-11"],
-    ["E2E-7Q4M-20741", "Banco del Norte", "rejected", 48, "2026-12-12"],
-    ["E2E-7Q4M-20758", "Crédit Lumière", "settled", 2600, "2026-12-12"],
-    ["E2E-7Q4M-20764", "Banca Adriatica", "settled", 615.2, "2026-12-12"],
-    ["E2E-7Q4M-20790", "Polder Spaarbank", "settled", 95.75, "2026-12-14"],
-    ["E2E-7Q4M-20803", "Banco del Norte", "settled", 7300, "2026-12-14"],
-  ].map(([id, bank, status, amount, sent]) => ({
-    id,
-    bank,
-    status,
-    amount,
-    sent,
-  }));
+    ["E2E-7Q4M-20611", "Banca Adriatica", "settled", 18450],
+    ["E2E-7Q4M-20614", "Banca Adriatica", "settled", 18450],
+    ["E2E-7Q4M-20702", "Crédit Lumière", "rejected", 320.5],
+    ["E2E-7Q4M-20719", "Banco del Norte", "settled", 74.9],
+    ["E2E-7Q4M-20733", "Polder Spaarbank", "returned", 1250],
+    ["E2E-7Q4M-20741", "Banco del Norte", "rejected", 48],
+    ["E2E-7Q4M-20758", "Crédit Lumière", "settled", 2600],
+    ["E2E-7Q4M-20764", "Banca Adriatica", "settled", 615.2],
+    ["E2E-7Q4M-20790", "Polder Spaarbank", "settled", 95.75],
+    ["E2E-7Q4M-20803", "Banco del Norte", "settled", 7300],
+  ].map(([id, bank, status, amount]) => ({ id, bank, status, amount }));
 
   const facets = defineFacets([
     {

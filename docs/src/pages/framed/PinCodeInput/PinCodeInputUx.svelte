@@ -13,22 +13,16 @@
   const EXPECTED_CODE = "A1B2";
   const VERIFY_DELAY_MS = 400;
 
-  function normalize(value) {
-    return value.toUpperCase().replace(/\s/g, "");
-  }
-
   let pinCodeInput;
   let verifyTimeout;
-  let loading = $state(false);
-  let invalid = $state(false);
-  let invalidText = $state("");
-  let verified = $state(false);
+  let loading = false;
+  let invalid = false;
+  let verified = false;
 
   function clearVerificationState() {
-    if (verifyTimeout) clearTimeout(verifyTimeout);
+    clearTimeout(verifyTimeout);
     loading = false;
     invalid = false;
-    invalidText = "";
     verified = false;
   }
 
@@ -38,34 +32,12 @@
 
     verifyTimeout = setTimeout(() => {
       loading = false;
-
-      if (normalize(event.detail.value) === normalize(EXPECTED_CODE)) {
-        verified = true;
-      } else {
-        invalid = true;
-        invalidText = "The code you entered is incorrect";
-      }
+      verified = event.detail.value.toUpperCase() === EXPECTED_CODE;
+      invalid = !verified;
     }, VERIFY_DELAY_MS);
   }
 
-  function resetVerification() {
-    clearVerificationState();
-    pinCodeInput?.clear({ focus: true });
-  }
-
-  function handleChange() {
-    if (loading) return;
-    if (!invalid && !verified) return;
-    invalid = false;
-    invalidText = "";
-    verified = false;
-  }
-
-  onMount(() => {
-    return () => {
-      if (verifyTimeout) clearTimeout(verifyTimeout);
-    };
-  });
+  onMount(() => () => clearTimeout(verifyTimeout));
 </script>
 
 <Stack gap={6}>
@@ -78,9 +50,9 @@
     helperText="Enter the code sent to your email (try {EXPECTED_CODE})"
     disabled={loading}
     {invalid}
-    {invalidText}
+    invalidText="The code you entered is incorrect"
     on:complete={handleComplete}
-    on:change={handleChange}
+    on:change={clearVerificationState}
     on:clear={clearVerificationState}
   />
 
@@ -100,7 +72,7 @@
     <Button
       kind="tertiary"
       disabled={!verified && !invalid}
-      on:click={resetVerification}
+      on:click={() => pinCodeInput.clear({ focus: true })}
     >
       Reset
     </Button>

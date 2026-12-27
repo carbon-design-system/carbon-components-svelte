@@ -16,31 +16,20 @@
 <Theme
   theme="g90"
   tokens={{
-    // Interactive elements
-    "button-primary": "#d02670", // Primary button background
-    "button-primary-hover": "#ee5396", // Primary button hover
-    "button-primary-active": "#9f1853", // Primary button active
-    "button-secondary": "#6f6f6f", // Secondary button background
-    "button-secondary-hover": "#5e5e5e", // Secondary button hover
-
-    // Links
-    "link-primary": "#ff6eb3", // Link text color
-
-    // Tags
-    "tag-background-blue": "#4a1942", // Tag background
-    "tag-color-blue": "#ffb3d9", // Tag text color
-
-    // Form elements
+    "button-primary": "#d02670",
+    "button-primary-hover": "#ee5396",
+    "button-primary-active": "#9f1853",
+    "button-secondary": "#6f6f6f",
+    "button-secondary-hover": "#5e5e5e",
+    "link-primary": "#ff6eb3",
+    "tag-background-blue": "#4a1942",
+    "tag-color-blue": "#ffb3d9",
     "field-01": "#2d2d2d", // Input field background
     "layer-01": "#2d2d2d", // Tile background
-    focus: "#ff6eb3", // Focus indicator color
-
-    // Text colors
-    "text-primary": "#ffffff", // Primary text
-    "text-secondary": "#c6c6c6", // Secondary text
-
-    // Notification colors
-    "support-info": "#a855f7", // Info notification color
+    focus: "#ff6eb3",
+    "text-primary": "#ffffff",
+    "text-secondary": "#c6c6c6",
+    "support-info": "#a855f7",
   }}
 />
 

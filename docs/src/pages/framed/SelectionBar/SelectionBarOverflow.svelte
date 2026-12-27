@@ -21,12 +21,6 @@
   ];
 
   let selectedIds = ["q3-revenue", "churn", "capacity"];
-
-  function toggle(id, checked) {
-    selectedIds = checked
-      ? [...selectedIds, id]
-      : selectedIds.filter((selectedId) => selectedId !== id);
-  }
 </script>
 
 <Stack gap={5}>
@@ -47,8 +41,8 @@
     {#each reports as report (report.id)}
       <Checkbox
         labelText={report.name}
-        checked={selectedIds.includes(report.id)}
-        on:check={(event) => toggle(report.id, event.detail)}
+        value={report.id}
+        bind:group={selectedIds}
       />
     {/each}
   </FormGroup>

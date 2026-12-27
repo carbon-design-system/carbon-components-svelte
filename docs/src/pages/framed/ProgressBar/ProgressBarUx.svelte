@@ -8,14 +8,11 @@
 
   const max = 328;
   let value = 0;
-  let status = "active";
 
   $: helperText =
     value > 0 ? `${value.toFixed(0)}MB of ${max}MB` : "Press start";
-  $: if (value === max) {
-    helperText = "Done";
-    status = "finished";
-  }
+  $: if (value === max) helperText = "Done";
+  $: status = value === max ? "finished" : "active";
 </script>
 
 <Stack gap={8}>
@@ -41,10 +38,7 @@
     <Button
       kind="tertiary"
       disabled={value !== max}
-      on:click={() => {
-        value = 0;
-        status = "active";
-      }}
+      on:click={() => (value = 0)}
     >
       Reset
     </Button>

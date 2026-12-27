@@ -24,25 +24,6 @@
     return bits > 0 ? out + BASE32[(value << (5 - bits)) & 31] : out;
   }
 
-  export function base32Decode(text) {
-    const clean = text.toUpperCase().replace(/[\s=-]/g, "");
-    const out = [];
-    let bits = 0;
-    let value = 0;
-    for (const char of clean) {
-      const index = BASE32.indexOf(char);
-      if (index < 0) throw new Error(`Not a base32 character: ${char}`);
-      value = (value << 5) | index;
-      bits += 5;
-      if (bits >= 8) {
-        out.push((value >>> (bits - 8)) & 255);
-        bits -= 8;
-        value &= (1 << bits) - 1;
-      }
-    }
-    return new Uint8Array(out);
-  }
-
   // RFC 4226 HOTP with HMAC-SHA-1, which RFC 6238 builds TOTP on.
   export async function hotp(key, counter, digits = 6) {
     const cryptoKey = await crypto.subtle.importKey(
