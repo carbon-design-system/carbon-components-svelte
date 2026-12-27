@@ -116,7 +116,7 @@
         disabled: state.disabled,
         className: dayClassName(state, outside),
         key: date.toDateString(),
-        tabindex: sameDay(date, focusTarget) ? 0 : -1,
+        tabindex: compareDays(date, focusTarget) === 0 ? 0 : -1,
         label: `${l10n.weekdays.longhand[date.getDay()]}, ${l10n.months.longhand[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`,
       };
     }),
@@ -166,11 +166,6 @@
       (min != null && compareDays(date, min) < 0) ||
       (max != null && compareDays(date, max) > 0)
     );
-  }
-
-  /** @param {Date} a @param {Date | null} b */
-  function sameDay(a, b) {
-    return b != null && compareDays(a, b) === 0;
   }
 
   /** @param {number} delta */
