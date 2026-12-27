@@ -1127,7 +1127,7 @@
     pinOfHeading,
   } from "./pinned-columns.js";
   import { createPrintView } from "./print-view.js";
-  import { messagesOf, withChanges } from "./row-edit.js";
+  import { copyChanges, messagesOf, withChanges } from "./row-edit.js";
 
   const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
     getIconContext();
@@ -1801,7 +1801,7 @@
   let prevVisibleHeaders;
   /** @type {undefined | ReadonlyArray<Row>} */
   let prevRowsToRender;
-  let prevChanges = changes;
+  let prevChanges = copyChanges(changes);
 
   /**
    * Resolve whether a header is sortable. `header.sort` overrides the
@@ -2667,7 +2667,7 @@
   $: if (
     stableRows !== prevRows ||
     visibleHeaders !== prevVisibleHeaders ||
-    changes !== prevChanges ||
+    !deepEqual(changes ?? {}, prevChanges) ||
     paintedRowListChanged(rowsToRender, prevRowsToRender)
   ) {
     const nextCells = buildCellsForPaintedRows(
@@ -2681,7 +2681,7 @@
     }
     prevRows = stableRows;
     prevVisibleHeaders = visibleHeaders;
-    prevChanges = changes;
+    prevChanges = copyChanges(changes);
     prevRowsToRender = rowsToRender;
   }
 

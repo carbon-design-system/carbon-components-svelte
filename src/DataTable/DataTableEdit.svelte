@@ -44,6 +44,7 @@
   import { isImeComposition } from "../utils/ime-composition.js";
   import { resolvePath } from "./data-table-utils.js";
   import {
+    copyChanges,
     messagesOf,
     setCellChange,
     setRowChanges,
@@ -52,6 +53,8 @@
 
   const FIELD =
     "input:not([type='hidden'], :disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled), [tabindex='0']";
+  const TEXT_FIELD =
+    "[data-edit-key] input:not([type='hidden'], [type='checkbox'], [type='radio'])";
   const OVERLAY = "[data-floating-portal], .bx--date-picker__calendar";
   const OWN_CLICK = "a, button, input, label, select, textarea";
 
@@ -61,10 +64,12 @@
    * The row's changes when it opened, for Cancel.
    * @type {Record<string, any> | undefined}
    */
-  let before = changes?.[editingRowId];
-  let lastChanges = changes;
+  let before = copyChanges(changes)[editingRowId];
+  let lastChanges = copyChanges(changes);
   let openId = editingRowId;
   let pressed = false;
+  /** @type {EventTarget | null} */
+  let typedIn = null;
   checked = Boolean(before && messagesOf(validateRow, changedRow(openId)));
 
   $: followChanges(changes);
@@ -73,9 +78,9 @@
   // The page saved or dropped the changes of the open row.
   /** @param {Record<string, any>} next */
   function followChanges(next) {
-    const values = next?.[openId];
-    if (!deepEqual(values, lastChanges?.[openId])) before = values;
-    lastChanges = next;
+    const was = lastChanges[openId];
+    lastChanges = copyChanges(next);
+    if (!deepEqual(lastChanges[openId], was)) before = lastChanges[openId];
   }
 
   /**
@@ -97,7 +102,7 @@
    * @param {string} [key]
    */
   async function begin(id, key) {
-    before = changes?.[id];
+    before = copyChanges(changes)[id];
     const messages = before ? messagesOf(validateRow, changedRow(id)) : null;
     checked = messages !== null;
     await tick();
@@ -122,8 +127,8 @@
    * @param {Record<string, any> | undefined} values
    */
   function setRow(id, values) {
-    lastChanges = setRowChanges(changes ?? {}, id, values);
-    changes = lastChanges;
+    changes = setRowChanges(changes ?? {}, id, values);
+    lastChanges = copyChanges(changes);
   }
 
   /** @param {any} id */
@@ -168,6 +173,11 @@
    */
   export function open(id, key) {
     if (id === openId || lockedIds.has(id)) return;
+    const unread = unreadField();
+    if (unread) {
+      unread.focus();
+      return;
+    }
     if (openId !== null && changes?.[openId]) {
       const messages = messagesOf(validateRow, changedRow(openId));
       if (messages) say(messages);
@@ -186,14 +196,14 @@
     // A field that leaves the page can still send its value.
     if (id !== openId) return;
     const saved = rows.find((row) => row.id === id);
-    lastChanges = setCellChange(
+    changes = setCellChange(
       changes ?? {},
       id,
       key,
       value,
       saved && resolvePath(saved, key),
     );
-    changes = lastChanges;
+    lastChanges = copyChanges(changes);
   }
 
   /** @param {import("./row-edit.js").RowMessages} messages */
@@ -202,11 +212,31 @@
   }
 
   /**
+   * A field of the open row whose text it can't read, such as "1,5" for a
+   * number. The change is `null`, so closing the row would lose the text.
+   */
+  function unreadField() {
+    const values = changes?.[openId];
+    if (!values) return;
+    return [
+      .../** @type {NodeListOf<HTMLInputElement>} */ (
+        trOf(openId)?.querySelectorAll(TEXT_FIELD) ?? []
+      ),
+    ].find((input) => {
+      const cell = /** @type {HTMLElement} */ (
+        input.closest("[data-edit-key]")
+      );
+      return input.value && values[String(cell.dataset.editKey)] === null;
+    });
+  }
+
+  /**
    * Keep the changes. A row with a problem stays open, unless the reader
    * is already somewhere else.
    * @param {{ left?: boolean }} [options]
    */
   export async function keep({ left = false } = {}) {
+    if (left && unreadField()) return;
     const id = openId;
     const messages = changes?.[id]
       ? messagesOf(validateRow, changedRow(id))
@@ -273,16 +303,25 @@
     ) {
       // Not the form around the table.
       event.preventDefault();
-      // As on leaving the field, which reads a whole number.
-      if (target.type !== "checkbox" && target.type !== "radio") {
+      // As on leaving the field, which reads a whole number. A field that
+      // nobody typed in would report its rounded text.
+      if (target === typedIn) {
+        typedIn = null;
         target.dispatchEvent(new Event("change", { bubbles: true }));
       }
       keep();
     }
   }
 
+  /** @param {Event} event */
+  function handleInput({ target }) {
+    typedIn =
+      target instanceof Element && target.matches(TEXT_FIELD) ? target : null;
+  }
+
   /** @param {FocusEvent} event */
   function handleFocusout({ target, relatedTarget }) {
+    typedIn = null;
     if (openId === null || !inOpenRow(/** @type {Node} */ (target))) return;
     // Without one, the window lost focus or the reader pressed plain text.
     if (!(relatedTarget instanceof Element) || inOpenRow(relatedTarget)) return;
@@ -337,10 +376,12 @@
   function listen(next) {
     if (next === body) return;
     body?.removeEventListener("keydown", handleKeydown);
+    body?.removeEventListener("input", handleInput);
     body?.removeEventListener("focusout", handleFocusout);
     body?.removeEventListener("click", handleClick);
     body = next;
     body?.addEventListener("keydown", handleKeydown);
+    body?.addEventListener("input", handleInput);
     body?.addEventListener("focusout", handleFocusout);
     body?.addEventListener("click", handleClick);
   }

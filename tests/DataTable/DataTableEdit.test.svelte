@@ -21,6 +21,11 @@
     rows = rows.map((row) => ({ ...row, ...changes[row.id] }));
     changes = {};
   };
+  /** Drops the changes of a row in place, as a page with one object does. */
+  export const drop = (id: string) => {
+    delete changes[id];
+    changes = changes;
+  };
   export const read = () => ({ rows, changes, editingRowId });
 
   type Row = (typeof rows)[number];

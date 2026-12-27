@@ -20,6 +20,9 @@ export function withChanges<Row>(
   values: Readonly<Record<string, unknown>> | undefined,
 ): Row;
 
+/** A copy to compare with later, since a page may edit `changes` in place. */
+export function copyChanges<T extends Changes>(changes: T | undefined): T;
+
 /** Replace the unsaved values of a row, or drop them. */
 export function setRowChanges<T extends Changes>(
   changes: T,
