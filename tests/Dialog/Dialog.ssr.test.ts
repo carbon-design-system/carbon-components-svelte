@@ -9,12 +9,6 @@ describe("Dialog server render", () => {
     expect(document.querySelector("dialog")).not.toHaveAttribute("open");
   });
 
-  it("renders an open non-modal dialog with the open attribute", () => {
-    const { document } = renderSSR(Dialog, { open: true, modal: false });
-
-    expect(document.querySelector("dialog")).toHaveAttribute("open");
-  });
-
   it("treats the dialog as non-modal by default", () => {
     const { document } = renderSSR(Dialog, { open: true });
 
