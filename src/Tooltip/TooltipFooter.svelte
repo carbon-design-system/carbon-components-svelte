@@ -6,38 +6,21 @@
   /** Specify a selector to be focused inside the footer when opening the tooltip */
   export let selectorPrimaryFocus = "a[href], button:not([disabled])";
 
-  import { getContext, onMount } from "svelte";
+  import { getContext } from "svelte";
+  import { readable } from "svelte/store";
 
   /** @type {null | HTMLDivElement} */
   let footerRef = null;
-  let open = false;
-  let openedByHover = false;
 
-  /**
-   * @type {{
-   *   tooltipOpen: import("svelte/store").Readable<boolean>,
-   *   openedByHover?: import("svelte/store").Readable<boolean>,
-   * } | null}
-   */
-  const ctx = getContext("carbon:Tooltip") ?? null;
-  const unsubscribeOpen = ctx?.tooltipOpen.subscribe((value) => {
-    open = value;
-  });
-  const unsubscribeOpenedByHover = ctx?.openedByHover?.subscribe((value) => {
-    openedByHover = value;
-  });
-
-  onMount(() => {
-    return () => {
-      unsubscribeOpen?.();
-      unsubscribeOpenedByHover?.();
-    };
-  });
+  const { tooltipOpen, openedByHover } = getContext("carbon:Tooltip") ?? {
+    tooltipOpen: readable(false),
+    openedByHover: readable(false),
+  };
 
   // Move focus into the footer only when the tooltip was opened via keyboard or
   // programmatically. Focusing on mouse hover would yank focus away from a user
   // who is only pointing at the trigger.
-  $: if (open && !openedByHover && footerRef) {
+  $: if ($tooltipOpen && !$openedByHover && footerRef) {
     const node = /** @type {HTMLElement | null} */ (
       footerRef.querySelector(selectorPrimaryFocus)
     );

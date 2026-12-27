@@ -1,6 +1,6 @@
 // @ts-check
 import { onMount } from "svelte";
-import { get, writable } from "svelte/store";
+import { get } from "svelte/store";
 import {
   acquireBodyScrollLock,
   releaseBodyScrollLock,
@@ -9,11 +9,14 @@ import {
 /** A set of stores indicating whether a modal is open. */
 const stores = new Set();
 
-/** Store for the number of open modals. */
-const modalsOpen = writable(0);
+let modalsHoldLock = false;
 
-function updateModalsOpen() {
-  modalsOpen.set([...stores].filter((open) => get(open)).length);
+function updateScrollLock() {
+  const anyOpen = [...stores].some((open) => get(open));
+  if (anyOpen === modalsHoldLock) return;
+  modalsHoldLock = anyOpen;
+  if (anyOpen) acquireBodyScrollLock();
+  else releaseBodyScrollLock();
 }
 
 /**
@@ -26,24 +29,13 @@ function updateModalsOpen() {
 export function trackModal(openStore) {
   return onMount(() => {
     stores.add(openStore);
-    const unsubscribe = openStore.subscribe(updateModalsOpen);
+    const unsubscribe = openStore.subscribe(updateScrollLock);
 
     return () => {
       unsubscribe();
       stores.delete(openStore);
 
-      updateModalsOpen();
+      updateScrollLock();
     };
   });
 }
-
-let modalsHoldLock = false;
-modalsOpen.subscribe((openCount) => {
-  if (openCount > 0 && !modalsHoldLock) {
-    modalsHoldLock = true;
-    acquireBodyScrollLock();
-  } else if (openCount === 0 && modalsHoldLock) {
-    modalsHoldLock = false;
-    releaseBodyScrollLock();
-  }
-});

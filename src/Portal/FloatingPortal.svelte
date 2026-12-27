@@ -150,19 +150,12 @@
   // a few are ever open, so each instance shares one real window listener
   // per event type instead of registering its own for its whole mount
   // lifetime.
-  /** @type {(() => void) | null} */
-  let unlistenWindowScroll = null;
-  /** @type {(() => void) | null} */
-  let unlistenWindowResize = null;
+  /** @type {(() => void)[]} */
+  let unlisteners = [];
 
   // A transition or animation on an ancestor of the anchor (a Modal sliding
   // in) moves the anchor without a scroll, a resize or a change to the
   // anchor's own style or class. Place again once it ends.
-  /** @type {(() => void) | null} */
-  let unlistenTransitionEnd = null;
-  /** @type {(() => void) | null} */
-  let unlistenAnimationEnd = null;
-
   /** @param {Event} event */
   function onMotionEnd(event) {
     const { target } = event;
@@ -173,30 +166,18 @@
 
   function addWindowListeners() {
     // The `$: if (open)` caller also runs during server rendering.
-    if (typeof window === "undefined") return;
-    if (!unlistenWindowScroll) {
-      unlistenWindowScroll = addPooledListener("scroll", scheduleUpdate, {
-        passive: true,
-      });
-    }
-    if (!unlistenWindowResize) {
-      unlistenWindowResize = addPooledListener("resize", scheduleUpdate, {
-        passive: true,
-      });
-    }
-    unlistenTransitionEnd ??= addPooledListener("transitionend", onMotionEnd);
-    unlistenAnimationEnd ??= addPooledListener("animationend", onMotionEnd);
+    if (typeof window === "undefined" || unlisteners.length > 0) return;
+    unlisteners = [
+      addPooledListener("scroll", scheduleUpdate, { passive: true }),
+      addPooledListener("resize", scheduleUpdate, { passive: true }),
+      addPooledListener("transitionend", onMotionEnd),
+      addPooledListener("animationend", onMotionEnd),
+    ];
   }
 
   function removeWindowListeners() {
-    unlistenWindowScroll?.();
-    unlistenWindowScroll = null;
-    unlistenWindowResize?.();
-    unlistenWindowResize = null;
-    unlistenTransitionEnd?.();
-    unlistenTransitionEnd = null;
-    unlistenAnimationEnd?.();
-    unlistenAnimationEnd = null;
+    for (const unlisten of unlisteners) unlisten();
+    unlisteners = [];
   }
 
   onMount(() => {
