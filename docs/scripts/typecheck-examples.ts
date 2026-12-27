@@ -20,6 +20,8 @@ const IGNORED = [
   // `{ status: "success" }` widens `status` to `string`, not Timeline's
   // `"success" | …`.
   /^Type '.*\bstatus: string\b.*\[\]' is not assignable to type 'readonly TimelineEvent\[\]'/,
+  // `const columns = [{ key: "cost", align: "end" }]` widens `align` to `string`.
+  /^Type '.*\balign: string\b.*\[\]' is not assignable to type 'readonly DataGridColumn\[\]'/,
   // `e.target.value`: the target is typed `EventTarget`.
   /^Property '\w+' does not exist on type '(EventTarget|Element)'/,
   // `new Date(a) - new Date(b)`, and `a - b` on a `string | number` cell.
