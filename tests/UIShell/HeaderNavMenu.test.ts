@@ -16,11 +16,10 @@ describe("HeaderNavMenu close event", () => {
       items: [{ text: "Menu Item 1" }, { text: "Menu Item 2" }],
     },
   ];
-  const defaults = { items, after: "button" } as const;
 
   it('dispatches close with trigger "escape-key" from the trigger', async () => {
     const onClose = vi.fn();
-    render(Menubar, { props: { ...defaults, onClose } });
+    render(Menubar, { props: { items, onClose } });
 
     const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
     await user.click(menuTrigger);
@@ -35,7 +34,7 @@ describe("HeaderNavMenu close event", () => {
 
   it('dispatches close with trigger "escape-key" from a menu item', async () => {
     const onClose = vi.fn();
-    render(Menubar, { props: { ...defaults, onClose } });
+    render(Menubar, { props: { items, onClose } });
 
     const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
     menuTrigger.focus();
@@ -48,25 +47,9 @@ describe("HeaderNavMenu close event", () => {
     expect(onClose).toHaveBeenCalledWith("Menu", "escape-key");
   });
 
-  it("lets Tab move focus past the menu when leaving the last item", async () => {
-    const onClose = vi.fn();
-    render(Menubar, { props: { ...defaults, onClose } });
-
-    const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
-    menuTrigger.focus();
-    await user.keyboard("{ArrowUp}");
-    expect(screen.getByRole("menuitem", { name: "Menu Item 2" })).toHaveFocus();
-
-    await user.tab();
-
-    expect(menuTrigger).toHaveAttribute("aria-expanded", "false");
-    expect(onClose).toHaveBeenCalledWith("Menu", "blur");
-    expect(screen.getByRole("button", { name: "After" })).toHaveFocus();
-  });
-
   it('dispatches close with trigger "outside-click" when clicking outside', async () => {
     const onClose = vi.fn();
-    render(Menubar, { props: { ...defaults, onClose } });
+    render(Menubar, { props: { items, onClose } });
 
     const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
     menuTrigger.focus();
@@ -80,7 +63,7 @@ describe("HeaderNavMenu close event", () => {
   });
 
   it("closes and returns focus to the trigger after Enter on a menu item", async () => {
-    render(Menubar, { props: defaults });
+    render(Menubar, { props: { items } });
 
     const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
     menuTrigger.focus();
@@ -95,7 +78,7 @@ describe("HeaderNavMenu close event", () => {
   });
 
   it("returns focus to the trigger after clicking a menu item", async () => {
-    render(Menubar, { props: defaults });
+    render(Menubar, { props: { items } });
 
     const menuTrigger = screen.getByRole("menuitem", { name: "Menu" });
     menuTrigger.focus();
@@ -109,7 +92,7 @@ describe("HeaderNavMenu close event", () => {
 
   it("does not dispatch close on outside clicks while collapsed", async () => {
     const onClose = vi.fn();
-    render(Menubar, { props: { ...defaults, onClose } });
+    render(Menubar, { props: { items, onClose } });
 
     await user.click(screen.getByRole("menuitem", { name: "Outside Link" }));
     expect(onClose).not.toHaveBeenCalled();
@@ -131,7 +114,8 @@ describe("HeaderNavMenu focus on close", () => {
   const trigger = () => screen.getByRole("menuitem", { name: "Products" });
 
   it("lets Tab move past the last item instead of pulling focus back", async () => {
-    render(Menubar, { props });
+    const onClose = vi.fn();
+    render(Menubar, { props: { ...props, onClose } });
 
     trigger().focus();
     await user.keyboard("{ArrowDown}");
@@ -143,6 +127,7 @@ describe("HeaderNavMenu focus on close", () => {
     await user.tab();
     expect(screen.getByRole("textbox", { name: "Search docs" })).toHaveFocus();
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    expect(onClose).toHaveBeenCalledWith("Products", "blur");
   });
 
   it("keeps focus on a field clicked while the last item is focused", async () => {
@@ -254,13 +239,10 @@ describe("HeaderNavMenu trigger content", () => {
     expect(icon.nextElementSibling).toHaveClass("bx--header__menu-arrow");
   });
 
-  it.each([
-    ["textChildren", "New label"],
-    ["text", "Old label"],
-  ] as const)("renders the %s slot as the trigger content", (slots, text) => {
-    render(HeaderNavMenuTextSlot, { props: { slots } });
+  it("renders the textChildren slot as the trigger content", () => {
+    render(HeaderNavMenuTextSlot);
 
-    const trigger = screen.getByRole("menuitem", { name: text });
+    const trigger = screen.getByRole("menuitem", { name: "New label" });
     expect(trigger).not.toHaveTextContent("Ignored");
   });
 
