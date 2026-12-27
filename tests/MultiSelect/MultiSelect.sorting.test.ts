@@ -591,85 +591,41 @@ function observeMutations(target: Node) {
   };
 }
 
-const findOption = async (text: string) => {
-  const el = await screen.findByText((content) => content.trim() === text);
-  const option = el.closest('[role="option"]');
-  assert(option instanceof HTMLElement);
-  return option;
-};
-
 describe("MultiSelect sortedItems entry reuse", () => {
-  it("leaves other options' DOM untouched when toggling one, with selectionFeedback=top", async () => {
-    const { container } = render(MultiSelect, {
-      props: { items: buildItems(), open: true, selectionFeedback: "top" },
-    });
+  it.each([
+    ["top", ["Fax", "Email", "Mail", "Phone", "Slack"]],
+    ["fixed", ["Email", "Fax", "Mail", "Phone", "Slack"]],
+  ] as const)(
+    "leaves other options' DOM untouched when toggling one, with selectionFeedback=%s",
+    async (selectionFeedback, order) => {
+      const { container } = render(MultiSelect, {
+        props: { items: buildItems(), open: true, selectionFeedback },
+      });
 
-    const optionsBefore = new Set(screen.getAllByRole("option"));
-    const fax = await findOption("Fax");
-    const others = [...optionsBefore].filter((option) => option !== fax);
+      const optionsBefore = new Set(screen.getAllByRole("option"));
+      const fax = screen.getByRole("option", { name: "Fax" });
 
-    const mo = observeMutations(container);
-    await fireEvent.click(fax);
-    mo.disconnect();
+      const mo = observeMutations(container);
+      await fireEvent.click(fax);
+      mo.disconnect();
 
-    // Svelte 3/4's compiled each-block update writes every attribute
-    // expression for a block whenever it re-runs, even when the computed
-    // value is unchanged (Svelte 5 skips the DOM write in that case), so
-    // "zero mutations on an untouched option" only holds under Svelte 5.
-    // Element identity (no destroy/recreate) is a version-agnostic
-    // invariant that still catches an unkeyed-reuse regression.
-    if (isSvelte5) {
-      const touched = mo.targets();
-      for (const other of others) {
-        expect(touched.has(other)).toBe(false);
-        for (const descendant of other.querySelectorAll("*")) {
-          expect(touched.has(descendant)).toBe(false);
+      // Svelte 3/4 rewrite every attribute when an each block re-runs, so
+      // "no mutations on untouched options" only holds under Svelte 5.
+      if (isSvelte5) {
+        const touched = mo.targets();
+        for (const other of optionsBefore) {
+          if (other === fax) continue;
+          for (const node of [other, ...other.querySelectorAll("*")]) {
+            expect(touched.has(node)).toBe(false);
+          }
         }
       }
-    }
-    for (const other of others) {
-      expect(optionsBefore.has(other)).toBe(true);
-    }
-    expect(new Set(screen.getAllByRole("option"))).toEqual(optionsBefore);
-
-    // Toggled item moves to the top of the (still-checked-first) order.
-    expect(screen.getAllByRole("option")[0].textContent?.trim()).toBe("Fax");
-  });
-
-  it("with selectionFeedback=fixed, toggling one option mutates only that option", async () => {
-    const { container } = render(MultiSelect, {
-      props: { items: buildItems(), open: true, selectionFeedback: "fixed" },
-    });
-
-    const optionTextsBefore = screen
-      .getAllByRole("option")
-      .map((el) => el.textContent?.trim());
-    const optionsBefore = new Set(screen.getAllByRole("option"));
-    const fax = await findOption("Fax");
-    const others = [...optionsBefore].filter((option) => option !== fax);
-
-    const mo = observeMutations(container);
-    await fireEvent.click(fax);
-    mo.disconnect();
-
-    // Svelte 3/4 rewrite every attribute when an each block re-runs, so
-    // "no mutations on untouched options" only holds under Svelte 5.
-    if (isSvelte5) {
-      const touched = mo.targets();
-      for (const other of others) {
-        expect(touched.has(other)).toBe(false);
-        for (const descendant of other.querySelectorAll("*")) {
-          expect(touched.has(descendant)).toBe(false);
-        }
+      for (const option of screen.getAllByRole("option")) {
+        expect(optionsBefore.has(option)).toBe(true);
       }
-    }
-    expect(new Set(screen.getAllByRole("option"))).toEqual(optionsBefore);
-
-    // Order is unchanged for `fixed`.
-    expect(
-      screen.getAllByRole("option").map((el) => el.textContent?.trim()),
-    ).toEqual(optionTextsBefore);
-  });
+      expect(optionTexts()).toEqual(order);
+    },
+  );
 
   it("reuses sortedItems entries for ids unaffected by a selectedIds change", async () => {
     const { component, rerender } = render(MultiSelect, {

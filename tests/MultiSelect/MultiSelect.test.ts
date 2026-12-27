@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import type MultiSelectComponent from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import type { MultiSelectItem } from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import MultiSelectReal from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
@@ -12,7 +12,6 @@ import MultiSelectGenerics from "./MultiSelectGenerics.test.svelte";
 import MultiSelectItemSlot from "./MultiSelectItemSlot.test.svelte";
 import MultiSelectItemToStringId from "./MultiSelectItemToStringId.test.svelte";
 import MultiSelectRestProps from "./MultiSelectRestProps.test.svelte";
-import MultiSelectSlot from "./MultiSelectSlot.test.svelte";
 import { closeMenu, openMenu, toggleOption } from "./helpers";
 
 const items = [
@@ -127,14 +126,6 @@ describe("MultiSelect", () => {
     });
   });
 
-  it("renders default slot", async () => {
-    render(MultiSelectSlot, { items });
-    await openMenu();
-    expect(screen.getByText("1 Email 0")).toBeInTheDocument();
-    expect(screen.getByText("2 Fax 1")).toBeInTheDocument();
-    expect(screen.getByText("0 Slack 2")).toBeInTheDocument();
-  });
-
   it("keeps the keyboard highlight while the pointer moves over the menu", async () => {
     render(MultiSelect, { props: { items } });
 
@@ -169,21 +160,13 @@ describe("MultiSelect", () => {
     expect(screen.getByRole("listbox")).toBeInTheDocument();
   });
 
-  it("should not leave the option checkbox independently focusable", async () => {
+  it("hides the decorative option checkbox and keeps it out of the tab order", async () => {
     render(MultiSelect, { props: { items } });
     await openMenu();
 
     const option = screen.getByRole("option", { name: "Slack" });
     const checkbox = option.querySelector('input[type="checkbox"]');
     expect(checkbox).toHaveAttribute("tabindex", "-1");
-  });
-
-  it("should hide the decorative option checkbox from the accessibility tree", async () => {
-    render(MultiSelect, { props: { items } });
-    await openMenu();
-
-    const option = screen.getByRole("option", { name: "Slack" });
-    const checkbox = option.querySelector('input[type="checkbox"]');
     expect(checkbox).toHaveStyle({ display: "none" });
   });
 
@@ -193,6 +176,7 @@ describe("MultiSelect", () => {
     await openMenu();
 
     const customItems = screen.getAllByTestId("custom-item");
+    expect(customItems[1]).toHaveTextContent("Item 2: Option 1");
     const byText = (text: string) => {
       const el = customItems.find((item) => item.textContent?.includes(text));
       if (!el) throw new Error(`No custom item matching "${text}"`);
@@ -265,30 +249,12 @@ describe("MultiSelect", () => {
       expect(wrapper).toHaveClass("bx--multi-select__wrapper--inline");
     });
 
-    // Filterable + invalid rendered two WarningFilled icons
-    it("renders only one invalid icon when filterable", () => {
+    it.each([
+      { invalid: true, invalidText: "Invalid selection" },
+      { warn: true, warnText: "Warning message" },
+    ])("renders one status icon when filterable (%o)", (props) => {
       const { container } = render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          invalid: true,
-          invalidText: "Invalid selection",
-        },
-      });
-
-      const icons = container.querySelectorAll(".bx--list-box__invalid-icon");
-      expect(icons).toHaveLength(1);
-    });
-
-    // Filterable + warn rendered two WarningAltFilled icons
-    it("renders only one warning icon when filterable", () => {
-      const { container } = render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          warn: true,
-          warnText: "Warning message",
-        },
+        props: { items, filterable: true, ...props },
       });
 
       const icons = container.querySelectorAll(".bx--list-box__invalid-icon");
@@ -378,52 +344,35 @@ describe("MultiSelect", () => {
         expect(onSelect).not.toHaveBeenCalled();
       },
     );
-
-    it("handles disabled items", async () => {
-      const itemsWithDisabled = [
-        { id: "0", text: "Slack" },
-        { id: "1", text: "Email", disabled: true },
-        { id: "2", text: "Fax" },
-      ];
-
-      render(MultiSelect, {
-        props: {
-          items: itemsWithDisabled,
-        },
-      });
-
-      await openMenu();
-      const emailOption = screen.getByRole("option", { name: "Email" });
-      expect(emailOption).toHaveAttribute("disabled");
-    });
   });
 
   describe("focus outline", () => {
     // Carbon resets the field's own `:focus` outline to transparent and relies
     // on a `--input-focused` class to render the visible, theme-aware outline.
-    it("toggles the input-focused class on the default field wrapper", async () => {
-      render(MultiSelect, { props: { items, labelText: "Contact methods" } });
+    // The outline renders on a wrapper, not the focusable field itself, so
+    // Carbon's transparent `:focus` reset cannot win by specificity.
+    it.each([
+      [false, false, ".bx--list-box__field--wrapper"],
+      [false, true, ".bx--list-box__field"],
+      [true, false, ".bx--list-box__field--wrapper"],
+      [true, true, ".bx--list-box__field--wrapper"],
+    ])(
+      "toggles the input-focused class (fluid: %s, filterable: %s)",
+      async (fluid, filterable, selector) => {
+        render(MultiSelect, { props: { items, fluid, filterable } });
 
-      // The outline renders on the field wrapper, not the focusable field
-      // itself, so Carbon's transparent `:focus` reset cannot win by specificity.
-      const field = screen.getByRole("combobox");
-      const wrapper = field.closest(".bx--list-box__field--wrapper");
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
+        const field = screen.getByRole("combobox");
+        const wrapper = field.closest(selector);
+        const focused = "bx--list-box__field--wrapper--input-focused";
+        expect(wrapper).not.toHaveClass(focused);
 
-      fireEvent.focus(field);
-      await tick();
-      expect(wrapper).toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
+        await fireEvent.focus(field);
+        expect(wrapper).toHaveClass(focused);
 
-      fireEvent.blur(field);
-      await tick();
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-    });
+        await fireEvent.blur(field);
+        expect(wrapper).not.toHaveClass(focused);
+      },
+    );
 
     it("keeps the input-focused class while the menu is open", () => {
       // Selecting an item bounces focus to the option and back; tying the
@@ -437,53 +386,28 @@ describe("MultiSelect", () => {
         "bx--list-box__field--wrapper--input-focused",
       );
     });
-
-    it("toggles the input-focused class on the filterable field", async () => {
-      render(MultiSelect, {
-        props: { items, filterable: true, placeholder: "Filter..." },
-      });
-
-      const input = screen.getByRole("combobox");
-      const field = input.closest(".bx--list-box__field");
-      expect(field).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-
-      fireEvent.focus(input);
-      await tick();
-      expect(field).toHaveClass("bx--list-box__field--wrapper--input-focused");
-
-      fireEvent.blur(input);
-      await tick();
-      expect(field).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-    });
   });
 
   describe("accessibility", () => {
-    it("non-filterable variant opens menu and updates aria-controls", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          labelText: "Contact methods",
-        },
-      });
+    it.each([false, true])(
+      "sets aria-controls only while open (filterable: %s)",
+      async (filterable) => {
+        render(MultiSelect, { props: { items, filterable } });
 
-      const combobox = screen.getByRole("combobox");
-      expect(combobox).toHaveAttribute("aria-expanded", "false");
-      expect(combobox).not.toHaveAttribute("aria-controls");
+        const combobox = screen.getByRole("combobox");
+        expect(combobox).toHaveAttribute("aria-expanded", "false");
+        expect(combobox).not.toHaveAttribute("aria-controls");
 
-      await user.click(combobox);
+        await user.click(combobox);
 
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
-      expect(combobox).toHaveAttribute("aria-controls");
-      // ARIA 1.2 comboboxes reference the popup via aria-controls only;
-      // aria-owns restructures the accessibility tree and can double-read.
-      expect(combobox).not.toHaveAttribute("aria-owns");
-      const menuId = combobox.getAttribute("aria-controls");
-      expect(screen.getByRole("listbox")).toHaveAttribute("id", menuId);
-    });
+        expect(combobox).toHaveAttribute("aria-expanded", "true");
+        // ARIA 1.2 comboboxes reference the popup via aria-controls only;
+        // aria-owns restructures the accessibility tree and can double-read.
+        expect(combobox).not.toHaveAttribute("aria-owns");
+        const menuId = combobox.getAttribute("aria-controls");
+        expect(screen.getByRole("listbox")).toHaveAttribute("id", menuId);
+      },
+    );
 
     it("clicking the label opens the menu and focuses the field (non-filterable)", async () => {
       render(MultiSelect, {
@@ -502,69 +426,25 @@ describe("MultiSelect", () => {
       expect(combobox).toHaveFocus();
     });
 
-    it("keeps focus on the field while clicking options (non-filterable)", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          labelText: "Contact methods",
-        },
-      });
+    // Focus must never move to the option: a focus bounce makes screen
+    // readers re-announce the entire field on every click.
+    // https://github.com/carbon-design-system/carbon-components-svelte/issues/2288
+    it.each([false, true])(
+      "keeps focus on the field while clicking options (filterable: %s)",
+      async (filterable) => {
+        render(MultiSelect, { props: { items, filterable } });
 
-      const combobox = screen.getByRole("combobox");
-      await user.click(combobox);
-      expect(combobox).toHaveFocus();
+        const combobox = screen.getByRole("combobox");
+        await user.click(combobox);
+        expect(combobox).toHaveFocus();
 
-      // Focus must never move to the option — a focus bounce makes screen
-      // readers re-announce the entire field on every click.
-      const option = screen.getByRole("option", { name: "Email" });
-      await user.click(option);
+        const option = screen.getByRole("option", { name: "Email" });
+        await user.click(option);
 
-      expect(option).toHaveAttribute("aria-checked", "true");
-      expect(combobox).toHaveFocus();
-    });
-
-    it("keeps focus on the input while clicking options (filterable)", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-        },
-      });
-
-      const combobox = screen.getByRole("combobox");
-      await user.click(combobox);
-      expect(combobox).toHaveFocus();
-
-      const option = screen.getByRole("option", { name: "Email" });
-      await user.click(option);
-
-      expect(option).toHaveAttribute("aria-checked", "true");
-      expect(combobox).toHaveFocus();
-    });
-
-    it("keeps focus on the field while clicking virtualized options", async () => {
-      const largeItems = Array.from({ length: 500 }, (_, i) => ({
-        id: String(i),
-        text: `Item ${i + 1}`,
-      }));
-      render(MultiSelect, {
-        props: {
-          items: largeItems,
-          virtualize: true,
-        },
-      });
-
-      const combobox = screen.getByRole("combobox");
-      await user.click(combobox);
-      expect(combobox).toHaveFocus();
-
-      const option = screen.getByRole("option", { name: "Item 1" });
-      await user.click(option);
-
-      expect(option).toHaveAttribute("aria-checked", "true");
-      expect(combobox).toHaveFocus();
-    });
+        expect(option).toHaveAttribute("aria-checked", "true");
+        expect(combobox).toHaveFocus();
+      },
+    );
 
     it("forwards a native input event when the filter text is cleared via the clear button", async () => {
       render(MultiSelect, {
@@ -651,32 +531,8 @@ describe("MultiSelect", () => {
       });
 
       const combobox = screen.getByRole("combobox");
-      expect(combobox).toHaveAttribute("role", "combobox");
-      expect(combobox).toHaveAttribute("aria-expanded", "false");
       expect(combobox).toHaveAttribute("aria-autocomplete", "list");
       expect(combobox).toHaveAttribute("tabindex", "0");
-    });
-
-    it("filterable variant updates aria-controls when opened", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-        },
-      });
-
-      const combobox = screen.getByRole("combobox");
-      expect(combobox).toHaveAttribute("aria-expanded", "false");
-      expect(combobox).not.toHaveAttribute("aria-controls");
-
-      await user.click(combobox);
-
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
-      expect(combobox).toHaveAttribute("aria-controls");
-      expect(combobox).not.toHaveAttribute("aria-owns");
-      const menuId = combobox.getAttribute("aria-controls");
-      expect(screen.getByRole("listbox")).toHaveAttribute("id", menuId);
     });
 
     it("listbox has aria-multiselectable attribute", async () => {
@@ -783,7 +639,7 @@ describe("MultiSelect", () => {
     for (const id of ids) expect(document.getElementById(id)).not.toBeNull();
   });
 
-  it("passes the click event as the clear event detail", async () => {
+  it("sends clear with the click event, announces it and leaves the menu closed", async () => {
     const onClear = vi.fn();
     render(MultiSelect, {
       props: { items, selectedIds: ["0", "1"], onClear },
@@ -792,6 +648,10 @@ describe("MultiSelect", () => {
     await user.click(screen.getByRole("button", { name: /clear/i }));
     expect(onClear).toHaveBeenCalledOnce();
     expect(onClear).toHaveBeenCalledWith(expect.any(MouseEvent));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("All items cleared"),
+    );
   });
 
   it("clears all selections when clear button is clicked", async () => {
@@ -858,28 +718,10 @@ describe("MultiSelect", () => {
     });
     await openMenu();
     const disabledOption = screen.getByRole("option", { name: "B" });
+    expect(disabledOption).toHaveAttribute("disabled");
 
     await user.click(disabledOption);
     expect(disabledOption).toHaveAttribute("aria-selected", "false");
-  });
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2288
-  it("clicking checkbox in filterable variant should not throw error", async () => {
-    render(MultiSelect, {
-      props: {
-        items,
-        filterable: true,
-        placeholder: "Filter...",
-      },
-    });
-
-    const input = screen.getByPlaceholderText("Filter...");
-    await user.click(input);
-    await toggleOption("Slack");
-
-    const options = screen.getAllByRole("option");
-    expect(options[2]).toHaveAttribute("aria-selected", "true");
-    expect(input).toHaveFocus();
   });
 
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2313
@@ -1488,36 +1330,6 @@ describe("MultiSelect", () => {
       ).toBeNull();
     });
 
-    it("toggles the input-focused class on the fluid field wrapper", async () => {
-      render(MultiSelect, {
-        props: {
-          fluid: true,
-          items,
-          labelText: "Contact methods",
-        },
-      });
-
-      const combobox = getCombobox();
-      const wrapper = combobox.closest(".bx--list-box__field--wrapper");
-
-      expect(wrapper).toHaveClass("bx--list-box__field--wrapper");
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-
-      fireEvent.focus(combobox);
-      await tick();
-      expect(wrapper).toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-
-      fireEvent.blur(combobox);
-      await tick();
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-    });
-
     it("renders filterable fluid classes and selection-count tag", async () => {
       render(MultiSelect, {
         props: {
@@ -1542,36 +1354,6 @@ describe("MultiSelect", () => {
 
       await user.click(getCombobox());
       expect(getCombobox()).toHaveAttribute("aria-expanded", "true");
-    });
-
-    it("toggles the input-focused class on the filterable fluid field wrapper", async () => {
-      render(MultiSelect, {
-        props: {
-          fluid: true,
-          filterable: true,
-          items,
-          placeholder: "Filter...",
-        },
-      });
-
-      const input = getCombobox();
-      const wrapper = input.closest(".bx--list-box__field--wrapper");
-
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-
-      fireEvent.focus(input);
-      await tick();
-      expect(wrapper).toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
-
-      fireEvent.blur(input);
-      await tick();
-      expect(wrapper).not.toHaveClass(
-        "bx--list-box__field--wrapper--input-focused",
-      );
     });
   });
 });

@@ -36,36 +36,28 @@ describe("MultiSelect keyboard", () => {
   });
 
   describe("Shift+Enter / Shift+Space range selection", () => {
-    it("selects the range from the anchor to the keyboard-highlighted item on Shift+Enter", async () => {
-      render(MultiSelect, { props: { items } });
+    it.each([
+      ["Shift+Enter", "{Shift>}{Enter}{/Shift}"],
+      ["Shift+Space", "{Shift>} {/Shift}"],
+    ])(
+      "selects the range from the anchor to the keyboard-highlighted item on %s",
+      async (_, keys) => {
+        render(MultiSelect, { props: { items } });
 
-      await openMenu();
-      // Click sets the anchor (mirrors shift+click's `prevSelectedItemId`).
-      await user.click(screen.getByRole("option", { name: "Alpha" }));
-      // The click leaves the keyboard highlight where it was, off the list.
-      // Move it down to "Delta" without selecting it.
-      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+        await openMenu();
+        // Click sets the anchor (mirrors shift+click's `prevSelectedItemId`).
+        await user.click(screen.getByRole("option", { name: "Alpha" }));
+        // The click leaves the keyboard highlight where it was, off the list.
+        // Move it down to "Delta" without selecting it.
+        await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
 
-      await user.keyboard("{Shift>}{Enter}{/Shift}");
+        await user.keyboard(keys);
 
-      for (const option of screen.getAllByRole("option")) {
-        expect(option).toHaveAttribute("aria-selected", "true");
-      }
-    });
-
-    it("selects the range from the anchor to the keyboard-highlighted item on Shift+Space", async () => {
-      render(MultiSelect, { props: { items } });
-
-      await openMenu();
-      await user.click(screen.getByRole("option", { name: "Alpha" }));
-      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
-
-      await user.keyboard("{Shift>} {/Shift}");
-
-      for (const option of screen.getAllByRole("option")) {
-        expect(option).toHaveAttribute("aria-selected", "true");
-      }
-    });
+        for (const option of screen.getAllByRole("option")) {
+          expect(option).toHaveAttribute("aria-selected", "true");
+        }
+      },
+    );
   });
 
   describe("Ctrl+A select all", () => {
