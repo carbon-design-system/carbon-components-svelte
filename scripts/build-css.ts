@@ -130,12 +130,6 @@ async function build(): Promise<void> {
   const keyStarted = performance.now();
   const shared = await sharedInputs();
   const scss = compileEntries();
-  const entryStats = await Promise.all(
-    scss.map(async ({ base }) => ({
-      base,
-      stamp: await hashPathStats([base], "css"),
-    })),
-  );
   console.log("[build-css] cache keys", ms(keyStarted));
 
   let compiled = 0;
@@ -147,9 +141,7 @@ async function build(): Promise<void> {
     scss.map(async ({ name, base }) => {
       const file = `css/${base}`;
       const outFile = `css/${name}.css`;
-      const stamp =
-        entryStats.find((entry) => entry.base === base)?.stamp ?? "";
-      const hash = inputHash(stamp, shared);
+      const hash = inputHash(await hashPathStats([base], "css"), shared);
 
       if (await isCached(name, hash)) {
         cached += 1;
@@ -199,11 +191,6 @@ async function build(): Promise<void> {
   );
 }
 
-function isScssChange(filename: string | null): boolean {
-  if (!filename) return true;
-  return filename.endsWith(".scss");
-}
-
 await build();
 
 if (WATCH) {
@@ -232,7 +219,7 @@ if (WATCH) {
   };
 
   watch("css", { recursive: true }, (_event, filename) => {
-    if (!isScssChange(filename)) return;
+    if (filename && !filename.endsWith(".scss")) return;
     clearTimeout(pending);
     pending = setTimeout(kick, 150);
   });
