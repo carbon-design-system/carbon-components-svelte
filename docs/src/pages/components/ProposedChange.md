@@ -51,9 +51,27 @@ Set `inline` for words in a sentence. Without content, the box is empty: what st
 
 The value of today is hidden by default. Show it in the margin, or set `fromPosition` to `"end"`.
 
+## Accept and undo
+
+`createProposals` keeps the proposals of a page and what people decide. Proposals with the same reason in `by` are accepted, dismissed and undone together. Here two times follow the first one, also when somebody types another.
+
+<FileSource src="/framed/ProposedChange/ProposedChangeForm" />
+
+| Method | Does |
+| --- | --- |
+| `accept(by)` | Accepts all with this reason, but not those with `hold` |
+| `dismiss(by)` | Dismisses all with this reason |
+| `undo(by)` | Takes back the last of the two, except what people changed since |
+| `acceptOne(id)` | Accepts one, with `hold` or without |
+| `putBack(id)` | Puts the value of today back |
+| `type(id, value)` | Makes a value the person's own. No later decision changes it |
+| `add(items)` | Adds more, or replaces those of the same places |
+
+The store has `items` by id and `reasons` with their counts. Show an item's `shown` in the page and save its `value`, which is still the one of today until the proposal is accepted.
+
 ## Rules for the page
 
-- When people type in a field, set `status` to `"dismissed"` for its proposal: the value is now theirs.
+- When people type in a field, the value is theirs. Call `type`, or set `status` to `"dismissed"`.
 - Don't propose anything in a field while somebody types in it.
 - Don't move the focus to a proposal.
 - Undo everything that was accepted together in one step.

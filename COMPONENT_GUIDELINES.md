@@ -532,6 +532,7 @@ Check `src/utils/` before you write a helper.
 | Data that answers a query | `createAsyncSource`, `createPagedSource` in `async-source.js` (ComboBox's `source`) |
 | Rows of a known number, by range | `createRowSource` in `row-source.js` (DataGrid's `rows:request`) |
 | Undo and redo | `createHistory` in `history.js` |
+| Proposed values, accepted by reason | `createProposals` in `proposals.js` |
 | Save as you type | `createAutosave` in `autosave.js` (SavingStatus's `autosave`) |
 | Wall-clock time in an IANA zone | `zonedParts`, `fromZoned`, `dayKey` in `zoned-time.js` |
 
