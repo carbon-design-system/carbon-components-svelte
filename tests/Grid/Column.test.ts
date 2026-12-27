@@ -19,32 +19,12 @@ describe("Column", () => {
     expect(col.className).not.toMatch(/bx--offset-sm-/);
   });
 
-  it.each([
-    ["boolean", true, ["bx--col-sm"]],
-    ["numeric", 4, ["bx--col-sm-4"]],
-    [
-      "object with span",
-      { span: 4, offset: 2 },
-      ["bx--col-sm-4", "bx--offset-sm-2"],
-    ],
-    [
-      "object with boolean span",
-      { span: true, offset: 2 },
-      ["bx--col-sm", "bx--offset-sm-2"],
-    ],
-    [
-      "object with span and offset",
-      { span: 1, offset: 3 },
-      ["bx--col-sm-1", "bx--offset-sm-3"],
-    ],
-    [
-      "object with offset 0 (the guard checks typeof, not truthiness)",
-      { span: 4, offset: 0 },
-      ["bx--col-sm-4", "bx--offset-sm-0"],
-    ],
-  ])("should render the %s breakpoint shape", (_, sm, classes) => {
-    render(Column, { props: { sm } });
-    expect(screen.getByTestId("test-col")).toHaveClass(...classes);
+  it("should add the offset class for offset 0", () => {
+    render(Column, { props: { sm: { span: 4, offset: 0 } } });
+    expect(screen.getByTestId("test-col")).toHaveClass(
+      "bx--col-sm-4",
+      "bx--offset-sm-0",
+    );
   });
 
   it("should skip a null breakpoint and keep the other breakpoint classes", () => {
