@@ -1,7 +1,7 @@
 ---
 components: ["DataGrid", "DataGridSummary"]
 description: Data grids show values in rows and columns that people move through, select as a range, copy and edit, like a spreadsheet. Use one for large sets of cells that people compare.
-keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups", "sum", "average"]
+keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups", "sum", "average", "lazy", "server"]
 ---
 
 <script>
@@ -87,6 +87,23 @@ The grid paints only the rows and columns in view, so 500,000 cells cost about a
 The cell you moved to stays painted even when you scroll away from it, so focus is never lost to the page.
 
 <FileSource src="/framed/DataGrid/DataGridLarge" />
+
+## Load rows as people scroll
+
+Set `totalRows` when `rows` holds only some of them. The scrollbar has its true length from the start, and a row that isn't there yet keeps its number and its height, with a block where each value will be. The grid dispatches `rows:request` with the first and last missing row in view, and one screen more on each side.
+
+`createRowSource` turns those requests into pages. It waits for the scroll to settle, so a drag through 100,000 rows asks for the pages where it stops, and it aborts pages that leave the view. Your function gets a range, with `end` exclusive, and an abort `signal`. It returns the rows, or `{ items, total }` when the server also says how many there are.
+
+<FileSource src="/framed/DataGrid/DataGridRowSource" />
+
+People can move to a row before it loads, and its value is announced when it does. A copy, a paste or a clear that covers a missing row does nothing and says so, since a copy with holes would look complete. The `copy` event has `missing: true` then, so you can offer a download from the server.
+
+| Do | Why |
+| :--- | :--- |
+| Sort and filter on the server, then call `source.refresh()` | The grid has only some of the rows. |
+| When `$source.failed` is `true`, show an [InlineNotification](/components/InlineNotification) with a button that calls `source.retry()` | `rowsFailed` only stops the motion of the blocks. |
+| Write edits with `source.update((rows) => applyDataGridChange(rows, detail))` | The source holds the rows. |
+| Set `hasMore` when the number of rows isn't known | Three placeholders follow the last row. `createPagedSource` fits this, with `loadMore` as the handler. |
 
 ## Frozen
 
