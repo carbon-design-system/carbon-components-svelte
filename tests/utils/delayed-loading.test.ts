@@ -30,15 +30,15 @@ function run(
   return changes;
 }
 
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe("createLoadingDelay", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it.each<[string, [number, boolean][], [number, boolean][]]>([
     [
       "shows nothing for work shorter than the delay",
@@ -163,14 +163,6 @@ describe("createLoadingDelay", () => {
 });
 
 describe("delayedLoading", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("follows the source store with a delay and a minimum", () => {
     const loading = writable(false);
     const shown = delayedLoading(loading);
@@ -207,14 +199,6 @@ describe("delayedLoading", () => {
 });
 
 describe("createLoadingIndicator", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("follows loading exactly with no delay", () => {
     const onChange = vi.fn();
     const update = createLoadingIndicator(onChange);

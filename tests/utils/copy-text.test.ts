@@ -18,12 +18,18 @@ describe("copyText", () => {
     return execCommand;
   }
 
-  it("resolves via navigator.clipboard.writeText when available", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
+  function stubClipboard(
+    writeText = vi.fn().mockRejectedValue(new Error("denied")),
+  ) {
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
       value: { writeText },
     });
+  }
+
+  it("resolves via navigator.clipboard.writeText when available", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
     const execCommand = stubExecCommand(true);
 
     await copyText("hello");
@@ -33,10 +39,7 @@ describe("copyText", () => {
   });
 
   it("falls back to execCommand when clipboard write rejects", async () => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
-    });
+    stubClipboard();
     const execCommand = stubExecCommand(true);
 
     await expect(copyText("fallback")).resolves.toBeUndefined();
@@ -45,20 +48,14 @@ describe("copyText", () => {
   });
 
   it("rejects when clipboard and execCommand both fail", async () => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
-    });
+    stubClipboard();
     stubExecCommand(false);
 
     await expect(copyText("nope")).rejects.toThrow("Failed to copy");
   });
 
   it("restores focus to the previously focused element after the execCommand fallback", async () => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
-    });
+    stubClipboard();
     stubExecCommand(true);
 
     const button = document.createElement("button");

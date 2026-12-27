@@ -23,11 +23,7 @@ describe("batchStoreUpdates", () => {
     await Promise.resolve();
 
     expect(notifications).toBe(1);
-    let current: number[] = [];
-    store.subscribe((value) => {
-      current = value;
-    })();
-    expect(current).toEqual([1, 2, 3]);
+    expect(get(store)).toEqual([1, 2, 3]);
   });
 
   it("applies queued operations in call order", async () => {
@@ -41,11 +37,7 @@ describe("batchStoreUpdates", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    let current: string[] = [];
-    store.subscribe((value) => {
-      current = value;
-    })();
-    expect(current).toEqual(["a!", "b!"]);
+    expect(get(store)).toEqual(["a!", "b!"]);
   });
 
   it("a later batch flushes independently of an earlier one", async () => {
@@ -60,11 +52,7 @@ describe("batchStoreUpdates", () => {
     await Promise.resolve();
     await Promise.resolve();
 
-    let current: number[] = [];
-    store.subscribe((value) => {
-      current = value;
-    })();
-    expect(current).toEqual([1, 2]);
+    expect(get(store)).toEqual([1, 2]);
   });
 });
 
