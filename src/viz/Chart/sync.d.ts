@@ -2,8 +2,6 @@
  * Shared state between charts that declare the same `syncId`.
  */
 
-export type SyncKind = "hover" | "zoom" | "brush" | "selection" | "hidden";
-
 export type SyncMessage =
   | {
       kind: "hover";
@@ -17,9 +15,6 @@ export type SyncMessage =
   | { kind: "hidden"; hidden: ReadonlyArray<string | number> }
   | {
       kind: "selection";
-      /** Data-space x of the selected datum, and its series. */
-      x: number | null;
-      series: string | number | null;
       /** Every selected datum, for multi-select. `category` names a categorical x, which differs by chart. */
       selection: ReadonlyArray<{
         x: number;

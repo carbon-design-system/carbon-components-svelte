@@ -566,8 +566,6 @@
   const emphasis = writable(/** @type {string | number | null} */ (null));
   // Whether the marks name every series, so a legend would only repeat it.
   const named = writable(false);
-  // Text that stays put, which the labels of points keep clear of.
-  const texts = writable([]);
   // What the caller wants to stand out: marks with one series read it.
   const highlightStore = writable(
     /** @type {ReadonlyArray<string | number>} */ ([]),
@@ -930,15 +928,10 @@
       reserved.update((list) => [...list, entry]);
       return () => reserved.update((list) => list.filter((e) => e !== entry));
     },
-    clearHover: () => clearHover(),
     showAt(xValue) {
       if (xValue === null) return clearHover();
       hoverOrigin.set("pointer");
       hoverAt(xValue);
-    },
-    clearSelection() {
-      selection = [];
-      selected = null;
     },
     brush: brushStore,
     setBrush,
@@ -950,7 +943,6 @@
     markers: writable(
       /** @type {ReadonlyArray<import("./context.js").ChartMarkerLabel>} */ ([]),
     ),
-    texts,
     shapes,
     setShapes,
   };
@@ -1716,8 +1708,6 @@
     const byKey = new Map(get(groups).map((group) => [group.key, group]));
     publishSync({
       kind: "selection",
-      x: current.x,
-      series: point.series,
       selection: selection.flatMap((item) => {
         const group = byKey.get(item.series);
         const x = group?.xs[item.index];

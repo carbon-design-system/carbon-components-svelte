@@ -107,27 +107,7 @@ export type DecorateGroupsOptions = {
   palette?: VizPalette;
 };
 
-export type BuildGroupsOptions<T> = {
-  x: (row: T, index: number) => number | Date | string;
-  y: (row: T, index: number) => number | null | undefined;
-  series: (row: T, index: number) => ChartSeriesKey;
-  hidden?: ReadonlyArray<ChartSeriesKey>;
-  /** Series plotted on a secondary y axis, with its own domain. */
-  secondary?: ReadonlyArray<ChartSeriesKey>;
-  /** Fixed color per series key. */
-  colors?: Record<string, VizColor>;
-  /** `"distinct"`, or the 1-based option of Carbon's prescribed groups. */
-  palette?: VizPalette;
-  /** Series that are ghosts of another, keyed by their own key: `{ "EMEA (prior)": "EMEA" }`. */
-  ghosts?: Record<string, ChartSeriesKey>;
-  /**
-   * Give every distinct x its own slot, as bars need. A numeric or time x
-   * becomes categories in ascending order.
-   */
-  band?: boolean;
-  /** Used to label time and number categories in band mode. */
-  locale?: string;
-};
+export type BuildGroupsOptions<T> = GroupRowsOptions<T> & DecorateGroupsOptions;
 
 export type ChartDomain = {
   x: [number, number];

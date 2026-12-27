@@ -128,10 +128,6 @@ export type ChartContext<T> = {
   isolateSeries(key: ChartSeriesKey): void;
   /** Put the ruler and the tooltip at an x value, or take them away with `null`. */
   showAt(x: number | null): void;
-  /** Clear the hover state, as Escape does. */
-  clearHover(): void;
-  /** Clears `selection` and `selected`. */
-  clearSelection(): void;
   /** The brushed x range in data space, or `null`. */
   brush: Readable<[number, number] | null>;
   /** Set the brush; `live` while a drag is in progress, so nothing fires until it ends. */
@@ -146,10 +142,6 @@ export type ChartContext<T> = {
   named: Writable<boolean>;
   /** The label over each vertical rule, by a key of the rule's own. */
   markers: Writable<ReadonlyArray<ChartMarkerLabel>>;
-  /** Text at a fixed place, which the labels of points keep clear of. */
-  texts: Writable<
-    ReadonlyArray<{ x: number; y: number; width: number; height: number }>
-  >;
   /** What the caller wants to stand out. */
   highlight: Readable<ReadonlyArray<string | number>>;
   /** The symbol or pattern each series draws with, for the legend's swatches. */

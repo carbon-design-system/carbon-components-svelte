@@ -47,12 +47,9 @@ export function buildPoints(groups, scales, options = {}) {
       if (!Number.isFinite(along) || !Number.isFinite(across)) continue;
 
       let r = radius;
-      /** @type {number | null} */
-      let sizeValue = null;
       if (size) {
         const value = Number(size(group.rows[j], j));
         if (!Number.isFinite(value) || value < 0) continue;
-        sizeValue = value;
         const t = high > low ? (value - low) / (high - low) : 1;
         r = Math.sqrt(areaMin + areaSpan * t);
       }
@@ -63,7 +60,6 @@ export function buildPoints(groups, scales, options = {}) {
         cx: scales.horizontal ? across : along,
         cy: scales.horizontal ? along : across,
         r,
-        size: sizeValue,
         color: group.color,
       });
     }

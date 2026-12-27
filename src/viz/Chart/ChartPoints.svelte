@@ -84,7 +84,6 @@
     emphasis,
     highlight,
     setShapes,
-    texts,
   } = getContext(CHART_CONTEXT);
 
   // Points rarely share an x, so hover follows the nearest point instead.
@@ -200,9 +199,9 @@
    * @param {typeof mine} current
    * @param {typeof $scales} scale
    * @param {typeof label} accessor
-   * @param {typeof $texts | undefined} avoid Every label is drawn without it.
+   * @param {boolean} sparse Drop the labels that would overlap.
    */
-  function layoutLabels(points, current, scale, accessor, avoid) {
+  function layoutLabels(points, current, scale, accessor, sparse) {
     const read = accessor === undefined ? undefined : toAccessor(accessor);
     const byKey = new Map(current.map((group) => [group.key, group]));
     const boxes = points.map((circle) => {
@@ -235,7 +234,7 @@
         ],
       };
     });
-    if (avoid === undefined) return boxes;
+    if (!sparse) return boxes;
     const written = new Map(boxes.map((box) => [box.key, box.text]));
     const taken = points.map(({ cx, cy, r }) => ({
       x: cx - r,
@@ -245,7 +244,7 @@
     }));
     return placeLabels(boxes, {
       bounds: scale.plot,
-      avoid: [...avoid, ...taken],
+      avoid: taken,
     }).map((box) => ({
       ...box,
       text: written.get(box.key) ?? "",
@@ -254,13 +253,7 @@
   $: labelBoxes =
     labels === "none" || circles.length > MAX_LABELS
       ? []
-      : layoutLabels(
-          circles,
-          mine,
-          $scales,
-          label,
-          labels === "auto" ? $texts : undefined,
-        );
+      : layoutLabels(circles, mine, $scales, label, labels === "auto");
 </script>
 
 <g clip-path={$clip} class:bx--viz-points={true} {...$$restProps}>
