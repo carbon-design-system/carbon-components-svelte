@@ -245,29 +245,18 @@ it("scroll regions keep server semantics during hydration", () => {
   expect(result.settledDiff).toEqual([]);
 });
 
-// A first-visit coachmark can render open on the server. Hydration must
-// keep its nodes, and the dialog must still be named by its heading.
-it("Coachmark keeps the server nodes and the heading that names the dialog", () => {
-  const result = results.coachmark;
-  expect(result.serverHtml).toContain("Export in bulk");
-  expectUnchanged(result);
-  expect(result.brokenRefs.settled).toEqual([]);
-});
-
-// A form action's failure renders the summary on the server. Hydration
-// must keep it, with its heading still naming the group.
-it("ErrorSummary keeps the server nodes and the heading that names the group", () => {
-  const result = results.errorSummary;
-  expect(result.serverHtml).toContain("There is a problem");
-  expectUnchanged(result);
-  expect(result.brokenRefs.settled).toEqual([]);
-});
-
-// The server prints the divider at its value, so the frame does not move
-// when the script runs. Hydration must keep those nodes.
-it("ImageCompare keeps the server nodes and the divider's position and text", () => {
-  const result = results.imageCompare;
-  expect(result.serverHtml).toContain('aria-valuenow="35"');
+it.each([
+  // Open on a first visit, and named by its heading.
+  ["Coachmark", "coachmark", "Export in bulk"],
+  // A failed form action's errors, in a group named by its heading.
+  ["ErrorSummary", "errorSummary", "There is a problem"],
+  // The divider at its value, so the frame does not move.
+  ["ImageCompare", "imageCompare", 'aria-valuenow="35"'],
+  // A page that loads with a selection, in a bar named by its count.
+  ["SelectionBar", "selectionBar", "2 selected"],
+] as const)("%s keeps the server nodes and references", (_, name, text) => {
+  const result = results[name];
+  expect(result.serverHtml).toContain(text);
   expectUnchanged(result);
   expect(result.brokenRefs.settled).toEqual([]);
 });
@@ -390,15 +379,6 @@ it.each(SAVING_STATUSES.map((status, index) => [status, index] as const))(
   },
 );
 
-// A page that loads with a selection renders the bar on the server, with
-// the count that names it and the tags in its scope.
-it("SelectionBar keeps the server nodes and the count that names the bar", () => {
-  const result = results.selectionBar;
-  expect(result.serverHtml).toContain("2 selected");
-  expectUnchanged(result);
-  expect(result.brokenRefs.settled).toEqual([]);
-});
-
 it("Splitter hydrates a pixel size onto the server markup unchanged", () => {
   const result = results.splitter;
   expect(result.errors).toEqual([]);
@@ -407,9 +387,7 @@ it("Splitter hydrates a pixel size onto the server markup unchanged", () => {
   expect(result.serverHtml).toContain("max-width: 50%");
   // A percentage of an unmeasured splitter would be a guess.
   expect(result.serverHtml).not.toContain("aria-valuenow");
-  expect(result.identity.pct).toBe(100);
-  expect(result.diffIgnoringIds).toEqual([]);
-  expect(result.settledDiff).toEqual([]);
+  expectUnchanged(result);
 });
 
 it("SurveyScale keeps the server nodes, the ids and the checked option", () => {
@@ -427,9 +405,7 @@ it("SurveyScale keeps the server nodes, the ids and the checked option", () => {
 
 it("Theme content switcher keeps the server nodes and the selected theme", () => {
   const result = results.themeSwitcher;
-  expect(result.identity.pct).toBe(100);
-  expect(result.diffIgnoringIds).toEqual([]);
-  expect(result.settledDiff).toEqual([]);
+  expectUnchanged(result);
   expect(result.brokenRefs.settled).toEqual([]);
 });
 

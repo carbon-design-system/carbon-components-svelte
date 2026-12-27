@@ -7,7 +7,6 @@
   modalHeading="Create database"
   primaryButtonText="Add"
   secondaryButtonText="Cancel"
-  {...$$restProps}
 >
   <p>Create a new Cloudant database in the US South region.</p>
 </Modal>
