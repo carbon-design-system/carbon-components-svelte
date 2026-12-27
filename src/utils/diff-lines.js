@@ -372,11 +372,6 @@ export function diffSequence(a, b, options = {}) {
     const startB = j;
     while (i < midN && changedA[i]) i++;
     while (j < midM && changedB[j]) j++;
-    // Equal kept counts make this unreachable; a stuck cursor must still end.
-    if (i === startA && j === startB) {
-      i = midN;
-      j = midM;
-    }
     blocks.push({
       aStart: prefix + startA,
       aEnd: prefix + i,

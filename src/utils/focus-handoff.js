@@ -86,20 +86,12 @@ function siblingsOf(item, siblings) {
 /**
  * @param {HTMLElement} item
  * @param {HTMLElement} focused
- */
-function slotIn(item, focused) {
-  return focused === item ? -2 : tabbablesIn(item).indexOf(focused);
-}
-
-/**
- * @param {HTMLElement} item
- * @param {HTMLElement} focused
  * @param {HandoffOptions} options
  * @returns {Snapshot}
  */
 function snapshot(item, focused, options) {
   const list = siblingsOf(item, options.siblings);
-  const slot = slotIn(item, focused);
+  const slot = focused === item ? -2 : tabbablesIn(item).indexOf(focused);
   return { item, focused, list, index: list.indexOf(item), slot };
 }
 
@@ -163,7 +155,6 @@ function closestIn(snap, options) {
       .map((el) => /** @type {const} */ (["previous", el])),
   ];
   for (const [reason, candidate] of order) {
-    if (candidate === item && reason !== "same") continue;
     const el = targetIn(candidate, snap, options);
     if (el) return { el, reason };
   }
@@ -355,27 +346,24 @@ export function focusHandoff(container, options = {}) {
     });
   }
 
-  const observer =
-    typeof MutationObserver === "undefined"
-      ? null
-      : new MutationObserver((records) => {
-          const focused = state?.focused;
-          if (!focused) return;
-          // A control that is still there and usable was moved, or the user
-          // is leaving it.
-          if (
-            !isUsable(focused) ||
-            records.some(({ removedNodes }) =>
-              Array.from(removedNodes).some((node) => node.contains(focused)),
-            )
-          ) {
-            mend();
-          }
-        });
+  const observer = new MutationObserver((records) => {
+    const focused = state?.focused;
+    if (!focused) return;
+    // A control that is still there and usable was moved, or the user is
+    // leaving it.
+    if (
+      !isUsable(focused) ||
+      records.some(({ removedNodes }) =>
+        Array.from(removedNodes).some((node) => node.contains(focused)),
+      )
+    ) {
+      mend();
+    }
+  });
 
   container.addEventListener("focusin", onFocusIn);
   container.addEventListener("focusout", onFocusOut);
-  observer?.observe(container, {
+  observer.observe(container, {
     childList: true,
     subtree: opts.subtree !== false,
     attributeFilter: ["class", "disabled", "hidden", "inert"],
@@ -386,7 +374,7 @@ export function focusHandoff(container, options = {}) {
       opts = next;
     },
     destroy() {
-      observer?.disconnect();
+      observer.disconnect();
       container.removeEventListener("focusin", onFocusIn);
       container.removeEventListener("focusout", onFocusOut);
       state = null;

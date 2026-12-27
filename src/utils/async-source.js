@@ -77,7 +77,6 @@ function build(fetcher, options, paged) {
   /** @type {Set<(edge: any) => void>} */
   const listeners = new Set();
 
-  let seq = 0;
   // Bumped by `invalidate`, so an answer that was asked for before it is
   // shown but not cached.
   let epoch = 0;
@@ -222,13 +221,11 @@ function build(fetcher, options, paged) {
   function makeRequest(query, k) {
     /** @type {any} */
     const req = {
-      id: ++seq,
       query,
       key: k,
       controller: null,
       timer: undefined,
       attempt: 0,
-      prefetch: false,
       parked: false,
       aborted: false,
       epoch,
@@ -338,7 +335,6 @@ function build(fetcher, options, paged) {
     const pending = more;
     if (!pending) return;
     more = null;
-    pending.aborted = true;
     pending.controller.abort();
     pending.finish();
   }
@@ -351,7 +347,6 @@ function build(fetcher, options, paged) {
     req.aborted = true;
     clearTimeout(req.timer);
     req.timer = undefined;
-    req.parked = false;
     req.controller?.abort();
     finishRequest(req);
   }
@@ -399,7 +394,6 @@ function build(fetcher, options, paged) {
     const joined = force ? undefined : inflight.get(k);
     abortRun();
     const req = joined ?? makeRequest(query, k);
-    req.prefetch = false;
     run = req;
 
     // What shows while this loads: the cached answer to this key, else the
@@ -457,7 +451,6 @@ function build(fetcher, options, paged) {
     const pending = inflight.get(k);
     if (pending) return pending.promise;
     const req = makeRequest(query, k);
-    req.prefetch = true;
     begin(req);
     return req.promise;
   }
@@ -517,7 +510,7 @@ function build(fetcher, options, paged) {
     const k = dataKey;
     const query = current.query;
     /** @type {any} */
-    const mine = { controller: new AbortController(), aborted: false };
+    const mine = { controller: new AbortController() };
     mine.promise = new Promise((resolve) => {
       mine.finish = resolve;
     });

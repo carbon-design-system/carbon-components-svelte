@@ -233,10 +233,9 @@ export function linkify(text, options = {}) {
 
   /** @type {LinkifySegment[]} */
   const segments = [];
-  // The text from `textStart` up to the next link has not been emitted yet.
+  // The end of the last link. The text from here to the next one has not been
+  // emitted yet, and a candidate may not reach back before it.
   let textStart = 0;
-  // A candidate may not reach back before this: the end of the last link.
-  let floor = 0;
 
   /**
    * @param {number} start
@@ -249,7 +248,6 @@ export function linkify(text, options = {}) {
     }
     segments.push({ type: "link", text: source.slice(start, end), href });
     textStart = end;
-    floor = end;
   }
 
   let i = 0;
@@ -260,7 +258,7 @@ export function linkify(text, options = {}) {
       // Read the scheme backwards, at most `MAX_SCHEME_LENGTH` characters.
       let start = i;
       while (
-        start > floor &&
+        start > textStart &&
         i - start < MAX_SCHEME_LENGTH &&
         (isAlnum(source.charCodeAt(start - 1)) ||
           source[start - 1] === "+" ||
@@ -299,7 +297,7 @@ export function linkify(text, options = {}) {
           continue;
         }
         // Not a link; the scan already measured it, so move past it.
-        i = Math.max(stop, i + 1);
+        i = stop;
         continue;
       }
       i++;
@@ -315,7 +313,6 @@ export function linkify(text, options = {}) {
     ) {
       const preceding = i > 0 ? source.charCodeAt(i - 1) : SPACE;
       if (
-        i >= floor &&
         !isAlnum(preceding) &&
         preceding !== 0x2e &&
         preceding !== 0x40 &&
@@ -356,11 +353,11 @@ export function linkify(text, options = {}) {
       continue;
     }
 
-    if (code === 0x40 /* @ */ && emails && i > floor) {
+    if (code === 0x40 /* @ */ && emails && i > textStart) {
       // Local part, backwards.
       let start = i;
       while (
-        start > floor &&
+        start > textStart &&
         i - start < MAX_LOCAL_LENGTH + 1 &&
         isLocalChar(source.charCodeAt(start - 1))
       ) {

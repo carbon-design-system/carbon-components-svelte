@@ -31,7 +31,7 @@ export function createTimeoutDismiss() {
   let listening = false;
 
   function listen() {
-    if (listening || typeof document === "undefined") return;
+    if (listening) return;
     listening = true;
     document.addEventListener("visibilitychange", onVisibility);
   }
@@ -44,15 +44,11 @@ export function createTimeoutDismiss() {
 
   /** @param {number} ms */
   function schedule(ms) {
-    clearTimeout(timeoutId);
-    timeoutId = undefined;
     remaining = ms;
     startedAt = Date.now();
     timeoutId = setTimeout(() => {
       timeoutId = undefined;
       active = false;
-      remaining = 0;
-      paused = false;
       unlisten();
       onTimeout();
     }, ms);
@@ -69,10 +65,8 @@ export function createTimeoutDismiss() {
   function resume() {
     if (!paused || !active) return;
     paused = false;
-    if (typeof window === "undefined") return;
     if (remaining <= 0) {
       active = false;
-      remaining = 0;
       unlisten();
       onTimeout();
       return;
@@ -81,7 +75,6 @@ export function createTimeoutDismiss() {
   }
 
   function onVisibility() {
-    if (typeof document === "undefined") return;
     if (document.hidden) {
       if (!active || paused) return;
       pause();
@@ -115,7 +108,6 @@ export function createTimeoutDismiss() {
         schedule(timeout);
       } else {
         unlisten();
-        remaining = 0;
       }
     },
     pause,
@@ -124,7 +116,6 @@ export function createTimeoutDismiss() {
       unlisten();
       clearTimeout(timeoutId);
       timeoutId = undefined;
-      remaining = 0;
       active = false;
       paused = false;
       hiddenPause = false;
