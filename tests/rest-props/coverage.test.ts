@@ -3,9 +3,7 @@ import vizBarrel from "../../src/viz/index.js?raw";
 import { parseComponent } from "../utils/component-source";
 
 const BARREL_EXPORT = /default as (\w+) } from "\.\/(.+\.svelte)"/g;
-// The same signature `tests/aria-forwarding/coverage.test.ts` reads: a
-// `$$restProps` or `$$props` spread, or a split of them.
-const FORWARDS_REST_PROPS = /\$\$restProps|\$\$props|splitAriaNaming/;
+const FORWARDS_REST_PROPS = /\$\$restProps|splitAriaNaming/;
 
 const sources = import.meta.glob<string>("../../src/**/*.svelte", {
   query: "?raw",

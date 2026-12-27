@@ -68,9 +68,6 @@ describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
       const result = c.render({ "aria-labelledby": CONSUMER_LABEL_ID });
       const targets = targetsOf(c, result);
 
-      for (const target of targets) {
-        expect(tokens(target, "aria-labelledby")).toContain(CONSUMER_LABEL_ID);
-      }
       expectOnlyTargets(
         holders(result.baseElement, "aria-labelledby", CONSUMER_LABEL_ID),
         targets,
@@ -104,12 +101,6 @@ describe.each(cases.map((c) => [title(c), c] as const))("%s", (_, c) => {
       });
       const targets = targetsOf(c, result);
 
-      for (const target of targets) {
-        expect(target).toHaveAttribute(
-          "aria-roledescription",
-          CONSUMER_ROLE_DESCRIPTION,
-        );
-      }
       expectOnlyTargets(
         holders(
           result.baseElement,

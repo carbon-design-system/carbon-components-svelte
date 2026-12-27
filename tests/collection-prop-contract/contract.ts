@@ -35,13 +35,6 @@ export type CollectionCase = {
 /** Components and props the contract skips, with the reason. Keyed `Component.prop`. */
 export type Exemptions = Record<string, string>;
 
-/** `fails` for a case that fails the same way in every mode. */
-export const inEveryMode = (reason: string) => ({
-  legacy: reason,
-  runes: reason,
-  async: reason,
-});
-
 export const key = (c: Pick<CollectionCase, "name" | "prop">) =>
   `${c.name}.${c.prop}`;
 

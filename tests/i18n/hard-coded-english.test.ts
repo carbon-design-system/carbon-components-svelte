@@ -29,10 +29,6 @@ const KNOWN_VIOLATIONS: Record<string, number> = {
   "expression: Toggle/ToggleSkeleton.svelte": 1,
 };
 
-// Text that is not for people: one entry per `kind: file: text`, with the
-// reason. Do not exempt a string a user can see or hear.
-const EXEMPT: Record<string, string> = {};
-
 describe("hard-coded English in markup", () => {
   it("finds every component", () => {
     expect(FILES.length).toBeGreaterThan(300);
@@ -42,9 +38,7 @@ describe("hard-coded English in markup", () => {
     const counts: Record<string, number> = {};
     const changed: string[] = [];
     for (const file of FILES) {
-      const hits = findHardCodedEnglish(
-        readFileSync(join(SRC, file), "utf8"),
-      ).filter((hit) => !(`${hit.kind}: ${file}: ${hit.text}` in EXEMPT));
+      const hits = findHardCodedEnglish(readFileSync(join(SRC, file), "utf8"));
       for (const kind of ["text", "attribute", "expression"] as const) {
         const found = hits.filter((hit) => hit.kind === kind);
         const key = `${kind}: ${file}`;
