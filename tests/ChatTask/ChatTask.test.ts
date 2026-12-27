@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/svelte";
-import { userEvent } from "@testing-library/user-event";
+import { user } from "../utils/user";
 import ChatTask from "./ChatTask.test.svelte";
 
 const progress = () => screen.getByRole("progressbar", { name: "Task" });
@@ -8,7 +8,6 @@ const spoken = () =>
 
 describe("ChatTask", () => {
   it("opens the plan, with the current step marked", async () => {
-    const user = userEvent.setup();
     render(ChatTask);
     const line = screen.getByRole("button", { name: "Restart the pods" });
     expect(line).toHaveAttribute("aria-expanded", "false");

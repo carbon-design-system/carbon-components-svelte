@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
-import { userEvent } from "@testing-library/user-event";
+import { user } from "../utils/user";
 import ChatVersions from "./ChatVersions.test.svelte";
 
 const back = () => screen.getByRole("button", { name: "Previous version" });
@@ -14,7 +14,6 @@ describe("ChatVersions", () => {
   });
 
   it("turns, and stops at the ends without losing the focus", async () => {
-    const user = userEvent.setup();
     const onChange = vi.fn();
     render(ChatVersions, { props: { page: 2, count: 3, onChange } });
     await user.click(forward());
@@ -31,7 +30,6 @@ describe("ChatVersions", () => {
   });
 
   it("shows the last version when there are fewer than the page", async () => {
-    const user = userEvent.setup();
     render(ChatVersions, { props: { page: 5, count: 3 } });
     expect(screen.getByRole("status")).toHaveTextContent("3 of 3");
     await user.click(back());

@@ -5,7 +5,6 @@
   import type { ComponentProps } from "svelte";
 
   export let buttonProps: ComponentProps<ChatButton> = {};
-  export let label = "Ask AI";
   export let onClick = (_event: MouseEvent) => {};
   export let onMouseDown = () => {};
   export let onFocus = () => {};
@@ -27,5 +26,5 @@
   on:mouseenter={onMouseEnter}
   on:mouseleave={onMouseLeave}
 >
-  {label}
+  Ask AI
 </ChatButton>
