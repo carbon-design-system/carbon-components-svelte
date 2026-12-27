@@ -115,6 +115,14 @@ Compose [BadgeIndicator](/components/BadgeIndicator) in the `badge` slot on `Hea
 
 <FileSource src="/framed/UIShell/HeaderNavBadges" />
 
+### Nav item counts
+
+Set `count` on `HeaderNavItem` to show how many things are on the page, such as "Lines 240". It has a quiet color and is part of the link's name. In a `HeaderNavMenu` it stands at the end of the row. Use a badge for a count that asks for attention.
+
+```svelte
+<HeaderNavItem href="/lines" text="Lines" count={240} />
+```
+
 ### Skip to content
 
 Pair `SkipToContent` with `Content` so keyboard users can jump past the header and navigation straight to the main content. By default `SkipToContent` links to `href="#main-content"` and `Content` renders with `id="main-content"`, so the two work together without extra configuration. Override both `href` and `id` together if you render more than one `Content` region, or need a different anchor.
@@ -682,6 +690,10 @@ Integrate toasts with the UI Shell. This example triggers a toast, which appears
 ## Shell banner
 
 Show an app-wide state, such as staging or an incident, with a [ShellBanner](/components/ShellBanner). An `"above-header"` banner moves the header, side navigation, header panels and content down by its height through the `--ccs-shell-offset` custom property.
+
+## Sub header
+
+Keep the name, the pages and the actions of the one item that is open, such as an order, under the header with a [SubHeader](/components/SubHeader).
 
 ## Bottom nav
 

@@ -2386,6 +2386,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/StructuredList
+  sub-header:
+    name: Sub header
+    description: A row under the UI Shell header with the name, state, pages and actions of the one item that is open.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/sub-header.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/SubHeader
   survey-scale:
     name: Survey scale
     status: stable

@@ -9,6 +9,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "UIShell",
       "ShellBanner",
+      "SubHeader",
       "BottomNav",
       "Breadcrumb",
       "Link",
