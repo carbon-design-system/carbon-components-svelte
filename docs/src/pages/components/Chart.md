@@ -297,7 +297,19 @@ Set `compare` to draw the previous period. Every row shifted forward by `period`
 
 ## Brush
 
-`ChartBrush` lets a drag across the plot pick an x range. The range binds as `brush` and fires `brush` when the drag ends. A click on the plot clears it, as does <DocKbd label="Escape" />. From the keyboard, <DocKbd label="Shift" /> with an arrow key grows it from the focused point. Use it to filter something else, such as a table.
+`ChartBrush` lets a drag across the plot pick an x range. The range binds as `brush` and fires `brush` when the drag ends. A click on the plot clears it, as does <DocKbd label="Escape" />. On an axis of categories, a press takes one category instead of selecting its point, and the same press again clears it. Use it to filter something else, such as a table.
+
+The range has a handle at each end, which stand at the ends of the axis without one. Name them with `startLabel` and `endLabel`. They move from one point of the data to the next:
+
+| Key, on a handle | Action |
+| --- | --- |
+| <DocKbd label="←" /> <DocKbd label="→" /> | Move it to the previous or next point. Where points are close together on a time or number axis, it moves by a hundredth of the visible axis. |
+| <DocKbd label="PageUp" /> <DocKbd label="PageDown" /> | Move it by a tenth of the visible axis |
+| <DocKbd label="Home" /> <DocKbd label="End" /> | Move it as far as it goes |
+| <DocKbd label="Shift" /> with any of these | Move the whole range |
+| <DocKbd label="Escape" /> | Clear the range |
+
+From a focused point, <DocKbd label="Shift" /> with an arrow key grows a range too.
 
 <Chart {data} x="date" y="revenue" series="region" title="Drag across the plot" height={240} bind:brush={brushed}>
   <ChartAxis position="bottom" />
