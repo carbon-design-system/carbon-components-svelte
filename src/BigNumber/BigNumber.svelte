@@ -156,10 +156,12 @@
    * @param {number | undefined} num
    * @param {number} digits
    * @param {boolean} doTruncate
+   * @param {{ locale: typeof locale; format: typeof format; formatOptions: typeof formatOptions }} settings
    * @param {boolean} [percent]
    * @returns {{ text: string; mark: boolean }[] | undefined}
    */
-  function formatRuns(num, digits, doTruncate, percent = false) {
+  function formatRuns(num, digits, doTruncate, settings, percent = false) {
+    const { locale, format, formatOptions } = settings;
     if (typeof num !== "number" || Number.isNaN(num)) return undefined;
     if (format) {
       const text = format(num);
@@ -209,11 +211,20 @@
   }
 
   $: hasTotal = typeof total === "number";
-  $: valueRuns = formatRuns(value, fractionDigits, !fullNumber, percentage);
+  $: settings = { locale, format, formatOptions };
+  $: valueRuns = formatRuns(
+    value,
+    fractionDigits,
+    !fullNumber,
+    settings,
+    percentage,
+  );
   $: formattedValue = joinRuns(valueRuns);
-  $: fullValue = joinRuns(formatRuns(value, fractionDigits, false, percentage));
+  $: fullValue = joinRuns(
+    formatRuns(value, fractionDigits, false, settings, percentage),
+  );
   $: formattedTotal = hasTotal
-    ? joinRuns(formatRuns(total, fractionDigits, !fullNumber))
+    ? joinRuns(formatRuns(total, fractionDigits, !fullNumber, settings))
     : undefined;
   $: showDenominator =
     hasTotal &&
