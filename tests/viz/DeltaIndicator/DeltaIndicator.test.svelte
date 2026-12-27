@@ -3,6 +3,7 @@
 
   export let value: number | null | undefined = 0.123;
   export let positive: "up" | "down" = "up";
+  export let locale = "en-US";
 </script>
 
 <DeltaIndicator data-testid="up" value={128} />
@@ -79,4 +80,10 @@
   description={({ direction, amount }) => `${direction}: ${amount}`}
 />
 
-<DeltaIndicator data-testid="reactive" {value} {positive} format="percent" />
+<DeltaIndicator
+  data-testid="reactive"
+  {value}
+  {positive}
+  {locale}
+  format="percent"
+/>

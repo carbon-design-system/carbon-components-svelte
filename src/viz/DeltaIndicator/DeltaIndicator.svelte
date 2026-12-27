@@ -93,24 +93,6 @@
   const ICONS = { up: ArrowUp, down: ArrowDown, flat: Subtract };
   const ICON_SIZES = { sm: 12, md: 16, lg: 20 };
 
-  /** @param {number} num */
-  function formatValue(num) {
-    if (typeof format === "function") return formatChange(num, { format });
-    if (format && typeof format === "object") {
-      return formatChange(num, {
-        locale,
-        digits: fractionDigits,
-        compact,
-        formatOptions: format,
-      });
-    }
-    const shared = { locale, digits: fractionDigits ?? 1, compact };
-    if (format === "percent") {
-      return formatChange(num, { ...shared, percent: "ratio" });
-    }
-    return formatChange(num, shared);
-  }
-
   $: change =
     typeof value === "number" && Number.isFinite(value) ? value : null;
   $: direction = getDirection(change, threshold);
@@ -120,11 +102,30 @@
       : direction === positive
         ? "success"
         : "error";
-  $: formatted = change === null ? DASH : formatValue(change);
+  /** @type {Parameters<typeof formatChange>[1]} */
+  let options;
+  $: if (typeof format === "function") {
+    options = { format };
+  } else if (format && typeof format === "object") {
+    options = {
+      locale,
+      digits: fractionDigits,
+      compact,
+      formatOptions: format,
+    };
+  } else {
+    options = {
+      locale,
+      digits: fractionDigits ?? 1,
+      compact,
+      ...(format === "percent" ? { percent: "ratio" } : {}),
+    };
+  }
+  $: formatted = change === null ? DASH : formatChange(change, options);
   $: amount =
     change === null
       ? ""
-      : (formatValue(Math.abs(change)) ?? "").replace(/^\+/, "");
+      : (formatChange(Math.abs(change), options) ?? "").replace(/^\+/, "");
   $: announcement =
     typeof description === "function"
       ? description({ direction, amount })
