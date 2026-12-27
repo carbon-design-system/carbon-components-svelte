@@ -24,6 +24,7 @@
 
   export let selectedRowIds: ComponentProps<DataTable>["selectedRowIds"] = [];
   export let active: ComponentProps<ToolbarBatchActions>["active"] = undefined;
+  export let filters: ComponentProps<DataTable>["filters"] = [];
   export let controlled = false;
   export let moveFocusOnDelete = false;
   export let ondelete:
@@ -38,7 +39,7 @@
 
 <div data-testid="selected-ids">{JSON.stringify(selectedRowIds)}</div>
 
-<DataTable batchSelection {headers} {rows} bind:selectedRowIds>
+<DataTable batchSelection {headers} {rows} {filters} bind:selectedRowIds>
   <Toolbar>
     <ToolbarBatchActions
       {active}

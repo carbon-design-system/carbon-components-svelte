@@ -20,6 +20,20 @@ describe("DataTableBatchSelectionToolbar", () => {
     expect(screen.getByText("2 items selected")).toBeInTheDocument();
   });
 
+  it("counts the selected rows that a filter hides", async () => {
+    const { rerender } = render(DataTableBatchSelectionToolbar, {
+      props: {
+        // "z" is on another page of a server, so no filter hides it.
+        selectedRowIds: ["a", "b", "c", "z"],
+        filters: [{ key: "rule", op: "eq", values: ["DNS delegation"] }],
+      },
+    });
+    expect(screen.getByText("4 items selected, 2 hidden")).toBeInTheDocument();
+
+    await rerender({ filters: [] });
+    expect(screen.getByText("4 items selected")).toBeInTheDocument();
+  });
+
   it("unchecks the select-all checkbox after cancel", async () => {
     render(DataTableBatchSelectionToolbar, {
       props: {
