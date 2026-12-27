@@ -329,7 +329,6 @@
         class:bx--label={true}
         class:bx--visually-hidden={hideLabel}
         class:bx--label--disabled={effectiveDisabled}
-        class:bx--label--inline={inline}
         class:bx--label--slotted={isFluid && $$slots.labelChildren}
         use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
       >
@@ -494,7 +493,6 @@
         id={helperId}
         class:bx--form__helper-text={true}
         class:bx--form__helper-text--disabled={effectiveDisabled}
-        class:bx--form__helper-text--inline={inline}
       >
         {helperText}
       </div>
