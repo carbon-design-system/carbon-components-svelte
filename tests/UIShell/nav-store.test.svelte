@@ -7,7 +7,6 @@
   export let showFirstHeader = true;
   export let showSecondHeader = true;
   export let showSideNav = true;
-  export let rail = true;
 </script>
 
 {#if showFirstHeader}
@@ -17,5 +16,5 @@
   <Header platformName="Docs" />
 {/if}
 {#if showSideNav}
-  <SideNav {rail} />
+  <SideNav rail />
 {/if}
