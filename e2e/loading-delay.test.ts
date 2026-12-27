@@ -2,7 +2,6 @@ import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
 const REGIONS = ["toggled", "mounted", "inline"] as const;
-type Region = (typeof REGIONS)[number];
 
 /**
  * Starts work that lasts `duration` ms with `delay={300}`, then samples each
@@ -56,7 +55,7 @@ test.describe("Loading delay", () => {
   test("paints the spinner only once the delay passes", async ({ page }) => {
     const seen = await sampleSpinners(page, 1500, 800);
 
-    for (const region of REGIONS satisfies readonly Region[]) {
+    for (const region of REGIONS) {
       expect.soft(seen[region].length, region).toBeGreaterThan(0);
       expect.soft(Math.min(...seen[region]), region).toBeGreaterThan(250);
     }
