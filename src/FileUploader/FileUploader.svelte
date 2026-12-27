@@ -331,11 +331,13 @@
     const allRejected = [...rejected];
 
     // Count check runs after size/duplicate. Keep carried files; trim
-    // newly added files that would exceed maxFiles (selection order).
-    if (maxFiles !== undefined) {
+    // newly added files that would exceed the limit (selection order). A
+    // paste can hold several files in single mode too.
+    const limit = multiple ? maxFiles : Math.min(maxFiles ?? 1, 1);
+    if (limit !== undefined) {
       const carriedForCount = accepted.filter((f) => existingRefs.has(f));
       const addedForCount = accepted.filter((f) => !existingRefs.has(f));
-      const slots = Math.max(0, maxFiles - carriedForCount.length);
+      const slots = Math.max(0, limit - carriedForCount.length);
       if (addedForCount.length > slots) {
         const excess = addedForCount.slice(slots);
         allRejected.push(
