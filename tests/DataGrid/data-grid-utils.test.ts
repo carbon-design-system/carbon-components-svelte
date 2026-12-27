@@ -15,6 +15,7 @@ import {
   normalizeRange,
   parseTsv,
   rowHeightForSize,
+  scaleScroll,
   toHtmlTable,
   toTsv,
 } from "carbon-components-svelte/DataGrid/data-grid-utils.js";
@@ -621,6 +622,16 @@ describe("data-grid-utils", () => {
       expect(next).toHaveLength(3);
       expect(next[2]).toEqual({ a: 7, b: 8, c: "x" });
     });
+  });
+
+  it("scaleScroll moves by as much near both ends, and goes back", () => {
+    const [pane, rows] = [15_000_000, 64_000_000];
+    expect(scaleScroll(960, pane, rows)).toBe(960);
+    expect(scaleScroll(pane - 960, pane, rows)).toBe(rows - 960);
+    expect(scaleScroll(pane / 2, pane, rows)).toBeCloseTo(rows / 2, 3);
+    expect(
+      scaleScroll(scaleScroll(4_000_000, pane, rows), rows, pane),
+    ).toBeCloseTo(4_000_000, 3);
   });
 
   it("applyDataGridChange copies only the rows it changes", () => {

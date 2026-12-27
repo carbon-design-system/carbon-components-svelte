@@ -327,6 +327,7 @@
     parseTsv,
     rangesEqual,
     rowHeightForSize,
+    scaleScroll,
     toHtmlTable,
     toTsv,
   } from "./data-grid-utils.js";
@@ -340,6 +341,9 @@
   } = getIconContext();
 
   const ROW_OVERSCAN = 6;
+  // Firefox lays out nothing past 17.9 million px, Chrome and Safari 33.5.
+  const MAX_PANE_HEIGHT = 15_000_000;
+  const SCROLL_IDLE_MS = 150;
   // After the last row, when `hasMore`.
   const PLACEHOLDER_ROWS = 3;
   const COLUMN_OVERSCAN = 2;
@@ -363,7 +367,12 @@
   let viewportWidth = FALLBACK_VIEWPORT_WIDTH;
   let viewportHeight =
     typeof height === "number" ? height : FALLBACK_VIEWPORT_HEIGHT;
+  // How far the rows are scrolled. The element's own `scrollTop` is
+  // `paneTop`, and differs when the rows are taller than the pane can be.
   let scrollTop = 0;
+  let paneTop = 0;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let alignTimer;
   let scrollStart = 0;
   let lead = 0;
   let announcement = "";
@@ -399,6 +408,10 @@
   $: headerHeight = rowHeight * headerRows;
   $: totalHeight =
     headerHeight + rowHeight * Math.max(rowCount, 1) + footerHeight;
+  $: paneHeight = Math.min(totalHeight, MAX_PANE_HEIGHT);
+  $: scaled = paneHeight < totalHeight;
+  $: rowShift = scaled ? paneTop - scrollTop : 0;
+  $: if (measured) followHeight(totalHeight - viewportHeight);
   $: editable = columns.some((column) => column.editable);
   $: maxHeight = typeof height === "number" ? `${height}px` : height;
 
@@ -706,10 +719,71 @@
     return resolveLayoutDirection($layoutDirection, gridRef) === "rtl";
   }
 
+  /** @param {number} top */
+  function clampTop(top) {
+    return Math.min(Math.max(Math.round(top), 0), totalHeight - viewportHeight);
+  }
+
+  // The scroll event that updates `scrollTop` comes a frame after a move.
+  function getScrollTop() {
+    return scaled ? scrollTop : (gridRef?.scrollTop ?? 0);
+  }
+
+  /** @param {number} top */
+  function setScrollTop(top) {
+    if (!gridRef) return;
+    if (!scaled) {
+      gridRef.scrollTop = top;
+      return;
+    }
+    scrollTop = clampTop(top);
+    alignPane();
+  }
+
+  /**
+   * Put the scrollbar where the rows are. Wheel steps move both by the same
+   * distance, which is too far for the shorter pane.
+   */
+  function alignPane() {
+    if (!gridRef || !scaled) return;
+    gridRef.scrollTop = scaleScroll(
+      scrollTop,
+      totalHeight - viewportHeight,
+      paneHeight - viewportHeight,
+    );
+    paneTop = gridRef.scrollTop;
+  }
+
+  let wasScaled = false;
+  /**
+   * The browser reports no scroll when the pane stays where it is.
+   * @param {number} end - How far the rows can scroll
+   */
+  async function followHeight(end) {
+    if (!scaled && !wasScaled) return;
+    wasScaled = scaled;
+    await tick();
+    if (!gridRef) return;
+    if (!scaled) {
+      paneTop = gridRef.scrollTop;
+      scrollTop = paneTop;
+    } else if (scrollTop > end) {
+      setScrollTop(end);
+    } else {
+      alignWhenIdle();
+    }
+  }
+
+  // Moving the scrollbar during a scroll would end its momentum.
+  function alignWhenIdle() {
+    clearTimeout(alignTimer);
+    alignTimer = setTimeout(alignPane, SCROLL_IDLE_MS);
+  }
+
   /** @param {{ scrollStart: number; scrollTop: number }} next */
   function scrollTo(next) {
     if (!gridRef) return;
-    gridRef.scrollTop = next.scrollTop;
+    setScrollTop(next.scrollTop);
     gridRef.scrollLeft = rtl() ? -next.scrollStart : next.scrollStart;
     // Window now, not when the scroll event arrives, so the target is painted.
     scrollTop = next.scrollTop;
@@ -732,7 +806,7 @@
         frozenColumns: frozenColumnCount,
         gutterWidth,
         scrollStart: Math.abs(gridRef.scrollLeft),
-        scrollTop: gridRef.scrollTop,
+        scrollTop: getScrollTop(),
         viewportWidth,
         viewportHeight: viewportHeight - footerHeight,
         headerHeight,
@@ -1252,7 +1326,7 @@
       frozenColumns: frozenColumnCount,
       gutterWidth,
       scrollStart: Math.abs(gridRef.scrollLeft),
-      scrollTop: gridRef.scrollTop,
+      scrollTop: getScrollTop(),
       headerHeight,
     });
   }
@@ -1430,7 +1504,7 @@
       gridRef.clientHeight - footerHeight,
     );
     if (!dx && !dy) return;
-    gridRef.scrollTop += dy;
+    setScrollTop(getScrollTop() + dy);
     gridRef.scrollLeft += dragRtl ? -dx : dx;
     extendDrag();
     dragFrame = requestAnimationFrame(autoScroll);
@@ -1454,7 +1528,21 @@
   /** @param {UIEvent} event */
   function handleScroll(event) {
     const node = /** @type {HTMLElement} */ (event.currentTarget);
-    const top = node.scrollTop;
+    const moved = node.scrollTop - paneTop;
+    paneTop = node.scrollTop;
+    // A wheel moves the rows by as much as it does anywhere else. A drag of
+    // the scrollbar goes to the same place in the rows as in the pane.
+    let top = paneTop;
+    if (scaled) {
+      const end = paneHeight - viewportHeight;
+      const isAtEnd = paneTop <= 0 || paneTop >= end - 1;
+      top = clampTop(
+        Math.abs(moved) < 2 * viewportHeight && !(moved && isAtEnd)
+          ? scrollTop + moved
+          : scaleScroll(paneTop, end, totalHeight - viewportHeight),
+      );
+      alignWhenIdle();
+    }
     const delta = top - scrollTop;
     // Stay ahead of the compositor: a fast scroll can move more than the
     // overscan before the next frame paints.
@@ -1520,6 +1608,7 @@
     return () => {
       cellObserver?.disconnect();
       stopObserving?.();
+      clearTimeout(alignTimer);
       fonts?.removeEventListener?.("loadingdone", measureCharacters);
       if (dragFrame) cancelAnimationFrame(dragFrame);
     };
@@ -1566,7 +1655,7 @@
     role="rowgroup"
     class="bx--data-grid__pane"
     style:width="{totalWidth}px"
-    style:height="{totalHeight}px"
+    style:height="{paneHeight}px"
   >
     {#if headerRows === 2}
       <div
@@ -1603,7 +1692,9 @@
         class:bx--data-grid__row--frozen={!header && rowIndex < frozenRowCount}
         class:bx--data-grid__row--frozen-edge={rowIndex === frozenRowCount - 1}
         aria-rowindex={rowIndex + 1 + headerRows}
-        style:top="{headerHeight + rowIndex * rowHeight}px"
+        style:top="{headerHeight +
+          rowIndex * rowHeight +
+          (rowIndex < frozenRowCount ? 0 : rowShift)}px"
       >
         {#if rowHeaders}
           {#if header}

@@ -1060,6 +1060,23 @@ describe("DataGrid", () => {
       ]);
     });
 
+    it("shows the rows in view when a filter leaves far fewer", async () => {
+      const { columns } = makeGrid(1, 2);
+      const { rerender } = render(DataGrid, { columns, totalRows: 2_000_000 });
+      await settle();
+      const grid = screen.getByRole("grid");
+      await scrollTo(grid, 80_000);
+      expect(cell(2500, 0)).not.toBeNull();
+      await scrollTo(grid, 4_000_000);
+      expect(cell(2500, 0)).toBeNull();
+
+      // The browser puts the scrollbar at the end of the shorter pane.
+      Object.defineProperty(grid, "scrollTop", { value: 80_000 });
+      await rerender({ totalRows: 5000 });
+      await settle();
+      expect(cell(2500, 0)).not.toBeNull();
+    });
+
     it("asks for the frozen rows first", async () => {
       const onRequest = vi.fn();
       const rows: Record<string, unknown>[] = [];
