@@ -699,6 +699,7 @@ export const exempt: Exemptions = {
   "ToolbarColumnSettings.lockedKeys": NO_REFERENCE_CHECK,
   "ToolbarColumnVisibility.headers": NO_REFERENCE_CHECK,
   "ToolbarSearch.filteredRowIds": OUTPUT,
+  "ToolbarViews.views": NO_REFERENCE_CHECK,
   "TreeView.indeterminateIds": OUTPUT,
   "TreeView.matchIds": OUTPUT,
   "TreeViewLevels.nodes": INTERNAL,

@@ -1,0 +1,92 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// ToolbarViews: the name of a table's view at the start of its `Toolbar`.
+/// Carbon has none.
+/// @access private
+/// @group components
+@mixin toolbar-views {
+  .#{$prefix}--toolbar-views {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--toolbar-views > * {
+    flex: none;
+  }
+
+  // The search and the buttons take what the view leaves.
+  .#{$prefix}--toolbar-views + .#{$prefix}--toolbar-content {
+    flex: 1 1 0;
+    inline-size: auto;
+    min-inline-size: fit-content;
+  }
+
+  .#{$prefix}--toolbar-views > .#{$prefix}--dropdown__wrapper--inline {
+    flex: 0 1 auto;
+    gap: 0;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--toolbar-views .#{$prefix}--dropdown--inline {
+    inline-size: auto;
+    max-inline-size: to-rem(320px);
+    min-inline-size: 0;
+  }
+
+  // The name starts where the text of the cells does.
+  .#{$prefix}--toolbar-views .#{$prefix}--dropdown--inline .#{$prefix}--list-box__field {
+    max-inline-size: 100%;
+    padding-inline: $carbon--spacing-05 $carbon--spacing-08;
+  }
+
+  .#{$prefix}--toolbar-views .#{$prefix}--dropdown--inline .#{$prefix}--list-box__menu-icon {
+    inset-inline-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--toolbar-views .#{$prefix}--dropdown--inline .#{$prefix}--list-box__menu-item__option {
+    margin-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--toolbar-views .#{$prefix}--dropdown--inline .#{$prefix}--list-box__menu-group-header {
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--toolbar-views > .#{$prefix}--tag {
+    margin-block: 0;
+    margin-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--toolbar-views__buttons {
+    display: flex;
+  }
+
+  .#{$prefix}--toolbar-views__item {
+    display: flex;
+    justify-content: space-between;
+    gap: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--toolbar-views__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--toolbar-views__note {
+    color: $text-secondary;
+  }
+
+  // The menu has them too.
+  @include carbon--breakpoint-down(md) {
+    .#{$prefix}--toolbar-views__buttons {
+      display: none;
+    }
+  }
+}
+
+@include exports("toolbar-views") {
+  @include toolbar-views;
+}

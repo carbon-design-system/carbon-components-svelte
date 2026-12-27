@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import TableColumnMenu from "carbon-components-svelte/DataTable/TableColumnMenu.svelte";
+import ToolbarViews from "carbon-components-svelte/DataTable/ToolbarViews.svelte";
 import Pagination from "carbon-components-svelte/Pagination/Pagination.svelte";
 import PaginationNav from "carbon-components-svelte/PaginationNav/PaginationNav.svelte";
 import RecursiveList from "carbon-components-svelte/RecursiveList/RecursiveList.svelte";
@@ -24,6 +25,7 @@ import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import SideNav from "carbon-components-svelte/UIShell/SideNav.svelte";
 import SideNavMenu from "carbon-components-svelte/UIShell/SideNavMenu.svelte";
 import SkipToContent from "carbon-components-svelte/UIShell/SkipToContent.svelte";
+import { writable } from "svelte/store";
 import type { AriaEntry } from "../contract";
 import ActionBarFixture from "../fixtures/ActionBar.test.svelte";
 import ContentSwitcherFixture from "../fixtures/ContentSwitcher.test.svelte";
@@ -529,6 +531,18 @@ export const navigation: AriaEntry[] = [
     render: (attrs) =>
       render(ToolbarActionsFixture, { props: { under: "density", ...attrs } }),
     target: () => screen.getByRole("button"),
+  },
+  {
+    name: "ToolbarViews",
+    render: (attrs) =>
+      render(ToolbarViews, {
+        props: { table: writable({ search: "" }), ...attrs },
+      }),
+    target: (result) =>
+      result.container.querySelector<HTMLElement>(
+        ".bx--toolbar-views",
+      ) as HTMLElement,
+    skip: NO_ROLE_ROOT,
   },
   {
     name: "ToolbarMenu",
