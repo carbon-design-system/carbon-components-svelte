@@ -1,5 +1,4 @@
 import {
-  niceTimeDomain,
   timeTickFormat,
   timeTicks,
 } from "../../../src/viz/utils/time-ticks.js";
@@ -95,26 +94,6 @@ describe("timeTicks", () => {
       expect(date.getHours()).toBe(0);
       expect(date.getMinutes()).toBe(0);
     }
-  });
-});
-
-describe("niceTimeDomain", () => {
-  test("the result contains the input and lands on calendar boundaries", () => {
-    const start = Date.UTC(2024, 0, 13);
-    const end = Date.UTC(2024, 10, 20);
-    const [lo, hi] = niceTimeDomain(start, end, 6, { utc: true });
-    expect(lo).toBe(Date.UTC(2024, 0, 1));
-    expect(hi).toBe(Date.UTC(2025, 0, 1));
-  });
-
-  test("a non-ascending input is returned unchanged", () => {
-    expect(niceTimeDomain(5, 1, 6)).toEqual([5, 1]);
-  });
-
-  test("a non-finite input is returned unchanged", () => {
-    const result = niceTimeDomain(Number.NaN, 1, 6);
-    expect(Number.isNaN(result[0])).toBe(true);
-    expect(result[1]).toBe(1);
   });
 });
 

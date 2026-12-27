@@ -56,12 +56,6 @@ describe("scaleLog", () => {
     expect(scale.map(4)).toBeCloseTo(200);
     expect(scale.map(8)).toBeCloseTo(300);
   });
-
-  test("clamp keeps map inside the range", () => {
-    const scale = scaleLog({ domain: [1, 1000], range: [0, 300], clamp: true });
-    expect(scale.map(1_000_000)).toBe(300);
-    expect(scale.map(0.001)).toBe(0);
-  });
 });
 
 describe("niceLogDomain", () => {

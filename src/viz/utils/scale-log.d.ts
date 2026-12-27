@@ -8,7 +8,6 @@ export type LogScaleOptions = {
   range: readonly [number, number];
   /** @default 10 */
   base?: number;
-  clamp?: boolean;
 };
 
 export type LogScale = LinearScale & {

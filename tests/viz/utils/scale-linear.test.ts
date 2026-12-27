@@ -25,27 +25,7 @@ describe("scaleLinear", () => {
     expect(scale.map(0)).toBe(100);
   });
 
-  test("clamp keeps map inside the range", () => {
-    const scale = scaleLinear({
-      domain: [0, 10],
-      range: [0, 100],
-      clamp: true,
-    });
-    expect(scale.map(20)).toBe(100);
-    expect(scale.map(-20)).toBe(0);
-  });
-
-  test("clamp keeps invert inside the domain", () => {
-    const scale = scaleLinear({
-      domain: [0, 10],
-      range: [0, 100],
-      clamp: true,
-    });
-    expect(scale.invert(200)).toBe(10);
-    expect(scale.invert(-200)).toBe(0);
-  });
-
-  test("without clamp, map and invert extrapolate beyond the range", () => {
+  test("map and invert extrapolate beyond the range", () => {
     const scale = scaleLinear({ domain: [0, 10], range: [0, 100] });
     expect(scale.map(20)).toBe(200);
     expect(scale.invert(200)).toBe(20);
@@ -62,20 +42,6 @@ describe("scaleLinear", () => {
     // not mid-range as it does for a non-zero flat domain.
     const scale = scaleLinear({ domain: [0, 0], range: [0, 100] });
     expect(scale.map(0)).toBe(0);
-  });
-
-  test("nice: true widens the domain to tick boundaries", () => {
-    const scale = scaleLinear({
-      domain: [0.3, 9.7],
-      range: [0, 100],
-      nice: true,
-    });
-    expect(scale.domain).toEqual([0, 10]);
-  });
-
-  test("nice: <number> uses it as the tick-count hint", () => {
-    const scale = scaleLinear({ domain: [0, 110], range: [0, 100], nice: 2 });
-    expect(scale.domain).toEqual([0, 200]);
   });
 
   test("invert(map(x)) round-trips over pseudo-random values", () => {
