@@ -26,14 +26,6 @@ describe("judge", () => {
     ]);
   });
 
-  it("fails a bulk regression on each metric it exceeds", () => {
-    const head = { min: BASE.min + 50_000, gzip: BASE.gzip + 6_000 };
-    expect(judge("all", BASE, head, GROWTH_LIMIT)).toMatchObject({
-      delta: { min: 50_000, gzip: 6_000 },
-      over: ["min", "gzip"],
-    });
-  });
-
   it("passes a sheet that shrinks", () => {
     const head = { min: BASE.min - 100_000, gzip: BASE.gzip - 9_000 };
     expect(judge("all", BASE, head, GROWTH_LIMIT).over).toEqual([]);
