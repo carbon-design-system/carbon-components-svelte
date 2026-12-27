@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { renderSSR } from "../utils/ssr";
-import Masonry from "./Masonry.ssr.test.svelte";
+import Masonry from "./Masonry.test.svelte";
 
 describe("Masonry (server)", () => {
   it("renders the items in source order, not yet placed", () => {
-    const { document } = renderSSR(Masonry);
+    const { document } = renderSSR(Masonry, { heights: [100, 50, 80] });
     const root = document.querySelector(".bx--masonry");
 
     expect(root).not.toHaveClass("bx--masonry--placed");

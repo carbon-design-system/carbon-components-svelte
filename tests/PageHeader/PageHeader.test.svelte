@@ -15,8 +15,6 @@
   subtitle="Manage your database instances"
 />
 
-<PageHeader data-testid="layer" title="Layer" fill="layer-01" hideDivider />
-
 <PageHeader
   data-testid="sticky-offset"
   title="Sticky offset"

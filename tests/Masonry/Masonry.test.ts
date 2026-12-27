@@ -71,7 +71,7 @@ describe("Masonry", () => {
     expect(node.style.getPropertyValue("--ccs-masonry-column-width")).toBe("");
   });
 
-  it("renders the given tag and follows it in `ref`", async () => {
+  it("renders the given tag", async () => {
     const { rerender } = render(Masonry, { tag: "ul" });
     expect(screen.getByTestId("masonry").tagName).toBe("UL");
 
