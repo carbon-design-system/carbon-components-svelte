@@ -76,6 +76,10 @@ Set `color` to a semantic name, a categorical index from 1 to 14, a viz token na
 
 <RankBars data={browsers} top={3} other color={3} label="Browser share" />
 
+Set `highlight` to the ids of the items that matter to turn the rest gray.
+
+<RankBars data={browsers} highlight={["edge"]} label="Browser share" />
+
 ## Sizes
 
 <Stack gap={7}>
