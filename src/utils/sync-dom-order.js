@@ -19,9 +19,9 @@ export function syncDomOrder({ root, selector, items }) {
   const ordered = [];
   const elements = root.querySelectorAll(selector);
 
-  for (let index = 0; index < elements.length; index++) {
-    const item = itemsById.get(elements[index].id);
-    if (item) ordered.push({ ...item, index });
+  for (const element of elements) {
+    const item = itemsById.get(element.id);
+    if (item) ordered.push({ ...item, index: ordered.length });
   }
 
   return ordered;
