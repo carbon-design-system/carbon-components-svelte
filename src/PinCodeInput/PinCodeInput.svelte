@@ -291,7 +291,7 @@
   $: segmentPlaceholder =
     placeholder === undefined ? (isFluid ? "–" : "") : placeholder;
   $: resolvedGroups = resolveGroups(groups, count);
-  $: segmentItems = buildSegmentItems(resolvedGroups, count);
+  $: segmentItems = buildSegmentItems(resolvedGroups);
 
   // Naming and description belong on the fieldset, not the wrapper.
   $: ({
@@ -332,16 +332,14 @@
   /**
    * @param {number[] | undefined} groupSizes
    * @param {number} segmentCount
-   * @returns {number[] | undefined}
+   * @returns {number[]}
    */
   function resolveGroups(groupSizes, segmentCount) {
-    if (!groupSizes || groupSizes.length === 0) return undefined;
-    if (!groupSizes.every((size) => Number.isInteger(size) && size > 0)) {
-      return undefined;
+    if (!groupSizes?.every((size) => Number.isInteger(size) && size > 0)) {
+      return [segmentCount];
     }
     const sum = groupSizes.reduce((total, size) => total + size, 0);
-    if (sum !== segmentCount) return undefined;
-    return groupSizes;
+    return sum === segmentCount ? groupSizes : [segmentCount];
   }
 
   /**
@@ -349,20 +347,12 @@
    */
 
   /**
-   * @param {number[] | undefined} groupSizes
-   * @param {number} segmentCount
+   * @param {number[]} groupSizes
    * @returns {SegmentItem[]}
    */
-  function buildSegmentItems(groupSizes, segmentCount) {
+  function buildSegmentItems(groupSizes) {
     /** @type {SegmentItem[]} */
     const items = [];
-    if (!groupSizes) {
-      for (let index = 0; index < segmentCount; index++) {
-        items.push({ kind: "segment", index });
-      }
-      return items;
-    }
-
     let index = 0;
     for (let groupIndex = 0; groupIndex < groupSizes.length; groupIndex++) {
       for (let offset = 0; offset < groupSizes[groupIndex]; offset++) {

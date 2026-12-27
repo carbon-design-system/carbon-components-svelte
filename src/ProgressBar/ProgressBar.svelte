@@ -65,6 +65,7 @@
   import { joinDescribedBy } from "../utils/field-status.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
+  import { clamp } from "../utils/numeric-format.js";
   import { normalizeProgressBarSize } from "../utils/size-aliases.js";
 
   const {
@@ -91,25 +92,15 @@
 
   $: resolvedSize = normalizeProgressBarSize(size);
   $: indeterminate = value === undefined && status === "active";
-  /** @type {number} */
-  let capped;
-  /** @type {number} */
-  let upper;
-  $: {
-    upper = Number.isFinite(max) && max > 0 ? max : 0;
-    const n = Number(value);
-    if (status === "finished") {
-      capped = upper;
-    } else if (!Number.isFinite(n) || n < 0 || upper === 0) {
-      capped = 0;
-    } else {
-      capped = Math.min(n, upper);
-    }
-  }
-  $: ratio =
-    max > 0 && Number.isFinite(capped)
-      ? Math.min(Math.max(capped / max, 0), 1)
-      : 0;
+  $: upper = Number.isFinite(max) && max > 0 ? max : 0;
+  $: numericValue = Number(value);
+  $: capped =
+    status === "finished"
+      ? upper
+      : Number.isFinite(numericValue)
+        ? clamp(numericValue, 0, upper)
+        : 0;
+  $: ratio = upper > 0 ? capped / upper : 0;
 
   $: hasStatusIcon = status === "error" || status === "finished";
   $: hasValueText = !!valueText?.trim() || !!$$slots.valueChildren;
