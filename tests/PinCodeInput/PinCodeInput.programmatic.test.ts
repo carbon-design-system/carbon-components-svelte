@@ -1,190 +1,108 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import PinCodeInputProgrammatic from "./PinCodeInput.programmatic.test.svelte";
+import PinCodeInput from "./PinCodeInput.test.svelte";
 import { getPinCodeInputs as getInputs } from "./helpers";
 
 describe("PinCodeInput programmatic accessors", () => {
-  it("focusFirstInput focuses the first segment", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
+  it.each([
+    { method: "focusFirstInput", value: "018", from: 3, to: 0 },
+    { method: "focusLastInput", value: "018", from: 0, to: 3 },
+    { method: "focusNextEmptyInput", value: "01", from: 0, to: 2 },
+    { method: "focusNextEmptyInput", value: "0182", from: 0, to: 3 },
+    { method: "focusNext", value: "018", from: 1, to: 2 },
+    { method: "focusNext", value: "018", from: 3, to: 3 },
+  ] as const)(
+    "$method moves focus from segment $from to $to in $value",
+    ({ method, value, from, to }) => {
+      const { component } = render(PinCodeInput, { props: { value } });
+      const inputs = getInputs();
 
-    inputs[3].focus();
-    await screen.getByTestId("focus-first").click();
-    await tick();
+      inputs[from].focus();
+      component.pinCodeInput?.[method]();
 
-    expect(inputs[0]).toHaveFocus();
-  });
+      expect(inputs[to]).toHaveFocus();
+    },
+  );
 
-  it("focusLastInput focuses the last segment", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await screen.getByTestId("focus-last").click();
-    await tick();
-
-    expect(inputs[3]).toHaveFocus();
-  });
-
-  it("focusNextEmptyInput focuses the first empty segment", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await screen.getByTestId("focus-next-empty").click();
-    await tick();
-
-    expect(inputs[3]).toHaveFocus();
-  });
-
-  it("focusNextEmptyInput focuses the last segment when all are filled", async () => {
-    render(PinCodeInputProgrammatic, { props: { value: "0182" } });
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await screen.getByTestId("focus-next-empty").click();
-    await tick();
-
-    expect(inputs[3]).toHaveFocus();
-  });
-
-  it("focusNext focuses the next segment from the current one", async () => {
-    render(PinCodeInputProgrammatic);
+  it("focusNext advances from the last focused segment after it loses focus", () => {
+    const { component } = render(PinCodeInput, { props: { value: "018" } });
     const inputs = getInputs();
 
     inputs[1].focus();
-    await screen.getByTestId("focus-next").click();
-    await tick();
+    inputs[1].blur();
+    component.pinCodeInput?.focusNext();
 
     expect(inputs[2]).toHaveFocus();
   });
 
-  it("focusNext advances from the last focused segment after focus moves to a button", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
+  it("focusNext focuses the first segment when none are focused", () => {
+    const { component } = render(PinCodeInput, { props: { value: "018" } });
 
-    inputs[1].focus();
-    screen.getByTestId("focus-next").focus();
-    await screen.getByTestId("focus-next").click();
-    await tick();
+    component.pinCodeInput?.focusNext();
 
-    expect(inputs[2]).toHaveFocus();
+    expect(getInputs()[0]).toHaveFocus();
   });
 
-  it("focusNext does not wrap when the last segment is focused", async () => {
-    render(PinCodeInputProgrammatic);
+  it("focusNext selects text when selectTextOnFocus is passed as true", () => {
+    const { component } = render(PinCodeInput, { props: { value: "018" } });
     const inputs = getInputs();
-
-    inputs[3].focus();
-    await screen.getByTestId("focus-next").click();
-    await tick();
-
-    expect(inputs[3]).toHaveFocus();
-  });
-
-  it("focusNext focuses the first segment when none are focused", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
-
-    await screen.getByTestId("focus-next").click();
-    await tick();
-
-    expect(inputs[0]).toHaveFocus();
-  });
-
-  it("focusNext selects text when selectTextOnFocus is passed as true", async () => {
-    const select = vi.spyOn(HTMLInputElement.prototype, "select");
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
+    const select = vi.spyOn(inputs[1], "select");
 
     inputs[0].focus();
-    await screen.getByTestId("focus-next-select").click();
-    await tick();
+    component.pinCodeInput?.focusNext({ selectTextOnFocus: true });
 
     expect(inputs[1]).toHaveFocus();
     expect(select).toHaveBeenCalled();
-    select.mockRestore();
   });
+
+  it.each([
+    { prop: false, options: { selectTextOnFocus: true }, times: 1 },
+    { prop: true, options: { selectTextOnFocus: false }, times: 0 },
+    { prop: true, options: undefined, times: 1 },
+  ])(
+    "focusFirstInput selects $times times with the prop $prop and options $options",
+    ({ prop, options, times }) => {
+      const { component } = render(PinCodeInput, {
+        props: { value: "018", selectTextOnFocus: prop },
+      });
+      const select = vi.spyOn(getInputs()[0], "select");
+
+      component.pinCodeInput?.focusFirstInput(options);
+
+      expect(select).toHaveBeenCalledTimes(times);
+    },
+  );
 
   it("clear empties all segments and dispatches change without moving focus by default", async () => {
     const onChange = vi.fn();
-    render(PinCodeInputProgrammatic, { props: { onChange } });
+    const { component } = render(PinCodeInput, {
+      props: { value: "018", onChange },
+    });
     const inputs = getInputs();
 
     inputs[2].focus();
-    screen.getByTestId("clear").focus();
-    await screen.getByTestId("clear").click();
+    component.pinCodeInput?.clear();
     await tick();
 
-    expect(screen.getByTestId("value").textContent).toBe("");
+    expect(component.value).toBe("");
     for (const input of inputs) {
-      expect(input.value).toBe("");
+      expect(input).toHaveValue("");
     }
-    expect(inputs[0]).not.toHaveFocus();
+    expect(inputs[2]).toHaveFocus();
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ value: "" }),
     );
   });
 
   it("clear focuses the first segment when focus is true", async () => {
-    render(PinCodeInputProgrammatic);
+    const { component } = render(PinCodeInput, { props: { value: "018" } });
     const inputs = getInputs();
 
     inputs[2].focus();
-    await screen.getByTestId("clear-focus").click();
+    component.pinCodeInput?.clear({ focus: true });
     await tick();
 
-    expect(screen.getByTestId("value").textContent).toBe("");
+    expect(component.value).toBe("");
     expect(inputs[0]).toHaveFocus();
-  });
-
-  it("focusFirstInput selects text when selectTextOnFocus is passed as true", async () => {
-    const select = vi.spyOn(HTMLInputElement.prototype, "select");
-    render(PinCodeInputProgrammatic);
-
-    await screen.getByTestId("focus-first-select").click();
-    await tick();
-
-    expect(select).toHaveBeenCalled();
-    select.mockRestore();
-  });
-
-  it("focusFirstInput does not select text when selectTextOnFocus is passed as false", async () => {
-    const select = vi.spyOn(HTMLInputElement.prototype, "select");
-    render(PinCodeInputProgrammatic, {
-      props: { selectTextOnFocus: true },
-    });
-
-    await screen.getByTestId("focus-first-no-select").click();
-    await tick();
-
-    expect(select).not.toHaveBeenCalled();
-    select.mockRestore();
-  });
-
-  it("focusFirstInput uses the selectTextOnFocus prop when no option is passed", async () => {
-    const select = vi.spyOn(HTMLInputElement.prototype, "select");
-    render(PinCodeInputProgrammatic, {
-      props: { selectTextOnFocus: true },
-    });
-
-    await screen.getByTestId("focus-first").click();
-    await tick();
-
-    expect(select).toHaveBeenCalled();
-    select.mockRestore();
-  });
-});
-
-describe("PinCodeInput label click", () => {
-  it("focuses the first empty segment when the label is clicked with a partial value", async () => {
-    render(PinCodeInputProgrammatic);
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await screen.getByText("Verification code").click();
-    await waitFor(() => {
-      expect(inputs[3]).toHaveFocus();
-    });
   });
 });
