@@ -11,7 +11,6 @@ import { formatCompact, resolveFormat } from "../utils/format-compact.js";
 import { contextColors } from "../utils/page-colors.js";
 import { scaleLinear } from "../utils/scale-linear.js";
 import { logTicks, niceLogDomain, scaleLog } from "../utils/scale-log.js";
-import { scaleTime } from "../utils/scale-time.js";
 import { niceDomain, ticks } from "../utils/ticks.js";
 import { timeTickFormat, timeTicks } from "../utils/time-ticks.js";
 import { categoricalColors, vizColor } from "../utils/tokens.js";
@@ -702,9 +701,9 @@ export function buildScales(domain, size, options = {}) {
       xLabel = xFormat;
       step = slot;
     } else if (domain.kind === "time") {
-      const time = scaleTime({ domain: domain.x, range });
+      const time = scaleLinear({ domain: domain.x, range });
       const result = timeTicks(domain.x[0], domain.x[1], count);
-      x = { map: (value) => time.map(value), invert: time.invert };
+      x = { map: (value) => time.map(Number(value)), invert: time.invert };
       xTicks = result.values;
       const timeOfDay = timeTickFormat(result.interval, locale);
       const subDayTicks =

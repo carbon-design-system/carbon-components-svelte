@@ -13,12 +13,12 @@ import { createInterpolator, scaleLinear } from "./scale-linear.js";
  * @param {LogScaleOptions} options
  * @returns {LogScale}
  */
-export function scaleLog({ domain, range, base = 10, clamp = false }) {
+export function scaleLog({ domain, range, base = 10 }) {
   const [d0, d1] = domain;
   const valid =
     Number.isFinite(d0) && Number.isFinite(d1) && d0 * d1 > 0 && d0 !== d1;
   if (!valid) {
-    return { ...scaleLinear({ domain, range, clamp }), base, kind: "linear" };
+    return { ...scaleLinear({ domain, range }), base, kind: "linear" };
   }
 
   const sign = d0 < 0 ? -1 : 1;
@@ -26,11 +26,10 @@ export function scaleLog({ domain, range, base = 10, clamp = false }) {
   const { map, invert } = createInterpolator(
     [d0, d1],
     range,
-    clamp,
     (value) => Math.log(sign * value) / logBase,
     (linear) => sign * base ** linear,
   );
-  return { domain: [d0, d1], range, clamp, base, kind: "log", map, invert };
+  return { domain: [d0, d1], range, base, kind: "log", map, invert };
 }
 
 /**

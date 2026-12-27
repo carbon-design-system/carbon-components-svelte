@@ -9,8 +9,6 @@ export type TimeInterval =
 export type TimeTickOptions = {
   /** Align to UTC boundaries instead of local time. @default false */
   utc?: boolean;
-  /** First day of the week: `0` Sunday, `1` Monday. @default 0 */
-  weekStart?: 0 | 1;
 };
 
 export type TimeTicks = {
@@ -31,17 +29,6 @@ export function timeTicks(
   count?: number,
   options?: TimeTickOptions,
 ): TimeTicks;
-
-/**
- * Widen `[start, end]` outward to the calendar boundaries its ticks use.
- * Bounds must be ascending.
- */
-export function niceTimeDomain(
-  start: number,
-  end: number,
-  count?: number,
-  options?: TimeTickOptions,
-): [number, number];
 
 /**
  * Tick label formatter matched to `interval`, backed by the shared

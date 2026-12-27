@@ -52,10 +52,9 @@ const LADDER = /** @type {ReadonlyArray<[TimeInterval, number, number]>} */ ([
  * @param {TimeInterval} interval
  * @param {number} step
  * @param {boolean} utc
- * @param {0 | 1} weekStart
  * @returns {Date}
  */
-function floorTo(ms, interval, step, utc, weekStart) {
+function floorTo(ms, interval, step, utc) {
   const date = new Date(ms);
   const year = utc ? date.getUTCFullYear() : date.getFullYear();
   const month = utc ? date.getUTCMonth() : date.getMonth();
@@ -92,7 +91,7 @@ function floorTo(ms, interval, step, utc, weekStart) {
       return make(year, month - (month % step));
     case "week": {
       const weekday = utc ? date.getUTCDay() : date.getDay();
-      return make(year, month, day - ((weekday - weekStart + 7) % 7));
+      return make(year, month, day - weekday);
     }
     case "day":
       // Align multi-day steps to the month so ticks read 1, 3, 5 …
@@ -173,28 +172,6 @@ function pickInterval(span, count) {
 }
 
 /**
- * Widen `[start, end]` outward to the calendar boundaries its ticks use.
- * Bounds must be ascending.
- *
- * @param {number} start
- * @param {number} end
- * @param {number} [count]
- * @param {TimeTickOptions} [options]
- * @returns {[number, number]}
- */
-export function niceTimeDomain(start, end, count = 6, options = {}) {
-  const { utc = false, weekStart = 0 } = options;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || !(end > start)) {
-    return [start, end];
-  }
-  const [interval, step] = pickInterval(end - start, count);
-  const lo = floorTo(start, interval, step, utc, weekStart);
-  const hi = floorTo(end, interval, step, utc, weekStart);
-  if (hi.getTime() < end) advance(hi, interval, step, utc);
-  return [lo.getTime(), hi.getTime()];
-}
-
-/**
  * About `count` tick values across `[start, end]` on calendar boundaries,
  * in local time unless `utc` is set. Bounds may be given in either order.
  *
@@ -205,7 +182,7 @@ export function niceTimeDomain(start, end, count = 6, options = {}) {
  * @returns {TimeTicks}
  */
 export function timeTicks(start, end, count = 6, options = {}) {
-  const { utc = false, weekStart = 0 } = options;
+  const { utc = false } = options;
   const lo = Math.min(+start, +end);
   const hi = Math.max(+start, +end);
   if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
@@ -214,7 +191,7 @@ export function timeTicks(start, end, count = 6, options = {}) {
   if (lo === hi) return { interval: "day", step: 1, values: [lo] };
 
   const [interval, step] = pickInterval(hi - lo, count);
-  const cursor = floorTo(lo, interval, step, utc, weekStart);
+  const cursor = floorTo(lo, interval, step, utc);
   if (cursor.getTime() < lo) advance(cursor, interval, step, utc);
 
   /** @type {number[]} */
