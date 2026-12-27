@@ -4,16 +4,12 @@ import {
   type ComponentSource,
   parseComponent,
 } from "../utils/component-source";
+import { sources } from "../utils/component-sources";
 
 // A parent whose children draw ids with `useId` and read its context must
 // start an id scope, or an `id` on the parent leaves the children's ids
 // random. Nothing else enforces the opt-in: the family sweeps only cover the
 // families listed in `families.ts`.
-const sources = import.meta.glob<string>("../../src/**/*.svelte", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
 
 /** Parents that need no scope of their own, and why. */
 const EXEMPT: Record<string, string> = {
