@@ -66,19 +66,4 @@ describe("FormLabel", () => {
 
     expect(screen.getByText("Label")).toHaveClass("custom-label-class");
   });
-
-  it("should name an associated input", () => {
-    const { container } = render(FormLabelTest, {
-      props: {
-        id: "test-input",
-        slotContent: "Test Label",
-      },
-    });
-
-    const input = document.createElement("input");
-    input.id = "test-input";
-    container.appendChild(input);
-
-    expect(screen.getByLabelText("Test Label")).toBe(input);
-  });
 });

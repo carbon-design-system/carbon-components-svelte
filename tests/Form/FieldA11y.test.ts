@@ -41,13 +41,6 @@ const GROUPS = new Set<Field>(["CheckboxGroup", "RadioButtonGroup"]);
 /** Fields without an `invalid` prop. */
 const NO_INVALID = new Set<Field>(["CopyInput"]);
 
-/**
- * Known gaps, keyed `Field check`, with what fixes them. A gap that
- * disappears doesn't fail the test, so fixes can merge in any order;
- * remove its entry when it does.
- */
-const KNOWN: Record<string, string> = {};
-
 const IDREF_ATTRIBUTES = [
   "aria-describedby",
   "aria-errormessage",
@@ -213,9 +206,9 @@ describe("form field accessibility", () => {
     "%s wires labels, descriptions, and invalid state",
     async (field) => {
       const findings = await sweep(field);
-      const unexpected = [...findings]
-        .filter(([key]) => !(key in KNOWN))
-        .map(([key, { detail, example }]) => `${key}: ${detail} (${example})`);
+      const unexpected = [...findings].map(
+        ([key, { detail, example }]) => `${key}: ${detail} (${example})`,
+      );
 
       expect(unexpected).toEqual([]);
     },

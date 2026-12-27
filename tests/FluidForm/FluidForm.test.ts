@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
-import FluidFormActionsTest from "./FluidForm.actions.test.svelte";
 import FluidFormTest from "./FluidForm.test.svelte";
 
 describe("FluidForm", () => {
@@ -20,7 +19,7 @@ describe("FluidForm", () => {
   describe("actions", () => {
     it("calls each action with the form element", () => {
       const action = vi.fn(() => ({ destroy: vi.fn() }));
-      render(FluidFormActionsTest, { props: { actions: [action] } });
+      render(FluidFormTest, { props: { actions: [action] } });
       const form = getForm();
       expect(action).toHaveBeenCalledTimes(1);
       expect(action).toHaveBeenCalledWith(form);
