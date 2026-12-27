@@ -3,7 +3,6 @@ import { getBoundText } from "../utils/get-bound-text";
 import { resetForm } from "../utils/reset-form";
 import { user } from "../utils/user";
 import RadioButtonForm from "./RadioButton.form.test.svelte";
-import RadioButtonReadonlyForm from "./RadioButtonReadonly.form.test.svelte";
 
 const getRadio = (name: string) => {
   const radio = screen.getByRole("radio", { name });
@@ -39,13 +38,13 @@ describe("RadioButton form reset", () => {
   });
 
   it("keeps a readonly radio button's state across a form reset", async () => {
-    render(RadioButtonReadonlyForm);
+    render(RadioButtonForm, { props: { small: true, readonly: true } });
 
-    expect(getRadio("Readonly")).toBeChecked();
+    expect(getRadio("Small")).toBeChecked();
 
     await resetForm();
 
-    expect(getRadio("Readonly")).toBeChecked();
-    expect(getBoundText()).toBe("true");
+    expect(getRadio("Small")).toBeChecked();
+    expect(getBoundText()).toBe("true-false");
   });
 });

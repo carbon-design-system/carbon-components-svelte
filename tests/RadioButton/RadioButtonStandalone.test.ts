@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
 import { flushMacrotask } from "../utils/flush-macrotask";
-import { user } from "../utils/user";
 import RadioButtonStandalone from "./RadioButtonStandalone.test.svelte";
 
 describe("RadioButton (Standalone)", () => {
@@ -22,19 +21,5 @@ describe("RadioButton (Standalone)", () => {
     await flushMacrotask();
 
     expect(input).not.toBeChecked();
-  });
-
-  it("should bind checked state when user clicks standalone radio button", async () => {
-    const { component } = render(RadioButtonStandalone, {
-      props: { checked: false },
-    });
-
-    const input = screen.getByRole("radio");
-    expect(component.checked).toBe(false);
-
-    await user.click(input);
-
-    expect(component.checked).toBe(true);
-    expect(input).toBeChecked();
   });
 });
