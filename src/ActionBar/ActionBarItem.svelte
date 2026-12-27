@@ -39,13 +39,6 @@
       pinned: true,
       focusable: true,
       managed: true,
-      label: "",
-      icon: undefined,
-      disabled: false,
-      checked: undefined,
-      shortcut: "",
-      danger: false,
-      activate() {},
     }),
   );
 </script>

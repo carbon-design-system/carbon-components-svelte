@@ -9,13 +9,13 @@
    * @property {boolean} pinned
    * @property {boolean} focusable - Takes a roving tab stop.
    * @property {boolean} managed - Holds controls of its own, whose tab stops the bar sets.
-   * @property {string} label - The name in the "More" menu.
-   * @property {import("../utils/icon-component.js").IconComponent | undefined} icon
-   * @property {boolean} disabled
-   * @property {boolean | undefined} checked - Set for a toggle or a radio.
-   * @property {string} shortcut
-   * @property {boolean} danger
-   * @property {() => void} activate - Click the button the entry stands for.
+   * @property {string} [label] - The name in the "More" menu. This and the rest are a button's.
+   * @property {import("../utils/icon-component.js").IconComponent} [icon]
+   * @property {boolean} [disabled]
+   * @property {boolean} [checked] - Set for a toggle or a radio.
+   * @property {string} [shortcut]
+   * @property {boolean} [danger]
+   * @property {() => void} [activate] - Click the button the entry stands for.
    */
 
   /**
@@ -599,7 +599,7 @@
           shortcut={row.entry.shortcut}
           selectable={row.entry.checked !== undefined}
           selected={row.entry.checked ?? false}
-          on:click={() => row.entry.activate()}
+          on:click={() => row.entry.activate?.()}
         />
       {/if}
     {/each}

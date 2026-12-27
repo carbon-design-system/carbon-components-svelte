@@ -29,13 +29,6 @@
       pinned: false,
       focusable: false,
       managed: false,
-      label: "",
-      icon: undefined,
-      disabled: false,
-      checked: undefined,
-      shortcut: "",
-      danger: false,
-      activate() {},
     }),
   );
 </script>
