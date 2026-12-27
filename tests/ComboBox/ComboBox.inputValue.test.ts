@@ -138,6 +138,19 @@ describe("ComboBox", () => {
     expect(input).toHaveValue("Email");
   });
 
+  it("keeps the first letter typed over a selection with clearFilterOnOpen", async () => {
+    render(ComboBox, { props: { clearFilterOnOpen: true, selectedId: "1" } });
+
+    const input = getInput();
+    await user.tab();
+    await user.keyboard("Sl");
+    expect(input).toHaveValue("Sl");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+
+    await user.click(document.body);
+    expect(input).toHaveValue("Email");
+  });
+
   it("should clear input display when items clear but selectedId is preserved", async () => {
     const items = [
       { id: "0", text: "Slack", price: 100 },

@@ -1085,7 +1085,8 @@
 
     if (open) {
       if (
-        (clearFilterOnOpen || (sheet && !typedSinceOpen)) &&
+        (clearFilterOnOpen || sheet) &&
+        !typedSinceOpen &&
         value &&
         selectedItem &&
         !valueBeforeOpen
