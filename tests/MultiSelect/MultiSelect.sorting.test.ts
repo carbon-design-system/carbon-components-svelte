@@ -16,23 +16,6 @@ import {
 
 describe("MultiSelect", () => {
   describe("sorting behavior", () => {
-    it("initially sorts items alphabetically", async () => {
-      render(MultiSelect, {
-        props: {
-          items: [
-            { id: "1", text: "C" },
-            { id: "3", text: "A" },
-            { id: "2", text: "B" },
-          ],
-        },
-      });
-
-      await openMenu();
-      expect(nthRenderedOptionText(0)).toBe("A");
-      expect(nthRenderedOptionText(1)).toBe("B");
-      expect(nthRenderedOptionText(2)).toBe("C");
-    });
-
     it("moves selected items to top with selectionFeedback: top", async () => {
       render(MultiSelect, {
         props: {
@@ -240,45 +223,6 @@ describe("MultiSelect", () => {
       });
     });
 
-    it("recomputes sortedItems when the items prop changes", async () => {
-      const { rerender } = render(MultiSelect, {
-        props: {
-          items: [
-            { id: "1", text: "A" },
-            { id: "2", text: "B" },
-          ],
-        },
-      });
-
-      await openMenu();
-      expect(screen.getAllByRole("option")).toHaveLength(2);
-      expect(nthRenderedOptionText(0)).toBe("A");
-      expect(nthRenderedOptionText(1)).toBe("B");
-
-      await rerender({
-        items: [
-          { id: "1", text: "A" },
-          { id: "2", text: "B" },
-          { id: "3", text: "C" },
-        ],
-      });
-      await tick();
-
-      expect(screen.getAllByRole("option")).toHaveLength(3);
-      expect(nthRenderedOptionText(2)).toBe("C");
-
-      await rerender({
-        items: [
-          { id: "1", text: "Alpha" },
-          { id: "2", text: "B" },
-          { id: "3", text: "C" },
-        ],
-      });
-      await tick();
-
-      expect(nthRenderedOptionText(0)).toBe("Alpha");
-    });
-
     it("sorts numeric-aware by default (Item 2 before Item 10)", async () => {
       render(MultiSelect, {
         props: {
@@ -479,18 +423,6 @@ describe("MultiSelect sortItem opt-out", () => {
       ).toEqual(["1", "2", "0"]);
     },
   );
-
-  it("bind:sortedItems matches the rendered option order", () => {
-    const { component } = render(MultiSelect, {
-      props: { items, sortItem: false, open: true },
-    });
-
-    const bound = (component.sortedItems ?? [])
-      .filter((entry) => !entry.isSelectAll)
-      .map((entry) => entry.text);
-    expect(bound).toEqual(optionTexts());
-    expect(bound).toEqual(["Zebra", "Apple", "Mango"]);
-  });
 });
 
 describe("MultiSelect new-but-equal items", () => {

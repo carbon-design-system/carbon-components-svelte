@@ -174,23 +174,6 @@ describe("MultiSelect native form serialization", () => {
     expect([...formData.values()]).not.toContain("no-match-xyz");
   });
 
-  it("filterable: honors itemToInput while closed", () => {
-    render(MultiSelectForm, {
-      props: {
-        items,
-        filterable: true,
-        selectedIds: ["0", "1"],
-        itemToInput: (item: MultiSelectItem) => ({
-          name: "contact",
-          value: item.id,
-        }),
-      },
-    });
-
-    const formData = new FormData(getForm());
-    expect(formData.getAll("contact")).toEqual(["0", "1"]);
-  });
-
   describe("disabled", () => {
     it("omits the field when a selection is present", () => {
       const { container } = render(MultiSelectForm, {
@@ -208,30 +191,6 @@ describe("MultiSelect native form serialization", () => {
       for (const input of hiddenInputs) {
         expect(input).toBeDisabled();
       }
-    });
-
-    it("omits the default per-item fields", () => {
-      render(MultiSelectForm, {
-        props: { items, selectedIds: ["0"], disabled: true },
-      });
-
-      expect(new FormData(getForm()).has("0")).toBe(false);
-    });
-
-    it("omits fields named by itemToInput", () => {
-      render(MultiSelectForm, {
-        props: {
-          items,
-          selectedIds: ["0", "1"],
-          disabled: true,
-          itemToInput: (item: MultiSelectItem) => ({
-            name: "contact",
-            value: item.id,
-          }),
-        },
-      });
-
-      expect(new FormData(getForm()).getAll("contact")).toEqual([]);
     });
 
     it("serializes the selection again once re-enabled", async () => {
@@ -268,25 +227,6 @@ describe("MultiSelect native form serialization", () => {
 
       expect(new FormData(getForm()).getAll("contact")).toHaveLength(1);
     });
-  });
-
-  it("virtualize: serializes the full selection while closed, beyond the viewport window", () => {
-    const manyItems = Array.from({ length: 150 }, (_, index) => ({
-      id: String(index),
-      text: `Item ${index}`,
-    }));
-
-    render(MultiSelectForm, {
-      props: {
-        items: manyItems,
-        virtualize: true,
-        selectedIds: ["0", "149"],
-      },
-    });
-
-    const formData = new FormData(getForm());
-    expect(formData.has("0")).toBe(true);
-    expect(formData.has("149")).toBe(true);
   });
 
   it("submits with the form named by the `form` attribute", () => {

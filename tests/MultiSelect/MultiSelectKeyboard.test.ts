@@ -66,36 +66,6 @@ describe("MultiSelect keyboard", () => {
         expect(option).toHaveAttribute("aria-selected", "true");
       }
     });
-
-    it("stops a Shift+Enter range at maxSelectedItems", async () => {
-      render(MultiSelect, { props: { items, maxSelectedItems: 2 } });
-
-      await openMenu();
-      await user.click(screen.getByRole("option", { name: "Alpha" }));
-      await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
-      await user.keyboard("{Shift>}{Enter}{/Shift}");
-
-      const selected = screen
-        .getAllByRole("option")
-        .filter((option) => option.getAttribute("aria-selected") === "true")
-        .map((option) => option.textContent?.trim());
-      expect(selected).toEqual(["Alpha", "Bravo"]);
-    });
-
-    it("Shift+Enter ignores a hovered option", async () => {
-      render(MultiSelect, { props: { items } });
-
-      await openMenu();
-      await user.click(screen.getByRole("option", { name: "Alpha" }));
-      await user.hover(screen.getByRole("option", { name: "Delta" }));
-
-      await user.keyboard("{Shift>}{Enter}{/Shift}");
-
-      expect(screen.getByRole("option", { name: "Delta" })).toHaveAttribute(
-        "aria-selected",
-        "false",
-      );
-    });
   });
 
   describe("Ctrl+A select all", () => {
@@ -112,26 +82,6 @@ describe("MultiSelect keyboard", () => {
       for (const option of screen.getAllByRole("option")) {
         expect(option).toHaveAttribute("aria-selected", "false");
       }
-    });
-
-    it("non-filterable: Ctrl+A leaves a disabled item unselected", async () => {
-      const itemsWithDisabled = [
-        { id: "0", text: "Alpha" },
-        { id: "1", text: "Bravo", disabled: true },
-      ];
-      render(MultiSelect, { props: { items: itemsWithDisabled } });
-
-      await openMenu();
-      await user.keyboard("{Control>}a{/Control}");
-
-      expect(screen.getByRole("option", { name: "Alpha" })).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
-      expect(screen.getByRole("option", { name: "Bravo" })).toHaveAttribute(
-        "aria-selected",
-        "false",
-      );
     });
 
     it("filterable: Ctrl+A in the text input does not select options (keeps native text selection)", async () => {

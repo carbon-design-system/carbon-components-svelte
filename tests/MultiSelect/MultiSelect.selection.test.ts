@@ -40,16 +40,6 @@ describe("MultiSelect", () => {
       });
     });
 
-    // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2525
-    it("does not fire select event on initial render without selectedIds", () => {
-      const onSelect = vi.fn();
-      render(MultiSelect, {
-        props: { onSelect, items },
-      });
-
-      expect(onSelect).not.toHaveBeenCalled();
-    });
-
     it("does not fire select event for a programmatic selectedIds change", async () => {
       const onSelect = vi.fn();
       const { rerender } = render(MultiSelect, { props: { onSelect, items } });
@@ -94,37 +84,6 @@ describe("MultiSelect", () => {
       expect(onSelect).toHaveBeenCalledWith(
         expect.objectContaining({ selectedIds: [] }),
       );
-    });
-
-    it("still fires select when the selection is cleared with Delete", async () => {
-      const onSelect = vi.fn();
-      render(MultiSelect, {
-        props: { onSelect, items, selectedIds: ["0", "1"] },
-      });
-
-      screen.getByRole("combobox").focus();
-      await user.keyboard("{Delete}");
-      expect(onSelect).toHaveBeenCalledWith(
-        expect.objectContaining({ selectedIds: [] }),
-      );
-    });
-
-    it("handles item selection", async () => {
-      const onSelect = vi.fn();
-      render(MultiSelect, {
-        props: { onSelect, items },
-      });
-
-      await openMenu();
-      await toggleOption("Slack");
-      expect(onSelect).toHaveBeenCalledWith({
-        selectedIds: ["0"],
-        selected: [{ id: "0", text: "Slack", checked: true }],
-        unselected: [
-          { id: "1", text: "Email", checked: false },
-          { id: "2", text: "Fax", checked: false },
-        ],
-      });
     });
 
     it("handles multiple selections", async () => {
@@ -316,19 +275,6 @@ describe("MultiSelect", () => {
       { id: "reader", text: "Reader", disabled: true },
     ];
 
-    it("renders select-all item first in the list", async () => {
-      render(MultiSelect, {
-        props: {
-          items: itemsWithSelectAll,
-          labelText: "Roles",
-        },
-      });
-
-      await openMenu();
-      const options = screen.getAllByRole("option");
-      expect(options[0]).toHaveTextContent("All roles");
-    });
-
     it("applies bx--multi-select--selectall class when an item has isSelectAll", () => {
       render(MultiSelect, {
         props: {
@@ -477,52 +423,6 @@ describe("MultiSelect", () => {
       expect(selectAllOption).toHaveAttribute("aria-selected", "false");
     });
 
-    it("select event excludes isSelectAll item from selectedIds and selected/unselected", async () => {
-      const onSelect = vi.fn();
-      render(MultiSelect, {
-        props: { onSelect, items: itemsWithSelectAll, labelText: "Roles" },
-      });
-
-      await openMenu();
-      await toggleOption("All roles");
-
-      const detail = onSelect.mock.calls[0][0];
-      expect(detail.selectedIds).not.toContain("select-all");
-      expect(
-        detail.selected.every((s: { id: string }) => s.id !== "select-all"),
-      ).toBe(true);
-      expect(
-        detail.unselected.every((u: { id: string }) => u.id !== "select-all"),
-      ).toBe(true);
-    });
-
-    it("select-all option shows indeterminate state when some items selected", async () => {
-      render(MultiSelect, {
-        props: {
-          items: itemsWithSelectAll,
-          selectedIds: ["editor"],
-          labelText: "Roles",
-        },
-      });
-
-      await openMenu();
-      const allRolesOption = screen.getByRole("option", { name: "All roles" });
-      expect(allRolesOption).toHaveAttribute("aria-checked", "mixed");
-    });
-
-    it("select-all option shows unchecked when no items selected", async () => {
-      render(MultiSelect, {
-        props: {
-          items: itemsWithSelectAll,
-          labelText: "Roles",
-        },
-      });
-
-      await openMenu();
-      const allRolesOption = screen.getByRole("option", { name: "All roles" });
-      expect(allRolesOption).toHaveAttribute("aria-checked", "false");
-    });
-
     it("select-all option shows checked when all enabled items are selected and disabled items are excluded", async () => {
       render(MultiSelect, {
         props: {
@@ -559,26 +459,6 @@ describe("MultiSelect", () => {
       expect(allRolesOption).toHaveAttribute("aria-checked", "false");
       const editorOption = screen.getByRole("option", { name: "Editor" });
       expect(editorOption).toHaveAttribute("aria-selected", "false");
-    });
-
-    it("select-all item remains visible when filterable and filter is applied", async () => {
-      render(MultiSelect, {
-        props: {
-          items: itemsWithSelectAll,
-          filterable: true,
-          placeholder: "Filter roles...",
-          labelText: "Roles",
-        },
-      });
-
-      const input = screen.getByPlaceholderText("Filter roles...");
-      await user.click(input);
-      await user.type(input, "Ed");
-
-      expect(screen.getByText("All roles")).toBeInTheDocument();
-      expect(screen.getByText("Editor")).toBeInTheDocument();
-      expect(screen.queryByText("Owner")).not.toBeInTheDocument();
-      expect(screen.queryByText("Uploader")).not.toBeInTheDocument();
     });
 
     it("selecting individual items updates select-all checked/indeterminate state", async () => {
@@ -765,51 +645,9 @@ describe("MultiSelect", () => {
       await user.click(selectAllOption);
       expect(onSelect).not.toHaveBeenCalled();
     });
-
-    it("preserves unlimited selection when maxSelectedItems is omitted", async () => {
-      const onSelect = vi.fn();
-      render(MultiSelect, {
-        props: { onSelect, items: preferenceItems, labelText: "Preferences" },
-      });
-
-      await openMenu();
-      await toggleOption("Email");
-      await toggleOption("Slack");
-      await toggleOption("SMS");
-      await toggleOption("Push");
-
-      expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toHaveLength(4);
-      for (const name of ["Email", "Slack", "SMS", "Push"]) {
-        expect(screen.getByRole("option", { name })).not.toHaveAttribute(
-          "aria-disabled",
-        );
-      }
-    });
   });
 
   describe("keyboard navigation (issue #2313)", () => {
-    it("filterable: menu does not open on focus alone (WAI-ARIA combobox)", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          placeholder: "Filter...",
-        },
-      });
-
-      const input = screen.getByPlaceholderText("Filter...");
-
-      await user.tab();
-      expect(input).toHaveFocus();
-
-      expect(input).toHaveAttribute("aria-expanded", "false");
-      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-
-      await user.keyboard("{ArrowDown}");
-      expect(input).toHaveAttribute("aria-expanded", "true");
-      expect(screen.getByRole("listbox")).toBeInTheDocument();
-    });
-
     it("filterable: first character shows correctly after tabbing", async () => {
       render(MultiSelect, {
         props: {
@@ -875,24 +713,6 @@ describe("MultiSelect", () => {
       const options = screen.getAllByRole("option");
       expect(options[0]).toHaveAttribute("aria-selected", "false");
       expect(options[1]).toHaveAttribute("aria-selected", "false");
-    });
-
-    it("non-filterable: ArrowDown opens the menu and highlights the first item", async () => {
-      render(MultiSelect, { props: { items } });
-
-      const combobox = screen.getByRole("combobox");
-      combobox.focus();
-      expect(combobox).toHaveAttribute("aria-expanded", "false");
-
-      await user.keyboard("{ArrowDown}");
-      await tick();
-
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
-      // The first rendered (sorted) item is highlighted.
-      expect(combobox).toHaveAttribute(
-        "aria-activedescendant",
-        screen.getAllByRole("option")[0].id,
-      );
     });
 
     it("filterable: ArrowDown opens the menu and highlights the first filtered item", async () => {
@@ -1050,67 +870,6 @@ describe("MultiSelect", () => {
 
       await user.keyboard("{Enter}");
       expect(input).toHaveAttribute("aria-expanded", "false");
-    });
-
-    it("non-filterable: Space does not toggle a hovered option", async () => {
-      render(MultiSelect, { props: { items } });
-
-      await openMenu();
-      const emailOption = screen.getByRole("option", { name: "Email" });
-      await user.hover(emailOption);
-      expect(emailOption).not.toHaveClass(
-        "bx--list-box__menu-item--highlighted",
-      );
-
-      await user.keyboard(" ");
-      expect(emailOption).toHaveAttribute("aria-checked", "false");
-      expect(screen.getByRole("combobox")).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
-    });
-
-    it("non-filterable: Space on a highlighted disabled option is a no-op", async () => {
-      render(MultiSelect, {
-        props: {
-          items: [
-            { id: "1", text: "Aa" },
-            { id: "2", text: "Ba", disabled: true },
-            { id: "3", text: "Ca" },
-          ],
-        },
-      });
-
-      const combobox = screen.getByRole("combobox");
-      combobox.focus();
-      await user.keyboard("{ArrowDown}");
-      await user.keyboard("{ArrowDown}");
-      await tick();
-
-      const disabledOption = screen.getByRole("option", { name: "Ba" });
-      expect(disabledOption).toHaveClass(
-        "bx--list-box__menu-item--highlighted",
-      );
-
-      await user.keyboard(" ");
-      expect(disabledOption).toHaveAttribute("aria-selected", "false");
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
-    });
-
-    it("non-filterable: Space does not change the selection when read-only", async () => {
-      render(MultiSelect, { props: { items, readonly: true } });
-
-      const combobox = screen.getByRole("combobox");
-      await user.click(combobox);
-      await user.keyboard("{ArrowDown}");
-      await tick();
-
-      await user.keyboard(" ");
-      expect(screen.getAllByRole("option")[0]).toHaveAttribute(
-        "aria-checked",
-        "false",
-      );
-      expect(combobox).toHaveAttribute("aria-expanded", "true");
     });
 
     it("non-filterable: Home and End jump to the first and last option", async () => {

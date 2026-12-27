@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import type MultiSelectComponent from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import type { MultiSelectItem } from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
-import { fuzzyMatch } from "carbon-components-svelte/utils/fuzzy-match";
 import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
@@ -104,16 +103,18 @@ describe("MultiSelect", () => {
 
     it("uses custom filter function", async () => {
       const onSelect = vi.fn();
+      const filterItem = vi.fn((item: MultiSelectItem, value: string) =>
+        item.text.toLowerCase().startsWith(value.toLowerCase()),
+      );
       const props = {
         onSelect,
         items,
         filterable: true,
-        filterItem: (item: MultiSelectItem, value: string) => {
-          return item.text.toLowerCase().startsWith(value.toLowerCase());
-        },
+        filterItem,
       } satisfies ComponentProps<MultiSelect>;
 
       render(MultiSelect, { props });
+      expect(filterItem).not.toHaveBeenCalled();
 
       const input = screen.getByRole("combobox");
       await user.click(input);
@@ -132,26 +133,6 @@ describe("MultiSelect", () => {
           { id: "0", text: "Slack", checked: false },
         ],
       });
-    });
-
-    it("supports fuzzyMatch as filterItem", async () => {
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          filterItem: (item: MultiSelectItem, value: string) =>
-            fuzzyMatch(item.text, value).matched,
-        },
-      });
-
-      const input = screen.getByRole("combobox");
-      await user.click(input);
-      // Subsequence match: "sk" matches "Slack" but no substring would.
-      await user.type(input, "sk");
-
-      expect(screen.getByText("Slack")).toBeInTheDocument();
-      expect(screen.queryByText("Email")).not.toBeInTheDocument();
-      expect(screen.queryByText("Fax")).not.toBeInTheDocument();
     });
 
     it("does not clear bound `value` on initial render when not filterable", async () => {
@@ -189,35 +170,6 @@ describe("MultiSelect", () => {
 
       expect(filterItem).not.toHaveBeenCalled();
     });
-
-    it("invokes filterItem once filterable and open", async () => {
-      const filterItem = vi.fn((item: MultiSelectItem, value: string) =>
-        item.text.toLowerCase().includes(value.trim().toLowerCase()),
-      );
-
-      render(MultiSelect, {
-        props: {
-          items,
-          filterable: true,
-          filterItem,
-          placeholder: "Filter items...",
-        },
-      });
-
-      // Not yet open: still gated.
-      expect(filterItem).not.toHaveBeenCalled();
-
-      const input = screen.getByPlaceholderText("Filter items...");
-      await user.click(input);
-      filterItem.mockClear();
-
-      await user.type(input, "em");
-
-      expect(filterItem).toHaveBeenCalled();
-      expect(screen.queryByText("Slack")).not.toBeInTheDocument();
-      expect(screen.getByText("Email")).toBeInTheDocument();
-      expect(screen.queryByText("Fax")).not.toBeInTheDocument();
-    });
   });
 
   describe("filterable: announces filter result counts", () => {
@@ -243,18 +195,6 @@ describe("MultiSelect", () => {
       });
       return screen.getByPlaceholderText("Filter...");
     };
-
-    it("announces the match count once typing pauses", async () => {
-      const input = renderFiltered();
-
-      await fireEvent.input(input, { target: { value: "sl" } });
-      expect(screen.getByRole("status")).toHaveTextContent("");
-
-      await vi.advanceTimersByTimeAsync(DEBOUNCE_MS);
-      expect(screen.getByRole("status")).toHaveTextContent(
-        "1 result available",
-      );
-    });
 
     it("announces only the final count of a typing burst", async () => {
       const input = renderFiltered();

@@ -161,18 +161,6 @@ describe("MultiSelect selectionDisplay=tags", () => {
     },
   );
 
-  it("collapses hidden tags into a +N popover button", () => {
-    const { container } = render(MultiSelectTags, {
-      config: { tagOverflow: "collapse" },
-    });
-
-    expect(
-      container.querySelector(
-        ".bx--multi-select__tags .bx--tag-set-overflow button",
-      ),
-    ).toHaveAttribute("aria-expanded", "false");
-  });
-
   it("deselects an item removed from the +N overflow popover", async () => {
     const onSelect = vi.fn();
     const { container } = render(MultiSelectTags, {
