@@ -5206,6 +5206,8 @@
       "type": "(id: ToolbarColumnSettingsTranslationId, params: ToolbarColumnSettingsTranslationParams) => string",
       "ids": {
         "columnsShown": "{shown} of {total} shown",
+        "columnsWithoutRoom": "{count} without room",
+        "columnWithoutRoom": "No room",
         "fitColumns": "Fit all columns",
         "columnsFitted": "Columns fitted",
         "resetColumns": "Reset columns",
@@ -5332,7 +5334,9 @@
     "columnsPinnedStart": "Pinned to start",
     "columnsReset": "Columns reset",
     "columnsShown": "{shown} of {total} shown",
+    "columnsWithoutRoom": "{count} without room",
     "columnUnpinned": "{name} unpinned",
+    "columnWithoutRoom": "No room",
     "commaIsOr": "A comma means “or”.",
     "command": "Command",
     "conditionField": "Field",

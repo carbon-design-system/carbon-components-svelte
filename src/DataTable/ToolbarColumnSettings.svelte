@@ -18,7 +18,7 @@
    */
 
   /**
-   * @typedef {"columnsShown" | "fitColumns" | "columnsFitted" | "resetColumns" | "columnsReset" | "columnsPinnedStart" | "columnsNotPinned" | "columnsPinnedEnd" | "findColumn" | "noColumns" | "columnActions" | "moveUp" | "moveDown" | "pinStart" | "pinEnd" | "unpin" | "columnPosition" | "columnPinnedStart" | "columnPinnedEnd" | "columnUnpinned"} ToolbarColumnSettingsTranslationId
+   * @typedef {"columnsShown" | "columnsWithoutRoom" | "columnWithoutRoom" | "fitColumns" | "columnsFitted" | "resetColumns" | "columnsReset" | "columnsPinnedStart" | "columnsNotPinned" | "columnsPinnedEnd" | "findColumn" | "noColumns" | "columnActions" | "moveUp" | "moveDown" | "pinStart" | "pinEnd" | "unpin" | "columnPosition" | "columnPinnedStart" | "columnPinnedEnd" | "columnUnpinned"} ToolbarColumnSettingsTranslationId
    */
 
   /**
@@ -26,7 +26,8 @@
    * @property {string} [name] - Name of the column
    * @property {string} [search] - The text in the search field
    * @property {number} [position]
-   * @property {number} [shown] - Number of columns that aren't hidden
+   * @property {number} [shown] - Number of columns in the table
+   * @property {number} [count] - Number of columns that left for lack of room
    * @property {number} [total] - Number of columns
    */
 
@@ -76,6 +77,8 @@
   /** Default translation ids */
   export const translationIds = /** @type {const} */ ({
     columnsShown: "columnsShown",
+    columnsWithoutRoom: "columnsWithoutRoom",
+    columnWithoutRoom: "columnWithoutRoom",
     fitColumns: "fitColumns",
     columnsFitted: "columnsFitted",
     resetColumns: "resetColumns",
@@ -138,6 +141,7 @@
   import { deepEqual } from "../utils/deep-equal.js";
   import { focusQuietly, initialFocus } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import { useId } from "../utils/id-scope.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import { pressDrag } from "../utils/press-drag.js";
   import { getTranslateContext } from "../utils/translate-context.js";
@@ -160,6 +164,8 @@
   /** @type {Record<ToolbarColumnSettingsTranslationId, string>} */
   const defaultTranslations = {
     [translationIds.columnsShown]: "{shown} of {total} shown",
+    [translationIds.columnsWithoutRoom]: "{count} without room",
+    [translationIds.columnWithoutRoom]: "No room",
     [translationIds.fitColumns]: "Fit all columns",
     [translationIds.columnsFitted]: "Columns fitted",
     [translationIds.resetColumns]: "Reset columns",
@@ -195,6 +201,10 @@
   /** @type {import("svelte/store").Readable<{ fit: () => void; reset: () => void } | null>} */
   const columnSizing =
     getContext("carbon:DataTable")?.columnSizing ?? readable(null);
+  /** @type {import("svelte/store").Readable<ReadonlySet<string>>} */
+  const droppedColumns =
+    getContext("carbon:DataTable")?.droppedColumns ?? readable(new Set());
+  const noRoomId = useId("column-settings-no-room");
   const announcer = createAnnouncerChannel(() => ref);
   const startSettings = toColumnSettings(headers);
 
@@ -207,7 +217,16 @@
   // The table shows them in this order.
   $: listed = orderByPin(headers.filter((header) => !header.empty));
   $: total = listed.length;
-  $: shown = listed.filter((header) => !header.columnHidden).length;
+  $: checked = listed.filter((header) => !header.columnHidden);
+  $: withoutRoom = checked.filter((header) =>
+    $droppedColumns.has(header.key),
+  ).length;
+  $: shown = checked.length - withoutRoom;
+  $: buttonLabel = $$restProps["aria-label"] ?? labelText;
+  $: buttonText =
+    withoutRoom > 0
+      ? `${buttonLabel}, ${translateWithId("columnsWithoutRoom", { count: withoutRoom })}`
+      : buttonLabel;
   $: hasPins = listed.some((header) => header.columnPinned);
   $: query = search.trim().toLowerCase();
   $: groups = SIDES.map(({ side, caption }) => ({
@@ -435,7 +454,7 @@
       .join(" ")}
     aria-haspopup="dialog"
     aria-expanded={open ? "true" : "false"}
-    aria-label={$$restProps["aria-label"] ?? labelText}
+    aria-label={buttonText}
     on:click={() => {
       open = !open;
     }}
@@ -443,9 +462,14 @@
   >
     <svelte:component
       this={ColumnIcon}
-      title={labelText}
+      title={withoutRoom > 0 ? buttonText : labelText}
       class="bx--overflow-menu__icon"
     />
+    {#if withoutRoom > 0}
+      <span aria-hidden="true" class:bx--column-settings__left={true}
+        >{withoutRoom}</span
+      >
+    {/if}
   </button>
   <Popover
     {open}
@@ -510,6 +534,10 @@
           <ul aria-label={hasPins ? translateWithId(caption, {}) : labelText}>
             {#each columns as header (header.key)}
               {@const name = headerText(header)}
+              {@const noRoom =
+                !header.columnHidden && $droppedColumns.has(header.key)
+                  ? `${noRoomId}-${listed.indexOf(header)}`
+                  : undefined}
               {@const isOver =
                 over?.key === header.key && draggedKey !== header.key}
               <li
@@ -530,11 +558,17 @@
                   noMargin
                   labelText={name}
                   checked={!header.columnHidden}
-                  disabled={(!header.columnHidden && shown === 1) ||
+                  aria-describedby={noRoom}
+                  disabled={(!header.columnHidden && checked.length === 1) ||
                     lockedKeys.includes(header.key)}
                   on:check={({ detail }) =>
                     commit(setColumnHidden(headers, header.key, !detail))}
                 />
+                {#if noRoom}
+                  <span id={noRoom} class:bx--column-settings__no-room={true}
+                    >{translateWithId("columnWithoutRoom", { name })}</span
+                  >
+                {/if}
                 <button
                   type="button"
                   class:bx--column-settings__button={true}

@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { user } from "../utils/user";
 import DataTableColumnPriority from "./DataTableColumnPriority.test.svelte";
 
 const HEADER_WIDTH = 100;
@@ -59,6 +60,26 @@ describe("DataTable column priority", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+  });
+
+  it("tells in the column settings which columns have no room", async () => {
+    render(DataTableColumnPriority, { props: { settings: true } });
+    await resize(400);
+    const button = screen.getByRole("button", { name: "Columns" });
+    await resize(300);
+    expect(button).toHaveAccessibleName("Columns, 1 without room");
+
+    await user.click(button);
+    const panel = screen.getByRole("dialog", { name: "Columns" });
+    const copied = within(panel).getByRole("checkbox", { name: "Last copy" });
+    expect(within(panel).getByText("2 of 3 shown")).toBeInTheDocument();
+    expect(copied).toBeChecked();
+    expect(copied).toHaveAccessibleDescription("No room");
+
+    // Hidden by the reader, it is no longer short of room.
+    await user.click(copied);
+    expect(copied).not.toHaveAccessibleDescription();
+    expect(button).toHaveAccessibleName("Columns");
   });
 
   it("drops columns without room, brings them back and tells which", async () => {
