@@ -274,6 +274,23 @@
   export let stickyHeaderMaxHeight = undefined;
 
   /**
+   * Set to `true` to render only the rows in view, for a tree with hundreds
+   * of open rows or more. The rows scroll in a box below a sticky header.
+   * Every row has the height of `size`, so text stays on one line.
+   *
+   * Pass an object to change the defaults:
+   * - `itemHeight` (default: from `size`): The height of a row in px. Set it
+   *   when cells are taller, and give each row that height.
+   * - `maxVisibleRows` (default: 10): The height of the box, in rows.
+   * - `containerHeight`: The height of the box, in px or as a CSS length.
+   *   `stickyHeaderMaxHeight` sets it too.
+   * - `overscan` (default: 3): The rows to render above and below the box.
+   * - `threshold` (default: 100): The open rows from which it applies.
+   * @type {undefined | boolean | { itemHeight?: number, maxVisibleRows?: number, containerHeight?: number | string, overscan?: number, threshold?: number }}
+   */
+  export let virtualize = undefined;
+
+  /**
    * Specify how Tab reaches controls (links, buttons, inputs) in cells.
    * - `"arrow"`: the grid is one tab stop. Arrow keys move between rows and
    *   cells, and `Enter` or `F2` on a cell moves focus into its controls.
@@ -404,6 +421,8 @@
 
     if (focus && !target.disabled) {
       tick().then(async () => {
+        // A row out of view renders once it owns the tab stop.
+        if (virtualConfig) focusRowId = id;
         let rowElement = findRowElement(id);
         for (let i = 0; !rowElement && i < ancestorIds.length * 2 + 2; i++) {
           // eslint-disable-next-line no-await-in-loop -- each tick waits for the next level to open
@@ -414,6 +433,7 @@
           focusRowId = id;
           tabCol = -1;
           rowElement.focus();
+          syncScrollTop();
         }
       });
     }
@@ -471,7 +491,9 @@
   import { getLayoutDirection, inlineKey } from "../utils/layout-direction.js";
   import { noop } from "../utils/noop.js";
   import { rangeSlice } from "../utils/range-slice.js";
+  import { observeResize } from "../utils/shared-observer.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
+  import { resolveSizeToken } from "../utils/size-token.js";
   import {
     fingerprintTree,
     matchesFingerprint,
@@ -491,6 +513,11 @@
     isTypeaheadKey,
     typeaheadIndex,
   } from "../utils/typeahead.js";
+  import {
+    DEFAULT_VIRTUAL_LIST_CONFIG,
+    getVisibleRange,
+  } from "../utils/virtualize.js";
+  import { windowRows } from "./window-rows.js";
 
   const { CaretDown = BuiltinCaretDown } = getIconContext();
 
@@ -502,6 +529,18 @@
   // computed direction on each arrow key, since nothing reports a `dir`
   // change on an ancestor.
   const layoutDirection = getLayoutDirection();
+
+  const DEFAULT_ROW_SIZE = {
+    token: /** @type {const} */ ("large"),
+    height: 48,
+  };
+  /** @type {Record<string, { token: Parameters<typeof resolveSizeToken>[1]; height: number }>} */
+  const ROW_SIZES = {
+    compact: { token: "xsmall", height: 24 },
+    short: { token: "small", height: 32 },
+    medium: { token: "medium", height: 40 },
+    tall: { token: "xlarge", height: 64 },
+  };
 
   $: effectiveSize = normalizeDataTableSize(size);
   $: labelId = `${id}-label`;
@@ -684,6 +723,90 @@
       if (i !== undefined && !visible[i].node.disabled) return candidate;
     }
     return visible.find((row) => !row.node.disabled)?.node.id;
+  }
+
+  /** @type {null | HTMLDivElement} */
+  let scrollerRef = null;
+  let scrollTop = 0;
+  /** The measured height of the box, or 0 before it is measured. */
+  let viewportHeight = 0;
+
+  $: rowSize = (effectiveSize && ROW_SIZES[effectiveSize]) || DEFAULT_ROW_SIZE;
+  $: virtualConfig = virtualize
+    ? {
+        itemHeight: resolveSizeToken(tbodyRef, rowSize.token, rowSize.height),
+        maxVisibleRows: 10,
+        /** @type {number | string | undefined} */
+        containerHeight: undefined,
+        overscan: DEFAULT_VIRTUAL_LIST_CONFIG.overscan,
+        threshold: DEFAULT_VIRTUAL_LIST_CONFIG.threshold,
+        ...(typeof virtualize === "object" ? virtualize : {}),
+      }
+    : null;
+  $: hasStickyHeader = stickyHeader || virtualConfig !== null;
+  $: maxHeight = virtualConfig
+    ? (stickyHeaderMaxHeight ??
+      virtualConfig.containerHeight ??
+      virtualConfig.itemHeight * virtualConfig.maxVisibleRows)
+    : stickyHeader
+      ? stickyHeaderMaxHeight
+      : undefined;
+  $: isWindowed =
+    virtualConfig !== null && rowIds.length > virtualConfig.threshold;
+
+  /** @type {Map<symbol, number>} */
+  const NO_GAPS = new Map();
+
+  $: ({ keys: renderedKeys, gaps } = resolveRendered(
+    isWindowed ? virtualConfig : null,
+    rowIds,
+    indexByKey.get(String(tabStopId)) ?? -1,
+    scrollTop,
+    viewportHeight || (typeof maxHeight === "number" ? maxHeight : 0),
+  ));
+
+  /**
+   * @param {{ itemHeight: number; maxVisibleRows: number; overscan: number } | null} config
+   * @param {Array<Node["id"]>} ids
+   * @param {number} kept
+   * @param {number} top
+   * @param {number} height
+   * @returns {{ keys: Array<Node["id"] | symbol>; gaps: Map<symbol, number> }}
+   */
+  function resolveRendered(config, ids, kept, top, height) {
+    if (!config) return { keys: ids, gaps: NO_GAPS };
+    const { itemHeight, maxVisibleRows, overscan } = config;
+    const containerHeight = height || itemHeight * maxVisibleRows;
+    // After a branch closes, the box can still be scrolled past the last row.
+    const end = Math.max(0, ids.length * itemHeight - containerHeight);
+    const { startIndex, endIndex } = getVisibleRange({
+      scrollTop: Math.min(top, end),
+      itemHeight,
+      containerHeight,
+      itemCount: ids.length,
+      overscan,
+    });
+    return windowRows(ids, startIndex, endIndex, kept);
+  }
+
+  function syncScrollTop() {
+    if (virtualConfig && scrollerRef) scrollTop = scrollerRef.scrollTop;
+  }
+
+  let stopObservingSize = noop;
+  $: observeSize(scrollerRef, virtualConfig !== null);
+
+  /**
+   * @param {null | HTMLDivElement} scroller
+   * @param {boolean} enabled
+   */
+  function observeSize(scroller, enabled) {
+    stopObservingSize();
+    stopObservingSize = noop;
+    if (!scroller || !enabled) return;
+    stopObservingSize = observeResize(scroller, () => {
+      viewportHeight = scroller.clientHeight;
+    });
   }
 
   /**
@@ -899,13 +1022,22 @@
    * @param {number} index
    * @param {number} column
    */
-  function moveFocus(index, column) {
-    const rowElement = rowElementAt(index);
+  async function moveFocus(index, column) {
+    let rowElement = rowElementAt(index);
+    if (!rowElement && isWindowed) {
+      // A row out of view renders once it owns the tab stop.
+      const rowId = rows[index].node.id;
+      focusRowId = rowId;
+      await tick();
+      rowElement = findRowElement(rowId);
+    }
     if (!rowElement) return;
     const cell = column >= 0 ? rowElement.cells[column] : undefined;
     focusRowId = rows[index].node.id;
     tabCol = cell ? column : -1;
     (cell ?? rowElement).focus();
+    // The browser scrolled to it, and tells only in the next frame.
+    syncScrollTop();
   }
 
   /**
@@ -1228,6 +1360,7 @@
 
   onMount(() => () => {
     stopWidgetNavigation();
+    stopObservingSize();
     typeahead.clear();
   });
 
@@ -1268,11 +1401,11 @@
 {/if}
 
 <div
-  class:bx--data-table_inner-container={stickyHeader}
-  class:bx--data-table-content={!stickyHeader}
-  style={stickyHeader && stickyHeaderMaxHeight != null
-    ? `max-height: ${toCssLength(stickyHeaderMaxHeight)}`
-    : undefined}
+  bind:this={scrollerRef}
+  class:bx--data-table_inner-container={hasStickyHeader}
+  class:bx--data-table-content={!hasStickyHeader}
+  style:max-height={maxHeight == null ? undefined : toCssLength(maxHeight)}
+  on:scroll={syncScrollTop}
 >
   <table
     {...$$restProps}
@@ -1286,7 +1419,8 @@
     class:bx--data-table--md={effectiveSize === "medium"}
     class:bx--data-table--tall={effectiveSize === "tall"}
     class:bx--data-table--zebra={zebra}
-    class:bx--data-table--sticky-header={stickyHeader}
+    class:bx--data-table--sticky-header={hasStickyHeader}
+    class:bx--tree-grid--virtual={virtualConfig !== null}
     class:bx--data-table--sort={columns.some((header) =>
       canSort(header, sortable),
     )}
@@ -1297,6 +1431,7 @@
     aria-labelledby={$$restProps["aria-labelledby"] ??
       (hideLabel || $$restProps["aria-label"] ? undefined : labelId)}
     aria-multiselectable={multiselect ? "true" : undefined}
+    aria-rowcount={isWindowed ? rowIds.length + 1 : undefined}
     on:keydown
     on:keydown={handleKeydown}
     on:click={handleClick}
@@ -1304,7 +1439,7 @@
     on:focusout={handleFocusout}
   >
     <thead>
-      <tr>
+      <tr aria-rowindex={isWindowed ? 1 : undefined}>
         {#each columns as header (header.key)}
           {#if header.empty}
             <th
@@ -1346,88 +1481,99 @@
           </td>
         </tr>
       {/if}
-      {#each rowIds as rowId (rowId)}
-        {@const row = rowAt(rows, indexByKey, rowId)}
-        {@const node = row.node}
-        {@const expandable = row.hasChildren}
-        {@const expanded = expandable && expandedSet.has(node.id)}
-        {@const selected = selectedSet.has(node.id)}
-        {@const slotNode = $$slots.cell
-          ? eventNode(node, { expanded, selected })
-          : null}
-        <tr
-          data-tree-row-id={node.id}
-          tabindex={node.disabled
-            ? undefined
-            : node.id === tabStopId && stopCol === -1
-              ? 0
-              : -1}
-          aria-level={row.depth + 1}
-          aria-posinset={row.posInSet}
-          aria-setsize={row.setSize}
-          aria-expanded={expandable ? expanded : undefined}
-          aria-selected={node.disabled ? undefined : selected}
-          aria-disabled={node.disabled || undefined}
-          aria-current={node.id === activeId || undefined}
-          class:bx--data-table--selected={selected}
-          class:bx--tree-grid__row--disabled={node.disabled}
-          style:--ccs-tree-grid-level={row.depth + 1}
-        >
-          {#each columns as header, column (header.key)}
-            <td
-              role={column === 0 ? "rowheader" : "gridcell"}
-              tabindex={node.disabled
-                ? undefined
-                : node.id === tabStopId && stopCol === column
-                  ? 0
-                  : -1}
-              class={columnClass(header)}
-            >
-              {#if column === 0}
-                <div class:bx--tree-grid__label={true}>
-                  <span
-                    class:bx--tree-grid__toggle={true}
-                    class:bx--tree-grid__toggle--expandable={expandable}
-                    class:bx--tree-grid__toggle--expanded={expanded}
-                  >
-                    {#if expandable}<CaretDown />{/if}
-                  </span>
-                  {#if node.icon}
-                    <svelte:component
-                      this={node.icon}
-                      class="bx--tree-grid__icon"
-                    />
-                  {/if}
-                  <span class:bx--tree-grid__text={true}>
-                    <slot
-                      name="cell"
-                      node={slotNode}
-                      cell={cellSlotProps(node, header, column)}
-                      cellIndex={column}
-                      {expanded}
-                      {selected}
-                      level={row.depth + 1}
+      {#each renderedKeys as rowId (rowId)}
+        {#if typeof rowId === "symbol"}
+          <tr
+            aria-hidden="true"
+            style:height="{(gaps.get(rowId) ?? 0) *
+              (virtualConfig?.itemHeight ?? 0)}px"
+          ></tr>
+        {:else}
+          {@const row = rowAt(rows, indexByKey, rowId)}
+          {@const node = row.node}
+          {@const expandable = row.hasChildren}
+          {@const expanded = expandable && expandedSet.has(node.id)}
+          {@const selected = selectedSet.has(node.id)}
+          {@const slotNode = $$slots.cell
+            ? eventNode(node, { expanded, selected })
+            : null}
+          <tr
+            data-tree-row-id={node.id}
+            tabindex={node.disabled
+              ? undefined
+              : node.id === tabStopId && stopCol === -1
+                ? 0
+                : -1}
+            aria-rowindex={isWindowed
+              ? (indexByKey.get(String(rowId)) ?? 0) + 2
+              : undefined}
+            aria-level={row.depth + 1}
+            aria-posinset={row.posInSet}
+            aria-setsize={row.setSize}
+            aria-expanded={expandable ? expanded : undefined}
+            aria-selected={node.disabled ? undefined : selected}
+            aria-disabled={node.disabled || undefined}
+            aria-current={node.id === activeId || undefined}
+            class:bx--data-table--selected={selected}
+            class:bx--tree-grid__row--disabled={node.disabled}
+            style:--ccs-tree-grid-level={row.depth + 1}
+          >
+            {#each columns as header, column (header.key)}
+              <td
+                role={column === 0 ? "rowheader" : "gridcell"}
+                tabindex={node.disabled
+                  ? undefined
+                  : node.id === tabStopId && stopCol === column
+                    ? 0
+                    : -1}
+                class={columnClass(header)}
+              >
+                {#if column === 0}
+                  <div class:bx--tree-grid__label={true}>
+                    <span
+                      class:bx--tree-grid__toggle={true}
+                      class:bx--tree-grid__toggle--expandable={expandable}
+                      class:bx--tree-grid__toggle--expanded={expanded}
                     >
-                      <bdi>{cellDisplay(node, header, column)}</bdi>
-                    </slot>
-                  </span>
-                </div>
-              {:else}
-                <slot
-                  name="cell"
-                  node={slotNode}
-                  cell={cellSlotProps(node, header, column)}
-                  cellIndex={column}
-                  {expanded}
-                  {selected}
-                  level={row.depth + 1}
-                >
-                  <bdi>{cellDisplay(node, header, column)}</bdi>
-                </slot>
-              {/if}
-            </td>
-          {/each}
-        </tr>
+                      {#if expandable}<CaretDown />{/if}
+                    </span>
+                    {#if node.icon}
+                      <svelte:component
+                        this={node.icon}
+                        class="bx--tree-grid__icon"
+                      />
+                    {/if}
+                    <span class:bx--tree-grid__text={true}>
+                      <slot
+                        name="cell"
+                        node={slotNode}
+                        cell={cellSlotProps(node, header, column)}
+                        cellIndex={column}
+                        {expanded}
+                        {selected}
+                        level={row.depth + 1}
+                      >
+                        <bdi>{cellDisplay(node, header, column)}</bdi>
+                      </slot>
+                    </span>
+                  </div>
+                {:else}
+                  <slot
+                    name="cell"
+                    node={slotNode}
+                    cell={cellSlotProps(node, header, column)}
+                    cellIndex={column}
+                    {expanded}
+                    {selected}
+                    level={row.depth + 1}
+                  >
+                    <bdi>{cellDisplay(node, header, column)}</bdi>
+                  </slot>
+                {/if}
+              </td>
+            {/each}
+          </tr>
+        {/if}
       {/each}
     </tbody>
   </table>

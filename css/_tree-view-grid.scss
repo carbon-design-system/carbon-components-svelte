@@ -150,6 +150,22 @@
     scroll-margin-top: $carbon--spacing-09;
   }
 
+  // With `virtualize`, every row has the same height, so text that is too
+  // long ends in an ellipsis. As an inline block, a Latin name in a
+  // right-to-left page stays at the start of its cell.
+  .#{$prefix}--tree-grid--virtual tbody td {
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--tree-grid--virtual td > bdi,
+  .#{$prefix}--tree-grid--virtual .#{$prefix}--tree-grid__text > bdi {
+    display: inline-block;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    vertical-align: top;
+  }
+
   @media (any-hover: hover) {
     .#{$prefix}--tree-grid tbody tr:hover .#{$prefix}--tree-grid__toggle {
       color: $icon-primary;

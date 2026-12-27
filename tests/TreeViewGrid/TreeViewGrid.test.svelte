@@ -62,11 +62,17 @@
   export let widgets = false;
   export let emptyText = "";
   export let sortable = false;
+  export let virtualize: Props["virtualize"] = undefined;
   export let sortKey: Props["sortKey"] = null;
   export let sortDirection: NonNullable<Props["sortDirection"]> = "none";
   export let hideHeader = false;
   export let cancelSort = false;
   export let log: Array<{ name: string; detail: unknown }> = [];
+
+  let grid: { showNode: (id: string) => void };
+  export function showNode(id: string) {
+    grid.showNode(id);
+  }
 
   function record(name: string) {
     return (event: CustomEvent) => log.push({ name, detail: event.detail });
@@ -74,6 +80,7 @@
 </script>
 
 <TreeViewGrid
+  bind:this={grid}
   labelText="Servers"
   {nodes}
   {headers}
@@ -81,6 +88,7 @@
   {widgetNavigation}
   {emptyText}
   {sortable}
+  {virtualize}
   {hideHeader}
   bind:sortKey
   bind:sortDirection
