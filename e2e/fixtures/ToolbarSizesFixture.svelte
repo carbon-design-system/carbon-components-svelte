@@ -11,9 +11,7 @@
 <!--
   The small and extra-small toolbars, which resize their search and buttons:
   a persistent search, an expandable one kept open by its value, and a
-  button, then the
-  batch actions bar. CSS coverage for `.bx--table-toolbar--small` and
-  `--xs`, which no other fixture renders.
+  button, then the batch actions bar.
 -->
 {#each ["sm", "xs"] as const as size}
   <div data-testid="toolbar-{size}">

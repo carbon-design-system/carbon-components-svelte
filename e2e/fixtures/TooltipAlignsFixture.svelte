@@ -12,9 +12,7 @@
 <!--
   Tooltip triggers in every direction and alignment, left to right and right
   to left, open interactive tooltips holding a link and a button, and a
-  disabled icon tooltip. CSS coverage for the
-  `.bx--tooltip--align-*` and `[dir=rtl]` tooltip rules, which no other
-  fixture renders.
+  disabled icon tooltip.
 -->
 {#each ["ltr", "rtl"] as const as dir}
   <div {dir} class="grid" data-testid="aligns-{dir}">

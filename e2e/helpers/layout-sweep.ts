@@ -63,15 +63,14 @@ const VARIANTS: SweepVariant[] = [
 
 const HEIGHT = 720;
 
+const MACOS_FOCUS =
+  "found on macOS, not on Linux in CI; the cause is not known yet";
+
 /**
  * Findings that come and go between runs of the same code, or between
  * Linux (CI) and macOS, by fixture. Each is left out of the comparison
  * and the baseline, with its reason.
  */
-/** Focus findings macOS shows and CI's Linux runner doesn't, cause unknown. */
-const MACOS_FOCUS =
-  "found on macOS, not on Linux in CI; the cause is not known yet";
-
 const UNSTABLE: Record<string, SweepIgnore[]> = {
   "date-picker.html": [
     {
