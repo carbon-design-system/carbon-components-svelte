@@ -5,8 +5,7 @@
 /// While an option holds the highlight, v11 thins the field's focus ring to
 /// 1px and draws the first option's top edge at 1px, so the two rings meet
 /// as one 2px line. ComboBox and MultiSelect put
-/// `bx--list-box--option-highlighted` on the list box for it; v11 reads
-/// `aria-activedescendant` through `:has()`, which the CSS baseline lacks.
+/// `bx--list-box--option-highlighted` on the list box for it.
 ///
 /// A partial, not a vendored patch: the rings it thins come from
 /// `text-input`, `multi-select`, and `fluid-list-box`, which emit later at

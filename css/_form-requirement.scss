@@ -3,8 +3,7 @@
 
 /// Carbon hides `.bx--form-requirement` until a sibling selector such as
 /// `input[data-invalid] ~` reveals it, so a standalone `FormRequirement`
-/// carries a kind modifier that shows it. The doubled class outranks the
-/// base rule, which emits after this partial.
+/// carries a kind modifier that shows it.
 /// @access private
 /// @group components
 @mixin form-requirement {

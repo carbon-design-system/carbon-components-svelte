@@ -119,11 +119,8 @@
     border-block-end: 1px solid $border-strong;
   }
 
-  // Width/style stay unconditional across every state this rule already
-  // covers (including readonly, which paints over only the color below);
-  // invalid/warn opt out here and get their own treatment further down.
-  // The picker and each cell are `--neutral` only when neither invalid nor
-  // warn applies to them, so neither needs a `:not()` per state.
+  // `--neutral` means neither invalid nor warn. Width and style hold for a
+  // read-only cell too, which changes only the color.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--neutral {
@@ -131,9 +128,7 @@
     border-block-end-style: solid;
   }
 
-  // Color is split from width/style above so a read-only cell can paint
-  // its own color below without competing for it: the two are mutually
-  // exclusive by class, not by specificity.
+  // A read-only cell sets its own color.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--neutral:not(
@@ -142,15 +137,10 @@
     border-block-end-color: $border-strong;
   }
 
-  // Server markup only: the picker's `--neutral` is written before its cells
-  // register, so it can sit beside a cell that is already invalid or warn
-  // (once they register the picker drops `--neutral`, so the two never meet
-  // in the browser). That cell's own status is all the server markup has;
-  // it takes the divider off the next cell, as the picker's `--invalid` and
-  // `--warn` do after hydration. A cell before it keeps the divider until
-  // then: nothing selects backwards without `:has()`. Only the range's
-  // containers match, so the cells are not named again: the selector then
-  // weighs the same as the divider color above, which this follows.
+  // Server markup only: the picker is written `--neutral` before its cells
+  // register, so it can hold an invalid or warn cell. This takes the divider
+  // off the next cell, as hydration does. Naming the cells' own class here
+  // would outweigh the divider color, which this only has to tie.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker--fluid--invalid
@@ -183,26 +173,17 @@
     margin-inline-end: 0;
   }
 
-  // The container's own `border-block-end` (above) sits 1px below the input:
-  // the container is a content-box flex column around the (border-box, no
-  // border of its own) input, so its rendered height is the input's height
-  // plus that 1px border. The calendar is positioned flush against the
-  // input (its offsetParent), which is 1px short of the container's true
-  // bottom, so a flush seam lets the calendar overlap and paint over the
-  // border on the non-focused field. This is scoped to fluid range only —
-  // every other date picker's border lives on the input itself, flush with
-  // its own box, so the base flush seam already covers it correctly.
+  // The container's border sits 1px below the input, which the calendar is
+  // placed against, so a flush calendar covers that border on the other field.
+  // Only a fluid range draws the border on the container.
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker__calendar--open {
     margin-top: to-rem(-1px);
   }
 
-  // Same 1px gap, but for the focused (open or closed) input: the focus
-  // outline is drawn on the input's own box, which likewise stops 1px short
-  // of the container's border. A less-negative offset lets the ring extend
-  // that extra pixel so it fully covers the border instead of leaving a
-  // sliver of it visible below the outline.
+  // The focus ring is drawn on the input, 1px short of the container's border.
+  // This offset lets the ring cover it.
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--range
     .#{$prefix}--date-picker__input:focus {
@@ -216,22 +197,11 @@
     border-inline-start: 1px solid $border-strong;
   }
 
-  // Single/simple: the container is the only child of the outer wrapper, so
-  // its box coincides with the wrapper's own — outlining both draws two
-  // near-identical red lines (a visible double border, worst on the bottom
-  // edge, where the invalid `.date-picker` bottom border below adds a 1px
-  // offset between the two boxes). Range needs the container-level outline
-  // to call out which one of its two inputs is invalid, since the wrapper's
-  // outline alone spans both; scope it there so single/simple draws once.
-  // Only the range's containers match: the wrapper sits outside the range.
-  //
-  // Server markup only: the picker's `--invalid` is set once its cells
-  // register, after the wrapper's markup is written, so the server's wrapper
-  // is `--neutral` beside a cell that is already `--fluid--invalid` (the two
-  // never meet in the browser). With no wrapper outline to draw, the
-  // single/simple container is outlined instead, so the picker is not left
-  // bare until hydration; hydrated, the wrapper takes over and the container
-  // does not match.
+  // Outline the picker once: a single or simple container fills it, so a ring
+  // on both draws a double line. A range also outlines the invalid cell, since
+  // the outer ring spans both inputs. Server markup only: the picker is still
+  // `--neutral` beside an invalid cell, so the container takes the ring until
+  // hydration.
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--invalid,
   .#{$prefix}--date-picker--fluid.#{$prefix}--date-picker--fluid--neutral
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid,

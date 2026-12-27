@@ -167,7 +167,6 @@
     .#{$prefix}--contained-list-item__content {
     @include type-style("body-compact-01");
 
-    // Vertical padding centers body-short-01 in the row height
     padding: ccs-size-space(to-rem(14px), 'large') $carbon--spacing-05;
     color: $text-primary;
     min-height: $size-large; // md size default
@@ -178,8 +177,8 @@
   .#{$prefix}--contained-list--sm
     .#{$prefix}--contained-list-item--clickable
     .#{$prefix}--contained-list-item__content {
-    min-height: $size-small; // 32px
-    padding-top: ccs-size-space(to-rem(6px), 'small'); // (32px - 20px) / 2 = 6px
+    min-height: $size-small;
+    padding-top: ccs-size-space(to-rem(6px), 'small');
     padding-bottom: ccs-size-space(to-rem(6px), 'small');
   }
 
@@ -188,8 +187,8 @@
   .#{$prefix}--contained-list--lg
     .#{$prefix}--contained-list-item--clickable
     .#{$prefix}--contained-list-item__content {
-    min-height: $size-xlarge; // 64px
-    padding-top: ccs-size-space(to-rem(22px), 'xlarge'); // (64px - 20px) / 2 = 22px
+    min-height: $size-xlarge;
+    padding-top: ccs-size-space(to-rem(22px), 'xlarge');
     padding-bottom: ccs-size-space(to-rem(22px), 'xlarge');
   }
 
@@ -198,8 +197,8 @@
   .#{$prefix}--contained-list--xl
     .#{$prefix}--contained-list-item--clickable
     .#{$prefix}--contained-list-item__content {
-    min-height: to-rem(72px); // 72px
-    padding-top: to-rem(26px); // (72px - 20px) / 2 = 26px
+    min-height: to-rem(72px);
+    padding-top: to-rem(26px);
     padding-bottom: to-rem(26px);
   }
 
