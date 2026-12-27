@@ -21,6 +21,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "DataTable",
       "SelectionBar",
+      "DataGrid",
       "TreeView",
       "StructuredList",
       "ContainedList",
