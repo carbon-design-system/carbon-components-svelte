@@ -36,20 +36,3 @@
 </Grid>
 
 <GridOverlay {open} />
-
-<!-- docs-only:start -->
-<style>
-  /* The overlay is fixed to the viewport, so drop the frame's side padding
-     to line the Grid up with it, and hide the frame's column outlines.
-     Framed examples share one stylesheet: scope both to this page. */
-  :global(body.framed:has(.bx--grid-overlay)) {
-    padding-inline: 0;
-  }
-
-  :global(
-    body.framed:has(.bx--grid-overlay) :not(.bx--content) [class^="bx--col"]
-  ) {
-    outline: 0;
-  }
-</style>
-<!-- docs-only:end -->

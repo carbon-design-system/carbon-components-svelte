@@ -16,14 +16,6 @@
   onMount(() => {
     document.body.classList.add("framed");
 
-    // Intercept localStorage.setItem in this frame so that
-    // theme changes made via localStorage are applied immediately.
-    const _setItem = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = (key: string, value: string) => {
-      _setItem(key, value);
-      if (key === "theme") applyTheme(value);
-    };
-
     // Listen for cross-document storage changes (e.g., from the parent docs page).
     function handleStorage(event: StorageEvent) {
       if (event.key === "theme") applyTheme(event.newValue);
@@ -33,7 +25,6 @@
 
     return () => {
       document.body.classList.remove("framed");
-      localStorage.setItem = _setItem;
       window.removeEventListener("storage", handleStorage);
     };
   });
@@ -91,6 +82,18 @@
   }
 
   :global(.framed .bx--page-header__body [class^="bx--col"]) {
+    outline: 0;
+  }
+
+  /* A grid overlay is fixed to the viewport, so drop the side padding to
+     line the Grid up with it, and hide the column outlines. */
+  :global(body.framed:has(.bx--grid-overlay)) {
+    padding-inline: 0;
+  }
+
+  :global(
+    body.framed:has(.bx--grid-overlay) :not(.bx--content) [class^="bx--col"]
+  ) {
     outline: 0;
   }
 
