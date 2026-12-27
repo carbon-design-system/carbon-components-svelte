@@ -132,7 +132,12 @@ function advance(date, interval, step, utc) {
       else date.setDate(date.getDate() + step);
       break;
     case "hour":
-      date.setTime(date.getTime() + step * HOUR);
+      if (utc || step === 1) date.setTime(date.getTime() + step * HOUR);
+      // A day of 23 or 25 hours must not push the ticks off midnight.
+      else {
+        const hour = date.getHours();
+        date.setHours(hour - (hour % step) + step, 0, 0, 0);
+      }
       break;
     case "minute":
       date.setTime(date.getTime() + step * MINUTE);
