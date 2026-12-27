@@ -41,3 +41,30 @@ test("ActionSet fills with the contextual layer and lines labels up in a modal f
   expect(read.layer).not.toBe(read.layerSurface);
   expect(read.actionSet).toBeCloseTo(read.plain, 0);
 });
+
+test("ActionSet keeps large labels on the line of their icons", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/action-set.html");
+  await page.evaluate(() => document.fonts.ready);
+  for (const testId of ["quarters-xl", "quarters-2xl"]) {
+    const middles = await page.getByTestId(testId).evaluate((set) =>
+      Array.from(set.querySelectorAll(".bx--btn"), (button) => {
+        const range = document.createRange();
+        const label = Array.from(button.childNodes).find(
+          (node) => node.nodeType === 3 && node.textContent?.trim(),
+        );
+        if (!label) throw new Error("no label");
+        range.selectNodeContents(label);
+        return [range, ...button.querySelectorAll("svg")].map((part) => {
+          const { top, height } = part.getBoundingClientRect();
+          return top + height / 2;
+        });
+      }).flat(),
+    );
+    // Three labels and two icons.
+    expect(middles).toHaveLength(5);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(2);
+  }
+});
