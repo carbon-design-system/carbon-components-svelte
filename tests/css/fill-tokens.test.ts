@@ -14,19 +14,8 @@ describe("fill tokens", () => {
     "field",
   ];
 
-  it.each(fills)(
-    "Box fill %s reads the token of the same name",
-    async (name) => {
-      const rules = parseRules(await compileEntry("all.scss"));
-      const rule = rules.find((r) => r.selector === `.bx--box-fill-${name}`);
-      expect(rule?.decls.get("background-color")).toBe(`var(--cds-${name})`);
-    },
-    30_000,
-  );
-
-  // These names differ from, or add to, the token they paint with.
   it.each([
-    ["layer-accent", "layer-accent"],
+    ...fills.map((name) => [name, name]),
     ["inverse", "background-inverse"],
     ["brand", "background-brand"],
   ])(

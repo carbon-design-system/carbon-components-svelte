@@ -1,4 +1,4 @@
-import { parseRules } from "crassus";
+import { parseRules, type Rule } from "crassus";
 import { contrastRatio } from "../../src/utils/color-contrast.js";
 import { compileEntry } from "./compile";
 
@@ -34,6 +34,33 @@ async function readThemeTokens() {
     ) as Record<(typeof THEMES)[number], Record<string, string>>,
   };
 }
+
+export const DARK = /prefers-color-scheme:\s*dark/;
+
+/**
+ * The custom properties and color-scheme the rules for `selectors` declare,
+ * in source order. With `dark`, the rules in the dark media query apply too.
+ */
+export function declared(rules: Rule[], selectors: string[], dark = false) {
+  const result = new Map<string, string>();
+  for (const rule of rules) {
+    if (!selectors.includes(rule.selector)) continue;
+    if (rule.context !== "" && !(dark && DARK.test(rule.context))) continue;
+    for (const [prop, value] of rule.decls) {
+      if (prop.startsWith("--") || prop === "color-scheme") {
+        result.set(prop, value);
+      }
+    }
+  }
+  return result;
+}
+
+/** What `<html theme="…">` declares: `:root`, then its theme block. */
+export const page = (rules: Rule[], theme: string) =>
+  declared(
+    rules,
+    theme === "white" ? [":root"] : [":root", `:root[theme=${theme}]`],
+  );
 
 /** WCAG contrast ratio of two hex colors. Throws for any other value. */
 export function contrast(a: string, b: string) {
