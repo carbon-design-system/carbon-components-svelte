@@ -6,12 +6,8 @@
   export let variant: "example" | "step" | "principle" = "example";
   export let icon: Component<CarbonIconProps> | undefined = undefined;
   export let step = "";
-  export let eyebrow = "";
   export let title = "";
   export let description = "";
-  export let descriptionMaxWidth = "40ch";
-  export let rightColumnClass = "code-col";
-  export let fullWidth = false;
   $: rowClass =
     variant === "example"
       ? "example-row"
@@ -23,7 +19,7 @@
 <Row class={rowClass}>
   {#if $$slots.left}
     <slot name="left" />
-  {:else if variant === "step" && !fullWidth}
+  {:else if variant === "step"}
     <Column sm={4} md={8} lg={4}>
       <Stack gap={3}>
         <Text tag="span" type="heading-05" color="secondary">
@@ -39,7 +35,7 @@
         </Stack>
       </Stack>
     </Column>
-  {:else if variant === "principle"}
+  {:else}
     <Column sm={4} md={2} lg={4}>
       <Stack gap={4}>
         <Text tag="h3" type="heading-04" color="primary">
@@ -55,37 +51,13 @@
         {description}
       </Text>
     </Column>
-  {:else}
-    <Column sm={4} md={8} lg={4}>
-      <Stack gap={3}>
-        {#if eyebrow}
-          <Text type="label-02" color="secondary">{eyebrow}</Text>
-        {/if}
-        <Text tag="h2" type="heading-05" color="primary">
-          {title}
-        </Text>
-        <Text type="body-01" color="secondary" maxWidth={descriptionMaxWidth}>
-          {description}
-        </Text>
-      </Stack>
-    </Column>
   {/if}
 
   {#if $$slots.right}
-    {#if fullWidth}
-      <Column lg={12} class={rightColumnClass}>
-        <slot name="right" />
-      </Column>
-    {:else if $$slots.left}
+    {#if $$slots.left}
       <slot name="right" />
-    {:else if variant !== "principle"}
-      <Column
-        sm={4}
-        md={8}
-        lg={variant === "step" ? 12 : 8}
-        xlg={8}
-        class={rightColumnClass}
-      >
+    {:else}
+      <Column sm={4} md={8} lg={12} xlg={8} class="code-col">
         <slot name="right" />
       </Column>
     {/if}
