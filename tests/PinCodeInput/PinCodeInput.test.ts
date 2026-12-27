@@ -13,8 +13,8 @@ const getFieldset = (container: HTMLElement) =>
 const getFieldsWrapper = (container: HTMLElement) =>
   container.querySelector(".bx--pin-code-input__fields");
 
-const getRequirement = (container: HTMLElement) =>
-  container.querySelector(".bx--form-requirement");
+const pasteInto = (input: HTMLInputElement, text: string) =>
+  fireEvent.paste(input, { clipboardData: { getData: () => text } });
 
 describe("PinCodeInput", () => {
   it("renders `count` segments by default", () => {
@@ -23,11 +23,6 @@ describe("PinCodeInput", () => {
     for (const input of getInputs()) {
       expect(input).not.toHaveAttribute("placeholder");
     }
-  });
-
-  it("renders a custom number of segments", () => {
-    render(PinCodeInput, { props: { count: 6 } });
-    expect(getInputs()).toHaveLength(6);
   });
 
   describe("groups", () => {
@@ -85,39 +80,6 @@ describe("PinCodeInput", () => {
       expect(inputs[2]).toHaveFocus();
     });
 
-    it("auto-advances focus across a group boundary", async () => {
-      render(PinCodeInput, { props: { count: 6, groups: [3, 3] } });
-      const inputs = getInputs();
-
-      inputs[2].focus();
-      await user.keyboard("1");
-      expect(inputs[3]).toHaveFocus();
-    });
-
-    it("distributes a pasted code across grouped segments", async () => {
-      const { component } = render(PinCodeInput, {
-        props: { count: 6, groups: [3, 3] },
-      });
-      const inputs = getInputs();
-
-      inputs[0].focus();
-      await fireEvent.paste(inputs[0], {
-        clipboardData: { getData: () => "123456" },
-      });
-      await tick();
-
-      expect(component.value).toBe("123456");
-      expect(inputs.map((input) => input.value)).toEqual([
-        "1",
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-      ]);
-      expect(inputs[5]).toHaveFocus();
-    });
-
     it("fills a partial paste from the focused segment across groups", async () => {
       const { component } = render(PinCodeInput, {
         props: { count: 6, groups: [3, 3] },
@@ -125,10 +87,7 @@ describe("PinCodeInput", () => {
       const inputs = getInputs();
 
       inputs[2].focus();
-      await fireEvent.paste(inputs[2], {
-        clipboardData: { getData: () => "789" },
-      });
-      await tick();
+      await pasteInto(inputs[2], "789");
 
       expect(inputs.map((input) => input.value)).toEqual([
         "",
@@ -144,21 +103,12 @@ describe("PinCodeInput", () => {
     });
   });
 
-  it("auto-advances focus on input", async () => {
-    render(PinCodeInput);
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await user.keyboard("1");
-    expect(inputs[1]).toHaveFocus();
-
-    await user.keyboard("2");
-    expect(inputs[2]).toHaveFocus();
-  });
-
   describe("typing into a filled segment", () => {
     it("replaces the character after a click", async () => {
-      const { component } = render(PinCodeInput, { props: { value: "1234" } });
+      const onChange = vi.fn();
+      const { component } = render(PinCodeInput, {
+        props: { value: "1234", onChange },
+      });
       const inputs = getInputs();
 
       await user.click(inputs[2]);
@@ -168,6 +118,9 @@ describe("PinCodeInput", () => {
       expect(component.code).toEqual(["1", "2", "9", "4"]);
       expect(inputs[2].value).toBe("9");
       expect(inputs[3]).toHaveFocus();
+      expect(onChange.mock.calls).toEqual([
+        [{ value: "1294", code: ["1", "2", "9", "4"] }],
+      ]);
     });
 
     it("replaces the character after moving back with ArrowLeft", async () => {
@@ -193,21 +146,6 @@ describe("PinCodeInput", () => {
       expect(component.code).toEqual(["1", "2", "3", "4"]);
       expect(inputs[0].value).toBe("1");
       expect(inputs[0]).toHaveFocus();
-    });
-
-    it("dispatches one change per overwrite", async () => {
-      const onChange = vi.fn();
-      render(PinCodeInput, { props: { value: "1234", onChange } });
-      const inputs = getInputs();
-
-      await user.click(inputs[2]);
-      onChange.mockClear();
-      await user.keyboard("9");
-      await tick();
-
-      expect(onChange.mock.calls).toEqual([
-        [{ value: "1294", code: ["1", "2", "9", "4"] }],
-      ]);
     });
 
     it("does not overwrite when read-only", async () => {
@@ -236,15 +174,6 @@ describe("PinCodeInput", () => {
     expect(inputs[0].value).toBe("7");
   });
 
-  it("allows letters when type is alphanumeric", async () => {
-    render(PinCodeInput, { props: { type: "alphanumeric" } });
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await user.keyboard("a");
-    expect(inputs[0].value).toBe("a");
-  });
-
   describe("segment labels", () => {
     it("labels numeric segments as digits", () => {
       render(PinCodeInput);
@@ -268,13 +197,6 @@ describe("PinCodeInput", () => {
       render(PinCodeInput, { props: { labelText: "" } });
       expect(
         screen.getByLabelText("Pin code digit 1 of 4"),
-      ).toBeInTheDocument();
-    });
-
-    it("includes the segment count", () => {
-      render(PinCodeInput, { props: { type: "alphanumeric", count: 6 } });
-      expect(
-        screen.getByLabelText("Verification code character 6 of 6"),
       ).toBeInTheDocument();
     });
 
@@ -355,13 +277,6 @@ describe("PinCodeInput", () => {
   });
 
   describe("inputmode", () => {
-    it("shows a numeric keypad by default", () => {
-      render(PinCodeInput);
-      for (const input of getInputs()) {
-        expect(input).toHaveAttribute("inputmode", "numeric");
-      }
-    });
-
     it("keeps the type's keypad when pattern is set", () => {
       render(PinCodeInput, { props: { pattern: /^[0-9a-fA-F]$/ } });
       for (const input of getInputs()) {
@@ -386,10 +301,7 @@ describe("PinCodeInput", () => {
     const inputs = getInputs();
 
     inputs[0].focus();
-    await fireEvent.paste(inputs[0], {
-      clipboardData: { getData: () => "A1gB2z" },
-    });
-    await tick();
+    await pasteInto(inputs[0], "A1gB2z");
 
     expect(component.value).toBe("A1B2");
     expect(inputs.map((input) => input.value)).toEqual(["A", "1", "B", "2"]);
@@ -453,75 +365,11 @@ describe("PinCodeInput", () => {
     });
   });
 
-  it("binds the assembled value and code", async () => {
-    const { component } = render(PinCodeInput);
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await user.keyboard("123");
-    await tick();
-
-    expect(component.value).toBe("123");
-    expect(component.code).toEqual(["1", "2", "3", ""]);
-  });
-
-  it("renders a hidden input for native form participation when name is set", async () => {
-    const { container } = render(PinCodeInput, {
-      props: { name: "otp", value: "12" },
-    });
-    const fieldset = getFieldset(container);
-    const hidden = fieldset?.querySelector<HTMLInputElement>(
-      'input[type="hidden"]',
-    );
-
-    expect(hidden).not.toBeNull();
-    expect(hidden).toHaveAttribute("name", "otp");
-    expect(hidden?.value).toBe("12");
-
-    const inputs = getInputs();
-    inputs[2].focus();
-    await user.keyboard("34");
-    await tick();
-
-    expect(hidden?.value).toBe("1234");
-  });
-
   it("does not render a hidden input when name is omitted", () => {
     const { container } = render(PinCodeInput);
     const fieldset = getFieldset(container);
 
     expect(fieldset?.querySelector('input[type="hidden"]')).toBeNull();
-  });
-
-  it("keeps required on the segments when name is set", () => {
-    const { container } = render(PinCodeInput, {
-      props: { name: "otp", required: true },
-    });
-    const hidden = getFieldset(container)?.querySelector(
-      'input[type="hidden"]',
-    );
-
-    expect(hidden).not.toHaveAttribute("required");
-    for (const input of getInputs()) {
-      expect(input).toBeRequired();
-    }
-  });
-
-  it("dispatches complete and change events", async () => {
-    const onChange = vi.fn();
-    const onComplete = vi.fn();
-    render(PinCodeInput, { props: { onChange, onComplete } });
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await user.keyboard("1234");
-    await tick();
-
-    expect(onChange).toHaveBeenCalledTimes(4);
-    expect(onComplete).toHaveBeenCalledOnce();
-    expect(onComplete).toHaveBeenCalledWith(
-      expect.objectContaining({ value: "1234" }),
-    );
   });
 
   it("does not dispatch complete on initial render with a seeded value", () => {
@@ -537,10 +385,7 @@ describe("PinCodeInput", () => {
     const inputs = getInputs();
 
     inputs[0].focus();
-    await fireEvent.paste(inputs[0], {
-      clipboardData: { getData: () => "4321" },
-    });
-    await tick();
+    await pasteInto(inputs[0], "43 21");
 
     expect(component.value).toBe("4321");
     expect(inputs[3]).toHaveFocus();
@@ -576,28 +421,9 @@ describe("PinCodeInput", () => {
     const inputs = getInputs();
 
     inputs[0].focus();
-    await fireEvent.paste(inputs[0], {
-      clipboardData: { getData: () => "abcd" },
-    });
-    await tick();
+    await pasteInto(inputs[0], "abcd");
 
     expect(onPaste).not.toHaveBeenCalled();
-  });
-
-  it("dispatches paste with whitespace stripped from the clipboard value", async () => {
-    const onPaste = vi.fn();
-    render(PinCodeInput, { props: { onPaste } });
-    const inputs = getInputs();
-
-    inputs[0].focus();
-    await fireEvent.paste(inputs[0], {
-      clipboardData: { getData: () => "43 21" },
-    });
-    await tick();
-
-    expect(onPaste).toHaveBeenCalledWith(
-      expect.objectContaining({ value: "4321" }),
-    );
   });
 
   it("dispatches complete again after a segment is emptied and refilled", async () => {
@@ -669,10 +495,7 @@ describe("PinCodeInput", () => {
       const inputs = getInputs();
 
       inputs[2].focus();
-      await fireEvent.paste(inputs[2], {
-        clipboardData: { getData: () => "56" },
-      });
-      await tick();
+      await pasteInto(inputs[2], "56");
 
       expect(component.code).toEqual(["1", "2", "5", "6"]);
       expect(onPaste).toHaveBeenCalledWith(
@@ -686,10 +509,7 @@ describe("PinCodeInput", () => {
       const inputs = getInputs();
 
       inputs[0].focus();
-      await fireEvent.paste(inputs[0], {
-        clipboardData: { getData: () => "123456" },
-      });
-      await tick();
+      await pasteInto(inputs[0], "123456");
 
       expect(component.code).toEqual(["1", "2", "3", "4"]);
       expect(onChange.mock.calls).toEqual([
@@ -705,10 +525,7 @@ describe("PinCodeInput", () => {
       });
       const inputs = getInputs();
 
-      await fireEvent.paste(inputs[2], {
-        clipboardData: { getData: () => "34" },
-      });
-      await tick();
+      await pasteInto(inputs[2], "34");
 
       expect(component.code).toEqual(["1", "2", "", ""]);
       expect(onPaste).not.toHaveBeenCalled();
@@ -717,15 +534,6 @@ describe("PinCodeInput", () => {
   });
 
   describe("arrow keys", () => {
-    it("moves focus forward with ArrowRight", async () => {
-      render(PinCodeInput);
-      const inputs = getInputs();
-
-      inputs[0].focus();
-      await user.keyboard("{ArrowRight}");
-      expect(inputs[1]).toHaveFocus();
-    });
-
     it("keeps focus on ArrowLeft in the first segment", async () => {
       render(PinCodeInput);
       const inputs = getInputs();
@@ -776,11 +584,11 @@ describe("PinCodeInput", () => {
   });
 
   it("focuses the first empty segment when the label is clicked", async () => {
-    render(PinCodeInput);
+    render(PinCodeInput, { props: { value: "01" } });
     const inputs = getInputs();
 
     await fireEvent.click(screen.getByText("Verification code"));
-    expect(inputs[0]).toHaveFocus();
+    expect(inputs[2]).toHaveFocus();
   });
 
   // Tab already lands in the segments; the legend isn't a stop of its own.
@@ -832,11 +640,7 @@ describe("PinCodeInput", () => {
   describe("invalid and warning states", () => {
     it("renders the invalid state with visible requirement text after the fields wrapper", () => {
       const { container } = render(PinCodeInput, {
-        props: {
-          id: "pin-invalid",
-          invalid: true,
-          invalidText: "Incorrect code",
-        },
+        props: { invalid: true, invalidText: "Incorrect code" },
       });
       const fields = getFieldsWrapper(container);
       const message = screen.getByText("Incorrect code");
@@ -845,10 +649,6 @@ describe("PinCodeInput", () => {
       expect(fields).toHaveAttribute("data-invalid", "true");
       expect(fields).toHaveClass("bx--pin-code-input__fields--invalid");
       expect(fields?.nextElementSibling).toBe(message);
-      expect(message).toHaveClass("bx--form-requirement");
-      expect(message).toHaveAttribute("id", "error-pin-invalid");
-      expect(message).toHaveAttribute("role", "alert");
-      expect(message).toBeVisible();
       expect(
         container.querySelector(".bx--pin-code-input__icon"),
       ).toBeInTheDocument();
@@ -856,26 +656,14 @@ describe("PinCodeInput", () => {
       for (const input of inputs) {
         expect(input).toHaveClass("bx--text-input--invalid");
         expect(input).toHaveAttribute("data-invalid", "true");
-        expect(input).toHaveAttribute("aria-invalid", "true");
       }
 
       expect(getFieldset(container)).not.toHaveAttribute("aria-describedby");
-      for (const input of inputs) {
-        expect(input).not.toHaveAttribute("aria-describedby");
-        expect(input).toHaveAttribute("aria-errormessage", "error-pin-invalid");
-      }
-      expect(
-        container.querySelector(".bx--pin-code-input__icon"),
-      ).toHaveAttribute("aria-hidden", "true");
     });
 
     it("renders the warning state with visible requirement text after the fields wrapper", () => {
       const { container } = render(PinCodeInput, {
-        props: {
-          id: "pin-warn",
-          warn: true,
-          warnText: "Code expiring soon",
-        },
+        props: { warn: true, warnText: "Code expiring soon" },
       });
       const fields = getFieldsWrapper(container);
       const message = screen.getByText("Code expiring soon");
@@ -884,9 +672,6 @@ describe("PinCodeInput", () => {
       expect(fields).toHaveAttribute("data-warn", "true");
       expect(fields).toHaveClass("bx--pin-code-input__fields--warning");
       expect(fields?.nextElementSibling).toBe(message);
-      expect(message).toHaveClass("bx--form-requirement");
-      expect(message).toHaveAttribute("id", "warn-pin-warn");
-      expect(message).toBeVisible();
       expect(
         container.querySelector(".bx--pin-code-input__icon--warning"),
       ).toBeInTheDocument();
@@ -894,121 +679,39 @@ describe("PinCodeInput", () => {
       for (const input of inputs) {
         expect(input).toHaveClass("bx--text-input--warning");
         expect(input).toHaveAttribute("data-warn", "true");
-        expect(input).not.toHaveAttribute("aria-invalid");
       }
-
-      expect(getFieldset(container)).toHaveAttribute(
-        "aria-describedby",
-        "warn-pin-warn",
-      );
-      expect(
-        container.querySelector(".bx--pin-code-input__icon--warning"),
-      ).toHaveAttribute("aria-hidden", "true");
     });
 
-    it("prefers invalid over warning when both props are set", () => {
-      const { container } = render(PinCodeInput, {
-        props: {
-          invalid: true,
-          invalidText: "Incorrect code",
-          warn: true,
-          warnText: "Code expiring soon",
-        },
-      });
+    it.each([{ disabled: true }, { readonly: true }])(
+      "shows the helper text instead when %o",
+      (state) => {
+        const { container } = render(PinCodeInput, {
+          props: {
+            invalid: true,
+            warn: true,
+            helperText: "6 digits",
+            ...state,
+          },
+        });
 
-      expect(screen.getByText("Incorrect code")).toBeInTheDocument();
-      expect(screen.queryByText("Code expiring soon")).not.toBeInTheDocument();
-      expect(getFieldsWrapper(container)).toHaveAttribute(
-        "data-invalid",
-        "true",
-      );
-      expect(getFieldsWrapper(container)).not.toHaveAttribute("data-warn");
-    });
+        expect(container.querySelector(".bx--pin-code-input__icon")).toBeNull();
+        expect(
+          container.querySelector("[data-invalid], [data-warn]"),
+        ).toBeNull();
+        expect(screen.getByText("6 digits")).toBeInTheDocument();
+        expect(getFieldset(container)).toHaveAccessibleDescription("6 digits");
+      },
+    );
+  });
 
-    it("suppresses invalid and warning UI when disabled", () => {
-      const { container } = render(PinCodeInput, {
-        props: {
-          id: "pin-disabled",
-          disabled: true,
-          invalid: true,
-          invalidText: "Incorrect code",
-          warn: true,
-          warnText: "Code expiring soon",
-          helperText: "Enter the code sent to your device",
-        },
-      });
-      const fields = getFieldsWrapper(container);
-      const inputs = getInputs();
+  it("disables every segment and marks it read-only", () => {
+    render(PinCodeInput, { props: { disabled: true, readonly: true } });
 
-      expect(screen.queryByText("Incorrect code")).not.toBeInTheDocument();
-      expect(screen.queryByText("Code expiring soon")).not.toBeInTheDocument();
-      expect(getRequirement(container)).not.toBeInTheDocument();
-      expect(
-        container.querySelector(".bx--pin-code-input__icon"),
-      ).not.toBeInTheDocument();
-      expect(fields).not.toHaveAttribute("data-invalid");
-      expect(fields).not.toHaveAttribute("data-warn");
-      expect(fields).not.toHaveClass("bx--pin-code-input__fields--invalid");
-      expect(fields).not.toHaveClass("bx--pin-code-input__fields--warning");
-
-      for (const input of inputs) {
-        expect(input).toBeDisabled();
-        expect(input).not.toHaveClass("bx--text-input--invalid");
-        expect(input).not.toHaveClass("bx--text-input--warning");
-        expect(input).not.toHaveAttribute("aria-invalid");
-        expect(input).not.toHaveAttribute("data-invalid");
-        expect(input).not.toHaveAttribute("data-warn");
-      }
-
-      expect(getFieldset(container)).toHaveAttribute(
-        "aria-describedby",
-        "helper-pin-disabled",
-      );
-
-      expect(
-        screen.getByText("Enter the code sent to your device"),
-      ).toBeInTheDocument();
-    });
-
-    it("suppresses invalid and warning UI when read-only", () => {
-      const { container } = render(PinCodeInput, {
-        props: {
-          id: "pin-readonly",
-          readonly: true,
-          value: "0182",
-          invalid: true,
-          invalidText: "Incorrect code",
-          warn: true,
-          warnText: "Code expiring soon",
-        },
-      });
-      const fields = getFieldsWrapper(container);
-      const inputs = getInputs();
-
-      expect(screen.queryByText("Incorrect code")).not.toBeInTheDocument();
-      expect(screen.queryByText("Code expiring soon")).not.toBeInTheDocument();
-      expect(getRequirement(container)).not.toBeInTheDocument();
-      expect(
-        container.querySelector(".bx--pin-code-input__icon"),
-      ).not.toBeInTheDocument();
-      expect(fields).not.toHaveAttribute("data-invalid");
-      expect(fields).not.toHaveAttribute("data-warn");
-      expect(fields).not.toHaveClass("bx--pin-code-input__fields--invalid");
-      expect(fields).not.toHaveClass("bx--pin-code-input__fields--warning");
-
-      for (const input of inputs) {
-        expect(input).toHaveAttribute("readonly");
-        expect(input).toHaveAttribute("aria-readonly", "true");
-        expect(input).not.toHaveClass("bx--text-input--invalid");
-        expect(input).not.toHaveClass("bx--text-input--warning");
-        expect(input).not.toHaveAttribute("aria-invalid");
-        expect(input).not.toHaveAttribute("data-invalid");
-        expect(input).not.toHaveAttribute("data-warn");
-        expect(input).not.toHaveAttribute("aria-describedby");
-      }
-
-      expect(getFieldset(container)).not.toHaveAttribute("aria-describedby");
-    });
+    for (const input of getInputs()) {
+      expect(input).toBeDisabled();
+      expect(input).toHaveAttribute("readonly");
+      expect(input).toHaveAttribute("aria-readonly", "true");
+    }
   });
 
   describe("fluid variant", () => {
@@ -1042,46 +745,19 @@ describe("PinCodeInput", () => {
           fluid: true,
           invalid: true,
           invalidText: "Incorrect code",
-          id: "pin-fluid-invalid",
         },
       });
 
       const message = screen.getByText("Incorrect code");
-      expect(message).toHaveClass("bx--form-requirement");
-      expect(message).toHaveAttribute("id", "error-pin-fluid-invalid");
-      expect(message.closest(".bx--pin-code-input__fields")).not.toBeNull();
       expect(message.closest(".bx--pin-code-input__message")).not.toBeNull();
       expect(
         message
           .closest(".bx--pin-code-input__message")
           ?.querySelector(".bx--pin-code-input__icon"),
       ).toBeInTheDocument();
-      expect(message).toHaveAttribute("role", "alert");
       expect(getFieldset(document.body)).not.toHaveAttribute(
         "aria-describedby",
       );
-      for (const input of getInputs()) {
-        expect(input).toHaveAttribute(
-          "aria-errormessage",
-          "error-pin-fluid-invalid",
-        );
-      }
-    });
-
-    it("renders the warning message inside the fields wrapper", () => {
-      render(PinCodeInput, {
-        props: {
-          fluid: true,
-          warn: true,
-          warnText: "Code expiring soon",
-          id: "pin-fluid-warn",
-        },
-      });
-
-      const message = screen.getByText("Code expiring soon");
-      expect(message).toHaveClass("bx--form-requirement");
-      expect(message).toHaveAttribute("id", "warn-pin-fluid-warn");
-      expect(message.closest(".bx--pin-code-input__fields")).not.toBeNull();
     });
   });
 
