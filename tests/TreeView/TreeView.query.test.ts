@@ -1,53 +1,42 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
+import { tick } from "svelte";
 import { flushMacrotask } from "../utils/flush-macrotask";
-import { findRowById, treeItemById } from "../utils/tree-item-by-id";
-import { user } from "../utils/user";
-import TreeViewGetNode from "./TreeView.getNode.test.svelte";
-import TreeViewShowNodeIdEscape from "./TreeView.showNode.idEscape.test.svelte";
+import { findRowById } from "../utils/tree-item-by-id";
 import TreeViewShowNode from "./TreeView.showNode.test.svelte";
 import { levelNodes } from "./fixtures";
 
 describe("TreeView.getNode / getNodes", () => {
-  const getButton = (testId: string) => screen.getByTestId(testId);
+  it("returns the matching node for a nested id", () => {
+    const { component } = render(TreeView, { nodes: levelNodes() });
 
-  it("returns the matching node for a nested id", async () => {
-    const onGetNode = vi.fn();
-    render(TreeViewGetNode, { onGetNode });
-    await user.click(getButton("get-node"));
-
-    expect(onGetNode).toHaveBeenCalledWith(
+    expect(component.getNode(3)).toEqual(
       expect.objectContaining({ id: 3, text: "Level 3 - Target" }),
     );
   });
 
-  it("returns null for an id with no matching node", async () => {
-    const onGetNode = vi.fn();
-    render(TreeViewGetNode, { onGetNode });
-    await user.click(getButton("get-missing-node"));
+  it("returns null for an id with no matching node", () => {
+    const { component } = render(TreeView, { nodes: levelNodes() });
 
-    expect(onGetNode).toHaveBeenCalledWith(null);
+    expect(component.getNode(999)).toBeNull();
   });
 
   it("finds a node that only exists after nodes is replaced", async () => {
-    const onGetNode = vi.fn();
-    const { rerender } = render(TreeViewGetNode, { onGetNode });
+    const { component, rerender } = render(TreeView, { nodes: levelNodes() });
 
     await rerender({
       nodes: [...levelNodes(), { id: "late", text: "Loaded later" }],
     });
-    await user.click(getButton("get-late-node"));
 
-    expect(onGetNode).toHaveBeenCalledWith(
+    expect(component.getNode("late")).toEqual(
       expect.objectContaining({ id: "late", text: "Loaded later" }),
     );
   });
 
-  it("resolves multiple ids and omits ids with no matching node", async () => {
-    const onGetNodes = vi.fn();
-    render(TreeViewGetNode, { onGetNodes });
-    await user.click(getButton("get-nodes"));
+  it("resolves multiple ids and omits ids with no matching node", () => {
+    const { component } = render(TreeView, { nodes: levelNodes() });
 
-    expect(onGetNodes).toHaveBeenCalledWith([
+    expect(component.getNodes([3, 999, 0])).toEqual([
       expect.objectContaining({ id: 3 }),
       expect.objectContaining({ id: 0 }),
     ]);
@@ -55,8 +44,6 @@ describe("TreeView.getNode / getNodes", () => {
 });
 
 describe("TreeView.showNode with options", () => {
-  const getButton = (testId: string) => screen.getByTestId(testId);
-
   const getExpandedCount = () => {
     return screen.queryAllByRole("treeitem", { expanded: true }).length;
   };
@@ -72,7 +59,8 @@ describe("TreeView.showNode with options", () => {
   });
 
   it("shows node with default behavior (expand, select, focus)", async () => {
-    await user.click(getButton("show-default"));
+    component.showNode(3);
+    await tick();
 
     expect(getExpandedCount()).toBe(2);
     expect(getSelectedItem()).toHaveTextContent("Level 3 - Target");
@@ -85,24 +73,19 @@ describe("TreeView.showNode with options", () => {
   });
 
   it("expands node without selecting (expand: true, select: false, focus: false)", async () => {
-    await user.click(getButton("expand-only"));
+    component.showNode(3, { select: false, focus: false });
+    await flushMacrotask();
 
     expect(getExpandedCount()).toBe(2);
     expect(getSelectedItem()).not.toBeInTheDocument();
     expect(component.activeId).toBe("");
     expect(component.selectedIds).toEqual([]);
-  });
-
-  it("leaves focus where it was with focus: false", async () => {
-    await user.click(getButton("expand-only"));
-    await flushMacrotask();
-
-    expect(getButton("expand-only")).toHaveFocus();
-    expect(treeItemById(3)).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
   });
 
   it("selects node without expanding or focusing (expand: false, select: true, focus: false)", async () => {
-    await user.click(getButton("select-only"));
+    component.showNode(3, { expand: false, focus: false });
+    await tick();
 
     expect(getExpandedCount()).toBe(0);
     expect(findRowById(3)).toBeNull();
@@ -114,9 +97,13 @@ describe("TreeView.showNode with options", () => {
 
 describe("TreeView.showNode id selector escaping", () => {
   it("focuses a node whose string id contains characters that must be CSS-escaped", async () => {
-    render(TreeViewShowNodeIdEscape);
+    const id = 'node-with-"-char';
+    const { component } = render(TreeView, {
+      nodes: [{ id: "folder", text: "Folder", nodes: [{ id, text: "Leaf" }] }],
+    });
 
-    await user.click(screen.getByTestId("show-special-id"));
+    component.showNode(id);
+    await tick();
 
     const target = screen.getByRole("treeitem", { name: /^Leaf$/ });
     await waitFor(() => {

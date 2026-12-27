@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Button from "carbon-components-svelte/Button/Button.svelte";
   import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
   import Analytics from "carbon-icons-svelte/lib/Analytics.svelte";
   import type { ComponentProps } from "svelte";
@@ -15,9 +14,7 @@
   ) => void = () => {};
 
   let treeview: TreeView;
-  let activeId: string | number = "";
   let selectedIds: (string | number)[] = [];
-  let expandedIds: (string | number)[] = [];
   const [first, ...rest] = cloudProducts();
   const nodes: ComponentProps<TreeView>["nodes"] = [
     { ...first, icon: Analytics },
@@ -25,6 +22,13 @@
   ];
 
   $: onSelectedIds(selectedIds);
+
+  export const expandAll = () => treeview.expandAll();
+  export const collapseAll = () => treeview.collapseAll();
+  export const expandNodes: TreeView["expandNodes"] = (filter) =>
+    treeview.expandNodes(filter);
+  export const collapseNodes: TreeView["collapseNodes"] = (filter) =>
+    treeview.collapseNodes(filter);
 </script>
 
 <TreeView
@@ -32,9 +36,7 @@
   size="compact"
   labelText="Cloud Products"
   {nodes}
-  bind:activeId
   bind:selectedIds
-  bind:expandedIds
   on:select={({ detail }) => onSelect(detail)}
   on:toggle={({ detail }) => onToggle(detail)}
   on:focus={({ detail }) => onFocus(detail)}
@@ -42,27 +44,3 @@
 >
   {node.text}
 </TreeView>
-
-<Button on:click={() => treeview.expandNodes()}>
-  Expand nodes (no filter)
-</Button>
-<Button on:click={treeview.expandAll}>Expand all</Button>
-<Button on:click={treeview.collapseAll}>Collapse all</Button>
-<Button
-  on:click={() => {
-    treeview.expandNodes((node) => {
-      return /^IBM/.test(node.text);
-    });
-  }}
->
-  Expand some nodes
-</Button>
-<Button
-  on:click={() => {
-    treeview.collapseNodes((node) => {
-      return /^IBM/.test(node.text);
-    });
-  }}
->
-  Collapse some nodes
-</Button>
