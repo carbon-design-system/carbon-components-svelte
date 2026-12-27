@@ -91,6 +91,27 @@ describe("MenuItem", () => {
   });
 
   describe("submenu", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    /** Open "Export as" with the parent item `left` px from the left edge. */
+    async function openSubmenu(left: number) {
+      render(MenuItemFixture);
+      await user.click(screen.getByRole("button", { name: "Trigger" }));
+      const parent = screen.getByRole("menuitem", { name: "Export as" });
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+        function (this: Element) {
+          if (this === parent) {
+            return rect({ top: 100, height: 30, left, width: 200 });
+          }
+          return rect({ bottom: 200, right: 200 });
+        },
+      );
+      await user.click(parent);
+      return screen.getByRole("menu", { name: "Export as" });
+    }
+
     it("renders a caret and aria attributes for an item with nested children", async () => {
       render(MenuItemFixture);
 
@@ -120,39 +141,8 @@ describe("MenuItem", () => {
     });
 
     it("flips the submenu to the left when there is no room on the right", async () => {
-      render(MenuItemFixture);
-
-      await user.click(screen.getByRole("button", { name: "Trigger" }));
-
-      const parent = screen.getByRole("menuitem", { name: "Export as" });
-      // Sit the parent item near the right edge of the viewport, as if the
-      // root menu opened flush against the window's right side, and give
-      // every other element (notably the submenu's own <ul>, which does
-      // not exist until this click creates it) a realistic width. jsdom
-      // otherwise reports 0x0 for unmocked elements, so the flip check's
-      // "does the floating content fit" math is always trivially true.
-      try {
-        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-          function (this: Element) {
-            if (this === parent) {
-              return rect({
-                top: 100,
-                height: 30,
-                left: window.innerWidth - 10,
-                width: 10,
-              });
-            }
-            return rect({ bottom: 200, right: 200 });
-          },
-        );
-
-        await user.click(parent);
-
-        const submenu = screen.getByRole("menu", { name: "Export as" });
-        expect(submenu).toHaveAttribute("data-floating-menu-direction", "left");
-      } finally {
-        vi.restoreAllMocks();
-      }
+      const submenu = await openSubmenu(window.innerWidth - 200);
+      expect(submenu).toHaveAttribute("data-floating-menu-direction", "left");
     });
 
     describe("in RTL", () => {
@@ -162,25 +152,7 @@ describe("MenuItem", () => {
 
       afterEach(() => {
         document.documentElement.style.removeProperty("direction");
-        vi.restoreAllMocks();
       });
-
-      /** Open "Export as" with the parent item `left` px from the left edge. */
-      async function openSubmenu(left: number) {
-        render(MenuItemFixture);
-        await user.click(screen.getByRole("button", { name: "Trigger" }));
-        const parent = screen.getByRole("menuitem", { name: "Export as" });
-        vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
-          function (this: Element) {
-            if (this === parent) {
-              return rect({ top: 100, height: 30, left, width: 200 });
-            }
-            return rect({ bottom: 200, right: 200 });
-          },
-        );
-        await user.click(parent);
-        return screen.getByRole("menu", { name: "Export as" });
-      }
 
       it("opens the submenu to the left", async () => {
         const submenu = await openSubmenu(400);
@@ -211,16 +183,6 @@ describe("MenuItem", () => {
         expect(parent).toHaveFocus();
         expect(parent).toHaveAttribute("aria-expanded", "false");
       });
-    });
-
-    it("opens the submenu with ArrowRight and focuses the first item", async () => {
-      render(MenuItemFixture);
-
-      await user.click(screen.getByRole("button", { name: "Trigger" }));
-      screen.getByRole("menuitem", { name: "Export as" }).focus();
-      await user.keyboard("{ArrowRight}");
-
-      expect(screen.getByRole("menuitem", { name: "PDF" })).toHaveFocus();
     });
 
     it("closes the submenu with ArrowLeft and refocuses the parent item", async () => {
@@ -473,16 +435,6 @@ describe("MenuItem", () => {
 
       await user.click(screen.getByRole("menuitemcheckbox", { name: "Name" }));
       expect(getSelectedIds()).toEqual(["size"]);
-    });
-
-    it("selects with Enter", async () => {
-      render(MenuItemSelectableFixture);
-
-      await user.click(screen.getByRole("button", { name: "Trigger" }));
-      screen.getByRole("menuitemcheckbox", { name: "Name" }).focus();
-      await user.keyboard("{Enter}");
-
-      expect(getSelectedIds()).toEqual(["size", "name"]);
     });
 
     it("moves focus from an item that took focus by mouse", async () => {

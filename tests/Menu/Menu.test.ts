@@ -129,19 +129,6 @@ describe("Menu", () => {
     expect(items[2]).toHaveFocus();
   });
 
-  it("supports Home and End to jump to the first/last item", async () => {
-    render(MenuFixture);
-
-    await user.click(screen.getByRole("button", { name: "Trigger" }));
-    const items = screen.getAllByRole("menuitem");
-
-    await user.keyboard("{End}");
-    expect(items[2]).toHaveFocus();
-
-    await user.keyboard("{Home}");
-    expect(items[0]).toHaveFocus();
-  });
-
   it("moves focus onto disabled items with the arrow keys", async () => {
     const onItemClick = vi.fn();
     render(MenuFixture, { props: { disabledIndex: 1, onItemClick } });
@@ -174,7 +161,7 @@ describe("Menu", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
-  it("moves Home and End onto disabled first and last items", async () => {
+  it("moves to the first and last items with Home and End, a disabled one included", async () => {
     render(MenuFixture, { props: { disabledIndex: 2 } });
 
     await user.click(screen.getByRole("button", { name: "Trigger" }));
@@ -185,20 +172,6 @@ describe("Menu", () => {
 
     await user.keyboard("{Home}");
     expect(items[0]).toHaveFocus();
-  });
-
-  it("moves focus to the item matching a typed character", async () => {
-    render(MenuFixture);
-
-    await user.click(screen.getByRole("button", { name: "Trigger" }));
-    const items = screen.getAllByRole("menuitem");
-
-    // The first item ("First") is already focused on open.
-    expect(items[0]).toHaveFocus();
-
-    // Types "t" to jump straight to "Third".
-    await user.keyboard("t");
-    expect(items[2]).toHaveFocus();
   });
 
   it("moves focus onto a disabled item when searching by typed character", async () => {

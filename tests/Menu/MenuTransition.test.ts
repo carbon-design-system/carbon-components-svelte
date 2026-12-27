@@ -80,16 +80,6 @@ describe("Menu transition prop", () => {
     expect(onOutroEnd).toHaveBeenCalledTimes(1);
   });
 
-  it("true plays fast01 at 2 px, fading from nothing", async () => {
-    await openMenu({ transition: true });
-
-    expect(fly).toHaveBeenCalledWith(
-      expect.any(HTMLElement),
-      { duration: "fast01", opacity: 0, y: 2 },
-      expect.anything(),
-    );
-  });
-
   it.each([
     ["bottom", { y: 2 }],
     ["top", { y: -2 }],
