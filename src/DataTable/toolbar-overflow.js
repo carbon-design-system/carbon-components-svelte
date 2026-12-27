@@ -1,5 +1,4 @@
 // @ts-check
-import { fitActionBar } from "../ActionBar/action-bar-fit.js";
 
 /**
  * Room, in pixels, that a collapsed toolbar must have beyond what its
@@ -11,9 +10,9 @@ export const TOOLBAR_EXPAND_MARGIN_PX = 16;
 
 /**
  * Whether a `Toolbar` with `overflow="popover"` shows its `ToolbarContent`
- * in the popover. The content collapses as one item, by the rule
- * `ActionBar` collapses its buttons by; the other controls in the row, such
- * as a persistent search, never collapse and keep their minimum width.
+ * in the popover. The content collapses as one item, once the row
+ * no longer fits; the other controls in the row, such as a persistent
+ * search, never collapse and keep their minimum width.
  *
  * Pure arithmetic over sizes measured earlier, so a resize that calls it
  * every frame cannot force a layout.
@@ -32,27 +31,8 @@ export function shouldCollapseToolbar({
   collapsed,
 }) {
   if (content <= 0) return false;
-  /** @type {import("../ActionBar/action-bar-fit.js").FitEntry[]} */
-  const entries = reserved.map((width, index) => ({
-    id: `reserved-${index}`,
-    kind: "item",
-    width,
-    priority: 0,
-    pinned: true,
-  }));
-  entries.push({
-    id: "content",
-    kind: "item",
-    width: content,
-    priority: 0,
-    pinned: false,
-  });
-  const hidden = fitActionBar({
-    entries,
-    available: collapsed ? available - TOOLBAR_EXPAND_MARGIN_PX : available,
-    // The content collapses whole, so the trigger never shares the row
-    // with it.
-    moreWidth: 0,
-  });
-  return hidden.has("content");
+  const needed = reserved.reduce((sum, width) => sum + width, 0) + content;
+  return (
+    needed > (collapsed ? available - TOOLBAR_EXPAND_MARGIN_PX : available)
+  );
 }

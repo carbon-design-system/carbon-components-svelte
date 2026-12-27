@@ -151,11 +151,9 @@ export function createFormSnapshot(root) {
       if (!control.isConnected) changed.delete(control);
     }
     for (const control of controls()) {
-      if (!isHidden(control) && !baselines.has(control)) {
-        baselines.set(control, controlValue(control));
-      } else {
-        check(control);
-      }
+      if (isHidden(control)) continue;
+      if (baselines.has(control)) check(control);
+      else baselines.set(control, controlValue(control));
     }
     hiddenChanged = hiddenSignature() !== hiddenBaseline;
   }
