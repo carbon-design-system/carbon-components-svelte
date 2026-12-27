@@ -26,7 +26,9 @@ describe("TreeView ids with a space", () => {
       render(TreeView, { props: { menu: true, virtualize } });
 
       expect(
-        screen.getByRole("treeitem", { name: /^AI and analytics.*1/ }),
+        screen.getByRole("treeitem", {
+          name: /^AI and analytics\s*, 1 of 2 checked\s*, 2h$/,
+        }),
       ).toBeInTheDocument();
       expect(
         screen.getByRole("treeitem", { name: /^Db2/ }),

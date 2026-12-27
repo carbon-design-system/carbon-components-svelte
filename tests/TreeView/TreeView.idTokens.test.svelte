@@ -9,6 +9,7 @@
     {
       id: "AI and analytics",
       text: "AI and analytics",
+      badge: "2h",
       nodes: [
         { id: "Db2 on cloud", text: "Db2" },
         { id: "watsonx", text: "watsonx" },

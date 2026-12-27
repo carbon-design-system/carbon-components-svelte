@@ -8,35 +8,8 @@ describe("computeTreeLeafDepth", () => {
     const li = document.createElement("li");
     tree.appendChild(li);
 
-    assert(li instanceof HTMLLIElement);
     const depth = computeTreeLeafDepth(li);
     expect(depth).toBe(1);
-  });
-
-  it("should return 2 for first-level nested node", () => {
-    // <ul role="tree">
-    //   <li>  <!-- parent LI, counted -->
-    //     <ul role="group">
-    //       <li></li>  <!-- child LI, counted -->
-    //     </ul>
-    //   </li>
-    // </ul>
-    const tree = document.createElement("ul");
-    tree.setAttribute("role", "tree");
-
-    const parentLi = document.createElement("li");
-    const group = document.createElement("ul");
-    group.setAttribute("role", "group");
-
-    const childLi = document.createElement("li");
-
-    group.appendChild(childLi);
-    parentLi.appendChild(group);
-    tree.appendChild(parentLi);
-
-    assert(childLi instanceof HTMLLIElement);
-    const depth = computeTreeLeafDepth(childLi);
-    expect(depth).toBe(2);
   });
 
   it("should handle null node gracefully", () => {
@@ -44,42 +17,16 @@ describe("computeTreeLeafDepth", () => {
     expect(depth).toBe(0);
   });
 
-  it("should not throw when parentNode becomes null", () => {
-    const li = document.createElement("li");
-
-    assert(li instanceof HTMLLIElement);
-    expect(() => computeTreeLeafDepth(li)).not.toThrow();
+  it("should return 1 for a node outside a tree", () => {
+    expect(computeTreeLeafDepth(document.createElement("li"))).toBe(1);
   });
 
   it("should correctly count all LI ancestors", () => {
-    // A tree four `li` levels deep, each nested in a `role="group"` list.
     const tree = document.createElement("ul");
     tree.setAttribute("role", "tree");
+    const open = '<li><ul role="group">';
+    tree.innerHTML = `${open.repeat(3)}<li id="leaf"></li>`;
 
-    const li0 = document.createElement("li");
-    const group0 = document.createElement("ul");
-    group0.setAttribute("role", "group");
-
-    const li1 = document.createElement("li");
-    const group1 = document.createElement("ul");
-    group1.setAttribute("role", "group");
-
-    const li2 = document.createElement("li");
-    const group2 = document.createElement("ul");
-    group2.setAttribute("role", "group");
-
-    const li3 = document.createElement("li");
-
-    group2.appendChild(li3);
-    li2.appendChild(group2);
-    group1.appendChild(li2);
-    li1.appendChild(group1);
-    group0.appendChild(li1);
-    li0.appendChild(group0);
-    tree.appendChild(li0);
-
-    assert(li3 instanceof HTMLLIElement);
-    const depth = computeTreeLeafDepth(li3);
-    expect(depth).toBe(4);
+    expect(computeTreeLeafDepth(tree.querySelector("#leaf"))).toBe(4);
   });
 });

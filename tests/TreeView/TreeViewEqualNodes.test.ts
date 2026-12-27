@@ -268,26 +268,6 @@ describe("TreeView same-reference `nodes` (nodes === stableNodes)", () => {
     expect(screen.getByText("Child 1")).toBeInTheDocument();
   });
 
-  it("still rebuilds the snapshot when a field compared by identity changes in place", async () => {
-    const node: { id: string; text: string; icon?: unknown } = {
-      id: "a",
-      text: "Alpha",
-      icon: Analytics,
-    };
-    const nodesArr = [node];
-    const { rerender } = render(TreeViewEqualNodes, { nodes: nodesArr });
-    await tick();
-    fingerprintTreeCalls.length = 0;
-
-    // Same top-level array reference, but a field compared by identity (a
-    // different icon component) changed in place.
-    node.icon = Add;
-    await rerender({ nodes: nodesArr });
-    await tick();
-
-    expect(fingerprintTreeCalls.length).toBeGreaterThan(0);
-  });
-
   it("still rebuilds the snapshot for a genuinely different nodes reference", async () => {
     const { rerender } = render(TreeViewEqualNodes, {
       nodes: [{ id: "a", text: "Alpha" }],

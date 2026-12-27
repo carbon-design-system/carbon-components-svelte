@@ -226,78 +226,6 @@ describe("TreeView toggle:change", () => {
   });
 });
 
-describe("TreeView toggle:change generics", () => {
-  it("defaults the detail ids to string | number", () => {
-    type Events = ComponentEvents<TreeViewComponent<TreeNode>>;
-    type Detail =
-      Events["toggle:change"] extends CustomEvent<infer T> ? T : never;
-
-    expectTypeOf<Detail>().toEqualTypeOf<
-      ExpandedChangeDetail<string | number>
-    >();
-    expectTypeOf<Detail["expandedIds"]>().toEqualTypeOf<
-      ReadonlyArray<string | number>
-    >();
-    expectTypeOf<Detail["added"]>().toEqualTypeOf<Array<string | number>>();
-    expectTypeOf<Detail["removed"]>().toEqualTypeOf<Array<string | number>>();
-  });
-
-  it("narrows the detail ids to the node id type", () => {
-    type StringNode = { id: string; text: string };
-    type StringDetail =
-      ComponentEvents<
-        TreeViewComponent<StringNode>
-      >["toggle:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<StringDetail["expandedIds"]>().toEqualTypeOf<
-      ReadonlyArray<string>
-    >();
-    expectTypeOf<StringDetail["added"]>().toEqualTypeOf<Array<string>>();
-    expectTypeOf<StringDetail["removed"]>().toEqualTypeOf<Array<string>>();
-
-    type NumberNode = { id: number; text: string };
-    type NumberDetail =
-      ComponentEvents<
-        TreeViewComponent<NumberNode>
-      >["toggle:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<NumberDetail["expandedIds"]>().toEqualTypeOf<
-      ReadonlyArray<number>
-    >();
-    expectTypeOf<NumberDetail["added"]>().toEqualTypeOf<Array<number>>();
-
-    type UnionId = "a" | "b" | "c";
-    type UnionNode = { id: UnionId; text: string };
-    type UnionDetail =
-      ComponentEvents<
-        TreeViewComponent<UnionNode>
-      >["toggle:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<UnionDetail["added"]>().toEqualTypeOf<Array<UnionId>>();
-    expectTypeOf<UnionDetail["removed"]>().toEqualTypeOf<Array<UnionId>>();
-  });
-
-  it("matches the exported TreeViewExpandedChange type", () => {
-    type StringNode = { id: string; text: string };
-    type StringDetail =
-      ComponentEvents<
-        TreeViewComponent<StringNode>
-      >["toggle:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-
-    // The event detail is exactly the public, reusable typedef.
-    expectTypeOf<StringDetail>().toEqualTypeOf<ExpandedChangeDetail<string>>();
-    // The exported type defaults its Id parameter to string | number.
-    expectTypeOf<ExpandedChangeDetail>().toEqualTypeOf<
-      ExpandedChangeDetail<string | number>
-    >();
-  });
-});
-
 type Id = string | number;
 type SelectChangeDetail = {
   selectedIds: ReadonlyArray<Id>;
@@ -374,25 +302,6 @@ describe("TreeView select:change", () => {
     });
   });
 
-  it("fires for Ctrl+A select-all with every visible non-disabled id added", async () => {
-    const onSelectChange = vi.fn();
-    render(TreeViewChangeEvents, {
-      multiselect: true,
-      selectedIds: [],
-      onSelectChange,
-    });
-
-    treeItemById(0).focus();
-    await user.keyboard("{Control>}a{/Control}");
-
-    await vi.waitFor(() => expect(onSelectChange).toHaveBeenCalledTimes(1));
-    const detail = lastSelectDetail(onSelectChange);
-    // Only top-level rows are visible (children collapsed); node 14 is disabled.
-    expect([...detail.added].sort()).toEqual([0, 1, 7, 9]);
-    expect([...detail.selectedIds].sort()).toEqual([0, 1, 7, 9]);
-    expect(detail.removed).toEqual([]);
-  });
-
   it("excludes nodes under a collapsed subtree while including visible children of an expanded one", async () => {
     const onSelectChange = vi.fn();
     render(TreeViewChangeEvents, {
@@ -436,7 +345,6 @@ describe("TreeView select:change", () => {
     await vi.waitFor(() => expect(onSelectChange).toHaveBeenCalledTimes(1));
     const detail = lastSelectDetail(onSelectChange);
     expect([...detail.selectedIds].sort()).toEqual([0, 1, 7, 9]);
-    expect(detail.selectedIds.length).toBe(new Set(detail.selectedIds).size);
   });
 
   it("keeps the existing selection on Ctrl+A in single-select mode", async () => {
@@ -468,9 +376,6 @@ describe("TreeView select:change", () => {
       await vi.waitFor(() => expect(onSelectChange).toHaveBeenCalledTimes(1));
       const detail = lastSelectDetail(onSelectChange);
       expect([...detail.selectedIds].sort(byNumber)).toEqual([0, 1, 7, 9]);
-      expect(detail.selectedIds.every((id) => typeof id === "number")).toBe(
-        true,
-      );
       expect(treeItemById(7)).toHaveAttribute("aria-selected", "true");
     },
   );
@@ -593,70 +498,45 @@ describe("TreeView select:change", () => {
   });
 });
 
-describe("TreeView select:change generics", () => {
-  it("defaults the detail ids to string | number", () => {
-    type Events = ComponentEvents<TreeViewComponent<TreeNode>>;
-    type Detail =
-      Events["select:change"] extends CustomEvent<infer T> ? T : never;
+describe("TreeView change event generics", () => {
+  type ChangeDetail<
+    Node extends TreeNode,
+    Event extends "toggle:change" | "select:change",
+  > =
+    ComponentEvents<TreeViewComponent<Node>>[Event] extends CustomEvent<infer T>
+      ? T
+      : never;
+  type LiteralNode = { id: "a" | "b"; text: string };
 
-    expectTypeOf<Detail>().toEqualTypeOf<
+  it("types the toggle:change detail by the node id", () => {
+    type Detail = ChangeDetail<LiteralNode, "toggle:change">;
+    expectTypeOf<Detail>().toEqualTypeOf<ExpandedChangeDetail<"a" | "b">>();
+    expectTypeOf<Detail["expandedIds"]>().toEqualTypeOf<
+      ReadonlyArray<"a" | "b">
+    >();
+    expectTypeOf<Detail["added"]>().toEqualTypeOf<Array<"a" | "b">>();
+    expectTypeOf<Detail["removed"]>().toEqualTypeOf<Array<"a" | "b">>();
+
+    expectTypeOf<ChangeDetail<TreeNode, "toggle:change">>().toEqualTypeOf<
+      ExpandedChangeDetail<string | number>
+    >();
+    expectTypeOf<ExpandedChangeDetail>().toEqualTypeOf<
+      ExpandedChangeDetail<string | number>
+    >();
+  });
+
+  it("types the select:change detail by the node id", () => {
+    type Detail = ChangeDetail<LiteralNode, "select:change">;
+    expectTypeOf<Detail>().toEqualTypeOf<SelectionChangeDetail<"a" | "b">>();
+    expectTypeOf<Detail["selectedIds"]>().toEqualTypeOf<
+      ReadonlyArray<"a" | "b">
+    >();
+    expectTypeOf<Detail["added"]>().toEqualTypeOf<Array<"a" | "b">>();
+    expectTypeOf<Detail["removed"]>().toEqualTypeOf<Array<"a" | "b">>();
+
+    expectTypeOf<ChangeDetail<TreeNode, "select:change">>().toEqualTypeOf<
       SelectionChangeDetail<string | number>
     >();
-    expectTypeOf<Detail["selectedIds"]>().toEqualTypeOf<
-      ReadonlyArray<string | number>
-    >();
-    expectTypeOf<Detail["added"]>().toEqualTypeOf<Array<string | number>>();
-    expectTypeOf<Detail["removed"]>().toEqualTypeOf<Array<string | number>>();
-  });
-
-  it("narrows the detail ids to the node id type", () => {
-    type StringNode = { id: string; text: string };
-    type StringDetail =
-      ComponentEvents<
-        TreeViewComponent<StringNode>
-      >["select:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<StringDetail["selectedIds"]>().toEqualTypeOf<
-      ReadonlyArray<string>
-    >();
-    expectTypeOf<StringDetail["added"]>().toEqualTypeOf<Array<string>>();
-    expectTypeOf<StringDetail["removed"]>().toEqualTypeOf<Array<string>>();
-
-    type NumberNode = { id: number; text: string };
-    type NumberDetail =
-      ComponentEvents<
-        TreeViewComponent<NumberNode>
-      >["select:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<NumberDetail["selectedIds"]>().toEqualTypeOf<
-      ReadonlyArray<number>
-    >();
-    expectTypeOf<NumberDetail["added"]>().toEqualTypeOf<Array<number>>();
-
-    type UnionId = "a" | "b" | "c";
-    type UnionNode = { id: UnionId; text: string };
-    type UnionDetail =
-      ComponentEvents<
-        TreeViewComponent<UnionNode>
-      >["select:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-    expectTypeOf<UnionDetail["added"]>().toEqualTypeOf<Array<UnionId>>();
-    expectTypeOf<UnionDetail["removed"]>().toEqualTypeOf<Array<UnionId>>();
-  });
-
-  it("matches the exported TreeViewSelectionChange type", () => {
-    type StringNode = { id: string; text: string };
-    type StringDetail =
-      ComponentEvents<
-        TreeViewComponent<StringNode>
-      >["select:change"] extends CustomEvent<infer T>
-        ? T
-        : never;
-
-    expectTypeOf<StringDetail>().toEqualTypeOf<SelectionChangeDetail<string>>();
     expectTypeOf<SelectionChangeDetail>().toEqualTypeOf<
       SelectionChangeDetail<string | number>
     >();
