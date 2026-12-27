@@ -13,7 +13,6 @@
   labelText="Production"
   titleText="Edit deployment"
   subtitleText="Changes apply on the next deploy."
-  {...$$restProps}
 >
   <TextInput labelText="Region" />
   <svelte:fragment slot="actions">

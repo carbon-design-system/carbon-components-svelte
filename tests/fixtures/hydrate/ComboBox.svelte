@@ -13,5 +13,4 @@
   helperText="Pick one"
   placeholder="Select contact method"
   {items}
-  {...$$restProps}
 />

@@ -18,5 +18,4 @@
   description="Your load balancers"
   {headers}
   {rows}
-  {...$$restProps}
 />
