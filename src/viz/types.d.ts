@@ -1,5 +1,6 @@
 export type { Span, SpanPart } from "./SpanWaterfall/span-geometry.js";
 export type { Bin } from "./utils/bin.js";
+export type { BreakdownDimension, BreakdownStep } from "./utils/breakdown.js";
 export type {
   FunnelRow,
   FunnelStage,
