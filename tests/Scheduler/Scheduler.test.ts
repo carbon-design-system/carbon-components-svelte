@@ -90,6 +90,25 @@ describe("Scheduler", () => {
     expect(held()).toMatchObject({ row: 4, from: 750, to: 810 });
   });
 
+  it("moves past a block that the page moved out of the way", async () => {
+    const a = { id: "a", row: 1, from: 540, to: 600, text: "Bremen" };
+    const b = { id: "b", row: 1, from: 660, to: 720, text: "Kassel" };
+    const { rerender } = render(SchedulerTest, {
+      items: [{ ...a, movable: true }, b],
+    });
+    await rerender({
+      items: [
+        { ...a, movable: true },
+        { ...b, from: 720, to: 780 },
+      ],
+      held: { id: "a", row: 1, from: 660 },
+    });
+
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(held()).toMatchObject({ from: 720 });
+  });
+
   it("keeps the times of a block that sticks out when it changes its row", async () => {
     render(SchedulerTest, {
       items: [

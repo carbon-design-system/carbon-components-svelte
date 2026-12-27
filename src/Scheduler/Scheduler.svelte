@@ -264,6 +264,13 @@
    */
   let origin = null;
 
+  /**
+   * The items before one was held. A page that sets `held` itself has moved
+   * the others by then.
+   * @type {ReadonlyArray<Item>}
+   */
+  let itemsAtRest = [];
+
   /** From the start of the block to the pointer, in pixels. */
   let grabbedAt = 0;
   let dragging = false;
@@ -298,16 +305,23 @@
   function followHeld(place, items) {
     if (!place) {
       origin = null;
+      itemsAtRest = items;
       return;
     }
-    const item = items.find((other) => other.id === place.id);
+    const isPlace = (/** @type {Item} */ other) => other.id === place.id;
     if (origin?.item.id === place.id) {
-      if (!item) held = origin = null;
+      if (!items.some(isPlace)) held = origin = null;
       return;
     }
+    const others = itemsAtRest.some(isPlace) ? itemsAtRest : items;
+    const item = others.find(isPlace);
     const plan = toPieces(spans);
     origin = item
-      ? { item, items, length: openAt(plan, item.to) - openAt(plan, item.from) }
+      ? {
+          item,
+          items: others,
+          length: openAt(plan, item.to) - openAt(plan, item.from),
+        }
       : null;
   }
 
