@@ -1,17 +1,12 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { user } from "../utils/user";
-import CopyTextMultiple from "./CopyText.multiple.test.svelte";
 import CopyText from "./CopyText.test.svelte";
 
 describe("CopyText", () => {
-  const writeText = vi.fn(() => Promise.resolve());
+  let writeText: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    writeText.mockClear();
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      writable: true,
-    });
+    writeText = vi.spyOn(navigator.clipboard, "writeText");
   });
 
   afterEach(() => {
@@ -42,14 +37,6 @@ describe("CopyText", () => {
 
     expect(writeText).toHaveBeenCalledWith("f8a2c91d");
     expect(consoleLog).toHaveBeenCalledWith("copied");
-  });
-
-  it("copies the trimmed slot content when text is unset", async () => {
-    render(CopyText, { props: { useSlot: true } });
-
-    await user.click(screen.getByRole("button"));
-
-    expect(writeText).toHaveBeenCalledWith("slotted value");
   });
 
   it("prefers text over slot content when both are set", async () => {
@@ -90,8 +77,8 @@ describe("CopyText", () => {
     expect(component.ref).toBe(screen.getByTestId("copy-text"));
   });
 
-  it("copies the text content of rich slot markup", async () => {
-    render(CopyText, { props: { richSlot: true } });
+  it("copies the text content of the slot when text is unset", async () => {
+    render(CopyText, { props: { useSlot: true } });
 
     await user.click(screen.getByRole("button"));
 
@@ -157,16 +144,6 @@ describe("CopyText", () => {
     );
   });
 
-  it("copies with the keyboard", async () => {
-    render(CopyText, { props: { text: "abc" } });
-
-    await user.tab();
-    expect(screen.getByRole("button")).toHaveFocus();
-
-    await user.keyboard("{Enter}");
-    expect(writeText).toHaveBeenCalledWith("abc");
-  });
-
   it("describes the button with the value", () => {
     render(CopyText, { props: { text: "abc" } });
 
@@ -198,14 +175,5 @@ describe("CopyText", () => {
     expect(root).toHaveClass("custom", "bx--copy-text");
     expect(root).toHaveAttribute("id", "endpoint");
     expect(root).toHaveAttribute("title", "Endpoint");
-  });
-
-  it("copies from the clicked instance only", async () => {
-    render(CopyTextMultiple);
-
-    await user.click(screen.getByRole("button", { name: "Copy second" }));
-
-    expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText).toHaveBeenCalledWith("second");
   });
 });

@@ -3,7 +3,6 @@
   import type { ComponentProps } from "svelte";
 
   export let portalTooltip: ComponentProps<CopyButton>["portalTooltip"] = true;
-  export let feedbackTimeout = 100;
   export let tooltipPosition: ComponentProps<CopyButton>["tooltipPosition"] =
     "bottom";
   export let tooltipAlign: ComponentProps<CopyButton>["tooltipAlign"] =
@@ -14,7 +13,7 @@
   text="text"
   iconDescription="Copy"
   {portalTooltip}
-  {feedbackTimeout}
+  feedbackTimeout={100}
   {tooltipPosition}
   {tooltipAlign}
 />

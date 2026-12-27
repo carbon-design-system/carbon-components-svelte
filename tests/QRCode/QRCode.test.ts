@@ -8,14 +8,10 @@ import { gridFromSvg } from "./svg-grid";
 const svgOf = () => screen.getByRole("img");
 
 describe("QRCode", () => {
-  const writeText = vi.fn(() => Promise.resolve());
+  let writeText: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
-    writeText.mockClear();
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      writable: true,
-    });
+    writeText = vi.spyOn(navigator.clipboard, "writeText");
   });
 
   afterEach(() => {

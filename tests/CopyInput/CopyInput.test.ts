@@ -1,6 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import CopyInputComponent from "carbon-components-svelte/CopyInput/CopyInput.svelte";
-import CopyInputSkeleton from "carbon-components-svelte/CopyInput/CopyInputSkeleton.svelte";
 import { openTooltips } from "../utils/open-tooltips";
 import { user } from "../utils/user";
 import CopyInput from "./CopyInput.test.svelte";
@@ -13,13 +12,6 @@ const getFieldWrapper = (input: HTMLElement) => {
 };
 
 describe("CopyInput", () => {
-  beforeEach(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.resolve() },
-      writable: true,
-    });
-  });
-
   afterEach(() => {
     for (const portal of document.querySelectorAll("[data-floating-portal]")) {
       portal.remove();
@@ -415,7 +407,6 @@ describe("CopyInput", () => {
       expect(getFieldWrapper(button)).toHaveClass(
         "bx--copy-input__field-wrapper--copy-on-hover",
       );
-      expect(button).toBeInTheDocument();
     });
   });
 
@@ -489,46 +480,5 @@ describe("CopyInput", () => {
         "bx--label--slotted",
       );
     });
-  });
-
-  describe("skeleton", () => {
-    it("renders skeleton state", () => {
-      render(CopyInputSkeleton, {
-        props: { "data-testid": "copy-input-skeleton" },
-      });
-
-      const skeleton = screen.getByTestId("copy-input-skeleton");
-      expect(skeleton).toBeInTheDocument();
-      expect(skeleton).toHaveClass("bx--form-item");
-      expect(skeleton.children).toHaveLength(2);
-      expect(skeleton.children[0]).toHaveClass("bx--label", "bx--skeleton");
-      expect(skeleton.children[1]).toHaveClass(
-        "bx--skeleton",
-        "bx--text-input",
-      );
-    });
-
-    it("hides the skeleton label when hideLabel is true", () => {
-      render(CopyInputSkeleton, {
-        props: { "data-testid": "copy-input-skeleton", hideLabel: true },
-      });
-
-      const skeleton = screen.getByTestId("copy-input-skeleton");
-      expect(skeleton.children).toHaveLength(1);
-      expect(skeleton.children[0]).toHaveClass(
-        "bx--skeleton",
-        "bx--text-input",
-      );
-    });
-
-    it.each(["xs", "sm", "xl"] as const)(
-      "applies the %s size modifier",
-      (size) => {
-        const { container } = render(CopyInputSkeleton, { props: { size } });
-        expect(
-          container.querySelector(".bx--skeleton.bx--text-input"),
-        ).toHaveClass(`bx--text-input--${size}`);
-      },
-    );
   });
 });

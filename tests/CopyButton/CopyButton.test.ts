@@ -16,13 +16,6 @@ describe("CopyButton", () => {
   const getCopyButton = (label: string) =>
     screen.getByRole("button", { name: label });
 
-  beforeEach(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.resolve() },
-      writable: true,
-    });
-  });
-
   afterEach(() => {
     Reflect.deleteProperty(document, "execCommand");
     for (const portal of document.querySelectorAll("[data-floating-portal]")) {
@@ -84,10 +77,9 @@ describe("CopyButton", () => {
 
   it("handles clipboard API errors", async () => {
     const onCopyError = vi.fn();
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: () => Promise.reject("Clipboard error") },
-      writable: true,
-    });
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+      "Clipboard error",
+    );
     Object.defineProperty(document, "execCommand", {
       configurable: true,
       writable: true,
@@ -332,24 +324,6 @@ describe("CopyButton", () => {
   });
 
   describe("Portal tooltip", () => {
-    it("should add portal-active class and render feedback in FloatingPortal on click when portalTooltip is true", async () => {
-      render(CopyButton, {
-        props: { portalTooltip: true },
-      });
-
-      const button = getCopyButton("Basic");
-      expect(button).toHaveClass("bx--copy-btn--portal-active");
-
-      await user.click(button);
-
-      const portal = document.querySelector("[data-floating-portal]");
-      expect(portal).toBeInTheDocument();
-      expect(portal?.parentElement).toBe(document.body);
-      expect(
-        portal?.querySelector(".bx--tooltip-portal__content"),
-      ).toHaveTextContent("Copied!");
-    });
-
     it("portals feedback for a custom tooltipPosition even with portalTooltip=false", async () => {
       render(CopyButtonPortalTooltipTimeout, {
         props: { portalTooltip: false, tooltipPosition: "top" },

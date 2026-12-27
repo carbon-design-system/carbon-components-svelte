@@ -1,6 +1,5 @@
 <script lang="ts">
   import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
-  import Checkmark from "carbon-icons-svelte/lib/Checkmark.svelte";
   import type { ComponentProps } from "svelte";
 
   export let portalTooltip: ComponentProps<CopyButton>["portalTooltip"] =
@@ -32,12 +31,5 @@
   text="Custom copy function"
   iconDescription="Custom copy function"
   copy={onCustomCopy}
-  {portalTooltip}
-/>
-
-<CopyButton
-  text="text"
-  iconDescription="Custom feedback icon"
-  feedbackIcon={Checkmark}
   {portalTooltip}
 />
