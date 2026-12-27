@@ -1032,6 +1032,13 @@
     },
     {
       "component": "DataGrid",
+      "prop": "resizeHandleText",
+      "type": "(title: string) => string",
+      "default": "(title) => `Resize ${title}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
       "prop": "rowHeaderText",
       "type": "(rowIndex: number) => string",
       "default": "(rowIndex) => String(rowIndex + 1)",

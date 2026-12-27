@@ -917,4 +917,94 @@ test.describe("DataGrid", () => {
       await expect.poll(() => topRow(page)).toBeCloseTo(1, 1);
     });
   });
+
+  test.describe("column widths", () => {
+    const RESIZE = "resize=1&sort=1&frozenColumns=1&rows=8";
+    const handle = (page: Page, column: number) =>
+      page.getByRole("separator", { name: `Resize Column ${column}` });
+
+    test("fits a cut number and its total on a double click", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${RESIZE}&footer=1`);
+      const cut = cell(page, 6, 3);
+      const total = page.locator(
+        '.bx--data-grid__row--footer > [aria-colindex="5"]',
+      );
+      await expect(cut).toContainText("###");
+      await expect(total).toContainText("###");
+
+      await handle(page, 3).dblclick();
+      await expect(cut).toHaveText("128456789012");
+      await expect(total).not.toContainText("###");
+      const spare = await total.evaluate((node) => {
+        const text = node.querySelector(".bx--data-grid__text");
+        if (!text) return null;
+        // Beside its padding and border.
+        return (
+          node.getBoundingClientRect().width -
+          33 -
+          text.getBoundingClientRect().width
+        );
+      });
+      expect(spare).toBeGreaterThanOrEqual(0);
+      expect(spare).toBeLessThan(8);
+    });
+
+    test("fits the name with its sort button when that is longer", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${RESIZE}`);
+      await cell(page, 0, 4).click();
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowUp");
+      await expect(handle(page, 4)).toBeFocused();
+      await page.keyboard.press("Home");
+      await page.keyboard.press("Enter");
+
+      const name = page
+        .locator(".bx--data-grid__header--column .bx--data-grid__text")
+        .filter({ hasText: "Column 4" });
+      expect(
+        await name.evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBe(0);
+      const results = await new AxeBuilder({ page }).include("#app").analyze();
+      expect(results.violations).toEqual([]);
+    });
+
+    test("slides a handle under the frozen column", async ({ page }) => {
+      await page.goto(`/data-grid.html?${RESIZE}`);
+      await grid(page).evaluate((node) => node.scrollTo(60, 0));
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const box = document
+              .querySelector('[data-resize="1"]')
+              ?.getBoundingClientRect();
+            return box
+              ? document
+                  .elementFromPoint(box.x + 4, box.y + 10)
+                  ?.getAttribute("data-resize")
+              : null;
+          }),
+        )
+        .toBe("1");
+      await grid(page).evaluate((node) => node.scrollTo(180, 0));
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const box = document
+              .querySelector('[data-resize="1"]')
+              ?.getBoundingClientRect();
+            return box
+              ? document
+                  .elementFromPoint(box.x + 4, box.y + 10)
+                  ?.closest('[role="columnheader"]')
+                  ?.getAttribute("aria-label")
+              : "gone";
+          }),
+        )
+        .toBe("Item");
+    });
+  });
 });

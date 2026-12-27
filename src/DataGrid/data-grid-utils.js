@@ -726,3 +726,16 @@ export function missingRange(rows, { rowCount, frozenRows, top, screen }) {
     )
   );
 }
+
+/**
+ * @template {{ key: string }} Column
+ * @param {ReadonlyArray<Column>} columns
+ * @param {Readonly<Record<string, number>>} widths
+ */
+export function withWidths(columns, widths) {
+  return columns.map((column) =>
+    widths[column.key] === undefined
+      ? column
+      : { ...column, width: widths[column.key], grow: false },
+  );
+}

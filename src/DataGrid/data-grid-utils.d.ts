@@ -242,3 +242,9 @@ export function missingRange(
   rows: ReadonlyArray<unknown>,
   view: { rowCount: number; frozenRows: number; top: number; screen: number },
 ): { startRow: number; endRow: number } | null;
+
+/** The columns with the widths people gave them, which don't grow. */
+export function withWidths<Column extends { key: string }>(
+  columns: ReadonlyArray<Column>,
+  widths: Readonly<Record<string, number>>,
+): Column[];

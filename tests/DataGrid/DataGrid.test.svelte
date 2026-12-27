@@ -19,6 +19,7 @@
     startRow: number;
     endRow: number;
   }) => void = () => {};
+  export let onResize: (event: CustomEvent) => void = () => {};
   export let onSort: (event: CustomEvent) => void = () => {};
   export let onEdit: (event: CustomEvent) => void = () => {};
   export let onKeydown: (event: KeyboardEvent) => void = () => {};
@@ -57,6 +58,7 @@
     on:copy={handleCopy}
     on:change={onEdit}
     on:sort={onSort}
+    on:resize={onResize}
     on:rows:request={({ detail }) => onRequest(detail)}
     on:keydown={onKeydown}
     on:active-cell:change={(event) =>
