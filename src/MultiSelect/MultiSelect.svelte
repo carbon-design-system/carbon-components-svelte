@@ -1739,7 +1739,10 @@
   ) {
     const external = !sameSelectedIds(selectedIds, prevSelectedIds);
     prevSelectedIds = selectedIds.slice();
-    sortedItems = sort();
+    const nextSortedItems = sort();
+    if (!sameArrayItems(nextSortedItems, sortedItems)) {
+      sortedItems = nextSortedItems;
+    }
     // Set by the consumer, not by a toggle or clear(): re-baseline so
     // afterUpdate does not report it as a `select`.
     if (external) prevChecked = sortedItems.filter((item) => item.checked);
@@ -1895,8 +1898,11 @@
   $: if (hasNoMatches && !filterable && emptyMessage) {
     menuStatus.announce(emptyMessage);
   }
-  $: highlightedId =
-    highlightedIndex > -1 ? (itemsToUse[highlightedIndex]?.id ?? null) : null;
+  $: {
+    const next =
+      highlightedIndex > -1 ? (itemsToUse[highlightedIndex]?.id ?? null) : null;
+    if (highlightedId !== next) highlightedId = next;
+  }
   $: activeDescendantId =
     showCreateOption && highlightedIndex === createOptionIndex
       ? `${id}-${CREATE_OPTION_ID}`

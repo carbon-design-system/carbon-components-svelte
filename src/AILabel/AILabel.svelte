@@ -117,7 +117,7 @@
   $: host?.state.set(edited ? "revert" : "active");
   // The revert button replaces the Toggletip, so the explanation
   // would otherwise reappear open once the label is restored.
-  $: if (edited) open = false;
+  $: if (edited && open) open = false;
 
   onMount(() => {
     return () => host?.state.set(undefined);

@@ -515,7 +515,19 @@
     }
   }
 
-  function focusOnExpand() {
+  /**
+   * The input that the current expansion has focused.
+   * @type {null | HTMLInputElement}
+   */
+  let focusedInput = null;
+
+  // Focus once per expansion. This reruns on every write to an object that
+  // `expanded` is bound to, and two open fields would take turns forever.
+  /** @param {null | HTMLInputElement} input */
+  function focusOnExpand(input) {
+    if (input === focusedInput) return;
+    focusedInput = input;
+    if (!input) return;
     if (skipFocusOnExpand) {
       skipFocusOnExpand = false;
       return;
@@ -525,7 +537,7 @@
     });
   }
 
-  $: if (expanded && ref) focusOnExpand();
+  $: focusOnExpand(expanded ? ref : null);
   $: if (expanded !== prevExpanded) {
     const nextExpanded = expanded;
     prevExpanded = expanded;
@@ -692,7 +704,7 @@
         on:focus
         on:focus={() => {
           focused = true;
-          if (expandable && !effectiveDisabled) expanded = true;
+          if (expandable && !effectiveDisabled && !expanded) expanded = true;
           const skip = skipSelectOnFocus;
           skipSelectOnFocus = false;
           if (selectTextOnFocus && !effectiveDisabled && !skip) {

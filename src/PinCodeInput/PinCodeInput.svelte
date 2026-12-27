@@ -276,8 +276,14 @@
     code = Array.from({ length: count }, (_, index) => code[index] ?? "");
   }
 
-  $: value = code.join("");
-  $: complete = count > 0 && code.length === count && code.every(Boolean);
+  $: {
+    const next = code.join("");
+    if (value !== next) value = next;
+  }
+  $: {
+    const next = count > 0 && code.length === count && code.every(Boolean);
+    if (complete !== next) complete = next;
+  }
   // Validation states are suppressed in the read-only and disabled variants,
   // matching the other Carbon inputs.
   $: ({ showInvalid: hasError, showWarn: hasWarn } =

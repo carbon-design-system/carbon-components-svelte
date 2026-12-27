@@ -168,8 +168,9 @@
       idChanged,
     });
     if (!resolved) return;
-    currentIndex = resolved.index;
-    selectedId = syncedId = resolved.id;
+    if (currentIndex !== resolved.index) currentIndex = resolved.index;
+    syncedId = resolved.id;
+    if (selectedId !== syncedId) selectedId = syncedId;
   }
 
   /**

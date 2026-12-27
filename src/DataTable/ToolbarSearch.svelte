@@ -93,6 +93,7 @@
   import { getContext, onMount, tick } from "svelte";
   import { readable } from "svelte/store";
   import Search from "../Search/Search.svelte";
+  import { sameArrayItems } from "../utils/array-set-ops.js";
   import { debounce as debounceFn } from "../utils/debounce.js";
   import { tabindexAttribute } from "../utils/tabindex.js";
   import { rowsEqual } from "./data-table-utils.js";
@@ -108,7 +109,12 @@
   // The table's filters can change the rows without a new search.
   /** @type {import("svelte/store").Readable<ReadonlyArray<Row["id"]> | undefined>} */
   const matchedRowIds = ctx.matchedRowIds ?? readable(undefined);
-  $: if (shouldFilterRows && $matchedRowIds) filteredRowIds = $matchedRowIds;
+  $: if (shouldFilterRows && $matchedRowIds) setFilteredRowIds($matchedRowIds);
+
+  /** @param {ReadonlyArray<Row["id"]>} next */
+  function setFilteredRowIds(next) {
+    if (!sameArrayItems(next, filteredRowIds)) filteredRowIds = next;
+  }
 
   /** @type {null | ReadonlyArray<Row>} */
   let rows = null;
@@ -163,7 +169,7 @@
    * @param {boolean | ((row: Row, value: number | string) => boolean)} filter
    */
   function applyFilter(searchValue, filter) {
-    filteredRowIds = ctx.filterRows(searchValue, filter);
+    setFilteredRowIds(ctx.filterRows(searchValue, filter));
   }
 
   function yieldToBrowser() {
@@ -247,7 +253,19 @@
     if (!persistent) expanded = false;
   }
 
-  $: if (!persistent) expanded = String(value ?? "").length > 0;
+  /** @type {string | undefined} */
+  let syncedValue;
+
+  // Follow `value` only when it changes, so that opening an empty search
+  // isn't undone when `expanded` and `value` are bound to one object.
+  /** @param {string} next */
+  function expandForValue(next) {
+    if (next === syncedValue) return;
+    syncedValue = next;
+    expanded = next.length > 0;
+  }
+
+  $: if (!persistent) expandForValue(String(value ?? ""));
   $: classes = [
     expanded && "bx--toolbar-search-container-active",
     persistent

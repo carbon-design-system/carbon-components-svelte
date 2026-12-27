@@ -235,7 +235,7 @@
   $: if (ref && files !== undefined) {
     if (files.length === 0) {
       if (labelText !== fileLabel) initialLabelText = labelText;
-      labelText = initialLabelText;
+      if (labelText !== initialLabelText) labelText = initialLabelText;
     }
     syncInputFiles(ref, files);
   }

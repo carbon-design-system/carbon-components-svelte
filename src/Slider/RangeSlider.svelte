@@ -739,8 +739,8 @@
       displayedUpper: upper,
       minGap,
     };
-    value = lower;
-    valueUpper = upper;
+    if (!Object.is(lower, value)) value = lower;
+    if (!Object.is(upper, valueUpper)) valueUpper = upper;
   }
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */

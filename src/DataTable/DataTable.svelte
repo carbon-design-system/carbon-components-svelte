@@ -1703,7 +1703,7 @@
     selectedSelectableCount > 0 &&
     selectedSelectableCount < selectableRowIds.length;
   $: if (batchExpansion) {
-    expandable = true;
+    if (!expandable) expandable = true;
     expanded =
       expandableRowIds.length > 0 &&
       expandableRowIds.every((id) => expandedRowIdsSet.has(id));

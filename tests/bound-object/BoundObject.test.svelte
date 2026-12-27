@@ -1,0 +1,183 @@
+<script lang="ts">
+  import AILabel from "carbon-components-svelte/AILabel/AILabel.svelte";
+  import Breakpoint from "carbon-components-svelte/Breakpoint/Breakpoint.svelte";
+  import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
+  import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
+  import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
+  import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
+  import ContextMenu from "carbon-components-svelte/ContextMenu/ContextMenu.svelte";
+  import ContextMenuGroup from "carbon-components-svelte/ContextMenu/ContextMenuGroup.svelte";
+  import ContextMenuOption from "carbon-components-svelte/ContextMenu/ContextMenuOption.svelte";
+  import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
+  import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
+  import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
+  import ToolbarSearch from "carbon-components-svelte/DataTable/ToolbarSearch.svelte";
+  import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
+  import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
+  import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
+  import PinCodeInput from "carbon-components-svelte/PinCodeInput/PinCodeInput.svelte";
+  import ProgressIndicator from "carbon-components-svelte/ProgressIndicator/ProgressIndicator.svelte";
+  import ProgressStep from "carbon-components-svelte/ProgressIndicator/ProgressStep.svelte";
+  import Search from "carbon-components-svelte/Search/Search.svelte";
+  import RangeSlider from "carbon-components-svelte/Slider/RangeSlider.svelte";
+  import Slider from "carbon-components-svelte/Slider/Slider.svelte";
+  import Tab from "carbon-components-svelte/Tabs/Tab.svelte";
+  import Tabs from "carbon-components-svelte/Tabs/Tabs.svelte";
+  import TabsVertical from "carbon-components-svelte/Tabs/TabsVertical.svelte";
+  import SelectableTile from "carbon-components-svelte/Tile/SelectableTile.svelte";
+  import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
+  import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
+
+  export let component: string;
+  /** The one object that every prop is bound to. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- bound to props of many types
+  export let state: Record<string, any>;
+
+  const items = [
+    { id: "0", text: "Slack" },
+    { id: "1", text: "Email" },
+  ];
+  const headers = [{ key: "name", value: "Name" }] as const;
+  const rows = [
+    { id: "a", name: "Load balancer 1" },
+    { id: "b", name: "Database 2" },
+  ];
+</script>
+
+{#each ["a", "b"] as key (key)}
+  {#if component === "Slider"}
+    <Slider labelText={key} max={30} bind:value={state[key]} />
+  {:else if component === "RangeSlider"}
+    <RangeSlider
+      labelText={key}
+      max={30}
+      bind:value={state[key]}
+      bind:valueUpper={state[`${key}Upper`]}
+    />
+  {:else if component === "AILabel"}
+    <AILabel bind:edited={state[`${key}Edited`]} bind:open={state[key]} />
+  {:else if component === "Breakpoint"}
+    <Breakpoint bind:size={state[key]} bind:sizes={state[`${key}Sizes`]} />
+  {:else if component === "Checkbox"}
+    <Checkbox
+      labelText={key}
+      value={key}
+      bind:group={state.group}
+      bind:checked={state[key]}
+    />
+  {:else if component === "ComboBox"}
+    <ComboBox labelText={key} {items} bind:value={state[key]} />
+  {:else if component === "ContentSwitcher"}
+    <ContentSwitcher bind:selectedId={state[key]}>
+      <Switch id="{key}1" text="1" />
+      <Switch id="{key}2" text="2" />
+    </ContentSwitcher>
+  {:else if component === "ContextMenuGroup"}
+    <ContextMenu open>
+      <ContextMenuGroup selectedIds={["a"]}>
+        <ContextMenuOption
+          id={key}
+          labelText={key}
+          bind:selected={state[key]}
+        />
+      </ContextMenuGroup>
+    </ContextMenu>
+  {:else if component === "DataTable"}
+    <DataTable
+      batchExpansion
+      {headers}
+      {rows}
+      bind:expandable={state[key]}
+      bind:expandedRowIds={state[`${key}Ids`]}
+    />
+  {:else if component === "FileUploaderButton"}
+    <FileUploaderButton
+      bind:labelText={state[key]}
+      bind:files={state[`${key}Files`]}
+    />
+  {:else if component === "ImageLoader"}
+    <ImageLoader
+      src="{key}.png"
+      bind:loading={state[key]}
+      bind:loaded={state[`${key}Loaded`]}
+      bind:error={state[`${key}Error`]}
+    />
+  {:else if component === "MultiSelect"}
+    <MultiSelect
+      labelText={key}
+      filterable
+      {items}
+      bind:value={state[key]}
+      bind:highlightedId={state[`${key}Id`]}
+    />
+  {:else if component === "MultiSelect sortedItems"}
+    <MultiSelect labelText={key} {items} bind:sortedItems={state[key]} />
+  {:else if component === "PinCodeInput"}
+    <PinCodeInput
+      labelText={key}
+      bind:code={state[`${key}Code`]}
+      bind:value={state[key]}
+      bind:complete={state[`${key}Complete`]}
+    />
+  {:else if component === "ProgressIndicator"}
+    <ProgressIndicator bind:selectedId={state[key]}>
+      <ProgressStep id="{key}1" label="1" complete />
+      <ProgressStep id="{key}2" label="2" complete />
+    </ProgressIndicator>
+  {:else if component === "ProgressStep"}
+    <ProgressIndicator>
+      {#each ["1", "2"] as step (step)}
+        <ProgressStep
+          label="{key}{step}"
+          bind:complete={state[`${key}${step}Complete`]}
+          bind:current={state[`${key}${step}`]}
+        />
+      {/each}
+    </ProgressIndicator>
+  {:else if component === "Search"}
+    <Search
+      expandable
+      labelText={key}
+      bind:value={state[`${key}Value`]}
+      bind:expanded={state[key]}
+    />
+  {:else if component === "SelectableTile"}
+    <SelectableTileGroup legendText={key} selected={["a"]}>
+      <SelectableTile value={key} bind:selected={state[key]}>
+        {key}
+      </SelectableTile>
+    </SelectableTileGroup>
+  {:else if component === "Tabs"}
+    <Tabs bind:selectedId={state[key]}>
+      <Tab id="{key}1" label="1" />
+      <Tab id="{key}2" label="2" />
+    </Tabs>
+  {:else if component === "TabsVertical"}
+    <TabsVertical bind:selectedId={state[key]}>
+      <Tab id="{key}1" label="1" />
+      <Tab id="{key}2" label="2" />
+    </TabsVertical>
+  {:else if component === "ToolbarSearch"}
+    <DataTable {headers} {rows}>
+      <Toolbar>
+        <ToolbarContent>
+          <ToolbarSearch
+            labelText={key}
+            shouldFilterRows
+            bind:value={state[key]}
+            bind:expanded={state[`${key}Expanded`]}
+            bind:filteredRowIds={state[`${key}Ids`]}
+          />
+        </ToolbarContent>
+      </Toolbar>
+    </DataTable>
+  {:else if component === "Tooltip"}
+    <Tooltip
+      triggerText={key}
+      bind:open={state[key]}
+      bind:refTooltip={state[`${key}Ref`]}
+    >
+      {key}
+    </Tooltip>
+  {/if}
+{/each}
