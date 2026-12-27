@@ -8,7 +8,6 @@ describe("FormGroup", () => {
     render(FormGroupTest, {
       props: {
         legendText: "Form Legend",
-        slotContent: "Content",
       },
     });
 
@@ -22,7 +21,6 @@ describe("FormGroup", () => {
     const { container } = render(FormGroupTest, {
       props: {
         legendText: "",
-        slotContent: "Content",
       },
     });
 
@@ -34,7 +32,6 @@ describe("FormGroup", () => {
     const { rerender } = render(FormGroupTest, {
       props: {
         invalid: true,
-        slotContent: "Content",
       },
     });
 
@@ -74,7 +71,6 @@ describe("FormGroup", () => {
       props: {
         message: true,
         messageText: "This is a message",
-        slotContent: "Content",
       },
     });
 
@@ -103,7 +99,7 @@ describe("FormGroup", () => {
 
   it("omits aria-labelledby without legendId and is named by its legend", () => {
     render(FormGroupTest, {
-      props: { legendText: "Contact", slotContent: "Content" },
+      props: { legendText: "Contact" },
     });
 
     const fieldset = screen.getByRole("group", { name: "Contact" });
@@ -115,7 +111,6 @@ describe("FormGroup", () => {
       props: {
         legendText: "Test Legend",
         legendId: "custom-legend-id",
-        slotContent: "Content",
       },
     });
 
@@ -131,7 +126,6 @@ describe("FormGroup", () => {
       props: {
         legendText: "Test Legend",
         "aria-labelledby": "external-label",
-        slotContent: "Content",
       },
     });
 
@@ -145,7 +139,6 @@ describe("FormGroup", () => {
     const onMouseleave = vi.fn();
     render(FormGroupTest, {
       props: {
-        slotContent: "Content",
         onClick,
         onMouseover,
         onMouseenter,
@@ -171,7 +164,6 @@ describe("FormGroup", () => {
         invalid: true,
         message: true,
         messageText: "Select at least one",
-        slotContent: "Content",
       },
     });
 
@@ -193,7 +185,6 @@ describe("FormGroup", () => {
         invalid: true,
         message: true,
         messageText: "Select at least one",
-        slotContent: "Content",
       },
     });
 
@@ -211,7 +202,6 @@ describe("FormGroup", () => {
         legendText: "Legend",
         legendId: "legend-1",
         "aria-labelledby": "external-label",
-        slotContent: "Content",
       },
     });
 
@@ -228,7 +218,6 @@ describe("FormGroup", () => {
         legendText: "Legend",
         legendId: "my-legend-id",
         "aria-labelledby": "",
-        slotContent: "Content",
       },
     });
     const fieldset = screen.getByRole("group");

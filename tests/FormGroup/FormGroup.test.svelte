@@ -11,7 +11,6 @@
   export let messageText: ComponentProps<FormGroup>["messageText"] = "";
   export let legendText: ComponentProps<FormGroup>["legendText"] = "";
   export let legendId: ComponentProps<FormGroup>["legendId"] = "";
-  export let slotContent = "";
   export let withNativeInput = false;
   export let onClick: ((event: Event) => void) | undefined = undefined;
   export let onMouseover: ((event: Event) => void) | undefined = undefined;
@@ -33,11 +32,7 @@
   on:mouseleave={(event) => onMouseleave?.(event)}
   {...$$restProps}
 >
-  {#if slotContent}
-    {slotContent}
-  {/if}
   {#if withNativeInput}
     <input type="text" aria-label="Nested input" />
   {/if}
-  <slot />
 </FormGroup>

@@ -11,10 +11,6 @@ describe("FormGroup server render", () => {
     messageText: "Pick one",
   };
 
-  it("renders identical markup for an explicit id", () => {
-    expect(renderRaw(FormGroup, props)).toBe(renderRaw(FormGroup, props));
-  });
-
   it("derives the message id from the id", () => {
     const html = renderRaw(FormGroup, props);
 

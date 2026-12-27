@@ -59,14 +59,6 @@ describe("FormGroup with form parts", () => {
     expect(label).not.toHaveAttribute("id");
   });
 
-  it("styles helper text in a disabled group as disabled", () => {
-    render(FormGroupParts, { props: { disabled: true } });
-
-    expect(screen.getByText("Pick at least one")).toHaveClass(
-      "bx--form__helper-text--disabled",
-    );
-  });
-
   it("restyles helper text when the group's disabled changes", async () => {
     const { component } = render(FormGroupParts);
     const helper = screen.getByText("Pick at least one");

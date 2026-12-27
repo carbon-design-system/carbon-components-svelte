@@ -22,8 +22,5 @@
   on:mouseleave={(event) => onMouseleave?.(event)}
   {...$$restProps}
 >
-  {#if slotContent}
-    {slotContent}
-  {/if}
-  <slot />
+  {slotContent}
 </FormLabel>

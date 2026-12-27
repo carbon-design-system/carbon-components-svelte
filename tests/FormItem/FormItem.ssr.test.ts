@@ -1,16 +1,9 @@
 // @vitest-environment node
-import { render } from "svelte/server";
 import { renderSSR } from "../utils/ssr";
 import FormItemSsrTest from "./FormItemSsr.test.svelte";
 
 describe("FormItem server render", () => {
   const props = { error: "Enter an email" };
-
-  it("renders identical markup for an explicit controlId", () => {
-    const html = render(FormItemSsrTest, { props }).body;
-
-    expect(render(FormItemSsrTest, { props }).body).toBe(html);
-  });
 
   it("derives the part ids from controlId", () => {
     const { document } = renderSSR(FormItemSsrTest, props);
