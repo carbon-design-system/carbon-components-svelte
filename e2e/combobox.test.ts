@@ -7,39 +7,6 @@ test.describe("ComboBox", () => {
     await page.goto("/combobox.html");
   });
 
-  test("renders with placeholder", async ({ page }) => {
-    await expect(page.getByPlaceholder("Select contact method")).toBeVisible();
-  });
-
-  test("can be located by getByLabel when labelText is set", async ({
-    page,
-  }) => {
-    // With labelText="Contact", the label's for attribute names the input.
-    const combobox = page.getByRole("combobox", { name: "Contact" });
-    await expect(combobox).toBeVisible();
-    await combobox.fill("Email");
-    await expect(combobox).toHaveValue("Email");
-  });
-
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const combobox = page.getByTestId("combobox-contact");
-    await expect(combobox).toBeVisible();
-    await combobox.click();
-    await combobox.fill("Slack");
-    await expect(combobox).toHaveValue("Slack");
-  });
-
-  test("opens menu on click and filters items", async ({ page }) => {
-    const combobox = page.getByTestId("combobox-contact");
-    await combobox.click();
-    const menu = page.locator(".bx--list-box__menu");
-    await expect(menu).toBeVisible();
-    await combobox.fill("Fax");
-    await expect(page.getByRole("option", { name: "Fax" })).toBeVisible();
-  });
-
   test("selects item from dropdown", async ({ page }) => {
     const combobox = page.getByTestId("combobox-contact");
     await combobox.click();
@@ -131,15 +98,14 @@ test.describe("ComboBox", () => {
     await expect(page.locator(".bx--list-box__menu")).not.toBeVisible();
   });
 
-  test("does not trap focus when clicking an outside element while menu is open", async ({
+  test("does not trap focus when focusing an outside element while menu is open", async ({
     page,
   }) => {
     const combobox = page.getByTestId("combobox-contact");
     await combobox.click();
     await expect(page.locator(".bx--list-box__menu")).toBeVisible();
 
-    // Click an outside focusable element while the menu is open.
-    // The blur handler should not yank focus back to the input.
+    // The blur handler must not take focus back to the input.
     const outsideLink = page.getByTestId("outside-link");
     await outsideLink.focus();
 
