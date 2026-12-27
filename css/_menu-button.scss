@@ -7,6 +7,11 @@
 /// @access private
 /// @group components
 @mixin menu-button {
+  // The chevron stays after the label.
+  .#{$prefix}--menu-button__trigger {
+    --ccs-button-icon-order: 0;
+  }
+
   .#{$prefix}--menu-button__trigger .#{$prefix}--btn__icon {
     transition: transform $duration--fast-01 motion(standard, productive);
   }

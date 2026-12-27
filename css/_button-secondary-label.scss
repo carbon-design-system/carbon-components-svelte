@@ -14,11 +14,15 @@
     flex-wrap: wrap;
     align-content: center;
     align-items: flex-start;
-    padding: $carbon--spacing-04 $carbon--spacing-05;
+    padding-block: $carbon--spacing-04;
+    text-align: start;
+    --ccs-button-icon-order: 0;
+    padding-inline: ccs-button-space(start, $carbon--spacing-05)
+      ccs-button-space(end, $carbon--spacing-05);
   }
 
   .#{$prefix}--btn.#{$prefix}--btn--two-line.#{$prefix}--btn--shortcut {
-    padding-inline-end: $carbon--spacing-05;
+    padding-inline-end: ccs-button-space(end, $carbon--spacing-05);
   }
 
   // No basis, so a long line wraps in place, not below the icon.
