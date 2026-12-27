@@ -54,20 +54,6 @@ export function getSparklinePoints(
 ): Array<SparklinePoint | null>;
 
 /**
- * An SVG path `d` for a polyline through `points`. A `null` point is a gap,
- * and a lone point becomes a zero-length segment that round caps paint as a dot.
- */
-export function toLinePath(
-  points: ReadonlyArray<SparklinePoint | null>,
-): string;
-
-/** An SVG path `d` for the filled area under `points`, closed down to `baselineY`. */
-export function toAreaPath(
-  points: ReadonlyArray<SparklinePoint | null>,
-  baselineY: number,
-): string;
-
-/**
  * Plot `values` as bars inside a `width` x `height` viewBox. The gap shrinks
  * before the bars do, so a long series never overflows `width`. A `null`
  * value yields a `null` bar.
