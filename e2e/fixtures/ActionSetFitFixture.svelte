@@ -47,6 +47,23 @@
   {/each}
 {/each}
 
+<!-- Three `lg` actions, where a quarter of the row can't hold a word, and a
+     ghost action as tall as its neighbors. -->
+{#each [520, 800] as width}
+  {#each ["lg", "xl"] as const as size}
+    <div
+      data-testid="set-ghost-{size}-{width}"
+      style="width: {width}px; margin: 1rem;"
+    >
+      <ActionSet {size}>
+        <Button kind="ghost">Pause</Button>
+        <Button kind="secondary">Report a problem</Button>
+        <Button>Test the brakes</Button>
+      </ActionSet>
+    </div>
+  {/each}
+{/each}
+
 <div data-testid="set-fixed-320" style="width: 320px; margin: 1rem;">
   <ActionSet size="xl" disableStacking>
     <Button kind="secondary">Cancel</Button>
