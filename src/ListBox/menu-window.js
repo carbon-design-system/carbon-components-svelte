@@ -663,10 +663,7 @@ export function scheduleHighlightScroll({
     return prevHighlightedIndex;
   }
 
-  tick().then(() => {
-    if (!listRef || highlightedIndex < 0) return;
-    menuWindow?.scrollIntoView(highlightedIndex, "nearest");
-  });
+  tick().then(() => menuWindow?.scrollIntoView(highlightedIndex, "nearest"));
 
   return highlightedIndex;
 }
