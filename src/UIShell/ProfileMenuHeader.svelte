@@ -1,4 +1,6 @@
 <script>
+  /** @restProps {a} */
+
   /**
    * Specify the display name.
    * @type {string | undefined}
@@ -35,47 +37,26 @@
   import { resolveLinkRel } from "../utils/link-rel.js";
 </script>
 
-{#if href}
-  <a
-    bind:this={ref}
-    {href}
-    rel={resolveLinkRel($$restProps.target, $$restProps.rel)}
-    class:bx--profile-menu__header={true}
-    class:bx--profile-menu__header--link={true}
-    {...$$restProps}
-    on:click
-  >
-    <span class:bx--profile-menu__identity={true}>
-      <span class:bx--profile-menu__avatar={true} aria-hidden="true">
-        <slot name="avatar"><UserAvatar size="lg" /></slot>
-      </span>
-      <span class:bx--profile-menu__meta={true}>
-        <span class:bx--profile-menu__name={true}>{name}</span>
-        <span class:bx--profile-menu__username={true}>{username}</span>
-      </span>
+<svelte:element
+  this={href ? "a" : "div"}
+  bind:this={ref}
+  href={href || undefined}
+  rel={href ? resolveLinkRel($$restProps.target, $$restProps.rel) : undefined}
+  class:bx--profile-menu__header={true}
+  class:bx--profile-menu__header--link={Boolean(href)}
+  {...$$restProps}
+  on:click
+>
+  <span class:bx--profile-menu__identity={true}>
+    <span class:bx--profile-menu__avatar={true} aria-hidden="true">
+      <slot name="avatar"><UserAvatar size="lg" /></slot>
     </span>
-    {#if text || $$slots.default}
-      <span class:bx--profile-menu__view={true}><slot>{text}</slot></span>
-    {/if}
-  </a>
-{:else}
-  <div
-    bind:this={ref}
-    class:bx--profile-menu__header={true}
-    {...$$restProps}
-    on:click
-  >
-    <span class:bx--profile-menu__identity={true}>
-      <span class:bx--profile-menu__avatar={true} aria-hidden="true">
-        <slot name="avatar"><UserAvatar size="lg" /></slot>
-      </span>
-      <span class:bx--profile-menu__meta={true}>
-        <span class:bx--profile-menu__name={true}>{name}</span>
-        <span class:bx--profile-menu__username={true}>{username}</span>
-      </span>
+    <span class:bx--profile-menu__meta={true}>
+      <span class:bx--profile-menu__name={true}>{name}</span>
+      <span class:bx--profile-menu__username={true}>{username}</span>
     </span>
-    {#if text || $$slots.default}
-      <span class:bx--profile-menu__view={true}><slot>{text}</slot></span>
-    {/if}
-  </div>
-{/if}
+  </span>
+  {#if text || $$slots.default}
+    <span class:bx--profile-menu__view={true}><slot>{text}</slot></span>
+  {/if}
+</svelte:element>
