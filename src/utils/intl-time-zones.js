@@ -150,7 +150,7 @@ function zoneNameAt(formatter, date) {
  * @param {string} name
  * @returns {number | null}
  */
-export function parseOffsetName(name) {
+function parseOffsetName(name) {
   const match = OFFSET_NAME.exec(name);
   if (!match) return null;
   const [, sign, hours, minutes] = match;

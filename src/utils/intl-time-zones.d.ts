@@ -82,12 +82,6 @@ export interface TimeZoneSource {
   detect(): string;
 }
 
-/**
- * Minutes east of UTC from an English offset name: "GMT+05:30" is 330.
- * `null` for a name that is not an offset, such as "PST".
- */
-export function parseOffsetName(name: string): number | null;
-
 /** "UTC+05:30", "UTC-08:00" and "UTC+00:00". */
 export function formatOffset(minutes: number): string;
 
