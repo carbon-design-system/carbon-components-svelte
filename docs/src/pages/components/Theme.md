@@ -302,7 +302,7 @@ A fill replaces the hover color, so set a lift with it. For dark text on a light
 
 ### Header, tabs and tables
 
-These CSS custom properties draw a `Header`, line tabs, a `ContentSwitcher`, the rows of a `DataTable`, and the small parts in them. A header of its own color needs its own text. What opens from the header keeps the colors of the page.
+These CSS custom properties draw a `Header` and its `SubHeader`, line tabs, a `ContentSwitcher`, the rows of a `DataTable`, and the small parts in them. A header of its own color needs its own text. What opens from the header keeps the colors of the page.
 
 | Property | Default | What it sets |
 | :--- | :--- | :--- |

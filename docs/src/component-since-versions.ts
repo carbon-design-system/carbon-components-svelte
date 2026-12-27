@@ -194,6 +194,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   StepLine: "0.115.0",
   Stepper: "0.114.0",
   StructuredList: "0.2.0",
+  SubHeader: "0.115.0",
   SurveyScale: "0.115.0",
   TableOfContents: "0.114.0",
   Tabs: "0.2.0",
