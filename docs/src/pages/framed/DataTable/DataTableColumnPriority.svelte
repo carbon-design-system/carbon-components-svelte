@@ -1,7 +1,13 @@
 <script>
-  import { DataTable, Slider } from "carbon-components-svelte";
+  import {
+    DataTable,
+    Slider,
+    Toolbar,
+    ToolbarColumnSettings,
+    ToolbarContent,
+  } from "carbon-components-svelte";
 
-  const headers = [
+  let headers = [
     { key: "volume", value: "Volume" },
     { key: "used", value: "Used" },
     { key: "size", value: "Size", priority: 2 },
@@ -60,6 +66,11 @@
     {rows}
     on:columns={({ detail }) => (dropped = detail.dropped)}
   >
+    <Toolbar>
+      <ToolbarContent>
+        <ToolbarColumnSettings bind:headers />
+      </ToolbarContent>
+    </Toolbar>
     <svelte:fragment slot="expandedRow" let:row>
       Copies of {row.volume} are kept for 35 days.
     </svelte:fragment>

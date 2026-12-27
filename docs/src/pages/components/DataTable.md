@@ -528,6 +528,8 @@ Set `priority` on a header to say when its column leaves a table that has no roo
 
 An expanded row shows the values of the columns that left, rendered with the same `cell` slot. Listen to `on:columns` to put them somewhere else, such as in a side panel: `detail.shown` and `detail.dropped` hold the headers. Search and print still include these columns. The server renders every column, and the table drops columns once it is measured in the browser.
 
+With [`ToolbarColumnSettings`](#column-panel) in the toolbar, its button counts the columns without room, and its panel marks them.
+
 <FileSource src="/framed/DataTable/DataTableColumnPriority" />
 
 ### Visibility menu
