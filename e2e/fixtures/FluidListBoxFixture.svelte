@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Dropdown } from "carbon-components-svelte";
+  import { Dropdown, MultiSelect } from "carbon-components-svelte";
 
   const items = [
     { id: "0", text: "Slack" },
@@ -51,5 +51,16 @@
     label="Choose an option"
     {items}
     readonly
+  />
+</div>
+
+<div data-testid="fluid-list-box-up">
+  <MultiSelect
+    fluid
+    filterable
+    direction="top"
+    labelText="Channels"
+    placeholder="Filter channels"
+    {items}
   />
 </div>
