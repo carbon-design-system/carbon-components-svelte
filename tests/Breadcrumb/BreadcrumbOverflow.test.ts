@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import { installManualResizeObserver } from "../utils/manual-resize-observer";
 import { user } from "../utils/user";
 import BreadcrumbOverflow from "./BreadcrumbOverflow.test.svelte";
 
@@ -59,6 +60,38 @@ describe('Breadcrumb overflow="menu"', () => {
     expect(level2).toHaveAttribute("href", "/a/b");
     expect(level2).toHaveAttribute("aria-current", "location");
     expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+  });
+
+  it("lists the new label and link of a hidden item that changes", async () => {
+    const { container, rerender } = render(BreadcrumbOverflow);
+    stubWidths(container, 160, 50);
+    await waitFor(() => {
+      expect(shownLabels(container)).toEqual(["Home", "Level 3", "Current"]);
+    });
+
+    await rerender({ second: { text: "Billing", href: "/billing" } });
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    await user.click(
+      screen.getByRole("button", { name: "Show hidden breadcrumb items" }),
+    );
+
+    expect(screen.getByRole("menuitem", { name: "Billing" })).toHaveAttribute(
+      "href",
+      "/billing",
+    );
+  });
+
+  it("measures again on a resize after it was a skeleton", async () => {
+    const resize = installManualResizeObserver();
+    const { container, rerender } = render(BreadcrumbOverflow, {
+      props: { skeleton: true },
+    });
+
+    await rerender({ skeleton: false });
+
+    expect(resize.observed).toContain(container.querySelector("ol"));
+    vi.unstubAllGlobals();
   });
 
   it("hides nothing with the default overflow", async () => {

@@ -134,6 +134,13 @@
     };
   }
 
+  /**
+   * @param {ReturnType<typeof readItem>} a
+   * @param {ReturnType<typeof readItem>} b
+   */
+  const isSame = (a, b) =>
+    a.text === b.text && a.href === b.href && a.current === b.current;
+
   function reset() {
     const { first, items } = $overflowStore;
     if (first === null && items.length === 0) return;
@@ -181,10 +188,13 @@
     });
     const hidden = middle.slice(0, middle.length - visibleCount);
 
+    const hiddenItems = hidden.map(readItem);
+
     const previous = $overflowStore;
     if (
       previous.hidden.size === hidden.length &&
-      hidden.every((el) => previous.hidden.has(el))
+      hidden.every((el) => previous.hidden.has(el)) &&
+      hiddenItems.every((item, index) => isSame(item, previous.items[index]))
     ) {
       return;
     }
@@ -192,7 +202,7 @@
     overflowStore.set({
       first: hidden.length > 0 ? first : null,
       hidden: new Set(hidden),
-      items: hidden.map(readItem),
+      items: hiddenItems,
     });
 
     // The menu button renders now; measure again with its real width.
@@ -201,12 +211,37 @@
 
   const scheduleMeasure = rafThrottle(measure);
 
+  let stopObservingList = () => {};
+
+  /**
+   * A hidden item is out of flow, so a change to it resizes nothing: watch the
+   * items too.
+   * @param {HTMLOListElement | null} list
+   * @param {boolean} hasMenu
+   */
+  function observeList(list, hasMenu) {
+    stopObservingList();
+    stopObservingList = () => {};
+    if (!list || !hasMenu) return;
+    const stopResize = observeResize(list, () => scheduleMeasure());
+    const mutations = new MutationObserver(() => scheduleMeasure());
+    mutations.observe(list, {
+      attributeFilter: ["href", "aria-current"],
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    stopObservingList = () => {
+      stopResize();
+      mutations.disconnect();
+    };
+  }
+
+  $: observeList(listRef, overflow === "menu");
+
   onMount(() => {
-    const stop = listRef
-      ? observeResize(listRef, () => scheduleMeasure())
-      : null;
     return () => {
-      stop?.();
+      stopObservingList();
       stopObservingLast();
       scheduleMeasure.cancel();
     };
