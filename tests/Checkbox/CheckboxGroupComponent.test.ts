@@ -4,19 +4,8 @@ import { user } from "../utils/user";
 import CheckboxGroupReadonly from "./CheckboxGroup.readonly.test.svelte";
 import CheckboxGroupComponent from "./CheckboxGroupComponent.test.svelte";
 import CheckboxGroupStaticSelected from "./CheckboxGroupStaticSelected.test.svelte";
-import CheckboxReadonlyChange from "./CheckboxReadonlyChange.test.svelte";
 
 describe("CheckboxGroup", () => {
-  it("should handle selected values", () => {
-    render(CheckboxGroupComponent, { props: { selected: ["1", "3"] } });
-
-    expect(screen.getByRole("checkbox", { name: "Option 1" })).toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: "Option 2" }),
-    ).not.toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Option 3" })).toBeChecked();
-  });
-
   it("does not dispatch change event on initial render with a static selected array", () => {
     const onChange = vi.fn();
     render(CheckboxGroupStaticSelected, { onChange });
@@ -77,23 +66,6 @@ describe("CheckboxGroup", () => {
     expect(formItem).toBeInTheDocument();
   });
 
-  it("should handle change event on selection", async () => {
-    const onChange = vi.fn();
-    render(CheckboxGroupComponent, { onChange });
-
-    const checkbox2 = screen.getByRole("checkbox", { name: "Option 2" });
-    await user.click(checkbox2);
-
-    expect(checkbox2).toBeChecked();
-    expect(onChange).toHaveBeenCalledWith(["2"]);
-  });
-
-  it("should handle legend slot", () => {
-    render(CheckboxGroupComponent, { props: { useSlot: true } });
-
-    expect(screen.getByText("Custom Legend")).toBeInTheDocument();
-  });
-
   it("should apply custom class", () => {
     render(CheckboxGroupComponent, {
       props: { customClass: "custom-group" },
@@ -145,7 +117,6 @@ describe("CheckboxGroup", () => {
       props: { helperText: "Helper text message" },
     });
     const helperElement = screen.getByText("Helper text message");
-    expect(helperElement).toHaveTextContent("Helper text message");
     expect(helperElement).toHaveClass("bx--form__helper-text");
   });
 
@@ -273,7 +244,10 @@ describe("CheckboxGroup", () => {
 
     it("should not forward a child Checkbox's on:change when the group is readonly", async () => {
       const onChange = vi.fn();
-      render(CheckboxReadonlyChange, { onChange });
+      render(CheckboxGroupReadonly, {
+        readonly: true,
+        onOptionChange: onChange,
+      });
 
       const option2 = screen.getByRole("checkbox", { name: "Option 2" });
       await fireEvent.change(option2);

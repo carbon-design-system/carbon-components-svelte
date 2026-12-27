@@ -7,9 +7,4 @@
   export let onCheck: (event: CustomEvent<boolean>) => void = () => {};
 </script>
 
-<Checkbox
-  bind:checked
-  labelText="Reactive bind test"
-  data-testid="checkbox-reactive"
-  on:check={onCheck}
-/>
+<Checkbox bind:checked labelText="Reactive bind test" on:check={onCheck} />

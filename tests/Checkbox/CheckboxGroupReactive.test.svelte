@@ -12,7 +12,6 @@
   bind:group
   value="option-1"
   labelText="Option 1"
-  data-testid="checkbox-1"
   on:check={(e) => onCheck?.("option-1", e.detail)}
 />
 
@@ -20,7 +19,6 @@
   bind:group
   value="option-2"
   labelText="Option 2"
-  data-testid="checkbox-2"
   on:check={(e) => onCheck?.("option-2", e.detail)}
 />
 
@@ -28,7 +26,6 @@
   bind:group
   value="option-3"
   labelText="Option 3"
-  data-testid="checkbox-3"
   on:check={(e) => onCheck?.("option-3", e.detail)}
 />
 

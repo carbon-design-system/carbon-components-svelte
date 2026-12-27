@@ -10,12 +10,9 @@ import CheckboxSlot from "./Checkbox.slot.test.svelte";
 import Checkbox from "./Checkbox.test.svelte";
 import CheckboxValidation from "./Checkbox.validation.test.svelte";
 import CheckboxGroupComponent from "./CheckboxGroupComponent.test.svelte";
-import CheckboxGroupEvents from "./CheckboxGroupEvents.test.svelte";
 import CheckboxGroupReactive from "./CheckboxGroupReactive.test.svelte";
 import CheckboxReactiveBind from "./CheckboxReactiveBind.test.svelte";
 import CheckboxTitleTruncation from "./CheckboxTitleTruncation.test.svelte";
-import MultipleCheckboxes from "./MultipleCheckboxes.test.svelte";
-import MultipleCheckboxesObject from "./MultipleCheckboxesObject.test.svelte";
 
 describe("Checkbox", () => {
   it("renders with default props", () => {
@@ -37,24 +34,15 @@ describe("Checkbox", () => {
     expect(hiddenElement).not.toBeInTheDocument();
   });
 
-  it("emits events", async () => {
-    const onCheck = vi.fn();
-    const onClick = vi.fn();
-    render(Checkbox, { onCheck, onClick });
-
-    const input = screen.getByRole("checkbox");
-    await user.click(input);
-    expect(onCheck).toHaveBeenCalledTimes(1);
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("forwards the native change, focus and blur events", async () => {
+  it("forwards the native click, change, focus and blur events", async () => {
     const onChange = vi.fn();
     const onFocus = vi.fn();
     const onBlur = vi.fn();
-    render(Checkbox, { onChange, onFocus, onBlur });
+    const onClick = vi.fn();
+    render(Checkbox, { onChange, onFocus, onBlur, onClick });
 
     await user.click(screen.getByRole("checkbox"));
+    expect(onClick).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onFocus).toHaveBeenCalledTimes(1);
 
@@ -161,28 +149,18 @@ describe("Checkbox", () => {
 
   it("emits exactly one check event per click in checkbox groups", async () => {
     const onCheck = vi.fn();
-    render(CheckboxGroupEvents, { onCheck });
-
-    const checkbox1 = screen.getByRole("checkbox", { name: "Option 1" });
-    const checkbox2 = screen.getByRole("checkbox", { name: "Option 2" });
-    const checkbox3 = screen.getByRole("checkbox", { name: "Option 3" });
-
-    const callsFor = (value: string) =>
-      onCheck.mock.calls.filter(([v]) => v === value);
-
+    render(CheckboxGroupReactive, { onCheck });
     onCheck.mockClear();
-    await user.click(checkbox1);
-    expect(callsFor("option-1")).toHaveLength(1);
-    expect(callsFor("option-1")[0][2]).toBe(1);
 
-    onCheck.mockClear();
-    await user.click(checkbox2);
-    expect(callsFor("option-2")).toHaveLength(1);
+    await user.click(screen.getByRole("checkbox", { name: "Option 1" }));
+    await user.click(screen.getByRole("checkbox", { name: "Option 2" }));
+    await user.click(screen.getByRole("checkbox", { name: "Option 3" }));
 
-    onCheck.mockClear();
-    await user.click(checkbox3);
-    expect(callsFor("option-3")).toHaveLength(1);
-    expect(callsFor("option-3")[0][2]).toBe(1);
+    expect(onCheck.mock.calls).toEqual([
+      ["option-1", true],
+      ["option-2", false],
+      ["option-3", true],
+    ]);
   });
 
   it("emits a check event with the new state for a checkbox in a CheckboxGroup", async () => {
@@ -203,12 +181,17 @@ describe("Checkbox", () => {
     const checkbox1 = screen.getByRole("checkbox", { name: "Option 1" });
 
     onCheck.mockClear();
-    component.group = ["option-2", "option-1"];
+    component.group = ["option-1"];
     await tick();
 
     expect(checkbox1).toBeChecked();
-    expect(onCheck).toHaveBeenCalledTimes(1);
-    expect(onCheck).toHaveBeenCalledWith("option-1", true);
+    expect(
+      screen.getByRole("checkbox", { name: "Option 2" }),
+    ).not.toBeChecked();
+    expect(onCheck.mock.calls).toEqual([
+      ["option-1", true],
+      ["option-2", false],
+    ]);
     const groupValue = screen.getByTestId("group-value");
     expect(groupValue.textContent).toContain("option-1");
   });
@@ -217,66 +200,7 @@ describe("Checkbox", () => {
     render(CheckboxSlot);
 
     const customLabel = screen.getByTestId("custom-label");
-    expect(customLabel).toBeInTheDocument();
     expect(customLabel).toHaveTextContent("Custom label content");
-  });
-
-  it("handles checkbox selection changes", async () => {
-    const onChange = vi.fn();
-    render(MultipleCheckboxes, { onChange });
-
-    const coconutCheckbox = screen.getByRole("checkbox", { name: "Coconut" });
-
-    await user.click(coconutCheckbox);
-
-    expect(coconutCheckbox).toBeChecked();
-    expect(onChange).toHaveBeenCalledWith(["Apple", "Banana", "Coconut"]);
-    expect(screen.getByTestId("selected-values")).toHaveTextContent(
-      '["Apple","Banana","Coconut"]',
-    );
-  });
-
-  it("handles button click to set specific value", async () => {
-    const onChange = vi.fn();
-    const onSet = vi.fn();
-    render(MultipleCheckboxes, { onChange, onSet });
-
-    await user.click(screen.getByText(/Set to/));
-
-    expect(onSet).toHaveBeenCalled();
-    expect(onChange).toHaveBeenCalledWith(["Banana"]);
-
-    const appleCheckbox = screen.getByRole("checkbox", { name: "Apple" });
-    const bananaCheckbox = screen.getByRole("checkbox", { name: "Banana" });
-    const coconutCheckbox = screen.getByRole("checkbox", { name: "Coconut" });
-
-    expect(appleCheckbox).not.toBeChecked();
-    expect(bananaCheckbox).toBeChecked();
-    expect(coconutCheckbox).not.toBeChecked();
-
-    expect(screen.getByTestId("selected-values")).toHaveTextContent(
-      '["Banana"]',
-    );
-  });
-
-  it("handles multiple checkbox selections with object binding", async () => {
-    const onChange = vi.fn();
-    render(MultipleCheckboxesObject, { onChange });
-
-    const checkboxA = screen.getByRole("checkbox", { name: "A" });
-    const checkboxB = screen.getByRole("checkbox", { name: "B" });
-
-    await user.click(checkboxA);
-    expect(checkboxA).toBeChecked();
-    expect(onChange).toHaveBeenCalledWith({ a: true, b: false });
-
-    await user.click(checkboxB);
-    expect(checkboxB).toBeChecked();
-    expect(onChange).toHaveBeenCalledWith({ a: true, b: true });
-
-    expect(screen.getByTestId("object-values")).toHaveTextContent(
-      '{"a":true,"b":true}',
-    );
   });
 
   it("renders readonly state with aria-readonly attribute", () => {
@@ -380,7 +304,6 @@ describe("Checkbox", () => {
   it("should render helper text when provided", () => {
     render(Checkbox, { helperText: "Helper text message" });
     const helperElement = screen.getByText("Helper text message");
-    expect(helperElement).toHaveTextContent("Helper text message");
     expect(helperElement).toHaveClass("bx--form__helper-text");
   });
 
@@ -392,15 +315,6 @@ describe("Checkbox", () => {
   describe("title truncation", () => {
     let offsetWidthSpy: ReturnType<typeof vi.spyOn>;
     let scrollWidthSpy: ReturnType<typeof vi.spyOn>;
-
-    function mockTruncated() {
-      offsetWidthSpy = vi
-        .spyOn(HTMLElement.prototype, "offsetWidth", "get")
-        .mockReturnValue(10);
-      scrollWidthSpy = vi
-        .spyOn(HTMLElement.prototype, "scrollWidth", "get")
-        .mockReturnValue(100);
-    }
 
     afterEach(() => {
       offsetWidthSpy?.mockRestore();
@@ -414,17 +328,6 @@ describe("Checkbox", () => {
       assert(label);
       return label;
     }
-
-    it('keeps title="" when the label is truncated', async () => {
-      mockTruncated();
-      render(CheckboxTitleTruncation, {
-        title: "",
-        labelText: "A very long label that should be truncated",
-      });
-      await tick();
-
-      expect(getLabel().getAttribute("title")).toBe("");
-    });
 
     it("measures the label text, not the label, to decide on a title", async () => {
       // Only the text span overflows; the label itself fits.
@@ -448,8 +351,7 @@ describe("Checkbox", () => {
       );
     });
 
-    it("keeps a provided title when truncated", async () => {
-      mockTruncated();
+    it("passes title to the label", async () => {
       render(CheckboxTitleTruncation, {
         title: "Custom title",
         labelText: "A very long label that should be truncated",

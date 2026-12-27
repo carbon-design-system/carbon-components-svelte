@@ -13,6 +13,7 @@
   export let onChange: (
     selected: ReadonlyArray<string | number>,
   ) => void = () => {};
+  export let onOptionChange: (event: Event) => void = () => {};
 </script>
 
 <CheckboxGroup
@@ -24,6 +25,6 @@
   on:change={(e) => onChange(e.detail)}
 >
   <Checkbox labelText="Option 1" value="1" />
-  <Checkbox labelText="Option 2" value="2" />
+  <Checkbox labelText="Option 2" value="2" on:change={onOptionChange} />
   <Checkbox labelText="Option 3" value="3" />
 </CheckboxGroup>
