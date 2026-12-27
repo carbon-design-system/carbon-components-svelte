@@ -298,7 +298,6 @@
   $: statusVisible = showSkeleton || (open && showNoResults);
   $: menuDomId = `menu-${id}`;
   $: ({ readonlyId } = buildFieldIds(id));
-  $: describedById = joinDescribedBy(readonly ? readonlyId : null);
   $: menuLabel = labelText || placeholder;
   $: menuAnchor = $$slots.before ? searchAnchorRef : anchorRef;
   /** @type {import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
@@ -327,9 +326,7 @@
       // The field shows what was picked; `select` carries the item's value.
       value = /** @type {T} */ (detail.item.text ?? detail.value ?? value);
       dispatch("select", detail);
-      close("select");
-      dismissed = true;
-      highlightedId.set(null);
+      dismissMenu("select");
     },
     hasPrimaryItems,
     /**
@@ -423,9 +420,7 @@
           // type="search" clear-on-Escape affordance) clear the value.
           event.preventDefault();
           event.stopImmediatePropagation();
-          close("escape-key");
-          dismissed = true;
-          highlightedId.set(null);
+          dismissMenu("escape-key");
         }
         break;
     }
@@ -436,8 +431,9 @@
     dismissed = false;
   }
 
-  function handleBeforeInteraction() {
-    close("outside-click");
+  /** @param {Parameters<typeof close>[0]} trigger */
+  function dismissMenu(trigger) {
+    close(trigger);
     dismissed = true;
     highlightedId.set(null);
   }
@@ -510,9 +506,7 @@
         portal ? [anchorRef, menuRef, statusRef] : [anchorRef],
       )
     ) {
-      close("outside-click");
-      dismissed = true;
-      highlightedId.set(null);
+      dismissMenu("outside-click");
     }
   }
 
@@ -534,8 +528,8 @@
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
       class:bx--search-menu__before={true}
-      on:mousedown={handleBeforeInteraction}
-      on:focusin={handleBeforeInteraction}
+      on:mousedown={() => dismissMenu("outside-click")}
+      on:focusin={() => dismissMenu("outside-click")}
     >
       <slot name="before" />
     </div>
@@ -569,7 +563,7 @@
       aria-activedescendant={$highlightedId ?? undefined}
       {...controlProps}
       aria-describedby={joinDescribedBy(
-        describedById,
+        readonly ? readonlyId : null,
         controlProps["aria-describedby"],
       )}
       on:focus
