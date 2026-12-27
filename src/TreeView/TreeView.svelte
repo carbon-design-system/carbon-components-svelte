@@ -3577,11 +3577,8 @@
       return;
     }
 
-    // A tab stop is already tracked from before this update. `stableNodes`
-    // (and therefore `<TreeViewNodeList nodes={stableNodes}>`) can settle
-    // one flush after this callback fires, so `isConnected` could still read
-    // `true` for a row the new `nodes` is in the middle of removing. Defer to
-    // `tick()` so the check reflects the settled DOM.
+    // The rows can settle one flush later: until then `isConnected` is true
+    // for a row on its way out.
     tick().then(() => syncTabStop(selectionChanged));
   });
 
@@ -3726,14 +3723,8 @@
   let prevCheckboxViews = null;
   let prevShowCheckedCount = false;
 
-  // This block also runs on updates unrelated to any of the checkbox
-  // state below (it's part of a larger reactive statement that also syncs
-  // `selectedIds`/`expandedIds` mirrors), so gate the `resolveCheckboxState`
-  // call itself on its actual inputs, not just on the block re-running.
-  // It reads `stableNodes`, not `nodes`: referencing the raw prop
-  // would make the block a dependent of it, re-running (and creating a
-  // "changed" `checkboxInputNodes` reading) on every `nodes` identity
-  // change even when `stableNodes` did not. A node without a name yet isn't
+  // Reads `stableNodes`, not `nodes`, so an equal new array doesn't resolve
+  // the state again, and not `editedNodes`: a node without a name yet isn't
   // part of what is checked.
   $: {
     if (selectionMode === "checkbox") {
@@ -3888,14 +3879,8 @@
   // an external `bind:expandedIds` update has not been mirrored yet (this
   // reactive block runs before the sync block later in the file).
   //
-  // This reactive statement re-runs on updates unrelated to any of its own
-  // inputs, so it snapshots its actual
-  // inputs and skips `createTreeVirtualIndex` — an O(n) rebuild of the
-  // whole windowing index — when none of them changed. Gate on `expandedIds`
-  // (the array), not the `expandedArg` passed to `createTreeVirtualIndex`:
-  // every expand/collapse site reassigns `expandedIds` to a fresh array,
-  // but the `expandedIdsSet` mirror it can resolve to is mutated in place
-  // and would never look "changed" by reference.
+  // The O(n) rebuild is gated on `expandedIds`, since `expandedIdsSet` is
+  // mutated in place and never looks changed.
   /** @type {ReadonlyArray<Node> | null} */
   let prevVirtualIndexNodes = null;
   /** @type {ReadonlyArray<Node["id"]> | null} */

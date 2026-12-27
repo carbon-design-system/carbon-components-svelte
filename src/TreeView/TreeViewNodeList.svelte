@@ -171,7 +171,7 @@
   $: isEditing = $editingNodeId === id;
   $: matchesInside = expanded ? undefined : $search?.inside.get(id);
   // Merge all props (including custom properties) with computed properties
-  // Explicitly reference text and disabled to avoid Svelte warning and ensure they're included
+  // `$$props` has no defaults, so list the props that have one.
   // `level`/`posinset`/`setsize` are layout-only (drive `aria-*` attributes) and excluded from `node`.
   $: ({
     level: _level,
@@ -181,9 +181,9 @@
   } = $$props);
   $: node = {
     ...restProps,
-    text, // Ensure text is included and marked as used
-    disabled, // Ensure disabled is always included (has default value)
-    hasChildren, // Ensure hasChildren is always included (has default value)
+    text,
+    disabled,
+    hasChildren,
     expanded,
     leaf: false,
     selected,

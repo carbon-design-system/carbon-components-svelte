@@ -184,7 +184,7 @@
   $: canEdit = $editable && isNodeEditable(node);
   $: isEditing = $editingNodeId === id;
   // Merge all props (including custom properties) with computed properties
-  // Explicitly include disabled to ensure it's always present (has default value)
+  // `$$props` has no defaults, so list the props that have one.
   // `level`/`posinset`/`setsize` are layout-only (drive `aria-*` attributes) and excluded from `node`.
   $: ({
     level: _level,
@@ -194,7 +194,7 @@
   } = $$props);
   $: node = {
     ...restProps,
-    disabled, // Ensure disabled is always included (has default value)
+    disabled,
     expanded: false, // A node cannot be expanded.
     leaf,
     selected,
