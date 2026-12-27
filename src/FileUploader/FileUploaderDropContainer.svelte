@@ -250,8 +250,8 @@
         if (incoming.length > 0 || unreadable.length > 0)
           processIncoming(incoming, unreadable);
       });
-    } else {
-      processIncoming([...(dataTransfer?.files ?? [])]);
+    } else if (dataTransfer?.files.length) {
+      processIncoming([...dataTransfer.files]);
     }
   }
 
