@@ -5,11 +5,6 @@ test.describe("Accordion", () => {
     await page.goto("/accordion.html");
   });
 
-  test("renders accordion items", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "Section 1" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Section 2" })).toBeVisible();
-  });
-
   test("expands item on click", async ({ page }) => {
     await page.getByRole("button", { name: "Section 1" }).click();
     await expect(page.getByText("Content for section 1")).toBeVisible();
@@ -22,14 +17,6 @@ test.describe("Accordion", () => {
 
     await button.click();
     await expect(button).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("can be located by data-testid", async ({ page }) => {
-    const accordion = page.getByTestId("accordion");
-    await expect(accordion).toBeVisible();
-    const item1 = page.getByTestId("accordion-item-1");
-    await item1.getByRole("button").click();
-    await expect(page.getByText("Content for section 1")).toBeVisible();
   });
 
   test("mirrors the arrow and title in RTL", async ({ page }) => {

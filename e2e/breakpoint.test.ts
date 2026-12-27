@@ -13,44 +13,17 @@ test.describe("Breakpoint", () => {
     await page.goto("/breakpoint.html");
   });
 
-  test("detects sm breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("sm");
-    await expect(page.getByTestId("is-sm")).toHaveText("true");
-  });
-
-  test("detects md breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 800, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("md");
-    await expect(page.getByTestId("is-md")).toHaveText("true");
-  });
-
-  test("detects lg breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 1100, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("lg");
-    await expect(page.getByTestId("is-lg")).toHaveText("true");
-  });
-
-  test("detects xlg breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 1400, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("xlg");
-    await expect(page.getByTestId("is-xlg")).toHaveText("true");
-  });
-
-  test("detects max breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 1600, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("max");
-    await expect(page.getByTestId("is-max")).toHaveText("true");
-  });
-
-  test("responds to dynamic viewport changes", async ({ page }) => {
-    await page.setViewportSize({ width: 400, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("sm");
-
-    await page.setViewportSize({ width: 1600, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("max");
-
-    await page.setViewportSize({ width: 800, height: 720 });
-    await expect(page.getByTestId("current-size")).toHaveText("md");
+  test("reports the size of each viewport width", async ({ page }) => {
+    for (const [width, size] of [
+      [400, "sm"],
+      [1600, "max"],
+      [800, "md"],
+      [1100, "lg"],
+      [1400, "xlg"],
+    ] as const) {
+      await page.setViewportSize({ width, height: 720 });
+      await expect(page.getByTestId("current-size")).toHaveText(size);
+      await expect(page.getByTestId(`is-${size}`)).toHaveText("true");
+    }
   });
 });

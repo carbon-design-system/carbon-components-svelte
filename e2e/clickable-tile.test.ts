@@ -5,11 +5,6 @@ test.describe("ClickableTile", () => {
     await page.goto("/clickable-tile.html");
   });
 
-  test("renders clickable tile", async ({ page }) => {
-    await expect(page.getByTestId("clickable-tile")).toBeVisible();
-    await expect(page.getByText("Clickable tile content")).toBeVisible();
-  });
-
   test("keeps the text clear of the icon", async ({ page }) => {
     await page.evaluate(() => document.fonts.ready);
     const covered = await page

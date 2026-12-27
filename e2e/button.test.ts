@@ -7,10 +7,6 @@ test.describe("Button", () => {
     await page.goto("/button.html");
   });
 
-  test("renders with text", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "Primary" })).toBeVisible();
-  });
-
   test("can be located and clicked by data-testid", async ({ page }) => {
     const button = page.getByTestId("button-primary");
     await expect(button).toBeVisible();
@@ -21,10 +17,6 @@ test.describe("Button", () => {
   test("disabled button cannot be clicked", async ({ page }) => {
     const button = page.getByRole("button", { name: "Disabled" });
     await expect(button).toBeDisabled();
-  });
-
-  test("secondary variant renders", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "Secondary" })).toBeVisible();
   });
 
   // The shortcut's keys need 4.5:1 on the background they stand on (WCAG

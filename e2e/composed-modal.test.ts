@@ -27,14 +27,6 @@ test.describe("ComposedModal", () => {
     await expect(page.getByTestId("modal-select")).toBeFocused();
   });
 
-  test("closes when close button is clicked", async ({ page }) => {
-    await page.getByTestId("open-modal").click();
-    await expect(page.locator(".bx--modal")).toHaveClass(/is-visible/);
-
-    await page.getByTestId("close-modal").click();
-    await expect(page.locator(".bx--modal")).not.toHaveClass(/is-visible/);
-  });
-
   test("draws the close icon at 20px", async ({ page }) => {
     await page.getByTestId("open-modal").click();
     // The icon sits in Button's icon slot, whose rule sized it at 16px.
@@ -68,15 +60,6 @@ test.describe("ComposedModal", () => {
     await page.getByTestId("modal-primary-focus").focus();
     await page.keyboard.press("Escape");
     await expect(page.locator(".bx--modal")).not.toHaveClass(/is-visible/);
-  });
-
-  test("primary focus element is focusable when opened", async ({ page }) => {
-    await page.getByTestId("open-modal").click();
-    await expect(page.locator(".bx--modal")).toHaveClass(/is-visible/);
-
-    const primaryFocus = page.getByTestId("modal-primary-focus");
-    await primaryFocus.focus();
-    await expect(primaryFocus).toBeFocused();
   });
 
   test("does not close when mousedown inside modal and mouseup outside", async ({

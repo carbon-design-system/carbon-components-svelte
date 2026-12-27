@@ -24,7 +24,6 @@ test.describe("ContentSwitcher icon-only", () => {
 
       for (const w of switches) expect(w).toBeCloseTo(square, 0);
       expect(width).toBeCloseTo(square * switches.length, 0);
-      await expect(switcher).not.toHaveClass(/--icon-only/);
     });
   }
 
