@@ -1498,16 +1498,7 @@
             {readonly}
           />
         {/if}
-        <ListBoxMenuIcon
-          on:click={(event) => {
-            event.stopPropagation();
-            if (effectiveDisabled || readonly) return;
-            if (open) open = false;
-            else openMenu("click");
-          }}
-          {translateWithId}
-          {open}
-        />
+        <ListBoxMenuIcon {translateWithId} {open} />
       </button>
     </div>
     {#if required}
