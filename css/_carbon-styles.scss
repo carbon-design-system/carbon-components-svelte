@@ -279,5 +279,6 @@ $ccs-theme-switching: false !default;
 @import "./nastaliq";
 @import "./data-grid";
 @import "./data-grid-summary";
+@import "./cidr-input";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";

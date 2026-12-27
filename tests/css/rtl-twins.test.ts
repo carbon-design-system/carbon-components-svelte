@@ -15,6 +15,8 @@ const SAME_BOTH_WAYS = new Set([
   "[dir=rtl] .bx--snippet--multi.bx--snippet--has-header>.bx--snippet-container pre padding-left",
   // A number runs left to right in an LTR region too (#5740).
   "[dir=rtl] .bx--number input[type=number] direction",
+  // An address does too, as its dots and slash have no direction.
+  "[dir=rtl] .bx--cidr-input .bx--text-input direction",
   // Pagination's page number puts back the padding and alignment the
   // number rule above changes.
   "[dir=rtl] .bx--pagination .bx--pagination__page-number-input .bx--number input[type=number] padding-inline",

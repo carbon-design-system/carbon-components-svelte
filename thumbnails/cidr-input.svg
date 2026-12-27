@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cidr-input</title>
+    <g id="cidr-input" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="label" fill="var(--cds-text-disabled, #c6c6c6)" x="76" y="56" width="64" height="8"></rect>
+        <rect id="field" fill="var(--cds-field-01, #f4f4f4)" x="76" y="72" width="168" height="32"></rect>
+        <rect id="bottom-border" fill="var(--cds-border-strong, #8d8d8d)" x="76" y="103" width="168" height="1"></rect>
+        <rect id="octet-1" fill="var(--cds-layer-accent-active, #a8a8a8)" x="88" y="84" width="16" height="8"></rect>
+        <rect id="dot-1" fill="var(--cds-layer-accent-active, #a8a8a8)" x="106" y="90" width="2" height="2"></rect>
+        <rect id="octet-2" fill="var(--cds-layer-accent-active, #a8a8a8)" x="110" y="84" width="12" height="8"></rect>
+        <rect id="dot-2" fill="var(--cds-layer-accent-active, #a8a8a8)" x="124" y="90" width="2" height="2"></rect>
+        <rect id="octet-3" fill="var(--cds-layer-accent-active, #a8a8a8)" x="128" y="84" width="8" height="8"></rect>
+        <rect id="dot-3" fill="var(--cds-layer-accent-active, #a8a8a8)" x="138" y="90" width="2" height="2"></rect>
+        <rect id="octet-4" fill="var(--cds-layer-accent-active, #a8a8a8)" x="142" y="84" width="8" height="8"></rect>
+        <polygon id="slash" fill="var(--cds-text-secondary, #525252)" points="153 92 158 82 160 82 155 92"></polygon>
+        <rect id="prefix" fill="var(--cds-text-secondary, #525252)" x="163" y="84" width="12" height="8"></rect>
+        <rect id="range-first" fill="var(--cds-border-subtle, #e0e0e0)" x="76" y="116" width="40" height="6"></rect>
+        <rect id="range-dash" fill="var(--cds-border-subtle, #e0e0e0)" x="120" y="118" width="6" height="2"></rect>
+        <rect id="range-last" fill="var(--cds-border-subtle, #e0e0e0)" x="130" y="116" width="40" height="6"></rect>
+    </g>
+</svg>

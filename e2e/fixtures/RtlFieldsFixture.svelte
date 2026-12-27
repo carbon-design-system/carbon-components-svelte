@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     AILabel,
+    CidrInput,
     ComboBox,
     ContainedList,
     ContainedListItem,
@@ -441,6 +442,18 @@
       fileSize={184_000}
       icon={DocumentPdf}
     />
+  </div>
+  <div data-testid="cidr-invalid">
+    <CidrInput labelText="Subnet" value="10.240.0.5/24" />
+  </div>
+  <div data-testid="cidr-readonly">
+    <CidrInput labelText="Subnet" readonly value="10.240.0.0/24" />
+  </div>
+  <div data-testid="fluid-cidr-invalid">
+    <CidrInput fluid labelText="Subnet" value="10.240.0.5/24" />
+  </div>
+  <div data-testid="cidr-ipv6">
+    <CidrInput family="ipv6" labelText="Prefix" value="2001:db8::/120" />
   </div>
 </div>
 
