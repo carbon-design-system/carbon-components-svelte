@@ -132,6 +132,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "CidrInput",
       "CopyInput",
       "DatePicker",
+      "DurationInput",
       "FileField",
       "FileUploader",
       "UploadList",

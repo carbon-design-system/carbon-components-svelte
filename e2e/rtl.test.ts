@@ -3016,6 +3016,30 @@ test.describe("right-to-left toolbar overflow", { tag: "@webkit" }, () => {
   });
 });
 
+test.describe("right-to-left DurationInput", () => {
+  test("keeps the largest unit on the left, and the row at the inline start", async ({
+    page,
+  }) => {
+    await page.goto("/duration-input.html");
+    await setDirection(page, "rtl");
+    const field = page.getByTestId("duration-default");
+    const lefts = await field
+      .getByRole("spinbutton")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().left),
+      );
+    expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+
+    const right = (selector: string) =>
+      field
+        .locator(selector)
+        .evaluate((node) => node.getBoundingClientRect().right);
+    expect(await right(".bx--duration-input__segments")).toBe(
+      await right("legend"),
+    );
+  });
+});
+
 test.describe("right-to-left UI Shell focus mode", () => {
   const right = (page: Page, selector: string) =>
     page

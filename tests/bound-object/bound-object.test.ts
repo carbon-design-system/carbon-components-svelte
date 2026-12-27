@@ -49,6 +49,7 @@ describe("components bound to one object", () => {
       { a: false, b: false, aIds: [], bIds: [] },
       { a: true, b: true },
     ],
+    ["DurationInput", { a: 60_000, b: null }],
     [
       "FileUploaderButton",
       { a: "Add file", b: "Upload", aFiles: [], bFiles: [] },

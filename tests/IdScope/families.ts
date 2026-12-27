@@ -15,6 +15,7 @@ export const FAMILIES = [
   "TimePicker",
   "NumberRangeInput",
   "CidrInput",
+  "DurationInput",
   "TagSet",
   "TreeView",
   "FileUploader",

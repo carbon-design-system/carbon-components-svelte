@@ -13,6 +13,7 @@
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
   import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
   import ToolbarSearch from "carbon-components-svelte/DataTable/ToolbarSearch.svelte";
+  import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
   import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
   import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
   import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
@@ -98,6 +99,8 @@
       bind:expandable={state[key]}
       bind:expandedRowIds={state[`${key}Ids`]}
     />
+  {:else if component === "DurationInput"}
+    <DurationInput labelText={key} bind:value={state[key]} />
   {:else if component === "FileUploaderButton"}
     <FileUploaderButton
       bind:labelText={state[key]}
