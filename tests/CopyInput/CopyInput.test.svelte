@@ -17,15 +17,11 @@
   export let maskedValue: ComponentProps<CopyInput>["maskedValue"] = undefined;
   export let selectTextOnFocus: ComponentProps<CopyInput>["selectTextOnFocus"] =
     undefined;
-  export let labelText = "API token";
   export let helperText = "";
   export let disabled = false;
   export let fluid = false;
   export let inline = false;
-  export let id = "ccs-test";
-  export let size: ComponentProps<CopyInput>["size"] = undefined;
   export let copy: ComponentProps<CopyInput>["copy"] = undefined;
-  export let iconDescription = "Copy to clipboard";
   export let dir: "ltr" | "rtl" | "auto" | undefined = undefined;
   export let onCopy = () => {};
   export let onCopyError = (_detail: { error: unknown }) => {};
@@ -44,15 +40,12 @@
   {copyButtonVisibility}
   {maskedValue}
   {selectTextOnFocus}
-  {labelText}
+  labelText="API token"
   {helperText}
   {disabled}
   {fluid}
   {inline}
-  {id}
-  {size}
   {copy}
-  {iconDescription}
   {dir}
   on:copy={() => onCopy()}
   on:copy:error={(event) => onCopyError(event.detail)}

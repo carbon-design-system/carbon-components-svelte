@@ -6,17 +6,12 @@
 
   export let text: ComponentProps<CopyText>["text"] = undefined;
   export let useSlot = false;
-  export let richSlot = false;
   export let copy: ComponentProps<CopyText>["copy"] = undefined;
   export let ref: ComponentProps<CopyText>["ref"] = null;
   export let extra: Record<string, unknown> = {};
 </script>
 
-{#if richSlot}
-  <CopyText {...extra} bind:ref data-testid="copy-text">
-    <strong>host</strong>:<em>5432</em>
-  </CopyText>
-{:else if useSlot}
+{#if useSlot}
   <CopyText
     {text}
     {...copy ? { copy } : {}}
@@ -26,7 +21,7 @@
     on:copy={() => console.log("copied")}
     on:copy:error={() => console.log("copy-error")}
   >
-    slotted value
+    <strong>host</strong>:<em>5432</em>
   </CopyText>
 {:else}
   <CopyText

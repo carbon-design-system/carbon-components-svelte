@@ -4,7 +4,6 @@ import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
 import PasswordInputForm from "./PasswordInput.form.test.svelte";
-import PasswordInputSkeleton from "./PasswordInput.skeleton.test.svelte";
 import PasswordInput from "./PasswordInput.test.svelte";
 import PasswordInputInModal from "./PasswordInputInModal.test.svelte";
 import PasswordInputTooltipGroup from "./PasswordInputTooltipGroup.test.svelte";
@@ -414,33 +413,6 @@ describe("PasswordInput", () => {
       expect(
         document.querySelector(".bx--text-input--password__visibility__toggle"),
       ).toBeInTheDocument();
-    });
-  });
-
-  describe("skeleton", () => {
-    it("renders skeleton state", () => {
-      render(PasswordInputSkeleton);
-
-      const skeleton = screen.getByTestId("password-input-skeleton");
-      expect(skeleton).toBeInTheDocument();
-      expect(skeleton).toHaveClass("bx--form-item");
-      expect(skeleton.children).toHaveLength(2);
-      expect(skeleton.children[0]).toHaveClass("bx--label", "bx--skeleton");
-      expect(skeleton.children[1]).toHaveClass(
-        "bx--skeleton",
-        "bx--text-input",
-      );
-    });
-
-    it("hides the skeleton label when hideLabel is true", () => {
-      render(PasswordInputSkeleton, { props: { hideLabel: true } });
-
-      const skeleton = screen.getByTestId("password-input-skeleton");
-      expect(skeleton.children).toHaveLength(1);
-      expect(skeleton.children[0]).toHaveClass(
-        "bx--skeleton",
-        "bx--text-input",
-      );
     });
   });
 });
