@@ -219,9 +219,7 @@
     prevIds = next;
     if (activeId === undefined || next.includes(activeId)) return;
     const removedAt = prev.indexOf(activeId);
-    const hadFocus =
-      typeof document !== "undefined" &&
-      Boolean(ref?.contains(document.activeElement));
+    const hadFocus = Boolean(ref?.contains(document.activeElement));
     activeId =
       next.length > 0
         ? next[Math.min(Math.max(removedAt, 0), next.length - 1)]

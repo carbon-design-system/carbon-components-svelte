@@ -205,8 +205,7 @@
     if (values.length === 0) return;
     const current = get(selectedValue);
     const list = Array.isArray(current) ? current : [];
-    const allSelected =
-      values.length > 0 && values.every((v) => list.includes(v));
+    const allSelected = values.every((v) => list.includes(v));
     selectedValue.set(
       allSelected
         ? list.filter((v) => !values.includes(v))
