@@ -53,3 +53,21 @@ export async function startServer(
   await waitForServer(base);
   return { base, server };
 }
+
+/** The value after `--name` on the command line. */
+export function opt(name: string): string | undefined {
+  const i = process.argv.indexOf(`--${name}`);
+  return i >= 0 ? process.argv[i + 1] : undefined;
+}
+
+export function median(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+export function iqr(xs: number[]): number {
+  const s = [...xs].sort((a, b) => a - b);
+  const q = (p: number) => s[Math.floor(p * (s.length - 1))];
+  return q(0.75) - q(0.25);
+}

@@ -15,14 +15,10 @@
  * Run once before a CSS edit and once after, then compare the two reports.
  */
 import { chromium } from "statius/test";
-import { fixtures, startServer } from "./fixture-server";
+import { fixtures, iqr, median, opt, startServer } from "./fixture-server";
 
 const PORT = 4175;
-const [scenarioKey, ...rest] = process.argv.slice(2);
-const opt = (name: string): string | undefined => {
-  const i = rest.indexOf(`--${name}`);
-  return i >= 0 ? rest[i + 1] : undefined;
-};
+const scenarioKey = process.argv[2];
 const RUNS = Number(opt("runs") ?? 15);
 const URL = opt("url");
 
@@ -208,18 +204,6 @@ const scenarios: Record<string, Scenario> = {
     `,
   },
 };
-
-function median(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
-
-function iqr(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const q = (p: number) => s[Math.floor(p * (s.length - 1))];
-  return q(0.75) - q(0.25);
-}
 
 async function main(): Promise<void> {
   const scenario = scenarios[scenarioKey];
