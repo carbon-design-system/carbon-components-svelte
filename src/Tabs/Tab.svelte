@@ -183,7 +183,7 @@
 </script>
 
 <li
-  role="presentation"
+  role={$navigation ? undefined : "presentation"}
   class:bx--tabs__nav-item={true}
   class:bx--tabs__nav-item--disabled={disabled}
   class:bx--tabs__nav-item--selected={selected}
