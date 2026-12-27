@@ -3,18 +3,9 @@ import { dismiss } from "../../src/utils/dismiss.js";
 /** Registration is deferred by a macrotask; flush it before dispatching test events. */
 const flush = () => new Promise((resolve) => setTimeout(resolve));
 
+const node = document.createElement("div");
+
 describe("dismiss action", () => {
-  let node: HTMLElement;
-
-  beforeEach(() => {
-    node = document.createElement("div");
-    document.body.appendChild(node);
-  });
-
-  afterEach(() => {
-    node.remove();
-  });
-
   it("does not fire for the click that enables it (same dispatch)", async () => {
     const handler = vi.fn();
     const action = dismiss(node, { enabled: true, type: "click", handler });
@@ -157,17 +148,6 @@ describe("dismiss action", () => {
 });
 
 describe("dismiss keyboard listeners", () => {
-  let node: HTMLElement;
-
-  beforeEach(() => {
-    node = document.createElement("div");
-    document.body.appendChild(node);
-  });
-
-  afterEach(() => {
-    node.remove();
-  });
-
   it("register immediately, before the deferred pointer listeners", async () => {
     const onKeydown = vi.fn();
     const onClick = vi.fn();

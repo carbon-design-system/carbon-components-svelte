@@ -63,7 +63,6 @@ describe("createAutosave", () => {
       expect(save).toHaveBeenCalledTimes(1);
       expect(save.mock.calls[0][0]).toBe("abc");
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("saves during typing that never pauses, every maxWait", async () => {
@@ -86,7 +85,6 @@ describe("createAutosave", () => {
         25, 50, 75, 100, 125, 150,
       ]);
       expect(statuses.has("error")).toBe(false);
-      autosave.destroy();
     });
 
     it("does not stretch maxWait by the length of a save", async () => {
@@ -109,7 +107,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(1000);
       expect(save).toHaveBeenCalledTimes(2);
       expect(calls[1].value).toBe("b");
-      autosave.destroy();
     });
 
     it("clamps maxWait to the debounce", async () => {
@@ -123,7 +120,6 @@ describe("createAutosave", () => {
       expect(save).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(100);
       expect(save).toHaveBeenCalledTimes(1);
-      autosave.destroy();
     });
   });
 
@@ -151,7 +147,6 @@ describe("createAutosave", () => {
       calls[1].resolve();
       await flushMicrotasks();
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("is not saved while an edit made during the save is unsent", async () => {
@@ -167,7 +162,6 @@ describe("createAutosave", () => {
       expect(view.status).toBe("unsaved");
       expect(view.dirty).toBe(true);
       expect(view.savedAt).toBe(Date.now());
-      autosave.destroy();
     });
 
     it("treats a synchronous throw as a failed save", async () => {
@@ -182,7 +176,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(get(autosave).status).toBe("error");
       expect((get(autosave).error as Error).message).toBe("boom");
-      autosave.destroy();
     });
   });
 
@@ -222,7 +215,6 @@ describe("createAutosave", () => {
       expect(seen).not.toContain("error");
       expect(get(autosave).status).toBe("saved");
       expect(get(autosave).attempts).toBe(0);
-      autosave.destroy();
     });
 
     it("passes the attempt number", async () => {
@@ -239,7 +231,6 @@ describe("createAutosave", () => {
       autosave.change("a");
       await vi.advanceTimersByTimeAsync(100);
       expect(attempts).toEqual([1, 2, 3]);
-      autosave.destroy();
     });
 
     it("caps the wait at max", async () => {
@@ -255,7 +246,6 @@ describe("createAutosave", () => {
       // 10 s would be next; the cap makes it 2.5 s.
       await vi.advanceTimersByTimeAsync(2500);
       expect(save).toHaveBeenCalledTimes(3);
-      autosave.destroy();
     });
 
     it("shows the error when retries run out, and Retry saves", async () => {
@@ -282,7 +272,6 @@ describe("createAutosave", () => {
       await flushMicrotasks();
       expect(save).toHaveBeenCalledTimes(4);
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("keeps the error through an edit, and saves the edit", async () => {
@@ -305,7 +294,6 @@ describe("createAutosave", () => {
       expect(save).toHaveBeenCalledTimes(2);
       expect(save.mock.calls[1][0]).toBe("ab");
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("gives up at once when `when` says another try cannot help", async () => {
@@ -322,7 +310,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(60_000);
       expect(save).toHaveBeenCalledTimes(1);
       expect(get(autosave).status).toBe("error");
-      autosave.destroy();
     });
 
     it("restarts the chain from an error, so the retries come back", async () => {
@@ -340,7 +327,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(1000);
       // One try, then its one retry: the chain did not stop at the first.
       expect(save).toHaveBeenCalledTimes(4);
-      autosave.destroy();
     });
   });
 
@@ -358,7 +344,6 @@ describe("createAutosave", () => {
       await flushMicrotasks();
       expect(save).toHaveBeenCalledTimes(1);
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("sends the latest value after offline edits", async () => {
@@ -372,7 +357,6 @@ describe("createAutosave", () => {
       await flushMicrotasks();
       expect(save).toHaveBeenCalledTimes(1);
       expect(save.mock.calls[0][0]).toBe("abc");
-      autosave.destroy();
     });
 
     it("pauses mid-save without using up a retry, and resumes", async () => {
@@ -400,7 +384,6 @@ describe("createAutosave", () => {
       calls[1].resolve();
       await flushMicrotasks();
       expect(get(autosave).status).toBe("saved");
-      autosave.destroy();
     });
 
     it("does not skip the backoff when it was never offline", async () => {
@@ -415,7 +398,6 @@ describe("createAutosave", () => {
       autosave.setOnline(true);
       await vi.advanceTimersByTimeAsync(500);
       expect(save).toHaveBeenCalledTimes(1);
-      autosave.destroy();
     });
 
     it("follows the browser's online and offline events", async () => {
@@ -430,7 +412,6 @@ describe("createAutosave", () => {
       window.dispatchEvent(new Event("online"));
       await flushMicrotasks();
       expect(save).toHaveBeenCalledTimes(1);
-      autosave.destroy();
     });
 
     it("reads the network when an edit starts", async () => {
@@ -456,7 +437,6 @@ describe("createAutosave", () => {
       window.dispatchEvent(new Event("offline"));
       await vi.advanceTimersByTimeAsync(100);
       expect(save).toHaveBeenCalledTimes(1);
-      autosave.destroy();
     });
   });
 
@@ -476,7 +456,6 @@ describe("createAutosave", () => {
       calls[0].resolve();
       await flushMicrotasks();
       expect(unload()).toBe(false);
-      autosave.destroy();
     });
 
     it("keeps asking after a failure", async () => {
@@ -489,7 +468,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(0);
       expect(get(autosave).status).toBe("error");
       expect(unload()).toBe(true);
-      autosave.destroy();
     });
 
     it("holds no listener while clean or after destroy", async () => {
@@ -523,7 +501,6 @@ describe("createAutosave", () => {
       });
       autosave.change("a");
       expect(unload()).toBe(false);
-      autosave.destroy();
     });
   });
 
@@ -584,7 +561,6 @@ describe("createAutosave", () => {
       await vi.advanceTimersByTimeAsync(0);
       await expect(done).resolves.toBe(true);
       expect(save).toHaveBeenCalledTimes(1);
-      autosave.destroy();
     });
 
     it("flush waits for a save in flight and then saves the newer value", async () => {
@@ -600,7 +576,6 @@ describe("createAutosave", () => {
       expect(calls.map((call) => call.value)).toEqual(["a", "b"]);
       calls[1].resolve();
       await expect(done).resolves.toBe(true);
-      autosave.destroy();
     });
 
     it("flush resolves false on a failure and when offline", async () => {
@@ -613,13 +588,11 @@ describe("createAutosave", () => {
 
       autosave.setOnline(false);
       await expect(autosave.flush()).resolves.toBe(false);
-      autosave.destroy();
     });
 
     it("flush resolves true when nothing is unsaved", async () => {
       const autosave = make<string>(() => Promise.resolve());
       await expect(autosave.flush()).resolves.toBe(true);
-      autosave.destroy();
     });
 
     it("reset ignores the result of a save in flight", async () => {
@@ -635,7 +608,6 @@ describe("createAutosave", () => {
       // The load took the value as the baseline: the late result is not a save.
       expect(get(autosave).status).toBe("idle");
       expect(get(autosave).savedAt).toBeUndefined();
-      autosave.destroy();
     });
 
     it("destroy stops the timers and ignores late results", async () => {

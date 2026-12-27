@@ -1263,25 +1263,8 @@ describe("createAsyncSource", () => {
 describe("createPagedSource", () => {
   type Page = { items: number[]; nextCursor?: string | null; total?: number };
 
-  function pages() {
-    const calls: Call[] = [];
-    const fetcher = vi.fn(
-      (query: string, context: { signal: AbortSignal; cursor?: string }) =>
-        new Promise<Page>((resolve, reject) => {
-          calls.push({
-            query,
-            signal: context.signal,
-            cursor: context.cursor,
-            resolve: resolve as never,
-            reject,
-          });
-        }),
-    );
-    return { calls, fetcher };
-  }
-
   it("holds the first page and asks for the next with the cursor", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     const view = watch(source);
     source.set("q");
@@ -1313,7 +1296,7 @@ describe("createPagedSource", () => {
   });
 
   it("asks once for a page when loadMore is called twice", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     watch(source);
     source.set("q");
@@ -1326,7 +1309,7 @@ describe("createPagedSource", () => {
   });
 
   it("does nothing at the end, while loading, or before a query", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     watch(source);
     await source.loadMore();
@@ -1340,7 +1323,7 @@ describe("createPagedSource", () => {
   });
 
   it("drops a page that arrives after the query changed", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     const view = watch(source);
     source.set("a");
@@ -1362,7 +1345,7 @@ describe("createPagedSource", () => {
   });
 
   it("keeps the items when a page fails, and tries the page again", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     const view = watch(source);
     source.set("q");
@@ -1385,7 +1368,7 @@ describe("createPagedSource", () => {
   });
 
   it("drops an item an earlier page already holds", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher, {
       itemKey: (item) => item,
     });
@@ -1400,7 +1383,7 @@ describe("createPagedSource", () => {
   });
 
   it("returns to a query with every page it had loaded", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher, {
       cache: { ttl: 60_000 },
     });
@@ -1425,7 +1408,7 @@ describe("createPagedSource", () => {
   });
 
   it("starts from a first page given up front", () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher, {
       initialData: { items: [1, 2], nextCursor: "c1", total: 9 },
       initialQuery: "q",
@@ -1442,7 +1425,7 @@ describe("createPagedSource", () => {
   });
 
   it("reports a loadMore arrival as new data", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     const reasons: string[] = [];
     watch(source);
@@ -1459,7 +1442,7 @@ describe("createPagedSource", () => {
   });
 
   it("cancel stops a loadMore", async () => {
-    const { calls, fetcher } = pages();
+    const { calls, fetcher } = manual();
     const source = createPagedSource<number, string, string, Page>(fetcher);
     const view = watch(source);
     source.set("q");

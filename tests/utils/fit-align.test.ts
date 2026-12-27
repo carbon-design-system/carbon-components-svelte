@@ -66,6 +66,13 @@ function windowWidth(width: number) {
   );
 }
 
+function windowSize(width: number, height: number) {
+  windowWidth(width);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
+    height,
+  );
+}
+
 describe("overflowShift", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -88,9 +95,7 @@ describe("windowShift", () => {
   });
 
   it("slides a box up or down on the y axis", () => {
-    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
-      600,
-    );
+    windowSize(1000, 600);
     expect(windowShift(box({ top: -20, height: 60 }), 0, 8, "y")).toBe(28);
     expect(windowShift(box({ top: 560, height: 60 }), 0, 8, "y")).toBe(-28);
     expect(windowShift(box({ top: 300, height: 60 }), 0, 8, "y")).toBe(0);
@@ -108,15 +113,6 @@ describe("windowShift", () => {
 
 describe("pastWindow", () => {
   afterEach(() => vi.restoreAllMocks());
-
-  function windowSize(width: number, height: number) {
-    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-      width,
-    );
-    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
-      height,
-    );
-  }
 
   it("is true for a box past any edge of the window", () => {
     windowSize(1000, 600);
@@ -169,9 +165,7 @@ describe("slideIntoWindow", () => {
   // A tooltip body 100px wide at `left` before any slide, in a portal on
   // `side` of its anchor, in a 1000px window.
   function tooltipBody(left: number, side: string) {
-    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-      1000,
-    );
+    windowWidth(1000);
     const portal = document.createElement("div");
     portal.setAttribute("data-floating-portal", "");
     portal.setAttribute("data-floating-direction", side);
@@ -349,12 +343,7 @@ describe("fitPopoverAlign", () => {
     anchorAt: { left: number; top: number },
     popover: Parameters<typeof rect>[0],
   ) {
-    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-      1000,
-    );
-    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
-      600,
-    );
+    windowSize(1000, 600);
     const anchor = document.createElement("div");
     const el = document.createElement("div");
     anchor.append(el);

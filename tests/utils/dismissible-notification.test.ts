@@ -9,14 +9,19 @@ describe("createDismissibleNotification", () => {
     vi.useRealTimers();
   });
 
-  it("close() dispatches a cancelable close and sets open false when not prevented", () => {
-    const dispatch = vi.fn(() => true);
+  function setup({ closes = true, pauseOnHover = false } = {}) {
+    const dispatch = vi.fn(() => closes);
     const setOpen = vi.fn();
     const notification = createDismissibleNotification({
       dispatch,
-      getPauseOnHover: () => false,
+      getPauseOnHover: () => pauseOnHover,
       setOpen,
     });
+    return { dispatch, setOpen, notification };
+  }
+
+  it("close() dispatches a cancelable close and sets open false when not prevented", () => {
+    const { dispatch, setOpen, notification } = setup();
 
     notification.close();
 
@@ -29,13 +34,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("close() does not set open when a listener prevents it", () => {
-    const dispatch = vi.fn(() => false);
-    const setOpen = vi.fn();
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen,
-    });
+    const { setOpen, notification } = setup({ closes: false });
 
     notification.close();
 
@@ -43,12 +42,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("close() reports timeout: true only when called with closeFromTimeout === true", () => {
-    const dispatch = vi.fn(() => true);
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen: vi.fn(),
-    });
+    const { dispatch, notification } = setup();
 
     notification.close(true);
     expect(dispatch).toHaveBeenCalledWith(
@@ -67,13 +61,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("sync() auto-closes with timeout: true after the given delay", () => {
-    const dispatch = vi.fn(() => true);
-    const setOpen = vi.fn();
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen,
-    });
+    const { dispatch, setOpen, notification } = setup();
 
     notification.sync(true, 100);
     expect(dispatch).not.toHaveBeenCalled();
@@ -88,12 +76,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("sync() ignores timeout when the notification has an action", () => {
-    const dispatch = vi.fn(() => true);
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen: vi.fn(),
-    });
+    const { dispatch, notification } = setup();
 
     notification.sync(true, 100, true);
     vi.advanceTimersByTime(1000);
@@ -109,12 +92,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("sync() does not schedule a close when open is false", () => {
-    const dispatch = vi.fn(() => true);
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen: vi.fn(),
-    });
+    const { dispatch, notification } = setup();
 
     notification.sync(false, 100);
     vi.advanceTimersByTime(1000);
@@ -122,12 +100,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("dispose() cancels a pending sync() timeout", () => {
-    const dispatch = vi.fn(() => true);
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => false,
-      setOpen: vi.fn(),
-    });
+    const { dispatch, notification } = setup();
 
     notification.sync(true, 100);
     notification.dispose();
@@ -136,12 +109,7 @@ describe("createDismissibleNotification", () => {
   });
 
   it("handleMouseenter pauses and handleMouseleave resumes when pauseOnHover is true", () => {
-    const dispatch = vi.fn(() => true);
-    const notification = createDismissibleNotification({
-      dispatch,
-      getPauseOnHover: () => true,
-      setOpen: vi.fn(),
-    });
+    const { dispatch, notification } = setup({ pauseOnHover: true });
 
     notification.sync(true, 100);
     vi.advanceTimersByTime(50);

@@ -6,22 +6,26 @@ import {
 } from "../../src/utils/active-section.js";
 import { rect } from "./rect";
 
-describe("getActiveSectionId", () => {
-  let tops: Record<string, number>;
+let tops: Record<string, number>;
 
+beforeEach(() => {
+  tops = {};
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+    function (this: HTMLElement) {
+      return rect({ top: tops[this.id] ?? 0 });
+    },
+  );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = "";
+});
+
+describe("getActiveSectionId", () => {
   beforeEach(() => {
     document.body.innerHTML =
       '<section id="a"></section><section id="b"></section><section id="c"></section>';
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: HTMLElement) {
-        return rect({ top: tops[this.id] ?? 0 });
-      },
-    );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    document.body.innerHTML = "";
   });
 
   it("returns the last section whose top has crossed the offset", () => {
@@ -104,21 +108,6 @@ describe("getActiveSectionId", () => {
 });
 
 describe("scrollToSection", () => {
-  let tops: Record<string, number>;
-
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: HTMLElement) {
-        return rect({ top: tops[this.id] ?? 0 });
-      },
-    );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    document.body.innerHTML = "";
-  });
-
   function setup() {
     const container = document.createElement("div");
     container.id = "container";
@@ -209,10 +198,6 @@ describe("scrollToSection", () => {
 });
 
 describe("focusSection", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
-
   it("focuses a section until blur, then removes the added tabindex", () => {
     const target = document.createElement("section");
     document.body.append(target);
@@ -259,11 +244,6 @@ describe("revealItem", () => {
         return rect(rects[this.id] ?? { top: 0, height: 0 });
       },
     );
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
-    document.body.innerHTML = "";
   });
 
   /** A scrolling sidebar holding `item`, and a section outside it. */
