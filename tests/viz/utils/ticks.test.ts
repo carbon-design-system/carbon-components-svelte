@@ -20,19 +20,11 @@ describe("ticks", () => {
   });
 
   test("handles a tiny span", () => {
-    const values = ticks(0, 1e-9, 5);
-    expect(values.length).toBeGreaterThan(0);
-    expect(values[0]).toBeGreaterThanOrEqual(0);
-    expect(values[values.length - 1]).toBeLessThanOrEqual(1e-9);
+    expect(ticks(0, 1e-9, 5)).toEqual([0, 2e-10, 4e-10, 6e-10, 8e-10, 1e-9]);
   });
 
   test("handles a huge span", () => {
-    const values = ticks(0, 1e12, 5);
-    expect(values.length).toBeGreaterThan(0);
-    for (const value of values) {
-      expect(value).toBeGreaterThanOrEqual(0);
-      expect(value).toBeLessThanOrEqual(1e12);
-    }
+    expect(ticks(0, 1e12, 5)).toEqual([0, 2e11, 4e11, 6e11, 8e11, 1e12]);
   });
 });
 
@@ -76,19 +68,6 @@ describe("niceDomain", () => {
 });
 
 test("ticks never yield a negative zero", () => {
-  const values = ticks(-0.0001, 400, 5);
-  expect(values).toContain(0);
-  expect(
-    Object.is(
-      values.find((v) => v === 0),
-      -0,
-    ),
-  ).toBe(false);
-  const fine = ticks(-0.00001, 0.04, 5);
-  expect(
-    Object.is(
-      fine.find((v) => v === 0),
-      -0,
-    ),
-  ).toBe(false);
+  expect(ticks(-0.0001, 400, 5)[0]).toBe(0);
+  expect(ticks(-0.00001, 0.04, 5)[0]).toBe(0);
 });

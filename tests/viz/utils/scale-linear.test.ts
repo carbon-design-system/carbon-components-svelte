@@ -81,9 +81,8 @@ describe("scaleLinear", () => {
   });
 
   test("nice: <number> uses it as the tick-count hint", () => {
-    const scale = scaleLinear({ domain: [0, 97], range: [0, 100], nice: 2 });
-    expect(scale.domain[0]).toBeLessThanOrEqual(0);
-    expect(scale.domain[1]).toBeGreaterThanOrEqual(97);
+    const scale = scaleLinear({ domain: [0, 110], range: [0, 100], nice: 2 });
+    expect(scale.domain).toEqual([0, 200]);
   });
 
   test("invert(map(x)) round-trips over pseudo-random values", () => {

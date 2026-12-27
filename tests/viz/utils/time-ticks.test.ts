@@ -10,17 +10,17 @@ describe("timeTicks", () => {
     const end = Date.UTC(2024, 0, 1);
     const result = timeTicks(start, end, 6, { utc: true });
     expect(result.interval).toBe("month");
-    for (const value of result.values) {
-      expect(new Date(value).getUTCDate()).toBe(1);
-    }
+    expect(result.values).toEqual(
+      [0, 3, 6, 9, 12].map((month) => Date.UTC(2023, month)),
+    );
   });
 
-  test("an ~8 hour span gives hourly-ish ticks within 50% of the requested count", () => {
+  test("an 8 hour span gives a tick every hour", () => {
     const start = Date.UTC(2024, 0, 1, 0, 0, 0);
     const end = Date.UTC(2024, 0, 1, 8, 0, 0);
     const result = timeTicks(start, end, 6, { utc: true });
     expect(result.interval).toBe("hour");
-    expect(Math.abs(result.values.length - 6)).toBeLessThanOrEqual(3);
+    expect(result.values).toHaveLength(9);
   });
 
   test("spans from 10 seconds to 50 years always produce 2-12 ascending ticks within bounds", () => {
@@ -46,17 +46,14 @@ describe("timeTicks", () => {
     expect(iterations).toBeGreaterThan(10);
   });
 
-  test("multi-year spans use 1/2/5/10-year steps landing on Jan 1", () => {
+  test("a 50 year span gives a tick every 10 years, on Jan 1", () => {
     const start = Date.UTC(2000, 0, 1);
     const end = Date.UTC(2050, 0, 1);
     const result = timeTicks(start, end, 6, { utc: true });
     expect(result.interval).toBe("year");
-    expect([1, 2, 5, 10]).toContain(result.step);
-    for (const value of result.values) {
-      const date = new Date(value);
-      expect(date.getUTCMonth()).toBe(0);
-      expect(date.getUTCDate()).toBe(1);
-    }
+    expect(result.values).toEqual(
+      [2000, 2010, 2020, 2030, 2040, 2050].map((year) => Date.UTC(year, 0)),
+    );
   });
 
   test("a 2-day step restarts at the 1st of a new month", () => {
@@ -64,14 +61,11 @@ describe("timeTicks", () => {
     const end = start + 900_000_000;
     const result = timeTicks(start, end, 6, { utc: true });
     expect(result.interval).toBe("day");
-    expect(result.step).toBeGreaterThan(1);
-    let previousMonth = new Date(result.values[0]).getUTCMonth();
-    for (let i = 1; i < result.values.length; i++) {
-      const date = new Date(result.values[i]);
-      const month = date.getUTCMonth();
-      if (month !== previousMonth) expect(date.getUTCDate()).toBe(1);
-      previousMonth = month;
-    }
+    expect(result.step).toBe(2);
+    // January 25, 27, 29 and 31, then February 1 and 3.
+    expect(result.values).toEqual(
+      [25, 27, 29, 31, 32, 34].map((day) => Date.UTC(2024, 0, day)),
+    );
   });
 
   test("reversed bounds give the same result as ascending bounds", () => {
@@ -125,19 +119,13 @@ describe("niceTimeDomain", () => {
 });
 
 describe("timeTickFormat", () => {
-  test("returns a function producing a non-empty string", () => {
-    const format = timeTickFormat("day");
-    expect(format(Date.UTC(2024, 0, 1)).length).toBeGreaterThan(0);
-  });
-
-  test("formats a month-interval tick as an abbreviated month with utc + en-US", () => {
-    const format = timeTickFormat("month", "en-US", { utc: true });
-    expect(format(Date.UTC(2026, 5, 15))).toMatch(/^Jun/);
-  });
-
-  test("formats a year-interval tick as the full year with utc + en-US", () => {
-    const format = timeTickFormat("year", "en-US", { utc: true });
-    expect(format(Date.UTC(2026, 5, 15))).toBe("2026");
+  test.each([
+    ["day", "Jun 15"],
+    ["month", "Jun"],
+    ["year", "2026"],
+  ] as const)("formats a %s tick as %s", (interval, expected) => {
+    const format = timeTickFormat(interval, "en-US", { utc: true });
+    expect(format(Date.UTC(2026, 5, 15))).toBe(expected);
   });
 
   test.each([

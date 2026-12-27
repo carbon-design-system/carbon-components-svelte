@@ -33,14 +33,10 @@ describe("bin", () => {
     expect(bins[bins.length - 1].x1).toBe(10);
   });
 
-  test('"freedman-diaconis" and "sturges" return a sane bin count', () => {
+  test("each binning rule sets its own count", () => {
     const values = Array.from({ length: 100 }, (_, i) => i);
-    const fd = bin(values, { bins: "freedman-diaconis" });
-    const sturges = bin(values, { bins: "sturges" });
-    expect(fd.length).toBeGreaterThan(0);
-    expect(fd.length).toBeLessThanOrEqual(1000);
-    expect(sturges.length).toBeGreaterThan(0);
-    expect(sturges.length).toBeLessThanOrEqual(1000);
+    expect(bin(values, { bins: "freedman-diaconis" })).toHaveLength(5);
+    expect(bin(values, { bins: "sturges" })).toHaveLength(10);
   });
 
   test("edges derived by index do not drift", () => {
