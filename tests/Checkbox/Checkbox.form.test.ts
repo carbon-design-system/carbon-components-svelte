@@ -105,25 +105,8 @@ describe("Checkbox form participation", () => {
       expect(getBoundText()).toBe("true");
     });
 
-    describe.each([
-      ["bind:group", "bind-group"],
-      ["CheckboxGroup", "checkbox-group"],
-    ] as const)("%s", (_, mode) => {
-      it("removes the values of cleared boxes", async () => {
-        render(CheckboxFormGroup, { props: { mode, group: [] } });
-
-        await user.click(screen.getByRole("checkbox", { name: "A" }));
-        await user.click(screen.getByRole("checkbox", { name: "B" }));
-        expect(screen.getByTestId("group").textContent).toBe("a,b");
-
-        await resetForm();
-
-        expect(screen.getByTestId("group").textContent).toBe("");
-      });
-    });
-
     it.each(["bind-group", "checkbox-group"] as const)(
-      "%s: fires no events on a form reset",
+      "%s: clears the group without events on a form reset",
       async (mode) => {
         const onCheck = vi.fn();
         const onChange = vi.fn();
@@ -131,6 +114,7 @@ describe("Checkbox form participation", () => {
 
         await user.click(screen.getByRole("checkbox", { name: "A" }));
         await user.click(screen.getByRole("checkbox", { name: "B" }));
+        expect(screen.getByTestId("group").textContent).toBe("a,b");
         onCheck.mockClear();
         onChange.mockClear();
 
