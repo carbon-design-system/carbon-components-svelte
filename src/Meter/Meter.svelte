@@ -169,14 +169,6 @@
   // A custom valueText replaces the generated one, which is where the status
   // is otherwise appended, so describe the status separately.
   $: describedStatus = valueText?.trim() && statusText ? statusText : undefined;
-  $: describedBy =
-    [
-      describedStatus ? statusId : undefined,
-      helperText ? helperId : undefined,
-      resolvedThresholdsText ? thresholdsId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
   $: resolvedValueText = valueText?.trim()
     ? valueText
     : overCapacity || statusText
@@ -185,13 +177,7 @@
       : undefined;
   $: {
     if (prevStatus !== undefined && resolvedStatus !== prevStatus) {
-      if (resolvedStatus === "warning") {
-        statusAnnouncement = warningText;
-      } else if (resolvedStatus === "error") {
-        statusAnnouncement = errorText;
-      } else {
-        statusAnnouncement = "";
-      }
+      statusAnnouncement = statusText ?? "";
     }
     prevStatus = resolvedStatus;
   }
@@ -233,7 +219,12 @@
     aria-valuemax={max}
     aria-valuenow={cappedValue}
     aria-valuetext={resolvedValueText}
-    aria-describedby={joinDescribedBy(describedBy, ariaDescribedBy)}
+    aria-describedby={joinDescribedBy(
+      describedStatus && statusId,
+      helperText && helperId,
+      resolvedThresholdsText && thresholdsId,
+      ariaDescribedBy,
+    )}
   >
     <div class:bx--meter__bar={true} style:transform="scaleX({ratio})"></div>
     {#each markers as marker (marker.kind)}

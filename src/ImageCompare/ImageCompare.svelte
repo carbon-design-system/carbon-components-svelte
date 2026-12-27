@@ -180,19 +180,17 @@
 
   /** @param {PointerEvent} event */
   function handleDragStart(event) {
-    if (mode !== "slider") return false;
     if (event.pointerType === "touch") {
       // Don't jump yet: this may be the start of a vertical page scroll,
       // which `touch-action` hands to the browser and cancels.
       touchOrigin = { x: event.clientX, y: event.clientY };
       touchDragged = false;
-      return true;
+      return;
     }
     // Keep the press from starting a text selection or an image drag.
     event.preventDefault();
     divider?.focus({ preventScroll: true });
     commit(pointerPosition(event));
-    return true;
   }
 
   /** @param {PointerEvent} event */
