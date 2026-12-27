@@ -65,16 +65,10 @@ const APPLE_WORDS = {
 };
 
 /**
- * What screen readers hear for each Apple icon or short word.
+ * What screen readers hear for each Apple short word.
  * @type {Record<string, KbdTranslationId>}
  */
 const APPLE_NAMES = {
-  ctrl: "control",
-  alt: "option",
-  shift: "shift",
-  meta: "command",
-  enter: "return",
-  tab: "tab",
   backspace: "delete",
   delete: "forwardDelete",
 };
@@ -109,16 +103,12 @@ const WORDS = {
 };
 
 /**
- * Names read for keys whose shown text is short or a symbol.
+ * Names read for keys whose shown text is short.
  * @type {Record<string, KbdTranslationId>}
  */
 const NAMES = {
   ctrl: "control",
   escape: "escapeName",
-  arrowup: "arrowUp",
-  arrowdown: "arrowDown",
-  arrowleft: "arrowLeft",
-  arrowright: "arrowRight",
 };
 
 /**
@@ -134,8 +124,8 @@ export function kbdKeys(shortcut, apple, translate) {
   const keys = shortcutKeys(shortcut, { apple });
   return keys.map((key) => {
     const icon = (apple && APPLE_ICONS[key]) || ARROWS[key];
+    if (icon) return { label: "", name: translate(icon), icon };
     const nameId = (apple && APPLE_NAMES[key]) || NAMES[key];
-    if (icon) return { label: "", name: translate(nameId), icon };
     const word = (apple && APPLE_WORDS[key]) || WORDS[key];
     // A letter pressed alone shows in lowercase: "J" reads as Shift+J. With
     // a modifier it's a capital, as menus show "⌘K".

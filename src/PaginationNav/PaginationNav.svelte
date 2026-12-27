@@ -1,27 +1,4 @@
 <script context="module">
-  // Compute the visible page window directly instead of
-  // materializing a `total`-length array and slicing it down,
-  // since the rendered window is bounded by `shown`.
-  /**
-   * @param {number} total
-   * @param {number} startOffset
-   * @param {number} front
-   * @param {number} back
-   * @returns {number[]}
-   */
-  function computePageWindow(total, startOffset, front, back) {
-    const start = startOffset + front;
-    const end = total - back - 1;
-    /** @type {number[]} */
-    const window = [];
-
-    for (let i = start; i < end; i++) {
-      window.push(i);
-    }
-
-    return window;
-  }
-
   /**
    * Resolve "inside"/"outside" to a concrete side for the previous ("start")
    * or next ("end") button; concrete positions pass through.
@@ -168,7 +145,11 @@
 
   // all enumerable items to render in between
   // overflow menus
-  $: items = computePageWindow(total, startOffset, front, back);
+  $: firstItem = startOffset + front;
+  $: items = Array.from(
+    { length: total - back - 1 - firstItem },
+    (_, i) => firstItem + i,
+  );
 
   $: previousPage = page > 1 ? page - 1 : loop ? total : undefined;
   $: nextPage = page < total ? page + 1 : loop ? 1 : undefined;

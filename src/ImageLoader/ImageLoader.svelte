@@ -145,7 +145,6 @@
    * ```
    */
   export function loadImage(url) {
-    if (image != null) image = null;
     loaded = false;
     error = false;
     currentSrc = url || src;
@@ -268,8 +267,7 @@
    */
   function createPreloader(url) {
     const own = url === src;
-    /** @type {HTMLImageElement} */
-    let img;
+    const img = new Image();
     if (own && sources && sources.length > 0) {
       const picture = document.createElement("picture");
       for (const definition of sources) {
@@ -280,10 +278,7 @@
         if (definition.sizes) source.sizes = definition.sizes;
         picture.appendChild(source);
       }
-      img = new Image();
       picture.appendChild(img);
-    } else {
-      img = new Image();
     }
     // Attributes, not properties: `fetchPriority` is a property only in newer browsers.
     for (const name of HINT_ATTRIBUTES) {
