@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./helpers/host";
+import { animatedProperties } from "./helpers/motion";
 
 const SURFACES = [
   ["MenuButton", "Actions"],
@@ -6,28 +7,9 @@ const SURFACES = [
   ["OverflowMenu in a portal", "Portal actions"],
 ] as const;
 
-const KEYFRAME_METADATA = ["offset", "computedOffset", "easing", "composite"];
-
-/** The properties each running animation on a menu animates. */
+// A menu's items have CSS transitions on their colors.
 const menuAnimations = (page: Page) =>
-  page.evaluate(
-    (metadata) =>
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            (animation.effect as KeyframeEffect | null)?.target?.getAttribute(
-              "role",
-            ) === "menu",
-        )
-        .flatMap((animation) =>
-          (animation.effect as KeyframeEffect)
-            .getKeyframes()
-            .flatMap((keyframe) => Object.keys(keyframe))
-            .filter((property) => !metadata.includes(property)),
-        ),
-    KEYFRAME_METADATA,
-  );
+  animatedProperties(page, { within: "[role=menu]", script: true });
 
 async function openMenu(page: Page, name: string) {
   await page.goto("/motion-menus.html");
@@ -55,8 +37,10 @@ for (const [surface, name] of SURFACES) {
       await page.keyboard.press("Escape");
 
       await expect.poll(() => menuAnimations(page)).not.toEqual([]);
-      const properties = new Set(await menuAnimations(page));
-      expect([...properties].sort()).toEqual(["opacity", "transform"]);
+      expect((await menuAnimations(page)).sort()).toEqual([
+        "opacity",
+        "transform",
+      ]);
       const menu = page.getByRole("menu");
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await expect(trigger).toBeFocused();

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "./helpers/host";
+import { animatedProperties } from "./helpers/motion";
 
 const MENUS = [
   ["Dropdown in place", "inplace", "In place"],
@@ -10,36 +11,21 @@ const MENUS = [
 // What a menu may animate: opacity, transform and the size of the one
 // element that collapses.
 const ALLOWED =
-  /^(opacity|transform|overflow|height|(padding|margin)(Top|Bottom)|border(Top|Bottom)Width|offset|easing|composite|computedOffset)$/;
+  /^(opacity|transform|overflow|height|(padding|margin)(Top|Bottom)|border(Top|Bottom)Width)$/;
 
 const field = (page: Page, name: string) =>
   page.getByRole("combobox", { name, exact: true });
 
-/**
- * The properties animated on the menu, or null while none runs. The field and
- * its chevron have their own CSS transitions, so only the menu counts.
- */
+// The field and its chevron have their own CSS transitions, so only the menu
+// counts.
 const menuAnimation = (page: Page, id: string) =>
-  page.evaluate((id) => {
-    const menu = document.getElementById(`menu-${id}`);
-    const running = document.getAnimations().filter((animation) => {
-      const target = (animation.effect as KeyframeEffect | null)?.target;
-      return menu && target && menu.contains(target);
-    });
-    return running.length === 0
-      ? null
-      : running.flatMap((animation) =>
-          (animation.effect as KeyframeEffect)
-            .getKeyframes()
-            .flatMap((keyframe) => Object.keys(keyframe)),
-        );
-  }, id);
+  animatedProperties(page, { within: `#menu-${id}` });
 
 async function open(page: Page, id: string, name: string) {
   await field(page, name).click();
   await expect(page.locator(`#menu-${id}`)).toBeVisible();
   // Let the entrance end.
-  await expect.poll(() => menuAnimation(page, id)).toBeNull();
+  await expect.poll(() => menuAnimation(page, id)).toEqual([]);
 }
 
 test.describe("Motion on list box menus", () => {
@@ -55,7 +41,7 @@ test.describe("Motion on list box menus", () => {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await field(page, name).click();
         await expect(page.locator(`#menu-${id}`)).toBeVisible();
-        expect(await menuAnimation(page, id)).toBeNull();
+        expect(await menuAnimation(page, id)).toEqual([]);
 
         await field(page, name).press("Escape");
 
@@ -100,7 +86,7 @@ test.describe("Motion on list box menus", () => {
         );
         await expect.poll(() => menuAnimation(page, id)).toContain("opacity");
         expect(
-          (await menuAnimation(page, id))?.filter(
+          (await menuAnimation(page, id)).filter(
             (property) => !ALLOWED.test(property),
           ),
         ).toEqual([]);

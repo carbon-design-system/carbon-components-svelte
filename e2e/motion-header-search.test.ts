@@ -1,42 +1,18 @@
 import { expect, type Page, test } from "./helpers/host";
+import { animatedProperties } from "./helpers/motion";
 
 const MENUS = ["results", "rich"] as const;
 const MENU = ".bx--header-search-menu, .bx--header__search-menu-rich";
 
-/** The animations that run on a menu or inside it. */
-const animationCount = (page: Page) =>
-  page.evaluate(
-    (menu) =>
-      document
-        .getAnimations()
-        .filter((animation) =>
-          (animation.effect as KeyframeEffect | null)?.target?.closest(menu),
-        ).length,
-    MENU,
-  );
-
-const animatedProperties = (page: Page) =>
-  page.evaluate(
-    (menu) =>
-      document
-        .getAnimations()
-        .filter((animation) =>
-          (animation.effect as KeyframeEffect | null)?.target?.closest(menu),
-        )
-        .flatMap((animation) =>
-          (animation.effect as KeyframeEffect)
-            .getKeyframes()
-            .flatMap((keyframe) => Object.keys(keyframe)),
-        ),
-    MENU,
-  );
+const menuProperties = (page: Page) =>
+  animatedProperties(page, { within: MENU });
 
 /** Open one of the searches, and let the entrance end. */
 async function openSearch(page: Page, name: (typeof MENUS)[number]) {
   await page.goto("/motion-header-search.html");
   await page.locator(`#${name} .bx--header-search-button`).first().click();
   await expect(page.locator(`#${name}`).locator(MENU)).toBeVisible();
-  await expect.poll(() => animationCount(page)).toBe(0);
+  await expect.poll(() => menuProperties(page)).toEqual([]);
 }
 
 const clear = (page: Page, name: (typeof MENUS)[number]) =>
@@ -51,13 +27,13 @@ for (const name of MENUS) {
 
       await clear(page, name).click();
 
-      await expect.poll(() => animatedProperties(page)).toContain("height");
-      const properties = await animatedProperties(page);
+      await expect.poll(() => menuProperties(page)).toContain("height");
+      const properties = await menuProperties(page);
       expect(properties).toContain("height");
       expect(properties).toContain("opacity");
       for (const property of properties) {
         expect(property).toMatch(
-          /^(offset|easing|composite|computedOffset|opacity|transform|overflow|height|(padding|margin|border)(Top|Bottom)(Width)?)$/,
+          /^(opacity|transform|overflow|height|(padding|margin|border)(Top|Bottom)(Width)?)$/,
         );
       }
       await expect(menu).toBeVisible();
@@ -80,7 +56,7 @@ for (const name of MENUS) {
       await expect(page.locator(`#${name}`).locator(MENU)).toHaveCount(0, {
         timeout: 100,
       });
-      expect(await animationCount(page)).toBe(0);
+      expect(await menuProperties(page)).toEqual([]);
     });
   });
 }

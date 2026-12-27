@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { animatedProperties } from "./helpers/motion";
 
 test.describe("Motion transitions", () => {
   test("runs an animation on exit, then removes the element", async ({
@@ -26,21 +27,9 @@ test.describe("Motion transitions", () => {
     await page.goto("/motion.html");
 
     await page.getByRole("button", { name: "Toggle" }).click();
-    const animatedProperties = () =>
-      page.evaluate(() =>
-        document
-          .getAnimations()
-          .flatMap(
-            (animation) =>
-              (animation.effect as KeyframeEffect | null)
-                ?.getKeyframes()
-                .flatMap((keyframe) => Object.keys(keyframe)) ?? [],
-          ),
-      );
-
     // Svelte starts the exit a microtask after the click.
-    await expect.poll(animatedProperties).toContain("height");
-    const properties = await animatedProperties();
+    await expect.poll(() => animatedProperties(page)).toContain("height");
+    const properties = await animatedProperties(page);
     expect(properties).toContain("opacity");
     expect(properties).toContain("transform");
     for (const property of properties) {
