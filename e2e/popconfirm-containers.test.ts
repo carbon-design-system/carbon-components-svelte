@@ -1,5 +1,6 @@
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { dismissArmed } from "./helpers/timers";
 
 test.describe("Popconfirm in a DataTable", () => {
   for (const sticky of [false, true]) {
@@ -108,19 +109,10 @@ test.describe("Popconfirm in a Modal", () => {
     page,
   }) => {
     // A modal with buttons ignores a backdrop click by default, so it stays.
-    // Master has no layer stack: with `preventCloseOnClickOutside={false}`
-    // the one press would reach both.
-    await page.setViewportSize({ width: 1200, height: 800 });
-    await page.goto("/popconfirm-containers.html?modal");
-    await page.getByTestId("modal-trigger").click();
-    await expect(
-      page.locator("[role=alertdialog].bx--popover--open"),
-    ).toBeVisible();
-    // The outside listener arms a task after opening, so retry the press.
-    await expect(async () => {
-      await page.mouse.click(5, 400);
-      await expect(page.getByRole("alertdialog")).toBeHidden({ timeout: 500 });
-    }).toPass();
+    // With `preventCloseOnClickOutside={false}` the one press reaches both.
+    await dismissArmed(page);
+    await page.mouse.click(5, 400);
+    await expect(page.getByRole("alertdialog")).toBeHidden();
     await expect(
       page.getByRole("dialog", { name: "Edit project" }),
     ).toBeVisible();

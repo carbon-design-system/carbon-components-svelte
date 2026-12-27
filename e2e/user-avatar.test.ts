@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 
@@ -11,25 +12,10 @@ async function halves(page: Page, testId: string) {
     .getByTestId(testId)
     .locator("xpath=..")
     .locator(".bx--user-avatar__status");
-  const png = (await dot.screenshot()).toString("base64");
-  return page.evaluate(async (png) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${png}`;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = img.width;
-    canvas.height = img.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("no 2d context");
-    ctx.drawImage(img, 0, 0);
-    const at = (y: number) =>
-      Array.from(
-        ctx.getImageData(Math.floor(img.width / 2), Math.floor(y), 1, 1).data,
-      )
-        .slice(0, 3)
-        .join(",");
-    return { upper: at(img.height * 0.35), lower: at(img.height * 0.6) };
-  }, png);
+  const shot = await pixels(dot);
+  const at = (part: number) =>
+    shot.at(Math.floor(shot.width / 2), Math.floor(shot.height * part));
+  return { upper: at(0.35), lower: at(0.6) };
 }
 
 test.describe("UserAvatar", () => {

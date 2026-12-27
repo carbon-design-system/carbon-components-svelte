@@ -84,9 +84,7 @@ test.describe("Search", () => {
   test("draws each variant at the default's height", async ({ page }) => {
     const read = (variant: string) =>
       page
-        .locator(
-          `[data-variant="${variant}"] input[type="search"], [data-variant="${variant}"] input`,
-        )
+        .locator(`[data-variant="${variant}"] input`)
         .first()
         .evaluate((el) => {
           const style = getComputedStyle(el);

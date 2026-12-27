@@ -1,4 +1,8 @@
+import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+
+const thumb = (page: Page, index: number) =>
+  page.getByTestId("range-slider").getByRole("slider").nth(index);
 
 test.describe("RangeSlider", () => {
   test.beforeEach(async ({ page }) => {
@@ -28,11 +32,7 @@ test.describe("RangeSlider", () => {
   test("ArrowRight on lower thumb increases the lower bound", async ({
     page,
   }) => {
-    const lower = page
-      .getByTestId("range-slider")
-      .locator('[role="slider"]')
-      .nth(0);
-    await lower.focus();
+    await thumb(page, 0).focus();
     await page.keyboard.press("ArrowRight");
     await expect(page.getByTestId("value-display")).toHaveText("21");
     await expect(page.getByTestId("value-upper-display")).toHaveText("80");
@@ -41,33 +41,21 @@ test.describe("RangeSlider", () => {
   test("ArrowLeft on upper thumb decreases the upper bound", async ({
     page,
   }) => {
-    const upper = page
-      .getByTestId("range-slider")
-      .locator('[role="slider"]')
-      .nth(1);
-    await upper.focus();
+    await thumb(page, 1).focus();
     await page.keyboard.press("ArrowLeft");
     await expect(page.getByTestId("value-upper-display")).toHaveText("79");
     await expect(page.getByTestId("value-display")).toHaveText("20");
   });
 
   test("Shift+arrow uses step multiplier", async ({ page }) => {
-    const lower = page
-      .getByTestId("range-slider")
-      .locator('[role="slider"]')
-      .nth(0);
-    await lower.focus();
+    await thumb(page, 0).focus();
     await page.keyboard.press("Shift+ArrowRight");
     // step=1, range=100, stepMultiplier=4 -> delta = 100/4 = 25 -> 20 + 25 = 45
     await expect(page.getByTestId("value-display")).toHaveText("45");
   });
 
   test("lower thumb cannot move past upper thumb", async ({ page }) => {
-    const lower = page
-      .getByTestId("range-slider")
-      .locator('[role="slider"]')
-      .nth(0);
-    await lower.focus();
+    await thumb(page, 0).focus();
     // Try to push well past the upper bound (80) using Shift+ArrowRight which
     // adds 25 per press. After 3 presses we'd be at 95 without clamping.
     await page.keyboard.press("Shift+ArrowRight");
@@ -78,11 +66,7 @@ test.describe("RangeSlider", () => {
   });
 
   test("upper thumb cannot move below lower thumb", async ({ page }) => {
-    const upper = page
-      .getByTestId("range-slider")
-      .locator('[role="slider"]')
-      .nth(1);
-    await upper.focus();
+    await thumb(page, 1).focus();
     // Shift+ArrowLeft adds -25 per press; three presses would land at 5
     // without clamping against the lower bound (20).
     await page.keyboard.press("Shift+ArrowLeft");

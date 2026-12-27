@@ -4,11 +4,9 @@ import { expect, test } from "./helpers/host";
 const DIRTY = /^dirty/;
 const CLEAN = /^clean/;
 
-function pick(page: Page, scope: Locator, option: string) {
-  return async () => {
-    await scope.getByRole("combobox").click();
-    await page.getByRole("option").filter({ hasText: option }).click();
-  };
+async function pick(page: Page, scope: Locator, option: string) {
+  await scope.getByRole("combobox").click();
+  await page.getByRole("option").filter({ hasText: option }).click();
 }
 
 type Change = {
@@ -56,27 +54,25 @@ const controls: Change[] = [
   {
     name: "ComboBox",
     scope: (page) => page.getByTestId("combo-box"),
-    change: (page, scope) => pick(page, scope, "Beta")(),
-    revert: (page, scope) => pick(page, scope, "Alpha")(),
+    change: (page, scope) => pick(page, scope, "Beta"),
+    revert: (page, scope) => pick(page, scope, "Alpha"),
   },
   {
     name: "Dropdown with a name",
     scope: (page) => page.getByTestId("dropdown-named"),
-    change: (page, scope) => pick(page, scope.locator("div").first(), "Beta")(),
-    revert: (page, scope) =>
-      pick(page, scope.locator("div").first(), "Alpha")(),
+    change: (page, scope) => pick(page, scope.locator("div").first(), "Beta"),
+    revert: (page, scope) => pick(page, scope.locator("div").first(), "Alpha"),
   },
   {
     name: "Dropdown without a name (explicit mode)",
     scope: (page) => page.getByTestId("dropdown"),
-    change: (page, scope) => pick(page, scope.locator("div").first(), "Beta")(),
-    revert: (page, scope) =>
-      pick(page, scope.locator("div").first(), "Alpha")(),
+    change: (page, scope) => pick(page, scope.locator("div").first(), "Beta"),
+    revert: (page, scope) => pick(page, scope.locator("div").first(), "Alpha"),
   },
   {
     name: "MultiSelect",
     scope: (page) => page.getByTestId("multi-select"),
-    change: (page, scope) => pick(page, scope, "Beta")(),
+    change: (page, scope) => pick(page, scope, "Beta"),
     // The menu stays open after a pick.
     revert: (page) =>
       page.getByRole("option").filter({ hasText: "Beta" }).click(),
