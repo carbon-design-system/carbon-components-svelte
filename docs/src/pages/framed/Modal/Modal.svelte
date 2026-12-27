@@ -12,9 +12,6 @@
   primaryButtonText="Confirm"
   secondaryButtonText="Cancel"
   on:click:button--secondary={() => (open = false)}
-  on:open
-  on:close
-  on:submit
 >
   <p>Create a new Cloudant database in the US South region.</p>
 </Modal>

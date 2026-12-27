@@ -20,9 +20,5 @@
       so use the footer actions to leave this dialog.
     </p>
   </ModalBody>
-  <ModalFooter
-    primaryButtonText="Accept"
-    secondaryButtonText="Decline"
-    on:click:button--secondary={() => (open = false)}
-  />
+  <ModalFooter primaryButtonText="Accept" secondaryButtonText="Decline" />
 </ComposedModal>

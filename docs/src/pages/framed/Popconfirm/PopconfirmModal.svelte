@@ -14,12 +14,7 @@
 <Button on:click={() => (open = true)}>Manage members</Button>
 
 <Portal>
-  <Modal
-    bind:open
-    passiveModal
-    modalHeading="Project members"
-    on:close={() => (open = false)}
-  >
+  <Modal bind:open passiveModal modalHeading="Project members">
     <Stack gap={3}>
       {#each members as member (member)}
         <Stack orientation="horizontal" gap={5} align="center">

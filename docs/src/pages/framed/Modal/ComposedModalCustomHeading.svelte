@@ -20,9 +20,5 @@
   <ModalBody>
     <p>Create a new Cloudant database in the US South region.</p>
   </ModalBody>
-  <ModalFooter
-    primaryButtonText="Confirm"
-    secondaryButtonText="Cancel"
-    on:click:button--secondary={() => (open = false)}
-  />
+  <ModalFooter primaryButtonText="Confirm" secondaryButtonText="Cancel" />
 </ComposedModal>

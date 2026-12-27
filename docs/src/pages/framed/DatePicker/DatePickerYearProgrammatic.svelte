@@ -20,13 +20,7 @@
 </script>
 
 <Stack gap={4}>
-  <DatePicker
-    datePickerType="year"
-    dateFormat="Y"
-    bind:value
-    bind:calendar
-    on:change
-  >
+  <DatePicker datePickerType="year" dateFormat="Y" bind:value bind:calendar>
     <DatePickerInput labelText="Fiscal year" placeholder="yyyy" />
   </DatePicker>
   <Stack gap={3} orientation="horizontal">

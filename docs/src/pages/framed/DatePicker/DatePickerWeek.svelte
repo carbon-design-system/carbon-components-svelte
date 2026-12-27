@@ -9,7 +9,6 @@
     datePickerType="week"
     displayFormat={"\\W\\e\\e\\k W, Y"}
     bind:value
-    on:change
   >
     <DatePickerInput labelText="Sprint week" placeholder="Pick a week" />
   </DatePicker>

@@ -31,7 +31,6 @@
     />
     <PasswordInput
       required
-      type="password"
       labelText="Admin password"
       placeholder="Enter admin password..."
     />

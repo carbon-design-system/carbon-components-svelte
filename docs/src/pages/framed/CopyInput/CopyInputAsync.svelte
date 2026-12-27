@@ -15,9 +15,7 @@
   }
 
   async function copyToken() {
-    if (!cachedToken) {
-      await prefetchToken();
-    }
+    await prefetchToken();
 
     await navigator.clipboard.writeText(cachedToken);
   }

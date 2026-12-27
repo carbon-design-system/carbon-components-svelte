@@ -36,10 +36,7 @@
         saveLabel="Save"
         cancelLabel="Cancel"
         bind:value={row.item}
-        on:save={() => {
-          // Rebuild cells so the Total column stays paired with the right row.
-          dataTable.refreshRow(row.id);
-        }}
+        on:save={() => dataTable.refreshRow(row.id)}
       />
     {:else}
       {cell.display ? cell.display(cell.value, row) : cell.value}

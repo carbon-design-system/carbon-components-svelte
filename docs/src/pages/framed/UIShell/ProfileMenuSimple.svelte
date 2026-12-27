@@ -40,9 +40,7 @@
       </ProfileMenuList>
       <ProfileMenuDivider />
       <ProfileMenuList>
-        <ProfileMenuItem icon={Logout} on:click={() => {}}>
-          Log out
-        </ProfileMenuItem>
+        <ProfileMenuItem icon={Logout}>Log out</ProfileMenuItem>
       </ProfileMenuList>
     </ProfileMenu>
   </HeaderUtilities>

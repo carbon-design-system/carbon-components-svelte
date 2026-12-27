@@ -9,13 +9,6 @@
   let calendar = null;
   let weekendsDisabled = false;
 
-  function openCalendar(e) {
-    // Prevent the click from bubbling to the outside click
-    // handler and closing the calendar immediately.
-    e.stopPropagation();
-    calendar?.open();
-  }
-
   const weekends = [(date) => date.getDay() === 0 || date.getDay() === 6];
 </script>
 
@@ -24,12 +17,13 @@
     datePickerType="single"
     bind:calendar
     disabledDates={weekendsDisabled ? weekends : []}
-    on:change
   >
     <DatePickerInput labelText="Appointment" placeholder="mm/dd/yyyy" />
   </DatePicker>
   <Stack gap={3} orientation="horizontal">
-    <Button kind="tertiary" on:click={openCalendar}>Open calendar</Button>
+    <Button kind="tertiary" on:click={() => calendar?.open()}
+      >Open calendar</Button
+    >
     <Button
       kind="tertiary"
       on:click={() => (weekendsDisabled = !weekendsDisabled)}

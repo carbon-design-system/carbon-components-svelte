@@ -22,6 +22,5 @@
     primaryButtonText="Send invitation"
     primaryButtonIcon={Send}
     secondaryButtonText="Cancel"
-    on:click:button--secondary={() => (open = false)}
   />
 </ComposedModal>

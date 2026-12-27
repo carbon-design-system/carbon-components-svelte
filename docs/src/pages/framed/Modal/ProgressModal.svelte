@@ -29,10 +29,6 @@
       open = false;
     }
   }
-
-  function handleSubmit() {
-    goNext();
-  }
 </script>
 
 <Button
@@ -49,7 +45,7 @@
 <ComposedModal bind:open>
   <ModalHeader title="Create workspace" />
   <ModalBody hasForm>
-    <form id="workspace-form" on:submit|preventDefault={handleSubmit}>
+    <form id="workspace-form" on:submit|preventDefault={goNext}>
       <Stack gap={6}>
         <ProgressIndicator
           currentIndex={step}

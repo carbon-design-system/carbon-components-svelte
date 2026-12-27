@@ -38,9 +38,5 @@
       ]}
     />
   </ModalBody>
-  <ModalFooter
-    primaryButtonText="Add endpoint"
-    secondaryButtonText="Cancel"
-    on:click:button--secondary={() => (open = false)}
-  />
+  <ModalFooter primaryButtonText="Add endpoint" secondaryButtonText="Cancel" />
 </ComposedModal>
