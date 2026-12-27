@@ -78,7 +78,7 @@
     padding: 0 $carbon--spacing-02;
     border: 1px solid $border-subtle;
     border-bottom: 2px solid $border-strong;
-    border-radius: to-rem(2px);
+    border-radius: var(--ccs-radius-small, #{to-rem(2px)});
     background-color: $layer;
     color: $text-primary;
     font-family: inherit;
@@ -172,7 +172,7 @@
     padding: 0 $carbon--spacing-02;
     // Transparent until forced colors draw it.
     border: 1px solid transparent;
-    border-radius: to-rem(2px);
+    border-radius: var(--ccs-radius-small, #{to-rem(2px)});
     // `$text-secondary` alone is below 4.5:1 on the tint of a Gray 80 layer.
     color: color-mix(in srgb, $text-secondary, $text-primary);
     font-size: to-rem(12px);

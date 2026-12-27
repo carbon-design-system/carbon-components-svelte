@@ -97,7 +97,9 @@ describe("syntax stylesheets", () => {
       const background = parseRules(sheets[i * 2])
         .find(
           (rule) =>
-            rule.selector === ".bx--snippet--multi" && rule.context === "",
+            rule.selector === ".bx--snippet--multi" &&
+            rule.context === "" &&
+            rule.decls.has("background-color"),
         )
         ?.decls.get("background-color")
         ?.toString()

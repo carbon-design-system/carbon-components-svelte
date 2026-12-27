@@ -82,7 +82,7 @@
   }
 
   .#{$prefix}--token-search__filter {
-    border-radius: 2px;
+    border-radius: var(--ccs-radius-small, 2px);
     background-color: $layer-accent;
     box-shadow: 0 0 0 $chip-padding $layer-accent;
   }

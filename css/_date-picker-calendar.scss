@@ -40,7 +40,7 @@
     overflow: hidden;
     text-align: center;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--ccs-radius-overlay, 0);
     visibility: hidden;
     opacity: 0;
     animation: none;

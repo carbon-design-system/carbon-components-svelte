@@ -68,7 +68,7 @@
     width: max-content;
     max-width: to-rem(368px);
     background-color: $layer;
-    border-radius: 2px;
+    border-radius: var(--ccs-radius-overlay, 2px);
     color: $popover-text-color;
   }
 

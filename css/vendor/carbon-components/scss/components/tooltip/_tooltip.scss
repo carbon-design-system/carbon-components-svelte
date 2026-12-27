@@ -76,7 +76,7 @@
     padding: $carbon--spacing-05;
     margin-top: $carbon--spacing-02;
     background: $background-inverse;
-    border-radius: to-rem(2px);
+    border-radius: var(--ccs-radius-overlay, #{to-rem(2px)});
     color: $text-inverse;
     word-wrap: break-word;
 

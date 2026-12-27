@@ -55,7 +55,7 @@
     -moz-appearance: textfield;
     appearance: textfield;
     background-color: $field;
-    border-radius: 0;
+    border-radius: var(--ccs-radius-control, 0);
     color: $text-primary;
     font-family: carbon--font-family('sans');
     transition: background-color $duration--fast-01 motion(standard, productive);

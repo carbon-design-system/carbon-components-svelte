@@ -40,6 +40,8 @@ $ccs-theme-switching: false !default;
 @import "carbon-components/scss/globals/scss/css--helpers";
 @import "carbon-components/scss/globals/scss/css--body";
 @import "carbon-components/scss/globals/grid/grid";
+// Before every component, so a part with a radius of its own keeps it.
+@import "./corners";
 
 @import "carbon-components/scss/components/accordion/accordion";
 @import "carbon-components/scss/components/breadcrumb/breadcrumb";

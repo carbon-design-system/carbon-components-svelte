@@ -126,7 +126,9 @@ describe("Layer tokens", () => {
   it("reads contextual tokens through var() in single-theme files", async () => {
     const css = await compileEntry("white.scss");
     const rules = parseRules(css);
-    const tile = rules.find((r) => r.selector === ".bx--tile");
+    const tile = rules.find(
+      (r) => r.selector === ".bx--tile" && r.decls.has("background-color"),
+    );
     expect(tile?.decls.get("background-color")).toBe("var(--cds-layer)");
     expect(rootTokens(css).get("--cds-layer")).toBe("#f4f4f4");
     const layer = rules.find((r) => r.selector === ".bx--layer-two");

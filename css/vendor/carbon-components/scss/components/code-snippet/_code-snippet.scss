@@ -68,7 +68,7 @@
     border: 2px solid transparent;
     // ccs: v11 draws the inline snippet on layer, with its hover and active.
     background-color: $layer;
-    border-radius: 4px;
+    border-radius: var(--ccs-radius-small, 4px);
     color: $text-primary;
     cursor: pointer;
 
@@ -391,7 +391,7 @@
     );
     // Stands in for the snippet's 2px border, which `skeleton` removes.
     padding: 2px 0;
-    border-radius: 4px;
+    border-radius: var(--ccs-radius-small, 4px);
 
     // A hidden character of the code font gives the skeleton the snippet's
     // baseline, so it lines up with the text around it as the snippet does.
