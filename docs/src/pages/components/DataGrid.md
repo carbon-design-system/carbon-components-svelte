@@ -1,7 +1,7 @@
 ---
 components: ["DataGrid", "DataGridSummary"]
 description: Data grids show values in rows and columns that people move through, select as a range, copy and edit, like a spreadsheet. Use one for large sets of cells that people compare.
-keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups", "sum", "average", "lazy", "server"]
+keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups", "sum", "average", "lazy", "server", "resize"]
 ---
 
 <script>
@@ -122,6 +122,19 @@ Moving to a frozen cell with <DocKbd label="Home" /> or <DocKbd label="Ctrl" /> 
   height={280}
 />
 
+## Column widths
+
+Set `resizable` to let people change the width of a column. Drag the end of its header, or double click it to fit the column to its longest text. From the first row, <DocKbd label="ArrowUp" /> moves to the handle, past the sort button if there is one. There, <DocKbd label="ArrowLeft" /> and <DocKbd label="ArrowRight" /> change the width, by more with <DocKbd label="Shift" />, and <DocKbd label="Enter" /> fits it.
+
+Bind `columnWidths` to save the widths, and set it to `{}` for the columns' own widths. Set `columnResizable` on a column to override `resizable`. No column gets narrower than 64px.
+
+<DataGrid
+  labelText="Service traffic, with columns to resize"
+  resizable
+  {columns}
+  {rows}
+/>
+
 ## Column groups
 
 Set the same `group` on neighboring columns to put one heading above them, as in [DataTable](/components/DataTable#column-groups). The name stays in view while its columns scroll, and a click on it selects them all. A group that runs past the frozen columns gets a heading on each side.
@@ -202,7 +215,7 @@ Set `format` on a column to turn a value into the text a cell shows and copies, 
 
 An empty value, or a `format` that returns `""`, shows an em dash. A screen reader reads it as `emptyCellDescription` ("None"), and a copy gives an empty string.
 
-A number too long for its column shows as `###`, since a cut 128,456,789 would read as 128,456. The full number shows on hover, and a screen reader reads it. Other text ends in an ellipsis.
+A number too long for its column shows as `###`, since a cut 128,456,789 would read as 128,456. Set `resizable` so people can widen the column. The full number shows on hover, and a screen reader reads it. Other text ends in an ellipsis.
 
 ### Custom content
 
@@ -223,7 +236,7 @@ Set `size` to control the row height: `"compact"` (24px), `"short"` (32px), `"me
 
 ## Empty
 
-With no rows, the grid shows `emptyText` ("No rows") in one cell under the headers, and that cell takes the tab stop. Say why the grid is empty and what to do next, or use the `empty` slot for a link or a button. As in any cell, <DocKbd label="Enter" /> moves into the control.
+With no rows, the grid shows `emptyText` ("No rows") in one cell under the headers, and that cell takes the tab stop. Say why the grid is empty and what to do next, or use the `empty` slot for a link or a button. As in any cell, <DocKbd label="Enter" /> moves into the control. <DocKbd label="ArrowUp" /> moves to the first column that sorts or resizes.
 
 <DataGrid labelText="Service traffic" {columns} rows={[]} emptyText="No services match the filter. Clear it to see all services." />
 
