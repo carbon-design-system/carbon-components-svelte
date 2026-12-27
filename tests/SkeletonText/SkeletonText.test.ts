@@ -1,12 +1,12 @@
 import { render, screen } from "@testing-library/svelte";
-import { user } from "../utils/user";
+import { expectMouseEvents, mouseHandlers } from "../utils/mouse-events";
 import SkeletonText from "./SkeletonText.test.svelte";
 
 describe("SkeletonText", () => {
   it("should render with default props", () => {
     render(SkeletonText);
     const element = screen.getByRole("paragraph", { hidden: true });
-    expect(element).toHaveClass("bx--skeleton__text");
+    expect(element).toHaveAttribute("class", "bx--skeleton__text");
     expect(element).toHaveStyle({ width: "100%" });
   });
 
@@ -86,56 +86,23 @@ describe("SkeletonText", () => {
   });
 
   it("should handle mouse events", async () => {
-    const handlers = {
-      onclick: vi.fn(),
-      onmouseover: vi.fn(),
-      onmouseenter: vi.fn(),
-      onmouseleave: vi.fn(),
-    };
+    const handlers = mouseHandlers();
     render(SkeletonText, { props: handlers });
 
     const element = screen.getByRole("paragraph", { hidden: true });
 
-    await user.click(element);
-    expect(handlers.onclick).toHaveBeenCalled();
-
-    await user.hover(element);
-    expect(handlers.onmouseover).toHaveBeenCalled();
-    expect(handlers.onmouseenter).toHaveBeenCalled();
-
-    await user.unhover(element);
-    expect(handlers.onmouseleave).toHaveBeenCalled();
+    await expectMouseEvents(element, handlers);
   });
 
   it("should handle paragraph mouse events", async () => {
-    const handlers = {
-      onclick: vi.fn(),
-      onmouseover: vi.fn(),
-      onmouseenter: vi.fn(),
-      onmouseleave: vi.fn(),
-    };
+    const handlers = mouseHandlers();
     render(SkeletonText, { props: { ...handlers, paragraph: true } });
 
     const container = screen.getAllByRole("paragraph", { hidden: true })[0]
       .parentElement;
     assert(container);
 
-    await user.click(container);
-    expect(handlers.onclick).toHaveBeenCalled();
-
-    await user.hover(container);
-    expect(handlers.onmouseover).toHaveBeenCalled();
-    expect(handlers.onmouseenter).toHaveBeenCalled();
-
-    await user.unhover(container);
-    expect(handlers.onmouseleave).toHaveBeenCalled();
-  });
-
-  it("should not add the AI class by default", () => {
-    render(SkeletonText);
-
-    const element = screen.getByRole("paragraph", { hidden: true });
-    expect(element).toHaveAttribute("class", "bx--skeleton__text");
+    await expectMouseEvents(container, handlers);
   });
 
   it("should put the AI class on every paragraph line", () => {

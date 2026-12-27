@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
-import { user } from "../utils/user";
+import { expectMouseEvents, mouseHandlers } from "../utils/mouse-events";
 import SkeletonIcon from "./SkeletonIcon.test.svelte";
 
 describe("SkeletonIcon", () => {
@@ -7,7 +7,7 @@ describe("SkeletonIcon", () => {
     render(SkeletonIcon);
 
     const element = screen.getByTestId("skeleton-icon");
-    expect(element).toHaveClass("bx--skeleton__placeholder");
+    expect(element).toHaveAttribute("class", "bx--skeleton__placeholder");
     expect(element).toHaveStyle({ width: "16px", height: "16px" });
   });
 
@@ -21,32 +21,12 @@ describe("SkeletonIcon", () => {
   });
 
   it("should handle mouse events", async () => {
-    const handlers = {
-      onclick: vi.fn(),
-      onmouseover: vi.fn(),
-      onmouseenter: vi.fn(),
-      onmouseleave: vi.fn(),
-    };
+    const handlers = mouseHandlers();
     render(SkeletonIcon, { props: handlers });
 
     const element = screen.getByTestId("skeleton-icon");
 
-    await user.click(element);
-    expect(handlers.onclick).toHaveBeenCalled();
-
-    await user.hover(element);
-    expect(handlers.onmouseover).toHaveBeenCalled();
-    expect(handlers.onmouseenter).toHaveBeenCalled();
-
-    await user.unhover(element);
-    expect(handlers.onmouseleave).toHaveBeenCalled();
-  });
-
-  it("should not add the AI class by default", () => {
-    render(SkeletonIcon);
-
-    const element = screen.getByTestId("skeleton-icon");
-    expect(element).toHaveAttribute("class", "bx--skeleton__placeholder");
+    await expectMouseEvents(element, handlers);
   });
 
   it("should render the AI variant with the icon class", () => {
