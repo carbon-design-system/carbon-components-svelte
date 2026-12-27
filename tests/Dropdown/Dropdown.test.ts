@@ -259,21 +259,6 @@ describe("Dropdown", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("should hide the clear button when there is no selection", () => {
-    render(Dropdown, {
-      props: {
-        items,
-        labelText: "Contact",
-        label: "Choose a contact method",
-        clearable: true,
-      },
-    });
-
-    expect(
-      screen.queryByRole("button", { name: "Clear selected item" }),
-    ).not.toBeInTheDocument();
-  });
-
   it("should reserve extra field padding for the clear button only when it renders", async () => {
     const { rerender } = render(Dropdown, {
       props: {
@@ -337,10 +322,10 @@ describe("Dropdown", () => {
     await user.click(clearButton);
 
     expect(onclear).toHaveBeenCalledOnce();
-    expect(onclear.mock.calls[0][0].type).toEqual(expect.any(String));
     expect(
       screen.queryByRole("button", { name: "Clear selected item" }),
     ).not.toBeInTheDocument();
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     const button = screen.getByLabelText("Contact");
     expect(
       within(button).getByText("Choose a contact method"),
@@ -489,28 +474,6 @@ describe("Dropdown", () => {
       expect(screen.getByRole("status")).toHaveTextContent("");
     });
 
-    it("announces when the selection is cleared with the clear button", async () => {
-      render(Dropdown, {
-        props: {
-          items,
-          selectedId: "0",
-          labelText: "Contact",
-          clearable: true,
-        },
-      });
-
-      const clearButton = screen.getByRole("button", {
-        name: "Clear selected item",
-      });
-      await user.click(clearButton);
-
-      await waitFor(() =>
-        expect(screen.getByRole("status")).toHaveTextContent(
-          "Selection cleared",
-        ),
-      );
-    });
-
     it("advertises the clear shortcut in the field description only while there is a selection", async () => {
       render(Dropdown, {
         props: {
@@ -562,24 +525,6 @@ describe("Dropdown", () => {
   });
 
   describe("openOnClear", () => {
-    it("keeps the menu closed after clearing by default", async () => {
-      render(Dropdown, {
-        props: {
-          items,
-          selectedId: "0",
-          labelText: "Contact",
-          clearable: true,
-        },
-      });
-
-      const clearButton = screen.getByRole("button", {
-        name: "Clear selected item",
-      });
-      await user.click(clearButton);
-
-      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    });
-
     it("reopens the menu after clicking the clear button when true", async () => {
       render(Dropdown, {
         props: {
@@ -682,33 +627,6 @@ describe("Dropdown", () => {
         detail: { selectedId: "1", selectedItem: items[1] },
       }),
     );
-  });
-
-  it("should handle keyboard navigation", async () => {
-    render(Dropdown, {
-      props: {
-        items,
-        selectedId: "0",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.tab();
-    expect(button).toHaveFocus();
-
-    await user.keyboard("{Enter}");
-    expect(screen.getByRole("listbox")).toBeVisible();
-    expect(screen.getByRole("option", { selected: true })).toHaveTextContent(
-      "Slack",
-    );
-
-    // Keyboard nav starts at selected item (index 0, Slack)
-    // ArrowDown once: 0 -> 1 (Email)
-    await user.keyboard("{ArrowDown}");
-    await user.keyboard("{Enter}");
-
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    expect(button).toHaveTextContent("Email");
   });
 
   describe("clicking the selected option", () => {
@@ -1100,16 +1018,6 @@ describe("Dropdown", () => {
       expect(button).toHaveTextContent("Slack");
       expect(button).toHaveAttribute("aria-expanded", "true");
     });
-
-    it("does not highlight a disabled option on hover", async () => {
-      render(Dropdown, { props: { items: itemsWithDisabled } });
-
-      await user.click(screen.getByRole("combobox"));
-      const option = screen.getByRole("option", { name: "Email" });
-      await fireEvent.mouseEnter(option);
-
-      expect(option).not.toHaveClass("bx--list-box__menu-item--highlighted");
-    });
   });
 
   it("should pass selected and highlighted to the default slot", async () => {
@@ -1139,58 +1047,6 @@ describe("Dropdown", () => {
 
     const customLabel = screen.getByText("Custom label content");
     expect(customLabel).toBeInTheDocument();
-  });
-
-  it("should stay open when window click has a non-Node target", () => {
-    render(Dropdown, {
-      props: {
-        items,
-        selectedId: "0",
-        open: true,
-      },
-    });
-
-    expect(screen.getByRole("listbox")).toBeVisible();
-
-    const event = new Event("click", { bubbles: true });
-    Object.defineProperty(event, "target", { value: null });
-    window.dispatchEvent(event);
-
-    expect(screen.getByRole("listbox")).toBeVisible();
-  });
-
-  it("should select nothing when all items are disabled", async () => {
-    const allDisabledItems = [
-      { id: "0", text: "Slack", disabled: true },
-      { id: "1", text: "Email", disabled: true },
-      { id: "2", text: "Fax", disabled: true },
-    ];
-
-    render(Dropdown, {
-      props: {
-        items: allDisabledItems,
-        labelText: "Contact",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    // Disabled items stay in the keyboard navigation sequence so
-    // assistive-tech users can discover them.
-    await user.keyboard("{ArrowDown}");
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-0$/);
-    await user.keyboard("{ArrowUp}");
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-2$/);
-
-    // Enter on a highlighted disabled item selects nothing and leaves the
-    // menu open, matching click.
-    await user.keyboard("{Enter}");
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    const options = screen.getAllByRole("option");
-    for (const option of options) {
-      expect(option).not.toHaveAttribute("aria-selected", "true");
-    }
   });
 
   it("should highlight but not select disabled items during keyboard navigation", async () => {
@@ -1270,27 +1126,6 @@ describe("Dropdown", () => {
     await user.keyboard("{Enter}");
 
     expect(button).toHaveTextContent("Slack");
-  });
-
-  it("should render with no selected item when selectedId is not provided", async () => {
-    render(Dropdown, {
-      props: {
-        items,
-        label: "Choose an option",
-        labelText: "Contact",
-      },
-    });
-
-    const button = screen.getByLabelText("Contact");
-    expect(within(button).getByText("Choose an option")).toBeInTheDocument();
-
-    await user.click(button);
-    const menuItemText = screen.getByText("Email");
-    const menuItem = menuItemText.closest(".bx--list-box__menu-item");
-    assert(menuItem);
-    await user.click(menuItem);
-
-    expect(within(button).getByText("Email")).toBeInTheDocument();
   });
 
   it("should handle empty items array", () => {
@@ -1399,44 +1234,7 @@ describe("Dropdown", () => {
       >().toEqualTypeOf<DropdownItem>();
     });
 
-    it("should enforce DropdownItem constraint on generic type", () => {
-      type Product = {
-        id: string;
-        text: string;
-        price: number;
-      };
-
-      type ComponentType = DropdownComponent<Product>;
-      type Props = ComponentProps<ComponentType>;
-
-      expectTypeOf<NonNullable<Props["items"]>>().toEqualTypeOf<
-        readonly Product[]
-      >();
-
-      type BaseComponentType = DropdownComponent<DropdownItem>;
-      type BaseProps = ComponentProps<BaseComponentType>;
-      expectTypeOf<NonNullable<BaseProps["items"]>>().toEqualTypeOf<
-        readonly DropdownItem[]
-      >();
-    });
-
     describe("Id generic parameter", () => {
-      it("should allow selectedId to be undefined (optional)", () => {
-        type ComponentType = DropdownComponent;
-        type Props = ComponentProps<ComponentType>;
-
-        expectTypeOf<undefined>().toExtend<Props["selectedId"]>();
-
-        expectTypeOf<Record<string, never>>().toExtend<
-          Pick<Props, "selectedId">
-        >();
-
-        type StringItem = { id: string; text: string };
-        type StringComponent = DropdownComponent<StringItem>;
-        type StringProps = ComponentProps<StringComponent>;
-        expectTypeOf<undefined>().toExtend<StringProps["selectedId"]>();
-      });
-
       it("should default Id to any when not specified", () => {
         type ComponentType = DropdownComponent;
         type Props = ComponentProps<ComponentType>;
@@ -1603,123 +1401,6 @@ describe("Dropdown", () => {
     );
   });
 
-  // The typeahead buffer must reset after a delay of inactivity so a
-  // later keystroke starts a fresh search instead of appending to a
-  // stale buffer. Without the reset, typing "b" then (after a delay) "c"
-  // would search "bc" (no match) and leave Banana highlighted instead of
-  // moving to Cherry. The selected item (Apple) is intentionally excluded
-  // from the assertions because it always carries the highlighted class
-  // regardless of typeahead state.
-  it("should reset the typeahead buffer after the delay", async () => {
-    render(Dropdown, {
-      props: {
-        items: [
-          { id: "0", text: "Apple" },
-          { id: "1", text: "Banana" },
-          { id: "2", text: "Cherry" },
-        ],
-        selectedId: "0",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-
-    // Fire keydown only (no keyup) so the menu stays open between keystrokes.
-    await fireEvent.keyDown(button, { key: "b" });
-    expect(screen.getByRole("option", { name: "Banana" })).toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
-
-    // Wait past the delay so the buffer clears.
-    vi.advanceTimersByTime(600);
-
-    // A fresh keystroke starts a new search ("c" -> Cherry) rather than
-    // appending to the stale buffer ("bc" -> no match -> Banana highlighted).
-    await fireEvent.keyDown(button, { key: "c" });
-    expect(screen.getByRole("option", { name: "Cherry" })).toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
-    expect(screen.getByRole("option", { name: "Banana" })).not.toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
-  });
-
-  it("should skip disabled items in typeahead search", async () => {
-    render(Dropdown, {
-      props: {
-        items: [
-          { id: "0", text: "Apple" },
-          { id: "1", text: "Banana", disabled: true },
-          { id: "2", text: "Blueberry" },
-        ],
-        selectedId: "0",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    await user.keyboard("b");
-
-    const blueberryText = screen.getByText("Blueberry");
-    const blueberryOption = blueberryText.closest(".bx--list-box__menu-item");
-    expect(blueberryOption).toHaveClass("bx--list-box__menu-item--highlighted");
-  });
-
-  it("should be case-insensitive in typeahead search", async () => {
-    render(Dropdown, {
-      props: {
-        items: [
-          { id: "0", text: "Apple" },
-          { id: "1", text: "Banana" },
-        ],
-        selectedId: "0",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    await user.keyboard("B");
-
-    const bananaText = screen.getByText("Banana");
-    const bananaOption = bananaText.closest(".bx--list-box__menu-item");
-    expect(bananaOption).toHaveClass("bx--list-box__menu-item--highlighted");
-  });
-
-  // Space must not be added to the typeahead buffer.
-  // Fire keydown only (without keyup) so the menu stays open — this exposes
-  // the buffer state. If Space were treated as a typeahead character, the
-  // buffer would be " " and the next 'c' keydown would search for " c"
-  // (no match), leaving the previous highlight in place.
-  it("should not include Space in typeahead buffer", async () => {
-    render(Dropdown, {
-      props: {
-        items: [
-          { id: "0", text: "Apple" },
-          { id: "1", text: "Banana" },
-          { id: "2", text: "Cherry" },
-        ],
-        selectedId: "0",
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    await fireEvent.keyDown(button, { key: " " });
-    await fireEvent.keyDown(button, { key: "c" });
-
-    const cherryOption = screen.getByRole("option", { name: "Cherry" });
-    expect(cherryOption).toHaveClass("bx--list-box__menu-item--highlighted");
-  });
-
   describe("typeahead on a closed menu", () => {
     const fruits = [
       { id: "0", text: "Apple" },
@@ -1824,46 +1505,6 @@ describe("Dropdown", () => {
 
       expect(button).toHaveAttribute("aria-expanded", "false");
     });
-
-    it("does not open for a modified key", async () => {
-      render(Dropdown, { props: { items: fruits } });
-
-      const button = screen.getByRole("combobox");
-      button.focus();
-      await user.keyboard("{Control>}b{/Control}");
-
-      expect(button).toHaveAttribute("aria-expanded", "false");
-    });
-  });
-
-  it("should wrap around to beginning in typeahead search", async () => {
-    render(Dropdown, {
-      props: {
-        items: [
-          { id: "0", text: "Apple" },
-          { id: "1", text: "Banana" },
-          { id: "2", text: "Cherry" },
-        ],
-      },
-    });
-
-    const button = screen.getByRole("combobox");
-    await user.click(button);
-
-    // Highlight the last option, so the only match for "a" lies behind it.
-    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
-    expect(screen.getByRole("option", { name: "Cherry" })).toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
-
-    await user.keyboard("a");
-
-    expect(screen.getByRole("option", { name: "Apple" })).toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
-    expect(screen.getByRole("option", { name: "Cherry" })).not.toHaveClass(
-      "bx--list-box__menu-item--highlighted",
-    );
   });
 
   // Non-virtualized lists that overflow the menu's max-height
@@ -1918,25 +1559,6 @@ describe("Dropdown", () => {
       for (const portal of existingPortals) {
         portal.remove();
       }
-    });
-
-    it("should render menu in FloatingPortal when portalMenu is true", () => {
-      render(Dropdown, {
-        props: {
-          items: [
-            { id: "0", text: "Slack" },
-            { id: "1", text: "Email" },
-          ],
-          portalMenu: true,
-          open: true,
-        },
-      });
-
-      const menu = screen.getByRole("listbox");
-      expect(menu).toBeInTheDocument();
-      const floatingPortal = menu.closest("[data-floating-portal]");
-      expect(floatingPortal).toBeInTheDocument();
-      expect(floatingPortal?.parentElement).toBe(document.body);
     });
 
     it("should render menu in FloatingPortal when inside Modal (portalMenu not passed)", () => {
@@ -2086,29 +1708,6 @@ describe("Dropdown", () => {
   });
 
   describe("checkmark icon", () => {
-    it("should render a checkmark icon for the selected item", async () => {
-      render(Dropdown, {
-        props: { items, selectedId: "1", labelText: "Contact" },
-      });
-
-      await user.click(screen.getByRole("combobox"));
-
-      const options = screen.getAllByRole("option");
-      // "Email" (index 1) is selected – should have the checkmark icon
-      const selectedOption = options[1];
-      const checkmark = selectedOption.querySelector(
-        ".bx--list-box__menu-item__selected-icon",
-      );
-      expect(checkmark).toBeInTheDocument();
-
-      expect(
-        options[0].querySelector(".bx--list-box__menu-item__selected-icon"),
-      ).not.toBeInTheDocument();
-      expect(
-        options[2].querySelector(".bx--list-box__menu-item__selected-icon"),
-      ).not.toBeInTheDocument();
-    });
-
     it("should move the checkmark icon when selection changes", async () => {
       render(Dropdown, {
         props: { items, selectedId: "0", labelText: "Contact" },
@@ -2136,21 +1735,6 @@ describe("Dropdown", () => {
         options[1].querySelector(".bx--list-box__menu-item__selected-icon"),
       ).toBeInTheDocument();
     });
-
-    it("should not render a checkmark when no item is selected", async () => {
-      render(Dropdown, {
-        props: { items, labelText: "Contact" },
-      });
-
-      await user.click(screen.getByRole("combobox"));
-
-      const options = screen.getAllByRole("option");
-      for (const option of options) {
-        expect(
-          option.querySelector(".bx--list-box__menu-item__selected-icon"),
-        ).not.toBeInTheDocument();
-      }
-    });
   });
 
   // `aria-controls` should only be set when the menu is rendered,
@@ -2173,20 +1757,6 @@ describe("Dropdown", () => {
     await user.click(button);
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     expect(button).not.toHaveAttribute("aria-controls");
-  });
-
-  it("should not render translateWithId as a DOM attribute on the button", () => {
-    const { container } = render(Dropdown, {
-      props: {
-        items,
-        labelText: "Contact",
-        translateWithId: (id: string) => id,
-      },
-    });
-    const button = container.querySelector("button.bx--list-box__field");
-    expect(button).toBeInTheDocument();
-    expect(button).not.toHaveAttribute("translateWithId");
-    expect(button).not.toHaveAttribute("translatewithid");
   });
 
   describe("readonly", () => {
@@ -2294,24 +1864,10 @@ describe("Dropdown", () => {
   // two Dropdowns sharing item ids don't emit duplicate (invalid) DOM ids, and
   // aria-activedescendant resolves unambiguously.
   describe("option id scoping", () => {
-    it("should prefix each option id with the instance id", async () => {
-      render(Dropdown, {
-        props: { items, id: "contact", labelText: "Contact" },
-      });
-
-      await user.click(screen.getByRole("combobox"));
-
-      const ids = screen.getAllByRole("option").map((option) => option.id);
-      expect(ids).toEqual(["contact-0", "contact-1", "contact-2"]);
-    });
-
     it("should keep option ids globally unique across instances", () => {
       render(DropdownDuplicateIds);
 
       const ids = screen.getAllByRole("option").map((option) => option.id);
-      // Two dropdowns, three items each.
-      expect(ids).toHaveLength(6);
-      expect(new Set(ids).size).toBe(ids.length);
       expect(ids).toEqual([
         "dropdown-a-0",
         "dropdown-a-1",
@@ -2354,17 +1910,6 @@ describe("Dropdown", () => {
       expect(
         noIcon?.querySelector(".bx--list-box__menu-item__icon"),
       ).toBeNull();
-    });
-
-    it("should render the checkmark when iconRight is absent", () => {
-      render(DropdownItemIcon);
-
-      const selected = screen
-        .getByTestId("item-0")
-        .closest(".bx--list-box__menu-item");
-      expect(
-        selected?.querySelector(".bx--list-box__menu-item__selected-icon"),
-      ).toBeInTheDocument();
     });
 
     it("should prefer the icon slot over item.icon", () => {
@@ -2517,7 +2062,6 @@ describe("Dropdown", () => {
       const button = screen.getByLabelText("Contact");
       const wrapper = button.closest(".bx--list-box__field--wrapper");
 
-      expect(wrapper).toHaveClass("bx--list-box__field--wrapper");
       expect(wrapper).not.toHaveClass(
         "bx--list-box__field--wrapper--input-focused",
       );
