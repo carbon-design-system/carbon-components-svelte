@@ -922,6 +922,28 @@
     if (reason) status.announce(reason);
   }
 
+  /**
+   * @param {Item} item
+   * @param {Event} event
+   */
+  function pickItem(item, event) {
+    if (item.disabled) {
+      sayReason(item);
+      event.stopPropagation();
+      return;
+    }
+    selectItem(item);
+  }
+
+  /**
+   * Keep focus on the field so screen readers don't re-announce it on every
+   * option click.
+   * @param {MouseEvent} event
+   */
+  function keepFieldFocus(event) {
+    event.preventDefault();
+  }
+
   /** Filter result count last announced; null when the menu is closed so reopening announces again. */
   /** @type {number | null} */
   let announcedFilterCount = null;
@@ -1016,8 +1038,6 @@
 
   afterUpdate(() => {
     syncOpenEvent();
-    // Scroll to highlighted item when it changes via keyboard navigation
-    // Only scroll if the item is outside the visible viewport
     const wasJustOpened = open && !prevOpen;
     prevHighlightedIndex = scheduleHighlightScroll({
       open,
@@ -1064,7 +1084,6 @@
     rendered = true;
 
     if (open) {
-      // Store the current value before clearing.
       if (
         (clearFilterOnOpen || (sheet && !typedSinceOpen)) &&
         value &&
@@ -1089,23 +1108,10 @@
         if (valueBeforeOpen) {
           value = valueBeforeOpen;
           valueBeforeOpen = "";
-        } else if (
-          !(
-            /** @type {HTMLInputElement} */ (ref).contains(
-              document.activeElement,
-            )
-          )
-        ) {
-          // Only set value programmatically if the input is not focused
+        } else if (!inputHasFocus()) {
           value = itemToString(selectedItem);
         }
-      } else if (
-        !selectedItem &&
-        !(
-          /** @type {HTMLInputElement} */ (ref).contains(document.activeElement)
-        ) &&
-        !allowCustomValue
-      ) {
+      } else if (!inputHasFocus() && !allowCustomValue) {
         value = "";
       }
     }
@@ -1121,7 +1127,6 @@
       itemsById.get(selectedId) ??
       (source && selectedItem?.id === selectedId ? selectedItem : undefined);
     if (prevSelectedId !== selectedId) {
-      // Only dispatch select event if not initial render (prevSelectedId was not null)
       const isInitialRender = prevSelectedId === null;
       prevSelectedId = selectedId;
       selectedItem = resolvedItem;
@@ -1817,7 +1822,6 @@
                   if (wasOpen) dispatch("close", { trigger: "select" });
                 }
               } else {
-                // Match typed value case-insensitively against the item label
                 const matchedItem = findExactMatch(
                   filteredItems,
                   ref?.value ?? value,
@@ -2045,10 +2049,7 @@
                       class:bx--list-box__menu-group-header={true}
                       class:bx--list-box__menu-group-header--first={rowIndex ===
                         0}
-                      on:mousedown={(event) => {
-                        // Keep focus on the field, as options do.
-                        event.preventDefault();
-                      }}
+                      on:mousedown={keepFieldFocus}
                     >
                       {#if isItemGroup(item)}
                         <slot
@@ -2073,19 +2074,8 @@
                       aria-setsize={optionSetSize}
                       aria-posinset={actualIndex + 1}
                       data-virtual-index={isMeasured ? rowIndex : undefined}
-                      on:click={(event) => {
-                        if (item.disabled) {
-                          sayReason(item);
-                          event.stopPropagation();
-                          return;
-                        }
-                        selectItem(item);
-                      }}
-                      on:mousedown={(event) => {
-                        // Keep focus on the field so screen readers don't
-                        // re-announce it on every option click.
-                        event.preventDefault();
-                      }}
+                      on:click={(event) => pickItem(item, event)}
+                      on:mousedown={keepFieldFocus}
                     >
                       {#if $$slots.icon}
                         <span
@@ -2194,10 +2184,7 @@
                     class:bx--list-box__menu-group-header={true}
                     class:bx--list-box__menu-group-header--first={rowIndex ===
                       0}
-                    on:mousedown={(event) => {
-                      // Keep focus on the field, as options do.
-                      event.preventDefault();
-                    }}
+                    on:mousedown={keepFieldFocus}
                   >
                     {#if isItemGroup(item)}
                       <slot name="group" group={item.group} items={item.items}>
@@ -2229,19 +2216,8 @@
                         ? rowIndex
                         : matchIndex
                       : undefined}
-                    on:click={(event) => {
-                      if (item.disabled) {
-                        sayReason(item);
-                        event.stopPropagation();
-                        return;
-                      }
-                      selectItem(item);
-                    }}
-                    on:mousedown={(event) => {
-                      // Keep focus on the field so screen readers don't
-                      // re-announce it on every option click.
-                      event.preventDefault();
-                    }}
+                    on:click={(event) => pickItem(item, event)}
+                    on:mousedown={keepFieldFocus}
                   >
                     {#if $$slots.icon}
                       <span
@@ -2334,11 +2310,7 @@
             aria-setsize={optionSetSize}
             aria-posinset={optionSetSize}
             on:click={() => commitCreate(trimmedQuery)}
-            on:mousedown={(event) => {
-              // Keep focus on the field so screen readers don't
-              // re-announce it on every option click.
-              event.preventDefault();
-            }}
+            on:mousedown={keepFieldFocus}
             on:mouseenter={() => {
               highlightedIndex = createOptionIndex;
               highlightOrigin = null;
