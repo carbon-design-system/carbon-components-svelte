@@ -135,6 +135,7 @@
      */
     const toPath = (part, key, dash) => ({
       key,
+      series: group.ghost ?? group.key,
       color: group.color,
       dashed: dash,
       ghost: group.ghost !== undefined,
@@ -256,8 +257,7 @@
       class:bx--viz-line__path--dashed={path.dashed}
       class:bx--viz-line__path--ghost={path.ghost}
       class:bx--viz-line__path--dimmed={$emphasis !== null &&
-        $emphasis !== path.key &&
-        !(path.ghost && String(path.key).startsWith(String($emphasis)))}
+        $emphasis !== path.series}
       d={path.d}
       stroke-width={strokeWidth}
       style:--bx-viz-color={path.color}

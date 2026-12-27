@@ -235,4 +235,24 @@ describe("ChartLine", () => {
     expect(texts).toContain("10");
     expect(texts).toContain("25%");
   });
+
+  it("dims the other series only, not a forecast or a prior period", async () => {
+    const dimmed = () =>
+      paths().map((path) =>
+        path.classList.contains("bx--viz-line__path--dimmed"),
+      );
+    const row = (region: string) => [
+      { day: 0, region, revenue: 1 },
+      { day: 1, region, revenue: 2 },
+      { day: 2, region, revenue: 3 },
+    ];
+    const data = [...row("A"), ...row("AB")];
+    const { rerender } = render(ChartParts, { data, forecastFrom: 1 });
+    await user.hover(screen.getByRole("button", { name: "A" }));
+    expect(dimmed()).toEqual([false, false, true, true]);
+
+    // Each series, then the prior period of each.
+    await rerender({ forecastFrom: undefined, compare: { period: 1 } });
+    expect(dimmed()).toEqual([false, true, false, true]);
+  });
 });
