@@ -9,12 +9,8 @@ import {
 } from "./measured-menu";
 
 /**
- * WCAG 1.4.10 Reflow, for the listbox family's options.
- *
- * Everything asserted here needs a layout engine: whether text wrapped,
- * whether it is clipped, whether the document scrolls sideways. None of it is
- * observable in the unit environment, where nothing has a size, which is why
- * this file exists rather than a component test.
+ * WCAG 1.4.10 Reflow, for the listbox family's options, which needs a layout
+ * engine.
  */
 
 // The criterion's test condition: 320x256 CSS px, i.e. 1280x1024 at 400% zoom.
@@ -30,6 +26,12 @@ const LONG_LABEL =
 const UNBROKEN_LABEL =
   "Verylongunbrokenidentifierwithnowhereatallforalinebreaktoland";
 const ITEM_COUNT = 300;
+
+// "Item 1", "Item 10".."Item 19", "Item 100".."Item 199": still above the
+// count at which the list is windowed, so a filtered list has to wrap and
+// place measured offsets at the same time.
+const FILTER_MANY = "Item 1";
+const FILTER_MANY_COUNT = 111;
 
 /** Whether reading the page requires scrolling in the second dimension. */
 function documentScrollsHorizontally(page: Page) {
@@ -125,10 +127,6 @@ function readLabelClipping(option: Locator) {
       lineCount: lines.length,
       widest: Math.max(0, ...lines.map((rect) => rect.width)),
       available,
-      // How far the line starts spread apart. The gap between the checkbox and
-      // the words is padding on the text span, and inline padding is drawn
-      // once at the start of the whole inline rather than on every line, so an
-      // inline span indents its first line and hangs the rest to its left.
       leftSpread: lines.length ? Math.max(...lefts) - Math.min(...lefts) : 0,
     };
   }, SLACK);
@@ -144,9 +142,18 @@ async function expectLabelReadsWhole(option: Locator) {
   expect(label?.labelClipped).toBe(false);
   expect(label?.lineCount).toBeGreaterThan(1);
   expect(label?.widest).toBeLessThanOrEqual((label?.available ?? 0) + SLACK);
-  // Every line starts at the same place, so the wrapped label reads as one
-  // block of text beside its checkbox rather than as an indented first line.
   expect(label?.leftSpread).toBeLessThanOrEqual(SLACK);
+}
+
+/** The option shows `text` whole, on more than one line, and the page holds it. */
+async function expectWraps(page: Page, option: Locator, text: string) {
+  await expect(option).toHaveText(text);
+
+  const clipping = await readOptionClipping(option);
+  expect(clipping.horizontal).toBe(false);
+  expect(clipping.vertical).toBe(false);
+  expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
+  expect(await documentScrollsHorizontally(page)).toBe(false);
 }
 
 /** Open one of the fixture's fields by its accessible name. */
@@ -160,9 +167,7 @@ async function openMenu(page: Page, name: string) {
 
 /**
  * The reflow assertions every wrapping listbox owes, against a list short
- * enough that the component renders it whole. Shared rather than copied per
- * component: the criterion is the same one, and what differs between them is
- * only which field opens the menu.
+ * enough that the component renders it whole.
  */
 function describeListRenderedWhole(fieldName: string) {
   // Each step only reads the open menu, so the menu opens once for all of them.
@@ -177,12 +182,7 @@ function describeListRenderedWhole(fieldName: string) {
       const option = page.getByRole("option").first();
 
       // The whole label, not the part that fit before an ellipsis.
-      await expect(option).toHaveText(LONG_LABEL);
-
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
+      await expectWraps(page, option, LONG_LABEL);
       await expectLinesShareLeftEdge(option);
     });
 
@@ -199,8 +199,7 @@ function describeListRenderedWhole(fieldName: string) {
 
     await test.step("the overflow title removes itself once the text wraps", async () => {
       // The title exists only while text overflows horizontally, which wrapping
-      // ends. Verified rather than assumed: a hover-only tooltip is exactly the
-      // mitigation this work replaces.
+      // ends.
       const options = page.locator(".bx--list-box__menu-item__option");
 
       await expect(options.first()).not.toHaveAttribute("title");
@@ -213,7 +212,6 @@ function describeListRenderedWhole(fieldName: string) {
  * Wrapping is one stylesheet rule reaching one marker class, and a portal is
  * where that reach is least obvious: the menu is rendered outside the
  * component's own subtree, so nothing on the component root could style it.
- * The same question of all three, so asked once here.
  */
 function describePortaledMenu(fieldName: string) {
   test.describe("a portaled menu", () => {
@@ -225,28 +223,18 @@ function describePortaledMenu(fieldName: string) {
       page,
     }) => {
       const menu = page.getByRole("listbox");
-      // The marker class is on the menu rather than the component root for
-      // exactly this case: nothing on the root reaches here.
       await expect(
         menu.locator("xpath=ancestor::*[@data-floating-portal]"),
       ).toHaveCount(1);
 
-      const option = page.getByRole("option").first();
-      await expect(option).toHaveText(LONG_LABEL);
-
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
+      await expectWraps(page, page.getByRole("option").first(), LONG_LABEL);
     });
   });
 }
 
 /**
  * The other context where the reach is in doubt: fluid sets the option's fixed
- * height through a stronger selector than the one that releases it. Also the
- * same question of all three.
+ * height through a stronger selector than the one that releases it.
  */
 function describeFluidField(fieldName: string) {
   test.describe("a fluid field", () => {
@@ -258,12 +246,7 @@ function describeFluidField(fieldName: string) {
       page,
     }) => {
       const option = page.getByRole("option").first();
-      await expect(option).toHaveText(LONG_LABEL);
-
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
+      await expectWraps(page, option, LONG_LABEL);
 
       // What proves the fluid row height was released is the row hugging its
       // wrapped content. A row taller than one line proves nothing, since it
@@ -283,6 +266,44 @@ function describeFluidField(fieldName: string) {
   });
 }
 
+/** A filtered list still long enough that the component windows it. */
+function describeFilteredWindow(fieldName: string) {
+  test.describe("a filtered list the component windows", () => {
+    test("options wrap while a filtered list is still windowed", async ({
+      page,
+    }) => {
+      const field = await openMenu(page, fieldName);
+      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
+
+      await expectWraps(
+        page,
+        page.getByRole("option").first(),
+        `Item 1: ${LONG_LABEL}`,
+      );
+    });
+
+    test("scrolling a filtered list to the end reveals the last match in full", async ({
+      page,
+    }) => {
+      const field = await openMenu(page, fieldName);
+      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
+      await scrollToEnd(page);
+
+      const boxes = await readOptionBoxes(page);
+      expect(boxes).not.toBeNull();
+      const last = boxes?.options.at(-1);
+
+      expect(last?.text).toBe(`Item 199: ${LONG_LABEL}`);
+      expect(last?.top).toBeGreaterThanOrEqual((boxes?.menu.top ?? 0) - SLACK);
+      expect(last?.bottom).toBeLessThanOrEqual(
+        (boxes?.menu.bottom ?? 0) + SLACK,
+      );
+
+      await expectMenuReadsContinuously(page);
+    });
+  });
+}
+
 test.describe("Dropdown option reflow", () => {
   describeListRenderedWhole("Dropdown short");
 
@@ -292,15 +313,11 @@ test.describe("Dropdown option reflow", () => {
     });
 
     test("options wrap while the list is windowed", async ({ page }) => {
-      const option = page.getByRole("option").first();
-
-      await expect(option).toHaveText(`Item 1: ${LONG_LABEL}`);
-
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
+      await expectWraps(
+        page,
+        page.getByRole("option").first(),
+        `Item 1: ${LONG_LABEL}`,
+      );
     });
 
     test("scrolling to the end reveals the last option in full", async ({
@@ -336,70 +353,23 @@ test.describe("ComboBox option reflow", () => {
   // highlight around it has to survive being split across two lines.
   const TYPED_MATCH = "Accessibility Officer for Regional Operations";
 
-  // "Item 1", "Item 10".."Item 19", "Item 100".."Item 199": still above the
-  // count at which the list is windowed, so a filtered list has to wrap and
-  // place measured offsets at the same time.
-  const FILTER_MANY = "Item 1";
-  const FILTER_MANY_COUNT = 111;
   const FILTER_SOLE = "Item 250:";
 
   describeListRenderedWhole("ComboBox short");
 
-  test.describe("a filtered list the component windows", () => {
-    test("options wrap while a filtered list is still windowed", async ({
-      page,
-    }) => {
-      const field = await openMenu(page, "ComboBox windowed");
-      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
+  describeFilteredWindow("ComboBox windowed");
 
-      const option = page.getByRole("option").first();
-      await expect(option).toHaveText(`Item 1: ${LONG_LABEL}`);
+  test("a filter that leaves a single match wraps it and reads it in full", async ({
+    page,
+  }) => {
+    const field = await openMenu(page, "ComboBox windowed");
+    // Below the threshold there is no window at all, so this is the browser
+    // laying one wrapped option out rather than the measured path placing it.
+    await filterBy(page, field, FILTER_SOLE);
 
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
-    });
-
-    test("scrolling a filtered list to the end reveals the last match in full", async ({
-      page,
-    }) => {
-      const field = await openMenu(page, "ComboBox windowed");
-      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
-      await scrollToEnd(page);
-
-      const boxes = await readOptionBoxes(page);
-      expect(boxes).not.toBeNull();
-      const last = boxes?.options.at(-1);
-
-      expect(last?.text).toBe(`Item 199: ${LONG_LABEL}`);
-      expect(last?.top).toBeGreaterThanOrEqual((boxes?.menu.top ?? 0) - SLACK);
-      expect(last?.bottom).toBeLessThanOrEqual(
-        (boxes?.menu.bottom ?? 0) + SLACK,
-      );
-
-      await expectMenuReadsContinuously(page);
-    });
-
-    test("a filter that leaves a single match wraps it and reads it in full", async ({
-      page,
-    }) => {
-      const field = await openMenu(page, "ComboBox windowed");
-      // Below the threshold there is no window at all, so this is the browser
-      // laying one wrapped option out rather than the measured path placing it.
-      await filterBy(page, field, FILTER_SOLE);
-
-      const options = page.getByRole("option");
-      await expect(options).toHaveCount(1);
-      await expect(options.first()).toHaveText(`Item 250: ${LONG_LABEL}`);
-
-      const clipping = await readOptionClipping(options.first());
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
-    });
+    const options = page.getByRole("option");
+    await expect(options).toHaveCount(1);
+    await expectWraps(page, options.first(), `Item 250: ${LONG_LABEL}`);
   });
 
   describePortaledMenu("ComboBox portaled");
@@ -467,19 +437,9 @@ test.describe("ComboBox option reflow", () => {
 });
 
 test.describe("MultiSelect option reflow", () => {
-  // "Item 1", "Item 10".."Item 19", "Item 100".."Item 199": still above the
-  // count at which the list is windowed, so a filtered list has to wrap and
-  // place measured offsets at the same time.
-  const FILTER_MANY = "Item 1";
-  const FILTER_MANY_COUNT = 111;
-
   describeListRenderedWhole("MultiSelect short");
 
   test.describe("an option's label", () => {
-    // The shared block above measures the option wrapper, which on this
-    // component stays inside its own box whether the label wraps or not: the
-    // label is `width: 100%` with `overflow: hidden`, so the text it loses
-    // never reaches the wrapper. These read the label itself.
     test("reads every line of its text inside the width it was given", async ({
       page,
     }) => {
@@ -610,43 +570,7 @@ test.describe("MultiSelect option reflow", () => {
     });
   });
 
-  test.describe("a filtered list the component windows", () => {
-    test("options wrap while a filtered list is still windowed", async ({
-      page,
-    }) => {
-      const field = await openMenu(page, "MultiSelect windowed");
-      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
-
-      const option = page.getByRole("option").first();
-      await expect(option).toHaveText(`Item 1: ${LONG_LABEL}`);
-
-      const clipping = await readOptionClipping(option);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
-    });
-
-    test("scrolling a filtered list to the end reveals the last match in full", async ({
-      page,
-    }) => {
-      const field = await openMenu(page, "MultiSelect windowed");
-      await filterBy(page, field, FILTER_MANY, FILTER_MANY_COUNT);
-      await scrollToEnd(page);
-
-      const boxes = await readOptionBoxes(page);
-      expect(boxes).not.toBeNull();
-      const last = boxes?.options.at(-1);
-
-      expect(last?.text).toBe(`Item 199: ${LONG_LABEL}`);
-      expect(last?.top).toBeGreaterThanOrEqual((boxes?.menu.top ?? 0) - SLACK);
-      expect(last?.bottom).toBeLessThanOrEqual(
-        (boxes?.menu.bottom ?? 0) + SLACK,
-      );
-
-      await expectMenuReadsContinuously(page);
-    });
-  });
+  describeFilteredWindow("MultiSelect windowed");
 
   describePortaledMenu("MultiSelect portaled");
 
@@ -666,15 +590,9 @@ test.describe("MultiSelect option reflow", () => {
       // It sorted to the top, and the long label that was above it moved down.
       const options = page.getByRole("option");
       await expect(options.first()).toHaveText("Brief");
-      await expect(options.nth(1)).toHaveText(LONG_LABEL);
-
       const moved = options.nth(1);
-      const clipping = await readOptionClipping(moved);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
+      await expectWraps(page, moved, LONG_LABEL);
       await expectLabelReadsWhole(moved);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
 
       // And the options still abut one another at their new heights, rather
       // than being placed against the heights they had before they moved.
@@ -689,15 +607,11 @@ test.describe("MultiSelect option reflow", () => {
       await openMenu(page, "MultiSelect select all");
 
       const selectAll = page.getByRole("option").first();
-      await expect(selectAll).toHaveText(
+      await expectWraps(
+        page,
+        selectAll,
         "Select every one of the roles listed below without exception",
       );
-
-      const clipping = await readOptionClipping(selectAll);
-      expect(clipping.horizontal).toBe(false);
-      expect(clipping.vertical).toBe(false);
-      expect(clipping.height).toBeGreaterThan(SINGLE_LINE_HEIGHT);
-      expect(await documentScrollsHorizontally(page)).toBe(false);
 
       // The separator and the padding either side of it are declared on the
       // row's inner element by a selector wrapping does not touch, so what is
