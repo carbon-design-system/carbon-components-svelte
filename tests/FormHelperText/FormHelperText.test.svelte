@@ -6,10 +6,9 @@
   import FormLabel from "carbon-components-svelte/FormLabel/FormLabel.svelte";
 
   export let showHelper = true;
-  export let disabled = false;
 </script>
 
-<FormItem controlId="email" {disabled} let:control let:describedBy>
+<FormItem controlId="email" let:control let:describedBy>
   <FormLabel>Email</FormLabel>
   <input use:control />
   {#if showHelper}

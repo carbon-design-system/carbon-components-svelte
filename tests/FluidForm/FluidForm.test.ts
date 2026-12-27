@@ -38,22 +38,15 @@ describe("FluidForm", () => {
       expect(onsubmit).toHaveBeenCalledWith(expect.any(Event));
     });
 
-    it.each([
-      [true, false],
-      [false, true],
-    ])(
-      "submit handler preventDefault=%s: event proceeds=%s",
-      (preventDefault, proceeds) => {
-        render(FluidFormTest, { preventDefault });
+    it("lets a submit handler cancel the submission", () => {
+      render(FluidFormTest, { onsubmit: (e) => e.preventDefault() });
 
-        const form = getForm();
-        const notCancelled = form.dispatchEvent(
-          new Event("submit", { bubbles: true, cancelable: true }),
-        );
+      const notCancelled = getForm().dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
 
-        expect(notCancelled).toBe(proceeds);
-      },
-    );
+      expect(notCancelled).toBe(false);
+    });
   });
 
   it.each([

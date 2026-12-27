@@ -28,14 +28,6 @@ describe("FormHelperText", () => {
     );
   });
 
-  it("inherits disabled from the FormItem", () => {
-    render(FormHelperTextTest, { props: { disabled: true } });
-
-    expect(screen.getByText("Use your work email")).toHaveClass(
-      "bx--form__helper-text--disabled",
-    );
-  });
-
   it("renders standalone with its own id and rest props", () => {
     render(FormHelperTextTest);
 

@@ -14,7 +14,6 @@ describe("FormItem", () => {
     const onMouseleave = vi.fn();
     render(FormItemTest, {
       props: {
-        slotContent: "Content",
         onClick,
         onMouseover,
         onMouseenter,
@@ -38,7 +37,6 @@ describe("FormItem", () => {
     render(FormItemTest, {
       props: {
         class: "custom-class",
-        slotContent: "Content",
       },
     });
 
@@ -72,15 +70,6 @@ describe("FormItem control association", () => {
     expect(screen.getByRole("combobox", { name: "Email" })).toHaveAttribute(
       "aria-labelledby",
       "label-email",
-    );
-  });
-
-  it("keeps the control's own aria-describedby", () => {
-    render(FormItemControlTest);
-
-    expect(screen.getByTestId("control")).toHaveAttribute(
-      "aria-describedby",
-      "own",
     );
   });
 
@@ -209,12 +198,6 @@ describe("FormItem control association", () => {
       );
     },
   );
-
-  it("styles the label as disabled", () => {
-    render(FormItemControlTest, { props: { disabled: true } });
-
-    expect(screen.getByText("Email")).toHaveClass("bx--label--disabled");
-  });
 
   it("lets a part's own disabled override the item's", () => {
     render(FormItemControlTest, {

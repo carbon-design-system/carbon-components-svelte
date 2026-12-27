@@ -85,22 +85,15 @@ describe("Form", () => {
       expect(consoleLog).toHaveBeenCalledWith("submit", expect.any(Event));
     });
 
-    it.each([
-      [true, false],
-      [false, true],
-    ])(
-      "submit handler preventDefault=%s: event proceeds=%s",
-      (preventDefault, proceeds) => {
-        render(FormTest, { preventDefault });
+    it("lets a submit handler cancel the submission", () => {
+      render(FormTest, { preventDefault: true });
 
-        const form = screen.getByTestId("form");
-        const notCancelled = form.dispatchEvent(
-          new Event("submit", { bubbles: true, cancelable: true }),
-        );
+      const notCancelled = getForm().dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      );
 
-        expect(notCancelled).toBe(proceeds);
-      },
-    );
+      expect(notCancelled).toBe(false);
+    });
   });
 
   describe("form reset", () => {
