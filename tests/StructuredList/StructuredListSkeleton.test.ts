@@ -1,5 +1,5 @@
 import { render } from "@testing-library/svelte";
-import StructuredListSkeleton from "./StructuredListSkeleton.test.svelte";
+import StructuredListSkeleton from "carbon-components-svelte/StructuredList/StructuredListSkeleton.svelte";
 
 describe("StructuredListSkeleton", () => {
   it.each([

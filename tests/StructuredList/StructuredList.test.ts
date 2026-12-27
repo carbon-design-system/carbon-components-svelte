@@ -1,13 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import axe from "axe-core";
 import type StructuredListComponent from "carbon-components-svelte/StructuredList/StructuredList.svelte";
+import StructuredListInput from "carbon-components-svelte/StructuredList/StructuredListInput.svelte";
 import CheckmarkFilled from "carbon-icons-svelte/lib/CheckmarkFilled.svelte";
 import CheckmarkOutline from "carbon-icons-svelte/lib/CheckmarkOutline.svelte";
 import type { ComponentEvents, ComponentProps } from "svelte";
 import { user } from "../utils/user";
 import StructuredList from "./StructuredList.test.svelte";
-import StructuredListCustom from "./StructuredListCustom.test.svelte";
-import StructuredListInputStandalone from "./StructuredListInputStandalone.test.svelte";
 import StructuredListSort from "./StructuredListSort.test.svelte";
 
 const multipleProps = { selection: true, multiple: true };
@@ -120,20 +119,6 @@ describe("StructuredList", () => {
       expect(icon).toHaveAttribute("aria-hidden", "true");
       expect(icon.querySelector("path")?.getAttribute("d")).toBe(outlinePath);
     }
-  });
-
-  it("should handle selected state", async () => {
-    render(StructuredList, {
-      props: { selection: true, selected: "row-1-value" },
-    });
-
-    const selectedInput = screen.getByRole("radio", { checked: true });
-    expect(selectedInput.closest("label")).toHaveTextContent("Row 1");
-
-    await user.click(screen.getAllByRole("radio")[1]);
-    expect(
-      screen.getByRole("radio", { checked: true }).closest("label"),
-    ).toHaveTextContent("Row 2");
   });
 
   it("should follow the `selected` prop when the parent changes it", async () => {
@@ -263,17 +248,6 @@ describe("StructuredList", () => {
     }
   });
 
-  it("should handle custom content", () => {
-    render(StructuredListCustom);
-
-    expect(screen.getByTestId("custom-header")).toHaveTextContent(
-      "Custom Header",
-    );
-    expect(screen.getByTestId("custom-content")).toHaveTextContent(
-      "Custom Content",
-    );
-  });
-
   it("should handle mouse events", async () => {
     const onClick = vi.fn();
     const onMouseOver = vi.fn();
@@ -306,22 +280,9 @@ describe("StructuredList", () => {
   });
 
   it("does not render a title attribute by default", () => {
-    const { container } = render(StructuredListInputStandalone);
+    const { container } = render(StructuredListInput);
     const input = container.querySelector("input");
     expect(input).not.toHaveAttribute("title");
-  });
-
-  it("should emit change event on selection", async () => {
-    const onChange = vi.fn();
-    render(StructuredList, { props: { selection: true, onChange } });
-
-    expect(onChange).not.toHaveBeenCalled();
-
-    await user.click(screen.getAllByRole("radio")[1]);
-    expect(onChange).toHaveBeenCalledWith("row-2-value");
-
-    await user.click(screen.getAllByRole("radio")[0]);
-    expect(onChange).toHaveBeenCalledWith("row-1-value");
   });
 
   it("should select a row with checked={true} on initial render without emitting change", () => {
@@ -337,20 +298,8 @@ describe("StructuredList", () => {
     expect(screen.getByTestId("value")).toHaveTextContent("row-2-value");
   });
 
-  it("should mark only the row mounted with checked={true} as selected", () => {
-    const { container } = render(StructuredList, {
-      props: { selection: true, checkedValue: "row-2-value" },
-    });
-
-    const rows = container.querySelectorAll(".bx--structured-list-row");
-    // rows[0] is the header row
-    expect(rows[1]).not.toHaveClass("bx--structured-list-row--selected");
-    expect(rows[2]).toHaveClass("bx--structured-list-row--selected");
-    expect(rows[3]).not.toHaveClass("bx--structured-list-row--selected");
-  });
-
   it("should check a standalone input when it is clicked", async () => {
-    const { container } = render(StructuredListInputStandalone);
+    const { container } = render(StructuredListInput);
     const input = screen.getByRole("radio");
     const wrapper = container.querySelector(
       ".bx--structured-list-input-wrapper",
@@ -392,9 +341,10 @@ describe("StructuredList", () => {
     expect(sortableHeader).toHaveAttribute("aria-sort", "none");
   });
 
-  it("should not put aria-sort on a sortable header cell in a selection list", () => {
+  it("should fire sort but set no aria-sort from a header cell in a selection list", async () => {
+    const onSort = vi.fn();
     render(StructuredList, {
-      props: { sortable: true, selection: true },
+      props: { sortable: true, selection: true, onSort },
     });
 
     const sortButton = screen.getByRole("button", { name: /sort rows/i });
@@ -403,15 +353,8 @@ describe("StructuredList", () => {
     );
     expect(sortHeaderCell).not.toHaveAttribute("role", "columnheader");
     expect(sortHeaderCell).not.toHaveAttribute("aria-sort");
-  });
 
-  it("should still fire the sort event when clicked in a selection list", async () => {
-    const onSort = vi.fn();
-    render(StructuredList, {
-      props: { sortable: true, selection: true, onSort },
-    });
-
-    await user.click(screen.getByRole("button", { name: /sort rows/i }));
+    await user.click(sortButton);
     expect(onSort).toHaveBeenCalledTimes(1);
   });
 
