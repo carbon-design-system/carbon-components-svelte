@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from "statius/test";
+import type { Locator, Page } from "statius/test";
+import { expect, test } from "./helpers/host";
 
 /**
  * Reading a windowed, measured listbox menu in a real browser.
@@ -237,4 +238,75 @@ export async function expectHoverHoldsMenu(page: Page) {
   // The pointer moves no highlight, so nothing asks to bring the clipped
   // option fully into view and scroll the list out from under the reader.
   expect(await readMenuScrollTop(page)).toBe(held);
+}
+
+type FilteredMenu = {
+  field: (page: Page) => Locator;
+  itemCount: number;
+  /** Rows shown for either tag, which halves the list. */
+  matchCount: number;
+};
+
+/** Registers the tests a filtered menu passes, whichever component opens it. */
+export function testFilteredMenu({
+  field,
+  itemCount,
+  matchCount,
+}: FilteredMenu) {
+  test("hovering the option the bottom edge cuts off leaves the menu alone", async ({
+    page,
+  }) => {
+    await expectHoverHoldsMenu(page);
+  });
+
+  test("options render at unequal heights while filtered", async ({ page }) => {
+    await filterBy(page, field(page), "Even", matchCount);
+
+    const boxes = await readOptionBoxes(page);
+    const heights = new Set(boxes?.options.map((option) => option.height));
+
+    // Without this the rest of the file would pass against a uniform list.
+    expect(heights.size).toBeGreaterThan(1);
+  });
+
+  test("scrolling a filtered list to the end reveals the last match in full", async ({
+    page,
+  }) => {
+    await filterBy(page, field(page), "Even", matchCount);
+    await scrollToEnd(page);
+
+    // The end being the real end rather than the one a single assumed row
+    // height would have put there: the scrollbar has to account for the whole
+    // length of the matches before arriving at it means anything.
+    const metrics = await readMenuMetrics(page);
+    expect(metrics.scrollHeight).toBeGreaterThan(matchCount * 40);
+
+    // The last *matching* option, one of the tallest.
+    await expectLastOptionShown(page, `Even item ${itemCount}`);
+  });
+
+  test("a filtered list reads continuously, with no gaps or overlaps", async ({
+    page,
+  }) => {
+    await filterBy(page, field(page), "Even", matchCount);
+    await scrollToEnd(page);
+
+    await expectMenuReadsContinuously(page);
+  });
+
+  test("no offsets survive a filter that changes which options match", async ({
+    page,
+  }) => {
+    // Measure one tag's options to the end of the list, then switch tags. Every
+    // height now held describes an option that is no longer at that position.
+    await filterBy(page, field(page), "Even", matchCount);
+    await scrollToEnd(page);
+
+    await filterBy(page, field(page), "Odd", matchCount);
+
+    await expectMenuReadsContinuously(page);
+    await scrollToEnd(page);
+    const boxes = await readOptionBoxes(page);
+    expect(boxes?.options.at(-1)?.text).toContain(`Odd item ${itemCount - 1}`);
+  });
 }

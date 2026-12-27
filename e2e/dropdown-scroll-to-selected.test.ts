@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { isFullyInView } from "./measured-menu";
 
 test.describe("Dropdown scroll to selected", () => {
   test.beforeEach(async ({ page }) => {
@@ -14,15 +15,6 @@ test.describe("Dropdown scroll to selected", () => {
     await expect(selected).toBeVisible();
     await expect(selected).toHaveAttribute("aria-selected", "true");
 
-    const intersectsMenu = await selected.evaluate((el) => {
-      const menu = el.closest('[role="listbox"]');
-      if (!(menu instanceof HTMLElement)) return false;
-      const mr = menu.getBoundingClientRect();
-      const er = el.getBoundingClientRect();
-      const overlap = Math.min(mr.bottom, er.bottom) - Math.max(mr.top, er.top);
-      return overlap > 0;
-    });
-
-    expect(intersectsMenu).toBe(true);
+    await expect.poll(() => isFullyInView(selected)).toBe(true);
   });
 });
