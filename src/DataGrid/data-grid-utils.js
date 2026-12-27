@@ -419,6 +419,21 @@ export function getCellAtPoint({
   return { row, column };
 }
 
+// As far as people go from an end of a long grid with the wheel.
+const ALIGNED_EDGE = 100_000;
+
+/**
+ * @param {number} at
+ * @param {number} from
+ * @param {number} to
+ */
+export function scaleScroll(at, from, to) {
+  if (at <= ALIGNED_EDGE) return at;
+  if (at >= from - ALIGNED_EDGE) return to - (from - at);
+  const ratio = (to - 2 * ALIGNED_EDGE) / (from - 2 * ALIGNED_EDGE);
+  return ALIGNED_EDGE + (at - ALIGNED_EDGE) * ratio;
+}
+
 const RE_NEEDS_QUOTES = /[\t\n\r"]/;
 
 /** @param {string} field */

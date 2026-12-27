@@ -833,4 +833,88 @@ test.describe("DataGrid", () => {
     expect(asked[0]).toBe(0);
     expect(asked.slice(1).every((start) => start >= 14900)).toBe(true);
   });
+
+  test.describe("more rows than a browser can lay out", () => {
+    // 64 million px of rows. Chrome stops at 33.5 million.
+    const LONG = "rows=2000000&source=20&frozenRows=1&footer=1";
+
+    /** The first row under the frozen one, and how far it is cut. */
+    const topRow = (page: Page) =>
+      grid(page).evaluate((node) => {
+        const edge = node
+          .querySelector('[data-row="0"]')
+          ?.getBoundingClientRect().bottom;
+        const cells = [...node.querySelectorAll("[data-row]")];
+        const tops = cells.flatMap((cell) => {
+          const row = Number(cell.getAttribute("data-row"));
+          const { top, bottom } = cell.getBoundingClientRect();
+          return row > 0 && bottom > (edge ?? 0)
+            ? [row + ((edge ?? 0) - top) / 32]
+            : [];
+        });
+        // Between a scroll and the next paint there may be none.
+        return tops.length > 0 ? Math.min(...tops) : 0;
+      });
+
+    test("reaches the last row, and a drag halfway shows the middle", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${LONG}`);
+      await cell(page, 1, 0).click();
+      await page.keyboard.press("Control+End");
+      const last = cell(page, 1999999, 11);
+      await expect(last).toBeFocused();
+      await expect(last).toHaveText("199999911");
+      const footer = page.locator(".bx--data-grid__row--footer");
+      const [a, b] = await Promise.all([
+        last.boundingBox(),
+        footer.boundingBox(),
+      ]);
+      assert(a && b);
+      expect(Math.abs(a.y + a.height - b.y)).toBeLessThanOrEqual(1);
+
+      await page.keyboard.press("ArrowUp");
+      await expect(cell(page, 1999998, 11)).toBeFocused();
+
+      await grid(page).evaluate((node) => {
+        node.scrollTop = (node.scrollHeight - node.clientHeight) / 2;
+      });
+      await expect
+        .poll(async () => Math.abs((await topRow(page)) - 1000000))
+        .toBeLessThan(10);
+    });
+
+    test("moves by as much as the wheel does, and stays when it stops", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${LONG}`);
+      await cell(page, 1, 0).click();
+      await grid(page).evaluate((node) => {
+        node.scrollTop = 5_000_000;
+      });
+      await expect.poll(() => topRow(page)).toBeGreaterThan(600000);
+      const before = await topRow(page);
+      await cell(page, Math.ceil(before) + 2, 1).hover();
+
+      await page.mouse.wheel(0, 320);
+      await expect.poll(() => topRow(page)).toBeCloseTo(before + 10, 1);
+      const pane = () => grid(page).evaluate((node) => node.scrollTop);
+      const moved = await pane();
+      // The scrollbar goes back to where the rows are.
+      await expect.poll(pane).toBeLessThan(5_000_100);
+      expect(await topRow(page)).toBeCloseTo(before + 10, 1);
+      expect(moved).toBeGreaterThan(5_000_000);
+    });
+
+    test("gets back to the first row with the wheel", async ({ page }) => {
+      await page.goto(`/data-grid.html?${LONG}`);
+      await cell(page, 3, 1).hover();
+      await page.mouse.wheel(0, 480);
+      await expect.poll(() => topRow(page)).toBeCloseTo(16, 1);
+      // Longer than the pause after which the scrollbar goes to the rows.
+      await page.waitForTimeout(300);
+      await page.mouse.wheel(0, -480);
+      await expect.poll(() => topRow(page)).toBeCloseTo(1, 1);
+    });
+  });
 });

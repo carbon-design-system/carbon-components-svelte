@@ -29,7 +29,10 @@
       requests.push(start);
       return new Promise((resolve) => {
         setTimeout(
-          () => resolve(allRows.slice(start, end)),
+          () =>
+            resolve(
+              Array.from({ length: end - start }, (_, i) => makeRow(start + i)),
+            ),
           Number(latency ?? 0),
         );
       });
@@ -72,16 +75,20 @@
         : undefined,
   }));
 
-  let rows = Array.from({ length: rowCount }, (_, r) => {
+  function makeRow(r) {
     const row = {};
     for (let c = 0; c < columnCount; c++) {
       row[`c${c}`] = c === 0 ? `Item ${r + 1}` : r * 100 + c;
     }
     return row;
-  });
+  }
+
+  let rows = latency
+    ? []
+    : Array.from({ length: rowCount }, (_, r) => makeRow(r));
 
   // Fields a spreadsheet has to quote.
-  if (rowCount > 3 && columnCount > 3) {
+  if (!latency && rowCount > 3 && columnCount > 3) {
     rows[1].c1 = 'He said "hi"';
     rows[1].c2 = "two\nlines";
     rows[2].c1 = "a\tb";
@@ -93,8 +100,6 @@
     // Too long for its cell.
     rows[6].c3 = 128456789012;
   }
-
-  const allRows = rows;
 
   $: footerRow = footer
     ? {

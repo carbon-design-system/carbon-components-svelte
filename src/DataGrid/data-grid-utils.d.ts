@@ -102,6 +102,12 @@ export function moveCell(
   },
 ): DataGridCell | null;
 
+/**
+ * A place in one scroll distance as a place in another. Close to each end both
+ * move by as much, so a wheel that reaches one reaches the other.
+ */
+export function scaleScroll(at: number, from: number, to: number): number;
+
 /** The smallest range holding both cells. */
 export function normalizeRange(a: DataGridCell, b: DataGridCell): DataGridRange;
 
