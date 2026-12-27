@@ -104,7 +104,6 @@ export function safeUrl(url, options = {}) {
 
   const name = scheme[1].toLowerCase();
   if (!protocolSet(options.protocols).has(name)) return null;
-  if (typeof URL === "undefined") return null;
   /** @type {URL} */
   let parsed;
   try {
@@ -116,11 +115,7 @@ export function safeUrl(url, options = {}) {
   if (!options.allowCredentials && (parsed.username || parsed.password)) {
     return null;
   }
-  if (name === "http" || name === "https") {
-    if (!parsed.hostname) return null;
-  } else if (!parsed.pathname && !parsed.host) {
-    return null;
-  }
+  if (!parsed.pathname && !parsed.host) return null;
   return parsed.href;
 }
 
@@ -282,7 +277,6 @@ export function displayHost(host) {
   if (typeof host !== "string" || host.length > 1024) return "";
   let ascii = host.toLowerCase();
   if (NON_ASCII.test(ascii)) {
-    if (typeof URL === "undefined") return "";
     try {
       ascii = new URL(`http://${ascii}`).host;
     } catch {
@@ -322,7 +316,7 @@ function decodeComponent(value) {
  * @returns {string}
  */
 export function displayHref(href, options = {}) {
-  if (typeof href !== "string" || typeof URL === "undefined") return "";
+  if (typeof href !== "string") return "";
   const maxLength = options.maxLength ?? 80;
   /** @type {URL} */
   let url;
@@ -380,7 +374,6 @@ function claimedHost(word) {
   // `e.g.` and `v1.2` are not addresses; a TLD is two or more letters.
   if (tld.length < 2 || !TLD.test(tld)) return "";
   host = host.slice(0, dot + 1) + tld;
-  if (typeof URL === "undefined") return "";
   try {
     return new URL(`http://${host}`).hostname.replace(LEADING_WWW, "");
   } catch {
@@ -407,7 +400,7 @@ function claimedHost(word) {
 export function linkLabel(text, href) {
   const clean = stripBidi(text).replace(HIDDEN_ALL, "");
   const display = displayHref(href);
-  if (typeof href !== "string" || typeof URL === "undefined") {
+  if (typeof href !== "string") {
     return { text: clean, display, mismatch: false };
   }
   /** @type {string} */
