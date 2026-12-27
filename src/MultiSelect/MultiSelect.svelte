@@ -921,6 +921,15 @@
   }
 
   /**
+   * Keep focus on the field so screen readers don't re-announce it on every
+   * option click.
+   * @param {MouseEvent} event
+   */
+  function keepFieldFocus(event) {
+    event.preventDefault();
+  }
+
+  /**
    * @param {MouseEvent} event
    * @param {Item & { checked?: boolean }} item
    * @param {number} index Index into `itemsToUse`.
@@ -2574,10 +2583,7 @@
                       class:bx--list-box__menu-group-header={true}
                       class:bx--list-box__menu-group-header--first={rowIndex ===
                         0}
-                      on:mousedown={(event) => {
-                        // Keep focus on the field, as options do.
-                        event.preventDefault();
-                      }}
+                      on:mousedown={keepFieldFocus}
                     >
                       {#if isItemGroup(item)}
                         <slot
@@ -2618,14 +2624,10 @@
                       role="option"
                       aria-labelledby="checkbox-{id}-{item.id}"
                       aria-describedby={capDisabled ? maxSelectedId : undefined}
-                      aria-selected={item.isSelectAll
-                        ? allSelected
-                        : item.checked}
-                      aria-checked={item.isSelectAll
-                        ? selectAllIndeterminate
-                          ? "mixed"
-                          : allSelected
-                        : item.checked}
+                      aria-selected={optionChecked}
+                      aria-checked={optionIndeterminate
+                        ? "mixed"
+                        : optionChecked}
                       aria-setsize={optionSetSize}
                       aria-posinset={actualIndex + 1}
                       data-virtual-index={isMeasured ? rowIndex : undefined}
@@ -2638,11 +2640,7 @@
                           actualIndex,
                           itemDisabled,
                         )}
-                      on:mousedown={(event) => {
-                        // Keep focus on the field so screen readers don't
-                        // re-announce it on every option click.
-                        event.preventDefault();
-                      }}
+                      on:mousedown={keepFieldFocus}
                     >
                       <HighlightSlot {optionId} let:highlighted>
                         <div
@@ -2744,10 +2742,7 @@
                     class:bx--list-box__menu-group-header={true}
                     class:bx--list-box__menu-group-header--first={rowIndex ===
                       0}
-                    on:mousedown={(event) => {
-                      // Keep focus on the field, as options do.
-                      event.preventDefault();
-                    }}
+                    on:mousedown={keepFieldFocus}
                   >
                     {#if isItemGroup(item)}
                       <slot name="group" group={item.group} items={item.items}>
@@ -2784,24 +2779,14 @@
                     role="option"
                     aria-labelledby="checkbox-{id}-{item.id}"
                     aria-describedby={capDisabled ? maxSelectedId : undefined}
-                    aria-selected={item.isSelectAll
-                      ? allSelected
-                      : item.checked}
-                    aria-checked={item.isSelectAll
-                      ? selectAllIndeterminate
-                        ? "mixed"
-                        : allSelected
-                      : item.checked}
+                    aria-selected={optionChecked}
+                    aria-checked={optionIndeterminate ? "mixed" : optionChecked}
                     data-virtual-index={isMeasured ? rowIndex : undefined}
                     active={item.isSelectAll ? false : item.checked}
                     disabled={itemDisabled}
                     on:click={(event) =>
                       handleOptionClick(event, item, index, itemDisabled)}
-                    on:mousedown={(event) => {
-                      // Keep focus on the field so screen readers don't
-                      // re-announce it on every option click.
-                      event.preventDefault();
-                    }}
+                    on:mousedown={keepFieldFocus}
                   >
                     <HighlightSlot {optionId} let:highlighted>
                       <div
@@ -2890,11 +2875,7 @@
               ? optionSetSize
               : undefined}
             on:click={commitCreate}
-            on:mousedown={(event) => {
-              // Keep focus on the field so screen readers don't
-              // re-announce it on every option click.
-              event.preventDefault();
-            }}
+            on:mousedown={keepFieldFocus}
           >
             <span class:bx--multi-select__create-option={true}>
               <Add />
