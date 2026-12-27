@@ -74,14 +74,7 @@ describe.runIf(T !== undefined)("against Temporal", () => {
         const from = wallValue(change - 1, zone) - 90 * MINUTE;
         const to = wallValue(change, zone) + 90 * MINUTE;
         for (let w = from; w <= to; w += 15 * MINUTE) {
-          const d = new Date(w);
-          const parts = {
-            year: d.getUTCFullYear(),
-            month: d.getUTCMonth() + 1,
-            day: d.getUTCDate(),
-            hour: d.getUTCHours(),
-            minute: d.getUTCMinutes(),
-          };
+          const parts = zonedParts(w, "UTC");
           for (const disambiguation of DISAMBIGUATIONS) {
             let expected: number | string;
             try {
@@ -99,7 +92,9 @@ describe.runIf(T !== undefined)("against Temporal", () => {
               actual = error instanceof RangeError ? "throws" : "other";
             }
             if (actual !== expected) {
-              failures.push(`${zone} ${d.toISOString()} ${disambiguation}`);
+              failures.push(
+                `${zone} ${new Date(w).toISOString()} ${disambiguation}`,
+              );
             }
           }
         }

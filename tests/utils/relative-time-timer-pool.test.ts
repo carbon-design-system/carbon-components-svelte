@@ -3,6 +3,7 @@ import {
   RELATIVE_TIME_REFRESH_GAP_MS,
 } from "../../src/constants/timing.js";
 import { subscribeRelativeTimeTick } from "../../src/utils/relative-time-timer-pool.js";
+import { setHidden } from "./set-hidden";
 
 const start = Date.parse("2026-09-13T12:00:00Z");
 
@@ -135,14 +136,6 @@ describe("subscribeRelativeTimeTick", () => {
   });
 
   describe("visibilitychange", () => {
-    function setHidden(hidden: boolean) {
-      Object.defineProperty(document, "hidden", {
-        value: hidden,
-        configurable: true,
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }
-
     afterEach(() => {
       setHidden(false);
     });

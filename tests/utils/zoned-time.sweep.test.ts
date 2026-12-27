@@ -142,16 +142,8 @@ describe("zone sweep", () => {
           }
           if (gap > 0) {
             // The skipped times, every 5 minutes.
-            const before = w1;
-            for (let w = before; w < before + gap; w += 5 * MINUTE) {
-              const p = new Date(w);
-              const parts = {
-                year: p.getUTCFullYear(),
-                month: p.getUTCMonth() + 1,
-                day: p.getUTCDate(),
-                hour: p.getUTCHours(),
-                minute: p.getUTCMinutes(),
-              };
+            for (let w = w1; w < w1 + gap; w += 5 * MINUTE) {
+              const parts = zonedParts(w, "UTC");
               const later = fromZoned(parts, zone, { disambiguation: "later" });
               const earlier = fromZoned(parts, zone, {
                 disambiguation: "earlier",
@@ -162,7 +154,8 @@ describe("zone sweep", () => {
                 wallValue(later, zone) === w + gap &&
                 wallValue(earlier, zone) === w - gap &&
                 later - earlier === gap;
-              if (!ok) failures.push(`${zone} gap ${p.toISOString()}`);
+              if (!ok)
+                failures.push(`${zone} gap ${new Date(w).toISOString()}`);
             }
           }
         }

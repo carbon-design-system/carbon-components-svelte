@@ -1,7 +1,5 @@
 import { observeDomOrder } from "../../src/utils/observe-dom-order.js";
-
-/** Mutation observer callbacks run on a microtask. */
-const flushMutations = () => new Promise((resolve) => setTimeout(resolve));
+import { flushMacrotask } from "./flush-macrotask";
 
 function setup(ids: string[]) {
   const root = document.createElement("div");
@@ -31,7 +29,7 @@ describe("observeDomOrder", () => {
     const { root, onReorder, byId } = setup(["a", "b", "c"]);
 
     root.append(byId("a"));
-    await flushMutations();
+    await flushMacrotask();
 
     expect(onReorder).toHaveBeenCalledTimes(1);
   });
@@ -44,7 +42,7 @@ describe("observeDomOrder", () => {
     unregistered.setAttribute("role", "tab");
     root.prepend(unregistered);
     byId("b").remove();
-    await flushMutations();
+    await flushMacrotask();
 
     expect(onReorder).not.toHaveBeenCalled();
   });

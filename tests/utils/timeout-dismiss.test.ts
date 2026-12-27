@@ -1,4 +1,5 @@
 import { createTimeoutDismiss } from "../../src/utils/timeout-dismiss.js";
+import { setHidden } from "./set-hidden";
 
 describe("createTimeoutDismiss", () => {
   beforeEach(() => {
@@ -101,14 +102,6 @@ describe("createTimeoutDismiss", () => {
   });
 
   describe("visibilitychange", () => {
-    function setHidden(hidden: boolean) {
-      Object.defineProperty(document, "hidden", {
-        value: hidden,
-        configurable: true,
-      });
-      document.dispatchEvent(new Event("visibilitychange"));
-    }
-
     afterEach(() => {
       setHidden(false);
     });
