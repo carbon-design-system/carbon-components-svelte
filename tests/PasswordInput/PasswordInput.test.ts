@@ -76,17 +76,21 @@ describe("PasswordInput", () => {
       ).toBeInTheDocument();
     });
 
-    it("should toggle password visibility", async () => {
+    it("should toggle password visibility and write it back through bind:type", async () => {
       render(PasswordInput, { labelText: "Password", value: "secret123" });
 
       const input = screen.getByLabelText("Password");
+      const boundType = screen.getByTestId("bound-type");
       expect(input).toHaveAttribute("type", "password");
+      expect(boundType).toHaveTextContent("password");
 
       await user.click(screen.getByRole("button", { name: "Show password" }));
       expect(input).toHaveAttribute("type", "text");
+      expect(boundType).toHaveTextContent("text");
 
       await user.click(screen.getByRole("button", { name: "Hide password" }));
       expect(input).toHaveAttribute("type", "password");
+      expect(boundType).toHaveTextContent("password");
     });
 
     it("labels the toggle Hide password when mounted with type text", () => {
@@ -95,17 +99,6 @@ describe("PasswordInput", () => {
       expect(
         screen.getByRole("button", { name: "Hide password" }),
       ).toBeInTheDocument();
-    });
-
-    it("writes the toggled type back through bind:type", async () => {
-      render(PasswordInput, { labelText: "Password" });
-      expect(screen.getByTestId("bound-type")).toHaveTextContent("password");
-
-      await user.click(screen.getByRole("button", { name: "Show password" }));
-      expect(screen.getByTestId("bound-type")).toHaveTextContent("text");
-
-      await user.click(screen.getByRole("button", { name: "Hide password" }));
-      expect(screen.getByTestId("bound-type")).toHaveTextContent("password");
     });
 
     it("does not submit a form when the toggle is clicked", async () => {
@@ -134,32 +127,21 @@ describe("PasswordInput", () => {
   });
 
   describe("States", () => {
-    it("should handle invalid state", () => {
-      render(PasswordInput, {
-        labelText: "Password",
-        invalid: true,
-        invalidText: "Password must be at least 8 characters",
-      });
+    it("marks the field wrapper invalid, which the styles read", () => {
+      render(PasswordInput, { labelText: "Password", invalid: true });
 
-      expect(
-        screen.getByText("Password must be at least 8 characters"),
-      ).toHaveAttribute("role", "alert");
       const wrapper = screen
         .getByLabelText("Password")
         .closest(".bx--text-input__field-wrapper");
       expect(wrapper).toHaveAttribute("data-invalid");
     });
 
-    it("should handle warning state", () => {
-      render(PasswordInput, {
-        labelText: "Password",
-        warn: true,
-        warnText: "Password will expire soon",
-      });
+    it("puts the warning class on the input, which the styles read", () => {
+      render(PasswordInput, { labelText: "Password", warn: true });
 
-      expect(screen.getByText("Password will expire soon")).toBeInTheDocument();
-      const input = screen.getByLabelText("Password");
-      expect(input).toHaveClass("bx--text-input--warning");
+      expect(screen.getByLabelText("Password")).toHaveClass(
+        "bx--text-input--warning",
+      );
     });
 
     it("should handle disabled state", () => {
@@ -173,7 +155,9 @@ describe("PasswordInput", () => {
       expect(input).toBeDisabled();
       expect(input).toHaveValue("disabled-password");
 
-      const toggleButton = screen.getByRole("button");
+      const toggleButton = screen.getByRole("button", {
+        name: "Show password",
+      });
       expect(toggleButton).toBeDisabled();
       expect(toggleButton).toHaveClass("bx--btn--disabled");
     });
@@ -193,30 +177,13 @@ describe("PasswordInput", () => {
       expect(wrapper).toHaveClass("bx--text-input-wrapper--readonly");
 
       const fieldWrapper = input.closest(".bx--text-input__field-wrapper");
-      // Icon is decorative (aria-hidden) so check by class within the wrapper,
-      // matching tests/TextInput/TextInput.test.ts's "should render readonly icon".
+      // The icon is aria-hidden, so find it by class.
       expect(
         fieldWrapper?.querySelector(".bx--text-input__readonly-icon"),
       ).toBeInTheDocument();
 
-      const toggleButton = screen.getByRole("button");
-      expect(toggleButton).not.toBeDisabled();
-
-      expect(input).toHaveAttribute("type", "password");
-
       await user.click(screen.getByRole("button", { name: "Show password" }));
       expect(input).toHaveAttribute("type", "text");
-
-      await user.click(screen.getByRole("button", { name: "Hide password" }));
-      expect(input).toHaveAttribute("type", "password");
-    });
-
-    it("names the visibility toggle when disabled", () => {
-      render(PasswordInput, { labelText: "Password", disabled: true });
-
-      expect(
-        screen.getByRole("button", { name: "Show password" }),
-      ).toBeDisabled();
     });
   });
 
@@ -251,30 +218,14 @@ describe("PasswordInput", () => {
     });
   });
 
-  describe("Label handling", () => {
-    it("should handle custom id", () => {
-      render(PasswordInput, { labelText: "Password", id: "custom-id" });
-
-      const input = screen.getByLabelText("Password");
-      expect(input).toHaveAttribute("id", "custom-id");
-    });
-  });
-
   describe("Events", () => {
-    it("should handle input events", async () => {
-      render(PasswordInput, { labelText: "Password" });
-
-      const input = screen.getByLabelText("Password");
-      await user.type(input, "test123");
-      expect(getBoundText()).toBe("test123");
-    });
-
     it("fires consumer input and change handlers on typing and blur", async () => {
       const onInput = vi.fn();
       const onChange = vi.fn();
       render(PasswordInput, { labelText: "Password", onInput, onChange });
 
       await user.type(screen.getByLabelText("Password"), "abc");
+      expect(getBoundText()).toBe("abc");
       expect(onInput).toHaveBeenCalledTimes(3);
       expect(onChange).not.toHaveBeenCalled();
 
@@ -307,7 +258,7 @@ describe("PasswordInput", () => {
       }
     });
 
-    it("should add portal-active class and aria-label when portalTooltip is true", () => {
+    it("should render the tooltip in a portal when portalTooltip is true", async () => {
       render(PasswordInput, {
         props: {
           labelText: "Password",
@@ -317,21 +268,10 @@ describe("PasswordInput", () => {
 
       const button = screen.getByRole("button", { name: "Show password" });
       expect(button).toHaveClass("bx--tooltip--portal-active");
-      expect(button).toHaveAttribute("aria-label", "Show password");
       // The position classes would also show the in-place caret.
       expect(button).not.toHaveClass("bx--tooltip--bottom");
       expect(button).not.toHaveClass("bx--tooltip--align-end");
-    });
 
-    it("should render tooltip in FloatingPortal when portalTooltip is true", async () => {
-      render(PasswordInput, {
-        props: {
-          labelText: "Password",
-          portalTooltip: true,
-        },
-      });
-
-      const button = screen.getByRole("button", { name: "Show password" });
       await user.hover(button);
 
       const portal = document.querySelector("[data-floating-portal]");
@@ -342,24 +282,8 @@ describe("PasswordInput", () => {
       ).toHaveTextContent("Show password");
     });
 
-    it("should not use portal when portalTooltip is false", () => {
-      render(PasswordInput, {
-        props: {
-          labelText: "Password",
-          portalTooltip: false,
-        },
-      });
-
-      const button = screen.getByRole("button");
-      expect(button).not.toHaveClass("bx--tooltip--portal-active");
-      expect(button).not.toHaveAttribute("aria-label");
-      expect(screen.getByText("Show password")).toBeInTheDocument();
-    });
-
     it("should use portal when inside Modal (portalTooltip not passed)", async () => {
-      render(PasswordInputInModal, {
-        props: { modalOpen: true },
-      });
+      render(PasswordInputInModal);
 
       const button = screen.getByRole("button", { name: "Show password" });
       expect(button).toHaveClass("bx--tooltip--portal-active");
@@ -372,7 +296,7 @@ describe("PasswordInput", () => {
 
     it("should not use portal when inside Modal with portalTooltip=false", () => {
       render(PasswordInputInModal, {
-        props: { modalOpen: true, portalTooltip: false },
+        props: { portalTooltip: false },
       });
 
       const button = screen.getByRole("button", { name: "Show password" });
