@@ -25,8 +25,6 @@ export default {
         "tests/setup-async.ts",
         "**/tsconfig.compat-check.json",
         "tests/env.d.ts",
-        // Components only `test:types` renders, to check their types.
-        "tests/DataTable/DataTable{DeepNesting,ExplicitGenerics,Skeleton}.test.svelte",
       ],
       // bunfig.toml's `[test]` sets up `bun test`, and also holds the
       // `bun lint` and `bun fmt` options. The Svelte 3/4 harnesses run the
