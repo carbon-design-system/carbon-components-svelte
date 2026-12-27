@@ -1,0 +1,16 @@
+/// The selected row of a chart in forced colors. A background color is all that
+/// marks it otherwise, and forced colors drop it.
+/// @access private
+/// @group viz
+@mixin viz-selected-row {
+  background: Highlight;
+  color: HighlightText;
+  forced-color-adjust: none;
+  outline-color: HighlightText;
+
+  * {
+    border-color: currentColor;
+    color: inherit;
+    fill: currentColor;
+  }
+}
