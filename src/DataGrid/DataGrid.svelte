@@ -505,16 +505,24 @@
     keepFocus();
   }
 
+  /**
+   * The active cell from before the rows or columns were gone.
+   * @type {DataGridCell | null}
+   */
+  let lastPlace = null;
   $: if (activeCell && rowCount > 0 && columnCount > 0) {
     if (activeCell.row >= rowCount || activeCell.column >= columnCount) {
       activeCell = clampCell(activeCell);
       keepFocus();
     }
   } else if (activeCell && (rowCount === 0 || columnCount === 0)) {
+    lastPlace = activeCell;
     activeCell = null;
     keepFocus();
   } else if (!activeCell && rowCount > 0 && columnCount > 0) {
-    activeCell = { row: 0, column: 0 };
+    activeCell = clampCell(lastPlace ?? { row: 0, column: 0 });
+    lastPlace = null;
+    keepFocus();
   }
 
   $: rowIndices = paintedIndices(
