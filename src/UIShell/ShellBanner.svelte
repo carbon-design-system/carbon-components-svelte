@@ -151,8 +151,10 @@
   import { returnFocus } from "../utils/focus.js";
   import { useId } from "../utils/id-scope.js";
   import { observeResize } from "../utils/shared-observer.js";
+  import { sticky as stickyAction } from "../utils/sticky.js";
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import ShellBannerBody from "./ShellBannerBody.svelte";
+  import { shellOffset } from "./nav-store.js";
   import { orderBanners } from "./shell-banner-items.js";
 
   const dispatch = createEventDispatcher();
@@ -284,6 +286,7 @@
     /** @param {number} height */
     const publish = (height) => {
       root.style.setProperty("--ccs-shell-offset", `${height}px`);
+      shellOffset.set(height);
       root.dataset.ccsShellBanner = owner;
     };
     publish(node.getBoundingClientRect().height);
@@ -294,6 +297,7 @@
       stop();
       if (root.dataset.ccsShellBanner !== owner) return;
       root.style.removeProperty("--ccs-shell-offset");
+      shellOffset.set(0);
       root.removeAttribute("data-ccs-shell-banner");
     };
   }
@@ -455,6 +459,7 @@
 {#if visible || held}
   <section
     bind:this={ref}
+    use:stickyAction={{ enabled: sticky && !aboveHeader }}
     aria-hidden={held ? "true" : undefined}
     aria-label={ariaLabel ?? label}
     aria-labelledby={ariaLabelledBy}

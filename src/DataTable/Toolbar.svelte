@@ -24,8 +24,9 @@
    * strings may be any CSS length (for example `"3rem"`).
    *
    * If unset, defaults to `0`, or to the fixed UI Shell header height
-   * (48px) when a `Header` is rendered on the page, so the toolbar doesn't
-   * stick underneath it. Set explicitly (including `0`) to opt out.
+   * (48px) when a `Header` is rendered on the page, with the `ShellBanner`
+   * above it, so the toolbar doesn't stick underneath them. Set explicitly
+   * (including `0`) to opt out.
    *
    * Set to `"stack"` to stick below the `Header` (when the page scrolls)
    * and every sticky `PageHeader`, `Toolbar` or `sticky` action element
@@ -70,7 +71,7 @@
 
   import { getContext, setContext } from "svelte";
   import { writable } from "svelte/store";
-  import { headerOffset } from "../UIShell/nav-store.js";
+  import { shellBottom } from "../UIShell/nav-store.js";
   import { toCssLength } from "../utils/css-length.js";
   import { createIdScope } from "../utils/id-scope.js";
   import { normalizeToolbarSize } from "../utils/size-aliases.js";
@@ -101,7 +102,7 @@
   $: effectiveAriaLabel =
     ariaLabel ?? (dataTableCtx ? "data table toolbar" : undefined);
   $: effectiveSize = normalizeToolbarSize(size) ?? inheritedSize ?? "default";
-  $: effectiveStickyOffset = stickyOffset ?? $headerOffset;
+  $: effectiveStickyOffset = stickyOffset ?? $shellBottom;
 
   /**
    * @type {import("svelte/store").Writable<"xs" | "sm" | "default">}

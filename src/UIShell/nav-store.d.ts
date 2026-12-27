@@ -32,6 +32,12 @@ export declare const UI_SHELL_HEADER_HEIGHT: 48;
  */
 export declare const headerOffset: Readable<number>;
 
+/** The height in pixels of a `ShellBanner` above the `Header`. */
+export declare const shellOffset: Writable<number>;
+
+/** Where the page begins to show: below the `ShellBanner` and the `Header`. */
+export declare const shellBottom: Readable<number>;
+
 /** The most recently mounted `HamburgerMenu` trigger button. */
 export declare const hamburgerMenuRef: Writable<HTMLButtonElement | null>;
 

@@ -65,6 +65,15 @@ export const headerOffset = derived(
     rendered && (!short || navShown) ? UI_SHELL_HEADER_HEIGHT : 0,
 );
 
+/** The height in pixels of a `ShellBanner` above the `Header`. */
+export const shellOffset = writable(0);
+
+/** Where the page begins to show: below the `ShellBanner` and the `Header`. */
+export const shellBottom = derived(
+  [headerOffset, shellOffset],
+  ([header, banner]) => header + banner,
+);
+
 let mountedHeaders = 0;
 
 /**

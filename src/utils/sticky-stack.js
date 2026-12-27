@@ -1,5 +1,5 @@
 // @ts-check
-import { headerOffset } from "../UIShell/nav-store.js";
+import { shellBottom } from "../UIShell/nav-store.js";
 import { observeResize } from "./shared-observer.js";
 import { insertByDomOrder } from "./sort-by-dom-order.js";
 
@@ -19,7 +19,7 @@ const CLIPPING_OVERFLOW = /auto|scroll|hidden|overlay/;
  * @property {HTMLElement} container
  * @property {StackEntry[]} entries Top-edge sticky elements, in DOM order.
  * @property {Map<HTMLElement, number>} heights
- * @property {number} header Room in pixels that a UI Shell `Header` covers at the top.
+ * @property {number} header Room in pixels that a UI Shell `ShellBanner` and `Header` cover at the top.
  * @property {boolean} queued
  * @property {() => void} stopHeader
  */
@@ -121,7 +121,7 @@ export function joinStack(
       stopHeader: () => {},
     });
     if (container === container.ownerDocument.documentElement) {
-      created.stopHeader = headerOffset.subscribe((offset) => {
+      created.stopHeader = shellBottom.subscribe((offset) => {
         created.header = offset;
         schedule(created);
       });
