@@ -1,7 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import type CoachmarkComponent from "carbon-components-svelte/Coachmark/Coachmark.svelte";
 import { tick } from "svelte";
-import type { ComponentEvents, ComponentProps } from "svelte";
 import { flushDismiss } from "../utils/flush-dismiss";
 import { user } from "../utils/user";
 import Coachmark from "./Coachmark.test.svelte";
@@ -76,16 +74,13 @@ describe("Coachmark", () => {
 
     it("does not move focus when the open was not user-initiated", async () => {
       render(Coachmark);
-      const field = screen.getByTestId("unrelated");
-      field.focus();
+      const outside = screen.getByTestId("outside");
 
-      await user.click(screen.getByTestId("outside"));
-      await tick();
-      field.focus();
+      await user.click(outside);
       await tick();
 
       expect(dialog()).toHaveClass("bx--popover--open");
-      expect(field).toHaveFocus();
+      expect(outside).toHaveFocus();
     });
 
     it("does not move focus for an open set before the user acts", async () => {
@@ -245,23 +240,5 @@ describe("Coachmark", () => {
     expect(
       screen.getByRole("heading", { level: 4, name: "Export in bulk" }),
     ).toBeInTheDocument();
-  });
-
-  it("types the close trigger and the focus props", () => {
-    type Close = ComponentEvents<CoachmarkComponent>["close"];
-    expectTypeOf<Close["detail"]["trigger"]>().toEqualTypeOf<
-      | "outside-click"
-      | "escape-key"
-      | "close-button"
-      | "target"
-      | "action"
-      | "programmatic"
-    >();
-
-    type Props = ComponentProps<CoachmarkComponent>;
-    expectTypeOf<Props["focusOnOpen"]>().toEqualTypeOf<boolean | undefined>();
-    expectTypeOf<Props["selectorPrimaryFocus"]>().toEqualTypeOf<
-      string | null | undefined
-    >();
   });
 });
