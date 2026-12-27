@@ -11,6 +11,7 @@
 //      build drops too.
 import { JSDOM } from "jsdom";
 import { svelte } from "svelte-bun";
+import { ResizeObserverMock } from "../tests/utils/resize-observer-mock";
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
   url: "http://localhost/",
@@ -72,46 +73,7 @@ if (!window.matchMedia) {
     }) as unknown as MediaQueryList;
 }
 
-class ResizeObserverMock {
-  callback: ResizeObserverCallback;
-  elements: Element[];
-
-  constructor(callback: ResizeObserverCallback) {
-    this.callback = callback;
-    this.elements = [];
-  }
-
-  observe(element: Element) {
-    this.elements.push(element);
-    // Defer like the real ResizeObserver so the first paint can use unmeasured state.
-    queueMicrotask(() => {
-      if (!this.elements.includes(element)) return;
-      this.callback(
-        [
-          {
-            target: element,
-            contentRect: { height: 100 } as DOMRectReadOnly,
-            borderBoxSize: [],
-            contentBoxSize: [],
-            devicePixelContentBoxSize: [],
-          },
-        ],
-        this as unknown as ResizeObserver,
-      );
-    });
-  }
-
-  unobserve(element: Element) {
-    this.elements = this.elements.filter((el) => el !== element);
-  }
-
-  disconnect() {
-    this.elements = [];
-  }
-}
-
-globalThis.ResizeObserver =
-  ResizeObserverMock as unknown as typeof ResizeObserver;
+globalThis.ResizeObserver = ResizeObserverMock;
 
 Element.prototype.scrollIntoView = () => {};
 
