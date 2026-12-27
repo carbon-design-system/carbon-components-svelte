@@ -70,6 +70,7 @@ export {
   VIZ_SEQUENTIAL_STEPS,
   vizColor,
 } from "./utils/tokens.js";
+export { default as UnitChart } from "./UnitChart/UnitChart.svelte";
 export { default as UptimeBar } from "./UptimeBar/UptimeBar.svelte";
 export { default as VarianceIndicator } from "./VarianceIndicator/VarianceIndicator.svelte";
 export { default as WaffleChart } from "./WaffleChart/WaffleChart.svelte";

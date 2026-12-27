@@ -1,0 +1,53 @@
+/// UnitChart: one square per item, against the usual number.
+/// @access private
+/// @group viz
+@mixin viz-unit-chart {
+  // As wide as a full row, or as there is room for. The squares keep their
+  // size, so what changes with the width is how many stand in a row.
+  .#{$prefix}--viz-units {
+    contain: inline-size;
+    inline-size: var(--bx-viz-inline-size, 100%);
+    max-inline-size: 100%;
+    min-inline-size: var(--bx-viz-min-inline-size);
+  }
+
+  .#{$prefix}--viz-units__svg {
+    display: block;
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-units__svg {
+    transform: scaleX(-1);
+  }
+
+  .#{$prefix}--viz-units__path {
+    fill: $border-strong;
+  }
+
+  .#{$prefix}--viz-units__path--beyond {
+    fill: $border-interactive;
+  }
+
+  .#{$prefix}--viz-units__path--missing {
+    opacity: 0.5;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-units__path {
+      fill: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-units__path--beyond {
+      fill: Highlight;
+    }
+
+    .#{$prefix}--viz-units__path--missing {
+      fill: GrayText;
+      opacity: 1;
+    }
+  }
+}
+
+@include exports("viz-unit-chart") {
+  @include viz-unit-chart;
+}
