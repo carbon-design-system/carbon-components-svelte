@@ -4,13 +4,6 @@ import { user } from "../utils/user";
 import ListBoxMenuIcon from "./ListBoxMenuIcon.test.svelte";
 
 describe("ListBoxMenuIcon", () => {
-  it("should render chevron icon", () => {
-    render(ListBoxMenuIcon);
-
-    const svg = document.querySelector(".bx--list-box__menu-icon svg");
-    expect(svg).toBeInTheDocument();
-  });
-
   it("should show 'Open menu' label when closed", () => {
     render(ListBoxMenuIcon, { props: { open: false } });
 

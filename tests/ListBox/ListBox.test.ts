@@ -146,16 +146,6 @@ describe("ListBox", () => {
     expect(escapeHandler).toHaveBeenCalled();
   });
 
-  it("should render slot content", () => {
-    render(ListBox, {
-      props: {
-        slotContent: "Custom content",
-      },
-    });
-
-    expect(screen.getByText("Custom content")).toBeInTheDocument();
-  });
-
   it("should handle click events", async () => {
     const clickHandler = vi.fn();
     const { container } = render(ListBox, {

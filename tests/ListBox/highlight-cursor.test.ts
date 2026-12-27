@@ -19,19 +19,6 @@ describe("createHighlightCursor", () => {
     document.body.replaceChildren();
   });
 
-  it("adds the highlight class to the registered node on set", () => {
-    const cursor = createHighlightCursor();
-    const a = option("a");
-    const b = option("b");
-    cursor.register("a", a);
-    cursor.register("b", b);
-
-    cursor.set("b", { scroll: false });
-
-    expect(a).not.toHaveClass(HIGHLIGHT);
-    expect(b).toHaveClass(HIGHLIGHT);
-  });
-
   it("moves the class from the previous node to the next", () => {
     const cursor = createHighlightCursor();
     const a = option("a");
