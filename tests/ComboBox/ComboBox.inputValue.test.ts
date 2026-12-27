@@ -5,15 +5,22 @@ import ComboBox from "./ComboBox.test.svelte";
 import { getInput } from "./helpers";
 
 describe("ComboBox", () => {
-  it("should preserve custom value when allowCustomValue is true and user clicks away", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
+  it.each([
+    ["an outside click", () => user.click(document.body)],
+    ["Tab", () => user.keyboard("{Tab}")],
+    ["Enter", () => user.keyboard("{Enter}")],
+  ])(
+    "should preserve custom value on %s when allowCustomValue is true",
+    async (_, act) => {
+      render(ComboBox, { props: { allowCustomValue: true } });
 
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "Custom Value");
-    await user.click(document.body);
-    expect(input).toHaveValue("Custom Value");
-  });
+      const input = getInput();
+      await user.click(input);
+      await user.type(input, "Custom Value");
+      await act();
+      expect(input).toHaveValue("Custom Value");
+    },
+  );
 
   it("should not dispatch select with an empty selectedId on blur when allowCustomValue input is empty", async () => {
     const onSelect = vi.fn();
@@ -26,7 +33,7 @@ describe("ComboBox", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("should not dispatch select with an empty selectedId after clearing a prior selection then blurring", async () => {
+  it("should not dispatch select after clearing a prior selection then blurring", async () => {
     const onSelect = vi.fn();
     render(ComboBox, { props: { onSelect, allowCustomValue: true } });
 
@@ -39,19 +46,7 @@ describe("ComboBox", () => {
     await user.clear(input);
     await user.click(document.body);
 
-    expect(onSelect).not.toHaveBeenCalledWith(
-      expect.objectContaining({ selectedId: "" }),
-    );
-  });
-
-  it("should preserve custom value when allowCustomValue is true and menu closes", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "My Custom Text");
-    await user.keyboard("{Tab}");
-    expect(input).toHaveValue("My Custom Text");
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("should keep an externally-updated selection after the menu closes", async () => {
@@ -82,16 +77,6 @@ describe("ComboBox", () => {
     await user.keyboard("{Tab}");
 
     expect(input).toHaveValue("Email");
-  });
-
-  it("should preserve custom value when allowCustomValue is true and Enter is pressed", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "New Custom Entry");
-    await user.keyboard("{Enter}");
-    expect(input).toHaveValue("New Custom Entry");
   });
 
   it("should show all items when reopening after selection when clearFilterOnOpen is true", async () => {
