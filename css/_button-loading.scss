@@ -11,8 +11,9 @@
 /// @group components
 @mixin button-loading {
   .#{$prefix}--btn__loading {
-    position: absolute;
+    position: $ccs-button-icon-position;
     flex-shrink: 0;
+    order: $ccs-button-icon-order;
     @include ccs-inset-inline($end: to-rem(16px));
   }
 
@@ -24,7 +25,7 @@
   .#{$prefix}--btn--danger-ghost .#{$prefix}--btn__loading {
     position: static;
     line-height: 0;
-    margin-inline-start: $carbon--spacing-03;
+    margin-inline-start: $ccs-button-icon-space;
   }
 
   // A ghost button without an icon has no icon room for the spinner to

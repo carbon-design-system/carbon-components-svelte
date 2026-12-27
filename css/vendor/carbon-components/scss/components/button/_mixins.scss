@@ -12,7 +12,7 @@
 /// @group button
 @mixin button-base {
   @include reset;
-  @include type-style('body-compact-01');
+  @include type-style('body-compact-01', $omit: (font-weight));
 
   position: relative;
   display: inline-flex;
@@ -20,14 +20,16 @@
   min-height: $size-large;
   flex-shrink: 0;
   align-items: center;
-  justify-content: space-between;
+  justify-content: $ccs-button-align;
   @include button-padding($button-padding, 'large');
   // Fix to remove added margins on buttons in safari (see #5155)
   margin: 0;
-  border-radius: var(--ccs-radius-control, #{$button-border-radius});
+  border-radius: $ccs-button-radius;
+  column-gap: $ccs-button-gap;
   cursor: pointer;
+  font-weight: var(--ccs-button-weight, var(--#{$custom-property-prefix}-body-compact-01-font-weight));
   outline: none;
-  text-align: start;
+  text-align: var(--ccs-button-text, start);
   text-decoration: none;
   transition: background $duration--fast-01 motion(entrance, productive);
   vertical-align: top;
@@ -38,9 +40,8 @@
   &.#{$prefix}--btn--disabled,
   &.#{$prefix}--btn--disabled:hover,
   &.#{$prefix}--btn--disabled:focus {
-    border-color: $button-disabled; // ccs: v11, borders match the fill
+    border-color: transparent; // ccs: the fill shows through, as in v11
     background: $button-disabled;
-    background-clip: padding-box; // ccs: a translucent fill would show through the border
     box-shadow: none;
     color: $text-on-color-disabled;
     cursor: not-allowed;
@@ -48,7 +49,8 @@
 
   .#{$prefix}--btn__icon,
   .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
-    position: absolute;
+    position: $ccs-button-icon-position;
+    order: $ccs-button-icon-order;
     width: to-rem(16px);
     height: to-rem(16px);
     flex-shrink: 0;
@@ -92,8 +94,8 @@
   padding-top: $spacing-05;
   // Longhands: Lightning CSS leaves a shorthand with `var()` values to
   // Safari 14.0, which lacks `padding-inline`.
-  padding-inline-start: $spacing-05;
-  padding-inline-end: $spacing-10;
+  padding-inline-start: ccs-button-space(start, $spacing-05);
+  padding-inline-end: ccs-button-space(end, $spacing-10);
 }
 
 // ccs: the room Carbon keeps for the trailing icon sits at the inline end,
@@ -107,5 +109,6 @@
 @mixin button-padding($padding, $size) {
   padding-block: ccs-size-space(nth($padding, 1), $size)
     ccs-size-space(nth($padding, 3), $size);
-  padding-inline: nth($padding, 4) nth($padding, 2);
+  padding-inline: ccs-button-space(start, nth($padding, 4))
+    ccs-button-space(end, nth($padding, 2));
 }

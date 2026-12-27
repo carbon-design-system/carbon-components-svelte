@@ -71,23 +71,23 @@
   }
 
   .#{$prefix}--btn.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost) {
-    padding-inline-end: to-rem(15px);
+    padding-inline-end: ccs-button-space(end, to-rem(15px));
   }
 
   // As far from the end as from the top and bottom.
   .#{$prefix}--btn--field.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
-    padding-inline-end: to-rem(11px);
+    padding-inline-end: ccs-button-space(end, to-rem(11px));
   }
 
   .#{$prefix}--btn--sm.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost),
   .#{$prefix}--btn--xs.#{$prefix}--btn--shortcut-end:not(.#{$prefix}--btn--ghost) {
-    padding-inline-end: to-rem(12px);
+    padding-inline-end: ccs-button-space(end, to-rem(12px));
   }
 
   // With an icon, the button keeps room for the icon only, so the keys sit
   // 8px from it: the icon is 1rem from the end and 1rem wide.
   .#{$prefix}--btn.#{$prefix}--btn--shortcut-icon:not(.#{$prefix}--btn--ghost):where(:not(.#{$prefix}--btn--danger-ghost)) {
-    padding-inline-end: to-rem(40px);
+    padding-inline-end: ccs-button-space(end, to-rem(40px));
   }
 
   // Without a fill, a wider gap would set the keys apart from their label.

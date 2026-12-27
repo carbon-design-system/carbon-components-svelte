@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"states\"] > button.bx--btn.bx--btn--field:nth-of-type(4)",
+    "message": "div[data-testid=\"states\"] > button.bx--btn.bx--btn--field:nth-of-type(4): focus shows a box-shadow #0f62fe over #c6c6c6, 2.93:1, under 3:1"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "faint focus",
+    "path": "div[data-testid=\"states\"] > button.bx--btn.bx--btn--field:nth-of-type(5)",
+    "message": "div[data-testid=\"states\"] > button.bx--btn.bx--btn--field:nth-of-type(5): focus shows a box-shadow #0f62fe over #c6c6c6, 2.93:1, under 3:1"
+  }
+]

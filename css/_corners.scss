@@ -101,11 +101,28 @@
   .#{$prefix}--action-set,
   .#{$prefix}--side-panel__actions,
   .#{$prefix}--tearsheet__actions {
+    --ccs-button-radius: 0;
+    --ccs-button-set-gap: 0px;
     --ccs-radius-control: 0;
   }
 
+  // Buttons that touch share the corners of the set. With a gap, each has all
+  // of its own.
+  $set: min(#{$ccs-button-radius}, #{$ccs-button-set-gap} * 999);
+
+  .#{$prefix}--btn-set:not(.#{$prefix}--btn-set--stacked) {
+    > :not(:last-child),
+    > :not(:last-child) :is(#{$joined}) {
+      @include corners-of("inline-end", $set);
+    }
+
+    > :not(:first-child),
+    > :not(:first-child) :is(#{$joined}) {
+      @include corners-of("inline-start", $set);
+    }
+  }
+
   // Parts that touch share the corners of the whole.
-  .#{$prefix}--btn-set:not(.#{$prefix}--btn-set--stacked),
   .#{$prefix}--combo-button,
   .#{$prefix}--input-group__fields,
   .#{$prefix}--time-picker__input > .#{$prefix}--stack {
@@ -132,11 +149,11 @@
 
   .#{$prefix}--btn-set--stacked {
     > :not(:last-child) {
-      @include corners-of("bottom", 0);
+      @include corners-of("bottom", $set);
     }
 
     > :not(:first-child) {
-      @include corners-of("top", 0);
+      @include corners-of("top", $set);
     }
   }
 

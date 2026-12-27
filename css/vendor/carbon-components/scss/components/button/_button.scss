@@ -100,6 +100,7 @@
     &.#{$prefix}--btn--disabled,
     &.#{$prefix}--btn--disabled:hover,
     &.#{$prefix}--btn--disabled:focus {
+      border-color: $button-disabled;
       background: transparent;
       color: $text-on-color-disabled;
       outline: none;
@@ -121,7 +122,7 @@
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
       position: static;
-      margin-inline-start: $carbon--spacing-03;
+      margin-inline-start: $ccs-button-icon-space;
     }
 
     &:hover,
@@ -291,6 +292,7 @@
       &.#{$prefix}--btn--disabled,
       &.#{$prefix}--btn--disabled:hover,
       &.#{$prefix}--btn--disabled:focus {
+        border-color: $button-disabled;
         background: transparent;
         color: $text-on-color-disabled;
         outline: none;
@@ -313,7 +315,7 @@
       .#{$prefix}--btn__icon,
       .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
         position: static;
-        margin-inline-start: $carbon--spacing-03;
+        margin-inline-start: $ccs-button-icon-space;
       }
 
       &:hover,
@@ -400,6 +402,16 @@
     min-height: $size-xlarge;
   }
 
+  // ccs: in flow, an icon would push the label below it by its baseline.
+  .#{$prefix}--btn--lg,
+  .#{$prefix}--btn--xl {
+    .#{$prefix}--btn__icon,
+    .#{$prefix}--btn__icon-slot > svg,
+    .#{$prefix}--btn__loading {
+      align-self: flex-start;
+    }
+  }
+
   // ccs: a ghost icon follows the label in flow, so there is no icon room to
   // keep at the end, and `baseline` would push the label below the icon.
   .#{$prefix}--btn--ghost,
@@ -407,7 +419,7 @@
     &.#{$prefix}--btn--lg:not(.#{$prefix}--btn--icon-only),
     &.#{$prefix}--btn--xl:not(.#{$prefix}--btn--icon-only) {
       align-items: flex-start;
-      padding-inline-end: $carbon--spacing-05;
+      padding-inline: $carbon--spacing-05;
     }
   }
 
@@ -418,7 +430,7 @@
   }
 
   .#{$prefix}--btn--expressive {
-    @include carbon--type-style('body-compact-02');
+    @include type-style('body-compact-02', $omit: (font-weight));
 
     min-height: $size-large;
   }
@@ -441,6 +453,7 @@
 
   .#{$prefix}--btn-set {
     display: flex;
+    gap: $ccs-button-set-gap;
   }
 
   .#{$prefix}--btn-set--stacked {
@@ -460,7 +473,7 @@
     // ccs: the divider sits at the inline start, `--ccs-inline-sign` flips it
     // under `dir="rtl"`
     &:not(:focus) {
-      box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+      box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
         $button-separator;
     }
 
@@ -479,7 +492,7 @@
   }
 
   .#{$prefix}--btn-set--stacked .#{$prefix}--btn:not(:focus) {
-    box-shadow: 0 to-rem(-1px) 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
   }
 
   .#{$prefix}--btn-set--stacked .#{$prefix}--btn:first-of-type:not(:focus) {
@@ -487,7 +500,7 @@
   }
 
   .#{$prefix}--btn-set .#{$prefix}--btn.#{$prefix}--btn--disabled {
-    box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
+    box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
       $text-on-color-disabled;
 
     &:first-of-type {
@@ -496,7 +509,7 @@
   }
 
   .#{$prefix}--btn-set--stacked .#{$prefix}--btn.#{$prefix}--btn--disabled {
-    box-shadow: 0 to-rem(-1px) 0 0 $text-on-color-disabled;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $text-on-color-disabled;
 
     &:first-of-type {
       box-shadow: none;

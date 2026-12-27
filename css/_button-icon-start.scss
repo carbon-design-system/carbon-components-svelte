@@ -10,7 +10,7 @@
 @mixin button-icon-start {
   .#{$prefix}--btn.#{$prefix}--btn--icon-start {
     flex-wrap: nowrap;
-    justify-content: flex-start;
+    justify-content: var(--ccs-button-align, flex-start);
   }
 
   // `order`, so the markup is the same for both positions.
@@ -19,7 +19,7 @@
   .#{$prefix}--btn.#{$prefix}--btn--icon-start .#{$prefix}--btn__loading {
     position: static;
     order: -1;
-    margin-inline: 0 $carbon--spacing-03;
+    margin-inline: 0 $ccs-button-icon-space;
   }
 
   // The gap before the keys also follows the icon, which sits 8px from the
@@ -65,23 +65,23 @@
 
   // No icon to keep room for at the end, so it is padded as the start.
   .#{$prefix}--btn--icon-start:not(.#{$prefix}--btn--ghost):not(.#{$prefix}--btn--danger-ghost) {
-    padding-inline-end: to-rem(15px);
+    padding-inline-end: ccs-button-space(end, to-rem(15px));
 
     &.#{$prefix}--btn--field,
     &.#{$prefix}--btn--sm,
     &.#{$prefix}--btn--xs {
-      padding-inline-end: to-rem(12px);
+      padding-inline-end: ccs-button-space(end, to-rem(12px));
     }
 
     &.#{$prefix}--btn--field.#{$prefix}--btn--shortcut {
-      padding-inline-end: to-rem(11px);
+      padding-inline-end: ccs-button-space(end, to-rem(11px));
     }
 
     // `baseline` would push the label below the icon.
     &.#{$prefix}--btn--lg,
     &.#{$prefix}--btn--xl {
       align-items: flex-start;
-      padding-inline-end: $carbon--spacing-05;
+      padding-inline-end: ccs-button-space(end, $carbon--spacing-05);
     }
   }
 }

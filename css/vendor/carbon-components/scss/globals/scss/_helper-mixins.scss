@@ -115,6 +115,28 @@ $ccs-field-pad-start: calc(#{$ccs-field-pad} - #{$ccs-field-edge-start});
 $ccs-field-pad-end: calc(#{$ccs-field-pad} - #{$ccs-field-edge});
 $ccs-field-radius: var(--ccs-field-radius, var(--ccs-radius-control, 0));
 
+// ccs: what a theme can change about a button.
+$ccs-button-align: var(--ccs-button-align, space-between);
+$ccs-button-gap: var(--ccs-button-gap, 0px);
+$ccs-button-icon-order: var(--ccs-button-icon-order, 0);
+$ccs-button-icon-position: var(--ccs-button-icon-position, absolute);
+$ccs-button-radius: var(--ccs-button-radius, var(--ccs-radius-control, 0));
+$ccs-button-set-gap: var(--ccs-button-set-gap, 0px);
+// Next to a label that has the icon after it, less the gap a theme adds.
+$ccs-button-icon-space: max(0px, 0.5rem - #{$ccs-button-gap});
+// The line between two buttons of a set, gone when they are apart.
+$ccs-button-set-seam: min(0px, #{$ccs-button-set-gap} - 0.0625rem);
+
+/// The space beside a button's label
+/// @param {String} $side - `start` or `end`
+/// @param {Number} $space - The space when a theme sets none
+/// @return {String} The space
+/// @access private
+/// @group global-helpers
+@function ccs-button-space($side, $space) {
+  @return var(--ccs-button-#{$side}, #{$space});
+}
+
 /// The edge of a field: a line below, and around it if a theme sets one
 /// @access private
 /// @group global-helpers
