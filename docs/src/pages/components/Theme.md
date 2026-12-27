@@ -252,6 +252,27 @@ The buttons at the end of a modal, side panel, tearsheet, card or `ActionSet` fi
 
 Give each length a unit, also for zero. The buttons get the corners of other buttons once a footer has both an inset and a gap, or a toolbar has an inset. A toolbar keeps its height: its buttons get lower, down to the height of a label. The buttons of an `ActionSet` and a card take their height from their `size`.
 
+### Overlays
+
+Three CSS custom properties draw what opens above the page. Its corners come from `--ccs-radius-overlay`.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-shadow-overlay` | By component | `box-shadow` of menus, calendars, popovers, tooltips and toasts. It can have several layers, such as an edge and a shadow |
+| `--ccs-overlay-fill` | `--cds-layer` or `--cds-field` | `background` of menus, calendars and popovers. It can be a gradient |
+| `--ccs-overlay-gap` | `0px` | Space between a field or button and its menu |
+
+```css
+:root {
+  --ccs-shadow-overlay:
+    0 0 0 1px var(--cds-border-subtle), 0 0.75rem 1.5rem -0.5rem rgb(0 0 0 / 0.35);
+  --ccs-overlay-fill: linear-gradient(var(--cds-layer-01), var(--cds-background));
+  --ccs-overlay-gap: 0.25rem;
+}
+```
+
+Give the gap a unit, also for zero. With `--ccs-shadow-overlay`, the caret of a popover has no shadow. High contrast mode drops the shadow and the gradient, and draws a line around each menu.
+
 ## Brand theme
 
 Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
