@@ -5,6 +5,7 @@ import { user } from "../utils/user";
 import TagSetCustomTooltipFixture from "./TagSet.customTooltip.test.svelte";
 import TagSetFixture from "./TagSet.test.svelte";
 import TagSetSelectableFixture from "./TagSetSelectable.test.svelte";
+import TagSetTextFixture from "./TagSetText.test.svelte";
 
 /** Stub `offsetWidth` on an element (jsdom has no real layout). */
 function stubWidth(el: Element, width: number) {
@@ -190,6 +191,19 @@ describe("TagSet", () => {
 
     expect(await screen.findByText(hidden)).toBeInTheDocument();
     expect(visibleTagLabels(container)).toEqual([visible]);
+  });
+
+  it("lists the new text of a hidden tag that changed", async () => {
+    const { container, rerender } = render(TagSetTextFixture);
+    stubMeasurements(container, 1000, 50);
+    await screen.findByText("+3");
+
+    await rerender({ count: 2 });
+    await user.hover(screen.getByText("+3"));
+
+    expect(
+      await screen.findByText("Tag 2, Selectable 2, Operational 2"),
+    ).toBeInTheDocument();
   });
 
   it("includes the closed tag's value in close:tag", async () => {

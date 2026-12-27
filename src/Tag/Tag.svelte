@@ -95,8 +95,8 @@
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { noop } from "../utils/noop.js";
   import { normalizeTagSize } from "../utils/size-aliases.js";
+  import { isTruncated, observeTruncation } from "../utils/truncation.js";
   import TagSkeleton from "./TagSkeleton.svelte";
-  import { observeTruncation } from "./tag-truncation.js";
 
   const { Close = BuiltinClose } = getIconContext();
 
@@ -174,20 +174,22 @@
     return props;
   }
 
-  /** @param {boolean} overflowing */
-  function setTruncated(overflowing) {
-    truncated = overflowing;
-    truncationLabel = overflowing ? (labelRef?.textContent?.trim() ?? "") : "";
+  function measureLabel() {
+    if (!labelRef) return;
+    truncated = isTruncated(labelRef);
+    truncationLabel = truncated ? (labelRef.textContent?.trim() ?? "") : "";
+    group.syncLabel();
   }
 
-  // Measure once the label is laid out, then whenever it resizes: a new
-  // `maxWidth`, size or icon, or a container narrower than the cap.
+  // Measure once the label is laid out, then whenever its text changes or it
+  // resizes: a new `maxWidth`, size or icon, or a container narrower than the
+  // cap.
   // Swapping the root element or wrapping the label in the tooltip mounts
   // a new label node, which is observed in turn.
   $: {
     stopObservingLabel();
     stopObservingLabel = labelRef
-      ? observeTruncation(labelRef, setTruncated)
+      ? observeTruncation(labelRef, measureLabel)
       : noop;
   }
 

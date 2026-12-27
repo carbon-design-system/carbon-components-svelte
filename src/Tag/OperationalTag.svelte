@@ -100,7 +100,7 @@
   import { isOutsideClick } from "../utils/is-outside-click.js";
   import { noop } from "../utils/noop.js";
   import { normalizeTagSize } from "../utils/size-aliases.js";
-  import { observeTruncation } from "./tag-truncation.js";
+  import { isTruncated, observeTruncation } from "../utils/truncation.js";
 
   // A disabled `<fieldset>` around the component disables it too.
   let inDisabledFieldset = false;
@@ -133,6 +133,7 @@
   /** @type {null | HTMLSpanElement} */
   let labelRef = null;
   let truncated = false;
+  let truncationLabel = "";
   let stopObservingLabel = noop;
   let disconnectModalObserver = noop;
   // Window listeners are enabled on the frame after opening, so the click
@@ -169,12 +170,16 @@
   $: {
     stopObservingLabel();
     stopObservingLabel = labelRef
-      ? observeTruncation(labelRef, (value) => {
-          truncated = value;
-        })
+      ? observeTruncation(labelRef, measureLabel)
       : noop;
   }
-  $: truncationLabel = truncated ? (labelRef?.textContent?.trim() ?? "") : "";
+
+  function measureLabel() {
+    if (!labelRef) return;
+    truncated = isTruncated(labelRef);
+    truncationLabel = truncated ? (labelRef.textContent?.trim() ?? "") : "";
+    group.syncLabel();
+  }
 
   $: group.update({ type, size: resolvedSize, disabled: effectiveDisabled });
 

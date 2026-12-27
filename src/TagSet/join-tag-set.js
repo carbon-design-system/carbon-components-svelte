@@ -36,6 +36,7 @@ import { uniqueId } from "../utils/unique-id.js";
  * @property {import("svelte/store").Readable<boolean>} overflow - Whether the tag is collapsed into the "+N" indicator.
  * @property {import("svelte/store").Readable<0 | -1 | undefined>} tabindex - Roving `tabindex`; `undefined` keeps the native tab order.
  * @property {(patch: Partial<TagSetMemberItem>) => void} update - Sync changed fields to the set.
+ * @property {() => void} syncLabel - Sync the label to the set, if its text changed.
  * @property {() => void} notifyClose - Tell the set the tag's close button was clicked.
  */
 
@@ -46,6 +47,7 @@ const standalone = {
   overflow: readable(false),
   tabindex: readable(undefined),
   update: noop,
+  syncLabel: noop,
   notifyClose: noop,
 };
 
@@ -64,8 +66,12 @@ export function joinTagSet(getItem) {
 
   const id = uniqueId("ctag");
 
+  let label = "";
+
   onMount(() => {
-    tagSet.register({ id, ...getItem() });
+    const item = getItem();
+    label = item.label;
+    tagSet.register({ id, ...item });
     return () => tagSet.unregister(id);
   });
 
@@ -86,6 +92,12 @@ export function joinTagSet(getItem) {
           : undefined,
     ),
     update: (patch) => tagSet.update(id, patch),
+    syncLabel: () => {
+      const next = getItem().label;
+      if (next === label) return;
+      label = next;
+      tagSet.update(id, { label });
+    },
     notifyClose: () => tagSet.notifyClose(id),
   };
 }
