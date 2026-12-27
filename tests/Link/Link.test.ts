@@ -3,26 +3,13 @@ import type LinkComponent from "carbon-components-svelte/Link/Link.svelte";
 import type { ComponentProps } from "svelte";
 import { user } from "../utils/user";
 import Link from "./Link.test.svelte";
+import LinkDownload from "./LinkDownload.test.svelte";
+import OutboundLink from "./OutboundLink.test.svelte";
 
 describe("Link", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("renders with default props", () => {
     render(Link);
-    // Find the first link (default link) which doesn't have special classes
-    const links = screen.getAllByRole("link", { name: "Carbon Design System" });
-    const link = links.find(
-      (l) =>
-        !l.classList.contains("bx--link--inline") &&
-        !l.classList.contains("bx--link--disabled") &&
-        !l.classList.contains("bx--link--visited") &&
-        !l.classList.contains("bx--link--lg") &&
-        !l.classList.contains("bx--link--sm") &&
-        l.getAttribute("target") !== "_blank",
-    );
-    assert(link);
+    const link = within(screen.getByTestId("default-link")).getByRole("link");
 
     expect(link).toHaveClass("bx--link");
     expect(link).toHaveAttribute("href", "https://www.carbondesignsystem.com/");
@@ -31,9 +18,7 @@ describe("Link", () => {
 
   it("adds noopener noreferrer when target is _blank", () => {
     render(Link);
-    const links = screen.getAllByRole("link", { name: "Carbon Design System" });
-    const link = links.find((l) => l.getAttribute("target") === "_blank");
-    assert(link);
+    const link = within(screen.getByTestId("link-blank")).getByRole("link");
 
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
@@ -76,9 +61,7 @@ describe("Link", () => {
 
   it("supports disabled state", () => {
     render(Link);
-    const links = screen.getAllByRole("link", { name: "Carbon Design System" });
-    const link = links.find((l) => l.getAttribute("aria-disabled") === "true");
-    assert(link);
+    const link = within(screen.getByTestId("link-disabled")).getByRole("link");
 
     expect(link).toHaveClass("bx--link--disabled");
     expect(link).toHaveAttribute("aria-disabled", "true");
@@ -88,9 +71,7 @@ describe("Link", () => {
   it("does not call onClick when disabled", async () => {
     const onDisabledClick = vi.fn();
     render(Link, { props: { onDisabledClick } });
-    const links = screen.getAllByRole("link", { name: "Carbon Design System" });
-    const link = links.find((l) => l.getAttribute("aria-disabled") === "true");
-    assert(link);
+    const link = within(screen.getByTestId("link-disabled")).getByRole("link");
 
     await user.click(link);
 
@@ -127,14 +108,18 @@ describe("Link", () => {
     expect(link).toHaveAttribute("rel", "nofollow");
   });
 
-  it("forwards focus, blur, keydown, and keyup", async () => {
+  it.each([
+    ["Link", Link],
+    ["LinkDownload", LinkDownload],
+    ["OutboundLink", OutboundLink],
+  ])("forwards focus, blur, keydown, and keyup from %s", async (_, Fixture) => {
     const onFocus = vi.fn();
     const onBlur = vi.fn();
     const onKeydown = vi.fn();
     const onKeyup = vi.fn();
-    render(Link, { props: { onFocus, onBlur, onKeydown, onKeyup } });
+    render(Fixture, { props: { onFocus, onBlur, onKeydown, onKeyup } });
 
-    const link = within(screen.getByTestId("default-link")).getByRole("link");
+    const [link] = screen.getAllByRole("link");
     link.focus();
     expect(onFocus).toHaveBeenCalledTimes(1);
 
@@ -155,10 +140,7 @@ describe("Link", () => {
       props: { onClick, onMouseover, onMouseenter, onMouseleave },
     });
 
-    // The first link (default link) has the handlers
-    const links = screen.getAllByRole("link", { name: "Carbon Design System" });
-    const link = links[0];
-    assert(link);
+    const link = within(screen.getByTestId("default-link")).getByRole("link");
 
     await user.click(link);
     expect(onClick).toHaveBeenCalledTimes(1);

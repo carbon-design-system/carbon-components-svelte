@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import OutboundLink from "carbon-components-svelte/Link/OutboundLink.svelte";
 
