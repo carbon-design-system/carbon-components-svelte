@@ -137,43 +137,25 @@ export function floatingPosition({
     left = rect.left + scrollXOffset - floatingRect.width - horizontalGapLeft;
   }
 
-  let posLeft = left;
-  /** @type {number | undefined} */
-  let posWidth = width;
-
-  if (
-    intrinsicWidth &&
-    (actualDirection === "top" || actualDirection === "bottom")
-  ) {
-    if (intrinsicAlign === "center") {
-      posLeft = rect.left + scrollXOffset + rect.width / 2;
-    } else if (intrinsicAlign === "start") {
-      posLeft = rect.left + scrollXOffset;
-    } else {
-      posLeft = rect.right + scrollXOffset;
-    }
-    posWidth = undefined;
-  }
-
   /** @type {number | undefined} */
   let caretNudgePx;
   if (
     intrinsicWidth &&
-    (actualDirection === "top" || actualDirection === "bottom") &&
-    (intrinsicAlign === "start" || intrinsicAlign === "end")
+    (actualDirection === "top" || actualDirection === "bottom")
   ) {
-    // Distance from the box edge that sits on the anchor (left edge for
-    // `start`, right edge for `end`) to the anchor center. This is half the
-    // anchor width and does NOT depend on the floating width, so the caret
-    // stays centered on the trigger when the tooltip text (and thus width)
-    // changes — no recompute, no bounce. The CSS applies it from the matching
-    // edge per alignment.
-    caretNudgePx = rect.width / 2;
-  } else if (
-    intrinsicWidth &&
-    (actualDirection === "left" || actualDirection === "right") &&
-    (intrinsicAlign === "start" || intrinsicAlign === "end")
-  ) {
+    width = undefined;
+    if (intrinsicAlign === "center") {
+      left += rect.width / 2;
+    } else {
+      if (intrinsicAlign === "end") left = rect.right + scrollXOffset;
+      // Distance from the box edge that sits on the anchor (left edge for
+      // `start`, right edge for `end`) to the anchor center. This is half the
+      // anchor width and does NOT depend on the floating width, so the caret
+      // stays centered on the trigger when the tooltip text (and thus width)
+      // changes. The CSS applies it from the matching edge per alignment.
+      caretNudgePx = rect.width / 2;
+    }
+  } else if (intrinsicWidth && intrinsicAlign !== "center") {
     // Beside the anchor the box lines its top (`start`) or bottom (`end`)
     // edge up with the anchor's, so the caret sits half the anchor height
     // from that edge, the same as above and below with the width. The
@@ -190,8 +172,8 @@ export function floatingPosition({
 
   return {
     top,
-    left: posLeft,
-    ...(posWidth !== undefined && { width: posWidth }),
+    left,
+    ...(width !== undefined && { width }),
     actualDirection,
     caretNudgePx,
   };

@@ -20,11 +20,7 @@
  * @param {FilterOptions} [options] - Filtering options
  * @returns {TreeNode[]} Filtered tree structure
  */
-export function filterTreeNodes(
-  tree,
-  predicate,
-  options = { includeChildren: false, includeAncestors: true },
-) {
+export function filterTreeNodes(tree, predicate, options = {}) {
   const { includeChildren = false, includeAncestors = true } = options;
 
   /** @param {TreeNode} node */
@@ -36,49 +32,30 @@ export function filterTreeNodes(
     return cloned;
   }
 
-  /** @param {TreeNode} node */
+  /**
+   * @param {TreeNode[]} nodes
+   * @returns {TreeNode[]}
+   */
+  function filterNodes(nodes) {
+    return nodes.map(filterNode).filter((node) => node !== null);
+  }
+
+  /**
+   * @param {TreeNode} node
+   * @returns {TreeNode | null}
+   */
   function filterNode(node) {
     const matches = predicate(node);
+    const children = Array.isArray(node.nodes) ? filterNodes(node.nodes) : [];
 
-    const filteredChildren = [];
-    let childHasMatch = false;
-
-    if (Array.isArray(node.nodes)) {
-      for (const child of node.nodes) {
-        const result = filterNode(child);
-        if (result.node) {
-          filteredChildren.push(result.node);
-          childHasMatch = true;
-        }
-      }
+    if (matches && includeChildren) return cloneNode(node);
+    if (matches || (includeAncestors && children.length > 0)) {
+      return { ...node, nodes: children.length > 0 ? children : undefined };
     }
-
-    if (matches && includeChildren) {
-      return { node: cloneNode(node), hasMatch: true };
-    }
-
-    if (matches || (includeAncestors && childHasMatch)) {
-      const newNode = { ...node };
-      if (filteredChildren.length > 0) {
-        newNode.nodes = filteredChildren;
-      } else {
-        newNode.nodes = undefined;
-      }
-      return { node: newNode, hasMatch: true };
-    }
-
-    return { node: null, hasMatch: false };
+    return null;
   }
 
-  const result = [];
-  for (const node of tree) {
-    const filtered = filterNode(node);
-    if (filtered.node) {
-      result.push(filtered.node);
-    }
-  }
-
-  return result;
+  return filterNodes(tree);
 }
 
 /**
