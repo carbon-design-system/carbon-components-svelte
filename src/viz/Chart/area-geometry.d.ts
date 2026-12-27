@@ -22,6 +22,11 @@ export type AreaLayer = {
   line: string;
   /** Pixel y of the layer's upper edge at each data x. */
   tops: Map<number, number>;
+  /**
+   * Pixel y of the layer below it at each data x. Layers that don't stack
+   * have none, so it is the upper edge.
+   */
+  bases: Map<number, number>;
 };
 
 /**
@@ -35,7 +40,8 @@ export function areaExtent(
 
 /**
  * One filled layer per visible series, bottom to top, with the line along its
- * upper edge. Stacked modes count a missing value as zero.
+ * upper edge. In stacked modes a layer spans its series' first to last value,
+ * and counts a missing one between them as zero.
  */
 export function buildAreas(
   groups: ReadonlyArray<ChartGroup<unknown>>,

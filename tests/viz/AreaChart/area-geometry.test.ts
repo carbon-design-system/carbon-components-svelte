@@ -127,6 +127,41 @@ describe("buildAreas", () => {
     expect(a.tops.get(1)).toBeCloseTo(scales.y.map(0));
   });
 
+  test("stacked: a layer spans only its series' first to last value", () => {
+    const data = [
+      { x: 0, s: "used", v: 40 },
+      { x: 1, s: "used", v: 50 },
+      { x: 2, s: "used", v: null },
+      { x: 1, s: "forecast", v: 55 },
+      { x: 2, s: "forecast", v: 60 },
+    ];
+    const { groups, scales } = setup(data, [0, 100]);
+    const [used, forecast] = buildAreas(groups, scales, { stack: "stacked" });
+
+    expect([...used.tops.keys()]).toEqual([0, 1]);
+    expect([...forecast.tops.keys()]).toEqual([1, 2]);
+    // "Used" ends where "Forecast" starts, so they are never on top of
+    // each other.
+    expect(forecast.bases.get(1)).toBeCloseTo(scales.y.map(0));
+    expect(areaExtent(groups, "stacked")).toEqual([0, 60]);
+  });
+
+  test("stacked: a layer steps where the one below it ends", () => {
+    const { groups, scales } = setup([
+      { x: 0, s: "a", v: 10 },
+      { x: 1, s: "a", v: 10 },
+      { x: 0, s: "b", v: 5 },
+      { x: 1, s: "b", v: 5 },
+      { x: 2, s: "b", v: 5 },
+    ]);
+    const [a, b] = buildAreas(groups, scales, { stack: "stacked" });
+
+    expect(subpaths(a.area)).toBe(1);
+    expect(subpaths(b.area)).toBe(2);
+    expect(b.bases.get(0)).toBeCloseTo(scales.y.map(10));
+    expect(b.bases.get(2)).toBeCloseTo(scales.y.map(0));
+  });
+
   test("normalized: the top layer reaches 1 at every x", () => {
     const { groups, scales } = setup(rows, [0, 1]);
     const [a, b] = buildAreas(groups, scales, { stack: "normalized" });
