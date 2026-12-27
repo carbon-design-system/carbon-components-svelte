@@ -1,3 +1,4 @@
+import type { HastNode } from "./page.ts";
 import { type Node, visit } from "./visit.ts";
 
 /** What GitHub drops from a heading's slug. */
@@ -22,14 +23,6 @@ export function createSlugger(): (text: string) => string {
     return result;
   };
 }
-
-type HastNode = {
-  type: string;
-  tagName?: string;
-  value?: string;
-  properties?: Record<string, unknown>;
-  children?: HastNode[];
-};
 
 const HEADING_TAG_RE = /^h[1-6]$/;
 

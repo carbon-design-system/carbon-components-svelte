@@ -219,7 +219,6 @@ function parseBlocks(lines: string[], offset = 0): Node[] {
         type: "list",
         ordered,
         start: ordered ? Number(item[3]) : null,
-        spread: false,
         children: [],
       };
       while (i < lines.length) {
@@ -238,8 +237,6 @@ function parseBlocks(lines: string[], offset = 0): Node[] {
         }
         list.children?.push({
           type: "listItem",
-          spread: false,
-          checked: null,
           children: [
             {
               type: "paragraph",
@@ -298,7 +295,7 @@ function svelteBlockEnd(
   return undefined;
 }
 
-function parsesAsSvelte(markup: string): boolean {
+export function parsesAsSvelte(markup: string): boolean {
   try {
     parse(markup, { css: false });
     return true;
@@ -474,7 +471,7 @@ export function parseInline(text: string, line?: number): Node[] {
   return nodes;
 }
 
-function decodeEntity(match: RegExpExecArray): string | undefined {
+export function decodeEntity(match: string[]): string | undefined {
   const [, hex, decimal, name] = match;
   if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
   if (decimal) return String.fromCodePoint(Number(decimal));

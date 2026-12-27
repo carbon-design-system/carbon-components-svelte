@@ -7,12 +7,12 @@ import { warningFilter } from "../../svelte.config.ts";
 import { PAGE_EXTENSION } from "./constants.ts";
 import { exampleSource, isInstanceScript } from "./example-source.ts";
 import { createFormatter } from "./format.ts";
-import type { Node as MdastNode } from "./markdown.ts";
+import { decodeEntity, type Node as MdastNode } from "./markdown.ts";
 import { compilePage } from "./page.ts";
 import { requireLeadingHeading } from "./require-leading-heading.ts";
 import { rehypeSlug } from "./slug.ts";
 import { stripDocsOnly } from "./strip-docs-only.ts";
-import { visit } from "./visit.ts";
+import { type Parent, visit } from "./visit.ts";
 
 const DOCS = path.resolve(import.meta.dirname, "..");
 
@@ -24,20 +24,10 @@ const LAYOUT_OPEN_TAG_RE = /<PageLayout\b[^>]*>/;
 const FILE_SOURCE_SRC_REGEX = /src="([^"]+)"/;
 const NO_PREVIEW_HTML_RE = /^\s*<DocKbd\b/;
 const HTML_COMMENT_RE = /^\s*<!--/;
-const DOC_KBD_IMPORT_STMT =
-  '  import DocKbd from "../../components/DocKbd.svelte";';
 const DOC_KBD_IMPORT_RE = /import\s+DocKbd\s+from/;
 const DOC_KBD_USAGE_RE = /<DocKbd\b/;
 
 const SKIP_PREVIEW_FORMAT = process.env.NODE_ENV === "development";
-
-function escapeHtmlText(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Escapes what would end `{@html \`...\`}` early or read as Svelte. */
 function escapeSvelte(html: string): string {
@@ -52,7 +42,7 @@ function escapeSvelte(html: string): string {
 function highlightCodeBlock(code: string, lang: string | null): string {
   const raw = lang?.toLowerCase().trim() ?? "";
   const classLang = raw || "text";
-  const inner = (raw && highlight(code, raw)) || escapeHtmlText(code);
+  const inner = (raw && highlight(code, raw)) || Bun.escapeHTML(code);
   const highlighted = escapeSvelte(inner);
   return `<pre class="language-${classLang}">{@html \`<code class="language-${classLang}">${highlighted}</code>\`}</pre>`;
 }
@@ -69,7 +59,7 @@ function formatPreviewCode(source: string): Promise<string> {
 
 function plugin() {
   async function visitHtml(
-    node: { lang?: string; value: string } & MdastNode,
+    node: { value: string } & MdastNode,
     isWholeParagraph: boolean,
     pageScript: string | undefined,
   ) {
@@ -86,7 +76,6 @@ function plugin() {
     if (HTML_COMMENT_RE.test(node.value)) return;
 
     if (
-      node.lang !== "svelte" &&
       !node.value.startsWith("<FileSource") &&
       !node.value.startsWith("<script>")
     ) {
@@ -131,7 +120,7 @@ function plugin() {
   };
 }
 
-function importGuideHelpers(code: string, filename: string): string {
+function importPageHelpers(code: string, filename: string): string {
   const dir = path
     .relative(path.dirname(filename), path.join(DOCS, "src/components"))
     .split(path.sep)
@@ -150,34 +139,18 @@ function importGuideHelpers(code: string, filename: string): string {
     : `<script>\n${block}\n</script>\n\n${code}`;
 }
 
-function isStandaloneSectionIntro(next: unknown): boolean {
-  if (!next || typeof next !== "object" || !("type" in next)) return false;
-  const node = next as { type?: string; depth?: number };
-  if (node.type === "table") return true;
-  return (
-    node.type === "heading" && typeof node.depth === "number" && node.depth >= 3
-  );
-}
-
-function isH2Heading(node: unknown): node is { type: "heading"; depth: 2 } {
-  return (
-    node != null &&
-    typeof node === "object" &&
-    "type" in node &&
-    node.type === "heading" &&
-    "depth" in node &&
-    node.depth === 2
-  );
-}
-
 function isH2SectionIntro(
-  parent: { children: unknown[] } | null | undefined,
-  index: number | null | undefined,
+  parent: Parent | undefined,
+  index: number | undefined,
 ): boolean {
-  if (!parent || index == null || index === 0) return false;
+  if (!parent || !index) return false;
+  const before = parent.children[index - 1] as MdastNode;
+  const after = parent.children[index + 1] as MdastNode | undefined;
   return (
-    isH2Heading(parent.children[index - 1]) &&
-    isStandaloneSectionIntro(parent.children[index + 1])
+    before.type === "heading" &&
+    before.depth === 2 &&
+    (after?.type === "table" ||
+      (after?.type === "heading" && Number(after.depth) >= 3))
   );
 }
 
@@ -276,22 +249,12 @@ const HEADING_RE = /<h([23])[^>]+id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g;
 const HEADING_ANCHOR_TAG_RE =
   /<a\b[^>]*\bclass="heading-anchor"[^>]*>[\s\S]*?<\/a\s*>/g;
 const TAG_RE = /<[^>]+>/g;
-const ENTITY_RE = /&(?:#x([\da-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/gi;
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-};
+const ENTITY_RE = /&(?:#x([\da-f]+)|#(\d+)|([a-z][a-z\d]*));/gi;
 
 function decodeEntities(text: string): string {
-  return text.replace(ENTITY_RE, (_, hex, dec, name) =>
-    hex
-      ? String.fromCodePoint(Number.parseInt(hex, 16))
-      : dec
-        ? String.fromCodePoint(Number(dec))
-        : NAMED_ENTITIES[name.toLowerCase()],
+  return text.replace(
+    ENTITY_RE,
+    (match, ...groups) => decodeEntity([match, ...groups]) ?? match,
   );
 }
 
@@ -391,7 +354,7 @@ export const options = {
         if (NODE_MODULES_REGEX.test(filename)) return null;
         if (!filename.match(PAGES_COMPONENTS_REGEX)) {
           return filename.endsWith(PAGE_EXTENSION)
-            ? { code: importGuideHelpers(content, filename) }
+            ? { code: importPageHelpers(content, filename) }
             : null;
         }
 
@@ -402,33 +365,18 @@ export const options = {
           path.basename(filename, PAGE_EXTENSION),
         ];
         const apiLocals = names.map((_, i) => `__component_api_${i}`);
-        let code = content.replace(
+        const code = content.replace(
           LAYOUT_OPEN_TAG_RE,
           (tag) =>
             `${tag.slice(0, -1)} headings={${JSON.stringify(tocHeadings(content))}} api={[${apiLocals.join(", ")}]}>`,
         );
-        code = code.replace(
+        const withApi = code.replace(
           SCRIPT_TAG_REGEX,
           (open) =>
             `${open}\n${names.map((name, i) => `  import ${apiLocals[i]} from "virtual:component-api/${name}";`).join("\n")}`,
         );
 
-        if (!code.includes("import Preview")) {
-          code = code.replace(
-            SCRIPT_TAG_REGEX,
-            '$1\n  import Preview from "../../components/Preview.svelte";',
-          );
-        }
-
-        if (DOC_KBD_USAGE_RE.test(code) && !DOC_KBD_IMPORT_RE.test(code)) {
-          if (SCRIPT_TAG_REGEX.test(code)) {
-            code = code.replace(SCRIPT_TAG_REGEX, `$1\n${DOC_KBD_IMPORT_STMT}`);
-          } else {
-            code = `<script>\n${DOC_KBD_IMPORT_STMT}\n</script>\n\n${code}`;
-          }
-        }
-
-        return { code };
+        return { code: importPageHelpers(withApi, filename) };
       },
     },
   ],
