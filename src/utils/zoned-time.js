@@ -156,7 +156,10 @@ export function isTimeZone(timeZone) {
  */
 export function hostTimeZone() {
   try {
-    return new Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    const { timeZone } = new Intl.DateTimeFormat().resolvedOptions();
+    // An engine that can't tell the zone may name one it rejects, such as
+    // "Etc/Unknown".
+    return isTimeZone(timeZone) ? timeZone : "UTC";
   } catch {
     return "UTC";
   }

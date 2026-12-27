@@ -678,6 +678,16 @@ describe("zones", () => {
   it("reads the host zone as an IANA name, with UTC as the fallback", () => {
     expect(isTimeZone(hostTimeZone())).toBe(true);
   });
+
+  it("takes UTC when the engine names a zone it rejects", () => {
+    const options = new Intl.DateTimeFormat().resolvedOptions();
+    const spy = vi
+      .spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions")
+      .mockReturnValue({ ...options, timeZone: "Etc/Unknown" });
+
+    expect(hostTimeZone()).toBe("UTC");
+    spy.mockRestore();
+  });
 });
 
 describe("resolveWeekStart", () => {

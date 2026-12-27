@@ -6,6 +6,7 @@ import {
 import {
   diffCalendarDays,
   endOf,
+  isTimeZone,
   resolveWeekStart,
   zonedParts,
 } from "./zoned-time.js";
@@ -102,7 +103,8 @@ function getRelativeTimeParts(diffMs, round = "nearest") {
 
 /** From the cache, since `hostTimeZone` builds a formatter on each call. */
 function localTimeZone() {
-  return getDateTimeFormatter(undefined).resolvedOptions().timeZone || "UTC";
+  const { timeZone } = getDateTimeFormatter(undefined).resolvedOptions();
+  return isTimeZone(timeZone) ? timeZone : "UTC";
 }
 
 /** `UNITS` from here on are counted on a calendar. */
