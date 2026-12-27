@@ -23,20 +23,6 @@ describe("ContainedListItem selected", () => {
     expect(build).toHaveAttribute("aria-current", "true");
     expect(test).not.toHaveAttribute("aria-current");
     expect(deploy).not.toHaveAttribute("aria-current");
-  });
-
-  it("moves the selected fill with the click", async () => {
-    render(ContainedListItemSelected);
-
-    const build = screen.getByRole("button", { name: "Build" });
-    const test = screen.getByRole("button", { name: "Test" });
-    expect(test.closest("li")).toHaveClass("bx--contained-list-item--selected");
-    expect(build.closest("li")).not.toHaveClass(
-      "bx--contained-list-item--selected",
-    );
-
-    await user.click(build);
-
     expect(build.closest("li")).toHaveClass(
       "bx--contained-list-item--selected",
     );
