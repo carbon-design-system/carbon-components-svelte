@@ -31,13 +31,7 @@
   ];
 
   function logEvent(type, detail) {
-    lastEvent = {
-      type,
-      id: detail.id,
-      text: detail.text,
-      expanded: detail.expanded,
-      selected: detail.selected,
-    };
+    lastEvent = { type, ...detail };
   }
 </script>
 

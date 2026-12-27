@@ -162,10 +162,7 @@
       ],
     }));
 
-    const children = await fetchChildren(
-      node.path ?? node.text,
-      node.depth ?? 0,
-    );
+    const children = await fetchChildren(node.path, node.depth);
     nodes = updateNode(nodes, node.id, (n) => ({
       ...n,
       nodes: children,
@@ -178,7 +175,4 @@
   {nodes}
   virtualize={{ containerHeight: 480 }}
   on:toggle={handleToggle}
-  let:node
->
-  {node.text}
-</TreeView>
+/>
