@@ -291,6 +291,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Outbox",
       "ImageCompare",
       "ImageLoader",
+      "ImageViewer",
       "LazyMount",
       "Truncate",
       "Announcer",

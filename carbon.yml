@@ -1167,6 +1167,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ImageCompare
+  image-viewer:
+    name: Image viewer
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/image-viewer.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ImageViewer
   inline-edit:
     name: Inline edit
     status: stable
