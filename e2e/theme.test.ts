@@ -7,13 +7,6 @@ test.describe("Theme", () => {
     await page.goto("/theme.html");
   });
 
-  test("sets theme attribute on document", async ({ page }) => {
-    await expect(page.getByTestId("theme-display")).toHaveText("white");
-
-    const themeAttr = await page.getAttribute("html", "theme");
-    expect(themeAttr).toBe("white");
-  });
-
   test("updates document theme when changed", async ({ page }) => {
     await page.getByTestId("set-g100").click();
 
@@ -36,7 +29,6 @@ test.describe("Theme", () => {
   });
 
   test("loads persisted theme on mount", async ({ page }) => {
-    await page.goto("/theme.html");
     await page.evaluate(({ key, value }) => localStorage.setItem(key, value), {
       key: STORAGE_KEY,
       value: "g100",

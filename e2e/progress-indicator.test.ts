@@ -5,13 +5,6 @@ test.describe("ProgressIndicator", () => {
     await page.goto("/progress-indicator.html");
   });
 
-  test("renders progress indicator", async ({ page }) => {
-    await expect(page.getByTestId("progress-indicator")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: /First step/ }),
-    ).toBeVisible();
-  });
-
   test("displays all steps", async ({ page }) => {
     await expect(
       page.getByRole("button", { name: /First step/ }),

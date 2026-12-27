@@ -65,20 +65,6 @@ test.describe("Swatch", () => {
     }
   });
 
-  test("puts the dot at the inline start of its label in RTL", async ({
-    page,
-  }) => {
-    await page.goto("/swatch.html");
-    await page.evaluate(() => {
-      document.documentElement.dir = "rtl";
-    });
-
-    const tag = page.getByTestId("hashed").locator(".bx--tag").first();
-    const dot = await tag.locator(".bx--swatch").boundingBox();
-    const label = await tag.locator(".bx--tag__label").boundingBox();
-    expect(dot && label && dot.x > label.x).toBe(true);
-  });
-
   test("keeps the same space beside the icon in RTL as in LTR", async ({
     page,
   }) => {

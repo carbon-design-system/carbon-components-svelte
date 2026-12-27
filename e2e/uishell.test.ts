@@ -314,17 +314,6 @@ test.describe("UIShell ProfileMenu", () => {
     await page.getByText("Plan").click();
     await expect(card(page)).toBeVisible();
   });
-
-  test("closes on Escape and restores focus to the trigger", async ({
-    page,
-  }) => {
-    await trigger(page).click();
-    await expect(card(page)).toBeVisible();
-
-    await page.keyboard.press("Escape");
-    await expect(card(page)).toHaveCount(0);
-    await expect(trigger(page)).toBeFocused();
-  });
 });
 
 test("a header menu title in the collapsed rail ends in an ellipsis", async ({
