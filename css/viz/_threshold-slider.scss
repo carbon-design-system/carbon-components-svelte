@@ -1,0 +1,223 @@
+/// ThresholdSlider: a limit over the cases it divides.
+/// @access private
+/// @group viz
+@mixin viz-threshold-slider {
+  .#{$prefix}--viz-limit {
+    --bx-viz-size: #{to-rem(48px)};
+    --bx-viz-bar: #{$border-strong};
+    --bx-viz-mark: #{$support-error};
+    --bx-viz-color: #{$border-interactive};
+
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-limit--sm {
+    --bx-viz-size: #{to-rem(24px)};
+  }
+
+  .#{$prefix}--viz-limit--lg {
+    --bx-viz-size: #{to-rem(96px)};
+  }
+
+  .#{$prefix}--viz-limit__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: $carbon--spacing-05;
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-limit__label {
+    color: $text-secondary;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-limit__value {
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-limit__plot {
+    position: relative;
+  }
+
+  .#{$prefix}--viz-limit__bars {
+    display: flex;
+    align-items: flex-end;
+    border-block-end: to-rem(1px) solid $border-subtle;
+    block-size: var(--bx-viz-size);
+
+    > * {
+      min-inline-size: 0;
+      flex: 1 1 0;
+    }
+  }
+
+  // The gap is transparent, so bars of any width stay on their edges.
+  .#{$prefix}--viz-limit__bar {
+    box-sizing: border-box;
+    border: to-rem(1px) solid var(--bx-viz-bar);
+    margin-inline-end: to-rem(1px);
+    // The least that still shows whether it is full.
+    min-block-size: to-rem(4px);
+  }
+
+  .#{$prefix}--viz-limit__bar--through {
+    background-color: var(--bx-viz-bar);
+  }
+
+  // The native slider takes the pointer and the keys. Its thumb is 1px wide,
+  // so a press on an edge isn't moved toward the middle.
+  .#{$prefix}--viz-limit__input {
+    position: absolute;
+    margin: 0;
+    appearance: none;
+    block-size: var(--bx-viz-size);
+    cursor: pointer;
+    inline-size: 100%;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    opacity: 0;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      block-size: var(--bx-viz-size);
+      inline-size: to-rem(1px);
+    }
+
+    &::-moz-range-thumb {
+      border: 0;
+      block-size: var(--bx-viz-size);
+      inline-size: to-rem(1px);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  .#{$prefix}--viz-limit__line,
+  .#{$prefix}--viz-limit__from {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--bx-viz-limit) * 100%);
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-limit__from {
+    border-inline-start: to-rem(1px) solid $border-inverse;
+  }
+
+  .#{$prefix}--viz-limit__line {
+    border-inline-start: to-rem(2px) solid var(--bx-viz-color);
+    margin-inline-start: to-rem(-1px);
+
+    // The handle, centered on the line at half the height of the bars.
+    &::before {
+      position: absolute;
+      background: var(--bx-viz-color);
+      block-size: to-rem(16px);
+      content: "";
+      inline-size: to-rem(8px);
+      inset-block-start: calc(var(--bx-viz-size) / 2 - #{to-rem(8px)});
+      inset-inline-start: to-rem(-5px);
+    }
+  }
+
+  .#{$prefix}--viz-limit__line--readonly::before {
+    content: none;
+  }
+
+  .#{$prefix}--viz-limit__input:focus-visible ~ .#{$prefix}--viz-limit__line::before {
+    outline: to-rem(2px) solid $focus;
+    outline-offset: to-rem(1px);
+  }
+
+  .#{$prefix}--viz-limit__marks,
+  .#{$prefix}--viz-limit__ticks {
+    position: relative;
+    block-size: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-limit__marks {
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-limit__mark {
+    position: absolute;
+    box-sizing: border-box;
+    border: to-rem(2px) solid var(--bx-viz-mark);
+    block-size: to-rem(10px);
+    inline-size: to-rem(10px);
+    inset-inline-start: calc(var(--bx-viz-limit) * 100%);
+    margin-inline-start: to-rem(-5px);
+  }
+
+  .#{$prefix}--viz-limit__mark--through {
+    background-color: var(--bx-viz-mark);
+  }
+
+  .#{$prefix}--viz-limit__ticks {
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    margin-block-start: $carbon--spacing-02;
+
+    @include type-style("label-01");
+  }
+
+  // No width of its own, so the text is centered on its place either way.
+  .#{$prefix}--viz-limit__tick {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    inline-size: 0;
+    inset-inline-start: calc(var(--bx-viz-limit) * 100%);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-limit__tick--first {
+    justify-content: flex-start;
+  }
+
+  .#{$prefix}--viz-limit__tick--last {
+    justify-content: flex-end;
+  }
+
+  .#{$prefix}--viz-limit--disabled {
+    --bx-viz-bar: #{$border-disabled};
+    --bx-viz-mark: #{$border-disabled};
+    --bx-viz-color: #{$border-disabled};
+
+    .#{$prefix}--viz-limit__label,
+    .#{$prefix}--viz-limit__value,
+    .#{$prefix}--viz-limit__ticks {
+      color: $text-disabled;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-limit {
+      --bx-viz-bar: CanvasText;
+      --bx-viz-mark: CanvasText;
+      --bx-viz-color: Highlight;
+    }
+
+    .#{$prefix}--viz-limit--disabled {
+      --bx-viz-bar: GrayText;
+      --bx-viz-mark: GrayText;
+      --bx-viz-color: GrayText;
+    }
+
+    .#{$prefix}--viz-limit__bar,
+    .#{$prefix}--viz-limit__mark,
+    .#{$prefix}--viz-limit__line {
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("viz-threshold-slider") {
+  @include viz-threshold-slider;
+}

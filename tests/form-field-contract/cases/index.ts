@@ -449,6 +449,7 @@ export const exempt: Exemptions = {
     TagInput: NOT_A_TEXT_FIELD,
     SurveyScale: NOT_A_TEXT_FIELD,
     TileGroup: NOT_A_TEXT_FIELD,
+    ThresholdSlider: "keeps its limit, which its own tests cover",
     TimePickerField:
       "the field of a TimePicker with parse, which its own tests cover",
     Toggle: NOT_A_TEXT_FIELD,

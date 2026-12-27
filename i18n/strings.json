@@ -4279,6 +4279,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "ThresholdSlider",
+      "prop": "fromText",
+      "type": "string",
+      "default": "In use",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ThresholdSlider",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "TileGrid",
       "prop": "labelText",
       "type": "string",
