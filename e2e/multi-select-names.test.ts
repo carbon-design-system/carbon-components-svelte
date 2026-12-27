@@ -27,7 +27,6 @@ test.describe("selected names in the closed field", () => {
       await expect(summary).toBeVisible();
 
       for (let press = 0; press < 9; press += 1) {
-        // eslint-disable-next-line no-await-in-loop -- one press at a time
         await page.keyboard.press("ArrowDown");
       }
       await expect(

@@ -81,10 +81,8 @@ test.describe("a list box over the whole screen of a phone", () => {
     expect(await sheetBox(page)).toEqual([0, 0, 390, 700]);
 
     for (let press = 0; press < 4; press += 1) {
-      // eslint-disable-next-line no-await-in-loop -- one press at a time
       await page.keyboard.press("Tab");
       expect(
-        // eslint-disable-next-line no-await-in-loop -- one press at a time
         await sheet.evaluate((node) => node.contains(document.activeElement)),
       ).toBe(true);
     }

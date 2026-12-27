@@ -327,7 +327,7 @@ CI=true bun run e2e --no-daemon --workers 2 ./e2e/
 | Do | Why |
 | --- | --- |
 | Import a stylesheet from a fixture as usual | [`e2e/bun-plugins.ts`](../e2e/bun-plugins.ts) adds it to the page as a `<style>`, untouched. Bun's CSS bundler lowers `inset-inline-*` to `:lang()` selectors that a `dir="rtl"` page doesn't match, and on the host page it would apply every fixture's sheet at once |
-| Render a fixture on the server with [`renderOnServer`](../e2e/helpers/ssr.ts) | It renders through [`e2e/render.ts`](../e2e/render.ts) in its own Bun process, which also serves the WebKit job's tests in Node |
+| Render a fixture on the server with [`renderOnServer`](../e2e/helpers/ssr.ts) | It renders through [`e2e/render.ts`](../e2e/render.ts) in its own Bun process |
 
 To add a new E2E test, copy the Breakpoint example. Create these files:
 

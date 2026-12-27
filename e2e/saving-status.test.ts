@@ -94,13 +94,11 @@ test.describe("SavingStatus", () => {
       page,
     }) => {
       for (const mode of ["white", "g100", "rtl"] as const) {
-        // eslint-disable-next-line no-await-in-loop -- one mode at a time
         await page.evaluate((mode) => {
           const html = document.documentElement;
           html.classList.toggle("bx--g100", mode === "g100");
           html.dir = mode === "rtl" ? "rtl" : "ltr";
         }, mode);
-        // eslint-disable-next-line no-await-in-loop -- one mode at a time
         const results = await new AxeBuilder({ page })
           .include("#app")
           .analyze();
@@ -134,7 +132,6 @@ test.describe("SavingStatus", () => {
       page,
     }) => {
       for (const size of ["md", "sm"]) {
-        // eslint-disable-next-line no-await-in-loop -- one size at a time
         const heights = await page.evaluate((size) => {
           return ["idle", "unsaved", "saving", "saved", "error", "offline"].map(
             (status) =>
