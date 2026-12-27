@@ -1,5 +1,6 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { measurePopover } from "./helpers/popover";
 
 // A portalled Popover, and the Toggletip built on it, fits in the window
 // and points its caret at the anchor: on the page and in a Modal, at 320
@@ -8,66 +9,6 @@ import { expect, test } from "./helpers/host";
 
 const PLACEMENT =
   /^bx--popover--((top|bottom)(-(left|right))?|(left|right)(-(top|bottom))?)$/;
-
-type Measured = {
-  /** The caret's center minus the anchor's center, along the anchor's edge. */
-  caretOffset: number;
-  /** Half the anchor's length along that edge. */
-  anchorHalf: number;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-  width: number;
-  height: number;
-  placement: string;
-};
-
-async function measure(button: Locator): Promise<Measured> {
-  const controls = await button.getAttribute("aria-controls");
-  return button.evaluate((anchorEl, id) => {
-    const el = (
-      id
-        ? document.getElementById(id)
-        : document.querySelector(".bx--popover--portal.bx--popover--open")
-    ) as HTMLElement;
-    const contents = el.querySelector(".bx--popover-contents") as HTMLElement;
-    const r = contents.getBoundingClientRect();
-    const anchor = anchorEl.getBoundingClientRect();
-    const placement = [...el.classList]
-      .filter((c) => /^bx--popover--(top|bottom|left|right)/.test(c))
-      .join(" ");
-    // The caret's center: its box, then its own translation.
-    const caret = getComputedStyle(contents, "::after");
-    const shift = new DOMMatrix(caret.transform);
-    const x =
-      r.left +
-      contents.clientLeft +
-      Number.parseFloat(caret.left) +
-      shift.e +
-      Number.parseFloat(caret.width) / 2;
-    const y =
-      r.top +
-      contents.clientTop +
-      Number.parseFloat(caret.top) +
-      shift.f +
-      Number.parseFloat(caret.height) / 2;
-    const across = /--(top|bottom)/.test(placement);
-    return {
-      caretOffset: across
-        ? x - (anchor.left + anchor.width / 2)
-        : y - (anchor.top + anchor.height / 2),
-      anchorHalf: (across ? anchor.width : anchor.height) / 2,
-      left: r.left,
-      right: r.right,
-      top: r.top,
-      bottom: r.bottom,
-      width: document.documentElement.clientWidth,
-      height: document.documentElement.clientHeight,
-      placement,
-    };
-  }, controls);
-}
 
 const EDGE = /-(left|right|top|bottom)$/;
 
@@ -78,7 +19,7 @@ const EDGE = /-(left|right|top|bottom)$/;
  */
 async function expectFits(button: Locator, label: string) {
   await expect(async () => {
-    const m = await measure(button);
+    const m = await measurePopover(button);
     expect(m.placement, label).toMatch(PLACEMENT);
     const centered = label.startsWith("toggletip") || !EDGE.test(m.placement);
     expect(Math.abs(m.caretOffset), `${label}: caret`).toBeLessThanOrEqual(
