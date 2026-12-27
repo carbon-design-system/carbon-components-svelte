@@ -1,12 +1,5 @@
 import { scaleLinear } from "../../../src/viz/utils/scale-linear.js";
-
-function makeLcg(seed: number) {
-  let state = seed;
-  return () => {
-    state = (state * 1103515245 + 12345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
-}
+import { seeded } from "../../utils/fuzz";
 
 describe("scaleLinear", () => {
   test("maps a value from domain to range", () => {
@@ -87,7 +80,7 @@ describe("scaleLinear", () => {
 
   test("invert(map(x)) round-trips over pseudo-random values", () => {
     const scale = scaleLinear({ domain: [-37, 512], range: [12, 843] });
-    const next = makeLcg(42);
+    const next = seeded(42);
     for (let i = 0; i < 50; i++) {
       const x = -37 + next() * (512 - -37);
       expect(scale.invert(scale.map(x))).toBeCloseTo(x, 9);

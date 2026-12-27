@@ -4,6 +4,7 @@ import {
   diffInline,
   diffSequence,
 } from "../../src/utils/diff-lines.js";
+import { seeded } from "./fuzz";
 
 function apply(a: string[], b: string[], blocks: DiffBlock[]) {
   const out: string[] = [];
@@ -30,14 +31,6 @@ function lcsLength(a: string[], b: string[]) {
     }
   }
   return rows[0][0];
-}
-
-function random(seed: number) {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 2 ** 32;
-  };
 }
 
 describe("diffSequence", () => {
@@ -68,7 +61,7 @@ describe("diffSequence", () => {
   });
 
   it("rebuilds the new sequence and keeps the shortest edit script", () => {
-    const next = random(7);
+    const next = seeded(7);
     for (let round = 0; round < 400; round++) {
       const alphabet = 1 + Math.floor(next() * 6);
       const make = () =>

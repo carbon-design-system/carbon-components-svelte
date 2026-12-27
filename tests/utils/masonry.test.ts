@@ -1,4 +1,5 @@
 import { countTracks, placeMasonry, snap } from "../../src/utils/masonry.js";
+import { seeded } from "./fuzz";
 
 describe("placeMasonry", () => {
   it("puts each item in the shortest column, the first one on a tie", () => {
@@ -10,11 +11,7 @@ describe("placeMasonry", () => {
   });
 
   it("keeps the tops in the order of the items, whatever the heights", () => {
-    let seed = 11;
-    const random = () => {
-      seed = (seed * 1664525 + 1013904223) % 4294967296;
-      return seed / 4294967296;
-    };
+    const random = seeded(11);
     for (const columns of [1, 2, 3, 5, 8]) {
       const heights = Array.from({ length: 200 }, () => 20 + random() * 300);
       const { top, column } = placeMasonry(heights, columns, 16);
