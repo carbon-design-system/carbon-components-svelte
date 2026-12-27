@@ -79,6 +79,34 @@ describe("DataTable editable columns", () => {
     expect(row("Compute")).toHaveTextContent("106");
   });
 
+  it("follows changes that the page edits in place", async () => {
+    const component = mount({ changes: { a: { forecast: 108 } } });
+    expect(row("Compute")).toHaveTextContent("108");
+    component.drop("a");
+    await waitFor(() => expect(row("Compute")).not.toHaveTextContent("108"));
+    expect(row("Compute")).toHaveTextContent("104");
+  });
+
+  it("doesn't bring back a change that the page dropped in place", async () => {
+    const component = mount({ changes: { a: { forecast: 108 } } });
+    await open("Compute");
+    component.drop("a");
+    await flushMacrotask();
+    await user.keyboard("{Escape}");
+    expect(component.read().changes).toEqual({});
+  });
+
+  it("keeps the digits that a number field doesn't show", async () => {
+    const component = mount({
+      rows: [{ id: "a", name: "Compute", plan: 2000, forecast: 1234.5678 }],
+    });
+    await open("Compute");
+    expect(field("Compute, Forecast")).toHaveValue("1,234.568");
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(button("Edit Compute")).toHaveFocus());
+    expect(component.read().changes).toEqual({});
+  });
+
   it("drops only this edit after another row was saved", async () => {
     const { component, rerender } = render(DataTableEdit, {
       props: { changes: { b: { forecast: 52 } } },
@@ -112,6 +140,24 @@ describe("DataTable editable columns", () => {
     await user.keyboard("1,500{Enter}");
     await waitFor(() => expect(button("Edit Compute")).toHaveFocus());
     expect(component.read().changes).toEqual({ a: { forecast: 1500 } });
+  });
+
+  it("keeps the text of a number that can't be read when the reader leaves", async () => {
+    const component = mount();
+    await open("Compute");
+    await user.keyboard("1,5");
+    await user.click(button("Elsewhere"));
+    await flushMacrotask();
+    expect(button("Elsewhere")).toHaveFocus();
+    expect(component.read().editingRowId).toBe("a");
+    expect(field("Compute, Forecast")).toHaveValue("1,5");
+
+    await user.click(button("Edit Storage"));
+    await waitFor(() => expect(field("Compute, Forecast")).toHaveFocus());
+    expect(component.read().editingRowId).toBe("a");
+
+    await user.keyboard("{Escape}");
+    expect(component.read().changes).toEqual({});
   });
 
   it("stays open while the reader is in a calendar outside the table", async () => {

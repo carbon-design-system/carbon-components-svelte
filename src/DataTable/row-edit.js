@@ -35,6 +35,21 @@ export function withChanges(row, values) {
 }
 
 /**
+ * A copy to compare with later, since a page may edit `changes` in place.
+ * @template {Record<string, any>} Changes
+ * @param {Changes | undefined} changes
+ * @returns {Changes}
+ */
+export function copyChanges(changes) {
+  /** @type {Record<string, any>} */
+  const copy = {};
+  for (const [id, values] of Object.entries(changes ?? {})) {
+    copy[id] = { ...values };
+  }
+  return /** @type {Changes} */ (copy);
+}
+
+/**
  * @template {Record<string, any>} Changes
  * @param {Changes} changes
  * @param {any} id
