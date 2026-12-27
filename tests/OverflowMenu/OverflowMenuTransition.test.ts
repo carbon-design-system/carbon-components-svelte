@@ -61,10 +61,7 @@ describe.each([false, true])(
     it.each([undefined, false])(
       "removes the menu at once on close when %s",
       async (transition) => {
-        render(OverflowMenuTransition, { portalMenu, transition });
-        await user.click(trigger());
-        expect(menu()).toBeInTheDocument();
-        await advance(DURATION * 4);
+        await openMenu({ portalMenu, transition });
 
         await user.click(trigger());
 

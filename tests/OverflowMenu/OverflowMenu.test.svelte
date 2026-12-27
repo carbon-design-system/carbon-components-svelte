@@ -22,6 +22,7 @@
   export let preventItemClick = false;
   /** Disables the "API documentation" link item. */
   export let disabledLink = false;
+  export let linkRel: string | undefined = undefined;
   export let withNextField = false;
 </script>
 
@@ -50,6 +51,7 @@
     disabled={disabledLink}
     href="https://cloud.ibm.com/docs/api-gateway/"
     target="_blank"
+    rel={linkRel}
     text="API documentation"
     on:click={() => onItemClick("API documentation")}
   />
