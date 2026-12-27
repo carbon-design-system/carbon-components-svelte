@@ -107,18 +107,6 @@
   </HoverCard>
 </div>
 
-<div style="padding: 2rem">
-  <Button data-testid="before">Before</Button>
-  <HoverCard id="tabs" openDelay={100}>
-    <Button slot="trigger" kind="tertiary" data-testid="tabs-trigger">
-      Tab target
-    </Button>
-    <Button size="sm" data-testid="tabs-first">First</Button>
-    <Button size="sm" data-testid="tabs-last">Last</Button>
-  </HoverCard>
-  <Button data-testid="after">After</Button>
-</div>
-
 <p style="padding: 2rem">
   <HoverCard id="animated" openDelay={100} transition={{ duration: "slow02" }}>
     <Link slot="trigger" href="#animated" data-testid="animated-trigger"

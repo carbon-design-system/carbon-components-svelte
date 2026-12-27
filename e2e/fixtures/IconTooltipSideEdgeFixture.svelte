@@ -106,42 +106,35 @@
     {/each}
   </main>
 {:else if parametric}
-  {#if supported(component, direction)}
-    <div
-      style="position: fixed; {EDGES[edge]}"
-      bind:this={trigger}
-      data-testid="trigger"
-    >
-      {#if component === "TooltipIcon"}
-        <TooltipIcon
-          icon={Information}
-          tooltipText={text}
-          {direction}
-          {align}
-          portalTooltip
-        />
-      {:else if component === "Button"}
-        <Button
-          kind="ghost"
-          size="small"
-          icon={Edit}
-          iconDescription={text}
-          tooltipPosition={direction}
-          tooltipAlignment={align}
-          portalTooltip
-        />
-      {:else if direction === "top" || direction === "bottom"}
-        <TooltipDefinition tooltipText={text} {direction} {align} portalTooltip
-          >Quota</TooltipDefinition
-        >
-      {/if}
-    </div>
-  {:else}
-    <p style="padding: 1rem" data-testid="unsupported">
-      TooltipDefinition opens above or below its trigger only, so there is no {direction}
-      case.
-    </p>
-  {/if}
+  <div
+    style="position: fixed; {EDGES[edge]}"
+    bind:this={trigger}
+    data-testid="trigger"
+  >
+    {#if component === "TooltipIcon"}
+      <TooltipIcon
+        icon={Information}
+        tooltipText={text}
+        {direction}
+        {align}
+        portalTooltip
+      />
+    {:else if component === "Button"}
+      <Button
+        kind="ghost"
+        size="small"
+        icon={Edit}
+        iconDescription={text}
+        tooltipPosition={direction}
+        tooltipAlignment={align}
+        portalTooltip
+      />
+    {:else if direction === "top" || direction === "bottom"}
+      <TooltipDefinition tooltipText={text} {direction} {align} portalTooltip
+        >Quota</TooltipDefinition
+      >
+    {/if}
+  </div>
 {:else}
   <!-- A portalled tooltip beside its trigger, with the trigger at the top
        and at the bottom edge of the window. A tooltip centered on the

@@ -30,7 +30,6 @@
   const highContrast = params.has("highContrast");
   const wrap = params.has("wrap");
   const longAction = params.has("longAction");
-  const announce = params.has("announce");
   const panelOpen = params.has("panel");
   const resizable = params.has("resizable");
 
@@ -108,7 +107,6 @@
     {thin}
     {dismissible}
     {dismissId}
-    {announce}
     lowContrast={!highContrast}
     label="Impersonation"
     title={thin ? "Staging" : "Viewing as jane@acme.com."}
@@ -147,7 +145,6 @@
       {sticky}
       {dismissible}
       {dismissId}
-      {announce}
       lowContrast={!highContrast}
       label="Incident"
       title="Some API requests are failing."

@@ -14,10 +14,7 @@
   const params = new URLSearchParams(window.location.search);
   /** `?menubar` draws the menu bar, which has to look the same. */
   const links = !params.has("menubar");
-  const current = params.get("current") ?? "Catalog";
-
-  const theme = params.get("theme");
-  if (theme) document.documentElement.setAttribute("theme", theme);
+  const current = "Catalog";
 
   const pages = ["Catalog", "Docs", "Support"];
   const manage = ["Access", "Budgets", "Payment"];

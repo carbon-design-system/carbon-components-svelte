@@ -24,7 +24,6 @@
   }));
 
   let answers: Record<string, string | number> = {};
-  let changes = 0;
 </script>
 
 <form data-testid="form">
@@ -34,7 +33,6 @@
       statements={onboarding}
       name="onboarding"
       bind:value={answers}
-      on:change={() => (changes += 1)}
     />
   </div>
 
@@ -73,4 +71,3 @@
 
 <!-- Outside the form: a form reset also resets its `<output>` elements. -->
 <output data-testid="answers">{JSON.stringify(answers)}</output>
-<output data-testid="changes">{changes}</output>

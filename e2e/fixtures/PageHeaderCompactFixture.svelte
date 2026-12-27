@@ -17,9 +17,6 @@
   } from "carbon-components-svelte";
 
   const params = new URLSearchParams(window.location.search);
-  if (params.get("theme") === "g100") {
-    document.documentElement.classList.add("bx--g100");
-  }
   const long = params.has("long");
   const stickyOffset = params.get("offset") ?? "stack";
 

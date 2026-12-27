@@ -14,11 +14,4 @@
   >
     Set g100
   </button>
-  <button
-    type="button"
-    data-testid="set-white"
-    on:click={() => (theme = "white")}
-  >
-    Set white
-  </button>
 </Theme>

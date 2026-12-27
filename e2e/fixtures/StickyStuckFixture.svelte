@@ -9,9 +9,7 @@
   } from "carbon-components-svelte";
 
   let headerStuck = false;
-  let toolbarStuck = false;
   let actionsStuck = false;
-  let flexToolbarStuck = false;
 
   const rows = Array.from(
     { length: 12 },
@@ -31,12 +29,7 @@
 
 <!-- A scroll container of its own, in a block parent. -->
 <div data-testid="scroller" style:height="240px" style:overflow="auto">
-  <Toolbar
-    sticky
-    stickyOffset={0}
-    bind:stuck={toolbarStuck}
-    data-testid="toolbar"
-  >
+  <Toolbar sticky stickyOffset={0} data-testid="toolbar">
     <ToolbarContent>
       <ToolbarSearch labelText="Filter instances" />
     </ToolbarContent>
@@ -49,7 +42,6 @@
     <Button>Save</Button>
   </ActionSet>
 </div>
-<p data-testid="toolbar-stuck">Toolbar stuck: {toolbarStuck}</p>
 <p data-testid="actions-stuck">Actions stuck: {actionsStuck}</p>
 
 <!-- A flex parent puts the sentinel inside the toolbar. -->
@@ -61,12 +53,7 @@
   style:flex-direction="column"
 >
   <p style:padding="12px 16px">Instances above the toolbar</p>
-  <Toolbar
-    sticky
-    stickyOffset={0}
-    bind:stuck={flexToolbarStuck}
-    data-testid="flex-toolbar"
-  >
+  <Toolbar sticky stickyOffset={0} data-testid="flex-toolbar">
     <ToolbarContent>
       <ToolbarSearch labelText="Filter archived instances" />
     </ToolbarContent>
@@ -75,7 +62,6 @@
     <p style:padding="12px 16px" style:flex="none">{row}</p>
   {/each}
 </div>
-<p data-testid="flex-toolbar-stuck">Flex toolbar stuck: {flexToolbarStuck}</p>
 
 <!-- A narrow set in a flex parent: the sentinel inside doesn't count as a
      button, so the two buttons still stack. -->

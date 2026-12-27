@@ -2,8 +2,6 @@
   import { Button, NotificationQueue } from "carbon-components-svelte";
   import { onMount } from "svelte";
 
-  const params = new URLSearchParams(location.search);
-  const lowContrast = params.has("low");
   let queue: NotificationQueue | undefined;
   let opened = false;
 
@@ -13,7 +11,6 @@
         kind: "success",
         title: `${title} is backed up`,
         subtitle: "96 GB in 4 minutes.",
-        lowContrast,
       });
     }
     queue?.add({
@@ -21,13 +18,11 @@
       title: "Backup of accounts-db failed",
       subtitle: "The bucket billing-archive is full.",
       action: { label: "Make room" },
-      lowContrast,
     });
     queue?.add({
       kind: "success",
       title: "search-index is backed up",
       subtitle: "51 GB in 2 minutes.",
-      lowContrast,
     });
   });
 </script>
@@ -42,7 +37,7 @@
 
 <NotificationQueue
   bind:this={queue}
-  position={params.has("top") ? "top-end" : "bottom-end"}
+  position="bottom-end"
   moreText={(count) => `${count} more in Notifications`}
-  onMore={params.has("text") ? undefined : () => (opened = true)}
+  onMore={() => (opened = true)}
 />

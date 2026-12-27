@@ -8,8 +8,6 @@
   let history = ["Summarize the incident report", "Draft a status page update"];
   let context: string[] = [];
   let log: string[] = [];
-  let submitOn: "enter" | "mod-enter" = "enter";
-  let disabled = false;
 
   const record = (line: string) => (log = [...log, line]);
 </script>
@@ -19,8 +17,6 @@
     data-testid="composer"
     placeholder="Ask about your deployments"
     maxCount={200}
-    {submitOn}
-    {disabled}
     {status}
     bind:value
     bind:attachments
@@ -64,19 +60,10 @@
   >
   <button
     type="button"
-    data-testid="mod"
-    on:click={() => (submitOn = "mod-enter")}>mod</button
-  >
-  <button type="button" data-testid="disable" on:click={() => (disabled = true)}
-    >disable</button
-  >
-  <button
-    type="button"
     data-testid="context"
     on:click={() =>
       (context = ["This page: granite-inference", "3 nodes selected"])}
     >context</button
   >
   <pre data-testid="log">{log.join("\n")}</pre>
-  <output data-testid="value">{value}</output>
 </div>

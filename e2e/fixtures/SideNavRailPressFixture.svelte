@@ -14,8 +14,7 @@
   import DataBase from "carbon-icons-svelte/lib/DataBase.svelte";
   import Settings from "carbon-icons-svelte/lib/Settings.svelte";
 
-  const params = new URLSearchParams(window.location.search);
-  let isOpen = params.has("open");
+  let isOpen = false;
   let page = "#instances";
 
   const compute = [
@@ -27,8 +26,6 @@
     { href: "#databases", text: "Databases" },
     { href: "#backups", text: "Backups" },
   ];
-
-  if (params.has("rtl")) document.documentElement.dir = "rtl";
 </script>
 
 <Header companyName="IBM" platformName="Cloud" bind:isSideNavOpen={isOpen} />
