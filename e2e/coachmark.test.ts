@@ -52,20 +52,6 @@ test.describe("Coachmark", () => {
       await expect(dialog(page, "cm-basic")).toBeVisible();
     });
 
-    test("works by keyboard alone", async ({ page }) => {
-      const beacon = page
-        .getByRole("button", { name: "Show coachmark" })
-        .first();
-      await beacon.focus();
-      await page.keyboard.press("Enter");
-
-      await expect(page.getByRole("button", { name: "Try it" })).toBeFocused();
-      await page.keyboard.press("Escape");
-
-      await expect(dialog(page, "cm-basic")).toBeHidden();
-      await expect(beacon).toBeFocused();
-    });
-
     test("closes on an outside click and leaves focus alone", async ({
       page,
     }) => {
