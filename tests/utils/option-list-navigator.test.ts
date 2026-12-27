@@ -1,8 +1,10 @@
 import { get, writable } from "svelte/store";
 import { createOptionListNavigator } from "../../src/utils/option-list-navigator.js";
 
-function buildMenu(
+function setup(
   options: Array<{ id: string; disabled?: boolean; hidden?: boolean }>,
+  initial: string | null = null,
+  config?: { includeHidden: boolean },
 ) {
   const menu = document.createElement("div");
   for (const option of options) {
@@ -13,20 +15,22 @@ function buildMenu(
     if (option.hidden) el.setAttribute("hidden", "");
     menu.appendChild(el);
   }
-  return menu;
+  const highlightedId = writable(initial);
+  const navigator = createOptionListNavigator({
+    getMenuRef: () => menu,
+    highlightedId,
+    ...config,
+  });
+  return { highlightedId, navigator };
 }
 
 describe("createOptionListNavigator", () => {
   it("getOptionElements skips aria-disabled options", () => {
-    const menu = buildMenu([
+    const { navigator } = setup([
       { id: "a" },
       { id: "b", disabled: true },
       { id: "c" },
     ]);
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId: writable(null),
-    });
 
     expect(navigator.getOptionElements().map((el) => el.id)).toEqual([
       "a",
@@ -35,22 +39,17 @@ describe("createOptionListNavigator", () => {
   });
 
   it("getOptionElements excludes hidden options by default", () => {
-    const menu = buildMenu([{ id: "a" }, { id: "b", hidden: true }]);
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId: writable(null),
-    });
+    const { navigator } = setup([{ id: "a" }, { id: "b", hidden: true }]);
 
     expect(navigator.getOptionElements().map((el) => el.id)).toEqual(["a"]);
   });
 
   it("includeHidden keeps hidden options", () => {
-    const menu = buildMenu([{ id: "a" }, { id: "b", hidden: true }]);
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId: writable(null),
-      includeHidden: true,
-    });
+    const { navigator } = setup(
+      [{ id: "a" }, { id: "b", hidden: true }],
+      null,
+      { includeHidden: true },
+    );
 
     expect(navigator.getOptionElements().map((el) => el.id)).toEqual([
       "a",
@@ -59,12 +58,7 @@ describe("createOptionListNavigator", () => {
   });
 
   it("moveActive sets null when there are no options", () => {
-    const menu = buildMenu([]);
-    const highlightedId = writable<string | null>("stale");
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId,
-    });
+    const { highlightedId, navigator } = setup([], "stale");
 
     navigator.moveActive(1);
     expect(get(highlightedId)).toBeNull();
@@ -74,36 +68,31 @@ describe("createOptionListNavigator", () => {
     [1, "c", "a"],
     [-1, "a", "c"],
   ] as const)("moveActive(%i) from %s wraps to %s", (step, from, to) => {
-    const menu = buildMenu([{ id: "a" }, { id: "b" }, { id: "c" }]);
-    const highlightedId = writable<string | null>(from);
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId,
-    });
+    const { highlightedId, navigator } = setup(
+      [{ id: "a" }, { id: "b" }, { id: "c" }],
+      from,
+    );
 
     navigator.moveActive(step);
     expect(get(highlightedId)).toBe(to);
   });
 
   it("moveActive from an id no longer in the list starts at the first option", () => {
-    const menu = buildMenu([{ id: "a" }, { id: "b" }]);
-    const highlightedId = writable<string | null>("stale");
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId,
-    });
+    const { highlightedId, navigator } = setup(
+      [{ id: "a" }, { id: "b" }],
+      "stale",
+    );
 
     navigator.moveActive(1);
     expect(get(highlightedId)).toBe("a");
   });
 
   it("setActiveEdge jumps to the first or last option", () => {
-    const menu = buildMenu([{ id: "a" }, { id: "b" }, { id: "c" }]);
-    const highlightedId = writable<string | null>(null);
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId,
-    });
+    const { highlightedId, navigator } = setup([
+      { id: "a" },
+      { id: "b" },
+      { id: "c" },
+    ]);
 
     navigator.setActiveEdge("first");
     expect(get(highlightedId)).toBe("a");
@@ -113,12 +102,7 @@ describe("createOptionListNavigator", () => {
   });
 
   it("setActiveEdge is a no-op when there are no options", () => {
-    const menu = buildMenu([]);
-    const highlightedId = writable<string | null>("kept");
-    const navigator = createOptionListNavigator({
-      getMenuRef: () => menu,
-      highlightedId,
-    });
+    const { highlightedId, navigator } = setup([], "kept");
 
     navigator.setActiveEdge("first");
     expect(get(highlightedId)).toBe("kept");

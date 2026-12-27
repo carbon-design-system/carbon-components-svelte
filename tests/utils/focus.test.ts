@@ -90,19 +90,28 @@ describe("initialFocus", () => {
   });
 });
 
+function saveTrigger() {
+  const trigger = document.createElement("button");
+  document.body.appendChild(trigger);
+  trigger.focus();
+
+  const focusReturn = restoreFocus();
+  focusReturn.save();
+  return { trigger, focusReturn };
+}
+
+function appendButton() {
+  const button = document.createElement("button");
+  document.body.appendChild(button);
+  return button;
+}
+
 describe("restoreFocus", () => {
   it("save() then restore() returns focus to the saved element", () => {
-    const trigger = document.createElement("button");
-    document.body.appendChild(trigger);
-    trigger.focus();
-    expect(document.activeElement).toBe(trigger);
-
-    const focusReturn = restoreFocus();
-    focusReturn.save();
+    const { trigger, focusReturn } = saveTrigger();
 
     // Focus moves elsewhere while the overlay is open.
-    const other = document.createElement("button");
-    document.body.appendChild(other);
+    const other = appendButton();
     other.focus();
     expect(document.activeElement).toBe(other);
 
@@ -111,16 +120,10 @@ describe("restoreFocus", () => {
   });
 
   it("restore() is a no-op when the saved element was removed from the DOM", () => {
-    const trigger = document.createElement("button");
-    document.body.appendChild(trigger);
-    trigger.focus();
-
-    const focusReturn = restoreFocus();
-    focusReturn.save();
+    const { trigger, focusReturn } = saveTrigger();
 
     trigger.remove();
-    const other = document.createElement("button");
-    document.body.appendChild(other);
+    const other = appendButton();
     other.focus();
 
     focusReturn.restore();
@@ -136,8 +139,7 @@ describe("restoreFocus", () => {
     const focusReturn = restoreFocus();
     focusReturn.save();
 
-    const other = document.createElement("button");
-    document.body.appendChild(other);
+    const other = appendButton();
     other.focus();
 
     focusReturn.restore();
@@ -145,22 +147,6 @@ describe("restoreFocus", () => {
   });
 
   describe("returnTo", () => {
-    function saveTrigger() {
-      const trigger = document.createElement("button");
-      document.body.appendChild(trigger);
-      trigger.focus();
-
-      const focusReturn = restoreFocus();
-      focusReturn.save();
-      return { trigger, focusReturn };
-    }
-
-    function appendButton() {
-      const button = document.createElement("button");
-      document.body.appendChild(button);
-      return button;
-    }
-
     it("focuses returnTo instead of the saved element", () => {
       const { focusReturn } = saveTrigger();
       const target = appendButton();
@@ -255,8 +241,7 @@ describe("restoreFocus when a click does not focus the button", () => {
     const focusReturn = restoreFocus();
     focusReturn.save();
 
-    const other = document.createElement("button");
-    document.body.appendChild(other);
+    const other = appendButton();
     other.focus();
 
     focusReturn.restore();
@@ -268,8 +253,7 @@ describe("restoreFocus when a click does not focus the button", () => {
     const focusReturn = restoreFocus();
     focusReturn.save();
 
-    const other = document.createElement("button");
-    document.body.appendChild(other);
+    const other = appendButton();
     other.focus();
 
     focusReturn.restore();

@@ -27,6 +27,16 @@ const tree: Node[] = [
   },
 ];
 
+const treeWithDisabled: Node[] = [
+  {
+    id: "root",
+    nodes: [
+      { id: "enabled" },
+      { id: "disabled", disabled: true, nodes: [{ id: "buried" }] },
+    ],
+  },
+];
+
 describe("resolveCheckboxState", () => {
   it("checks every descendant of a selected branch", () => {
     expect(resolveCheckboxState(tree, ["analytics"])).toEqual({
@@ -59,17 +69,7 @@ describe("resolveCheckboxState", () => {
   });
 
   it("prunes a disabled subtree from the selection", () => {
-    const withDisabled: Node[] = [
-      {
-        id: "root",
-        nodes: [
-          { id: "enabled" },
-          { id: "disabled", disabled: true, nodes: [{ id: "buried" }] },
-        ],
-      },
-    ];
-
-    expect(resolveCheckboxState(withDisabled, ["root"])).toEqual({
+    expect(resolveCheckboxState(treeWithDisabled, ["root"])).toEqual({
       checkedIds: ["root", "enabled"],
       indeterminateIds: [],
     });
@@ -145,17 +145,7 @@ describe("toggleCheckboxNode", () => {
   });
 
   it("skips disabled descendants when checking a branch", () => {
-    const withDisabled: Node[] = [
-      {
-        id: "root",
-        nodes: [
-          { id: "enabled" },
-          { id: "disabled", disabled: true, nodes: [{ id: "buried" }] },
-        ],
-      },
-    ];
-
-    expect(toggleCheckboxNode(withDisabled, [], "root", true)).toEqual([
+    expect(toggleCheckboxNode(treeWithDisabled, [], "root", true)).toEqual([
       "root",
       "enabled",
     ]);

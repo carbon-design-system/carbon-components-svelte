@@ -4,6 +4,16 @@ function fakeDismiss() {
   return { pause: vi.fn(), resume: vi.fn() };
 }
 
+function leaveEvent(
+  type: "mouseleave" | "focusout",
+  root: Element,
+  relatedTarget: Element | null = document.body,
+) {
+  const event = new MouseEvent(type, { relatedTarget });
+  Object.defineProperty(event, "currentTarget", { value: root });
+  return event;
+}
+
 describe("createHoverFocusPause", () => {
   it("mouseleave/focusout resume when focus/pointer has left the root", () => {
     const dismiss = fakeDismiss();
@@ -14,18 +24,10 @@ describe("createHoverFocusPause", () => {
 
     const root = document.createElement("div");
 
-    const focusoutEvent = new FocusEvent("focusout", {
-      relatedTarget: document.body,
-    });
-    Object.defineProperty(focusoutEvent, "currentTarget", { value: root });
-    handleFocusOut(focusoutEvent);
+    handleFocusOut(leaveEvent("focusout", root));
     expect(dismiss.resume).toHaveBeenCalledTimes(1);
 
-    const mouseleaveEvent = new MouseEvent("mouseleave", {
-      relatedTarget: document.body,
-    });
-    Object.defineProperty(mouseleaveEvent, "currentTarget", { value: root });
-    handleMouseleave(mouseleaveEvent);
+    handleMouseleave(leaveEvent("mouseleave", root));
     expect(dismiss.resume).toHaveBeenCalledTimes(2);
   });
 
@@ -37,10 +39,7 @@ describe("createHoverFocusPause", () => {
     const child = document.createElement("button");
     root.appendChild(child);
 
-    const event = new FocusEvent("focusout", { relatedTarget: child });
-    Object.defineProperty(event, "currentTarget", { value: root });
-
-    handleFocusOut(event);
+    handleFocusOut(leaveEvent("focusout", root, child));
     expect(dismiss.resume).not.toHaveBeenCalled();
   });
 
@@ -55,11 +54,7 @@ describe("createHoverFocusPause", () => {
 
     handleMouseenter();
     pauseOnHover = false;
-    const event = new MouseEvent("mouseleave", {
-      relatedTarget: document.body,
-    });
-    Object.defineProperty(event, "currentTarget", { value: root });
-    handleMouseleave(event);
+    handleMouseleave(leaveEvent("mouseleave", root));
 
     expect(dismiss.resume).toHaveBeenCalledTimes(1);
   });
@@ -72,9 +67,7 @@ describe("createHoverFocusPause", () => {
 
     handleMouseenter();
     handleFocusIn();
-    const event = new FocusEvent("focusout", { relatedTarget: document.body });
-    Object.defineProperty(event, "currentTarget", { value: root });
-    handleFocusOut(event);
+    handleFocusOut(leaveEvent("focusout", root));
 
     expect(dismiss.resume).not.toHaveBeenCalled();
   });
@@ -89,10 +82,7 @@ describe("createHoverFocusPause", () => {
     document.body.appendChild(root);
     child.focus();
 
-    const event = new MouseEvent("mouseleave");
-    Object.defineProperty(event, "currentTarget", { value: root });
-
-    handleMouseleave(event);
+    handleMouseleave(leaveEvent("mouseleave", root, null));
     expect(dismiss.resume).not.toHaveBeenCalled();
 
     root.remove();
@@ -110,11 +100,7 @@ describe("createHoverFocusPause", () => {
     const root = document.createElement("div");
 
     handleMouseenter();
-    const event = new MouseEvent("mouseleave", {
-      relatedTarget: document.body,
-    });
-    Object.defineProperty(event, "currentTarget", { value: root });
-    handleMouseleave(event);
+    handleMouseleave(leaveEvent("mouseleave", root));
     expect(dismiss.pause).toHaveBeenCalledTimes(2);
     expect(dismiss.resume).not.toHaveBeenCalled();
 

@@ -15,11 +15,11 @@ function buildLayer() {
   return { container, layer };
 }
 
-describe("virtualWindow", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
+afterEach(() => {
+  document.body.innerHTML = "";
+});
 
+describe("virtualWindow", () => {
   it("translates an unpinned window to its offset", () => {
     const { layer } = buildLayer();
 
@@ -72,10 +72,6 @@ describe("virtualWindow", () => {
 });
 
 describe("syncPinnedWindow", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
-
   it("moves a pinned window to a scroll position written before a render", () => {
     const { container, layer } = buildLayer();
     virtualWindow(layer, { offsetY: 400, scrollTop: 520, pinned: true });
