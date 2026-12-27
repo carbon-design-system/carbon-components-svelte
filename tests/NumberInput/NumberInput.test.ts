@@ -1280,6 +1280,17 @@ describe("NumberInput", () => {
       expect(spinbutton).toHaveValue(1234.5);
     });
 
+    it("reads a plain space as the group separator of a locale that uses a no-break one", async () => {
+      render(NumberInput, { props: { locale: "sv-SE", value: 1 } });
+
+      const input = screen.getByRole("textbox");
+      await user.clear(input);
+      await user.type(input, "1 234,5");
+      await user.tab();
+
+      expect(getBoundText()).toBe("1234.5");
+    });
+
     it("reuses a single Intl.NumberFormat instance across instances with the same locale", () => {
       const OriginalNumberFormat = Intl.NumberFormat;
       class MockNumberFormat extends OriginalNumberFormat {}

@@ -99,6 +99,7 @@ const RE_BRACKETED = /^\((.*)\)$/;
 /** Spaces and the bidi marks Arabic and Hebrew formats put around a number. */
 const RE_INVISIBLE = /[\s\u061c\u200e\u200f]/g;
 const RE_NOT_DIGIT = /\D/g;
+const RE_SPACE = /\s/g;
 /** Part types that hold the symbols and words around a formatted number. */
 const AFFIX_TYPES = new Set([
   "currency",
@@ -172,6 +173,7 @@ export function isGroupedForLocale(raw, sample, affixes = []) {
   const decimal = sample.find((part) => part.type === "decimal")?.value ?? ".";
   if (!separator) return true;
   let text = affixes.length > 0 ? removeAffixes(raw, affixes) : raw.trim();
+  if (!separator.trim()) text = text.replace(RE_SPACE, separator);
   // One left at the end ("1,5." in de-DE) moves no digit.
   if (text.length > 1 && text.endsWith(separator))
     text = text.slice(0, -separator.length);
@@ -225,7 +227,10 @@ export function parseLocaleValue(
     normalized = removeAffixes(normalized, affixes);
   }
   if (groupSeparator) {
-    normalized = normalized.split(groupSeparator).join("");
+    // A no-break space separates groups in fr-FR, but people type a plain one.
+    normalized = groupSeparator.trim()
+      ? normalized.split(groupSeparator).join("")
+      : normalized.replace(RE_SPACE, "");
   }
   if (decimalSeparator !== ".") {
     normalized = normalized.replace(decimalSeparator, ".");
