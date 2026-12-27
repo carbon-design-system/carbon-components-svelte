@@ -24,6 +24,7 @@ async function clickOutside() {
 
 describe("Tearsheet", () => {
   afterEach(() => {
+    vi.useRealTimers();
     document.body.classList.remove("bx--body--with-modal-open");
   });
 
@@ -134,6 +135,26 @@ describe("Tearsheet", () => {
     await tick();
     await tick();
     expect(launcher).toHaveFocus();
+  });
+
+  it("returns focus to returnFocusTo after a slide", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    render(Tearsheet, {
+      props: {
+        returnFocusTo: () => screen.getByRole("button", { name: "Next item" }),
+      },
+    });
+    const dialog = screen.getByRole("dialog", { hidden: true });
+    dialog.style.transitionDuration = "0.24s";
+
+    await fireEvent.click(
+      screen.getByRole("button", { name: "Open tearsheet" }),
+    );
+    await vi.advanceTimersByTimeAsync(500);
+    await fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await vi.advanceTimersByTimeAsync(500);
+
+    expect(screen.getByRole("button", { name: "Next item" })).toHaveFocus();
   });
 
   it("focuses the close button when there is no field", async () => {
