@@ -3,12 +3,10 @@ import { tick } from "svelte";
 import { user } from "../utils/user";
 import UserAvatarGroup from "./UserAvatarGroup.test.svelte";
 import UserAvatarGroupDynamic from "./UserAvatarGroupDynamic.test.svelte";
-import UserAvatarGroupTooltips from "./UserAvatarGroupTooltips.test.svelte";
 
-function groupRoot(testId: string): HTMLElement {
-  const root = screen
-    .getByTestId(testId)
-    .querySelector<HTMLElement>(".bx--user-avatar-group");
+function groupRoot(testId?: string): HTMLElement {
+  const scope = testId ? screen.getByTestId(testId) : document;
+  const root = scope.querySelector<HTMLElement>(".bx--user-avatar-group");
   assert(root);
   return root;
 }
@@ -26,18 +24,20 @@ describe("UserAvatarGroup", () => {
   it("opens a neighbor's tooltip instantly and closes the previous one", async () => {
     vi.useFakeTimers();
     try {
-      const { container } = render(UserAvatarGroupTooltips);
+      render(UserAvatarGroup);
       await tick();
 
       const [monica, richard] = Array.from(
-        container.querySelectorAll<HTMLElement>(".bx--user-avatar-tooltip"),
+        groupRoot("stack-first").querySelectorAll<HTMLElement>(
+          ".bx--user-avatar-tooltip",
+        ),
       );
       const tooltips = () =>
         screen.queryAllByRole("tooltip").map((el) => el.textContent?.trim());
 
       await fireEvent.mouseEnter(monica);
       await vi.advanceTimersByTimeAsync(100);
-      expect(tooltips()).toEqual(["Monica Hall"]);
+      expect(tooltips()).toEqual(["Monica"]);
 
       await fireEvent.mouseLeave(monica);
       await fireEvent.mouseEnter(richard);
@@ -49,20 +49,20 @@ describe("UserAvatarGroup", () => {
   });
 
   it("renders every avatar and no overflow when under max", async () => {
-    render(UserAvatarGroup);
+    render(UserAvatarGroupDynamic, { names: ["A", "B", "C"], max: 5 });
     await tick();
 
-    const root = groupRoot("under-max");
+    const root = groupRoot();
     expect(root.querySelectorAll(".bx--user-avatar")).toHaveLength(3);
     expect(root.querySelectorAll('[data-overflow="true"]')).toHaveLength(0);
     expect(root).not.toHaveTextContent("+");
   });
 
   it("hides avatars past max and renders a +N overflow avatar", async () => {
-    render(UserAvatarGroup);
+    render(UserAvatarGroupDynamic, { names: ["A", "B", "C", "D"], max: 2 });
     await tick();
 
-    const root = groupRoot("overflow");
+    const root = groupRoot();
     // Two of the four slotted avatars are hidden as overflow.
     expect(root.querySelectorAll('[data-overflow="true"]')).toHaveLength(2);
     // The overflow avatar shows the hidden count.
@@ -73,18 +73,18 @@ describe("UserAvatarGroup", () => {
   });
 
   it("treats max of 0 as no limit", async () => {
-    render(UserAvatarGroup);
+    render(UserAvatarGroupDynamic, { names: ["A", "B", "C"], max: 0 });
     await tick();
 
-    const root = groupRoot("no-limit");
+    const root = groupRoot();
     expect(root.querySelectorAll('[data-overflow="true"]')).toHaveLength(0);
     expect(root).not.toHaveTextContent("+");
   });
 
-  it.each<[string, boolean, (root: HTMLElement) => void]>([
-    ["spaced", false, (root) => expect(root).toHaveClass("bx--stack-scale-3")],
+  it.each<[3 | "-1rem", boolean, (root: HTMLElement) => void]>([
+    [3, false, (root) => expect(root).toHaveClass("bx--stack-scale-3")],
     [
-      "tighter",
+      "-1rem",
       true,
       (root) =>
         expect(root.style.getPropertyValue("--user-avatar-group-overlap")).toBe(
@@ -93,11 +93,11 @@ describe("UserAvatarGroup", () => {
     ],
   ])(
     "applies the overlap modifier only as needed for the %s gap",
-    async (testId, hasOverlap, extra) => {
-      render(UserAvatarGroup);
+    async (gap, hasOverlap, extra) => {
+      render(UserAvatarGroupDynamic, { names: ["A", "B"], gap });
       await tick();
 
-      const root = groupRoot(testId);
+      const root = groupRoot();
       if (hasOverlap) {
         expect(root).toHaveClass("bx--user-avatar-group--overlap");
       } else {
