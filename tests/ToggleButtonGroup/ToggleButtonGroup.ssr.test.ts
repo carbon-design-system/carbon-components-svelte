@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { renderSSR } from "../utils/ssr";
-import ToggleButtonGroup from "./ToggleButtonGroupSsr.test.svelte";
+import ToggleButtonGroup from "./ToggleButtonGroup.test.svelte";
 
 function tabStops(props: Record<string, unknown> = {}) {
   const { document } = renderSSR(ToggleButtonGroup, props);
@@ -32,10 +32,10 @@ describe("ToggleButtonGroup server render", () => {
       { selectionMode: "single", selected: ["underline", "italic"] },
       ["Underline"],
     ],
-    ["skips a disabled first button", { firstDisabled: true }, ["Italic"]],
+    ["skips a disabled first button", { boldDisabled: true }, ["Italic"]],
     [
       "has no tab stop when the whole group is disabled",
-      { groupDisabled: true },
+      { disabled: true },
       [],
     ],
   ])("%s", (_name, props, expected) => {
