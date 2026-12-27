@@ -11,7 +11,6 @@
   export let form: ComponentProps<SelectableTileGroup>["form"] = undefined;
   export let legendText: ComponentProps<SelectableTileGroup>["legendText"] = "";
   export let hideLegend: ComponentProps<SelectableTileGroup>["hideLegend"] = false;
-  export let customClass = "";
   export let onSelect: (detail: string) => void = () => {};
   export let onDeselect: (detail: string) => void = () => {};
   export let onChange: (detail: string[]) => void = () => {};
@@ -24,7 +23,6 @@
   {form}
   {legendText}
   {hideLegend}
-  class={customClass}
   on:select={(e) => onSelect(e.detail)}
   on:deselect={(e) => onDeselect(e.detail)}
   on:change={(e) => onChange(e.detail)}

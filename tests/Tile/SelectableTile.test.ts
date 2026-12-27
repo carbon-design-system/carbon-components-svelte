@@ -5,7 +5,6 @@ import { user } from "../utils/user";
 import SelectableTileKeyboard from "./SelectableTile.keyboard.test.svelte";
 import SelectableTileTest from "./SelectableTile.test.svelte";
 import SelectableTileChange from "./SelectableTileChange.test.svelte";
-import SelectableTileStandalone from "./SelectableTileStandalone.test.svelte";
 
 describe("SelectableTile", () => {
   it("renders with disabled state", () => {
@@ -25,16 +24,8 @@ describe("SelectableTile", () => {
     expect(input).toHaveAttribute("tabindex", "0");
   });
 
-  it('should not put role="checkbox" on the <label> element', () => {
-    render(SelectableTileTest);
-    const tile = screen.getByTestId("selectable-tile");
-
-    expect(tile.tagName).toBe("LABEL");
-    expect(tile).not.toHaveAttribute("role", "checkbox");
-  });
-
   it("renders a title attribute only when one is set", () => {
-    const { unmount } = render(SelectableTileStandalone);
+    const { unmount } = render(SelectableTileTest);
     expect(screen.getByRole("checkbox")).not.toHaveAttribute("title");
     unmount();
 

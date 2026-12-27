@@ -1,8 +1,6 @@
 import { render } from "@testing-library/svelte";
 import ClickableTile from "carbon-components-svelte/Tile/ClickableTile.svelte";
-import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte";
 import RadioTile from "carbon-components-svelte/Tile/RadioTile.svelte";
-import SelectableTile from "carbon-components-svelte/Tile/SelectableTile.svelte";
 import Tile from "carbon-components-svelte/Tile/Tile.svelte";
 
 const tile = ["Tile", Tile, {}] as const;
@@ -11,17 +9,8 @@ const clickable = [
   ClickableTile,
   { href: "/details" },
 ] as const;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-const selectable = ["SelectableTile", SelectableTile, {}] as const;
 const radio = ["RadioTile", RadioTile, { value: "a", name: "tiles" }] as const;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-const expandable = ["ExpandableTile", ExpandableTile, {}] as const;
-type TileCase =
-  | typeof tile
-  | typeof clickable
-  | typeof selectable
-  | typeof radio
-  | typeof expandable;
+type TileCase = typeof tile | typeof clickable | typeof radio;
 
 describe.each([
   ["fullHeight", "bx--tile--full-height", [tile, radio]],

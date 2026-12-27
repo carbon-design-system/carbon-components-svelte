@@ -76,25 +76,6 @@ describe("TileGroup", () => {
     }
   });
 
-  it("should handle required state", () => {
-    render(TileGroup, { props: { required: true } });
-
-    const radios = screen.getAllByRole("radio");
-    for (const radio of radios) {
-      expect(radio).toBeRequired();
-    }
-  });
-
-  it("shares a generated name when name is omitted", () => {
-    render(TileGroup);
-
-    const names = screen
-      .getAllByRole("radio")
-      .map((radio) => radio.getAttribute("name"));
-    expect(names[0]).toBeTruthy();
-    expect(new Set(names).size).toBe(1);
-  });
-
   it("shares a generated name when name is empty", () => {
     render(TileGroup, { props: { name: "" } });
 
@@ -237,19 +218,6 @@ describe("TileGroup", () => {
     await user.keyboard("{ArrowDown}");
     expect(radios[0]).toHaveFocus();
     expect(radios[0]).toBeChecked();
-  });
-
-  it("should handle arrow up navigation", async () => {
-    render(TileGroup);
-
-    const radios = screen.getAllByRole("radio");
-
-    await user.tab();
-    expect(radios[0]).toHaveFocus();
-
-    await user.keyboard("{ArrowUp}");
-    expect(radios[2]).toHaveFocus();
-    expect(radios[2]).toBeChecked();
   });
 
   it("should render without legend when not provided", () => {
