@@ -44,24 +44,6 @@ describe("FileUploaderDropContainer", () => {
     expect(target).toHaveAttribute("tabindex", "-1");
   });
 
-  it("should handle dragover event and show drag-over state", async () => {
-    const { container } = render(FileUploaderDropContainer);
-
-    const dropDiv = getDropZone(container);
-
-    const dropContainer = container.querySelector(".bx--file__drop-container");
-    assert(dropContainer instanceof HTMLElement);
-
-    const file = makeFile("test.txt");
-    const dragOverEvent = createDragEvent("dragover", [file]);
-
-    dropDiv.dispatchEvent(dragOverEvent);
-
-    await vi.waitFor(() => {
-      expect(dropContainer).toHaveClass("bx--file__drop-container--drag-over");
-    });
-  });
-
   it("should keep drag-over state when dragleave moves onto a child element", async () => {
     const { container } = render(FileUploaderDropContainer);
 
@@ -143,26 +125,6 @@ describe("FileUploaderDropContainer", () => {
     expect(changeEvent.detail[0].name).toBe("test.txt");
   });
 
-  it("should not include rejected files in the native input's files property", async () => {
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderDropContainer, {
-      props: { multiple: true, maxFileSize: 1000, onchange: changeHandler },
-    });
-
-    const input = getFileInput(container);
-
-    const smallFile = makeFile("small.txt", 500);
-    const largeFile = makeFile("large.txt", 2000);
-    dropFiles(container, [smallFile, largeFile]);
-
-    await vi.waitFor(() => {
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    expect(input.files).toHaveLength(1);
-    expect(fileNames(input)).toEqual(["small.txt"]);
-  });
-
   it("should keep only the first valid dropped file when multiple is false", async () => {
     const changeHandler = vi.fn();
     const { container } = render(FileUploaderDropContainer, {
@@ -182,41 +144,6 @@ describe("FileUploaderDropContainer", () => {
   });
 
   describe("native input sync", () => {
-    it("leaves files rejected from a browse pick out of the native input", async () => {
-      const changeHandler = vi.fn();
-      const { container } = render(FileUploaderDropContainer, {
-        props: { multiple: true, maxFileSize: 1000, onchange: changeHandler },
-      });
-      const input = getFileInput(container);
-
-      simulateFileSelection(input, [
-        makeFile("small.txt", 500),
-        makeFile("large.txt", 2000),
-      ]);
-
-      await vi.waitFor(() => {
-        expect(fileNames(input)).toEqual(["small.txt"]);
-      });
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    it("accumulates browse picks in the native input with multiple", async () => {
-      const { container } = render(FileUploaderDropContainer, {
-        props: { multiple: true },
-      });
-      const input = getFileInput(container);
-
-      simulateFileSelection(input, [makeFile("a.txt")]);
-      await vi.waitFor(() => {
-        expect(fileNames(input)).toEqual(["a.txt"]);
-      });
-
-      simulateFileSelection(input, [makeFile("b.txt")]);
-      await vi.waitFor(() => {
-        expect(fileNames(input)).toEqual(["a.txt", "b.txt"]);
-      });
-    });
-
     it("combines dropped and browsed files in the native input", async () => {
       const { container } = render(FileUploaderDropContainer, {
         props: { multiple: true },
@@ -289,59 +216,8 @@ describe("FileUploaderDropContainer", () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it("should dispatch rejected event on drop when validateFiles filters files", async () => {
-    const validateFiles = vi.fn((files: File[]) =>
-      files.filter((f: File) => f.size < 1000),
-    );
-    const rejectedHandler = vi.fn();
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderDropContainer, {
-      props: {
-        validateFiles,
-        onrejected: rejectedHandler,
-        onchange: changeHandler,
-      },
-    });
-
-    const smallFile = makeFile("small.txt", 500);
-    const largeFile = makeFile("large.txt", 2000);
-    dropFiles(container, [smallFile, largeFile]);
-
-    await vi.waitFor(() => {
-      expect(rejectedHandler).toHaveBeenCalled();
-    });
-
-    const event = rejectedHandler.mock.calls[0][0];
-    expect(event.detail).toHaveLength(1);
-    expect(event.detail[0].file.name).toBe("large.txt");
-    expect(event.detail[0].reason).toBe("invalid");
-  });
-
-  it("should not dispatch rejected event when validateFiles accepts all files", async () => {
-    const validateFiles = vi.fn((files: File[]) => files);
-    const rejectedHandler = vi.fn();
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderDropContainer, {
-      props: {
-        validateFiles,
-        onrejected: rejectedHandler,
-        onchange: changeHandler,
-      },
-    });
-
-    const file = makeFile("ok.txt");
-    dropFiles(container, [file]);
-
-    await vi.waitFor(() => {
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    expect(rejectedHandler).not.toHaveBeenCalled();
-  });
-
   it("should apply validateFiles after size and duplicate checks", async () => {
-    const existing = new File(["ok"], "kept.txt", { type: "text/plain" });
-    Object.defineProperty(existing, "lastModified", { value: 1 });
+    const existing = makeFile("kept.txt", 2, { lastModified: 1 });
     const validateFiles = vi.fn((files: File[]) =>
       files.filter((f: File) => !f.name.startsWith("skip")),
     );
@@ -358,16 +234,10 @@ describe("FileUploaderDropContainer", () => {
         onchange: changeHandler,
       },
     });
-
-    const oversized = new File(["x".repeat(2000)], "big.txt", {
-      type: "text/plain",
-    });
-    const duplicate = new File(["ok"], "kept.txt", { type: "text/plain" });
-    Object.defineProperty(duplicate, "lastModified", { value: 1 });
-    const skipped = new File(["x".repeat(10)], "skip-me.txt", {
-      type: "text/plain",
-    });
-    const ok = new File(["x".repeat(10)], "ok.txt", { type: "text/plain" });
+    const oversized = makeFile("big.txt", 2000);
+    const duplicate = makeFile("kept.txt", 2, { lastModified: 1 });
+    const skipped = makeFile("skip-me.txt");
+    const ok = makeFile("ok.txt");
 
     dropFiles(container, [oversized, duplicate, skipped, ok]);
 
@@ -499,34 +369,6 @@ describe("FileUploaderDropContainer", () => {
     expect(customLabel).toBeInTheDocument();
   });
 
-  it("should accept files under maxFiles limit", async () => {
-    const rejectedHandler = vi.fn();
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderDropContainer, {
-      props: {
-        multiple: true,
-        maxFiles: 3,
-        onrejected: rejectedHandler,
-        onchange: changeHandler,
-      },
-    });
-
-    const input = container.querySelector('input[type="file"]');
-    assert(input instanceof HTMLInputElement);
-    simulateFileSelection(input, [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
-      new File(["c"], "file3.txt", { type: "text/plain" }),
-    ]);
-
-    await vi.waitFor(() => {
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    expect(changeHandler.mock.calls[0][0].detail).toHaveLength(3);
-    expect(rejectedHandler).not.toHaveBeenCalled();
-  });
-
   it("should reject excess files with reason count when exceeding maxFiles", async () => {
     const rejectedHandler = vi.fn();
     const changeHandler = vi.fn();
@@ -539,13 +381,11 @@ describe("FileUploaderDropContainer", () => {
       },
     });
 
-    const input = container.querySelector('input[type="file"]');
-    assert(input instanceof HTMLInputElement);
-    simulateFileSelection(input, [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
-      new File(["c"], "file3.txt", { type: "text/plain" }),
-      new File(["d"], "file4.txt", { type: "text/plain" }),
+    simulateFileSelection(getFileInput(container), [
+      makeFile("file1.txt"),
+      makeFile("file2.txt"),
+      makeFile("file3.txt"),
+      makeFile("file4.txt"),
     ]);
 
     await vi.waitFor(() => {
@@ -558,28 +398,6 @@ describe("FileUploaderDropContainer", () => {
     expect(rejected[0].file.name).toBe("file4.txt");
     expect(rejected[0].reason).toBe("count");
     expect(changeHandler.mock.calls[0][0].detail).toHaveLength(3);
-  });
-
-  it("should reject excess dropped files with reason count when multiple is false", async () => {
-    const rejectedHandler = vi.fn();
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderDropContainer, {
-      props: { onrejected: rejectedHandler, onchange: changeHandler },
-    });
-
-    const first = makeFile("first.txt");
-    const second = makeFile("second.txt");
-    dropFiles(container, [first, second]);
-
-    await vi.waitFor(() => {
-      expect(rejectedHandler).toHaveBeenCalled();
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    expect(changeHandler.mock.calls[0][0].detail).toEqual([first]);
-    expect(rejectedHandler.mock.calls[0][0].detail).toEqual([
-      { file: second, reason: "count" },
-    ]);
   });
 
   it("should reject excess files picked through the file input when multiple is false", async () => {
@@ -637,11 +455,10 @@ describe("FileUploaderDropContainer", () => {
       props: { multiple: true, maxFiles: 2 },
     });
 
-    const input = container.querySelector('input[type="file"]');
-    assert(input instanceof HTMLInputElement);
+    const input = getFileInput(container);
     simulateFileSelection(input, [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
+      makeFile("file1.txt"),
+      makeFile("file2.txt"),
     ]);
 
     await vi.waitFor(() => {

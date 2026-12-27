@@ -5,7 +5,7 @@ import {
   CONSUMER_BOOM,
   isConsumerBoom,
 } from "../utils/absorb-unhandled-rejection";
-import FileUploaderThrow from "./FileUploaderThrow.test.svelte";
+import FileUploader from "./FileUploader.test.svelte";
 import { makeFile } from "./helpers";
 
 describe("FileUploader on:add when handler throws", () => {
@@ -13,7 +13,7 @@ describe("FileUploader on:add when handler throws", () => {
     const onAdd = vi.fn(() => {
       throw new Error(CONSUMER_BOOM);
     });
-    const { component } = render(FileUploaderThrow, { props: { onAdd } });
+    const { component } = render(FileUploader, { props: { onAdd } });
     const trap = absorbUnhandledRejection(isConsumerBoom);
 
     try {
