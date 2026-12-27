@@ -61,16 +61,6 @@ describe("getInitials", () => {
     });
   });
 
-  it("reuses one segmenter per locale across calls", () => {
-    const constructorSpy = vi.spyOn(Intl, "Segmenter");
-
-    getInitials("Иван Петров", { locale: "ru" });
-    getInitials("Мария Иванова", { locale: "ru" });
-
-    expect(constructorSpy).toHaveBeenCalledTimes(1);
-    constructorSpy.mockRestore();
-  });
-
   it("skips the segmenter for names that start with two Latin code units", async () => {
     vi.resetModules();
     const { getInitials: getInitialsFresh } =

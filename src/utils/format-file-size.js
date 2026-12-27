@@ -1,25 +1,10 @@
 // @ts-check
+import { getNumberFormatter } from "./intl-formatter-cache.js";
 
 const UNITS = {
   decimal: { base: 1000, symbols: ["B", "kB", "MB", "GB", "TB"] },
   binary: { base: 1024, symbols: ["B", "KiB", "MiB", "GiB", "TiB"] },
 };
-
-/** @type {Map<string, Intl.NumberFormat>} */
-const formatters = new Map();
-
-/** @param {string} locale */
-function getFormatter(locale) {
-  let formatter = formatters.get(locale);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, {
-      maximumFractionDigits: 1,
-      useGrouping: false,
-    });
-    formatters.set(locale, formatter);
-  }
-  return formatter;
-}
 
 /**
  * Format a byte count as a human-readable size.
@@ -41,7 +26,10 @@ export function formatFileSize(bytes, options = {}) {
     i += 1;
   }
   const text = options.locale
-    ? getFormatter(options.locale).format(value)
+    ? getNumberFormatter(options.locale, {
+        maximumFractionDigits: 1,
+        useGrouping: false,
+      }).format(value)
     : String(value);
   return `${text} ${symbols[i]}`;
 }

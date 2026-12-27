@@ -132,37 +132,43 @@ let regionCodes;
 export function listRegions() {
   if (regionCodes) return regionCodes;
   const names = getDisplayNames("en", "region");
+  regionCodes = twoLetterCodes(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    (code) =>
+      !NOT_COUNTRIES.has(code) &&
+      safeOf(names, code) !== undefined &&
+      isCanonical(`und-${code}`),
+  );
+  return regionCodes;
+}
+
+/**
+ * The two-letter codes made of `letters` that `keep` accepts.
+ * @param {string} letters
+ * @param {(code: string) => boolean} keep
+ * @returns {string[]}
+ */
+function twoLetterCodes(letters, keep) {
   const codes = [];
-  if (names) {
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    for (const a of letters) {
-      for (const b of letters) {
-        const code = a + b;
-        if (
-          !NOT_COUNTRIES.has(code) &&
-          safeOf(names, code) &&
-          canonicalRegion(code) === code
-        ) {
-          codes.push(code);
-        }
-      }
+  for (const a of letters) {
+    for (const b of letters) {
+      if (keep(a + b)) codes.push(a + b);
     }
   }
-  regionCodes = codes;
   return codes;
 }
 
 /**
- * The current code for a deprecated one: "DD" is "DE". An unknown code is
- * returned as it came.
- * @param {string} code
- * @returns {string}
+ * Whether a tag is the current one and not deprecated: "und-DD" is now
+ * "und-DE". A tag the engine rejects counts as current.
+ * @param {string} tag
+ * @returns {boolean}
  */
-function canonicalRegion(code) {
+function isCanonical(tag) {
   try {
-    return Intl.getCanonicalLocales(`und-${code}`)[0].slice(4);
+    return Intl.getCanonicalLocales(tag)[0] === tag;
   } catch {
-    return code;
+    return true;
   }
 }
 
@@ -231,27 +237,17 @@ let languageCodes;
 export function listLanguages() {
   if (languageCodes) return languageCodes;
   const names = getDisplayNames("en", "language");
-  const codes = [];
-  if (names) {
-    const letters = "abcdefghijklmnopqrstuvwxyz";
-    for (const a of letters) {
-      for (const b of letters) {
-        const code = a + b;
-        if (
-          !DUPLICATE_LANGUAGES.has(code) &&
-          safeOf(names, code) &&
-          canonicalLanguage(code) === code
-        ) {
-          codes.push(code);
-        }
-      }
-    }
-    for (const code of EXTRA_LANGUAGES) {
-      if (safeOf(names, code)) codes.push(code);
-    }
-  }
-  languageCodes = codes;
-  return codes;
+  languageCodes = [
+    ...twoLetterCodes(
+      "abcdefghijklmnopqrstuvwxyz",
+      (code) =>
+        !DUPLICATE_LANGUAGES.has(code) &&
+        safeOf(names, code) !== undefined &&
+        isCanonical(code),
+    ),
+    ...EXTRA_LANGUAGES.filter((code) => safeOf(names, code)),
+  ];
+  return languageCodes;
 }
 
 /**
@@ -261,18 +257,6 @@ export function listLanguages() {
 export function listLanguageVariants() {
   const names = getDisplayNames("en", "language");
   return LANGUAGE_VARIANTS.filter((tag) => safeOf(names, tag));
-}
-
-/**
- * @param {string} code
- * @returns {string}
- */
-function canonicalLanguage(code) {
-  try {
-    return Intl.getCanonicalLocales(code)[0];
-  } catch {
-    return code;
-  }
 }
 
 /**
