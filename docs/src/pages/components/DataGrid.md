@@ -1,7 +1,7 @@
 ---
 components: ["DataGrid"]
-description: Data grids show values in rows and columns that people move through, select as a range and copy, like a spreadsheet. Use one for large sets of cells that people compare.
-keywords: ["spreadsheet", "cells", "copy", "paste"]
+description: Data grids show values in rows and columns that people move through, select as a range, copy and edit, like a spreadsheet. Use one for large sets of cells that people compare.
+keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals"]
 ---
 
 <script>
@@ -58,11 +58,21 @@ keywords: ["spreadsheet", "cells", "copy", "paste"]
       months.map((month, j) => [month, 1200 + ((i * 317 + j * 89) % 2400)]),
     ),
   }));
+
+  const spendTotal = {
+    service: "Total",
+    ...Object.fromEntries(
+      months.map((month) => [
+        month,
+        spendRows.reduce((sum, row) => sum + row[month], 0),
+      ]),
+    ),
+  };
 </script>
 
 ## Basic
 
-Pass `columns` and `rows`. A cell shows `row[column.key]`, so a row needs no id. Name the grid with `labelText`. The grid never edits a row.
+Pass `columns` and `rows`. A cell shows `row[column.key]`, so a row needs no id. Name the grid with `labelText`. The grid never writes to a row: to let people edit, see [Editing](#editing).
 
 Give each column a `width` in pixels, or leave it at `defaultColumnWidth`. The grid paints only the cells in view, so it places each one from the widths instead of measuring. Set `grow` on a column to let it take the width the others leave. `height` caps how tall the grid grows before it scrolls.
 
@@ -116,9 +126,32 @@ If you do not call `preventDefault`, the pasted range becomes the selection, as 
 | Write the values in the `paste` handler with `applyDataGridPaste` and reassign `rows` | The grid reads `rows` and never changes it. |
 | Call `event.preventDefault()` to reject a paste | The selection stays and nothing is announced as pasted. |
 | Check `detail.truncated` | The block ran past the last row or column, and `range` is cut to fit. |
-| Leave editing to the cell | A grid that edits in place, with validation, is a separate concern. |
+| Use `editable` columns and `change` instead when people also type | One handler then takes typed, pasted, cut and cleared cells. |
 
 <FileSource src="/framed/DataGrid/DataGridPaste" />
+
+## Editing
+
+Set `editable` on a column to let people type in its cells, or pass a function to decide for each row. Typing replaces the value. <DocKbd label="Enter" />, <DocKbd label="F2" /> or a double click opens it. <DocKbd label="Enter" /> saves and moves down, <DocKbd label="Tab" /> saves and moves across, and <DocKbd label="Shift" /> with either goes back. <DocKbd label="Escape" /> leaves the value as it was. <DocKbd label="Delete" /> clears the selected cells, and <DocKbd label="Ctrl" /> + <DocKbd label="X" /> cuts them.
+
+Every edit is one `change` event, whether it types in one cell or pastes over a thousand. The grid doesn't write the values: pass `rows` and the event's `detail` to `applyDataGridChange`, which returns new rows, and reassign `rows`. Each entry in `changes` has its `previous` value, so an undo is the same call with the values swapped. Call `event.preventDefault()` to refuse a paste.
+
+A typed value is text. Set `parse` on a column to turn it into a number or a date. Return `undefined` or `NaN` for text the column can't take: the cell stays open, marked as invalid, and `invalidText` says why. A paste leaves those cells and the ones that aren't editable as they were, and `refused` counts them.
+
+<FileSource src="/framed/DataGrid/DataGridEditing" />
+
+## Footer row
+
+Set `footerRow` to a row of totals to keep it at the bottom while the body scrolls. Each value goes through its column's `format`. The grid doesn't add anything up. People can't select, copy or edit the footer row, and a column it has no value for stays blank.
+
+<DataGrid
+  labelText="Monthly spend by service, with totals"
+  columns={spendColumns}
+  rows={spendRows}
+  footerRow={spendTotal}
+  frozenColumns={1}
+  height={240}
+/>
 
 ## Cells
 
