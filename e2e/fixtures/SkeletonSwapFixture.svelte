@@ -76,6 +76,8 @@
   const sizes = ["xs", "sm", undefined, "xl"] as const;
   const listBoxSizes = ["xs", "sm", undefined, "lg", "xl"] as const;
   const items = [{ id: "eu", text: "Europe" }];
+  const linesOf = (count: number) =>
+    Array.from({ length: count }, (_, i) => `line ${i + 1}`).join("\n");
 </script>
 
 <!-- Each case renders a component and the skeleton that stands in for it,
@@ -433,12 +435,7 @@
   {#each [1, 4, 8, 15] as lines}
     <div data-testid="code-snippet-multi-{lines}">
       <div data-part="real">
-        <CodeSnippet
-          type="multi"
-          code={Array.from({ length: lines }, (_, i) => `line ${i + 1}`).join(
-            "\n",
-          )}
-        />
+        <CodeSnippet type="multi" code={linesOf(lines)} />
       </div>
       <div data-part="skeleton">
         <CodeSnippetSkeleton type="multi" rows={lines} />
@@ -446,21 +443,10 @@
     </div>
     <div data-testid="code-snippet-skeleton-prop-{lines}">
       <div data-part="real">
-        <CodeSnippet
-          type="multi"
-          code={Array.from({ length: lines }, (_, i) => `line ${i + 1}`).join(
-            "\n",
-          )}
-        />
+        <CodeSnippet type="multi" code={linesOf(lines)} />
       </div>
       <div data-part="skeleton">
-        <CodeSnippet
-          skeleton
-          type="multi"
-          code={Array.from({ length: lines }, (_, i) => `line ${i + 1}`).join(
-            "\n",
-          )}
-        />
+        <CodeSnippet skeleton type="multi" code={linesOf(lines)} />
       </div>
     </div>
   {/each}

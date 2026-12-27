@@ -67,9 +67,7 @@
     calls: /** @type {string[]} */ ([]),
     aborted: /** @type {string[]} */ ([]),
   };
-  if (typeof window !== "undefined") {
-    /** @type {any} */ (window).__mentions = control;
-  }
+  /** @type {any} */ (window).__mentions = control;
 
   function searchTickets(
     /** @type {string} */ query,

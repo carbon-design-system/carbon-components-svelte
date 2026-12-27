@@ -1,13 +1,8 @@
 <script lang="ts">
   import { TextArea } from "carbon-components-svelte";
 
-  const sixLines = Array.from({ length: 6 }, (_, i) => `Line ${i + 1}`).join(
-    "\n",
-  );
-  const twentyLines = Array.from(
-    { length: 20 },
-    (_, i) => `Line ${i + 1}`,
-  ).join("\n");
+  const lines = (count: number) =>
+    Array.from({ length: count }, (_, i) => `Line ${i + 1}`).join("\n");
   const longLine =
     "This is a single long line of text that will wrap onto more visual lines as the surrounding container gets narrower, which should grow the measured height of the textarea.";
 </script>
@@ -18,7 +13,7 @@
     grow
     rows={2}
     labelText="Grow rows"
-    value={sixLines}
+    value={lines(6)}
   />
 </div>
 
@@ -28,7 +23,7 @@
     grow
     maxRows={8}
     labelText="Grow max rows"
-    value={twentyLines}
+    value={lines(20)}
   />
 </div>
 

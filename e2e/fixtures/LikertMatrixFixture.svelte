@@ -7,21 +7,18 @@
     { id: "import", text: "Importing my data worked the first time." },
   ];
 
-  const ten = Array.from({ length: 10 }, (_, index) => ({
-    id: `s${index}`,
-    text: [
-      "The setup guide was clear.",
-      "I found the billing page without help.",
-      "Role permissions were easy to understand.",
-      "The import preview matched my file.",
-      "Error messages told me what to do next.",
-      "The search results were relevant.",
-      "I could undo a mistake.",
-      "Notifications were not too frequent.",
-      "The mobile layout was usable.",
-      "Support answered in a reasonable time.",
-    ][index],
-  }));
+  const ten = [
+    "The setup guide was clear.",
+    "I found the billing page without help.",
+    "Role permissions were easy to understand.",
+    "The import preview matched my file.",
+    "Error messages told me what to do next.",
+    "The search results were relevant.",
+    "I could undo a mistake.",
+    "Notifications were not too frequent.",
+    "The mobile layout was usable.",
+    "Support answered in a reasonable time.",
+  ].map((text, index) => ({ id: `s${index}`, text }));
 
   let answers: Record<string, string | number> = {};
 </script>
