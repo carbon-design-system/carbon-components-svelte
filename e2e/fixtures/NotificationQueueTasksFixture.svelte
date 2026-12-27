@@ -12,11 +12,9 @@
   } from "carbon-components-svelte";
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
 
-  // `?low` takes low contrast toasts, `?open` opens the panel.
-  const params = new URLSearchParams(location.search);
   const messages = createMessages();
   const { attention, unread } = messages;
-  let isOpen = params.has("open");
+  let isOpen = false;
   let boards = ["Sales", "Support", "Uptime"];
   let end: () => void = () => {};
   let fail: () => void = () => {};
@@ -94,8 +92,4 @@
     {/each}
   </ul>
 </Content>
-<NotificationQueue
-  {messages}
-  position="bottom-end"
-  toastProps={{ lowContrast: params.has("low") }}
-/>
+<NotificationQueue {messages} position="bottom-end" />

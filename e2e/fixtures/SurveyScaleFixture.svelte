@@ -3,7 +3,6 @@
 
   let nps: number | undefined;
   let likert: number | undefined = 4;
-  let changes = 0;
 </script>
 
 <form data-testid="form">
@@ -13,7 +12,6 @@
       name="nps"
       legendText="How likely are you to recommend us to a friend?"
       bind:value={nps}
-      on:change={() => (changes += 1)}
     />
   </div>
 
@@ -94,4 +92,3 @@
 
 <!-- Outside the form: a form reset also resets its `<output>` elements. -->
 <output data-testid="nps-value">{nps ?? "none"}</output>
-<output data-testid="changes">{changes}</output>

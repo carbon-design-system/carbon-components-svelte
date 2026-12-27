@@ -6,7 +6,6 @@
   } from "carbon-components-svelte";
   import { onMount } from "svelte";
 
-  const params = new URLSearchParams(location.search);
   const messages = createMessages();
   const { attention, unread } = messages;
   let backup = "";
@@ -48,8 +47,4 @@
   </Button>
 </main>
 
-<NotificationQueue
-  {messages}
-  position={params.has("top") ? "top-end" : "bottom-end"}
-  toastProps={{ lowContrast: params.has("low") }}
-/>
+<NotificationQueue {messages} position="bottom-end" />

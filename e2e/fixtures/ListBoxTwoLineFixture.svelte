@@ -24,8 +24,6 @@
   const props = {
     items,
     portalMenu: params.has("portal"),
-    fluid: params.has("fluid"),
-    wrapOptions: params.has("wrap"),
   };
 </script>
 

@@ -8,8 +8,7 @@
   import TrashCan from "carbon-icons-svelte/lib/TrashCan.svelte";
 
   const params = new URLSearchParams(location.search);
-  // `?sticky` puts the table in its own scroll box; `?rowClick` listens for
-  // clicks on a row.
+  // `?sticky` puts the table in its own scroll box.
   const sticky = params.has("sticky");
 
   let log: string[] = [];
@@ -71,10 +70,6 @@
     </svelte:fragment>
   </DataTable>
 </div>
-
-<Button data-testid="open-modal" on:click={() => (modalOpen = true)}>
-  Open modal
-</Button>
 
 <Modal
   bind:open={modalOpen}

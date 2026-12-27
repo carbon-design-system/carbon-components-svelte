@@ -8,7 +8,7 @@
 
   const params = new URLSearchParams(location.search);
   const sites = ["syd", "fra", "dal", "tok"];
-  const count = Number(params.get("count") ?? 24);
+  const count = 24;
   const items = Array.from({ length: count }, (_, i) => ({
     id: `s${i}`,
     text: `${i % 3 === 0 ? "db" : "auth"}-prod-${sites[i % 4]}-${String(i + 1).padStart(4, "0")}`,
@@ -16,9 +16,8 @@
   const props = {
     items,
     search: matchWords,
-    fullScreen: !params.has("off"),
+    fullScreen: true,
     placeholder: `Search ${count} servers`,
-    fluid: params.has("fluid"),
   };
 
   let open = params.has("modal");

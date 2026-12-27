@@ -17,7 +17,6 @@
   const props = {
     selectionDisplay: "names" as const,
     portalMenu: params.has("portal"),
-    fluid: params.has("fluid"),
   };
 </script>
 
@@ -50,10 +49,6 @@
     items={regions}
     labelText="Zones"
     label="Choose zones"
-    disabled={params.has("disabled")}
-    readonly={params.has("readonly")}
-    invalid={params.has("invalid")}
-    invalidText="Choose other zones"
     selectedIds={["Dallas"]}
   />
 </div>

@@ -209,7 +209,6 @@
   <p data-testid="mentions">{JSON.stringify(mentions)}</p>
   <p data-testid="open">{open}</p>
   <p data-testid="select">{lastSelect}</p>
-  <p data-testid="token-value">{tokenValue}</p>
   <p data-testid="token-mentions">{JSON.stringify(tokenMentions)}</p>
 </Stack>
 

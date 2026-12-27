@@ -11,13 +11,6 @@
 
 <main>
   <Dropdown
-    id="plain"
-    labelText="Plain"
-    label="Choose"
-    {items}
-    portalMenu={false}
-  />
-  <Dropdown
     id="inplace"
     labelText="In place"
     label="Choose"
@@ -49,15 +42,6 @@
     transition
   />
   <div class="bottom">
-    <Dropdown
-      id="portal-up"
-      labelText="Portal, opens upward"
-      label="Choose"
-      {items}
-      direction="top"
-      portalMenu
-      transition
-    />
     <Dropdown
       id="portal-flip"
       labelText="Portal, flips upward"
