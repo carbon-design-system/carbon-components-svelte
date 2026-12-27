@@ -298,11 +298,7 @@
     }
   }
 
-  onMount(() => {
-    return () => {
-      scheduleObscure.cancel();
-    };
-  });
+  onMount(() => scheduleObscure.cancel);
 </script>
 
 <!-- svelte-ignore a11y-mouse-events-have-key-events -->

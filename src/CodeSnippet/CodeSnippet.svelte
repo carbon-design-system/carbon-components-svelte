@@ -461,10 +461,6 @@
     return copy(getCopyText());
   }
 
-  function dismissFeedback() {
-    copyFeedback.dismiss();
-  }
-
   function measureHeight() {
     if (!ref) return;
     // Measure the snippet's full (unclipped) content height. The <pre> is never
@@ -511,12 +507,8 @@
       type === "multi" &&
       containerRef.scrollLeft + containerRef.clientWidth <
         containerRef.scrollWidth - 1;
-    // `isScrollNearEnd` itself returns false when the content doesn't
-    // overflow (`scrollHeight <= clientHeight`); the original inline
-    // formula didn't guard that case and always came out `true` there
-    // (`scrollTop` is pinned at 0 when there's nothing to scroll, so
-    // `clientHeight >= scrollHeight - 1` trivially holds). `!yScrollable ||`
-    // keeps that same "true when not scrollable" value.
+    // `isScrollNearEnd` returns false when nothing overflows, where the
+    // bottom is always reached.
     atBottom =
       !yScrollable ||
       isScrollNearEnd({
@@ -666,7 +658,7 @@
     disconnectModalObserver();
     disconnectModalObserver =
       effectivePortalTooltip && node
-        ? observeModalClose(node, dismissFeedback)
+        ? observeModalClose(node, copyFeedback.dismiss)
         : () => {};
   }
 
@@ -748,9 +740,7 @@
           dispatch("copy:error", { error });
         }
       }}
-      on:animationend={(event) => {
-        copyFeedback.onAnimationEnd(event);
-      }}
+      on:animationend={copyFeedback.onAnimationEnd}
       on:mouseover
       on:mouseenter
       on:mouseleave
@@ -788,10 +778,8 @@
         gapBottom={portalGaps.gapBottom}
         verticalAlignOffsetLeft={portalGaps.verticalAlignOffsetLeft}
         verticalAlignOffsetRight={portalGaps.verticalAlignOffsetRight}
-        on:cover={() => copyFeedback.dismiss()}
-        on:animationend={(event) => {
-          copyFeedback.onAnimationEnd(event);
-        }}
+        on:cover={copyFeedback.dismiss}
+        on:animationend={copyFeedback.onAnimationEnd}
       />
     {/if}
   {/if}

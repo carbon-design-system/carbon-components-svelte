@@ -75,7 +75,6 @@
   import { COPY_FEEDBACK_TIMEOUT_MS } from "../utils/copy-feedback.js";
   import { copyText } from "../utils/copy-text.js";
   import { useId } from "../utils/id-scope.js";
-  import { tooltipPlacement } from "../utils/tooltip-align.js";
 
   // The button describes itself with the value, so each copy button in a
   // list reads as "Copy to clipboard, <value>". An explicit `id` on the
@@ -92,11 +91,6 @@
     ariaDescribedBy,
     rest: wrapperProps,
   } = splitAriaNaming($$restProps));
-
-  $: ({
-    position: effectiveTooltipPosition,
-    alignment: effectiveTooltipAlignment,
-  } = tooltipPlacement(tooltipAlign, tooltipPosition, tooltipAlignment));
 </script>
 
 <span bind:this={ref} class:bx--copy-text={true} {...wrapperProps}>
@@ -110,9 +104,9 @@
     {errorFeedback}
     {feedbackTimeout}
     {portalTooltip}
-    tooltipPosition={effectiveTooltipPosition}
-    tooltipAlignment={effectiveTooltipAlignment}
-    text=""
+    {tooltipAlign}
+    {tooltipPosition}
+    {tooltipAlignment}
     copy={() => copy(text ?? valueNode?.textContent?.trim() ?? "")}
     aria-label={ariaLabel ?? iconDescription}
     aria-labelledby={ariaLabelledBy}
