@@ -113,10 +113,6 @@
    */
   const groupForm = writable(form);
   /**
-   * @type {import("svelte/store").Readable<string | undefined>}
-   */
-  const groupNameReadonly = readonly(groupName);
-  /**
    * @type {import("svelte/store").Writable<boolean>}
    */
   const groupDisabled = writable(disabled);
@@ -299,7 +295,7 @@
   setContext("carbon:SelectableTileGroup", {
     groupSize: readonly(groupSize),
     selectedValues,
-    groupName: groupNameReadonly,
+    groupName: readonly(groupName),
     groupForm: readonly(groupForm),
     groupDisabled: readonly(groupDisabled),
     groupInvalid: readonly(groupInvalid),

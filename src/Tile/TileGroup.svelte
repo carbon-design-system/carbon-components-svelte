@@ -137,21 +137,9 @@
    */
   const groupRequired = writable(required);
   /**
-   * @type {import("svelte/store").Readable<string | undefined>}
-   */
-  const groupNameReadonly = readonly(groupName);
-  /**
-   * @type {import("svelte/store").Readable<boolean | undefined>}
-   */
-  const groupRequiredReadonly = readonly(groupRequired);
-  /**
    * @type {import("svelte/store").Writable<boolean>}
    */
   const groupDisabled = writable(disabled);
-  /**
-   * @type {import("svelte/store").Readable<boolean>}
-   */
-  const groupDisabledReadonly = readonly(groupDisabled);
 
   /**
    * How many mounted tiles carry each value.
@@ -196,14 +184,10 @@
 
   function handleFormReset() {
     if (!fieldsetRef) return;
-    // formReset is task-deferred, so the browser has already restored every
-    // tile's radio to its own default: checked when the markup carried a
-    // `checked` attribute (server-rendered), unchecked otherwise. Read the
-    // winner back, or none. `selectedValue.set` alone reaches `selected` via
-    // the existing `$: selected = $selectedValue;` — do not call `update()`,
-    // which also dispatches `select`; a reset fires no events. The input
-    // holds a string, so map it back to the tile's own value; a checked radio
-    // that's no tile's leaves none selected.
+    // formReset is task-deferred, so the browser has already restored the
+    // radios. A reset fires no events, so don't call `update()`, which
+    // dispatches `select`. The input holds a string, so map it back to the
+    // tile's own value.
     const checkedInput = /** @type {HTMLInputElement | null} */ (
       fieldsetRef.querySelector('input[type="radio"]:checked')
     );
@@ -223,11 +207,11 @@
   setContext("carbon:TileGroup", {
     groupSize: readonly(groupSize),
     selectedValue,
-    groupName: groupNameReadonly,
+    groupName: readonly(groupName),
     groupForm: readonly(groupForm),
     fallbackName,
-    groupRequired: groupRequiredReadonly,
-    groupDisabled: groupDisabledReadonly,
+    groupRequired: readonly(groupRequired),
+    groupDisabled: readonly(groupDisabled),
     add,
     remove,
     update,

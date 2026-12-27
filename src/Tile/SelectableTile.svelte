@@ -207,11 +207,7 @@
       if (hasGroup) {
         update({ value, selected: newSelected, shiftKey: pendingShiftKey });
       } else {
-        if (newSelected) {
-          dispatch("select", id);
-        } else {
-          dispatch("deselect", id);
-        }
+        dispatch(newSelected ? "select" : "deselect", id);
       }
       pendingShiftKey = false;
     }}
