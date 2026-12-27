@@ -465,8 +465,7 @@ describe("TreeView (virtualize)", () => {
     await rerender({ totalRoots: 5, childrenPerRoot: 3 });
     await tick();
 
-    expect(countRows()).toBeGreaterThan(0);
-    expect(findRowById(0)).not.toBeNull();
+    expect(countRows()).toBe(5);
   });
 
   it("showNode focuses a row at the very end of the list, clamping the scroll position", async () => {

@@ -58,18 +58,6 @@ vi.mock("../../src/utils/tree-fingerprint.js", async (importOriginal) => {
   };
 });
 
-function observeMutations(target: Node) {
-  const records: MutationRecord[] = [];
-  const observer = new MutationObserver((list) => records.push(...list));
-  observer.observe(target, {
-    attributes: true,
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
-  return { records, disconnect: () => observer.disconnect() };
-}
-
 describe("TreeView new-but-equal `nodes`", () => {
   beforeEach(() => {
     resolveCheckboxStateCalls.length = 0;
@@ -78,13 +66,12 @@ describe("TreeView new-but-equal `nodes`", () => {
   });
 
   it("still re-renders when a label genuinely changes", async () => {
-    const { rerender, container } = render(TreeViewEqualNodes, {
+    const { rerender } = render(TreeViewEqualNodes, {
       nodes: [
         { id: "a", text: "Alpha" },
         { id: "b", text: "Beta" },
       ],
     });
-    const { records, disconnect } = observeMutations(container);
 
     await rerender({
       nodes: [
@@ -94,8 +81,6 @@ describe("TreeView new-but-equal `nodes`", () => {
     });
     await tick();
 
-    disconnect();
-    expect(records.length).toBeGreaterThan(0);
     expect(screen.getByText("Alpha Updated")).toBeInTheDocument();
   });
 
@@ -119,13 +104,14 @@ describe("TreeView new-but-equal `nodes`", () => {
     const { rerender, container } = render(TreeViewEqualNodes, {
       nodes: [{ id: "a", text: "Alpha", icon: Analytics }],
     });
-    const { records, disconnect } = observeMutations(container);
+    const iconPath = () => container.querySelector("path")?.getAttribute("d");
+    const before = iconPath();
 
     await rerender({ nodes: [{ id: "a", text: "Alpha", icon: Add }] });
     await tick();
 
-    disconnect();
-    expect(records.length).toBeGreaterThan(0);
+    expect(iconPath()).toBeTruthy();
+    expect(iconPath()).not.toBe(before);
   });
 
   it("does not call resolveCheckboxState again for a new-but-equal update", async () => {

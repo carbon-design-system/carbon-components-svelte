@@ -6,7 +6,7 @@ import { findParentTreeNode } from "carbon-components-svelte/TreeView/TreeViewNo
 import type TreeViewNodeListComponent from "carbon-components-svelte/TreeView/TreeViewNodeList.svelte";
 import type { ComponentEvents, ComponentProps } from "svelte";
 import { tick } from "svelte";
-import { findRowById, treeItemById } from "../utils/tree-item-by-id";
+import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewAutoCollapse from "./TreeView.autoCollapse.test.svelte";
 import TreeViewHref from "./TreeView.href.test.svelte";
@@ -96,17 +96,6 @@ describe("TreeView", () => {
     expect(firstItem).toHaveAttribute("aria-selected", "false");
   });
 
-  it("can expand all nodes", async () => {
-    render(TreeView);
-
-    noExpandedItems();
-
-    const expandAllButton = screen.getByText("Expand all");
-    await user.click(expandAllButton);
-
-    expect(getAllExpandedItems()).toHaveLength(5);
-  });
-
   it("expandNodes() with no arguments expands all nodes", async () => {
     render(TreeView);
 
@@ -129,15 +118,7 @@ describe("TreeView", () => {
 
     expect(getAllExpandedItems()).toHaveLength(2);
 
-    const tree = screen.getByRole("tree");
-    const expandedItems = within(tree).getAllByRole("treeitem", {
-      expanded: true,
-    });
-    expect(
-      expandedItems.some((el) =>
-        el.textContent?.includes("IBM Analytics Engine"),
-      ),
-    ).toBe(true);
+    expect(treeItemById(2)).toHaveAttribute("aria-expanded", "true");
   });
 
   it("can collapse all nodes", async () => {
@@ -145,7 +126,7 @@ describe("TreeView", () => {
 
     const expandAllButton = screen.getByText("Expand all");
     await user.click(expandAllButton);
-    expect(getAllExpandedItems().length).toBeGreaterThan(0);
+    expect(getAllExpandedItems()).toHaveLength(5);
 
     const collapseAllButton = screen.getByText("Collapse all");
     await user.click(collapseAllButton);
@@ -158,15 +139,11 @@ describe("TreeView", () => {
 
     const expandAllButton = screen.getByText("Expand all");
     await user.click(expandAllButton);
-    const initialExpandedCount = getAllExpandedItems().length;
-    expect(initialExpandedCount).toBeGreaterThan(0);
 
     const collapseSomeNodesButton = screen.getByText("Collapse some nodes");
     await user.click(collapseSomeNodesButton);
 
-    const expandedCount = getAllExpandedItems().length;
-    expect(expandedCount).toBeLessThan(initialExpandedCount);
-    expect(expandedCount).toBeGreaterThan(0);
+    expect(getAllExpandedItems()).toHaveLength(4);
   });
 
   it("dispatches toggle event when node is toggled", async () => {
@@ -776,20 +753,9 @@ describe("TreeView Props", () => {
       expandedIds: [1],
     });
 
-    const analyticsItem = treeItemById(1);
-    const engineItem = treeItemById(2);
-    const sqlItem = treeItemById(5);
-    const db2Item = treeItemById(6);
+    await user.click(treeItemById(1));
 
-    await user.click(analyticsItem);
-
-    expect(analyticsItem).toHaveAttribute("aria-selected", "true");
-    expect(engineItem).toHaveAttribute("aria-selected", "true");
-    expect(sqlItem).toHaveAttribute("aria-selected", "true");
-    expect(db2Item).toHaveAttribute("aria-selected", "true");
-
-    expect(findRowById(3)).toBeNull();
-    expect(component.selectedIds).not.toContain(3);
+    expect(component.selectedIds?.toSorted()).toEqual([1, 2, 5, 6]);
   });
 
   it("ctrl+click removes deep subtree when multiselectMode is deep", async () => {
@@ -822,25 +788,15 @@ describe("TreeView Props", () => {
       selectedIds: [],
     });
 
-    const aiItem = treeItemById(0);
-    const blockchainItem = treeItemById(7);
-    const analyticsItem = treeItemById(1);
-
-    await user.click(aiItem);
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
+    await user.click(treeItemById(0));
 
     await user.keyboard("{Shift>}");
-    await user.click(blockchainItem);
+    await user.click(treeItemById(7));
     await user.keyboard("{/Shift}");
-
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-    expect(analyticsItem).toHaveAttribute("aria-selected", "true");
-    expect(blockchainItem).toHaveAttribute("aria-selected", "true");
 
     // Children of collapsed parents are not visible, so they are not in the
     // range (id=2 is a child of collapsed Analytics).
-    expect(findRowById(2)).toBeNull();
-    expect(component.selectedIds).not.toContain(2);
+    expect(component.selectedIds?.toSorted()).toEqual([0, 1, 7]);
   });
 
   it("shift+click falls back to a single selection when the anchor is no longer visible", async () => {
@@ -862,101 +818,60 @@ describe("TreeView Props", () => {
   });
 
   it("shift+click range includes children when parent is expanded", async () => {
-    render(TreeViewMultiselect, {
+    const { component } = render(TreeViewMultiselect, {
       multiselect: true,
       multiselectMode: "node",
       selectedIds: [],
       expandedIds: [1], // Analytics is expanded
     });
 
-    const aiItem = treeItemById(0);
-    const blockchainItem = treeItemById(7);
-
-    await user.click(aiItem);
+    await user.click(treeItemById(0));
 
     await user.keyboard("{Shift>}");
-    await user.click(blockchainItem);
+    await user.click(treeItemById(7));
     await user.keyboard("{/Shift}");
 
-    // Analytics' children are visible, so they should be in the range
-    const engineItem = treeItemById(2);
-    const sqlItem = treeItemById(5);
-    const db2Item = treeItemById(6);
-
-    expect(engineItem).toHaveAttribute("aria-selected", "true");
-    expect(sqlItem).toHaveAttribute("aria-selected", "true");
-    expect(db2Item).toHaveAttribute("aria-selected", "true");
+    expect(component.selectedIds?.toSorted()).toEqual([0, 1, 2, 5, 6, 7]);
   });
 
   it("plain click resets anchor and replaces selection in multiselect mode", async () => {
-    render(TreeViewMultiselect, {
+    const { component } = render(TreeViewMultiselect, {
       multiselect: true,
       multiselectMode: "node",
       selectedIds: [],
     });
 
-    const aiItem = treeItemById(0);
-    const blockchainItem = treeItemById(7);
-    const databasesItem = treeItemById(9);
-
     // Resets anchor to Databases
-    await user.click(aiItem);
-    await user.click(databasesItem);
+    await user.click(treeItemById(0));
+    await user.click(treeItemById(9));
+    expect(component.selectedIds).toEqual([9]);
 
-    expect(aiItem).toHaveAttribute("aria-selected", "false");
-    expect(databasesItem).toHaveAttribute("aria-selected", "true");
-
-    // Shift+click Blockchain should range from Databases anchor
-    // Since Databases (id=9) comes after Blockchain (id=7) in the tree,
-    // the range should include Blockchain and Databases
     await user.keyboard("{Shift>}");
-    await user.click(blockchainItem);
+    await user.click(treeItemById(7));
     await user.keyboard("{/Shift}");
 
-    expect(blockchainItem).toHaveAttribute("aria-selected", "true");
-    expect(databasesItem).toHaveAttribute("aria-selected", "true");
-    // AI should NOT be selected (anchor was reset to Databases)
-    expect(aiItem).toHaveAttribute("aria-selected", "false");
+    expect(component.selectedIds?.toSorted()).toEqual([7, 9]);
   });
 
   it("ctrl+click in shallow mode toggles parent and direct children", async () => {
-    render(TreeViewMultiselect, {
+    const { component } = render(TreeViewMultiselect, {
       multiselect: true,
       multiselectMode: "shallow",
       selectedIds: [],
       expandedIds: [1],
     });
 
-    const aiItem = treeItemById(0);
-    const analyticsItem = treeItemById(1);
-    const engineItem = treeItemById(2);
-    const sqlItem = treeItemById(5);
-    const db2Item = treeItemById(6);
+    await user.click(treeItemById(0));
 
-    await user.click(aiItem);
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-
-    // Ctrl+click Analytics adds it and its direct children
     await user.keyboard("{Control>}");
-    await user.click(analyticsItem);
+    await user.click(treeItemById(1));
     await user.keyboard("{/Control}");
+    expect(component.selectedIds?.toSorted()).toEqual([0, 1, 2, 5, 6]);
 
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-    expect(analyticsItem).toHaveAttribute("aria-selected", "true");
-    expect(engineItem).toHaveAttribute("aria-selected", "true");
-    expect(sqlItem).toHaveAttribute("aria-selected", "true");
-    expect(db2Item).toHaveAttribute("aria-selected", "true");
-
-    // Ctrl+click Analytics again removes it and its direct children
     await user.keyboard("{Control>}");
-    await user.click(analyticsItem);
+    await user.click(treeItemById(1));
     await user.keyboard("{/Control}");
-
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-    expect(analyticsItem).toHaveAttribute("aria-selected", "false");
-    expect(engineItem).toHaveAttribute("aria-selected", "false");
-    expect(sqlItem).toHaveAttribute("aria-selected", "false");
-    expect(db2Item).toHaveAttribute("aria-selected", "false");
+    expect(component.selectedIds).toEqual([0]);
   });
 
   it("clicking a disabled node in multiselect mode leaves the selection unchanged", async () => {
@@ -1004,29 +919,15 @@ describe("TreeView Props", () => {
       expandedIds: [],
     });
 
-    const aiItem = treeItemById(0);
-    const blockchainItem = treeItemById(7);
-
-    await user.click(aiItem);
+    await user.click(treeItemById(0));
 
     await user.keyboard("{Shift>}");
-    await user.click(blockchainItem);
+    await user.click(treeItemById(7));
     await user.keyboard("{/Shift}");
 
     // Range covers AI (0), Analytics (1), Blockchain (7); each expands to
     // itself plus its direct (non-disabled) children.
-    for (const id of [0, 1, 7]) {
-      expect(treeItemById(id)).toHaveAttribute("aria-selected", "true");
-    }
-    expect(component.selectedIds).toEqual(
-      expect.arrayContaining([0, 1, 2, 5, 6, 7, 8]),
-    );
-
-    // Nodes outside the range are not selected, and shallow mode does not
-    // recurse past direct children (id 3 is a grandchild of Analytics).
-    expect(treeItemById(9)).toHaveAttribute("aria-selected", "false");
-    expect(component.selectedIds).not.toContain(9);
-    expect(component.selectedIds).not.toContain(3);
+    expect(component.selectedIds?.toSorted()).toEqual([0, 1, 2, 5, 6, 7, 8]);
   });
 });
 
