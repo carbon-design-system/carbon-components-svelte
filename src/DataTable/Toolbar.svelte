@@ -127,13 +127,6 @@
    */
   const batchActionsActive = writable(false);
 
-  /**
-   * @type {(visible: boolean) => void}
-   */
-  function setOverflowVisible(visible) {
-    overflowVisible.set(visible);
-  }
-
   /** @param {boolean} value */
   function handleStuck(value) {
     stuck = value;
@@ -156,7 +149,8 @@
 
   setContext("carbon:Toolbar", {
     overflowVisible,
-    setOverflowVisible,
+    /** @type {(visible: boolean) => void} */
+    setOverflowVisible: overflowVisible.set,
     batchActionsActive,
     /** @type {() => HTMLElement | null} */
     getRef: () => ref,
