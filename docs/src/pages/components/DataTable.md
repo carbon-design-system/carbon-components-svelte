@@ -583,6 +583,9 @@ Fill the `headerMenu` slot to put a menu in each column header. It renders for e
 
 - **Sort** shows for a sortable column. The names of the directions fit its values, such as "Smallest first" for numbers. Set `type` if the first value doesn't tell, as with dates in strings. The table's `sort` event fires as it does for a click on the name.
 - **Group by** shows with `groupable`. Bind the `groupBy` you pass to the table.
+- **Pin to start** and **Pin to end** show with `pinnable` and a bound `headers`. An unpinned column goes back to its old place.
+- **Move before** and **Move after** show with `movable` and a bound `headers`, and name the neighbor to trade places with. A column stays on its side of a pin.
+- **Fit to content** shows for a column that people can [resize](#resizing).
 - **Hide column** shows with a bound `headers`, for every column but the first. Add a [visibility menu](#visibility-menu) so that a hidden column can come back.
 
 Items in the default slot follow the sort directions.

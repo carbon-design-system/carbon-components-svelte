@@ -30,6 +30,7 @@
   title="Cost centers"
   description="Budget 2026, thousands of US dollars"
   sortable
+  resizable
   {headers}
   {rows}
   {groupBy}
@@ -43,6 +44,8 @@
     <TableColumnMenu
       {header}
       groupable={header.key === "region"}
+      pinnable
+      movable
       bind:headers
       bind:groupBy
     />
