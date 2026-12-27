@@ -2081,6 +2081,41 @@
       "defaultKind": "function"
     },
     {
+      "component": "ImageViewer",
+      "prop": "keysText",
+      "type": "string",
+      "default": "Arrow keys move, plus and minus zoom, 0 shows the whole picture",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ImageViewer",
+      "prop": "marksText",
+      "type": "string",
+      "default": "Marks",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ImageViewer",
+      "prop": "resetText",
+      "type": "string",
+      "default": "Show the whole picture",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ImageViewer",
+      "prop": "zoomInText",
+      "type": "string",
+      "default": "Zoom in",
+      "defaultKind": "text"
+    },
+    {
+      "component": "ImageViewer",
+      "prop": "zoomOutText",
+      "type": "string",
+      "default": "Zoom out",
+      "defaultKind": "text"
+    },
+    {
       "component": "InlineEdit",
       "prop": "invalidText",
       "type": "string",

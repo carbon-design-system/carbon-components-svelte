@@ -29,6 +29,7 @@ import FullPageError from "carbon-components-svelte/FullPageError/FullPageError.
 import HoverCard from "carbon-components-svelte/HoverCard/HoverCard.svelte";
 import ImageCompare from "carbon-components-svelte/ImageCompare/ImageCompare.svelte";
 import ImageLoader from "carbon-components-svelte/ImageLoader/ImageLoader.svelte";
+import ImageViewer from "carbon-components-svelte/ImageViewer/ImageViewer.svelte";
 import InlineLoading from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 import Loading from "carbon-components-svelte/Loading/Loading.svelte";
 import MenuDivider from "carbon-components-svelte/Menu/MenuDivider.svelte";
@@ -1088,6 +1089,14 @@ export const interactive: AriaEntry[] = [
         props: { beforeSrc: "before.png", afterSrc: "after.png", ...attrs },
       }),
     target: () => screen.getByRole("group"),
+  },
+  {
+    name: "ImageViewer",
+    render: (attrs) =>
+      render(ImageViewer, {
+        props: { src: "check.png", "data-testid": "viewer", ...attrs },
+      }),
+    target: () => screen.getByTestId("viewer"),
   },
   {
     name: "ChatLog",
