@@ -278,34 +278,29 @@ describe("ComposedModal", () => {
 
   it("restores focus only when the modal's own transform transition ends", async () => {
     // Without a transition, focus is restored right after the close.
-    const spy = reportClosingTransition();
+    reportClosingTransition();
+    render(ComposedModalFocusReturnTest);
+    const trigger = screen.getByRole("button", { name: "Open Modal" });
+    await user.click(trigger);
+    await tick();
+    await tick();
+    expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
 
-    try {
-      render(ComposedModalFocusReturnTest);
-      const trigger = screen.getByRole("button", { name: "Open Modal" });
-      await user.click(trigger);
-      await tick();
-      await tick();
-      expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
+    await user.click(screen.getByLabelText("Close"));
+    await flushProgrammaticClose();
+    expect(trigger).not.toHaveFocus();
 
-      await user.click(screen.getByLabelText("Close"));
-      await flushProgrammaticClose();
-      expect(trigger).not.toHaveFocus();
+    getOverlay().dispatchEvent(
+      new TransitionEvent("transitionend", {
+        propertyName: "background-color",
+        bubbles: true,
+      }),
+    );
+    await tick();
+    expect(trigger).not.toHaveFocus();
 
-      getOverlay().dispatchEvent(
-        new TransitionEvent("transitionend", {
-          propertyName: "background-color",
-          bubbles: true,
-        }),
-      );
-      await tick();
-      expect(trigger).not.toHaveFocus();
-
-      await finishClose();
-      expect(trigger).toHaveFocus();
-    } finally {
-      spy.mockRestore();
-    }
+    await finishClose();
+    expect(trigger).toHaveFocus();
   });
 
   it("does not focus into a modal mounted closed", async () => {

@@ -60,16 +60,6 @@ describe.each(cases)("$name close button", ({ component, props, label }) => {
     expect(openTooltips()).toHaveLength(0);
   });
 
-  it("shows its label in a tooltip on focus", async () => {
-    const { close } = await renderOpen();
-
-    close.focus();
-    await tick();
-
-    expect(openTooltips()).toHaveLength(1);
-    expect(openTooltips()[0]).toHaveTextContent(label);
-  });
-
   it("closes the tooltip on the first Escape and the modal on the second", async () => {
     const { close, onclose } = await renderOpen();
     const root = close.closest(".bx--modal");
@@ -78,6 +68,7 @@ describe.each(cases)("$name close button", ({ component, props, label }) => {
     close.focus();
     await tick();
     expect(openTooltips()).toHaveLength(1);
+    expect(openTooltips()[0]).toHaveTextContent(label);
 
     await user.keyboard("{Escape}");
 

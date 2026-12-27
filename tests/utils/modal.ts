@@ -23,11 +23,11 @@ export async function finishClose() {
 
 /**
  * Reports a closing transition on the dialog (jsdom has none), so focus is
- * restored only by `transitionend`. Call `mockRestore()` on the result.
+ * restored only by `transitionend`. Restored after the test.
  */
 export function reportClosingTransition() {
   const getComputedStyle = window.getComputedStyle.bind(window);
-  return vi
+  const spy = vi
     .spyOn(window, "getComputedStyle")
     .mockImplementation((element, pseudo) =>
       element instanceof HTMLElement &&
@@ -35,4 +35,5 @@ export function reportClosingTransition() {
         ? ({ transitionDuration: "0.24s" } as CSSStyleDeclaration)
         : getComputedStyle(element, pseudo),
     );
+  onTestFinished(() => spy.mockRestore());
 }
