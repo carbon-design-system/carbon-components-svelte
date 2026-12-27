@@ -101,12 +101,6 @@
 
   .#{$prefix}--date-picker--fluid
     .#{$prefix}--date-picker--simple
-    .#{$prefix}--label {
-    width: calc(100% - to-rem(32px));
-  }
-
-  .#{$prefix}--date-picker--fluid
-    .#{$prefix}--date-picker--simple
     .#{$prefix}--date-picker__input:not(
       .#{$prefix}--date-picker__input--invalid
     ) {
@@ -414,12 +408,6 @@
   .#{$prefix}--date-picker--fluid__skeleton--range
     .#{$prefix}--date-picker--fluid__skeleton--container:first-of-type {
     border-inline-end: 1px solid $skeleton-element;
-  }
-
-  .#{$prefix}--date-picker--fluid__skeleton--range
-    .#{$prefix}--date-picker--fluid__skeleton--container
-    .#{$prefix}--date-picker__icon {
-    inset-block-end: $carbon--spacing-03;
   }
 }
 

@@ -367,11 +367,6 @@ describe("css partial conventions", () => {
   });
 
   it("scopes every fluid rule under a fluid class", () => {
-    // The bare `__divider` hides are shared with CopyInput's markup.
-    const allowed = new Set([
-      "_fluid-text-area.scss:.#{$prefix}--text-area__divider,",
-      "_fluid-text-input.scss:.#{$prefix}--text-input__divider,",
-    ]);
     const unscoped = PARTIALS.filter((name) =>
       name.startsWith("_fluid-"),
     ).flatMap((name) => {
@@ -387,11 +382,7 @@ describe("css partial conventions", () => {
           selector += ` ${line.trim()}`;
         else continue;
         if (/[{,]$/.test(selector)) {
-          if (
-            !selector.includes("fluid") &&
-            !allowed.has(`${name}:${selector}`)
-          )
-            found.push(`${name}: ${selector}`);
+          if (!selector.includes("fluid")) found.push(`${name}: ${selector}`);
           selector = "";
         }
       }

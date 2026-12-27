@@ -65,7 +65,6 @@
     min-block-size: to-rem(64px);
   }
 
-  .#{$prefix}--text-input__divider,
   .#{$prefix}--text-input--fluid .#{$prefix}--text-input__divider {
     display: none;
   }
@@ -130,8 +129,7 @@
     @include focus-outline("outline");
   }
 
-  .#{$prefix}--text-input--fluid .#{$prefix}--text-input__field-wrapper[data-invalid]>.#{$prefix}--text-input--invalid:focus,
-  .#{$prefix}--text-input--fluid .#{$prefix}--text-input__field-wrapper--warning>.#{$prefix}--text-input--warning:focus {
+  .#{$prefix}--text-input--fluid .#{$prefix}--text-input__field-wrapper[data-invalid]>.#{$prefix}--text-input--invalid:focus {
     outline: none;
   }
 
