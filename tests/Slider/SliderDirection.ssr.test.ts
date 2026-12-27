@@ -2,7 +2,7 @@
 
 import { trackPosition } from "../utils/slider-track";
 import { renderSSR } from "../utils/ssr";
-import SliderDirection from "./SliderDirection.ssr.test.svelte";
+import SliderDirection from "./SliderDirection.test.svelte";
 
 const LTR = {
   sliderThumb: "20%",
@@ -27,7 +27,11 @@ describe("Slider and RangeSlider server render under a plain dir", () => {
   ] as const)(
     "places dir=%s parts (LayoutDirection %s)",
     (dir, context, expected) => {
-      const { document } = renderSSR(SliderDirection, { dir, context });
+      const { document } = renderSSR(SliderDirection, {
+        dir: context,
+        innerDir: dir,
+        context: context !== undefined,
+      });
       const all = (selector: string) =>
         [...document.querySelectorAll<HTMLElement>(selector)].map(
           trackPosition,
