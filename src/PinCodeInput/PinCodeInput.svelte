@@ -530,10 +530,6 @@
     fillFromChars(index, chars);
   }
 
-  function handleLegendClick() {
-    focusNextEmptyInput();
-  }
-
   /** @type {(event: FocusEvent) => void} */
   function handleFocus(event) {
     const index = inputs.indexOf(
@@ -586,10 +582,6 @@
       /** @type {HTMLInputElement} */ (document.activeElement),
     );
     if (focusedInputIndex === -1) focusedInputIndex = focusedIndex;
-    if (focusedInputIndex === -1) {
-      focusInput(0, options);
-      return;
-    }
     if (focusedInputIndex < count - 1) {
       focusInput(focusedInputIndex + 1, options);
     }
@@ -645,7 +637,7 @@
         class:bx--label--disabled={effectiveDisabled}
         class:bx--label--slotted={isFluid && $$slots.labelChildren}
         use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
-        on:click={handleLegendClick}
+        on:click={() => focusNextEmptyInput()}
       >
         <slot name="labelChildren">{labelText}</slot>
       </legend>
