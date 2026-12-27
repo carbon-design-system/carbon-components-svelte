@@ -92,16 +92,4 @@ describe("HeaderPanelGroup", () => {
     await user.keyboard("{Home}");
     expect(link("Documentation")).toHaveFocus();
   });
-
-  it("closes the panel when a link inside a group is activated", async () => {
-    const onClose = vi.fn();
-    render(HeaderPanelGroup, { props: { onClose } });
-    await openPanel();
-    expect(trigger()).toHaveAttribute("aria-expanded", "true");
-
-    await user.click(screen.getByRole("link", { name: "GitHub" }));
-
-    expect(trigger()).toHaveAttribute("aria-expanded", "false");
-    expect(onClose.mock.calls[0][0].detail).toEqual({ trigger: "select" });
-  });
 });

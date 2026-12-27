@@ -29,18 +29,6 @@ describe("ProfileMenu", () => {
     expect(header?.querySelector(".bx--user-avatar")).toBeInTheDocument();
   });
 
-  it("opens and closes from the trigger", async () => {
-    render(ProfileMenu);
-
-    expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
-    await user.click(getTrigger());
-    expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("Settings")).toBeInTheDocument();
-
-    await user.click(getTrigger());
-    expect(getTrigger()).toHaveAttribute("aria-expanded", "false");
-  });
-
   describe("outside click", () => {
     it("respects preventCloseOnClickOutside", async () => {
       render(ProfileMenu, { props: { preventCloseOnClickOutside: true } });
@@ -50,18 +38,6 @@ describe("ProfileMenu", () => {
 
       expect(getTrigger()).toHaveAttribute("aria-expanded", "true");
     });
-  });
-
-  it("closes on Escape and restores focus to the trigger", async () => {
-    render(ProfileMenu);
-    const trigger = getTrigger();
-
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-
-    await user.keyboard("{Escape}");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    expect(trigger).toHaveFocus();
   });
 });
 

@@ -240,8 +240,6 @@ describe("Header panels", () => {
 });
 
 describe("header panels return focus when an item closes them", () => {
-  // ProfileMenu and HeaderSwitcher close through `select()`, which
-  // HeaderPanelHost.test.ts covers. Only HeaderAction closes by consumer.
   it("returns focus to the HeaderAction trigger when a consumer closes it", async () => {
     render(HeaderPanelFocusReturn, { props: { actionOpen: true } });
 
@@ -276,24 +274,14 @@ describe.each([
       .find((node) => node.closest(".bx--profile-menu"))
       ?.closest("a, button");
 
-  it("focuses the first item on Enter", async () => {
+  it.each([
+    ["Enter", first],
+    ["ArrowDown", first],
+    ["ArrowUp", last],
+  ])("%s focuses %s", async (key, name) => {
     render(HeaderMenuKeyboardOpen);
     button().focus();
-    await user.keyboard("{Enter}");
-    expect(item(first)).toHaveFocus();
-  });
-
-  it("focuses the first item on ArrowDown", async () => {
-    render(HeaderMenuKeyboardOpen);
-    button().focus();
-    await user.keyboard("{ArrowDown}");
-    expect(item(first)).toHaveFocus();
-  });
-
-  it("focuses the last item on ArrowUp", async () => {
-    render(HeaderMenuKeyboardOpen);
-    button().focus();
-    await user.keyboard("{ArrowUp}");
-    expect(item(last)).toHaveFocus();
+    await user.keyboard(`{${key}}`);
+    expect(item(name)).toHaveFocus();
   });
 });

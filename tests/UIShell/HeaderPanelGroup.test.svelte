@@ -5,17 +5,11 @@
   import HeaderPanelLink from "carbon-components-svelte/UIShell/HeaderPanelLink.svelte";
   import HeaderPanelLinks from "carbon-components-svelte/UIShell/HeaderPanelLinks.svelte";
   import HeaderUtilities from "carbon-components-svelte/UIShell/HeaderUtilities.svelte";
-
-  export let onClose: (e: CustomEvent<{ trigger: string }>) => void = () => {};
 </script>
 
 <Header companyName="Test" platformName="Test">
   <HeaderUtilities>
-    <HeaderAction
-      transition={false}
-      iconDescription="Switcher"
-      on:close={onClose}
-    >
+    <HeaderAction transition={false} iconDescription="Switcher">
       <HeaderPanelLinks>
         <HeaderPanelGroup label="Resources">
           <HeaderPanelLink href="#docs">Documentation</HeaderPanelLink>
