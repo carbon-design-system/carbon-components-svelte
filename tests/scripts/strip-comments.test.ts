@@ -52,7 +52,6 @@ describe("stripComments", () => {
     "/** eslint-disable */",
     "// bun-lint-ignore",
     "// svelte-lint-disable-next-line",
-    "// biome-ignore lint/a11y: reason",
     "// prettier-ignore",
     "/*! legal */",
     "//! legal",

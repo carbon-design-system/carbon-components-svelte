@@ -41,7 +41,6 @@
   import { patternTile, symbolPath } from "./shapes.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
-  // `state` is destructured under another name: `$state` reads as the rune to Biome.
   const {
     groups,
     state: chartState,

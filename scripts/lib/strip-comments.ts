@@ -44,7 +44,7 @@ interface Removal {
  * source map URLs.
  */
 const DIRECTIVE =
-  /^(?:svelte-ignore\b|@ts-[a-z]|\/\s*<reference\b|eslint\b|bun-lint\b|svelte-lint\b|biome-ignore\b|prettier-ignore\b|[#@] ?source(?:Mapping)?URL=)/;
+  /^(?:svelte-ignore\b|@ts-[a-z]|\/\s*<reference\b|eslint\b|bun-lint\b|svelte-lint\b|prettier-ignore\b|[#@] ?source(?:Mapping)?URL=)/;
 
 /**
  * Annotations that bundlers read anywhere in a comment (`#__PURE__`,
