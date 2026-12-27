@@ -677,55 +677,15 @@ export function scrollSelectedIntoView({
 }
 
 /**
- * The `scrollTop` delta that keeps the option at `index`, and everything below
- * it, where the reader last saw it once the options above it measure to heights
- * other than the ones assumed. Add the result to the current scroll position.
+ * The `scrollTop` delta that keeps the topmost option on screen, and everything
+ * below it, where the reader last saw it once the options above it measure to
+ * heights other than the ones assumed. Positive means the options above grew.
  *
- * Positive means the options above grew and the anchor moved down. Each height
- * set is read with its own estimate for anything unmeasured, so a sharper
- * estimate shifting unmeasured options is corrected too.
- *
- * @param {Object} options
- * @param {number} options.index Index anchoring the viewport. Options before
- * it are the ones whose height changes shift what is on screen.
- * @param {number} options.itemCount
- * @param {number} options.itemHeight Seed estimate for unmeasured options.
- * @param {ItemHeights | undefined} options.heights
- * Per-option heights as they are now.
- * @param {ItemHeights | undefined} options.previousHeights
- * Per-option heights the current scroll position was computed against.
- * @param {ReturnType<typeof accumulateOffsets>} [options.accumulatedBefore]
- * `previousHeights` already accumulated, when the caller has it.
- * @returns {number}
- */
-function getScrollCorrection({
-  index,
-  itemCount,
-  itemHeight,
-  heights,
-  previousHeights,
-  accumulatedBefore,
-}) {
-  const anchor = Math.max(0, Math.min(index, itemCount));
-  if (anchor === 0) return 0;
-
-  const after = accumulateOffsets({ itemCount, heights, itemHeight });
-  const before =
-    accumulatedBefore ??
-    accumulateOffsets({ itemCount, heights: previousHeights, itemHeight });
-
-  return after.offsets[anchor] - before.offsets[anchor];
-}
-
-/**
- * `getScrollCorrection` for a caller that knows its scroll position but not
- * which option to anchor on. The anchor is the topmost option on screen at
- * `scrollTop` under the heights that position was computed against: the one
- * the reader is looking at, and so the one that must not move.
- *
- * Every consumer of measured heights needs this pairing. Note that the
- * rendered window starts `overscan` options earlier than the viewport does, so
- * correcting against that index leaves the visible options shifting anyway.
+ * The anchor comes from the viewport, not from the rendered window: that starts
+ * `overscan` options earlier, so correcting against it leaves the visible
+ * options shifting anyway. Each height set is read with its own estimate for
+ * anything unmeasured, so a sharper estimate shifting unmeasured options is
+ * corrected too.
  *
  * @param {Object} options
  * @param {number} options.scrollTop Position the correction is relative to.
@@ -746,45 +706,32 @@ export function getMeasuredScrollCorrection({
   heights,
   previousHeights,
 }) {
-  // Accumulate `previousHeights` once; both the anchor lookup and the
-  // correction need the same offsets.
-  const accumulatedBefore = previousHeights
-    ? accumulateOffsets({ itemCount, heights: previousHeights, itemHeight })
-    : undefined;
-
-  const { startIndex } = accumulatedBefore
-    ? measuredVisibleRange({
-        accumulated: accumulatedBefore,
-        scrollTop,
-        containerHeight,
-        itemCount,
-        overscan: 0,
-      })
-    : getVisibleRange({
-        scrollTop,
-        itemHeight,
-        containerHeight,
-        itemCount,
-        overscan: 0,
-      });
+  const before = accumulateOffsets({
+    itemCount,
+    heights: previousHeights,
+    itemHeight,
+  });
+  const { startIndex } = measuredVisibleRange({
+    accumulated: before,
+    scrollTop,
+    containerHeight,
+    itemCount,
+    overscan: 0,
+  });
 
   // The option at the top of the viewport can be partly scrolled past. Its
   // growth then pushes down what the reader sees below it, so correct for it
   // as for the options above it: only an option whose top is in view keeps
   // its own growth below.
-  const top = accumulatedBefore
-    ? accumulatedBefore.offsets[startIndex]
-    : startIndex * itemHeight;
-  const index = top < scrollTop ? startIndex + 1 : startIndex;
-
-  return getScrollCorrection({
-    index,
+  const isPartlyPast = before.offsets[startIndex] < scrollTop;
+  const anchor = Math.min(
+    isPartlyPast ? startIndex + 1 : startIndex,
     itemCount,
-    itemHeight,
-    heights,
-    previousHeights,
-    accumulatedBefore,
-  });
+  );
+  if (anchor === 0) return 0;
+
+  const after = accumulateOffsets({ itemCount, heights, itemHeight });
+  return after.offsets[anchor] - before.offsets[anchor];
 }
 
 /**
