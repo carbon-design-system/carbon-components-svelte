@@ -983,6 +983,13 @@
     },
     {
       "component": "DataGrid",
+      "prop": "invalidText",
+      "type": "string",
+      "default": "This value can't be used here",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
       "prop": "labelText",
       "type": "string",
       "default": "",
@@ -993,6 +1000,13 @@
       "prop": "pasteDescription",
       "type": "(rows: number, columns: number) => string",
       "default": "(rows, columns) => `Pasted ${rows} ${rows === 1 ? \"row\" : \"rows\"} by ${columns} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "refusedDescription",
+      "type": "(cells: number) => string",
+      "default": "(cells) => `${cells} ${cells === 1 ? \"cell\" : \"cells\"} not changed`",
       "defaultKind": "function"
     },
     {

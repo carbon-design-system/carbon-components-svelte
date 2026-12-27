@@ -19,6 +19,16 @@
    */
 
   /**
+   * Fires when people type in cells, paste, cut or clear them, with every
+   * cell that would change. The grid doesn't write the values: pass the
+   * detail to `applyDataGridChange` and reassign `rows`. Call
+   * `preventDefault()` to refuse the change. `refused` counts the cells that
+   * aren't editable or can't take their text.
+   * @event change
+   * @type {{ type: "type" | "paste" | "cut" | "clear"; changes: ReadonlyArray<import("./data-grid-utils.js").DataGridChange>; refused: number }}
+   */
+
+  /**
    * @typedef {Record<string, any>} DataGridRow
    */
 
@@ -30,6 +40,8 @@
    * @property {boolean} [grow] - Let the column take the width the others leave, with `width` as its least. Columns that grow share it.
    * @property {"start" | "end" | "center"} [align] - Alignment of the cells. Logical, so `end` is the right edge in LTR and the left edge in RTL.
    * @property {(value: any, row: DataGridRow) => string} [format] - Text for a cell, shown and copied. Defaults to `String(value ?? "")`.
+   * @property {boolean | ((row: DataGridRow) => boolean)} [editable] - Let people type in the cells, or in those of the rows it returns `true` for.
+   * @property {(text: string, row: DataGridRow) => any} [parse] - Turn typed or pasted text into a value, such as a number. Return `undefined` or `NaN` for text the column can't take. Defaults to the text.
    */
 
   /**
@@ -54,10 +66,18 @@
   export let columns = [];
 
   /**
-   * The rows. A cell shows `row[column.key]`. The grid never edits a row.
+   * The rows. A cell shows `row[column.key]`. The grid never edits a row:
+   * it dispatches `change`.
    * @type {ReadonlyArray<DataGridRow>}
    */
   export let rows = [];
+
+  /**
+   * A row of totals that stays at the bottom while the body scrolls. It can't
+   * be selected, copied or typed in. A column it has no value for stays blank.
+   * @type {DataGridRow | undefined}
+   */
+  export let footerRow = undefined;
 
   /**
    * The cell that takes keyboard focus, and the one a paste starts from.
@@ -156,6 +176,18 @@
   export let pasteDescription = defaultPasteDescription;
 
   /**
+   * Specify the text announced, and shown on hover, when a column can't take
+   * the text typed in a cell. The cell stays open until it can.
+   */
+  export let invalidText = "This value can't be used here";
+
+  /**
+   * Override the text announced after a paste that left cells as they were.
+   * @type {(cells: number) => string}
+   */
+  export let refusedDescription = defaultRefusedDescription;
+
+  /**
    * Specify the text shown when there are no rows. Say why, and what to do
    * next, or use the `empty` slot.
    */
@@ -184,6 +216,9 @@
   }
 
   import { createEventDispatcher, onMount, tick } from "svelte";
+  import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { getIconContext } from "../utils/icon-context.js";
+  import { isImeComposition } from "../utils/ime-composition.js";
   import {
     getLayoutDirection,
     inlineKey,
@@ -198,14 +233,17 @@
     buildColumnLayout,
     extendRange,
     getCellAtPoint,
+    getChanges,
     getColumnWindow,
     getFarCorner,
     getPasteRange,
     getRevealScroll,
     getRowWindow,
+    isCellEditable,
     isNumberCut,
     moveCell,
     normalizeRange,
+    parseCell,
     parseTsv,
     rangesEqual,
     rowHeightForSize,
@@ -215,6 +253,7 @@
 
   const dispatch = createEventDispatcher();
   const layoutDirection = getLayoutDirection();
+  const { WarningFilled = BuiltinWarningFilled } = getIconContext();
 
   const ROW_OVERSCAN = 6;
   const COLUMN_OVERSCAN = 2;
@@ -243,6 +282,14 @@
   let lead = 0;
   let announcement = "";
 
+  /**
+   * The cell that is typed in, which is always the active one.
+   * @type {{ row: number; column: number; record: DataGridRow | undefined; key: string; start: string; text: string; invalid: boolean } | null}
+   */
+  let editing = null;
+  /** @type {HTMLInputElement | null} */
+  let editorRef = null;
+
   $: rowCount = rows.length;
   $: columnCount = columns.length;
   $: resolvedSize = normalizeDataGridSize(size);
@@ -260,7 +307,9 @@
   $: columnOffset = rowHeaders ? 2 : 1;
   $: totalWidth = gutterWidth + layout.total;
   // With no rows, one row holds the empty state.
-  $: totalHeight = rowHeight * (Math.max(rowCount, 1) + 1);
+  $: footerHeight = footerRow ? rowHeight : 0;
+  $: totalHeight = rowHeight * (Math.max(rowCount, 1) + 1) + footerHeight;
+  $: editable = columns.some((column) => column.editable);
   $: maxHeight = typeof height === "number" ? `${height}px` : height;
 
   $: rowWindow = getRowWindow({
@@ -290,6 +339,19 @@
   // removed and take both with it.
   $: activeRow = activeCell ? activeCell.row : -1;
   $: activeColumn = activeCell ? activeCell.column : -1;
+
+  // What is typed stays with its row and column when those move, and goes when
+  // they do.
+  $: if (
+    editing &&
+    (rows[editing.row] !== editing.record ||
+      columns[editing.column]?.key !== editing.key)
+  ) {
+    const place = placeOfEdit(editing);
+    if (place) activeCell = place;
+    editing = place && { ...editing, ...place, record: rows[place.row] };
+    keepFocus();
+  }
 
   $: if (activeCell && rowCount > 0 && columnCount > 0) {
     if (activeCell.row >= rowCount || activeCell.column >= columnCount) {
@@ -345,6 +407,13 @@
     reportedActiveCell = activeCell;
     dispatch("active-cell:change", { activeCell });
   }
+  // A cell moved to from code closes the one being typed in.
+  $: if (
+    editing &&
+    (editing.row !== activeRow || editing.column !== activeColumn)
+  ) {
+    editing = null;
+  }
   $: if (!rangesEqual(selection, reportedSelection)) {
     reportedSelection = selection;
     dispatch("selection:change", { selection });
@@ -372,6 +441,11 @@
    */
   function defaultPasteDescription(rows, columns) {
     return `Pasted ${rows} ${rows === 1 ? "row" : "rows"} by ${columns} ${columns === 1 ? "column" : "columns"}`;
+  }
+
+  /** @param {number} cells */
+  function defaultRefusedDescription(cells) {
+    return `${cells} ${cells === 1 ? "cell" : "cells"} not changed`;
   }
 
   /**
@@ -499,7 +573,7 @@
         scrollStart: Math.abs(gridRef.scrollLeft),
         scrollTop: gridRef.scrollTop,
         viewportWidth,
-        viewportHeight,
+        viewportHeight: viewportHeight - footerHeight,
         resetRow: !!from && from.row !== cell.row,
         resetColumn: !!from && from.column !== cell.column,
       }),
@@ -510,7 +584,9 @@
   async function keepFocus() {
     if (!gridRef?.contains(document.activeElement)) return;
     await tick();
-    if (!gridRef?.contains(document.activeElement)) focusActiveCell();
+    if (gridRef?.contains(document.activeElement)) return;
+    if (editorRef) editorRef.focus({ preventScroll: true });
+    else focusActiveCell();
   }
 
   async function focusActiveCell() {
@@ -530,7 +606,8 @@
   }
 
   function pageSize() {
-    const body = viewportHeight - rowHeight * (frozenRowCount + 1);
+    const body =
+      viewportHeight - footerHeight - rowHeight * (frozenRowCount + 1);
     const average = columnCount
       ? layout.total / columnCount
       : defaultColumnWidth;
@@ -559,11 +636,149 @@
     }
   }
 
+  /**
+   * Whether the page took the change.
+   * @param {"type" | "paste" | "cut" | "clear"} type
+   * @param {{ changes: ReadonlyArray<import("./data-grid-utils.js").DataGridChange>; refused: number }} detail
+   */
+  function change(type, { changes, refused }) {
+    if (changes.length === 0) return true;
+    return dispatch("change", { type, changes, refused }, { cancelable: true });
+  }
+
+  /** The selection, or the active cell. */
+  function currentRange() {
+    return (
+      selection ?? {
+        startRow: activeRow,
+        startColumn: activeColumn,
+        endRow: activeRow,
+        endColumn: activeColumn,
+      }
+    );
+  }
+
+  /** @param {"cut" | "clear"} type */
+  function clear(type) {
+    change(type, getChanges([[""]], currentRange(), rows, columns));
+  }
+
+  /**
+   * Open the active cell for typing.
+   * @param {string} [typed] - What to start with, in place of the value.
+   */
+  async function startEditing(typed) {
+    if (!activeCell) return;
+    const { row, column } = activeCell;
+    const record = rows[row];
+    const { key } = columns[column];
+    const start = String(record?.[key] ?? "");
+    const text = typed ?? start;
+    editing = { row, column, record, key, start, text, invalid: false };
+    select(null);
+    reveal(activeCell);
+    await tick();
+    editorRef?.focus({ preventScroll: true });
+    editorRef?.setSelectionRange(-1, -1);
+  }
+
+  /**
+   * Where the row and the column of an open cell are now.
+   * @param {NonNullable<typeof editing>} open
+   */
+  function placeOfEdit({ row, record, key, start }) {
+    const column = columns.findIndex((definition) => definition.key === key);
+    let at = record ? rows.indexOf(record) : -1;
+    // A page that copies its rows leaves the same value in the same place.
+    if (at < 0 && String(rows[row]?.[key] ?? "") === start) at = row;
+    return at < 0 || column < 0 ? null : { row: at, column };
+  }
+
+  /** Hand the typed text to the page. `false` keeps the cell open. */
+  function commit() {
+    if (!editing) return true;
+    const { row, column, start, text } = editing;
+    if (text !== start) {
+      const definition = columns[column];
+      const { key } = definition;
+      const value = parseCell(text, definition, rows[row]);
+      if (value === undefined) {
+        editing.invalid = true;
+        announcement = invalidText;
+        return false;
+      }
+      const previous = rows[row][key];
+      editing = null;
+      if (!Object.is(value, previous)) {
+        change("type", {
+          changes: [{ row, column, key, value, previous }],
+          refused: 0,
+        });
+      }
+    }
+    editing = null;
+    return true;
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleEditorKeydown(event) {
+    const { key } = event;
+    if (!activeCell || isImeComposition(event)) return;
+    if (key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      editing = null;
+      focusActiveCell();
+      return;
+    }
+    if (key !== "Enter" && key !== "Tab") return;
+    event.preventDefault();
+    if (!commit()) return;
+    const step = event.shiftKey ? -1 : 1;
+    const from = activeCell;
+    activeCell = clampCell({
+      row: from.row + (key === "Enter" ? step : 0),
+      column: from.column + (key === "Tab" ? step : 0),
+    });
+    reveal(activeCell, from);
+    focusActiveCell();
+  }
+
+  /** @param {Event & { currentTarget: HTMLInputElement }} event */
+  function handleEditorInput(event) {
+    if (!editing) return;
+    editing.text = event.currentTarget.value;
+    editing.invalid = false;
+  }
+
+  function handleEditorBlur() {
+    // Another window took the focus. Typing goes on when it comes back.
+    if (document.activeElement !== editorRef) commit();
+  }
+
+  /** @param {MouseEvent} event */
+  function handleDoubleClick(event) {
+    // The grid captured the pointer, so it is the event's target.
+    const pressed = document.elementFromPoint(event.clientX, event.clientY);
+    if (
+      !editing &&
+      activeCell &&
+      pressed?.closest('[role="gridcell"]') === document.activeElement &&
+      isCellEditable(columns[activeColumn], rows[activeRow])
+    ) {
+      startEditing();
+    }
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     const target = event.target;
     const key = event.key;
     if (!(target instanceof HTMLElement)) return;
+    if (editorRef && target === editorRef) {
+      handleEditorKeydown(event);
+      return;
+    }
     const cell = target.closest('[role="gridcell"]');
 
     // A control inside a cell keeps its own keys. Escape hands focus back
@@ -585,6 +800,9 @@
       if (control instanceof HTMLElement) {
         event.preventDefault();
         control.focus();
+      } else if (isCellEditable(columns[activeColumn], rows[activeRow])) {
+        event.preventDefault();
+        startEditing();
       }
       return;
     }
@@ -592,6 +810,23 @@
     // The empty state cell has no active cell to move.
     if (!activeCell) return;
     const ctrl = event.ctrlKey || event.metaKey;
+
+    if (editable && (key === "Delete" || key === "Backspace")) {
+      event.preventDefault();
+      clear("clear");
+      return;
+    }
+    if (
+      key.length === 1 &&
+      key !== " " &&
+      !ctrl &&
+      !event.altKey &&
+      isCellEditable(columns[activeColumn], rows[activeRow])
+    ) {
+      event.preventDefault();
+      startEditing(key);
+      return;
+    }
 
     if (ctrl && key.toLowerCase() === "a") {
       event.preventDefault();
@@ -691,18 +926,14 @@
   /** @param {ClipboardEvent} event */
   function handleCopy(event) {
     if (isEditable(event.target) || !event.clipboardData || !activeCell) return;
-    const range = selection ?? {
-      startRow: activeCell.row,
-      startColumn: activeCell.column,
-      endRow: activeCell.row,
-      endColumn: activeCell.column,
-    };
+    const range = currentRange();
     const matrix = matrixOf(range);
     event.preventDefault();
     if (!dispatch("copy", { range, matrix }, { cancelable: true })) return;
     event.clipboardData.setData("text/plain", toTsv(matrix));
     event.clipboardData.setData("text/html", toHtmlTable(matrix));
     announcement = copyDescription(matrix.length, matrix[0]?.length ?? 0);
+    if (event.type === "cut") clear("cut");
   }
 
   /** @param {ClipboardEvent} event */
@@ -725,6 +956,10 @@
       { cancelable: true },
     );
     if (!accepted) return;
+    const result = editable
+      ? getChanges(matrix, target.range, rows, columns)
+      : { changes: [], refused: 0 };
+    if (!change("paste", result)) return;
     // As in a spreadsheet, the pasted cells end up selected.
     activeCell = {
       row: target.range.startRow,
@@ -737,6 +972,9 @@
       target.range.endRow - target.range.startRow + 1,
       target.range.endColumn - target.range.startColumn + 1,
     );
+    if (result.refused > 0) {
+      announcement += `. ${refusedDescription(result.refused)}`;
+    }
   }
 
   /** @type {DOMRect | null} */
@@ -817,8 +1055,12 @@
       : event.clientX - bounds.left;
     if (
       fromStart >= gridRef.clientWidth ||
-      event.clientY - bounds.top >= gridRef.clientHeight
+      event.clientY - bounds.top >= gridRef.clientHeight - footerHeight
     ) {
+      return false;
+    }
+    if (!commit()) {
+      editorRef?.focus({ preventScroll: true });
       return false;
     }
     dragBounds = bounds;
@@ -928,7 +1170,7 @@
     const dy = edgeSpeed(
       y,
       rowHeight * (frozenRowCount + 1),
-      gridRef.clientHeight,
+      gridRef.clientHeight - footerHeight,
     );
     if (!dx && !dy) return;
     gridRef.scrollTop += dy;
@@ -1034,10 +1276,10 @@
   tabindex="-1"
   class="bx--data-grid {$$restProps.class ?? ''}"
   aria-label={labelText || $$restProps["aria-label"] || undefined}
-  aria-rowcount={Math.max(rowCount, 1) + 1}
+  aria-rowcount={Math.max(rowCount, 1) + 1 + (footerRow ? 1 : 0)}
   aria-colcount={columnCount + (rowHeaders ? 1 : 0)}
   aria-multiselectable="true"
-  aria-readonly="true"
+  aria-readonly={editable ? undefined : "true"}
   style:max-height={maxHeight}
   style:--ccs-data-grid-row-height="{rowHeight}px"
   style:--ccs-data-grid-empty-description={cssString(emptyCellDescription)}
@@ -1053,7 +1295,9 @@
   on:mousedown={handleMousedown}
   on:click={handleClick}
   on:pointerover={handlePointerover}
+  on:dblclick={handleDoubleClick}
   on:copy={handleCopy}
+  on:cut={handleCopy}
   on:paste={handlePaste}
 >
   <div
@@ -1138,6 +1382,8 @@
               rowIndex === activeRow && columnIndex === activeColumn}
             {@const value = row?.[column.key]}
             {@const text = cellText(row, column)}
+            {@const typing =
+              active && editing?.row === rowIndex && editing !== null}
             {@const cut =
               typeof value === "number" &&
               isNumberCut(
@@ -1165,23 +1411,54 @@
               class:bx--data-grid__cell--align-center={column.align ===
                 "center"}
               aria-colindex={columnIndex + columnOffset}
+              class:bx--data-grid__cell--editing={typing}
+              class:bx--data-grid__cell--invalid={typing && editing?.invalid}
               aria-selected={selected}
+              aria-readonly={editable && !isCellEditable(column, row)
+                ? "true"
+                : undefined}
               tabindex={active ? 0 : -1}
               data-row={rowIndex}
               data-column={columnIndex}
               style:width="{layout.widths[columnIndex]}px"
               style:--ccs-data-grid-x="{x}px"
             >
-              <slot name="cell" {row} {rowIndex} {column} {columnIndex} {value}>
-                {#if cut}
-                  <span class="bx--data-grid__text" data-full={text}>
-                    <span aria-hidden="true">###</span>
-                    <span class="bx--visually-hidden">{text}</span>
-                  </span>
-                {:else}
-                  <span class="bx--data-grid__text">{text}</span>
+              {#if typing && editing}
+                <input
+                  bind:this={editorRef}
+                  value={editing.text}
+                  type="text"
+                  class="bx--data-grid__editor"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label={column.title ?? column.key}
+                  aria-invalid={editing.invalid || undefined}
+                  title={editing.invalid ? invalidText : undefined}
+                  on:input={handleEditorInput}
+                  on:blur={handleEditorBlur}
+                />
+                {#if editing.invalid}
+                  <WarningFilled class="bx--data-grid__invalid-icon" />
                 {/if}
-              </slot>
+              {:else}
+                <slot
+                  name="cell"
+                  {row}
+                  {rowIndex}
+                  {column}
+                  {columnIndex}
+                  {value}
+                >
+                  {#if cut}
+                    <span class="bx--data-grid__text" data-full={text}>
+                      <span aria-hidden="true">###</span>
+                      <span class="bx--visually-hidden">{text}</span>
+                    </span>
+                  {:else}
+                    <span class="bx--data-grid__text">{text}</span>
+                  {/if}
+                </slot>
+              {/if}
             </div>
           {/if}
         {/each}
@@ -1207,6 +1484,58 @@
             <span class="bx--data-grid__text">{emptyText}</span>
           </slot>
         </div>
+      </div>
+    {/if}
+    {#if footerRow}
+      <div
+        role="row"
+        class="bx--data-grid__row bx--data-grid__row--footer"
+        aria-rowindex={Math.max(rowCount, 1) + 2}
+      >
+        {#if rowHeaders}
+          <div
+            role="gridcell"
+            class="bx--data-grid__header bx--data-grid__frozen"
+            class:bx--data-grid__frozen--edge={frozenColumnCount === 0}
+            aria-colindex="1"
+            style:width="{gutterWidth}px"
+            style:--ccs-data-grid-x="0px"
+          ></div>
+        {/if}
+        {#each columnIndices as columnIndex (columnIndex)}
+          {@const column = columns[columnIndex]}
+          {@const value = footerRow[column.key]}
+          {@const text = value === undefined ? "" : cellText(footerRow, column)}
+          {@const cut =
+            typeof value === "number" &&
+            isNumberCut(
+              text,
+              layout.widths[columnIndex] - CELL_EDGES,
+              charWidth,
+            )}
+          <div
+            role="gridcell"
+            class="bx--data-grid__header"
+            class:bx--data-grid__frozen={columnIndex < frozenColumnCount}
+            class:bx--data-grid__frozen--edge={columnIndex ===
+              frozenColumnCount - 1}
+            class:bx--data-grid__cell--align-end={column.align === "end"}
+            class:bx--data-grid__cell--align-center={column.align === "center"}
+            aria-colindex={columnIndex + columnOffset}
+            style:width="{layout.widths[columnIndex]}px"
+            style:--ccs-data-grid-x="{gutterWidth +
+              layout.offsets[columnIndex]}px"
+          >
+            {#if cut}
+              <span class="bx--data-grid__text" data-full={text}>
+                <span aria-hidden="true">###</span>
+                <span class="bx--visually-hidden">{text}</span>
+              </span>
+            {:else}
+              <span class="bx--data-grid__text">{text}</span>
+            {/if}
+          </div>
+        {/each}
       </div>
     {/if}
   </div>

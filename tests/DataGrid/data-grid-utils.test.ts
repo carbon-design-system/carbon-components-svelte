@@ -1,4 +1,5 @@
 import {
+  applyDataGridChange,
   applyDataGridPaste,
   buildColumnLayout,
   extendRange,
@@ -620,5 +621,26 @@ describe("data-grid-utils", () => {
       expect(next).toHaveLength(3);
       expect(next[2]).toEqual({ a: 7, b: 8, c: "x" });
     });
+  });
+
+  it("applyDataGridChange copies only the rows it changes", () => {
+    const rows = [
+      { a: 1, b: 1 },
+      { a: 2, b: 2 },
+    ];
+    const next = applyDataGridChange(rows, {
+      changes: [
+        { row: 1, column: 0, key: "a", value: 5, previous: 2 },
+        { row: 1, column: 1, key: "b", value: 6, previous: 2 },
+        { row: 9, column: 0, key: "a", value: 7, previous: 0 },
+      ],
+    });
+
+    expect(next).toEqual([
+      { a: 1, b: 1 },
+      { a: 5, b: 6 },
+    ]);
+    expect(next[0]).toBe(rows[0]);
+    expect(rows[1]).toEqual({ a: 2, b: 2 });
   });
 });

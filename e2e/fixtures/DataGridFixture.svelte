@@ -1,5 +1,9 @@
 <script>
-  import { applyDataGridPaste, DataGrid } from "carbon-components-svelte";
+  import {
+    applyDataGridChange,
+    applyDataGridPaste,
+    DataGrid,
+  } from "carbon-components-svelte";
 
   const params = new URLSearchParams(location.search);
   const rowCount = Number(params.get("rows") ?? 40);
@@ -11,6 +15,9 @@
   // A link in column 1 of every row, through the `cell` slot.
   const controls = params.get("controls") === "1";
 
+  // Every column but the first takes typing, all but column 1 a number.
+  const edit = params.get("edit") === "1";
+  const footer = params.get("footer") === "1";
   // The last column takes the rest of the width.
   const grow = params.get("grow") === "1";
   // A `format` that needs its row.
@@ -32,6 +39,11 @@
     align: c === 0 ? "start" : "end",
     grow: grow && c === columnCount - 1,
     format,
+    editable: edit && c > 0,
+    parse:
+      c > 1
+        ? (text) => (text ? Number(text.replaceAll(",", "")) : null)
+        : undefined,
   }));
 
   let rows = Array.from({ length: rowCount }, (_, r) => {
@@ -56,6 +68,26 @@
     rows[6].c3 = 128456789012;
   }
 
+  $: footerRow = footer
+    ? {
+        c0: "Total",
+        ...Object.fromEntries(
+          columns
+            .slice(2)
+            .map(({ key }) => [
+              key,
+              rows.reduce((sum, row) => sum + (Number(row[key]) || 0), 0),
+            ]),
+        ),
+      }
+    : undefined;
+
+  function handleChange(event) {
+    const { type, changes, refused } = event.detail;
+    pasteLog = JSON.stringify({ type, cells: changes.length, refused });
+    rows = applyDataGridChange(rows, event.detail);
+  }
+
   let activeCell = { row: 0, column: 0 };
   let selection = null;
   let pasteLog = "";
@@ -64,6 +96,7 @@
   function handlePaste(event) {
     const { matrix, range, truncated } = event.detail;
     pasteLog = JSON.stringify({ matrix, range, truncated });
+    if (edit) return;
     if (cancelPaste) {
       event.preventDefault();
       return;
@@ -117,7 +150,9 @@
       data-testid="grid"
       bind:activeCell
       bind:selection
+      {footerRow}
       on:paste={handlePaste}
+      on:change={handleChange}
     />
   {/if}
   <button type="button" data-testid="after">After</button>
