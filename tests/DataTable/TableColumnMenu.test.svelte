@@ -15,6 +15,8 @@
   export let sortAlways = false;
   export let cancelSort = false;
   export let hideable = true;
+  export let movable = false;
+  export let resizable = false;
   export let onsort: (detail: unknown) => void = () => {};
   export let onheader: (key: string) => void = () => {};
   export let onchange: (hidden: string[]) => void = () => {};
@@ -42,6 +44,7 @@
   {headers}
   {rows}
   {sortable}
+  {resizable}
   {sortAlways}
   {groupBy}
   on:sort={(event) => {
@@ -55,6 +58,8 @@
       <TableColumnMenu
         {header}
         groupable={header.key === "region"}
+        pinnable={movable}
+        {movable}
         bind:headers
         bind:groupBy
         on:change={({ detail }) => onchange(detail.settings.hidden)}

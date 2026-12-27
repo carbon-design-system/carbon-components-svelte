@@ -5,12 +5,12 @@
    */
 
   /**
-   * @typedef {"columnMenu" | "columnMenuFiltered" | "filterColumn" | "changeFilter" | "columnSort" | "sortTextAscending" | "sortTextDescending" | "sortNumberAscending" | "sortNumberDescending" | "sortDateAscending" | "sortDateDescending" | "notSorted" | "groupByColumn" | "stopGrouping" | "hideColumn"} TableColumnMenuTranslationId
+   * @typedef {"columnMenu" | "columnMenuFiltered" | "filterColumn" | "changeFilter" | "columnSort" | "sortTextAscending" | "sortTextDescending" | "sortNumberAscending" | "sortNumberDescending" | "sortDateAscending" | "sortDateDescending" | "notSorted" | "groupByColumn" | "stopGrouping" | "pinStart" | "pinEnd" | "unpinColumn" | "moveBefore" | "moveAfter" | "fitColumn" | "hideColumn" | "columnPosition" | "columnPinnedStart" | "columnPinnedEnd" | "columnUnpinned"} TableColumnMenuTranslationId
    */
 
   /**
    * @event change
-   * Dispatched when a column is hidden.
+   * Dispatched when a column is hidden, pinned or moved.
    * @type {object}
    * @property {ReadonlyArray<import("./DataTable.svelte").DataTableHeader<Row>>} headers
    * @property {import("../utils/column-settings.js").ColumnSettings} settings
@@ -55,6 +55,15 @@
   export let groupBy = undefined;
 
   /**
+   * Set to `true` to offer pinning the column to an edge of the table. Bind
+   * `headers` too. A column that is unpinned goes back to its old place.
+   */
+  export let pinnable = false;
+
+  /** Set to `true` to offer trading places with a neighbor. Bind `headers` too. */
+  export let movable = false;
+
+  /**
    * Specify what the column holds, for the names of the sort directions:
    * "A to Z", "Smallest first" or "Oldest first". Unset, the first value of
    * the column decides, and a column aligned to the end holds numbers.
@@ -91,22 +100,37 @@
     notSorted: "notSorted",
     groupByColumn: "groupByColumn",
     stopGrouping: "stopGrouping",
+    pinStart: "pinStart",
+    pinEnd: "pinEnd",
+    unpinColumn: "unpinColumn",
+    moveBefore: "moveBefore",
+    moveAfter: "moveAfter",
+    fitColumn: "fitColumn",
     hideColumn: "hideColumn",
+    columnPosition: "columnPosition",
+    columnPinnedStart: "columnPinnedStart",
+    columnPinnedEnd: "columnPinnedEnd",
+    columnUnpinned: "columnUnpinned",
   });
 
   /**
-   * Override the texts of the menu. `name` is the name of the column. Unset,
-   * it uses `setTranslateContext`, which receives the same id and `params`,
-   * then English.
-   * @type {(id: TableColumnMenuTranslationId, params: { name: string }) => string}
+   * Override the texts of the menu. `name` is the name of the column, or of
+   * the neighbor in `moveBefore` and `moveAfter`. `columnPosition` is
+   * announced after a move and has a `position` and a `total` too. Unset, it
+   * uses `setTranslateContext`, which receives the same id and `params`, then
+   * English.
+   * @type {(id: TableColumnMenuTranslationId, params: { name: string; position?: number; total?: number }) => string}
    */
   export let translateWithId = function translateWithId(id, params) {
     return (
       translate?.(id, params) ??
-      defaultTranslations[id].replace(
-        "{name}",
-        id === "groupByColumn" ? inSentence(params.name) : params.name,
-      )
+      defaultTranslations[id]
+        .replace(
+          "{name}",
+          id === "groupByColumn" ? inSentence(params.name) : params.name,
+        )
+        .replace("{position}", String(params.position))
+        .replace("{total}", String(params.total))
     );
   };
 
@@ -118,11 +142,13 @@
   import MenuButton from "../MenuButton/MenuButton.svelte";
   import BuiltinFilter from "../icons/Filter.svelte";
   import BuiltinOverflowMenuVertical from "../icons/OverflowMenuVertical.svelte";
+  import { getAnnouncer } from "../utils/announcer.js";
   import {
+    moveColumn,
     setColumnHidden,
     toColumnSettings,
   } from "../utils/column-settings.js";
-  import { returnFocus } from "../utils/focus.js";
+  import { focusQuietly, returnFocus } from "../utils/focus.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { idToken } from "../utils/id-token.js";
   import {
@@ -133,6 +159,7 @@
   import { isFilterActive } from "./column-filters.js";
   import { columnType, headerText } from "./data-table-utils.js";
   import { columnEdge } from "./number-column.js";
+  import { orderByPin } from "./pinned-columns.js";
 
   const {
     Filter = BuiltinFilter,
@@ -158,7 +185,17 @@
     [translationIds.notSorted]: "Not sorted",
     [translationIds.groupByColumn]: "Group by {name}",
     [translationIds.stopGrouping]: "Stop grouping",
+    [translationIds.pinStart]: "Pin to start",
+    [translationIds.pinEnd]: "Pin to end",
+    [translationIds.unpinColumn]: "Unpin",
+    [translationIds.moveBefore]: "Move before {name}",
+    [translationIds.moveAfter]: "Move after {name}",
+    [translationIds.fitColumn]: "Fit to content",
     [translationIds.hideColumn]: "Hide column",
+    [translationIds.columnPosition]: "{name}, position {position} of {total}",
+    [translationIds.columnPinnedStart]: "{name} pinned to start",
+    [translationIds.columnPinnedEnd]: "{name} pinned to end",
+    [translationIds.columnUnpinned]: "{name} unpinned",
   };
 
   /** @type {Record<"text" | "number" | "date", ["ascending" | "descending", TableColumnMenuTranslationId][]>} */
@@ -182,6 +219,8 @@
   const table = getContext("carbon:DataTable");
   const tableRows = table?.tableRows ?? readable([]);
   const tableSort = table?.tableSort ?? readable(undefined);
+  /** @type {import("svelte/store").Readable<null | { canFit: (key: string) => boolean; fit: (key?: string) => void }>} */
+  const columnSizing = table?.columnSizing ?? readable(null);
 
   /** @type {import("svelte/store").Readable<undefined | { filters: ReadonlyArray<import("./column-filters.js").DataTableFilter> }>} */
   const tableFilters = table?.tableFilters ?? readable(undefined);
@@ -238,7 +277,30 @@
   // The first column names the row.
   $: hideable =
     headers.length > 0 &&
-    headers.find((item) => !item.empty)?.key !== header.key;
+    headers.find((item) => !item.empty && !item.columnHidden)?.key !==
+      header.key;
+  $: listed = headers.some((item) => item.key === header.key);
+  $: canPin = pinnable && listed;
+  $: shown = visibleInOrder(headers);
+  $: peers = shown.filter(
+    ({ columnPinned }) => columnPinned === header.columnPinned,
+  );
+  $: place = peers.findIndex(({ key }) => key === header.key);
+  $: before = movable && listed ? peers[place - 1] : undefined;
+  $: after = movable && listed ? peers[place + 1] : undefined;
+  $: fittable = $columnSizing?.canFit(header.key) ?? false;
+  $: arrangeable = canPin || Boolean(before || after) || fittable;
+
+  /**
+   * @param {ReadonlyArray<import("./DataTable.svelte").DataTableHeader<Row>>} headers
+   */
+  function visibleInOrder(headers) {
+    const visible =
+      /** @type {(import("./DataTable.svelte").DataTableNonEmptyHeader<Row> | import("./DataTable.svelte").DataTableComputedHeader<Row>)[]} */ (
+        headers.filter((item) => !item.empty && !item.columnHidden)
+      );
+    return orderByPin(visible);
+  }
 
   /**
    * "Region" reads as "Group by region", and "SKU" or "Q3 actual" stay.
@@ -255,6 +317,57 @@
     if (direction !== sorted) table?.sortColumn(header.key, direction);
   }
 
+  /** @param {ReadonlyArray<import("./DataTable.svelte").DataTableHeader<Row>>} next */
+  function commit(next) {
+    headers = next;
+    dispatch("change", { headers, settings: toColumnSettings(headers) });
+  }
+
+  /**
+   * The button in the header of a column. A move can put it in a new element.
+   * @param {string} cellId - The id of the menu's own header
+   * @param {string} key
+   */
+  function buttonOf(cellId, key) {
+    return document
+      .getElementById(
+        `${cellId.slice(0, -idToken(header.key).length)}${idToken(key)}`,
+      )
+      ?.querySelector("button");
+  }
+
+  /**
+   * Pin, unpin or move the column. The focus goes with it.
+   * @param {Parameters<typeof moveColumn>[2]} place
+   */
+  async function arrange(place) {
+    const { key, columnPinned } = header;
+    const cellId = ref?.closest("th")?.id ?? "";
+    commit(moveColumn(headers, key, place));
+
+    const order = visibleInOrder(headers);
+    const position = translateWithId("columnPosition", {
+      name,
+      position: order.findIndex((item) => item.key === key) + 1,
+      total: order.length,
+    });
+    const pinned = translateWithId(
+      place.pinned === "start"
+        ? "columnPinnedStart"
+        : place.pinned === "end"
+          ? "columnPinnedEnd"
+          : "columnUnpinned",
+      { name },
+    );
+    await tick();
+    const button = ref?.isConnected ? ref : buttonOf(cellId, key);
+    if (button) focusQuietly(button);
+    getAnnouncer().announce(
+      place.pinned === columnPinned ? position : `${pinned}. ${position}`,
+      { channel: cellId, source: button },
+    );
+  }
+
   /** Hide the column, and move focus from its button to the next column. */
   async function hide() {
     const cellId = ref?.closest("th")?.id ?? "";
@@ -263,14 +376,10 @@
       ...headers.slice(at + 1),
       ...headers.slice(0, at).reverse(),
     ];
-    headers = setColumnHidden(headers, header.key, true);
-    dispatch("change", { headers, settings: toColumnSettings(headers) });
+    commit(setColumnHidden(headers, header.key, true));
     await tick();
-    const prefix = cellId.slice(0, -idToken(header.key).length);
     for (const { key } of neighbors) {
-      const button = document
-        .getElementById(`${prefix}${idToken(key)}`)
-        ?.querySelector("button");
+      const button = buttonOf(cellId, key);
       if (button) {
         button.focus();
         return;
@@ -279,7 +388,7 @@
   }
 </script>
 
-{#if sortable || filterable || groupable || hideable || $$slots.default}
+{#if sortable || filterable || groupable || arrangeable || hideable || $$slots.default}
   <MenuButton
     size="sm"
     intrinsicAlign={$menuEdge}
@@ -334,8 +443,52 @@
         })}</MenuItem
       >
     {/if}
-    {#if hideable}
+    {#if arrangeable}
       {#if sortable || filterable || groupable}<MenuDivider />{/if}
+      {#if canPin}
+        {#if header.columnPinned}
+          <MenuItem on:click={() => arrange({ pinned: undefined })}
+            >{translateWithId("unpinColumn", { name })}</MenuItem
+          >
+        {:else}
+          <MenuItem on:click={() => arrange({ pinned: "start" })}
+            >{translateWithId("pinStart", { name })}</MenuItem
+          >
+          <MenuItem on:click={() => arrange({ pinned: "end" })}
+            >{translateWithId("pinEnd", { name })}</MenuItem
+          >
+        {/if}
+      {/if}
+      {#if before}
+        <MenuItem
+          on:click={() =>
+            arrange({ pinned: header.columnPinned, next: before.key })}
+          >{translateWithId("moveBefore", {
+            name: headerText(before),
+          })}</MenuItem
+        >
+      {/if}
+      {#if after}
+        <MenuItem
+          on:click={() =>
+            arrange({
+              pinned: header.columnPinned,
+              next: after.key,
+              after: true,
+            })}
+          >{translateWithId("moveAfter", { name: headerText(after) })}</MenuItem
+        >
+      {/if}
+      {#if fittable}
+        <MenuItem on:click={() => $columnSizing?.fit(header.key)}
+          >{translateWithId("fitColumn", { name })}</MenuItem
+        >
+      {/if}
+    {/if}
+    {#if hideable}
+      {#if sortable || filterable || groupable || arrangeable}
+        <MenuDivider />
+      {/if}
       <MenuItem on:click={hide}
         >{translateWithId("hideColumn", { name })}</MenuItem
       >

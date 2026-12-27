@@ -235,6 +235,14 @@
     commit(column, widthsWith(column, width));
   }
 
+  /** @param {string} key */
+  export function fitColumn(key) {
+    for (const cell of tableHead()?.querySelectorAll("th") ?? []) {
+      const handle = cell.querySelector(HANDLE);
+      if (handle && headerOf(cell)?.key === key) fit(handle);
+    }
+  }
+
   /**
    * Fit every column that has a handle, and share the room they leave in the
    * table between them.

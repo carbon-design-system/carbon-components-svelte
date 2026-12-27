@@ -95,3 +95,33 @@ test("every button shows where nothing can hover", async ({
   }
   await context.close();
 });
+
+test("pins, moves and fits a column from its menu", async ({ page }) => {
+  await page.goto("/data-table-header-menu.html?arrange");
+  const table = page.getByTestId("main");
+  const button = table.getByRole("button", { name: "Region column" });
+  const column = table.getByRole("columnheader", { name: /^Region/ });
+  const pick = async (name: string) => {
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("menuitem", { name }).click();
+    await expect(button).toBeFocused();
+  };
+  const box = async () => {
+    const rect = await column.boundingBox();
+    if (!rect) throw new Error("missing column");
+    return rect;
+  };
+
+  const before = await box();
+  await pick("Move after Closed");
+  expect((await box()).x).toBeGreaterThan(before.x);
+
+  const wide = (await box()).width;
+  await pick("Fit to content");
+  await expect.poll(async () => (await box()).width).toBeLessThan(wide);
+
+  await pick("Pin to end");
+  await expect(column).toHaveCSS("position", "sticky");
+  await parity(page).toHold("axe", { include: "#app" });
+});

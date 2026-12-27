@@ -16,6 +16,13 @@ const firstCells = () =>
     cell.textContent?.trim(),
   );
 
+const names = () =>
+  screen
+    .getAllByRole("columnheader")
+    .map((cell) =>
+      cell.querySelector(".bx--table-header-label")?.textContent?.trim(),
+    );
+
 describe("TableColumnMenu", () => {
   it("sorts through the table, and checks the current direction", async () => {
     const onsort = vi.fn();
@@ -139,6 +146,87 @@ describe("TableColumnMenu", () => {
     await open("Q3 plan");
     await pick("Hide column");
     expect(document.activeElement).toHaveAccessibleName(/^Q4 plan/);
+  });
+
+  it("moves a column past its neighbor, and focus goes with it", async () => {
+    const onchange = vi.fn();
+    render(TableColumnMenu, { props: { movable: true, onchange } });
+
+    await open("Region");
+    expect(items().slice(4)).toEqual([
+      "Pin to start",
+      "Pin to end",
+      "Move before Cost center",
+      "Move after Closed",
+      "Hide column",
+    ]);
+    await pick("Move after Closed");
+    expect(names()).toEqual(["Cost center", "Closed", "Region", "Q3 plan"]);
+    expect(menuButton("Region")).toHaveFocus();
+    expect(onchange).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Region, position 3 of 4")).toBeVisible();
+
+    await open("Q3 plan");
+    expect(items()).not.toContain("Move after Region");
+    expect(items()).toContain("Move before Region");
+  });
+
+  it("keeps the first shown column when the one before it is hidden", async () => {
+    render(TableColumnMenu, {
+      props: {
+        headers: [
+          { key: "region", value: "Region", columnHidden: true },
+          { key: "name", value: "Cost center" },
+          { key: "plan", value: "Q3 plan" },
+        ],
+      },
+    });
+
+    await open("Q3 plan");
+    expect(items()).toContain("Hide column");
+    await user.keyboard("{Escape}");
+    await open("Cost center");
+    expect(items()).not.toContain("Hide column");
+  });
+
+  it("pins a column, and unpins it to its old place", async () => {
+    render(TableColumnMenu, { props: { movable: true } });
+
+    await open("Closed");
+    await pick("Pin to start");
+    expect(names()).toEqual(["Closed", "Cost center", "Region", "Q3 plan"]);
+    expect(menuButton("Closed")).toHaveFocus();
+    expect(
+      await screen.findByText(
+        "Closed pinned to start. Closed, position 1 of 4",
+      ),
+    ).toBeVisible();
+
+    // Its only neighbors are on the other side of the pin.
+    await open("Closed");
+    expect(items().slice(3)).toEqual(["Unpin", "Hide column"]);
+    await pick("Unpin");
+    expect(names()).toEqual(["Cost center", "Region", "Closed", "Q3 plan"]);
+    expect(menuButton("Closed")).toHaveFocus();
+  });
+
+  it("offers to fit a column that can be resized", async () => {
+    render(TableColumnMenu, {
+      props: {
+        resizable: true,
+        headers: [
+          { key: "name", value: "Cost center", columnResizable: false },
+          { key: "region", value: "Region" },
+        ],
+      },
+    });
+
+    await screen.findByRole("separator", { name: /Region/ });
+    await open("Region");
+    expect(items()).toContain("Fit to content");
+    await user.keyboard("{Escape}");
+    await open("Cost center");
+    expect(items()).not.toContain("Fit to content");
   });
 
   it("doesn't count a click on the menu as a click on the header", async () => {
