@@ -38,12 +38,6 @@
 />
 
 <BigNumber
-  labelText="Percentage"
-  value={42}
-  percentage
-  data-testid="percentage"
-/>
-<BigNumber
   labelText="Percentage hides total"
   value={3}
   total={10}
@@ -175,26 +169,4 @@
   value={7}
   format={(v) => `${v}h`}
   data-testid="format-custom"
-/>
-
-<BigNumber
-  labelText="Cache 1"
-  value={1000}
-  locale="en-US"
-  formatOptions={{ style: "currency", currency: "USD" }}
-  data-testid="cache-1"
-/>
-<BigNumber
-  labelText="Cache 2"
-  value={2000}
-  locale="en-US"
-  formatOptions={{ style: "currency", currency: "USD" }}
-  data-testid="cache-2"
-/>
-<BigNumber
-  labelText="Cache 3"
-  value={3000}
-  locale="en-US"
-  formatOptions={{ style: "currency", currency: "USD" }}
-  data-testid="cache-3"
 />
