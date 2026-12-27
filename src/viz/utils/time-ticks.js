@@ -192,7 +192,8 @@ export function timeTicks(start, end, count = 6, options = {}) {
 
   const [interval, step] = pickInterval(hi - lo, count);
   const cursor = floorTo(lo, interval, step, utc);
-  if (cursor.getTime() < lo) advance(cursor, interval, step, utc);
+  // Where the clocks go back, the floor is an hour further back.
+  while (cursor.getTime() < lo) advance(cursor, interval, step, utc);
 
   /** @type {number[]} */
   const values = [];

@@ -84,6 +84,19 @@ describe("timeTicks", () => {
     expect(timeTicks(Number.NaN, Date.UTC(2024, 0, 1)).values).toEqual([]);
   });
 
+  test("local time: starts inside the hour that repeats when the clocks go back", () => {
+    const { TZ } = process.env;
+    process.env.TZ = "America/Los_Angeles";
+    try {
+      // 1:20 standard time, the second time that day.
+      const start = Date.UTC(2026, 10, 1, 9, 20);
+      const { values } = timeTicks(start, start + 7_200_000, 8);
+      expect(values[0]).toBe(Date.UTC(2026, 10, 1, 9, 30));
+    } finally {
+      process.env.TZ = TZ ?? "UTC";
+    }
+  });
+
   test("local time: a 5-day span puts every daily tick at local midnight", () => {
     const start = new Date(2024, 0, 1).getTime();
     const end = new Date(2024, 0, 6).getTime();
