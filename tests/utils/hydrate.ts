@@ -21,14 +21,8 @@ export type FixtureSpec = {
   props?: Record<string, unknown>;
 };
 
-export type HydrateOptions = {
-  /** `innerWidth` / `innerHeight`, also used by `matchMedia`. */
-  viewport?: { width: number; height: number };
-};
-
 export type HydrateResult = {
   fixture: string;
-  svelteVersion: string;
   /**
    * No error or warning, every server element kept, no non-id drift, and
    * once settled no unresolved id reference or lost form value. It ignores
@@ -41,12 +35,10 @@ export type HydrateResult = {
   serverRenderError?: string;
   hydrateError?: string;
   serverHtml: string;
-  serverHead: string;
   /** After `hydrate()` and `flushSync()`. */
   hydratedHtml: string;
   /** After a `tick()` and a 30 ms macrotask, once `onMount` work settled. */
   settledHtml: string;
-  serverWarnings: string[];
   /** `console.warn` during hydration (Svelte's hydration warnings). */
   warnings: string[];
   /** `console.error` during hydration, plus uncaught errors. */
@@ -71,8 +63,6 @@ export type HydrateResult = {
   };
   /** Id references that resolve nowhere in the document. */
   brokenRefs: {
-    server: BrokenRef[];
-    hydrated: BrokenRef[];
     settled: BrokenRef[];
   };
   /** Form controls whose settled live state differs from the server HTML. */
@@ -88,8 +78,6 @@ type FixtureModule = { default: Component<Record<string, unknown>> };
 
 type ServerRender = {
   html: string;
-  head: string;
-  warnings: string[];
   error?: string;
 };
 
@@ -101,6 +89,7 @@ const WHITESPACE = /\s+/g;
 const FIRST_TAG = /<([a-z][a-z0-9-]*)/i;
 const COMMENTS = /<!--[\s\S]*?-->/g;
 const SETTLE_MS = 30;
+const VIEWPORT = { width: 1280, height: 800 };
 const UPPERCASE_START = /^[A-Z]/;
 
 /**
@@ -214,7 +203,7 @@ const WINDOW_GLOBALS = [
  * for jsdom tests. `uninstall` restores the previous globals, so a later
  * server render in the same process sees no DOM again.
  */
-function installDom(viewport: { width: number; height: number }) {
+function installDom() {
   const { window } = new JSDOM(
     "<!doctype html><html><head></head><body></body></html>",
     { url: "http://localhost/", pretendToBeVisual: true },
@@ -222,12 +211,12 @@ function installDom(viewport: { width: number; height: number }) {
   const win = window as unknown as Record<string, unknown> & typeof window;
 
   Object.assign(win, {
-    innerWidth: viewport.width,
-    innerHeight: viewport.height,
+    innerWidth: VIEWPORT.width,
+    innerHeight: VIEWPORT.height,
   });
   win.matchMedia = (query: string) =>
     ({
-      matches: matchesQuery(query, viewport.width),
+      matches: matchesQuery(query, VIEWPORT.width),
       media: query,
       onchange: null,
       addEventListener() {},
@@ -339,17 +328,14 @@ function describeElement(element: Element) {
   return `${element.tagName.toLowerCase()}${className ? `.${className}` : ""}`;
 }
 
-function emptyResult(fixture: string, svelteVersion: string): HydrateResult {
+function emptyResult(fixture: string): HydrateResult {
   return {
     fixture,
-    svelteVersion,
     ok: false,
     recovered: false,
     serverHtml: "",
-    serverHead: "",
     hydratedHtml: "",
     settledHtml: "",
-    serverWarnings: [],
     warnings: [],
     errors: [],
     diff: [],
@@ -357,7 +343,7 @@ function emptyResult(fixture: string, svelteVersion: string): HydrateResult {
     settledDiff: [],
     idChanges: 0,
     identity: { serverElements: 0, preserved: 0, pct: 100, replaced: [] },
-    brokenRefs: { server: [], hydrated: [], settled: [] },
+    brokenRefs: { settled: [] },
     formLoss: [],
   };
 }
@@ -370,22 +356,17 @@ function renderOnServer(
   if (mod.status === "rejected") {
     return {
       html: "",
-      head: "",
-      warnings: [],
       error: errorSummary(mod.reason),
     };
   }
 
-  // `render()` is lazy: reading `body` and `head` is what runs the component.
-  const run = captureConsole(() => {
-    const { body, head } = runtime.render(mod.value.default, { props });
-    return { body, head };
-  });
+  // `render()` is lazy: reading `body` is what runs the component.
+  const run = captureConsole(
+    () => runtime.render(mod.value.default, { props }).body,
+  );
 
   return {
-    html: run.value?.body ?? "",
-    head: run.value?.head ?? "",
-    warnings: tidy([...run.warn, ...run.error]),
+    html: run.value ?? "",
     error: "thrown" in run ? errorSummary(run.thrown) : undefined,
   };
 }
@@ -407,7 +388,6 @@ async function hydrateOnClient(
   const serverElements = [...target.querySelectorAll("*")];
   const serverTree = target.cloneNode(true) as Element;
   const serverForm = formControlStates(target, "attribute");
-  result.brokenRefs.server = brokenRefs(body);
 
   const uncaught: string[] = [];
   const onUncaught = (error: unknown) =>
@@ -428,7 +408,6 @@ async function hydrateOnClient(
 
     result.hydratedHtml = target.innerHTML;
     const hydratedTree = target.cloneNode(true) as Element;
-    result.brokenRefs.hydrated = brokenRefs(body);
 
     await runtime.tick();
     await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
@@ -505,9 +484,7 @@ async function hydrateOnClient(
  */
 export async function hydrateFixtures(
   specs: FixtureSpec[],
-  options: HydrateOptions = {},
 ): Promise<HydrateResult[]> {
-  const { viewport = { width: 1280, height: 800 } } = options;
   const fixtures = specs.map((spec) => path.resolve(spec.fixture));
   assertDeclared(fixtures);
   const build = await buildFixtures({ fixtures });
@@ -530,18 +507,13 @@ export async function hydrateFixtures(
         spec.props ?? {},
       );
       return {
-        ...emptyResult(
-          path.relative(process.cwd(), fixtures[i]),
-          build.svelteVersion,
-        ),
+        ...emptyResult(path.relative(process.cwd(), fixtures[i])),
         serverHtml: server.html,
-        serverHead: server.head,
-        serverWarnings: server.warnings,
         serverRenderError: server.error,
       };
     });
 
-    const dom = installDom(viewport);
+    const dom = installDom();
     try {
       const clientRuntime = await load<ClientRuntime>(
         path.join(build.clientDir, "runtime.js"),
@@ -571,14 +543,4 @@ export async function hydrateFixtures(
   } finally {
     build.dispose();
   }
-}
-
-/** `hydrateFixtures` for a single fixture. */
-export async function hydrateFixture(
-  fixture: string,
-  props: Record<string, unknown> = {},
-  options: HydrateOptions = {},
-) {
-  const [result] = await hydrateFixtures([{ fixture, props }], options);
-  return result;
 }

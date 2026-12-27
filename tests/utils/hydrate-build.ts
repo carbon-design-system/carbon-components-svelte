@@ -18,8 +18,6 @@ export type BuildResult = {
   clientDir: string;
   /** Absolute fixture path to its entry name in both output dirs. */
   entries: Map<string, string>;
-  svelteVersion: string;
-  ms: { server: number; client: number };
   /** Deletes the build output. */
   dispose: () => void;
 };
@@ -136,16 +134,9 @@ export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
       ],
     });
 
-  const ms = { server: 0, client: 0 };
-
   try {
-    let start = performance.now();
     await build("server", serverDir);
-    ms.server = Math.round(performance.now() - start);
-
-    start = performance.now();
     await build("client", clientDir);
-    ms.client = Math.round(performance.now() - start);
   } catch (error) {
     fs.rmSync(base, { recursive: true, force: true });
     throw error;
@@ -155,8 +146,6 @@ export async function buildFixtures(opts: BuildOptions): Promise<BuildResult> {
     serverDir,
     clientDir,
     entries,
-    svelteVersion,
-    ms,
     dispose: () => fs.rmSync(base, { recursive: true, force: true }),
   };
 }

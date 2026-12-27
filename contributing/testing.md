@@ -254,7 +254,7 @@ Svelte 5 repairs most mismatches without a warning: it rebuilds a swapped `{#if}
 | `serverRenderError`, `hydrateError`, `errors` | Errors thrown on each side. |
 
 - Svelte 5 always rebuilds `<option>` elements, so a native `<select>` lowers `identity.pct`. Check that `identity.replaced` lists only `option`s.
-- jsdom has no layout. `matchMedia` evaluates `min-width` and `max-width` against the `viewport` option (1280 by 800 by default), and `ResizeObserver` never fires.
+- jsdom has no layout. `matchMedia` evaluates `min-width` and `max-width` against a 1280 by 800 window, and `ResizeObserver` never fires.
 - bivium can't follow the paths a test passes to `hydrateFixtures`, so it selects the test through `@depends-on`: CI runs it when a listed fixture, or a component or util the fixture imports, changes. `hydrateFixtures` fails when the running file leaves a fixture out. The harness files are `hermetic` in [`bivium.config.ts`](../bivium.config.ts), so they add no unknown.
 - [`hydrate-smoke.hydrate.test.ts`](../tests/hydrate-smoke.hydrate.test.ts) has negative controls that show what each field catches.
 - Run them with `bun run test hydrate`. They run in the `server` run (node environment) on Svelte 5 only. Build output goes to `node_modules/.cache/ccs-hydrate/` and is deleted after each call.
