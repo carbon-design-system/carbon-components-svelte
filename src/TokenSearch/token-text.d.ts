@@ -82,6 +82,12 @@ export function findFacet(
   key: string,
 ): FacetWords | undefined;
 
+/** The option that a text names. */
+export function findOption(
+  options: ReadonlyArray<OptionWord>,
+  typed: string,
+): OptionWord | undefined;
+
 /** The filters in a text, its other words, and what isn't understood. */
 export function parseText(
   text: string,

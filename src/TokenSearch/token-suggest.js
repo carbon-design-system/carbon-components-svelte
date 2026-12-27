@@ -1,6 +1,6 @@
 // @ts-check
 import { foldText } from "../utils/intl-search.js";
-import { findFacet, tokenize } from "./token-text.js";
+import { findFacet, findOption, tokenize } from "./token-text.js";
 
 /**
  * @typedef {import("./token-text.js").FacetWords} FacetWords
@@ -116,11 +116,11 @@ export function suggestAt(text, caret, words, { counts, limit, dateText }) {
   const others = new Set(
     token.pieces
       .filter((other) => other !== piece)
-      .map((other) => foldText(other.text)),
+      .map((other) => findOption(options, other.text)),
   );
   const numbers = counts?.[facet.key];
   const rows = options
-    .filter(({ word }) => !others.has(foldText(word)))
+    .filter((option) => !others.has(option))
     .map(({ word, label, value }) => ({
       id: String(value),
       label,

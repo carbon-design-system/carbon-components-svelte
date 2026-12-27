@@ -3,6 +3,7 @@ import {
   filtersFromText,
   filtersToText,
 } from "carbon-components-svelte/TokenSearch/filters-text.js";
+import { suggestAt } from "carbon-components-svelte/TokenSearch/token-suggest.js";
 import {
   facetWords,
   parseText,
@@ -85,6 +86,31 @@ describe("filters in a text", () => {
     expect(read(text)).toEqual({ filters, query });
     const again = filtersToText(facets, filters as never, query);
     expect(read(again)).toEqual({ filters, query });
+  });
+
+  it("tells options apart that differ by a mark", () => {
+    const kinds = defineFacets([
+      {
+        key: "kind",
+        label: "Kind",
+        type: "list",
+        options: [
+          { value: "ka", label: "カス" },
+          { value: "ga", label: "ガス" },
+        ],
+      },
+    ]);
+
+    expect(filtersFromText(kinds, "kind:ガス").filters).toEqual([
+      { key: "kind", op: "eq", values: ["ga"] },
+    ]);
+
+    const text = "kind:カス,";
+    const suggestions = suggestAt(text, text.length, facetWords(kinds), {
+      limit: 5,
+      dateText: (id) => id,
+    });
+    expect(suggestions?.rows.map(({ id }) => id)).toEqual(["ga"]);
   });
 
   it.each(["Re: invoice 12", "http://a.b/c"])("keeps %s as text", (text) => {

@@ -248,19 +248,27 @@ export const findFacet = (words, key) =>
   );
 
 /**
+ * The option that a text names.
  * @param {ReadonlyArray<OptionWord>} options
  * @param {string} typed
  */
-function findOption(options, typed) {
-  const text = foldText(typed);
-  return (
-    options.find(({ word }) => foldText(word) === text) ??
-    options.find(
-      ({ label, value }) =>
-        foldText(String(value)) === text || foldText(label) === text,
-    )
-  );
+export function findOption(options, typed) {
+  // Folding drops the marks that tell some options apart (カス, ガス), so
+  // look for the text as written first.
+  for (const fold of [normalize, foldText]) {
+    const text = fold(typed);
+    const option =
+      options.find(({ word }) => fold(word) === text) ??
+      options.find(
+        ({ label, value }) =>
+          fold(String(value)) === text || fold(label) === text,
+      );
+    if (option) return option;
+  }
 }
+
+/** @param {string} text */
+const normalize = (text) => text.normalize("NFC").toLowerCase();
 
 /**
  * Both ends of a range as written, or `null` for a text with no `..`.
