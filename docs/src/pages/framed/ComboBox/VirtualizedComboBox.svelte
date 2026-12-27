@@ -6,7 +6,6 @@
     text: `Customer ${i + 1}`,
   }));
 
-  let value = "";
   let selectedId;
   $: selectedItem = items.find((item) => item.id === selectedId);
 </script>
@@ -19,7 +18,6 @@
     shouldFilterItem={(item, value) =>
       item.text.toLowerCase().includes(value.toLowerCase())}
     bind:selectedId
-    bind:value
   />
   <div>
     <strong>Selected:</strong>

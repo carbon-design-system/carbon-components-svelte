@@ -2,7 +2,6 @@
   import { Mentions, TextArea } from "carbon-components-svelte";
 
   let ref = null;
-  let value = "";
 
   const people = [
     { id: "u-1042", text: "Priya Raman", secondary: "@praman" },
@@ -15,7 +14,6 @@
 
 <TextArea
   bind:ref
-  bind:value
   labelText="Comment"
   helperText="Type @ to mention a teammate"
   placeholder="Add a comment..."

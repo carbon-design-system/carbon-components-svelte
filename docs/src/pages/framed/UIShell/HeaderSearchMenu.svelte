@@ -24,7 +24,6 @@
   ];
 
   let value = "";
-  let active = false;
   let size = "sm";
   let events = [];
 </script>
@@ -34,7 +33,6 @@
   <HeaderUtilities>
     <HeaderSearch
       bind:value
-      bind:active
       {size}
       placeholder="Search..."
       on:select={(e) => (events = [{ type: "select", ...e.detail }, ...events])}

@@ -28,9 +28,7 @@
     },
   ];
 
-  let active = false;
   let value = "";
-  let selectedResultIndex = 0;
 
   $: lowerCaseValue = value.toLowerCase();
   $: results =
@@ -43,9 +41,7 @@
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderUtilities>
     <HeaderSearch
-      bind:active
       bind:value
-      bind:selectedResultIndex
       placeholder="Search services"
       {results}
       let:result

@@ -12,8 +12,6 @@
     protocol: "HTTP",
     port: 3000 + i * 10,
   }));
-
-  let filteredRowIds = [];
 </script>
 
 <DataTable
@@ -33,7 +31,6 @@
         persistent
         placeholder="Search 10,000 rows..."
         shouldFilterRows
-        bind:filteredRowIds
       />
     </ToolbarContent>
   </Toolbar>

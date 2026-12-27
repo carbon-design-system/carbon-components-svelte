@@ -28,7 +28,6 @@
   let sortDirection = "ascending";
   let page = 1;
   let pageSize = 5;
-  let selectedRowIds = [];
   let timeout;
 
   // Simulate a slow request. A newer one replaces it.
@@ -58,7 +57,6 @@
   skeletonCount={pageSize}
   {headers}
   {rows}
-  bind:selectedRowIds
   bind:sortKey
   bind:sortDirection
   on:sort={() => (page = 1)}

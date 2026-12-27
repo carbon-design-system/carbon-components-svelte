@@ -1,8 +1,6 @@
 <script>
   import { SearchMenu, SearchMenuItem } from "carbon-components-svelte";
 
-  let value = "data";
-
   const resources = [
     "Databases for TestSQL",
     "AT&T IoT Data Plans",
@@ -24,7 +22,7 @@
   }
 </script>
 
-<SearchMenu bind:value {match} labelText="Search" placeholder="Search...">
+<SearchMenu value="data" {match} labelText="Search" placeholder="Search...">
   {#each resources as text (text)}
     <SearchMenuItem {text} />
   {/each}

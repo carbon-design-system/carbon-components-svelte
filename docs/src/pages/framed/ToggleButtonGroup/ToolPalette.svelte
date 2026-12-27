@@ -8,8 +8,6 @@
   import SelectWindow from "carbon-icons-svelte/lib/SelectWindow.svelte";
   import Shapes from "carbon-icons-svelte/lib/Shapes.svelte";
   import TextFont from "carbon-icons-svelte/lib/TextFont.svelte";
-
-  let tool = ["move"];
 </script>
 
 <ToggleButtonGroup
@@ -17,7 +15,7 @@
   selectionMode="single"
   required
   labelText="Tools"
-  bind:selected={tool}
+  selected={["move"]}
 >
   <ToggleButton value="move" icon={Move} iconDescription="Move" />
   <ToggleButton value="select" icon={SelectWindow} iconDescription="Select" />

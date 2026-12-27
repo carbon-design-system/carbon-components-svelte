@@ -1,15 +1,10 @@
 <script>
   import { DataTable } from "carbon-components-svelte";
-
-  let selectedRowIds = [];
-  let expandedRowIds = [];
 </script>
 
 <DataTable
   selectable
   expandable
-  bind:selectedRowIds
-  bind:expandedRowIds
   headers={[
     { key: "name", value: "Name" },
     { key: "protocol", value: "Protocol" },

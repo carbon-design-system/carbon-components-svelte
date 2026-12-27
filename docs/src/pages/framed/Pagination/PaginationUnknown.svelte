@@ -5,9 +5,8 @@
   const LAST_PAGE = 5;
 
   let page = 1;
-  let pageSize = 10;
 
   $: forwardButtonDisabled = page >= LAST_PAGE;
 </script>
 
-<Pagination pagesUnknown bind:page bind:pageSize {forwardButtonDisabled} />
+<Pagination pagesUnknown bind:page {forwardButtonDisabled} />

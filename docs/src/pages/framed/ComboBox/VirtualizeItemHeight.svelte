@@ -6,9 +6,6 @@
     text: `Employee ${i + 1}`,
     description: `ID: EMP-${100000 + i}`,
   }));
-
-  let value = "";
-  let selectedId;
 </script>
 
 <ComboBox
@@ -18,8 +15,6 @@
   {items}
   shouldFilterItem={(item, value) =>
     item.text.toLowerCase().includes(value.toLowerCase())}
-  bind:selectedId
-  bind:value
   let:item
 >
   <Stack gap={2}>

@@ -3,7 +3,6 @@
 
   let selectTextOnFocus = true;
   let disabled = false;
-  let value = "prod-us-east-1";
 </script>
 
 <Toggle bind:toggled={selectTextOnFocus} labelText="Select text on focus" />
@@ -13,7 +12,7 @@
 <input
   id="cluster-name-toggle"
   class="bx--text-input"
-  bind:value
+  value="prod-us-east-1"
   {disabled}
   on:focus={(e) => {
     if (selectTextOnFocus) e.currentTarget.select();

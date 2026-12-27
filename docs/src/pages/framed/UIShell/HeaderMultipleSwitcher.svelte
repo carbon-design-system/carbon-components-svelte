@@ -16,7 +16,7 @@
   import Notification from "carbon-icons-svelte/lib/Notification.svelte";
 </script>
 
-<Header companyName="IBM" platformName="Cloud" isSideNavOpen>
+<Header companyName="IBM" platformName="Cloud">
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderUtilities>
     <HeaderAction

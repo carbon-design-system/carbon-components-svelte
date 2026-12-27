@@ -6,8 +6,6 @@
     text: `Permission scope ${i + 1}`,
     description: `Grants access to resource group ${i + 1}`,
   }));
-
-  let selectedIds = [1000];
 </script>
 
 <MultiSelect
@@ -15,7 +13,7 @@
   filterable
   labelText="Custom item height (60px)"
   {items}
-  bind:selectedIds
+  selectedIds={[1000]}
   let:item
 >
   <Stack gap={2}>

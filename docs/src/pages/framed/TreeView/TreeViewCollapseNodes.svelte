@@ -2,7 +2,6 @@
   import { Button, ButtonSet, Stack, TreeView } from "carbon-components-svelte";
 
   let treeview = null;
-  let expandedIds = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14];
   const nodes = [
     { id: 0, text: "AI / Machine learning" },
     {
@@ -68,7 +67,7 @@
   <div>
     <TreeView
       bind:this={treeview}
-      bind:expandedIds
+      expandedIds={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 14]}
       labelText="Cloud Products"
       {nodes}
     />

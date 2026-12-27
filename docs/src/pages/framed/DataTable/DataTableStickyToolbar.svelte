@@ -23,11 +23,9 @@
     port: 3000 + i * 10,
     rule: i % 2 ? "Round robin" : "DNS delegation",
   }));
-
-  let selectedRowIds = [];
 </script>
 
-<DataTable batchSelection bind:selectedRowIds {headers} {rows}>
+<DataTable batchSelection {headers} {rows}>
   <Toolbar sticky>
     <ToolbarBatchActions>
       <Button icon={TrashCan}>Delete</Button>

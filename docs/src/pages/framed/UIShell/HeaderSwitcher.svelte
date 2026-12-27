@@ -22,7 +22,6 @@
   import { expoIn } from "svelte/easing";
 
   let isSideNavOpen = false;
-  let isOpen = false;
   let selected = "0";
   const transitions = {
     0: {
@@ -47,7 +46,7 @@
 <Header companyName="IBM" platformName="Cloud" bind:isSideNavOpen>
   <svelte:fragment slot="skipToContent"><SkipToContent /></svelte:fragment>
   <HeaderUtilities>
-    <HeaderAction bind:isOpen transition={transitions[selected].value}>
+    <HeaderAction transition={transitions[selected].value}>
       <HeaderPanelLinks>
         <HeaderPanelGroup label="Switch product">
           <HeaderPanelLink href="/cloud" isSelected

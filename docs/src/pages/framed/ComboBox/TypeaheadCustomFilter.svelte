@@ -1,8 +1,6 @@
 <script>
   import { ComboBox, fuzzyMatch } from "carbon-components-svelte";
 
-  let selectedId;
-
   // Reuse the built-in fuzzy matcher as the filter predicate. Each typed
   // character must appear in order within the item text, so "acc" matches
   // "Accounting" and "Accounts Payable". Only the `matched` boolean is used here.
@@ -13,7 +11,6 @@
 <ComboBox
   labelText="Department"
   placeholder="Select a department"
-  bind:selectedId
   typeahead
   autoHighlight="first-match"
   {shouldFilterItem}

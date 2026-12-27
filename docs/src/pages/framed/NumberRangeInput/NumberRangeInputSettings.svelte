@@ -1,8 +1,5 @@
 <script>
   import { NumberRangeInput, Stack } from "carbon-components-svelte";
-
-  let ports = [8000, 8100];
-  let memory = [2, 8];
 </script>
 
 <Stack gap={7}>
@@ -14,7 +11,7 @@
     allowOpen={false}
     separator="to"
     hideSteppers={false}
-    bind:value={ports}
+    value={[8000, 8100]}
   />
 
   <NumberRangeInput
@@ -26,6 +23,6 @@
     formatOptions={{ style: "unit", unit: "gigabyte" }}
     hideInputLabels
     separator="to"
-    bind:value={memory}
+    value={[2, 8]}
   />
 </Stack>

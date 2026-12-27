@@ -13,8 +13,6 @@
     port: 3000 + i * 10,
     rule: i % 2 ? "Round robin" : "DNS delegation",
   }));
-
-  let filteredRowIds = [];
 </script>
 
 <DataTable
@@ -34,7 +32,6 @@
         persistent
         placeholder="Search 10,000 rows..."
         shouldFilterRows
-        bind:filteredRowIds
       />
     </ToolbarContent>
   </Toolbar>
