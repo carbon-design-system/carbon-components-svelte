@@ -53,6 +53,7 @@
     // Firefox: Hide spinner (up and down buttons)
     -moz-appearance: textfield;
     appearance: textfield;
+    text-overflow: ellipsis; // ccs: half a digit reads as another number
     background-color: $field;
     border-radius: $ccs-field-radius;
     color: $text-primary;

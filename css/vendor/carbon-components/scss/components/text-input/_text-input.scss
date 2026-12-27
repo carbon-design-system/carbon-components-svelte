@@ -29,6 +29,7 @@
     @include field-edge;
     background-color: $field;
     color: $text-primary;
+    text-overflow: ellipsis; // ccs: clip cuts a long value mid-letter
     transition: background-color $duration--fast-01 motion(standard, productive);
 
     &:focus,
