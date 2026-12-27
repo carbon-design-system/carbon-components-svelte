@@ -9,6 +9,7 @@ import type DropdownComponent from "carbon-components-svelte/Dropdown/Dropdown.s
 import type { DropdownItem } from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import type { ComponentEvents, ComponentProps } from "svelte";
 import { tick } from "svelte";
+import { createItems } from "../utils/create-items";
 import { rect } from "../utils/rect";
 import { user } from "../utils/user";
 import DropdownLabelChildren from "./Dropdown.slot.test.svelte";
@@ -27,6 +28,12 @@ const items = [
   { id: "1", text: "Email" },
   { id: "2", text: "Fax" },
 ] as const;
+
+const itemsWithDisabled = [
+  { id: "0", text: "Slack" },
+  { id: "1", text: "Email", disabled: true },
+  { id: "2", text: "Fax" },
+];
 
 describe("Dropdown", () => {
   it("should render with default props", () => {
@@ -259,37 +266,14 @@ describe("Dropdown", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("should reserve extra field padding for the clear button only when it renders", async () => {
-    const { rerender } = render(Dropdown, {
-      props: {
-        items,
-        labelText: "Contact",
-        clearable: true,
-      },
-    });
-
-    expect(screen.getByRole("combobox")).not.toHaveClass(
-      "bx--list-box__field--clearable",
-    );
-
-    await rerender({
-      items,
-      selectedId: "0",
-      labelText: "Contact",
-      clearable: true,
-    });
-
-    expect(screen.getByRole("combobox")).toHaveClass(
-      "bx--list-box__field--clearable",
-    );
-  });
-
-  it("marks the list box while the clear button renders", async () => {
+  it("should mark the field and the list box only while the clear button renders", async () => {
     const { container, rerender } = render(Dropdown, {
-      props: { items, labelText: "Contact", clearable: true, invalid: true },
+      props: { items, labelText: "Contact", clearable: true },
     });
+    const field = screen.getByRole("combobox");
     const listBox = container.querySelector(".bx--list-box");
 
+    expect(field).not.toHaveClass("bx--list-box__field--clearable");
     expect(listBox).not.toHaveClass("bx--dropdown--clearable");
 
     await rerender({
@@ -297,9 +281,9 @@ describe("Dropdown", () => {
       selectedId: "0",
       labelText: "Contact",
       clearable: true,
-      invalid: true,
     });
 
+    expect(field).toHaveClass("bx--list-box__field--clearable");
     expect(listBox).toHaveClass("bx--dropdown--clearable");
   });
 
@@ -665,10 +649,7 @@ describe("Dropdown", () => {
 
     it("does not dispatch select in a virtualized list", async () => {
       const selectHandler = vi.fn();
-      const largeItems = Array.from({ length: 150 }, (_, i) => ({
-        id: String(i),
-        text: `Item ${i + 1}`,
-      }));
+      const largeItems = createItems(150);
       render(Dropdown, {
         props: {
           items: largeItems,
@@ -768,104 +749,18 @@ describe("Dropdown", () => {
     expect(button).toHaveFocus();
   });
 
-  it("should open the menu on ArrowDown and highlight the first enabled item", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
-    await user.keyboard("{ArrowDown}");
-    await tick();
-
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("listbox")).toBeVisible();
-    // Slack (id="0") is the first enabled item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-0$/);
-  });
-
-  it("should open the menu on ArrowUp and highlight the last enabled item", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-
-    await user.keyboard("{ArrowUp}");
-    await tick();
-
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    // Fax (id="2") is the last enabled item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-2$/);
-  });
-
-  it("should move the highlight to the last item with End", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-
-    await user.keyboard("{ArrowDown}");
-    await tick();
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-0$/);
-
-    await user.keyboard("{End}");
-    await tick();
-    // Fax (id="2") is the last item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-2$/);
-  });
-
-  it("should move the highlight to the first item with Home", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-
-    await user.keyboard("{ArrowUp}");
-    await tick();
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-2$/);
-
-    await user.keyboard("{Home}");
-    await tick();
-    // Slack (id="0") is the first item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-0$/);
-  });
-
-  it("should open a closed menu and highlight the last item with End", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
-    await user.keyboard("{End}");
-    await tick();
-
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    // Fax (id="2") is the last item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-2$/);
-  });
-
-  it("should open a closed menu and highlight the first item with Home", async () => {
-    render(Dropdown, { props: { items } });
-
-    const button = screen.getByRole("combobox");
-    button.focus();
-    expect(button).toHaveAttribute("aria-expanded", "false");
-
-    await user.keyboard("{Home}");
-    await tick();
-
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    // Slack (id="0") is the first item.
-    expect(button.getAttribute("aria-activedescendant")).toMatch(/-0$/);
-  });
-
   it.each([
+    { key: "{ArrowDown}", selectedId: undefined, expected: /-0$/ },
+    { key: "{ArrowUp}", selectedId: undefined, expected: /-2$/ },
+    { key: "{ArrowDown}{End}", selectedId: undefined, expected: /-2$/ },
+    { key: "{ArrowUp}{Home}", selectedId: undefined, expected: /-0$/ },
+    { key: "{Home}", selectedId: undefined, expected: /-0$/ },
+    { key: "{End}", selectedId: undefined, expected: /-2$/ },
     { key: "{Home}", selectedId: "1", expected: /-0$/ },
     { key: "{End}", selectedId: "1", expected: /-2$/ },
     { key: "{Home}", selectedId: "2", expected: /-0$/ },
   ])(
-    "should highlight the edge item, not the selection, when $key opens a closed menu (selectedId $selectedId)",
+    "should highlight the edge item, not the selection, after $key on a closed menu (selectedId $selectedId)",
     async ({ key, selectedId, expected }) => {
       render(Dropdown, { props: { items, selectedId } });
 
@@ -881,10 +776,7 @@ describe("Dropdown", () => {
   );
 
   it("should highlight the last item of a virtualized list when End opens it past the selection", async () => {
-    const largeItems = Array.from({ length: 150 }, (_, i) => ({
-      id: String(i),
-      text: `Item ${i + 1}`,
-    }));
+    const largeItems = createItems(150);
     render(Dropdown, {
       props: { items: largeItems, selectedId: "42", virtualize: true },
     });
@@ -975,12 +867,6 @@ describe("Dropdown", () => {
   });
 
   it("should handle disabled items", async () => {
-    const itemsWithDisabled = [
-      { id: "0", text: "Slack" },
-      { id: "1", text: "Email", disabled: true },
-      { id: "2", text: "Fax" },
-    ];
-
     render(Dropdown, {
       props: {
         items: itemsWithDisabled,
@@ -998,12 +884,6 @@ describe("Dropdown", () => {
   });
 
   describe("disabled option pointer interaction", () => {
-    const itemsWithDisabled = [
-      { id: "0", text: "Slack" },
-      { id: "1", text: "Email", disabled: true },
-      { id: "2", text: "Fax" },
-    ];
-
     it("ignores a click on a disabled option and keeps the menu open", async () => {
       const onselect = vi.fn();
       render(Dropdown, {
@@ -1050,12 +930,6 @@ describe("Dropdown", () => {
   });
 
   it("should highlight but not select disabled items during keyboard navigation", async () => {
-    const itemsWithDisabled = [
-      { id: "0", text: "Slack" },
-      { id: "1", text: "Email", disabled: true },
-      { id: "2", text: "Fax" },
-    ];
-
     render(Dropdown, {
       props: {
         items: itemsWithDisabled,
@@ -1531,10 +1405,7 @@ describe("Dropdown", () => {
       });
 
     try {
-      const manyItems = Array.from({ length: 50 }, (_, i) => ({
-        id: String(i),
-        text: `Item ${i + 1}`,
-      }));
+      const manyItems = createItems(50);
 
       render(Dropdown, {
         props: { items: manyItems, selectedId: "42", labelText: "Items" },
@@ -1575,49 +1446,27 @@ describe("Dropdown", () => {
     });
 
     describe("portaled menu accessible name", () => {
-      it("should set aria-label from labelText and omit aria-labelledby on the menu", () => {
+      it.each([
+        ["labelText", { labelText: "Preferred channel" }, "Preferred channel"],
+        [
+          "aria-label over labelText",
+          { labelText: "Field label", "aria-label": "Explicit popup label" },
+          "Explicit popup label",
+        ],
+        ["the default without either", {}, "Choose an item"],
+      ])("should take aria-label from %s", (_, props, name) => {
         render(Dropdown, {
           props: {
             items: [{ id: "0", text: "A" }],
-            labelText: "Preferred channel",
+            ...props,
             portalMenu: true,
             open: true,
           },
         });
 
-        const menu = screen.getByRole("listbox", { name: "Preferred channel" });
-        expect(menu).toHaveAttribute("aria-label", "Preferred channel");
+        const menu = screen.getByRole("listbox", { name });
+        expect(menu).toHaveAttribute("aria-label", name);
         expect(menu).not.toHaveAttribute("aria-labelledby");
-      });
-
-      it("should use Dropdown aria-label prop for the portaled menu when set", () => {
-        render(Dropdown, {
-          props: {
-            items: [{ id: "0", text: "A" }],
-            labelText: "Field label",
-            "aria-label": "Explicit popup label",
-            portalMenu: true,
-            open: true,
-          },
-        });
-
-        const menu = screen.getByRole("listbox", {
-          name: "Explicit popup label",
-        });
-        expect(menu).toHaveAttribute("aria-label", "Explicit popup label");
-      });
-
-      it("should default portaled menu aria-label to Choose an item without labelText or aria-label", () => {
-        render(Dropdown, {
-          props: {
-            items: [{ id: "0", text: "A" }],
-            portalMenu: true,
-            open: true,
-          },
-        });
-
-        const menu = screen.getByRole("listbox", { name: "Choose an item" });
-        expect(menu).toHaveAttribute("aria-label", "Choose an item");
       });
     });
 
