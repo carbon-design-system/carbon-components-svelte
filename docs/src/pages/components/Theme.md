@@ -225,7 +225,32 @@ For centered labels with the icon in front, set these together:
 }
 ```
 
-Give each length a unit, also for zero: `0px`. The buttons of a set share its corners while they touch, and each has its own when there is a gap. Ghost buttons keep the space beside their label. A button with a `secondaryLabel` and a `MenuButton` keep the icon at the end. The buttons of a modal, side panel, tearsheet or toolbar fill it, so they stay square and touch.
+Give each length a unit, also for zero: `0px`. The buttons of a set share its corners while they touch, and each has its own when there is a gap. Ghost buttons keep the space beside their label. A button with a `secondaryLabel` and a `MenuButton` keep the icon at the end. The buttons of a modal, side panel, tearsheet, card footer or toolbar fill it, so they stay square and touch until you give them [room](#bars).
+
+### Bars
+
+The buttons at the end of a modal, side panel, tearsheet, card or `ActionSet` fill the bar they are in, as do those of a table's toolbar. These CSS custom properties put room around them.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-footer-inset` | `0px` | Space around the buttons |
+| `--ccs-footer-gap` | `0px` | Space between the buttons |
+| `--ccs-footer-height` | By component | Height of the buttons of a modal, side panel, tearsheet and `InterstitialScreen` |
+| `--ccs-footer-ghost` | By size | Width of a ghost button in an `ActionSet`, as a `flex` value. `0 0 auto` makes it as wide as its label, at the start of the row |
+| `--ccs-toolbar-inset` | `0px` | Space around the buttons of a table's toolbar |
+
+```css
+:root {
+  --ccs-radius-control: 0.375rem;
+  --ccs-footer-inset: 1rem;
+  --ccs-footer-gap: 0.5rem;
+  --ccs-footer-height: 2.5rem;
+  --ccs-footer-ghost: 0 0 auto;
+  --ccs-toolbar-inset: 0.25rem;
+}
+```
+
+Give each length a unit, also for zero. The buttons get the corners of other buttons once a footer has both an inset and a gap, or a toolbar has an inset. A toolbar keeps its height: its buttons get lower, down to the height of a label. The buttons of an `ActionSet` and a card take their height from their `size`.
 
 ## Brand theme
 
