@@ -8,9 +8,6 @@
     PromptInput,
   } from "carbon-components-svelte";
 
-  const params = new URLSearchParams(location.search);
-  if (params.has("rtl")) document.documentElement.dir = "rtl";
-
   type Status = "pending" | "working" | "done" | "denied" | "expired";
   let raise = "pending" as Status;
   let removal = "pending" as Status;
@@ -97,9 +94,5 @@
   .arrow {
     display: inline-block;
     margin-inline: 0.25rem;
-  }
-
-  .arrow:dir(rtl) {
-    transform: scaleX(-1);
   }
 </style>

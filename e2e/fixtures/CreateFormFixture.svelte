@@ -13,10 +13,6 @@
 
   const LOWERCASE = /^[a-z-]*$/;
 
-  const params = new URLSearchParams(location.search);
-  const theme = params.get("theme");
-  if (theme) document.documentElement.setAttribute("theme", theme);
-
   const form = createForm({
     id: "supplier",
     initialValues: {

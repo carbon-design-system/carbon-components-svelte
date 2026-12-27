@@ -16,7 +16,6 @@
   const params = new URLSearchParams(window.location.search);
   const root = document.documentElement;
   if (params.get("theme") === "g100") root.classList.add("bx--g100");
-  if (params.get("dir") === "rtl") root.dir = "rtl";
   if (params.has("large")) root.style.fontSize = "200%";
 
   const german = params.get("lang") === "de";

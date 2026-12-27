@@ -1,10 +1,5 @@
 <script lang="ts">
-  import {
-    DataTable,
-    Toolbar,
-    ToolbarContent,
-    ToolbarSearch,
-  } from "carbon-components-svelte";
+  import { DataTable } from "carbon-components-svelte";
   import type { ComponentProps } from "svelte";
 
   const params = new URLSearchParams(location.search);
@@ -34,7 +29,6 @@
     minutes,
     phase: PHASES[i < 4 ? 0 : 1],
   }));
-  let selectedRowIds = params.get("selected")?.split(",") ?? [];
 
   const headers = [
     { key: "step", value: "Step" },
@@ -42,15 +36,9 @@
     { key: "system", value: "System" },
     { key: "minutes", value: "Minutes", columnAlign: "end" },
   ] as const;
-
-  const height = params.get("height");
 </script>
 
-<main
-  dir={params.has("rtl") ? "rtl" : undefined}
-  style:height
-  style:overflow-y={height ? "auto" : undefined}
->
+<main dir={params.has("rtl") ? "rtl" : undefined}>
   <DataTable
     reorderable
     sortable
@@ -58,9 +46,6 @@
     {rows}
     size={(params.get("size") ??
       undefined) as ComponentProps<DataTable>["size"]}
-    zebra={params.has("zebra")}
-    batchSelection={params.has("selected")}
-    bind:selectedRowIds
     expandable={params.has("expandable")}
     groupBy={params.has("groups") ? "phase" : undefined}
     stickyHeader={params.has("sticky")}
@@ -69,13 +54,6 @@
       rows = detail.rows;
     }}
   >
-    {#if params.has("search")}
-      <Toolbar>
-        <ToolbarContent>
-          <ToolbarSearch persistent shouldFilterRows />
-        </ToolbarContent>
-      </Toolbar>
-    {/if}
     <svelte:fragment slot="expandedRow" let:row>{row.system}</svelte:fragment>
   </DataTable>
 </main>

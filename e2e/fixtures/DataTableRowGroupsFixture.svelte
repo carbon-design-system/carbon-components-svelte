@@ -39,7 +39,6 @@
       title="Budget by region"
       sortable
       {size}
-      zebra={has("zebra")}
       batchSelection={has("select")}
       expandable={has("expand")}
       groupBy="region"
@@ -64,7 +63,6 @@
       {rows}
       page={has("paged") ? 2 : 0}
       pageSize={has("paged") ? 2 : 0}
-      stickyHeader={has("sticky")}
       bind:collapsedGroups
       bind:selectedRowIds
     >

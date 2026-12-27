@@ -11,9 +11,6 @@
   import ThumbsDown from "carbon-icons-svelte/lib/ThumbsDown.svelte";
   import ThumbsUp from "carbon-icons-svelte/lib/ThumbsUp.svelte";
 
-  const params = new URLSearchParams(location.search);
-  if (params.get("dir") === "rtl") document.documentElement.dir = "rtl";
-
   const questions = [
     "How often did it restart last night?",
     "How often did it restart in November?",

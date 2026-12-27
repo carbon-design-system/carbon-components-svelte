@@ -21,8 +21,6 @@
   let italic = false;
   let align = "left";
   let clicks: string[] = [];
-  let overflowCount = 0;
-  let exits = 0;
 
   function log(name: string) {
     clicks = [...clicks, name];
@@ -30,11 +28,7 @@
 </script>
 
 <div id="basic" style="width: 640px; max-width: 100%">
-  <ActionBar
-    labelText="Formatting"
-    on:overflow:change={(event) => (overflowCount = event.detail.count)}
-    on:exit={() => (exits += 1)}
-  >
+  <ActionBar labelText="Formatting">
     <ActionBarGroup labelText="History">
       <ActionBarButton
         labelText="Undo"
@@ -121,10 +115,6 @@
 </div>
 
 <p data-testid="clicks">{clicks.join(",")}</p>
-<p data-testid="overflow-count">{overflowCount}</p>
-<p data-testid="exits">{exits}</p>
-<p data-testid="align">{align}</p>
-<p data-testid="bold">{bold}</p>
 
 <!-- Safari tabs to a button only with an explicit tabindex. -->
 <button type="button" id="after" tabindex="0">After</button>

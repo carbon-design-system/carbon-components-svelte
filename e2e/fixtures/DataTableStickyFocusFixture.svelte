@@ -4,7 +4,6 @@
     OverflowMenu,
     OverflowMenuItem,
   } from "carbon-components-svelte";
-  import type { ComponentProps } from "svelte";
 
   const headers = [
     { key: "service", value: "Service" },
@@ -17,17 +16,12 @@
     service: `payments-api-${i}`,
     status: "Healthy",
   }));
-
-  // `?size=compact` and the like pick the row height.
-  const size = (new URLSearchParams(location.search).get("size") ??
-    undefined) as ComponentProps<DataTable>["size"];
 </script>
 
 <div style="max-width: 600px">
   <DataTable
     {headers}
     {rows}
-    {size}
     selectable
     expandable
     stickyHeader

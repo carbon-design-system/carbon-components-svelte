@@ -1,9 +1,6 @@
 <script lang="ts">
   import { Citation, Link } from "carbon-components-svelte";
 
-  const params = new URLSearchParams(location.search);
-  if (params.has("rtl")) document.documentElement.dir = "rtl";
-
   const details: Record<number, { title: string; quote: string }> = {
     1: {
       title: "Events of watsonx-prod",
