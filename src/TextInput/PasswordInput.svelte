@@ -279,10 +279,8 @@
     }
   }
 
-  // A form reset restores the field without an input event, and this is a
-  // one-way value write, not bind:value, so no Svelte version syncs it back
-  // on its own (Svelte 5's built-in resync only instruments genuine two-way
-  // bindings — see the note in the TextArea prompt, item 23).
+  // A form reset restores the field without an input event, and no Svelte
+  // version syncs a one-way `value` back, so read the field.
   function handleFormReset() {
     if (ref) value = ref.value;
   }
@@ -357,10 +355,6 @@
       class:bx--label={true}
       class:bx--visually-hidden={hideLabel}
       class:bx--label--disabled={effectiveDisabled}
-      class:bx--label--inline={inline}
-      class:bx--label--inline--xs={inline && effectiveSize === "xs"}
-      class:bx--label--inline--sm={inline && effectiveSize === "sm"}
-      class:bx--label--inline--xl={inline && effectiveSize === "xl"}
       class:bx--label--slotted={isFluid && $$slots.labelChildren}
     >
       <slot name="labelChildren">{labelText}</slot>
@@ -512,7 +506,6 @@
         id={helperId}
         class:bx--form__helper-text={true}
         class:bx--form__helper-text--disabled={effectiveDisabled}
-        class:bx--form__helper-text--inline={inline}
       >
         {helperText}
       </div>
