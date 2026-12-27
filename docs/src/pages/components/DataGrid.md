@@ -1,7 +1,7 @@
 ---
-components: ["DataGrid"]
+components: ["DataGrid", "DataGridSummary"]
 description: Data grids show values in rows and columns that people move through, select as a range, copy and edit, like a spreadsheet. Use one for large sets of cells that people compare.
-keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups"]
+keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups", "sum", "average"]
 ---
 
 <script>
@@ -124,6 +124,16 @@ Click a column header or a row header to select the whole column or row. <DocKbd
 Bind `activeCell` and `selection` to read them. A selection is `null` while it covers one cell. To follow them without a binding, listen for `active-cell:change` and `selection:change`, which fire once after each change.
 
 <FileSource src="/framed/DataGrid/DataGridSelection" />
+
+## Selection summary
+
+Put a `DataGridSummary` under the grid to show the average, count and sum of the selected numbers, as a spreadsheet does. Pass it the same `columns`, `rows` and `selection`. With nothing selected, it shows the number of rows.
+
+It leaves out a figure that would be wrong or mean nothing. Numbers with different `format` functions, such as dollars and percent, are only counted. Set `summary` on a column to say what its numbers allow: a percent has an average but no sum, so use `["average"]`. While a selected row isn't in `rows`, it says so in place of the figures.
+
+Set `figures` to choose the figures and their order. To use the numbers elsewhere, `summarizeDataGrid(rows, columns, selection)` returns them. The grid already announces the size of the selection, so the bar isn't announced. To add the sum to the announcement, set `selectionDescription`.
+
+<FileSource src="/framed/DataGrid/DataGridSummary" />
 
 ## Copy and paste
 
