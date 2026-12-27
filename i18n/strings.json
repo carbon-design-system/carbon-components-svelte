@@ -1599,6 +1599,13 @@
     },
     {
       "component": "EmptyState",
+      "prop": "retryText",
+      "type": "string",
+      "default": "Retry",
+      "defaultKind": "text"
+    },
+    {
+      "component": "EmptyState",
       "prop": "subtitleText",
       "type": "string",
       "default": "",
@@ -5420,7 +5427,17 @@
       "type": "(id: EmptyStateTranslationId, params: EmptyStateTranslationParams) => string",
       "ids": {
         "oneResult": "1 result",
-        "results": "{count} results"
+        "results": "{count} results",
+        "errorTitle": "Something went wrong",
+        "errorSubtitle": "This content couldn't load. Try again, or come back later.",
+        "permissionTitle": "You don't have access",
+        "permissionSubtitle": "Ask an administrator to give you access.",
+        "notFoundTitle": "Not found",
+        "notFoundSubtitle": "It may have been moved or deleted. Check the link, or search for it.",
+        "noDataTitle": "No data yet",
+        "noDataSubtitle": "Add data to see it here.",
+        "offlineTitle": "You're offline",
+        "offlineSubtitle": "Connect to the internet to see this content."
       }
     },
     {
@@ -5962,6 +5979,8 @@
     "end": "End",
     "enter": "Enter",
     "error": "has a problem",
+    "errorSubtitle": "This content couldn't load. Try again, or come back later.",
+    "errorTitle": "Something went wrong",
     "escape": "Esc",
     "escapeName": "Escape",
     "exactly": "exactly",
@@ -6046,6 +6065,8 @@
     "neutral": "Neutral",
     "noColumns": "No columns match “{search}”.",
     "noConditionValue": "(no value)",
+    "noDataSubtitle": "Add data to see it here.",
+    "noDataTitle": "No data yet",
     "noDates": "No dates",
     "noEnd": "From {from}, no end date",
     "noFilters": "No active filters",
@@ -6057,9 +6078,13 @@
     "notAtAllLikely": "Not at all likely",
     "notBetween": "not between",
     "notDate": "Write {name} as 2026-12-18 or 2026-12-01..2026-12-18.",
+    "notFoundSubtitle": "It may have been moved or deleted. Check the link, or search for it.",
+    "notFoundTitle": "Not found",
     "notNumber": "Write {name} as 10..50, 10.. or ..50.",
     "notSorted": "Not sorted",
     "noValues": "No values match “{search}”.",
+    "offlineSubtitle": "Connect to the internet to see this content.",
+    "offlineTitle": "You're offline",
     "onDay": "on",
     "oneResult": "1 result",
     "oneValue": "1 value",
@@ -6072,6 +6097,8 @@
     "ownViews": "Yours",
     "pageDown": "Page Down",
     "pageUp": "Page Up",
+    "permissionSubtitle": "Ask an administrator to give you access.",
+    "permissionTitle": "You don't have access",
     "pinEnd": "Pin to end",
     "pinStart": "Pin to start",
     "place": "{row}, {from} to {to}",
