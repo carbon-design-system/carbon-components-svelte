@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/svelte";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import { task } from "ostia";
 import { tick } from "svelte";
+import { buildItems } from "./fixtures/items";
 
 // ComboBox filterMode benchmark: compare "hide" vs "remove" per keystroke on
 // a 100-item menu (at the auto-virtualization cutoff, so every option is
@@ -13,14 +14,6 @@ import { tick } from "svelte";
 //
 // Default is "remove": at this size, remounting ~11 matches is cheaper than
 // updating `hidden` on all 100 option nodes.
-
-function buildItems(count: number) {
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    items.push({ id: String(i), text: `Item ${(i * 37) % count}` });
-  }
-  return items;
-}
 
 const items100 = buildItems(100);
 

@@ -5,28 +5,7 @@
 // This is the hot path: ToolbarSearch invokes filterRows on every keystroke over all rows.
 import { group, range, task } from "ostia";
 import { resolvePath } from "../src/DataTable/data-table-utils.js";
-
-type Row = {
-  id: number;
-  name: string;
-  age: number;
-  contact: { company: string };
-};
-
-const COMPANIES = ["Acme", "Globex", "Initech", "Umbrella", "Soylent"];
-
-function buildRows(count: number): Row[] {
-  const rows: Row[] = [];
-  for (let i = 0; i < count; i++) {
-    rows.push({
-      id: i,
-      name: `Row ${i}`,
-      age: (i * 37) % 100,
-      contact: { company: COMPANIES[i % COMPANIES.length] },
-    });
-  }
-  return rows;
-}
+import { buildRows } from "./fixtures/rows";
 
 // `{ gc: true }` on every group forces `Bun.gc(true)` between trials —
 // mitata's per-bench `.gc("inner")` equivalent (see contributing/performance.md). Without

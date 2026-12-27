@@ -2,17 +2,7 @@ import { cleanup, render } from "@testing-library/svelte";
 import { userEvent } from "@testing-library/user-event";
 import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import { task } from "ostia";
-
-function buildItems(count: number) {
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    // Scrambled, not sequential: `Item ${i}` would already be sorted under the
-    // default sortItem (numeric-aware), letting TimSort skip most comparisons
-    // and hiding the mount-time sort cost this bench should include.
-    items.push({ id: String(i), text: `Item ${(i * 37) % count}` });
-  }
-  return items;
-}
+import { buildItems } from "./fixtures/items";
 
 // Fixtures built once — MultiSelect copies items internally (sort() maps to
 // new objects), so sharing them across iterations is safe.

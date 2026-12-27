@@ -2,6 +2,7 @@ import { cleanup, render } from "@testing-library/svelte";
 import { userEvent } from "@testing-library/user-event";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import { task } from "ostia";
+import { buildItems } from "./fixtures/items";
 
 // Mirrors multiselect-mount.dom.bench.ts: ComboBox shares the same
 // `virtualize.js` util (already proven O(1) in item count at the pure-logic
@@ -16,18 +17,6 @@ import { task } from "ostia";
 // regardless of item count, so cases below open the menu (either as part
 // of the timed closure, or via `open: true` from the start) instead of
 // measuring a closed mount.
-function buildItems(count: number) {
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    // Scrambled, not sequential — see multiselect-mount.dom.bench.ts's
-    // comment. ComboBox's default filter is a plain substring match (no
-    // sort), but scrambling keeps this fixture consistent with its sibling
-    // and avoids accidentally-ordered data masking any future finding.
-    items.push({ id: String(i), text: `Item ${(i * 37) % count}` });
-  }
-  return items;
-}
-
 const items100 = buildItems(100);
 const items1000 = buildItems(1000);
 
