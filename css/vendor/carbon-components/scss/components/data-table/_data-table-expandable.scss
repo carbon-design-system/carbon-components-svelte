@@ -200,7 +200,8 @@
   }
 
   .#{$prefix}--data-table
-    .#{$prefix}--table-expand[data-previous-value='collapsed'] { // ccs: flatten
+    // ccs: only in the body. A header that sticks shows the page through it.
+    :where(tbody) .#{$prefix}--table-expand[data-previous-value='collapsed'] {
     border-bottom: 1px solid transparent;
   }
 
