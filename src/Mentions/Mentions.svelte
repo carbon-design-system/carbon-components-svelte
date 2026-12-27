@@ -719,11 +719,6 @@
     if (event.currentTarget instanceof HTMLElement) {
       titleWhenCut(event.currentTarget);
     }
-    pointerHighlight(index);
-  }
-
-  /** @param {number} index */
-  function pointerHighlight(index) {
     if (highlightedIndex === index) return;
     keyboardHighlight = false;
     highlightedIndex = index;

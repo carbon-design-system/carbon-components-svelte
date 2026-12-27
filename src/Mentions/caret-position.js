@@ -19,7 +19,6 @@
 /** The properties that decide where text wraps and how tall it is. */
 const MIRRORED = /** @type {const} */ ([
   "direction",
-  "boxSizing",
   "borderTopWidth",
   "borderRightWidth",
   "borderBottomWidth",
@@ -50,7 +49,6 @@ const MIRRORED = /** @type {const} */ ([
   "wordSpacing",
   "tabSize",
   "wordBreak",
-  "overflowWrap",
   "hyphens",
   "writingMode",
 ]);
