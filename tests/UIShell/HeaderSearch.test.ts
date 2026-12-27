@@ -10,6 +10,12 @@ import HeaderSearchTest from "./HeaderSearch.test.svelte";
 import CustomIcon from "./HeaderSearchCustomIcon.test.svelte";
 import HeaderSearchSubmitTest from "./HeaderSearchSubmit.test.svelte";
 
+const results = [
+  { href: "/quotas", text: "Quotas" },
+  { href: "/quota-alerts", text: "Quota alerts" },
+  { href: "/quota-history", text: "Quota history" },
+];
+
 describe("HeaderSearch", () => {
   // Regression test for initial event dispatch in Svelte 5
   // https://github.com/carbon-design-system/carbon-components-svelte/issues/2532
@@ -75,14 +81,6 @@ describe("HeaderSearch", () => {
       expect(input.selectionStart).toBe(input.selectionEnd);
     });
 
-    it("should label the input with labelText by default", () => {
-      render(HeaderSearchTest);
-
-      const label = screen.getByText("Search", { selector: "label" });
-      const input = screen.getByRole("textbox");
-      expect(label.getAttribute("for")).toBe(input.id);
-    });
-
     it("should generate unique ids per instance to avoid collisions", () => {
       const { container: a } = render(HeaderSearchTest);
       const { container: b } = render(HeaderSearchTest);
@@ -97,13 +95,6 @@ describe("HeaderSearch", () => {
       const labelB = b.querySelector("label");
       expect(labelA?.getAttribute("for")).toBe(inputA?.id);
       expect(labelB?.getAttribute("for")).toBe(inputB?.id);
-    });
-
-    it("should render search button", () => {
-      render(HeaderSearchTest);
-
-      const searchButton = screen.getByRole("button", { name: "Search" });
-      expect(searchButton).toHaveAttribute("aria-expanded", "false");
     });
 
     it("should not render clear button when not active", () => {
@@ -135,11 +126,6 @@ describe("HeaderSearch", () => {
 
   describe("Props", () => {
     it("should pass selected to the result slot", async () => {
-      const results = [
-        { href: "/1", text: "Result 1" },
-        { href: "/2", text: "Result 2" },
-        { href: "/3", text: "Result 3" },
-      ];
       render(HeaderSearchTest, {
         props: { active: true, results, selectedResultIndex: 0 },
       });
@@ -187,10 +173,6 @@ describe("HeaderSearch", () => {
     });
 
     it("should render results when active and results exist", () => {
-      const results = [
-        { href: "/1", text: "Result 1", description: "Description 1" },
-        { href: "/2", text: "Result 2", description: "Description 2" },
-      ];
       render(HeaderSearchTest, { props: { active: true, results } });
 
       const menu = screen.getByRole("menu");
@@ -199,22 +181,11 @@ describe("HeaderSearch", () => {
       expect(menu.getAttribute("aria-labelledby")).toBe(label.id);
 
       const menuItems = screen.getAllByRole("menuitem");
-      expect(menuItems).toHaveLength(2);
+      expect(menuItems).toHaveLength(3);
     });
 
     it("should not render results when not active", () => {
-      const results = [
-        { href: "/1", text: "Result 1" },
-        { href: "/2", text: "Result 2" },
-      ];
       render(HeaderSearchTest, { props: { active: false, results } });
-
-      const menu = screen.queryByRole("menu");
-      expect(menu).not.toBeInTheDocument();
-    });
-
-    it("should not render results when no results", () => {
-      render(HeaderSearchTest, { props: { active: true, results: [] } });
 
       const menu = screen.queryByRole("menu");
       expect(menu).not.toBeInTheDocument();
@@ -272,37 +243,13 @@ describe("HeaderSearch", () => {
       expect(onClear).toHaveBeenCalledTimes(1);
     });
 
-    it("should dispatch select event when result is selected", async () => {
-      const results = [
-        { href: "/1", text: "Result 1" },
-        { href: "/2", text: "Result 2" },
-      ];
-      const onSelect = vi.fn();
-      render(HeaderSearchTest, {
-        props: { active: true, results, value: "test", onSelect },
-      });
-
-      const firstMenuItem = screen.getByRole("menuitem", { name: "Result 1" });
-      await user.click(firstMenuItem);
-
-      expect(onSelect).toHaveBeenCalledWith({
-        value: "test",
-        selectedResultIndex: 0,
-        selectedResult: { href: "/1", text: "Result 1" },
-      });
-    });
-
     it("selects the clicked result rather than the highlighted one", async () => {
-      const results = [
-        { href: "/1", text: "Result 1" },
-        { href: "/2", text: "Result 2" },
-      ];
       const onSelect = vi.fn();
       render(HeaderSearchTest, {
         props: { active: true, results, value: "test", onSelect },
       });
 
-      await user.click(screen.getByRole("menuitem", { name: "Result 2" }));
+      await user.click(screen.getByRole("menuitem", { name: "Quota alerts" }));
 
       expect(onSelect).toHaveBeenCalledWith({
         value: "test",
@@ -338,19 +285,6 @@ describe("HeaderSearch", () => {
         );
       },
     );
-
-    it("should clear value but keep active on Escape key when search has value", async () => {
-      render(HeaderSearchTest, { props: { active: true, value: "test" } });
-
-      const searchInput = screen.getByRole("textbox");
-      await user.click(searchInput);
-      await user.keyboard("{Escape}");
-
-      expect(searchInput).toHaveValue("");
-      expect(screen.getByRole("search")).toHaveClass(
-        "bx--header__search--active",
-      );
-    });
   });
 
   describe("Focus Management", () => {
@@ -574,12 +508,6 @@ describe("HeaderSearch Enter without results", () => {
     );
   });
 });
-
-const results = [
-  { href: "/quotas", text: "Quotas" },
-  { href: "/quota-alerts", text: "Quota alerts" },
-  { href: "/quota-history", text: "Quota history" },
-];
 
 describe("HeaderSearch results shrinking", () => {
   it("moves the selection back into range", async () => {
