@@ -90,9 +90,8 @@ export function patternTile(pattern) {
 }
 
 /**
- * The symbol or pattern of each series: a fixed map, or one per series in
- * order under `"auto"`, starting after the first (a circle, or solid), so
- * a single series looks as it always did.
+ * The shape of each series: a fixed map, or one per series in order under
+ * `"auto"`.
  * @template {string} Name
  * @param {ReadonlyArray<string | number>} keys
  * @param {"auto" | Partial<Record<string, Name>> | undefined} assignment
