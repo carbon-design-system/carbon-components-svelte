@@ -1,5 +1,4 @@
 <script lang="ts">
-  import ComboButton from "carbon-components-svelte/ComboButton/ComboButton.svelte";
   import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
   import CopyButton from "carbon-components-svelte/CopyButton/CopyButton.svelte";
@@ -32,7 +31,6 @@
     ><OverflowMenuItem text="Export" /></OverflowMenu
   >
   <MenuButton labelText="Actions"><MenuItem labelText="Export" /></MenuButton>
-  <ComboButton labelText="Save"><MenuItem labelText="Save as" /></ComboButton>
   <ToggleButtonGroup labelText="View" data-testid="toggles">
     <ToggleButton value="grid">Grid</ToggleButton>
   </ToggleButtonGroup>
