@@ -8,8 +8,6 @@
 
   export let open: ComponentProps<InterstitialScreen>["open"] = false;
   export let isFullScreen: ComponentProps<InterstitialScreen>["isFullScreen"] = false;
-  export let launcherButtonRef: ComponentProps<InterstitialScreen>["launcherButtonRef"] =
-    undefined;
   export let returnFocusTo: ComponentProps<InterstitialScreen>["returnFocusTo"] =
     null;
   export let bindLauncher = true;
@@ -17,10 +15,7 @@
   export let showOtherOpener = false;
 
   let launcher: HTMLButtonElement;
-  $: launcherButtonRef = bindLauncher ? launcher : undefined;
 
-  export let title = "";
-  export let subTitle = "";
   export let hideProgressIndicator = false;
   export let stepCount = 1;
   /** 1-based step to leave out, so it can be inserted after mount. */
@@ -44,11 +39,11 @@
 <InterstitialScreen
   bind:open
   {isFullScreen}
-  {launcherButtonRef}
+  launcherButtonRef={bindLauncher ? launcher : undefined}
   {returnFocusTo}
   on:close={(e) => onclose?.(e)}
 >
-  <InterstitialScreenHeader {title} {subTitle} {hideProgressIndicator} />
+  <InterstitialScreenHeader {hideProgressIndicator} />
   <InterstitialScreenBody>
     {#each Array.from({ length: stepCount }) as _, i}
       {#if i + 1 !== hiddenStep}
