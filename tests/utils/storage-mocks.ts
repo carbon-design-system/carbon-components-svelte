@@ -23,8 +23,6 @@ export const setupStorageEventMock = () => {
       clear: vi.fn(() => {
         localStorageMock = {};
       }),
-      length: 0,
-      key: vi.fn(),
     });
 
     const originalAddEventListener = window.addEventListener;
@@ -44,8 +42,6 @@ export const setupStorageEventMock = () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
-    localStorageMock = {};
-    storageEventListeners = [];
   });
 
   function dispatchStorageEvent(key: string, newValue: string | null) {

@@ -10,10 +10,6 @@ import { rect } from "./rect";
  * the option itself, in a `data-measured-height` attribute the component's
  * fixture puts there, and the stub below reads it back. That is the only way a
  * height held against the wrong option is observable at all.
- *
- * Shared because `ComboBox` and `MultiSelect` both render real components
- * through their measured fixtures. Anything a single suite drives belongs in
- * that suite.
  */
 
 /** The height the option's fixture says it renders at. */

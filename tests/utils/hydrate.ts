@@ -13,6 +13,7 @@ import {
   normalizeIds,
 } from "./dom-diff";
 import { buildFixtures } from "./hydrate-build";
+import { matchesQuery } from "./match-media";
 
 export type FixtureSpec = {
   /** Path to a `.svelte` file (a test fixture or a `src` component). */
@@ -97,7 +98,6 @@ const STYLE_DIRECTIVE = /%c/g;
 const STACK_LINE = /^\s*at /;
 const DOCS_LINK = /^https:\/\/svelte\.dev/;
 const WHITESPACE = /\s+/g;
-const MIN_WIDTH = /\(\s*(min|max)-width:\s*([\d.]+)(px|rem|em)\s*\)/g;
 const FIRST_TAG = /<([a-z][a-z0-9-]*)/i;
 const COMMENTS = /<!--[\s\S]*?-->/g;
 const SETTLE_MS = 30;
@@ -190,20 +190,8 @@ function load<T>(file: string): Promise<T> {
 
 /** Node globals a jsdom window must not replace. */
 const NODE_GLOBALS = new Set([
-  "undefined",
   "NaN",
   "Infinity",
-  "globalThis",
-  "console",
-  "process",
-  "performance",
-  "setTimeout",
-  "clearTimeout",
-  "setInterval",
-  "clearInterval",
-  "queueMicrotask",
-  "structuredClone",
-  "fetch",
   "Request",
   "Response",
   "Headers",
@@ -211,7 +199,6 @@ const NODE_GLOBALS = new Set([
   "URLSearchParams",
   "TextEncoder",
   "TextDecoder",
-  "crypto",
 ]);
 
 const WINDOW_GLOBALS = [
@@ -221,21 +208,6 @@ const WINDOW_GLOBALS = [
   "localStorage",
   "sessionStorage",
 ];
-
-/**
- * Evaluates the `min-width` / `max-width` conditions of a media query
- * against `width`; anything else does not match.
- */
-function matchesViewport(query: string, width: number) {
-  const conditions = [...query.matchAll(MIN_WIDTH)];
-  return (
-    conditions.length > 0 &&
-    conditions.every(([, bound, value, unit]) => {
-      const px = Number(value) * (unit === "px" ? 1 : 16);
-      return bound === "min" ? width >= px : width <= px;
-    })
-  );
-}
 
 /**
  * Installs a jsdom window as globals, with the stubs `setup-globals.ts` adds
@@ -255,7 +227,7 @@ function installDom(viewport: { width: number; height: number }) {
   });
   win.matchMedia = (query: string) =>
     ({
-      matches: matchesViewport(query, viewport.width),
+      matches: matchesQuery(query, viewport.width),
       media: query,
       onchange: null,
       addEventListener() {},
