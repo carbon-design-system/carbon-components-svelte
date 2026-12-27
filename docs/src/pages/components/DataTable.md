@@ -2252,7 +2252,7 @@ Use `selectedRowIds` to specify initially selected rows.
 
 ### Actions toolbar
 
-Add a toolbar for batch actions when rows are selected. Override the "N items selected" label with `formatTotalSelected` on `ToolbarBatchActions`.
+Add a toolbar for batch actions when rows are selected. Rows stay selected when a search or filter hides them, and an action takes them too, so the bar counts them: "3 items selected, 2 hidden". Override the text with `formatTotalSelected` on `ToolbarBatchActions`, which receives both numbers.
 
 | Do | Why |
 | :--- | :--- |
