@@ -1015,6 +1015,7 @@
   import { rangeSlice } from "../utils/range-slice.js";
   import { observeResize } from "../utils/shared-observer.js";
   import { normalizeDataTableSize } from "../utils/size-aliases.js";
+  import { resolveSizeToken } from "../utils/size-token.js";
   import { getTranslateContext } from "../utils/translate-context.js";
   import {
     DEFAULT_VIRTUAL_LIST_CONFIG,
@@ -1122,16 +1123,23 @@
   $: effectiveSize = normalizeDataTableSize(size);
   $: $tableSize = effectiveSize;
 
-  /** Row heights per size variant, matching `bx--data-table--<size>` */
-  const ROW_HEIGHTS = {
-    compact: 24,
-    short: 32,
-    medium: 40,
-    tall: 64,
+  /**
+   * The size token and default height of a row per size variant, matching
+   * `bx--data-table--<size>`
+   * @type {Record<string, { token: "xsmall" | "small" | "medium" | "large" | "xlarge", height: number }>}
+   */
+  const ROW_SIZES = {
+    compact: { token: "xsmall", height: 24 },
+    short: { token: "small", height: 32 },
+    medium: { token: "medium", height: 40 },
+    tall: { token: "xlarge", height: 64 },
   };
 
   /** Row height when `size` is unset */
-  const DEFAULT_ROW_HEIGHT = 48;
+  const DEFAULT_ROW_SIZE = {
+    token: /** @type {const} */ ("large"),
+    height: 48,
+  };
 
   /** @type {{ "aria-hidden": "true" | "false"; class: string; }} */
   const expandIconProps = {
@@ -1143,6 +1151,9 @@
   let prevExpandedRowIds = [];
   /** @type {null | HTMLElement} */
   let tableRef = null;
+
+  /** The table has the styles of its theme only once it is in the page. */
+  let isMounted = false;
   /** @type {null | (() => void)} */
   let scrollListenerCleanup = null;
 
@@ -1186,6 +1197,7 @@
   }
 
   onMount(() => {
+    isMounted = true;
     return () => {
       if (scrollListenerCleanup) scrollListenerCleanup();
       updateLoadingIsSlow.cancel();
@@ -2065,8 +2077,11 @@
   // `"page"` sticks the header to the page instead of a box around the table.
   $: boxHeader = !!stickyHeader && stickyHeader !== "page";
 
+  $: rowSize = (effectiveSize && ROW_SIZES[effectiveSize]) || DEFAULT_ROW_SIZE;
   $: defaultRowHeight =
-    (effectiveSize && ROW_HEIGHTS[effectiveSize]) ?? DEFAULT_ROW_HEIGHT;
+    virtualize && isMounted
+      ? resolveSizeToken(tbodyRef, rowSize.token, rowSize.height)
+      : rowSize.height;
   $: virtualConfig = virtualize
     ? {
         itemHeight: defaultRowHeight,

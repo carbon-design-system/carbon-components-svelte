@@ -53,7 +53,7 @@
 
   .#{$prefix}--table-column-filter__option {
     display: flex;
-    min-height: $carbon--spacing-07;
+    min-height: $size-small;
     align-items: center;
     justify-content: space-between;
     gap: $carbon--spacing-05;

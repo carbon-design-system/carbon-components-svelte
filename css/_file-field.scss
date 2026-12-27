@@ -12,7 +12,7 @@
 
     position: relative;
     display: flex;
-    min-block-size: to-rem(40px);
+    min-block-size: $size-medium;
     align-items: center;
     background-color: $field;
     border-block-end: 1px solid $border-strong;
@@ -24,15 +24,15 @@
   }
 
   .#{$prefix}--file-field--xs {
-    min-block-size: to-rem(24px);
+    min-block-size: $size-xsmall;
   }
 
   .#{$prefix}--file-field--sm {
-    min-block-size: to-rem(32px);
+    min-block-size: $size-small;
   }
 
   .#{$prefix}--file-field--xl {
-    min-block-size: to-rem(48px);
+    min-block-size: $size-large;
   }
 
   // Over the border at the bottom, so that the focus ring has the height of

@@ -15,7 +15,7 @@
 @mixin data-table-sort {
   .#{$prefix}--data-table--sort th:where(:not(.#{$prefix}--table-cell)),
   .#{$prefix}--data-table th[aria-sort] {
-    height: $spacing-09;
+    height: $size-large;
     padding: 0;
     border-top: none;
     border-bottom: none;
@@ -104,22 +104,22 @@
 
   // V11: remove compact
   .#{$prefix}--data-table--compact.#{$prefix}--data-table--sort th {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 
   // V11: remove short
   .#{$prefix}--data-table--short.#{$prefix}--data-table--sort th {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   // V11: remove short
   .#{$prefix}--data-table--md.#{$prefix}--data-table--sort th {
-    height: to-rem(40px);
+    height: $size-medium;
   }
 
   // V11: remove tall
   .#{$prefix}--data-table--tall.#{$prefix}--data-table--sort th {
-    height: to-rem(64px);
+    height: $size-xlarge;
   }
 
   // V11: remove tall
@@ -128,7 +128,7 @@
     .#{$prefix}--table-sort {
     // ccs: as an inline block, the sorted column's arrow fell on a line below
     // the name, outside the header.
-    min-height: to-rem(64px);
+    min-height: $size-xlarge;
     align-items: flex-start;
   }
 

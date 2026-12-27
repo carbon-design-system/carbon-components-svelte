@@ -115,7 +115,8 @@
       $layer-active
     );
 
-    padding: $button-padding-ghost;
+    padding: ccs-size-space(nth($button-padding-ghost, 1), 'large')
+      nth($button-padding-ghost, 2);
 
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
@@ -141,17 +142,19 @@
     }
 
     &.#{$prefix}--btn--sm {
-      padding: $button-padding-ghost-sm;
+      padding: ccs-size-space(nth($button-padding-ghost-sm, 1), 'small')
+        nth($button-padding-ghost-sm, 2);
     }
 
     // ccs: xs size
     &.#{$prefix}--btn--xs {
-      padding: to-rem(2px) $carbon--spacing-05;
+      padding: ccs-size-space(to-rem(2px), 'xsmall') $carbon--spacing-05;
     }
 
     // V11: remove field
     &.#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
-      padding: $button-padding-ghost-field;
+      padding: ccs-size-space(nth($button-padding-ghost-field, 1), 'medium')
+        nth($button-padding-ghost-field, 2);
     }
   }
 
@@ -304,7 +307,8 @@
         $button-danger-active
       );
 
-      padding: $button-padding-ghost;
+      padding: ccs-size-space(nth($button-padding-ghost, 1), 'large')
+      nth($button-padding-ghost, 2);
 
       .#{$prefix}--btn__icon,
       .#{$prefix}--btn__icon-slot > svg { // ccs: slotted svg
@@ -330,17 +334,19 @@
       }
 
       &.#{$prefix}--btn--sm {
-        padding: $button-padding-ghost-sm;
+        padding: ccs-size-space(nth($button-padding-ghost-sm, 1), 'small')
+        nth($button-padding-ghost-sm, 2);
       }
 
       // ccs: xs size
       &.#{$prefix}--btn--xs {
-        padding: to-rem(2px) $carbon--spacing-05;
+        padding: ccs-size-space(to-rem(2px), 'xsmall') $carbon--spacing-05;
       }
 
       // V11: Remove field
       &.#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
-        padding: $button-padding-ghost-field;
+        padding: ccs-size-space(nth($button-padding-ghost-field, 1), 'medium')
+        nth($button-padding-ghost-field, 2);
       }
     }
   }
@@ -348,39 +354,36 @@
   // ccs: after both ghost kinds, whose size paddings these tie. The fixed
   // height keeps the button square in a flex row, which stretches its items.
   .#{$prefix}--btn--icon-only {
-    block-size: to-rem(48px);
-    padding-right: to-rem(15px);
-    padding-left: to-rem(15px);
+    block-size: $size-large;
+    padding-inline: ccs-size-space(to-rem(15px), 'large');
   }
 
   // V11: remove field
   .#{$prefix}--btn--field.#{$prefix}--btn--icon-only { // ccs: dropped unrendered --md alias
-    block-size: to-rem(40px);
-    padding-right: to-rem(11px);
-    padding-left: to-rem(11px);
+    block-size: $size-medium;
+    padding-inline: ccs-size-space(to-rem(11px), 'medium');
   }
 
   .#{$prefix}--btn--sm.#{$prefix}--btn--icon-only {
-    block-size: to-rem(32px);
-    padding-right: to-rem(7px);
-    padding-left: to-rem(7px);
+    block-size: $size-small;
+    padding-inline: ccs-size-space(to-rem(7px), 'small');
   }
 
   // ccs: xs size, a 24px square around the 16px icon
   .#{$prefix}--btn--xs.#{$prefix}--btn--icon-only {
-    block-size: to-rem(24px);
-    padding: to-rem(3px);
+    block-size: $size-xsmall;
+    padding: ccs-size-space(to-rem(3px), 'xsmall');
   }
 
   .#{$prefix}--btn--sm {
-    min-height: to-rem(32px);
-    @include button-padding($button-padding-sm);
+    min-height: $size-small;
+    @include button-padding($button-padding-sm, 'small');
   }
 
   // ccs: xs size (Carbon React IconButton `size="xs"`), 24px tall
   .#{$prefix}--btn--xs {
-    min-height: to-rem(24px);
-    @include button-padding(to-rem(2px) to-rem(40px) to-rem(2px) to-rem(12px));
+    min-height: $size-xsmall;
+    @include button-padding(to-rem(2px) to-rem(40px) to-rem(2px) to-rem(12px), 'xsmall');
   }
 
   // V11: change xl to 2xl
@@ -394,7 +397,7 @@
   .#{$prefix}--btn--lg:not(.#{$prefix}--btn--icon-only) {
     @include button-padding-large;
 
-    min-height: to-rem(64px);
+    min-height: $size-xlarge;
   }
 
   // ccs: a ghost icon follows the label in flow, so there is no icon room to
@@ -410,18 +413,18 @@
 
   // V11: Remove field
   .#{$prefix}--btn--field { // ccs: dropped unrendered --md alias
-    min-height: to-rem(40px);
-    @include button-padding($button-padding-field);
+    min-height: $size-medium;
+    @include button-padding($button-padding-field, 'medium');
   }
 
   .#{$prefix}--btn--expressive {
     @include carbon--type-style('body-compact-02');
 
-    min-height: 3rem;
+    min-height: $size-large;
   }
 
   .#{$prefix}--btn--icon-only.#{$prefix}--btn--expressive {
-    padding: 12px 13px;
+    padding: ccs-size-space(12px, 'large') ccs-size-space(13px, 'large');
   }
 
   .#{$prefix}--btn--expressive .#{$prefix}--btn__icon,

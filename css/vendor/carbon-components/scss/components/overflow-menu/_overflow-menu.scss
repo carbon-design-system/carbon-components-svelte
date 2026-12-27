@@ -25,8 +25,8 @@
 
     position: relative;
     display: flex;
-    width: to-rem(40px);
-    height: to-rem(40px);
+    width: $size-medium;
+    height: $size-medium;
     align-items: center;
     justify-content: center;
     transition: background-color $duration--fast-02 motion(entrance, productive);
@@ -51,36 +51,36 @@
   }
 
   .#{$prefix}--overflow-menu--sm {
-    width: to-rem(32px);
-    height: to-rem(32px);
+    width: $size-small;
+    height: $size-small;
   }
 
   .#{$prefix}--overflow-menu--xl {
-    width: to-rem(48px);
-    height: to-rem(48px);
+    width: $size-large;
+    height: $size-large;
   }
 
   // A custom `menu` slot trigger grows to fit its content, but never
   // shrinks below the square the default icon trigger occupies.
   .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--custom-trigger {
     width: auto;
-    min-width: to-rem(40px);
+    min-width: $size-medium;
     height: auto;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
 
     &.#{$prefix}--overflow-menu--xs {
-      min-width: to-rem(24px);
-      min-height: to-rem(24px);
+      min-width: $size-xsmall;
+      min-height: $size-xsmall;
     }
 
     &.#{$prefix}--overflow-menu--sm {
-      min-width: to-rem(32px);
-      min-height: to-rem(32px);
+      min-width: $size-small;
+      min-height: $size-small;
     }
 
     &.#{$prefix}--overflow-menu--xl {
-      min-width: to-rem(48px);
-      min-height: to-rem(48px);
+      min-width: $size-large;
+      min-height: $size-large;
     }
   }
 
@@ -144,14 +144,14 @@
     top: 0;
     right: to-rem(-6px);
     width: to-rem(6px);
-    height: to-rem(40px);
+    height: $size-medium;
   }
 
   .#{$prefix}--overflow-menu-options[data-floating-menu-direction='right']::after {
     top: 0;
     left: to-rem(-6px);
     width: to-rem(6px);
-    height: to-rem(40px);
+    height: $size-medium;
   }
 
   .#{$prefix}--overflow-menu-options--sm.#{$prefix}--overflow-menu-options {
@@ -162,7 +162,7 @@
 
     &[data-floating-menu-direction='left']::after,
     &[data-floating-menu-direction='right']::after {
-      height: to-rem(32px);
+      height: $size-small;
     }
   }
 
@@ -174,7 +174,7 @@
 
     &[data-floating-menu-direction='left']::after,
     &[data-floating-menu-direction='right']::after {
-      height: to-rem(48px);
+      height: $size-large;
     }
   }
 
@@ -209,7 +209,7 @@
 
     display: flex;
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     align-items: center;
     padding: 0;
     background-color: transparent;
@@ -218,12 +218,12 @@
 
   .#{$prefix}--overflow-menu-options--sm
     .#{$prefix}--overflow-menu-options__option {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--overflow-menu-options--xl
     .#{$prefix}--overflow-menu-options__option {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--overflow-menu--divider {
@@ -448,8 +448,8 @@
 /// @group components
 @mixin overflow-menu-xs {
   .#{$prefix}--overflow-menu--xs {
-    width: to-rem(24px);
-    height: to-rem(24px);
+    width: $size-xsmall;
+    height: $size-xsmall;
   }
 
   .#{$prefix}--overflow-menu-options--xs.#{$prefix}--overflow-menu-options {
@@ -460,13 +460,13 @@
 
     &[data-floating-menu-direction='left']::after,
     &[data-floating-menu-direction='right']::after {
-      height: to-rem(24px);
+      height: $size-xsmall;
     }
   }
 
   .#{$prefix}--overflow-menu-options--xs
     .#{$prefix}--overflow-menu-options__option {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 }
 

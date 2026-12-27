@@ -25,8 +25,8 @@
     width: 100%;
     min-width: 10rem;
     height: 100%;
-    min-height: to-rem(40px);
-    padding: to-rem(11px) $carbon--spacing-05;
+    min-height: $size-medium;
+    padding: ccs-size-space(to-rem(11px), 'medium') $carbon--spacing-05;
     border: none;
     border-bottom: 1px solid $border-strong;
     background-color: $field;

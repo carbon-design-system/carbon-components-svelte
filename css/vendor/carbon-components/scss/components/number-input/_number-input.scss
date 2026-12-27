@@ -39,7 +39,7 @@
     // grid cells and narrow columns; border-box padding keeps the steppers'
     // room.
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     box-sizing: border-box;
     // ccs: the steppers' room is `--ccs-number-input-end`, so a right-to-left
     // field can put it back on the page's inline end (number-input-plaintext).
@@ -431,7 +431,7 @@
   // focus outline on the button if we set their background-color on focus
   .#{$prefix}--number--xl input[type='number'],
   .#{$prefix}--number--xl input[type='text'] {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--number--xl .#{$prefix}--number__controls {
@@ -444,7 +444,7 @@
 
   .#{$prefix}--number--sm input[type='number'],
   .#{$prefix}--number--sm input[type='text'] {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--number--sm .#{$prefix}--number__controls {
@@ -458,7 +458,7 @@
   // ccs: xs size
   .#{$prefix}--number--xs input[type='number'],
   .#{$prefix}--number--xs input[type='text'] {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 
   .#{$prefix}--number--xs .#{$prefix}--number__controls {

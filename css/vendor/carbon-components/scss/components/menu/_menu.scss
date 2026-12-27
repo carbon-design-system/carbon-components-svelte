@@ -41,7 +41,7 @@
 
   .#{$prefix}--menu-option {
     position: relative;
-    height: $size-sm;
+    height: $size-small;
     background-color: $layer;
     color: $text-primary;
     cursor: pointer;
@@ -134,8 +134,8 @@
   }
 
   $supported-sizes: (
-    'md': $size-md,
-    'lg': $size-lg,
+    'md': $size-medium,
+    'lg': $size-large,
   );
 
   @each $size, $value in $supported-sizes {
@@ -179,7 +179,7 @@
 /// @group components
 @mixin menu-xs {
   .#{$prefix}--menu--xs .#{$prefix}--menu-option {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 }
 

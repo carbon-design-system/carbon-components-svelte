@@ -13,7 +13,7 @@
 @mixin table-filters {
   .#{$prefix}--table-filters {
     display: flex;
-    min-height: $carbon--spacing-09;
+    min-height: $size-large;
     flex-wrap: wrap;
     align-items: center;
     padding: $carbon--spacing-03 $carbon--spacing-05;
@@ -22,7 +22,7 @@
   }
 
   .#{$prefix}--table-filters--sm {
-    min-height: $carbon--spacing-07;
+    min-height: $size-small;
     padding-block: $carbon--spacing-02;
     row-gap: $carbon--spacing-02;
   }

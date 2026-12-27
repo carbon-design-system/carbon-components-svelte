@@ -106,19 +106,19 @@
     @include type-style("heading-compact-01");
 
     background-color: $layer-background;
-    height: to-rem(48px);
+    height: $size-large;
     border-bottom: 1px solid $border-subtle;
     color: $text-primary;
   }
 
   .#{$prefix}--contained-list--on-page.#{$prefix}--contained-list--sm
     .#{$prefix}--contained-list__header {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--contained-list--on-page.#{$prefix}--contained-list--lg
     .#{$prefix}--contained-list__header {
-    height: to-rem(64px);
+    height: $size-xlarge;
   }
 
   .#{$prefix}--contained-list--on-page.#{$prefix}--contained-list--xl
@@ -130,7 +130,7 @@
     @include type-style("label-01");
 
     background-color: $layer;
-    height: to-rem(32px);
+    height: $size-small;
     color: $text-secondary;
   }
 
@@ -168,9 +168,9 @@
     @include type-style("body-compact-01");
 
     // Vertical padding centers body-short-01 in the row height
-    padding: to-rem(14px) $carbon--spacing-05;
+    padding: ccs-size-space(to-rem(14px), 'large') $carbon--spacing-05;
     color: $text-primary;
-    min-height: to-rem(48px); // md size default
+    min-height: $size-large; // md size default
   }
 
   .#{$prefix}--contained-list--sm
@@ -178,9 +178,9 @@
   .#{$prefix}--contained-list--sm
     .#{$prefix}--contained-list-item--clickable
     .#{$prefix}--contained-list-item__content {
-    min-height: to-rem(32px); // 32px
-    padding-top: to-rem(6px); // (32px - 20px) / 2 = 6px
-    padding-bottom: to-rem(6px);
+    min-height: $size-small; // 32px
+    padding-top: ccs-size-space(to-rem(6px), 'small'); // (32px - 20px) / 2 = 6px
+    padding-bottom: ccs-size-space(to-rem(6px), 'small');
   }
 
   .#{$prefix}--contained-list--lg
@@ -188,9 +188,9 @@
   .#{$prefix}--contained-list--lg
     .#{$prefix}--contained-list-item--clickable
     .#{$prefix}--contained-list-item__content {
-    min-height: to-rem(64px); // 64px
-    padding-top: to-rem(22px); // (64px - 20px) / 2 = 22px
-    padding-bottom: to-rem(22px);
+    min-height: $size-xlarge; // 64px
+    padding-top: ccs-size-space(to-rem(22px), 'xlarge'); // (64px - 20px) / 2 = 22px
+    padding-bottom: ccs-size-space(to-rem(22px), 'xlarge');
   }
 
   .#{$prefix}--contained-list--xl

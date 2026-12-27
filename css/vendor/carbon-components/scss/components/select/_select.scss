@@ -40,7 +40,7 @@
 
     display: block;
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     padding-block: 0;
     padding-inline-start: $spacing-05;
     padding-inline-end: $spacing-09;
@@ -88,13 +88,13 @@
   }
 
   .#{$prefix}--select-input--sm {
-    height: to-rem(32px);
-    max-height: to-rem(32px);
+    height: $size-small;
+    max-height: $size-small;
   }
 
   .#{$prefix}--select-input--xl {
-    height: to-rem(48px);
-    max-height: to-rem(48px);
+    height: $size-large;
+    max-height: $size-large;
   }
 
   .#{$prefix}--select--disabled .#{$prefix}--label,
@@ -302,8 +302,8 @@
 /// @group components
 @mixin select-xs {
   .#{$prefix}--select-input--xs {
-    height: to-rem(24px);
-    max-height: to-rem(24px);
+    height: $size-xsmall;
+    max-height: $size-xsmall;
   }
 }
 

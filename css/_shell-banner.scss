@@ -172,7 +172,7 @@ $-kind-accents-inverse: (
     .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {
     max-width: 100%;
     height: auto;
-    min-height: to-rem(32px);
+    min-height: $size-small;
     flex-shrink: 1;
     margin-block: $carbon--spacing-02;
     margin-inline: 0 $carbon--spacing-03;

@@ -73,7 +73,7 @@
   .#{$prefix}--search--sm .#{$prefix}--search-input,
   .#{$prefix}--search--sm.#{$prefix}--search--expandable.#{$prefix}--search--expanded
     .#{$prefix}--search-input {
-    height: to-rem(32px);
+    height: $size-small;
     // 8px padding on either side of icon + 16px icon (32px)
     padding: 0 $spacing-07;
   }
@@ -86,7 +86,7 @@
   .#{$prefix}--search--lg .#{$prefix}--search-input,
   .#{$prefix}--search--lg.#{$prefix}--search--expandable.#{$prefix}--search--expanded
     .#{$prefix}--search-input {
-    height: to-rem(40px);
+    height: $size-medium;
     // 12px padding on either side of icon + 16px icon (40px)
     padding: 0 $spacing-08;
   }
@@ -100,7 +100,7 @@
   .#{$prefix}--search--xl .#{$prefix}--search-input,
   .#{$prefix}--search--xl.#{$prefix}--search--expandable.#{$prefix}--search--expanded
     .#{$prefix}--search-input {
-    height: to-rem(48px);
+    height: $size-large;
     // 16px padding on either side of icon + 16px icon (48px)
     padding: 0 $spacing-09;
   }
@@ -160,7 +160,7 @@
   .#{$prefix}--search-close {
     display: flex;
     width: to-rem(40px);
-    height: to-rem(40px);
+    height: $size-medium;
     align-items: center;
     justify-content: center;
     border-width: 1px 0;
@@ -233,7 +233,7 @@
     &.#{$prefix}--search--expandable,
     &.#{$prefix}--search--expandable .#{$prefix}--search-magnifier {
       width: to-rem(32px);
-      height: to-rem(32px);
+      height: $size-small;
     }
 
     &.#{$prefix}--search--expandable .#{$prefix}--search-input::placeholder {
@@ -247,7 +247,7 @@
     &.#{$prefix}--search--expandable,
     &.#{$prefix}--search--expandable .#{$prefix}--search-magnifier {
       width: to-rem(40px);
-      height: to-rem(40px);
+      height: $size-medium;
     }
 
     &.#{$prefix}--search--expandable .#{$prefix}--search-input::placeholder {
@@ -261,7 +261,7 @@
     &.#{$prefix}--search--expandable,
     &.#{$prefix}--search--expandable .#{$prefix}--search-magnifier {
       width: to-rem(48px);
-      height: to-rem(48px);
+      height: $size-large;
     }
 
     &.#{$prefix}--search--expandable .#{$prefix}--search-input::placeholder {
@@ -371,7 +371,7 @@
   .#{$prefix}--search--xs .#{$prefix}--search-input,
   .#{$prefix}--search--xs.#{$prefix}--search--expandable.#{$prefix}--search--expanded
     .#{$prefix}--search-input {
-    height: to-rem(24px);
+    height: $size-xsmall;
     padding: 0 to-rem(24px);
   }
 
@@ -384,7 +384,7 @@
     &.#{$prefix}--search--expandable,
     &.#{$prefix}--search--expandable .#{$prefix}--search-magnifier {
       width: to-rem(24px);
-      height: to-rem(24px);
+      height: $size-xsmall;
     }
   }
 

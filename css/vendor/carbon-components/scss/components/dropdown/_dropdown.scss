@@ -48,7 +48,7 @@
     position: relative;
     display: block;
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     border: none;
     border-bottom: 1px solid $border-strong;
     background-color: $field;
@@ -71,13 +71,13 @@
   // own height otherwise wins over `.bx--list-box--lg`.
   .#{$prefix}--dropdown--xl,
   .#{$prefix}--dropdown--lg {
-    height: to-rem(48px);
-    max-height: to-rem(48px);
+    height: $size-large;
+    max-height: $size-large;
   }
 
   .#{$prefix}--dropdown--sm {
-    height: to-rem(32px);
-    max-height: to-rem(32px);
+    height: $size-small;
+    max-height: $size-small;
   }
 
   .#{$prefix}--dropdown--open {

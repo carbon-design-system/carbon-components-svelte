@@ -73,7 +73,7 @@
   .#{$prefix}--column-settings__row {
     position: relative;
     display: flex;
-    height: $carbon--spacing-07;
+    height: $size-small;
     align-items: center;
 
     .#{$prefix}--checkbox-wrapper {

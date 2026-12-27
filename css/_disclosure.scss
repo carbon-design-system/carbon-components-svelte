@@ -15,7 +15,7 @@
 
     position: relative;
     display: flex;
-    min-height: to-rem(40px);
+    min-height: $size-medium;
     flex-direction: $accordion-flex-direction;
     align-items: flex-start;
     justify-content: $accordion-justify-content;

@@ -23,7 +23,7 @@
     @include focus-outline('reset');
 
     width: 100%;
-    height: to-rem(40px);
+    height: $size-medium;
     padding: 0 $carbon--spacing-05;
     border: none;
     border-bottom: 1px solid $border-strong;
@@ -42,11 +42,11 @@
   }
 
   .#{$prefix}--text-input--xl {
-    height: to-rem(48px);
+    height: $size-large;
   }
 
   .#{$prefix}--text-input--sm {
-    height: to-rem(32px);
+    height: $size-small;
   }
 
   .#{$prefix}--password-input {
@@ -373,7 +373,7 @@
 /// @group components
 @mixin text-input-xs {
   .#{$prefix}--text-input--xs {
-    height: to-rem(24px);
+    height: $size-xsmall;
   }
 
   // Vertically center the inline label against the 24px field
