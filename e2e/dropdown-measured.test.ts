@@ -1,14 +1,13 @@
 import { expect, test } from "./helpers/host";
 import {
+  expectHoverHoldsMenu,
+  expectLastOptionShown,
   expectMenuReadsContinuously,
-  hoverBottomEdge,
   isFullyInView,
   menuSettled,
   readMenuMetrics,
-  readMenuScrollTop,
   readOptionBoxes,
   scrollToEnd,
-  SLACK,
   stepDown,
 } from "./measured-menu";
 
@@ -54,15 +53,7 @@ for (const optimizeFastScroll of [false, true]) {
     }) => {
       await scrollToEnd(page);
 
-      const boxes = await readOptionBoxes(page);
-      expect(boxes).not.toBeNull();
-      const last = boxes?.options.at(-1);
-
-      expect(last?.text).toContain(`Item ${ITEM_COUNT}`);
-      expect(last?.top).toBeGreaterThanOrEqual((boxes?.menu.top ?? 0) - SLACK);
-      expect(last?.bottom).toBeLessThanOrEqual(
-        (boxes?.menu.bottom ?? 0) + SLACK,
-      );
+      await expectLastOptionShown(page, `Item ${ITEM_COUNT}`);
     });
 
     test("the option list reads continuously, with no gaps or overlaps", async ({
@@ -76,14 +67,7 @@ for (const optimizeFastScroll of [false, true]) {
     test("hovering the option the bottom edge cuts off leaves the menu alone", async ({
       page,
     }) => {
-      const held = await readMenuScrollTop(page);
-
-      await hoverBottomEdge(page);
-      await menuSettled(page);
-
-      // The pointer moves no highlight, so nothing asks to bring the clipped
-      // option fully into view and scroll the list out from under the reader.
-      expect(await readMenuScrollTop(page)).toBe(held);
+      await expectHoverHoldsMenu(page);
     });
 
     test("stays correctly laid out when option heights change with the menu open", async ({
@@ -147,21 +131,9 @@ for (const optimizeFastScroll of [false, true]) {
         expect(await isFullyInView(highlighted)).toBe(true);
       }).toPass({ timeout: 2000 });
     });
-  });
-}
 
-for (const optimizeFastScroll of [false, true]) {
-  test.describe(`Dropdown measured item heights, reopened on a selection${optimizeFastScroll ? ", optimizeFastScroll" : ""}`, () => {
-    test("places the selected option in view on open", async ({ page }) => {
-      // Literal URLs, so CI can tell which fixture this suite loads.
-      if (optimizeFastScroll) {
-        await page.goto("/dropdown-measured.html?optimizeFastScroll");
-      } else {
-        await page.goto("/dropdown-measured.html");
-      }
-
+    test("places the selected option in view on reopen", async ({ page }) => {
       const field = page.getByRole("combobox", { name: "Items" });
-      await field.click();
       await scrollToEnd(page);
       await page.getByRole("option", { name: /Item 300/ }).click();
       await expect(page.getByRole("listbox")).toBeHidden();
