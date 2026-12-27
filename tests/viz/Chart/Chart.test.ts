@@ -301,6 +301,25 @@ describe("Chart", () => {
     });
   });
 
+  it("does not read a lone series by the old title", async () => {
+    // Without the fixture, whose other props would group the rows again.
+    const { rerender } = render(PlainChart<{ day: number; revenue: number }>, {
+      props: {
+        data: [{ day: 0, revenue: 10 }],
+        x: "day",
+        y: "revenue",
+        title: "Sales",
+      },
+    });
+    await rerender({ title: "Ventes" });
+    screen.getByRole("slider", { name: "Ventes" }).focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("slider")).toHaveAttribute(
+      "aria-valuetext",
+      "0: 10",
+    );
+  });
+
   it("clears hover when the pointer leaves", async () => {
     render(Chart);
 
