@@ -92,7 +92,6 @@
     ></span>
   </span>
   {#if showText}
-    <!-- In a right-to-left page, `bdi` keeps "+18K" from reading "18K+". -->
     <span
       class:bx--viz-share__value={true}
       data-widest={fullWidth ? widestText : undefined}><bdi>{text}</bdi></span

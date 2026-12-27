@@ -1,6 +1,5 @@
 // @ts-check
-// Where labels may sit without covering each other. Data labels, error
-// bars' values, and annotations all share this: each asks for a box at its
+// Where labels may sit without covering each other: each asks for a box at its
 // anchor, with a few places it would accept, and the layout keeps the
 // ones that fit, highest priority first, nudging before dropping.
 

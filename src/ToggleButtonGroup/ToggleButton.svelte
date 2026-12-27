@@ -129,13 +129,8 @@
     $tabStopElement === null
       ? initialTabStop && !isDisabled
       : $tabStopElement === ref;
-  // Only the anchor-to-tooltip gap fields are used below, not the
-  // left/right alignment-offset fields this same utility also returns:
-  // those exist to nudge the caret onto Button/CopyButton/CodeSnippet's
-  // icon within their own padded button box, and don't apply to this
-  // component's icon-only cell (icon centered in a plain square, no
-  // asymmetric padding to correct for) - carrying them over made a
-  // `tooltipAlignment="end"` tooltip overshoot the anchor's edge by 1px.
+  // The align offsets are left out: they nudge the caret onto an icon in a
+  // padded button box, and this cell centers its icon in a square.
   $: portalGaps = iconTooltipPortalGaps(
     effectiveTooltipPosition,
     effectiveTooltipAlignment,

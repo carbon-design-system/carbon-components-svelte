@@ -179,7 +179,6 @@
     ></span>
   </span>
   {#if showValue}
-    <!-- In a right-to-left page, `bdi` keeps "+18K" from reading "18K+". -->
     <span class:bx--viz-target__value={true}><bdi>{text}</bdi></span>
   {/if}
 </div>
