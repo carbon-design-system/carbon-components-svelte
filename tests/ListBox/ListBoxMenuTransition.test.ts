@@ -28,11 +28,6 @@ const menu = () => screen.queryByTestId("target");
 
 useTransitionClock();
 
-beforeEach(() => {
-  vi.mocked(slide).mockClear();
-  vi.mocked(fade).mockClear();
-});
-
 describe.each([
   ["in place", false],
   ["in a portal", true],
