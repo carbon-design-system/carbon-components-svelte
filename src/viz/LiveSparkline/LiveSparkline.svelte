@@ -49,9 +49,7 @@
   const samples = createSampleWindow({
     capacity: () => capacity,
     onFlush: (batch) => {
-      const next = values.concat(batch);
-      values =
-        next.length > capacity ? next.slice(next.length - capacity) : next;
+      values = values.concat(batch).slice(-capacity);
       dispatch("update", { values });
     },
   });
@@ -64,11 +62,7 @@
    * @returns {void}
    */
   export function push(next) {
-    samples.push(
-      (Array.isArray(next) ? next : [next]).map((sample) =>
-        typeof sample === "number" && Number.isFinite(sample) ? sample : null,
-      ),
-    );
+    samples.push(normalizeSparklineValues([next].flat()));
   }
 
   $: if (value !== undefined) push(value);

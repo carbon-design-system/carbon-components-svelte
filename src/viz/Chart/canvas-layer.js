@@ -4,6 +4,7 @@
 // the pixel density, and the redraw; a mark only registers a painter.
 
 import { writable } from "svelte/store";
+import { resolveColor } from "../utils/export-svg.js";
 
 /**
  * Schedule a paint on the next frame, or soon after where frames do not
@@ -40,15 +41,9 @@ export function createCanvasLayer() {
     return (/** @type {string} */ color) => {
       const hit = cache.get(color);
       if (hit !== undefined) return hit;
-      let resolved = color;
       const host = canvas?.parentElement;
-      if (host && color.includes("var(")) {
-        const probe = document.createElement("span");
-        probe.style.color = color;
-        host.appendChild(probe);
-        resolved = getComputedStyle(probe).color || color;
-        probe.remove();
-      }
+      const resolved =
+        host && color.includes("var(") ? resolveColor(color, host) : color;
       cache.set(color, resolved);
       return resolved;
     };
