@@ -15,6 +15,7 @@
   export let x: "day" | ((row: Row) => string) = "day";
   export let hidden: ReadonlyArray<string | number> = [];
   export let selected: { series: string | number; index: number } | null = null;
+  export let compare: { period: number } | null = null;
   export let title = "Revenue by region";
   export let label: string | undefined = undefined;
   export let subtitle = "";
@@ -64,6 +65,7 @@
   {x}
   y="revenue"
   series="region"
+  {compare}
   {title}
   aria-label={label ?? title}
   {subtitle}

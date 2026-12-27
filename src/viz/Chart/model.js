@@ -305,6 +305,17 @@ export function buildGroups(rows, options) {
 }
 
 /**
+ * The caller's row at `index`. A ghost series wraps each one, to shift its x.
+ *
+ * @param {ChartGroup} group
+ * @param {number} index
+ */
+export function datumAt(group, index) {
+  const row = group.rows[index];
+  return group.ghost === undefined ? row : row?.source;
+}
+
+/**
  * The y scale a group is plotted on: the secondary one for a series the
  * chart was told to put there, when it has one.
  *

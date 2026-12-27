@@ -276,6 +276,9 @@ export function thinLabels(
   gap?: number,
 ): boolean[];
 
+/** The caller's row at `index`. A ghost series wraps each one, to shift its x. */
+export function datumAt<T>(group: ChartGroup<T>, index: number): T;
+
 /**
  * The y scale a group is plotted on: the secondary one for a series the
  * chart was told to put there, when it has one.

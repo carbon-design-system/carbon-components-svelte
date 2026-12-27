@@ -2,7 +2,7 @@
 // Rectangle geometry for the `Bars` mark, kept out of the component so a
 // test can count how often it runs.
 
-import { yScaleOf } from "./model.js";
+import { datumAt, yScaleOf } from "./model.js";
 
 /** @typedef {import("./bar-geometry.d.ts").BarRect} BarRect */
 /** @typedef {import("./bar-geometry.d.ts").BarOptions} BarOptions */
@@ -97,7 +97,7 @@ export function buildBars(groups, scales, options = {}) {
         height: scales.horizontal ? width : length,
         color: group.color,
         value: group.ys[j],
-        datum: group.rows[j],
+        datum: datumAt(group, j),
       });
     }
   });
