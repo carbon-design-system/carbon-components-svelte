@@ -211,24 +211,21 @@
   $: isFluid = fluid || !!formContext?.isFluid;
   $: hasMaxCount = typeof maxCount === "number";
   $: errorMessageId = showInvalid && shownInvalidText ? errorId : undefined;
-  $: describedBy =
-    [
-      resolveStatusDescribedBy({
-        showInvalid,
-        showWarn,
-        invalidText: shownInvalidText,
-        warnText,
-        helperText,
-        isFluid,
-        errorId,
-        warnId,
-        helperId,
-        includeErrorId: false,
-      }),
-      hasMaxCount ? counterId : null,
-    ]
-      .filter(Boolean)
-      .join(" ") || undefined;
+  $: describedBy = joinDescribedBy(
+    resolveStatusDescribedBy({
+      showInvalid,
+      showWarn,
+      invalidText: shownInvalidText,
+      warnText,
+      helperText,
+      isFluid,
+      errorId,
+      warnId,
+      helperId,
+      includeErrorId: false,
+    }),
+    hasMaxCount && counterId,
+  );
 
   const limitAnnouncement = createLimitAnnouncement(
     measure(value ?? "", counterMode),
