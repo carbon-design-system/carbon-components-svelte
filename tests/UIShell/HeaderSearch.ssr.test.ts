@@ -16,6 +16,12 @@ describe("HeaderSearch server render", () => {
     expect(renderRaw(HeaderSearch, props)).toBe(renderRaw(HeaderSearch, props));
   });
 
+  it("renders the same markup with transition set", () => {
+    expect(renderRaw(HeaderSearch, { ...props, transition: true })).toBe(
+      renderRaw(HeaderSearch, props),
+    );
+  });
+
   it("derives the input, label, menu, and result ids from the id", () => {
     const html = renderRaw(HeaderSearch, props);
 
