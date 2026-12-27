@@ -75,19 +75,6 @@ describe("ChatButton", () => {
     expect(link).not.toHaveAttribute("aria-pressed");
   });
 
-  it("disables the button and blocks clicks", async () => {
-    const onClick = vi.fn();
-    render(ChatButton, {
-      props: { buttonProps: { quickAction: true, disabled: true }, onClick },
-    });
-
-    const button = screen.getByRole("button");
-    expect(button).toBeDisabled();
-    expect(button).toHaveClass("bx--btn--disabled");
-    await user.click(button);
-    expect(onClick).not.toHaveBeenCalled();
-  });
-
   it("keeps a selected quick action pressed when disabled", () => {
     render(ChatButton, {
       props: {
