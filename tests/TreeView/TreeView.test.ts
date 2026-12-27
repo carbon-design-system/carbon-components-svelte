@@ -497,12 +497,7 @@ describe("TreeView Props", () => {
   it("reports `selected` correctly in the focus dispatch payload after many nodes are selected", () => {
     const onFocus = vi.fn();
 
-    // A broad initial `selectedIds` set exercises the Set-based lookup
-    // `withLiveState` uses to compute `selected` for the dispatch payload
-    // (perf/tree-view-dispatch-set-lookup), rather than an O(n) `.includes`.
-    // `7` (Blockchain) is left out of `selectedIds` so it can serve as the
-    // "focused but not selected" control, both enabled and top-level (so it
-    // renders regardless of `expandedIds`).
+    // 7 is focused but not selected.
     render(TreeViewMultiselect, {
       selectedIds: [0, 1, 9],
       onFocus,
@@ -1273,10 +1268,7 @@ describe("TreeView autoCollapse", () => {
   });
 
   it("applies autoCollapse across 4 levels of nesting and top-level root siblings when activeId changes", async () => {
-    // Exercises the precomputed sibling cache (perf/tree-view-autocollapse-sibling-cache):
-    // a chain of ancestors 4 levels deep, a sibling collapse at a *nested* level,
-    // and a sibling collapse at the *top-level root* (whose "parent" is the
-    // implicit forest root, not a real node).
+    // The last step closes siblings at the top level, which have no parent node.
     const { rerender } = render(TreeViewAutoCollapse, { autoCollapse: true });
 
     const folder1 = treeItemById("folder1");

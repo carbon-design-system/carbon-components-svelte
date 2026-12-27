@@ -40,13 +40,8 @@ vi.mock("../../src/utils/tree-virtual-index.js", async (importOriginal) => {
   };
 });
 
-// `fingerprintTree` rebuilds the same-reference-mutation snapshot — the
-// expensive half of the `stableNodes === nodes` guard (see TreeView.svelte).
-// It's only called when the tree is accepted as genuinely changed, so its
-// call count is the "did this redo the work" signal for that guard, the
-// same role `resolveCheckboxStateCalls` / `createTreeVirtualIndexCalls`
-// play above. `matchesFingerprint` (the cheap check) is deliberately not
-// spied on: it runs on every same-reference hit regardless of outcome.
+// Only called when the tree counts as changed, so its calls show whether the
+// work was redone.
 vi.mock("../../src/utils/tree-fingerprint.js", async (importOriginal) => {
   const mod = await importOriginal<typeof TreeFingerprintModule>();
   return {
@@ -242,10 +237,7 @@ describe("TreeView same-reference `nodes` (nodes === stableNodes)", () => {
     await tick();
     fingerprintTreeCalls.length = 0;
 
-    // Lazy-load idiom: mutate the SAME node object in place, then reassign
-    // `nodes` to the SAME top-level array reference. The fingerprint from
-    // before the mutation must no longer match, so this still redoes the
-    // work and renders the new children (see TreeViewEqualNodes.test.ts).
+    // Change the same node object, then assign the same array.
     parent.nodes = [{ id: "c1", text: "Child 1" }];
     await rerender({ nodes: initialNodes, expandedIds: ["p"] });
     await tick();
