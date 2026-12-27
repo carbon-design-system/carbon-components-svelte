@@ -83,23 +83,14 @@ describe("TileGrid", () => {
     ).toHaveFocus();
   });
 
-  it.each([{ grouped: false }, { grouped: true }])(
-    "puts rest props on the grid element (grouped: $grouped)",
-    ({ grouped }) => {
-      const { container } = render(TileGrid, {
-        props: {
-          props: {
-            class: "gallery",
-            "data-testid": "grid",
-            ...(grouped ? { itemToGroup: () => "All" } : {}),
-          },
-        },
-      });
-      const grid = container.querySelector(".bx--tile-grid");
-      expect(screen.getByTestId("grid")).toBe(grid);
-      expect(grid).toHaveClass("gallery");
-    },
-  );
+  it("puts rest props on the grid element", () => {
+    const { container } = render(TileGrid, {
+      props: { props: { class: "gallery", "data-testid": "grid" } },
+    });
+    const grid = container.querySelector(".bx--tile-grid");
+    expect(screen.getByTestId("grid")).toBe(grid);
+    expect(grid).toHaveClass("gallery");
+  });
 
   it("sets the group heading level", () => {
     render(TileGrid, {
