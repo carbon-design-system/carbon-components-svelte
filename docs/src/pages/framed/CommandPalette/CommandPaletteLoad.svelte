@@ -36,8 +36,8 @@
     { id: "pages", label: "Pages", items: pages },
     { id: "resources", label: "Resources", load: findResources },
   ]}
-  on:showall={({ detail }) => {
-    console.log("showall", detail);
+  on:view:all={({ detail }) => {
+    console.log("view:all", detail);
   }}
 >
   <Link slot="noResults" href="https://cloud.ibm.com/docs">

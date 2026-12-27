@@ -37,6 +37,6 @@ Use `load` in place of `items`. It gets what is typed and an `AbortSignal`, once
 
 Gray rows keep the place of results on their way, and the palette has one height, so nothing moves when they arrive. For the same reason, groups below wait for the ones that load, so put those last. When a search fails, the group says so and offers to try again.
 
-A group shows up to five items. Set `limit` for more. Below them, "All 24 resources" fires `showall`: go to the page with all results. For a group with no such page, set `limit` to `Infinity`. Use the `noResults` slot for what to do when nothing is found.
+A group shows up to five items. Set `limit` for more. Below them, "All 24 resources" fires `view:all`: go to the page with all results. For a group with no such page, set `limit` to `Infinity`. Use the `noResults` slot for what to do when nothing is found.
 
 <FileSource src="/framed/CommandPalette/CommandPaletteLoad" />

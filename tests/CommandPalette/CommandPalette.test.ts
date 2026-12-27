@@ -213,12 +213,12 @@ describe("CommandPalette", () => {
   });
 
   it("leads to all results of a group", async () => {
-    const onShowAll = vi.fn();
-    render(CommandPalette, { groups, onShowAll });
+    const onViewAll = vi.fn();
+    render(CommandPalette, { groups, onViewAll });
 
     await user.type(field(), "s");
     await user.click(screen.getByRole("option", { name: "All 7 pages" }));
-    expect(onShowAll.mock.calls[0][0].detail).toEqual({
+    expect(onViewAll.mock.calls[0][0].detail).toEqual({
       group: "pages",
       query: "s",
     });

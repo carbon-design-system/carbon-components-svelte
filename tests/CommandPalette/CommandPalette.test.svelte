@@ -10,8 +10,8 @@
   export let onSelect: (
     event: ComponentEvents<CommandPalette>["select"],
   ) => void = () => {};
-  export let onShowAll: (
-    event: ComponentEvents<CommandPalette>["showall"],
+  export let onViewAll: (
+    event: ComponentEvents<CommandPalette>["view:all"],
   ) => void = () => {};
   export let onClose: (
     event: ComponentEvents<CommandPalette>["close"],
@@ -27,6 +27,6 @@
   {recent}
   {shortcut}
   on:select={onSelect}
-  on:showall={onShowAll}
+  on:view:all={onViewAll}
   on:close={onClose}
 />
