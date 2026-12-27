@@ -1,0 +1,335 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Thin diagonal lines, for a place or a time that can't be used.
+/// @param {Color} $color - The color of the lines
+/// @access private
+/// @group components
+@mixin scheduler-hatch($color) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    $color 0,
+    $color 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/// Scheduler: places by time, with blocks to move. The rows are as high as
+/// each other, so a block finds its row by its number and stays the same
+/// element in another row.
+/// @access private
+/// @group components
+@mixin scheduler {
+  .#{$prefix}--scheduler {
+    --ccs-scheduler-height: #{to-rem(40px)};
+
+    position: relative;
+    overflow: auto;
+    max-width: 100%;
+    background-color: $background;
+    color: $text-primary;
+    isolation: isolate;
+  }
+
+  .#{$prefix}--scheduler--sm {
+    --ccs-scheduler-height: #{to-rem(32px)};
+  }
+
+  .#{$prefix}--scheduler--lg {
+    --ccs-scheduler-height: #{to-rem(48px)};
+  }
+
+  .#{$prefix}--scheduler__head {
+    @include type-style("body-compact-01");
+
+    position: sticky;
+    z-index: 4;
+    display: flex;
+    height: to-rem(32px);
+    background-color: $layer-accent;
+    color: $text-secondary;
+    font-variant-numeric: tabular-nums;
+    inset-block-start: 0;
+  }
+
+  .#{$prefix}--scheduler__corner,
+  .#{$prefix}--scheduler__name {
+    position: sticky;
+    z-index: 3;
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ccs-scheduler-row-width);
+    border-inline-end: 1px solid $border-subtle;
+    inset-inline-start: 0;
+  }
+
+  .#{$prefix}--scheduler__corner {
+    background-color: $layer-accent;
+  }
+
+  .#{$prefix}--scheduler__ticks {
+    position: relative;
+    flex: 1;
+  }
+
+  .#{$prefix}--scheduler__tick,
+  .#{$prefix}--scheduler__now-text {
+    position: absolute;
+    line-height: to-rem(32px);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--scheduler__tick {
+    padding-inline-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--scheduler__tick--covered {
+    visibility: hidden;
+  }
+
+  // Without a width, so the text is over the line in both directions.
+  .#{$prefix}--scheduler__now-text {
+    display: flex;
+    justify-content: center;
+    width: 0;
+    font-weight: 600;
+    inset-block-end: 0;
+    line-height: to-rem(20px);
+
+    > span {
+      padding-inline: $carbon--spacing-02;
+      background-color: $button-primary;
+      color: $text-on-color;
+    }
+  }
+
+  .#{$prefix}--scheduler__body {
+    position: relative;
+  }
+
+  .#{$prefix}--scheduler__row {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    height: var(--ccs-scheduler-height);
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--scheduler__row--over {
+    background-color: $layer;
+  }
+
+  .#{$prefix}--scheduler__row--off {
+    @include scheduler-hatch($border-subtle);
+  }
+
+  .#{$prefix}--scheduler__name {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    background-color: $background;
+    gap: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--scheduler__name-text {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--scheduler__row--off .#{$prefix}--scheduler__name-text {
+    font-weight: 400;
+  }
+
+  .#{$prefix}--scheduler__name .#{$prefix}--scheduler__detail,
+  .#{$prefix}--scheduler__row--off .#{$prefix}--scheduler__name-text {
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--scheduler__detail {
+    flex: none;
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--scheduler__off {
+    @include type-style("body-compact-01");
+
+    position: sticky;
+    z-index: 1;
+    margin-inline-start: $carbon--spacing-05;
+    background-color: $background;
+    color: $text-secondary;
+    inset-inline-start: calc(var(--ccs-scheduler-row-width) + #{$carbon--spacing-05});
+    padding-inline: $carbon--spacing-03;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--scheduler__axis {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--ccs-scheduler-row-width) 0;
+  }
+
+  .#{$prefix}--scheduler__axis > * {
+    position: absolute;
+  }
+
+  .#{$prefix}--scheduler__closed,
+  .#{$prefix}--scheduler__line,
+  .#{$prefix}--scheduler__now {
+    inset-block: 0;
+  }
+
+  .#{$prefix}--scheduler__closed {
+    @include scheduler-hatch($border-subtle);
+
+    border-inline: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--scheduler__line {
+    border-inline-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--scheduler__now {
+    border-inline-start: 2px solid $border-interactive;
+    margin-inline-start: -1px;
+  }
+
+  .#{$prefix}--scheduler__block,
+  .#{$prefix}--scheduler__origin,
+  .#{$prefix}--scheduler__wait {
+    box-sizing: border-box;
+    height: calc(var(--ccs-scheduler-height) - #{to-rem(9px)});
+    inset-block-start: calc(
+      var(--ccs-scheduler-row) * var(--ccs-scheduler-height) + #{to-rem(4px)}
+    );
+  }
+
+  .#{$prefix}--scheduler__origin {
+    border: 1px dashed $border-interactive;
+    background-color: $background;
+  }
+
+  .#{$prefix}--scheduler__wait {
+    background-color: $background;
+    background-image: repeating-linear-gradient(
+      135deg,
+      $border-interactive 0,
+      $border-interactive 2px,
+      transparent 2px,
+      transparent 5px
+    );
+  }
+
+  .#{$prefix}--scheduler__block {
+    @include button-reset($width: false, $omit: (border, display));
+    @include type-style("body-compact-01");
+
+    display: flex;
+    overflow: hidden;
+    align-items: center;
+    // Touching blocks stay apart.
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    background-color: $highlight;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    gap: $carbon--spacing-02;
+    padding-inline: $carbon--spacing-03;
+    // In view next to the first column, and below the head.
+    scroll-margin-block-start: to-rem(32px);
+    scroll-margin-inline-start: var(--ccs-scheduler-row-width);
+    text-align: start;
+    user-select: none;
+
+    &:focus-visible {
+      z-index: 2;
+      outline: 2px solid $focus;
+      outline-offset: 1px;
+    }
+
+    > svg {
+      flex: none;
+    }
+  }
+
+  .#{$prefix}--scheduler__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--scheduler__block--narrow {
+    padding-inline: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--scheduler__block--movable {
+    cursor: grab;
+  }
+
+  .#{$prefix}--scheduler__block--done {
+    border-color: $border-subtle;
+    background-color: $background;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--scheduler__block--active {
+    border-color: $border-interactive;
+  }
+
+  .#{$prefix}--scheduler__block--neutral {
+    background-color: $layer-accent;
+  }
+
+  .#{$prefix}--scheduler__block--error {
+    background-color: $button-danger-primary;
+    color: $text-on-color;
+  }
+
+  .#{$prefix}--scheduler__block--deadline {
+    border-inline-end: 3px solid $border-inverse;
+  }
+
+  .#{$prefix}--scheduler__block--selected {
+    background-color: $button-primary;
+    color: $text-on-color;
+    font-weight: 600;
+  }
+
+  .#{$prefix}--scheduler__block--held {
+    z-index: 2;
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--scheduler--dragging,
+  .#{$prefix}--scheduler--dragging .#{$prefix}--scheduler__block {
+    cursor: grabbing;
+  }
+
+  @media screen and (forced-colors: active) {
+    .#{$prefix}--scheduler__block--selected,
+    .#{$prefix}--scheduler__now-text > span {
+      background-color: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    // The hatching isn't drawn.
+    .#{$prefix}--scheduler__row--off .#{$prefix}--scheduler__name-text {
+      color: GrayText;
+    }
+  }
+}
+
+@include exports("scheduler") {
+  @include scheduler;
+}
