@@ -207,7 +207,7 @@
       {#if api_components.length > 0}
         <Row>
           <Column class="prose" noGutter={multiple}>
-            <div bind:this={apiSection}>
+            <div bind:this={apiSection} class="component-api">
               <LazyMount
                 rootMargin="1200px"
                 estimatedHeight={apiEstimatedHeight}
