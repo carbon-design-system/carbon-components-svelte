@@ -1,0 +1,260 @@
+/// TimelineAxis and TimelineBar: a column of a table with one axis of time in
+/// the header and a bar in each row. Places are shares of the axis, so a wider
+/// column stretches it.
+/// @access private
+/// @group viz
+@mixin viz-timeline-bar {
+  .#{$prefix}--viz-timeline-axis,
+  .#{$prefix}--viz-timeline-bar {
+    // Columns that cover the edges of the table, and room next to them.
+    --bx-viz-start: #{$carbon--spacing-03};
+    --bx-viz-end: 0px;
+
+    position: relative;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--data-table-pins--start .#{$prefix}--viz-timeline-axis,
+  .#{$prefix}--data-table-pins--start .#{$prefix}--viz-timeline-bar {
+    --bx-viz-start: calc(
+      var(--ccs-pinned-start, 0px) + #{$carbon--spacing-03}
+    );
+  }
+
+  .#{$prefix}--data-table-pins--end .#{$prefix}--viz-timeline-axis,
+  .#{$prefix}--data-table-pins--end .#{$prefix}--viz-timeline-bar {
+    --bx-viz-end: var(--ccs-pinned-end, 0px);
+  }
+
+  .#{$prefix}--table-below:has(.#{$prefix}--viz-timeline-axis) > td {
+    background-color: $layer-accent;
+  }
+
+  .#{$prefix}--table-below > td:has(> .#{$prefix}--viz-timeline-axis) {
+    padding: 0;
+  }
+
+  // The name of a column this wide would scroll out of view.
+  .#{$prefix}--data-table
+    > thead:has(.#{$prefix}--viz-timeline-axis)
+    > tr
+    > :last-child
+    .#{$prefix}--table-header-label {
+    position: sticky;
+    flex: none;
+    inline-size: fit-content;
+    min-inline-size: 0;
+    // The sort icon takes this room back.
+    margin-inline-end: to-rem(36px);
+    inset-inline-start: calc(
+      var(--ccs-pinned-start, 0px) + #{$carbon--spacing-05}
+    );
+  }
+
+  .#{$prefix}--data-table
+    > thead:has(.#{$prefix}--viz-timeline-axis)
+    > tr
+    > :last-child
+    .#{$prefix}--table-sort
+    > svg {
+    position: sticky;
+    flex: none;
+    inset-inline-end: calc(var(--ccs-pinned-end, 0px) + #{$carbon--spacing-03});
+  }
+
+  .#{$prefix}--viz-timeline-axis {
+    block-size: to-rem(60px);
+    color: $text-secondary;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-timeline-axis__group,
+  .#{$prefix}--viz-timeline-axis__unit,
+  .#{$prefix}--viz-timeline-axis__today {
+    position: absolute;
+  }
+
+  .#{$prefix}--viz-timeline-axis__group {
+    color: $text-primary;
+    inset-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-timeline-axis__name {
+    position: sticky;
+    display: inline-block;
+    inset-inline-start: var(--bx-viz-start);
+    padding-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-timeline-axis__unit {
+    border-inline-start: to-rem(1px) solid $border-strong;
+    inset-block-start: to-rem(20px);
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-timeline-axis__today {
+    background-color: $background-inverse;
+    color: $text-inverse;
+    inset-block-end: 0;
+    padding-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-timeline-bar {
+    --bx-viz-side: left;
+    --bx-viz-line: linear-gradient(#{$border-subtle} 0 0);
+    --bx-viz-today: linear-gradient(#{$text-primary} 0 0);
+
+    display: flex;
+    align-items: center;
+    // The dates cover the lines in the color of the row, which hover changes.
+    background-color: inherit;
+    background-repeat: no-repeat;
+    background-size: to-rem(1px) 100%;
+    block-size: to-rem(24px);
+    color: $text-secondary;
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-timeline-bar {
+    --bx-viz-side: right;
+  }
+
+  .#{$prefix}--table-cell:has(> .#{$prefix}--viz-timeline-bar) {
+    position: relative;
+  }
+
+  .#{$prefix}--table-cell > .#{$prefix}--viz-timeline-bar {
+    position: absolute;
+    block-size: auto;
+    inset: 0;
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar,
+  .#{$prefix}--viz-timeline-bar__over {
+    position: absolute;
+    box-sizing: border-box;
+    background: var(--cds-viz-interactive);
+    block-size: to-rem(16px);
+    min-inline-size: to-rem(4px);
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar--planned {
+    border: to-rem(1px) solid var(--cds-viz-interactive);
+    background: inherit;
+    background-image: none;
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar--done {
+    background: $border-strong;
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar--late {
+    background: var(--cds-viz-error);
+  }
+
+  .#{$prefix}--viz-timeline-bar__over {
+    border-block: to-rem(1px) solid var(--cds-viz-error);
+    background: repeating-linear-gradient(
+      135deg,
+      var(--cds-viz-error) 0 to-rem(1px),
+      transparent to-rem(1px) to-rem(5px)
+    );
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar--open {
+    background: linear-gradient(
+      to var(--bx-viz-side),
+      transparent,
+      var(--cds-viz-interactive) 40%
+    );
+  }
+
+  .#{$prefix}--viz-timeline-bar__bar--point {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    margin-inline-start: to-rem(-8px);
+    min-inline-size: to-rem(16px);
+  }
+
+  .#{$prefix}--viz-timeline-bar__gap {
+    flex: none;
+    margin-inline-end: $carbon--spacing-03;
+  }
+
+  // Next to the bar, and at the edge of the table when that is out of view.
+  .#{$prefix}--viz-timeline-bar__dates {
+    position: sticky;
+    display: flex;
+    flex: none;
+    align-items: center;
+    background-color: inherit;
+    gap: $carbon--spacing-02;
+    inset-inline: var(--bx-viz-start) var(--bx-viz-end);
+    // A pixel more than the bar, which can sit on half a pixel.
+    padding-block: to-rem(1px);
+    padding-inline: $carbon--spacing-02 $carbon--spacing-03;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-timeline-bar__dates > svg {
+    flex: none;
+    fill: var(--cds-viz-error);
+  }
+
+  // High contrast drops gradients. Only the line of today stays.
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-timeline-axis__today {
+      border: to-rem(1px) solid CanvasText;
+    }
+
+    .#{$prefix}--viz-timeline-bar {
+      --bx-viz-line: none;
+      --bx-viz-today: linear-gradient(CanvasText 0 0);
+
+      background-color: Canvas;
+      color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-timeline-bar__bar {
+      background: Highlight;
+    }
+
+    .#{$prefix}--viz-timeline-bar__bar--planned {
+      border-color: Highlight;
+      background: Canvas;
+    }
+
+    .#{$prefix}--viz-timeline-bar__bar--done {
+      background: GrayText;
+    }
+
+    .#{$prefix}--viz-timeline-bar__bar--late {
+      background: CanvasText;
+    }
+
+    .#{$prefix}--viz-timeline-bar__over {
+      border-color: CanvasText;
+      background: repeating-linear-gradient(
+        135deg,
+        CanvasText 0 to-rem(1px),
+        transparent to-rem(1px) to-rem(5px)
+      );
+    }
+
+    .#{$prefix}--viz-timeline-bar__bar--open {
+      background: linear-gradient(
+        to var(--bx-viz-side),
+        transparent,
+        Highlight 40%
+      );
+    }
+
+    .#{$prefix}--viz-timeline-bar__dates > svg {
+      fill: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-timeline-bar") {
+  @include viz-timeline-bar;
+}

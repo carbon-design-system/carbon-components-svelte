@@ -5197,6 +5197,27 @@
       }
     },
     {
+      "component": "TimelineAxis",
+      "prop": "translateWithId",
+      "type": "(id: TimelineAxisTranslationId, params: { quarter?: string }) => string",
+      "ids": {
+        "today": "Today",
+        "quarter": "Q{quarter}"
+      }
+    },
+    {
+      "component": "TimelineBar",
+      "prop": "translateWithId",
+      "type": "(id: TimelineBarTranslationId, params: { from?: string; to?: string; dates?: string; days?: number }) => string",
+      "ids": {
+        "range": "{from} to {to}",
+        "late": "{dates}, {days} days late",
+        "lateOneDay": "{dates}, 1 day late",
+        "noEnd": "From {from}, no end date",
+        "noDates": "No dates"
+      }
+    },
+    {
       "component": "TokenSearch",
       "prop": "translateWithId",
       "type": "(id: TokenSearchTranslationId, params: TokenSearchTranslationParams) => string",
@@ -5435,6 +5456,8 @@
     "itemsLeft": "{count} left",
     "last30Days": "Last 30 days",
     "last7Days": "Last 7 days",
+    "late": "{dates}, {days} days late",
+    "lateOneDay": "{dates}, 1 day late",
     "loadFailed": "Load failed",
     "loading": "Loading",
     "loadingMore": "Loading {count} more",
@@ -5473,6 +5496,8 @@
     "neutral": "Neutral",
     "noColumns": "No columns match “{search}”.",
     "noConditionValue": "(no value)",
+    "noDates": "No dates",
+    "noEnd": "From {from}, no end date",
     "noFilters": "No active filters",
     "noGroup": "No group",
     "noneMissing": "None missing",
@@ -5497,6 +5522,7 @@
     "pageUp": "Page Up",
     "pinEnd": "Pin to end",
     "pinStart": "Pin to start",
+    "quarter": "Q{quarter}",
     "range": "{from} to {to}",
     "rangeFrom": "From",
     "rangeTo": "To",

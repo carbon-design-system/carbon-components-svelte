@@ -36,8 +36,10 @@ describe("pinned columns", () => {
       "--ccs-pinned-start-0: 0px",
       "--ccs-pinned-start-1: 2.5rem",
       "--ccs-pinned-start-2: calc(2.5rem + 120px)",
+      "--ccs-pinned-start: calc(2.5rem + 120px + 0px)",
       "--ccs-pinned-end-0: 0px",
       "--ccs-pinned-end-1: 8rem",
+      "--ccs-pinned-end: calc(8rem + 0px)",
     ]);
     expect(pins.columns.name.style).toContain("--ccs-pinned-start-2");
     expect(pins.columns.actions.style).toContain("--ccs-pinned-end-1");

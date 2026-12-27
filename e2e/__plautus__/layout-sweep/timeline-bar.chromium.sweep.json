@@ -1,0 +1,9 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "tr.bx--table-below:nth-of-type(2) > td:nth-of-type(4) > div.bx--viz-timeline-axis > span.bx--viz-timeline-axis__today:nth-of-type(21)",
+    "message": "tr.bx--table-below:nth-of-type(2) > td:nth-of-type(4) > div.bx--viz-timeline-axis > span.bx--viz-timeline-axis__today:nth-of-type(21): bordered box inside 1px outline div#app > div.bx--data-table-container > div.bx--data-table-pins--start.bx--data-table-pins--end > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]
