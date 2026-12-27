@@ -20,7 +20,7 @@
    */
 
   /**
-   * @event {DataTableFilter | null} pick Fires when a bar is picked, with the filter for the column, or `null` when the bar was picked already. In a `DataTable`, the table's `filters` change too, unless its `filter` event is canceled.
+   * @event {DataTableFilter | null} select Fires when a bar is picked, with the filter for the column, or `null` when the bar was picked already. In a `DataTable`, the table's `filters` change too, unless its `filter` event is canceled.
    */
 
   /** @restProps {div} */
@@ -283,14 +283,14 @@
   }
 
   /** @param {number} index */
-  function pick(index) {
+  function select(index) {
     focusedIndex = index;
     const { filter, picked } = bars[index];
     const next = picked ? null : filter;
     if (!filters) {
       table?.setFilters(setColumnFilter(activeFilters, key, next));
     }
-    dispatch("pick", next);
+    dispatch("select", next);
   }
 </script>
 
@@ -322,7 +322,7 @@
           aria-label={translateWithId("barName", { value: text, count, total })}
           tabindex={index === tabStopIndex ? 0 : -1}
           style:--bx-viz-pct={(100 * total) / highest}
-          on:click={() => pick(index)}
+          on:click={() => select(index)}
           on:mouseenter={() => {
             pointedIndex = index;
           }}

@@ -54,14 +54,14 @@ For numbers and dates, set `extent` to the lowest and highest value. A range fil
 
 ## Outside a table
 
-Pass `rows` and `filters`, and set the filter yourself in `on:pick`. Its `detail` is the filter for the column, or `null` when the bar was picked already.
+Pass `rows` and `filters`, and set the filter yourself in `on:select`. Its `detail` is the filter for the column, or `null` when the bar was picked already.
 
 ```svelte
 <ColumnProfile
   header={{ key: "status", value: "Status" }}
   {rows}
   {filters}
-  on:pick={({ detail }) => {
+  on:select={({ detail }) => {
     filters = detail ? [detail] : [];
   }}
 />

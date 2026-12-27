@@ -19,7 +19,7 @@
   export let filters: ReadonlyArray<DataTableFilter> = [];
   /** Counts from a server, by column. */
   export let profiles: Record<string, ColumnProfileData> = {};
-  export let onpick: (filter: DataTableFilter | null) => void = () => {};
+  export let onselect: (filter: DataTableFilter | null) => void = () => {};
   export let onfilter: (event: Event) => void = () => {};
 </script>
 
@@ -29,7 +29,7 @@
       {header}
       profile={profiles[header.key]}
       locale="en-US"
-      on:pick={({ detail }) => onpick(detail)}
+      on:select={({ detail }) => onselect(detail)}
     />
   </svelte:fragment>
 </DataTable>
