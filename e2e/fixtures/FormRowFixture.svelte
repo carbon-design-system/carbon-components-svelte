@@ -26,9 +26,8 @@
 
   const params = new URLSearchParams(window.location.search);
   const layout = params.has("side") ? "side" : undefined;
-  const size = (params.get("size") ?? undefined) as "sm" | "xl" | undefined;
   const maxWidth = params.has("narrow") ? "22rem" : undefined;
-  let invalid = params.has("invalid");
+  let invalid = false;
   const people = ["Amara Okafor", "Jonas Weber", "Priya Raman"].map(
     (text, id) => ({ id, text }),
   );
@@ -37,7 +36,6 @@
 
 <Form
   {layout}
-  {size}
   style={maxWidth && `max-width: ${maxWidth}`}
   on:submit={(e) => {
     e.preventDefault();

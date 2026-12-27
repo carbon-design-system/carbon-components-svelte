@@ -95,7 +95,6 @@
   const params = new URLSearchParams(window.location.search);
   const size = params.get("size") as
     "compact" | "short" | "medium" | "tall" | null;
-  if (params.has("rtl")) document.dir = "rtl";
 
   const dollars = (value: number) => value.toLocaleString("en-US");
 </script>

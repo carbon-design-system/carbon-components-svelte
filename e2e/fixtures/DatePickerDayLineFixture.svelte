@@ -20,26 +20,19 @@
     { label: "Tomorrow", value: new Date(2026, 11, 11) },
     { label: "Next Monday", value: new Date(2026, 11, 14) },
   ];
-  const isPopup = new URLSearchParams(location.search).has("popup");
 </script>
 
-{#if isPopup}
-  <DatePicker {...props} {presets}>
+<div class="pickers">
+  <DatePicker inline {...props}>
     <DatePickerInput labelText="Change window" />
   </DatePicker>
-{:else}
-  <div class="pickers">
-    <DatePicker inline {...props}>
-      <DatePickerInput labelText="Change window" />
-    </DatePicker>
-    <DatePicker inline {...props} {presets}>
-      <DatePickerInput labelText="Change window with shortcuts" />
-    </DatePicker>
-    <DatePicker inline {...props} months={2} weekNumbers>
-      <DatePickerInput labelText="Change window over two months" />
-    </DatePicker>
-  </div>
-{/if}
+  <DatePicker inline {...props} {presets}>
+    <DatePickerInput labelText="Change window with shortcuts" />
+  </DatePicker>
+  <DatePicker inline {...props} months={2} weekNumbers>
+    <DatePickerInput labelText="Change window over two months" />
+  </DatePicker>
+</div>
 
 <style>
   .pickers {

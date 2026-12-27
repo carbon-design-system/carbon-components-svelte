@@ -4,7 +4,6 @@
     OverflowMenu,
     OverflowMenuItem,
   } from "carbon-components-svelte";
-  import type { ComponentProps } from "svelte";
 
   const params = new URLSearchParams(location.search);
   const grouped = params.has("columnGroups");
@@ -87,13 +86,9 @@
       },
     ]}
     {rows}
-    size={(params.get("size") ??
-      undefined) as ComponentProps<DataTable>["size"]}
-    zebra={params.has("zebra")}
     batchSelection={params.has("batch")}
     selectedRowIds={params.has("batch") ? ["PO-48212"] : []}
     expandable={params.has("expandable")}
-    groupBy={params.has("groups") ? "status" : undefined}
     stickyHeader={params.get("sticky") === "page"
       ? "page"
       : params.has("sticky")}

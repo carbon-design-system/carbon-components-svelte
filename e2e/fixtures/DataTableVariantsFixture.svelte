@@ -115,9 +115,8 @@
   <!--
     A DataTable nested inside an expandedRow sits inside the parent
     table's own tbody, so bare descendant selectors targeting the parent
-    row/child-row must not bleed into the nested table's own cells. Zebra
-    + selected + expandable together is the specific combination flagged
-    as a known gap in d85129ad9.
+    row/child-row must not bleed into the nested table's own cells. This
+    table sets zebra, selected and expandable, the combination that can leak.
   -->
   <DataTable
     zebra

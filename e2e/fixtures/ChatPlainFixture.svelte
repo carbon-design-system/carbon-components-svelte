@@ -39,8 +39,7 @@
     { id: "2", node: "worker-fra-07", peak: "8.1 GiB", at: "02:31" },
   ];
 
-  let reply = "";
-  let streaming = params.has("streaming");
+  const streaming = params.has("streaming");
   let sent: { text: string; answer: string }[] = [];
   let atLatest = true;
 
@@ -60,17 +59,13 @@
     last.answer += `${sentences[(last.answer.split(". ").length - 1) % sentences.length]} `;
     sent = sent;
   }
-
-  function grow() {
-    reply += "The other four use less than 1 GiB together. ";
-  }
 </script>
 
 <div style="display: flex; height: 100vh; flex-direction: column">
   <ChatLog
     labelText="Conversation with the assistant"
     maxWidth="42rem"
-    follow={params.has("end") ? "end" : "question"}
+    follow="question"
     bind:atLatest
     data-testid="log"
     let:compact
@@ -122,17 +117,12 @@
         author="Assistant"
         showAuthor
         {streaming}
-        status={params.has("failed") ? "failed" : undefined}
-        statusText={() =>
-          "The connection was lost. The answer is not complete."}
-        retryText="Continue"
         data-testid="answer-next"
       >
         <Prose variant={compact ? "compact" : "default"}>
           <p>
             Five services share them. The largest is <code>embeddings-api</code
             >.
-            {reply}
           </p>
         </Prose>
       </ChatMessage>
@@ -154,9 +144,6 @@
         </ChatMessage>
       {/if}
     {/each}
-    {#if params.has("typing")}
-      <ChatMessage variant="plain" author="Assistant" showAuthor typing />
-    {/if}
   </ChatLog>
   <div
     style="box-sizing: border-box; width: 100%; max-width: 44rem; padding: 0 1rem 1rem; margin: 0 auto"
@@ -172,17 +159,6 @@
         >Answer</Button
       >
       <output data-testid="at-latest">{atLatest}</output>
-    {/if}
-    {#if streaming}
-      <Button size="small" kind="ghost" data-testid="grow" on:click={grow}
-        >More text</Button
-      >
-      <Button
-        size="small"
-        kind="ghost"
-        data-testid="stop"
-        on:click={() => (streaming = false)}>End</Button
-      >
     {/if}
   </div>
 </div>

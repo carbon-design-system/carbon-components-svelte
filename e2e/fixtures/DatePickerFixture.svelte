@@ -16,7 +16,6 @@
     animate
     minDate="03/01/2024"
     maxDate="03/31/2024"
-    on:change
     on:close={(e) =>
       (singleCloseTriggers = [
         ...singleCloseTriggers,
@@ -44,7 +43,6 @@
     animate
     minDate="03/01/2024"
     maxDate="03/31/2024"
-    on:change
     on:close={(e) =>
       (rangeCloseTriggers = [
         ...rangeCloseTriggers,
@@ -94,12 +92,7 @@
 </div>
 
 <div data-testid="date-picker-month">
-  <DatePicker
-    datePickerType="month"
-    dateFormat="F Y"
-    value="March 2024"
-    on:change
-  >
+  <DatePicker datePickerType="month" dateFormat="F Y" value="March 2024">
     <DatePickerInput
       data-testid="date-picker-billing-month"
       labelText="Billing month"
@@ -112,7 +105,6 @@
   <DatePicker
     datePickerType="multiple"
     value="09/09/2026, 09/10/2026, 09/11/2026, 09/12/2026, 09/13/2026"
-    on:change
   >
     <DatePickerInput
       data-testid="date-picker-blackout-dates"

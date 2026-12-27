@@ -47,8 +47,6 @@
     { id: "b2", name: "Item B" },
   ];
 
-  const selectRangeHeaders = [{ key: "name", value: "Product" }] as const;
-
   const fixedLayoutHeaders = [
     { key: "name", value: "Product", width: "12rem" },
     { key: "price", value: "Price", width: "8rem" },
@@ -64,8 +62,6 @@
     { id: "r2", name: "Item B" },
     { id: "r3", name: "Item C" },
   ];
-
-  const radioHeaders = [{ key: "name", value: "Product" }] as const;
 
   const radioRows = [
     { id: "q1", name: "Item A" },
@@ -149,7 +145,7 @@
 </div>
 
 <div data-testid="data-table-select-range">
-  <DataTable selectable headers={selectRangeHeaders} rows={selectRangeRows} />
+  <DataTable selectable headers={batchHeaders} rows={selectRangeRows} />
 </div>
 
 <div data-testid="data-table-fixed-layout-selectable" style:width="300px">
@@ -165,7 +161,7 @@
   <DataTable
     radio
     allowDeselect
-    headers={radioHeaders}
+    headers={batchHeaders}
     rows={radioRows}
     bind:selectedRowIds={radioSelectedRowIds}
   />

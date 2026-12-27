@@ -22,10 +22,6 @@
       icon: icons[index],
     })),
   );
-  /** Whether the first button of each group outlasts the rest. */
-  export let prioritized = true;
-  /** Whether the first group collapses before the rest. */
-  export let leadingLow = false;
   let clicks = 0;
 </script>
 
@@ -39,11 +35,7 @@
             labelText="Tool {item.id + 1}"
             icon={item.icon}
             pinned={item.id === 0}
-            priority={leadingLow && item.id < 8
-              ? -1
-              : prioritized && item.id % 8 === 0
-                ? 1
-                : 0}
+            priority={item.id % 8 === 0 ? 1 : 0}
             on:click={() => (clicks += 1)}
           />
         {/each}

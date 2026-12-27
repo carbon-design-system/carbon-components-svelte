@@ -30,10 +30,6 @@
   } from "carbon-components-svelte";
   import { tick } from "svelte";
 
-  export let focusOnShow = true;
-  // Clears a 48px fixed header.
-  export let scrollMargin = 48;
-
   const items = [
     { id: "0", text: "Ada" },
     { id: "1", text: "Grace" },
@@ -69,7 +65,6 @@
   let form: HTMLFormElement | null = null;
   let summary: ErrorSummary | null = null;
   let submitted = false;
-  let submits = 0;
   let errors: Array<{ fieldId?: string; message: string }> = [];
   let title = "There is a problem";
 
@@ -78,7 +73,6 @@
   /** "auto" collects from the DOM; "manual" lists ids the app chose. */
   async function run(mode: "auto" | "manual") {
     submitted = true;
-    submits += 1;
     await tick();
     errors =
       mode === "auto"
@@ -104,13 +98,7 @@
 </script>
 
 <Form bind:ref={form} on:submit={onSubmit} novalidate data-testid="form">
-  <ErrorSummary
-    bind:this={summary}
-    {errors}
-    {title}
-    {focusOnShow}
-    {scrollMargin}
-  />
+  <ErrorSummary bind:this={summary} {errors} {title} scrollMargin={48} />
 
   <p>Fill in every field.</p>
   <div class="gap">
@@ -321,7 +309,6 @@
     >Submit with a list</Button
   >
   <Button kind="tertiary" type="button" on:click={clear}>Clear</Button>
-  <output data-testid="submits">{submits}</output>
 </Form>
 
 <style>

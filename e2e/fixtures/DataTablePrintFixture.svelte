@@ -9,8 +9,6 @@
   } from "carbon-components-svelte";
   import type { ComponentProps } from "svelte";
 
-  const q = new URLSearchParams(location.search);
-
   const suppliers = [
     "Acme Metals",
     "Globex Tools",
@@ -53,7 +51,7 @@
   const print: ComponentProps<DataTable<(typeof rows)[number]>>["print"] = {
     title: "Purchase orders",
     about: "all sites, 2026",
-    wide: q.has("turn") ? "turn" : "split",
+    wide: "split",
   };
   let dataTable: DataTable<(typeof rows)[number]>;
 </script>

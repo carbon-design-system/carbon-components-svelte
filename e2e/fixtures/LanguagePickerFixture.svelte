@@ -15,8 +15,6 @@
   let modalValue = "";
 </script>
 
-<button type="button" data-testid="outside-target">Outside target</button>
-
 {#each ["en", "ar", "he", "ja"] as option}
   <button
     type="button"
