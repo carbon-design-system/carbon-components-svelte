@@ -66,89 +66,6 @@ describe("ListBoxSelection", () => {
     expect(clearHandler).toHaveBeenCalled();
   });
 
-  it("should not dispatch clear event when disabled (single)", async () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, {
-      props: { disabled: true, onclear: clearHandler },
-    });
-
-    await user.click(screen.getByRole("button"));
-
-    expect(clearHandler).not.toHaveBeenCalled();
-  });
-
-  it("should not dispatch clear event when disabled (multi)", async () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, {
-      props: {
-        selectionCount: 2,
-        disabled: true,
-        onclear: clearHandler,
-      },
-    });
-
-    const closeButton = screen.getByRole("button", {
-      name: "Clear all selected items",
-    });
-    await user.click(closeButton);
-
-    expect(clearHandler).not.toHaveBeenCalled();
-  });
-
-  it("should handle keyboard Enter on single selection", async () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, { props: { onclear: clearHandler } });
-
-    const button = screen.getByRole("button");
-    button.focus();
-    await user.keyboard("{Enter}");
-
-    expect(clearHandler).toHaveBeenCalled();
-  });
-
-  it("should handle keyboard Space on single selection", async () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, { props: { onclear: clearHandler } });
-
-    const button = screen.getByRole("button");
-    button.focus();
-    await user.keyboard(" ");
-
-    expect(clearHandler).toHaveBeenCalled();
-  });
-
-  it("should handle keyboard Enter on multi selection", () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, {
-      props: { selectionCount: 2, onclear: clearHandler },
-    });
-
-    const closeButton = screen.getByRole("button", {
-      name: "Clear all selected items",
-    });
-    closeButton.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-    );
-
-    expect(clearHandler).toHaveBeenCalled();
-  });
-
-  it("should handle keyboard Space on multi selection", () => {
-    const clearHandler = vi.fn();
-    render(ListBoxSelection, {
-      props: { selectionCount: 2, onclear: clearHandler },
-    });
-
-    const closeButton = screen.getByRole("button", {
-      name: "Clear all selected items",
-    });
-    closeButton.dispatchEvent(
-      new KeyboardEvent("keydown", { key: " ", bubbles: true }),
-    );
-
-    expect(clearHandler).toHaveBeenCalled();
-  });
-
   it("should use custom translations when translateWithId is provided", async () => {
     const customTranslations = {
       clearSelection: "Remove item",
@@ -217,20 +134,6 @@ describe("ListBoxSelection", () => {
     expect(clickHandler).not.toHaveBeenCalled();
   });
 
-  it("should stop propagation of keydown event", () => {
-    const { container } = render(ListBoxSelection);
-    const keydownHandler = vi.fn();
-
-    container.addEventListener("keydown", keydownHandler);
-
-    const button = screen.getByRole("button");
-    button.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
-    );
-
-    expect(keydownHandler).not.toHaveBeenCalled();
-  });
-
   it("should prevent default on click", () => {
     render(ListBoxSelection);
 
@@ -244,35 +147,10 @@ describe("ListBoxSelection", () => {
     expect(clickEvent.defaultPrevented).toBe(true);
   });
 
-  it("should not dispatch clear event when readonly (single)", async () => {
-    const clearHandler = vi.fn();
-    const { container } = render(ListBoxSelection, {
-      props: { readonly: true, onclear: clearHandler },
-    });
+  it("should mark single selection button aria-disabled when readonly", () => {
+    render(ListBoxSelection, { props: { readonly: true } });
 
-    const button = container.querySelector(".bx--list-box__selection");
-    assert(button);
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    await user.click(button);
-
-    expect(clearHandler).not.toHaveBeenCalled();
-  });
-
-  it("should not dispatch clear event when readonly (multi)", async () => {
-    const clearHandler = vi.fn();
-    const { container } = render(ListBoxSelection, {
-      props: {
-        selectionCount: 2,
-        readonly: true,
-        onclear: clearHandler,
-      },
-    });
-
-    const closeButton = container.querySelector(".bx--tag__close-icon");
-    assert(closeButton);
-    await user.click(closeButton);
-
-    expect(clearHandler).not.toHaveBeenCalled();
+    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
   });
 
   it("should mark multi selection close icon aria-hidden when readonly", () => {
@@ -288,7 +166,7 @@ describe("ListBoxSelection", () => {
   describe.each([
     ["single", {}, ".bx--list-box__selection"],
     ["multi", { selectionCount: 2 }, ".bx--tag__close-icon"],
-  ])("%s keyboard", (_, variant, selector) => {
+  ])("%s variant", (_, variant, selector) => {
     function pressKey(container: HTMLElement, key: string) {
       const target = container.querySelector(selector);
       assert(target);
@@ -299,6 +177,33 @@ describe("ListBoxSelection", () => {
       });
       target.dispatchEvent(event);
     }
+
+    it.each(["Enter", " "])("dispatches clear once on %j", (key) => {
+      const onclear = vi.fn();
+      const { container } = render(ListBoxSelection, {
+        props: { ...variant, onclear },
+      });
+
+      pressKey(container, key);
+
+      expect(onclear).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([{ disabled: true }, { readonly: true }])(
+      "does not dispatch clear on click when %o",
+      async (state) => {
+        const onclear = vi.fn();
+        const { container } = render(ListBoxSelection, {
+          props: { ...variant, ...state, onclear },
+        });
+
+        const target = container.querySelector(selector);
+        assert(target);
+        await user.click(target);
+
+        expect(onclear).not.toHaveBeenCalled();
+      },
+    );
 
     it.each([{ disabled: true }, { readonly: true }])(
       "does not dispatch clear on Enter or Space when %o",

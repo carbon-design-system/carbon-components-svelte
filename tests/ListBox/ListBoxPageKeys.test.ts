@@ -1,37 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
-import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
-import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
-import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
+import { screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { createItems } from "../utils/create-items";
 import { user } from "../utils/user";
-
-type Item = ReturnType<typeof createItems>[number];
-
-const variants: [string, (items: Item[]) => void][] = [
-  [
-    "Dropdown",
-    (items) => render(Dropdown, { props: { items, labelText: "Items" } }),
-  ],
-  [
-    "ComboBox",
-    (items) => render(ComboBox, { props: { items, labelText: "Items" } }),
-  ],
-  [
-    "MultiSelect",
-    (items) =>
-      render(MultiSelect, {
-        props: { items, labelText: "Items", sortItem: false },
-      }),
-  ],
-  [
-    "MultiSelect (filterable)",
-    (items) =>
-      render(MultiSelect, {
-        props: { items, labelText: "Items", sortItem: false, filterable: true },
-      }),
-  ],
-];
+import { caseRows, renderCase } from "./family/cases";
 
 async function press(key: string) {
   await user.keyboard(key);
@@ -42,9 +13,9 @@ function activeDescendant() {
   return screen.getByRole("combobox").getAttribute("aria-activedescendant");
 }
 
-describe.each(variants)("%s PageUp/PageDown", (_name, setup) => {
+describe.each(caseRows)("%s PageUp/PageDown", (_, c) => {
   it("moves the highlight 10 options and stops at either end", async () => {
-    setup(createItems(25));
+    renderCase(c, { items: createItems(25) });
     screen.getByRole("combobox").focus();
 
     await press("{ArrowDown}");
@@ -67,7 +38,7 @@ describe.each(variants)("%s PageUp/PageDown", (_name, setup) => {
   });
 
   it("leaves a closed menu closed", async () => {
-    setup(createItems(25));
+    renderCase(c, { items: createItems(25) });
     const field = screen.getByRole("combobox");
     field.focus();
 
@@ -77,7 +48,7 @@ describe.each(variants)("%s PageUp/PageDown", (_name, setup) => {
   });
 
   it("renders the option it moves to in a virtualized menu", async () => {
-    setup(createItems(150));
+    renderCase(c, { items: createItems(150) });
     screen.getByRole("combobox").focus();
 
     await press("{ArrowDown}");

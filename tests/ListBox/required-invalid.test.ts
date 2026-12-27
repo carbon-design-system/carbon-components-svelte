@@ -4,6 +4,7 @@ import ComboBox from "../ComboBox/ComboBox.form.test.svelte";
 import Dropdown from "../Dropdown/Dropdown.form.test.svelte";
 import DropdownFormAttribute from "../Dropdown/DropdownRequiredFormAttribute.test.svelte";
 import MultiSelect from "../MultiSelect/MultiSelect.form.test.svelte";
+import { attemptSubmit } from "../utils/attempt-submit";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
@@ -23,16 +24,6 @@ const cases = [
     text: "Select at least one item",
   },
 ];
-
-/** Click a submit button in `form`, as a user submitting it would. */
-async function attemptSubmit(form = getForm()) {
-  const button = document.createElement("button");
-  button.type = "submit";
-  button.textContent = "Submit";
-  form.append(button);
-  await user.click(button);
-  await tick();
-}
 
 describe.each(cases)("$name required invalid state", ({ component, text }) => {
   it("replaces the browser bubble with the Carbon invalid state", async () => {
