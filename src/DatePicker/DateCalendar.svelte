@@ -199,6 +199,13 @@
     const date = focusTarget;
     const day = (/** @type {number} */ n) =>
       new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
+    // March 31 moves to the end of a shorter February, not on to March 2.
+    const month = (/** @type {number} */ n) => {
+      const year = date.getFullYear();
+      const index = date.getMonth() + n;
+      const lastDay = new Date(year, index + 1, 0).getDate();
+      return new Date(year, index, Math.min(date.getDate(), lastDay));
+    };
     const weekday = (date.getDay() - firstDay + 7) % 7;
     // In RTL the next day sits to the left. Read when the key arrives.
     const next = () =>
@@ -211,10 +218,8 @@
       ArrowDown: () => day(7),
       Home: () => day(-weekday),
       End: () => day(6 - weekday),
-      PageUp: () =>
-        new Date(date.getFullYear(), date.getMonth() - 1, date.getDate()),
-      PageDown: () =>
-        new Date(date.getFullYear(), date.getMonth() + 1, date.getDate()),
+      PageUp: () => month(-1),
+      PageDown: () => month(1),
     };
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
