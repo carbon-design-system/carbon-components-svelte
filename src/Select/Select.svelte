@@ -161,6 +161,11 @@
   const defaultSelectId = writable(null);
   /** @type {import("svelte/store").Writable<string | number | null>} */
   const defaultValue = writable(null);
+  /**
+   * The first item's old value, until the update that changed it is done.
+   * @type {string | number | null}
+   */
+  let replacedDefault = null;
   /** @type {import("svelte/store").Writable<Record<string, string>>} */
   const itemTypesByValue = writable({});
   // Every `SelectItem` registers itself from its own script body during the
@@ -177,10 +182,9 @@
     if ($defaultValue === null) {
       defaultSelectId.set(id);
       defaultValue.set(value);
-    } else {
-      if ($defaultSelectId === id) {
-        selectedValue.set(value);
-      }
+    } else if ($defaultSelectId === id && value !== $defaultValue) {
+      replacedDefault = $defaultValue;
+      defaultValue.set(value);
     }
 
     batchedItemTypesUpdate((types) => ({
@@ -243,6 +247,16 @@
   let prevSelected = null;
 
   afterUpdate(() => {
+    if (replacedDefault !== null) {
+      const replaced = replacedDefault;
+      replacedDefault = null;
+      // The first item moved on, so a selection that was on it follows,
+      // unless another item has that value now.
+      if ($selectedValue === replaced && !hasOption(replaced)) {
+        selectedValue.set($defaultValue);
+      }
+    }
+
     if (selected !== $selectedValue) {
       const isInitialRender = prevSelected === null;
       selected = /** @type {Value | undefined} */ ($selectedValue);
@@ -253,6 +267,13 @@
 
     prevSelected = selected;
   });
+
+  /** @param {string | number} value */
+  function hasOption(value) {
+    return Array.from(ref?.options ?? []).some(
+      (option) => option.value === String(value),
+    );
+  }
 
   // Options mounted after selected is set do not update the native value.
   // selectedIndex -1 comes back as value "", indistinguishable from an
