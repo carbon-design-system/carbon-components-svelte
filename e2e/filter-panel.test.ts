@@ -1,5 +1,5 @@
-import AxeBuilder from "statius/axe";
 import { expect, type Page, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const rows = (page: Page) =>
   page.locator(
@@ -17,10 +17,7 @@ for (const theme of ["white", "g100"]) {
       document.documentElement.setAttribute("theme", name);
       document.documentElement.classList.add(`bx--${name}`);
     }, theme);
-    const { violations } = await new AxeBuilder({ page })
-      .include("#app")
-      .analyze();
-    expect(violations).toEqual([]);
+    await parity(page).toHold("axe", { include: "#app" });
   });
 }
 
@@ -73,10 +70,7 @@ test("offers the filters to leave out when nothing is found", async ({
   await page.goto(
     "/filter-panel.html?day=2026-12-12&to=Banca+Adriatica&amount=11180..11190",
   );
-  const { violations } = await new AxeBuilder({ page })
-    .include("#app")
-    .analyze();
-  expect(violations).toEqual([]);
+  await parity(page).toHold("axe", { include: "#app" });
 
   const ways = page.locator(".bx--empty-state").getByRole("button");
   await ways.first().click();
@@ -136,10 +130,7 @@ test("has no axe violations with tags in the search field", async ({
   await page.goto(
     "/filter-panel.html?find&day=2026-12-11&to=Banca+Adriatica&amount=1000..50000",
   );
-  const { violations } = await new AxeBuilder({ page })
-    .include(".bar")
-    .analyze();
-  expect(violations).toEqual([]);
+  await parity(page).toHold("axe", { include: ".bar" });
 });
 
 test("draws a search field with tags as other fields in high contrast", async ({

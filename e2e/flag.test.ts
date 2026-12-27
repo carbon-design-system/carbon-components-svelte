@@ -1,7 +1,7 @@
 import { pixels } from "plautus";
-import AxeBuilder from "statius/axe";
 import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { parity } from "./helpers/parity";
 
 const SIZES = [16, 20, 24, 32];
 
@@ -157,8 +157,7 @@ test.describe("Flag", () => {
     for (const query of ["", "theme=g100", "dir=rtl"]) {
       // biome-ignore lint/performance/noAwaitInLoops: one theme at a time
       await page.goto(`/flag.html?${query}`);
-      const results = await new AxeBuilder({ page }).include("#app").analyze();
-      expect(results.violations, query).toEqual([]);
+      await parity(page, query).toHold("axe", { include: "#app" });
     }
   });
 });
