@@ -257,9 +257,6 @@
     readonly,
   }));
   $: setValidation(id, showInvalid, showWarn);
-  // The invalid/warn/calendar icons all render after the input in the DOM
-  // (see below), so the vendor CSS's `.icon ~ .input` padding-right rule
-  // never matches. This class is the fix; see _date-picker.scss.
   // While the clear button shows, it takes the decorative calendar icon's
   // place, so a narrow (range) input keeps room for the date.
   // A status icon takes the calendar's corner, except in fluid, where it

@@ -62,9 +62,8 @@ export function dateFormatToPattern(fmt, l10n) {
 }
 
 /**
- * `datePickerType="multiple"` joins each selected date with Flatpickr's
- * default `", "` conjunction into one input value, so the derived pattern
- * must allow one or more repetitions instead of a single date.
+ * `datePickerType="multiple"` joins the selected dates into one input value,
+ * so the pattern allows repeats. It knows only the default `conjunction`.
  *
  * @param {string} fmt
  * @param {CalendarLocale} l10n
