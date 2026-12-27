@@ -87,10 +87,12 @@ export { default as CopyText } from "./CopyText/CopyText.svelte";
 export { default as Countdown } from "./Countdown/Countdown.svelte";
 export { default as CountryPicker } from "./CountryPicker/CountryPicker.svelte";
 export { default as DataGrid } from "./DataGrid/DataGrid.svelte";
+export { default as DataGridSummary } from "./DataGrid/DataGridSummary.svelte";
 export {
   applyDataGridChange,
   applyDataGridPaste,
 } from "./DataGrid/data-grid-utils.js";
+export { summarizeDataGrid } from "./DataGrid/summarize.js";
 export { default as DataTable } from "./DataTable/DataTable.svelte";
 export { default as DataTableSkeleton } from "./DataTable/DataTableSkeleton.svelte";
 export { relaxFilters } from "./DataTable/column-filters.js";

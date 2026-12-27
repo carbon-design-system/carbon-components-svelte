@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import ChatVersions from "carbon-components-svelte/Chat/ChatVersions.svelte";
 import DataGrid from "carbon-components-svelte/DataGrid/DataGrid.svelte";
+import DataGridSummary from "carbon-components-svelte/DataGrid/DataGridSummary.svelte";
 import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 import TableColumnMenu from "carbon-components-svelte/DataTable/TableColumnMenu.svelte";
 import ToolbarViews from "carbon-components-svelte/DataTable/ToolbarViews.svelte";
@@ -120,6 +121,11 @@ export const navigation: AriaEntry[] = [
         },
       }),
     target: () => screen.getByRole("grid"),
+  },
+  {
+    name: "DataGridSummary",
+    render: (attrs) => render(DataGridSummary, { props: attrs }),
+    target: () => screen.getByRole("group"),
   },
   {
     name: "DataTable",

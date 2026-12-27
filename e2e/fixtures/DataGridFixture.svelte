@@ -3,6 +3,7 @@
     applyDataGridChange,
     applyDataGridPaste,
     DataGrid,
+    DataGridSummary,
   } from "carbon-components-svelte";
 
   const params = new URLSearchParams(location.search);
@@ -18,6 +19,7 @@
   // Every column but the first takes typing, all but column 1 a number.
   const edit = params.get("edit") === "1";
   const footer = params.get("footer") === "1";
+  const summary = params.get("summary") === "1";
   const sortable = params.get("sort") === "1";
   // Every three columns after the first share a heading.
   const groups = params.get("groups") === "1";
@@ -159,6 +161,9 @@
       on:paste={handlePaste}
       on:change={handleChange}
     />
+    {#if summary}
+      <DataGridSummary {columns} {rows} {selection} />
+    {/if}
   {/if}
   <button type="button" data-testid="after">After</button>
   <pre data-testid="state" style="white-space: pre-wrap;">{JSON.stringify({

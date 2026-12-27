@@ -1,0 +1,79 @@
+// New component: no equivalent exists in carbon-components v10, so this
+// partial is hand-written rather than ported from an upstream Sass file.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+/// `DataGridSummary`: a bar under a `DataGrid` with the average, count and sum
+/// of the selected numbers. The grid's outline is the line between the two.
+/// @access private
+/// @group components
+@mixin data-grid-summary {
+  .#{$prefix}--data-grid-summary {
+    @include type-style("label-01");
+
+    display: flex;
+    // A long figure wraps to another line instead of leaving the bar.
+    min-height: $carbon--spacing-07;
+    align-items: center;
+    justify-content: space-between;
+    background-color: $layer;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-07;
+    container: #{$prefix}--data-grid-summary / inline-size;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--data-grid-summary__range {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--data-grid-summary__figures {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $carbon--spacing-07;
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--data-grid-summary__figure {
+    display: flex;
+    align-items: baseline;
+    column-gap: $carbon--spacing-03;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--data-grid-summary__value {
+    @include type-style("body-compact-01");
+
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+    unicode-bidi: plaintext;
+  }
+
+  @container #{$prefix}--data-grid-summary (width < #{to-rem(672px)}) {
+    .#{$prefix}--data-grid-summary__figures {
+      column-gap: $carbon--spacing-05;
+    }
+  }
+
+  // The numbers matter more than the size of what is selected.
+  @container #{$prefix}--data-grid-summary (width < #{to-rem(416px)}) {
+    .#{$prefix}--data-grid-summary__range:not(:last-child) {
+      display: none;
+    }
+
+    .#{$prefix}--data-grid-summary__figures {
+      margin-inline-start: 0;
+    }
+  }
+}
+
+@include exports("data-grid-summary") {
+  @include data-grid-summary;
+}
