@@ -70,6 +70,20 @@ describe("StarRating", () => {
     expect(filled(container)).toBe(2);
   });
 
+  it("drops the hover preview when the rating becomes read-only", async () => {
+    const { container, rerender } = render(StarRating, { value: 2 });
+
+    await hover(5);
+    await rerender({ readonly: true });
+
+    const fills = Array.from(
+      container.querySelectorAll<HTMLElement>(".bx--star-rating__star"),
+      (el) => el.style.getPropertyValue("--ccs-star-rating-fill"),
+    );
+    expect(fills[1]).not.toBe(fills[2]);
+    expect(fills[2]).toBe(fills[4]);
+  });
+
   it("previews only for a mouse, and shows a chosen star over the preview", async () => {
     const { container } = render(StarRating, { value: 2 });
 
