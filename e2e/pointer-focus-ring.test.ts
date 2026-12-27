@@ -1,11 +1,9 @@
 // The sweep opens every fixture page, each its own case: a PR runs the
 // pages its change reaches, which bivium lists (helpers/bivium-cases.ts).
 // @depends-on-each e2e/fixtures/*.html
-import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Page } from "statius/test";
 import { biviumCases } from "./helpers/bivium-cases";
+import { FIXTURE_PAGES, openFixture } from "./helpers/fixture-pages";
 import { expect, test } from "./helpers/host";
 
 // The focus ring follows the keyboard. Hover and clicks draw fills, never
@@ -13,30 +11,11 @@ import { expect, test } from "./helpers/host";
 // can scroll it (a tab panel, a wide table, a log) rings on
 // `:focus-visible`, so a click on its text leaves it plain.
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-
-/** Pages that are not fixtures to sweep. */
-const SKIP_PAGES: Record<string, string> = {
-  "host.html": "the shared host page, with no fixture of its own",
-  "index.html": "a list of links to the fixtures",
-};
-
 const cases = biviumCases("e2e/pointer-focus-ring.test.ts");
 
-const fixtures = readdirSync(join(HERE, "fixtures"))
-  .filter((file) => file.endsWith(".html") && !(file in SKIP_PAGES))
-  .filter((file) => !cases || cases.has(`e2e/fixtures/${file}`))
-  .sort();
-
-/**
- * Opens a fixture page. bivium reads only literal URLs, and
- * `@depends-on-each` at the top of the file already names every page this
- * opens.
- */
-function open(page: Page, fixture: string) {
-  const navigate = page.goto.bind(page);
-  return navigate(`/${fixture}`);
-}
+const fixtures = FIXTURE_PAGES.filter(
+  (file) => !cases || cases.has(`e2e/fixtures/${file}`),
+);
 
 /** A table scrolls sideways, and so takes focus, only when narrow. */
 const WIDTHS = [1280, 360];
@@ -149,7 +128,7 @@ test.describe("pointer focus ring sweep", () => {
       const stray: string[] = [];
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: 720 });
-        await open(page, fixture);
+        await openFixture(page, fixture);
         const regions = await countRegions(page);
         for (let index = 0; index < regions; index++) {
           const point = await regionTextPoint(page, index);
