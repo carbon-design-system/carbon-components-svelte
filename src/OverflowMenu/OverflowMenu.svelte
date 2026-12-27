@@ -543,54 +543,33 @@
       if (!effectivePortalMenu) {
         // Menu is a button sibling; position from offsetTop/offsetLeft.
         const { offsetTop, offsetLeft } = buttonRef;
-        // Read menu geometry up front, before any writes below: reading
-        // offsetHeight/offsetWidth after /** @type {HTMLUListElement} */ (menuRef).style has already been
-        // written forces a second synchronous layout recalc on top of the
-        // one triggered by the reads above.
-        const menuHeight = /** @type {HTMLUListElement} */ (menuRef)
-          .offsetHeight;
-        const menuWidth = /** @type {HTMLUListElement} */ (menuRef).offsetWidth;
+        const menu = /** @type {HTMLUListElement} */ (menuRef);
+        // Read before writing: a read after a style write lays the page out
+        // a second time.
+        const menuHeight = menu.offsetHeight;
+        const menuWidth = menu.offsetWidth;
         menuPlacement = ctxBreadcrumbItem
           ? direction
-          : menuSide(
-              buttonRef,
-              /** @type {HTMLUListElement} */ (menuRef),
-              direction,
-            );
+          : menuSide(buttonRef, menu, direction);
 
-        // eslint-disable svelte/no-dom-manipulating -- positioning writes after the geometry reads
-        if (menuPlacement === "top") {
-          /** @type {HTMLUListElement} */ (menuRef).style.top =
-            `${offsetTop - menuHeight}px`;
-        } else {
-          /** @type {HTMLUListElement} */ (menuRef).style.top =
-            `${offsetTop + height}px`;
-        }
-
-        if (right) {
-          /** @type {HTMLUListElement} */ (menuRef).style.left =
-            `${offsetLeft + width - menuWidth}px`;
-        } else {
-          /** @type {HTMLUListElement} */ (menuRef).style.left =
-            `${offsetLeft}px`;
-        }
-
+        let top =
+          menuPlacement === "top" ? offsetTop - menuHeight : offsetTop + height;
+        let left = right ? offsetLeft + width - menuWidth : offsetLeft;
         if (ctxBreadcrumbItem) {
-          /** @type {HTMLUListElement} */ (menuRef).style.top =
-            `${offsetTop + height + 10}px`;
+          top = offsetTop + height + 10;
           // The caret sits 21px in from the menu's inline start, so the
           // menu mirrors around the trigger in RTL.
-          /** @type {HTMLUListElement} */ (menuRef).style.left =
+          left =
             resolveLayoutDirection($layoutDirection, buttonRef) === "rtl"
-              ? `${offsetLeft + width + 11 - menuWidth}px`
-              : `${offsetLeft - 11}px`;
+              ? offsetLeft + width + 11 - menuWidth
+              : offsetLeft - 11;
         }
+        // eslint-disable svelte/no-dom-manipulating -- positioning writes after the geometry reads
+        menu.style.top = `${top}px`;
+        menu.style.left = `${left}px`;
         // eslint-enable svelte/no-dom-manipulating
 
-        if (
-          portalMenu === undefined &&
-          clippedBy(/** @type {HTMLUListElement} */ (menuRef))
-        ) {
+        if (portalMenu === undefined && clippedBy(menu)) {
           portalWhenClipped = true;
         }
       }
