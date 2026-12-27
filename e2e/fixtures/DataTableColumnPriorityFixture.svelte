@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { Button, DataTable } from "carbon-components-svelte";
+  import {
+    Button,
+    DataTable,
+    Toolbar,
+    ToolbarColumnSettings,
+    ToolbarContent,
+    ToolbarSearch,
+  } from "carbon-components-svelte";
   import type { DataTableHeader } from "carbon-components-svelte/DataTable/DataTable.svelte";
 
   const params = new URLSearchParams(location.search);
@@ -33,7 +40,7 @@
     },
   ];
   const group = has("group") ? "Activity" : undefined;
-  const headers: DataTableHeader<(typeof rows)[number]>[] = [
+  let headers: ReadonlyArray<DataTableHeader<(typeof rows)[number]>> = [
     {
       key: "volume",
       value: "Volume",
@@ -63,6 +70,14 @@
       events = [...events, detail.dropped.map(({ key }) => key).join()];
     }}
   >
+    {#if has("toolbar")}
+      <Toolbar>
+        <ToolbarContent>
+          <ToolbarSearch />
+          <ToolbarColumnSettings bind:headers />
+        </ToolbarContent>
+      </Toolbar>
+    {/if}
     <svelte:fragment slot="expandedRow" let:row>
       <p>
         {row.volume} is copied each night to the second site, and kept there for thirty-five

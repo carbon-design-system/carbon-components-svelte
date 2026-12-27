@@ -1629,9 +1629,13 @@
    * @type {import("svelte/store").Writable<{ fit: () => void; reset: () => void } | null>}
    */
   const columnSizing = writable(null);
+  /** Keys of the columns with a `priority` that have no room. */
+  const droppedColumns = writable(droppedKeys);
+  $: droppedColumns.set(droppedKeys);
 
   setContext("carbon:DataTable", {
     columnSizing,
+    droppedColumns,
     batchSelectedIds,
     tableRows,
     matchedRowIds,

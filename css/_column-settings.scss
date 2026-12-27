@@ -45,6 +45,28 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .#{$prefix}--column-settings__no-room {
+    @include type-style("label-01");
+
+    flex-shrink: 0;
+    color: $text-secondary;
+    margin-inline: $carbon--spacing-03;
+  }
+
+  // Beside the button's icon: how many columns left for lack of room. The
+  // two are wider than the button's padding leaves, and stay centered.
+  .#{$prefix}--column-settings-container > button > svg {
+    flex-shrink: 0;
+  }
+
+  .#{$prefix}--column-settings__left {
+    @include type-style("label-01");
+
+    color: $text-primary;
+    margin-inline-start: $carbon--spacing-01;
+    font-variant-numeric: tabular-nums;
+  }
+
   .#{$prefix}--column-settings > .#{$prefix}--search {
     margin-block-end: $carbon--spacing-03;
   }
