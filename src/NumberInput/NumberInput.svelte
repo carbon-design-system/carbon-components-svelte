@@ -334,12 +334,7 @@
       } else if (ref) {
         ref.value = value.toString();
       }
-      dispatch("input", value);
-      dispatch("change", value);
-      return;
-    }
-
-    if (useTextMode) {
+    } else if (useTextMode) {
       const stepAmount = step * multiplier;
       const currentValue = value ?? getDefaultValue(stepStartValue, min);
       const newValue = roundToStep(
@@ -351,9 +346,6 @@
 
       value = newValue;
       inputValue = formatter ? formatter.format(newValue) : newValue.toString();
-
-      dispatch("input", value);
-      dispatch("change", value);
     } else {
       // When allowEmpty is false and value is null, set to default value first
       if (!allowEmpty && value === null) {
@@ -370,10 +362,10 @@
         /** @type {HTMLInputElement} */ (ref).stepDown(multiplier);
       }
       value = +(/** @type {HTMLInputElement} */ (ref).value);
-
-      dispatch("input", value);
-      dispatch("change", value);
     }
+
+    dispatch("input", value);
+    dispatch("change", value);
   }
 
   $: incrementLabel = translateWithId("increment");
@@ -495,6 +487,22 @@
     }
   }
 
+  /**
+   * @param {string} text
+   * @param {boolean} [normalize] Tell thousands from decimals, without a locale.
+   */
+  function parseText(text, normalize) {
+    return locale
+      ? parseLocaleValue(
+          text,
+          groupSeparator,
+          decimalSeparator,
+          formatOptions?.style,
+          affixes,
+        )
+      : parse(text, normalize);
+  }
+
   // A form reset restores the field without an input event. Without
   // `allowEmpty` the field cannot be empty, so its value attribute follows
   // the current value (reflectDefaultValue) and a reset keeps it; with
@@ -509,17 +517,7 @@
     userInputActive = false;
     groupTyped = false;
     groupInvalid = false;
-    const raw = ref.value;
-    value =
-      useTextMode && locale
-        ? parseLocaleValue(
-            raw,
-            groupSeparator,
-            decimalSeparator,
-            formatOptions?.style,
-            affixes,
-          )
-        : parse(raw);
+    value = parseText(ref.value);
   }
 
   /** @param {string} text */
@@ -551,15 +549,7 @@
       if (groups === 0) groupTyped = false;
       else if (pasted || groups > countGroups(inputValue)) groupTyped = true;
       inputValue = input.value;
-      const parsed = locale
-        ? parseLocaleValue(
-            input.value,
-            groupSeparator,
-            decimalSeparator,
-            formatOptions?.style,
-            affixes,
-          )
-        : parse(input.value);
+      const parsed = parseText(input.value);
       // Only a paste is complete. "1,2" can be on its way to "1,234".
       groupInvalid = pasted && hasInvalidGroup(input.value, parsed);
       if (groupInvalid) {
@@ -583,15 +573,7 @@
   function handleChange(event) {
     const input = /** @type {HTMLInputElement} */ (event.target);
     userInputActive = false;
-    let parsedValue = locale
-      ? parseLocaleValue(
-          input.value,
-          groupSeparator,
-          decimalSeparator,
-          formatOptions?.style,
-          affixes,
-        )
-      : parse(input.value, useTextMode);
+    let parsedValue = parseText(input.value, useTextMode);
 
     groupInvalid = hasInvalidGroup(input.value, parsedValue);
     if (groupInvalid) {
