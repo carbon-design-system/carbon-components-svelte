@@ -8,10 +8,11 @@
 /// Absolutely positioned fluid label that overlays the top of a fluid field
 /// and truncates with an ellipsis instead of wrapping. (Carbon scrolls it
 /// sideways with a hidden scrollbar, which makes a cut-off label a tab stop
-/// of its own in browsers that focus scroll containers.)
+/// of its own in browsers that focus scroll containers.) Pass
+/// `max-inline-size` where a counter shares the row.
 /// @access private
 /// @group components
-@mixin fluid-label {
+@mixin fluid-label($size: inline-size) {
   position: absolute;
   z-index: 1;
   display: block;
@@ -20,7 +21,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   block-size: to-rem(16px);
-  inline-size: calc(100% - to-rem(32px));
+  #{$size}: calc(100% - to-rem(32px));
   inset-block-start: to-rem(13px);
   @include ccs-inset-inline($start: $carbon--spacing-05);
 }
@@ -83,18 +84,6 @@
   margin: 0 to-rem(16px);
   border-block-end: 1px solid $border-subtle;
   inline-size: calc(100% - to-rem(32px));
-}
-
-/// Full-width divider drawn via `border-style`/`border-color`, leaving
-/// `border-block-end` for a sibling rule to fill in.
-/// @access private
-/// @group components
-@mixin fluid-divider-frame {
-  display: block;
-  border-style: solid;
-  border-color: $border-subtle;
-  margin: 0 to-rem(16px);
-  border-block-end: none;
 }
 
 /// Small skeleton placeholder bar standing in for a fluid label.

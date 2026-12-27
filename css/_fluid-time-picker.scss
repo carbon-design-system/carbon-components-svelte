@@ -343,9 +343,7 @@
     .#{$prefix}--time-picker__divider,
   .#{$prefix}--time-picker--fluid.#{$prefix}--time-picker--fluid--warning
     .#{$prefix}--time-picker__divider {
-    @include fluid-divider-frame;
-
-    inline-size: calc(100% - to-rem(32px));
+    @include fluid-divider-rule;
   }
 
   // The focused cell draws focus in every state, inside the composite

@@ -26,29 +26,11 @@
   // Block, not flex, so a long label can end in an ellipsis; slotted
   // labels get their flex row back from `fluid-label-slotted`.
   .#{$prefix}--text-area--fluid .#{$prefix}--label {
-    position: absolute;
-    z-index: 1;
-    display: block;
-    margin: 0;
-    max-inline-size: calc(100% - #{$carbon--spacing-05 * 2});
-    block-size: to-rem(16px);
-    inset-block-start: to-rem(13px);
-
-    &:not(.#{$prefix}--text-area__label-counter) {
-      inline-size: auto;
-      @include ccs-inset-inline($carbon--spacing-05, auto);
-    }
+    @include fluid-label(max-inline-size);
 
     &.#{$prefix}--text-area__label-counter {
-      inline-size: auto;
       @include ccs-inset-inline(auto, $carbon--spacing-05);
     }
-  }
-
-  .#{$prefix}--text-area--fluid .#{$prefix}--label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .#{$prefix}--text-area--fluid .#{$prefix}--label.#{$prefix}--label--slotted {
@@ -98,7 +80,7 @@
   .#{$prefix}--text-area--fluid
     .#{$prefix}--text-area__wrapper--warn
     .#{$prefix}--text-area__divider {
-    @include fluid-divider-frame;
+    @include fluid-divider-rule;
   }
 
   .#{$prefix}--text-area--fluid
