@@ -83,6 +83,7 @@ describe("treeVirtualIndex", () => {
     expect(rows.map((r) => r.depth)).toEqual([0, 0, 0]);
     expect(rows[1].hasChildren).toBe(true);
     expect(rows[2].hasChildren).toBe(true);
+    expect(index.totalCount).toBe(3);
   });
 
   it("expands only loaded children when an id is expanded", () => {
@@ -135,11 +136,5 @@ describe("treeVirtualIndex", () => {
     expect(expanded.findIndexById(3)).toBe(3);
     expect(expanded.findIndexById(5)).toBe(5);
     expect(expanded.findIndexById(99)).toBe(-1);
-  });
-
-  it("empty expandAll-shaped set still lists roots only until parents expand", () => {
-    const index = createTreeVirtualIndex(nodes, new Set());
-    expect(index.totalCount).toBe(3);
-    expect(index.getRowAt(0)?.node.id).toBe(0);
   });
 });

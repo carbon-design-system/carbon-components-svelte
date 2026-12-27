@@ -277,22 +277,6 @@ describe("onShortcut", () => {
     off();
   });
 
-  it("skips a shortcut without a command modifier while typing in a field", () => {
-    const callback = vi.fn();
-    const off = onShortcut("/", callback);
-    const input = document.createElement("input");
-    document.body.append(input);
-
-    input.dispatchEvent(key({ key: "/" }));
-    expect(callback).not.toHaveBeenCalled();
-
-    document.body.dispatchEvent(key({ key: "/" }));
-    expect(callback).toHaveBeenCalledTimes(1);
-
-    input.remove();
-    off();
-  });
-
   it.each([
     ["an input", () => document.createElement("input")],
     ["a textarea", () => document.createElement("textarea")],
@@ -333,19 +317,6 @@ describe("onShortcut", () => {
     document.body.dispatchEvent(key({ key: "/" }));
     expect(callback).toHaveBeenCalledTimes(2);
 
-    off();
-  });
-
-  it("fires a command shortcut from a field", () => {
-    const callback = vi.fn();
-    const off = onShortcut("ctrl+k", callback);
-    const input = document.createElement("input");
-    document.body.append(input);
-
-    input.dispatchEvent(key({ key: "k", ctrlKey: true }));
-    expect(callback).toHaveBeenCalledTimes(1);
-
-    input.remove();
     off();
   });
 });
