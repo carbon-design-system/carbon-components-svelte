@@ -38,10 +38,10 @@
 
   async function copyMarkdownFromMenu() {
     try {
-      await copyFeedback.onClick(async () => {
-        const ok = await copyComponentMarkdown(component, markdownUrl);
-        if (!ok) throw new Error("Failed to copy markdown");
-      }, 2000);
+      await copyFeedback.onClick(
+        () => copyComponentMarkdown(component, markdownUrl),
+        2000,
+      );
     } catch {
       // The feedback shows the failure.
     }

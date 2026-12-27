@@ -29,11 +29,11 @@
       return;
     }
     const token = ++loading;
-    const loaded = await loadPage(next).catch(reloadForNewBuild);
-    if (token !== loading || !loaded) return;
+    const component = await loadPage(next).catch(reloadForNewBuild);
+    if (token !== loading || !component) return;
     eagerContent.set(scrollsAwayFromTop());
-    Page = loaded.component;
-    route.set(loaded.route);
+    Page = component;
+    route.set(next);
     await tick();
     restoreScroll();
   }

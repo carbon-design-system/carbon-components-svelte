@@ -2,9 +2,9 @@
   import { Tab, TabContent, Tabs } from "carbon-components-svelte";
   import type { InstallCmds } from "../quick-start-snippets";
   import {
+    PACKAGE_MANAGER_TAB_LABELS,
     PACKAGE_MANAGERS,
     packageManagerIndex,
-    packageManagerTabLabel,
   } from "../store";
   import CodeBlock from "./CodeBlock.svelte";
   import DocCodeBox from "./DocCodeBox.svelte";
@@ -17,7 +17,7 @@
   on:change={(e) => packageManagerIndex.set(e.detail)}
 >
   {#each PACKAGE_MANAGERS as pm (pm)}
-    <Tab label={packageManagerTabLabel(pm)} />
+    <Tab label={PACKAGE_MANAGER_TAB_LABELS[pm]} />
   {/each}
   <svelte:fragment slot="content">
     {#each PACKAGE_MANAGERS as pm (pm)}

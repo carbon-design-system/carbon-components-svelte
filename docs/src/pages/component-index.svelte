@@ -60,12 +60,8 @@
   let lastUrlCategories = "";
   let lastUrlQuery = "";
 
-  function normalizeCategories(raw: string): string {
-    return serializeCategoryFilterParam(parseCategoryFilterParam(raw || null));
-  }
-
   function applyUrlCategories(raw: string) {
-    const labels = parseCategoryFilterParam(raw || null);
+    const labels = parseCategoryFilterParam(raw);
     const normalized = serializeCategoryFilterParam(labels);
     if (normalized === lastUrlCategories) return;
     lastUrlCategories = normalized;
@@ -85,17 +81,14 @@
   function syncFiltersToUrl(
     ids: string[],
     searchQuery: string,
-    currentParams: Record<string, unknown>,
+    currentParams: Record<string, string>,
   ) {
-    if (!urlSyncEnabled) return;
     const serializedCategories = serializeCategoryFilterParam(ids);
     const normalizedQuery = searchQuery.trim();
-    const currentCategories = normalizeCategories(
-      String(currentParams[CATEGORY_FILTER_PARAM] ?? ""),
+    const currentCategories = serializeCategoryFilterParam(
+      parseCategoryFilterParam(currentParams[CATEGORY_FILTER_PARAM] ?? null),
     );
-    const currentQuery = String(
-      currentParams[SEARCH_FILTER_PARAM] ?? "",
-    ).trim();
+    const currentQuery = (currentParams[SEARCH_FILTER_PARAM] ?? "").trim();
     if (
       serializedCategories === currentCategories &&
       normalizedQuery === currentQuery
@@ -103,10 +96,7 @@
       return;
     }
 
-    const nextParams: Record<string, string> = {};
-    for (const [key, value] of Object.entries(currentParams)) {
-      if (typeof value === "string") nextParams[key] = value;
-    }
+    const nextParams = { ...currentParams };
     if (serializedCategories) {
       nextParams[CATEGORY_FILTER_PARAM] = serializedCategories;
     } else {

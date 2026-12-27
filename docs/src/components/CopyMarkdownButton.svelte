@@ -12,20 +12,15 @@
   export let bytes = 0;
   export let size: "sm" | "md" | "lg" | "xl" = "md";
   export let tooltipPosition: "top" | "right" | "bottom" | "left" = "bottom";
-
-  async function copyMarkdown() {
-    const ok = await copyComponentMarkdown(name, href);
-    if (!ok) throw new Error("Failed to copy markdown");
-  }
 </script>
 
 <CopyButton
   kind="ghost"
   {size}
   {tooltipPosition}
-  copy={copyMarkdown}
+  copy={() => copyComponentMarkdown(name, href)}
   feedbackIcon={Checkmark}
-  iconDescription={formatCopyIconDescription(false, bytes)}
+  iconDescription={formatCopyIconDescription(bytes)}
 />
 
 <style>

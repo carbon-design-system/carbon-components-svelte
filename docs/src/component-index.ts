@@ -1,6 +1,5 @@
 import FILE_PATHS from "virtual:component-api/file-paths";
-import { REPO } from "virtual:site";
-import pkg from "../../package.json" with { type: "json" };
+import { REPO, VERSION } from "virtual:site";
 import {
   CATEGORY_BY_COMPONENT,
   COMPONENT_CATEGORIES,
@@ -18,7 +17,7 @@ function versionRank(version?: string): number {
     .reduce((rank, part) => rank * 1000 + (Number.parseInt(part, 10) || 0), 0);
 }
 
-const PUBLISHED_VERSION_RANK = versionRank(pkg.version);
+const PUBLISHED_VERSION_RANK = versionRank(VERSION);
 
 function isNewComponent(name: string): boolean {
   const since = COMPONENT_SINCE_VERSIONS[name];
@@ -45,12 +44,6 @@ const VALID_CATEGORY_LABELS = new Set(
   COMPONENT_CATEGORIES.map((category) => category.label),
 );
 
-const FILE_PATH_BY_MODULE = new Map(Object.entries(FILE_PATHS));
-
-function sourcePathFor(name: string): string {
-  return FILE_PATH_BY_MODULE.get(name) ?? `src/${name}/${name}.svelte`;
-}
-
 export function sourceRepoUrl(sourcePath: string): string {
   return `${REPO}/tree/master/${sourcePath}`;
 }
@@ -74,7 +67,7 @@ export function buildComponentIndex(): ComponentIndexEntry[] {
       category,
       categoryLower: category.toLowerCase(),
       href: `/components/${name}`,
-      sourcePath: sourcePathFor(name),
+      sourcePath: FILE_PATHS[name] ?? `src/${name}/${name}.svelte`,
       markdownHref: `/components/${name}.md`,
       sinceVersion,
       sinceRank: versionRank(sinceVersion),

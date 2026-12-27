@@ -17,19 +17,15 @@ function formatTokenEstimate(bytes: number): string {
   return `~${rounded}k tokens`;
 }
 
-export function formatCopyIconDescription(
-  copied: boolean,
-  bytes: number,
-): string {
-  const label = copied ? "Copied!" : "Copy Markdown";
-  if (bytes <= 0) return label;
-  return `${label}\n${formatFileSize(bytes)} (${formatTokenEstimate(bytes)})`;
+export function formatCopyIconDescription(bytes: number): string {
+  if (bytes <= 0) return "Copy Markdown";
+  return `Copy Markdown\n${formatFileSize(bytes)} (${formatTokenEstimate(bytes)})`;
 }
 
 export async function copyComponentMarkdown(
   name: string,
   href: string,
-): Promise<boolean> {
+): Promise<void> {
   let markdown = markdownCache.get(name);
 
   if (!markdown) {
@@ -40,8 +36,7 @@ export async function copyComponentMarkdown(
     }
   }
 
-  if (!markdown) return false;
+  if (!markdown) throw new Error("Failed to copy markdown");
 
   await navigator.clipboard.writeText(markdown);
-  return true;
 }

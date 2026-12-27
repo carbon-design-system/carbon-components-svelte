@@ -22,16 +22,12 @@ export const theme = writable<CarbonTheme>(readStoredTheme());
 export const PACKAGE_MANAGERS = ["npm", "pnpm", "yarn", "bun"] as const;
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number];
 
-const PACKAGE_MANAGER_TAB_LABELS: Record<PackageManager, string> = {
+export const PACKAGE_MANAGER_TAB_LABELS: Record<PackageManager, string> = {
   npm: "npm",
   pnpm: "pnpm",
   yarn: "Yarn",
   bun: "Bun",
 };
-
-export function packageManagerTabLabel(manager: PackageManager): string {
-  return PACKAGE_MANAGER_TAB_LABELS[manager];
-}
 
 const DEFAULT_PACKAGE_MANAGER_INDEX = 0;
 
