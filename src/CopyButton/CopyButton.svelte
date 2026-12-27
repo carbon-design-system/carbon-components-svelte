@@ -370,9 +370,7 @@
     }
   }}
   on:animationend
-  on:animationend={(event) => {
-    copyFeedback.onAnimationEnd(event);
-  }}
+  on:animationend={copyFeedback.onAnimationEnd}
   on:mouseenter
   on:mouseenter={handleTooltipMouseEnter}
   on:mouseleave
@@ -426,8 +424,6 @@
     }}
     on:mouseleave={handleTooltipMouseLeave}
     on:cover={handleTooltipCover}
-    on:animationend={(event) => {
-      copyFeedback.onAnimationEnd(event);
-    }}
+    on:animationend={copyFeedback.onAnimationEnd}
   />
 {/if}
