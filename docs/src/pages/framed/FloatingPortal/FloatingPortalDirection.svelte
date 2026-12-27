@@ -118,7 +118,7 @@
         on:dragstart={handleDragStartBottom}
         on:drag={handleDragBottom}
         on:dragend={handleDragEndBottom}
-        on:keydown={(e) => {
+        on:keydown|self={(e) => {
           if (e.key === "Enter") openBottom = !openBottom;
         }}
         title="Drag to move, click to toggle"
@@ -151,7 +151,7 @@
         on:dragstart={handleDragStartTop}
         on:drag={handleDragTop}
         on:dragend={handleDragEndTop}
-        on:keydown={(e) => {
+        on:keydown|self={(e) => {
           if (e.key === "Enter") openTop = !openTop;
         }}
         title="Drag to move, click to toggle"
