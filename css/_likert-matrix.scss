@@ -92,12 +92,7 @@ $likert-matrix-points: (3, 4, 5, 6, 7, 8, 9, 10, 11);
 
   // The radio is hidden, so the mark carries the focus ring and the state.
   .#{$prefix}--likert-matrix__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    clip-path: inset(50%);
-    opacity: 0;
+    @include hidden;
   }
 
   .#{$prefix}--likert-matrix__mark {
