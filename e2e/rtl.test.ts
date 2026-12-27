@@ -202,6 +202,39 @@ function expectMirrored(
   }
 }
 
+type Offsets = Record<string, { start: number; end: number }>;
+
+/** Every part keeps its offsets, but those whose name starts with `ignored`. */
+function expectSameOffsets(ltr: Offsets, rtl: Offsets, ignored?: string) {
+  expect.soft(Object.keys(rtl).sort()).toEqual(Object.keys(ltr).sort());
+  // One list, so a failure names every part that stayed put.
+  const unmirrored = Object.entries(ltr).flatMap(([name, box]) => {
+    const actual = rtl[name];
+    if (!actual || (ignored && name.startsWith(ignored))) return [];
+    const off =
+      Math.abs(actual.start - box.start) > 1 ||
+      Math.abs(actual.end - box.end) > 1;
+    return off
+      ? [
+          `${name}: ${box.start}-${box.end} became ${actual.start}-${actual.end}`,
+        ]
+      : [];
+  });
+  expect.soft(unmirrored).toEqual([]);
+}
+
+/**
+ * Safari draws a field's neutral text ("-5", "3 / 4") left to right but
+ * places the caret as if it ran right to left:
+ * https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
+ */
+function fixmeSafariCaret(browserName: string) {
+  test.fixme(
+    browserName === "webkit",
+    "Safari misplaces the caret in neutral text in RTL fields (#5740)",
+  );
+}
+
 /** The moving parts of the `${prefix}slider` and `${prefix}range-slider`. */
 function sliderParts(prefix: string) {
   const slider = `[data-testid=${prefix}slider]`;
@@ -327,24 +360,18 @@ test.describe("right-to-left layout", () => {
   test("mirrors the UI Shell, closed list boxes and tree rows", async ({
     page,
   }) => {
-    // Measure once the fonts load. Run first in a worker, the header
-    // name measured in the fallback font in LTR and in IBM Plex in RTL.
-    const viewportWidth = await page.evaluate(async () => {
-      const width = document.documentElement.clientWidth;
-      await document.fonts.ready;
-      return width;
-    });
+    const width = await viewportWidth(page);
     const ltr = await boxes(page, PARTS);
 
     await setDirection(page, "rtl");
     const rtl = await boxes(page, PARTS);
-    expectMirrored(rtl, mirror(ltr, viewportWidth));
+    expectMirrored(rtl, mirror(ltr, width));
 
     // The positions named in the request, spelled out.
     const sideNav = rtl.sideNav as Box;
-    expect(sideNav.right).toBe(viewportWidth);
+    expect(sideNav.right).toBe(width);
     expect((rtl.headerActions as Box).left).toBe(0);
-    expect((rtl.headerName as Box).right).toBe(viewportWidth);
+    expect((rtl.headerName as Box).right).toBe(width);
     expect((rtl.content as Box).right).toBe(sideNav.left);
 
     const comboBox = await boxes(page, {
@@ -409,14 +436,12 @@ test.describe("right-to-left layout", () => {
   });
 
   test("mirrors the TreeView active and selected bars", async ({ page }) => {
-    const viewportWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
+    const width = await viewportWidth(page);
     const ltr = await barBoxes(page, BARS);
 
     await setDirection(page, "rtl");
     const rtl = await barBoxes(page, BARS);
-    expectMirrored(rtl, mirror(ltr, viewportWidth));
+    expectMirrored(rtl, mirror(ltr, width));
   });
 
   test("points a collapsed TreeView caret toward the children", async ({
@@ -651,9 +676,7 @@ test.describe("right-to-left layout", () => {
   }) => {
     const selectedIcon =
       "[data-testid=combobox] .bx--list-box__menu-item--active .bx--list-box__menu-item__selected-icon";
-    const viewportWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
+    const width = await viewportWidth(page);
     const input = page.getByTestId("combobox").locator("input");
 
     await input.click();
@@ -665,7 +688,7 @@ test.describe("right-to-left layout", () => {
     await input.click();
     await expect(page.locator(selectedIcon)).toBeVisible();
     const rtl = await boxes(page, { selectedIcon });
-    expectMirrored(rtl, mirror(ltr, viewportWidth));
+    expectMirrored(rtl, mirror(ltr, width));
   });
 
   test("puts MultiSelect checkboxes at the inline start", async ({ page }) => {
@@ -906,9 +929,7 @@ test.describe("right-to-left layout", () => {
     { tag: "@webkit" },
     async ({ page }) => {
       const parts = sliderParts("");
-      const viewportWidth = await page.evaluate(
-        () => document.documentElement.clientWidth,
-      );
+      const width = await viewportWidth(page);
       const ltr = await boxes(page, parts);
 
       // Nothing reports a page direction change, so each slider re-reads
@@ -921,7 +942,7 @@ test.describe("right-to-left layout", () => {
           message: "handles flip",
         })
         .toEqual([-1, -1]);
-      expectMirrored(await boxes(page, parts), mirror(ltr, viewportWidth));
+      expectMirrored(await boxes(page, parts), mirror(ltr, width));
 
       // A press 10% in from the right is 1, and ArrowLeft raises it.
       const range = page.getByTestId("range-slider");
@@ -1005,15 +1026,13 @@ test.describe("right-to-left layout", () => {
           );
         });
 
-    const viewportWidth = await page.evaluate(
-      () => document.documentElement.clientWidth,
-    );
+    const width = await viewportWidth(page);
     const ltr = { ...(await boxes(page, parts)), ...(await lines()) };
     await setDirection(page, "rtl");
     const rtl = { ...(await boxes(page, parts)), ...(await lines()) };
 
     expect(Object.keys(ltr)).toContain("line1");
-    expectMirrored(rtl, mirror(ltr, viewportWidth));
+    expectMirrored(rtl, mirror(ltr, width));
   });
 
   // Both platforms' keys share one grid cell as wide as the wider set. The
@@ -1401,23 +1420,8 @@ test.describe("right-to-left text fields", () => {
 
     await setDirection(page, "rtl");
     const rtl = await fieldOffsets(page);
-    expect.soft(Object.keys(rtl).sort()).toEqual(Object.keys(ltr).sort());
-    // One list, so a failure names every part that stayed put.
-    const unmirrored = Object.entries(ltr).flatMap(([name, box]) => {
-      // A code reads from left to right on both pages.
-      if (name.startsWith("fluid-pin-code-invalid input")) return [];
-      const actual = rtl[name];
-      if (!actual) return [];
-      const off =
-        Math.abs(actual.start - box.start) > 1 ||
-        Math.abs(actual.end - box.end) > 1;
-      return off
-        ? [
-            `${name}: ${box.start}-${box.end} became ${actual.start}-${actual.end}`,
-          ]
-        : [];
-    });
-    expect(unmirrored).toEqual([]);
+    // A code reads from left to right on both pages.
+    expectSameOffsets(ltr, rtl, "fluid-pin-code-invalid input");
   });
 
   test("cuts a long file name in its middle and keeps its size in order", async ({
@@ -1482,8 +1486,7 @@ test.describe("right-to-left text fields", () => {
   }) => {
     const field = page.getByTestId("fluid-number-invalid");
     const lastStepper = field.locator(".bx--number__control-btn").last();
-    const shadow = () =>
-      lastStepper.evaluate((node) => getComputedStyle(node).boxShadow);
+    const shadow = () => boxShadow(lastStepper);
 
     await field.locator("input").focus();
     const ltr = await shadow();
@@ -1497,13 +1500,7 @@ test.describe("right-to-left text fields", () => {
     "reads a Search query in its own direction, at the page's start",
     { tag: "@webkit" },
     async ({ page, browserName }) => {
-      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-      // places the caret as if it ran right to left:
-      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-      test.fixme(
-        browserName === "webkit",
-        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-      );
+      fixmeSafariCaret(browserName);
       await setDirection(page, "rtl");
       // "3" is at the left end, so the caret lands before it.
       expect(
@@ -1516,13 +1513,7 @@ test.describe("right-to-left text fields", () => {
     "reads typed text in its own direction, at the page's start",
     { tag: "@webkit" },
     async ({ page, browserName }) => {
-      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-      // places the caret as if it ran right to left:
-      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-      test.fixme(
-        browserName === "webkit",
-        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-      );
+      fixmeSafariCaret(browserName);
       await setDirection(page, "rtl");
       const fields = {
         TextInput: page.getByTestId("text-invalid").locator("input"),
@@ -1783,23 +1774,7 @@ test.describe("right-to-left buttons", () => {
 
     await setDirection(page, "rtl");
     const rtl = await buttonOffsets(page);
-    expect
-      .soft(Object.keys(rtl.parts).sort())
-      .toEqual(Object.keys(ltr.parts).sort());
-    // One list, so a failure names every part that stayed put.
-    const unmirrored = Object.entries(ltr.parts).flatMap(([name, box]) => {
-      const actual = rtl.parts[name];
-      if (!actual) return [];
-      const off =
-        Math.abs(actual.start - box.start) > 1 ||
-        Math.abs(actual.end - box.end) > 1;
-      return off
-        ? [
-            `${name}: ${box.start}-${box.end} became ${actual.start}-${actual.end}`,
-          ]
-        : [];
-    });
-    expect.soft(unmirrored).toEqual([]);
+    expectSameOffsets(ltr.parts, rtl.parts);
 
     // The label starts as far in as in LTR (16px, 17px for ghosts), and the
     // icon follows it, at the inline end.
@@ -1921,10 +1896,8 @@ test.describe("right-to-left buttons", () => {
   });
 });
 
-type Rect = { left: number; right: number };
-
 /** A locator's left and right edges, rounded to whole pixels. */
-async function edges(locator: Locator): Promise<Rect> {
+async function edges(locator: Locator): Promise<Span> {
   const box = await locator.boundingBox();
   if (!box) throw new Error("no box");
   return { left: Math.round(box.x), right: Math.round(box.x + box.width) };
@@ -2568,12 +2541,6 @@ test.describe("right-to-left date picker", () => {
     await expect(page.locator(CALENDAR_PARTS.selectedMonth)).toBeVisible();
   });
 
-  const viewportWidth = (page: Page) =>
-    page.evaluate(async () => {
-      await document.fonts.ready;
-      return document.documentElement.clientWidth;
-    });
-
   test("runs the grids, the arrows and the range from the right", async ({
     page,
   }) => {
@@ -2642,6 +2609,7 @@ test.describe("right-to-left date picker", () => {
   test("opens a calendar at its field's inline start and keeps it in view", async ({
     page,
   }) => {
+    await page.evaluate(() => document.fonts.ready);
     const width = await viewportWidth(page);
     const open = page.locator(
       ".bx--date-picker__calendar.bx--date-picker__calendar--open",
@@ -2726,13 +2694,7 @@ test.describe("right-to-left date picker", () => {
     "keeps a date and time in reading order",
     { tag: "@webkit" },
     async ({ page, browserName }) => {
-      // Safari draws a field's neutral text ("-5", "3 / 4") left to right but
-      // places the caret as if it ran right to left:
-      // https://github.com/carbon-design-system/carbon-components-svelte/issues/5740
-      test.fixme(
-        browserName === "webkit",
-        "Safari misplaces the caret in neutral text in RTL fields (#5740)",
-      );
+      fixmeSafariCaret(browserName);
       // Bidi reordered "03/15/2024 2:30 PM" by the page's direction, so an
       // RTL page showed "PM 2:30 03/15/2024". Read left to right, the field's
       // caret offsets must run from the start of the text to its end, and the
