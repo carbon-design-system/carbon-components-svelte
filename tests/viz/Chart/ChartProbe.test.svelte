@@ -15,7 +15,6 @@
     groups,
     scales,
     hover,
-    hidden,
     brush,
     includeY: include,
     toggleSeries,
@@ -38,7 +37,6 @@
     .filter((group) => !group.hidden)
     .map((group) => group.key)
     .join(",")}
-  data-hidden={$hidden.join(",")}
   data-y-ticks={$scales.yTicks.join(",")}
   data-x-ticks={$scales.xTicks.map($scales.xFormat).join(",")}
   data-hover-x={$hover ? $hover.x : ""}

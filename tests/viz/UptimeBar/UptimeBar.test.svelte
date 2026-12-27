@@ -24,7 +24,6 @@
   selectable
   bind:selected
   label="API wählen"
-  data-testid="selectable"
   on:select={(e) => onselect(e.detail)}
 />
 <UptimeBar

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { rect } from "../../utils/rect";
 import { user } from "../../utils/user";
 import Chart from "./Chart.test.svelte";
 
@@ -225,18 +226,7 @@ describe("Chart", () => {
       render(Chart, { keyboard: "application" });
       const live = () =>
         screen.getByRole("figure").querySelector("[aria-live]");
-      svg().getBoundingClientRect = () =>
-        ({
-          left: 0,
-          top: 0,
-          width: 640,
-          height: 288,
-          right: 640,
-          bottom: 288,
-          x: 0,
-          y: 0,
-          toJSON() {},
-        }) as DOMRect;
+      svg().getBoundingClientRect = () => rect({ width: 640, height: 288 });
 
       await fireEvent.pointerMove(svg(), { clientX: 320, clientY: 100 });
       await new Promise((resolve) => setTimeout(resolve, 30));

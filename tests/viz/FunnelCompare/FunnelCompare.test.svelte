@@ -35,7 +35,6 @@
   {loading}
   {error}
   bind:selected
-  data-testid="compare"
   on:select={(e) => onselect(e.detail)}
 />
 <output data-testid="selected"

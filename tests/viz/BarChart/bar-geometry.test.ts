@@ -15,7 +15,7 @@ function setup(
   include: number[] = [],
   hidden: string[] = [],
   orientation: "vertical" | "horizontal" = "vertical",
-  domain: { yScale?: "log"; zero?: boolean } = {},
+  domain: { yScale?: "log"; zero?: boolean; yDomain?: [number, number] } = {},
 ) {
   const built = buildGroups(rows, {
     x: (row) => row.q,
@@ -111,16 +111,10 @@ describe("buildBars", () => {
   });
 
   test("normalized: positive values in a slot fill it from 0 to 1", () => {
-    const built = buildGroups(rows, {
-      x: (row) => row.q,
-      y: (row) => row.v,
-      series: (row) => row.s,
+    const { groups, scales } = setup(rows, [], [], "vertical", {
+      yDomain: [0, 1],
     });
-    const scales = buildScales(resolveDomain(built, { yDomain: [0, 1] }), {
-      width: 440,
-      height: 240,
-    });
-    const slot0 = buildBars(built.groups, scales, {
+    const slot0 = buildBars(groups, scales, {
       mode: "normalized",
     }).filter((bar) => bar.slot === 0);
     const total = slot0.reduce((sum, bar) => sum + bar.height, 0);
