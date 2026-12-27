@@ -44,6 +44,14 @@
    */
 
   /**
+   * Fires when people make a column wider or narrower, before `columnWidths`
+   * changes. Call `preventDefault()` to keep the old widths. `widths` has the
+   * width of every column.
+   * @event resize
+   * @type {{ key: string; width: number; widths: Record<string, number> }}
+   */
+
+  /**
    * @typedef {Record<string, any>} DataGridRow
    */
 
@@ -53,6 +61,7 @@
    * @property {string} [title] - The column header text. Defaults to `key`.
    * @property {number} [width] - Width in px. Defaults to `defaultColumnWidth`.
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
+   * @property {boolean} [columnResizable] - Override the grid's `resizable` for this column.
    * @property {boolean} [sortable] - Add a button that sorts by the column. It dispatches `sort`.
    * @property {ReadonlyArray<"sum" | "average">} [summary] - What `DataGridSummary` may show for the column's numbers. Defaults to both. A percent has an average but no sum: `["average"]`.
    * @property {boolean} [grow] - Let the column take the width the others leave, with `width` as its least. Columns that grow share it.
@@ -174,6 +183,26 @@
   export let defaultColumnWidth = 120;
 
   /**
+   * Set to `true` to add a handle to each column header that makes the column
+   * wider or narrower. A column's `columnResizable` overrides it.
+   */
+  export let resizable = false;
+
+  /**
+   * The widths in px by column `key`, once people have changed one. A column
+   * that grows then stops. Bind it to save the widths, and set it to `{}` for
+   * the columns' own widths again.
+   * @type {Record<string, number>}
+   */
+  export let columnWidths = {};
+
+  /**
+   * Override the name of the handle that changes a column's width.
+   * @type {(title: string) => string}
+   */
+  export let resizeHandleText = (title) => `Resize ${title}`;
+
+  /**
    * Set the width in px of the row header column. By default it fits the
    * largest row number.
    * @type {number | undefined}
@@ -292,9 +321,11 @@
   }
 
   import { createEventDispatcher, onMount, tick } from "svelte";
+  import { columnBounds, fittedWidth } from "../DataTable/column-widths.js";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinArrowsVertical from "../icons/ArrowsVertical.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { hasModifierKey } from "../utils/has-modifier-key.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { isImeComposition } from "../utils/ime-composition.js";
   import {
@@ -330,6 +361,7 @@
     scaleScroll,
     toHtmlTable,
     toTsv,
+    withWidths,
   } from "./data-grid-utils.js";
 
   const dispatch = createEventDispatcher();
@@ -341,6 +373,11 @@
   } = getIconContext();
 
   const ROW_OVERSCAN = 6;
+  const { min: MIN_WIDTH, max: MAX_WIDTH } = columnBounds({});
+  const RESIZE_STEP = 10;
+  const LARGE_RESIZE_STEP = 40;
+  // A double click on a handle reads this many rows for the longest text.
+  const FIT_ROWS = 10_000;
   // Firefox lays out nothing past 17.9 million px, Chrome and Safari 33.5.
   const MAX_PANE_HEIGHT = 15_000_000;
   const SCROLL_IDLE_MS = 150;
@@ -350,6 +387,10 @@
   const FALLBACK_VIEWPORT_WIDTH = 1024;
   // The padding of a cell at each side, and its border.
   const CELL_EDGES = 33;
+  // 24px, 4 of them in the cell's padding, and 4 to the name.
+  const SORT_BUTTON_WIDTH = 24;
+  // How much wider IBM Plex Sans is in the weight of the totals.
+  const SEMIBOLD = 1.05;
   const FALLBACK_VIEWPORT_HEIGHT = 400;
   // The controls Enter or F2 can move into, including those the grid took
   // out of the tab order.
@@ -376,6 +417,13 @@
   let scrollStart = 0;
   let lead = 0;
   let announcement = "";
+  /**
+   * The column whose handle is dragged.
+   * @type {{ column: number; x: number; width: number } | null}
+   */
+  let resizing = null;
+  /** @type {Record<string, number> | null} */
+  let liveWidths = null;
 
   /**
    * The cell that is typed in, which is always the active one.
@@ -395,7 +443,7 @@
     ? (rowHeaderWidth ?? Math.max(48, 28 + String(rowCount).length * 9))
     : 0;
   $: layout = buildColumnLayout(
-    columns,
+    withWidths(columns, liveWidths ?? columnWidths),
     defaultColumnWidth,
     measured ? viewportWidth - gutterWidth : 0,
   );
@@ -859,16 +907,150 @@
   }
 
   /**
-   * Move to the sort button above a column, which is out of the tab order.
+   * @param {DataGridColumn} column
+   * @param {boolean} resizable
+   */
+  function isResizable(column, resizable) {
+    return column.columnResizable ?? resizable;
+  }
+
+  /**
+   * Every column's width, with one changed.
+   * @param {number} column
+   * @param {number} width
+   */
+  function widthsWith(column, width) {
+    /** @type {Record<string, number>} */
+    const widths = {};
+    for (const [index, { key }] of columns.entries()) {
+      widths[key] =
+        index === column
+          ? Math.min(Math.max(Math.round(width), MIN_WIDTH), MAX_WIDTH)
+          : layout.widths[index];
+    }
+    return widths;
+  }
+
+  /**
+   * @param {number} column
+   * @param {Record<string, number>} widths
+   */
+  function resizeColumn(column, widths) {
+    const { key } = columns[column];
+    const detail = { key, width: widths[key], widths };
+    if (dispatch("resize", detail, { cancelable: true })) columnWidths = widths;
+  }
+
+  /**
+   * Fit a column to its name and its longest text.
    * @param {number} column
    */
-  async function focusSortButton(column) {
+  function fitColumn(column) {
+    const definition = columns[column];
+    /** @param {string} text */
+    const measure = (text) => {
+      let width = 0;
+      for (const char of text) width += charWidth?.(char) ?? 0;
+      return width;
+    };
+    // The name is set in a heavier weight than the characters measured.
+    const header = gridRef?.querySelector(
+      `.bx--data-grid__header--column[aria-colindex="${column + columnOffset}"]`,
+    );
+    const name =
+      header?.querySelector(".bx--data-grid__text")?.scrollWidth ?? 0;
+    let content = name + (definition.sortable ? SORT_BUTTON_WIDTH : 0);
+    const first = Math.max(0, Math.min(rowStart, rows.length - FIT_ROWS));
+    for (const row of rows.slice(first, first + FIT_ROWS)) {
+      if (row) content = Math.max(content, measure(cellText(row, definition)));
+    }
+    if (footerRow?.[definition.key] !== undefined) {
+      const total = measure(cellText(footerRow, definition));
+      content = Math.max(content, total * SEMIBOLD);
+    }
+    // Two px for kerning, which the characters alone don't have.
+    const width = fittedWidth({}, content + CELL_EDGES + 2);
+    resizeColumn(column, widthsWith(column, width));
+  }
+
+  /**
+   * @param {KeyboardEvent} event
+   * @param {number} column
+   */
+  function handleResizeKeydown(event, column) {
+    const { key } = event;
+    if (key === "ArrowDown" || key === "Escape") {
+      returnToCell(event, column);
+      return;
+    }
+    if (hasModifierKey(event)) return;
+    if (key === "Enter") {
+      event.preventDefault();
+      fitColumn(column);
+      return;
+    }
+    const step = event.shiftKey ? LARGE_RESIZE_STEP : RESIZE_STEP;
+    const now = layout.widths[column];
+    /** @type {Record<string, number>} */
+    const widths = {
+      ArrowLeft: now - step,
+      ArrowRight: now + step,
+      Home: MIN_WIDTH,
+      End: MAX_WIDTH,
+    };
+    const width = widths[inlineKey(key, $layoutDirection, gridRef)];
+    if (width === undefined) return;
+    event.preventDefault();
+    resizeColumn(column, widthsWith(column, width));
+  }
+
+  // On the document, since the press on a handle moves no focus here. First
+  // in line, so that a dialog around the grid stays open.
+  /** @param {KeyboardEvent} event */
+  function handleDragKeydown(event) {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    endResize();
+  }
+
+  function endResize() {
+    document.removeEventListener("keydown", handleDragKeydown, true);
+    resizing = null;
+    liveWidths = null;
+  }
+
+  /**
+   * From a control in a column's header back to the first row, or to the
+   * cell that says there are none.
+   * @param {KeyboardEvent} event
+   * @param {number} column
+   */
+  function returnToCell(event, column) {
+    event.preventDefault();
+    if (rowCount === 0) {
+      const empty = gridRef?.querySelector('[role="gridcell"]');
+      if (empty instanceof HTMLElement) empty.focus({ preventScroll: true });
+      return;
+    }
     const next = { row: 0, column };
     reveal(next, activeCell ?? undefined);
     activeCell = next;
+    focusActiveCell();
+  }
+
+  /**
+   * Move to a control in a column's header, which is out of the tab order.
+   * @param {number} column
+   * @param {"sort" | "resize"} control
+   */
+  async function focusHeaderControl(column, control) {
+    const next = { row: 0, column };
+    reveal(next, activeCell ?? undefined);
+    if (rowCount > 0) activeCell = next;
     await tick();
-    const button = gridRef?.querySelector(`[data-sort="${column}"]`);
-    if (button instanceof HTMLElement) button.focus({ preventScroll: true });
+    const node = gridRef?.querySelector(`[data-${control}="${column}"]`);
+    if (node instanceof HTMLElement) node.focus({ preventScroll: true });
   }
 
   /**
@@ -878,12 +1060,12 @@
   function handleSortKeydown(event, column) {
     const { key } = event;
     if (key === "ArrowDown" || key === "Escape") {
+      returnToCell(event, column);
+      return;
+    }
+    if (key === "ArrowUp" && isResizable(columns[column], resizable)) {
       event.preventDefault();
-      if (rowCount === 0) return;
-      const next = { row: 0, column };
-      reveal(next, activeCell ?? undefined);
-      activeCell = next;
-      focusActiveCell();
+      focusHeaderControl(column, "resize");
       return;
     }
     const movement = inlineKey(key, $layoutDirection, gridRef);
@@ -892,7 +1074,7 @@
     const step = movement === "ArrowRight" ? 1 : -1;
     let next = column + step;
     while (columns[next] && !columns[next].sortable) next += step;
-    if (columns[next]) focusSortButton(next);
+    if (columns[next]) focusHeaderControl(next, "sort");
   }
 
   function pageSize() {
@@ -1055,6 +1237,10 @@
   function handleDoubleClick(event) {
     // The grid captured the pointer, so it is the event's target.
     const pressed = document.elementFromPoint(event.clientX, event.clientY);
+    if (pressed instanceof HTMLElement && pressed.dataset.resize) {
+      fitColumn(Number(pressed.dataset.resize));
+      return;
+    }
     if (
       !editing &&
       activeCell &&
@@ -1072,6 +1258,10 @@
     if (!(target instanceof HTMLElement)) return;
     if (editorRef && target === editorRef) {
       handleEditorKeydown(event);
+      return;
+    }
+    if (target.dataset.resize !== undefined) {
+      handleResizeKeydown(event, Number(target.dataset.resize));
       return;
     }
     if (target.dataset.sort !== undefined) {
@@ -1107,7 +1297,15 @@
     }
 
     // The empty state cell has no active cell to move.
-    if (!activeCell) return;
+    if (!activeCell) {
+      const column = columns.findIndex(
+        (column) => column.sortable || isResizable(column, resizable),
+      );
+      if (key !== "ArrowUp" || hasModifierKey(event) || column < 0) return;
+      event.preventDefault();
+      focusHeaderControl(column, columns[column].sortable ? "sort" : "resize");
+      return;
+    }
     const ctrl = event.ctrlKey || event.metaKey;
 
     if (editable && (key === "Delete" || key === "Backspace")) {
@@ -1193,11 +1391,15 @@
       movement === "ArrowUp" &&
       !ctrl &&
       activeCell.row === 0 &&
-      columns[activeColumn].sortable
+      (columns[activeColumn].sortable ||
+        isResizable(columns[activeColumn], resizable))
     ) {
       event.preventDefault();
       select(null);
-      focusSortButton(activeColumn);
+      focusHeaderControl(
+        activeColumn,
+        columns[activeColumn].sortable ? "sort" : "resize",
+      );
       return;
     }
 
@@ -1335,6 +1537,15 @@
   function handlePointerStart(event) {
     const target = event.target;
     tapping = false;
+    const handle =
+      target instanceof HTMLElement ? target.dataset.resize : undefined;
+    if (handle !== undefined) {
+      if (!commit()) return false;
+      const column = Number(handle);
+      resizing = { column, x: event.clientX, width: layout.widths[column] };
+      document.addEventListener("keydown", handleDragKeydown, true);
+      return true;
+    }
     // A link or button in a cell takes its own press.
     if (
       !gridRef ||
@@ -1512,6 +1723,12 @@
 
   /** @param {PointerEvent} event */
   function handlePointerMove(event) {
+    if (resizing) {
+      const { column, x, width } = resizing;
+      const by = rtl() ? x - event.clientX : event.clientX - x;
+      liveWidths = widthsWith(column, width + by);
+      return;
+    }
     dragX = event.clientX;
     dragY = event.clientY;
     extendDrag();
@@ -1519,6 +1736,15 @@
   }
 
   function handlePointerEnd() {
+    if (resizing) {
+      const { column, width } = resizing;
+      const widths = liveWidths;
+      endResize();
+      if (widths && widths[columns[column].key] !== width) {
+        resizeColumn(column, widths);
+      }
+      return;
+    }
     if (dragFrame) cancelAnimationFrame(dragFrame);
     dragFrame = 0;
     dragCell = null;
@@ -1609,6 +1835,7 @@
       cellObserver?.disconnect();
       stopObserving?.();
       clearTimeout(alignTimer);
+      document.removeEventListener("keydown", handleDragKeydown, true);
       fonts?.removeEventListener?.("loadingdone", measureCharacters);
       if (dragFrame) cancelAnimationFrame(dragFrame);
     };
@@ -1622,6 +1849,7 @@
   tabindex="-1"
   class="bx--data-grid {$$restProps.class ?? ''}"
   class:bx--data-grid--rows-failed={rowsFailed}
+  class:bx--table-resize--dragging={resizing !== null}
   aria-label={labelText || $$restProps["aria-label"] || undefined}
   aria-rowcount={hasMore
     ? -1
@@ -1734,15 +1962,17 @@
           {#if header}
             {@const title = column.title ?? column.key}
             {@const direction = column.key === sortKey ? sortDirection : "none"}
+            {@const hasHandle = isResizable(column, resizable)}
             <div
               role="columnheader"
               class="bx--data-grid__header bx--data-grid__header--column"
+              class:bx--table-header--resizable={hasHandle}
               class:bx--data-grid__header--tall={headerRows === 2 &&
                 column.group === undefined}
               class:bx--data-grid__header--group-end={headerRows === 2 &&
                 column.group !== columns[columnIndex + 1]?.group}
               aria-sort={column.sortable ? direction : undefined}
-              aria-label={column.sortable ? title : undefined}
+              aria-label={column.sortable || hasHandle ? title : undefined}
               class:bx--data-grid__frozen={frozen}
               class:bx--data-grid__frozen--edge={columnIndex ===
                 frozenColumnCount - 1}
@@ -1776,6 +2006,20 @@
                     <ArrowUp />
                   {/if}
                 </button>
+              {/if}
+              {#if hasHandle}
+                <div
+                  role="separator"
+                  class="bx--table-resize__handle"
+                  tabindex="-1"
+                  data-resize={columnIndex}
+                  data-dragging={resizing?.column === columnIndex || undefined}
+                  aria-orientation="vertical"
+                  aria-label={resizeHandleText(title)}
+                  aria-valuenow={layout.widths[columnIndex]}
+                  aria-valuemin={MIN_WIDTH}
+                  aria-valuemax={MAX_WIDTH}
+                ></div>
               {/if}
             </div>
           {:else}

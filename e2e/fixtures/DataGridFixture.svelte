@@ -42,6 +42,7 @@
   $: if (latency) rows = $source.rows;
 
   const summary = params.get("summary") === "1";
+  const resizable = params.get("resize") === "1";
   const sortable = params.get("sort") === "1";
   // Every three columns after the first share a heading.
   const groups = params.get("groups") === "1";
@@ -184,6 +185,7 @@
       bind:activeCell
       bind:selection
       {footerRow}
+      {resizable}
       totalRows={latency ? $source.total : undefined}
       on:rows:request={({ detail }) => source.request(detail)}
       on:paste={handlePaste}

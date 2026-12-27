@@ -1150,6 +1150,114 @@ describe("DataGrid", () => {
       expect(onRequest.mock.calls).toEqual([[{ startRow: 4, endRow: 6 }]]);
     });
   });
+
+  describe("column widths", () => {
+    const handle = (column: number) =>
+      screen.getByRole("separator", { name: `Resize Column ${column}` });
+    const widths = () =>
+      [0, 1, 2].map((column) => mustCell(0, column).style.width);
+
+    function setup(props = {}) {
+      const { rows, columns } = makeGrid(3, 3);
+      const details: unknown[] = [];
+      render(DataGrid, {
+        rows,
+        // The last one takes the 552px that the grid has for columns.
+        columns: columns.map((column, c) => ({ ...column, grow: c === 2 })),
+        resizable: true,
+        activeCell: { row: 0, column: 1 },
+        onResize: ({ detail }: CustomEvent) => details.push(detail),
+        ...props,
+      });
+      measure(screen.getByRole("grid"));
+      return details;
+    }
+
+    it("follows a drag, and keeps the other columns as they are", async () => {
+      const details = setup();
+      await settle();
+      expect(widths()).toEqual(["100px", "100px", "352px"]);
+      const grid = screen.getByRole("grid");
+
+      await fireEvent.pointerDown(handle(1), { clientX: 248, pointerId: 1 });
+      await fireEvent.pointerMove(grid, { clientX: 298, pointerId: 1 });
+      expect(widths()).toEqual(["100px", "150px", "352px"]);
+      expect(details).toEqual([]);
+      await fireEvent.pointerUp(grid, { pointerId: 1 });
+
+      expect(details).toEqual([
+        { key: "c1", width: 150, widths: { c0: 100, c1: 150, c2: 352 } },
+      ]);
+      expect(widths()).toEqual(["100px", "150px", "352px"]);
+      expect(selection()).toBe("none");
+    });
+
+    it("puts the width back on Escape, and when the page cancels", async () => {
+      setup({ onResize: (event: CustomEvent) => event.preventDefault() });
+      await settle();
+      const grid = screen.getByRole("grid");
+      expect(grid).not.toContainElement(
+        document.activeElement as HTMLElement | null,
+      );
+
+      await fireEvent.pointerDown(handle(0), { clientX: 148, pointerId: 1 });
+      await fireEvent.pointerMove(grid, { clientX: 198, pointerId: 1 });
+      expect(widths()[0]).toBe("150px");
+      await user.keyboard("{Escape}");
+      expect(widths()[0]).toBe("100px");
+      await fireEvent.pointerUp(grid, { pointerId: 1 });
+
+      await fireEvent.pointerDown(handle(0), { clientX: 148, pointerId: 1 });
+      await fireEvent.pointerMove(grid, { clientX: 198, pointerId: 1 });
+      await fireEvent.pointerUp(grid, { pointerId: 1 });
+      expect(widths()[0]).toBe("100px");
+    });
+
+    it("reaches the header from the cell that says there are no rows", async () => {
+      const { columns } = makeGrid(1, 3);
+      setup({
+        rows: [],
+        activeCell: null,
+        columns: columns.map((column, c) => ({ ...column, sortable: c === 1 })),
+      });
+      await settle();
+      const empty = screen.getByRole("gridcell");
+      empty.focus();
+
+      await user.keyboard("{ArrowUp}");
+      expect(handle(0)).toHaveFocus();
+      await user.keyboard("{ArrowDown}");
+      expect(empty).toHaveFocus();
+    });
+
+    it("changes with the arrow keys, from the header above the cell", async () => {
+      const { rows, columns } = makeGrid(3, 3);
+      setup({
+        rows,
+        columns: columns.map((column, c) => ({
+          ...column,
+          sortable: c === 1,
+          columnResizable: c !== 2,
+        })),
+      });
+      await settle();
+      expect(screen.getAllByRole("separator")).toHaveLength(2);
+      mustCell(0, 1).focus();
+
+      await user.keyboard("{ArrowUp}");
+      expect(
+        screen.getByRole("button", { name: "Sort by Column 1" }),
+      ).toHaveFocus();
+      await user.keyboard("{ArrowUp}");
+      expect(handle(1)).toHaveFocus();
+      await user.keyboard("{ArrowRight}{Shift>}{ArrowRight}{/Shift}");
+      expect(handle(1)).toHaveAttribute("aria-valuenow", "150");
+      await user.keyboard("{Home}{ArrowLeft}");
+      expect(widths()[1]).toBe("64px");
+      await user.keyboard("{ArrowDown}");
+      expect(mustCell(0, 1)).toHaveFocus();
+    });
+  });
 });
 
 /** The descendants of `node` with `role`. */

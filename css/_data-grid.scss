@@ -135,6 +135,25 @@
     margin-inline: auto calc(-1 * #{$carbon--spacing-02});
   }
 
+  // The handle's line lies over the cell's own border, and scrolls under the
+  // frozen columns with its cell.
+  .#{$prefix}--data-grid__header > .#{$prefix}--table-resize__handle {
+    z-index: 0;
+    bottom: -1px;
+    @include ccs-inset-inline($end: -1px);
+  }
+
+  .#{$prefix}--data-grid__frozen--edge > .#{$prefix}--table-resize__handle::after {
+    background-color: $border-strong;
+  }
+
+  // A finger can still press the sort button beside it.
+  @media (any-pointer: coarse) {
+    .#{$prefix}--data-grid__sort + .#{$prefix}--table-resize__handle {
+      width: to-rem(12px);
+    }
+  }
+
   .#{$prefix}--data-grid__cell--align-end > .#{$prefix}--data-grid__sort {
     order: -1;
     margin-inline: calc(-1 * #{$carbon--spacing-02}) auto;
