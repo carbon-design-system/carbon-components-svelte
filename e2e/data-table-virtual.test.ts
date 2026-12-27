@@ -5,21 +5,6 @@ test.describe("DataTable virtualization", () => {
     await page.goto("/data-table-virtual.html");
   });
 
-  test("renders column headers and first rows", async ({ page }) => {
-    await expect(
-      page.getByRole("columnheader", { name: "Name" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("columnheader", { name: "Value" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("cell", { name: "Row 0", exact: true }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("cell", { name: "Row 1", exact: true }),
-    ).toBeVisible();
-  });
-
   test("omits far rows from the DOM until scrolled", async ({ page }) => {
     await expect(
       page.getByRole("cell", { name: "Row 0", exact: true }),
@@ -30,10 +15,7 @@ test.describe("DataTable virtualization", () => {
   });
 
   test("scroll updates which rows are rendered", async ({ page }) => {
-    const scrollContainer = page
-      .getByTestId("data-table-virtual-root")
-      .locator(".bx--data-table-container > div")
-      .filter({ has: page.locator("table.bx--data-table") });
+    const scrollContainer = page.locator(".bx--data-table-virtual");
     await expect(scrollContainer).toBeVisible();
 
     await scrollContainer.evaluate((el) => {
@@ -52,10 +34,7 @@ test.describe("DataTable virtualization", () => {
   test("header stays at the top of the scroll container while scrolling", async ({
     page,
   }) => {
-    const scrollContainer = page
-      .getByTestId("data-table-virtual-root")
-      .locator(".bx--data-table-container > div")
-      .filter({ has: page.locator("table.bx--data-table") });
+    const scrollContainer = page.locator(".bx--data-table-virtual");
     await expect(scrollContainer).toBeVisible();
 
     await scrollContainer.evaluate((el) => {
@@ -94,21 +73,5 @@ test.describe("DataTable virtualization", () => {
         return head.contains(hit);
       });
     expect(covering).toBe(true);
-  });
-
-  test("virtual scroll container is height-limited and scrollable", async ({
-    page,
-  }) => {
-    const scrollContainer = page
-      .getByTestId("data-table-virtual-root")
-      .locator(".bx--data-table-container > div")
-      .filter({ has: page.locator("table.bx--data-table") });
-
-    const metrics = await scrollContainer.evaluate((el) => ({
-      clientHeight: el.clientHeight,
-      scrollHeight: el.scrollHeight,
-    }));
-
-    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
   });
 });

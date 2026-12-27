@@ -20,17 +20,9 @@ test.describe("DataTable overflow menu listener pooling", () => {
     expect(await netClickListeners(page)).toBe(0);
   });
 
-  test("50 open menus share one window click listener", async ({ page }) => {
-    const baseline = await netClickListeners(page);
-
-    await page.getByTestId("open-all-menus").click();
-    await expect(page.locator(".bx--overflow-menu--open")).toHaveCount(
-      ROW_COUNT,
-    );
-    expect(await netClickListeners(page)).toBe(baseline + 1);
-  });
-
-  test("closing all menus removes the shared listener", async ({ page }) => {
+  test("50 open menus share one window click listener until they close", async ({
+    page,
+  }) => {
     const baseline = await netClickListeners(page);
 
     await page.getByTestId("open-all-menus").click();
