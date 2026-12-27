@@ -1,56 +1,15 @@
 import { expect, type Page, test } from "./helpers/host";
+import { animatedProperties } from "./helpers/motion";
 
 const SIZE_PROPERTY =
   /^(opacity|transform|overflow|height|(padding|margin|border)(Top|Bottom)(Width)?)$/;
-const KEYFRAME_METADATA = new Set([
-  "offset",
-  "computedOffset",
-  "easing",
-  "composite",
-]);
-
-// Web Animations that script started, as Svelte does. CSS transitions, such
-// as a button's hover color, are not motion this feature owns.
-const animationCount = (page: Page) =>
-  page.evaluate(
-    () =>
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            !(animation instanceof CSSTransition) &&
-            !(animation instanceof CSSAnimation),
-        ).length,
-  );
-
-/** Properties the running animations set, without keyframe metadata. */
-const animatedProperties = (page: Page, metadata: string[]) =>
-  page.evaluate((skip) => {
-    const properties = new Set<string>();
-    for (const animation of document.getAnimations()) {
-      if (animation instanceof CSSTransition) continue;
-      if (animation instanceof CSSAnimation) continue;
-      const frames = (animation.effect as KeyframeEffect).getKeyframes();
-      for (const frame of frames) {
-        for (const key of Object.keys(frame)) {
-          if (!skip.includes(key)) properties.add(key);
-        }
-      }
-    }
-    return [...properties];
-  }, metadata);
+const motion = (page: Page) => animatedProperties(page, { script: true });
 
 /** Start an exit, then wait for the animation Svelte builds for it. */
 async function exitAnimates(page: Page, close: () => Promise<void>) {
   await close();
-  await expect
-    .poll(
-      async () =>
-        (await animatedProperties(page, [...KEYFRAME_METADATA])).length,
-    )
-    .toBeGreaterThan(0);
-  const properties = await animatedProperties(page, [...KEYFRAME_METADATA]);
-  for (const property of properties) {
+  await expect.poll(() => motion(page)).not.toEqual([]);
+  for (const property of await motion(page)) {
     expect(property).toMatch(SIZE_PROPERTY);
   }
 }
@@ -66,7 +25,7 @@ async function addToQueue(page: Page, count = 1) {
   }
   await expect(queueToasts(page)).toHaveCount(count);
   // Let the entrances end.
-  await expect.poll(() => animationCount(page)).toBe(0);
+  await expect.poll(() => motion(page)).toEqual([]);
 }
 
 test.describe("Motion on notifications (reduced motion)", () => {
@@ -82,11 +41,11 @@ test.describe("Motion on notifications (reduced motion)", () => {
 
     await close.click();
     await expect(page.getByTestId("inline")).toHaveCount(0, { timeout: 100 });
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
 
     await page.getByTestId("toggle-inline").click();
     await expect(page.getByTestId("inline")).toBeVisible();
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
   });
 
   test("ToastNotification closes and opens at once", async ({ page }) => {
@@ -95,11 +54,11 @@ test.describe("Motion on notifications (reduced motion)", () => {
       .getByRole("button", { name: "Close notification" })
       .click();
     await expect(page.getByTestId("toast")).toHaveCount(0, { timeout: 100 });
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
 
     await page.getByTestId("toggle-toast").click();
     await expect(page.getByTestId("toast")).toBeVisible();
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
   });
 
   test("NotificationQueue adds, removes and clears at once", async ({
@@ -108,7 +67,7 @@ test.describe("Motion on notifications (reduced motion)", () => {
     await page.getByTestId("queue-add").click();
     await page.getByTestId("queue-add").click();
     await expect(queueToasts(page)).toHaveCount(2);
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
 
     await queueToasts(page)
       .first()
@@ -118,7 +77,7 @@ test.describe("Motion on notifications (reduced motion)", () => {
 
     await page.getByTestId("queue-clear").click();
     await expect(queueToasts(page)).toHaveCount(0, { timeout: 100 });
-    expect(await animationCount(page)).toBe(0);
+    expect(await motion(page)).toEqual([]);
   });
 });
 
@@ -126,7 +85,7 @@ test.describe("Motion on notifications", () => {
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/motion-notifications.html");
-    await expect.poll(() => animationCount(page)).toBe(0);
+    await expect.poll(() => motion(page)).toEqual([]);
   });
 
   test("InlineNotification slides out, and the content below follows", async ({
