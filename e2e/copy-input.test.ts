@@ -43,11 +43,9 @@ test.describe("CopyInput reveal toggle", () => {
       await page.goto(`/copy-input.html?dir=${dir}`);
       for (const size of ["sm", "md", "xl", "fluid"]) {
         const field = page.getByTestId(`toggle-${size}`);
-        const [input, toggle, copy] = await Promise.all([
-          field.locator("input").first(),
-          field.getByRole("button", { name: "Show value" }),
-          field.getByRole("button", { name: "Copy to clipboard" }),
-        ]);
+        const input = field.locator("input").first();
+        const toggle = field.getByRole("button", { name: "Show value" });
+        const copy = field.getByRole("button", { name: "Copy to clipboard" });
         const [toggleBox, copyBox] = await Promise.all([
           toggle.boundingBox(),
           copy.boundingBox(),

@@ -1,13 +1,7 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { settled, trackTimers } from "./helpers/timers";
-
-/** `clip` of an inline tooltip's text: `auto` while it shows. */
-const inlineClip = (trigger: Locator) =>
-  trigger.evaluate(
-    (el) =>
-      getComputedStyle(el.querySelector(".bx--assistive-text") as Element).clip,
-  );
+import { inlineClip } from "./helpers/tooltip";
 
 async function center(locator: Locator) {
   const box = await locator.boundingBox();

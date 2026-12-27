@@ -1,6 +1,7 @@
 import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 import { missing, open, optionTexts } from "./helpers/intl-picker";
+import { animationsFinished } from "./helpers/timers";
 
 test.describe("CountryPicker", () => {
   test("opens, searches and picks with the keyboard alone", async ({
@@ -99,17 +100,7 @@ test.describe("CountryPicker", () => {
       const selected = page.locator(".bx--list-box__menu-item--active");
       const hovered = selected.locator("xpath=following-sibling::*[1]");
       await hovered.hover();
-      // Read the rows once their background transitions end.
-      await expect
-        .poll(() =>
-          page.evaluate(
-            () =>
-              document
-                .querySelector(".bx--list-box__menu")
-                ?.getAnimations({ subtree: true }).length,
-          ),
-        )
-        .toBe(0);
+      await animationsFinished(page);
 
       for (const [state, row] of [
         ["selected", selected],

@@ -153,12 +153,7 @@ test.describe("ComposedModal", () => {
 
     // ComposedModal moves focus in a transitionend handler; wait for that
     // before sending Tab so we do not race parallel updates.
-    await expect
-      .poll(
-        () => primaryFocus.evaluate((el) => el === document.activeElement),
-        { timeout: 10_000 },
-      )
-      .toBeTruthy();
+    await expect(primaryFocus).toBeFocused({ timeout: 10_000 });
 
     await page.keyboard.press("Tab");
     await expect(select).toBeFocused({ timeout: 10_000 });
