@@ -28,6 +28,8 @@
   /** @type {number | null} */
   let origin = null;
   let dragged = false;
+  /** @type {[number, number] | null} */
+  let before = null;
 
   /** @param {PointerEvent} event */
   function along(event) {
@@ -50,6 +52,7 @@
     if (event.button !== 0) return;
     origin = along(event);
     dragged = false;
+    before = $brush;
     /** @type {Element} */ (event.currentTarget).setPointerCapture(
       event.pointerId,
     );
@@ -57,6 +60,8 @@
 
   /** @param {PointerEvent} event */
   function onPointerMove(event) {
+    // The chart's own Shift-drag takes the pointer, and with it the release.
+    if (event.buttons === 0) origin = null;
     if (origin === null) return;
     const now = along(event);
     if (Math.abs(now - origin) < 3 && !dragged) return;
@@ -75,6 +80,13 @@
     else if ($scales.step) toggleSlot($scales.x.invert(now));
     else if ($brush) setBrush(null);
     origin = null;
+  }
+
+  // The browser took the touch, to scroll the page.
+  function onPointerCancel() {
+    if (origin !== null && dragged) setBrush(before, true);
+    origin = null;
+    dragged = false;
   }
 
   /** @param {number} slot */
@@ -122,6 +134,7 @@
     on:pointerdown={onPointerDown}
     on:pointermove={onPointerMove}
     on:pointerup={onPointerUp}
+    on:pointercancel={onPointerCancel}
     on:click={onClick}
   />
   {#if edges}
