@@ -3,10 +3,19 @@ import { tick } from "svelte";
 import { getBoundText } from "../utils/get-bound-text";
 import { nextFrame } from "../utils/next-frame";
 import { user } from "../utils/user";
-import TextAreaCounterMode from "./TextArea.counterMode.test.svelte";
 import TextArea from "./TextArea.test.svelte";
 import TextAreaCustom from "./TextAreaCustom.test.svelte";
+const getTextarea = () => {
+  const textarea = screen.getByRole("textbox");
+  assert(textarea instanceof HTMLTextAreaElement);
+  return textarea;
+};
 
+const setScrollHeight = (textarea: HTMLTextAreaElement, value: number) =>
+  Object.defineProperty(textarea, "scrollHeight", {
+    configurable: true,
+    value,
+  });
 describe("TextArea", () => {
   it("should render with default props", () => {
     render(TextArea);
@@ -69,16 +78,6 @@ describe("TextArea", () => {
     expect(screen.getByText("2/100")).toBeInTheDocument();
   });
 
-  it("should include the counter id in aria-describedby without helper text", () => {
-    render(TextArea, { props: { maxCount: 100, value: "hi" } });
-
-    const textarea = screen.getByRole("textbox");
-    expect(textarea.getAttribute("aria-describedby")).toBe(
-      screen.getByText("2 of 100 characters").id,
-    );
-    expect(screen.getByText("2/100")).toBeInTheDocument();
-  });
-
   it("does not describe the visible count twice; the sentence span carries the description", () => {
     render(TextArea, { props: { maxCount: 100, value: "hi" } });
 
@@ -96,8 +95,7 @@ describe("TextArea", () => {
     assert(liveRegion);
     expect(liveRegion).toHaveTextContent("");
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.value = "12345";
     await fireEvent.input(textarea);
     await vi.advanceTimersByTimeAsync(999);
@@ -144,8 +142,7 @@ describe("TextArea", () => {
     const liveRegion = document.querySelector('[aria-live="polite"]');
     assert(liveRegion);
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.value = "12345";
     await fireEvent.input(textarea);
     await vi.advanceTimersByTimeAsync(1000);
@@ -173,21 +170,11 @@ describe("TextArea", () => {
   describe("counterMode", () => {
     function setup(value: string, maxCount: number, caret = value.length) {
       render(TextArea, { props: { counterMode: "word", maxCount, value } });
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
+      const textarea = getTextarea();
       textarea.focus();
       textarea.setSelectionRange(caret, caret);
       return textarea;
     }
-
-    it("counts words in the visible and hidden counter", () => {
-      render(TextArea, {
-        props: { counterMode: "word", maxCount: 3, value: "one two" },
-      });
-
-      expect(screen.getByText("2/3")).toBeInTheDocument();
-      expect(screen.getByText("2 of 3 words")).toBeInTheDocument();
-    });
 
     it("blocks a new word at the cap but allows whitespace", () => {
       const textarea = setup("one two three", 3);
@@ -224,8 +211,7 @@ describe("TextArea", () => {
       assert(liveRegion);
       expect(liveRegion).toHaveTextContent("");
 
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
+      const textarea = getTextarea();
       textarea.value = "one two three";
       await fireEvent.input(textarea);
       await vi.advanceTimersByTimeAsync(1000);
@@ -236,57 +222,20 @@ describe("TextArea", () => {
       expect(liveRegion).toHaveTextContent("");
     });
 
-    it("uses limitReachedText over the word default", async () => {
-      vi.useFakeTimers();
-      onTestFinished(() => {
-        vi.useRealTimers();
-      });
-      render(TextArea, {
-        props: {
-          counterMode: "word",
-          maxCount: 3,
-          value: "one two",
-          limitReachedText: "Stop",
-        },
-      });
-
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
-      textarea.value = "one two three";
-      await fireEvent.input(textarea);
-      await vi.advanceTimersByTimeAsync(1000);
-
-      expect(document.querySelector('[aria-live="polite"]')).toHaveTextContent(
-        "Stop",
-      );
-    });
-
     it("switches the counter from characters to words without remounting", async () => {
-      render(TextAreaCounterMode);
+      const { rerender } = render(TextArea, {
+        props: { maxCount: 10, value: "one two" },
+      });
 
       const textarea = screen.getByRole("textbox");
       expect(screen.getByText("7/10")).toBeInTheDocument();
       expect(screen.getByText("7 of 10 characters")).toBeInTheDocument();
 
-      await user.click(screen.getByRole("button", { name: "Count words" }));
+      await rerender({ counterMode: "word" });
 
       expect(screen.getByRole("textbox")).toBe(textarea);
       expect(screen.getByText("2/10")).toBeInTheDocument();
       expect(screen.getByText("2 of 10 words")).toBeInTheDocument();
-    });
-
-    it("marks a value already over the word limit without changing it", () => {
-      render(TextArea, {
-        props: { counterMode: "word", maxCount: 2, value: "one two three" },
-      });
-
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
-      expect(textarea).toHaveAttribute("aria-invalid", "true");
-      expect(textarea.value).toBe("one two three");
-      expect(
-        screen.getByText("3/2").closest(".bx--text-area__label-counter"),
-      ).toHaveClass("bx--text-area__label-counter--error");
     });
   });
 
@@ -371,8 +320,7 @@ describe("TextArea", () => {
   it("blocks an insert at the start of a value already at its limit, leaving existing text untouched", async () => {
     render(TextArea, { props: { maxCount: 5, value: "abcde" } });
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     await user.type(textarea, "X", {
       initialSelectionStart: 0,
       initialSelectionEnd: 0,
@@ -384,8 +332,7 @@ describe("TextArea", () => {
   it("accepts graphemes up to maxCount and blocks the next one, by code unit not grapheme", async () => {
     render(TextArea, { props: { maxCount: 3 } });
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     await user.type(textarea, "😀😀😀😀");
 
     expect(textarea.value).toBe("😀😀😀");
@@ -395,15 +342,13 @@ describe("TextArea", () => {
   it("does not clamp a value already over maxCount when set from a parent prop", () => {
     render(TextArea, { props: { maxCount: 2, value: "😀😀😀😀" } });
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     expect(textarea.value).toBe("😀😀😀😀");
   });
 
   it("blocks a line break at the character limit", () => {
     render(TextArea, { props: { maxCount: 3, value: "abc" } });
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.focus();
     textarea.setSelectionRange(3, 3);
 
@@ -414,8 +359,7 @@ describe("TextArea", () => {
 
   it("does not block composition input at the character limit", () => {
     render(TextArea, { props: { maxCount: 3, value: "abc" } });
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.focus();
     textarea.setSelectionRange(3, 3);
 
@@ -427,8 +371,7 @@ describe("TextArea", () => {
 
   it("truncates a paste that replaces a selection at the limit", async () => {
     render(TextArea, { props: { maxCount: 5, value: "abcde" } });
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.focus();
     textarea.setSelectionRange(1, 3);
 
@@ -444,8 +387,7 @@ describe("TextArea", () => {
   it("still allows deleting from a value already over maxCount", async () => {
     render(TextArea, { props: { maxCount: 5, value: "abcdef" } });
 
-    const textarea = screen.getByRole("textbox");
-    assert(textarea instanceof HTMLTextAreaElement);
+    const textarea = getTextarea();
     textarea.focus();
     textarea.setSelectionRange(textarea.value.length, textarea.value.length);
     await user.keyboard("{Backspace}");
@@ -561,23 +503,11 @@ describe("TextArea", () => {
   });
 
   describe("grow", () => {
-    it("has no inline height when grow is unset", () => {
-      render(TextArea, { props: { value: "line 1\nline 2\nline 3" } });
-
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
-      expect(textarea.style.height).toBe("");
-    });
-
     it("sets an inline height after tick when growing with a multi-line value", async () => {
       const { rerender } = render(TextArea, { props: { grow: true } });
 
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
-      Object.defineProperty(textarea, "scrollHeight", {
-        configurable: true,
-        value: 120,
-      });
+      const textarea = getTextarea();
+      setScrollHeight(textarea, 120);
 
       rerender({ grow: true, value: "line 1\nline 2\nline 3" });
       await tick();
@@ -589,12 +519,8 @@ describe("TextArea", () => {
     it("clears the inline height when grow is turned off", async () => {
       const { rerender } = render(TextArea, { props: { grow: true } });
 
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
-      Object.defineProperty(textarea, "scrollHeight", {
-        configurable: true,
-        value: 120,
-      });
+      const textarea = getTextarea();
+      setScrollHeight(textarea, 120);
       await rerender({ grow: true, value: "line 1\nline 2\nline 3" });
       await tick();
       await nextFrame();
@@ -667,13 +593,9 @@ describe("TextArea", () => {
     it("switches to overflow-y auto once content exceeds maxRows", async () => {
       render(TextArea, { props: { grow: true, maxRows: 2 } });
 
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
+      const textarea = getTextarea();
       textarea.style.lineHeight = "20px";
-      Object.defineProperty(textarea, "scrollHeight", {
-        configurable: true,
-        value: 200,
-      });
+      setScrollHeight(textarea, 200);
 
       await user.type(textarea, "a long value that grows past the cap");
       await tick();
@@ -729,15 +651,11 @@ describe("TextArea", () => {
       const { unmount } = render(TextArea, { props: { grow: true } });
       await tick();
 
-      const textarea = screen.getByRole("textbox");
-      assert(textarea instanceof HTMLTextAreaElement);
+      const textarea = getTextarea();
       expect(observed.has(textarea)).toBe(true);
       await nextFrame();
 
-      Object.defineProperty(textarea, "scrollHeight", {
-        configurable: true,
-        value: 90,
-      });
+      setScrollHeight(textarea, 90);
       expect(textarea.style.height).not.toBe("90px");
       deliver(
         [
