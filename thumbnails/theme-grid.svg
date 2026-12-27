@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>theme-grid</title>
+    <g id="theme-grid" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="light" fill="var(--cds-layer-02, #ffffff)" stroke="var(--cds-border-subtle, #e0e0e0)" stroke-width="1" x="56" y="40" width="104" height="100"></rect>
+        <rect id="dark" fill="var(--cds-background-inverse, #393939)" x="160" y="40" width="104" height="100"></rect>
+        <rect id="light-name" fill="var(--cds-text-secondary, #525252)" x="68" y="54" width="36" height="6"></rect>
+        <rect id="dark-name" fill="var(--cds-text-inverse, #ffffff)" x="172" y="54" width="44" height="6"></rect>
+        <rect id="light-field" fill="var(--cds-field-01, #f4f4f4)" x="68" y="76" width="80" height="16"></rect>
+        <rect id="light-field-bottom" fill="var(--cds-border-strong, #8d8d8d)" x="68" y="91" width="80" height="1"></rect>
+        <rect id="dark-field" fill="var(--cds-layer-accent-active, #a8a8a8)" x="172" y="76" width="80" height="16"></rect>
+        <rect id="light-button" fill="var(--cds-button-primary, #0f62fe)" x="68" y="106" width="48" height="18"></rect>
+        <rect id="dark-button" fill="var(--cds-button-primary, #0f62fe)" x="172" y="106" width="48" height="18"></rect>
+    </g>
+</svg>

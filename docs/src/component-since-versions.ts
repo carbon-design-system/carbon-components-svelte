@@ -187,6 +187,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   TextChange: "0.115.0",
   TextInput: "0.2.0",
   Theme: "0.40.0",
+  ThemeGrid: "0.115.0",
   ThemeZone: "0.114.0",
   Tile: "0.2.0",
   TileGrid: "0.115.0",

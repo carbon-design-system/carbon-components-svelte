@@ -16,6 +16,8 @@ description: ThemeZone renders part of a page in another Carbon theme, such as a
 import "carbon-components-svelte/css/all.css";
 ```
 
+To see the same content in every theme at once, use [ThemeGrid](/components/ThemeGrid).
+
 Set `theme` to one of the five themes, or to `"system"`. Use `tag` to render another element, such as `aside` or `section`.
 
 <ThemeZone theme="g100">

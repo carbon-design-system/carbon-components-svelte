@@ -40,6 +40,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Box",
       "Layer",
       "ThemeZone",
+      "ThemeGrid",
       "AspectRatio",
       "Masonry",
       "ScrollGradient",
