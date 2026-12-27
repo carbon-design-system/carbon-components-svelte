@@ -150,6 +150,8 @@
     isSideNavPressRail,
     isSideNavRail,
     isSideNavShown,
+    shellFocusMode,
+    shellPeek,
     shouldRenderHamburgerMenu,
     sideNavWidth,
   } from "./nav-store.js";
@@ -614,6 +616,7 @@
     class:bx--side-nav__overlay={true}
     class:bx--side-nav__overlay--mobile={$isSideNavMobile}
     class:bx--side-nav__overlay-active={isOpen && !(pressRail && wide)}
+    class:bx--side-nav__overlay--focus-mode={$shellFocusMode && !$shellPeek}
   ></div>
 {/if}
 <nav
@@ -654,6 +657,8 @@
   class:bx--side-nav--border={border}
   class:bx--side-nav--resizable={resizeEnabled}
   class:bx--side-nav--resizing={resizing}
+  class:bx--side-nav--focus-mode={$shellFocusMode}
+  class:bx--side-nav--peek={$shellFocusMode && $shellPeek}
   style:visibility={winWidth !== undefined && !isOpen && !rail
     ? "hidden"
     : undefined}

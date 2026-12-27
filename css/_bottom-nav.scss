@@ -32,6 +32,11 @@
     }
   }
 
+  // A phone has no edge to rest a pointer at, so focus mode hides it whole.
+  .#{$prefix}--bottom-nav--focus-mode {
+    display: none;
+  }
+
   // The list is the container, not the nav: size containment would hold a
   // fixed child inside the nav in older browsers.
   .#{$prefix}--bottom-nav__items {

@@ -23,12 +23,18 @@ export declare const sideNavWidth: Writable<number | undefined>;
 /** Whether a `Header` is currently mounted. */
 export declare const isHeaderRendered: Writable<boolean>;
 
+/** Whether the `Header` is in focus mode. */
+export declare const shellFocusMode: Writable<boolean>;
+
+/** Whether the shell that focus mode hides shows over the page for now. */
+export declare const shellPeek: Writable<boolean>;
+
 /** The fixed `Header`'s height in pixels. */
 export declare const UI_SHELL_HEADER_HEIGHT: 48;
 
 /**
  * The room in pixels that `Header` keeps at the top of the window: `0`
- * without a header, or where it scrolls with the page.
+ * without a header, in focus mode, or where it scrolls with the page.
  */
 export declare const headerOffset: Readable<number>;
 

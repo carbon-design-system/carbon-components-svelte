@@ -2454,6 +2454,41 @@ for (const [open, selected] of [
   });
 }
 
+// A side nav peeked by focus mode slides over the content, and forced colors
+// drop its fill, so it keeps an edge from the first frame it shows.
+test("forced colors: a peeked focus mode side nav keeps an edge", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/ui-shell-focus-mode.html?on");
+  const system = await systemColors(page);
+  await page.getByRole("button", { name: "Focus mode", exact: true }).focus();
+  const firstFrame = await page.evaluate(
+    () =>
+      new Promise<{ peek: boolean; width: string; color: string }>(
+        (resolve) => {
+          requestAnimationFrame(() => {
+            const nav = document.querySelector("nav.bx--side-nav");
+            if (!nav) throw new Error("no side nav");
+            const style = getComputedStyle(nav);
+            resolve({
+              peek: nav.classList.contains("bx--side-nav--peek"),
+              width: style.borderInlineEndWidth,
+              color: style.borderInlineEndColor,
+            });
+          });
+        },
+      ),
+  );
+  expect(firstFrame).toEqual({
+    peek: true,
+    width: "1px",
+    color: system.CanvasText,
+  });
+});
+
 // CidrInput draws TextInput's field. Forced colors paint a valid and an
 // invalid field the same, so the status icon, which keeps its own fill, and
 // the message carry the error, and the field keeps its edge. A focused

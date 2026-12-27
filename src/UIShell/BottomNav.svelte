@@ -26,7 +26,11 @@
   import { onMount, tick } from "svelte";
   import BuiltinMenu from "../icons/MenuIcon.svelte";
   import { getIconContext } from "../utils/icon-context.js";
-  import { bottomNavMoreRef, hamburgerMenuRef } from "./nav-store.js";
+  import {
+    bottomNavMoreRef,
+    hamburgerMenuRef,
+    shellFocusMode,
+  } from "./nav-store.js";
 
   const { Menu = BuiltinMenu } = getIconContext();
 
@@ -47,7 +51,12 @@
   });
 </script>
 
-<nav aria-label={ariaLabel} class:bx--bottom-nav={true} {...$$restProps}>
+<nav
+  aria-label={ariaLabel}
+  class:bx--bottom-nav={true}
+  class:bx--bottom-nav--focus-mode={$shellFocusMode}
+  {...$$restProps}
+>
   <ul class:bx--bottom-nav__items={true}>
     <slot />
     <li class:bx--bottom-nav__item={true}>

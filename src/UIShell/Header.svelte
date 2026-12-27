@@ -1,11 +1,16 @@
 <script>
   /**
    * @template {import("../utils/icon-component.js").IconComponent} [Icon=any]
+   * @event {{ focusMode: false; trigger: "escape-key" | "close-button" }} focus-mode:change - The user ends focus mode with Escape or with the button in the corner. Fires before `focusMode` changes; call `preventDefault()` to keep it on.
    * @restProps {a}
    */
 
   /** Read before the props, which default to these icons. */
-  const { Close = BuiltinClose, Menu = BuiltinMenu } = getIconContext();
+  const {
+    Close = BuiltinClose,
+    Menu = BuiltinMenu,
+    Minimize = BuiltinMinimize,
+  } = getIconContext();
 
   /** Set to `false` to hide the side nav by default */
   export let expandedByDefault = true;
@@ -98,27 +103,274 @@
    */
   export let theme = undefined;
 
-  import { onMount, setContext } from "svelte";
+  /**
+   * Set to `true` for focus mode: the header and side nav move off-screen,
+   * and `Content` gets the whole window. They slide back over the page while
+   * the pointer rests at the top or inline-start edge of the window, or
+   * keyboard focus is inside them. A button in the top corner ends it, and
+   * so does Escape. Use it with one `Header` on the page.
+   * @bindable writable
+   */
+  export let focusMode = false;
+
+  /**
+   * Specify the shortcut of the button in the corner that ends focus mode.
+   * Give the toggle in your header the same one. Set to `""` for none.
+   */
+  export let focusModeShortcut = "mod+.";
+
+  /** Specify the label and tooltip of the button that ends focus mode */
+  export let exitFocusModeText = "Exit focus mode";
+
+  /**
+   * Specify the text screen readers hear when focus mode turns on or off
+   * while focus is outside the header, such as from a shortcut. A toggle in
+   * the header announces its own `aria-pressed`.
+   * @type {(focusMode: boolean) => string}
+   */
+  export let focusModeDescription = defaultFocusModeDescription;
+
+  import {
+    createEventDispatcher,
+    // eslint-disable-next-line no-restricted-imports -- the only hook the server runs after a render
+    onDestroy,
+    onMount,
+    setContext,
+    tick,
+  } from "svelte";
   import { writable } from "svelte/store";
+  import Button from "../Button/Button.svelte";
+  import {
+    SHELL_PEEK_ENTER_DELAY_MS,
+    SHELL_PEEK_LEAVE_DELAY_MS,
+  } from "../constants/timing.js";
   import BuiltinClose from "../icons/Close.svelte";
   import BuiltinMenu from "../icons/MenuIcon.svelte";
+  import BuiltinMinimize from "../icons/Minimize.svelte";
+  import { focusSection } from "../utils/active-section.js";
+  import { announce } from "../utils/announcer.js";
   import { splitAriaNaming } from "../utils/aria-naming.js";
+  import { createDelayedSetter } from "../utils/delayed-setter.js";
+  import { dismiss } from "../utils/dismiss.js";
   import { getIconContext } from "../utils/icon-context.js";
+  import {
+    getLayoutDirection,
+    resolveLayoutDirection,
+  } from "../utils/layout-direction.js";
   import { resolveLinkRel } from "../utils/link-rel.js";
   import { overflowTitle } from "../utils/overflow-title.js";
+  import { rafThrottle } from "../utils/raf-throttle.js";
   import HamburgerMenu from "./HamburgerMenu.svelte";
   import {
     EXPANSION_BREAKPOINT,
     isExpansionWidth,
   } from "./expansion-breakpoint.js";
+  import { atShellEdge, isFreeEscape } from "./focus-mode.js";
   import {
+    contentRef,
     isHeaderNavCrowded,
     isSideNavPressRail,
+    shellFocusMode,
+    shellPeek,
     shouldRenderHamburgerMenu,
     trackHeaderRendered,
   } from "./nav-store.js";
 
+  const dispatch = createEventDispatcher();
+  const layoutDirection = getLayoutDirection();
+
   onMount(() => trackHeaderRendered());
+
+  /**
+   * @param {boolean} on
+   * @returns {string}
+   */
+  function defaultFocusModeDescription(on) {
+    return on ? "Focus mode on" : "Focus mode off";
+  }
+
+  /** @type {null | HTMLElement} */
+  let headerRef = null;
+  /** @type {null | HTMLButtonElement} */
+  let exitRef = null;
+  /** @type {null | HTMLElement} */
+  let returnRef = null;
+  let mounted = false;
+  let prevFocusMode = focusMode;
+  // Either one brings the hidden shell back over the page.
+  let focusInside = false;
+  let pointerInside = false;
+  // What the pointer last asked for, so moving on inside the shell or the
+  // page doesn't restart the delay.
+  let pointerWanted = false;
+  /** @type {null | { x: number, y: number, target: EventTarget | null }} */
+  let lastPointer = null;
+  const schedulePointer = createDelayedSetter();
+  const schedulePointerUpdate = rafThrottle(updatePointer);
+
+  /**
+   * The side nav hangs below the header, so the two hide and show as one.
+   * @param {EventTarget | null | undefined} node
+   * @returns {boolean}
+   */
+  function inShell(node) {
+    if (!(node instanceof Element)) return false;
+    return !!headerRef?.contains(node) || node.closest(".bx--side-nav") != null;
+  }
+
+  /**
+   * A click focuses a button without `:focus-visible`. Only the pointer then
+   * keeps the shell, so it hides once the pointer leaves.
+   * @param {EventTarget | null | undefined} node
+   * @returns {boolean}
+   */
+  function keyboardFocusIn(node) {
+    return (
+      inShell(node) && /** @type {Element} */ (node).matches(":focus-visible")
+    );
+  }
+
+  /** The menu button is no layer: it follows the side nav. */
+  function hasOpenMenu() {
+    return !!headerRef?.querySelector(
+      '[aria-expanded="true"]:not(.bx--header__menu-trigger)',
+    );
+  }
+
+  /** @param {"escape-key" | "close-button"} trigger */
+  function endFocusMode(trigger) {
+    if (
+      dispatch(
+        "focus-mode:change",
+        { focusMode: false, trigger },
+        { cancelable: true },
+      )
+    ) {
+      focusMode = false;
+    }
+  }
+
+  // One layer for each Escape: an open menu, which closes itself, then the
+  // shell over the page, then focus mode.
+  /** @param {Event} event */
+  function handleKeydown(event) {
+    if (!isFreeEscape(/** @type {KeyboardEvent} */ (event))) return;
+    if (hasOpenMenu()) return;
+    if (!peek) {
+      endFocusMode("escape-key");
+      return;
+    }
+    schedulePointer.cancel();
+    pointerInside = false;
+    // Focus can't stay on what is about to leave the window. Not the button in
+    // the corner if there is a `Content`: its tooltip would take the next
+    // Escape.
+    if (inShell(document.activeElement)) {
+      if ($contentRef) focusSection($contentRef);
+      else exitRef?.focus();
+    }
+    focusInside = false;
+  }
+
+  /** @param {Event} event */
+  function handleFocusin(event) {
+    focusInside = keyboardFocusIn(event.target);
+  }
+
+  // At once, so the leaving header doesn't cover what was just focused near
+  // the top of the page (WCAG 2.4.11).
+  /** @param {Event} event */
+  function handleFocusout(event) {
+    if (!inShell(/** @type {FocusEvent} */ (event).relatedTarget)) {
+      focusInside = false;
+    }
+  }
+
+  function updatePointer() {
+    if (!lastPointer) return;
+    const { x, y, target } = lastPointer;
+    const rtl = resolveLayoutDirection($layoutDirection, headerRef) === "rtl";
+    const onExit = target instanceof Node && !!exitRef?.contains(target);
+    // An open menu can hang outside the header, and keeps it either way.
+    const wanted =
+      inShell(target) ||
+      (pointerInside && hasOpenMenu()) ||
+      (!onExit && atShellEdge(x, y, window.innerWidth, rtl));
+    if (wanted === pointerWanted) return;
+    pointerWanted = wanted;
+    if (wanted === pointerInside) {
+      schedulePointer.cancel();
+      return;
+    }
+    schedulePointer(
+      wanted ? SHELL_PEEK_ENTER_DELAY_MS : SHELL_PEEK_LEAVE_DELAY_MS,
+      () => {
+        pointerInside = wanted;
+      },
+    );
+  }
+
+  // A touch can't rest at an edge, so it never brings the shell back.
+  /** @param {Event} event */
+  function handlePointermove(event) {
+    const pointer = /** @type {PointerEvent} */ (event);
+    if (pointer.pointerType === "touch") return;
+    lastPointer = {
+      x: pointer.clientX,
+      y: pointer.clientY,
+      target: event.target,
+    };
+    schedulePointerUpdate();
+  }
+
+  function resetPeek() {
+    schedulePointer.cancel();
+    schedulePointerUpdate.cancel();
+    lastPointer = null;
+    pointerInside = false;
+    pointerWanted = false;
+  }
+
+  /** @param {boolean} on */
+  function syncFocusMode(on) {
+    resetPeek();
+    const active = document.activeElement;
+    focusInside = on && keyboardFocusIn(active);
+    const fromHeader = !!headerRef?.contains(active);
+    if (on) {
+      returnRef = fromHeader ? /** @type {HTMLElement} */ (active) : null;
+    } else if (exitRef && exitRef === active) {
+      // The button goes with focus mode.
+      const target = returnRef?.isConnected ? returnRef : $contentRef;
+      if (target) tick().then(() => focusSection(target));
+    }
+    if (!fromHeader) {
+      announce(focusModeDescription(on), { channel: "focus-mode" });
+    }
+  }
+
+  // Before `peek`, which reads what this resets.
+  $: if (mounted && focusMode !== prevFocusMode) {
+    prevFocusMode = focusMode;
+    syncFocusMode(focusMode);
+  }
+  $: $shellFocusMode = focusMode;
+  $: peek = focusMode && (focusInside || pointerInside);
+  $: if (mounted) $shellPeek = peek;
+
+  onMount(() => {
+    mounted = true;
+    return () => {
+      resetPeek();
+      announce("", { channel: "focus-mode" });
+    };
+  });
+
+  // The server runs this too, so the next request starts out of focus mode.
+  onDestroy(() => {
+    shellFocusMode.set(false);
+    shellPeek.set(false);
+  });
 
   /** @type {null | HTMLSpanElement} */
   let nameRef = null;
@@ -203,12 +455,32 @@
 
 <svelte:window bind:innerWidth={winWidth} />
 
+<!-- Focus mode only moves the shell. `inert`, `aria-hidden` or
+  `visibility: hidden` would take it out of the Tab order, and focus inside
+  is what brings it back. -->
 <header
+  bind:this={headerRef}
+  use:dismiss={{
+    enabled: focusMode,
+    immediate: true,
+    listeners: [
+      { type: "keydown", handler: handleKeydown },
+      { type: "focusin", handler: handleFocusin },
+      { type: "focusout", handler: handleFocusout },
+      {
+        type: "pointermove",
+        handler: handlePointermove,
+        options: { passive: true },
+      },
+    ],
+  }}
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledBy}
   aria-describedby={ariaDescribedBy}
   class:bx--header={true}
   class:bx--header--ui-shell-classic={theme === "classic"}
+  class:bx--header--focus-mode={focusMode}
+  class:bx--header--peek={peek}
 >
   <slot name="skipToContent" />
   {#if ($shouldRenderHamburgerMenu && winWidth !== undefined && (!isAboveBreakpoint || $isSideNavPressRail)) || persistentHamburgerMenu}
@@ -255,3 +527,17 @@
   {/if}
   <slot />
 </header>
+{#if focusMode}
+  <!-- Outside the header, which moves away -->
+  <div class:bx--header__exit-focus-mode={true}>
+    <Button
+      bind:ref={exitRef}
+      kind="ghost"
+      icon={Minimize}
+      iconDescription={exitFocusModeText}
+      tooltipAlign="bottom-end"
+      shortcut={focusModeShortcut}
+      on:click={() => endFocusMode("close-button")}
+    />
+  </div>
+{/if}
