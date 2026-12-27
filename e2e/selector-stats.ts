@@ -16,11 +16,11 @@
  *    emits `SelectorStats` trace events whose
  *    `args.selector_stats.selector_timings[]` hold per-selector
  *    `"elapsed (us)"`, `match_attempts`, `match_count`, `fast_reject_count`,
- *    `selector` and `style_sheet_id` (checked against Playwright's bundled
- *    Chromium 153). Blink times every match attempt, so the clock read adds
- *    a fixed cost per attempt: `elapsed` overweights selectors that are
- *    attempted often but rejected cheaply, and tracing inflates recalc ~10x.
- *    Use these numbers to rank, not to size a saving.
+ *    `selector` and `style_sheet_id` (checked against Chromium 153). Blink
+ *    times every match attempt, so the clock read adds a fixed cost per
+ *    attempt: `elapsed` overweights selectors that are attempted often but
+ *    rejected cheaply, and tracing inflates recalc ~10x. Use these numbers to
+ *    rank, not to size a saving.
  * 2. Untraced: `Performance.getMetrics()` `RecalcStyleDuration` per toggle
  *    with the library sheet swapped for variants that delete selector
  *    families (see `runScenario`). Variants are interleaved per run and
@@ -49,14 +49,10 @@ import {
   chromium,
   type Page,
 } from "statius/test";
-import { fixtures, startServer } from "./fixture-server";
+import { fixtures, iqr, median, opt, startServer } from "./fixture-server";
 
 const PORT = 4177;
-const [scenarioKey, ...rest] = process.argv.slice(2);
-const opt = (name: string): string | undefined => {
-  const i = rest.indexOf(`--${name}`);
-  return i >= 0 ? rest[i + 1] : undefined;
-};
+const scenarioKey = process.argv[2];
 const RUNS = Number(opt("runs") ?? 15);
 const RECALC_RUNS = Number(opt("recalc-runs") ?? 40);
 const INNER = Number(opt("inner") ?? 5);
@@ -156,18 +152,6 @@ interface Stats {
   max: number;
 }
 
-function median(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = Math.floor(s.length / 2);
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
-
-function iqr(xs: number[]): number {
-  const s = [...xs].sort((a, b) => a - b);
-  const q = (p: number) => s[Math.floor(p * (s.length - 1))];
-  return q(0.75) - q(0.25);
-}
-
 function stats(xs: number[]): Stats {
   return {
     median: median(xs),
@@ -221,7 +205,7 @@ function splitRightmost(selector: string): {
  * True when Blink can only bucket the rule by tag or universal: no id,
  * class or attribute in the rightmost compound.
  */
-export function isTypeTail(selector: string): boolean {
+function isTypeTail(selector: string): boolean {
   return !BUCKETABLE.test(rightmostCompound(selector));
 }
 
@@ -757,6 +741,4 @@ async function main(): Promise<void> {
   }
 }
 
-if (import.meta.main) {
-  await main();
-}
+await main();
