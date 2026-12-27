@@ -1,9 +1,13 @@
 <script>
+  import Button from "carbon-components-svelte/Button/Button.svelte";
   import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
   import TableFilters from "carbon-components-svelte/DataTable/TableFilters.svelte";
   import Toolbar from "carbon-components-svelte/DataTable/Toolbar.svelte";
+  import ToolbarBatchActions from "carbon-components-svelte/DataTable/ToolbarBatchActions.svelte";
   import ToolbarContent from "carbon-components-svelte/DataTable/ToolbarContent.svelte";
   import ToolbarSearch from "carbon-components-svelte/DataTable/ToolbarSearch.svelte";
+
+  const selected = new URLSearchParams(location.search).has("selected");
 
   const headers = [
     { key: "id", value: "Order" },
@@ -33,8 +37,21 @@
 
 {#each [{ id: "default" }, { id: "compact", size: "compact" }, { id: "narrow", width: "390px" }] as { id, size, width } (id)}
   <div data-testid={id} style:max-width={width ?? "960px"}>
-    <DataTable {id} {size} {headers} {rows} bind:filters>
+    <DataTable
+      {id}
+      {size}
+      {headers}
+      {rows}
+      batchSelection={selected}
+      selectedRowIds={selected ? ["PO-48213", "PO-48211", "PO-48210"] : []}
+      bind:filters
+    >
       <Toolbar>
+        {#if selected}
+          <ToolbarBatchActions>
+            <Button>Delete</Button>
+          </ToolbarBatchActions>
+        {/if}
         <ToolbarContent>
           <ToolbarSearch
             persistent

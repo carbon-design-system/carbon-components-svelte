@@ -5,11 +5,18 @@
    */
 
   /**
-   * Override the total items selected text.
-   * @type {(totalSelected: number) => string}
+   * Override the total items selected text. `hidden` is how many of the
+   * selected rows a search or filter hides, which an action still takes.
+   * @type {(totalSelected: number, hidden: number) => string}
    */
-  export let formatTotalSelected = function formatTotalSelected(totalSelected) {
-    return `${totalSelected.toLocaleString()} item${totalSelected === 1 ? "" : "s"} selected`;
+  export let formatTotalSelected = function formatTotalSelected(
+    totalSelected,
+    hidden,
+  ) {
+    const selected = `${totalSelected.toLocaleString()} item${totalSelected === 1 ? "" : "s"} selected`;
+    return hidden > 0
+      ? `${selected}, ${hidden.toLocaleString()} hidden`
+      : selected;
   };
 
   /**
@@ -38,6 +45,7 @@
   export let selectedIds = [];
 
   import { createEventDispatcher, getContext, onMount, tick } from "svelte";
+  import { readable } from "svelte/store";
   import Button from "../Button/Button.svelte";
   import { returnFocus } from "../utils/focus.js";
 
@@ -50,6 +58,10 @@
   const dispatch = createEventDispatcher();
 
   const ctx = getContext("carbon:DataTable");
+  /** @type {import("svelte/store").Readable<undefined | { rows: ReadonlyArray<{ id: unknown }>; shown: number }>} */
+  const tableFilters = ctx?.tableFilters ?? readable(undefined);
+  /** @type {import("svelte/store").Readable<undefined | ReadonlyArray<unknown>>} */
+  const matchedRowIds = ctx?.matchedRowIds ?? readable(undefined);
 
   function cancel() {
     const shouldContinue = dispatch("cancel", null, { cancelable: true });
@@ -78,6 +90,23 @@
   }
 
   $: count = totalSelected ?? batchSelectedIds.length;
+  $: hidden = countHidden(batchSelectedIds, $matchedRowIds, $tableFilters);
+
+  /**
+   * A selected id that isn't in the table, as one on another page of a server,
+   * isn't hidden by a filter.
+   * @param {ReadonlyArray<unknown>} selected
+   * @param {ReadonlyArray<unknown> | undefined} matched
+   * @param {{ rows: ReadonlyArray<{ id: unknown }>; shown: number } | undefined} table
+   */
+  function countHidden(selected, matched, table) {
+    if (selected.length === 0 || !matched || !table) return 0;
+    if (table.shown === table.rows.length) return 0;
+    const shown = new Set(matched);
+    const ids = new Set(selected);
+    return table.rows.filter(({ id }) => ids.has(id) && !shown.has(id)).length;
+  }
+
   $: showActions = active ?? count > 0;
   $: inertProps = showActions ? {} : { inert: true };
 
@@ -138,7 +167,7 @@
         aria-live="polite"
         aria-atomic="true"
       >
-        <span> {formatTotalSelected(count)} </span>
+        <span> {formatTotalSelected(count, hidden)} </span>
       </p>
     </div>
     <div class:bx--action-list={true} {...inertProps}>
