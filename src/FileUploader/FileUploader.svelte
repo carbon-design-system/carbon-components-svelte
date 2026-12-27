@@ -322,7 +322,7 @@
     let { accepted, rejected } = filterIncomingFiles(incoming, {
       minFileSize,
       maxFileSize,
-      preventDuplicate,
+      preventDuplicate: preventDuplicate && multiple,
       existingFiles: prevFiles,
       carryRefs: existingRefs,
     });
