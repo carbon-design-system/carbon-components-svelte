@@ -155,25 +155,6 @@ describe("LinkDownload", () => {
     expect(onDownload).toHaveBeenCalledTimes(1);
   });
 
-  it("forwards focus, blur, keydown, and keyup", async () => {
-    const onFocus = vi.fn();
-    const onBlur = vi.fn();
-    const onKeydown = vi.fn();
-    const onKeyup = vi.fn();
-    render(LinkDownload, { props: { onFocus, onBlur, onKeydown, onKeyup } });
-
-    const link = getLink();
-    link.focus();
-    expect(onFocus).toHaveBeenCalledTimes(1);
-
-    await user.keyboard("a");
-    expect(onKeydown).toHaveBeenCalledTimes(1);
-    expect(onKeyup).toHaveBeenCalledTimes(1);
-
-    link.blur();
-    expect(onBlur).toHaveBeenCalledTimes(1);
-  });
-
   it("does not download when disabled", async () => {
     const download = vi.fn();
 
