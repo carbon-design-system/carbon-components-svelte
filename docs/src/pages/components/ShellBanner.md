@@ -165,6 +165,8 @@ The server cannot read `localStorage`. A banner dismissed through `dismissId` is
 | [ToastNotification](/components/ToastNotification) | The message confirms an action and can go away on its own. |
 | [SelectionBar](/components/SelectionBar) | The bar acts on a selection the user made. |
 
+The [messages guide](/messages) says which one to use for other cases.
+
 | Do | Why |
 | :-- | :-- |
 | Set `announce` only on a banner that appears after load | A banner at load would be read before the page, on every page |
