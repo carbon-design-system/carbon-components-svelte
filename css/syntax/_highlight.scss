@@ -22,20 +22,12 @@ $syntax-background-tokens: ("inserted", "deleted");
     .tok-#{$name} {
       #{$property}: var(--cds-syntax-#{$name});
     }
-  }
 
-  // Kept apart from the `.tok-*` rules: a browser without the Highlight API
-  // drops any selector list that contains `::highlight()`.
-  // Scoped to `[data-ccs-highlight]`, which `highlightCode` sets. Unscoped,
-  // each rule is tested against every element on the page in each style
-  // pass, which tripled style time on a large docs page.
-  @each $name, $color in map-get($ccs-syntax-tokens, light) {
-    $property: if(
-      index($syntax-background-tokens, $name),
-      background-color,
-      color
-    );
-
+    // Kept apart from the `.tok-*` rules: a browser without the Highlight API
+    // drops any selector list that contains `::highlight()`.
+    // Scoped to `[data-ccs-highlight]`, which `highlightCode` sets. Unscoped,
+    // each rule is tested against every element on the page in each style
+    // pass, which tripled style time on a large docs page.
     [data-ccs-highlight]::highlight(syntax-#{$name}),
     [data-ccs-highlight] ::highlight(syntax-#{$name}) {
       #{$property}: var(--cds-syntax-#{$name});

@@ -21,24 +21,10 @@
     --bx-viz-size: #{to-rem(12px)};
   }
 
-  .#{$prefix}--viz-segments--success {
-    --bx-viz-color: var(--cds-viz-success);
-  }
-
-  .#{$prefix}--viz-segments--warning {
-    --bx-viz-color: var(--cds-viz-warning);
-  }
-
-  .#{$prefix}--viz-segments--error {
-    --bx-viz-color: var(--cds-viz-error);
-  }
-
-  .#{$prefix}--viz-segments--info {
-    --bx-viz-color: var(--cds-viz-info);
-  }
-
-  .#{$prefix}--viz-segments--neutral {
-    --bx-viz-color: var(--cds-viz-neutral);
+  @each $status in success, warning, error, info, neutral {
+    .#{$prefix}--viz-segments--#{$status} {
+      --bx-viz-color: var(--cds-viz-#{$status});
+    }
   }
 
   .#{$prefix}--viz-segments__track {
