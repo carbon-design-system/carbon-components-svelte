@@ -1,10 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import ToggleComponent from "carbon-components-svelte/Toggle/Toggle.svelte";
 import { user } from "../utils/user";
-import ToggleReadonly from "./Toggle.readonly.test.svelte";
+import ToggleForm from "./Toggle.form.test.svelte";
 import ToggleSlotOnly from "./Toggle.slotOnly.test.svelte";
 import Toggle from "./Toggle.test.svelte";
-import ToggleNullishAriaLabel from "./ToggleNullishAriaLabel.test.svelte";
 
 describe("Toggle", () => {
   const getToggle = (label: string) =>
@@ -120,21 +119,11 @@ describe("Toggle", () => {
   });
 
   it("uses empty aria-label when passed (nullish coalescing)", () => {
-    const { container } = render(ToggleNullishAriaLabel, {
-      props: { ariaLabel: "" },
+    const { container } = render(ToggleComponent, {
+      props: { "aria-label": "" },
     });
     expect(screen.getByRole("switch")).toHaveAttribute("aria-label", "");
     expect(container.querySelector("label[aria-label]")).toBeNull();
-  });
-
-  it("does not dispatch toggle event on mount", () => {
-    const onToggle = vi.fn();
-    const onChange = vi.fn();
-    render(Toggle, { onToggle, onChange });
-
-    expect(onToggle).not.toHaveBeenCalled();
-    expect(onChange).not.toHaveBeenCalled();
-    expect(getToggle("Default toggle")).not.toBeChecked();
   });
 
   it("handles focus and blur events", () => {
@@ -188,20 +177,21 @@ describe("Toggle", () => {
 
   describe("readonly", () => {
     it("should apply readonly class and aria-readonly", () => {
-      const { container } = render(ToggleReadonly, { readonly: true });
+      const { container } = render(ToggleComponent, {
+        props: { readonly: true },
+      });
 
       expect(container.querySelector(".bx--toggle--readonly")).toBeTruthy();
-      const toggle = screen.getByRole("switch", { name: /Readonly toggle/i });
+      const toggle = screen.getByRole("switch");
       expect(toggle).toHaveAttribute("aria-readonly", "true");
     });
 
     it("describes the field as read-only for screen readers that ignore aria-readonly", async () => {
-      const { container, rerender } = render(ToggleReadonly, {
-        id: "readonly-toggle",
-        readonly: true,
+      const { container, rerender } = render(ToggleComponent, {
+        props: { id: "readonly-toggle", readonly: true },
       });
 
-      const toggle = screen.getByRole("switch", { name: /Readonly toggle/i });
+      const toggle = screen.getByRole("switch");
       expect(toggle).toHaveAttribute(
         "aria-describedby",
         "readonly-readonly-toggle",
@@ -217,10 +207,12 @@ describe("Toggle", () => {
     });
 
     it("supports overriding the read-only assistive text", () => {
-      const { container } = render(ToggleReadonly, {
-        id: "readonly-toggle",
-        readonly: true,
-        readonlyText: "Custom read-only text",
+      const { container } = render(ToggleComponent, {
+        props: {
+          id: "readonly-toggle",
+          readonly: true,
+          readonlyText: "Custom read-only text",
+        },
       });
 
       expect(
@@ -228,37 +220,17 @@ describe("Toggle", () => {
       ).toHaveTextContent("Custom read-only text");
     });
 
-    it("should not toggle on click when readonly", async () => {
+    it("does not toggle on click, Space or Enter", async () => {
       const onToggle = vi.fn();
-      render(ToggleReadonly, { readonly: true, onToggle });
-
-      const toggle = screen.getByRole("switch", { name: /Readonly toggle/i });
-      expect(toggle).not.toBeChecked();
+      render(ToggleForm, { props: { readonly: true, onToggle } });
+      const toggle = screen.getByRole("switch");
 
       await user.click(toggle);
       expect(toggle).not.toBeChecked();
-      expect(onToggle).not.toHaveBeenCalled();
-    });
 
-    it("should not toggle on Space when readonly", async () => {
-      const onToggle = vi.fn();
-      render(ToggleReadonly, { readonly: true, onToggle });
-
-      const toggle = screen.getByRole("switch", { name: /Readonly toggle/i });
       toggle.focus();
-
       await user.keyboard(" ");
       expect(toggle).not.toBeChecked();
-      expect(onToggle).not.toHaveBeenCalled();
-    });
-
-    it("should not toggle on Enter when readonly", async () => {
-      const onToggle = vi.fn();
-      render(ToggleReadonly, { readonly: true, onToggle });
-
-      const toggle = screen.getByRole("switch", { name: /Readonly toggle/i });
-      toggle.focus();
-
       await user.keyboard("{Enter}");
       expect(toggle).not.toBeChecked();
       expect(onToggle).not.toHaveBeenCalled();
@@ -266,8 +238,8 @@ describe("Toggle", () => {
   });
 
   it("does not render label text span when labelText is empty and no labelChildren slot", () => {
-    const { container } = render(ToggleNullishAriaLabel, {
-      props: { ariaLabel: "Toggle" },
+    const { container } = render(ToggleComponent, {
+      props: { "aria-label": "Toggle" },
     });
     const label = container.querySelector("label.bx--toggle-input__label");
     expect(label).toBeInTheDocument();

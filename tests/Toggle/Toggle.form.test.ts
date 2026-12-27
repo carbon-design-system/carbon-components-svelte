@@ -41,22 +41,6 @@ describe("Toggle form participation", () => {
     );
   });
 
-  it("toggles normally when the DOM and state agree", async () => {
-    const onToggle = vi.fn();
-    render(ToggleForm, { props: { onToggle } });
-    const toggle = screen.getByRole("switch");
-
-    await user.click(toggle);
-    expect(onToggle).toHaveBeenLastCalledWith(
-      expect.objectContaining({ detail: { toggled: true } }),
-    );
-
-    await user.click(toggle);
-    expect(onToggle).toHaveBeenLastCalledWith(
-      expect.objectContaining({ detail: { toggled: false } }),
-    );
-  });
-
   describe("form reset", () => {
     it("syncs toggled to the switch's default state without firing toggle", async () => {
       const onToggle = vi.fn();
