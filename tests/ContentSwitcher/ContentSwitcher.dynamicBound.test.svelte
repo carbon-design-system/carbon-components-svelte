@@ -6,7 +6,7 @@
   export let showFirst = true;
   export let show = true;
   export let selectedIndex = 0;
-  export let selectLast = false;
+  export let showLast = true;
 </script>
 
 <ContentSwitcher bind:selectedIndex on:change={(e) => onChange(e.detail)}>
@@ -16,7 +16,9 @@
   {#if show}
     <Switch text="Middle" />
   {/if}
-  <Switch text="Last" selected={selectLast} />
+  {#if showLast}
+    <Switch text="Last" />
+  {/if}
 </ContentSwitcher>
 
 <div data-testid="selected-index">{selectedIndex}</div>

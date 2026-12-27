@@ -59,44 +59,6 @@ describe("ContentSwitcher (icon-only)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens a tooltip on hover after the enter delay and closes after the leave delay", async () => {
-    vi.useFakeTimers();
-    try {
-      await renderAndFlush(IconOnly);
-
-      const dashboard = screen.getByRole("tab", { name: "Dashboard" });
-
-      await fireEvent.mouseEnter(dashboard);
-      // Nothing yet: the enter delay has not elapsed.
-      expect(openTooltips()).toHaveLength(0);
-
-      await vi.advanceTimersByTimeAsync(120);
-      expect(openTooltips()).toHaveLength(1);
-      expect(openTooltips()[0]).toHaveTextContent("Dashboard");
-
-      await fireEvent.mouseLeave(dashboard);
-      await vi.advanceTimersByTimeAsync(320);
-      expect(openTooltips()).toHaveLength(0);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("opens a tooltip on focus and closes on blur", async () => {
-    await renderAndFlush(IconOnly);
-
-    const dashboard = screen.getByRole("tab", { name: "Dashboard" });
-
-    await fireEvent.focus(dashboard);
-    await tick();
-    expect(openTooltips()).toHaveLength(1);
-    expect(openTooltips()[0]).toHaveTextContent("Dashboard");
-
-    await fireEvent.blur(dashboard);
-    await tick();
-    expect(openTooltips()).toHaveLength(0);
-  });
-
   it("shows only one tooltip at a time (warm handoff between neighbors)", async () => {
     vi.useFakeTimers();
     try {

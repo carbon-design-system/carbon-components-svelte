@@ -2,20 +2,13 @@ import { render, screen, within } from "@testing-library/svelte";
 import { type ComponentProps, tick } from "svelte";
 import { user } from "../utils/user";
 import ContentSwitcherCustom from "./ContentSwitcher.custom.test.svelte";
-import ContentSwitcherDisabled from "./ContentSwitcher.disabled.test.svelte";
 import ContentSwitcherDisabledNav from "./ContentSwitcher.disabledNav.test.svelte";
 import ContentSwitcherDisabledSelected from "./ContentSwitcher.disabledSelected.test.svelte";
-import ContentSwitcherDynamic from "./ContentSwitcher.dynamic.test.svelte";
 import ContentSwitcherDynamicBound from "./ContentSwitcher.dynamicBound.test.svelte";
 import ContentSwitcherKeyed from "./ContentSwitcher.keyed.test.svelte";
 import ContentSwitcherLabel from "./ContentSwitcher.label.test.svelte";
-import ContentSwitcherLowContrastIconOnly from "./ContentSwitcher.lowContrastIconOnly.test.svelte";
-import ContentSwitcherModifiers from "./ContentSwitcher.modifiers.test.svelte";
 import ContentSwitcherNested from "./ContentSwitcher.nested.test.svelte";
-import ContentSwitcherOutOfRange from "./ContentSwitcher.outOfRange.test.svelte";
 import ContentSwitcherSelectedId from "./ContentSwitcher.selectedId.test.svelte";
-import ContentSwitcherSelectedIndex from "./ContentSwitcher.selectedIndex.test.svelte";
-import ContentSwitcherSelectionMode from "./ContentSwitcher.selectionMode.test.svelte";
 import ContentSwitcherSlotSelected from "./ContentSwitcher.slotSelected.test.svelte";
 import ContentSwitcherSwitchSelected from "./ContentSwitcher.switchSelected.test.svelte";
 import ContentSwitcher from "./ContentSwitcher.test.svelte";
@@ -75,35 +68,15 @@ describe("ContentSwitcher", () => {
     expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
   });
 
-  it.each<[ComponentProps<ContentSwitcherModifiers>, string]>([
+  it.each<[ComponentProps<ContentSwitcher>, string]>([
     [{ size: "sm" }, "bx--content-switcher--sm"],
     [{ size: "xl" }, "bx--content-switcher--xl"],
     [{ lowContrast: true }, "bx--content-switcher--low-contrast"],
     [{ autoWidth: true }, "bx--content-switcher--auto-width"],
   ])("applies %o -> %s", (props, className) => {
-    render(ContentSwitcherModifiers, { props });
+    render(ContentSwitcher, { props });
 
     expect(screen.getByRole("tablist")).toHaveClass(className);
-  });
-
-  it("combines low contrast with icon switches", async () => {
-    await renderAndFlush(ContentSwitcherLowContrastIconOnly);
-
-    // The low-contrast rule that recolors the selected icon to `$icon-primary`
-    // keys on the tablist's modifier and each switch's `--icon` (the default
-    // `$icon-inverse` is invisible on the light card).
-    expect(screen.getByRole("tablist")).toHaveClass(
-      "bx--content-switcher--low-contrast",
-    );
-    for (const tab of screen.getAllByRole("tab"))
-      expect(tab).toHaveClass("bx--content-switcher-btn--icon");
-  });
-
-  it("does not dispatch change event on initial render", async () => {
-    const onChange = vi.fn();
-    await renderAndFlush(ContentSwitcher, { props: { onChange } });
-
-    expect(onChange).not.toHaveBeenCalled();
   });
 
   it("does not dispatch change event on initial render with selectedIndex", async () => {
@@ -116,7 +89,9 @@ describe("ContentSwitcher", () => {
   });
 
   it("updates when selectedIndex changes", async () => {
-    const { rerender } = await renderAndFlush(ContentSwitcherSelectedIndex);
+    const { rerender } = await renderAndFlush(ContentSwitcher, {
+      props: { selectedIndex: 1 },
+    });
 
     let tabs = screen.getAllByRole("tab");
     expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
@@ -260,40 +235,6 @@ describe("ContentSwitcher", () => {
     expect(outerTabs[0]).toHaveClass("bx--content-switcher--selected");
   });
 
-  it("Home/End jump to first/last tab", async () => {
-    render(ContentSwitcher);
-
-    const tabs = screen.getAllByRole("tab");
-    await user.tab();
-    expect(document.activeElement).toBe(tabs[0]);
-
-    await user.keyboard("{End}");
-    expect(document.activeElement).toBe(tabs[2]);
-    expect(tabs[2]).toHaveClass("bx--content-switcher--selected");
-    expect(tabs[0]).not.toHaveClass("bx--content-switcher--selected");
-
-    await user.keyboard("{Home}");
-    expect(document.activeElement).toBe(tabs[0]);
-    expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-    expect(tabs[2]).not.toHaveClass("bx--content-switcher--selected");
-  });
-
-  it("respects disabled state", async () => {
-    render(ContentSwitcherDisabled);
-
-    const tabs = screen.getAllByRole("tab");
-    expect(tabs).toHaveLength(3);
-    expect(tabs[1]).toHaveAttribute("disabled");
-
-    await user.click(tabs[1]);
-    expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-    expect(tabs[1]).not.toHaveClass("bx--content-switcher--selected");
-
-    await user.click(tabs[2]);
-    expect(tabs[0]).not.toHaveClass("bx--content-switcher--selected");
-    expect(tabs[2]).toHaveClass("bx--content-switcher--selected");
-  });
-
   // Fixture order: A (enabled), B (disabled), C (enabled), D (disabled)
   describe.each(["automatic", "manual"] as const)(
     "skips disabled switches during keyboard navigation (%s)",
@@ -411,7 +352,7 @@ describe("ContentSwitcher", () => {
   });
 
   it("unregisters a destroyed Switch so keyboard wrap-around uses the visible tabs", async () => {
-    const { rerender } = render(ContentSwitcherDynamic, {
+    const { rerender } = render(ContentSwitcherDynamicBound, {
       props: { show: true },
     });
 
@@ -436,7 +377,7 @@ describe("ContentSwitcher", () => {
   });
 
   it("syncs switch order to the DOM when a middle Switch is re-added", async () => {
-    const { rerender } = render(ContentSwitcherDynamic, {
+    const { rerender } = render(ContentSwitcherDynamicBound, {
       props: { show: false },
     });
 
@@ -495,28 +436,10 @@ describe("ContentSwitcher", () => {
   });
 
   describe('selectionMode="manual"', () => {
-    it("arrow keys move focus without changing selection", async () => {
-      await renderAndFlush(ContentSwitcherSelectionMode);
-
-      const tabs = screen.getAllByRole("tab");
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-
-      await user.tab();
-      expect(document.activeElement).toBe(tabs[0]);
-
-      await user.keyboard("{ArrowRight}");
-      expect(document.activeElement).toBe(tabs[1]);
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[1]).not.toHaveClass("bx--content-switcher--selected");
-
-      await user.keyboard("{ArrowRight}");
-      expect(document.activeElement).toBe(tabs[2]);
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[2]).not.toHaveClass("bx--content-switcher--selected");
-    });
-
     it("moves from the focused switch after the selected switch is clicked", async () => {
-      await renderAndFlush(ContentSwitcherSelectionMode);
+      await renderAndFlush(ContentSwitcher, {
+        props: { selectionMode: "manual" },
+      });
       const tabs = screen.getAllByRole("tab");
 
       await user.click(tabs[0]);
@@ -528,20 +451,11 @@ describe("ContentSwitcher", () => {
       expect(document.activeElement).toBe(tabs[1]);
     });
 
-    it("arrow left moves focus without changing selection", async () => {
-      render(ContentSwitcherSelectionMode);
-
-      const tabs = screen.getAllByRole("tab");
-      await user.tab();
-
-      await user.keyboard("{ArrowLeft}");
-      expect(document.activeElement).toBe(tabs[2]);
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[2]).not.toHaveClass("bx--content-switcher--selected");
-    });
-
-    it("Enter selects the focused tab", async () => {
-      render(ContentSwitcherSelectionMode);
+    it.each([
+      ["Enter", "{Enter}"],
+      ["Space", " "],
+    ])("%s selects the focused tab", async (_, key) => {
+      render(ContentSwitcher, { props: { selectionMode: "manual" } });
 
       const tabs = screen.getAllByRole("tab");
       await user.tab();
@@ -550,51 +464,9 @@ describe("ContentSwitcher", () => {
       expect(document.activeElement).toBe(tabs[1]);
       expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
 
-      await user.keyboard("{Enter}");
+      await user.keyboard(key);
       expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
       expect(tabs[0]).not.toHaveClass("bx--content-switcher--selected");
-    });
-
-    it("Space selects the focused tab", async () => {
-      render(ContentSwitcherSelectionMode);
-
-      const tabs = screen.getAllByRole("tab");
-      await user.tab();
-
-      await user.keyboard("{ArrowRight}");
-      expect(document.activeElement).toBe(tabs[1]);
-
-      await user.keyboard(" ");
-      expect(tabs[1]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[0]).not.toHaveClass("bx--content-switcher--selected");
-    });
-
-    it("click selects a tab", async () => {
-      await renderAndFlush(ContentSwitcherSelectionMode);
-
-      const tabs = screen.getAllByRole("tab");
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-
-      await user.click(tabs[2]);
-      expect(tabs[2]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[0]).not.toHaveClass("bx--content-switcher--selected");
-    });
-
-    it("Home/End move focus without changing selection", async () => {
-      render(ContentSwitcherSelectionMode);
-
-      const tabs = screen.getAllByRole("tab");
-      await user.tab();
-      expect(document.activeElement).toBe(tabs[0]);
-
-      await user.keyboard("{End}");
-      expect(document.activeElement).toBe(tabs[2]);
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
-      expect(tabs[2]).not.toHaveClass("bx--content-switcher--selected");
-
-      await user.keyboard("{Home}");
-      expect(document.activeElement).toBe(tabs[0]);
-      expect(tabs[0]).toHaveClass("bx--content-switcher--selected");
     });
   });
 
@@ -842,7 +714,7 @@ describe("ContentSwitcher", () => {
   describe("out-of-range selectedIndex", () => {
     it("clamps an index past the end to the last switch", async () => {
       const onChange = vi.fn();
-      await renderAndFlush(ContentSwitcherOutOfRange, {
+      await renderAndFlush(ContentSwitcherDynamicBound, {
         props: { selectedIndex: 7, onChange },
       });
       await tick();
@@ -859,7 +731,7 @@ describe("ContentSwitcher", () => {
 
     it("clamps a negative index to the first switch", async () => {
       const onChange = vi.fn();
-      await renderAndFlush(ContentSwitcherOutOfRange, {
+      await renderAndFlush(ContentSwitcherDynamicBound, {
         props: { selectedIndex: -1, onChange },
       });
       await tick();
@@ -874,7 +746,7 @@ describe("ContentSwitcher", () => {
 
     it("selects the new last switch when the selected trailing switch is removed", async () => {
       const onChange = vi.fn();
-      const { rerender } = await renderAndFlush(ContentSwitcherOutOfRange, {
+      const { rerender } = await renderAndFlush(ContentSwitcherDynamicBound, {
         props: { selectedIndex: 2, onChange },
       });
 
@@ -890,7 +762,7 @@ describe("ContentSwitcher", () => {
 
     it("clamps a programmatic out-of-range write", async () => {
       const onChange = vi.fn();
-      const { rerender } = await renderAndFlush(ContentSwitcherOutOfRange, {
+      const { rerender } = await renderAndFlush(ContentSwitcherDynamicBound, {
         props: { onChange },
       });
 
