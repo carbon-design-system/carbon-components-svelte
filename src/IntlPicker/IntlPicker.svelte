@@ -274,20 +274,12 @@
 
   /**
    * @param {string} id
-   * @returns {string}
-   */
-  function labelOf(id) {
-    return source.items.find((item) => item.id === id)?.text ?? "";
-  }
-
-  /**
-   * @param {string} id
    */
   function describe(id) {
     return {
       ...source.detail(id),
       value: id,
-      label: labelOf(id) || id,
+      label: source.items.find((item) => item.id === id)?.text || id,
       metadata: metadata ? metadata(id) : undefined,
     };
   }
