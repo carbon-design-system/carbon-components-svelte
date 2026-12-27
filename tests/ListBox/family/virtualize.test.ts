@@ -33,11 +33,6 @@ function positions() {
     .map((option) => Number(option.getAttribute("aria-posinset")));
 }
 
-/**
- * KNOWN: MultiSelect assigns `prevOpen = open` before its close-time scroll
- * reset reads `prevOpen`, so the reset never runs and the reopened menu
- * renders the old window for a frame. Remove the names once fixed.
- */
 async function scrollMenu(scrollTop: number) {
   menu().scrollTop = scrollTop;
   await fireEvent.scroll(menu());
