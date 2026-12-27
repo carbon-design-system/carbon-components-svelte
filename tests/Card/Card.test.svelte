@@ -16,7 +16,6 @@
   export let href: ComponentProps<Card>["href"] = undefined;
   export let target: string | undefined = undefined;
   export let disabled: ComponentProps<Card>["disabled"] = false;
-  export let density: ComponentProps<Card>["density"] = "productive";
   export let horizontal: ComponentProps<Card>["horizontal"] = false;
   export let mediaPosition: ComponentProps<Card>["mediaPosition"] = "start";
   export let customIcon = false;
@@ -33,7 +32,6 @@
   {href}
   {target}
   {disabled}
-  {density}
   {horizontal}
   {mediaPosition}
   {...customIcon ? { icon: Launch } : {}}

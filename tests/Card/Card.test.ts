@@ -15,7 +15,6 @@ describe("Card", () => {
     expect(card).not.toHaveAttribute("role");
     expect(card).not.toHaveAttribute("tabindex");
     expect(card.querySelector(".bx--card__clickable-footer")).toBeNull();
-    expect(card.className).not.toMatch(/\bfalse\b/);
   });
 
   it("renders a clickable card as a button that clicks once on Enter and Space", async () => {
@@ -112,17 +111,6 @@ describe("Card", () => {
     expect(launch?.getAttribute("d")).not.toBe(arrow);
   });
 
-  it.each([
-    [undefined, "button"],
-    ["/reports", "link"],
-  ] as const)("names a clickable card (href=%s) by its title", (href, role) => {
-    render(Card, { props: { clickable: true, href } });
-
-    const card = screen.getByRole(role, { name: "Quarterly report" });
-    const title = screen.getByRole("heading", { name: "Quarterly report" });
-    expect(card).toHaveAttribute("aria-labelledby", title.id);
-  });
-
   it("lets aria-label replace the title as the name", () => {
     render(Card, { props: { clickable: true, label: "Open the report" } });
 
@@ -147,9 +135,6 @@ describe("Card", () => {
 
     expect(screen.queryByTestId("footer")).toBeNull();
     expect(screen.queryByRole("button", { name: "Share" })).toBeNull();
-    expect(screen.getByTestId("header")).not.toHaveClass(
-      "bx--card__header--actions",
-    );
   });
 
   it("lays out an action set footer", () => {

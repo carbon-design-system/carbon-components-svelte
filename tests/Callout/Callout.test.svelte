@@ -11,7 +11,6 @@
   export let titleId: ComponentProps<Callout>["titleId"] = "callout-title";
   export let statusIconDescription: ComponentProps<Callout>["statusIconDescription"] =
     undefined;
-  export let fullWidth: ComponentProps<Callout>["fullWidth"] = false;
   export let action = false;
   export let actionDescribedBy: string | undefined = undefined;
   export let onclick: ((event: MouseEvent) => void) | undefined = undefined;
@@ -24,7 +23,6 @@
   {subtitleText}
   {titleId}
   {statusIconDescription}
-  {fullWidth}
   data-testid="callout"
   on:click={(e) => onclick?.(e)}
 >

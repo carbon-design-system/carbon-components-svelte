@@ -3,9 +3,7 @@ import { tick } from "svelte";
 import { user } from "../utils/user";
 import Carousel from "./Carousel.test.svelte";
 
-/** Returns the "Previous slide" button. */
 const prevButton = () => screen.getByRole("button", { name: "Previous slide" });
-/** Returns the "Next slide" button. */
 const nextButton = () => screen.getByRole("button", { name: "Next slide" });
 
 describe("Carousel", () => {
@@ -98,16 +96,6 @@ describe("Carousel", () => {
     expect(screen.getByTestId("current-index")).toHaveTextContent("1");
   });
 
-  it("ignores arrow keys inside form fields", async () => {
-    render(Carousel, { props: { selectedIndex: 1 } });
-
-    await user.click(screen.getByLabelText("Name"));
-    await user.keyboard("{ArrowRight}");
-
-    expect(screen.getByTestId("selected-index")).toHaveTextContent("1");
-    expect(screen.getByText("Slide two")).toBeVisible();
-  });
-
   it.each(["altKey", "ctrlKey", "metaKey", "shiftKey"])(
     "ignores arrow keys with %s",
     async (modifier) => {
@@ -133,7 +121,7 @@ describe("Carousel", () => {
     expect(screen.getByTestId("selected-index")).toHaveTextContent("0");
   });
 
-  it.each(["Notes", "Choice", "Volume", "Options", "Sections"])(
+  it.each(["Name", "Notes", "Choice", "Volume", "Options", "Sections"])(
     "ignores arrow keys inside %s",
     async (name) => {
       render(Carousel, { props: { guarded: true } });
