@@ -466,6 +466,7 @@ export { linkSegments } from "./utils/link-segments.js";
 export { createMarkdownParser, parseMarkdown } from "./Markdown/markdown.js";
 export { linkify } from "./utils/linkify.js";
 export { matchWords } from "./utils/match-words.js";
+export { createOutbox } from "./utils/outbox.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";
 export { createProposals } from "./utils/proposals.js";
 export { queryParam } from "./utils/query-param.js";
