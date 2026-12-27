@@ -88,7 +88,7 @@ Parts take colors that stay apart for color-blind people. Set `palette` to a num
 
 ## Selectable
 
-Set `selectable` to make each segment a toggle button. Bind `selected` or listen for `select`. Activating the selected segment clears the selection.
+Set `selectable` to make each segment a toggle button. Bind `selected` or listen for `select`. Activating the selected segment clears the selection. The strip is one press area: a press beside a mark picks the nearest one, and a finger can slide along it, with the name of the mark above the finger.
 
 <StackedBar data={devices} labels="below" selectable bind:selected label="Sessions by device" />
 
