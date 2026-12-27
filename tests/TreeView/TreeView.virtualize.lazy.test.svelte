@@ -7,7 +7,6 @@
 
   export let nodes: NonNullable<ComponentProps<TreeView>["nodes"]> = [
     { id: "root-a", text: "Folder A", hasChildren: true },
-    { id: "root-b", text: "Folder B", hasChildren: true },
     ...Array.from({ length: 80 }, (_, i) => ({
       id: `pad-${i}`,
       text: `Padding ${i}`,
@@ -21,42 +20,25 @@
     resolveFetch?.();
   }
 
-  function updateNode(
-    list: LazyNode[],
-    id: LazyNode["id"],
-    updater: (n: LazyNode) => LazyNode,
-  ): LazyNode[] {
-    return list.map((n) => {
-      if (n.id === id) return updater(n);
-      if (n.nodes) {
-        return {
-          ...n,
-          nodes: updateNode(n.nodes as LazyNode[], id, updater),
-        };
-      }
-      return n;
-    });
+  function setChildren(id: LazyNode["id"], children: TreeNode[]) {
+    nodes = nodes.map((n) => (n.id === id ? { ...n, nodes: children } : n));
   }
 
   function handleToggle(event: CustomEvent<LazyNode>) {
     const node = event.detail;
     if (!node.hasChildren || node.nodes) return;
 
-    nodes = updateNode(nodes as LazyNode[], node.id, (n) => ({
-      ...n,
-      nodes: [{ id: `${n.id}__loading`, text: "Loading…", disabled: true }],
-    }));
+    setChildren(node.id, [
+      { id: `${node.id}__loading`, text: "Loading…", disabled: true },
+    ]);
 
     new Promise<void>((resolve) => {
       resolveFetch = resolve;
     }).then(() => {
-      nodes = updateNode(nodes as LazyNode[], node.id, (n) => ({
-        ...n,
-        nodes: [
-          { id: `${n.id}-child-1`, text: `${n.text} child 1` },
-          { id: `${n.id}-child-2`, text: `${n.text} child 2` },
-        ],
-      }));
+      setChildren(node.id, [
+        { id: `${node.id}-child-1`, text: `${node.text} child 1` },
+        { id: `${node.id}-child-2`, text: `${node.text} child 2` },
+      ]);
     });
   }
 </script>

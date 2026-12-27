@@ -6,7 +6,6 @@
 
   export let activeId: string | number = "";
   export let selectedIds: (string | number)[] = [];
-  export let size: ComponentProps<TreeView>["size"] = "compact";
 
   const nodes: ComponentProps<TreeView>["nodes"] = [
     { id: 1, text: "Node 1" },
@@ -16,7 +15,6 @@
 </script>
 
 <TreeView
-  {size}
   labelText="Regression"
   {nodes}
   bind:activeId

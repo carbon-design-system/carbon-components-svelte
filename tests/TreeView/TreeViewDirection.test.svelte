@@ -2,7 +2,6 @@
   import LayoutDirection from "carbon-components-svelte/LayoutDirection/LayoutDirection.svelte";
   import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 
-  export let dir: "ltr" | "rtl" = "rtl";
   export let context = true;
   export let virtualize = false;
 
@@ -23,7 +22,7 @@
 </script>
 
 {#if context}
-  <LayoutDirection {dir}>
+  <LayoutDirection dir="rtl">
     <TreeView labelText="Services" {nodes} {virtualize} />
   </LayoutDirection>
 {:else}

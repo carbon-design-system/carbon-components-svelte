@@ -9,8 +9,6 @@
 
   export let autoCollapse = false;
   export let multiselect: ComponentProps<TreeView>["multiselect"] = false;
-  export let multiselectMode: ComponentProps<TreeView>["multiselectMode"] =
-    "node";
   export let selectedIds: Id[] = [];
   export let expandedIds: Id[] = [];
   export let nodes: ComponentProps<TreeView>["nodes"] = cloudProducts();
@@ -39,7 +37,6 @@
   {autoCollapse}
   labelText="Change events"
   {multiselect}
-  {multiselectMode}
   {nodes}
   bind:activeId
   bind:selectedIds

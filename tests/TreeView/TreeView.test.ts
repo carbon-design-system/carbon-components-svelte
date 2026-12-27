@@ -1,5 +1,5 @@
 import { render, screen, within } from "@testing-library/svelte";
-import type TreeViewComponent from "carbon-components-svelte/TreeView/TreeView.svelte";
+import TreeViewComponent from "carbon-components-svelte/TreeView/TreeView.svelte";
 import type { TreeNode } from "carbon-components-svelte/TreeView/TreeView.svelte";
 import type TreeViewNodeComponent from "carbon-components-svelte/TreeView/TreeViewNode.svelte";
 import { findParentTreeNode } from "carbon-components-svelte/TreeView/TreeViewNode.svelte";
@@ -11,12 +11,11 @@ import { user } from "../utils/user";
 import TreeViewAutoCollapse from "./TreeView.autoCollapse.test.svelte";
 import TreeViewHref from "./TreeView.href.test.svelte";
 import TreeViewMultiselect from "./TreeView.multiselect.test.svelte";
-import TreeViewPerformance from "./TreeView.performance.test.svelte";
-import TreeViewProps from "./TreeView.props.test.svelte";
 import TreeViewSlot from "./TreeView.slot.test.svelte";
 import TreeView from "./TreeView.test.svelte";
 import TreeViewDuplicateIds from "./TreeViewDuplicateIds.test.svelte";
 import TreeViewGenerics from "./TreeViewGenerics.test.svelte";
+import { cloudProducts } from "./fixtures";
 import { getAllExpandedItems } from "./helpers";
 
 /**
@@ -216,7 +215,7 @@ describe("TreeView", () => {
   });
 
   it("re-applies tabindex=0 to the new first focusable when nodes change", async () => {
-    const { rerender } = render(TreeViewProps, {
+    const { rerender } = render(TreeViewComponent, {
       nodes: [
         { id: "a", text: "Alpha" },
         { id: "b", text: "Beta" },
@@ -248,7 +247,7 @@ describe("TreeView", () => {
       { id: "b", text: "Beta" },
       { id: "c", text: "Charlie" },
     ];
-    const { rerender } = render(TreeViewProps, { nodes: buildNodes() });
+    const { rerender } = render(TreeViewComponent, { nodes: buildNodes() });
 
     const alpha = screen.getByRole("treeitem", { name: /Alpha/ });
     alpha.focus();
@@ -272,7 +271,7 @@ describe("TreeView", () => {
       { id: "a", text: "Alpha" },
       { id: "b", text: "Beta" },
     ];
-    const { rerender } = render(TreeViewProps, { nodes: buildNodes() });
+    const { rerender } = render(TreeViewComponent, { nodes: buildNodes() });
 
     const querySelector = vi.spyOn(Element.prototype, "querySelector");
     querySelector.mockClear();
@@ -405,7 +404,9 @@ describe("TreeView", () => {
 
 describe("TreeView Performance Optimizations", () => {
   it("maintains TreeWalker functionality after prop changes", async () => {
-    const { rerender } = render(TreeViewPerformance);
+    const { rerender } = render(TreeViewComponent, {
+      nodes: cloudProducts(),
+    });
 
     const firstItem = screen.getByRole("treeitem", {
       name: /AI \/ Machine learning/,
@@ -418,18 +419,18 @@ describe("TreeView Performance Optimizations", () => {
     await tick();
 
     await user.keyboard("{ArrowDown}");
-    const analyticsItems = screen.getAllByRole("treeitem", {
-      name: /Analytics/,
-      selected: false,
-    });
-    const secondItem = analyticsItems[0];
-    expect(secondItem).toHaveFocus();
+    expect(treeItemById(1)).toHaveFocus();
   });
 });
 
 describe("TreeView Props", () => {
+  const nodes = [
+    { id: 0, text: "Node 1" },
+    { id: 1, text: "Node 2" },
+  ];
+
   it("displays label text", () => {
-    render(TreeViewProps, { labelText: "Test Label" });
+    render(TreeViewComponent, { labelText: "Test Label" });
 
     const label = screen.getByText("Test Label");
     expect(label).toBeInTheDocument();
@@ -437,7 +438,7 @@ describe("TreeView Props", () => {
   });
 
   it("hides label when hideLabel is true", () => {
-    render(TreeViewProps, { labelText: "Test Label", hideLabel: true });
+    render(TreeViewComponent, { labelText: "Test Label", hideLabel: true });
 
     expect(screen.queryByText("Test Label")).not.toBeInTheDocument();
     const tree = screen.getByRole("tree");
@@ -445,7 +446,7 @@ describe("TreeView Props", () => {
   });
 
   it("sets activeId correctly", () => {
-    render(TreeViewProps, { activeId: 1 });
+    render(TreeViewComponent, { nodes, activeId: 1 });
 
     const node2 = screen.getByRole("treeitem", { name: /Node 2/ });
     expect(node2).toHaveAttribute("aria-current", "true");
@@ -454,7 +455,7 @@ describe("TreeView Props", () => {
 
   describe("active node label indentation regression", () => {
     it("applies correct offset to root-level leaf node label (prevents active indicator clipping)", () => {
-      render(TreeViewProps, { activeId: 1 });
+      render(TreeViewComponent, { nodes, activeId: 1 });
 
       const activeNode = screen.getByRole("treeitem", { name: /Node 2/ });
       const label = activeNode.querySelector(".bx--tree-node__label");
@@ -464,7 +465,7 @@ describe("TreeView Props", () => {
     });
 
     it("applies correct offset to nested leaf node label when expanded", () => {
-      render(TreeViewProps, {
+      render(TreeViewComponent, {
         activeId: 5,
         expandedIds: [1],
         nodes: [
@@ -489,7 +490,7 @@ describe("TreeView Props", () => {
     });
 
     it("applies correct offset to root-level parent node label", () => {
-      render(TreeViewProps, {
+      render(TreeViewComponent, {
         activeId: 1,
         nodes: [
           { id: 0, text: "Node 1" },
@@ -514,7 +515,6 @@ describe("TreeView Props", () => {
     "%s+A selects every non-disabled visible row in multiselect mode",
     async (modifier) => {
       const { component } = render(TreeViewMultiselect, {
-        multiselect: true,
         selectedIds: [],
       });
 
@@ -543,7 +543,6 @@ describe("TreeView Props", () => {
 
   it("handles multiple selectedIds with multiselect", () => {
     render(TreeViewMultiselect, {
-      multiselect: true,
       selectedIds: [0, 7, 9],
     });
 
@@ -569,7 +568,6 @@ describe("TreeView Props", () => {
     // "focused but not selected" control, both enabled and top-level (so it
     // renders regardless of `expandedIds`).
     render(TreeViewMultiselect, {
-      multiselect: true,
       selectedIds: [0, 1, 9],
       onFocus,
     });
@@ -591,7 +589,6 @@ describe("TreeView Props", () => {
 
   it("cmd+click toggles selection in multiselect mode", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
       selectedIds: [],
     });
 
@@ -606,7 +603,6 @@ describe("TreeView Props", () => {
   it("ctrl+click deselects a selected row that is not active", async () => {
     const onSelect = vi.fn();
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
       activeId: 0,
       selectedIds: [0, 7, 9],
       onSelect,
@@ -635,7 +631,6 @@ describe("TreeView Props", () => {
 
   it("ctrl+space deselects a selected row that is not active", async () => {
     render(TreeViewMultiselect, {
-      multiselect: true,
       activeId: 0,
       selectedIds: [0, 7, 9],
     });
@@ -651,7 +646,6 @@ describe("TreeView Props", () => {
     it("toggles rows as focus moves", async () => {
       const onSelect = vi.fn();
       render(TreeViewMultiselect, {
-        multiselect: true,
         activeId: "",
         selectedIds: [],
         onSelect,
@@ -680,7 +674,6 @@ describe("TreeView Props", () => {
 
     it("does not move onto or select a disabled row", async () => {
       const { component } = render(TreeViewMultiselect, {
-        multiselect: true,
         activeId: "",
         selectedIds: [],
       });
@@ -694,7 +687,6 @@ describe("TreeView Props", () => {
 
     it("toggles the shallow unit in shallow mode", async () => {
       const { component } = render(TreeViewMultiselect, {
-        multiselect: true,
         multiselectMode: "shallow",
         activeId: "",
         selectedIds: [],
@@ -747,7 +739,6 @@ describe("TreeView Props", () => {
 
   it("multiselectMode shallow selects parent and direct children only", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
       multiselectMode: "shallow",
       selectedIds: [],
       expandedIds: [1],
@@ -760,7 +751,6 @@ describe("TreeView Props", () => {
 
   it("ctrl+click removes deep subtree when multiselectMode is deep", async () => {
     render(TreeViewMultiselect, {
-      multiselect: true,
       multiselectMode: "deep",
       selectedIds: [],
       expandedIds: [1, 2],
@@ -783,8 +773,6 @@ describe("TreeView Props", () => {
 
   it("shift+click selects range between anchor and target (node mode)", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [],
     });
 
@@ -801,8 +789,6 @@ describe("TreeView Props", () => {
 
   it("shift+click falls back to a single selection when the anchor is no longer visible", async () => {
     const { component, rerender } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [],
       expandedIds: [1],
     });
@@ -819,8 +805,6 @@ describe("TreeView Props", () => {
 
   it("shift+click range includes children when parent is expanded", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [],
       expandedIds: [1], // Analytics is expanded
     });
@@ -836,8 +820,6 @@ describe("TreeView Props", () => {
 
   it("plain click resets anchor and replaces selection in multiselect mode", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [],
     });
 
@@ -855,7 +837,6 @@ describe("TreeView Props", () => {
 
   it("ctrl+click in shallow mode toggles parent and direct children", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
       multiselectMode: "shallow",
       selectedIds: [],
       expandedIds: [1],
@@ -876,8 +857,6 @@ describe("TreeView Props", () => {
 
   it("clicking a disabled node in multiselect mode leaves the selection unchanged", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [0],
     });
 
@@ -891,10 +870,7 @@ describe("TreeView Props", () => {
 
   it("shift+click skips disabled nodes in range selection", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "node",
       selectedIds: [],
-      expandedIds: [],
       nodes: [
         { id: 0, text: "First" },
         { id: 1, text: "Middle", disabled: true },
@@ -913,10 +889,8 @@ describe("TreeView Props", () => {
 
   it("shift+click range selection in shallow mode expands each ranged node to its direct children", async () => {
     const { component } = render(TreeViewMultiselect, {
-      multiselect: true,
       multiselectMode: "shallow",
       selectedIds: [],
-      expandedIds: [],
     });
 
     await user.click(treeItemById(0));
@@ -1487,7 +1461,7 @@ describe("TreeView autoCollapse", () => {
   });
 
   it("ArrowRight on an expanded parent focuses link-first-child treeitem", async () => {
-    render(TreeViewProps, {
+    render(TreeViewComponent, {
       expandedIds: ["p"],
       nodes: [
         {
