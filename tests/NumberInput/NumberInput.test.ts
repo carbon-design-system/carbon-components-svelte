@@ -281,7 +281,9 @@ describe("NumberInput", () => {
   it("should handle custom slots", () => {
     render(NumberInputCustom);
 
-    expect(screen.getByText("Custom Label Text")).toBeInTheDocument();
+    expect(screen.getByRole("spinbutton")).toHaveAccessibleName(
+      "Custom Label Text",
+    );
   });
 
   it("should show invalid state when value exceeds max via typing", async () => {

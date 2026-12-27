@@ -880,7 +880,10 @@
         aria-errormessage={hasErrorMessage ? errorId : undefined}
         data-invalid={showInvalid || undefined}
         aria-invalid={showInvalid ? "true" : undefined}
-        aria-label={labelText ? undefined : ariaLabel}
+        aria-label={labelText ||
+        ($$slots.labelChildren && !$$props["aria-label"])
+          ? undefined
+          : ariaLabel}
         aria-readonly={readonly ? "true" : undefined}
         disabled={effectiveDisabled}
         {id}
