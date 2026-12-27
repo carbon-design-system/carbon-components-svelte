@@ -38,7 +38,6 @@
   <InlineLoading status="error" description="An error occurred" />
 </div>
 
-<!-- Inline loading with an overridden role passed through rest props -->
 <div data-testid="loader-role-override">
   <InlineLoading status="active" description="Submitting..." role="none" />
 </div>
