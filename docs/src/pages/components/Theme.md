@@ -169,7 +169,31 @@ Six CSS custom properties round the corners. Set them on `:root`, or on an eleme
 }
 ```
 
-Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, the fields of an `InputGroup`, a table and its pagination. Fluid fields stay square, and so do modals that fill a small screen. A menu in a portal renders outside your element, so set the properties on `:root` to round it.
+Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, the fields of an `InputGroup`, a time and its period, a table and its pagination. Fluid fields stay square, and so do modals that fill a small screen. A menu in a portal renders outside your element, so set the properties on `:root` to round it.
+
+### Fields
+
+By default a field has a fill and one line below it. Six CSS custom properties change that for every field, from `TextInput` to `DatePicker`.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-field-edge` | `0px` | Width of the line around a field |
+| `--ccs-field-line` | `1px` | Width of the line below, at least `1px` and at least as wide as the edge |
+| `--ccs-field-edge-color` | `--cds-border-strong` | Color of both lines at rest |
+| `--ccs-field-edge-disabled` | `transparent` | Color of both lines when disabled |
+| `--ccs-field-pad` | `1rem` | Space beside the text of a field and its menu rows |
+| `--ccs-field-radius` | `--ccs-radius-control` | Corners |
+
+```css
+:root {
+  --cds-field: var(--cds-background);
+  --ccs-field-edge: 1px;
+  --ccs-field-edge-disabled: var(--cds-border-disabled);
+  --ccs-field-pad: 0.75rem;
+}
+```
+
+Give each width a unit, also for zero: `0px`. A field keeps its height, and an open, read-only or invalid field keeps its own color. Fields that touch, such as those of an `InputGroup`, have one line between them. Fluid fields and fields in a toolbar, `Pagination`, `ConditionBuilder` or `ContainedList` keep the lines of their container.
 
 ## Brand theme
 
