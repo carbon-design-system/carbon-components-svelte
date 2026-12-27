@@ -3,6 +3,7 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { stubPerOptionResizeObserver } from "../utils/stub-per-option-resize-observer";
 import { user } from "../utils/user";
 import MeasuredMultiSelect from "./MultiSelectMeasured.test.svelte";
+import { optionTexts } from "./helpers";
 
 /**
  * The menu window wiring every list box shares is in
@@ -90,13 +91,6 @@ async function settleMeasurement() {
     for (const callback of pending) callback(performance.now());
   }
   throw new Error("Measurement kept asking for frames");
-}
-
-/** Option text in rendered order, trimmed of any surrounding whitespace. */
-function optionTexts() {
-  return screen
-    .queryAllByRole("option")
-    .map((option) => option.textContent?.trim() ?? "");
 }
 
 describe("MultiSelect menu window: the collection it measures", () => {
