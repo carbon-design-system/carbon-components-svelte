@@ -84,6 +84,8 @@ Press <DocKbd label="Tab" /> to enter the grid, once. The arrow keys move one ce
 
 The grid paints only the rows and columns in view, so 500,000 cells cost about as much as 500. Keep `rows` a plain array: the grid reads it and never copies it. `aria-rowcount` and `aria-colcount` still report the whole grid, and each painted cell reports its own `aria-rowindex` and `aria-colindex`.
 
+Browsers can't lay out an element taller than 17 to 33 million pixels. Past about 465,000 rows at 32px, the grid shortens the scrollbar: a drag of it goes further, and the wheel and the keys move as far as in any other grid.
+
 The cell you moved to stays painted even when you scroll away from it, so focus is never lost to the page.
 
 <FileSource src="/framed/DataGrid/DataGridLarge" />
