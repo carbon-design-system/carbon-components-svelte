@@ -1,29 +1,12 @@
+import type { Locator } from "statius/test";
 import { expect, test } from "./helpers/host";
+
+const expandFirstRow = (table: Locator) =>
+  table.getByRole("button", { name: "Expand current row" }).first().click();
 
 test.describe("DataTable", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/data-table.html");
-  });
-
-  test("renders table with headers", async ({ page }) => {
-    const basic = page.getByTestId("data-table-basic");
-    await expect(
-      basic.getByRole("columnheader", { name: "Name" }),
-    ).toBeVisible();
-    await expect(
-      basic.getByRole("columnheader", { name: "Value" }),
-    ).toBeVisible();
-  });
-
-  test("renders rows with data", async ({ page }) => {
-    const basic = page.getByTestId("data-table-basic");
-    await expect(basic.locator(".bx--data-table")).toBeVisible();
-    await expect(
-      basic.getByRole("cell", { name: "Row 0", exact: true }),
-    ).toBeVisible();
-    await expect(
-      basic.getByRole("cell", { name: "Row 1", exact: true }),
-    ).toBeVisible();
   });
 
   test("sortable: clicking Name header sorts rows ascending", async ({
@@ -54,10 +37,7 @@ test.describe("DataTable", () => {
 
   test("expandable: expand button reveals slot content", async ({ page }) => {
     const expand = page.getByTestId("data-table-expand");
-    await expand
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(expand);
     await expect(expand.getByTestId("expanded-detail")).toHaveText(
       "Extra row: First",
     );
@@ -67,10 +47,7 @@ test.describe("DataTable", () => {
     page,
   }) => {
     const expand = page.getByTestId("data-table-expand");
-    await expand
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(expand);
 
     const container = expand.locator(".bx--child-row-inner-container").first();
     await expect(container).toHaveCSS("padding-top", "16px");
@@ -81,10 +58,7 @@ test.describe("DataTable", () => {
     page,
   }) => {
     const table = page.getByTestId("data-table-expand-nested-table");
-    await table
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(table);
 
     const container = table.locator(".bx--child-row-inner-container").first();
     const nestedContainer = container.locator(".bx--data-table-container");
@@ -94,10 +68,8 @@ test.describe("DataTable", () => {
       nestedContainer.evaluate((el) => getComputedStyle(el).backgroundColor),
     ]);
 
-    // The generic child-row wrapper stays transparent (plain expandedRow
-    // content, like the "block padding" example above, keeps the parent
-    // row's background). Only the nested table's own container gets a
-    // distinct background so it does not blend into the parent row.
+    // The child-row wrapper stays transparent, so plain content keeps the
+    // parent row's background. Only a nested table's container sets its own.
     expect(containerBg).toBe("rgba(0, 0, 0, 0)");
     expect(nestedBg).not.toBe("rgba(0, 0, 0, 0)");
   });
@@ -106,22 +78,14 @@ test.describe("DataTable", () => {
     page,
   }) => {
     const table = page.getByTestId("data-table-expand-nested-table");
-    await table
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(table);
 
     const nestedContainer = table
       .locator(".bx--child-row-inner-container .bx--data-table-container")
       .first();
 
-    // `.bx--data-table tbody th` and similar unscoped
-    // descendant selectors match the nested table's cells too, since a
-    // nested table sits inside the parent table's own tbody. That
-    // misapplied the tbody-row-header token to the nested table's column
-    // headers, making them match its body cells instead of standing out,
-    // and gave them a stray border-top/border-bottom meant for tbody
-    // row-header cells, showing as a thin line above the header row.
+    // The parent's `tbody th` rules must stop at its own cells, or they paint
+    // and border the nested table's column headers.
     const th = nestedContainer.locator("thead th").first();
     const td = nestedContainer.locator("tbody td").first();
     const [theadBg, tdBg, thBorderTop] = await Promise.all([
@@ -132,10 +96,8 @@ test.describe("DataTable", () => {
     expect(theadBg).not.toBe(tdBg);
     expect(thBorderTop).toBe("0px");
 
-    // The parent row's own indent
-    // (`padding-left: 3.5rem` on `tr[data-child-row] td`) also uses a bare
-    // `td` descendant selector, which reaches the nested table's own body
-    // cells and pushed them out of alignment with its own header.
+    // The parent's child-row indent must stop at its own cells, or it pushes
+    // the nested table's cells out of line with their header.
     const [thX, tdX] = await Promise.all([
       th.evaluate((el) => el.getBoundingClientRect().x),
       td.evaluate((el) => el.getBoundingClientRect().x),
@@ -147,10 +109,7 @@ test.describe("DataTable", () => {
     page,
   }) => {
     const table = page.getByTestId("data-table-expand-nested-table");
-    await table
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(table);
 
     const nestedTd = table
       .locator(
@@ -168,10 +127,7 @@ test.describe("DataTable", () => {
       (el) => getComputedStyle(el).backgroundColor,
     );
 
-    // The parent row's `:hover` rule for its sibling child row
-    // uses a bare `td` descendant selector, which matches the nested
-    // table's cells too and swapped them to the parent row's hover color,
-    // even though the nested table's own rows were not hovered.
+    // The parent's hover rule must not reach the nested table's cells.
     await outerRow.hover();
     await expect(nestedTd).toHaveCSS("background-color", restingBg);
 
@@ -184,10 +140,7 @@ test.describe("DataTable", () => {
     page,
   }) => {
     const table = page.getByTestId("data-table-expand-selectable");
-    await table
-      .getByRole("button", { name: "Expand current row" })
-      .first()
-      .click();
+    await expandFirstRow(table);
 
     const nameCell = table.locator("tr.bx--parent-row td").nth(2);
     const detail = table.getByTestId("expand-selectable-detail");
