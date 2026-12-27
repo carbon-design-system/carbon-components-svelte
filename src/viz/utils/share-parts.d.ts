@@ -17,6 +17,8 @@ export type SharePartsOptions = {
   locale: string | undefined;
   /** Colors that the page gives to names. */
   pinned: Record<string, VizColor>;
+  /** The ids that keep a color. The rest turn gray. */
+  highlight?: ReadonlyArray<string | number>;
 };
 
 /**

@@ -71,6 +71,12 @@
   export let color = "interactive";
 
   /**
+   * Specify the ids of the items that matter. The rest turn gray.
+   * @type {ReadonlyArray<Id> | undefined}
+   */
+  export let highlight = undefined;
+
+  /**
    * Specify the size.
    * @type {"sm" | "md" | "lg"}
    */
@@ -120,6 +126,7 @@
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { overflowTitle } from "../../utils/overflow-title.js";
   import { formatShare, resolveFormat } from "../utils/format-compact.js";
+  import { CONTEXT_COLOR } from "../utils/page-colors.js";
   import { getRanks } from "../utils/rank.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { vizColor } from "../utils/tokens.js";
@@ -134,6 +141,12 @@
     otherLabel,
     sort: sort !== "none",
   });
+  // An id that no row shows never turns them all gray.
+  $: marked = highlight?.some((id) =>
+    ranks.rows.some((row) => row.items === null && row.item.id === id),
+  )
+    ? highlight
+    : undefined;
   $: formatValue = resolveFormat(format ?? {}, locale);
   $: write = (/** @type {import("../utils/rank.js").RankRow<Id>} */ row) =>
     valueType === "percent"
@@ -250,7 +263,9 @@
               row.item.id === selected}
             style:--bx-viz-pct={row.pct}
             style:--bx-viz-color={row.items === null
-              ? vizColor(row.item.color)
+              ? marked && !marked.includes(row.item.id)
+                ? CONTEXT_COLOR
+                : vizColor(row.item.color)
               : "var(--cds-viz-neutral)"}
             on:click={selectable ? (event) => select(row, event) : undefined}
             on:mouseenter={selectable

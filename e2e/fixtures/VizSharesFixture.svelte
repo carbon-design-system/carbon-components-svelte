@@ -43,6 +43,12 @@
   <StackedBar
     data={devices}
     labels="below"
+    highlight={["mobile"]}
+    label="Sessions on phones"
+  />
+  <StackedBar
+    data={devices}
+    labels="below"
     selectable
     selected="mobile"
     label="Pick a device"
@@ -66,10 +72,20 @@
     selected="b"
     label="Pick a service"
   />
+  <RankBars
+    data={services}
+    highlight={["b"]}
+    label="Queries, search against the rest"
+  />
   <RankBars loading top={3} label="Loading ranks" />
   <RankBars error label="Ranks that failed" />
 
   <WaffleChart data={devices} label="Sessions, one cell per percent" />
+  <WaffleChart
+    data={devices}
+    highlight={["tablet", "watch"]}
+    label="Sessions on small screens"
+  />
   <WaffleChart data={devices} size="sm" selectable label="Pick a part" />
   <Stack orientation="horizontal" gap={5}>
     <WaffleChart loading size="sm" label="Loading cells" />
