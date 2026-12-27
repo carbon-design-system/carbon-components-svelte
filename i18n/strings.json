@@ -3355,6 +3355,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "SearchMenuItem",
+      "prop": "endText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Select",
       "prop": "helperText",
       "type": "string",

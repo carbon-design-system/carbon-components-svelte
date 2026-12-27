@@ -17,6 +17,16 @@ test.describe("SearchMenu a11y", () => {
     await parity(page).toHold("axe", { include: "#app" });
   });
 
+  test("a menu with a current item has none", async ({ page }) => {
+    await page.goto("/search-menu.html?switcher");
+    await page.getByRole("combobox", { name: "Find an order" }).click();
+    await expect(
+      page.getByRole("option", { name: "4500231902 Spring series Draft" }),
+    ).toHaveAttribute("aria-current", "true");
+
+    await parity(page).toHold("axe", { include: "#app" });
+  });
+
   for (const query of ["zzz", "loading"])
     test(`the header search has none without results (${query})`, async ({
       page,

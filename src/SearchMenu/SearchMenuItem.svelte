@@ -51,6 +51,18 @@
    */
   export let text = undefined;
 
+  /** Specify a second line below the label. It isn't searched. */
+  export let secondaryLabel = "";
+
+  /** Specify the text at the end of the row, such as a status or a count. */
+  export let endText = "";
+
+  /**
+   * Set to `true` for the item that is open now, such as the current page of
+   * a switcher. A check takes the place of `icon`.
+   */
+  export let current = false;
+
   /**
    * Specify the value emitted on selection. Defaults to `text`.
    * @type {string | undefined}
@@ -96,9 +108,13 @@
 
   import { createEventDispatcher, getContext, onMount } from "svelte";
   import { readable } from "svelte/store";
+  import BuiltinCheckmark from "../icons/Checkmark.svelte";
   import { highlightSegments } from "../utils/fuzzy-match.js";
+  import { getIconContext } from "../utils/icon-context.js";
   import { useId } from "../utils/id-scope.js";
   import { scrollIntoViewWithin } from "../utils/scroll-into-view-within.js";
+
+  const { Checkmark = BuiltinCheckmark } = getIconContext();
 
   const dispatch = createEventDispatcher();
   const menu = getContext("carbon:SearchMenu");
@@ -183,12 +199,15 @@
   role="option"
   tabindex="-1"
   aria-selected={highlighted ? "true" : "false"}
+  aria-current={current ? "true" : undefined}
   aria-disabled={disabled ? "true" : undefined}
   data-search-menu-filterable={isFilterable || undefined}
   class:bx--search-menu-item={true}
   class:bx--search-menu-item--highlighted={highlighted}
   class:bx--search-menu-item--disabled={disabled}
   class:bx--search-menu-item--link={Boolean(href)}
+  class:bx--search-menu-item--current={current}
+  class:bx--search-menu-item--two-lines={Boolean(secondaryLabel)}
   {...$$restProps}
   on:click
   on:click={handleClick}
@@ -200,23 +219,36 @@
     if ($highlightedId === id) menu.setActiveId(null);
   }}
 >
-  {#if icon}
+  {#if current || icon}
     <span class:bx--search-menu-item__icon={true}>
-      <svelte:component this={icon} />
+      <svelte:component this={current ? Checkmark : icon} />
     </span>
   {/if}
-  <span class:bx--search-menu-item__label={true}>
-    {#if $$slots.default}
-      <slot
-        query={$query}
-        matched={matchResult.matched}
-        indices={matchResult.indices}
-        {segments}
-      />
-    {:else}
-      {@html labelHtml}
+  <span class:bx--search-menu-item__text={true}>
+    <span class:bx--search-menu-item__label={true}>
+      {#if $$slots.default}
+        <slot
+          query={$query}
+          matched={matchResult.matched}
+          indices={matchResult.indices}
+          {segments}
+        />
+      {:else}
+        {@html labelHtml}
+      {/if}
+    </span>
+    {#if secondaryLabel}
+      <span class:bx--search-menu-item__secondary-label={true}
+        >{secondaryLabel}</span
+      >
     {/if}
   </span>
+  {#if endText}
+    <span
+      class:bx--search-menu-item__end={true}
+      class:bx--search-menu-item__end--icon={Boolean(iconRight)}>{endText}</span
+    >
+  {/if}
   {#if iconRight}
     <span
       class:bx--search-menu-item__icon={true}
