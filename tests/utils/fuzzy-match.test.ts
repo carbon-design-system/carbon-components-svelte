@@ -35,16 +35,14 @@ describe("fuzzyMatch", () => {
     expect(fuzzyMatch("Data", "tad").matched).toBe(false);
   });
 
-  it("ranks a prefix match above a mid-word match", () => {
-    const prefix = fuzzyMatch("Data Plans", "Data").score;
-    const midWord = fuzzyMatch("My Big Database", "Data").score;
-    expect(prefix).toBeGreaterThan(midWord);
-  });
-
-  it("ranks a contiguous substring above a scattered subsequence", () => {
-    const substring = fuzzyMatch("Data Plans", "Data").score;
-    const scattered = fuzzyMatch("Drag And Tap Application", "Data").score;
-    expect(substring).toBeGreaterThan(scattered);
+  it.each([
+    ["Data", 1],
+    ["Data Plans", 0.9],
+    ["My Data", 0.7],
+    ["Metadata", 0.5],
+    ["Drag And Tap Application", 0.2667],
+  ])("scores a match for Data in %s as %s", (text, score) => {
+    expect(fuzzyMatch(text, "Data").score).toBeCloseTo(score, 4);
   });
 
   it("keeps indices on the original text when lowercasing changes its length", () => {
@@ -62,18 +60,6 @@ describe("fuzzyMatch", () => {
   });
 
   describe("options", () => {
-    it("score is normalized between 0 and 1", () => {
-      for (const [text, query] of [
-        ["Data Plans", "Data"],
-        ["My Data", "Data"],
-        ["Drag And Tap Application", "Data"],
-      ] as const) {
-        const { score } = fuzzyMatch(text, query);
-        expect(score).toBeGreaterThan(0);
-        expect(score).toBeLessThanOrEqual(1);
-      }
-    });
-
     it("threshold filters out weaker matches", () => {
       // "dt" is a subsequence of "Data Table" but not a substring.
       expect(fuzzyMatch("Data Table", "dt").matched).toBe(true);

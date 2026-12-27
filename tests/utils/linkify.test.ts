@@ -167,10 +167,7 @@ describe("linkify", () => {
       ["a mention", "@handle and @org/team"],
       ["a hyphen-led label", "me@-example.com"],
     ])("leaves %s as text", (_name, text) => {
-      const found = links(text);
-
-      // `.me@example.com` is the one case that may still link its tail.
-      expect(found.filter((found) => found !== "me@example.com")).toEqual([]);
+      expect(links(text)).toEqual([]);
     });
 
     it("leaves a sentence-ending dot out of an email", () => {

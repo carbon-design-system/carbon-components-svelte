@@ -45,10 +45,9 @@ describe("virtualize", () => {
       threshold: 100,
     });
 
-    expect(result.visibleItems.length).toBeLessThan(500);
+    expect(result.visibleItems).toHaveLength(11);
     expect(result.startIndex).toBe(0);
-    expect(result.endIndex).toBeGreaterThan(0);
-    expect(result.endIndex).toBeLessThan(500);
+    expect(result.endIndex).toBe(11);
     expect(result.offsetY).toBe(0);
     expect(result.totalHeight).toBe(20000);
     expect(result.isVirtualized).toBe(true);
@@ -69,8 +68,6 @@ describe("virtualize", () => {
       threshold: 100,
     });
 
-    // (300px / 40px = 7.5, so ~8 items) + overscan above and below
-    expect(result.visibleItems.length).toBeGreaterThan(8);
     // ceil(300 / 40) = 8 visible + 5 overscan; the default of 3 would give 11
     expect(result.endIndex).toBe(13);
     expect(result.startIndex).toBe(0); // With overscan, startIndex can go negative but is clamped to 0
@@ -97,7 +94,6 @@ describe("virtualize", () => {
     });
 
     expect(result.isVirtualized).toBe(true);
-    expect(result.visibleItems.length).toBeGreaterThan(0);
     // Last page of the narrowed list, not a blank menu.
     expect(result.endIndex).toBe(150);
     expect(result.visibleItems[result.visibleItems.length - 1].id).toBe(149);
@@ -196,8 +192,8 @@ describe("virtualize", () => {
     });
 
     expect(result.isVirtualized).toBe(true);
-    // With zero container height, should still calculate based on overscan
-    expect(result.visibleItems.length).toBeGreaterThan(0);
+    // Only the overscan.
+    expect(result.visibleItems).toHaveLength(3);
   });
 });
 
