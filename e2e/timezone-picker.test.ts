@@ -293,15 +293,7 @@ test.describe("TimezonePicker", () => {
     const list = page.getByRole("listbox");
     await expect(list).toBeVisible();
 
-    const covered = await page
-      .getByRole("option")
-      .first()
-      .evaluate((el) => {
-        const { x, y, width, height } = el.getBoundingClientRect();
-        const top = document.elementFromPoint(x + width / 2, y + height / 2);
-        return top === el || el.contains(top);
-      });
-    expect(covered).toBe(true);
+    await page.getByRole("option").first().click({ trial: true });
 
     await field.fill("berlin");
     await page.keyboard.press("Enter");

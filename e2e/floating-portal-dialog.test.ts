@@ -71,16 +71,8 @@ for (const [host, open] of HOSTS)
       const item = page.getByRole("menuitem", { name: "Edit" });
       await expect(item).toBeVisible();
 
-      // The item must be the topmost element at its center — if it were behind
-      // the backdrop, elementFromPoint would return the backdrop / dialog.
-      const isOnTop = await item.evaluate((el) => {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const hit = document.elementFromPoint(cx, cy);
-        return hit === el || el.contains(hit);
-      });
-      expect(isOnTop).toBe(true);
+      // Fails when the backdrop or the dialog covers the item.
+      await item.click({ trial: true });
     });
 
     test("Dropdown menu also auto-mounts into the host", async ({ page }) => {

@@ -178,13 +178,7 @@ test("opens a list over the lines below it", async ({ page }) => {
     .getByRole("combobox", { name: "Field" })
     .click();
   const option = page.getByRole("option", { name: "Bank in" });
-  const isOnTop = await option.evaluate((node) => {
-    const { x, y, width, height } = node.getBoundingClientRect();
-    return node.contains(
-      document.elementFromPoint(x + width / 2, y + height / 2),
-    );
-  });
-  expect(isOnTop).toBe(true);
+  await option.click({ trial: true });
 });
 
 for (const dir of ["ltr", "rtl"]) {
