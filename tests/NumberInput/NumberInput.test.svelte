@@ -27,11 +27,9 @@
   export let warnText = "";
   export let helperText = "";
   export let labelText = "Clusters";
-  export let hideLabel = false;
   export let translateWithId: ComponentProps<NumberInput>["translateWithId"] =
     undefined;
   export let id = "ccs-test";
-  export let name: ComponentProps<NumberInput>["name"] = undefined;
   export let title: ComponentProps<NumberInput>["title"] = undefined;
   export let onchange: ((event: CustomEvent) => void) | undefined = undefined;
   export let oninput: ((event: CustomEvent) => void) | undefined = undefined;
@@ -70,10 +68,8 @@
   {warnText}
   {helperText}
   {labelText}
-  {hideLabel}
   {translateWithId}
   {id}
-  {name}
   {title}
   on:change={(e) => onchange?.(e)}
   on:input={(e) => oninput?.(e)}
