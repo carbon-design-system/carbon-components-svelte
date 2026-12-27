@@ -364,7 +364,7 @@
               <td class:bx--viz-spans__time={true} colspan={columnCount - 1}>
                 <div class:bx--viz-spans__track={true}>
                   <div
-                    class:bx--viz-spans__bar={true}
+                    class:bx--viz-spans__skeleton={true}
                     class:bx--skeleton__placeholder={true}
                     style:--bx-viz-start={from}
                     style:--bx-viz-pct={width}

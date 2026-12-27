@@ -467,7 +467,7 @@
             >
               <SkeletonText noMargin width="96px" />
               <span
-                class:bx--viz-breakdown__bar={true}
+                class:bx--viz-breakdown__skeleton={true}
                 class:bx--skeleton__placeholder={true}
               ></span>
             </div>
