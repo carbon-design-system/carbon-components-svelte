@@ -31,14 +31,12 @@
       width: 100%;
       height: calc(100% + 2px);
       content: "";
+
+      @include focus-outline("outline-compat");
     }
 
     &:focus {
       outline: none;
-    }
-
-    &:focus::before {
-      @include focus-outline("outline-compat");
     }
   }
 
@@ -50,11 +48,8 @@
       left: 0;
       width: 100%;
       height: calc(100% + 2px);
-      content: "";
-    }
-
-    .#{$prefix}--disclosure__control:hover::before {
       background-color: $layer-hover;
+      content: "";
     }
   }
 

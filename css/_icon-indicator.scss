@@ -54,18 +54,15 @@
 
   .#{$prefix}--icon-indicator--caution-major {
     fill: $status-orange;
-
-    path:first-of-type {
-      fill: $carbon--black-100;
-    }
   }
 
   .#{$prefix}--icon-indicator--caution-minor {
     fill: $status-yellow;
+  }
 
-    path:first-of-type {
-      fill: $carbon--black-100;
-    }
+  .#{$prefix}--icon-indicator--caution-major path:first-of-type,
+  .#{$prefix}--icon-indicator--caution-minor path:first-of-type {
+    fill: $carbon--black-100;
   }
 
   .#{$prefix}--icon-indicator--undefined {
@@ -78,7 +75,8 @@
 
   .#{$prefix}--icon-indicator--normal,
   .#{$prefix}--icon-indicator--in-progress,
-  .#{$prefix}--icon-indicator--incomplete {
+  .#{$prefix}--icon-indicator--incomplete,
+  .#{$prefix}--icon-indicator--informative {
     fill: $status-blue;
   }
 
@@ -86,10 +84,6 @@
   .#{$prefix}--icon-indicator--pending,
   .#{$prefix}--icon-indicator--unknown {
     fill: $status-gray;
-  }
-
-  .#{$prefix}--icon-indicator--informative {
-    fill: $status-blue;
   }
 
   // Forced colors leave an SVG fill alone, so the status colors stayed: the

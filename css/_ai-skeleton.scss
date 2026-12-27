@@ -17,31 +17,22 @@
 @mixin ai-skeleton-shimmer {
   $element: ai-token("ai-skeleton-element-background");
 
-  @if type-of($element) == color {
-    background: linear-gradient(
-      to right,
-      rgba($element, 0) 0%,
-      rgba($element, 0.5) 50%,
-      rgba($element, 0) 100%
-    );
-  } @else {
-    background: linear-gradient(
-      to right,
-      transparent 0%,
-      $element 50%,
-      transparent 100%
-    );
-    opacity: 0.5;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    $element 50%,
+    transparent 100%
+  );
+  opacity: 0.5;
 
-    @supports (color: rgb(from red r g b / 0.5)) {
-      background: linear-gradient(
-        to right,
-        rgb(from $element r g b / 0) 0%,
-        rgb(from $element r g b / 0.5) 50%,
-        rgb(from $element r g b / 0) 100%
-      );
-      opacity: 1;
-    }
+  @supports (color: rgb(from red r g b / 0.5)) {
+    background: linear-gradient(
+      to right,
+      rgb(from $element r g b / 0) 0%,
+      rgb(from $element r g b / 0.5) 50%,
+      rgb(from $element r g b / 0) 100%
+    );
+    opacity: 1;
   }
 }
 
