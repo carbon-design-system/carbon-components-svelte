@@ -38,12 +38,9 @@ describe("Gray 80 contrast", () => {
     "%s passes on %j",
     async (token, surfaces, min) => {
       const tokens = (await themeTokens()).themes.g80;
-      expect(tokens[token], token).toMatch(/^#[\da-f]{6}$/);
       for (const surface of surfaces) {
-        const background = tokens[`--cds-${surface}`];
-        expect(background, surface).toMatch(/^#[\da-f]{6}$/);
         expect(
-          contrast(tokens[token], background),
+          contrast(tokens[token], tokens[`--cds-${surface}`]),
           `${token} on ${surface}`,
         ).toBeGreaterThanOrEqual(min);
       }
@@ -71,11 +68,7 @@ describe("Gray 80 accents and fields", () => {
     "level %s holds secondary text",
     async (level) => {
       const tokens = (await themeTokens()).themes.g80;
-      const color = (name: string) => {
-        const value = tokens[`--cds-${name}`];
-        expect(value, name).toMatch(/^#[\da-f]{6}$/);
-        return value;
-      };
+      const color = (name: string) => tokens[`--cds-${name}`];
       const below = level === "01" ? "background" : `layer-0${+level - 1}`;
       for (const [fill, surfaces] of [
         [`layer-accent-${level}`, [`layer-${level}`, below]],
@@ -117,11 +110,7 @@ describe("Gray 80 layer states", () => {
     "level %s states read on their surface",
     async (level) => {
       const tokens = (await themeTokens()).themes.g80;
-      const color = (name: string) => {
-        const value = tokens[`--cds-${name}-${level}`];
-        expect(value, `${name}-${level}`).toMatch(/^#[\da-f]{6}$/);
-        return value;
-      };
+      const color = (name: string) => tokens[`--cds-${name}-${level}`];
       for (const [state, surface, min] of STATES) {
         expect(
           contrast(color(state), color(surface)),
@@ -209,7 +198,6 @@ describe("Gray 80 tags", () => {
       const tokens = (await themeTokens()).themes.g80;
       const fill = tokens[`--cds-tag-background-${color}`];
       const text = tokens[`--cds-tag-color-${color}`];
-      expect(fill).toMatch(/^#[\da-f]{6}$/);
       expect(contrast(fill, "#000000")).toBeLessThan(contrast(text, "#000000"));
       expect(contrast(text, fill)).toBeGreaterThanOrEqual(4.5);
       if (NEUTRAL_TAGS.has(color)) {

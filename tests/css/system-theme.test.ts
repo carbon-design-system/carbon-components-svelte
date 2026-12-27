@@ -1,40 +1,13 @@
 // @vitest-environment node
 import { parseRules, type Rule } from "crassus";
 import { compileEntry } from "./compile";
+import { DARK, declared, page, THEMES } from "./helpers";
 
-type Declarations = Map<string, string>;
-
-const DARK = /prefers-color-scheme:\s*dark/;
-
-// The custom properties and color-scheme the rules for `selectors` declare,
-// in source order. With `dark`, the rules in the dark media query apply too.
-function declared(rules: Rule[], selectors: string[], dark: boolean) {
-  const result: Declarations = new Map();
-  for (const rule of rules) {
-    if (!selectors.includes(rule.selector)) continue;
-    if (rule.context !== "" && !(dark && DARK.test(rule.context))) continue;
-    for (const [prop, value] of rule.decls) {
-      if (prop.startsWith("--") || prop === "color-scheme") {
-        result.set(prop, value);
-      }
-    }
-  }
-  return result;
-}
-
-const tokens = (declarations: Declarations) =>
+const tokens = (declarations: Map<string, string>) =>
   Object.fromEntries(
     [...declarations].filter(
       ([prop]) => prop.startsWith("--cds-") || prop.startsWith("--ccs-"),
     ),
-  );
-
-// `<html theme="…">` without the system theme: `:root`, then its block.
-const page = (rules: Rule[], theme: string) =>
-  declared(
-    rules,
-    theme === "white" ? [":root"] : [":root", `:root[theme=${theme}]`],
-    false,
   );
 
 describe("all.css system theme", () => {
@@ -61,7 +34,7 @@ describe("all.css system theme", () => {
   });
 
   it("keeps a system zone in its scheme on any page theme", () => {
-    for (const pageTheme of ["white", "g10", "g80", "g90", "g100"]) {
+    for (const pageTheme of THEMES) {
       for (const dark of [false, true]) {
         const nested = new Map([...page(rules, pageTheme), ...zone(dark)]);
         expect(tokens(nested), `${pageTheme} page, dark ${dark}`).toEqual(
@@ -103,13 +76,13 @@ describe("all.css system theme", () => {
 describe("syntax-tokens.css system theme", () => {
   it("takes the light set, then the dark set when the system prefers dark", async () => {
     const rules = parseRules(await compileEntry("syntax-tokens.scss"));
-    const light = declared(rules, [":root"], false);
-    const g100 = declared(rules, [":root", ":root[theme=g100]"], false);
+    const light = declared(rules, [":root"]);
+    const g100 = declared(rules, [":root", ":root[theme=g100]"]);
     for (const selectors of [
       [":root", ":root[theme=system]"],
       [".bx--system"],
     ]) {
-      expect(Object.fromEntries(declared(rules, selectors, false))).toEqual(
+      expect(Object.fromEntries(declared(rules, selectors))).toEqual(
         Object.fromEntries(light),
       );
       expect(Object.fromEntries(declared(rules, selectors, true))).toEqual(

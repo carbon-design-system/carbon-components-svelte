@@ -1,32 +1,10 @@
 // @vitest-environment node
 import { parseRules, type Rule } from "crassus";
 import { compileEntry } from "./compile";
+import { declared, page, THEMES } from "./helpers";
 
 type Declarations = Map<string, string>;
-
-const THEMES = ["white", "g10", "g80", "g90", "g100"] as const;
 type Theme = (typeof THEMES)[number];
-
-// The custom properties an element declares itself, from the unconditional
-// rules whose selector is one of `selectors`, in cascade order. Every
-// selector here has the same specificity, so source order decides.
-function declared(rules: Rule[], selectors: string[]): Declarations {
-  const result: Declarations = new Map();
-  for (const rule of rules) {
-    if (rule.context !== "" || !selectors.includes(rule.selector)) continue;
-    for (const [prop, value] of rule.decls) {
-      if (prop.startsWith("--")) result.set(prop, value);
-    }
-  }
-  return result;
-}
-
-// What `<html theme="…">` declares: `:root`, then its theme block.
-const page = (rules: Rule[], theme: Theme) =>
-  declared(
-    rules,
-    theme === "white" ? [":root"] : [":root", `:root[theme=${theme}]`],
-  );
 
 // What a zone element declares. Inherited values fill in the rest.
 const zone = (rules: Rule[], theme: Theme) =>
