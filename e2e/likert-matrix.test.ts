@@ -1,4 +1,5 @@
 import type { Locator } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -167,17 +168,9 @@ test.describe("LikertMatrix", () => {
     const dot = await page
       .getByTestId("invalid")
       .locator(".bx--likert-matrix__input:checked + .bx--likert-matrix__mark")
-      .evaluate((mark) => {
-        const style = getComputedStyle(mark, "::before");
-        const probe = document.createElement("div");
-        document.body.append(probe);
-        probe.style.backgroundColor = "ButtonText";
-        const buttonText = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        return { background: style.backgroundColor, buttonText };
-      });
+      .evaluate((mark) => getComputedStyle(mark, "::before").backgroundColor);
 
-    expect(dot.background).toBe(dot.buttonText);
+    expect(dot).toBe(await cssColor(page, "ButtonText"));
   });
 
   test("marks a statement that needs an answer", async ({ page }) => {

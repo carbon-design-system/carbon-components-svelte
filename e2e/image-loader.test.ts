@@ -1,3 +1,4 @@
+import { pixels } from "plautus";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
@@ -42,31 +43,6 @@ test.afterEach(async ({ page }) => {
 
 const open = (page: Page, scene: "visual" | "network") =>
   page.goto(`/image-loader.html?scene=${scene}&token=${token}`);
-
-/** The color of the pixel at CSS offset `[x, y]` in the element's screenshot. */
-async function pixel(page: Page, testId: string, x: number, y: number) {
-  const png = await page.getByTestId(testId).screenshot();
-  return page.evaluate(
-    async ([base64, px, py]) => {
-      const blob = await (
-        await fetch(`data:image/png;base64,${base64}`)
-      ).blob();
-      const bitmap = await createImageBitmap(blob);
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const context = canvas.getContext(
-        "2d",
-      ) as OffscreenCanvasRenderingContext2D;
-      context.drawImage(bitmap, 0, 0);
-      const scale = devicePixelRatio;
-      return Array.from(
-        context
-          .getImageData(Math.round(px * scale), Math.round(py * scale), 1, 1)
-          .data.slice(0, 3),
-      );
-    },
-    [png.toString("base64"), x, y] as const,
-  );
-}
 
 test.describe("ImageLoader", () => {
   test("downloads one file for srcset, not the fallback too", async ({
@@ -188,10 +164,11 @@ test.describe("ImageLoader", () => {
 
     // The marker is in the picture's top-left. A centered crop trims it
     // off at 20px in; a crop on the top-left keeps it.
-    const [r, g, b] = await pixel(page, "focal", 20, 3);
-    expect([r, g, b]).toEqual([218, 30, 40]);
-    const [cr] = await pixel(page, "cover", 20, 3);
-    expect(cr).toBeLessThan(150);
+    const focal = await pixels(page.getByTestId("focal"));
+    expect(focal.at(20, 3)).toBe("rgb(218, 30, 40)");
+    const cover = await pixels(page.getByTestId("cover"));
+    const red = Number(cover.at(20, 3).match(/\d+/)?.[0]);
+    expect(red).toBeLessThan(150);
   });
 
   test("fills the reserved box with the placeholder, in every theme", async ({

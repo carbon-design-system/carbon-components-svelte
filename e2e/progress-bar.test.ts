@@ -1,3 +1,4 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 test.describe("ProgressBar", () => {
@@ -68,14 +69,7 @@ test.describe("ProgressBar", () => {
   });
 
   test("paints the track with border-subtle, as in v11", async ({ page }) => {
-    const subtle = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      probe.style.backgroundColor = "var(--cds-border-subtle)";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return color;
-    });
+    const subtle = await cssColor(page, "var(--cds-border-subtle)");
     await expect(
       page
         .getByTestId("hidden-label-default")

@@ -1,4 +1,5 @@
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
@@ -8,16 +9,6 @@ const background = (page: Page, selector: string) =>
     .locator(selector)
     .first()
     .evaluate((el) => getComputedStyle(el).backgroundColor);
-
-const systemColor = (page: Page, name: string) =>
-  page.evaluate((name) => {
-    const probe = document.createElement("div");
-    probe.style.backgroundColor = name;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return color;
-  }, name);
 
 test.describe("viz indicators", () => {
   for (const theme of ["white", "g100"]) {
@@ -35,8 +26,8 @@ test.describe("viz indicators", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("/viz-indicators.html");
-    const text = await systemColor(page, "CanvasText");
-    const highlight = await systemColor(page, "Highlight");
+    const text = await cssColor(page, "CanvasText");
+    const highlight = await cssColor(page, "Highlight");
 
     const line = page.locator(".bx--sparkline__line").first();
     expect(await line.evaluate((el) => getComputedStyle(el).stroke)).toBe(text);

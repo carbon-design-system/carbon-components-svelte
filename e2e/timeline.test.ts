@@ -1,4 +1,5 @@
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 const open = async (page: Page, query = "") => {
@@ -288,14 +289,7 @@ test.describe("Timeline", () => {
     await page.emulateMedia({ forcedColors: "active" });
     await open(page);
 
-    const canvasText = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      probe.style.color = "CanvasText";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
+    const canvasText = await cssColor(page, "CanvasText");
 
     const read = await page.getByTestId("deploys").evaluate((root) => {
       const item = root.querySelector(".bx--timeline__item") as HTMLElement;

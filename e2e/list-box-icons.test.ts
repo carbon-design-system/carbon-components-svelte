@@ -1,4 +1,5 @@
 import type { Locator, Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 // As in Carbon v11: the chevron sits 12px from the edge and the clear button
@@ -180,14 +181,7 @@ test.describe("list box icons and highlight", () => {
       getComputedStyle(node).getPropertyValue("--cds-layer-selected").trim(),
     );
     expect(selected.outline).toBe("solid 2px -2px");
-    const swatch = await page.evaluate((color) => {
-      const probe = document.createElement("div");
-      probe.style.backgroundColor = color;
-      document.body.append(probe);
-      const value = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return value;
-    }, layerSelected);
+    const swatch = await cssColor(page, layerSelected);
     expect(selected.background).toBe(swatch);
   });
 });

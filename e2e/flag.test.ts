@@ -1,14 +1,9 @@
 import { pixels } from "plautus";
-import type { Locator } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
 const SIZES = [16, 20, 24, 32];
-
-/** The rgb of the pixel at (x, y) of a screenshot of an element. */
-async function pixelOf(flag: Locator, x: number, y: number) {
-  return (await pixels(flag)).at(x, y);
-}
 
 test.describe("Flag", () => {
   test("draws each size as a 4:3 box, with the code box the same size", async ({
@@ -133,15 +128,8 @@ test.describe("Flag", () => {
     const france = page.getByTestId("flag-FR-32");
 
     // France's first third is blue, and stays blue, not ButtonText.
-    expect(await pixelOf(france, 6, 12)).toBe("rgb(0, 83, 154)");
-    const canvasText = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      probe.style.color = "CanvasText";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
+    expect((await pixels(france)).at(6, 12)).toBe("rgb(0, 83, 154)");
+    const canvasText = await cssColor(page, "CanvasText");
     expect(
       await france.evaluate((el) => getComputedStyle(el).outlineColor),
     ).toBe(canvasText);

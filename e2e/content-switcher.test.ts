@@ -1,3 +1,4 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -27,14 +28,7 @@ test.describe("ContentSwitcher", () => {
     await page.mouse.move(0, 0);
     await expect(second).toHaveAttribute("aria-selected", "true");
 
-    const inverse = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      probe.style.color = "var(--cds-border-inverse)";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
+    const inverse = await cssColor(page, "var(--cds-border-inverse)");
     await expect(switcher).toHaveCSS("outline", `${inverse} solid 1px`);
     await expect(switcher).toHaveCSS("outline-offset", "-1px");
     // The middle switch's fill is its rounded ::after, not the button.

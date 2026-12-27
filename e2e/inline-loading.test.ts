@@ -1,4 +1,5 @@
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { setTheme } from "./helpers/page";
 
@@ -99,14 +100,7 @@ test.describe("InlineLoading finished check", () => {
     await expect(icon).toHaveAttribute("role", "img");
     await expect(icon.locator("title")).toHaveText("finished");
 
-    const success = await page.evaluate(() => {
-      const probe = document.createElement("i");
-      probe.style.color = "var(--cds-support-success)";
-      document.body.append(probe);
-      const { color } = getComputedStyle(probe);
-      probe.remove();
-      return color;
-    });
+    const success = await cssColor(page, "var(--cds-support-success)");
     expect((await style(page, "live", "circle")).fill).toBe(success);
   });
 
@@ -117,14 +111,7 @@ test.describe("InlineLoading finished check", () => {
     await page.getByTestId("finish").click();
     await expect(page.locator(`[data-testid="live"] ${CHECK}`)).toBeVisible();
 
-    const canvas = await page.evaluate(() => {
-      const probe = document.createElement("i");
-      probe.style.color = "Canvas";
-      document.body.append(probe);
-      const { color } = getComputedStyle(probe);
-      probe.remove();
-      return color;
-    });
+    const canvas = await cssColor(page, "Canvas");
     expect((await style(page, "live", CHECK)).stroke).toBe(canvas);
   });
 
@@ -135,22 +122,11 @@ test.describe("InlineLoading finished check", () => {
     // The theme's arc and track colors differ from the system colors.
     await setTheme(page, "g100");
 
-    const system = await page.evaluate(() => {
-      const read = (name: string) => {
-        const probe = document.createElement("i");
-        probe.style.color = name;
-        document.body.append(probe);
-        const { color } = getComputedStyle(probe);
-        probe.remove();
-        return color;
-      };
-      return { text: read("CanvasText"), gray: read("GrayText") };
-    });
     expect((await style(page, "live", ".bx--loading__stroke")).stroke).toBe(
-      system.text,
+      await cssColor(page, "CanvasText"),
     );
     expect((await style(page, "live", ".bx--loading__background")).stroke).toBe(
-      system.gray,
+      await cssColor(page, "GrayText"),
     );
   });
 
