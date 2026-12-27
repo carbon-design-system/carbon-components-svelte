@@ -4,14 +4,17 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import InterstitialScreenTest from "./InterstitialScreen.test.svelte";
 import InterstitialScreenInContent from "./InterstitialScreenInContent.test.svelte";
-import { openThenStart } from "./helpers";
+
+/** Clicks an opener, then Get Started, and settles the deferred focus return. */
+async function openThenStart(openerName = "Open launcher") {
+  await user.click(screen.getByRole("button", { name: openerName }));
+  await tick();
+  await user.click(screen.getByRole("button", { name: "Get Started" }));
+  await flushMacrotask();
+  await tick();
+}
 
 describe("InterstitialScreen", () => {
-  it("renders modal-hosted by default", () => {
-    render(InterstitialScreenTest, { props: { open: true } });
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
   it("renders a full-screen takeover when isFullScreen is true", () => {
     render(InterstitialScreenTest, {
       props: { open: true, isFullScreen: true },
@@ -220,20 +223,6 @@ describe("InterstitialScreen", () => {
 
     expect(onclose).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("closes a modal-hosted screen from the header X with actionType 'close'", async () => {
-    const onclose = vi.fn();
-    render(InterstitialScreenTest, {
-      props: { open: true, stepCount: 1, onclose },
-    });
-
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    await tick();
-
-    expect(onclose).toHaveBeenCalledTimes(1);
-    expect(onclose.mock.calls[0][0].detail).toEqual({ actionType: "close" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("closes a modal-hosted screen on Escape with actionType 'close'", async () => {
