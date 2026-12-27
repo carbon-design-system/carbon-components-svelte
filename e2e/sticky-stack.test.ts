@@ -41,6 +41,32 @@ test.describe("sticky stacked offsets", () => {
     );
   });
 
+  test("the bars and a side panel stand below a ShellBanner too", async ({
+    page,
+  }) => {
+    await page.goto("/sticky-stack.html?banner&panel");
+    await page.evaluate(() => window.scrollTo(0, 1200));
+
+    const shell = 48 + (await height(page, "banner"));
+    await expect.poll(() => top(page, "page-header")).toBe(shell);
+    await expect
+      .poll(() => top(page, "toolbar"))
+      .toBe(shell + (await height(page, "page-header")));
+    await expect.poll(() => top(page, "panel")).toBe(shell);
+  });
+
+  test("the bars stand below a sticky ShellBanner in Content", async ({
+    page,
+  }) => {
+    await page.goto("/sticky-stack.html?content");
+    await page.evaluate(() => window.scrollTo(0, 1200));
+
+    await expect.poll(() => top(page, "content-banner")).toBe(48);
+    await expect
+      .poll(() => top(page, "page-header"))
+      .toBe(48 + (await height(page, "content-banner")));
+  });
+
   test("a link lands below the bars with scroll-padding-top", async ({
     page,
   }) => {

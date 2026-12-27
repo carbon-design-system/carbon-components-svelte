@@ -3,19 +3,41 @@
     Content,
     Header,
     PageHeader,
+    ShellBanner,
+    SidePanel,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
   } from "carbon-components-svelte";
 
+  const params = new URLSearchParams(location.search);
   const sections = Array.from({ length: 8 }, (_, index) => ({
     id: `region-${index + 1}`,
     title: `Region ${index + 1}`,
   }));
 </script>
 
+{#if params.has("banner")}
+  <ShellBanner
+    data-testid="banner"
+    kind="warning"
+    title="Billing is read-only on Saturday."
+    placement="above-header"
+  />
+{/if}
 <Header companyName="IBM" platformName="Cloud" />
+{#if params.has("panel")}
+  <SidePanel open titleText="Filters" data-testid="panel" />
+{/if}
 <Content style="padding: 0">
+  {#if params.has("content")}
+    <ShellBanner
+      sticky
+      data-testid="content-banner"
+      title="Prices change on Monday."
+      style="margin: 0"
+    />
+  {/if}
   <PageHeader
     sticky
     stickyOffset="stack"

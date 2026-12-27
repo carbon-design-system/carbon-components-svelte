@@ -33,9 +33,13 @@ $ccs-side-panel-sizes: (
   .#{$prefix}--side-panel {
     position: fixed;
     z-index: z("modal");
-    // Under the fixed UI Shell header by default. `--ccs-side-panel-top`
-    // docks it under another bar; see `--no-header` below.
-    top: var(--ccs-side-panel-top, #{$carbon--spacing-09});
+    // Under the fixed UI Shell header and the banner above it by default.
+    // `--ccs-side-panel-top` docks it under another bar; see `--no-header`
+    // below.
+    top: var(
+      --ccs-side-panel-top,
+      calc(var(--ccs-shell-offset, 0px) + #{$carbon--spacing-09})
+    );
     bottom: 0;
     display: grid;
     box-sizing: border-box;
@@ -71,7 +75,7 @@ $ccs-side-panel-sizes: (
   // No `Header` is on the page, so the panel spans the full height. The
   // component sets this after mount, so the server renders the default.
   .#{$prefix}--side-panel--no-header {
-    top: var(--ccs-side-panel-top, 0);
+    top: var(--ccs-side-panel-top, var(--ccs-shell-offset, 0));
   }
 
   @include carbon--breakpoint(md) {
