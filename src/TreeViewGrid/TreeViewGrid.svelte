@@ -1272,6 +1272,17 @@
     selectRow(where.index, event);
   }
 
+  let isExtending = false;
+
+  /** @param {MouseEvent} event */
+  function handleMousedown(event) {
+    isExtending =
+      multiselect &&
+      event.shiftKey &&
+      event.target instanceof Element &&
+      !event.target.closest(INTERACTIVE_SELECTOR);
+  }
+
   /** @type {Node["id"] | undefined} */
   let lastFocusedRowId;
   /** @type {Element | null} */
@@ -1424,6 +1435,10 @@
     aria-rowcount={isWindowed ? rowIds.length + 1 : undefined}
     on:keydown
     on:keydown={handleKeydown}
+    on:mousedown={handleMousedown}
+    on:selectstart={(event) => {
+      if (isExtending) event.preventDefault();
+    }}
     on:click={handleClick}
     on:focusin={handleFocusin}
     on:focusout={handleFocusout}

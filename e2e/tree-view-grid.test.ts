@@ -22,6 +22,22 @@ test.describe("TreeViewGrid", () => {
     expect(expanded.violations).toEqual([]);
   });
 
+  test("Shift+click selects the rows between, not their text", async ({
+    page,
+  }) => {
+    await page.goto("/tree-view-grid.html?multiselect");
+    const cell = (id: string) =>
+      page.locator(`[data-tree-row-id=${id}] td`).nth(1);
+    await cell("us-east").click();
+    await cell("us-east-cache").click({ modifiers: ["Shift"] });
+
+    // The database between them is disabled.
+    await expect(page.getByTestId("selected")).toHaveText(
+      "us-east,us-east-api,us-east-cache",
+    );
+    expect(await page.evaluate(() => String(getSelection()))).toBe("");
+  });
+
   test("is one tab stop however many controls the cells hold", async ({
     page,
   }) => {
