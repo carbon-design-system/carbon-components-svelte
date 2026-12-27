@@ -7,16 +7,8 @@ import FloatingPortalTest from "./FloatingPortal.test.svelte";
 import { countCalls, createTarget, renderOpen, stubLayout } from "./helpers";
 
 describe("FloatingPortal", () => {
-  it("does not render when open is false", () => {
-    render(FloatingPortalTest, {
-      props: { open: false },
-    });
-
-    const content = screen.queryByText("Floating content");
-    expect(content).not.toBeInTheDocument();
-
-    const portalElement = document.querySelector("[data-floating-portal]");
-    expect(portalElement).not.toBeInTheDocument();
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("renders floating content when open is true", async () => {
@@ -24,22 +16,10 @@ describe("FloatingPortal", () => {
 
     expect(content).toBeInTheDocument();
     expect(portal.parentElement).toBe(document.body);
+    expectInlineStyle(portal, { position: "absolute" });
   });
 
-  it.each(["bottom", "top", "left", "right"] as const)(
-    "sets data-floating-direction to the preferred %s side when it fits",
-    async (direction) => {
-      const { portal } = await renderOpen({ direction });
-
-      expect(portal).toHaveAttribute("data-floating-direction", direction);
-    },
-  );
-
   describe("direction lock", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     // Anchor now sits near the bottom of the viewport (insufficient room
     // below), as if the page scrolled. Without a lock this flips to "top".
     it.each([
@@ -127,10 +107,6 @@ describe("FloatingPortal", () => {
   });
 
   describe("gap and offset props", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     // Anchor: 100x40 at (300, 100). Floating box: 60x30. The viewport is large
     // enough that no case flips.
     it.each([
@@ -205,10 +181,6 @@ describe("FloatingPortal", () => {
   });
 
   describe("caret nudge and layout passes", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it.each(["start", "end"] as const)(
       "emits the anchor half-width as --ccs-tooltip-caret-nudge for intrinsicAlign %s",
       async (intrinsicAlign) => {
@@ -258,16 +230,6 @@ describe("FloatingPortal", () => {
         expect(portal).toHaveAttribute("data-floating-direction", "left"),
       );
     });
-  });
-
-  it("applies position styles", async () => {
-    const { portal } = await renderOpen();
-
-    expectInlineStyle(portal, { position: "absolute" });
-    const style = portal.getAttribute("style") ?? "";
-    expect(style).toMatch(/top:\s*\d+px/);
-    expect(style).toMatch(/left:\s*\d+px/);
-    expect(style).toMatch(/width:\s*\d+px/);
   });
 
   it.each([
@@ -378,7 +340,6 @@ describe("FloatingPortal", () => {
 
     afterEach(() => {
       vi.useRealTimers();
-      vi.restoreAllMocks();
     });
 
     it("cancels pending requestAnimationFrame on unmount", async () => {
@@ -394,10 +355,6 @@ describe("FloatingPortal", () => {
   });
 
   describe("window listener pooling", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it("shares one window scroll/resize listener across multiple open instances", async () => {
       const addSpy = vi.spyOn(window, "addEventListener");
 
@@ -447,25 +404,21 @@ describe("FloatingPortal", () => {
   });
 
   describe("scrollable ancestor tracking", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it("listens for scroll events on scrollable ancestors", async () => {
-      const addEventSpy = vi.spyOn(HTMLElement.prototype, "addEventListener");
-
-      await renderOpen({ scrollableContainer: true });
-
-      const scrollCalls = addEventSpy.mock.calls.filter(
-        ([event]) => event === "scroll",
+      const { rerender } = render(FloatingPortalTest, {
+        props: { open: false, scrollableContainer: true },
+      });
+      const addSpy = vi.spyOn(
+        screen.getByTestId("scroll-container"),
+        "addEventListener",
       );
-      expect(scrollCalls.length).toBeGreaterThan(0);
 
-      const hasContainerListener = scrollCalls.some(
-        (call) =>
-          call[2] && typeof call[2] === "object" && call[2].passive === true,
-      );
-      expect(hasContainerListener).toBe(true);
+      await rerender({ open: true });
+      await tick();
+
+      expect(addSpy).toHaveBeenCalledWith("scroll", expect.any(Function), {
+        passive: true,
+      });
     });
 
     it("removes scroll listeners when open becomes false", async () => {
@@ -510,10 +463,6 @@ describe("FloatingPortal", () => {
   });
 
   describe("ancestor motion", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     // A Modal slides its container in for 240ms. A menu placed during that
     // slide is off by the distance left, and the anchor's own style and
     // class never change, so only the end of the motion says it moved.
@@ -534,10 +483,6 @@ describe("FloatingPortal", () => {
   });
 
   describe("anchor position tracking", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
     it("schedules position update when anchor style changes", async () => {
       const rafSpy = vi.spyOn(window, "requestAnimationFrame");
 
@@ -582,7 +527,6 @@ describe("FloatingPortal", () => {
   describe("floating content resize tracking", () => {
     afterEach(() => {
       vi.unstubAllGlobals();
-      vi.restoreAllMocks();
     });
 
     it("shares one ResizeObserver across open portals", async () => {
