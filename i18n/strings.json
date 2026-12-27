@@ -30,13 +30,6 @@
       "defaultKind": "none"
     },
     {
-      "component": "ActivityLanes",
-      "prop": "labelText",
-      "type": "string",
-      "default": "",
-      "defaultKind": "text"
-    },
-    {
       "component": "AILabel",
       "prop": "aiText",
       "type": "string",
