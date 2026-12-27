@@ -1,0 +1,156 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The fields, buttons and messages of `DataTable`'s `editable` columns.
+/// Carbon has none.
+/// @access private
+/// @group components
+@mixin table-edit {
+  // Room for two buttons, so nothing moves when a row opens.
+  .#{$prefix}--data-table .#{$prefix}--table-column-edit {
+    --ccs-table-edit-size: #{$size-large};
+
+    width: calc(2 * var(--ccs-table-edit-size));
+    min-width: calc(2 * var(--ccs-table-edit-size));
+    padding: 0;
+  }
+
+  .#{$prefix}--data-table--compact .#{$prefix}--table-column-edit {
+    --ccs-table-edit-size: #{$size-xsmall};
+  }
+
+  .#{$prefix}--data-table--short .#{$prefix}--table-column-edit {
+    --ccs-table-edit-size: #{$size-small};
+  }
+
+  .#{$prefix}--data-table--md .#{$prefix}--table-column-edit {
+    --ccs-table-edit-size: #{$size-medium};
+  }
+
+  // The buttons cover the borders of the row, which is as high as they are.
+  .#{$prefix}--table-column-edit__buttons {
+    display: flex;
+    justify-content: flex-end;
+    margin-block: -1px;
+  }
+
+  // A positioned cell would paint over the line below the row.
+  .#{$prefix}--data-table :is(.#{$prefix}--table-cell--editing, .#{$prefix}--table-cell--changed) {
+    position: relative;
+    background-clip: padding-box;
+  }
+
+  // Over the text, which stays, unseen, to hold the column's width.
+  .#{$prefix}--table-cell__field {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+
+  .#{$prefix}--table-cell__sizer {
+    visibility: hidden;
+  }
+
+  // So that the text of a field starts where the cell's did.
+  .#{$prefix}--data-table--tall .#{$prefix}--table-cell__field {
+    inset-block-start: 1px;
+  }
+
+  :is(.#{$prefix}--data-table--md, .#{$prefix}--data-table--tall) .#{$prefix}--table-cell__field input {
+    padding-block-start: 1px;
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-cell__field input {
+    width: 100%;
+    min-width: 0;
+    background-color: $field-02;
+  }
+
+  .#{$prefix}--table-cell--editing:is(.#{$prefix}--table-column--number, .#{$prefix}--table-column--align-end) input {
+    padding-inline: $carbon--spacing-05;
+    text-align: end;
+  }
+
+  .#{$prefix}--table-cell--editable {
+    cursor: text;
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-cell--changed {
+    color: $text-primary;
+    // Keeps the mark above the field, and below pinned columns.
+    isolation: isolate;
+  }
+
+  // Not `::after`, which draws the line next to pinned columns.
+  .#{$prefix}--table-cell--changed::before {
+    position: absolute;
+    z-index: 1;
+    border: 4px solid transparent;
+    border-block-start-color: $border-inverse;
+    border-inline-start-color: $border-inverse;
+    content: "";
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-row--with-message > .#{$prefix}--table-cell {
+    border-block-end-width: 0;
+  }
+
+  .#{$prefix}--data-table .#{$prefix}--table-row-message,
+  .#{$prefix}--data-table .#{$prefix}--table-row-message > .#{$prefix}--table-cell {
+    height: auto;
+    border-block-start-width: 0;
+    padding-block: $carbon--spacing-02 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--table-row-message__text {
+    @include type-style('helper-text-01');
+
+    // In view while the table scrolls sideways.
+    position: sticky;
+    display: flex;
+    width: fit-content;
+    color: $text-error;
+    column-gap: $carbon--spacing-03;
+    inset-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--child-row-inner-container > .#{$prefix}--table-row-message__text {
+    margin-block-end: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--table-row-message__icon {
+    flex-shrink: 0;
+    fill: $support-error;
+  }
+
+  // Lights up with its row, not by itself.
+  .#{$prefix}--table-row-message {
+    pointer-events: none;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--data-table .#{$prefix}--table-row--with-message:hover + tr > .#{$prefix}--table-cell {
+      background-color: $layer-hover;
+    }
+
+    .#{$prefix}--data-table .#{$prefix}--data-table--selected.#{$prefix}--table-row--with-message:hover + tr > .#{$prefix}--table-cell {
+      background-color: $data-table-column-hover;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--table-cell--changed::before {
+      border-block-start-color: CanvasText;
+      border-inline-start-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@include exports("table-edit") {
+  @include table-edit;
+}

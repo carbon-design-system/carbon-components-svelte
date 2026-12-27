@@ -31,6 +31,8 @@
   const DECORATOR = "#decorator";
   const EXPAND = "#expand";
   const SELECTION = "#selection";
+  // The one after them, which goes along as an empty header.
+  const EDIT = "#edit";
 
   /**
    * Their widths in the stylesheet, before they're measured.
@@ -141,9 +143,9 @@
 
   /** @typedef {import("./column-filters.js").DataTableFilter} DataTableFilter */
 
-  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup" | "reorderColumn" | "reorderRow" | "reorderRows" | "reorderClearSort" | "moveHeading" | "moveUp" | "moveDown" | "moveToTop" | "moveToBottom" | "moveToPosition" | "movePosition" | "movePositionHint" | "movePositionInvalid" | "moveSubmit" | "moveCancelButton" | "moveCanceled" | "rowMoved"} DataTableTranslationId */
+  /** @typedef {"expandAll" | "collapseAll" | "expandRow" | "collapseRow" | "expandColumn" | "selectAll" | "selectRow" | "expandAllGroups" | "collapseAllGroups" | "noGroup" | "reorderColumn" | "reorderRow" | "reorderRows" | "reorderClearSort" | "moveHeading" | "moveUp" | "moveDown" | "moveToTop" | "moveToBottom" | "moveToPosition" | "movePosition" | "movePositionHint" | "movePositionInvalid" | "moveSubmit" | "moveCancelButton" | "moveCanceled" | "rowMoved" | "editColumn" | "editRow" | "keepRowEdit" | "cancelRowEdit" | "undoRowEdit" | "cellWas" | "cellWasEmpty"} DataTableTranslationId */
 
-  /** @typedef {{ name?: string; count?: number; position?: number; total?: number }} DataTableTranslationParams */
+  /** @typedef {{ name?: string; count?: number; position?: number; total?: number; value?: string }} DataTableTranslationParams */
 
   /**
    * @template [Id=any]
@@ -215,6 +217,7 @@
    * @property {"start" | "end"} [columnAlign] - Horizontal alignment of the column header and cells. Logical, so `end` is the right edge in LTR and the left edge in RTL. Defaults to `"start"`.
    * @property {"number"} [kind] - `"number"` puts the header and cells at the right edge in both directions, writes numbers in the table's `locale`, and shows a dash for `null` and `undefined`. `columnAlign` has no effect with it. `display` and the `cell` slot replace the text.
    * @property {Intl.NumberFormatOptions} [format] - How a `kind: "number"` column writes its numbers. Thousands are separated in every locale unless you set `useGrouping`.
+   * @property {"text" | "number" | true} [editable] - Let the reader change the column's values, in a text or a number field. `true` leaves the field to the `editCell` slot. Has no effect with `virtualize`.
    * @property {"sum" | "average" | "min" | "max" | ((rows: ReadonlyArray<Row>) => DataTableValue)} [summary] - With `groupBy`, the column's total on each group's heading. `display` formats it, called without a row.
    */
 
@@ -229,6 +232,7 @@
    * @property {DataTableValue} value
    * @property {(item: DataTableValue, row: Row) => DataTableValue} [display]
    * @property {false} sort - A computed column has no value to sort by.
+   * @property {undefined} [editable] - A computed column has no value to change.
    * @property {"list" | "number" | "date" | "text"} [filter] - The form that a `TableColumnFilter` in the column's menu shows: check boxes with the column's values, a range of numbers or dates, or a text field.
    * @property {(value: DataTableValue, filter: DataTableFilter, row: Row) => boolean} [matches] - Replaces how a filter in `filters` matches this column's value. A `negated` filter leaves out what it returns `true` for.
    * @property {boolean} [columnMenu] - Whether the column menu is enabled
@@ -275,6 +279,7 @@
    * @slot {{ header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; }} cellHeader
    * @slot {{ group: string; headers: ReadonlyArray<DataTableHeader<Row>>; }} headerGroup - Replaces the name of a column group.
    * @slot {{ row: Row; cell: DataTableCell<Row>; text: string; rowIndex: number; cellIndex: number; rowSelected: boolean; rowExpanded: boolean; }} cell - `text` is what the table would write in the cell.
+   * @slot {{ row: Row; cell: DataTableCell<Row>; size: "xs" | "sm" | "md" | "lg"; labelText: string; invalid: boolean; describedBy: string | undefined; set: (value: DataTableValue) => void; }} editCell - The field of a column with `editable: true`. Call `set` with each new value.
    * @slot {{ header: DataTableHeader<Row>; index: number; }} footerCell
    * @slot {{ group: string; rows: ReadonlyArray<Row>; }} groupHeading - Replaces the name and count on the heading of a group. It names the button that collapses the group, so keep it short.
    * @slot {{ group: string; rows: ReadonlyArray<Row>; header: DataTableNonEmptyHeader<Row> | DataTableComputedHeader<Row>; value: DataTableValue; }} groupCell - Replaces a total on the heading of a group. Renders for each header with a `summary`.
@@ -772,6 +777,35 @@
   export let reorderable = false;
 
   /**
+   * The values that the reader changed and the page hasn't saved, by row id
+   * and column key. The table shows them, but sorts and filters by the saved
+   * ones and never writes to `rows`. Save them, then set this to `{}`.
+   * @type {Record<string, Record<string, DataTableValue>>}
+   * @bindable writable
+   */
+  export let changes = {};
+
+  /**
+   * The id of the row whose `editable` columns show fields.
+   * @type {null | Row["id"]}
+   * @bindable writable
+   */
+  export let editingRowId = null;
+
+  /**
+   * Check a row with its changes. Return a message for each column that has
+   * a problem, by its key. Runs when the reader leaves the row.
+   * @type {((row: Row) => Record<string, string | undefined | null | false>) | undefined}
+   */
+  export let validateRow = undefined;
+
+  /**
+   * Specify the ids of rows that can't be edited
+   * @type {ReadonlyArray<Row["id"]>}
+   */
+  export let nonEditableRowIds = [];
+
+  /**
    * The ids of all rows after sorting and filtering, in order and on every
    * page. Use it to find the next or previous row. The rows of a collapsed
    * group are left out. Derived from the table; writes to this prop are
@@ -922,7 +956,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow"; expandAllGroups: "expandAllGroups"; collapseAllGroups: "collapseAllGroups"; noGroup: "noGroup"; reorderColumn: "reorderColumn"; reorderRow: "reorderRow"; reorderRows: "reorderRows"; reorderClearSort: "reorderClearSort"; moveHeading: "moveHeading"; moveUp: "moveUp"; moveDown: "moveDown"; moveToTop: "moveToTop"; moveToBottom: "moveToBottom"; moveToPosition: "moveToPosition"; movePosition: "movePosition"; movePositionHint: "movePositionHint"; movePositionInvalid: "movePositionInvalid"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton"; moveCanceled: "moveCanceled"; rowMoved: "rowMoved" }}
+   * @type {{ expandAll: "expandAll"; collapseAll: "collapseAll"; expandRow: "expandRow"; collapseRow: "collapseRow"; expandColumn: "expandColumn"; selectAll: "selectAll"; selectRow: "selectRow"; expandAllGroups: "expandAllGroups"; collapseAllGroups: "collapseAllGroups"; noGroup: "noGroup"; reorderColumn: "reorderColumn"; reorderRow: "reorderRow"; reorderRows: "reorderRows"; reorderClearSort: "reorderClearSort"; moveHeading: "moveHeading"; moveUp: "moveUp"; moveDown: "moveDown"; moveToTop: "moveToTop"; moveToBottom: "moveToBottom"; moveToPosition: "moveToPosition"; movePosition: "movePosition"; movePositionHint: "movePositionHint"; movePositionInvalid: "movePositionInvalid"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton"; moveCanceled: "moveCanceled"; rowMoved: "rowMoved"; editColumn: "editColumn"; editRow: "editRow"; keepRowEdit: "keepRowEdit"; cancelRowEdit: "cancelRowEdit"; undoRowEdit: "undoRowEdit"; cellWas: "cellWas"; cellWasEmpty: "cellWasEmpty" }}
    */
   export const translationIds = {
     expandAll: "expandAll",
@@ -952,6 +986,13 @@
     moveCancelButton: "moveCancelButton",
     moveCanceled: "moveCanceled",
     rowMoved: "rowMoved",
+    editColumn: "editColumn",
+    editRow: "editRow",
+    keepRowEdit: "keepRowEdit",
+    cancelRowEdit: "cancelRowEdit",
+    undoRowEdit: "undoRowEdit",
+    cellWas: "cellWas",
+    cellWasEmpty: "cellWasEmpty",
   };
 
   const translate = getTranslateContext();
@@ -984,6 +1025,13 @@
     [translationIds.moveCancelButton]: "Cancel",
     [translationIds.moveCanceled]: "Nothing moved",
     [translationIds.rowMoved]: "{name} moved to position {position} of {total}",
+    [translationIds.editColumn]: "Edit",
+    [translationIds.editRow]: "Edit {name}",
+    [translationIds.keepRowEdit]: "Keep changes to {name}",
+    [translationIds.cancelRowEdit]: "Cancel changes to {name}",
+    [translationIds.undoRowEdit]: "Undo changes to {name}",
+    [translationIds.cellWas]: "Changed, was {value}",
+    [translationIds.cellWasEmpty]: "Changed, was empty",
   };
 
   import {
@@ -1025,8 +1073,11 @@
   import { addPooledListener } from "../utils/window-listener-pool.js";
   import DataTableDigits from "./DataTableDigits.svelte";
   import DataTableDroppedCells from "./DataTableDroppedCells.svelte";
+  import DataTableEditButtons from "./DataTableEditButtons.svelte";
+  import DataTableEditCells from "./DataTableEditCells.svelte";
   import DataTableGroupRow from "./DataTableGroupRow.svelte";
   import DataTableRowCells from "./DataTableRowCells.svelte";
+  import DataTableRowMessage from "./DataTableRowMessage.svelte";
   import Table from "./Table.svelte";
   import TableContainer from "./TableContainer.svelte";
   import TableFoot from "./TableFoot.svelte";
@@ -1055,6 +1106,10 @@
     shouldIgnoreRowClick,
     summarizeColumn,
   } from "./data-table-utils.js";
+  import {
+    lazyDataTableEdit,
+    lazyDataTableEditField,
+  } from "./lazy-data-table-edit.js";
   import { lazyDataTableReorder } from "./lazy-data-table-reorder.js";
   import { lazyDataTableResize } from "./lazy-data-table-resize.js";
   import {
@@ -1071,6 +1126,7 @@
     pinOfHeading,
   } from "./pinned-columns.js";
   import { createPrintView } from "./print-view.js";
+  import { messagesOf, withChanges } from "./row-edit.js";
 
   const { ChevronRight = BuiltinChevronRight, Draggable = BuiltinDraggable } =
     getIconContext();
@@ -1254,7 +1310,32 @@
 
   // A columnHidden header stays in `headers`, the column definition, and is
   // skipped everywhere the rendered column set is meant.
-  $: columnHeaders = stableHeaders.filter((header) => !header.columnHidden);
+  $: shownHeaders = stableHeaders.filter((header) => !header.columnHidden);
+  $: hasEditing =
+    !virtualize &&
+    shownHeaders.some((header) => !header.empty && header.editable);
+  $: columnHeaders = hasEditing
+    ? [...shownHeaders, editHeader(shownHeaders, translateWithId)]
+    : shownHeaders;
+
+  /**
+   * The column with the Edit buttons. It stays in view next to other columns
+   * that do.
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {typeof translateWithId} text
+   * @returns {DataTableEmptyHeader<Row>}
+   */
+  function editHeader(headers, text) {
+    return {
+      key: EDIT,
+      empty: true,
+      value: text("editColumn"),
+      columnPinned: headers.some(({ columnPinned }) => columnPinned === "end")
+        ? "end"
+        : undefined,
+    };
+  }
+
   /**
    * Keys of the columns with a `priority` that have no room.
    * @type {ReadonlySet<string>}
@@ -1719,6 +1800,7 @@
   let prevVisibleHeaders;
   /** @type {undefined | ReadonlyArray<Row>} */
   let prevRowsToRender;
+  let prevChanges = changes;
 
   /**
    * Resolve whether a header is sortable. `header.sort` overrides the
@@ -1744,12 +1826,13 @@
 
   /**
    * Build cell objects for one row. Always new objects so `display` columns re-run.
-   * @param {Row} row
+   * @param {Row} savedRow
    * @param {boolean} [dropped] - The cells of the columns without room
    */
-  function computeRowCells(row, dropped = false) {
-    /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; }>} */
+  function computeRowCells(savedRow, dropped = false) {
+    /** @type {Array<{ key: string; value: DataTableValue; display?: (item: DataTableValue, row: any) => DataTableValue; empty?: boolean; columnMenu?: boolean; columnAlign?: "start" | "end"; kind?: "number"; format?: Intl.NumberFormatOptions; editable?: "text" | "number" | true; }>} */
     const cells = [];
+    const row = withChanges(savedRow, changes?.[savedRow.id]);
 
     // Index into every header rather than the visible ones so hiding a preceding
     // column does not renumber the generated keys the `{#each}` blocks key on.
@@ -1763,6 +1846,7 @@
         columnAlign: header.columnAlign,
         kind: header.empty ? undefined : header.kind,
         format: header.empty ? undefined : header.format,
+        editable: header.empty ? undefined : header.editable,
       });
     }
 
@@ -1955,7 +2039,8 @@
             a.columnMenu === b.columnMenu &&
             a.columnAlign === b.columnAlign &&
             a.kind === b.kind &&
-            a.format === b.format
+            a.format === b.format &&
+            a.editable === b.editable
           ) {
             newCells[i] = a;
           } else {
@@ -2328,6 +2413,78 @@
     return String((display ? display(value, row) : value) ?? row.id);
   }
 
+  $: if (hasEditing) {
+    lazyDataTableEdit.load();
+    lazyDataTableEditField.load();
+  }
+  $: canOpenRows = Boolean($lazyDataTableEdit && $lazyDataTableEditField);
+  $: nonEditableRowIdsSet = new Set(nonEditableRowIds);
+
+  /** @type {any} */
+  let editRef = null;
+  // The open row shows its messages once the reader tried to leave it.
+  let editChecked = false;
+
+  // As high as the row. A tall row takes the largest one.
+  /** @type {Record<string, "xs" | "sm" | "md">} */
+  const FIELD_SIZES = { compact: "xs", short: "sm", medium: "md" };
+  $: buttonSize = effectiveSize ? FIELD_SIZES[effectiveSize] : undefined;
+  /** @type {"xs" | "sm" | "md" | "lg"} */
+  $: fieldSize = buttonSize ?? "lg";
+
+  /**
+   * @param {Row} row
+   * @param {Record<string, Record<string, DataTableValue>>} values
+   * @param {((row: Row) => Record<string, string | undefined | null | false>) | undefined} validate
+   * @param {boolean} isOpen
+   * @param {boolean} isChecked
+   */
+  function rowMessagesOf(row, values, validate, isOpen, isChecked) {
+    if (isOpen ? !isChecked : !values?.[row.id]) return null;
+    return messagesOf(validate, row);
+  }
+
+  /**
+   * The columns before a message, which starts below the first cell that it
+   * is about. A pinned cell isn't above its place in the table.
+   * @param {Record<string, string>} messages
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {number} leading
+   * @param {import("./pinned-columns.js").Pins | null} pins
+   */
+  function messageOffset(messages, headers, leading, pins) {
+    const at = headers.findIndex(({ key }) => key in messages);
+    return at < 0 || pins?.columns[headers[at].key] ? 0 : leading + at;
+  }
+
+  /** @param {string} key */
+  function headerNameOf(key) {
+    const header = visibleHeaders.find((header) => header.key === key);
+    return header ? headerText(header) : key;
+  }
+
+  /**
+   * @param {Row["id"]} rowId
+   * @param {string} key
+   */
+  function setterOf(rowId, key) {
+    return /** @param {DataTableValue} value */ (value) =>
+      editRef?.set(rowId, key, value);
+  }
+
+  /**
+   * What a changed cell held.
+   * @param {any} cell
+   * @param {Row} saved
+   */
+  function changedText(cell, saved) {
+    const value = resolvePath(saved, cell.key);
+    if (value === "" || value == null) return translateWithId("cellWasEmpty");
+    return translateWithId("cellWas", {
+      value: cellText({ ...cell, value }, saved, locale),
+    });
+  }
+
   /**
    * The rows that one can change places with: all, or its group.
    * @param {Row["id"]} id
@@ -2496,6 +2653,7 @@
   $: if (
     stableRows !== prevRows ||
     visibleHeaders !== prevVisibleHeaders ||
+    changes !== prevChanges ||
     paintedRowListChanged(rowsToRender, prevRowsToRender)
   ) {
     const nextCells = buildCellsForPaintedRows(
@@ -2509,15 +2667,17 @@
     }
     prevRows = stableRows;
     prevVisibleHeaders = visibleHeaders;
+    prevChanges = changes;
     prevRowsToRender = rowsToRender;
   }
 
   // In "hide" mode hidden rows still occupy `:nth-child` positions, which breaks
   // Carbon's CSS zebra striping. Recompute parity over the visible (matched) rows and
   // drive striping with a data attribute the stylesheet keys off instead. Group
-  // headings do the same, and the stripes start again after each.
+  // headings do the same, and the stripes start again after each. So does the
+  // message below a row.
   $: zebraVisibleEvenIds =
-    (hideMode || hasGroups) && zebra
+    (hideMode || hasGroups || hasEditing) && zebra
       ? (() => {
           const set = new Set();
           let visibleIndex = 0;
@@ -2739,7 +2899,7 @@
     if (sameIds(next, droppedKeys)) return;
     droppedKeys = next;
     dispatch("columns", {
-      shown: columnHeaders.filter((header) => !next.has(header.key)),
+      shown: shownHeaders.filter((header) => !next.has(header.key)),
       dropped: columnHeaders.filter((header) => next.has(header.key)),
     });
   }
@@ -3021,13 +3181,21 @@
       );
   }
 
+  /** @param {EventTarget | null} target */
+  function inEditField(target) {
+    return (
+      target instanceof Element &&
+      target.closest(".bx--table-cell__field, .bx--table-column-edit") !== null
+    );
+  }
+
   /**
    * @param {MouseEvent & { currentTarget: EventTarget & HTMLTableCellElement }} event
    * @param {Row | undefined} row
    * @param {DataTableCell<Row> & { empty?: boolean }} cell
    */
   function clickCell(event, row, cell) {
-    if (cell.empty || !row) return;
+    if (cell.empty || !row || inEditField(event.target)) return;
     dispatch("click", { row, cell });
     dispatch("click:cell", {
       cell,
@@ -3109,7 +3277,7 @@
   >
     <Table
       bind:ref={tableRef}
-      zebra={zebra && !hideMode && !hasGroups}
+      zebra={zebra && !hideMode && !hasGroups && !hasEditing}
       size={effectiveSize}
       stickyHeader={boxHeader ||
         (stickyHeader === "page" && !virtualConfig && "page")}
@@ -3382,6 +3550,7 @@
                     rowspan={headerRow.rowSpan}
                     data-header="{id}-{idToken(header.key)}"
                     class={pins?.columns[header.key]?.class}
+                    class:bx--table-column-edit={header.key === EDIT}
                     class:bx--table-header--group-start={startsGroup}
                     style={joinStyles(
                       headerStyle(header),
@@ -4062,7 +4231,8 @@
         {:else}
           <!-- Non-virtualized: render all rows normally -->
           {#each rowIdsToRender as rowId, index (rowId)}
-            {@const row = lookUpRow(rowId, rowById, retiredRowById)}
+            {@const savedRow = lookUpRow(rowId, rowById, retiredRowById)}
+            {@const row = withChanges(savedRow, changes?.[rowId])}
             {#if row instanceof RowGroup}
               <DataTableGroupRow
                 group={row}
@@ -4135,6 +4305,24 @@
               {@const isExpandable = !nonExpandableRowIdsSet.has(row.id)}
               {@const isSelectable = !nonSelectableRowIdsSet.has(row.id)}
               {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
+              {@const isEditing =
+                hasEditing &&
+                canOpenRows &&
+                editingRowId === row.id &&
+                !nonEditableRowIdsSet.has(row.id)}
+              {@const rowMessages = hasEditing
+                ? rowMessagesOf(
+                    row,
+                    changes,
+                    validateRow,
+                    isEditing,
+                    editChecked,
+                  )
+                : null}
+              {@const messageId = `${id}-${idToken(row.id)}-message`}
+              {@const hasMessageRow =
+                rowMessages !== null &&
+                !(expandable && isExpanded && isExpandable)}
               {@const rowClassValue =
                 typeof rowClass === "function"
                   ? rowClass({
@@ -4165,11 +4353,16 @@
                   ? 'bx--expandable-row--with-selection'
                   : ''} {$rowAILabelStates.get(row.id) === 'active'
                   ? 'bx--data-table--ai-label-row'
+                  : ''} {hasMessageRow
+                  ? 'bx--table-row--with-message'
                   : ''} {rowClassValue ?? ''}"
                 on:click={(event) => {
                   // forgo "click", "click:row" events if target
                   // resembles an overflow menu, a checkbox, or radio button
-                  if (shouldIgnoreRowClick(event.target)) {
+                  if (
+                    shouldIgnoreRowClick(event.target) ||
+                    inEditField(event.target)
+                  ) {
                     return;
                   }
                   dispatch("click", { row });
@@ -4383,7 +4576,107 @@
                     {/if}
                   </td>
                 {/if}
-                {#if rowHeader !== undefined}
+                {#if hasEditing}
+                  <DataTableEditCells
+                    {id}
+                    {rowHeader}
+                    cells={tableCellsByRowId[row.id]}
+                    headerIds={cellHeaderIds}
+                    actionsKey={EDIT}
+                    editable={!nonEditableRowIdsSet.has(row.id)}
+                    open={isEditing}
+                    changes={changes?.[row.id]}
+                    changedText={(cell) => changedText(cell, savedRow)}
+                    aiLabelColumns={$aiLabelColumns}
+                    {pins}
+                    getClass={cellClassOf(cellClass, pins, {
+                      row,
+                      rowIndex,
+                      selected: isSelected,
+                      expanded: isExpanded,
+                    })}
+                    let:cell
+                    let:cellIndex
+                    on:select={({ detail }) =>
+                      clickCell(detail.event, row, detail.cell)}
+                  >
+                    <slot
+                      name="cell"
+                      {row}
+                      {cell}
+                      text={cellText(cell, row, locale)}
+                      {rowIndex}
+                      {cellIndex}
+                      rowSelected={isSelected}
+                      rowExpanded={isExpanded}
+                    >
+                      {#if cell.kind === "number"}
+                        {@const text = numberText(cell, row, locale)}
+                        <bdi dir={numberDirection(cell, locale)}
+                          >{#if hasUnevenDigits(text)}<DataTableDigits
+                              {text}
+                            />{:else}{text}{/if}</bdi
+                        >
+                      {:else}
+                        <bdi
+                          >{cell.display
+                            ? cell.display(cell.value, row)
+                            : cell.value}</bdi
+                        >
+                      {/if}
+                    </slot>
+                    <svelte:fragment slot="field" let:cell>
+                      {@const labelText = `${rowName(savedRow)}, ${headerNameOf(cell.key)}`}
+                      {@const invalid = Boolean(rowMessages?.[cell.key])}
+                      {@const describedBy = invalid ? messageId : undefined}
+                      {#if cell.editable === true}
+                        <slot
+                          name="editCell"
+                          {row}
+                          {cell}
+                          size={fieldSize}
+                          {labelText}
+                          {invalid}
+                          {describedBy}
+                          set={setterOf(row.id, cell.key)}
+                        />
+                      {:else}
+                        <svelte:component
+                          this={$lazyDataTableEditField}
+                          kind={cell.editable}
+                          value={cell.value}
+                          {locale}
+                          format={cell.kind === "number"
+                            ? { useGrouping: "always", ...cell.format }
+                            : undefined}
+                          size={fieldSize}
+                          {labelText}
+                          {invalid}
+                          {describedBy}
+                          on:set={({ detail }) =>
+                            editRef?.set(row.id, cell.key, detail)}
+                        />
+                      {/if}
+                    </svelte:fragment>
+                    <svelte:fragment slot="actions">
+                      {#if !nonEditableRowIdsSet.has(row.id)}
+                        <DataTableEditButtons
+                          open={isEditing}
+                          changed={changes?.[row.id] !== undefined}
+                          size={buttonSize}
+                          text={(textId) =>
+                            translateWithId(textId, {
+                              name: rowName(savedRow),
+                            })}
+                          on:open={() => editRef?.open(row.id)}
+                          on:keep={() => editRef?.keep()}
+                          on:cancel={() => editRef?.cancel()}
+                          on:undo={() => editRef?.undo(row.id)}
+                        />
+                      {/if}
+                    </svelte:fragment>
+                  </DataTableEditCells>
+                {:else if rowHeader !== undefined}
                   <DataTableRowCells
                     {id}
                     {rowHeader}
@@ -4507,7 +4800,13 @@
                       style:max-width={hasPriorities ? "0" : undefined}
                     >
                       <div class:bx--child-row-inner-container={true}>
-                        {#if droppedHeaders.length > 0}
+                        {#if rowMessages}
+                          <DataTableRowMessage
+                            id={messageId}
+                            messages={rowMessages}
+                            editing={isEditing}
+                          />
+                        {/if}{#if droppedHeaders.length > 0}
                           <DataTableDroppedCells
                             headers={droppedHeaders}
                             cells={droppedCells(
@@ -4553,6 +4852,38 @@
                       </div>
                     </td>
                   {/if}
+                </tr>
+              {/if}
+              {#if hasMessageRow}
+                {@const before = messageOffset(
+                  rowMessages,
+                  visibleHeaders,
+                  leadingColumns,
+                  pins,
+                )}
+                <tr
+                  hidden={hideMode && !matchedRowIdsSet.has(row.id)
+                    ? true
+                    : undefined}
+                  data-zebra-even={zebraVisibleEvenIds?.has(row.id)
+                    ? ""
+                    : undefined}
+                  class:bx--table-row-message={true}
+                  class:bx--data-table--selected={isSelected}
+                >
+                  {#if before > 0}
+                    <td colspan={before} class:bx--table-cell={true}></td>
+                  {/if}
+                  <td
+                    colspan={totalColumns - before}
+                    class:bx--table-cell={true}
+                  >
+                    <DataTableRowMessage
+                      id={messageId}
+                      messages={rowMessages}
+                      editing={isEditing}
+                    />
+                  </td>
                 </tr>
               {/if}
             {/if}
@@ -4605,7 +4936,9 @@
                 style={pins?.columns[header.key]?.style}
                 class:bx--table-cell={true}
               >
-                <slot name="footerCell" {header} {index} />
+                {#if header.key !== EDIT}
+                  <slot name="footerCell" {header} {index} />
+                {/if}
               </td>
             {/each}
           </TableRow>
@@ -4624,6 +4957,19 @@
       on:resize={({ detail }) =>
         // A hidden column keeps its width.
         resize({ ...detail, widths: { ...columnWidths, ...detail.widths } })}
+    />
+  {/if}
+  {#if hasEditing && $lazyDataTableEdit}
+    <svelte:component
+      this={$lazyDataTableEdit}
+      tbody={tbodyRef}
+      {rows}
+      {validateRow}
+      lockedIds={nonEditableRowIdsSet}
+      bind:this={editRef}
+      bind:changes
+      bind:editingRowId
+      bind:checked={editChecked}
     />
   {/if}
   {#if reorderable && $lazyDataTableReorder}
