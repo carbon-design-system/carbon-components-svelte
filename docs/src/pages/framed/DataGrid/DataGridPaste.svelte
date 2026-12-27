@@ -8,9 +8,9 @@
 
   const columns = [
     { key: "service", title: "Service", width: 160 },
-    { key: "replicas", title: "Replicas", width: 110, align: "end" },
-    { key: "cpu", title: "CPU (millicores)", width: 150, align: "end" },
-    { key: "memory", title: "Memory (MiB)", width: 140, align: "end" },
+    { key: "replicas", title: "Replicas", width: 110, columnAlign: "end" },
+    { key: "cpu", title: "CPU (millicores)", width: 150, columnAlign: "end" },
+    { key: "memory", title: "Memory (MiB)", width: 140, columnAlign: "end" },
   ];
 
   let rows = [

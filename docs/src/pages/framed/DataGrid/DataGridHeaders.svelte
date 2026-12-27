@@ -5,7 +5,7 @@
 
   const amount = /** @type {const} */ ({
     width: 120,
-    align: "end",
+    columnAlign: "end",
     format: dollars,
     sortable: true,
   });

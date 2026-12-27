@@ -1193,7 +1193,7 @@
     },
     {
       "component": "DataGrid",
-      "prop": "failedText",
+      "prop": "failedDescription",
       "type": "string",
       "default": "Not loaded",
       "defaultKind": "text"
@@ -1221,7 +1221,7 @@
     },
     {
       "component": "DataGrid",
-      "prop": "missingText",
+      "prop": "missingDescription",
       "type": "string",
       "default": "Some of these rows haven't loaded yet. Nothing was changed or copied.",
       "defaultKind": "text"
@@ -1242,7 +1242,7 @@
     },
     {
       "component": "DataGrid",
-      "prop": "resizeHandleText",
+      "prop": "resizeHandleDescription",
       "type": "(title: string) => string",
       "default": "(title) => `Resize ${title}`",
       "defaultKind": "function"
@@ -1270,7 +1270,7 @@
     },
     {
       "component": "DataGrid",
-      "prop": "sortButtonText",
+      "prop": "sortButtonDescription",
       "type": "(title: string) => string",
       "default": "(title) => `Sort by ${title}`",
       "defaultKind": "function"
@@ -1278,8 +1278,8 @@
     {
       "component": "DataGrid",
       "prop": "sortStatusText",
-      "type": "(title: string, direction: \"none\" | \"ascending\" | \"descending\") => string",
-      "default": "(title, direction) => direction === \"none\"\n  ? \"Not sorted\"\n  : `Sorted by ${title}, ${direction}`",
+      "type": "(column: DataGridColumn, direction: \"none\" | \"ascending\" | \"descending\") => string",
+      "default": "(column, direction) => direction === \"none\"\n  ? \"Not sorted\"\n  : `Sorted by ${column.title ?? column.key}, ${direction}`",
       "defaultKind": "function"
     },
     {

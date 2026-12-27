@@ -14,15 +14,15 @@ keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "c
       key: "requests",
       title: "Requests",
       width: 130,
-      align: "end",
+      columnAlign: "end",
       format: (value) => value.toLocaleString("en-US"),
     },
-    { key: "latency", title: "p95 latency (ms)", width: 150, align: "end" },
+    { key: "latency", title: "p95 latency (ms)", width: 150, columnAlign: "end" },
     {
       key: "errors",
       title: "Error rate",
       width: 120,
-      align: "end",
+      columnAlign: "end",
       format: (value) => `${value}%`,
     },
     { key: "owner", title: "Owner", width: 160, grow: true },
@@ -47,7 +47,7 @@ keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "c
       key: month,
       title: month,
       width: 96,
-      align: "end",
+      columnAlign: "end",
       format: (value) => `$${value.toLocaleString("en-US")}`,
     })),
   ];
@@ -74,7 +74,7 @@ keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "c
 
 Pass `columns` and `rows`. A cell shows `row[column.key]`, so a row needs no id. Name the grid with `labelText`. The grid never writes to a row: to let people edit, see [Editing](#editing).
 
-Give each column a `width` in pixels, or leave it at `defaultColumnWidth`. The grid paints only the cells in view, so it places each one from the widths instead of measuring. Set `grow` on a column to let it take the width the others leave. `height` caps how tall the grid grows before it scrolls.
+Give each column a `width` in pixels, or leave it at `defaultColumnWidth`. The grid paints only the cells in view, so it places each one from the widths instead of measuring. Set `grow` on a column to let it take the width the others leave. `maxHeight` caps how tall the grid grows before it scrolls.
 
 Press <DocKbd label="Tab" /> to enter the grid, once. The arrow keys move one cell. <DocKbd label="Home" /> and <DocKbd label="End" /> go to the ends of the row, and with <DocKbd label="Ctrl" /> to the first and last cell. <DocKbd label="PageUp" /> and <DocKbd label="PageDown" /> move a screen of rows, and with <DocKbd label="Alt" /> a screen of columns. <DocKbd label="Tab" /> again leaves the grid, and returns to the same cell.
 
@@ -119,7 +119,7 @@ Moving to a frozen cell with <DocKbd label="Home" /> or <DocKbd label="Ctrl" /> 
   rows={spendRows}
   frozenColumns={1}
   frozenRows={1}
-  height={280}
+  maxHeight={280}
 />
 
 ## Column widths
@@ -204,14 +204,14 @@ Set `footerRow` to a row of totals to keep it at the bottom while the body scrol
   rows={spendRows}
   footerRow={spendTotal}
   frozenColumns={1}
-  height={240}
+  maxHeight={240}
 />
 
 ## Cells
 
 ### Format
 
-Set `format` on a column to turn a value into the text a cell shows and copies, and `align` to `"end"` for numbers. `align` is logical, so `"end"` is the left edge in a right-to-left page.
+Set `format` on a column to turn a value into the text a cell shows and copies, and `columnAlign` to `"end"` for numbers. `columnAlign` is logical, so `"end"` is the left edge in a right-to-left page.
 
 An empty value, or a `format` that returns `""`, shows an em dash. A screen reader reads it as `emptyCellDescription` ("None"), and a copy gives an empty string.
 
@@ -219,7 +219,7 @@ A number too long for its column shows as `###`, since a cut 128,456,789 would r
 
 ### Custom content
 
-Use the `cell` slot to draw a cell yourself. The grid copies the text from `format` or the raw value, not from the slot.
+Use the `cell` slot to draw a cell yourself. The grid copies the text from `format` or the raw value, not from the slot. Use the `cellHeader` slot for the text of a column header.
 
 A link or a button in a cell leaves the tab order, so the grid stays one tab stop. Press <DocKbd label="Enter" /> or <DocKbd label="F2" /> on the cell to move into its first control, and <DocKbd label="Escape" /> to return to the cell. A control in a cell keeps its own keys: the arrow keys move the grid only when the cell itself has focus.
 
@@ -262,5 +262,5 @@ The grid follows the page's direction. Column 1 sits at the right, the frozen co
 | Use a data grid for cells people compare, select as a range and copy | The model is cells with an address, not records with actions. |
 | Use [DataTable](/components/DataTable) for records with row selection, expansion and a toolbar | Those belong to a row, and a `grid` role has no place for them. |
 | Give the grid a `labelText` | A grid has no caption of its own. |
-| Set a fixed `height` for large data | The grid scrolls inside it, and only the rows in view are painted. |
+| Set `maxHeight` for large data | The grid scrolls inside it, and only the rows in view are painted. |
 | Do not nest a grid in a container that scrolls | The grid scrolls itself, and two scrollers fight over the wheel. |

@@ -18,7 +18,7 @@
       key: month,
       title: month,
       width: 104,
-      align: "end",
+      columnAlign: "end",
       // January is closed.
       editable: month !== "Jan",
       parse: parseDollars,

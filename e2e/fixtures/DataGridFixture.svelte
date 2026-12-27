@@ -66,7 +66,7 @@
     key: `c${c}`,
     title: c === 0 ? "Item" : `Column ${c}`,
     width: c === 0 ? 160 : 120 + (c % 3) * 20,
-    align: c === 0 ? "start" : "end",
+    columnAlign: c === 0 ? "start" : "end",
     grow: grow && c === columnCount - 1,
     format,
     editable: edit && c > 0,
@@ -159,7 +159,7 @@
       {frozenRows}
       {frozenColumns}
       {size}
-      {height}
+      maxHeight={height}
       labelText="Sales"
       data-testid="grid"
       bind:activeCell
@@ -183,7 +183,7 @@
       {frozenRows}
       {frozenColumns}
       {size}
-      {height}
+      maxHeight={height}
       labelText="Sales"
       data-testid="grid"
       bind:activeCell

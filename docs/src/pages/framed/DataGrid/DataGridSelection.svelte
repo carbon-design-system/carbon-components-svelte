@@ -19,7 +19,7 @@
       key: month,
       title: month,
       width: 96,
-      align: "end",
+      columnAlign: "end",
       format: (value) => `$${value.toLocaleString("en-US")}`,
     })),
   ];

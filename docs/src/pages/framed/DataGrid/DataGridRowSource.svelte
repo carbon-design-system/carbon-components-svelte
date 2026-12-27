@@ -23,7 +23,7 @@
       key: "amount",
       title: "Amount",
       width: 136,
-      align: "end",
+      columnAlign: "end",
       format: (value) =>
         value.toLocaleString("en-US", { style: "currency", currency: "USD" }),
     },

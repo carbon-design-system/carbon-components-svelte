@@ -5,7 +5,7 @@
     key: `c${c}`,
     title: `Column ${c}`,
     width: 110,
-    align: c === 0 ? ("start" as const) : ("end" as const),
+    columnAlign: c === 0 ? ("start" as const) : ("end" as const),
   }));
   const rows = Array.from({ length: 500 }, (_, r) =>
     Object.fromEntries(columns.map((column, c) => [column.key, `r${r}c${c}`])),

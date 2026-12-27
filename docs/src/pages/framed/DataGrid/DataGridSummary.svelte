@@ -8,13 +8,13 @@
   const columns = [
     { key: "date", title: "Date", width: 128 },
     { key: "account", title: "Account", width: 176, grow: true },
-    { key: "charged", title: "Charged", align: "end", format: dollars },
-    { key: "refunded", title: "Refunded", align: "end", format: dollars },
+    { key: "charged", title: "Charged", columnAlign: "end", format: dollars },
+    { key: "refunded", title: "Refunded", columnAlign: "end", format: dollars },
     {
       key: "margin",
       title: "Margin",
       width: 104,
-      align: "end",
+      columnAlign: "end",
       format: (value) => `${value.toFixed(1)}%`,
       // A sum of percentages means nothing.
       summary: ["average"],

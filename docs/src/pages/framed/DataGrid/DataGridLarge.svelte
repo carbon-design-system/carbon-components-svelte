@@ -9,7 +9,7 @@
       key: `h${hour}`,
       title: `${String(hour % 24).padStart(2, "0")}:00`,
       width: 84,
-      align: "end",
+      columnAlign: "end",
       format: (value) => `${value}%`,
     })),
   ];
@@ -32,7 +32,7 @@
     {columns}
     {rows}
     frozenColumns={1}
-    height={360}
+    maxHeight={360}
     bind:activeCell
   />
   <Text>
