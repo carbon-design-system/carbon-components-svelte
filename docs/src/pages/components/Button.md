@@ -76,7 +76,7 @@ Add an icon to the button using the `icon` prop.
 
 ### Icon position
 
-The icon is at the end by default. Set `iconPosition` to `"start"` for an icon that says what the button does. Leave an icon that points somewhere at the end, such as an arrow to another page or a chevron that opens a menu.
+The icon is at the end by default, or at the start with a [`shortcut`](#keyboard-shortcut). Set `iconPosition` to `"start"` for an icon that says what the button does. Leave an icon that points somewhere at the end, such as an arrow to another page or a chevron that opens a menu.
 
 <Button icon={Add} iconPosition="start">Add item</Button>
 
@@ -416,7 +416,7 @@ Set `shortcut` to show its keys after the label, or in the tooltip of an icon-on
 
 <FileSource src="/framed/Button/ButtonShortcut" />
 
-With an icon, set `iconPosition` to `"start"`, so the keys are last. While `loading`, the spinner takes the place of the icon and the keys stay.
+An icon goes before the label, so the keys are last. Set `iconPosition` to `"end"` for an icon that points somewhere, and it follows the keys. While `loading`, the spinner takes the place of the icon and the keys stay.
 
 The button only answers while it's enabled and shown, and while a modal is open, only if it's inside it, so a page's Save never fires behind a dialog. When two shown buttons share a shortcut, the one rendered last answers. A shortcut you bind yourself with `onShortcut` comes first.
 

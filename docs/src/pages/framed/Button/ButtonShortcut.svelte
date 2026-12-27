@@ -6,14 +6,7 @@
 </script>
 
 <Stack orientation="horizontal" gap={5} align="center">
-  <Button
-    icon={Save}
-    iconPosition="start"
-    shortcut="mod+s"
-    on:click={() => saves++}
-  >
-    Save
-  </Button>
+  <Button icon={Save} shortcut="mod+s" on:click={() => saves++}>Save</Button>
   <Button
     kind="ghost"
     shortcut="mod+shift+s"
