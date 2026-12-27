@@ -13,8 +13,9 @@
     { id: 4, text: "Cantaloupe" },
     { id: 5, text: "42 Widgets" },
   ];
+  export let virtualize: ComponentProps<TreeView>["virtualize"] = undefined;
 </script>
 
-<TreeView {nodes} labelText="Type-ahead Test" let:node>
+<TreeView {nodes} {virtualize} labelText="Type-ahead Test" let:node>
   {node.text}
 </TreeView>

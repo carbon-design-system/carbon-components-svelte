@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import TreeViewComponent from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { TYPEAHEAD_RESET_MS } from "../../src/constants/timing.js";
 import { treeItemById } from "../utils/tree-item-by-id";
@@ -95,6 +95,25 @@ describe("TreeView type-ahead", () => {
 
     expect(treeItemById(1)).toHaveFocus();
   });
+
+  it.each([false, true])(
+    "stays on a node that matches the longer query (virtualize: %s)",
+    async (virtualize) => {
+      render(TreeViewTypeahead, {
+        virtualize,
+        nodes: [
+          { id: 0, text: "api" },
+          { id: 1, text: "web-1" },
+          { id: 2, text: "web-2" },
+        ],
+      });
+      treeItemById(0).focus();
+
+      await user.keyboard("we");
+
+      await waitFor(() => expect(treeItemById(1)).toHaveFocus());
+    },
+  );
 
   it("starts a new query after the buffer reset delay", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });

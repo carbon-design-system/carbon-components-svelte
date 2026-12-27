@@ -3152,7 +3152,9 @@
 
     const startIndex = Math.max(items.indexOf(treeItem), 0);
 
-    for (let offset = 1; offset <= items.length; offset++) {
+    // A longer query keeps the current item while it matches.
+    const first = query.length > 1 ? 0 : 1;
+    for (let offset = first; offset <= items.length; offset++) {
       const candidate = items[(startIndex + offset) % items.length];
       const label = (candidate.textContent ?? "").trim().toLowerCase();
       if (label.startsWith(query)) {
@@ -4050,7 +4052,8 @@
     if (count === 0) return true;
 
     const startIndex = Math.max(activeIdx, 0);
-    for (let offset = 1; offset <= count; offset++) {
+    const first = query.length > 1 ? 0 : 1;
+    for (let offset = first; offset <= count; offset++) {
       const candidateIndex = (startIndex + offset) % count;
       const row = virtualIndex.getRowAt(candidateIndex);
       if (!row || row.node.disabled) continue;
