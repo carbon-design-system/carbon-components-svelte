@@ -1,10 +1,7 @@
 <script lang="ts">
   import { TreeView } from "carbon-components-svelte";
 
-  let activeId = 0;
   let selectedIds = [0];
-  let expandedIds = [1];
-  const multiselect = true;
   let multiselectMode: "node" | "shallow" | "deep" = "node";
 
   const nodes = [
@@ -49,19 +46,11 @@
   ];
 </script>
 
-<div data-testid="mode" style="display:none">{multiselectMode}</div>
 <div data-testid="selected-ids" style="display:none">
   {JSON.stringify(selectedIds)}
 </div>
 
 <div style="display: flex; gap: 8px; margin-bottom: 16px;">
-  <button
-    type="button"
-    data-testid="set-node"
-    onclick={() => (multiselectMode = "node")}
-  >
-    node
-  </button>
   <button
     type="button"
     data-testid="set-shallow"
@@ -81,10 +70,10 @@
 <TreeView
   data-testid="tree-view"
   labelText="Cloud Products"
-  {multiselect}
+  multiselect
   {multiselectMode}
   {nodes}
-  bind:activeId
+  activeId={0}
   bind:selectedIds
-  bind:expandedIds
+  expandedIds={[1]}
 />

@@ -48,7 +48,6 @@
   let date = "03/15/2024";
   let level = 20;
   let files = [];
-  let dropped = [];
   let saved = 0;
 
   const form = fluid ? FluidForm : Form;
@@ -157,12 +156,7 @@
     />
   </div>
   <div data-testid="drop-container">
-    <FileUploaderDropContainer
-      labelText="Drop files here"
-      multiple
-      on:add={(event) => (dropped = [...dropped, ...event.detail])}
-    />
-    <p data-testid="dropped">{dropped.length}</p>
+    <FileUploaderDropContainer labelText="Drop files here" multiple />
   </div>
   <div data-testid="slider">
     <Slider labelText="Level" min={0} max={100} bind:value={level} />

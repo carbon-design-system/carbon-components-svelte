@@ -21,8 +21,6 @@
     SkipToContent,
     UserAvatar,
   } from "carbon-components-svelte";
-
-  let panelOpen = true;
 </script>
 
 <!--
@@ -59,7 +57,7 @@
         <ProfileMenuItem href="/">Log out</ProfileMenuItem>
       </ProfileMenuList>
     </ProfileMenu>
-    <HeaderAction bind:isOpen={panelOpen} transition={false}>
+    <HeaderAction isOpen transition={false}>
       <HeaderPanelLinks>
         <HeaderPanelDivider>Switcher</HeaderPanelDivider>
         <HeaderPanelLink href="#">Link 1</HeaderPanelLink>
