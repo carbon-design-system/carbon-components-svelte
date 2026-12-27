@@ -96,6 +96,7 @@ describe("Chart syncId", () => {
     });
     await fireEvent.pointerMove(hit, {
       pointerId: 1,
+      buttons: 1,
       clientX: 250,
       clientY: 100,
     });
@@ -106,6 +107,23 @@ describe("Chart syncId", () => {
     });
     expect(onbrushA).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("brush-b").textContent).not.toBe("");
-    expect(document.querySelector(".bx--viz-brush__area")).not.toBeNull();
+    const area = () => document.querySelector(".bx--viz-brush__area");
+    const width = area()?.getAttribute("width");
+    expect(width).toBeTruthy();
+
+    // A drag that the browser cancels, to scroll, puts the brush back.
+    const at = (clientX: number) => ({ pointerId: 2, clientX, clientY: 100 });
+    await fireEvent.pointerDown(hit, { ...at(100), button: 0 });
+    await fireEvent.pointerMove(hit, { ...at(300), buttons: 1 });
+    expect(area()).not.toHaveAttribute("width", width);
+    await fireEvent.pointerCancel(hit, at(300));
+    expect(area()).toHaveAttribute("width", width);
+    await fireEvent.pointerMove(hit, { ...at(200), buttons: 1 });
+    expect(area()).toHaveAttribute("width", width);
+
+    // The end of a press may go elsewhere, as when the chart pans.
+    await fireEvent.pointerDown(hit, { ...at(100), button: 0 });
+    await fireEvent.pointerMove(hit, { ...at(300), buttons: 0 });
+    expect(area()).toHaveAttribute("width", width);
   });
 });
