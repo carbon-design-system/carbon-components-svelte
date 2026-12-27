@@ -8,7 +8,6 @@
   export let readonly = false;
   export let invalid = false;
   export let warn = false;
-  export let required = false;
   export let minLabel = "";
   export let maxLabel = "";
   export let formatValue: ((value: number) => string) | undefined = undefined;
@@ -27,9 +26,7 @@
   export let markSnapDistance = 0;
   export let hideLabel = false;
   export let labelText = "Test Slider";
-  export let name = "";
   export let inputType = "number";
-  export let customClass = "";
   export let useSlot = false;
   export let invalidText = "";
   export let warnText = "";
@@ -45,42 +42,7 @@
 </script>
 
 {#if useSlot}
-  <Slider
-    aria-label={ariaLabel}
-    bind:value
-    {id}
-    {min}
-    {max}
-    {step}
-    {stepMultiplier}
-    {marks}
-    {snapToMarks}
-    {markSnapDistance}
-    {disabled}
-    {readonly}
-    {readonlyText}
-    {invalid}
-    {invalidText}
-    {warn}
-    {warnText}
-    {helperText}
-    {required}
-    {minLabel}
-    {maxLabel}
-    {formatValue}
-    {hideTextInput}
-    {hideRangeLabels}
-    {fullWidth}
-    {orientation}
-    {hideLabel}
-    {name}
-    {inputType}
-    class={customClass}
-    on:change={(e) => onchange?.(e.detail)}
-    on:input={(e) => oninput?.(e.detail)}
-  >
-    <span slot="labelChildren">Slot Label</span>
-  </Slider>
+  <Slider><span slot="labelChildren">Slot Label</span></Slider>
 {:else}
   <Slider
     aria-label={ariaLabel}
@@ -102,7 +64,6 @@
     {warn}
     {warnText}
     {helperText}
-    {required}
     {minLabel}
     {maxLabel}
     {formatValue}
@@ -111,10 +72,8 @@
     {fullWidth}
     {orientation}
     {hideLabel}
-    {name}
     {inputType}
     {selectTextOnFocus}
-    class={customClass}
     on:change={(e) => onchange?.(e.detail)}
     on:input={(e) => oninput?.(e.detail)}
     on:focus={(e) => onfocus?.(e)}

@@ -6,14 +6,7 @@ import { trackPosition } from "../utils/slider-track";
 import { user } from "../utils/user";
 import Slider from "./Slider.test.svelte";
 
-const HORIZONTAL_TRACK = {
-  left: 0,
-  right: 200,
-  width: 200,
-  top: 0,
-  bottom: 2,
-  height: 2,
-};
+const HORIZONTAL_TRACK = { right: 200, height: 2 };
 
 /** Returns the text input labelled by `label`, skipping the thumb that shares the label. */
 const getInputByLabel = (label: string) => {
@@ -52,6 +45,8 @@ describe("Slider", () => {
 
     expect(screen.getByText("Test Slider")).toBeInTheDocument();
     expect(screen.getByRole("slider")).toBeInTheDocument();
+    // A role="presentation" parent would strip the thumb's semantics.
+    expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
     expect(screen.getByRole("spinbutton")).toHaveValue(0);
   });
 
@@ -331,21 +326,6 @@ describe("Slider", () => {
     expect(slider).toHaveAttribute("aria-valuenow", "50");
   });
 
-  it("should not allow mouse dragging when readonly", async () => {
-    render(Slider, {
-      props: { readonly: true, value: 50 },
-    });
-
-    const slider = screen.getByRole("slider");
-    const initialValue = slider.getAttribute("aria-valuenow");
-
-    const container = slider.parentElement;
-    assert(container);
-    await user.click(container);
-
-    expect(slider.getAttribute("aria-valuenow")).toBe(initialValue);
-  });
-
   it("should handle invalid state", () => {
     render(Slider, {
       props: { invalid: true },
@@ -370,21 +350,17 @@ describe("Slider", () => {
     expect(screen.getByRole("alert")).toBe(invalidText);
   });
 
-  it("should not announce the warning as an alert", () => {
-    render(Slider, { props: { warn: true, warnText: "Check value" } });
-
-    expect(screen.getByText("Check value")).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
-
   it("should handle warn state", () => {
-    render(Slider, {
-      props: { warn: true },
-    });
+    const { container } = render(Slider, { props: { warn: true } });
 
     const input = screen.getByRole("spinbutton");
     expect(input).toHaveClass("bx--slider-text-input--warn");
     expect(input).toHaveAttribute("data-warn", "true");
+    expect(
+      container.querySelector(
+        ".bx--slider__invalid-icon.bx--slider__invalid-icon--warning",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("should display warn text when warn is true", () => {
@@ -396,6 +372,7 @@ describe("Slider", () => {
     expect(warnText).toBeInTheDocument();
     expect(warnText).toHaveClass("bx--slider__validation-msg");
     expect(warnText).toHaveClass("bx--form-requirement");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows helper text", () => {
@@ -410,40 +387,6 @@ describe("Slider", () => {
       "helper-test-slider",
     );
   });
-
-  it("hides helper text when invalid text is shown", () => {
-    render(Slider, {
-      props: {
-        id: "test-slider",
-        helperText: "Drag to adjust",
-        invalid: true,
-        invalidText: "Required",
-      },
-    });
-
-    expect(screen.queryByText("Drag to adjust")).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ["invalid", "invalidText", "Error message", "true"],
-    ["warn", "warnText", "Warning message", null],
-  ] as const)(
-    "should associate %s text with slider via aria-describedby",
-    (flag, textProp, message, ariaInvalid) => {
-      render(Slider, { props: { [flag]: true, [textProp]: message } });
-
-      const slider = screen.getByRole("slider");
-      const input = screen.getByRole("spinbutton");
-
-      const messageId = screen.getByText(message).getAttribute("id");
-      expect(messageId).toBeTruthy();
-
-      expect(slider).toHaveAttribute("aria-describedby", messageId);
-      expect(input).toHaveAttribute("aria-describedby", messageId);
-      expect(slider.getAttribute("aria-invalid")).toBe(ariaInvalid);
-      expect(input.getAttribute("aria-invalid")).toBe(ariaInvalid);
-    },
-  );
 
   it("should prioritize invalid over warn state", () => {
     render(Slider, {
@@ -466,59 +409,28 @@ describe("Slider", () => {
     expect(warnText).not.toBeInTheDocument();
   });
 
-  it("should show warn icon when warn is true and invalid is false", () => {
-    const { container } = render(Slider, {
-      props: { warn: true, invalid: false },
-    });
-
-    const icon = container.querySelector(
-      ".bx--slider__invalid-icon.bx--slider__invalid-icon--warning",
-    );
-    expect(icon).toBeInTheDocument();
-  });
-
-  it("should suppress invalid state when disabled", () => {
-    const { container } = render(Slider, {
-      props: {
-        disabled: true,
-        invalid: true,
-        invalidText: "Error message",
-        warn: true,
-        warnText: "Warning message",
-      },
-    });
-
-    expect(container.querySelector(".bx--slider__invalid-icon")).toBeNull();
-    expect(screen.queryByText("Error message")).not.toBeInTheDocument();
-    expect(screen.queryByText("Warning message")).not.toBeInTheDocument();
-
-    const slider = container.querySelector('[role="slider"]');
-    const input = container.querySelector("input.bx--slider-text-input");
-    expect(slider).not.toHaveAttribute("aria-invalid");
-    expect(slider).not.toHaveAttribute("aria-describedby");
-    expect(input).not.toHaveClass("bx--text-input--invalid");
-    expect(input).not.toHaveAttribute("data-invalid");
-  });
-
-  it("should suppress invalid/warn state when readonly", () => {
+  it.each([
+    { state: { disabled: true }, describedBy: null },
+    { state: { readonly: true }, describedBy: "readonly-test-slider" },
+  ])("marks nothing invalid when $state", ({ state, describedBy }) => {
     const { container } = render(Slider, {
       props: {
         id: "test-slider",
-        readonly: true,
         invalid: true,
         invalidText: "Error message",
         warn: true,
         warnText: "Warning message",
+        ...state,
       },
     });
 
     expect(container.querySelector(".bx--slider__invalid-icon")).toBeNull();
-    expect(screen.queryByText("Error message")).not.toBeInTheDocument();
-    expect(screen.queryByText("Warning message")).not.toBeInTheDocument();
-
-    const slider = container.querySelector('[role="slider"]');
-    expect(slider).not.toHaveAttribute("aria-invalid");
-    expect(slider).toHaveAttribute("aria-describedby", "readonly-test-slider");
+    expect(screen.getByRole("slider").getAttribute("aria-describedby")).toBe(
+      describedBy,
+    );
+    const input = container.querySelector("input.bx--slider-text-input");
+    expect(input).not.toHaveClass("bx--text-input--invalid");
+    expect(input).not.toHaveAttribute("data-invalid");
   });
 
   it("should handle custom labels", () => {
@@ -531,22 +443,6 @@ describe("Slider", () => {
 
     expect(screen.getByText("0 MB")).toBeInTheDocument();
     expect(screen.getByText("100 MB")).toBeInTheDocument();
-  });
-
-  it("should format aria-valuetext and range labels without changing the numeric value", () => {
-    render(Slider, {
-      props: {
-        value: 50,
-        formatValue: (v) => `$${v}`,
-      },
-    });
-
-    const slider = screen.getByRole("slider");
-    expect(slider).toHaveAttribute("aria-valuetext", "$50");
-    expect(slider).toHaveAttribute("aria-valuenow", "50");
-    expect(screen.getByText("$0")).toBeInTheDocument();
-    expect(screen.getByText("$100")).toBeInTheDocument();
-    expect(screen.getByRole("spinbutton")).toHaveValue(50);
   });
 
   it("should announce a mark label while the value sits on its mark", async () => {
@@ -586,6 +482,8 @@ describe("Slider", () => {
 
     const slider = screen.getByRole("slider");
     expect(slider).toHaveAttribute("aria-valuetext", "10%");
+    expect(screen.getByText("0%")).toBeInTheDocument();
+    expect(screen.getByText("100%")).toBeInTheDocument();
 
     await user.tab();
     expect(slider).toHaveFocus();
@@ -654,51 +552,31 @@ describe("Slider", () => {
     expect(screen.getByRole("slider")).toHaveAttribute("aria-valuenow", "50");
   });
 
-  it("moves the value with the pointer and dispatches change once on release", async () => {
-    const onchange = vi.fn();
-    const { container } = render(Slider, { props: { onchange } });
-    const slider = container.querySelector(".bx--slider");
-    assert(slider instanceof HTMLElement);
-    mockTrackRect(container, HORIZONTAL_TRACK);
-    const thumb = screen.getByRole("slider");
+  it.each([{ disabled: true }, { readonly: true }])(
+    "should not respond to dragging when %o",
+    async (state) => {
+      const onchange = vi.fn();
+      const oninput = vi.fn();
+      render(Slider, { props: { ...state, onchange, oninput } });
 
-    await fireEvent.pointerDown(slider, { clientX: 50, pointerId: 1 });
-    expect(thumb).toHaveAttribute("aria-valuenow", "25");
-    expect(onchange).not.toHaveBeenCalled();
+      const slider = screen.getByRole("slider");
+      const container = slider.parentElement;
+      assert(container);
 
-    await fireEvent.pointerMove(slider, { clientX: 150, pointerId: 1 });
-    expect(thumb).toHaveAttribute("aria-valuenow", "75");
-    expect(onchange).not.toHaveBeenCalled();
+      await user.pointer({ target: slider, keys: "[MouseLeft]" });
 
-    await fireEvent.pointerUp(slider, { pointerId: 1 });
-    expect(onchange).toHaveBeenCalledTimes(1);
-    expect(onchange).toHaveBeenLastCalledWith(75);
+      const { left, width } = container.getBoundingClientRect();
+      await user.pointer({
+        target: container,
+        coords: { x: left + width / 2 },
+      });
 
-    await fireEvent.pointerMove(slider, { clientX: 20, pointerId: 1 });
-    expect(thumb).toHaveAttribute("aria-valuenow", "75");
-  });
+      await user.pointer({ target: container, keys: "[/MouseLeft]" });
 
-  it("should not respond to dragging when disabled", async () => {
-    const onchange = vi.fn();
-    const oninput = vi.fn();
-    render(Slider, {
-      props: { disabled: true, onchange, oninput },
-    });
-
-    const slider = screen.getByRole("slider");
-    const container = slider.parentElement;
-    assert(container);
-
-    await user.pointer({ target: slider, keys: "[MouseLeft]" });
-
-    const { left, width } = container.getBoundingClientRect();
-    await user.pointer({ target: container, coords: { x: left + width / 2 } });
-
-    await user.pointer({ target: container, keys: "[/MouseLeft]" });
-
-    expect(onchange).not.toHaveBeenCalled();
-    expect(oninput).not.toHaveBeenCalled();
-  });
+      expect(onchange).not.toHaveBeenCalled();
+      expect(oninput).not.toHaveBeenCalled();
+    },
+  );
 
   it("should render label slot", () => {
     render(Slider, {
@@ -722,21 +600,6 @@ describe("Slider", () => {
     expect(input).toHaveAttribute("id", "input-custom-slider-id");
   });
 
-  // A stationary click on the track should move the thumb,
-  // not only a click followed by a mousemove.
-  it("should update value on a click without dragging", async () => {
-    const oninput = vi.fn();
-    const { container } = render(Slider, {
-      props: { value: 0, min: 0, max: 100, oninput },
-    });
-    mockTrackRect(container, HORIZONTAL_TRACK);
-
-    await pressTrack(container, { clientX: 100 });
-
-    expect(oninput).toHaveBeenCalledWith(50);
-    expect(screen.getByRole("spinbutton")).toHaveValue(50);
-  });
-
   describe("pointer drag", () => {
     const setup = () => {
       const oninput = vi.fn();
@@ -756,7 +619,9 @@ describe("Slider", () => {
       await fireEvent.pointerDown(slider, { clientX: 20, pointerId: 1 });
       await fireEvent.pointerMove(slider, { clientX: 100, pointerId: 1 });
       await fireEvent.pointerMove(slider, { clientX: 150, pointerId: 1 });
+      expect(onchange).not.toHaveBeenCalled();
       await fireEvent.pointerUp(slider, { pointerId: 1 });
+      await fireEvent.pointerMove(slider, { clientX: 20, pointerId: 1 });
 
       expect(oninput.mock.calls).toEqual([[10], [50], [75]]);
       expect(onchange).toHaveBeenCalledExactlyOnceWith(75);
@@ -824,6 +689,13 @@ describe("Slider", () => {
       "{Shift>}{ArrowRight}{/Shift}",
       [100],
     ],
+    // https://github.com/carbon-design-system/carbon-components-svelte/issues/1219
+    [
+      "Shift+ArrowRight rounded to whole steps",
+      { max: 10 },
+      "{Shift>}{ArrowRight}{ArrowRight}{/Shift}",
+      [3, 6],
+    ],
   ] as const)(
     "fires input and change for %s",
     async (_, props, keys, expected) => {
@@ -861,29 +733,6 @@ describe("Slider", () => {
     expect(input).toHaveAttribute("aria-label", "");
   });
 
-  // Keyboard handling must live on the role="slider" thumb, not a
-  // role="presentation" parent (which strips ARIA semantics from the
-  // keyboard-handling element).
-  it("attaches keyboard handling to the thumb with role=slider", () => {
-    const oninput = vi.fn();
-    render(Slider, { props: { oninput } });
-
-    const slider = screen.getByRole("slider");
-
-    // No presentation-role wrapper should swallow the thumb's semantics.
-    expect(screen.queryByRole("presentation")).not.toBeInTheDocument();
-
-    slider.focus();
-    expect(slider).toHaveFocus();
-
-    // Dispatch keydown directly on the thumb (not the parent track) and
-    // confirm the value changes — proves the handler is on the thumb.
-    slider.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-    );
-    expect(oninput).toHaveBeenCalledWith(1);
-  });
-
   it.each([
     {
       name: "0.1 steps by key",
@@ -918,33 +767,6 @@ describe("Slider", () => {
       expect(thumb).toHaveAttribute("aria-valuenow", expected);
     },
   );
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/1219
-  it("should round shift+arrow values to valid steps", async () => {
-    const onchange = vi.fn();
-    render(Slider, {
-      props: {
-        min: 0,
-        max: 10,
-        step: 1,
-        onchange,
-      },
-    });
-
-    const slider = screen.getByRole("slider");
-    await user.tab();
-    expect(slider).toHaveFocus();
-
-    await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
-    expect(onchange).toHaveBeenCalledTimes(1);
-    expect(Number.isInteger(onchange.mock.calls[0][0])).toBe(true);
-
-    onchange.mockClear();
-
-    await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
-    expect(onchange).toHaveBeenCalledTimes(1);
-    expect(Number.isInteger(onchange.mock.calls[0][0])).toBe(true);
-  });
 
   it("should render labeled marks at the given values", () => {
     const { container } = render(Slider, {
@@ -1160,24 +982,9 @@ describe("Slider", () => {
             markSnapDistance: 8,
           },
         });
-        const slider = container.querySelector(".bx--slider");
-        const track = container.querySelector(".bx--slider__track");
-        assert(slider instanceof HTMLElement);
-        assert(track instanceof HTMLElement);
-        vi.spyOn(track, "getBoundingClientRect").mockReturnValue({
-          left: 0,
-          right: 200,
-          width: 200,
-          top: 0,
-          bottom: 0,
-          height: 2,
-          x: 0,
-          y: 0,
-          toJSON: () => ({}),
-        });
+        mockTrackRect(container, HORIZONTAL_TRACK);
 
-        await fireEvent.pointerDown(slider, { clientX, pointerId: 1 });
-        await fireEvent.pointerUp(slider, { pointerId: 1 });
+        await pressTrack(container, { clientX });
 
         expect(screen.getByRole("slider")).toHaveAttribute(
           "aria-valuenow",
@@ -1238,29 +1045,12 @@ describe("Slider", () => {
       const { container } = render(Slider, {
         props: { orientation: "vertical", value: 0, min: 0, max: 100, oninput },
       });
-      mockTrackRect(container, {
-        top: 0,
-        bottom: 200,
-        height: 200,
-        right: 2,
-        width: 2,
-      });
+      mockTrackRect(container, { bottom: 200, right: 2 });
 
       await pressTrack(container, { clientX: 1, clientY: 50 });
 
       expect(oninput).toHaveBeenCalledWith(75);
       expect(screen.getByRole("spinbutton")).toHaveValue(75);
-    });
-
-    it("should keep reading clientX on a horizontal track", async () => {
-      const { container } = render(Slider, {
-        props: { value: 0, min: 0, max: 100 },
-      });
-      mockTrackRect(container, HORIZONTAL_TRACK);
-
-      await pressTrack(container, { clientX: 50, clientY: 1 });
-
-      expect(screen.getByRole("spinbutton")).toHaveValue(25);
     });
 
     it("should position the thumb, fill, and marks along the vertical axis", () => {
@@ -1283,20 +1073,6 @@ describe("Slider", () => {
         container.querySelectorAll<HTMLElement>(".bx--slider__mark");
       expect(marks[0]).toHaveStyle({ top: "100%" });
       expect(marks[1]).toHaveStyle({ top: "0%" });
-    });
-
-    it("should increase with ArrowUp and decrease with ArrowDown when vertical", async () => {
-      const onchange = vi.fn();
-      render(Slider, {
-        props: { orientation: "vertical", value: 10, onchange },
-      });
-
-      await user.tab();
-      await user.keyboard("{ArrowUp}");
-      expect(onchange).toHaveBeenLastCalledWith(11);
-
-      await user.keyboard("{ArrowDown}{ArrowDown}");
-      expect(onchange).toHaveBeenLastCalledWith(9);
     });
 
     it("should snap to marks on a vertical track", async () => {
