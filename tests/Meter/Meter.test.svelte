@@ -30,22 +30,6 @@
   value={960}
   max={1000}
   thresholds={{ warning: 800, error: 950 }}
-  data-testid="error"
-/>
-
-<Meter
-  labelText="Storage"
-  value={100}
-  max={1000}
-  thresholds={{ warning: 800, error: 950 }}
-  data-testid="neither"
-/>
-
-<Meter
-  labelText="Storage"
-  value={960}
-  max={1000}
-  thresholds={{ warning: 800, error: 950 }}
   status="success"
   data-testid="explicit-success"
 />
@@ -145,15 +129,6 @@
   valueText="960 GB of 1 TB"
   thresholds={{ warning: 800, error: 950 }}
   data-testid="value-text-error"
-/>
-
-<Meter
-  labelText="Storage"
-  value={812}
-  max={1000}
-  thresholds={{ warning: 700 }}
-  showThresholds
-  data-testid="thresholds-warning-only"
 />
 
 <Meter

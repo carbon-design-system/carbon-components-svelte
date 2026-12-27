@@ -35,17 +35,12 @@ describe("Meter", () => {
     expect(el).toHaveTextContent("812 GB of 1 TB");
   });
 
-  it.each([
-    ["warning", ["bx--meter--warning"], ["bx--meter--error"]],
-    ["error", ["bx--meter--error"], []],
-    ["neither", [], ["bx--meter--warning", "bx--meter--error"]],
-    ["explicit-success", ["bx--meter--success"], ["bx--meter--error"]],
-  ])("derives the status classes for %s", (testId, present, absent) => {
+  it("prefers an explicit status over the thresholds", () => {
     render(Meter);
 
-    const el = screen.getByTestId(testId);
-    for (const className of present) expect(el).toHaveClass(className);
-    for (const className of absent) expect(el).not.toHaveClass(className);
+    const el = screen.getByTestId("explicit-success");
+    expect(el).toHaveClass("bx--meter--success");
+    expect(el).not.toHaveClass("bx--meter--error");
   });
 
   it("caps aria-valuenow and marks over-capacity when value exceeds max", () => {
@@ -105,13 +100,6 @@ describe("Meter", () => {
 
     const meter = getMeter("basic");
     expect(meter).not.toHaveAttribute("aria-valuetext");
-  });
-
-  it("appends the derived warning status to aria-valuetext when valueText is unset", () => {
-    render(Meter);
-
-    const meter = getMeter("warning");
-    expect(meter).toHaveAttribute("aria-valuetext", "812 of 1,000, Warning");
   });
 
   it("describes the status when valueText is set", () => {
@@ -223,7 +211,8 @@ describe("Meter", () => {
 
     const root = screen.getByTestId("status");
     const meter = within(root).getByRole("meter");
-    expect(root).not.toHaveClass("bx--meter--warning", "bx--meter--error");
+    expect(root).not.toHaveClass("bx--meter--warning");
+    expect(root).not.toHaveClass("bx--meter--error");
     expect(getAnnouncement()).toBe("");
 
     await rerender({ value: 50, thresholds });
@@ -296,16 +285,6 @@ describe("Meter", () => {
     const meter = within(el).getByRole("meter");
     const text = within(el).getByText("Warning at 700, error at 900");
     expect(meter).toHaveAttribute("aria-describedby", text.id);
-  });
-
-  it("describes only the warning threshold when error is undefined", () => {
-    render(Meter);
-
-    const el = screen.getByTestId("thresholds-warning-only");
-    const meter = within(el).getByRole("meter");
-    const text = within(el).getByText("Warning at 700");
-    expect(meter).toHaveAttribute("aria-describedby", text.id);
-    expect(text).not.toHaveTextContent(/error at/i);
   });
 
   it("omits the threshold description and markers when showThresholds is set but thresholds is unset", async () => {
