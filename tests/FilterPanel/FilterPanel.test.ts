@@ -25,14 +25,14 @@ function setup(props = {}) {
   return { onchange, last: () => onchange.mock.lastCall?.[0] };
 }
 
-describe("FilterPanel", () => {
-  beforeEach(() => {
-    stubViewport(1200);
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
+beforeEach(() => {
+  stubViewport(1200);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
+describe("FilterPanel", () => {
   it("names the group of a facet whose key has a space", () => {
     render(FilterPanelKeys);
     expect(
@@ -211,13 +211,6 @@ describe("FilterPanel", () => {
 });
 
 describe("FilterPanel dates", () => {
-  beforeEach(() => {
-    stubViewport(1200);
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("waits for the second day, or until the calendar closes", async () => {
     const { onchange, last } = setup();
     const pick = (name: string) =>
@@ -244,13 +237,6 @@ describe("FilterPanel dates", () => {
 });
 
 describe("AppliedFilters", () => {
-  beforeEach(() => {
-    stubViewport(1200);
-  });
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("has a tag for each choice, and one for more than three", async () => {
     const { rerender } = render(FilterPanel, {
       props: { filters: [eq("bank", "Garda", "Elbe", "Forli")] },
@@ -295,10 +281,6 @@ describe("AppliedFilters", () => {
 });
 
 describe("FilterFlyout", () => {
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   it("shows how many results wait behind it, and closes", async () => {
     stubViewport(390);
     setup();
