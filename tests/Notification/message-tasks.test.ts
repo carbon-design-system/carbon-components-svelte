@@ -1,22 +1,11 @@
 import { createMessages } from "carbon-components-svelte/Notification/messages.js";
 import { get } from "svelte/store";
-
-const settle = () => new Promise((resolve) => setTimeout(resolve));
-
-const deferred = <T = void>() => {
-  let resolve!: (value: T) => void;
-  let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-};
+import { flushMacrotask as settle } from "../utils/flush-macrotask";
 
 describe("messages.promise", () => {
   it("is one message from start to end, with a toast at both", async () => {
     const messages = createMessages();
-    const job = deferred<number>();
+    const job = Promise.withResolvers<number>();
     const task = messages.promise(job.promise, {
       loading: { title: "Importing", source: "Storage" },
       success: (rows) => `Imported ${rows} rows`,
@@ -65,7 +54,7 @@ describe("messages.promise", () => {
     ]);
     expect(get(messages.attention)).toBe(1);
 
-    const again = deferred();
+    const again = Promise.withResolvers<void>();
     run(again.promise);
     expect(get(messages)).toMatchObject([
       {
@@ -84,8 +73,8 @@ describe("messages.promise", () => {
 
   it("leaves the message to the job that started last", async () => {
     const messages = createMessages();
-    const first = deferred();
-    const second = deferred();
+    const first = Promise.withResolvers<void>();
+    const second = Promise.withResolvers<void>();
     for (const { promise } of [first, second]) {
       messages.promise(promise, {
         loading: { id: "import", title: "Importing" },
@@ -102,8 +91,8 @@ describe("messages.promise", () => {
 
   it("brings a removed message back only when the job fails", async () => {
     const messages = createMessages();
-    const good = deferred();
-    const bad = deferred();
+    const good = Promise.withResolvers<void>();
+    const bad = Promise.withResolvers<void>();
     messages.promise(good.promise, { loading: "Good", success: "Done" });
     messages
       .promise(bad.promise, { loading: "Bad", error: "Not done" })
@@ -126,7 +115,7 @@ describe("messages.undoable", () => {
   it("commits at once, and takes the message away after Undo", async () => {
     const messages = createMessages();
     const calls: string[] = [];
-    const commit = deferred();
+    const commit = Promise.withResolvers<void>();
     messages.undoable({
       title: "Deleted: Sales",
       commit: () => {
@@ -193,7 +182,7 @@ describe("messages.undoable", () => {
 
   it("doesn't undo a commit that failed", async () => {
     const messages = createMessages();
-    const commit = deferred();
+    const commit = Promise.withResolvers<void>();
     const undo = vi.fn();
     messages
       .undoable({
