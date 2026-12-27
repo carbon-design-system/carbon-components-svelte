@@ -1,0 +1,234 @@
+/// ActivityLanes: one lane per person or agent, on one time axis. The
+/// component places the bars; the sizes here match its `lanes.js`.
+/// @access private
+/// @group viz
+@mixin viz-activity-lanes {
+  .#{$prefix}--viz-lanes__box {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: to-rem(320px);
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-lanes {
+    --bx-viz-label-size: #{to-rem(152px)};
+
+    border-block-start: to-rem(1px) solid $border-subtle;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-lanes__head {
+    background: $layer;
+    border-block-end: to-rem(1px) solid $border-subtle;
+    padding-inline-start: var(--bx-viz-label-size);
+  }
+
+  .#{$prefix}--viz-lanes__axis {
+    position: relative;
+    block-size: to-rem(32px);
+  }
+
+  .#{$prefix}--viz-lanes__tick {
+    position: absolute;
+    color: $text-secondary;
+    line-height: to-rem(32px);
+    padding-inline-start: $carbon--spacing-02;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-lanes__body {
+    position: relative;
+  }
+
+  .#{$prefix}--viz-lanes__back {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--bx-viz-label-size) 0;
+  }
+
+  .#{$prefix}--viz-lanes__grid,
+  .#{$prefix}--viz-lanes__now {
+    position: absolute;
+    border-inline-start: 1px solid $border-subtle;
+    inset-block: 0;
+  }
+
+  .#{$prefix}--viz-lanes__now {
+    border-color: $border-inverse;
+  }
+
+  .#{$prefix}--viz-lanes__now--past {
+    border-color: $border-strong;
+  }
+
+  .#{$prefix}--viz-lanes__links {
+    position: absolute;
+    fill: none;
+    inline-size: 100%;
+    stroke: $border-strong;
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-lanes__links {
+    transform: scaleX(-1);
+  }
+
+  .#{$prefix}--viz-lanes__lane {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--viz-lanes__who {
+    display: flex;
+    box-sizing: border-box;
+    flex: 0 0 var(--bx-viz-label-size);
+    align-items: center;
+    align-self: start;
+    block-size: to-rem(40px);
+    column-gap: $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05 $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-lanes__icon {
+    display: flex;
+    flex: none;
+    justify-content: center;
+    inline-size: $carbon--spacing-06;
+  }
+
+  // A name reads in its own direction, so the ellipsis is at its own end.
+  .#{$prefix}--viz-lanes__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-lanes__bars {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--viz-lanes__bar {
+    position: absolute;
+    display: flex;
+    overflow: hidden;
+    box-sizing: border-box;
+    align-items: center;
+    border: 1px solid transparent;
+    background: $border-subtle-selected;
+    block-size: 24px;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding-block: 0;
+    padding-inline: 7px;
+    white-space: nowrap;
+  }
+
+  // As wide as its text, so the component can read how much room it takes.
+  .#{$prefix}--viz-lanes__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-lanes__bar:hover {
+      background: $layer-selected-hover;
+    }
+  }
+
+  .#{$prefix}--viz-lanes__bar--proposed {
+    border: 1px dashed $border-interactive;
+    background: var(--bx-viz-surface, #{$background});
+  }
+
+  .#{$prefix}--viz-lanes__bar--removed {
+    background: var(--bx-viz-surface, #{$background});
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-lanes__bar--removed .#{$prefix}--viz-lanes__text {
+    text-decoration: line-through;
+  }
+
+  .#{$prefix}--viz-lanes__bar--open,
+  .#{$prefix}--viz-lanes__bar--marked {
+    border: 2px solid var(--bx-viz-color);
+    padding-inline: 6px;
+  }
+
+  .#{$prefix}--viz-lanes__bar--open {
+    background: var(--bx-viz-surface, #{$background});
+    border-inline-end-width: 0;
+  }
+
+  .#{$prefix}--viz-lanes__bar--later {
+    border: 1px solid $border-subtle;
+    background: var(--bx-viz-surface, #{$background});
+    color: $text-secondary;
+    padding-inline: 7px;
+  }
+
+  // Away from the bar, so it isn't taken for the ring of a lane.
+  .#{$prefix}--viz-lanes__bar[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--bx-viz-surface, #{$background}),
+      0 0 0 4px $border-interactive;
+  }
+
+  .#{$prefix}--viz-lanes__bar:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  // The avatar stands for the name, which screen readers still read.
+  @container (max-width: #{to-rem(479.98px)}) {
+    .#{$prefix}--viz-lanes__head {
+      padding-inline-start: to-rem(56px);
+    }
+
+    .#{$prefix}--viz-lanes__back {
+      inset-inline-start: to-rem(56px);
+    }
+
+    .#{$prefix}--viz-lanes__who {
+      flex-basis: to-rem(56px);
+    }
+
+    .#{$prefix}--viz-lanes__name {
+      position: absolute;
+      block-size: 1px;
+      clip-path: inset(50%);
+      inline-size: 1px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-lanes__bar {
+      border-color: ButtonText;
+    }
+
+    .#{$prefix}--viz-lanes__bar--removed {
+      border-color: Canvas;
+    }
+
+    .#{$prefix}--viz-lanes__bar[aria-pressed="true"] {
+      outline: 3px solid Highlight;
+      outline-offset: 1px;
+    }
+
+    .#{$prefix}--viz-lanes__links {
+      stroke: CanvasText;
+    }
+  }
+}
+
+@include exports("viz-activity-lanes") {
+  @include viz-activity-lanes;
+}
