@@ -342,20 +342,11 @@ test.describe("Timeline", () => {
       .getByTestId("order")
       .locator(".bx--timeline__dot")
       .evaluate((node) => {
-        const probe = document.createElement("div");
-        probe.style.color = "CanvasText";
-        document.body.append(probe);
-        const canvasText = getComputedStyle(probe).color;
-        probe.remove();
         const style = getComputedStyle(node);
-        return {
-          width: style.borderTopWidth,
-          color: style.borderTopColor,
-          canvasText,
-        };
+        return { width: style.borderTopWidth, color: style.borderTopColor };
       });
     expect(dot.width).toBe("4px");
-    expect(dot.color).toBe(dot.canvasText);
+    expect(dot.color).toBe(await cssColor(page, "CanvasText"));
   });
 
   test("lets the rail through the right side in RTL", async ({ page }) => {

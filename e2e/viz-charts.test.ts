@@ -1,5 +1,5 @@
 import { expect, test } from "./helpers/host";
-import { setTheme } from "./helpers/page";
+import { setDirection, setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("viz charts", () => {
@@ -82,9 +82,7 @@ test.describe("viz charts", () => {
   test("right to left, tick labels keep their side and their minus sign", async ({
     page,
   }) => {
-    await page.evaluate(() => {
-      document.dir = "rtl";
-    });
+    await setDirection(page, "rtl");
     const { gaps, minus } = await page
       .locator("figure")
       .first()

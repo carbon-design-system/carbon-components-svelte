@@ -1,4 +1,5 @@
 import type { Locator, Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -658,20 +659,8 @@ test.describe("accessibility", () => {
     await type(field, "@ali");
     const row = option(page, /Alice Johnson/);
     await expect(row).toHaveClass(/--highlighted/);
-    const system = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      document.body.append(probe);
-      const read = (name: string) => {
-        probe.style.backgroundColor = name;
-        return getComputedStyle(probe).backgroundColor;
-      };
-      const colors = {
-        Highlight: read("Highlight"),
-        HighlightText: read("HighlightText"),
-      };
-      probe.remove();
-      return colors;
-    });
+    const highlight = await cssColor(page, "Highlight");
+    const highlightText = await cssColor(page, "HighlightText");
     await expect
       .poll(() =>
         row.evaluate((el) => {
@@ -685,9 +674,9 @@ test.describe("accessibility", () => {
         }),
       )
       .toEqual({
-        background: system.Highlight,
-        text: system.HighlightText,
-        secondary: system.HighlightText,
+        background: highlight,
+        text: highlightText,
+        secondary: highlightText,
       });
     // The shadow is gone, so the list box menu's own outline draws its edge.
     const edge = await menu(page).evaluate(
