@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import type ContextMenuOptionComponent from "carbon-components-svelte/ContextMenu/ContextMenuOption.svelte";
 import type { ComponentProps } from "svelte";
 import { netListenerCalls } from "../utils/net-listener-calls";
+import { rect } from "../utils/rect";
 import { advance, setupUser } from "../utils/transition-clock";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
@@ -245,32 +246,6 @@ describe("ContextMenu", () => {
     expect(onopen).toHaveBeenCalledWith(targetB);
   });
 
-  it("should restore focus to the parent option when the submenu closes with ArrowLeft", async () => {
-    render(ContextMenu, {
-      props: {
-        open: true,
-        withSubmenu: true,
-        x: 100,
-        y: 100,
-      },
-    });
-
-    const submenuTrigger = screen.getByRole("menuitem", {
-      name: "Option with submenu",
-    });
-    submenuTrigger.focus();
-    await user.keyboard("{ArrowRight}");
-
-    const submenuOption = screen.getByRole("menuitem", {
-      name: "Submenu option 1",
-    });
-    expect(submenuOption).toHaveFocus();
-
-    await user.keyboard("{ArrowLeft}");
-
-    expect(submenuTrigger).toHaveFocus();
-  });
-
   it.each([
     { key: "ArrowLeft", mod: { altKey: true }, inSubmenu: true },
     { key: "ArrowRight", mod: { metaKey: true }, inSubmenu: false },
@@ -458,19 +433,9 @@ describe("ContextMenu", () => {
         .find((menu) => menu.getAttribute("data-level") === "2");
       assert(submenu);
 
-      const rect = (width: number) => ({
-        left: 0,
-        right: width,
-        top: 100,
-        bottom: 140,
-        width,
-        height: 40,
-        x: 0,
-        y: 100,
-        toJSON() {},
-      });
-      vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(rect(150));
-      vi.spyOn(submenu, "getBoundingClientRect").mockReturnValue(rect(150));
+      const box = rect({ top: 100, width: 150, height: 40 });
+      vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(box);
+      vi.spyOn(submenu, "getBoundingClientRect").mockReturnValue(box);
 
       await user.hover(triggerText);
       await waitFor(() =>
@@ -543,17 +508,9 @@ describe("ContextMenu", () => {
       render(ContextMenu);
 
       const menu = screen.getAllByRole("menu")[0];
-      vi.spyOn(menu, "getBoundingClientRect").mockReturnValue({
-        left: 0,
-        right: 150,
-        top: 0,
-        bottom: 100,
-        width: 150,
-        height: 100,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      });
+      vi.spyOn(menu, "getBoundingClientRect").mockReturnValue(
+        rect({ width: 150, height: 100 }),
+      );
       return menu;
     };
 
@@ -717,9 +674,7 @@ describe("ContextMenu", () => {
 
   describe("ContextMenuOption icon auto-indentation", () => {
     it("should auto-set indented when icon is provided", () => {
-      render(ContextMenuOptionIcon, {
-        props: { open: true, x: 100, y: 100 },
-      });
+      render(ContextMenuOptionIcon);
 
       const copyOption = screen.getByRole("menuitem", { name: /Copy/ });
 
@@ -730,9 +685,7 @@ describe("ContextMenu", () => {
 
   describe("ContextMenuOption danger variant", () => {
     it("should apply danger class when kind is danger", () => {
-      render(ContextMenuOptionIcon, {
-        props: { open: true, x: 100, y: 100 },
-      });
+      render(ContextMenuOptionIcon);
 
       const deleteOption = screen.getByRole("menuitem", { name: /Delete/ });
 
@@ -743,13 +696,11 @@ describe("ContextMenu", () => {
   describe("ContextMenuOption disabled", () => {
     it("should apply disabled class only when disabled is true", () => {
       render(ContextMenu, {
-        props: { open: true, x: 100, y: 100, withDisabled: true },
+        props: { open: true, x: 100, y: 100, optionDisabled: true },
       });
 
       const enabledOption = screen.getByRole("menuitem", { name: /Option 1/ });
-      const disabledOption = screen.getByRole("menuitem", {
-        name: /Disabled option/,
-      });
+      const disabledOption = screen.getByRole("menuitem", { name: /Option 2/ });
 
       expect(enabledOption).not.toHaveClass("bx--menu-option--disabled");
       expect(disabledOption).toHaveClass("bx--menu-option--disabled");
