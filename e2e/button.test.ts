@@ -1,6 +1,7 @@
 import { contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 import { kbdColors } from "./helpers/kbd";
+import { setTheme } from "./helpers/page";
 
 test.describe("Button", () => {
   test.beforeEach(async ({ page }) => {
@@ -27,9 +28,7 @@ test.describe("Button", () => {
     test(`shortcut keys are readable on every kind and state (${theme})`, async ({
       page,
     }) => {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-      }, theme);
+      await setTheme(page, theme);
       const buttons = page.locator(
         "[data-testid=shortcut-kinds] [data-kind]:not([data-kind=disabled])",
       );
@@ -99,9 +98,7 @@ test.describe("Button", () => {
       "[data-testid=shortcut-tooltip] .bx--assistive-text",
     );
     for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-      }, theme);
+      await setTheme(page, theme);
       const { fill, surface, text } = await kbdColors(tooltip);
       expect.soft(surface, `${theme} background`).not.toBe(fill);
       expect
@@ -258,9 +255,7 @@ test("a ghost button pads both ends alike and centers its icon on the label", as
 // under a border of the same color paints the edge twice.
 test("a disabled button has no edge around its fill", async ({ page }) => {
   await page.goto("/button.html");
-  await page.evaluate(() =>
-    document.documentElement.setAttribute("theme", "g90"),
-  );
+  await setTheme(page, "g90");
   // The fill fades between themes.
   await page.evaluate(() =>
     Promise.all(document.getAnimations().map((a) => a.finished)),

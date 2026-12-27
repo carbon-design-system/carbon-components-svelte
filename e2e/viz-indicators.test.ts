@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 const background = (page: Page, selector: string) =>
@@ -22,10 +23,7 @@ test.describe("viz indicators", () => {
   for (const theme of ["white", "g100"]) {
     test(`have no accessibility violations in ${theme}`, async ({ page }) => {
       await page.goto("/viz-indicators.html");
-      await page.evaluate(
-        (theme) => document.documentElement.setAttribute("theme", theme),
-        theme,
-      );
+      await setTheme(page, theme);
       await expect(page.getByTestId("variance")).toBeVisible();
 
       await parity(page).toHold("axe", { include: "#app" });

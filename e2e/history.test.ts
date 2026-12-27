@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 import { animationsFinished, settled, trackTimers } from "./helpers/timers";
 
@@ -385,10 +386,7 @@ test.describe("History", () => {
   test.describe("appearance", () => {
     for (const theme of ["white", "g100"]) {
       test(`has no accessibility violations on ${theme}`, async ({ page }) => {
-        await page.evaluate(
-          (value) => document.documentElement.setAttribute("theme", value),
-          theme,
-        );
+        await setTheme(page, theme);
         // Let the colors finish their transition before axe reads them.
         await animationsFinished(page);
         await parity(page).toHold("axe", { include: "#app" });

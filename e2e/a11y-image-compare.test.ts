@@ -1,6 +1,7 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 const divider = (page: Page, testId: string) =>
   page.getByTestId(testId).getByRole("slider");
@@ -22,9 +23,7 @@ test.describe("ImageCompare a11y", () => {
       document.documentElement.setAttribute("dir", "rtl"),
     );
     expect.soft(await scan(), "white, rtl").toEqual([]);
-    await page.evaluate(() =>
-      document.documentElement.setAttribute("theme", "g100"),
-    );
+    await setTheme(page, "g100");
     expect.soft(await scan(), "gray 100, rtl").toEqual([]);
     await page.evaluate(() => {
       document.documentElement.removeAttribute("theme");

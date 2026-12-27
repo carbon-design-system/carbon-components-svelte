@@ -3,6 +3,7 @@ import type { Page } from "statius/test";
 import { encodeQR } from "../src/QRCode/qr-encode.js";
 import { decodeGrid, decodeLuma } from "../tests/QRCode/decoder";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 const OTP =
   "otpauth://totp/Acme:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Acme";
@@ -109,9 +110,7 @@ test.describe("QRCode", () => {
 
   test.describe("themes", () => {
     test("is dark modules on a light tile in Gray 100", async ({ page }) => {
-      await page.evaluate(() =>
-        document.documentElement.setAttribute("theme", "g100"),
-      );
+      await setTheme(page, "g100");
 
       const colors = await page.evaluate(() => {
         const svg = document.querySelector("[data-testid=qr-default] svg");

@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("CodeSnippet a11y", () => {
@@ -26,10 +27,7 @@ test.describe("CodeSnippet a11y", () => {
       page,
     }) => {
       await page.goto("/code-snippet-preview.html");
-      await page.evaluate(
-        (theme) => document.documentElement.setAttribute("theme", theme),
-        theme,
-      );
+      await setTheme(page, theme);
       await expect(page.getByTestId("snippet-actions")).toBeVisible();
       // Disabled text is exempt from contrast (WCAG 1.4.3), and axe can't
       // tell that a disabled snippet's code is disabled.

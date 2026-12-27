@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("PromptInput a11y", () => {
@@ -29,9 +30,7 @@ test.describe("PromptInput a11y", () => {
     await page.getByTestId("context").click();
     await field.fill("x".repeat(240));
     await page.getByTestId("stream").click();
-    await page.evaluate(() =>
-      document.documentElement.setAttribute("theme", "g100"),
-    );
+    await setTheme(page, "g100");
     // Colors fade between themes, and axe would read them mid-way.
     await page.evaluate(() =>
       Promise.all(document.getAnimations().map((a) => a.finished)),

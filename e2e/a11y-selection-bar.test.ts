@@ -1,12 +1,10 @@
 import AxeBuilder from "statius/axe";
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 async function check(page: Page, theme: string, label: string) {
-  await page.evaluate(
-    (theme) => document.documentElement.setAttribute("theme", theme),
-    theme,
-  );
+  await setTheme(page, theme);
   await expect(page.getByTestId("bar")).toBeVisible();
   const results = await new AxeBuilder({ page }).include("#app").analyze();
   expect.soft(results.violations, label).toEqual([]);

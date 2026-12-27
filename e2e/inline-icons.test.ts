@@ -1,6 +1,7 @@
 import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 import { kbdColors } from "./helpers/kbd";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 // `vertical-align: middle` centers on the x-height, about 1.5px below the
@@ -70,9 +71,7 @@ test.describe("inline icons", () => {
 
   test("a soft shortcut on a layer is readable", async ({ page }) => {
     for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-      }, theme);
+      await setTheme(page, theme);
       const { fill, surface, text } = await kbdColors(
         page.getByTestId("kbd-layer"),
       );

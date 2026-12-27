@@ -1,6 +1,7 @@
 import { contrastRatio } from "plautus";
 import { expect, test } from "./helpers/host";
 import { kbdColors } from "./helpers/kbd";
+import { setTheme } from "./helpers/page";
 
 for (const menu of ["overflow", "context"]) {
   test(`soft keys are readable at rest and on the hover fill (${menu})`, async ({
@@ -14,9 +15,7 @@ for (const menu of ["overflow", "context"]) {
           : `.bx--overflow-menu-options [data-row=${kind}]`,
       );
     for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-      }, theme);
+      await setTheme(page, theme);
       for (const kind of ["plain", "danger"]) {
         for (const state of ["at rest", "on hover"]) {
           if (state === "at rest") await page.mouse.move(0, 0);

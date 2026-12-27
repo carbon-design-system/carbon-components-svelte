@@ -1,5 +1,6 @@
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 test.describe("Masonry a11y", () => {
   test("has no detectable accessibility violations in each theme, and adds no role or name", async ({
@@ -16,10 +17,7 @@ test.describe("Masonry a11y", () => {
     await expect(page.getByTestId("js")).toHaveClass(/bx--masonry--placed/);
     for (const theme of ["white", "g100"]) {
       // biome-ignore lint/performance/noAwaitInLoops: one theme at a time
-      await page.evaluate(
-        (theme) => document.documentElement.setAttribute("theme", theme),
-        theme,
-      );
+      await setTheme(page, theme);
       const results = await new AxeBuilder({ page }).include("#app").analyze();
       expect.soft(results.violations, theme).toEqual([]);
     }

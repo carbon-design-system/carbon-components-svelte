@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("InlineNotification", () => {
@@ -46,10 +47,7 @@ test.describe("InlineNotification", () => {
       content: "*, *::before, *::after { transition: none !important; }",
     });
     for (const theme of ["white", "g100"]) {
-      await page.evaluate(
-        (t) => document.documentElement.setAttribute("theme", t),
-        theme,
-      );
+      await setTheme(page, theme);
       for (const id of ["inline-content", "toast-content"]) {
         const root = page.getByTestId(id);
         const colors = await root.evaluate((node) => {
@@ -79,10 +77,7 @@ test.describe("InlineNotification", () => {
   // the text's to mark a link by color alone.
   test("underlines a plain link in the subtitle", async ({ page }) => {
     for (const theme of ["white", "g100"]) {
-      await page.evaluate(
-        (t) => document.documentElement.setAttribute("theme", t),
-        theme,
-      );
+      await setTheme(page, theme);
       for (const kind of ["inline", "toast"]) {
         for (const contrast of ["low", "high"]) {
           const link = page

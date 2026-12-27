@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 // Gray 100 gives each level its own color, so a component that ignores
 // Layer shows up as a repeated value.
@@ -21,9 +22,7 @@ const CASES: [name: string, selector: string, token: keyof typeof G100][] = [
 
 test("components take the surface of their Layer level", async ({ page }) => {
   await page.goto("/layer.html");
-  await page.evaluate(() =>
-    document.documentElement.setAttribute("theme", "g100"),
-  );
+  await setTheme(page, "g100");
 
   for (const [name, selector, token] of CASES) {
     for (const level of [1, 2, 3]) {
@@ -56,10 +55,7 @@ test("zebra stripes stand out from the rows at every Layer level", async ({
   await page.mouse.move(0, 0);
 
   for (const [theme, { row, stripe }] of Object.entries(ZEBRA)) {
-    await page.evaluate(
-      (t) => document.documentElement.setAttribute("theme", t),
-      theme,
-    );
+    await setTheme(page, theme);
     await Promise.all(
       [1, 2, 3].flatMap((level) => {
         const cells = page
@@ -124,10 +120,7 @@ test("modal content sits one Layer level up", async ({ page }) => {
   await page.goto("/modal-layer.html");
 
   for (const [theme, colors] of Object.entries(MODAL)) {
-    await page.evaluate(
-      (t) => document.documentElement.setAttribute("theme", t),
-      theme,
-    );
+    await setTheme(page, theme);
     const cases = ["modal", "composed-modal"].flatMap((modal) =>
       MODAL_CASES.map(([name, selector, token]) =>
         expect

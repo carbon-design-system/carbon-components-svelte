@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 const CHECK = ".bx--inline-loading__checkmark";
 
@@ -112,9 +113,7 @@ test.describe("InlineLoading finished check", () => {
   test("cuts the check out of the disc in forced colors", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     // The theme's check color differs from `Canvas` in Gray 100.
-    await page.evaluate(() =>
-      document.documentElement.setAttribute("theme", "g100"),
-    );
+    await setTheme(page, "g100");
     await page.getByTestId("finish").click();
     await expect(page.locator(`[data-testid="live"] ${CHECK}`)).toBeVisible();
 
@@ -134,9 +133,7 @@ test.describe("InlineLoading finished check", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     // The theme's arc and track colors differ from the system colors.
-    await page.evaluate(() =>
-      document.documentElement.setAttribute("theme", "g100"),
-    );
+    await setTheme(page, "g100");
 
     const system = await page.evaluate(() => {
       const read = (name: string) => {
