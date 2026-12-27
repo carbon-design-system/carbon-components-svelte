@@ -1711,7 +1711,9 @@
     return 0;
   }
 
-  // Dragging past an edge of the scrolling area keeps scrolling there.
+  // Dragging past an edge of the scrolling area keeps scrolling there. The
+  // frozen cells are before that edge, so a drag that begins in one scrolls
+  // back only past the edge of the grid.
   function autoScroll() {
     dragFrame = 0;
     if (!gridRef || !dragBounds || !dragCell) return;
@@ -1719,12 +1721,16 @@
     const y = dragY - dragBounds.top;
     const dx = edgeSpeed(
       x,
-      gutterWidth + layout.offsets[frozenColumnCount],
+      dragCell.column < frozenColumnCount
+        ? 0
+        : gutterWidth + layout.offsets[frozenColumnCount],
       gridRef.clientWidth,
     );
     const dy = edgeSpeed(
       y,
-      headerHeight + rowHeight * frozenRowCount,
+      dragCell.row < frozenRowCount
+        ? 0
+        : headerHeight + rowHeight * frozenRowCount,
       gridRef.clientHeight - footerHeight,
     );
     if (!dx && !dy) return;
