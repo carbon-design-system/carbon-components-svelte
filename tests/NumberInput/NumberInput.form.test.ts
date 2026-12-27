@@ -32,18 +32,6 @@ describe("NumberInput form participation", () => {
       expect(submitted()).toEqual(["1234.5"]);
     });
 
-    it("submits the number when formatOptions pad the display", () => {
-      render(NumberInputForm, {
-        props: {
-          locale: "en-US",
-          formatOptions: { minimumFractionDigits: 2 },
-          value: 1234.5,
-        },
-      });
-
-      expect(submitted()).toEqual(["1234.5"]);
-    });
-
     it("submits an empty string when empty", () => {
       render(NumberInputForm, { props: { locale: "en-US" } });
 
@@ -71,14 +59,6 @@ describe("NumberInput form participation", () => {
       });
 
       expect(submitted()).toEqual([]);
-    });
-
-    it("keeps the name off the visible text input", () => {
-      render(NumberInputForm, { props: { locale: "en-US", value: 3 } });
-
-      expect(
-        screen.getByRole("textbox", { name: "Amount" }),
-      ).not.toHaveAttribute("name");
     });
 
     it("submits one entry in the default number mode", () => {

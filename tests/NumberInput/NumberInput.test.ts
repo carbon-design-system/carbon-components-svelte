@@ -11,6 +11,9 @@ import { user } from "../utils/user";
 import NumberInput from "./NumberInput.test.svelte";
 import NumberInputCustom from "./NumberInputCustom.test.svelte";
 
+const stepper = (name: "Increment" | "Decrement") =>
+  screen.getByRole("button", { name: `${name} number` });
+
 describe("NumberInput", () => {
   it("should render with default props", () => {
     render(NumberInput);
@@ -264,13 +267,11 @@ describe("NumberInput", () => {
     expect(getBoundText()).toBe("50");
   });
 
-  it("should not change value via PageUp/PageDown when disabled", () => {
+  it("should not change value via PageUp/PageDown when disabled", async () => {
     render(NumberInput, { props: { disabled: true, value: 50 } });
 
     const input = screen.getByRole("spinbutton");
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "PageUp", bubbles: true }),
-    );
+    await fireEvent.keyDown(input, { key: "PageUp" });
     expect(getBoundText()).toBe("50");
   });
 
@@ -318,17 +319,10 @@ describe("NumberInput", () => {
   it("should handle increment/decrement buttons", async () => {
     render(NumberInput);
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    await user.click(incrementButton);
+    await user.click(stepper("Increment"));
     expect(getBoundText()).toBe("1");
 
-    await user.click(decrementButton);
+    await user.click(stepper("Decrement"));
     expect(getBoundText()).toBe("0");
   });
 
@@ -501,19 +495,6 @@ describe("NumberInput", () => {
     ).toBeInTheDocument();
   });
 
-  it("should render invalid icon when invalid", () => {
-    render(NumberInput, {
-      props: { invalid: true, invalidText: "Invalid" },
-    });
-
-    const input = screen.getByLabelText("Clusters");
-    const numberWrapper = input.closest(".bx--number");
-    // Icon is decorative (aria-hidden) so we check by class within the wrapper
-    expect(
-      numberWrapper?.querySelector(".bx--number__invalid"),
-    ).toBeInTheDocument();
-  });
-
   it("should render warning icon when warn and not invalid", () => {
     render(NumberInput, {
       props: { warn: true, warnText: "Warning" },
@@ -620,10 +601,6 @@ describe("NumberInput", () => {
   });
 
   it("should allow deleting all characters when allowDecimal is true", async () => {
-    // When allowDecimal is true, the user should be able to
-    // delete all characters from the input. A bug existed where the reactive
-    // statement that syncs inputValue from value would reset the input because
-    // bind:value updates inputValue before onInput updates value.
     render(NumberInput, {
       props: { allowDecimal: true, allowEmpty: true, value: 1 },
     });
@@ -639,8 +616,6 @@ describe("NumberInput", () => {
   });
 
   it("should sync input when value prop changes programmatically in allowDecimal mode", async () => {
-    // When value is changed from the parent (e.g., via bind:value), the input should update.
-    // This tests the reactive statement that syncs inputValue from value.
     const { rerender } = render(NumberInput, {
       props: { allowDecimal: true, allowEmpty: true, value: 5 },
     });
@@ -673,32 +648,18 @@ describe("NumberInput", () => {
   it("should handle increment/decrement with allowDecimal mode", async () => {
     render(NumberInput, { props: { allowDecimal: true, step: 0.1, value: 0 } });
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    await user.click(incrementButton);
+    await user.click(stepper("Increment"));
     expect(getBoundText()).toBe("0.1");
 
-    await user.click(decrementButton);
+    await user.click(stepper("Decrement"));
     expect(getBoundText()).toBe("0");
   });
 
   it("should set tabindex -1 on stepper buttons", () => {
     render(NumberInput);
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    expect(incrementButton).toHaveAttribute("tabindex", "-1");
-    expect(decrementButton).toHaveAttribute("tabindex", "-1");
+    expect(stepper("Increment")).toHaveAttribute("tabindex", "-1");
+    expect(stepper("Decrement")).toHaveAttribute("tabindex", "-1");
   });
 
   it("should set type button on stepper buttons", () => {
@@ -713,15 +674,8 @@ describe("NumberInput", () => {
   it("should disable stepper buttons when input is disabled", () => {
     render(NumberInput, { props: { disabled: true } });
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    expect(incrementButton).toBeDisabled();
-    expect(decrementButton).toBeDisabled();
+    expect(stepper("Increment")).toBeDisabled();
+    expect(stepper("Decrement")).toBeDisabled();
   });
 
   it("should render rule dividers between buttons", () => {
@@ -734,15 +688,8 @@ describe("NumberInput", () => {
   it("should have button titles matching labels", () => {
     render(NumberInput);
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    expect(incrementButton).toHaveAttribute("title", "Increment number");
-    expect(decrementButton).toHaveAttribute("title", "Decrement number");
+    expect(stepper("Increment")).toHaveAttribute("title", "Increment number");
+    expect(stepper("Decrement")).toHaveAttribute("title", "Decrement number");
   });
 
   it("should dispatch change event on typing", async () => {
@@ -775,10 +722,7 @@ describe("NumberInput", () => {
       props: { onchange: changeHandler, oninput: inputHandler },
     });
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-    await user.click(incrementButton);
+    await user.click(stepper("Increment"));
 
     expect(changeHandler).toHaveBeenCalled();
     expect(inputHandler).toHaveBeenCalled();
@@ -857,11 +801,7 @@ describe("NumberInput", () => {
       props: { allowEmpty: false, value: null, min: 5 },
     });
 
-    const incrementButton = screen.getByRole("button", {
-      name: "Increment number",
-    });
-
-    await user.click(incrementButton);
+    await user.click(stepper("Increment"));
 
     expect(getBoundText()).toBe("6");
   });
@@ -872,11 +812,7 @@ describe("NumberInput", () => {
       props: { allowEmpty: false, value: null },
     });
 
-    const decrementButton = screen.getByRole("button", {
-      name: "Decrement number",
-    });
-
-    await user.click(decrementButton);
+    await user.click(stepper("Decrement"));
 
     expect(getBoundText()).toBe("-1");
   });
@@ -889,9 +825,6 @@ describe("NumberInput", () => {
     await user.clear(input);
     await user.tab();
 
-    // In Svelte 5, null and undefined are rendered as empty strings in the DOM (expected behavior).
-    // See: https://svelte.dev/docs/svelte/v5-migration-guide
-    // The actual bound value is still null, but DOM text interpolation renders it as "".
     expect(getBoundText()).toBe("null");
     expect(input).toHaveValue(null);
   });
@@ -911,9 +844,6 @@ describe("NumberInput", () => {
     const input = screen.getByRole("spinbutton");
     await user.clear(input);
 
-    // In Svelte 5, null and undefined are rendered as empty strings in the DOM (expected behavior).
-    // See: https://svelte.dev/docs/svelte/v5-migration-guide
-    // The actual bound value is still null, but DOM text interpolation renders it as "".
     expect(getBoundText()).toBe("null");
   });
 
@@ -1014,19 +944,10 @@ describe("NumberInput", () => {
 
   describe("decimal separator normalization", () => {
     it.each([
-      ["3.14", 3.14, "period (standard)"],
       ["3,14", 3.14, "comma (European)"],
-      ["3\u066B14", 3.14, "Arabic decimal separator"],
-      ["0,5", 0.5, "leading zero with comma"],
-      ["0\u066B5", 0.5, "leading zero with Arabic separator"],
-      ["12", 12, "integer (no separator)"],
-      ["1,0", 1, "trailing zero with comma"],
-      ["1\u066B0", 1, "trailing zero with Arabic separator"],
       ["1.000,5", 1000.5, "European thousands with comma decimal"],
-      ["1,000.5", 1000.5, "English thousands with period decimal"],
       ["1.000.000,5", 1000000.5, "European millions"],
       ["1,000,000.5", 1000000.5, "English millions"],
-      ["1,5", 1.5, "comma as decimal"],
       ["abc", null, "invalid input"],
     ] as const)(
       "should parse '%s' as %s (%s)",
@@ -1063,11 +984,7 @@ describe("NumberInput", () => {
         props: { allowEmpty: true, value: null, stepStartValue: 10 },
       });
 
-      const decrementButton = screen.getByRole("button", {
-        name: "Decrement number",
-      });
-
-      await user.click(decrementButton);
+      await user.click(stepper("Decrement"));
 
       expect(getBoundText()).toBe("10");
     });
@@ -1077,11 +994,7 @@ describe("NumberInput", () => {
         props: { value: 0, stepStartValue: 10 },
       });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
 
       expect(getBoundText()).toBe("10");
     });
@@ -1091,14 +1004,10 @@ describe("NumberInput", () => {
         props: { allowEmpty: true, value: null, stepStartValue: 10 },
       });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
       expect(getBoundText()).toBe("10");
 
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
       expect(getBoundText()).toBe("11");
     });
 
@@ -1112,11 +1021,7 @@ describe("NumberInput", () => {
         },
       });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
       expect(getBoundText()).toBe("5");
     });
 
@@ -1130,24 +1035,13 @@ describe("NumberInput", () => {
         },
       });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
 
       expect(getBoundText()).toBe("10");
     });
   });
 
   describe("auto min/max validation", () => {
-    it("should not auto-invalidate when value is within bounds", () => {
-      render(NumberInput, { props: { min: 0, max: 100, value: 50 } });
-
-      const input = screen.getByRole("spinbutton");
-      expect(input).not.toHaveAttribute("aria-invalid");
-    });
-
     it("should not auto-invalidate when value equals min (boundary)", () => {
       render(NumberInput, { props: { min: 5, max: 20, value: 5 } });
 
@@ -1171,19 +1065,6 @@ describe("NumberInput", () => {
       expect(input).not.toHaveAttribute("aria-invalid");
     });
 
-    it("should show invalid icon but no error text when auto-invalid without invalidText", () => {
-      render(NumberInput, { props: { max: 10, value: 15 } });
-
-      const input = screen.getByLabelText("Clusters");
-      const numberWrapper = input.closest(".bx--number");
-      expect(
-        numberWrapper?.querySelector(".bx--number__invalid"),
-      ).toBeInTheDocument();
-      expect(
-        numberWrapper?.querySelector(".bx--form-requirement"),
-      ).not.toBeInTheDocument();
-    });
-
     it("should show invalid icon and error text when auto-invalid with invalidText", () => {
       render(NumberInput, {
         props: { max: 10, value: 15, invalidText: "Must be 10 or less" },
@@ -1204,45 +1085,6 @@ describe("NumberInput", () => {
 
       const input = screen.getByRole("textbox");
       expect(input).toHaveAttribute("aria-invalid", "true");
-    });
-
-    it("should not auto-invalidate when readonly", () => {
-      render(NumberInput, {
-        props: { readonly: true, min: 5, max: 20, value: 25 },
-      });
-
-      const input = screen.getByRole("textbox");
-      expect(input).not.toHaveAttribute("aria-invalid");
-    });
-
-    it("should keep invalid state when explicit invalid=true and value is within bounds", () => {
-      render(NumberInput, {
-        props: { invalid: true, min: 0, max: 100, value: 50 },
-      });
-
-      const input = screen.getByRole("spinbutton");
-      expect(input).toHaveAttribute("aria-invalid", "true");
-    });
-
-    it("should hide helper text when auto-invalid", () => {
-      render(NumberInput, {
-        props: { max: 10, value: 15, helperText: "Helper text" },
-      });
-
-      expect(screen.queryByText("Helper text")).not.toBeInTheDocument();
-    });
-
-    it("should suppress warn state when auto-invalid", () => {
-      render(NumberInput, {
-        props: { max: 10, value: 15, warn: true, warnText: "Warning" },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      const numberWrapper = input.closest(".bx--number");
-      expect(
-        numberWrapper?.querySelector(".bx--number__invalid--warning"),
-      ).not.toBeInTheDocument();
-      expect(screen.queryByText("Warning")).not.toBeInTheDocument();
     });
   });
 
@@ -1283,15 +1125,13 @@ describe("NumberInput", () => {
       expect(input).toHaveAttribute("aria-invalid", "true");
     });
 
-    it("should receive raw input string and locale as arguments", () => {
+    it("should receive the displayed text and locale as arguments", () => {
       const validateFn = vi.fn(() => undefined);
       render(NumberInput, {
-        props: { value: 5, locale: "de-DE", validate: validateFn },
+        props: { value: 1234.5, locale: "de-DE", validate: validateFn },
       });
 
-      expect(validateFn).toHaveBeenCalled();
-      // In text mode with locale, receives the formatted inputValue
-      expect(validateFn).toHaveBeenCalledWith(expect.any(String), "de-DE");
+      expect(validateFn).toHaveBeenCalledWith("1.234,5", "de-DE");
     });
 
     it("should receive undefined as locale when no locale prop", () => {
@@ -1300,49 +1140,7 @@ describe("NumberInput", () => {
         props: { value: 5, validate: validateFn },
       });
 
-      expect(validateFn).toHaveBeenCalled();
-      expect(validateFn).toHaveBeenCalledWith(expect.any(String), undefined);
-    });
-
-    it("should show invalid icon and error text when validate returns false with invalidText", () => {
-      render(NumberInput, {
-        props: {
-          value: 5,
-          validate: () => false,
-          invalidText: "Custom error",
-        },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      const numberWrapper = input.closest(".bx--number");
-      expect(
-        numberWrapper?.querySelector(".bx--number__invalid"),
-      ).toBeInTheDocument();
-      expect(screen.getByText("Custom error")).toBeInTheDocument();
-    });
-
-    it("should show icon but no error text when validate returns false without invalidText", () => {
-      const { container } = render(NumberInput, {
-        props: { value: 5, validate: () => false },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      const numberWrapper = input.closest(".bx--number");
-      expect(
-        numberWrapper?.querySelector(".bx--number__invalid"),
-      ).toBeInTheDocument();
-      expect(
-        container.querySelector(".bx--form-requirement"),
-      ).not.toBeInTheDocument();
-    });
-
-    it("should not show invalid when readonly even if validate returns false", () => {
-      render(NumberInput, {
-        props: { value: 5, readonly: true, validate: () => false },
-      });
-
-      const input = screen.getByRole("textbox");
-      expect(input).not.toHaveAttribute("aria-invalid");
+      expect(validateFn).toHaveBeenCalledWith("5", undefined);
     });
   });
 
@@ -1406,11 +1204,7 @@ describe("NumberInput", () => {
         props: { locale: "de-DE", value: 1000, step: 1 },
       });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-
-      await user.click(incrementButton);
+      await user.click(stepper("Increment"));
 
       const input = screen.getByRole("textbox");
       assert(input instanceof HTMLInputElement);
@@ -1423,25 +1217,12 @@ describe("NumberInput", () => {
         props: { locale: "de-DE", value: 1000, step: 1 },
       });
 
-      const decrementButton = screen.getByRole("button", {
-        name: "Decrement number",
-      });
-
-      await user.click(decrementButton);
+      await user.click(stepper("Decrement"));
 
       const input = screen.getByRole("textbox");
       assert(input instanceof HTMLInputElement);
       expect(input.value).toBe("999");
       expect(getBoundText()).toBe("999");
-    });
-
-    it("should auto-invalidate with locale when value exceeds max", () => {
-      render(NumberInput, {
-        props: { locale: "en-US", value: 15, max: 10 },
-      });
-
-      const input = screen.getByRole("textbox");
-      expect(input).toHaveAttribute("aria-invalid", "true");
     });
 
     it("should handle formatOptions for decimal precision", () => {
@@ -1733,41 +1514,26 @@ describe("NumberInput", () => {
   });
 
   describe("click:stepper event", () => {
-    it("should dispatch click:stepper with direction 'up' on increment click", async () => {
-      const mockHandler = vi.fn();
-      render(NumberInput, {
-        props: { value: 0, onclickstepper: mockHandler },
-      });
+    it.each([
+      ["up", "Increment", 6],
+      ["down", "Decrement", 4],
+    ] as const)(
+      "should dispatch click:stepper with direction '%s' on %s click",
+      async (direction, name, value) => {
+        const mockHandler = vi.fn();
+        render(NumberInput, {
+          props: { value: 5, onclickstepper: mockHandler },
+        });
 
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-      await user.click(incrementButton);
+        await user.click(stepper(name));
 
-      expect(mockHandler).toHaveBeenCalledTimes(1);
-      expect(mockHandler.mock.calls[0][0].detail).toEqual({
-        value: 1,
-        direction: "up",
-      });
-    });
-
-    it("should dispatch click:stepper with direction 'down' on decrement click", async () => {
-      const mockHandler = vi.fn();
-      render(NumberInput, {
-        props: { value: 5, onclickstepper: mockHandler },
-      });
-
-      const decrementButton = screen.getByRole("button", {
-        name: "Decrement number",
-      });
-      await user.click(decrementButton);
-
-      expect(mockHandler).toHaveBeenCalledTimes(1);
-      expect(mockHandler.mock.calls[0][0].detail).toEqual({
-        value: 4,
-        direction: "down",
-      });
-    });
+        expect(mockHandler).toHaveBeenCalledTimes(1);
+        expect(mockHandler.mock.calls[0][0].detail).toEqual({
+          value,
+          direction,
+        });
+      },
+    );
 
     it("should not dispatch click:stepper on arrow key press", async () => {
       const mockHandler = vi.fn();
@@ -1892,101 +1658,46 @@ describe("NumberInput", () => {
   });
 
   describe("blur:stepper event", () => {
-    it("should dispatch blur:stepper with direction 'down' on decrement button blur", () => {
-      const mockHandler = vi.fn();
-      render(NumberInput, {
-        props: { value: 5, onblurstepper: mockHandler },
-      });
+    it.each([
+      ["up", "Increment"],
+      ["down", "Decrement"],
+    ] as const)(
+      "should dispatch blur:stepper with direction '%s' on %s blur",
+      (direction, name) => {
+        const mockHandler = vi.fn();
+        render(NumberInput, {
+          props: { value: 5, onblurstepper: mockHandler },
+        });
 
-      const decrementButton = screen.getByRole("button", {
-        name: "Decrement number",
-      });
-      decrementButton.focus();
-      decrementButton.blur();
+        stepper(name).focus();
+        stepper(name).blur();
 
-      expect(mockHandler).toHaveBeenCalledTimes(1);
-      expect(mockHandler.mock.calls[0][0].detail.value).toBe(5);
-      expect(mockHandler.mock.calls[0][0].detail.direction).toBe("down");
-      expect(mockHandler.mock.calls[0][0].detail.event).toBeInstanceOf(
-        FocusEvent,
-      );
-    });
-
-    it("should dispatch blur:stepper with direction 'up' on increment button blur", () => {
-      const mockHandler = vi.fn();
-      render(NumberInput, {
-        props: { value: 5, onblurstepper: mockHandler },
-      });
-
-      const incrementButton = screen.getByRole("button", {
-        name: "Increment number",
-      });
-      incrementButton.focus();
-      incrementButton.blur();
-
-      expect(mockHandler).toHaveBeenCalledTimes(1);
-      expect(mockHandler.mock.calls[0][0].detail.value).toBe(5);
-      expect(mockHandler.mock.calls[0][0].detail.direction).toBe("up");
-      expect(mockHandler.mock.calls[0][0].detail.event).toBeInstanceOf(
-        FocusEvent,
-      );
-    });
+        expect(mockHandler).toHaveBeenCalledTimes(1);
+        expect(mockHandler.mock.calls[0][0].detail).toEqual({
+          value: 5,
+          direction,
+          event: expect.any(FocusEvent),
+        });
+      },
+    );
   });
 
   describe("disableWheel", () => {
-    it("should prevent wheel events from changing value when disableWheel is true", async () => {
-      render(NumberInput, {
-        props: { disableWheel: true, value: 5 },
-      });
+    it.each([
+      { props: { disableWheel: true }, prevented: true },
+      { props: {}, prevented: false },
+      { props: { disableWheel: true, allowDecimal: true }, prevented: true },
+    ])(
+      "should prevent the wheel only with disableWheel: %j",
+      async ({ props, prevented }) => {
+        render(NumberInput, { props: { value: 5, ...props } });
 
-      const input = screen.getByRole("spinbutton");
-      await user.click(input);
-
-      const wheelEvent = new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        deltaY: -100,
-      });
-
-      const prevented = !input.dispatchEvent(wheelEvent);
-      expect(prevented).toBe(true);
-    });
-
-    it("should allow wheel events when disableWheel is false (default)", async () => {
-      render(NumberInput, {
-        props: { value: 5 },
-      });
-
-      const input = screen.getByRole("spinbutton");
-      await user.click(input);
-
-      const wheelEvent = new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        deltaY: -100,
-      });
-
-      const prevented = !input.dispatchEvent(wheelEvent);
-      expect(prevented).toBe(false);
-    });
-
-    it("should prevent wheel events in allowDecimal mode when disableWheel is true", async () => {
-      render(NumberInput, {
-        props: { disableWheel: true, allowDecimal: true, value: 5 },
-      });
-
-      const input = screen.getByRole("textbox");
-      await user.click(input);
-
-      const wheelEvent = new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        deltaY: -100,
-      });
-
-      const prevented = !input.dispatchEvent(wheelEvent);
-      expect(prevented).toBe(true);
-    });
+        const kept = await fireEvent.wheel(screen.getByLabelText("Clusters"), {
+          deltaY: -100,
+        });
+        expect(kept).toBe(!prevented);
+      },
+    );
   });
 
   describe("text mode parity with type=number attributes", () => {

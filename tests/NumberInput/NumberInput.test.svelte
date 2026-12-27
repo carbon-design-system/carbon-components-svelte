@@ -6,7 +6,6 @@
   export let step: ComponentProps<NumberInput>["step"] = 1;
   export let min: ComponentProps<NumberInput>["min"] = undefined;
   export let max: ComponentProps<NumberInput>["max"] = undefined;
-  export let size: ComponentProps<NumberInput>["size"] = undefined;
   export let readonly = false;
   export let fluid = false;
   export let allowEmpty = false;
@@ -33,7 +32,6 @@
     undefined;
   export let id = "ccs-test";
   export let name: ComponentProps<NumberInput>["name"] = undefined;
-  export let ref: ComponentProps<NumberInput>["ref"] = null;
   export let title: ComponentProps<NumberInput>["title"] = undefined;
   export let onchange: ((event: CustomEvent) => void) | undefined = undefined;
   export let oninput: ((event: CustomEvent) => void) | undefined = undefined;
@@ -42,7 +40,6 @@
   export let onkeyup: ((event: KeyboardEvent) => void) | undefined = undefined;
   export let onfocus: ((event: FocusEvent) => void) | undefined = undefined;
   export let onblur: ((event: CustomEvent) => void) | undefined = undefined;
-  export let onpaste: ((event: ClipboardEvent) => void) | undefined = undefined;
   export let onclickstepper: ((event: CustomEvent) => void) | undefined =
     undefined;
   export let onblurstepper: ((event: CustomEvent) => void) | undefined =
@@ -54,7 +51,6 @@
   {step}
   {min}
   {max}
-  {size}
   {readonly}
   {fluid}
   {allowEmpty}
@@ -78,7 +74,6 @@
   {translateWithId}
   {id}
   {name}
-  {ref}
   {title}
   on:change={(e) => onchange?.(e)}
   on:input={(e) => oninput?.(e)}
@@ -86,7 +81,6 @@
   on:keyup={(e) => onkeyup?.(e)}
   on:focus={(e) => onfocus?.(e)}
   on:blur={(e) => onblur?.(e)}
-  on:paste={(e) => onpaste?.(e)}
   on:click:stepper={(e) => onclickstepper?.(e)}
   on:blur:stepper={(e) => onblurstepper?.(e)}
 />
