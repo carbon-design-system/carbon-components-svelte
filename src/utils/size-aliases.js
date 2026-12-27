@@ -119,6 +119,22 @@ export function normalizeDataTableSize(size) {
 }
 
 /**
+ * DataGrid row heights: v11 `xs` 24px through `xl` 64px.
+ *
+ * @template T
+ * @param {T} size
+ * @returns {Exclude<T, "xs" | "sm" | "md" | "lg" | "xl"> | "compact" | "short" | "medium" | "default" | "tall"}
+ */
+export function normalizeDataGridSize(size) {
+  if (size === "xs") return "compact";
+  if (size === "sm") return "short";
+  if (size === "md") return "medium";
+  if (size === "lg") return "default";
+  if (size === "xl") return "tall";
+  return /** @type {Exclude<T, "xs" | "sm" | "md" | "lg" | "xl">} */ (size);
+}
+
+/**
  * DataTable `Toolbar`: v11 `lg` is the 48px default.
  *
  * @template T
