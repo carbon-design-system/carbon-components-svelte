@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import TreeView from "carbon-components-svelte/TreeView/TreeView.svelte";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
@@ -47,6 +48,20 @@ describe("TreeView inline rename", () => {
     expect(input).toHaveFocus();
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe("Root".length);
+  });
+
+  it("names the input with a translated text", async () => {
+    render(TreeView, {
+      nodes: [{ id: "leaf", text: "Leaf" }],
+      editable: true,
+      labelText: "Dateien",
+      translateWithId: (id, { name }) =>
+        id === "renameNode" ? `${name} umbenennen` : id,
+    });
+
+    expect(await startRename("leaf")).toHaveAccessibleName(
+      "Dateien umbenennen",
+    );
   });
 
   it("commits on Enter and reports the change", async () => {

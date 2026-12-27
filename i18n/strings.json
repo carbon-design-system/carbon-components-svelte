@@ -6092,7 +6092,8 @@
         "moveBlocked": "Can't go here",
         "moveBranches": "Branches",
         "moveSubmit": "Move",
-        "moveCancelButton": "Cancel"
+        "moveCancelButton": "Cancel",
+        "renameNode": "Rename {name}"
       }
     }
   ],
@@ -6340,6 +6341,7 @@
     "readAs": "{filters}: {results}",
     "removeCondition": "Remove {field}",
     "removeFilter": "Remove filter",
+    "renameNode": "Rename {name}",
     "renameView": "Rename",
     "reorderClearSort": "Clear the sort to move rows",
     "reorderColumn": "Order",

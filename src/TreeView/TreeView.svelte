@@ -204,13 +204,13 @@
    */
 
   /**
-   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel" | "moveTo" | "moveCancel" | "moveCanceled" | "moveRefused" | "moveDisabled" | "moveIntoItself" | "moveInsideItself" | "moveNameTaken" | "moved" | "moveUndone" | "cut" | "cutMessage" | "moveHeading" | "movePick" | "moveGoes" | "moveHere" | "moveTaken" | "moveBlocked" | "moveBranches" | "moveSubmit" | "moveCancelButton"} TreeViewTranslationId
+   * @typedef {"loadFailed" | "tryAgain" | "loading" | "loadingMore" | "showMore" | "itemsLeft" | "empty" | "branchEmpty" | "branchLoaded" | "branchLoadFailed" | "treeLoadFailed" | "checkedCount" | "checkedCountMore" | "checkedCountLabel" | "moveTo" | "moveCancel" | "moveCanceled" | "moveRefused" | "moveDisabled" | "moveIntoItself" | "moveInsideItself" | "moveNameTaken" | "moved" | "moveUndone" | "cut" | "cutMessage" | "moveHeading" | "movePick" | "moveGoes" | "moveHere" | "moveTaken" | "moveBlocked" | "moveBranches" | "moveSubmit" | "moveCancelButton" | "renameNode"} TreeViewTranslationId
    */
 
   /**
    * @typedef {object} TreeViewTranslationParams
    * @property {number} [count] - For `loadingMore`, `showMore` and `itemsLeft`
-   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree. For `cutMessage`, `moveHeading`, `moved` and the reasons a move is refused, the node that moves
+   * @property {string} [name] - For `branchLoaded`, `branchLoadFailed`, `branchEmpty` and `treeLoadFailed`, the text of the node, or the label of the tree. For `renameNode`, the label of the tree. For `cutMessage`, `moveHeading`, `moved` and the reasons a move is refused, the node that moves
    * @property {string} [parent] - For `moveTo`, `moveGoes`, `moved` and `moveUndone`, the branch a node goes to, or the label of the tree
    * @property {number} [loaded] - For `branchLoaded`, the number of nodes loaded
    * @property {number} [total] - For `branchLoaded`, the number of nodes in all. For `checkedCount` and `checkedCountMore`, the number of nodes in the branch
@@ -700,7 +700,8 @@
   export let emptyText = undefined;
 
   /**
-   * Override the texts of branches that load, of the checked counts and of moves. Unset, it uses
+   * Override the texts of branches that load, of the checked counts, of moves
+   * and of the field that renames a node. Unset, it uses
    * `setTranslateContext`, which receives the same id and `params`, then
    * English.
    * @type {(id: TreeViewTranslationId, params: TreeViewTranslationParams) => string}
@@ -720,7 +721,7 @@
 
   /**
    * Default translation ids.
-   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel"; moveTo: "moveTo"; moveCancel: "moveCancel"; moveCanceled: "moveCanceled"; moveRefused: "moveRefused"; moveDisabled: "moveDisabled"; moveIntoItself: "moveIntoItself"; moveInsideItself: "moveInsideItself"; moveNameTaken: "moveNameTaken"; moved: "moved"; moveUndone: "moveUndone"; cut: "cut"; cutMessage: "cutMessage"; moveHeading: "moveHeading"; movePick: "movePick"; moveGoes: "moveGoes"; moveHere: "moveHere"; moveTaken: "moveTaken"; moveBlocked: "moveBlocked"; moveBranches: "moveBranches"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton" }}
+   * @type {{ loadFailed: "loadFailed"; tryAgain: "tryAgain"; loading: "loading"; loadingMore: "loadingMore"; showMore: "showMore"; itemsLeft: "itemsLeft"; empty: "empty"; branchEmpty: "branchEmpty"; branchLoaded: "branchLoaded"; branchLoadFailed: "branchLoadFailed"; treeLoadFailed: "treeLoadFailed"; checkedCount: "checkedCount"; checkedCountMore: "checkedCountMore"; checkedCountLabel: "checkedCountLabel"; moveTo: "moveTo"; moveCancel: "moveCancel"; moveCanceled: "moveCanceled"; moveRefused: "moveRefused"; moveDisabled: "moveDisabled"; moveIntoItself: "moveIntoItself"; moveInsideItself: "moveInsideItself"; moveNameTaken: "moveNameTaken"; moved: "moved"; moveUndone: "moveUndone"; cut: "cut"; cutMessage: "cutMessage"; moveHeading: "moveHeading"; movePick: "movePick"; moveGoes: "moveGoes"; moveHere: "moveHere"; moveTaken: "moveTaken"; moveBlocked: "moveBlocked"; moveBranches: "moveBranches"; moveSubmit: "moveSubmit"; moveCancelButton: "moveCancelButton"; renameNode: "renameNode" }}
    */
   export const translationIds = {
     loadFailed: "loadFailed",
@@ -758,6 +759,7 @@
     moveBranches: "moveBranches",
     moveSubmit: "moveSubmit",
     moveCancelButton: "moveCancelButton",
+    renameNode: "renameNode",
   };
 
   /**
@@ -1402,6 +1404,7 @@
     [translationIds.moveBranches]: "Branches",
     [translationIds.moveSubmit]: "Move",
     [translationIds.moveCancelButton]: "Cancel",
+    [translationIds.renameNode]: "Rename {name}",
   };
   $: effectiveSize = normalizeTreeViewSize(size);
 
@@ -2587,7 +2590,7 @@
     if (!isNodeEditable(node)) return;
     draft = null;
     openEdit(node.id, String(node.text ?? ""));
-    renameLabel.set(labelText ? `Rename ${labelText}` : "Rename");
+    renameLabel.set(translateWithId("renameNode", { name: labelText }).trim());
   }
 
   /**
