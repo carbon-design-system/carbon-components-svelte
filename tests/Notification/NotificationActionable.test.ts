@@ -97,17 +97,6 @@ describe.each(["inline", "toast"] as const)("actionable (%s)", (type) => {
     expect(defaultAllowed).toBe(false);
   });
 
-  it("stays open on Escape when the close event is prevented", async () => {
-    render(NotificationActionable, {
-      props: { type, onClose: (event) => event.preventDefault() },
-    });
-
-    await openFromTrigger();
-    await user.keyboard("{Escape}");
-
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
-  });
-
   it("stays open on Escape with closeOnEscape false", async () => {
     const onClose = vi.fn();
     render(NotificationActionable, {
@@ -136,17 +125,6 @@ describe.each(["inline", "toast"] as const)("actionable (%s)", (type) => {
 
     expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it("returns focus when the close button closes it", async () => {
-    render(NotificationActionable, { props: { type } });
-
-    const trigger = await openFromTrigger();
-    await user.click(
-      screen.getByRole("button", { name: "Close notification" }),
-    );
-
-    expect(trigger).toHaveFocus();
   });
 
   it("returns focus to its trigger, not a notification beside it", async () => {

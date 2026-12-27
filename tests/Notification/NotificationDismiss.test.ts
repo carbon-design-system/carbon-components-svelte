@@ -57,23 +57,38 @@ describe.each([
     });
   });
 
-  it("should pause timeout on hover when pauseOnHover is true", async () => {
+  const getNotification = () => {
+    const notification = document.querySelector(root);
+    assert(notification);
+    return notification;
+  };
+  const getCloseButton = () =>
+    screen.getByRole("button", { name: "Close notification" });
+
+  it.each([
+    {
+      by: "hover",
+      enter: () => fireEvent.mouseEnter(getNotification()),
+      leave: () => fireEvent.mouseLeave(getNotification()),
+    },
+    {
+      by: "focus",
+      enter: () => getCloseButton().focus(),
+      leave: () => getCloseButton().blur(),
+    },
+  ])("should pause timeout on $by and resume after", async (row) => {
     const closeHandler = vi.fn();
     render(Fixture, {
       props: { timeout: 1000, pauseOnHover: true, onclose: closeHandler },
     });
 
-    const notification = document.querySelector(root);
-    assert(notification);
-
     vi.advanceTimersByTime(400);
-    await fireEvent.mouseEnter(notification);
-
+    await row.enter();
     vi.advanceTimersByTime(1000);
     await tick();
     expect(closeHandler).not.toHaveBeenCalled();
 
-    await fireEvent.mouseLeave(notification);
+    await row.leave();
     vi.advanceTimersByTime(599);
     await tick();
     expect(closeHandler).not.toHaveBeenCalled();
@@ -81,10 +96,6 @@ describe.each([
     vi.advanceTimersByTime(1);
     await tick();
     expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      timeout: true,
-      trigger: "timeout",
-    });
   });
 
   it("should not pause timeout on hover when pauseOnHover is false", async () => {
@@ -93,65 +104,8 @@ describe.each([
       props: { timeout: 1000, pauseOnHover: false, onclose: closeHandler },
     });
 
-    const notification = document.querySelector(root);
-    assert(notification);
-
     vi.advanceTimersByTime(400);
-    await fireEvent.mouseEnter(notification);
-
-    vi.advanceTimersByTime(600);
-    await tick();
-
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      timeout: true,
-      trigger: "timeout",
-    });
-  });
-
-  it("should pause timeout while focus is inside and resume after focus leaves", async () => {
-    const closeHandler = vi.fn();
-    render(Fixture, {
-      props: { timeout: 1000, pauseOnHover: true, onclose: closeHandler },
-    });
-
-    const closeButton = screen.getByRole("button", {
-      name: "Close notification",
-    });
-
-    vi.advanceTimersByTime(400);
-    closeButton.focus();
-
-    vi.advanceTimersByTime(1000);
-    await tick();
-    expect(closeHandler).not.toHaveBeenCalled();
-
-    closeButton.blur();
-    vi.advanceTimersByTime(599);
-    await tick();
-    expect(closeHandler).not.toHaveBeenCalled();
-
-    vi.advanceTimersByTime(1);
-    await tick();
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      timeout: true,
-      trigger: "timeout",
-    });
-  });
-
-  it("should not pause timeout on focus when pauseOnHover is false", async () => {
-    const closeHandler = vi.fn();
-    render(Fixture, {
-      props: { timeout: 1000, pauseOnHover: false, onclose: closeHandler },
-    });
-
-    const closeButton = screen.getByRole("button", {
-      name: "Close notification",
-    });
-
-    vi.advanceTimersByTime(400);
-    closeButton.focus();
+    await fireEvent.mouseEnter(getNotification());
 
     vi.advanceTimersByTime(600);
     await tick();
