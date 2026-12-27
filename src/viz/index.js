@@ -58,6 +58,7 @@ export { default as TargetIndicator } from "./TargetIndicator/TargetIndicator.sv
 export { default as TimelineAxis } from "./TimelineBar/TimelineAxis.svelte";
 export { default as TimelineBar } from "./TimelineBar/TimelineBar.svelte";
 export { timelineSpan } from "./TimelineBar/timeline.js";
+export { default as ThresholdSlider } from "./ThresholdSlider/ThresholdSlider.svelte";
 // eslint-disable-next-line no-restricted-syntax -- types only: sveld keeps this line in index.d.ts.
 export * from "./types.js";
 export {
