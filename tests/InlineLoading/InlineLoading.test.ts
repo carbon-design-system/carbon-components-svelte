@@ -234,7 +234,6 @@ describe("InlineLoading", () => {
     expect(onSuccess).toHaveBeenCalledTimes(1);
   });
 
-  // Re-entering finished must arm a fresh success timer
   it("re-arms success on each transition back into finished", async () => {
     const onSuccess = vi.fn();
     const { component } = render(InlineLoadingTransition, {

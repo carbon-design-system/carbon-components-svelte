@@ -9,7 +9,6 @@
   export let onKeyup: () => void = () => {};
 </script>
 
-<!-- Default outbound link -->
 <div data-testid="default">
   <OutboundLink
     href="https://www.carbondesignsystem.com/"
@@ -22,7 +21,6 @@
   </OutboundLink>
 </div>
 
-<!-- Custom assistive text -->
 <div data-testid="custom">
   <OutboundLink
     href="https://www.carbondesignsystem.com/"
@@ -32,14 +30,12 @@
   </OutboundLink>
 </div>
 
-<!-- Announcement opted out -->
 <div data-testid="empty">
   <OutboundLink href="https://www.carbondesignsystem.com/" assistiveText="">
     Carbon Design System
   </OutboundLink>
 </div>
 
-<!-- Consumer rel -->
 <div data-testid="rel-override">
   <OutboundLink href="https://www.carbondesignsystem.com/" rel="nofollow">
     Carbon Design System
