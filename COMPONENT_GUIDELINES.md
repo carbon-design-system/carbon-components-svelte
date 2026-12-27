@@ -530,6 +530,7 @@ Check `src/utils/` before you write a helper.
 | Focus after an item is removed or moved | `focusHandoff`, `captureFocusTarget` in `focus-handoff.js` (TagSet, FileUploader, DataTable) |
 | Links in user text | `safeUrl` in `safe-url.js`, `linkify` in `linkify.js` (LinkifiedText) |
 | Data that answers a query | `createAsyncSource`, `createPagedSource` in `async-source.js` (ComboBox's `source`) |
+| Rows of a known number, by range | `createRowSource` in `row-source.js` (DataGrid's `rows:request`) |
 | Undo and redo | `createHistory` in `history.js` |
 | Save as you type | `createAutosave` in `autosave.js` (SavingStatus's `autosave`) |
 | Wall-clock time in an IANA zone | `zonedParts`, `fromZoned`, `dayKey` in `zoned-time.js` |
