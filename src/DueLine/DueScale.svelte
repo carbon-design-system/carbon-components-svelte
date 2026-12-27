@@ -72,7 +72,8 @@
   async function measure() {
     await tick();
     if (!scaleRef) return;
-    const labels = [...scaleRef.children].map(
+    // Svelte 3 and 4 add an iframe here for `bind:clientWidth`.
+    const labels = [...scaleRef.querySelectorAll(":scope > span")].map(
       (label) => label.getBoundingClientRect().width,
     );
     nowWidth = labels.pop() ?? 0;
