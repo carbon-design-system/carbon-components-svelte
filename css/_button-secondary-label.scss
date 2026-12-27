@@ -104,20 +104,6 @@
     bottom: to-rem(2px);
   }
 
-  // Without an icon, no kind has room for the spinner, so it goes over the
-  // hidden lines, as in a ghost button of one line (see `_button-loading`).
-  .#{$prefix}--btn--two-line.#{$prefix}--btn--spinner-over-label {
-    -webkit-text-fill-color: transparent;
-
-    .#{$prefix}--btn__loading {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      margin: auto;
-      @include ccs-inset-inline(0, 0);
-    }
-  }
-
   @media (forced-colors: active) {
     .#{$prefix}--btn--two-line.#{$prefix}--btn--spinner-over-label
       .#{$prefix}--btn__loading {
