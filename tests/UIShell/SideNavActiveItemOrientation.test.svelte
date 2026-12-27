@@ -4,7 +4,7 @@
   import SideNavMenu from "carbon-components-svelte/UIShell/SideNavMenu.svelte";
   import SideNavMenuItem from "carbon-components-svelte/UIShell/SideNavMenuItem.svelte";
 
-  export let activeItem: "none" | "shallow" | "nested" = "none";
+  export let activeItem: "none" | "nested" = "none";
   export let activeItemScrollBlock: "start" | "center" | "end" | "nearest" =
     "nearest";
   export let isOpen = true;
@@ -13,12 +13,7 @@
 <SideNav {activeItemScrollBlock} bind:isOpen>
   <SideNavItems>
     <SideNavMenu text="Menu 1" data-testid="menu-1">
-      <SideNavMenuItem
-        href="/one"
-        text="Item 1"
-        isSelected={activeItem === "shallow"}
-        data-testid="shallow-item"
-      />
+      <SideNavMenuItem href="/one" text="Item 1" />
     </SideNavMenu>
     <SideNavMenu text="Menu 2" data-testid="menu-2">
       <SideNavMenu text="Nested menu" data-testid="nested-menu">

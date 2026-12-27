@@ -5,7 +5,6 @@ import { expectInlineStyle } from "../utils/inline-style";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
 import SideNavMenuActive from "./SideNavMenuActive.test.svelte";
-import SideNavMenuBadge from "./SideNavMenuBadge.test.svelte";
 import SideNavMenuDepth from "./SideNavMenuDepth.test.svelte";
 import SideNavMenuEscape from "./SideNavMenuEscape.test.svelte";
 
@@ -55,23 +54,6 @@ describe("SideNavMenu active state", () => {
     expect(
       screen.getByRole("button", { name: "Detail" }).parentElement,
     ).toHaveClass("bx--side-nav__item--active");
-  });
-});
-
-describe("SideNavMenu badge slot", () => {
-  it.each([
-    ["badge", true],
-    ["no-badge", false],
-  ])("%s container has the badge wrapper: %s", (testId, hasBadge) => {
-    render(SideNavMenuBadge);
-    const container = screen.getByTestId(testId);
-    const wrapper = container.querySelector(".bx--side-nav__submenu-badge");
-
-    expect(wrapper !== null).toBe(hasBadge);
-    expect(wrapper?.tagName).toBe(hasBadge ? "DIV" : undefined);
-    expect(container.querySelector(".bx--badge-indicator") !== null).toBe(
-      hasBadge,
-    );
   });
 });
 

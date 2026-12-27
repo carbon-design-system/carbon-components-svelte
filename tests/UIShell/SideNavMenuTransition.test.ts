@@ -65,27 +65,14 @@ describe("SideNavMenu transition", () => {
     expect(list().style.maxHeight).toBe("");
   });
 
-  it("passes options through to the collapse", async () => {
-    const animate = Element.prototype.animate as unknown as ReturnType<
-      typeof vi.fn
-    >;
-    render(SideNavMenuTransition, { transition: { duration: "slow01" } });
+  it.each([
+    ["the transition prop", { transition: { duration: "slow01" } }],
+    ["Motion's collapse role", { motionCollapse: { duration: "slow01" } }],
+  ] as const)("takes the collapse options from %s", async (_, props) => {
+    render(SideNavMenuTransition, { props });
 
     await user.click(menu());
-    expect(animate).toHaveBeenLastCalledWith(
-      expect.any(Array),
-      expect.objectContaining({ duration: 400 }),
-    );
-  });
-
-  it("collapses with the collapse role from Motion", async () => {
-    const animate = Element.prototype.animate as unknown as ReturnType<
-      typeof vi.fn
-    >;
-    render(SideNavMenuTransition, { motionCollapse: { duration: "slow01" } });
-
-    await user.click(menu());
-    expect(animate).toHaveBeenLastCalledWith(
+    expect(Element.prototype.animate).toHaveBeenLastCalledWith(
       expect.any(Array),
       expect.objectContaining({ duration: 400 }),
     );
