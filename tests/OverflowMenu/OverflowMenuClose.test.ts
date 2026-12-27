@@ -53,47 +53,11 @@ describe("OverflowMenu close event trigger", () => {
     },
   );
 
-  it('dispatches close with trigger "outside-click" when clicking outside', async () => {
-    const onClose = vi.fn();
-    render(OverflowMenu, { props: { onClose } });
-
-    const { menuButton } = await openMenu();
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-
-    await user.click(document.body);
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    expect(closeDetails(onClose)).toEqual([{ trigger: "outside-click" }]);
-  });
-
-  it('dispatches close with trigger "toggle" when the trigger click closes an open menu', async () => {
-    const onClose = vi.fn();
-    render(OverflowMenu, { props: { onClose } });
-
-    const { menuButton } = await openMenu();
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-
-    await user.click(menuButton);
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    expect(closeDetails(onClose)).toEqual([{ trigger: "toggle" }]);
-  });
-
-  it("preventDefault on the close event cancels the close (cancelable contract)", async () => {
-    const onClose = vi.fn();
-    render(OverflowMenu, { props: { onClose, cancelClose: true } });
-
-    const { menuButton } = await openMenu();
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-
-    await user.keyboard("{Escape}");
-    expect(closeDetails(onClose)).toEqual([{ trigger: "escape-key" }]);
-    // Close was canceled: the menu stays open.
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-  });
-
   it.each([
     ["toggle", (button: HTMLElement) => user.click(button)],
     ["outside-click", () => user.click(document.body)],
     ["item-select", () => user.click(screen.getAllByRole("menuitem")[0])],
+    ["escape-key", () => user.keyboard("{Escape}")],
   ] as const)(
     "keeps the menu open when the %s close is canceled",
     async (trigger, act) => {

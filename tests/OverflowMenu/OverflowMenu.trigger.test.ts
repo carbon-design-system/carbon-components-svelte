@@ -5,17 +5,12 @@ import {
 } from "../../src/constants/timing.js";
 import { rootTooltipGroup } from "../../src/utils/tooltip-group.js";
 import { openTooltips } from "../utils/open-tooltips";
+import { describeTooltipEscape, pressEscape } from "../utils/tooltip-escape";
 import { describeTooltipHover } from "../utils/tooltip-hover";
 import OverflowMenuTrigger from "./OverflowMenu.trigger.test.svelte";
 
 function tooltipTexts() {
   return openTooltips().map((tooltip) => tooltip.textContent?.trim());
-}
-
-function pressEscape() {
-  return fireEvent.keyDown(document.activeElement ?? document.body, {
-    key: "Escape",
-  });
 }
 
 describe("OverflowMenu trigger name", () => {
@@ -156,25 +151,6 @@ describe("OverflowMenu trigger tooltip", () => {
     expect(openTooltips()).toHaveLength(1);
   });
 
-  it("hides on Escape, keeps focus, and stops the key there", async () => {
-    const onParentKeydown = vi.fn();
-    render(OverflowMenuTrigger, { props: { onParentKeydown } });
-    const trigger = screen.getByTestId("trigger");
-
-    trigger.focus();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(openTooltips()).toHaveLength(1);
-
-    await pressEscape();
-    expect(openTooltips()).toHaveLength(0);
-    expect(trigger).toHaveFocus();
-    expect(onParentKeydown).not.toHaveBeenCalled();
-
-    // With nothing left to dismiss, Escape reaches ancestors.
-    await pressEscape();
-    expect(onParentKeydown).toHaveBeenCalledTimes(1);
-  });
-
   it("hands off to a neighbor, so one tooltip shows at a time", async () => {
     render(OverflowMenuTrigger);
 
@@ -234,12 +210,16 @@ describe("OverflowMenu trigger tooltip", () => {
   });
 });
 
-describeTooltipHover("OverflowMenu trigger", () => {
+function setup() {
   const onParentKeydown = vi.fn();
   render(OverflowMenuTrigger, { props: { onParentKeydown } });
   return {
     trigger: screen.getByTestId("trigger"),
+    other: screen.getByRole("textbox", { name: "Other control" }),
     shown: () => openTooltips().length === 1,
     onParentKeydown,
   };
-});
+}
+
+describeTooltipHover("OverflowMenu trigger", setup);
+describeTooltipEscape("OverflowMenu trigger", setup);

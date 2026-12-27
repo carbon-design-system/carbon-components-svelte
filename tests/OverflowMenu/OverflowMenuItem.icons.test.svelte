@@ -10,7 +10,6 @@
   <OverflowMenuItem text="Slot icon">
     <svg slot="iconRight" data-testid="slot-icon-right" />
   </OverflowMenuItem>
-  <OverflowMenuItem text="No icons" />
   <OverflowMenuItem iconEnd={Launch} text="End prop" />
   <OverflowMenuItem iconEnd={Launch} iconRight={Edit} text="Both end props" />
   <OverflowMenuItem text="End slot">

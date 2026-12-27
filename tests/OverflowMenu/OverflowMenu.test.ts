@@ -5,11 +5,10 @@ import { tick } from "svelte";
 import { netListenerCalls } from "../utils/net-listener-calls";
 import { rect } from "../utils/rect";
 import { user } from "../utils/user";
-import OverflowMenuCustomTrigger from "./OverflowMenu.customTrigger.test.svelte";
 import OverflowMenuDisabled from "./OverflowMenu.disabled.test.svelte";
 import OverflowMenuDynamicItems from "./OverflowMenu.dynamicItems.test.svelte";
-import OverflowMenuRel from "./OverflowMenu.rel.test.svelte";
 import OverflowMenu from "./OverflowMenu.test.svelte";
+import OverflowMenuTrigger from "./OverflowMenu.trigger.test.svelte";
 import OverflowMenuInBreadcrumb from "./OverflowMenuInBreadcrumb.test.svelte";
 import OverflowMenuInModal from "./OverflowMenuInModal.test.svelte";
 import OverflowMenuItemAria from "./OverflowMenuItem.aria.test.svelte";
@@ -80,6 +79,9 @@ describe("OverflowMenu", () => {
 
     const { items: menuItems } = await openMenu(menuButton);
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu")).toHaveStyle(
+      "--overflow-menu-options-after-width: 2.5rem",
+    );
 
     expect(menuItems).toHaveLength(3);
     expect(menuItems[0]).toHaveFocus();
@@ -131,9 +133,8 @@ describe("OverflowMenu", () => {
   });
 
   it("handles keyboard navigation", async () => {
-    const onClose = vi.fn();
     const onItemClick = vi.fn();
-    render(OverflowMenu, { props: { onClose, onItemClick } });
+    render(OverflowMenu, { props: { onItemClick } });
 
     const { menuButton, items: firstItems } = await openMenu();
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
@@ -144,16 +145,6 @@ describe("OverflowMenu", () => {
 
     await user.keyboard("{Enter}");
     expect(onItemClick).toHaveBeenCalledWith("API documentation");
-
-    const { items: menuItems } = await openMenu(menuButton);
-    expect(menuItems[0]).toHaveFocus();
-
-    await user.keyboard("{ArrowUp}");
-    expect(menuItems[2]).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    expect(closeDetails(onClose)).toContainEqual({ trigger: "escape-key" });
   });
 
   it("measures the trigger when opening, not on every keypress", async () => {
@@ -188,19 +179,6 @@ describe("OverflowMenu", () => {
     } finally {
       Object.defineProperty(HTMLElement.prototype, "offsetWidth", descriptor);
     }
-  });
-
-  it("supports Home and End to jump to first/last item", async () => {
-    render(OverflowMenu);
-
-    const { items: menuItems } = await openMenu();
-    expect(menuItems[0]).toHaveFocus();
-
-    await user.keyboard("{End}");
-    expect(menuItems[2]).toHaveFocus();
-
-    await user.keyboard("{Home}");
-    expect(menuItems[0]).toHaveFocus();
   });
 
   it("Home and End on the trigger move focus into the menu", async () => {
@@ -292,31 +270,6 @@ describe("OverflowMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Third" })).toHaveFocus();
   });
 
-  it("stress test: multiple instances don't create individual style tags", async () => {
-    render(OverflowMenu);
-    render(OverflowMenu);
-    render(OverflowMenu);
-
-    const styleTagsBefore = document.querySelectorAll("style").length;
-    const menuButtons = screen.getAllByRole("button");
-
-    await user.click(menuButtons[0]);
-    await user.click(menuButtons[1]);
-    await user.click(menuButtons[2]);
-
-    const styleTagsAfter = document.querySelectorAll("style").length;
-
-    // Old approach would create 3+ style tags.
-    expect(styleTagsAfter).toBe(styleTagsBefore);
-
-    const allMenus = screen.getAllByRole("menu");
-
-    expect(allMenus.length).toBeGreaterThan(0);
-    for (const menu of allMenus) {
-      expect(menu).toHaveStyle("--overflow-menu-options-after-width: 2.5rem");
-    }
-  });
-
   it.each([
     ["sm", "bx--overflow-menu-options--sm"],
     ["xl", "bx--overflow-menu-options--xl"],
@@ -386,30 +339,20 @@ describe("OverflowMenu", () => {
   });
 
   it.each([
-    ["default", "noopener noreferrer"],
-    ["override", "noopener"],
-  ] as const)(
+    [undefined, "noopener noreferrer"],
+    ["noopener", "noopener"],
+  ])(
     "resolves rel for a _blank link item (%s)",
-    async (testCase, expectedRel) => {
-      render(OverflowMenuRel, { props: { testCase } });
+    async (linkRel, expectedRel) => {
+      render(OverflowMenu, { props: { linkRel } });
 
       const {
-        items: [linkItem],
+        items: [, linkItem],
       } = await openMenu();
       expect(linkItem).toHaveAttribute("target", "_blank");
       expect(linkItem).toHaveAttribute("rel", expectedRel);
     },
   );
-
-  it("returns focus to button after menu closes", async () => {
-    render(OverflowMenu);
-
-    const { menuButton, items: menuItems } = await openMenu();
-    expect(menuItems[0]).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-    expect(menuButton).toHaveFocus();
-  });
 
   it("supports preventDefault on item to prevent menu from closing", async () => {
     const onClose = vi.fn();
@@ -482,21 +425,6 @@ describe("OverflowMenu", () => {
     expect(onClose.mock.calls[0][1]).toBe(true);
   });
 
-  it("closes menu normally when preventDefault is not called", async () => {
-    render(OverflowMenu);
-
-    const {
-      menuButton,
-      items: [firstItem],
-    } = await openMenu();
-    expect(menuButton).toHaveAttribute("aria-expanded", "true");
-
-    await user.click(firstItem);
-
-    expect(menuButton).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-  });
-
   it("removes destroyed items from the registry so arrow nav skips them", async () => {
     const { rerender } = render(OverflowMenuDynamicItems, {
       props: { showMiddle: true },
@@ -563,18 +491,6 @@ describe("OverflowMenu", () => {
   });
 
   describe("portalMenu", () => {
-    it("should render menu in FloatingPortal when portalMenu is true", async () => {
-      render(OverflowMenu, { props: { portalMenu: true } });
-
-      await openMenu();
-
-      const menu = screen.getByRole("menu");
-      expect(menu).toBeInTheDocument();
-      const floatingPortal = menu.closest("[data-floating-portal]");
-      expect(floatingPortal).toBeInTheDocument();
-      expect(floatingPortal?.parentElement).toBe(document.body);
-    });
-
     it("should set position: relative on portal menu ul", async () => {
       render(OverflowMenu, { props: { portalMenu: true } });
 
@@ -676,22 +592,6 @@ describe("OverflowMenu", () => {
     ["non-portalled", false],
     ["portalled", true],
   ] as const)("%s menu", (_, portalMenu) => {
-    it("moves focus with the arrow keys", async () => {
-      render(OverflowMenu, { props: { portalMenu } });
-
-      const { items: menuItems } = await openMenu();
-      expect(menuItems[0]).toHaveFocus();
-
-      await user.keyboard("{ArrowDown}");
-      expect(menuItems[1]).toHaveFocus();
-
-      await user.keyboard("{ArrowDown}");
-      expect(menuItems[2]).toHaveFocus();
-
-      await user.keyboard("{ArrowUp}");
-      expect(menuItems[1]).toHaveFocus();
-    });
-
     it("wraps arrow navigation around both ends, then Escape returns focus to the trigger", async () => {
       render(OverflowMenu, { props: { portalMenu } });
 
@@ -812,14 +712,6 @@ describe("OverflowMenu", () => {
     }
   });
 
-  it("focuses the primaryFocus item, not the first item, when opened", async () => {
-    render(OverflowMenuPrimaryFocus);
-
-    const { items: menuItems } = await openMenu();
-    expect(menuItems[1]).toHaveTextContent("API documentation");
-    expect(menuItems[1]).toHaveFocus();
-  });
-
   describe("Generics", () => {
     it("should support custom Icon types with generics", () => {
       type CustomIcon = new (...args: unknown[]) => unknown;
@@ -879,12 +771,12 @@ describe("OverflowMenu rendered open", () => {
 
 describe("OverflowMenu custom trigger", () => {
   it("marks the trigger only when the `menu` slot is filled", () => {
-    render(OverflowMenuCustomTrigger);
+    render(OverflowMenuTrigger);
 
     expect(screen.getByTestId("custom")).toHaveClass(
       "bx--overflow-menu--custom-trigger",
     );
-    expect(screen.getByTestId("default")).not.toHaveClass(
+    expect(screen.getByTestId("trigger")).not.toHaveClass(
       "bx--overflow-menu--custom-trigger",
     );
   });
