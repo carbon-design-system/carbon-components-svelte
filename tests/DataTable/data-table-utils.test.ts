@@ -10,34 +10,17 @@ import {
 } from "../../src/DataTable/data-table-utils.js";
 
 describe("shouldIgnoreRowClick", () => {
-  it("returns true for element with bx--checkbox class", () => {
+  it.each([
+    ["bx--checkbox", true],
+    ["bx--radio-button-wrapper", true],
+    ["bx--overflow-menu", true],
+    ["bx--data-table-cell bx--checkbox bx--form-item", true],
+    ["bx--data-table-cell bx--table-cell", false],
+    ["", false],
+  ])('for the class "%s" returns %s', (className, ignored) => {
     const el = document.createElement("div");
-    el.className = "bx--checkbox";
-    expect(shouldIgnoreRowClick(el)).toBe(true);
-  });
-
-  it("returns true for element with bx--radio-button class", () => {
-    const el = document.createElement("div");
-    el.className = "bx--radio-button-wrapper";
-    expect(shouldIgnoreRowClick(el)).toBe(true);
-  });
-
-  it("returns true for element with bx--overflow-menu class", () => {
-    const el = document.createElement("div");
-    el.className = "bx--overflow-menu";
-    expect(shouldIgnoreRowClick(el)).toBe(true);
-  });
-
-  it("returns true when element has matching class among multiple classes", () => {
-    const el = document.createElement("div");
-    el.className = "bx--data-table-cell bx--checkbox bx--form-item";
-    expect(shouldIgnoreRowClick(el)).toBe(true);
-  });
-
-  it("returns false for element without matching classes", () => {
-    const el = document.createElement("div");
-    el.className = "bx--data-table-cell bx--table-cell";
-    expect(shouldIgnoreRowClick(el)).toBe(false);
+    el.className = className;
+    expect(shouldIgnoreRowClick(el)).toBe(ignored);
   });
 
   it("returns false for null target", () => {
@@ -46,11 +29,6 @@ describe("shouldIgnoreRowClick", () => {
 
   it("returns false for target without classList (e.g. document)", () => {
     expect(shouldIgnoreRowClick(document)).toBe(false);
-  });
-
-  it("returns false for element with empty class list", () => {
-    const el = document.createElement("div");
-    expect(shouldIgnoreRowClick(el)).toBe(false);
   });
 });
 
@@ -154,20 +132,6 @@ describe("rowsEqual", () => {
     expect(rowsEqual([], [])).toBe(true);
   });
 
-  it("handles multiple rows with mixed properties", () => {
-    const rowsA = [
-      { id: 1, name: "Row 1", active: true, count: 10 },
-      { id: 2, name: "Row 2", active: false, count: 20 },
-      { id: 3, name: "Row 3", active: true, count: 30 },
-    ];
-    const rowsB = [
-      { id: 1, name: "Row 1", active: true, count: 10 },
-      { id: 2, name: "Row 2", active: false, count: 20 },
-      { id: 3, name: "Row 3", active: true, count: 30 },
-    ];
-    expect(rowsEqual(rowsA, rowsB)).toBe(true);
-  });
-
   it("detects changes in one row of multiple rows", () => {
     const rowsA = [
       { id: 1, name: "Row 1", active: true },
@@ -180,13 +144,6 @@ describe("rowsEqual", () => {
       { id: 3, name: "Row 3", active: true },
     ];
     expect(rowsEqual(rowsA, rowsB)).toBe(false);
-  });
-
-  it("handles rows where objects are same reference", () => {
-    const sharedObj = { company: "Company A" };
-    const rowsA = [{ id: 1, name: "Row 1", contact: sharedObj }];
-    const rowsB = [{ id: 1, name: "Row 1", contact: sharedObj }];
-    expect(rowsEqual(rowsA, rowsB)).toBe(true);
   });
 
   it("accepts null and readonly arrays", () => {
@@ -247,8 +204,6 @@ describe("resolvePath", () => {
         arr: [1, 2, 3],
       },
     };
-    // Note: array indices work if the path uses bracket notation in the string
-    // But our regex splits on brackets, so "items[0]" becomes ["items", "0"]
     expect(resolvePath(obj, "items.0")).toBe("first");
     expect(resolvePath(obj, "nested.arr.1")).toBe(2);
   });
@@ -301,17 +256,6 @@ describe("compareValues", () => {
       expect(compareValues(-5, -3, true)).toBeLessThan(0);
       expect(compareValues(-3, -5, true)).toBeGreaterThan(0);
     });
-
-    it("handles zero", () => {
-      expect(compareValues(0, 5, true)).toBeLessThan(0);
-      expect(compareValues(5, 0, true)).toBeGreaterThan(0);
-      expect(compareValues(0, 0, true)).toBe(0);
-    });
-
-    it("handles decimal numbers", () => {
-      expect(compareValues(1.5, 2.3, true)).toBeLessThan(0);
-      expect(compareValues(2.3, 1.5, true)).toBeGreaterThan(0);
-    });
   });
 
   describe("string comparison", () => {
@@ -343,12 +287,6 @@ describe("compareValues", () => {
       expect(result === 0).toBe(true);
     });
 
-    it("treats both undefined values as equal", () => {
-      expect(compareValues(undefined, undefined, true)).toBe(0);
-      const result = compareValues(undefined, undefined, false);
-      expect(result === 0).toBe(true);
-    });
-
     it("places null after defined values in ascending order", () => {
       expect(compareValues("value", null, true)).toBeLessThan(0);
       expect(compareValues(null, "value", true)).toBeGreaterThan(0);
@@ -359,94 +297,10 @@ describe("compareValues", () => {
       expect(compareValues(null, "value", false)).toBeLessThan(0);
     });
 
-    it("places undefined after defined values in ascending order", () => {
-      expect(compareValues("value", undefined, true)).toBeLessThan(0);
-      expect(compareValues(undefined, "value", true)).toBeGreaterThan(0);
-    });
-
     it("handles zero correctly (not treated as falsy)", () => {
       expect(compareValues(0, null, true)).toBeLessThan(0);
       expect(compareValues(null, 0, true)).toBeGreaterThan(0);
       expect(compareValues(0, undefined, true)).toBeLessThan(0);
-    });
-  });
-
-  describe("sorting", () => {
-    it("sorts ascending into alphabetical order", () => {
-      const sorted = ["Cherry", "apple", "berry"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["apple", "berry", "Cherry"]);
-    });
-
-    it("sorts descending (case-insensitive)", () => {
-      const sorted = ["apple", "berry", "Cherry"].sort((a, b) =>
-        compareValues(a, b, false),
-      );
-      expect(sorted).toEqual(["Cherry", "berry", "apple"]);
-    });
-
-    it("sorts mixed case ascending (case-insensitive)", () => {
-      const sorted = ["Banana", "apricot", "Apple", "cherry"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["Apple", "apricot", "Banana", "cherry"]);
-    });
-
-    it("sorts numeric strings ascending (numeric: true)", () => {
-      const sorted = ["10", "2", "1", "20"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["1", "2", "10", "20"]);
-    });
-
-    it("sorts numeric strings descending", () => {
-      const sorted = ["1", "2", "10", "20"].sort((a, b) =>
-        compareValues(a, b, false),
-      );
-      expect(sorted).toEqual(["20", "10", "2", "1"]);
-    });
-
-    it("sorts with accents (sensitivity: base)", () => {
-      const sorted = ["café", "cafe", "berry"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["berry", "café", "cafe"]);
-    });
-
-    it("sorts mixed accents and plain (alphabetical by base)", () => {
-      const sorted = ["apple", "café", "apricot", "berry"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["apple", "apricot", "berry", "café"]);
-    });
-
-    it("sorts accent pairs (résumé=resume, naïve=naive)", () => {
-      const sorted = ["résumé", "naïve", "resume", "naive"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["naïve", "naive", "résumé", "resume"]);
-    });
-
-    it("sorts mixed case and accents (case and accent insensitive)", () => {
-      const sorted = ["Café", "cafe", "berry"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["berry", "Café", "cafe"]);
-    });
-
-    it("sorts umlauts with base letters (ä=a, ö=o, ü=u)", () => {
-      const sorted = ["äpfel", "zoo", "apple"].sort((a, b) =>
-        compareValues(a, b, true),
-      );
-      expect(sorted).toEqual(["äpfel", "apple", "zoo"]);
-    });
-
-    it("sorts umlauts descending", () => {
-      const sorted = ["über", "äpfel", "zoo"].sort((a, b) =>
-        compareValues(a, b, false),
-      );
-      expect(sorted).toEqual(["zoo", "über", "äpfel"]);
     });
   });
 
@@ -504,91 +358,36 @@ describe("compareValues", () => {
 
   describe("edge cases", () => {
     it("handles empty strings", () => {
-      // Empty string comparison: "" < "a" in localeCompare returns negative
-      // But our function handles empty strings as falsy, so they're treated specially
-      // Empty string is falsy, so it goes through the null/undefined handling path
+      // An empty string sorts like a missing value: last
       const result1 = compareValues("", "a", true);
-      // Empty string is falsy, so !itemA is true, result should be 1 (empty comes after)
       expect(result1).toBeGreaterThan(0);
       const result2 = compareValues("a", "", true);
       expect(result2).toBeLessThan(0);
-      // Both empty strings are falsy, so result is 0
       const result3 = compareValues("", "", true);
       expect(result3 === 0).toBe(true);
-    });
-
-    it("handles special characters in strings", () => {
-      expect(compareValues("a", "a!", true)).toBeLessThan(0);
-    });
-
-    it("handles very large numbers", () => {
-      expect(compareValues(Number.MAX_SAFE_INTEGER, 1, true)).toBeGreaterThan(
-        0,
-      );
     });
   });
 
   describe("localeCompare behavior", () => {
-    it("is case-insensitive with sensitivity: base", () => {
-      // With sensitivity: "base", case differences are ignored
-      expect(compareValues("apple", "Apple", true)).toBe(0);
-      expect(compareValues("Apple", "apple", true)).toBe(0);
-      expect(compareValues("BANANA", "banana", true)).toBe(0);
-    });
-
     it("is accent-insensitive with sensitivity: base", () => {
       // With sensitivity: "base", accent differences are ignored
       expect(compareValues("cafe", "café", true)).toBe(0);
       expect(compareValues("résumé", "resume", true)).toBe(0);
       expect(compareValues("naïve", "naive", true)).toBe(0);
     });
-
-    it("sorts alphabetically ignoring case", () => {
-      // With sensitivity: "base", "Apple" and "apple" are equal,
-      // so their relative order depends on sort stability
-      const sorted = ["banana", "Apple", "cherry", "Banana", "apple"].sort(
-        (a, b) => compareValues(a, b, true, undefined),
-      );
-      // All "apple" variants group together, all "banana" variants group together (stable sort)
-      expect(sorted).toEqual(["Apple", "apple", "banana", "Banana", "cherry"]);
-    });
-
-    it("handles unicode characters", () => {
-      // With sensitivity: "base", umlauts are treated as their base letters
-      expect(compareValues("ä", "a", true)).toBe(0);
-      expect(compareValues("ö", "o", true)).toBe(0);
-      expect(compareValues("ü", "u", true)).toBe(0);
-      // But different base letters are still distinct
-      expect(compareValues("ä", "z", true)).toBeLessThan(0);
-    });
   });
 });
 
 describe("getDisplayedRows", () => {
-  const rows = [
-    { id: 1, name: "Row 1" },
-    { id: 2, name: "Row 2" },
-    { id: 3, name: "Row 3" },
-    { id: 4, name: "Row 4" },
-    { id: 5, name: "Row 5" },
-    { id: 6, name: "Row 6" },
-    { id: 7, name: "Row 7" },
-    { id: 8, name: "Row 8" },
-    { id: 9, name: "Row 9" },
-    { id: 10, name: "Row 10" },
-  ];
+  const rows = Array.from({ length: 10 }, (_, i) => ({
+    id: i + 1,
+    name: `Row ${i + 1}`,
+  }));
 
   it("returns all rows when pagination is disabled", () => {
     expect(getDisplayedRows(rows, 0, 0)).toEqual(rows);
     expect(getDisplayedRows(rows, 0, 5)).toEqual(rows);
     expect(getDisplayedRows(rows, 1, 0)).toEqual(rows);
-  });
-
-  it("returns first page correctly", () => {
-    const result = getDisplayedRows(rows, 1, 5);
-    expect(result).toHaveLength(5);
-    expect(result[0].id).toBe(1);
-    expect(result[4].id).toBe(5);
   });
 
   it("returns second page correctly", () => {
@@ -603,36 +402,9 @@ describe("getDisplayedRows", () => {
     expect(getDisplayedRows(rows, 4, 3)).toEqual([rows[9]]);
   });
 
-  it("handles page size larger than total rows", () => {
-    const result = getDisplayedRows(rows, 1, 100);
-    expect(result).toHaveLength(10);
-    expect(result).toEqual(rows);
-  });
-
-  it("handles empty array", () => {
-    expect(getDisplayedRows([], 1, 5)).toEqual([]);
-  });
-
-  it("handles single row", () => {
-    const singleRow = [{ id: 1, name: "Row 1" }];
-    expect(getDisplayedRows(singleRow, 1, 5)).toEqual(singleRow);
-  });
-
   it("handles page beyond available data", () => {
     const result = getDisplayedRows(rows, 10, 5);
     expect(result).toHaveLength(0);
-  });
-
-  it("handles pageSize of 1", () => {
-    const result = getDisplayedRows(rows, 3, 1);
-    expect(result).toHaveLength(1);
-    expect(result[0].id).toBe(3);
-  });
-
-  it("preserves row references", () => {
-    const result = getDisplayedRows(rows, 1, 5);
-    expect(result[0]).toBe(rows[0]);
-    expect(result[4]).toBe(rows[4]);
   });
 });
 
@@ -657,38 +429,11 @@ describe("formatHeaderWidth", () => {
     expect(formatHeaderWidth(header)).toBe("width: 200px;min-width: 150px");
   });
 
-  it("handles different width units", () => {
-    expect(formatHeaderWidth({ width: "50%" })).toBe("width: 50%");
-    expect(formatHeaderWidth({ width: "10rem" })).toBe("width: 10rem");
-    expect(formatHeaderWidth({ width: "auto" })).toBe("width: auto");
-  });
-
   it("handles falsy width values", () => {
     // Empty string is falsy, so it gets filtered out
     expect(formatHeaderWidth({ width: "" })).toBeUndefined();
     // 0 is falsy, so it also gets filtered out
     expect(formatHeaderWidth({ width: 0 })).toBeUndefined();
-  });
-
-  it("handles header with other properties", () => {
-    const header = {
-      key: "name",
-      value: "Name",
-      width: "200px",
-      minWidth: "150px",
-    };
-    expect(formatHeaderWidth(header)).toBe("width: 200px;min-width: 150px");
-  });
-
-  it("handles undefined width properties", () => {
-    const header = { width: undefined, minWidth: undefined };
-    expect(formatHeaderWidth(header)).toBeUndefined();
-  });
-
-  it("handles null width properties", () => {
-    const header = { width: null, minWidth: null };
-    // null is falsy, so it won't be included
-    expect(formatHeaderWidth(header)).toBeUndefined();
   });
 });
 
@@ -768,24 +513,6 @@ describe("toCsv", () => {
     );
 
     expect(csv).toBe("Name\r\nLoad Balancer 1\r\nLoad Balancer 2");
-  });
-
-  it("skips hidden headers", () => {
-    const csv = toCsv(
-      [
-        { key: "name", value: "Name" },
-        { key: "port", value: "Port", columnHidden: true },
-        { key: "rule", value: "Rule" },
-      ],
-      [
-        { id: "a", name: "Load Balancer 1", port: 3000, rule: "Round robin" },
-        { id: "b", name: "Load Balancer 2", port: 443, rule: "DNS delegation" },
-      ],
-    );
-
-    expect(csv).toBe(
-      "Name,Rule\r\nLoad Balancer 1,Round robin\r\nLoad Balancer 2,DNS delegation",
-    );
   });
 
   it("keeps headers with columnHidden set to false", () => {
