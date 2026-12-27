@@ -48,14 +48,21 @@
     height: to-rem(40px);
   }
 
-  // The header's `lg` avatar is wider than this frame, which clips it to a
-  // circle. The 1px edge that forced colors draw on `UserAvatar` lies
-  // outside the clip, so the circle lost its edge. Draw it on the frame.
-  @media (forced-colors: active) {
-    .#{$prefix}--profile-menu__header .#{$prefix}--profile-menu__avatar {
-      outline: 1px solid CanvasText;
-      outline-offset: -1px;
-    }
+  // A `UserAvatar` has its own circle and fill. The frame's clip cut its
+  // status mark, and its fill showed as a ring around a smaller avatar.
+  .#{$prefix}--profile-menu__avatar:has(.#{$prefix}--user-avatar) {
+    overflow: visible;
+    background-color: transparent;
+  }
+
+  .#{$prefix}--profile-menu__trigger .#{$prefix}--user-avatar {
+    max-width: to-rem(32px);
+    max-height: to-rem(32px);
+  }
+
+  .#{$prefix}--profile-menu__header .#{$prefix}--user-avatar {
+    max-width: to-rem(40px);
+    max-height: to-rem(40px);
   }
 
   .#{$prefix}--profile-menu {

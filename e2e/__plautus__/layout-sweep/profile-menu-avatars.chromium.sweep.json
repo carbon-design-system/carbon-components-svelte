@@ -1,0 +1,16 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring button[data-testid=\"lg\"] > span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away",
+    "message": "span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2) > span.bx--user-avatar__status.bx--user-avatar__status--away: bordered box inside 2px box-shadow ring button[data-testid=\"lg\"] > span.bx--profile-menu__avatar > span.bx--user-avatar__badge-wrapper > span.bx--user-avatar__badge:nth-of-type(2), both on rgb(255, 255, 255)"
+  }
+]
