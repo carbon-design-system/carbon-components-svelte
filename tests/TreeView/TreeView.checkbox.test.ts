@@ -79,6 +79,7 @@ describe("TreeView selectionMode=checkbox", () => {
     expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "true");
     expect(treeItemById("spark")).toHaveAttribute("aria-checked", "true");
     expect(treeItemById("hadoop")).toHaveAttribute("aria-checked", "true");
+    expect(treeItemById("legacy")).toHaveAttribute("aria-checked", "false");
     expect(treeItemById("analytics")).not.toHaveAttribute("aria-selected");
   });
 
@@ -89,15 +90,6 @@ describe("TreeView selectionMode=checkbox", () => {
     await user.keyboard(" ");
 
     expect(component.checkedIds).toEqual(["spark"]);
-  });
-
-  it("skips disabled descendants without blocking the branch", async () => {
-    render(TreeViewCheckbox);
-
-    await user.click(checkboxFor("analytics"));
-
-    expect(treeItemById("legacy")).toHaveAttribute("aria-checked", "false");
-    expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "true");
   });
 
   it("renders no checkbox on a link node", () => {
@@ -226,20 +218,7 @@ describe("TreeView selectionMode=checkbox", () => {
       });
       expect(component.checkedIds).toEqual(["lazy-1"]);
 
-      await rerender({
-        nodes: [
-          lazyNodes[0],
-          {
-            id: "lazy",
-            text: "Lazy",
-            hasChildren: true,
-            nodes: [
-              { id: "lazy-1", text: "Lazy 1" },
-              { id: "lazy-2", text: "Lazy 2" },
-            ],
-          },
-        ],
-      });
+      await rerender({ nodes: [lazyNodes[0], loadedLazy] });
 
       expect(component.checkedIds).toEqual(["lazy-1"]);
       expect(component.indeterminateIds).toEqual(["lazy"]);
@@ -254,6 +233,7 @@ describe("TreeView selectionMode=checkbox", () => {
         { id: "lazy-2", text: "Lazy 2" },
       ],
     };
+    const other = { id: "other", text: "Other", hasChildren: true };
 
     it("clears them when the user unchecks the parent", async () => {
       const onCheckChange = vi.fn();
@@ -289,7 +269,6 @@ describe("TreeView selectionMode=checkbox", () => {
     });
 
     it("clears them on load when another parent has not loaded", async () => {
-      const other = { id: "other", text: "Other", hasChildren: true };
       const { component, rerender } = render(TreeViewCheckbox, {
         nodes: [lazyNodes[1], other],
         checkedIds: ["lazy", "lazy-1", "other-1"],
@@ -315,10 +294,7 @@ describe("TreeView selectionMode=checkbox", () => {
 
     it("checks the loaded children when the user checks the parent again", async () => {
       const { component, rerender } = render(TreeViewCheckbox, {
-        nodes: [
-          lazyNodes[1],
-          { id: "other", text: "Other", hasChildren: true },
-        ],
+        nodes: [lazyNodes[1], other],
         checkedIds: ["lazy", "lazy-1"],
       });
       await tick();
@@ -326,7 +302,7 @@ describe("TreeView selectionMode=checkbox", () => {
       await user.click(checkboxFor("lazy"));
       await user.click(checkboxFor("lazy"));
       await rerender({
-        nodes: [loadedLazy, { id: "other", text: "Other", hasChildren: true }],
+        nodes: [loadedLazy, other],
         checkedIds: component.checkedIds,
       });
 

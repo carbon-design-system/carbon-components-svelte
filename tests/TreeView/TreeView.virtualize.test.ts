@@ -8,7 +8,7 @@ import TreeViewCheckbox from "./TreeView.checkbox.test.svelte";
 import TreeViewHref from "./TreeView.href.test.svelte";
 import TreeViewVirtualizeLazy from "./TreeView.virtualize.lazy.test.svelte";
 import TreeViewVirtualize from "./TreeView.virtualize.test.svelte";
-import { checkboxFor } from "./helpers";
+import { checkboxFor, clickWith, getToggleButton } from "./helpers";
 
 const countRows = () => screen.queryAllByRole("treeitem").length;
 
@@ -82,12 +82,7 @@ describe("TreeView (virtualize)", () => {
 
     // Click the caret on the root row to toggle expansion (matches the
     // non-virtualized behavior where row-body click only selects).
-    const root = treeItemById(0);
-    const caret = root.querySelector<HTMLElement>(
-      ".bx--tree-parent-node__toggle",
-    );
-    assert(caret instanceof HTMLElement);
-    await user.click(caret);
+    await user.click(getToggleButton(treeItemById(0)));
     await tick();
 
     expect(treeItemById(0)).toHaveAttribute("aria-expanded", "true");
@@ -124,11 +119,7 @@ describe("TreeView (virtualize)", () => {
   it("ArrowLeft on a nested row moves focus to its parent", async () => {
     render(TreeViewVirtualize, { totalRoots: 500, childrenPerRoot: 3 });
 
-    const caret = treeItemById(0).querySelector<HTMLElement>(
-      ".bx--tree-parent-node__toggle",
-    );
-    assert(caret instanceof HTMLElement);
-    await user.click(caret);
+    await user.click(getToggleButton(treeItemById(0)));
     await tick();
 
     treeItemById(2).focus();
@@ -245,16 +236,10 @@ describe("TreeView (virtualize)", () => {
       selectedIds: [0, 1, 2],
     });
 
-    const row = treeItemById(1);
-
-    await user.keyboard("{Control>}");
-    await user.click(row);
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 1);
     await tick();
 
-    expect(
-      component.selectedIds?.toSorted((a, b) => Number(a) - Number(b)),
-    ).toEqual([0, 2]);
+    expect(component.selectedIds?.toSorted()).toEqual([0, 2]);
   });
 
   it("Shift+Down toggles each row focus moves to", async () => {
@@ -674,13 +659,9 @@ describe("TreeView virtualize + hasChildren lazy load", () => {
     const { component } = render(TreeViewVirtualizeLazy);
 
     const root = treeItemById("root-a");
-    const caret = root.querySelector<HTMLElement>(
-      ".bx--tree-parent-node__toggle",
-    );
-    assert(caret instanceof HTMLElement);
     expect(root).toHaveAttribute("aria-expanded", "false");
     expect(findRowById("root-a-child-1")).toBeNull();
-    await user.click(caret);
+    await user.click(getToggleButton(root));
     await tick();
 
     expect(treeItemById("root-a__loading")).toHaveAttribute(
