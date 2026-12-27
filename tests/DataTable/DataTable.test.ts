@@ -36,6 +36,16 @@ import {
   getSelectAll,
 } from "./helpers";
 
+function createLargeRowList(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    id: String(i),
+    name: `Load Balancer ${i + 1}`,
+    protocol: "HTTP",
+    port: 3000 + i * 10,
+    rule: i % 2 ? "Round robin" : "DNS delegation",
+  }));
+}
+
 describe("DataTable", () => {
   const headers = [
     { key: "name", value: "Name" },
@@ -70,40 +80,16 @@ describe("DataTable", () => {
 
   it("renders with default props", () => {
     render(DataTable);
-    for (const header of headers) {
-      expect(screen.getByText(header.value)).toBeInTheDocument();
-    }
-
-    const table = screen.getByRole("table");
-    expect(table).toBeInTheDocument();
-    expect(table).toHaveClass("bx--data-table");
-
-    const tableRows = getBodyRows();
-    expect(tableRows).toHaveLength(3);
-
-    for (const row of rows) {
-      const rowElement = screen.getByText(row.name).closest("tr");
-      expect(rowElement).toBeInTheDocument();
-      assert(rowElement);
-
-      const cells = getCells(rowElement);
-      expect(cells.length).toBe(4);
-
-      const protocolCell = Array.from(cells).find(
-        (cell) => cell.textContent?.trim() === row.protocol,
-      );
-      expect(protocolCell).toBeInTheDocument();
-
-      const portCell = Array.from(cells).find(
-        (cell) => cell.textContent?.trim() === row.port.toString(),
-      );
-      expect(portCell).toBeInTheDocument();
-
-      const ruleCell = Array.from(cells).find(
-        (cell) => cell.textContent?.trim() === row.rule,
-      );
-      expect(ruleCell).toBeInTheDocument();
-    }
+    expect(getColumnHeaderText()).toEqual(headers.map(({ value }) => value));
+    expect(screen.getByRole("table")).toHaveClass("bx--data-table");
+    expect(getBodyRows().map(getRowTexts)).toEqual(
+      rows.map(({ name, protocol, port, rule }) => [
+        name,
+        protocol,
+        String(port),
+        rule,
+      ]),
+    );
   });
 
   it("associates data cells with their column headers", () => {
@@ -187,31 +173,16 @@ describe("DataTable", () => {
     expect(headerCells.length).toBe(4);
 
     await clickHeader("Name");
-
-    const rowsAfterNameSort = getBodyRows();
-    const firstRowName = within(rowsAfterNameSort[0]).getByRole("cell", {
-      name: "Load Balancer 1",
-    });
-    expect(firstRowName).toHaveTextContent("Load Balancer 1");
+    expect(getCell(0, 0)).toHaveTextContent("Load Balancer 1");
 
     await clickHeader("Name");
-    const rowsAfterNameDescSort = getBodyRows();
-    const firstRowNameDesc = within(rowsAfterNameDescSort[0]).getByRole(
-      "cell",
-      {
-        name: "Load Balancer 3",
-      },
-    );
-    expect(firstRowNameDesc).toHaveTextContent("Load Balancer 3");
+    expect(getCell(0, 0)).toHaveTextContent("Load Balancer 3");
 
     await clickHeader("Port");
-
-    const firstRowPort = getCell(0, 2);
-    expect(firstRowPort).toHaveTextContent("80");
+    expect(getCell(0, 2)).toHaveTextContent("80");
 
     await clickHeader("Port");
-    const firstRowPortDesc = getCell(0, 2);
-    expect(firstRowPortDesc).toHaveTextContent("3000");
+    expect(getCell(0, 2)).toHaveTextContent("3000");
   });
 
   describe("sort preventDefault", () => {
@@ -328,38 +299,21 @@ describe("DataTable", () => {
       },
     });
 
-    const _table = screen.getByRole("table");
-    const tableRows = getBodyRows();
-    const costCells = tableRows.map((row) => getCells(row)[1]);
-    expect(costCells[0]).toHaveTextContent("100 €");
-    expect(costCells[1]).toHaveTextContent("200 €");
+    expect(getColumnTexts(1)).toEqual(["100 €", "200 €", "150 €"]);
 
     await clickHeader("Expire date");
-
-    const rowsAfterDateSort = getBodyRows();
-    expect(
-      within(rowsAfterDateSort[0]).getByRole("cell", {
-        name: "Load Balancer 2",
-      }),
-    ).toHaveTextContent("Load Balancer 2");
-    expect(
-      within(rowsAfterDateSort[2]).getByRole("cell", {
-        name: "Load Balancer 3",
-      }),
-    ).toHaveTextContent("Load Balancer 3");
+    expect(getColumnTexts(0)).toEqual([
+      "Load Balancer 2",
+      "Load Balancer 1",
+      "Load Balancer 3",
+    ]);
 
     await clickHeader("Expire date");
-    const rowsAfterDateDescSort = getBodyRows();
-    expect(
-      within(rowsAfterDateDescSort[0]).getByRole("cell", {
-        name: "Load Balancer 3",
-      }),
-    ).toHaveTextContent("Load Balancer 3");
-    expect(
-      within(rowsAfterDateDescSort[2]).getByRole("cell", {
-        name: "Load Balancer 2",
-      }),
-    ).toHaveTextContent("Load Balancer 2");
+    expect(getColumnTexts(0)).toEqual([
+      "Load Balancer 3",
+      "Load Balancer 1",
+      "Load Balancer 2",
+    ]);
   });
 
   it("handles sorting with nested object values", async () => {
@@ -430,10 +384,7 @@ describe("DataTable", () => {
 
     expect(nameHeader.closest("th")).toHaveAttribute("aria-sort", "ascending");
 
-    const tableRows = getBodyRows();
-    expect(
-      within(tableRows[0]).getByRole("cell", { name: "Load Balancer 1" }),
-    ).toBeInTheDocument();
+    expect(getCell(0, 0)).toHaveTextContent("Load Balancer 1");
   });
 
   it("sortAlways: toggles between ascending and descending only", async () => {
@@ -486,25 +437,14 @@ describe("DataTable", () => {
     });
 
     await clickHeader("Name");
-    await tick();
     await clickHeader("Name");
-    await tick();
     await clickHeader("Name");
-    await tick();
 
-    expect(sortHandler).toHaveBeenCalledTimes(3);
-    expect(sortHandler.mock.calls[0][0].detail).toEqual({
-      key: "name",
-      direction: "ascending",
-    });
-    expect(sortHandler.mock.calls[1][0].detail).toEqual({
-      key: "name",
-      direction: "descending",
-    });
-    expect(sortHandler.mock.calls[2][0].detail).toEqual({
-      key: null,
-      direction: "none",
-    });
+    expect(sortHandler.mock.calls.map(([event]) => event.detail)).toEqual([
+      { key: "name", direction: "ascending" },
+      { key: "name", direction: "descending" },
+      { key: null, direction: "none" },
+    ]);
   });
 
   it("header.sortAlways overrides table: column with sortAlways: true stays sorted", async () => {
@@ -555,35 +495,11 @@ describe("DataTable", () => {
   });
 
   it("sorts using the top-level sort prop", async () => {
-    const customRows = [
-      {
-        id: "a",
-        name: "Load Balancer 3",
-        protocol: "HTTP",
-        port: 3000,
-        rule: "Round robin",
-      },
-      {
-        id: "b",
-        name: "Load Balancer 1",
-        protocol: "HTTP",
-        port: 443,
-        rule: "Round robin",
-      },
-      {
-        id: "c",
-        name: "Load Balancer 2",
-        protocol: "HTTP",
-        port: 80,
-        rule: "DNS delegation",
-      },
-    ];
-
     render(DataTable, {
       props: {
         sortable: true,
         headers,
-        rows: customRows,
+        rows,
         sort: (a: DataTableValue, b: DataTableValue) => {
           // Reverse alphabetical for strings, normal for numbers
           if (typeof a === "number" && typeof b === "number") return a - b;
@@ -969,20 +885,12 @@ describe("DataTable", () => {
     expect(button).toHaveAttribute("aria-expanded", "true");
   });
   it("sets aria-expanded on per-row expand buttons when virtualized", async () => {
-    const largeRows = Array.from({ length: 150 }, (_, i) => ({
-      id: String(i),
-      name: `Load Balancer ${i + 1}`,
-      protocol: "HTTP",
-      port: 3000 + i,
-      rule: "Round robin",
-    }));
-
     render(DataTable, {
       props: {
         expandable: true,
         virtualize: true,
         headers,
-        rows: largeRows,
+        rows: createLargeRowList(150),
       },
     });
 
@@ -1212,16 +1120,12 @@ describe("DataTable", () => {
     });
 
     it("aligns virtualized rows but not spacer rows", () => {
-      const largeRows = Array.from({ length: 500 }, (_, i) => ({
-        id: String(i),
-        name: `Load Balancer ${i + 1}`,
-        protocol: "HTTP",
-        port: 3000 + i,
-        rule: "Round robin",
-      }));
-
       render(DataTable, {
-        props: { headers: alignedHeaders, rows: largeRows, virtualize: true },
+        props: {
+          headers: alignedHeaders,
+          rows: createLargeRowList(500),
+          virtualize: true,
+        },
       });
 
       const isSpacer = (row: HTMLElement) =>
@@ -1416,13 +1320,7 @@ describe("DataTable", () => {
   });
 
   it("handles pagination", async () => {
-    const paginatedRows = Array.from({ length: 15 }).map((_, i) => ({
-      id: `row-${i}`,
-      name: `Load Balancer ${i + 1}`,
-      protocol: "HTTP",
-      port: 3000 + i,
-      rule: i % 2 ? "Round robin" : "DNS delegation",
-    }));
+    const paginatedRows = createLargeRowList(15);
 
     const { rerender } = render(DataTable, {
       props: {
@@ -1433,36 +1331,17 @@ describe("DataTable", () => {
       },
     });
 
-    const firstPageRows = getBodyRows();
-    expect(firstPageRows.length).toBe(5);
-    expect(
-      within(firstPageRows[0]).getByRole("cell", { name: "Load Balancer 1" }),
-    ).toHaveTextContent("Load Balancer 1");
-    expect(
-      within(firstPageRows[4]).getByRole("cell", { name: "Load Balancer 5" }),
-    ).toHaveTextContent("Load Balancer 5");
+    const pageNames = (first: number) =>
+      Array.from({ length: 5 }, (_, i) => `Load Balancer ${first + i}`);
+    expect(getColumnTexts(0)).toEqual(pageNames(1));
 
     await rerender({ headers, rows: paginatedRows, pageSize: 5, page: 2 });
 
-    const secondPageRows = getBodyRows();
-    expect(secondPageRows.length).toBe(5);
-    expect(
-      within(secondPageRows[0]).getByRole("cell", { name: "Load Balancer 6" }),
-    ).toHaveTextContent("Load Balancer 6");
-    expect(
-      within(secondPageRows[4]).getByRole("cell", { name: "Load Balancer 10" }),
-    ).toHaveTextContent("Load Balancer 10");
+    expect(getColumnTexts(0)).toEqual(pageNames(6));
 
     await rerender({ page: 3 });
 
-    const thirdPageRows = getBodyRows();
-    expect(thirdPageRows.length).toBe(5);
-    expect(
-      within(thirdPageRows[0]).getByRole("cell", { name: "Load Balancer 11" }),
-    ).toHaveTextContent("Load Balancer 11");
-    expect(
-      within(thirdPageRows[4]).getByRole("cell", { name: "Load Balancer 15" }),
-    ).toHaveTextContent("Load Balancer 15");
+    expect(getColumnTexts(0)).toEqual(pageNames(11));
   });
 
   it("sorts all rows before slicing the page", () => {
@@ -2403,18 +2282,10 @@ describe("DataTable", () => {
       });
 
       it("applies to painted rows when virtualized", () => {
-        const largeRows = Array.from({ length: 500 }, (_, i) => ({
-          id: String(i),
-          name: `Load Balancer ${i + 1}`,
-          protocol: "HTTP",
-          port: 3000 + i,
-          rule: "Round robin",
-        }));
-
         render(DataTable, {
           props: {
             headers,
-            rows: largeRows,
+            rows: createLargeRowList(500),
             virtualize: true,
             cellClass: "virtual-cell",
           },
@@ -2468,16 +2339,6 @@ describe("DataTable", () => {
   });
 
   describe("virtualization", () => {
-    const createLargeRowList = (count: number) => {
-      return Array.from({ length: count }, (_, i) => ({
-        id: String(i),
-        name: `Load Balancer ${i + 1}`,
-        protocol: "HTTP",
-        port: 3000 + i * 10,
-        rule: i % 2 ? "Round robin" : "DNS delegation",
-      }));
-    };
-
     it("should enable virtualization for large row lists", () => {
       const largeRows = createLargeRowList(500);
       render(DataTable, {
@@ -2610,25 +2471,11 @@ describe("DataTable", () => {
     });
 
     it("renders newly painted cell values after virtualized scroll", async () => {
-      const largeRows = Array.from({ length: 200 }, (_, i) => ({
-        id: String(i),
-        name: `Load Balancer ${i + 1}`,
-        protocol: "HTTP",
-        port: 3000,
-        rule: "Round robin",
-      }));
-
       render(DataTable, {
         props: {
           headers,
-          rows: largeRows,
-          virtualize: {
-            itemHeight: 48,
-            maxVisibleRows: 10,
-            overscan: 3,
-            threshold: 100,
-          },
-          stickyHeader: false,
+          rows: createLargeRowList(200),
+          virtualize: true,
         },
       });
 
@@ -2951,18 +2798,10 @@ describe("DataTable", () => {
     });
 
     it("sizes virtualization spacer rows to the visible column count", () => {
-      const largeRows = Array.from({ length: 500 }, (_, i) => ({
-        id: String(i),
-        name: `Load Balancer ${i + 1}`,
-        protocol: "HTTP",
-        port: 3000 + i * 10,
-        rule: "Round robin",
-      }));
-
       render(DataTable, {
         props: {
           headers: headersWithHiddenProtocol,
-          rows: largeRows,
+          rows: createLargeRowList(500),
           virtualize: true,
         },
       });

@@ -1,11 +1,17 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import DataTableComponent from "carbon-components-svelte/DataTable/DataTable.svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import DataTable from "./DataTable.test.svelte";
 import DataTableRefreshRow from "./DataTableRefreshRow.test.svelte";
 import DataTableRowsMutatedInPlace from "./DataTableRowsMutatedInPlace.test.svelte";
-import { eventNames, getBodyRows, getCells, getFirstBodyRow } from "./helpers";
+import {
+  eventNames,
+  getBodyRows,
+  getCells,
+  getFirstBodyRow,
+  getRowTexts,
+} from "./helpers";
 import { describeRowsMutatedInPlace } from "./rows-mutated-in-place-suite";
 
 const NAME_HEADER = /Name/;
@@ -57,55 +63,32 @@ describe("DataTable body cells", () => {
 describe("DataTable refreshRow / refreshCells", () => {
   it("updates a row after in-place edit when refreshRow is called", async () => {
     const { component } = render(DataTableRefreshRow);
-    const row = getFirstBodyRow();
-
-    expect(within(row).queryByRole("cell", { name: "alpha" })).not.toBeNull();
-    expect(within(row).queryByRole("cell", { name: "ALPHA" })).not.toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["alpha", "ALPHA"]);
 
     component.mutateAndRefreshRow();
     await tick();
 
-    const refreshed = getFirstBodyRow();
-    expect(
-      within(refreshed).queryByRole("cell", { name: "beta" }),
-    ).not.toBeNull();
-    expect(within(refreshed).queryByRole("cell", { name: "alpha" })).toBeNull();
-    expect(
-      within(refreshed).queryByRole("cell", { name: "BETA" }),
-    ).not.toBeNull();
-    expect(within(refreshed).queryByRole("cell", { name: "ALPHA" })).toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["beta", "BETA"]);
   });
 
   it("does not update cells after in-place edit without refresh", async () => {
     const { component } = render(DataTableRefreshRow);
-    const row = getFirstBodyRow();
-
-    expect(within(row).queryByRole("cell", { name: "alpha" })).not.toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["alpha", "ALPHA"]);
 
     component.mutateNoRefresh();
     await tick();
 
-    const stale = getFirstBodyRow();
-    expect(within(stale).queryByRole("cell", { name: "alpha" })).not.toBeNull();
-    expect(within(stale).queryByRole("cell", { name: "gamma" })).toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["alpha", "ALPHA"]);
   });
 
   it("updates all rows when refreshCells is called", async () => {
     const { component } = render(DataTableRefreshRow);
-    expect(
-      within(getFirstBodyRow()).queryByRole("cell", { name: "alpha" }),
-    ).not.toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["alpha", "ALPHA"]);
 
     component.mutateAndRefreshCells();
     await tick();
 
-    const refreshed = getFirstBodyRow();
-    expect(
-      within(refreshed).queryByRole("cell", { name: "delta" }),
-    ).not.toBeNull();
-    expect(
-      within(refreshed).queryByRole("cell", { name: "DELTA" }),
-    ).not.toBeNull();
+    expect(getRowTexts(getFirstBodyRow())).toEqual(["delta", "DELTA"]);
   });
 });
 
