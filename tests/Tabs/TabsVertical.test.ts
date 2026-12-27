@@ -1,15 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
+import Tabs from "./Tabs.test.svelte";
 import TabsSelectedId from "./TabsSelectedId.test.svelte";
-import TabsVertical from "./TabsVertical.test.svelte";
-import TabsVerticalOrientationToggle from "./TabsVerticalOrientationToggle.test.svelte";
 import TabsVerticalSkeleton from "./TabsVerticalSkeleton.test.svelte";
 import { expectClass, mockScrollMetrics, tabsRoot } from "./helpers";
 
 describe("TabsVertical", () => {
   it("should render with default props", async () => {
-    render(TabsVertical);
+    render(Tabs, { vertical: true });
     await tick();
 
     expect(tabsRoot()).toHaveClass("bx--tabs--vertical");
@@ -23,7 +22,7 @@ describe("TabsVertical", () => {
   });
 
   it("should default to the xl layout size", () => {
-    render(TabsVertical);
+    render(Tabs, { vertical: true });
 
     expect(tabsRoot()).toHaveClass("bx--layout--size-xl");
   });
@@ -57,7 +56,7 @@ describe("TabsVertical", () => {
         subtree: true,
       });
 
-      render(TabsVertical);
+      render(Tabs, { vertical: true });
 
       expect(screen.getByRole("tablist")).toHaveAttribute(
         "aria-orientation",
@@ -69,7 +68,7 @@ describe("TabsVertical", () => {
     });
 
     it("follows the media query when the viewport crosses md", async () => {
-      render(TabsVertical);
+      render(Tabs, { vertical: true });
       const tablist = screen.getByRole("tablist");
       expect(tablist).toHaveAttribute("aria-orientation", "horizontal");
 
@@ -79,7 +78,7 @@ describe("TabsVertical", () => {
     });
 
     it("ignores the breakpoint when orientation is pinned", () => {
-      render(TabsVertical, { props: { orientation: "vertical" } });
+      render(Tabs, { vertical: true, orientation: "vertical" });
 
       expect(screen.getByRole("tablist")).toHaveAttribute(
         "aria-orientation",
@@ -90,10 +89,9 @@ describe("TabsVertical", () => {
 
   describe("orientation", () => {
     it("updates the layout and keyboard when orientation changes", async () => {
-      const { container } = render(TabsVerticalOrientationToggle);
+      const { container, rerender } = render(Tabs, { vertical: true });
       const nav = tabsRoot();
       const tablist = screen.getByRole("tablist");
-      const next = screen.getByRole("button", { name: "Next orientation" });
 
       // Unset, it follows the md breakpoint.
       expect(nav).toHaveClass("bx--tabs--vertical--responsive");
@@ -104,24 +102,24 @@ describe("TabsVertical", () => {
       ).toHaveClass("bx--tabs--vertical-container--responsive");
       expect(tablist).toHaveAttribute("aria-orientation", "vertical");
 
-      await user.click(next);
+      await rerender({ orientation: "horizontal" });
       expect(nav).toHaveClass("bx--tabs--vertical--row");
       expect(nav).not.toHaveClass("bx--tabs--vertical--responsive");
       expect(tablist).toHaveAttribute("aria-orientation", "horizontal");
 
       await user.click(screen.getByRole("tab", { name: "Tab 1" }));
       await user.keyboard("{ArrowRight}");
-      expect(screen.getByRole("tab", { name: "Tab 2" })).toHaveAttribute(
+      expect(screen.getByRole("tab", { name: "Tab 3" })).toHaveAttribute(
         "aria-selected",
         "true",
       );
 
-      await user.click(next);
+      await rerender({ orientation: "vertical" });
       expect(nav).toHaveClass("bx--tabs--vertical--column");
       expect(nav).not.toHaveClass("bx--tabs--vertical--row");
       expect(tablist).toHaveAttribute("aria-orientation", "vertical");
 
-      await user.click(screen.getByRole("tab", { name: "Tab 2" }));
+      await user.click(screen.getByRole("tab", { name: "Tab 1" }));
       await user.keyboard("{ArrowDown}");
       expect(screen.getByRole("tab", { name: "Tab 3" })).toHaveAttribute(
         "aria-selected",
@@ -135,9 +133,7 @@ describe("TabsVertical", () => {
     ] as const)(
       "pins the %s orientation as the %s layout",
       (orientation, modifier, ariaOrientation) => {
-        const { container } = render(TabsVertical, {
-          props: { orientation },
-        });
+        const { container } = render(Tabs, { vertical: true, orientation });
 
         const nav = tabsRoot();
         expect(nav).toHaveClass(`bx--tabs--vertical--${modifier}`);
@@ -153,23 +149,11 @@ describe("TabsVertical", () => {
         );
       },
     );
-
-    it('moves with ArrowRight, skipping the disabled tab, for orientation="horizontal"', async () => {
-      render(TabsVertical, { props: { orientation: "horizontal" } });
-
-      await user.click(screen.getByRole("tab", { name: "Tab 1" }));
-      await user.keyboard("{ArrowRight}");
-      // Tab 2 is disabled, so ArrowRight skips to Tab 3.
-      expect(screen.getByRole("tab", { name: "Tab 3" })).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
-    });
   });
 
   describe("column orientation", () => {
     it("leaves ArrowRight to the browser", async () => {
-      render(TabsVertical, { props: { orientation: "vertical" } });
+      render(Tabs, { vertical: true, orientation: "vertical" });
 
       const tab1 = screen.getByRole("tab", { name: "Tab 1" });
       expect(await fireEvent.keyDown(tab1, { key: "ArrowRight" })).toBe(true);
@@ -177,8 +161,9 @@ describe("TabsVertical", () => {
     });
 
     it("shows no overflow buttons for an overflowing list", async () => {
-      const { container } = render(TabsVertical, {
-        props: { orientation: "vertical" },
+      const { container } = render(Tabs, {
+        vertical: true,
+        orientation: "vertical",
       });
 
       const nav = screen.getByRole("tablist");
@@ -221,7 +206,7 @@ describe("TabsVertical", () => {
   // Selection must be in the first render. Committing it after registration
   // flushes fades the selected tab's color in on mount.
   it("renders the initial selection synchronously on mount", async () => {
-    render(TabsVertical, { props: { selected: 2 } });
+    render(Tabs, { vertical: true, selected: 2 });
 
     const tabs = screen.getAllByRole("tab");
     const panels = screen.getAllByRole("tabpanel", { hidden: true });

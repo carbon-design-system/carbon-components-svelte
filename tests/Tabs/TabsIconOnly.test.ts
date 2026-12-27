@@ -22,11 +22,7 @@ describe("Tabs (icon-only)", () => {
   });
 
   it("ignores fullWidth so icon tabs stay square", async () => {
-    const { rerender } = await renderIconOnly(
-      {
-        props: { fullWidth: true },
-      }.props,
-    );
+    const { rerender } = await renderIconOnly({ fullWidth: true });
 
     for (const tab of screen.getAllByRole("tab")) {
       expect(tab.style.width).toBe("");

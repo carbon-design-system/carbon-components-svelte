@@ -3,12 +3,10 @@
   import TabContent from "carbon-components-svelte/Tabs/TabContent.svelte";
   import Tabs from "carbon-components-svelte/Tabs/Tabs.svelte";
   import Calendar from "../../src/icons/Calendar.svelte";
-
-  export let icon = Calendar;
 </script>
 
 <Tabs>
-  <Tab label="Test Tab" {icon} />
+  <Tab label="Test Tab" icon={Calendar} />
   <Tab label="No Icon" />
   <svelte:fragment slot="content">
     <TabContent>Icon content</TabContent>

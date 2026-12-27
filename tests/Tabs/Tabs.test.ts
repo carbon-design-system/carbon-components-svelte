@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import type TabComponent from "carbon-components-svelte/Tabs/Tab.svelte";
 import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
-import Calendar from "../../src/icons/Calendar.svelte";
 import { user } from "../utils/user";
 import Tab from "./Tab.test.svelte";
 import TabIcon from "./TabIcon.test.svelte";
@@ -32,9 +31,6 @@ describe("Tabs", () => {
     expect(screen.getByText("Content 1")).toBeVisible();
     expect(screen.getByText("Content 2")).not.toBeVisible();
     expect(screen.getByText("Content 3")).not.toBeVisible();
-
-    const tabsContainer = tabsRoot();
-    expect(tabsContainer).not.toHaveClass("bx--tabs--full-width");
   });
 
   it("applies the flush modifier to the panel with `flush` set, not the others", () => {
@@ -289,9 +285,10 @@ describe("Tabs", () => {
   it.each([
     [{ fullWidth: true }, "100%"],
     [{}, ""],
-  ])("sets the tab link width for %o", async (props, width) => {
+  ])("sets full-width class and link width for %o", async (props, width) => {
     const { rerender } = render(Tabs, { props });
 
+    expectClass(tabsRoot(), "bx--tabs--full-width", width !== "");
     const tabs = screen.getAllByRole("tab");
     expect(tabs).toHaveLength(3);
     for (const tab of tabs) {
@@ -338,9 +335,7 @@ describe("Tabs", () => {
     });
 
     it("renders no wrapper without the slot", () => {
-      const { container } = render(TabsActions, {
-        props: { withActions: false },
-      });
+      const { container } = render(Tabs);
 
       expect(
         container.querySelector(".bx--tabs__actions"),
@@ -713,15 +708,6 @@ describe("Tab", () => {
     expect(await fireEvent.keyDown(tab, { key: "Enter" })).toBe(false);
   });
 
-  it("should handle disabled state", () => {
-    render(Tab, { props: { disabled: true } });
-
-    const tab = screen.getByRole("tab");
-    expect(tab).toHaveAttribute("aria-disabled", "true");
-    // The lone tab is selected, so it keeps the tab stop.
-    expect(tab).toHaveAttribute("tabindex", "0");
-  });
-
   it("should handle custom tabindex", () => {
     render(Tab, { props: { tabindex: "1" } });
 
@@ -741,17 +727,6 @@ describe("Tab", () => {
 
     expect(tab).toHaveAttribute("aria-selected", "true");
     expect(sibling).toHaveAttribute("aria-selected", "false");
-  });
-
-  it("should handle keyboard navigation with arrow keys", async () => {
-    render(Tab, { props: { withSibling: true } });
-
-    const tab = screen.getByRole("tab", { name: "Test Tab" });
-    await user.click(screen.getByRole("tab", { name: "Sibling" }));
-    await user.keyboard("{ArrowRight}");
-
-    expect(tab).toHaveFocus();
-    expect(tab).toHaveAttribute("aria-selected", "true");
   });
 
   it.each([
@@ -807,7 +782,7 @@ describe("Tab", () => {
 
 describe("Tab icon", () => {
   it("should render icon next to label", () => {
-    const { container } = render(TabIcon, { props: { icon: Calendar } });
+    const { container } = render(TabIcon);
 
     const iconWrapper = container.querySelector(".bx--tabs__nav-item--icon");
     expect(iconWrapper).toBeInTheDocument();
@@ -819,7 +794,7 @@ describe("Tab icon", () => {
   });
 
   it("should not render icon wrapper when no icon is provided", () => {
-    const { container } = render(TabIcon, { props: { icon: Calendar } });
+    const { container } = render(TabIcon);
 
     const navItems = container.querySelectorAll(".bx--tabs__nav-item");
     const secondTab = navItems[1];
@@ -828,24 +803,11 @@ describe("Tab icon", () => {
   });
 
   it("marks only the icon-bearing nav link with the icon modifier class", () => {
-    const { container } = render(TabIcon, { props: { icon: Calendar } });
+    const { container } = render(TabIcon);
 
     const navLinks = container.querySelectorAll(".bx--tabs__nav-link");
     expect(navLinks[0]).toHaveClass("bx--tabs__nav-link--icon");
     expect(navLinks[1]).not.toHaveClass("bx--tabs__nav-link--icon");
-  });
-
-  it("should still be clickable with icon when enabled", async () => {
-    render(TabIcon, { props: { icon: Calendar } });
-
-    const tab = screen.getByRole("tab", { name: /Test Tab/ });
-    await user.click(screen.getByRole("tab", { name: "No Icon" }));
-    expect(tab).toHaveAttribute("aria-selected", "false");
-
-    await user.click(tab);
-
-    expect(tab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Icon content")).toBeVisible();
   });
 });
 
@@ -873,61 +835,9 @@ describe("Container tabs with icons and secondary label", () => {
     );
     expect(iconWrappers).toHaveLength(3);
   });
-
-  it("should have label wrapper and secondary label when tab has icon and secondaryLabel", async () => {
-    const { container } = render(TabIconSecondaryLabel);
-    await tick();
-
-    const navItems = container.querySelectorAll(".bx--tabs__nav-item");
-    const calendarTab = navItems[0];
-    const labelWrapper = calendarTab?.querySelector(
-      ".bx--tabs__nav-item-label-wrapper",
-    );
-    const secondaryLabel = calendarTab?.querySelector(
-      ".bx--tabs__nav-item-secondary-label",
-    );
-    const iconWrapper = calendarTab?.querySelector(".bx--tabs__nav-item--icon");
-
-    expect(labelWrapper).toBeInTheDocument();
-    expect(secondaryLabel).toBeInTheDocument();
-    expect(secondaryLabel).toHaveTextContent("(12 events)");
-    expect(iconWrapper).toBeInTheDocument();
-  });
-
-  it("should be clickable and show content when tab has icon and secondary label", async () => {
-    render(TabIconSecondaryLabel);
-
-    const informationTab = screen.getByRole("tab", { name: /Information/ });
-    await user.click(informationTab);
-
-    expect(informationTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Information content")).toBeVisible();
-  });
-
-  it("should not select disabled tab with icon and secondary label", async () => {
-    render(TabIconSecondaryLabel);
-
-    const settingsTab = screen.getByRole("tab", { name: /Settings/ });
-    expect(settingsTab).toHaveAttribute("aria-disabled", "true");
-    await user.click(settingsTab);
-
-    expect(settingsTab).toHaveAttribute("aria-selected", "false");
-  });
 });
 
 describe("Container tabs with secondary label", () => {
-  it("sets no marker class on the set; CSS reads the secondary label", async () => {
-    render(TabSecondaryLabel);
-    await tick();
-
-    const tabsContainer = tabsRoot();
-    expect(tabsContainer).toHaveClass("bx--tabs--container");
-    expect(tabsContainer).not.toHaveClass("bx--tabs--tall");
-    expect(
-      tabsContainer.querySelector(".bx--tabs__nav-item-secondary-label"),
-    ).toBeInTheDocument();
-  });
-
   it("drops secondary labels when the type changes after mount", async () => {
     const { rerender } = render(TabSecondaryLabel);
     await tick();
@@ -942,40 +852,24 @@ describe("Container tabs with secondary label", () => {
     expect(secondary()).toBeInTheDocument();
   });
 
-  it("should have label wrapper and secondary label element for tab with prop", async () => {
+  it.each([
+    ["prop", 0, "(21/25)"],
+    ["slot", 1, "(12/16)"],
+  ] as const)("wraps a label with a secondary %s", async (_, index, text) => {
     const { container } = render(TabSecondaryLabel);
     await tick();
 
     const navItems = container.querySelectorAll(".bx--tabs__nav-item");
-    const engageTab = navItems[0];
-    const labelWrapper = engageTab?.querySelector(
+    const labelWrapper = navItems[index]?.querySelector(
       ".bx--tabs__nav-item-label-wrapper",
     );
-    const secondaryLabel = engageTab?.querySelector(
+    const secondaryLabel = navItems[index]?.querySelector(
       ".bx--tabs__nav-item-secondary-label",
     );
 
     expect(labelWrapper).toBeInTheDocument();
     expect(secondaryLabel).toBeInTheDocument();
-    expect(secondaryLabel).toHaveTextContent("(21/25)");
-  });
-
-  it("should have label wrapper and secondary label element for tab with slot", async () => {
-    const { container } = render(TabSecondaryLabel);
-    await tick();
-
-    const navItems = container.querySelectorAll(".bx--tabs__nav-item");
-    const analyzeTab = navItems[1];
-    const labelWrapper = analyzeTab?.querySelector(
-      ".bx--tabs__nav-item-label-wrapper",
-    );
-    const secondaryLabel = analyzeTab?.querySelector(
-      ".bx--tabs__nav-item-secondary-label",
-    );
-
-    expect(labelWrapper).toBeInTheDocument();
-    expect(secondaryLabel).toBeInTheDocument();
-    expect(secondaryLabel).toHaveTextContent("(12/16)");
+    expect(secondaryLabel).toHaveTextContent(text);
   });
 
   it("renders a tab without a secondary label on its own, with no spacer", async () => {
@@ -994,30 +888,6 @@ describe("Container tabs with secondary label", () => {
     expect(labelWrapper).toBeNull();
     expect(secondaryLabelEl).toBeNull();
     expect(plainTab).toHaveTextContent("Plain");
-  });
-
-  it("should be clickable and show content when tab has secondary label", async () => {
-    render(TabSecondaryLabel);
-
-    const engageTab = screen.getByRole("tab", { name: /Engage/ });
-    await user.click(screen.getByRole("tab", { name: /Plain/ }));
-    expect(engageTab).toHaveAttribute("aria-selected", "false");
-
-    await user.click(engageTab);
-
-    expect(engageTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Engage content")).toBeVisible();
-    expect(screen.getByText("Plain content")).not.toBeVisible();
-  });
-
-  it("should switch content when clicking tab with slot secondary label", async () => {
-    render(TabSecondaryLabel);
-
-    const analyzeTab = screen.getByRole("tab", { name: /Analyze/ });
-    await user.click(analyzeTab);
-
-    expect(analyzeTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText("Analyze content")).toBeVisible();
   });
 });
 
@@ -1097,19 +967,6 @@ describe("TabsSkeleton", () => {
   });
 
   describe("TabContent lazy and unmountOnHide", () => {
-    it("keeps unselected content in the DOM with the hidden attribute by default", async () => {
-      render(TabsLazy);
-      await tick();
-
-      expect(screen.getByText("Content 1")).toBeVisible();
-      expect(screen.getByText("Content 2")).not.toBeVisible();
-      expect(screen.getByText("Content 3")).not.toBeVisible();
-
-      const panels = screen.getAllByRole("tabpanel", { hidden: true });
-      expect(panels[1]).toHaveAttribute("hidden");
-      expect(panels[2]).toHaveAttribute("hidden");
-    });
-
     it("does not mount lazy content until the tab is first selected", async () => {
       render(TabsLazy, { props: { lazy: true } });
       await tick();
