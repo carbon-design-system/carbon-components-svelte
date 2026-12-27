@@ -157,29 +157,11 @@ describe("createDialogLifecycle", () => {
       expect(restoreFocusReturn).toHaveBeenCalledTimes(1);
     });
 
-    it("leaves the restore to transitionend when the container transitions", async () => {
-      vi.stubGlobal("getComputedStyle", () => ({
-        transitionDuration: "0s, 0.24s",
-      }));
-      const { lifecycle, restoreFocusReturn, setLiveOpen } = createHarness({
-        getContainer: () => ({}) as Element,
-      });
-
-      setLiveOpen(true);
-      lifecycle.syncOpen(true);
-      setLiveOpen(false);
-      lifecycle.syncOpen(false);
-      await Promise.resolve().then().then().then();
-
-      expect(restoreFocusReturn).not.toHaveBeenCalled();
-      vi.unstubAllGlobals();
-    });
-
     it("restores focus after the transition time when transitionend never fires", async () => {
       vi.useFakeTimers();
       vi.stubGlobal("getComputedStyle", () => ({
-        transitionDuration: "0.24s, 0s",
-        transitionDelay: "0.01s, 0s",
+        transitionDuration: "0s, 0.24s, 0s",
+        transitionDelay: "0s, 0.01s, 0s",
       }));
       const { lifecycle, restoreFocusReturn, setLiveOpen } = createHarness({
         getContainer: () => ({}) as Element,
