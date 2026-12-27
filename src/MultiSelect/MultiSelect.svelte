@@ -2357,9 +2357,8 @@
             />
           {/if}
           <ListBoxMenuIcon
-            on:click={(event) => {
+            on:click={() => {
               if (effectiveDisabled) return;
-              event.stopPropagation();
               if (open) open = false;
               else openMenu("click");
             }}

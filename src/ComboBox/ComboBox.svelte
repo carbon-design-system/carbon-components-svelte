@@ -2010,9 +2010,8 @@
         {/if}
         <ListBoxMenuIcon
           aria-hidden={readonly ? "true" : undefined}
-          on:click={(event) => {
+          on:click={() => {
             if (effectiveDisabled || readonly) return;
-            event.stopPropagation();
             if (open) open = false;
             else openMenu("click");
           }}

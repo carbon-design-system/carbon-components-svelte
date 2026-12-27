@@ -52,6 +52,24 @@ describe.each(caseRows)("%s close event", (_, c) => {
     },
   );
 
+  it("closes when another list box is opened from its chevron", async () => {
+    const onClose = setup();
+    await user.click(field());
+    const [first] = screen.getAllByRole("combobox");
+
+    renderCase(c);
+    const [chevron] = screen.getAllByTitle("Open menu");
+    await user.click(chevron);
+
+    const second = screen.getAllByRole("combobox")[1];
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByTitle("Close menu"));
+    expect(second).toHaveAttribute("aria-expanded", "false");
+  });
+
   it.each(triggers)(
     "does not dispatch close on $description while collapsed",
     async ({ act }) => {
