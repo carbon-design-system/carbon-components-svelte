@@ -142,12 +142,14 @@ function skipString(src, start) {
   return -1;
 }
 /**
- * Index just past the `}` matching the `{` at `start`, or -1.
+ * Index just past the `close` matching the `open` at `start`, or -1.
  * @param {string} src
  * @param {number} start
+ * @param {string} [open]
+ * @param {string} [close]
  * @returns {number}
  */
-function skipExpression(src, start) {
+function skipExpression(src, start, open = "{", close = "}") {
   let depth = 0;
   for (let i = start; i < src.length; i++) {
     const c = src[i];
@@ -159,12 +161,12 @@ function skipExpression(src, start) {
       if (newline < 0) return -1;
       i = newline;
     } else if (c === "/" && src[i + 1] === "*") {
-      const close = src.indexOf("*/", i + 2);
-      if (close < 0) return -1;
-      i = close + 1;
-    } else if (c === "{") {
+      const end = src.indexOf("*/", i + 2);
+      if (end < 0) return -1;
+      i = end + 1;
+    } else if (c === open) {
       depth++;
-    } else if (c === "}" && --depth === 0) {
+    } else if (c === close && --depth === 0) {
       return i + 1;
     }
   }
@@ -410,18 +412,7 @@ const SCRIPT_RULES = [
     "keyword",
     (state, at) => state.svelte && startsLine(state.code, at),
   ],
-  [
-    IDENTIFIER,
-    (text, at, state) =>
-      classifyIdentifier(
-        text,
-        state.code,
-        at,
-        state.out,
-        state.brackets[state.brackets.length - 1],
-        state.svelte,
-      ),
-  ],
+  [IDENTIFIER, classifyIdentifier],
   [JS_OPERATOR, "operator"],
   [PUNCTUATION, (text) => punctuationType(text)],
 ];
@@ -537,34 +528,6 @@ function lexTemplate(code, at, out, svelte) {
   return pos;
 }
 /**
- * Index of the `)` that closes the `(` before `at`, skipping strings,
- * templates, and comments, or -1.
- * @param {string} code
- * @param {number} at
- */
-function closingParen(code, at) {
-  let depth = 1;
-  for (let i = at; i < code.length; i++) {
-    const c = code[i];
-    if (c === '"' || c === "'" || c === "`") {
-      i = skipString(code, i);
-      if (i < 0) return -1;
-    } else if (c === "/" && code[i + 1] === "/") {
-      i = code.indexOf("\n", i);
-      if (i < 0) return -1;
-    } else if (c === "/" && code[i + 1] === "*") {
-      i = code.indexOf("*/", i + 2);
-      if (i < 0) return -1;
-      i++;
-    } else if (c === "(") {
-      depth++;
-    } else if (c === ")" && --depth === 0) {
-      return i;
-    }
-  }
-  return -1;
-}
-/**
  * Whether the `(` before `at` opens parameters: after `function` or a
  * function declaration's name, after `catch`, or followed (past its `)`)
  * by `=>`, or by `{` after a name (a method).
@@ -584,9 +547,9 @@ function opensParams(code, at, previous, out) {
   ) {
     return true;
   }
-  const close = closingParen(code, at);
-  if (close < 0) return false;
-  AFTER_PARAMS.lastIndex = close + 1;
+  const end = skipExpression(code, at - 1, "(", ")");
+  if (end < 0) return false;
+  AFTER_PARAMS.lastIndex = end;
   const after = AFTER_PARAMS.exec(code)?.[1];
   if (after === "=>") return true;
   if (
@@ -636,15 +599,14 @@ function opensBlock(previous) {
 }
 /**
  * @param {string} name
- * @param {string} code
  * @param {number} pos
- * @param {Token[]} out
- * @param {string | undefined} bracket - the innermost open bracket: `{`,
- *   `block`, `{pattern`, `[pattern`, …
- * @param {boolean} svelte - Svelte's runes and `$store` references
+ * @param {ScriptState} state
  * @returns {TokenType | null}
  */
-function classifyIdentifier(name, code, pos, out, bracket, svelte) {
+function classifyIdentifier(name, pos, { code, out, brackets, svelte }) {
+  // `{`, `block`, `{pattern`, `[pattern`, …
+  const bracket = brackets[brackets.length - 1];
+  const end = pos + name.length;
   const previous = lastSignificant(out);
   // `export default`: the module's default export, not a `switch` case.
   if (name === "default" && previous?.text === "export") {
@@ -654,22 +616,23 @@ function classifyIdentifier(name, code, pos, out, bracket, svelte) {
     if (name === "from") return "module-keyword";
     if (name === "as") return "keyword";
     // `import type { A }`, `import { type A }`.
-    if (name === "type") {
-      NEXT_IS_BINDING.lastIndex = pos + name.length;
-      if (NEXT_IS_BINDING.test(code)) return "definition-keyword";
+    if (name === "type" && sticky(NEXT_IS_BINDING, code, end)) {
+      return "definition-keyword";
     }
     // A component or class keeps its tag and type color; others are bindings.
     return UPPERCASE.test(name) ? "type-name" : "definition";
   }
   const inBraces = bracket === "{" || bracket === "{pattern";
   if (previous?.text === "." || previous?.text === "?.") {
-    NEXT_IS_CALL.lastIndex = pos + name.length;
-    return NEXT_IS_CALL.test(code) ? "function" : "property-name";
+    return sticky(NEXT_IS_CALL, code, end) ? "function" : "property-name";
   }
   // An object or type literal key, including keyword names (`{ default: x }`).
-  if (inBraces && (!previous || BEFORE_KEY.has(previous.text))) {
-    NEXT_IS_KEY_COLON.lastIndex = pos + name.length;
-    if (NEXT_IS_KEY_COLON.test(code)) return "property-name";
+  if (
+    inBraces &&
+    (!previous || BEFORE_KEY.has(previous.text)) &&
+    sticky(NEXT_IS_KEY_COLON, code, end)
+  ) {
+    return "property-name";
   }
   // A parameter name, not its type annotation or default value.
   if (bracket === "(pattern") {
@@ -687,14 +650,13 @@ function classifyIdentifier(name, code, pos, out, bracket, svelte) {
     // A name a destructuring pattern declares, not a default value after `=`.
     bracket?.endsWith("pattern") &&
     previous?.text !== "=" &&
-    !NEXT_IS_MEMBER.test(code.slice(pos + name.length, pos + name.length + 2))
+    !NEXT_IS_MEMBER.test(code.slice(end, end + 2))
   ) {
     return "definition";
   }
   // `$: doubled = count * 2` declares `doubled`.
-  if (previous?.text === "$:") {
-    NEXT_IS_ASSIGN.lastIndex = pos + name.length;
-    if (NEXT_IS_ASSIGN.test(code)) return "definition";
+  if (previous?.text === "$:" && sticky(NEXT_IS_ASSIGN, code, end)) {
+    return "definition";
   }
   // `$state(0)` is a rune; `$count` and `$$restProps` are Svelte's own.
   if (svelte && name.length > 1 && name[0] === "$") {
@@ -709,13 +671,10 @@ function classifyIdentifier(name, code, pos, out, bracket, svelte) {
   if (name === "this" || name === "super") return "self";
   if (previous?.type === "definition-keyword") return "definition";
   // A single arrow parameter, `x => x * 2`.
-  NEXT_IS_ARROW.lastIndex = pos + name.length;
-  if (NEXT_IS_ARROW.test(code)) return "definition";
-  NEXT_IS_CALL.lastIndex = pos + name.length;
-  if (NEXT_IS_CALL.test(code)) return "function";
+  if (sticky(NEXT_IS_ARROW, code, end)) return "definition";
+  if (sticky(NEXT_IS_CALL, code, end)) return "function";
   // A template tag, html`…`.
-  NEXT_IS_TEMPLATE.lastIndex = pos + name.length;
-  if (NEXT_IS_TEMPLATE.test(code)) return "function";
+  if (sticky(NEXT_IS_TEMPLATE, code, end)) return "function";
   if (UPPERCASE.test(name)) return "type-name";
   // TypeScript's built-in types, in a type position: `role: string`.
   if (TS_PRIMITIVES.has(name) && previous && TYPE_POSITION.has(previous.text)) {
@@ -725,7 +684,6 @@ function classifyIdentifier(name, code, pos, out, bracket, svelte) {
 }
 const CSS_COMMENT = /\/\*[\s\S]*?(?:\*\/|$)/y;
 const SCSS_LINE_COMMENT = /\/\/[^\n]*/y;
-const CSS_STRING = /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/y;
 const CSS_NUMBER = /-?(?:\d+\.?\d*|\.\d+)/y;
 const CSS_UNIT = /%|[a-z]+/iy;
 const CSS_COLOR = /#[\da-f]{3,8}\b/iy;
@@ -801,11 +759,10 @@ const WHITESPACE_CHAR = /\s/;
 function cssIdentifier(text, at, state) {
   if (state.attribute === "name") return "attribute-name";
   if (state.attribute === "value") return "attribute-value";
-  NEXT_IS_CALL.lastIndex = at + text.length;
-  if (NEXT_IS_CALL.test(state.code)) return "function";
+  const end = at + text.length;
+  if (sticky(NEXT_IS_CALL, state.code, end)) return "function";
   if (state.selector) return "tag-name";
-  NEXT_IS_COLON.lastIndex = at + text.length;
-  if (NEXT_IS_COLON.test(state.code)) return "property-name";
+  if (sticky(NEXT_IS_COLON, state.code, end)) return "property-name";
   return text.startsWith("--") ? "variable-name" : null;
 }
 /** @type {Rule<CssState>[]} */
@@ -820,7 +777,7 @@ const CSS_RULES = [
   [SCSS_INTERPOLATION, "special", (state) => state.scss],
   [SCSS_VARIABLE, "variable-name", (state) => state.scss],
   [
-    CSS_STRING,
+    JS_STRING,
     (_text, _at, state) =>
       state.attribute === "value" ? "attribute-value" : "string",
   ],
@@ -886,23 +843,6 @@ const DIRECTIVE =
   /^(on|bind|class|style|use|transition|in|out|animate|let):(.+)$/;
 const SCSS_LANG = /^["']?s[ac]ss["']?$/i;
 /**
- * Bracket depth of each token in `tokens[from..]`, relative to the first.
- * @param {Token[]} tokens
- * @param {number} from
- */
-function depths(tokens, from) {
-  /** @type {number[]} */
-  const result = [];
-  let depth = 0;
-  for (let i = from; i < tokens.length; i++) {
-    const { text } = tokens[i];
-    if (CLOSE_BRACKETS.has(text)) depth--;
-    result.push(depth);
-    if (OPEN_BRACKETS.has(text)) depth++;
-  }
-  return result;
-}
-/**
  * Marks the names a binding pattern declares, in `tokens[from..to)`:
  * `item`, `{ id, name }`, `[a, b]`, `{ id: renamed }`. Keys, types, and
  * default values keep their colors.
@@ -930,9 +870,12 @@ function definePattern(tokens, from, to) {
  * @param {(token: Token) => boolean} match
  */
 function findTopLevel(tokens, from, match) {
-  const levels = depths(tokens, from);
+  let depth = 0;
   for (let i = from; i < tokens.length; i++) {
-    if (levels[i - from] === 0 && match(tokens[i])) return i;
+    const { text } = tokens[i];
+    if (CLOSE_BRACKETS.has(text)) depth--;
+    if (depth === 0 && match(tokens[i])) return i;
+    if (OPEN_BRACKETS.has(text)) depth++;
   }
   return tokens.length;
 }
@@ -1217,8 +1160,10 @@ const JSON_RULES = [
   [
     JSON_STRING,
     (text, at, state) => {
-      NEXT_IS_COLON.lastIndex = at + text.length;
-      return NEXT_IS_COLON.test(state.code) ? "property-name" : "string";
+      const end = at + text.length;
+      return sticky(NEXT_IS_COLON, state.code, end)
+        ? "property-name"
+        : "string";
     },
   ],
   [JSON_NUMBER, "number"],
@@ -1381,7 +1326,6 @@ const FIRST_CHAR = new Map([
   [SCSS_LINE_COMMENT, /\//],
   [SCSS_INTERPOLATION, /#/],
   [SCSS_VARIABLE, /\$/],
-  [CSS_STRING, /["']/],
   [CSS_AT_RULE, /@/],
   [CSS_COLOR, /#/],
   [CSS_SELECTOR_MARK, /[.#:]/],
