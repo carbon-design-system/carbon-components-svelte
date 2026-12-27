@@ -1,7 +1,7 @@
 ---
 components: ["DataGrid"]
 description: Data grids show values in rows and columns that people move through, select as a range, copy and edit, like a spreadsheet. Use one for large sets of cells that people compare.
-keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals"]
+keywords: ["spreadsheet", "cells", "copy", "paste", "edit", "totals", "sort", "column groups"]
 ---
 
 <script>
@@ -102,6 +102,18 @@ Moving to a frozen cell with <DocKbd label="Home" /> or <DocKbd label="Ctrl" /> 
   frozenRows={1}
   height={280}
 />
+
+## Column groups
+
+Set the same `group` on neighboring columns to put one heading above them, as in [DataTable](/components/DataTable#column-groups). The name stays in view while its columns scroll, and a click on it selects them all. A group that runs past the frozen columns gets a heading on each side.
+
+<FileSource src="/framed/DataGrid/DataGridHeaders" />
+
+## Sorting
+
+Set `sortable` on a column to add a sort button to its header. A click on the name still selects the column. From the first row, <DocKbd label="ArrowUp" /> moves to the button, <DocKbd label="ArrowLeft" /> and <DocKbd label="ArrowRight" /> to the next one, and <DocKbd label="ArrowDown" /> back to the cells.
+
+The grid doesn't reorder `rows`, since a cell's address is its place in them. Bind `sortKey` and `sortDirection` and sort the rows yourself, as the example above does, or handle `sort` to ask a server. Call `event.preventDefault()` to leave the sort as it is.
 
 ## Selection
 
@@ -206,7 +218,7 @@ The grid follows the page's direction. Column 1 sits at the right, the frozen co
 | Do | Why |
 | :--- | :--- |
 | Use a data grid for cells people compare, select as a range and copy | The model is cells with an address, not records with actions. |
-| Use [DataTable](/components/DataTable) for records with sorting, row selection, expansion and a toolbar | Those belong to a row, and a `grid` role has no place for them. |
+| Use [DataTable](/components/DataTable) for records with row selection, expansion and a toolbar | Those belong to a row, and a `grid` role has no place for them. |
 | Give the grid a `labelText` | A grid has no caption of its own. |
 | Set a fixed `height` for large data | The grid scrolls inside it, and only the rows in view are painted. |
 | Do not nest a grid in a container that scrolls | The grid scrolls itself, and two scrollers fight over the wheel. |
