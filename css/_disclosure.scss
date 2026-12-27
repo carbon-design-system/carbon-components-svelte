@@ -127,7 +127,6 @@
     }
 
     .#{$prefix}--disclosure__arrow {
-      fill: $layer-selected-inverse;
       transform: rotate(-90deg) #{"/*rtl:ignore*/"};
     }
   }
