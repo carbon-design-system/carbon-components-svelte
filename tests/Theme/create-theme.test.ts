@@ -386,6 +386,85 @@ describe("createTheme warnings", () => {
   });
 });
 
+describe("createTheme mark", () => {
+  it("colors what stands on the page and leaves the brand's fills", () => {
+    const { tokens, warnings } = createTheme({
+      brand: "#ffc400",
+      mark: "#161616",
+    });
+    expect(warnings).toEqual([]);
+    expect(tokens).toMatchObject({
+      "button-primary": "#ffc400",
+      "background-brand": "#ffc400",
+      "link-primary": "#161616",
+      "link-primary-hover": "#161616",
+      "link-secondary": "#161616",
+      interactive: "#161616",
+      "border-interactive": "#161616",
+      "icon-interactive": "#161616",
+      "button-tertiary": "#161616",
+      // The fill below the button's white text.
+      "button-tertiary-hover": "#292929",
+      focus: "#161616",
+    });
+  });
+});
+
+describe("createTheme neutral", () => {
+  const neutrals = ["#84806f", "#6b8a94", "#8a7a90", "#0f62fe", "#a0c814"];
+
+  it.each(["white", "g10", "g80", "g90", "g100"] as const)(
+    "keeps every pair of %s above its minimum",
+    (theme) => {
+      for (const neutral of neutrals) {
+        const { warnings } = createTheme({ theme, brand: "#0f62fe", neutral });
+        expect(warnings, neutral).toEqual([]);
+      }
+    },
+  );
+
+  it("tints each gray and leaves white, black and colors", () => {
+    const { tokens } = createTheme({ brand: "#0f62fe", neutral: "#84806f" });
+    const grays = Object.entries({ ...colorTokens, ...componentTokens }).filter(
+      ([, { white }]) => /^#(..)\1\1$|^rgba\((\d+), \2, \2,/.test(white),
+    );
+    const tinted = grays.filter(
+      ([, { white }]) => !/^#(?:ffffff|000000)$|^rgba\((?:255|0),/.test(white),
+    );
+    expect(tinted).toHaveLength(109);
+    for (const [token, { white }] of grays) {
+      const value = tokens[token as keyof typeof tokens];
+      if (tinted.some(([name]) => name === token)) {
+        expect.soft(value, token).not.toBe(white);
+        expect.soft(value, token).toBeDefined();
+      } else {
+        expect.soft(value, token).toBeUndefined();
+      }
+    }
+    expect(tokens["background-hover"]).toMatch(
+      /^rgba\(\d+, \d+, \d+, 0\.12\)$/,
+    );
+    expect(tokens).not.toHaveProperty("support-error");
+  });
+
+  it("lets an override of a first-layer token reach the page", () => {
+    const { tokens } = createTheme({
+      brand: "#0f62fe",
+      neutral: "#84806f",
+      tokens: { "layer-01": "#fffdf5" },
+    });
+    expect(tokens.layer).toBe("#fffdf5");
+  });
+
+  it("throws a TypeError for a color it can't read", () => {
+    const brand = "#0f62fe";
+    expect(() => createTheme({ brand, neutral: "sand" })).toThrow(
+      /neutral must/,
+    );
+    expect(() => createTheme({ brand, mark: "#12" })).toThrow(/mark must/);
+  });
+});
+
 describe("createTheme css", () => {
   it("scopes the tokens to the base theme", () => {
     const { css } = createTheme({

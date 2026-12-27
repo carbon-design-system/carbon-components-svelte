@@ -10,6 +10,19 @@ export interface CreateThemeOptions {
   /** Brand color as `#rgb` or `#rrggbb`. It becomes `button-primary`. */
   brand: string;
   /**
+   * Color of what stands on the page, as `#rgb` or `#rrggbb`: links,
+   * interactive borders and icons, tertiary buttons, and focus. Set it when
+   * the brand is too light to read on the page.
+   * By default, these are derived from `brand`.
+   */
+  mark?: string;
+  /**
+   * Color that tints the grays, as `#rgb` or `#rrggbb`. Every gray of the
+   * base theme takes its hue and keeps its own luminance, so the contrast
+   * stays. White and black don't change.
+   */
+  neutral?: string;
+  /**
    * Tokens to set as given. They win over derived tokens; set one to
    * `undefined` to keep the base theme's value.
    */

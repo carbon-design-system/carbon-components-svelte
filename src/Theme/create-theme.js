@@ -110,6 +110,19 @@ const VIZ_ALIASES = {
   "support-info": "viz-info",
 };
 
+// Tokens drawn on the page in the brand's color, which `mark` replaces.
+/** @type {CarbonToken[]} */
+const MARK_TOKENS = [
+  "link-primary",
+  "link-primary-hover",
+  "link-secondary",
+  "interactive",
+  "border-interactive",
+  "icon-interactive",
+  "button-tertiary",
+  "focus",
+];
+
 /** @type {[foreground: CarbonToken, minimum: number][]} */
 const ON_PAGE = [
   ["link-primary", 4.5],
@@ -282,6 +295,89 @@ function baseValue(theme, token) {
   return values[token][theme];
 }
 
+const RGBA = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/;
+
+/**
+ * The base theme's grays in the hue and saturation of `neutral`, each as
+ * light as it was, so the theme keeps its contrast. White and black stay.
+ * @param {CarbonTheme} theme
+ * @param {[number, number, number]} neutral
+ */
+function tintGrays(theme, neutral) {
+  const hsl = toHsl(neutral);
+  /** @type {Map<string, string>} */
+  const tints = new Map();
+  /** @param {string} color */
+  function luminance(color) {
+    return relativeLuminance(
+      /** @type {[number, number, number]} */ (parseHex(color)),
+    );
+  }
+  /** @param {string} gray */
+  function tint(gray) {
+    const known = tints.get(gray);
+    if (known) return known;
+    const rgb = parseHex(gray);
+    if (!rgb || rgb[0] !== rgb[1] || rgb[1] !== rgb[2]) return gray;
+    if (rgb[0] === 0 || rgb[0] === 1) return gray;
+    const tinted = withLuminance(hsl, luminance(gray));
+    tints.set(gray, tinted);
+    return tinted;
+  }
+
+  // Rounding to 8 bits can cost the last hundredth of a ratio that the gray
+  // only just has, such as 3.01:1 for `border-strong`.
+  for (const [foreground, minimum] of ON_PAGE) {
+    const gray = baseValue(theme, foreground);
+    if (tint(gray) === gray) continue;
+    for (const background of PAGE) {
+      const behind = tint(baseValue(theme, background));
+      const step = luminance(tint(gray)) > luminance(behind) ? 1.005 : 0.995;
+      let target = luminance(gray);
+      while ((contrastRatio(tint(gray), behind) ?? minimum) < minimum) {
+        target *= step;
+        tints.set(gray, withLuminance(hsl, target));
+      }
+    }
+  }
+
+  /** @type {Record<string, string>} */
+  const tokens = {};
+  for (const group of [colorTokens, componentTokens]) {
+    for (const [token, values] of Object.entries(group)) {
+      const value = values[theme];
+      const [, r, g, b, alpha] = value.match(RGBA) ?? [];
+      const solid = alpha ? toHex([+r / 255, +g / 255, +b / 255]) : value;
+      const tinted = tint(solid);
+      if (alpha && tinted !== solid) {
+        const [red, green, blue] = /** @type {[number, number, number]} */ (
+          parseHex(tinted)
+        ).map((channel) => Math.round(channel * 255));
+        tokens[token] = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+      } else if (tinted !== solid || value.startsWith("var(")) {
+        // An alias such as `notification-background-info` resolves where
+        // all.css declares it, so it's set again beside its source.
+        tokens[token] = tinted;
+      }
+    }
+  }
+  return tokens;
+}
+
+/**
+ * @param {string} name
+ * @param {string} value
+ */
+function requireHex(name, value) {
+  const rgb = parseHex(value);
+  if (!rgb) {
+    throw new TypeError(
+      `createTheme: ${name} must be a #rgb or #rrggbb color, got ${JSON.stringify(value)}.`,
+    );
+  }
+  return rgb;
+}
+
 /**
  * @param {CarbonTheme} theme
  * @param {ThemeTokens} tokens
@@ -328,38 +424,51 @@ function checkContrast(theme, tokens) {
  * uses Carbon's own steps; any other color keeps its hue and matches the
  * luminance of Carbon's steps, so contrast carries over.
  *
+ * `mark` is the color of what stands on the page instead: links, interactive
+ * borders and icons, tertiary buttons, and focus. `neutral` gives the base
+ * theme's grays its hue and keeps their luminance.
+ *
  * `tokens` are set as given and win over derived tokens; set one to
  * `undefined` to keep the base theme's value. On a brand too light for white
  * text, `button-primary-text` is dark. `warnings` lists pairs below WCAG AA:
  * the button's text on its fill, and text, links, borders and focus on
  * `background`, `layer` and `field`.
- * @param {{ theme?: CarbonTheme; brand: string; tokens?: ThemeTokens }} options
+ * @param {{ theme?: CarbonTheme; brand: string; mark?: string; neutral?: string; tokens?: ThemeTokens }} options
  * @returns {{ theme: CarbonTheme; tokens: ThemeTokens; warnings: ContrastWarning[]; css: (selector?: string) => string }}
  * @example
  * const { tokens, warnings } = createTheme({ theme: "g100", brand: "#d02670" });
  * // <Theme theme="g100" {tokens} />
  */
 export function createTheme(options) {
-  const { theme = "white", brand, tokens = {} } = options ?? {};
+  const { theme = "white", brand, mark, neutral, tokens = {} } = options ?? {};
   if (!THEMES.includes(theme)) {
     throw new TypeError(
       `createTheme: unknown theme ${JSON.stringify(theme)}. Use one of: ${THEMES.join(", ")}.`,
     );
   }
-  const rgb = parseHex(brand);
-  if (!rgb) {
-    throw new TypeError(
-      `createTheme: brand must be a #rgb or #rrggbb color, got ${JSON.stringify(brand)}.`,
-    );
-  }
-
-  const ramp = createRamp(toHex(rgb));
+  const ramp = createRamp(toHex(requireHex("brand", brand)));
+  const gray = neutral && requireHex("neutral", neutral);
   /** @type {Record<string, string | undefined>} */
-  const merged = {};
+  const merged = gray ? tintGrays(theme, gray) : {};
+  const darkText = gray
+    ? withLuminance(
+        toHsl(gray),
+        relativeLuminance([22 / 255, 22 / 255, 22 / 255]),
+      )
+    : DARK_TEXT;
   for (const [token, step] of Object.entries(STEPS[theme])) {
     merged[token] = ramp(step);
   }
-  Object.assign(merged, tokens);
+  if (mark) {
+    const markRamp = createRamp(toHex(requireHex("mark", mark)));
+    for (const token of MARK_TOKENS) merged[token] = markRamp(0);
+    // The fill of a tertiary button, under its text.
+    merged["button-tertiary-hover"] = markRamp("hover");
+    merged["button-tertiary-active"] = markRamp(20);
+  }
+  // The tinted contextual tokens would hide an override of a first-layer
+  // token, such as `layer-01`.
+  Object.assign(merged, gray ? withContextualTokens(tokens) : tokens);
   if (!("button-primary-text" in tokens)) {
     const text = merged["text-on-color"] ?? baseValue(theme, "text-on-color");
     const fill = merged["button-primary"] ?? baseValue(theme, "button-primary");
@@ -367,9 +476,9 @@ export function createTheme(options) {
     // Down to 4.25:1, white is still easier to read than the dark text.
     if (
       ratio !== null &&
-      ratio < Math.min(4.5, contrastRatio(DARK_TEXT, fill) ?? 0)
+      ratio < Math.min(4.5, contrastRatio(darkText, fill) ?? 0)
     ) {
-      merged["button-primary-text"] = DARK_TEXT;
+      merged["button-primary-text"] = darkText;
     }
   }
   /** @type {ThemeTokens} */
