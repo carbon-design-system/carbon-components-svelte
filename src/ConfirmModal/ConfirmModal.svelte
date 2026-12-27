@@ -145,7 +145,7 @@
   $: selectorPrimaryFocus =
     confirmationPhrase == null
       ? ".bx--modal-footer .bx--btn--secondary"
-      : `#${id}-confirm-modal-phrase`;
+      : `[id=${JSON.stringify(`${id}-confirm-modal-phrase`)}]`;
 
   async function handleSubmit() {
     // A second Enter or click while the first is still running is ignored.

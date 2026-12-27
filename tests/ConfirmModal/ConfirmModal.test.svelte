@@ -2,6 +2,7 @@
   import ConfirmModal from "carbon-components-svelte/ConfirmModal/ConfirmModal.svelte";
   import type { ComponentProps } from "svelte";
 
+  export let id: ComponentProps<ConfirmModal>["id"] = undefined;
   export let open = false;
   export let kind: ComponentProps<ConfirmModal>["kind"] = undefined;
   export let title = "Delete this item?";
@@ -22,6 +23,7 @@
 
 <ConfirmModal
   bind:open
+  {...id === undefined ? {} : { id }}
   {kind}
   {title}
   {confirmText}

@@ -105,6 +105,18 @@ describe("ConfirmModal", () => {
       expect(confirmButton).not.toBeDisabled();
     });
 
+    it("focuses the phrase input with an id that is not a CSS identifier", async () => {
+      const { rerender } = render(ConfirmModalTest, {
+        props: { id: "42:delete", confirmationPhrase: "delete" },
+      });
+
+      await rerender({ open: true });
+
+      await vi.waitFor(() => {
+        expect(screen.getByLabelText("Type delete to confirm")).toHaveFocus();
+      });
+    });
+
     it("accepts a pasted phrase with a trailing space or in another Unicode form", async () => {
       render(ConfirmModalTest, {
         props: {
