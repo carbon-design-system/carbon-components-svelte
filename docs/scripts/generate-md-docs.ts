@@ -14,9 +14,6 @@ import {
   asciiNormalizeGeneratedMarkdown,
   componentApi,
   type ComponentApiEntry,
-  type ComponentApiEvent,
-  type ComponentApiSlot,
-  type ComponentApiTypedef,
   convertDocKbdToKbdForMarkdown,
   fenceInlineSvelte,
   formatMarkdown,
@@ -74,7 +71,7 @@ function renderPropsSection(
   component: ComponentApiEntry,
   componentName: string,
 ) {
-  const props = Array.isArray(component.props) ? component.props : [];
+  const { props } = component;
   if (props.length === 0) return "";
 
   const sorted = [...props].sort((a, b) => {
@@ -119,16 +116,13 @@ function renderTypedefsSection(
   component: ComponentApiEntry,
   componentName: string,
 ) {
-  const typedefs = Array.isArray(component.typedefs) ? component.typedefs : [];
+  const { typedefs } = component;
   if (typedefs.length === 0) return "";
 
   const ts = typedefs
-    .map((t: ComponentApiTypedef) => t?.ts)
-    .filter(Boolean)
+    .map((t) => t.ts)
     .join("\n")
     .trim();
-
-  if (!ts) return "";
 
   return `### \`${componentName}\` typedefs\n\n\`\`\`ts\n${ts}\n\`\`\``;
 }
@@ -137,15 +131,13 @@ function renderSlotsSection(
   component: ComponentApiEntry,
   componentName: string,
 ) {
-  const slots = Array.isArray(component.slots) ? component.slots : [];
+  const { slots } = component;
   if (slots.length === 0) return "";
 
-  const rows = slots.map((slot: ComponentApiSlot) => {
-    const name =
-      slot?.default || slot?.name == null ? "default" : String(slot.name);
-    const detail = slot?.slot_props ? String(slot.slot_props) : "";
-    return [`\`${name}\``, detail ? `\`${detail}\`` : ""];
-  });
+  const rows = slots.map((slot) => [
+    `\`${slot.name ?? "default"}\``,
+    slot.slot_props ? `\`${slot.slot_props}\`` : "",
+  ]);
 
   return `### \`${componentName}\` slots\n\n${renderMarkdownTable(["Slot", "Detail"], rows)}`;
 }
@@ -154,13 +146,9 @@ function renderEventsSection(
   component: ComponentApiEntry,
   componentName: string,
 ) {
-  const events = Array.isArray(component.events) ? component.events : [];
-  const forwarded = events.filter(
-    (e: ComponentApiEvent) => e?.type === "forwarded",
-  );
-  const dispatched = events.filter(
-    (e: ComponentApiEvent) => e?.type === "dispatched",
-  );
+  const { events } = component;
+  const forwarded = events.filter((e) => e.type === "forwarded");
+  const dispatched = events.filter((e) => e.type === "dispatched");
 
   if (forwarded.length === 0 && dispatched.length === 0) return "";
 
@@ -169,34 +157,24 @@ function renderEventsSection(
       ? ""
       : `### \`${componentName}\` forwarded events\n\n${renderMarkdownTable(
           ["Event"],
-          forwarded.map((e: ComponentApiEvent) => [`\`on:${e.name}\``]),
+          forwarded.map((e) => [`\`on:${e.name}\``]),
         )}`;
 
-  const hasDispatchedDescription = dispatched.some(
-    (e: ComponentApiEvent) => e?.description,
-  );
+  const hasDispatchedDescription = dispatched.some((e) => e.description);
   const dispatchedHeaders = hasDispatchedDescription
     ? ["Event", "Detail", "Description"]
     : ["Event", "Detail"];
-
-  const dispatchedRows =
-    dispatched.length === 0
-      ? null
-      : dispatched.map((e: ComponentApiEvent) => {
-          const base = [
-            `\`on:${e.name}\``,
-            e.detail ? `\`${String(e.detail)}\`` : "",
-          ];
-          if (hasDispatchedDescription) base.push(e.description ?? "");
-          return base;
-        });
 
   const dispatchedMd =
     dispatched.length === 0
       ? ""
       : `### \`${componentName}\` dispatched events\n\n${renderMarkdownTable(
           dispatchedHeaders,
-          dispatchedRows ?? [],
+          dispatched.map((e) => [
+            `\`on:${e.name}\``,
+            e.detail ? `\`${e.detail}\`` : "",
+            ...(hasDispatchedDescription ? [e.description ?? ""] : []),
+          ]),
         )}`;
 
   const sections = [forwardedMd, dispatchedMd].filter(Boolean);
@@ -296,20 +274,24 @@ for (const componentName of getComponentNames()) {
 
 // Promise.all keeps input order, so the keys keep one order across builds.
 // The order is part of the chunk hashes.
+const componentDocs = await Promise.all(
+  generatedMdByComponent.map(async ({ componentName, md }) => {
+    const svelteFormatted = await formatSvelteFences(md);
+    const docFormatted = await formatMarkdown(svelteFormatted);
+    const docOut = asciiNormalizeGeneratedMarkdown(docFormatted);
+    fs.writeFileSync(
+      path.join(RAW_COMPONENTS_OUT_DIR, `${componentName}.md`),
+      docOut,
+      "utf8",
+    );
+    return { componentName, md: docOut };
+  }),
+);
 const componentMdSizes = Object.fromEntries(
-  await Promise.all(
-    generatedMdByComponent.map(async ({ componentName, md }) => {
-      const svelteFormatted = await formatSvelteFences(md);
-      const docFormatted = await formatMarkdown(svelteFormatted);
-      const docOut = asciiNormalizeGeneratedMarkdown(docFormatted);
-      fs.writeFileSync(
-        path.join(RAW_COMPONENTS_OUT_DIR, `${componentName}.md`),
-        docOut,
-        "utf8",
-      );
-      return [componentName, Buffer.byteLength(docOut, "utf8")] as const;
-    }),
-  ),
+  componentDocs.map(({ componentName, md }) => [
+    componentName,
+    Buffer.byteLength(md, "utf8"),
+  ]),
 );
 
 fs.writeFileSync(
@@ -328,7 +310,7 @@ const generatedGuides = await Promise.all(
       path.join(PAGES_PATH, `${name}${PAGE_EXTENSION}`),
       "utf8",
     );
-    const { title, md } = await renderGuideMarkdown(source, { name });
+    const { title, md } = await renderGuideMarkdown(source, name);
     fs.writeFileSync(path.join(GUIDES_OUT_DIR, `${name}.md`), md, "utf8");
     return { name, title, md };
   }),
@@ -350,26 +332,16 @@ try {
     { cause: err },
   );
 }
-const sortedByComponentName = [...generatedMdByComponent].sort((a, b) =>
-  a.componentName.localeCompare(b.componentName),
-);
 const introPart = `# Carbon Components Svelte\n\n${overviewMd}`;
 const formattedIntro = asciiNormalizeGeneratedMarkdown(
   (await formatMarkdown(introPart)).trimEnd(),
 );
 const guideParts = generatedGuides.map(({ md }) => shiftMarkdownHeadings(md));
-const componentParts = sortedByComponentName.map(({ componentName }) => {
-  const formattedPath = path.join(
-    RAW_COMPONENTS_OUT_DIR,
-    `${componentName}.md`,
-  );
-  const formattedMd = fs.readFileSync(formattedPath, "utf8");
-  return shiftMarkdownHeadings(formattedMd);
-});
+const componentParts = componentDocs.map(({ md }) => shiftMarkdownHeadings(md));
 const fullParts = [formattedIntro, ...guideParts, ...componentParts];
 fs.writeFileSync(
   path.join("./public", "llms-full.txt"),
-  asciiNormalizeGeneratedMarkdown(fullParts.join("\n\n")),
+  fullParts.join("\n\n"),
   "utf8",
 );
 

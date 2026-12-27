@@ -3,6 +3,7 @@ import path from "node:path";
 import { markupVisitorKeys, parse, walk } from "svelte-ast";
 import { createFormatter } from "./format.ts";
 import { readFrontmatter, splitFrontmatter } from "./frontmatter.ts";
+import { parsesAsSvelte } from "./markdown.ts";
 import { stripDocsOnly } from "./strip-docs-only.ts";
 
 const formatSvelte = createFormatter("svelte");
@@ -40,10 +41,10 @@ export type ComponentApiEvent = {
 
 export type ComponentApiEntry = {
   moduleName: string;
-  props?: ComponentApiProp[];
-  typedefs?: ComponentApiTypedef[];
-  slots?: ComponentApiSlot[];
-  events?: ComponentApiEvent[];
+  props: ComponentApiProp[];
+  typedefs: ComponentApiTypedef[];
+  slots: ComponentApiSlot[];
+  events: ComponentApiEvent[];
   rest_props?: { type: string; name: string };
 };
 
@@ -54,10 +55,7 @@ export type ComponentApiFile = {
 const TAG_LINE_RE = /^\s*</;
 const WHITESPACE_RE = /\s+/;
 
-const DOC_KBD_SELF_CLOSING_DQUOT_RE =
-  /<DocKbd\b\s+label\s*=\s*"([^"]*)"\s*\/>/g;
-const DOC_KBD_SELF_CLOSING_SQUOT_RE =
-  /<DocKbd\b\s+label\s*=\s*'([^']*)'\s*\/>/g;
+const DOC_KBD_RE = /<DocKbd\b\s+label\s*=\s*(["'])(.*?)\1\s*\/>/g;
 
 const KBD_HTML_ESCAPE_AMP = /&/g;
 const KBD_HTML_ESCAPE_LT = /</g;
@@ -79,12 +77,8 @@ export const componentApi = JSON.parse(
   ),
 ) as ComponentApiFile;
 
-const componentApiByName = componentApi.components.reduce<Record<string, true>>(
-  (a, c) => {
-    a[c.moduleName] = true;
-    return a;
-  },
-  {},
+const componentNames = new Set(
+  componentApi.components.map((c) => c.moduleName),
 );
 
 const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g;
@@ -98,13 +92,10 @@ function escapeKbdInnerText(label: string) {
 }
 
 export function convertDocKbdToKbdForMarkdown(body: string) {
-  return body
-    .replace(DOC_KBD_SELF_CLOSING_DQUOT_RE, (_m, label: string) => {
-      return `<kbd>${escapeKbdInnerText(label)}</kbd>`;
-    })
-    .replace(DOC_KBD_SELF_CLOSING_SQUOT_RE, (_m, label: string) => {
-      return `<kbd>${escapeKbdInnerText(label)}</kbd>`;
-    });
+  return body.replace(
+    DOC_KBD_RE,
+    (_m, _quote, label: string) => `<kbd>${escapeKbdInnerText(label)}</kbd>`,
+  );
 }
 
 function lineOpensKbdMarkdownHtml(line: string) {
@@ -112,7 +103,7 @@ function lineOpensKbdMarkdownHtml(line: string) {
   return MD_LINE_OPENS_KBD_RE.test(t) || MD_LINE_OPENS_KBD_CLOSE_RE.test(t);
 }
 
-export function inlineFileSources(body: string, pagesDir = "src/pages") {
+export function inlineFileSources(body: string) {
   const lines = body.split("\n");
   const out: string[] = [];
 
@@ -145,7 +136,7 @@ export function inlineFileSources(body: string, pagesDir = "src/pages") {
     }
 
     const rel = src.startsWith("/") ? src.slice(1) : src;
-    const filePath = path.join(pagesDir, `${rel}.svelte`);
+    const filePath = path.join("src/pages", `${rel}.svelte`);
 
     try {
       const source = stripDocsOnly(fs.readFileSync(filePath, "utf8"));
@@ -162,7 +153,7 @@ export function inlineFileSources(body: string, pagesDir = "src/pages") {
 }
 
 function isIconName(text: string): boolean {
-  return ICON_NAME_RE.test(text) && !(text in componentApiByName);
+  return ICON_NAME_RE.test(text) && !componentNames.has(text);
 }
 
 function injectImportsIntoSvelteSnippet(code: string): string {
@@ -199,14 +190,10 @@ function injectImportsIntoSvelteSnippet(code: string): string {
     return code;
   }
 
-  const actionImports = [...actions];
-  const ccsImports = [...inlineComponents, ...actionImports].filter(Boolean);
-  const iconImports = [...icons].filter(Boolean);
+  const ccsImports = [...inlineComponents, ...actions].sort();
+  const iconImports = [...icons].sort();
 
   if (ccsImports.length === 0 && iconImports.length === 0) return code;
-
-  ccsImports.sort();
-  iconImports.sort();
 
   const scriptLines = [
     "<script>",
@@ -224,15 +211,6 @@ function injectImportsIntoSvelteSnippet(code: string): string {
   ];
 
   return scriptLines.join("\n") + code.trimStart();
-}
-
-function parsesAsSvelte(markup: string): boolean {
-  try {
-    parse(markup, { css: false });
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 export function fenceInlineSvelte(body: string) {
@@ -369,14 +347,10 @@ export async function formatSvelteFences(markdown: string) {
     }
 
     out.push(chunk.open);
-    if (chunk.lang === "svelte") {
-      const formatted = formattedCodes[formattedIdx++];
-      const codeToUse = formatted ?? chunk.code ?? "";
-      if (codeToUse.length > 0) out.push(...codeToUse.split("\n"));
-    } else {
-      const md = chunk.code ?? "";
-      if (md.length > 0) out.push(...md.split("\n"));
-    }
+    const formatted =
+      chunk.lang === "svelte" ? formattedCodes[formattedIdx++] : null;
+    const code = formatted ?? chunk.code;
+    if (code) out.push(...code.split("\n"));
     if (chunk.close !== null) out.push(chunk.close);
   }
 
@@ -503,13 +477,9 @@ export function stripRenderedMarkup(body: string) {
  * Renders a guide page (`src/pages/<name>.md`) to Markdown with the same
  * steps as a component page: the frontmatter is split off (its `title`
  * becomes the heading), `<FileSource>` is inlined, and Svelte fences,
- * Markdown, and characters are normalized. Returns the title and the Markdown. Pass `pagesDir` to resolve
- * `<FileSource>` paths elsewhere.
+ * Markdown, and characters are normalized. Returns the title and the Markdown.
  */
-export async function renderGuideMarkdown(
-  source: string,
-  { name, pagesDir }: { name: string; pagesDir?: string },
-) {
+export async function renderGuideMarkdown(source: string, name: string) {
   const { body } = splitFrontmatter(source);
   const meta: Record<string, unknown> = readFrontmatter(source, name);
   const title = typeof meta.title === "string" ? meta.title : name;
@@ -521,7 +491,6 @@ export async function renderGuideMarkdown(
       convertDocKbdToKbdForMarkdown(
         body.replace(LEADING_SVELTE_SCRIPT_BLOCK_RE, ""),
       ),
-      pagesDir,
     ),
   );
 
