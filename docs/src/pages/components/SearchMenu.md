@@ -109,6 +109,12 @@ Set `filter` to `false` on a group to show its items regardless of the search va
 
 <FileSource src="/framed/SearchMenu/RecentSearches" />
 
+### Current item
+
+For a switcher between orders or projects, set `current` on the open one. A check takes the place of its icon. Set `secondaryLabel` for a second line and `endText` for a status or a count. The search looks at `text` alone.
+
+<FileSource src="/framed/SearchMenu/CurrentItem" />
+
 ### Item filter override
 
 Set `filter` on a `SearchMenuItem` to override the group's `filter` (or the menu's `shouldFilter`) for that one item, for example to pin a suggestion inside an otherwise-filtered group.
