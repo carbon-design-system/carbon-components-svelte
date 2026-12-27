@@ -39,6 +39,8 @@ const KEEP_BUN_GLOBAL = new Set([
   "setImmediate",
   "clearImmediate",
   "queueMicrotask",
+  // jsdom's performance.now() calls the global one, so it would recurse.
+  "performance",
 ]);
 
 for (const key of Object.getOwnPropertyNames(dom.window)) {
