@@ -222,7 +222,7 @@
   <ChartAxis position="bottom" title={xTitle} />
   <ChartAxis position="left" title={yTitle} />
   <ChartBins />
-  {#each markers as marker (marker.x)}
+  {#each markers.filter(({ x }) => Number.isFinite(x)) as marker (marker.x)}
     <ChartMarker x={marker.x} label={marker.label ?? ""} />
   {/each}
   <slot />

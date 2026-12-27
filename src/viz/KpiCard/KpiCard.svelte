@@ -129,10 +129,10 @@
   $: empty = formattedValue === "" && !$$slots.value;
   $: hasDelta = delta !== undefined && !loading && !error;
   $: asOfText =
-    asOf === undefined || asOf === null || asOf === ""
-      ? ""
-      : typeof asOf === "string"
-        ? asOf
+    typeof asOf === "string"
+      ? asOf
+      : asOf === undefined || asOf === null || Number.isNaN(Number(asOf))
+        ? ""
         : getDateTimeFormatter(locale, {
             dateStyle: "medium",
             timeStyle: "short",

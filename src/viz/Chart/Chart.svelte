@@ -601,10 +601,10 @@
   /** @param {number | Date} value */
   const asNumber = (value) => (value instanceof Date ? value.getTime() : value);
   $: asOfText =
-    asOf === undefined || asOf === null || asOf === ""
-      ? ""
-      : typeof asOf === "string"
-        ? asOf
+    typeof asOf === "string"
+      ? asOf
+      : asOf === undefined || asOf === null || Number.isNaN(Number(asOf))
+        ? ""
         : new Intl.DateTimeFormat(locale, {
             dateStyle: "medium",
             timeStyle: "short",
