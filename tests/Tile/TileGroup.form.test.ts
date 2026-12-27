@@ -20,8 +20,7 @@ describe("TileGroup form reset", () => {
     expect(radioA).not.toBeChecked();
     expect(radioB).not.toBeChecked();
     expect(getBoundText()).toBe("undefined");
-    expect(new FormData(getForm()).has("a")).toBe(false);
-    expect(new FormData(getForm()).has("b")).toBe(false);
+    expect([...new FormData(getForm())]).toEqual([]);
     expect(onSelect).not.toHaveBeenCalled();
   });
 

@@ -3,7 +3,7 @@
 
   export let selected = false;
   export let disabled = false;
-  export let title = "Test Tile";
+  export let title: string | undefined = undefined;
   export let value = "test-value";
   export let name = "test-name";
   export let iconDescription = "Test checkmark";

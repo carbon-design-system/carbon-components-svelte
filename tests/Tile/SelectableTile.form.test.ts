@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
-import { flushFormReset } from "../utils/flush-form-reset";
 import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
+import { resetForm } from "../utils/reset-form";
 import { user } from "../utils/user";
 import SelectableTileForm from "./SelectableTile.form.test.svelte";
 
@@ -18,8 +18,7 @@ describe("SelectableTile form reset", () => {
     expect(getBoundText()).toBe("a,b");
     onEvent.mockClear();
 
-    getForm().reset();
-    await flushFormReset();
+    await resetForm();
 
     expect(boxA).not.toBeChecked();
     expect(boxB).not.toBeChecked();
@@ -41,8 +40,7 @@ describe("SelectableTile form reset", () => {
     boxA.defaultChecked = true;
     await user.click(boxB);
 
-    getForm().reset();
-    await flushFormReset();
+    await resetForm();
 
     expect(boxA).toBeChecked();
     expect(boxB).not.toBeChecked();
@@ -59,8 +57,7 @@ describe("SelectableTile form reset", () => {
     expect(getBoundText("bound-standalone")).toBe("true");
     onEvent.mockClear();
 
-    getForm().reset();
-    await flushFormReset();
+    await resetForm();
 
     expect(solo).not.toBeChecked();
     expect(getBoundText("bound-standalone")).toBe("false");
@@ -74,8 +71,7 @@ describe("SelectableTile form reset", () => {
     render(SelectableTileForm, { props: { selected: ["a"] } });
     getForm().addEventListener("reset", (event) => event.preventDefault());
 
-    getForm().reset();
-    await flushFormReset();
+    await resetForm();
 
     expect(getCheckboxes()[0]).toBeChecked();
     expect(getBoundText()).toBe("a");

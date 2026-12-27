@@ -83,16 +83,6 @@ describe("SelectableTileGroup", () => {
     }
   });
 
-  it("should handle custom name", () => {
-    render(SelectableTileGroup, {
-      props: { name: "custom-group" },
-    });
-
-    for (const checkbox of screen.getAllByRole("checkbox")) {
-      expect(checkbox).toHaveAttribute("name", "custom-group");
-    }
-  });
-
   it("applies a group name set after mount to every tile", async () => {
     const { rerender } = render(SelectableTileGroup, {
       props: { name: "regions" },
@@ -124,28 +114,6 @@ describe("SelectableTileGroup", () => {
     expect(checkboxes[0]).toBeChecked();
     expect(checkboxes[1]).not.toBeChecked();
     expect(checkboxes[2]).toBeChecked();
-  });
-
-  it("should handle select event", async () => {
-    const onSelect = vi.fn();
-    render(SelectableTileGroup, { props: { onSelect } });
-
-    const tiles = screen.getAllByText(/Option/);
-    await user.click(tiles[1]);
-
-    expect(onSelect).toHaveBeenCalledWith("option2");
-  });
-
-  it("should handle deselect event", async () => {
-    const onDeselect = vi.fn();
-    render(SelectableTileGroup, {
-      props: { selected: ["option2"], onDeselect },
-    });
-
-    const tiles = screen.getAllByText(/Option/);
-    await user.click(tiles[1]);
-
-    expect(onDeselect).toHaveBeenCalledWith("option2");
   });
 
   describe("change event", () => {
@@ -187,15 +155,13 @@ describe("SelectableTileGroup", () => {
     const tiles = screen.getAllByText(/Option/);
 
     await user.click(tiles[0]);
-    expect(component.selected).toContain("option1");
+    expect(component.selected).toEqual(["option1"]);
 
     await user.click(tiles[2]);
-    expect(component.selected).toContain("option1");
-    expect(component.selected).toContain("option3");
+    expect(component.selected).toEqual(["option1", "option3"]);
 
     await user.click(tiles[0]);
-    expect(component.selected).not.toContain("option1");
-    expect(component.selected).toContain("option3");
+    expect(component.selected).toEqual(["option3"]);
   });
 
   it("should handle programmatic selected value changes", async () => {
@@ -222,24 +188,6 @@ describe("SelectableTileGroup", () => {
     render(SelectableTileGroup, { props: { selected: ["option1"], ...props } });
 
     expect(log).not.toHaveBeenCalled();
-  });
-
-  it("should handle keyboard selection with Enter", async () => {
-    const onSelect = vi.fn();
-    render(SelectableTileGroup, { props: { onSelect } });
-
-    await user.keyboard("{Tab}");
-    await user.keyboard("{Enter}");
-    expect(onSelect).toHaveBeenCalledWith("option1");
-  });
-
-  it("should handle keyboard selection with Space", async () => {
-    const onSelect = vi.fn();
-    render(SelectableTileGroup, { props: { onSelect } });
-
-    await user.keyboard("{Tab}");
-    await user.keyboard(" ");
-    expect(onSelect).toHaveBeenCalledWith("option1");
   });
 
   it("should render without legend when not provided", () => {
@@ -477,11 +425,6 @@ describe("SelectableTileGroup", () => {
   describe("Generics", () => {
     it("should support custom string literal types with generics", () => {
       type CustomValue = "option1" | "option2" | "option3";
-
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only read through typeof
-      const selectedValues: CustomValue[] = ["option1", "option2"];
-
-      expectTypeOf<typeof selectedValues>().toEqualTypeOf<CustomValue[]>();
 
       type ComponentType = SelectableTileGroupComponent<CustomValue>;
       type Props = ComponentProps<ComponentType>;

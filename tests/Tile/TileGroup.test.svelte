@@ -12,7 +12,6 @@
   export let form: ComponentProps<TileGroup>["form"] = undefined;
   export let legendText: ComponentProps<TileGroup>["legendText"] = "";
   export let hideLegend: ComponentProps<TileGroup>["hideLegend"] = false;
-  export let customClass = "";
   export let onSelect: (detail: string) => void = () => {};
 </script>
 
@@ -24,7 +23,6 @@
   {form}
   {legendText}
   {hideLegend}
-  class={customClass}
   on:select={(e) => onSelect(e.detail)}
 >
   <RadioTile value="option1">Option 1</RadioTile>
