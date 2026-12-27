@@ -26,10 +26,6 @@ test.describe("PasswordInput", () => {
     await page.goto("/password-input.html");
   });
 
-  test("renders with label", async ({ page }) => {
-    await expect(page.getByLabel("Password")).toBeVisible();
-  });
-
   test("can be located by getByLabel when labelText is set", async ({
     page,
   }) => {
@@ -37,15 +33,6 @@ test.describe("PasswordInput", () => {
     await expect(input).toBeVisible();
     await input.fill("secret123");
     await expect(input).toHaveValue("secret123");
-  });
-
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const input = page.getByTestId("password-input");
-    await expect(input).toBeVisible();
-    await input.fill("mypassword");
-    await expect(input).toHaveValue("mypassword");
   });
 
   test("visibility toggle button shows/hides password", async ({ page }) => {

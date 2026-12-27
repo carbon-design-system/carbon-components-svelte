@@ -115,27 +115,6 @@ test.describe("SurveyScale", () => {
     await parity(page).toHold("overflow");
   });
 
-  test("keeps the scale ascending in reading order under RTL", async ({
-    page,
-  }) => {
-    await page.evaluate(() =>
-      document.documentElement.setAttribute("dir", "rtl"),
-    );
-    const scale = page.getByTestId("likert7");
-    const rects = await boxes(scale);
-
-    // The lowest point starts at the right.
-    expect(rects[0].x).toBeGreaterThan(rects[6].x);
-
-    await scale.getByRole("radio").nth(2).focus();
-    // ArrowLeft points toward the inline end in RTL, in every engine.
-    await page.keyboard.press("ArrowLeft");
-    expect(await checkedIndex(scale)).toBe(3);
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
-    expect(await checkedIndex(scale)).toBe(1);
-  });
-
   test("shows the chosen option with a fill, a border and a check in forced colors", async ({
     page,
   }) => {

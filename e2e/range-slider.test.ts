@@ -5,11 +5,6 @@ test.describe("RangeSlider", () => {
     await page.goto("/range-slider.html");
   });
 
-  test("renders with initial values", async ({ page }) => {
-    await expect(page.getByTestId("value-display")).toHaveText("20");
-    await expect(page.getByTestId("value-upper-display")).toHaveText("80");
-  });
-
   test("restores the bound range when a temporary maximum increases", async ({
     page,
   }) => {

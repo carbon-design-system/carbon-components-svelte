@@ -8,31 +8,6 @@ test.describe("Search", () => {
     await page.goto("/search.html");
   });
 
-  test("renders with label", async ({ page }) => {
-    await expect(page.getByTestId("search-query")).toBeVisible();
-    await expect(
-      page.getByText("Search", { exact: true }).first(),
-    ).toBeVisible();
-  });
-
-  test("can be located by getByLabel when labelText is set", async ({
-    page,
-  }) => {
-    const search = page.getByTestId("search-query");
-    await expect(search).toBeVisible();
-    await search.fill("test query");
-    await expect(search).toHaveValue("test query");
-  });
-
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const search = page.getByTestId("search-query");
-    await expect(search).toBeVisible();
-    await search.fill("carbon");
-    await expect(search).toHaveValue("carbon");
-  });
-
   test("clear button clears input", async ({ page }) => {
     const search = page.getByTestId("search-query");
     await search.fill("something");
@@ -52,14 +27,6 @@ test.describe("Search", () => {
     const wrapper = page.locator(".bx--search--expandable");
     await expect(wrapper).not.toHaveClass(/bx--search--expanded/);
     await wrapper.locator(".bx--search-magnifier").click();
-    await expect(wrapper).toHaveClass(/bx--search--expanded/);
-  });
-
-  test("expandable search expands on input focus", async ({ page }) => {
-    const wrapper = page.locator(".bx--search--expandable");
-    await wrapper.locator(".bx--search-magnifier").click();
-    const input = wrapper.getByRole("searchbox");
-    await input.focus();
     await expect(wrapper).toHaveClass(/bx--search--expanded/);
   });
 

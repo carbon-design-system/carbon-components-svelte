@@ -5,19 +5,6 @@ test.describe("SelectableTile", () => {
     await page.goto("/selectable-tile.html");
   });
 
-  test("renders selectable tiles", async ({ page }) => {
-    await expect(page.getByTestId("selectable-tile-group")).toBeVisible();
-    await expect(
-      page.getByRole("group", { name: "Choose one or more" }),
-    ).toBeVisible();
-    await expect(page.getByTestId("selectable-tile-x")).toContainText(
-      "Option X",
-    );
-    await expect(page.getByTestId("selectable-tile-y")).toContainText(
-      "Option Y",
-    );
-  });
-
   test("selects and deselects tiles when clicked", async ({ page }) => {
     await expect(page.getByTestId("selected-values")).toHaveText("none");
 

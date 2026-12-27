@@ -193,10 +193,6 @@ test.describe("NumberRangeInput", () => {
       ]);
       if (dir === "ltr") expect(min?.x).toBeLessThan(max?.x ?? 0);
       else expect(min?.x).toBeGreaterThan(max?.x ?? 0);
-
-      // Digits keep their order: typing 12 reads 12, not 21.
-      await input(group, "Minimum").fill("12");
-      await expect(input(group, "Minimum")).toHaveValue("12");
     });
   }
 

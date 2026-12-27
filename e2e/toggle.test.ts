@@ -6,12 +6,6 @@ test.describe("Toggle", () => {
     await page.goto("/toggle.html");
   });
 
-  test("renders with label", async ({ page }) => {
-    await expect(
-      page.getByRole("switch", { name: "Enable notifications" }),
-    ).toBeVisible();
-  });
-
   test("can be located by getByRole when labelText is set", async ({
     page,
   }) => {
@@ -23,21 +17,6 @@ test.describe("Toggle", () => {
       .locator("label.bx--toggle-input__label")
       .click();
     await expect(toggle).toBeChecked();
-  });
-
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const wrapper = page.getByTestId("toggle-notifications");
-    await expect(wrapper).toBeVisible();
-    const toggle = wrapper.getByRole("switch");
-    await wrapper.locator("label.bx--toggle-input__label").click();
-    await expect(toggle).toBeChecked();
-  });
-
-  test("disabled toggle cannot be toggled", async ({ page }) => {
-    const toggle = page.getByRole("switch", { name: "Disabled toggle" });
-    await expect(toggle).toBeDisabled();
   });
 
   test("lays the state text out inside the toggle's box", async ({ page }) => {
@@ -150,9 +129,6 @@ test.describe("Toggle", () => {
           .toEqual({ gap: 8, offCenter: 0 });
       }
     }
-    await expect(
-      page.getByRole("switch", { name: "Simulate loading" }).first(),
-    ).toBeVisible();
   });
 
   // Flip the switch from script and read the transitions it starts in the

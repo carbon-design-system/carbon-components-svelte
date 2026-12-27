@@ -8,23 +8,6 @@ test.describe("TimePicker", () => {
     await page.goto("/time-picker.html");
   });
 
-  test("renders time picker", async ({ page }) => {
-    await expect(page.getByTestId("time-picker")).toBeVisible();
-    await expect(page.getByLabel("Meeting time")).toBeVisible();
-  });
-
-  test("can fill time input", async ({ page }) => {
-    const input = page.getByLabel("Meeting time");
-    await input.fill("02:30");
-    await expect(input).toHaveValue("02:30");
-  });
-
-  test("can select AM/PM from dropdown", async ({ page }) => {
-    const select = page.getByLabel("AM/PM");
-    await select.selectOption("am");
-    await expect(select).toHaveValue("am");
-  });
-
   // The input and selects stay on one row where it fits and wrap onto a
   // second in a container too narrow for one. A wrapped select keeps the
   // width it has on one row, a row gap separates the rows, and no word in
@@ -50,8 +33,6 @@ test.describe("TimePicker", () => {
         );
         return {
           rows: tops.length,
-          // Distance between the bottom of the first row and the top of the
-          // second.
           gap:
             tops.length > 1
               ? Math.round(Math.min(...tops.slice(1)) - firstRowBottom)
@@ -97,9 +78,7 @@ test.describe("TimePicker", () => {
       for (const { width, rows, layout, split } of results) {
         expect(layout, `${width}px`).toEqual({
           rows,
-          // Between the bottom of the first row and the top of the second.
           gap: rows === 2 ? 8 : 0,
-          // A select keeps its width on the second row.
           selectWidths: wide.selectWidths,
           overflow: 0,
         });

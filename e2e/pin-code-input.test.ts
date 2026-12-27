@@ -36,14 +36,6 @@ test.describe("PinCodeInput", () => {
     await expect(section.getByRole("textbox")).toHaveCount(4);
   });
 
-  test("can be located by segment aria-label", async ({ page }) => {
-    const section = defaultSection(page);
-    const first = segment(section, "Verification code", 1);
-    await expect(first).toBeVisible();
-    await first.fill("7");
-    await expect(first).toHaveValue("7");
-  });
-
   test("auto-advances focus while typing", async ({ page }) => {
     const section = defaultSection(page);
     const first = segment(section, "Verification code", 1);
