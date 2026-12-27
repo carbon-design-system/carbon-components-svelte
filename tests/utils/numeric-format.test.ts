@@ -83,6 +83,7 @@ describe("isGroupedForLocale", () => {
     ["de-DE", "1,5."],
     ["hi-IN", "12,34,567.8"],
     ["ar-EG", "١٬٢٣٤٫٥"],
+    ["fr-FR", "1 234,5"],
   ])("takes %s %s", (locale, raw) => {
     expect(check(raw, locale)).toBe(true);
   });
@@ -103,6 +104,7 @@ describe("isGroupedForLocale", () => {
     ["en-US", "12,34,567"],
     ["de-DE", "12.5"],
     ["hi-IN", "1,234,567"],
+    ["fr-FR", "12 34,5"],
   ])("rejects %s %s", (locale, raw) => {
     expect(check(raw, locale)).toBe(false);
   });
