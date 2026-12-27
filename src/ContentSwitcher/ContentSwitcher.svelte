@@ -379,9 +379,7 @@
     if (selectedId === undefined) {
       selectedIndex = index;
     } else {
-      const target = switches[index];
-      if (!target) return;
-      selectedId = target.id;
+      selectedId = switches[index].id;
     }
 
     await focusSwitchElement(index);
