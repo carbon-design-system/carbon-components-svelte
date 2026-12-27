@@ -78,6 +78,10 @@ Parts take colors that stay apart for color-blind people. Set `palette` to a num
   <StackedBar data={status} labels="below" valueType="value" label="Test results" />
 </Stack>
 
+Set `highlight` to the ids of the parts that matter to turn the rest gray.
+
+<StackedBar data={devices} labels="below" highlight={["mobile"]} label="Sessions by device" />
+
 ## Sizes
 
 <Stack gap={5}>

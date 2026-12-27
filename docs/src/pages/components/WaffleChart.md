@@ -61,6 +61,10 @@ Parts take colors that stay apart for color-blind people. Set `palette` to a num
   <WaffleChart data={status} valueType="value" label="Test results" />
 </Stack>
 
+Set `highlight` to the ids of the parts that matter to turn the rest gray.
+
+<WaffleChart data={devices} highlight={["mobile"]} label="Sessions by device" />
+
 ## Selectable
 
 Set `selectable` to make each legend entry a toggle that lights up its cells and dims the rest. Bind `selected` or listen for `select`. Activating the selected entry clears the selection.
