@@ -94,17 +94,14 @@ const DEFAULT_FIRST_DAY = 1; // Monday
 /**
  * Resolves a BCP 47 locale tag to its likely region via CLDR's likely-subtags
  * data (e.g. "en" -> "US", "de" -> "DE", "ar" -> "EG"), the same data `Intl`
- * uses internally. Falls back to a directly-specified region ("en-GB" -> "GB").
+ * uses internally.
  *
  * @param {string} locale
  * @returns {string | undefined}
  */
 function resolveRegion(locale) {
   try {
-    const parsed = new Intl.Locale(locale);
-    const maximized =
-      typeof parsed.maximize === "function" ? parsed.maximize() : parsed;
-    return maximized.region ?? parsed.region;
+    return new Intl.Locale(locale).maximize().region;
   } catch {
     return undefined;
   }
@@ -115,11 +112,7 @@ function resolveRegion(locale) {
  * @returns {{ firstDay: number }}
  */
 export function resolveWeekInfo(locale) {
-  const region = resolveRegion(locale);
   return {
-    firstDay:
-      region != null && region in FIRST_DAY
-        ? FIRST_DAY[region]
-        : DEFAULT_FIRST_DAY,
+    firstDay: FIRST_DAY[resolveRegion(locale) ?? ""] ?? DEFAULT_FIRST_DAY,
   };
 }
