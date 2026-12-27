@@ -140,7 +140,7 @@
   }
 
   .#{$prefix}--viz-spans__bar,
-  .#{$prefix}--viz-spans__bar.#{$prefix}--skeleton__placeholder {
+  .#{$prefix}--viz-spans__skeleton.#{$prefix}--skeleton__placeholder {
     position: absolute;
     top: 0;
     left: calc(var(--bx-viz-start) * 1%);

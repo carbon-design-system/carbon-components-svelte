@@ -142,7 +142,8 @@
     min-inline-size: to-rem(1px);
   }
 
-  .#{$prefix}--viz-breakdown__bar.#{$prefix}--skeleton__placeholder {
+  .#{$prefix}--viz-breakdown__skeleton.#{$prefix}--skeleton__placeholder {
+    grid-column: 1 / -1;
     block-size: to-rem(8px);
     inline-size: calc(var(--bx-viz-pct) * 1%);
   }
