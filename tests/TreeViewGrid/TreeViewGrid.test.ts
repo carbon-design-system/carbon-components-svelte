@@ -363,6 +363,36 @@ describe("TreeViewGrid", () => {
       );
     });
 
+    it("reports ids that the parent adds in place", async () => {
+      const log: Array<{ name: string; detail: unknown }> = [];
+      const { component } = render(TreeViewGrid, {
+        props: { log, expandedIds: ["stage"], selectedIds: ["stage"] },
+      });
+
+      component.addInPlace("prod");
+
+      await waitFor(() =>
+        expect(log).toEqual([
+          {
+            name: "select:change",
+            detail: {
+              selectedIds: ["stage", "prod"],
+              added: ["prod"],
+              removed: [],
+            },
+          },
+          {
+            name: "toggle:change",
+            detail: {
+              expandedIds: ["stage", "prod"],
+              added: ["prod"],
+              removed: [],
+            },
+          },
+        ]),
+      );
+    });
+
     it("shows rows for an expandedIds the parent sets", () => {
       render(TreeViewGrid, { props: { expandedIds: ["stage"] } });
 

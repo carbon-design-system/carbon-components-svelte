@@ -54,8 +54,8 @@
     { key: "owner", value: "Owner" },
     { key: "status", value: "Status" },
   ];
-  export let expandedIds: NonNullable<Props["expandedIds"]> = [];
-  export let selectedIds: NonNullable<Props["selectedIds"]> = [];
+  export let expandedIds: string[] = [];
+  export let selectedIds: string[] = [];
   export let activeId: Props["activeId"] = "";
   export let multiselect = false;
   export let widgetNavigation: "arrow" | "tab" = "arrow";
@@ -72,6 +72,13 @@
   let grid: { showNode: (id: string) => void };
   export function showNode(id: string) {
     grid.showNode(id);
+  }
+
+  export function addInPlace(id: string) {
+    expandedIds.push(id);
+    expandedIds = expandedIds;
+    selectedIds.push(id);
+    selectedIds = selectedIds;
   }
 
   function record(name: string) {
