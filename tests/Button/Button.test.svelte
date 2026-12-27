@@ -65,8 +65,6 @@
   Disabled link button
 </Button>
 
-<Button icon={Add}>With icon</Button>
-
 <Button
   data-testid="btn-icon-props"
   icon={Add}

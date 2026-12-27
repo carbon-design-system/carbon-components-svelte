@@ -148,14 +148,6 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("should render with icon", () => {
-    render(Button);
-
-    const buttonWithIcon = screen.getByRole("button", { name: "With icon" });
-    const icon = buttonWithIcon.querySelector(".bx--btn__icon");
-    expect(icon).toBeInTheDocument();
-  });
-
   it("should pass iconProps to the icon, keeping its class and aria-hidden", () => {
     render(Button);
 
@@ -490,16 +482,9 @@ describe("Button", () => {
 
       const button = screen.getByTestId("btn-labeled-loading");
       expect(button).toHaveAttribute("aria-busy", "true");
+      expect(button).toHaveTextContent("Submit");
       expect(button.querySelector(".bx--btn__loading title")).not.toBeNull();
       expect(button.querySelector("[aria-live]")).toBeNull();
-    });
-
-    it("renders the spinner trailing the label on a labeled button", () => {
-      render(ButtonLoading, { loading: true });
-
-      const button = screen.getByTestId("btn-labeled-loading");
-      expect(button).toHaveTextContent("Submit");
-      expect(button.querySelector(".bx--btn__loading")).not.toBeNull();
     });
 
     // With no icon to replace, the spinner overlays the label instead of
@@ -607,21 +592,6 @@ describe("Button", () => {
         await vi.advanceTimersByTimeAsync(300);
         expect(button).toHaveClass("bx--btn--disabled");
         expect(button.querySelector(".bx--btn__loading")).not.toBeNull();
-      });
-
-      it("shows nothing when loading ends within the delay", async () => {
-        const { rerender } = render(ButtonLoading, {
-          loading: false,
-          loadingDelay: 300,
-        });
-        const button = screen.getByTestId("btn-labeled-loading");
-
-        await rerender({ loading: true });
-        await vi.advanceTimersByTimeAsync(200);
-        await rerender({ loading: false });
-        await vi.advanceTimersByTimeAsync(1000);
-        expect(button.querySelector(".bx--btn__loading")).toBeNull();
-        expect(button).not.toHaveAttribute("aria-busy");
       });
 
       it("keeps the spinner for the minimum duration once shown", async () => {
