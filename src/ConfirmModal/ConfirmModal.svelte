@@ -119,8 +119,6 @@
   let phraseValue = "";
   let phraseTyped = false;
   let prevOpen = false;
-  /** @type {null | HTMLInputElement} */
-  let phraseInputRef = null;
   /** Whether a `confirm` promise is in flight. */
   let pending = false;
   /** Counts opens, so work from an earlier opening can't close a later one. */
@@ -245,7 +243,6 @@
         labelText={confirmationLabel(confirmationPhrase)}
         bind:value={phraseValue}
         bind:matches={phraseTyped}
-        bind:ref={phraseInputRef}
       />
     </div>
   {/if}

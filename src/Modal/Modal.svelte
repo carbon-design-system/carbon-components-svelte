@@ -260,9 +260,8 @@
   /** @type {null | HTMLDivElement} */
   let innerModalRef = null;
 
-  /** @param {HTMLElement} [node] */
-  function focus(node) {
-    const container = /** @type {HTMLElement} */ (node || innerModalRef);
+  function focus() {
+    const container = /** @type {HTMLElement} */ (innerModalRef);
     const target = initialFocus({
       container,
       selectorPrimaryFocus,
@@ -285,10 +284,6 @@
     }
   }
 
-  function restoreFocusReturn() {
-    focusReturn.restore(ref, returnFocusTo);
-  }
-
   const lifecycle = createDialogLifecycle({
     dispatch,
     setOpen: (value) => {
@@ -297,9 +292,9 @@
     preventCloseOnClickOutside: () => preventCloseOnClickOutside,
     passive: () => passiveModal,
     saveFocusReturn: focusReturn.save,
-    restoreFocusReturn,
+    restoreFocusReturn: () => focusReturn.restore(ref, returnFocusTo),
     getContainer: () => innerModalRef,
-    focus: () => focus(),
+    focus,
     getOpen: () => open,
     onSettle: (value) => dispatch("transitionend", { open: value }),
   });
