@@ -6,7 +6,7 @@
 /**
  * v10 color token to v11, by what the color paints. `*` is the default.
  * Other keys are property classes (see `propertyClass`): `border`, `bg`
- * (background fills), `color` (text) and `icon` (SVG fill and stroke).
+ * (background fills) and `icon` (SVG fill and stroke).
  * @type {Record<string, Record<string, string>>}
  */
 export const COLOR_TOKENS = {
@@ -269,7 +269,7 @@ const BORDER_PROPERTY = /^(?:border|outline|box-shadow|column-rule)/;
 /**
  * Sorts a CSS property into the class `COLOR_TOKENS` picks by.
  * @param {string | undefined} property
- * @returns {"border" | "bg" | "color" | "icon" | "*" | undefined}
+ * @returns {"border" | "bg" | "icon" | "*" | undefined}
  *   `undefined` when the property is unknown or is itself a variable.
  */
 export function propertyClass(property) {
@@ -280,12 +280,5 @@ export function propertyClass(property) {
   if (BORDER_PROPERTY.test(name)) return "border";
   if (name === "fill" || name === "stroke") return "icon";
   if (name.startsWith("background")) return "bg";
-  if (
-    name === "color" ||
-    name === "caret-color" ||
-    name === "text-decoration-color"
-  ) {
-    return "color";
-  }
   return "*";
 }
