@@ -236,16 +236,12 @@
     anchorObserver.observe(anchor, {
       attributes: true,
       attributeFilter: ["style", "class"],
-      childList: false,
-      subtree: false,
     });
   }
 
   function unobserveAnchor() {
-    if (anchorObserver && anchor) {
-      anchorObserver.disconnect();
-      anchorObserver = null;
-    }
+    anchorObserver?.disconnect();
+    anchorObserver = null;
   }
 
   // Content added or removed elsewhere (a notification above a Modal's

@@ -302,13 +302,8 @@
     return placementSide === "top" || placementSide === "bottom";
   }
 
-  // An animation frame, or a timeout where there are none (tests).
   function nextFrame() {
-    return new Promise((resolve) => {
-      if (typeof requestAnimationFrame === "function")
-        requestAnimationFrame(resolve);
-      else setTimeout(resolve);
-    });
+    return new Promise((resolve) => requestAnimationFrame(resolve));
   }
 
   // `FloatingPortal` places by side, and by start, center or end along it.
