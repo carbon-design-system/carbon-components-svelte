@@ -21,17 +21,6 @@ function rect(page: Page, selector: string) {
   }, selector);
 }
 
-// Whether the element at the point is `selector` or inside it.
-function topmostIsIn(page: Page, selector: string, x: number, y: number) {
-  return page.evaluate(
-    ([selector, x, y]) =>
-      document
-        .elementFromPoint(x as number, y as number)
-        ?.closest(selector as string) != null,
-    [selector, x, y],
-  );
-}
-
 test.describe("Tearsheet", () => {
   test("sits at the bottom with a gap above, and fills a narrow window", async ({
     page,
@@ -175,17 +164,7 @@ test.describe("Tearsheet", () => {
     await overflow.click();
     const item = page.getByRole("menuitem", { name: "Duplicate" });
     await expect(item).toBeVisible();
-    const box = await item.boundingBox();
-    expect(box).not.toBeNull();
-    if (!box) return;
-    expect(
-      await topmostIsIn(
-        page,
-        "[role=menuitem]",
-        box.x + box.width / 2,
-        box.y + box.height / 2,
-      ),
-    ).toBe(true);
+    await item.click({ trial: true });
     await page.keyboard.press("Escape");
     await expect(item).toBeHidden();
     await expect(dialog).toBeVisible();
@@ -193,32 +172,14 @@ test.describe("Tearsheet", () => {
     await page.getByRole("combobox", { name: "Source" }).click();
     const option = page.getByRole("option", { name: "BigQuery" });
     await expect(option).toBeVisible();
-    const optionBox = await option.boundingBox();
-    if (!optionBox) throw new Error("no option box");
-    expect(
-      await topmostIsIn(
-        page,
-        "[role=option]",
-        optionBox.x + optionBox.width / 2,
-        optionBox.y + optionBox.height / 2,
-      ),
-    ).toBe(true);
+    await option.click({ trial: true });
     expect(await dialog.locator("[role=option]").count()).toBe(0);
     await option.click();
 
     await page.getByRole("textbox", { name: "Start date" }).click();
     const calendar = page.locator(".bx--date-picker__calendar--open");
     await expect(calendar).toBeVisible();
-    const calendarBox = await calendar.boundingBox();
-    if (!calendarBox) throw new Error("no calendar box");
-    expect(
-      await topmostIsIn(
-        page,
-        ".bx--date-picker__calendar--open",
-        calendarBox.x + calendarBox.width / 2,
-        calendarBox.y + calendarBox.height / 2,
-      ),
-    ).toBe(true);
+    await calendar.click({ trial: true });
   });
 
   test("a Modal inside opens over the tearsheet at the window's size", async ({
@@ -237,16 +198,7 @@ test.describe("Tearsheet", () => {
       width: 1280,
       bottom: 800,
     });
-    const box = await modal.boundingBox();
-    if (!box) throw new Error("no modal box");
-    expect(
-      await topmostIsIn(
-        page,
-        ".bx--modal-container",
-        box.x + box.width / 2,
-        box.y + box.height / 2,
-      ),
-    ).toBe(true);
+    await modal.click({ trial: true });
 
     await page.keyboard.press("Escape");
     await expect(modal).toBeHidden();
@@ -263,16 +215,7 @@ test.describe("Tearsheet", () => {
     await page.getByRole("button", { name: "Discard changes" }).click();
     const modal = page.getByRole("dialog", { name: "Discard changes?" });
     await expect(modal).toBeVisible();
-    const box = await modal.boundingBox();
-    if (!box) throw new Error("no modal box");
-    expect(
-      await topmostIsIn(
-        page,
-        ".bx--modal-container",
-        box.x + box.width / 2,
-        box.y + box.height / 2,
-      ),
-    ).toBe(true);
+    await modal.click({ trial: true });
   });
 
   // Done closes the Tearsheet and the Modal under it together. The
@@ -312,16 +255,7 @@ test.describe("Tearsheet", () => {
     expect(
       await rect(page, "[data-portal] .bx--tearsheet__container"),
     ).toMatchObject({ bottom: 800, top: 90 });
-    const box = await sheet.boundingBox();
-    if (!box) throw new Error("no sheet box");
-    expect(
-      await topmostIsIn(
-        page,
-        ".bx--tearsheet__container",
-        box.x + box.width / 2,
-        box.y + box.height / 2,
-      ),
-    ).toBe(true);
+    await sheet.click({ trial: true });
   });
 
   test("a long body scrolls under a fixed header and footer, and takes a tab stop", async ({

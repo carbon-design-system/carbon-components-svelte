@@ -54,15 +54,7 @@ test.describe("AILabel in list boxes", () => {
         .getByTestId(testId)
         .locator(".bx--ai-label .bx--toggletip-button");
       // The field spans the list box and comes later in the markup.
-      const onTop = await button.evaluate((node) => {
-        const box = node.getBoundingClientRect();
-        const hit = document.elementFromPoint(
-          box.left + box.width / 2,
-          box.top + box.height / 2,
-        );
-        return node.contains(hit);
-      });
-      expect(onTop).toBe(true);
+      await button.click({ trial: true });
     });
   }
 

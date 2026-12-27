@@ -23,15 +23,7 @@ test.describe("menus inside a fullscreen element", () => {
         .click();
       const menuitem = page.getByRole("menuitem", { name: item });
       await expect(menuitem).toBeVisible();
-      const hit = await menuitem.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        const top = document.elementFromPoint(
-          r.left + r.width / 2,
-          r.top + r.height / 2,
-        );
-        return !!top && el.contains(top);
-      });
-      expect(hit).toBe(true);
+      await menuitem.click({ trial: true });
     });
   }
 });
