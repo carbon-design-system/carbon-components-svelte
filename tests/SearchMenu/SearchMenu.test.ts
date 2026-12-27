@@ -5,6 +5,7 @@ import { rect } from "../utils/rect";
 import { user } from "../utils/user";
 import SearchMenu from "./SearchMenu.test.svelte";
 import SearchMenuBar from "./SearchMenuBar.test.svelte";
+import SearchMenuCurrentItem from "./SearchMenuCurrentItem.test.svelte";
 import SearchMenuDisabledItem from "./SearchMenuDisabledItem.test.svelte";
 import SearchMenuFooterDivider from "./SearchMenuFooterDivider.test.svelte";
 import SearchMenuGroups from "./SearchMenuGroups.test.svelte";
@@ -229,6 +230,18 @@ describe("SearchMenu", () => {
 
     expect(onSelect).not.toHaveBeenCalled();
     expect(screen.getByRole("listbox")).toBeInTheDocument();
+  });
+
+  it("marks the current item and searches only the label", async () => {
+    const input = await openMenu(SearchMenuCurrentItem);
+    const [current, other] = screen.getAllByRole("option");
+    expect(current).toHaveAttribute("aria-current", "true");
+    expect(current.querySelector("svg")).toBeInTheDocument();
+    expect(other).not.toHaveAttribute("aria-current");
+    expect(other).toHaveTextContent(/4500229417\s*Flange bolts\s*Sent/);
+
+    await user.type(input, "Flange");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
   it("does not highlight a disabled item on hover", async () => {

@@ -21,6 +21,14 @@
   const inHeader = params.has("header");
   const loading = params.has("loading");
 
+  // `?switcher` is a menu to change from one order to another.
+  const switcher = params.has("switcher");
+  const orders = [
+    { text: "4500231902", secondaryLabel: "Spring series", endText: "Draft" },
+    { text: "4500229417", secondaryLabel: "Flange bolts", endText: "Sent" },
+    { text: "4500231640", secondaryLabel: "Ostsee Guss", endText: "Sent" },
+  ];
+
   let value = "";
   let lastSelect = "";
   let lastSubmit = "";
@@ -50,6 +58,25 @@
       </HeaderSearch>
     </HeaderUtilities>
   </Header>
+{/if}
+
+{#if switcher}
+  <div style="inline-size: 20rem; block-size: 17rem">
+    <SearchMenu labelText="Find an order" placeholder="Find an order">
+      <SearchMenuGroup label="Norvik Fasteners AS">
+        {#each orders as order, i (order.text)}
+          <SearchMenuItem {...order} current={i === 0} disabled={i === 2} />
+        {/each}
+      </SearchMenuGroup>
+      <SearchMenuItem
+        persistent
+        text="All open orders"
+        endText="48"
+        iconRight={Launch}
+        href="#orders"
+      />
+    </SearchMenu>
+  </div>
 {/if}
 
 <!-- Sits above the menu so an outside click never lands on a result. -->

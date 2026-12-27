@@ -132,11 +132,46 @@
     }
   }
 
-  .#{$prefix}--search-menu-item__label {
+  .#{$prefix}--search-menu-item__text {
+    min-width: 0;
     flex: 1 1 auto;
+  }
+
+  .#{$prefix}--search-menu-item__label,
+  .#{$prefix}--search-menu-item__secondary-label {
+    display: block;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+
+  .#{$prefix}--search-menu-item__end {
+    flex: none;
+    margin-inline-start: $carbon--spacing-05;
+  }
+
+  // Room for the icon after it, which stands on its own.
+  .#{$prefix}--search-menu-item__end--icon {
+    margin-inline-end: $carbon--spacing-06;
+  }
+
+  // The line below is quieter than the label, so the label stands out.
+  .#{$prefix}--search-menu-item--two-lines {
+    padding-block: to-rem(6px);
+  }
+
+  .#{$prefix}--search-menu-item--two-lines
+    .#{$prefix}--search-menu-item__label,
+  .#{$prefix}--search-menu-item--current .#{$prefix}--search-menu-item__label {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--search-menu-item--current .#{$prefix}--search-menu-item__label {
+    font-weight: 600;
+  }
+
+  .#{$prefix}--search-menu-item--disabled .#{$prefix}--search-menu-item__label {
+    color: $text-disabled;
   }
 
   .#{$prefix}--search-menu-item__highlight {
@@ -268,11 +303,15 @@
     }
 
     .#{$prefix}--search-menu-item--highlighted
+      .#{$prefix}--search-menu-item__label,
+    .#{$prefix}--search-menu-item--highlighted
       .#{$prefix}--search-menu-item__highlight {
       color: HighlightText;
     }
 
     .#{$prefix}--search-menu-item--disabled,
+    .#{$prefix}--search-menu-item--disabled
+      .#{$prefix}--search-menu-item__label,
     .#{$prefix}--search-menu-item--disabled
       .#{$prefix}--search-menu-item__highlight {
       color: GrayText;
