@@ -5,17 +5,11 @@
   type MeasuredItem = { id: string; text: string; height: number };
 
   export let items: MeasuredItem[] = [];
-  export let selectedId: string | undefined = undefined;
 
   let value = "";
   export let virtualize: ComponentProps<ComboBox>["virtualize"] = undefined;
   export let wrapOptions: ComponentProps<ComboBox>["wrapOptions"] = false;
   export let filterMode: ComponentProps<ComboBox>["filterMode"] = undefined;
-  export let shouldFilterItem: (
-    item: MeasuredItem,
-    value: string,
-  ) => boolean = (item, value) =>
-    item.text.toLowerCase().includes(value.toLowerCase());
 </script>
 
 <!-- The height each option renders at travels on the option itself, so the
@@ -27,11 +21,11 @@
   portalMenu={false}
   {items}
   bind:value
-  bind:selectedId
   {virtualize}
   {wrapOptions}
   {filterMode}
-  {shouldFilterItem}
+  shouldFilterItem={(item, value) =>
+    item.text.toLowerCase().includes(value.toLowerCase())}
   let:item
 >
   <span data-measured-height={item.height}>{item.text}</span>

@@ -10,9 +10,6 @@
   ];
   export let value = "";
   export let selectedId: string | undefined = undefined;
-  export let allowCustomValue = true;
-  export let createOptionText:
-    string | ((query: string) => string) | undefined = undefined;
   export let virtualize: boolean | undefined = undefined;
   export let appendOnCreate = false;
   export let onCreate: (e: CustomEvent<string>) => void = () => {};
@@ -32,9 +29,8 @@
   {items}
   bind:value
   bind:selectedId
-  {allowCustomValue}
+  allowCustomValue
   {virtualize}
-  {createOptionText}
   labelText="Contact"
   placeholder="Select contact method"
   shouldFilterItem={(item, query) =>

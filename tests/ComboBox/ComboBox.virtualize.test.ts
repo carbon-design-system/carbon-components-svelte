@@ -17,8 +17,6 @@ describe("ComboBox virtualization", () => {
       props: {
         items,
         virtualize: true,
-        shouldFilterItem: (item: { text: string }, value: string) =>
-          item.text.toLowerCase().includes(value.toLowerCase()),
       },
     });
 
