@@ -32,6 +32,7 @@
   on:close={(e) => onclose?.(e)}
 >
   <p>Dialog content</p>
+  <input type="file" data-testid="file" />
   <button
     type="button"
     data-testid="close-button"
