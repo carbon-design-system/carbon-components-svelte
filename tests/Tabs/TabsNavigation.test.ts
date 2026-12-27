@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import { tick } from "svelte";
 import TabsNavigation from "./TabsNavigation.test.svelte";
 
@@ -17,6 +17,7 @@ describe.each(variants)("$name navigation", ({ vertical, next }) => {
     const list = nav.querySelector("ul");
     expect(list).not.toHaveAttribute("role");
     expect(list).not.toHaveAttribute("aria-orientation");
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.queryAllByRole("tab")).toHaveLength(0);
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
 
