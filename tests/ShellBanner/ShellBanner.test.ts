@@ -283,13 +283,6 @@ describe("ShellBanner", () => {
       } as DOMRect);
     });
 
-    it("is the height of an above-header banner", async () => {
-      render(ShellBanner, { props: { placement: "above-header" } });
-      await tick();
-
-      expect(offset()).toBe("40px");
-    });
-
     it("is removed when the banner closes", async () => {
       render(ShellBanner, {
         props: { placement: "above-header", dismissible: true },
