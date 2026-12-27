@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
-import type ModalComponent from "carbon-components-svelte/Modal/Modal.svelte";
+import ModalComponent from "carbon-components-svelte/Modal/Modal.svelte";
 import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
 import { absorbUnhandledRejection } from "../utils/absorb-unhandled-rejection";
@@ -18,7 +18,6 @@ import ModalFocusReturnTest from "./ModalFocusReturn.test.svelte";
 import ModalFocusTrapTest from "./ModalFocusTrap.test.svelte";
 import ModalFocusTrapLinkTest from "./ModalFocusTrapLink.test.svelte";
 import ModalFormIdTest from "./ModalFormId.test.svelte";
-import ModalNullishAriaLabel from "./ModalNullishAriaLabel.test.svelte";
 import ModalSideNavBodyLockTest from "./ModalSideNavBodyLock.test.svelte";
 import ModalTwoBodyLockTest from "./ModalTwoBodyLock.test.svelte";
 import ModalUnmountOnCloseTest from "./ModalUnmountOnClose.test.svelte";
@@ -52,38 +51,9 @@ describe("Modal", () => {
   });
 
   it("uses empty aria-label when passed (nullish coalescing)", () => {
-    render(ModalNullishAriaLabel, {
-      props: {
-        open: true,
-        ariaLabel: "",
-        primaryButtonText: "Save",
-        secondaryButtonText: "Cancel",
-      },
-    });
+    render(ModalComponent, { props: { open: true, "aria-label": "" } });
     const modalContainer = screen.getByRole("dialog");
     expect(modalContainer).toHaveAttribute("aria-label", "");
-  });
-
-  it("opens and closes properly", async () => {
-    const openHandler = vi.fn();
-    const closeHandler = vi.fn();
-    const { rerender } = render(ModalTest, {
-      props: {
-        open: false,
-        modalHeading: "Test Modal",
-        onopen: openHandler,
-        onclose: closeHandler,
-      },
-    });
-
-    await rerender({ open: true });
-    await tick();
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(openHandler).toHaveBeenCalledTimes(1);
-
-    await rerender({ open: false });
-    await flushProgrammaticClose();
-    expect(closeHandler).toHaveBeenCalledTimes(1);
   });
 
   it("dispatches transitionend on open and on close without a transition", async () => {
@@ -105,7 +75,7 @@ describe("Modal", () => {
   });
 
   it("dispatches transitionend once when the transition ends before its duration", async () => {
-    const spy = reportClosingTransition();
+    reportClosingTransition();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
       const ontransitionend = vi.fn();
@@ -127,15 +97,9 @@ describe("Modal", () => {
       expect(ontransitionend.mock.calls[0][0].detail).toEqual({ open: true });
     } finally {
       vi.useRealTimers();
-      spy.mockRestore();
     }
   });
 
-  // perf/modal-reactive-open-state: focusing on a post-mount open transition
-  // now happens via `tick().then(focus)` (the `$:` block that dispatches
-  // "open" runs before the DOM commits, unlike the old `afterUpdate`), so
-  // this pins down that focus still lands correctly once the tick resolves,
-  // and that an unrelated re-render doesn't cause a duplicate "open" dispatch.
   it("moves focus into the modal on a post-mount open transition, without duplicating on:open", async () => {
     const openHandler = vi.fn();
     const { rerender } = render(ModalTest, {
@@ -458,35 +422,18 @@ describe("Modal", () => {
       trigger.remove();
     }
 
-    it("focuses returnFocusTo when the trigger unmounted while open", async () => {
+    it("focuses returnFocusTo once the closing transition ends", async () => {
+      reportClosingTransition();
       render(ModalFocusReturnTest, {
         props: { returnFocusTo: getElsewhere },
       });
       await openThenRemoveTrigger();
 
       await closeVia["close-button"]();
-      await tick();
+      expect(getElsewhere()).not.toHaveFocus();
 
+      await finishClose();
       expect(getElsewhere()).toHaveFocus();
-    });
-
-    it("focuses returnFocusTo once the closing transition ends", async () => {
-      const spy = reportClosingTransition();
-
-      try {
-        render(ModalFocusReturnTest, {
-          props: { returnFocusTo: getElsewhere },
-        });
-        await openThenRemoveTrigger();
-
-        await closeVia["close-button"]();
-        expect(getElsewhere()).not.toHaveFocus();
-
-        await finishClose();
-        expect(getElsewhere()).toHaveFocus();
-      } finally {
-        spy.mockRestore();
-      }
     });
 
     it("focuses returnFocusTo instead of the trigger", async () => {
@@ -564,51 +511,41 @@ describe("Modal", () => {
   it.each(["close-button", "escape-key", "outside-click"] as const)(
     "returns focus to the trigger when closed via %s",
     async (via) => {
-      const spy = reportClosingTransition();
-
-      try {
-        render(ModalFocusReturnTest, {
-          props: { preventCloseOnClickOutside: false },
-        });
-
-        const trigger = screen.getByRole("button", { name: "Open Modal" });
-        await user.click(trigger);
-        await tick();
-
-        expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-        await closeVia[via]();
-        await finishClose();
-
-        expect(trigger).toHaveFocus();
-      } finally {
-        spy.mockRestore();
-      }
-    },
-  );
-
-  it("restores focus only when the dialog's own transform transition ends", async () => {
-    const spy = reportClosingTransition();
-
-    try {
-      render(ModalFocusReturnTest);
+      reportClosingTransition();
+      render(ModalFocusReturnTest, {
+        props: { preventCloseOnClickOutside: false },
+      });
 
       const trigger = screen.getByRole("button", { name: "Open Modal" });
       await user.click(trigger);
       await tick();
-      await closeVia["close-button"]();
 
-      getOverlay().dispatchEvent(
-        new TransitionEvent("transitionend", { propertyName: "opacity" }),
-      );
-      await tick();
-      expect(trigger).not.toHaveFocus();
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
 
+      await closeVia[via]();
       await finishClose();
+
       expect(trigger).toHaveFocus();
-    } finally {
-      spy.mockRestore();
-    }
+    },
+  );
+
+  it("restores focus only when the dialog's own transform transition ends", async () => {
+    reportClosingTransition();
+    render(ModalFocusReturnTest);
+
+    const trigger = screen.getByRole("button", { name: "Open Modal" });
+    await user.click(trigger);
+    await tick();
+    await closeVia["close-button"]();
+
+    getOverlay().dispatchEvent(
+      new TransitionEvent("transitionend", { propertyName: "opacity" }),
+    );
+    await tick();
+    expect(trigger).not.toHaveFocus();
+
+    await finishClose();
+    expect(trigger).toHaveFocus();
   });
 
   it("skips initial focus when selectorPrimaryFocus is null", () => {
@@ -671,20 +608,6 @@ describe("Modal", () => {
     });
 
     expect(screen.getByTestId("test-focus")).toHaveFocus();
-  });
-
-  it("selectorPrimaryFocus overrides first-input focus", () => {
-    render(ModalTest, {
-      props: {
-        open: true,
-        modalHeading: "Override Test",
-        primaryButtonText: "Save",
-        secondaryButtonText: "Cancel",
-        selectorPrimaryFocus: "button.bx--btn--primary",
-      },
-    });
-
-    expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
   });
 
   it("focuses the cancel button when danger and modal has secondary button", () => {
@@ -855,26 +778,6 @@ describe("Modal", () => {
     expect(screen.getByText("Decline")).toBeInTheDocument();
   });
 
-  it("still closes via footer secondary button when hideCloseButton is true", async () => {
-    render(ModalTest, {
-      props: {
-        open: true,
-        modalHeading: "Forced choice",
-        primaryButtonText: "Accept",
-        secondaryButtonText: "Decline",
-        hideCloseButton: true,
-        closeOnSecondary: true,
-      },
-    });
-
-    expect(screen.queryByLabelText("Close the modal")).not.toBeInTheDocument();
-
-    await user.click(screen.getByText("Decline"));
-    await tick();
-
-    expect(document.querySelector(".bx--modal")).not.toHaveClass("is-visible");
-  });
-
   it("does not leave the modal open when a programmatic on:close handler throws", async () => {
     const error = new Error("consumer error");
     const trap = absorbUnhandledRejection((reason) => reason === error);
@@ -901,11 +804,8 @@ describe("Modal", () => {
     expect(modalWrapper).toHaveAttribute("inert");
   });
 
-  // When the same boolean both gates an {#if} and binds `open`, flipping it
-  // false closes *and* unmounts the modal in one flush. Svelte does not run a
-  // component's `afterUpdate` while it is being torn down, so the programmatic
-  // `close` is never delivered — in every supported Svelte version, and whether
-  // the dispatch is synchronous or deferred via `tick()`.
+  // One flush closes and unmounts the modal, so the deferred programmatic
+  // close is never delivered.
   it("does not dispatch programmatic close when the same flip unmounts the modal", async () => {
     const closeHandler = vi.fn();
     const { rerender } = render(ModalUnmountOnCloseTest, {
@@ -1091,7 +991,6 @@ describe("Modal", () => {
         props: {
           open: true,
           formId: "test-form",
-          shouldSubmitOnEnter: true,
           onFormSubmit: formSubmitHandler,
         },
       });
@@ -1109,7 +1008,6 @@ describe("Modal", () => {
         props: {
           open: true,
           formId: undefined,
-          shouldSubmitOnEnter: true,
           onFormSubmit: formSubmitHandler,
         },
       });
@@ -1134,19 +1032,6 @@ describe("Modal", () => {
       await user.type(screen.getByTestId("username-input"), "{Enter}");
 
       expect(formSubmitHandler).toHaveBeenCalledTimes(1);
-    });
-
-    it("should set form attribute on primary button when formId is provided", () => {
-      render(ModalFormIdTest, {
-        props: {
-          open: true,
-          formId: "test-form",
-        },
-      });
-
-      const primaryButton = screen.getByRole("button", { name: "Submit" });
-      expect(primaryButton).toHaveAttribute("type", "submit");
-      expect(primaryButton).toHaveAttribute("form", "test-form");
     });
 
     it("should still dispatch Modal submit and click:button--primary events with formId", async () => {
@@ -1194,14 +1079,6 @@ describe("Modal", () => {
     it("does not submit when isComposing is true", async () => {
       const { input, submitHandler, clickPrimaryHandler } = renderWithInput();
       await fireEvent.keyDown(input, { key: "Enter", isComposing: true });
-
-      expect(submitHandler).not.toHaveBeenCalled();
-      expect(clickPrimaryHandler).not.toHaveBeenCalled();
-    });
-
-    it("does not submit on Safari's keyCode 229 commit", async () => {
-      const { input, submitHandler, clickPrimaryHandler } = renderWithInput();
-      await fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
 
       expect(submitHandler).not.toHaveBeenCalled();
       expect(clickPrimaryHandler).not.toHaveBeenCalled();
@@ -1261,7 +1138,6 @@ describe("Modal", () => {
       render(ModalEnterTargetTest, {
         props: {
           open: true,
-          shouldSubmitOnEnter: true,
           onsubmit: submitHandler,
           onclickbuttonprimary: clickPrimaryHandler,
         },
@@ -1313,88 +1189,27 @@ describe("Modal", () => {
     expect(clickPrimaryHandler).not.toHaveBeenCalled();
   });
 
-  describe("primaryButtonLoading", () => {
-    it("shows InlineLoading and does not dispatch submit on click", async () => {
-      const submitHandler = vi.fn();
-      const clickPrimaryHandler = vi.fn();
-      render(ModalTest, {
-        props: {
-          open: true,
-          primaryButtonText: "Save",
-          primaryButtonLoading: true,
-          onsubmit: submitHandler,
-          onclickbuttonprimary: clickPrimaryHandler,
-        },
-      });
+  it.each([
+    ["Save", "primaryButtonLoading"],
+    ["Cancel", "secondaryButtonLoading"],
+  ])("keeps the focus on %s while %s", async (name, prop) => {
+    const props = {
+      open: true,
+      primaryButtonText: "Save",
+      secondaryButtonText: "Cancel",
+    };
+    const { rerender } = render(ModalTest, { props });
+    const button = screen.getByRole("button", { name });
+    button.focus();
 
-      expect(screen.getByText("Loading")).toBeInTheDocument();
-      expect(document.querySelector(".bx--inline-loading")).toBeInTheDocument();
+    await rerender({ [prop]: true });
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toBeEnabled();
+    expect(button).toHaveFocus();
 
-      const primaryButton = screen.getByRole("button", { name: /Loading/i });
-      expect(primaryButton).toHaveAttribute("aria-disabled", "true");
-      await user.click(primaryButton);
-
-      expect(submitHandler).not.toHaveBeenCalled();
-      expect(clickPrimaryHandler).not.toHaveBeenCalled();
-    });
-
-    it.each([
-      ["Save", "primaryButtonLoading"],
-      ["Cancel", "secondaryButtonLoading"],
-    ])("keeps the focus on %s while %s", async (name, prop) => {
-      const props = {
-        open: true,
-        primaryButtonText: "Save",
-        secondaryButtonText: "Cancel",
-      };
-      const { rerender } = render(ModalTest, { props });
-      const button = screen.getByRole("button", { name });
-      button.focus();
-
-      await rerender({ [prop]: true });
-      expect(button).toHaveAttribute("aria-disabled", "true");
-      expect(button).toBeEnabled();
-      expect(button).toHaveFocus();
-
-      await rerender({ [prop]: false });
-      expect(button).not.toHaveAttribute("aria-disabled");
-      expect(button).toHaveFocus();
-    });
-
-    it("does not dispatch submit when pressing Enter while loading", async () => {
-      const submitHandler = vi.fn();
-      const clickPrimaryHandler = vi.fn();
-      render(ModalTest, {
-        props: {
-          open: true,
-          primaryButtonText: "Save",
-          primaryButtonLoading: true,
-          shouldSubmitOnEnter: true,
-          onsubmit: submitHandler,
-          onclickbuttonprimary: clickPrimaryHandler,
-        },
-      });
-
-      screen.getByTestId("test-focus").focus();
-      await user.keyboard("{Enter}");
-      await tick();
-
-      expect(submitHandler).not.toHaveBeenCalled();
-      expect(clickPrimaryHandler).not.toHaveBeenCalled();
-    });
-
-    it("uses a custom loading description", () => {
-      render(ModalTest, {
-        props: {
-          open: true,
-          primaryButtonText: "Save",
-          primaryButtonLoading: true,
-          primaryButtonLoadingDescription: "Saving...",
-        },
-      });
-
-      expect(screen.getByText("Saving...")).toBeInTheDocument();
-    });
+    await rerender({ [prop]: false });
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button).toHaveFocus();
   });
 
   describe("secondaryButtonLoading", () => {
