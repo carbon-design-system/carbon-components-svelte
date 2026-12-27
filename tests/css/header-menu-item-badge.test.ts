@@ -13,12 +13,11 @@ describe("header menu item badge", () => {
     const withIcon = find(
       ".bx--header__menu-item--icon>.bx--header__menu-item-badge",
     );
-    const rowEnd =
-      rules.find((r) =>
-        r.selector.startsWith(".bx--header__menu .bx--header__menu-item-badge"),
-      ) ?? find(".bx--header__menu .bx--header__menu-item-badge");
+    const rowEnd = rules.find((r) =>
+      r.selector.startsWith(".bx--header__menu .bx--header__menu-item-badge"),
+    );
 
-    expect(inline?.decls.get("margin-left")).toBeDefined();
+    expect(inline?.decls.get("margin-left")).toBe("0.5rem");
     expect(reset?.decls.get("position")).toBe("static");
     expect(withIcon?.decls.get("margin-left")).toBe("0");
     expect(rowEnd?.decls.get("margin-left")).toBe("auto");
