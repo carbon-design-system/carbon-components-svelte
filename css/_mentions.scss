@@ -23,8 +23,8 @@
   .#{$prefix}--mentions__menu {
     min-width: to-rem(192px);
     max-width: min(to-rem(384px), calc(100vw - #{$carbon--spacing-05}));
-    background-color: $field;
-    box-shadow: 0 2px 6px rgba($carbon--black-100, 0.3);
+    @include overlay-fill($field);
+    @include overlay-shadow(0 2px 6px rgba($carbon--black-100, 0.3));
   }
 
   .#{$prefix}--mentions__menu--field {

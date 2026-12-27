@@ -137,9 +137,10 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    background-color: transparent;
+    background: none;
     box-shadow: none;
     inline-size: 100%;
+    margin: 0;
     max-block-size: none;
     overscroll-behavior: contain;
   }

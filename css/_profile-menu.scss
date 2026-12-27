@@ -78,11 +78,12 @@
     max-height: calc(100vh - to-rem(48px) - var(--ccs-shell-offset, 0px));
     overflow-y: auto;
     padding: 0;
-    background-color: $layer;
+    @include overlay-fill;
+
     color: $text-secondary;
     border: 1px solid $border-subtle;
     border-top: none;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.15);
+    @include overlay-shadow(0 4px 8px 0 rgba(0, 0, 0, 0.15));
   }
 
   .#{$prefix}--profile-menu__header {

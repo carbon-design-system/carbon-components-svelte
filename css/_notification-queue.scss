@@ -141,7 +141,8 @@
     border: 0;
     margin: $carbon--spacing-03 0;
     background-color: $background-inverse;
-    box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.2);
+    @include overlay-shadow(0 2px 6px 0 rgba(0, 0, 0, 0.2));
+
     color: $text-inverse;
     inline-size: 100%;
     // Forced colors show it, as around a toast.

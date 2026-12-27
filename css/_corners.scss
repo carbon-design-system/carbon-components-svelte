@@ -265,27 +265,29 @@
     border-radius: $overlay;
   }
 
-  // The button and the menu it opens touch. A menu that opens up covers the
-  // button's top corners.
+  // The button and the menu it opens touch, until a theme sets a gap. A menu
+  // that opens up covers the button's top corners.
+  $apart: min(var(--ccs-radius-overlay, 0px), #{$ccs-overlay-gap} * 999);
+
   .#{$prefix}--overflow-menu--open {
-    @include corners-of("bottom", 0);
+    @include corners-of("bottom", min(#{$control}, #{$ccs-overlay-gap} * 999));
   }
 
   .#{$prefix}--overflow-menu-options[data-floating-menu-direction="bottom"] {
-    border-top-left-radius: 0;
+    border-top-left-radius: $apart;
 
     &.#{$prefix}--overflow-menu--flip {
       border-top-left-radius: $overlay;
-      border-top-right-radius: 0;
+      border-top-right-radius: $apart;
     }
   }
 
   .#{$prefix}--overflow-menu-options[data-floating-menu-direction="top"] {
-    border-bottom-left-radius: 0;
+    border-bottom-left-radius: $apart;
 
     &.#{$prefix}--overflow-menu--flip {
       border-bottom-left-radius: $overlay;
-      border-bottom-right-radius: 0;
+      border-bottom-right-radius: $apart;
     }
   }
 
