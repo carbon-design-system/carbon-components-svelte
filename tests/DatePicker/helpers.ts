@@ -31,7 +31,7 @@ export function getDayByNumber(calendar: HTMLElement, day: number) {
 export function getDays(calendar: HTMLElement) {
   return Array.from(
     calendar.querySelectorAll<HTMLElement>(
-      ".bx--date-picker__day:not(.bx--date-picker__day--outside-month):not(.bx--date-picker__day--outside-month)",
+      ".bx--date-picker__day:not(.bx--date-picker__day--outside-month)",
     ),
   );
 }
