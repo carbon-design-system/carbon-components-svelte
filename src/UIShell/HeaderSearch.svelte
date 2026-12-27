@@ -659,13 +659,11 @@
             break;
           case "Escape":
             if (value === "") {
-              // If the search bar is empty, deactivate the input.
               active = false;
               dispatch("close", { trigger: "escape-key" });
               focusSearchButton();
             }
 
-            // Reset the search query but keep the search bar active.
             // Do not dispatch "clear" event as that should fire only on the "x" button.
             dispatchSearch?.cancel();
             value = "";
