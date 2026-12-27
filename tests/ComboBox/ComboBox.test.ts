@@ -293,6 +293,54 @@ describe("ComboBox", () => {
     expect(input.getAttribute("aria-activedescendant")).toMatch(/-0$/);
   });
 
+  it("should keep the highlight on the selected item when clearFilterOnOpen empties the filter", async () => {
+    const onSelect = vi.fn();
+    render(ComboBox, {
+      props: { clearFilterOnOpen: true, selectedId: "1", onSelect },
+    });
+
+    const input = getInput();
+    await user.click(input);
+    expect(input.getAttribute("aria-activedescendant")).toMatch(/-1$/);
+
+    await user.keyboard("{Enter}");
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(input).toHaveValue("Email");
+  });
+
+  it("should not select another item when typing filters out the highlighted one", async () => {
+    const onSelect = vi.fn();
+    render(ComboBox, { props: { selectedId: "2", onSelect } });
+
+    const input = getInput();
+    await user.click(input);
+    expect(input.getAttribute("aria-activedescendant")).toMatch(/-2$/);
+
+    await user.type(input, "ema", {
+      initialSelectionStart: 0,
+      initialSelectionEnd: 3,
+    });
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(input).toHaveAttribute("aria-activedescendant", "");
+
+    await user.keyboard("{Enter}");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("should keep the highlight on its option when typing moves it", async () => {
+    render(ComboBox);
+
+    const input = getInput();
+    await user.click(input);
+    await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    expect(input.getAttribute("aria-activedescendant")).toMatch(/-2$/);
+
+    await user.type(input, "a");
+    await user.type(input, "x");
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(input.getAttribute("aria-activedescendant")).toMatch(/-2$/);
+  });
+
   it("should set aria-activedescendant to the highlighted filtered item", async () => {
     render(ComboBox);
 
