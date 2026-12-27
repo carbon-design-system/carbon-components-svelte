@@ -608,6 +608,27 @@ test.describe("forced colors", () => {
     });
   }
 
+  test("a selected TreeViewGrid row fills, with its toggle in HighlightText", async ({
+    page,
+  }) => {
+    const cell = "[data-tree-row-id=g-selected] td:first-child";
+    expect((await style(page, cell)).background).toBe(system.Highlight);
+    expect((await style(page, `${cell} .bx--tree-grid__toggle`)).color).toBe(
+      system.HighlightText,
+    );
+  });
+
+  test("a disabled TreeViewGrid row reads GrayText", async ({ page }) => {
+    const selectors = [
+      "[data-tree-row-id=g-disabled] td:first-child",
+      "[data-tree-row-id=g-disabled] td:last-child",
+    ];
+    const colors = await Promise.all(
+      selectors.map(async (selector) => (await style(page, selector)).color),
+    );
+    expect(colors).toEqual([system.GrayText, system.GrayText]);
+  });
+
   test("disabled items read GrayText, also on hover", async ({ page }) => {
     for (const selector of [
       ".bx--tree-node--disabled > .bx--tree-node__label",

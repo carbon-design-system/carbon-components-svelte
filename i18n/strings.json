@@ -4986,6 +4986,27 @@
       "defaultKind": "function"
     },
     {
+      "component": "TreeViewGrid",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeViewGrid",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "TreeViewGrid",
+      "prop": "sortStatusText",
+      "type": "(header: TreeViewGridHeader<Node> | undefined, direction: \"none\" | \"ascending\" | \"descending\") => string",
+      "default": "function sortStatusText(header, direction) {\n  if (direction === \"none\" || !header) return \"Not sorted\";\n  return `Sorted by ${header.value ?? header.key}, ${direction}`;\n}",
+      "defaultKind": "function"
+    },
+    {
       "component": "UnsavedChangesPrompt",
       "prop": "cancelText",
       "type": "string",

@@ -28,6 +28,27 @@
     "message": "div:nth-of-type(25) > div.bx--edit-in-place.bx--edit-in-place--sm > div.bx--edit-in-place__toolbar > button.bx--btn.bx--btn--sm shows only on hover, so touch and keyboard users get no control until something is hovered"
   },
   {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(2) > td:nth-of-type(1)",
+    "message": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(2) > td:nth-of-type(1): border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "ring",
+    "path": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(2) > td:nth-of-type(2)",
+    "message": "table.bx--data-table.bx--tree-grid > tbody > tr.bx--data-table--selected:nth-of-type(2) > td:nth-of-type(2): border rgba(5, 0, 73, 0.8)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "ring",
+    "kind": "rings",
+    "path": "div#app > main > div.bx--data-table-content:nth-of-type(45) > table.bx--data-table.bx--tree-grid",
+    "message": "2 rings in div#app > main > div.bx--data-table-content:nth-of-type(45) > table.bx--data-table.bx--tree-grid, at most 1 allowed"
+  },
+  {
     "variant": "320",
     "rule": "borders",
     "kind": "nested edge",

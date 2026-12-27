@@ -1,0 +1,221 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// TreeViewGrid: a `role="treegrid"` table that shares DataTable's header,
+/// borders, density, zebra, sticky header and selected rows. The table
+/// carries `bx--data-table`, and a selected row `bx--data-table--selected`,
+/// so those come from the vendored DataTable rules. This partial adds what a
+/// tree needs on top: the indent, the toggle, the row icon, the focus rings
+/// on rows and cells, the selection bar and the disabled rows.
+/// @access private
+/// @group components
+@mixin tree-view-grid {
+  // Columns take their widths from the header row alone, so they keep them
+  // as rows expand and collapse. The component sets a minimum width on the
+  // table, and the container scrolls when it is narrower. The table is the
+  // containing block of the visually hidden labels and inputs in its cells,
+  // so the container clips them too and they cannot widen the page.
+  .#{$prefix}--tree-grid {
+    position: relative;
+    table-layout: fixed;
+  }
+
+  // DataTable aligns text with a physical `left`. Cells read the writing
+  // direction here; `columnAlign` still wins through its own class.
+  .#{$prefix}--tree-grid th,
+  .#{$prefix}--tree-grid td {
+    text-align: start;
+  }
+
+  // The toggle, icon and text of the tree column. Each level indents the
+  // whole label by one level's width; the level is a custom property on the
+  // row, so the server renders the indent.
+  // A long name wraps inside the tree column, also in the middle of a word,
+  // since deep levels leave little room after the indent.
+  .#{$prefix}--tree-grid__label {
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    padding-inline-start: calc(
+      (var(--ccs-tree-grid-level, 1) - 1) * #{$carbon--spacing-05}
+    );
+  }
+
+  // Every row has a toggle box, so leaf text lines up with a parent's.
+  .#{$prefix}--tree-grid__toggle {
+    display: inline-flex;
+    width: $carbon--spacing-05;
+    height: $carbon--spacing-05;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-inline-end: $carbon--spacing-03;
+    color: $icon-secondary;
+    transform: rotate(-90deg);
+    transition: transform $duration--fast-02 motion(standard, productive);
+    @include ccs-mirror-rtl(rotate(-90deg));
+  }
+
+  // The caret is 16px. Its hit area is 24px (WCAG 2.5.8), centered on it,
+  // so a press just outside the caret expands instead of selecting the row.
+  .#{$prefix}--tree-grid__toggle--expandable {
+    position: relative;
+  }
+
+  .#{$prefix}--tree-grid__toggle--expandable::before {
+    position: absolute;
+    content: "";
+    inset: to-rem(-4px);
+  }
+
+  .#{$prefix}--tree-grid__toggle--expanded {
+    transform: rotate(0);
+    @include ccs-mirror-rtl(rotate(0));
+  }
+
+  // Takes the rest of the cell, so text in it can be cut on one line.
+  .#{$prefix}--tree-grid__text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .#{$prefix}--tree-grid__icon {
+    flex: none;
+    margin-inline-end: $carbon--spacing-03;
+    fill: $icon-secondary;
+  }
+
+  .#{$prefix}--tree-grid .#{$prefix}--data-table--selected .#{$prefix}--tree-grid__toggle {
+    color: $icon-primary;
+  }
+
+  .#{$prefix}--tree-grid .#{$prefix}--data-table--selected .#{$prefix}--tree-grid__icon {
+    fill: $icon-primary;
+  }
+
+  // The accent bar marks a selected row at its inline start, as the active
+  // node of a TreeView does. A box shadow, not a pseudo-element: table cells
+  // cannot be positioned. A shadow's x offset has no logical form.
+  .#{$prefix}--tree-grid .#{$prefix}--data-table--selected > td:first-child {
+    box-shadow: inset calc(#{to-rem(4px)} * var(--ccs-inline-sign, 1)) 0 0 $interactive;
+  }
+
+  // A disabled row is not interactive, so it takes no pointer events: the
+  // DataTable row hover never matches it.
+  .#{$prefix}--tree-grid__row--disabled {
+    pointer-events: none;
+  }
+
+  .#{$prefix}--tree-grid .#{$prefix}--tree-grid__row--disabled td {
+    color: $text-disabled;
+  }
+
+  .#{$prefix}--tree-grid .#{$prefix}--tree-grid__row--disabled .#{$prefix}--tree-grid__toggle {
+    color: $icon-disabled;
+  }
+
+  .#{$prefix}--tree-grid .#{$prefix}--tree-grid__row--disabled .#{$prefix}--tree-grid__icon {
+    fill: $icon-disabled;
+  }
+
+  // Rows and cells take focus; a ring inside each keeps it clear of the
+  // neighbouring rows' borders.
+  .#{$prefix}--tree-grid tbody tr:focus,
+  .#{$prefix}--tree-grid td:focus {
+    @include focus-outline("outline");
+  }
+
+  // The first row sets the column widths, so it stays, with no height.
+  .#{$prefix}--tree-grid--hide-header thead tr,
+  .#{$prefix}--tree-grid--hide-header thead th {
+    height: 0;
+    border: 0;
+    padding-block: 0;
+  }
+
+  .#{$prefix}--tree-grid--hide-header thead th > * {
+    @include hidden;
+  }
+
+  // DataTable's sticky header makes the table as narrow as its columns, and
+  // relies on a minimum width that this grid sets to theirs.
+  .#{$prefix}--tree-grid.#{$prefix}--data-table--sticky-header {
+    width: 100%;
+  }
+
+  // The sticky header would cover a row that focus scrolls to the top.
+  .#{$prefix}--tree-grid.#{$prefix}--data-table--sticky-header tbody tr,
+  .#{$prefix}--tree-grid.#{$prefix}--data-table--sticky-header td {
+    scroll-margin-top: $carbon--spacing-09;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--tree-grid tbody tr:hover .#{$prefix}--tree-grid__toggle {
+      color: $icon-primary;
+    }
+
+    .#{$prefix}--tree-grid tbody tr:hover .#{$prefix}--tree-grid__icon {
+      fill: $icon-primary;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--tree-grid__toggle {
+      transition: none;
+    }
+  }
+}
+
+@include exports("tree-view-grid") {
+  @include tree-view-grid;
+}
+
+/// TreeViewGrid in forced-colors mode. DataTable fills a selected row with
+/// `Highlight` and stops forcing colors in its cells, so what they hold is
+/// set to `HighlightText` here. A disabled row reads `GrayText`.
+/// @access private
+/// @group components
+@mixin tree-view-grid-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--tree-grid {
+      .#{$prefix}--data-table--selected {
+        --cds-link-primary: HighlightText;
+        --cds-link-secondary: HighlightText;
+      }
+
+      .#{$prefix}--data-table--selected .#{$prefix}--tree-grid__toggle {
+        color: HighlightText;
+      }
+
+      .#{$prefix}--data-table--selected .#{$prefix}--tree-grid__icon,
+      .#{$prefix}--data-table--selected .#{$prefix}--overflow-menu__icon {
+        fill: HighlightText;
+      }
+
+      .#{$prefix}--data-table--selected > td:first-child {
+        box-shadow: none;
+      }
+
+      .#{$prefix}--data-table--selected > td:focus {
+        outline-color: HighlightText;
+      }
+
+      .#{$prefix}--tree-grid__row--disabled > td {
+        color: GrayText;
+      }
+
+      .#{$prefix}--tree-grid__row--disabled .#{$prefix}--tree-grid__toggle {
+        color: GrayText;
+      }
+
+      .#{$prefix}--tree-grid__row--disabled .#{$prefix}--tree-grid__icon {
+        fill: GrayText;
+      }
+    }
+  }
+}
+
+@include exports("tree-view-grid-forced-colors") {
+  @include tree-view-grid-forced-colors;
+}
