@@ -3754,15 +3754,21 @@
       : `${virtualConfig.containerHeight ?? virtualConfig.maxVisibleRows * virtualConfig.itemHeight}px`
     : undefined;
 
-  /** Pixel height used for windowing math. */
-  function getVirtualContainerHeight() {
+  /**
+   * Pixel height used for windowing math.
+   * @param {{ containerHeight?: number | string; maxVisibleRows: number; itemHeight: number } | null} virtualConfig
+   * @param {number} measured
+   */
+  function resolveViewHeight(virtualConfig, measured) {
     if (!virtualConfig) return 0;
     const { containerHeight, maxVisibleRows, itemHeight } = virtualConfig;
     if (typeof containerHeight === "number") return containerHeight;
-    const measured =
-      typeof containerHeight === "string" ? measuredContainerHeight : 0;
-    return measured || maxVisibleRows * itemHeight;
+    return (
+      (typeof containerHeight === "string" && measured) ||
+      maxVisibleRows * itemHeight
+    );
   }
+  $: viewHeight = resolveViewHeight(virtualConfig, measuredContainerHeight);
 
   // If the visible list shrinks (e.g. filter removed rows the user had
   // scrolled past, or many parents collapsed), the previous scrollTop can
@@ -3770,26 +3776,27 @@
   // the end of the list and the tree appearing blank. Clamp back to the
   // last valid scroll position.
   $: if (virtualConfig && virtualIndex && scrollContainerRef) {
-    const containerHeight = getVirtualContainerHeight();
     const maxTop = Math.max(
       0,
-      virtualIndex.totalCount * virtualConfig.itemHeight - containerHeight,
+      virtualIndex.totalCount * virtualConfig.itemHeight - viewHeight,
     );
-    if (scrollTop > maxTop) {
-      scrollTop = maxTop;
-      scrollContainerRef.scrollTop = maxTop;
-    }
+    if (scrollTop > maxTop) virtualSetScrollTop(maxTop);
   }
 
   /**
    * @param {{ itemHeight: number; overscan: number } | null} virtualConfig
    * @param {ReturnType<typeof createTreeVirtualIndex<any>> | null} virtualIndex
    * @param {number} scrollTop
+   * @param {number} containerHeight
    */
-  function resolveVirtualData(virtualConfig, virtualIndex, scrollTop) {
+  function resolveVirtualData(
+    virtualConfig,
+    virtualIndex,
+    scrollTop,
+    containerHeight,
+  ) {
     if (!virtualConfig || !virtualIndex) return null;
     const itemHeight = virtualConfig.itemHeight;
-    const containerHeight = getVirtualContainerHeight();
     const totalHeight = virtualIndex.totalCount * itemHeight;
     const maxScroll = Math.max(0, totalHeight - containerHeight);
     const clampedScrollTop = Math.min(Math.max(0, scrollTop), maxScroll);
@@ -3807,7 +3814,12 @@
       totalHeight,
     };
   }
-  $: virtualData = resolveVirtualData(virtualConfig, virtualIndex, scrollTop);
+  $: virtualData = resolveVirtualData(
+    virtualConfig,
+    virtualIndex,
+    scrollTop,
+    viewHeight,
+  );
 
   /** Observe the scroll container so percentage / relative heights
    * (`containerHeight: "80%"`) translate into a usable pixel value for
@@ -3840,12 +3852,11 @@
   /**
    * @param {boolean | number} stickyParents
    * @param {{ itemHeight: number } | null} virtualConfig
+   * @param {number} containerHeight
    */
-  function resolveStickyMax(stickyParents, virtualConfig) {
+  function resolveStickyMax(stickyParents, virtualConfig, containerHeight) {
     if (!stickyParents || !virtualConfig) return 0;
-    const rows = Math.floor(
-      getVirtualContainerHeight() / virtualConfig.itemHeight,
-    );
+    const rows = Math.floor(containerHeight / virtualConfig.itemHeight);
     return Math.min(
       stickyParents === true ? 3 : stickyParents,
       // One more line counts the parents that don't fit.
@@ -3853,7 +3864,7 @@
     );
   }
 
-  $: stickyMax = resolveStickyMax(stickyParents, virtualConfig);
+  $: stickyMax = resolveStickyMax(stickyParents, virtualConfig, viewHeight);
   $: sticky =
     virtualConfig && virtualIndex && stickyMax > 0
       ? getStickyParents({
@@ -3956,7 +3967,7 @@
       currentScrollTop: scrollTop,
       itemCount: virtualIndex.totalCount,
       itemHeight: virtualConfig.itemHeight,
-      containerHeight: getVirtualContainerHeight(),
+      containerHeight: viewHeight,
       // Overscan rows are mounted but offscreen, so require true visibility.
       overscan: 0,
     });

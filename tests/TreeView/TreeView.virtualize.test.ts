@@ -393,13 +393,8 @@ describe("TreeView (virtualize)", () => {
       ]);
       await tick();
 
-      // The window is recomputed on the next scroll: ceil(641 / 32) + the
-      // overscan of 3.
-      const tree = screen.getByRole("tree");
-      tree.scrollTop = 1;
-      tree.dispatchEvent(new Event("scroll"));
-      await tick();
-      expect(countRows()).toBe(24);
+      // 640 / 32, and the overscan of 3.
+      expect(countRows()).toBe(23);
     } finally {
       vi.unstubAllGlobals();
     }
