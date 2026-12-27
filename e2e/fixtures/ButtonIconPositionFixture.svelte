@@ -21,7 +21,6 @@
       {kind}
       {loading}
       icon={Save}
-      iconPosition="start"
       shortcut="mod+s"
       data-testid="{kind}-start"
     >
@@ -31,6 +30,7 @@
       {kind}
       {loading}
       icon={Save}
+      iconPosition="end"
       shortcut="mod+s"
       data-testid="{kind}-end"
     >
@@ -46,7 +46,6 @@
         {size}
         {expressive}
         {loading}
-        iconPosition="start"
         shortcut="mod+s"
         data-testid="{size}-{expressive ? 'expressive' : 'start'}"
       >

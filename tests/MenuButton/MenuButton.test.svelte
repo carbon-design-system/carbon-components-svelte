@@ -19,6 +19,7 @@
   {kind}
   {size}
   {disabled}
+  {...$$restProps}
   bind:open
   on:mouseenter={() => onMouseenter?.()}
   on:close={(e) => onClose?.(e.detail)}

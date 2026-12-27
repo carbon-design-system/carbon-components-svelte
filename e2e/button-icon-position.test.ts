@@ -36,7 +36,7 @@ test.describe("Button iconPosition", () => {
   });
 
   for (const dir of ["ltr", "rtl"]) {
-    test(`"start" puts the icon, the label and the keys in that order (${dir})`, async ({
+    test(`with a shortcut, the icon is first and the keys are last (${dir})`, async ({
       page,
     }) => {
       await page.evaluate((dir) => {

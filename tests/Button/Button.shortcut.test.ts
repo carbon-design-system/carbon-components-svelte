@@ -28,9 +28,7 @@ describe("Button shortcut", () => {
     expect(screen.getByTestId("with-icon")).not.toHaveClass(
       "bx--btn--shortcut-end",
     );
-    expect(screen.getByTestId("with-icon")).toHaveClass(
-      "bx--btn--shortcut-icon",
-    );
+    expect(screen.getByTestId("with-icon")).toHaveClass("bx--btn--icon-start");
   });
 
   it("shows the keys in an icon-only button's tooltip, outside its name", () => {

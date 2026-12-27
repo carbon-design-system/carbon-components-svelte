@@ -50,6 +50,7 @@
       {kind}
       {loading}
       icon={DeliveryTruck}
+      iconPosition="end"
       shortcut="b"
       size="xl"
       secondaryLabel="Dec 28, €718.26"
