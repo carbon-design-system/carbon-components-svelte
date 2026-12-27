@@ -43,10 +43,6 @@
 
   // A label that wraps gives way; the icon keeps its size, whether it comes
   // from the `icon` prop or slot.
-  .#{$prefix}--toggle-button > svg {
-    flex-shrink: 0;
-  }
-
   .#{$prefix}--toggle-button svg {
     flex-shrink: 0;
     fill: $icon-secondary;
@@ -219,6 +215,13 @@
     width: to-rem(24px);
   }
 
+  // Vertical segments fill the width, but icon-only ones stay square. The sm
+  // and lg widths tie this rule and win on order.
+  .#{$prefix}--toggle-button-group--vertical .#{$prefix}--toggle-button--icon-only {
+    width: to-rem(40px);
+    justify-content: center;
+  }
+
   .#{$prefix}--toggle-button-group--sm .#{$prefix}--toggle-button {
     min-height: $size-small;
   }
@@ -232,24 +235,6 @@
   }
 
   .#{$prefix}--toggle-button-group--lg .#{$prefix}--toggle-button--icon-only {
-    width: to-rem(48px);
-  }
-
-  // Vertical's own width:100% rule above shares its 2-class specificity, so
-  // without this, icon-only segments would stretch full-width instead of
-  // staying square; re-center the icon accordingly.
-  .#{$prefix}--toggle-button-group--vertical .#{$prefix}--toggle-button--icon-only {
-    width: to-rem(40px);
-    justify-content: center;
-  }
-
-  .#{$prefix}--toggle-button-group--vertical.#{$prefix}--toggle-button-group--sm
-    .#{$prefix}--toggle-button--icon-only {
-    width: to-rem(32px);
-  }
-
-  .#{$prefix}--toggle-button-group--vertical.#{$prefix}--toggle-button-group--lg
-    .#{$prefix}--toggle-button--icon-only {
     width: to-rem(48px);
   }
 
