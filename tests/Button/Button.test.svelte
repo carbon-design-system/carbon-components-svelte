@@ -14,9 +14,6 @@
 <Button kind="danger-tertiary">danger-tertiary</Button>
 <Button kind="danger-ghost">danger-ghost</Button>
 
-<Button size="field">field size</Button>
-<Button size="small">small size</Button>
-
 <Button
   icon={Add}
   tooltipPosition="bottom"
@@ -119,12 +116,6 @@
 
 <div data-testid="badge-none">
   <Button kind="ghost" icon={Add} iconDescription="Notifications" />
-</div>
-
-<div data-testid="badge-dot">
-  <Button kind="ghost" icon={Add} iconDescription="Notifications">
-    <BadgeIndicator slot="badge" count={0} />
-  </Button>
 </div>
 
 <div data-testid="badge-size-override">

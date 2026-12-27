@@ -9,7 +9,18 @@ import ButtonInModal from "./ButtonInModal.test.svelte";
 import ButtonLoading from "./ButtonLoading.test.svelte";
 import ButtonPortalAdjacent from "./ButtonPortalAdjacent.test.svelte";
 import ButtonSelected from "./ButtonSelected.test.svelte";
-import { expectInlineTooltip } from "./helpers";
+
+function expectInlineTooltip(el: Element, on: boolean) {
+  for (const className of [
+    "bx--tooltip__trigger",
+    "bx--tooltip--a11y",
+    "bx--btn--icon-only--bottom",
+    "bx--tooltip--align-center",
+  ]) {
+    if (on) expect(el).toHaveClass(className);
+    else expect(el).not.toHaveClass(className);
+  }
+}
 
 describe("Button", () => {
   it("should render each kind", () => {
@@ -434,22 +445,14 @@ describe("Button", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders a dot badge when count is 0", () => {
-    render(Button);
-    const container = screen.getByTestId("badge-dot");
-    const button = container.querySelector("button");
-
-    expect(
-      container.querySelector(".bx--btn__badge-wrapper"),
-    ).toBeInTheDocument();
-    expect(button).toHaveClass("bx--btn--lg");
-  });
-
   it("uses lg size when the badge slot is used", () => {
     render(Button);
     const container = screen.getByTestId("badge-size-override");
     const button = container.querySelector("button");
 
+    expect(
+      container.querySelector(".bx--btn__badge-wrapper"),
+    ).toBeInTheDocument();
     expect(button).toHaveClass("bx--btn--lg");
     expect(button).not.toHaveClass("bx--btn--sm");
   });
