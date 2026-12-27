@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { createItems } from "../utils/create-items";
-import DropdownItemsChange from "./DropdownItemsChange.test.svelte";
+import Dropdown from "./Dropdown.test.svelte";
 
 describe("Dropdown items change while open", () => {
   it("does not throw and leaves selection unchanged when Enter is pressed after items shrink past the highlighted index", async () => {
@@ -9,11 +9,11 @@ describe("Dropdown items change while open", () => {
     const onError = vi.fn();
     window.addEventListener("error", onError);
 
-    const { rerender } = render(DropdownItemsChange, {
+    const { rerender } = render(Dropdown, {
       props: {
         items: createItems(10),
         open: false,
-        onSelect,
+        onselect: onSelect,
       },
     });
 
@@ -29,7 +29,7 @@ describe("Dropdown items change while open", () => {
       expect.stringContaining("-5"),
     );
 
-    await rerender({ items: createItems(3), open: true, onSelect });
+    await rerender({ items: createItems(3), open: true, onselect: onSelect });
     await tick();
 
     await fireEvent.keyDown(trigger, { key: "Enter" });

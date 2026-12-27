@@ -6,8 +6,6 @@
   export let itemToString: ComponentProps<Dropdown>["itemToString"] = undefined;
   export let selectedId: ComponentProps<Dropdown>["selectedId"] = undefined;
   export let type: ComponentProps<Dropdown>["type"] = "default";
-  export let direction: ComponentProps<Dropdown>["direction"] = "bottom";
-  export let align: ComponentProps<Dropdown>["align"] = "start";
   export let size: ComponentProps<Dropdown>["size"] = undefined;
   export let open: ComponentProps<Dropdown>["open"] = false;
   export let disabled: ComponentProps<Dropdown>["disabled"] = false;
@@ -34,10 +32,7 @@
   export let selectionClearedText: ComponentProps<Dropdown>["selectionClearedText"] =
     undefined;
   export let id: ComponentProps<Dropdown>["id"] = "test-dropdown";
-  export let name: ComponentProps<Dropdown>["name"] = undefined;
-  export let ref: ComponentProps<Dropdown>["ref"] = null;
   export let virtualize: ComponentProps<Dropdown>["virtualize"] = undefined;
-  export let wrapOptions: ComponentProps<Dropdown>["wrapOptions"] = false;
   export let portalMenu: ComponentProps<Dropdown>["portalMenu"] = false;
   export let onselect: ((event: CustomEvent) => void) | undefined = undefined;
   export let onclear: ((event: CustomEvent) => void) | undefined = undefined;
@@ -48,8 +43,6 @@
   {itemToString}
   bind:selectedId
   {type}
-  {direction}
-  {align}
   {size}
   bind:open
   {disabled}
@@ -72,10 +65,7 @@
   {clearSelectionText}
   {selectionClearedText}
   {id}
-  {name}
-  bind:ref
   {virtualize}
-  {wrapOptions}
   {portalMenu}
   on:select={(e) => onselect?.(e)}
   on:clear={(e) => onclear?.(e)}

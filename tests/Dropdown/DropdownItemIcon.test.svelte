@@ -9,20 +9,6 @@
   ];
 </script>
 
-<Dropdown
-  {items}
-  selectedId="0"
-  open
-  labelText="Item icons"
-  let:item
-  let:selected
-  let:highlighted
->
-  <span
-    data-testid="item-{item.id}"
-    data-selected={selected}
-    data-highlighted={highlighted}
-  >
-    {item.text}
-  </span>
+<Dropdown {items} selectedId="0" open labelText="Item icons" let:item>
+  <span data-testid="item-{item.id}">{item.text}</span>
 </Dropdown>
