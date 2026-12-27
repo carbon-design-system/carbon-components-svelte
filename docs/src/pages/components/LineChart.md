@@ -145,7 +145,7 @@ Set `compare` to overlay the previous period: each series gains a dashed ghost i
 
 ## Brush
 
-Set `brushable` and a drag across the plot picks a range, bound as `brush`. Use it to drive something else, a table or a KPI, where `zoomBar` changes the chart itself.
+Set `brushable` and a drag across the plot, or a handle at each end, picks a range, bound as `brush`. Use it to drive something else, a table or a KPI, where `zoomBar` changes the chart itself.
 
 <LineChart {data} x="date" y="revenue" series="region" title="Brush a range" brushable bind:brush={range} height={220} />
 

@@ -1294,6 +1294,12 @@ The form can't edit a filter with `negated`. It shows one as a tag, such as "Is 
 
 <FileSource src="/framed/DataTable/DataTableColumnFilter" />
 
+### From a chart
+
+Put a [BarChart](/components/BarChart#range) with `brushable` above the table to filter it by a range of weeks. Keep the range in `filters` and pass it back to the chart, so that removing its tag also clears the chart.
+
+<FileSource src="/framed/DataTable/DataTableChartFilter" />
+
 ### Filter on a server
 
 Set `externalFilter` when a server applies the filters. The table then shows `rows` as given. Read `detail.filters` in `on:filter` to build the request, and set `loading` until the rows arrive. If the server returns one page, set the `filteredRows` and `allRows` texts of `TableFilters` in `translateWithId`, since the table counts only the rows it has.

@@ -159,6 +159,24 @@ Set `zoomBar` for a bar under the plot that narrows the categories shown: drag a
 
 <BarChart data={daily} x="day" y="orders" title="Orders by day, sixty days" zoomBar zoom={[30, 59]} />
 
+## Range
+
+Set `brushable` to let people pick a range of bars. A drag across the plot takes every bar it touches, a press takes one, and the same press again clears it. Bars outside the range turn gray, or fade with several series. Bind `brush` to read or set the range, as the indexes of the first and last bar, and use it to filter [a table](/components/DataTable#from-a-chart).
+
+Each end has a handle for the pointer and the keyboard. Name them by what a bar is.
+
+<BarChart
+  data={daily.slice(0, 28)}
+  x="day"
+  y="orders"
+  title="Orders by day"
+  brushable={{ startLabel: "First day", endLabel: "Last day" }}
+  brush={[7, 13]}
+  height={220}
+/>
+
+A press no longer selects a bar once the chart is brushable.
+
 ## Data table and export
 
 Set `toolbar` to add buttons that swap the chart for a table of every value, download the plot as a PNG or the visible series as CSV, and show the chart fullscreen. Pass the toolbar's own props instead of `true` to name the file or add a copy button. Bind `view` to control the table yourself.
