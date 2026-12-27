@@ -13,11 +13,8 @@ describe("ListBoxMenu", () => {
   it("should render with default props", () => {
     render(ListBoxMenu, { props: { slotContent: "Menu content" } });
 
-    const menu = screen
-      .getByText("Menu content")
-      .closest(".bx--list-box__menu");
-    expect(menu).toBeInTheDocument();
-    expect(menu).toHaveAttribute("role", "listbox");
+    const menu = screen.getByRole("listbox");
+    expect(menu).toHaveClass("bx--list-box__menu");
   });
 
   it("should generate menu id", () => {
@@ -28,9 +25,7 @@ describe("ListBoxMenu", () => {
       },
     });
 
-    const menu = screen
-      .getByText("Menu with ID")
-      .closest(".bx--list-box__menu");
+    const menu = screen.getByRole("listbox");
     expect(menu).toHaveAttribute("id", "menu-test-menu");
   });
 
@@ -40,10 +35,7 @@ describe("ListBoxMenu", () => {
       props: { slotContent: "Scrollable menu", onscroll: scrollHandler },
     });
 
-    const menu = screen
-      .getByText("Scrollable menu")
-      .closest(".bx--list-box__menu");
-    assert(menu);
+    const menu = screen.getByRole("listbox");
 
     menu.dispatchEvent(new Event("scroll"));
     expect(scrollHandler).toHaveBeenCalled();
@@ -63,11 +55,9 @@ describe("ListBoxMenu", () => {
         props: { slotContent: "Non-portal menu", portal: false },
       });
 
-      const menu = screen
-        .getByText("Non-portal menu")
-        .closest(".bx--list-box__menu");
+      const menu = screen.getByRole("listbox");
       expect(menu).toBeInTheDocument();
-      expect(menu?.closest("[data-floating-portal]")).not.toBeInTheDocument();
+      expect(menu.closest("[data-floating-portal]")).not.toBeInTheDocument();
     });
 
     it("should render in FloatingPortal when portal is true and open is true", async () => {
@@ -156,12 +146,10 @@ describe("ListBoxMenu", () => {
         },
       });
 
-      const menu = (await screen.findByText("Styled portal menu")).closest(
-        ".bx--list-box__menu",
-      );
+      const menu = await screen.findByRole("listbox");
       // Read the attribute: jsdom loads no Carbon CSS, so the computed
       // `position` is `static` whether or not the inline style set it.
-      expect(menu?.getAttribute("style")).toContain("position: static");
+      expect(menu.getAttribute("style")).toContain("position: static");
       expect(menu).toHaveStyle({ maxHeight: "100px" });
     });
 
@@ -211,12 +199,10 @@ describe("ListBoxMenu", () => {
         },
       });
 
-      const menu = (await screen.findByText("Portaled end menu")).closest(
-        ".bx--list-box__menu",
-      );
+      const menu = await screen.findByRole("listbox");
       expect(menu).toHaveClass("bx--list-box__menu--align-end");
       // No stray `undefined` from the unset `portalHostClass`.
-      expect(menu?.parentElement?.className).toBe(
+      expect(menu.parentElement?.className).toBe(
         "bx--list-box__menu-host--align-end",
       );
     });
@@ -232,9 +218,7 @@ describe("ListBoxMenu", () => {
         },
       });
 
-      const host = (await screen.findByText("Portaled host classes")).closest(
-        ".bx--list-box__menu",
-      )?.parentElement;
+      const host = (await screen.findByRole("listbox")).parentElement;
       expect(host).toHaveClass("bx--multi-select");
       expect(host).toHaveClass("bx--list-box__menu-host--align-end");
     });
@@ -268,9 +252,7 @@ describe("ListBoxMenu", () => {
         },
       });
 
-      const menu = screen
-        .getByText("Both classes")
-        .closest(".bx--list-box__menu");
+      const menu = screen.getByRole("listbox");
       expect(menu).toHaveClass("bx--list-box__menu--wrap-options");
       expect(menu).toHaveClass("consumer-class");
     });

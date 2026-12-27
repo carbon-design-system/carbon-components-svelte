@@ -6,11 +6,8 @@ describe("ListBoxMenuItem", () => {
   it("should render with default props", () => {
     render(ListBoxMenuItem, { props: { slotContent: "Menu item" } });
 
-    const menuItem = screen
-      .getByText("Menu item")
-      .closest(".bx--list-box__menu-item");
-    expect(menuItem).toBeInTheDocument();
-    expect(menuItem).toHaveAttribute("role", "option");
+    const menuItem = screen.getByRole("option");
+    expect(menuItem).toHaveClass("bx--list-box__menu-item");
   });
 
   it("should handle active state", () => {
@@ -21,9 +18,7 @@ describe("ListBoxMenuItem", () => {
       },
     });
 
-    const menuItem = screen
-      .getByText("Active item")
-      .closest(".bx--list-box__menu-item");
+    const menuItem = screen.getByRole("option");
     expect(menuItem).toHaveClass("bx--list-box__menu-item--active");
     expect(menuItem).not.toHaveClass("bx--list-box__menu-item--highlighted");
     expect(menuItem).toHaveAttribute("aria-selected", "true");
@@ -37,9 +32,7 @@ describe("ListBoxMenuItem", () => {
       },
     });
 
-    const menuItem = screen
-      .getByText("Inactive item")
-      .closest(".bx--list-box__menu-item");
+    const menuItem = screen.getByRole("option");
     expect(menuItem).not.toHaveClass("bx--list-box__menu-item--active");
     expect(menuItem).toHaveAttribute("aria-selected", "false");
   });
@@ -52,9 +45,7 @@ describe("ListBoxMenuItem", () => {
       },
     });
 
-    const menuItem = screen
-      .getByText("Disabled item")
-      .closest(".bx--list-box__menu-item");
+    const menuItem = screen.getByRole("option");
     expect(menuItem).toHaveAttribute("aria-disabled", "true");
     expect(menuItem).toHaveAttribute("disabled", "true");
   });
@@ -67,9 +58,7 @@ describe("ListBoxMenuItem", () => {
       },
     });
 
-    const menuItem = screen
-      .getByText("Enabled item")
-      .closest(".bx--list-box__menu-item");
+    const menuItem = screen.getByRole("option");
     expect(menuItem).not.toHaveAttribute("aria-disabled");
     expect(menuItem).not.toHaveAttribute("disabled");
   });
@@ -80,16 +69,13 @@ describe("ListBoxMenuItem", () => {
       props: { slotContent: "Clickable item", onclick: clickHandler },
     });
 
-    const menuItem = screen
-      .getByText("Clickable item")
-      .closest(".bx--list-box__menu-item");
-    assert(menuItem);
+    const menuItem = screen.getByRole("option");
     await user.click(menuItem);
 
     expect(clickHandler).toHaveBeenCalled();
   });
 
-  it("should not trigger click on disabled item", async () => {
+  it("still fires click on a disabled item, which the parent handles", async () => {
     const clickHandler = vi.fn();
     render(ListBoxMenuItem, {
       props: {
@@ -99,14 +85,9 @@ describe("ListBoxMenuItem", () => {
       },
     });
 
-    const menuItem = screen
-      .getByText("Disabled clickable")
-      .closest(".bx--list-box__menu-item");
-    assert(menuItem);
+    const menuItem = screen.getByRole("option");
     await user.click(menuItem);
 
-    // Click event still fires on disabled items
-    // Behavior should be handled by parent components
     expect(clickHandler).toHaveBeenCalled();
   });
 
@@ -116,10 +97,7 @@ describe("ListBoxMenuItem", () => {
       props: { slotContent: "Hover item", onmouseenter: mouseenterHandler },
     });
 
-    const menuItem = screen
-      .getByText("Hover item")
-      .closest(".bx--list-box__menu-item");
-    assert(menuItem);
+    const menuItem = screen.getByRole("option");
     await user.hover(menuItem);
 
     expect(mouseenterHandler).toHaveBeenCalled();
@@ -131,10 +109,7 @@ describe("ListBoxMenuItem", () => {
       props: { slotContent: "Unhover item", onmouseleave: mouseleaveHandler },
     });
 
-    const menuItem = screen
-      .getByText("Unhover item")
-      .closest(".bx--list-box__menu-item");
-    assert(menuItem);
+    const menuItem = screen.getByRole("option");
     await user.hover(menuItem);
     await user.unhover(menuItem);
 
@@ -164,9 +139,7 @@ describe("ListBoxMenuItem", () => {
   it("should have tabindex -1", () => {
     render(ListBoxMenuItem, { props: { slotContent: "Tabindex item" } });
 
-    const menuItem = screen
-      .getByText("Tabindex item")
-      .closest(".bx--list-box__menu-item");
+    const menuItem = screen.getByRole("option");
     expect(menuItem).toHaveAttribute("tabindex", "-1");
   });
 });

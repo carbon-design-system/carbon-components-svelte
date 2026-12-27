@@ -18,13 +18,10 @@ describe("ListBoxField", () => {
       props: {
         disabled: true,
         tabindex: "0",
-        slotContent: "Disabled field",
       },
     });
 
-    const field = screen
-      .getByText("Disabled field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).toHaveAttribute("aria-disabled", "true");
     expect(field).toHaveAttribute("tabindex", "-1");
   });
@@ -34,13 +31,10 @@ describe("ListBoxField", () => {
       props: {
         disabled: false,
         tabindex: "0",
-        slotContent: "Enabled field",
       },
     });
 
-    const field = screen
-      .getByText("Enabled field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).toHaveAttribute("tabindex", "0");
   });
 
@@ -48,13 +42,10 @@ describe("ListBoxField", () => {
     render(ListBoxField, {
       props: {
         role: "button",
-        slotContent: "Custom role",
       },
     });
 
-    const field = screen
-      .getByText("Custom role")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("button");
     expect(field).toHaveAttribute("role", "button");
   });
 
@@ -62,13 +53,10 @@ describe("ListBoxField", () => {
     render(ListBoxField, {
       props: {
         "aria-expanded": true,
-        slotContent: "Expanded field",
       },
     });
 
-    const field = screen
-      .getByText("Expanded field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).toHaveAttribute("aria-expanded", "true");
   });
 
@@ -78,13 +66,10 @@ describe("ListBoxField", () => {
       render(ListBoxField, {
         props: {
           ...props,
-          slotContent: "Test field",
         },
       });
 
-      const field = screen
-        .getByText("Test field")
-        .closest(".bx--list-box__field");
+      const field = screen.getByRole("combobox");
       expect(field).not.toHaveAttribute("aria-label");
     },
   );
@@ -94,11 +79,10 @@ describe("ListBoxField", () => {
       props: {
         id: "test-field",
         "aria-expanded": true,
-        slotContent: "ID test",
       },
     });
 
-    const field = screen.getByText("ID test").closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).not.toHaveAttribute("aria-owns");
     expect(field).toHaveAttribute("aria-controls", "menu-test-field");
   });
@@ -108,13 +92,10 @@ describe("ListBoxField", () => {
       props: {
         id: "test-field",
         "aria-expanded": false,
-        slotContent: "Collapsed field",
       },
     });
 
-    const field = screen
-      .getByText("Collapsed field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).not.toHaveAttribute("aria-owns");
     expect(field).not.toHaveAttribute("aria-controls");
   });
@@ -122,13 +103,10 @@ describe("ListBoxField", () => {
   it("should handle click events", async () => {
     const clickHandler = vi.fn();
     render(ListBoxField, {
-      props: { slotContent: "Clickable field", onclick: clickHandler },
+      props: { onclick: clickHandler },
     });
 
-    const field = screen
-      .getByText("Clickable field")
-      .closest(".bx--list-box__field");
-    assert(field);
+    const field = screen.getByRole("combobox");
     await user.click(field);
 
     expect(clickHandler).toHaveBeenCalled();
@@ -138,16 +116,12 @@ describe("ListBoxField", () => {
     const keydownHandler = vi.fn();
     render(ListBoxField, {
       props: {
-        slotContent: "Keyboard field",
         tabindex: "0",
         onkeydown: keydownHandler,
       },
     });
 
-    const field = screen
-      .getByText("Keyboard field")
-      .closest(".bx--list-box__field");
-    assert(field instanceof HTMLElement);
+    const field = screen.getByRole("combobox");
 
     field.focus();
     await user.keyboard("{Enter}");
@@ -160,7 +134,7 @@ describe("ListBoxField", () => {
     async (key) => {
       const onParentKeydown = vi.fn();
       const { container } = render(ListBoxField, {
-        props: { slotContent: "Bubbling field", tabindex: "0" },
+        props: { tabindex: "0" },
       });
       container.addEventListener("keydown", onParentKeydown);
 
@@ -174,7 +148,7 @@ describe("ListBoxField", () => {
   it("lets Escape keydown bubble to a parent", async () => {
     const onParentKeydown = vi.fn();
     const { container } = render(ListBoxField, {
-      props: { slotContent: "Escape field", tabindex: "0" },
+      props: { tabindex: "0" },
     });
     container.addEventListener("keydown", onParentKeydown);
 
@@ -189,17 +163,13 @@ describe("ListBoxField", () => {
     const blurHandler = vi.fn();
     render(ListBoxField, {
       props: {
-        slotContent: "Focus field",
         tabindex: "0",
         onfocus: focusHandler,
         onblur: blurHandler,
       },
     });
 
-    const field = screen
-      .getByText("Focus field")
-      .closest(".bx--list-box__field");
-    assert(field instanceof HTMLElement);
+    const field = screen.getByRole("combobox");
 
     field.focus();
     expect(focusHandler).toHaveBeenCalled();
@@ -214,17 +184,13 @@ describe("ListBoxField", () => {
     const mouseleaveHandler = vi.fn();
     render(ListBoxField, {
       props: {
-        slotContent: "Mouse field",
         onmouseover: mouseoverHandler,
         onmouseenter: mouseenterHandler,
         onmouseleave: mouseleaveHandler,
       },
     });
 
-    const field = screen
-      .getByText("Mouse field")
-      .closest(".bx--list-box__field");
-    assert(field);
+    const field = screen.getByRole("combobox");
 
     await user.hover(field);
     expect(mouseoverHandler).toHaveBeenCalled();
@@ -235,32 +201,26 @@ describe("ListBoxField", () => {
   });
 
   it("should expose ref", () => {
-    const { component } = render(ListBoxField, {
-      props: { slotContent: "Ref field" },
-    });
+    const { component } = render(ListBoxField);
 
     expect(component.ref).toBeInstanceOf(HTMLButtonElement);
   });
 
   it("should set aria-readonly when readonly is true", () => {
     render(ListBoxField, {
-      props: { readonly: true, slotContent: "Readonly field" },
+      props: { readonly: true },
     });
 
-    const field = screen
-      .getByText("Readonly field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).toHaveAttribute("aria-readonly", "true");
   });
 
   it("should not set aria-readonly when readonly is false", () => {
     render(ListBoxField, {
-      props: { readonly: false, slotContent: "Editable field" },
+      props: { readonly: false },
     });
 
-    const field = screen
-      .getByText("Editable field")
-      .closest(".bx--list-box__field");
+    const field = screen.getByRole("combobox");
     expect(field).not.toHaveAttribute("aria-readonly");
   });
 });
