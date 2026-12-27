@@ -331,7 +331,10 @@
   // Declared after the blocks above: Svelte 3/4 run reactive statements once
   // per flush in source order, and `loadImage()` resets `loaded`/`error`
   // inside a call, so an earlier `loading` would miss the reset.
-  $: loading = !!currentSrc && !loaded && !error;
+  $: {
+    const next = !!currentSrc && !loaded && !error;
+    if (loading !== next) loading = next;
+  }
 
   // `srcset` and `sources` describe `src`, not a URL `loadImage(url)` chose.
   $: describesSrc = currentSrc === src;

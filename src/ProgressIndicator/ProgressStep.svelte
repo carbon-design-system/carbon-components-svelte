@@ -92,7 +92,7 @@
     (value) => {
       if (value[id]) {
         step = value[id];
-        current = step.current;
+        if (current !== step.current) current = step.current;
       }
     },
   );

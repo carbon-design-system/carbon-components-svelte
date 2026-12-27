@@ -201,8 +201,14 @@
   // falsy field for a checked box. Only the DOM attribute is mapped; group
   // membership still compares `value` itself.
   $: nativeValue = value === "" || value == null ? "on" : value;
-  $: if (ctx) checked = $selectedValues.includes(value);
-  $: if (useGroup && group) checked = group.includes(value);
+  // A function call keeps `checked` out of the `$:` dependencies.
+  /** @param {boolean} next */
+  function syncChecked(next) {
+    if (checked !== next) checked = next;
+  }
+
+  $: if (ctx) syncChecked($selectedValues.includes(value));
+  $: if (useGroup && group) syncChecked(group.includes(value));
 
   $: effectiveName = ctx ? ($groupName ?? name) : name;
   // Native validation requires every `required` checkbox. A required group

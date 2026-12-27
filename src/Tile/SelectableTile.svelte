@@ -141,7 +141,8 @@
       add({ value, selected });
       prevValue = value;
     }
-    selected = $selectedValues.includes(value);
+    const next = $selectedValues.includes(value);
+    if (selected !== next) selected = next;
   }
 
   // A form reset restores the checkbox without a change event. Sync the

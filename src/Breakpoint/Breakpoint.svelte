@@ -43,13 +43,16 @@
   const dispatch = createEventDispatcher();
   const observer = breakpointObserver();
 
-  $: size = $observer ?? fallback;
+  $: current = $observer ?? fallback;
+  $: size = current;
+  // From `current`, not `size`: with both bound to one object, writing
+  // `sizes` would rerun this without end.
   $: sizes = {
-    sm: size === "sm",
-    md: size === "md",
-    lg: size === "lg",
-    xlg: size === "xlg",
-    max: size === "max",
+    sm: current === "sm",
+    md: current === "md",
+    lg: current === "lg",
+    xlg: current === "xlg",
+    max: current === "max",
   };
   $: if ($observer !== undefined)
     // svelte-ignore reactive_declaration_non_reactive_property

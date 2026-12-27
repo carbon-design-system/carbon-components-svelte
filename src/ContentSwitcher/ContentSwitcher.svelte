@@ -356,8 +356,9 @@
       idChanged,
     });
     if (!resolved) return;
-    selectedIndex = resolved.index;
-    selectedId = syncedId = resolved.id;
+    if (selectedIndex !== resolved.index) selectedIndex = resolved.index;
+    syncedId = resolved.id;
+    if (selectedId !== syncedId) selectedId = syncedId;
   }
 
   /** @param {number} index */

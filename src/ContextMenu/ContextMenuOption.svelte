@@ -216,7 +216,8 @@
     if (ctxGroup) {
       unsubCurrentIds = ctxGroup.currentIds.subscribe(
         (/** @type {string[]} */ _currentIds) => {
-          selected = _currentIds.includes(id);
+          const next = _currentIds.includes(id);
+          if (selected !== next) selected = next;
         },
       );
     }

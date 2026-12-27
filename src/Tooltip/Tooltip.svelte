@@ -405,9 +405,12 @@
   function position() {
     if (!(open && !effectivePortalTooltip && ref && refTooltip)) return;
     const direction = placement;
+    // Svelte takes `refTooltip.style.x = y` for a change of `refTooltip`,
+    // which reruns everything bound to the same object, and so this.
+    const node = refTooltip;
 
     const button = ref.getBoundingClientRect();
-    const tooltip = refTooltip.getBoundingClientRect();
+    const tooltip = node.getBoundingClientRect();
 
     let iconWidth = 16;
     let iconHeight = 16;
@@ -462,7 +465,7 @@
 
     // `left` is from the containing block, which starts where the label
     // does only in LTR.
-    const container = refTooltip.offsetParent;
+    const container = node.offsetParent;
     const origin = container?.getBoundingClientRect();
     if (container && origin) {
       offsetX += button.left - origin.left - container.clientLeft;
@@ -479,11 +482,11 @@
       top = `${center - tooltip.height / 2 - originTop}px`;
     }
 
-    refTooltip.style.top = top;
-    refTooltip.style.left = `${offsetX}px`;
-    refTooltip.style.marginTop = `${offsetY}px`;
+    node.style.top = top;
+    node.style.left = `${offsetX}px`;
+    node.style.marginTop = `${offsetY}px`;
 
-    const rect = refTooltip.getBoundingClientRect();
+    const rect = node.getBoundingClientRect();
     const height = document.documentElement.clientHeight;
     // A tooltip open while scrolled out of view has no window to fit.
     const inView = button.bottom >= 0 && button.top <= height;
@@ -526,12 +529,10 @@
     }
 
     shift =
-      direction === "top" || direction === "bottom"
-        ? windowShift(refTooltip, 0)
-        : 0;
-    refTooltip.style.left = `${offsetX + shift}px`;
+      direction === "top" || direction === "bottom" ? windowShift(node, 0) : 0;
+    node.style.left = `${offsetX + shift}px`;
 
-    if (portalTooltip === undefined && clippedBy(refTooltip)) {
+    if (portalTooltip === undefined && clippedBy(node)) {
       portalWhenClipped = true;
     }
   }

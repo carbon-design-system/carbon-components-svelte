@@ -348,7 +348,12 @@
   $: resolvedMarks = resolveSliderMarks(marks, min, max, step);
   $: markLabels = getMarkLabels(resolvedMarks);
   $: hasMarkLabels = markLabels.size > 0;
-  $: value = clamp(value, min, max);
+  // Write only a changed value: a write to `bind:value={object.key}` reruns
+  // everything bound to the same object.
+  $: {
+    const next = clamp(value, min, max);
+    if (!Object.is(next, value)) value = next;
+  }
 
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);

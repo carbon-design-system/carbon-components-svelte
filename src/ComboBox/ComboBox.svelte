@@ -1109,13 +1109,18 @@
           value = valueBeforeOpen;
           valueBeforeOpen = "";
         } else if (!inputHasFocus()) {
-          value = itemToString(selectedItem);
+          restoreValue(itemToString(selectedItem));
         }
       } else if (!inputHasFocus() && !allowCustomValue) {
-        value = "";
+        restoreValue("");
       }
     }
   });
+
+  /** @param {string} text */
+  function restoreValue(text) {
+    if (value !== text) value = text;
+  }
 
   $: if (selectedId === undefined) {
     prevSelectedId = selectedId;
