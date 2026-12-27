@@ -26,10 +26,9 @@ const CACHE_DIR = path.join(
 export function createFormatter(
   extension: string,
   flags: string[] = [],
-  delay = 5,
 ): (source: string) => Promise<string> {
-  const queue = batchedFormatter(extension, flags, delay);
-  const salt = `${formatterVersion()}\0${extension}\0${flags.join(" ")}\0`;
+  const queue = batchedFormatter(extension, flags);
+  const salt = `bun ${Bun.version}\0${extension}\0${flags.join(" ")}\0`;
   const memo = new Map<string, Promise<string>>();
   pruneUnread(CACHE_DIR);
 
@@ -66,7 +65,6 @@ export function createFormatter(
 function batchedFormatter(
   extension: string,
   flags: string[],
-  delay: number,
 ): (source: string) => Promise<string> {
   let pending: Pending[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -107,11 +105,11 @@ function batchedFormatter(
   return (source) =>
     new Promise((resolve, reject) => {
       pending.push({ source, resolve, reject });
-      timer ??= setTimeout(flush, delay);
+      timer ??= setTimeout(flush, 5);
     });
 }
 
-/** Runs this same `bun`, so `formatterVersion` names the formatter used. */
+/** Runs this same `bun`, so `Bun.version` names the formatter used. */
 async function run(args: string[], cwd: string): Promise<string> {
   const child = Bun.spawn([process.execPath, ...args], {
     cwd,
@@ -124,9 +122,4 @@ async function run(args: string[], cwd: string): Promise<string> {
   // Exit code 2 means some files didn't parse; they're named in stderr.
   if (code === 0 || code === 2) return stderr;
   throw new Error(`bun fmt exited with ${code}:\n${stderr}`);
-}
-
-/** The `bun fmt` version, for caches keyed on the formatter. */
-export function formatterVersion(): string {
-  return `bun ${Bun.version}`;
 }
