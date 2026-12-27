@@ -115,15 +115,6 @@ const UNSTABLE: Record<string, SweepIgnore[]> = {
       reason: MACOS_FOCUS,
     },
   ],
-  "tooltip-matrix.html": [
-    {
-      rule: "focus",
-      kind: "focus covered",
-      path: 'button[data-testid="ti-left-start"]',
-      reason:
-        "the tooltip of the trigger before it, closing on a timer, covers it on some runs",
-    },
-  ],
 };
 
 /**

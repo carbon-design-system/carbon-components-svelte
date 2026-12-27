@@ -19,5 +19,12 @@
     "kind": "widens page",
     "path": "div[data-testid=\"toast-320\"]",
     "message": "div[data-testid=\"toast-320\"]: spans 16px to 336px"
+  },
+  {
+    "variant": "320",
+    "rule": "overflow",
+    "kind": "widens page",
+    "path": "div#app > div:nth-of-type(8)",
+    "message": "div#app > div:nth-of-type(8): spans 0px to 640px"
   }
 ]
