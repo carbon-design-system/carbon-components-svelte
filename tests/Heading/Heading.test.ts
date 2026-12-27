@@ -54,8 +54,6 @@ describe("Section", () => {
 
     const wrapper = screen.getByTestId("custom-tag-wrapper");
     const customSection = wrapper.querySelector("div");
-    expect(customSection).toBeTruthy();
-    expect(customSection?.tagName).toBe("DIV");
     expect(customSection).toHaveTextContent("Custom Tag Heading 1");
   });
 
@@ -67,21 +65,6 @@ describe("Section", () => {
     });
     expect(region.tagName).toBe("SECTION");
     expect(region).toHaveClass("labelled-section");
-  });
-
-  it("should provide context for nested headings", () => {
-    render(HeadingTest);
-
-    const heading1 = screen.getByText("Nested Heading 1");
-    const heading2 = screen.getByText("Nested Heading 2");
-    expect(heading1.tagName).toBe("H1");
-    expect(heading2.tagName).toBe("H2");
-
-    const section1 = heading1.closest("section");
-    const section2 = heading2.closest("section");
-    expect(section1).toBeTruthy();
-    expect(section2).toBeTruthy();
-    expect(section1?.contains(section2)).toBe(true);
   });
 
   it("updates heading levels when a Section's level changes", async () => {

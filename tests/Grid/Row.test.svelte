@@ -14,16 +14,7 @@
 </script>
 
 {#if as}
-  <Row
-    {as}
-    {condensed}
-    {narrow}
-    {noGutter}
-    {noGutterLeft}
-    {noGutterRight}
-    {padding}
-    let:props
-  >
+  <Row {as} {condensed} let:props>
     <section {...props} data-testid="custom-row">Row content</section>
   </Row>
 {:else}

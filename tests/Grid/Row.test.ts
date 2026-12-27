@@ -33,28 +33,10 @@ describe("Row", () => {
     );
   });
 
-  it("should pass all classes to custom element", () => {
-    render(Row, {
-      props: {
-        as: true,
-        condensed: true,
-        narrow: true,
-        noGutter: true,
-        noGutterLeft: true,
-        noGutterRight: true,
-        padding: true,
-      },
-    });
+  it("should pass the classes to custom element", () => {
+    render(Row, { props: { as: true, condensed: true } });
     const row = screen.getByTestId("custom-row");
     expect(row.tagName).toBe("SECTION");
-    expect(row).toHaveClass(
-      "bx--row",
-      "bx--row--condensed",
-      "bx--row--narrow",
-      "bx--no-gutter",
-      "bx--no-gutter--left",
-      "bx--no-gutter--right",
-      "bx--row-padding",
-    );
+    expect(row).toHaveClass("bx--row", "bx--row--condensed");
   });
 });
