@@ -13,7 +13,6 @@
   export let disabled: ComponentProps<TimePicker>["disabled"] = false;
   export let readonly: ComponentProps<TimePicker>["readonly"] = false;
   export let labelText: ComponentProps<TimePicker>["labelText"] = "Time";
-  export let hideLabel: ComponentProps<TimePicker>["hideLabel"] = false;
   export let invalid: ComponentProps<TimePicker>["invalid"] = false;
   export let invalidText: ComponentProps<TimePicker>["invalidText"] = "";
   export let warn: ComponentProps<TimePicker>["warn"] = false;
@@ -21,7 +20,6 @@
   export let helperText: ComponentProps<TimePicker>["helperText"] = "";
   export let id: ComponentProps<TimePicker>["id"] = "ccs-test";
   export let name: ComponentProps<TimePicker>["name"] = "test-time";
-  export let ref: ComponentProps<TimePicker>["ref"] = null;
   export let fluid: ComponentProps<TimePicker>["fluid"] = false;
   export let selectTextOnFocus: ComponentProps<TimePicker>["selectTextOnFocus"] = false;
   export let onChange: () => void = () => {};
@@ -40,7 +38,6 @@
   {disabled}
   {readonly}
   {labelText}
-  {hideLabel}
   {invalid}
   {invalidText}
   {warn}
@@ -48,7 +45,6 @@
   {helperText}
   {id}
   {name}
-  {ref}
   {fluid}
   {selectTextOnFocus}
   on:change={onChange}

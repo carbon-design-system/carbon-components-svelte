@@ -8,35 +8,23 @@ import TimePickerForm from "./TimePicker.form.test.svelte";
 const getAmpm = () => screen.getByTestId("ampm").textContent;
 
 describe("TimePicker form reset", () => {
-  it("resyncs a disabled field too", async () => {
-    render(TimePickerForm, { props: { value: "10:30", disabled: true } });
-    const input = screen.getByLabelText("Time");
-    assert(input instanceof HTMLInputElement);
+  it.each([{ disabled: true }, { readonly: true }])(
+    "resyncs the field when %o",
+    async (props) => {
+      render(TimePickerForm, { props: { value: "10:30", ...props } });
+      const input = screen.getByLabelText("Time");
+      assert(input instanceof HTMLInputElement);
 
-    input.value = "09:15";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    await tick();
+      input.value = "09:15";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await tick();
 
-    await resetForm();
+      await resetForm();
 
-    expect(input).toHaveValue("");
-    expect(getBoundText()).toBe("");
-  });
-
-  it("resyncs a readonly field too", async () => {
-    render(TimePickerForm, { props: { value: "10:30", readonly: true } });
-    const input = screen.getByLabelText("Time");
-    assert(input instanceof HTMLInputElement);
-
-    input.value = "09:15";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    await tick();
-
-    await resetForm();
-
-    expect(input).toHaveValue("");
-    expect(getBoundText()).toBe("");
-  });
+      expect(input).toHaveValue("");
+      expect(getBoundText()).toBe("");
+    },
+  );
 
   // TimePickerSelect's shared SelectItem keeps the native <select> on the
   // current choice through a reset, on every Svelte version.

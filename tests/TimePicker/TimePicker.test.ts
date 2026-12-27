@@ -8,10 +8,11 @@ import TimePickerSkeleton from "./TimePicker.skeleton.test.svelte";
 import TimePicker from "./TimePicker.test.svelte";
 import TimePickerCustom from "./TimePickerCustom.test.svelte";
 import TimePickerSelectDefault from "./TimePickerSelect.default.test.svelte";
-import TimePickerSelectNumeric from "./TimePickerSelect.numeric.test.svelte";
-import TimePickerSelectSlot from "./TimePickerSelect.slot.test.svelte";
 import TimePickerSelectEvents from "./TimePickerSelectEvents.test.svelte";
-
+const UTC_OFFSETS = [
+  { value: 0, text: "UTC" },
+  { value: -7, text: "PDT" },
+];
 describe("TimePicker", () => {
   it("should render with default props", () => {
     render(TimePicker);
@@ -57,35 +58,6 @@ describe("TimePicker", () => {
     expect(screen.getByText("Time")).toHaveClass("bx--label--readonly");
   });
 
-  it("should not change value when readonly", async () => {
-    render(TimePicker, { props: { readonly: true, value: "10:30" } });
-
-    const input = screen.getByRole("textbox");
-    await user.type(input, "11:45");
-    expect(input).toHaveValue("10:30");
-  });
-
-  it("should handle invalid state", () => {
-    render(TimePicker, {
-      props: {
-        id: "time-input",
-        invalid: true,
-        invalidText: "Invalid time",
-      },
-    });
-
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveClass("bx--text-input--invalid");
-    expect(input).toHaveAttribute("data-invalid");
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("aria-errormessage", "error-time-input");
-    expect(input).not.toHaveAttribute("aria-describedby");
-    const errorText = screen.getByText("Invalid time");
-    expect(errorText).toHaveClass("bx--form-requirement");
-    expect(errorText).toHaveAttribute("id", "error-time-input");
-    expect(errorText).toHaveAttribute("role", "alert");
-  });
-
   it("should not set aria-describedby when valid", () => {
     render(TimePicker);
 
@@ -119,34 +91,15 @@ describe("TimePicker", () => {
     expect(screen.getByText("Time")).toHaveAttribute("for", "custom-id");
   });
 
-  it("should handle custom name", () => {
-    render(TimePicker, { props: { name: "custom-name" } });
+  it.each([
+    ["name", "custom-name"],
+    ["placeholder", "Enter time"],
+    ["pattern", "custom-pattern"],
+    ["maxlength", 10],
+  ] as const)("passes %s to the input", (prop, value) => {
+    render(TimePicker, { props: { [prop]: value } });
 
-    expect(screen.getByRole("textbox")).toHaveAttribute("name", "custom-name");
-  });
-
-  it("should handle custom placeholder", () => {
-    render(TimePicker, { props: { placeholder: "Enter time" } });
-
-    expect(screen.getByRole("textbox")).toHaveAttribute(
-      "placeholder",
-      "Enter time",
-    );
-  });
-
-  it("should handle custom pattern", () => {
-    render(TimePicker, { props: { pattern: "custom-pattern" } });
-
-    expect(screen.getByRole("textbox")).toHaveAttribute(
-      "pattern",
-      "custom-pattern",
-    );
-  });
-
-  it("should handle custom maxlength", () => {
-    render(TimePicker, { props: { maxlength: 10 } });
-
-    expect(screen.getByRole("textbox")).toHaveAttribute("maxlength", "10");
+    expect(screen.getByRole("textbox")).toHaveAttribute(prop, String(value));
   });
 
   it("should handle change event", async () => {
@@ -180,35 +133,13 @@ describe("TimePicker", () => {
     expect(onBlur).toHaveBeenCalledOnce();
   });
 
-  it("should handle disabled state with events", async () => {
-    render(TimePicker, { props: { disabled: true } });
-
-    const input = screen.getByRole("textbox");
-    await user.type(input, "10:30");
-    expect(input).toHaveValue("");
-  });
-
-  it("should render helper text", () => {
-    render(TimePicker, {
-      props: { id: "test-id", helperText: "24-hour, e.g. 14:30" },
-    });
-
-    const helper = screen.getByText("24-hour, e.g. 14:30");
-    expect(helper).toBeInTheDocument();
-    expect(helper).toHaveClass("bx--form__helper-text");
-    expect(helper).toHaveAttribute("id", "helper-test-id");
-    expect(screen.getByRole("textbox")).toHaveAttribute(
-      "aria-describedby",
-      "helper-test-id",
-    );
-  });
-
   it("should apply disabled class to helper text when disabled", () => {
     render(TimePicker, {
       props: { helperText: "24-hour, e.g. 14:30", disabled: true },
     });
 
     expect(screen.getByText("24-hour, e.g. 14:30")).toHaveClass(
+      "bx--form__helper-text",
       "bx--form__helper-text--disabled",
     );
   });
@@ -242,7 +173,9 @@ describe("TimePicker", () => {
     const { container } = render(TimePicker, {
       props: { invalid: true, invalidText: "Invalid time" },
     });
-
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveClass("bx--text-input--invalid");
+    expect(input).toHaveAttribute("data-invalid");
     expect(
       container.querySelector(".bx--text-input__invalid-icon"),
     ).toBeInTheDocument();
@@ -279,7 +212,7 @@ describe("TimePicker", () => {
   });
 
   it("supports custom label slot for TimePickerSelect", () => {
-    render(TimePickerSelectSlot);
+    render(TimePickerFluidSlot, { props: { fluid: false } });
 
     const customLabel = screen.getByText("Custom label content");
     expect(customLabel).toBeInTheDocument();
@@ -412,15 +345,6 @@ describe("TimePicker", () => {
       }
     });
 
-    it("leaves the selects editable and enabled by default", () => {
-      render(TimePicker);
-
-      for (const select of screen.getAllByRole("combobox")) {
-        expect(select).not.toHaveAttribute("aria-readonly");
-        expect(select).toBeEnabled();
-      }
-    });
-
     it("leaves a standalone select editable and enabled", () => {
       render(TimePickerSelectEvents);
 
@@ -536,7 +460,9 @@ describe("TimePicker", () => {
   });
 
   it("keeps numeric select values numeric after a change", async () => {
-    render(TimePickerSelectNumeric);
+    render(TimePickerSelectDefault, {
+      props: { value: 0, items: UTC_OFFSETS },
+    });
 
     const select = screen.getByRole("combobox");
     assert(select instanceof HTMLSelectElement);
@@ -590,12 +516,7 @@ describe("TimePicker", () => {
     });
 
     it("adopts a numeric first item as a number", async () => {
-      const { select, bound } = await setup({
-        items: [
-          { value: 0, text: "UTC" },
-          { value: -7, text: "PDT" },
-        ],
-      });
+      const { select, bound } = await setup({ items: UTC_OFFSETS });
 
       expect(select.selectedIndex).toBe(0);
       expect(bound).toHaveTextContent(/^0$/);

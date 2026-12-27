@@ -8,20 +8,10 @@
   export let ampm = "pm";
   export let disabled: ComponentProps<TimePicker>["disabled"] = false;
   export let readonly: ComponentProps<TimePicker>["readonly"] = false;
-  export let onInput: (event: Event) => void = () => {};
-  export let onChange: (event: Event) => void = () => {};
 </script>
 
 <form data-testid="form">
-  <TimePicker
-    labelText="Time"
-    name="time"
-    bind:value
-    {disabled}
-    {readonly}
-    on:input={onInput}
-    on:change={onChange}
-  >
+  <TimePicker labelText="Time" name="time" bind:value {disabled} {readonly}>
     <TimePickerSelect name="am-pm" bind:value={ampm}>
       <SelectItem value="am" text="AM" />
       <SelectItem value="pm" text="PM" />
