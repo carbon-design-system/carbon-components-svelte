@@ -2,6 +2,7 @@
   import {
     applyDataGridChange,
     applyDataGridPaste,
+    Checkbox,
     createRowSource,
     DataGrid,
     DataGridSummary,
@@ -14,7 +15,8 @@
   const frozenColumns = Number(params.get("frozenColumns") ?? 0);
   const size = params.get("size") ?? "short";
   const height = Number(params.get("height") ?? 320);
-  // A link in column 1 of every row, through the `cell` slot.
+  // A link in column 1 of every row and a checkbox in column 3, through the
+  // `cell` slot.
   const controls = params.get("controls") === "1";
 
   // Every column but the first takes typing, all but column 1 a number.
@@ -167,6 +169,8 @@
       <svelte:fragment slot="cell" let:value let:columnIndex let:rowIndex>
         {#if columnIndex === 1}
           <a href="#row-{rowIndex}">Open {value}</a>
+        {:else if columnIndex === 3}
+          <Checkbox hideLabel labelText="Approve row {rowIndex}" />
         {:else}
           {value}
         {/if}

@@ -72,6 +72,17 @@ test.describe("DataGrid", () => {
     await expect(cell(page, 1, 1)).toBeFocused();
   });
 
+  test("leaves a press on a checkbox in a cell to the checkbox", async ({
+    page,
+  }) => {
+    await page.goto("/data-grid.html?controls=1");
+    const box = page.getByRole("checkbox", { name: "Approve row 2" });
+    await cell(page, 2, 3).locator("label").click();
+    await expect(box).toBeChecked();
+    await cell(page, 2, 3).locator("label").click();
+    await expect(box).not.toBeChecked();
+  });
+
   test("stays one tab stop with links in cells, and Enter moves into one", async ({
     page,
   }) => {
