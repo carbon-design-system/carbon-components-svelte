@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { splitWords } from "./helpers/split-words";
 
 test.describe("RadioButtonGroup", () => {
   test.beforeEach(async ({ page }) => {
@@ -94,25 +95,6 @@ test.describe("RadioButtonGroup", () => {
     ).toBeChecked();
   });
 
-  const splitWords = (root: Element) => {
-    const out: string[] = [];
-    const range = document.createRange();
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
-        range.setStart(node, match.index ?? 0);
-        range.setEnd(node, (match.index ?? 0) + match[0].length);
-        const tops = new Set(
-          [...range.getClientRects()]
-            .filter((rect) => rect.width > 0)
-            .map((rect) => Math.round(rect.top)),
-        );
-        if (tops.size > 1) out.push(match[0]);
-      }
-    }
-    return out;
-  };
-
   // Rows of buttons (by wrapper top) and the gap above each later row.
   const layout = (root: Element) => {
     const wrappers = [...root.querySelectorAll(".bx--radio-button-wrapper")];
@@ -130,22 +112,6 @@ test.describe("RadioButtonGroup", () => {
       spill: box ? Math.round(right - box.right) : 0,
     };
   };
-
-  test("the split-word detector flags a word broken across lines", async ({
-    page,
-  }) => {
-    const flagged = await page.evaluate((src) => {
-      const el = document.createElement("div");
-      el.style.cssText = "width: 3ch; word-break: break-all";
-      el.textContent = "Compact";
-      document.body.append(el);
-      const fn = new Function(`return (${src})`)();
-      const out = fn(el);
-      el.remove();
-      return out;
-    }, splitWords.toString());
-    expect(flagged).toEqual(["Compact"]);
-  });
 
   for (const id of ["narrow", "240", "320"]) {
     test(`wraps buttons ${id === "narrow" ? "in 12rem" : `at ${id}px`} 8px apart without splitting words`, async ({

@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { splitWords } from "./helpers/split-words";
 
 // An empty TagInput is as tall as a TextInput of the same size. Its tag
 // set's hidden "+N" counter stayed in the row (a tooltip rule outranked
@@ -46,26 +47,6 @@ test("a TagInput with one tag stays one row in a 12rem column", async ({
   for (const { size, tagInput, textInput } of heights)
     expect(tagInput, size).toBe(textInput);
 });
-
-// Words with client rects on more than one line.
-const splitWords = (root: Element) => {
-  const out: string[] = [];
-  const range = document.createRange();
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
-      range.setStart(node, match.index ?? 0);
-      range.setEnd(node, (match.index ?? 0) + match[0].length);
-      const tops = new Set(
-        [...range.getClientRects()]
-          .filter((rect) => rect.width > 0)
-          .map((rect) => Math.round(rect.top)),
-      );
-      if (tops.size > 1) out.push(match[0]);
-    }
-  }
-  return out;
-};
 
 // Field heights by container width: 40px for one row, 72px for two. A tag
 // and the input share a row when the input keeps its 64px, and more tags
