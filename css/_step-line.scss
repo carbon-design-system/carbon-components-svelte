@@ -1,0 +1,124 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// StepLine: a row of marks joined by a line, and the names of its steps.
+/// Both use the same columns, so a header lines up with the rows below it.
+/// @access private
+/// @group components
+@mixin step-line {
+  .#{$prefix}--step-line,
+  .#{$prefix}--step-line-header {
+    display: grid;
+    grid-template-columns: repeat(var(--ccs-step-line-steps), minmax(0, 1fr));
+  }
+
+  .#{$prefix}--step-line-header__label {
+    overflow: hidden;
+    padding-inline-end: $carbon--spacing-03;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--step-line {
+    @include type-style("body-compact-01");
+
+    // As tall as an avatar, so a row with one isn't taller than the rest.
+    block-size: $carbon--spacing-06;
+    color: $text-primary;
+  }
+
+  .#{$prefix}--step-line--compact {
+    // An avatar starts where the line does.
+    padding-inline-start: $carbon--spacing-02;
+    grid-template-columns: repeat(var(--ccs-step-line-steps), $carbon--spacing-09);
+  }
+
+  .#{$prefix}--step-line__step {
+    display: flex;
+    align-items: center;
+  }
+
+  // Avatars are larger than marks and share their center.
+  .#{$prefix}--step-line__mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    block-size: $carbon--spacing-05;
+    color: $border-strong;
+    inline-size: $carbon--spacing-05;
+
+    > svg {
+      flex: none;
+      fill: currentColor;
+    }
+  }
+
+  .#{$prefix}--step-line__step--current .#{$prefix}--step-line__mark {
+    color: $border-interactive;
+  }
+
+  .#{$prefix}--step-line__step--success .#{$prefix}--step-line__mark {
+    color: $support-success;
+  }
+
+  .#{$prefix}--step-line__step--error .#{$prefix}--step-line__mark {
+    color: $support-error;
+  }
+
+  // Around the avatar, which stands out by 4px, with a gap of 2px.
+  .#{$prefix}--step-line__mark--ring {
+    border-radius: 50%;
+    outline: 1px solid currentColor;
+    outline-offset: to-rem(6px);
+  }
+
+  // Whose turn comes later: the initials in a dashed circle.
+  .#{$prefix}--step-line__step--incomplete .#{$prefix}--user-avatar {
+    background-color: transparent;
+    color: $text-secondary;
+    outline: 1px dashed $border-strong;
+    outline-offset: -1px;
+  }
+
+  .#{$prefix}--step-line__text {
+    overflow: hidden;
+    margin-inline: $carbon--spacing-03;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // A border, so it stays in high contrast.
+  .#{$prefix}--step-line__line {
+    flex: 1 0 $carbon--spacing-02;
+    border-block-start: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--step-line__line--complete {
+    border-color: $border-strong;
+  }
+
+  .#{$prefix}--step-line__line--after-avatar {
+    margin-inline-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--step-line__line--after-ring {
+    margin-inline-start: to-rem(7px);
+  }
+
+  .#{$prefix}--step-line__line--before-avatar {
+    margin-inline-end: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--step-line__line--before-ring {
+    margin-inline-end: to-rem(7px);
+  }
+}
+
+@include exports("step-line") {
+  @include step-line;
+}

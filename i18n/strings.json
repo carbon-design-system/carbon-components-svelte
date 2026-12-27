@@ -3866,6 +3866,13 @@
       "defaultKind": "function"
     },
     {
+      "component": "StepLine",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Stepper",
       "prop": "backText",
       "type": "string",
