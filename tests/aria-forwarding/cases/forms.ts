@@ -7,6 +7,7 @@ import CopyInput from "carbon-components-svelte/CopyInput/CopyInput.svelte";
 import CountryPicker from "carbon-components-svelte/CountryPicker/CountryPicker.svelte";
 import DateCalendar from "carbon-components-svelte/DatePicker/DateCalendar.svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
+import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
 import FileField from "carbon-components-svelte/FileField/FileField.svelte";
 import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
 import FileUploaderButton from "carbon-components-svelte/FileUploader/FileUploaderButton.svelte";
@@ -183,6 +184,28 @@ export const forms: AriaEntry[] = [
         props: { labelText: "Certificate", helperText: "PEM", ...attrs },
       }),
     target: () => screen.getByRole("button"),
+  },
+  {
+    name: "DurationInput",
+    render: (attrs) =>
+      render(DurationInput, {
+        props: { labelText: "Length", helperText: "Per session", ...attrs },
+      }),
+    target: () => screen.getByRole("group"),
+  },
+  {
+    name: "DurationInput",
+    variant: "text",
+    render: (attrs) =>
+      render(DurationInput, {
+        props: {
+          mode: "text",
+          labelText: "Length",
+          helperText: "Per session",
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("textbox"),
   },
   {
     name: "FileUploader",

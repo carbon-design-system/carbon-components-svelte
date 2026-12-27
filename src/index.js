@@ -136,6 +136,7 @@ export { default as DropdownSkeleton } from "./Dropdown/DropdownSkeleton.svelte"
 export { default as DueLine } from "./DueLine/DueLine.svelte";
 export { default as DueScale } from "./DueLine/DueScale.svelte";
 export { default as FluidDropdownSkeleton } from "./Dropdown/FluidDropdownSkeleton.svelte";
+export { default as DurationInput } from "./DurationInput/DurationInput.svelte";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export { collectFormErrors } from "./ErrorSummary/collect-form-errors.js";
 export { default as ErrorSummary } from "./ErrorSummary/ErrorSummary.svelte";

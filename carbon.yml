@@ -871,6 +871,19 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/DotStrip
+  duration-input:
+    name: Duration input
+    description: A field for a length of time, with one segment for each unit or as text such as 1h 30m.
+    status: experimental
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/duration-input.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/DurationInput
   empty-state:
     name: Empty state
     status: stable

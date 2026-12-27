@@ -17,6 +17,7 @@
   import DatePicker from "carbon-components-svelte/DatePicker/DatePicker.svelte";
   import DatePickerInput from "carbon-components-svelte/DatePicker/DatePickerInput.svelte";
   import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
+  import DurationInput from "carbon-components-svelte/DurationInput/DurationInput.svelte";
   import FileUploader from "carbon-components-svelte/FileUploader/FileUploader.svelte";
   import MultiSelect from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
   import NumberRangeInput from "carbon-components-svelte/NumberRangeInput/NumberRangeInput.svelte";
@@ -201,6 +202,14 @@
     labelText="Subnet"
     value="10.0.0.9/24"
     avoid={[{ id: "prod", value: "10.0.0.0/16", label: "Production" }]}
+  />
+{:else if family === "DurationInput"}
+  <DurationInput
+    id="fixed"
+    labelText="Length"
+    invalid
+    invalidText="Too long"
+    value={60_000}
   />
 {:else if family === "TagSet"}
   <TagSet id="fixed">

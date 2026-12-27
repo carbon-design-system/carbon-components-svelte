@@ -2,6 +2,7 @@
   import {
     Coachmark,
     CountryPicker,
+    DurationInput,
     ExpandableTile,
     Flag,
     HoverCard,
@@ -131,4 +132,8 @@
       <Tag filter>Billing</Tag>
     </svelte:fragment>
   </SelectionBar>
+</div>
+
+<div data-testid="duration" style="max-width: 24rem; padding: 1rem;">
+  <DurationInput labelText="Length" value={5_400_000} />
 </div>

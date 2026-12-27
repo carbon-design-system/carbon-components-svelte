@@ -69,6 +69,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   DotStrip: "0.115.0",
   Dropdown: "0.2.0",
   DueLine: "0.115.0",
+  DurationInput: "0.115.0",
   EmptyState: "0.114.0",
   ErrorSummary: "0.115.0",
   ExpandableTile: "0.2.0",
