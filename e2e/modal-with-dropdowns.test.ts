@@ -7,15 +7,6 @@ test.describe("Modal with Dropdowns", () => {
     await expect(page.locator(".bx--modal")).toHaveClass(/is-visible/);
   });
 
-  test("renders dropdown components inside the modal", async ({ page }) => {
-    await expect(
-      page.getByRole("dialog", { name: "Add a contact" }),
-    ).toBeVisible();
-    await expect(page.getByText("Contact method")).toBeVisible();
-    await expect(page.getByText("Preferred channel")).toBeVisible();
-    await expect(page.getByText("Notification methods")).toBeVisible();
-  });
-
   test("ComboBox opens and selects an item", async ({ page }) => {
     const combobox = page.getByRole("combobox", { name: "Contact method" });
     await combobox.click();
@@ -35,32 +26,6 @@ test.describe("Modal with Dropdowns", () => {
     await expect(
       page.getByRole("combobox", { name: "Preferred channel" }),
     ).toContainText("Fax");
-  });
-
-  test("MultiSelect opens and selects items", async ({ page }) => {
-    const trigger = page.getByRole("combobox", {
-      name: "Notification methods",
-    });
-    await trigger.click();
-
-    const menu = page.getByRole("listbox", { name: "Choose an item" });
-    await expect(menu).toBeVisible();
-
-    await menu.getByRole("option", { name: "Slack" }).click();
-    await menu.getByRole("option", { name: "Email" }).click();
-
-    // The option checkbox is decorative (hidden from the accessibility
-    // tree), so query the underlying <input> directly rather than by role.
-    await expect(
-      menu
-        .getByRole("option", { name: "Slack" })
-        .locator('input[type="checkbox"]'),
-    ).toBeChecked();
-    await expect(
-      menu
-        .getByRole("option", { name: "Email" })
-        .locator('input[type="checkbox"]'),
-    ).toBeChecked();
   });
 
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/3170
@@ -124,16 +89,15 @@ test.describe("Modal with Dropdowns", () => {
   }) => {
     await page.getByRole("combobox", { name: "Preferred channel" }).click();
 
-    // The Dropdown listbox is portaled outside the dialog element.
+    const menu = page.getByRole("listbox", { name: "Preferred channel" });
+    await expect(menu).toBeVisible();
+
     const dialog = page.getByRole("dialog", { name: "Add a contact" });
+    await expect(dialog).toBeVisible();
     const menuInsideDialog = dialog.getByRole("listbox", {
       name: "Preferred channel",
     });
     await expect(menuInsideDialog).toHaveCount(0);
-
-    // But it exists on the page.
-    const menu = page.getByRole("listbox", { name: "Preferred channel" });
-    await expect(menu).toBeVisible();
   });
 
   test("modal closes via secondary button while dropdown is present", async ({

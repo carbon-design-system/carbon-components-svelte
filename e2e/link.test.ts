@@ -35,9 +35,6 @@ test.describe("Link", () => {
     expect(sm).toBeCloseTo(14, 0);
     expect(md).toBeCloseTo(16, 0);
     expect(lg).toBeCloseTo(20, 0);
-
-    expect(sm).toBeLessThan(md);
-    expect(md).toBeLessThan(lg);
   });
 
   test("tightens the icon-to-text gap on non-large sizes", async ({ page }) => {

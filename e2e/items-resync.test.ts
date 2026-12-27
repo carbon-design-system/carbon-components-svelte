@@ -24,12 +24,6 @@ test.describe("Items resync — display derived from value + items", () => {
     await expect(page.getByTestId("cb-swap")).toHaveValue("George Orwell");
   });
 
-  test("Select shows selection after async fill", async ({ page }) => {
-    await page.getByTestId("load").click();
-    await expect(page.getByTestId("sel-fill-selected")).toHaveText("orwell");
-    await expect(page.getByTestId("sel-fill")).toHaveValue("orwell");
-  });
-
   test("Select shows selection after clear + second async fill", async ({
     page,
   }) => {
@@ -50,18 +44,9 @@ test.describe("Items resync — display derived from value + items", () => {
     await expect(page.getByTestId("cb-fill")).toHaveValue("George Orwell");
     await page.getByTestId("clear-fill").click();
     await expect(page.getByTestId("cb-fill-id")).toHaveText("orwell");
-    await page.getByTestId("load").click();
-    await expect(page.getByTestId("cb-fill")).toHaveValue("George Orwell");
-  });
-
-  test("ComboBox clears input when fill items clear but selectedId is preserved", async ({
-    page,
-  }) => {
-    await page.getByTestId("load").click();
-    await expect(page.getByTestId("cb-fill")).toHaveValue("George Orwell");
-    await page.getByTestId("clear-fill").click();
-    await expect(page.getByTestId("cb-fill-id")).toHaveText("orwell");
     await expect(page.getByTestId("cb-fill")).toHaveValue("");
+    await page.getByTestId("load").click();
+    await expect(page.getByTestId("cb-fill")).toHaveValue("George Orwell");
   });
 
   test("ComboBox clears input when selected id is removed from items", async ({

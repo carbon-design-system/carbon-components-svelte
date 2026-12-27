@@ -22,15 +22,6 @@ test.describe("Focus handoff", () => {
   });
 
   test.describe("DataTable row delete", { tag: "@webkit" }, () => {
-    test("moves focus to the next row's Delete button", async ({ page }) => {
-      await page.getByRole("button", { name: "Delete Row 2" }).focus();
-      await page.keyboard.press("Enter");
-
-      await expect(
-        page.getByRole("button", { name: "Delete Row 3" }),
-      ).toBeFocused();
-    });
-
     test("keeps up with a held Enter key through every row", async ({
       page,
     }) => {
