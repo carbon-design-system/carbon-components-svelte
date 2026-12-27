@@ -14,10 +14,32 @@
 @import 'theme';
 @import 'functions';
 
+/// ccs: what opens from the header has a layer's color, not the bar's, so it
+/// goes back to that layer's text.
+/// @access private
+/// @group ui-shell
+@mixin header-tokens-layer {
+  .#{$prefix}--header__menu,
+  .#{$prefix}--header__search--active,
+  .#{$prefix}--header__action--active,
+  .#{$prefix}--header__action--anchored,
+  .#{$prefix}--header__menu-title[aria-expanded='true'],
+  .#{$prefix}--side-nav {
+    --ccs-header-text: initial;
+    --ccs-header-text-quiet: initial;
+    --ccs-header-mark: initial;
+    --ccs-header-line: initial;
+    --ccs-header-hover: initial;
+    --ccs-header-focus: initial;
+  }
+}
+
 /// UI shell header
 /// @access private
 /// @group ui-shell
 @mixin carbon-header {
+  @include header-tokens-layer;
+
   .#{$prefix}--header {
     position: fixed;
     z-index: z('header');
@@ -25,7 +47,7 @@
     right: 0;
     left: 0;
     display: flex;
-    height: mini-units(6);
+    height: $ccs-header-height;
     align-items: center;
     border-bottom: var(--ccs-bar-edge, 1px solid $shell-header-border-01);
     background: var(--ccs-bar-fill, $shell-header-bg-01);
@@ -42,7 +64,7 @@
 
     display: flex; // ccs: centre the icon
     width: mini-units(6);
-    height: mini-units(6);
+    height: $ccs-header-height;
     flex-shrink: 0; // ccs: the menu button gave way in a full header
     align-items: center; // ccs
     justify-content: center; // ccs
@@ -170,7 +192,7 @@
     align-items: center;
     padding: 0 mini-units(2);
     border: 2px solid transparent;
-    background-color: $shell-header-bg-01; // ccs
+    background-color: ccs-until($shell-header-bg-01, 'ccs-bar-fill'); // ccs
     color: $shell-header-text-02;
     font-size: to-rem(14px);
     font-weight: 400;
@@ -230,7 +252,7 @@
     bottom: -2px;
     left: 0;
     width: 100%;
-    border-bottom: 3px solid $border-interactive; // ccs: an inverse token is for the opposite theme
+    border-bottom: 3px solid $shell-header-mark; // ccs: an inverse token is for the opposite theme
     content: '';
   }
 
@@ -258,7 +280,7 @@
     bottom: -2px;
     left: 0;
     width: 100%;
-    border-bottom: 3px solid $border-interactive;
+    border-bottom: 3px solid $shell-header-mark;
     content: '';
   }
 
@@ -314,8 +336,8 @@
     display: flex;
     width: mini-units(25);
     flex-direction: column;
-    background-color: $shell-header-bg-06;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.5);
+    @include overlay-fill($shell-header-bg-06);
+    @include overlay-shadow(0 4px 8px 0 rgba(0, 0, 0, 0.5));
     transform: translateY(100%);
     @include ccs-inset-inline($start: 0);
   }
@@ -332,7 +354,7 @@
   .#{$prefix}--header__menu-title[aria-expanded='true']
     + .#{$prefix}--header__menu
     .#{$prefix}--header__menu-item {
-    background-color: $shell-header-bg-06;
+    background-color: ccs-until($shell-header-bg-06, 'ccs-overlay-fill');
   }
 
   .#{$prefix}--header__menu-title[aria-expanded='true']
@@ -406,7 +428,7 @@
     top: 0;
     display: flex;
     width: auto;
-    height: 3rem;
+    height: $ccs-header-height;
     align-items: center;
     padding: 0 1rem;
     border: 4px solid $shell-header-focus; // ccs
@@ -529,7 +551,7 @@
         position: fixed;
 
         ~ .#{$prefix}--content .#{$prefix}--shell-banner--sticky {
-          top: calc(var(--ccs-shell-offset, 0px) + #{mini-units(6)});
+          top: calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height});
         }
       }
     }

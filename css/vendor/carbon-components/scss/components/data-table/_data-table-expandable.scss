@@ -14,7 +14,7 @@
 /// @group data-table
 @mixin data-table-expandable {
   .#{$prefix}--data-table .#{$prefix}--parent-row:first-of-type :is(td, th) { // ccs: flatten
-    border-top: 1px solid $border-subtle;
+    border-top: 1px solid $ccs-table-line;
   }
 
   .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row)
@@ -47,7 +47,7 @@
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row + tr[data-child-row] > td { // ccs: flatten
-    padding-inline-start: 3.5rem;
+    padding-inline-start: calc(#{$ccs-table-pad} + 2.5rem);
     transition: padding-bottom $duration--fast-02 motion(standard, productive),
       transform $duration--fast-02 motion(standard, productive),
       background-color $duration--fast-02 motion(standard, productive);
@@ -59,7 +59,7 @@
   .#{$prefix}--parent-row.#{$prefix}--expandable-row.#{$prefix}--expandable-row--with-selection
     + tr[data-child-row]
     > td { // ccs: flatten
-    padding-inline-start: 5.5rem;
+    padding-inline-start: calc(#{$ccs-table-pad} + 4.5rem);
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row
@@ -82,8 +82,8 @@
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row > :is(td, th),
   .#{$prefix}--parent-row.#{$prefix}--expandable-row + tr[data-child-row] > td {
-    border-bottom: 1px solid $border-subtle;
-    box-shadow: 0 1px $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
+    box-shadow: 0 1px $ccs-table-line;
   }
 
   .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row)
@@ -106,13 +106,13 @@
 
   .#{$prefix}--parent-row:not(.#{$prefix}--expandable-row):first-of-type:hover
     :is(td, th) { // ccs: flatten
-    border-top: 1px solid $border-subtle;
-    border-bottom: 1px solid $border-subtle;
+    border-top: 1px solid $ccs-table-line;
+    border-bottom: 1px solid $ccs-table-line;
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row:hover :is(td, th) { // ccs: flatten
-    border-top: 1px solid $border-subtle;
-    border-bottom: 1px solid $border-subtle;
+    border-top: 1px solid $ccs-table-line;
+    border-bottom: 1px solid $ccs-table-line;
     background-color: $layer-hover;
     color: $text-primary;
   }
@@ -125,13 +125,13 @@
   .#{$prefix}--parent-row.#{$prefix}--expandable-row:hover
     + tr[data-child-row]
     > td { // ccs: flatten
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
     background-color: $layer-hover;
     color: $text-primary;
   }
 
   .#{$prefix}--expandable-row--hover + tr[data-child-row] > td { // ccs: flatten
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
   }
 
   .#{$prefix}--expandable-row--hover { // ccs: flatten
@@ -139,8 +139,8 @@
   }
 
   .#{$prefix}--expandable-row--hover :is(td, th) { // ccs: flatten
-    border-top: 1px solid $border-subtle;
-    border-bottom: 1px solid $border-subtle;
+    border-top: 1px solid $ccs-table-line;
+    border-bottom: 1px solid $ccs-table-line;
     background-color: $layer-hover;
     color: $text-primary;
   }
@@ -152,7 +152,7 @@
   }
 
   .#{$prefix}--data-table td.#{$prefix}--table-expand { // ccs: element
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
   }
 
   .#{$prefix}--data-table
@@ -244,7 +244,7 @@
   // ccs: v11 stripes the second pair, as flat tables stripe the second row
   .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 1) :is(td, th),
   .#{$prefix}--data-table--zebra tbody tr[data-child-row]:nth-child(4n + 2) > td {
-    border-bottom: 1px solid $layer;
+    border-bottom: 1px solid $ccs-table-row;
   }
 
   .#{$prefix}--data-table--zebra tbody tr[data-parent-row]:nth-child(4n + 3) :is(td, th),
@@ -286,7 +286,7 @@
 
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected:first-of-type :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-active;
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
     background: $layer-selected;
     box-shadow: 0 1px $layer-active;
   }
@@ -301,13 +301,13 @@
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected:last-of-type :is(td, th) { // ccs: flatten
     border-bottom: 1px solid transparent;
     background: $layer-selected;
-    box-shadow: 0 1px $border-subtle;
+    box-shadow: 0 1px $ccs-table-line;
   }
 
   .#{$prefix}--parent-row.#{$prefix}--data-table--selected:not(.#{$prefix}--expandable-row):hover
     :is(td, th) { // ccs: flatten
     border-top: 1px solid $layer-selected-hover;
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
     background: $layer-selected-hover;
     box-shadow: 0 1px $layer-selected-hover;
   }
@@ -339,7 +339,7 @@
     + tr[data-child-row]
     > td { // ccs: flatten
     border-top: 1px solid $layer-active;
-    border-bottom: 1px solid $border-subtle;
+    border-bottom: 1px solid $ccs-table-line;
     background-color: $layer-hover;
     box-shadow: 0 1px $layer-active;
     color: $text-primary;

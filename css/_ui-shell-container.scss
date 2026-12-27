@@ -37,7 +37,7 @@ $ccs-ui-shell-container-below-lg: map-get(
 
     // Below the header, which `Content`'s top margin clears.
     > .#{$prefix}--header ~ .#{$prefix}--content {
-      height: calc(100% - #{mini-units(6)} - var(--ccs-shell-offset));
+      height: calc(100% - #{$ccs-header-height} - var(--ccs-shell-offset));
     }
 
     // `expanded`: fill the window, over the page and the page's own shell,

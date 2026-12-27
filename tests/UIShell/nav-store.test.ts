@@ -2,6 +2,7 @@ import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { get } from "svelte/store";
 import {
+  headerHeight,
   headerOffset,
   isHeaderRendered,
   isSideNavCollapsed,
@@ -9,6 +10,7 @@ import {
   isSideNavShown,
   shellFocusMode,
 } from "../../src/UIShell/nav-store.js";
+import { installManualResizeObserver } from "../utils/manual-resize-observer";
 import NavStoreUnmount from "./nav-store.test.svelte";
 
 describe("UI Shell shared state on unmount", () => {
@@ -74,6 +76,16 @@ describe("headerOffset", () => {
     change();
     stop();
     expect(offsets).toEqual([0, 48, 0, 48, 0, 48]);
+  });
+
+  it("is the height that a theme gives the header", async () => {
+    const resize = installManualResizeObserver();
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(40);
+    render(NavStoreUnmount);
+    expect(get(headerOffset)).toBe(48);
+    await resize.deliverAll();
+    expect(get(headerOffset)).toBe(40);
+    headerHeight.set(48);
   });
 
   it("is 0 in focus mode", () => {

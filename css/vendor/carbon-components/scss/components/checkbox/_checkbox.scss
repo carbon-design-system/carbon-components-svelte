@@ -77,9 +77,9 @@
 
     position: relative;
     display: flex;
-    min-height: to-rem(20px);
+    min-height: max(#{to-rem(20px)}, #{$ccs-mark-size} + #{to-rem(2px)});
     padding-top: to-rem(1px);
-    padding-inline-start: to-rem(20px);
+    padding-inline-start: calc(#{$ccs-mark-size} + #{to-rem(2px)});
     cursor: pointer;
     user-select: none;
   }
@@ -102,13 +102,13 @@
     position: absolute;
     // ccs: 1px higher than v11, whose box is below the middle of the text.
     // The check and dash are in the middle of the box.
-    top: to-rem(1px);
+    top: ccs-mark(to-rem(1px));
 
     // According to the spec, we'll want the bounding box for our checkbox to
     // be 16px. The border size will be what will be updated during the
     // different checkbox states.
-    width: to-rem(16px);
-    height: to-rem(16px);
+    width: calc(#{$ccs-mark-size} - #{to-rem(2px)});
+    height: calc(#{$ccs-mark-size} - #{to-rem(2px)});
     border: 1px solid $icon-primary;
     // increase left margin for #6480
     margin-block: to-rem(1px) to-rem(2px);
@@ -124,9 +124,9 @@
   // Create the appearance of the check in the `after` pseudo-element
   .#{$prefix}--checkbox-label::after {
     position: absolute;
-    top: to-rem(5px);
-    width: to-rem(9px);
-    height: to-rem(5px);
+    top: ccs-mark(to-rem(5px));
+    width: ccs-mark(to-rem(9px), -1.125);
+    height: ccs-mark(to-rem(5px), -0.625);
     border-bottom: 1.5px solid ccs-choice-mark($icon-inverse);
     border-left: 1.5px solid ccs-choice-mark($icon-inverse);
     margin-top: to-rem(-3px) #{'/*rtl:0rem*/'};
@@ -134,7 +134,7 @@
     content: '';
     transform: scale(0) rotate(-45deg);
     transform-origin: bottom right #{'/*rtl:center*/'};
-    @include ccs-inset-inline($start: to-rem(7px));
+    @include ccs-inset-inline($start: ccs-mark(to-rem(7px), -0.5));
   }
 
   .#{$prefix}--checkbox:checked + .#{$prefix}--checkbox-label::before,
@@ -153,8 +153,8 @@
 
   .#{$prefix}--checkbox:indeterminate + .#{$prefix}--checkbox-label::after,
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::after {
-    top: to-rem(9px);
-    width: to-rem(8px);
+    top: ccs-mark(to-rem(9px), 0.625);
+    width: ccs-mark(to-rem(8px), -1);
     border-bottom: 2px solid ccs-choice-mark($icon-inverse);
     border-left: 0 solid ccs-choice-mark($icon-inverse);
     transform: scale(1) rotate(0deg);

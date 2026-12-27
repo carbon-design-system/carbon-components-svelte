@@ -1,5 +1,6 @@
 @import "carbon-components/scss/globals/scss/vars";
 @import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// The row under the column names of a `DataTable` (`headerBelow`). It is part
@@ -8,7 +9,7 @@
 /// @group components
 @mixin table-below {
   .#{$prefix}--table-below > td {
-    padding: $carbon--spacing-03 $carbon--spacing-05;
+    padding: $carbon--spacing-03 $ccs-table-pad;
     // A collapsed border doesn't move with a header that sticks.
     border-block: 0;
     background-color: $layer;

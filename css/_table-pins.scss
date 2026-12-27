@@ -1,4 +1,5 @@
 @import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
 /// Columns that stay in view at an edge of a `DataTable` while the rest
@@ -7,10 +8,21 @@
 /// it is too narrow for its pins. Carbon has none.
 ///
 /// This comes after `table-resize`, whose `position` it overrides. A pinned
-/// cell needs no background: every cell has an opaque one in each state.
+/// cell needs no background: every cell has an opaque one in each state, but
+/// for rows that a theme makes transparent.
 /// @access private
 /// @group components
 @mixin table-pins {
+  .#{$prefix}--data-table-pins--start,
+  .#{$prefix}--data-table-pins--end {
+    --ccs-table-pin: var(--ccs-panel-color, var(--ccs-table-row));
+  }
+
+  .#{$prefix}--data-table-pins--start tbody .#{$prefix}--table-column--pinned-start,
+  .#{$prefix}--data-table-pins--end tbody .#{$prefix}--table-column--pinned-end {
+    --ccs-table-row: var(--ccs-table-pin);
+  }
+
   .#{$prefix}--data-table-pins--start .#{$prefix}--data-table .#{$prefix}--table-column--pinned-start,
   .#{$prefix}--data-table-pins--end .#{$prefix}--data-table .#{$prefix}--table-column--pinned-end {
     position: sticky;
@@ -74,7 +86,7 @@
     top: 0;
     width: auto;
     height: auto;
-    border-bottom: 1px solid $layer-accent;
+    border-bottom: 1px solid $ccs-table-head;
     background-color: transparent;
     border-inline-end: 1px solid $border-strong;
     @include ccs-inset-inline($start: 0, $end: -1px);
@@ -84,7 +96,7 @@
     top: 0;
     width: auto;
     height: auto;
-    border-bottom: 1px solid $layer-accent;
+    border-bottom: 1px solid $ccs-table-head;
     background-color: transparent;
     border-inline-start: 1px solid $border-strong;
     @include ccs-inset-inline($start: -1px, $end: 0);

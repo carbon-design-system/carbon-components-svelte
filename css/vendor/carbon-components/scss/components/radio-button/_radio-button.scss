@@ -78,12 +78,12 @@
   .#{$prefix}--radio-button__appearance {
     @include reset;
 
-    width: to-rem(18px);
-    height: to-rem(18px);
+    width: $ccs-mark-size;
+    height: $ccs-mark-size;
     flex-shrink: 0;
     border: $radio-border-width solid $icon-primary;
     // ccs: logical margins here and below, so the gaps mirror in RTL
-    margin-block: to-rem(1px) to-rem(2px);
+    margin-block: max(0px, #{ccs-mark(to-rem(1px))}) max(0px, #{ccs-mark(to-rem(2px))});
     margin-inline: to-rem(2px) $carbon--spacing-03;
     background-color: transparent;
     border-radius: 50%;

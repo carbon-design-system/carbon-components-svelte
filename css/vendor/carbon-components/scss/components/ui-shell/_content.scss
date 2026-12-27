@@ -7,6 +7,7 @@
 
 @import '../../globals/scss/functions';
 @import '../../globals/scss/vars';
+@import '../../globals/scss/helper-mixins';
 @import 'functions';
 
 /// UI shell content
@@ -30,7 +31,7 @@
   // On paper the shell isn't printed (`_ui-shell.scss`), so nothing needs room.
   @media screen {
     .#{$prefix}--header ~ .#{$prefix}--content {
-      margin-top: calc(var(--ccs-shell-offset, 0px) + #{mini-units(6)}); // ccs: below a `ShellBanner`
+      margin-top: calc(var(--ccs-shell-offset, 0px) + #{$ccs-header-height}); // ccs: below a `ShellBanner`
     }
 
     .#{$prefix}--side-nav ~ .#{$prefix}--content {

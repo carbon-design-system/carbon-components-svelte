@@ -52,7 +52,7 @@
     justify-content: center;
     box-sizing: border-box;
     min-width: to-rem(48px);
-    min-height: to-rem(48px);
+    min-height: $ccs-header-height;
     padding-bottom: 2px;
   }
 
@@ -81,13 +81,13 @@
 
   .#{$prefix}--header__global
     .#{$prefix}--header__action:not(.#{$prefix}--header-search-button):hover {
-    background-color: $background-hover;
+    background-color: $shell-header-bg-04;
   }
 
   .#{$prefix}--header__global
     .#{$prefix}--header__action:not(.#{$prefix}--header-search-button):focus {
     border-width: $button-border-width;
-    border-color: $focus;
+    border-color: $shell-header-focus;
     // HeaderGlobalAction renders a `.bx--btn`, whose focus box-shadow would
     // thicken the ring past HeaderAction / HeaderActionLink's 2px border.
     box-shadow: none;
@@ -109,7 +109,7 @@
 
   .#{$prefix}--header__global
     .#{$prefix}--header__action:not(.#{$prefix}--header-search-button):active {
-    background-color: $background-active;
+    background-color: $shell-header-bg-03;
   }
 
   .#{$prefix}--header__action.#{$prefix}--btn,
@@ -222,7 +222,7 @@
     max-width: to-rem(448px);
     width: 100%;
     margin-left: to-rem(8px);
-    height: to-rem(48px);
+    height: $ccs-header-height;
     background-color: $layer;
     color: $text-primary;
     transition:
@@ -232,7 +232,7 @@
 
   .#{$prefix}--header__search:not(.#{$prefix}--header__search--active) {
     max-width: to-rem(48px);
-    background-color: $background;
+    background-color: ccs-until($background, 'ccs-bar-fill');
   }
 
   .#{$prefix}--header__search.#{$prefix}--header__search--active {
@@ -276,7 +276,7 @@
 
   .#{$prefix}--header__search-input {
     width: 100%;
-    height: to-rem(48px);
+    height: $ccs-header-height;
     padding: 0;
     font-size: to-rem(16px);
     font-weight: 400;
@@ -326,11 +326,11 @@
   }
 
   .#{$prefix}--header-search-button:hover {
-    background-color: $background-hover;
+    background-color: $shell-header-bg-04;
   }
 
   .#{$prefix}--header-search-button:active {
-    background-color: $background-active;
+    background-color: $shell-header-bg-03;
   }
 
   .#{$prefix}--header-search-menu {
@@ -339,11 +339,11 @@
     padding: to-rem(16px) 0;
     left: 0;
     right: 0;
-    top: to-rem(48px);
-    background-color: $layer;
+    top: $ccs-header-height;
     border: 1px solid $border-subtle;
     border-top: none;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.15);
+    @include overlay-fill;
+    @include overlay-shadow(0 4px 8px 0 rgba(0, 0, 0, 0.15));
   }
 
   .#{$prefix}--header-search-menu-item {
@@ -389,20 +389,20 @@
     position: absolute;
     z-index: 10000;
     @include ccs-inset-inline(0, 0);
-    top: to-rem(48px);
+    top: $ccs-header-height;
     padding: $carbon--spacing-03 0;
     // Cap at 360px, but never taller than the space below the header (which
     // sits at `top: 3rem`) so short viewports scroll the menu internally
     // instead of overflowing off-screen with no way to reach the lower rows.
     max-height: min(
       to-rem(360px),
-      calc(100vh - to-rem(48px) - var(--ccs-shell-offset, 0px))
+      calc(100vh - #{$ccs-header-height} - var(--ccs-shell-offset, 0px))
     );
     overflow-y: auto;
-    background-color: $layer;
     border: 1px solid $border-subtle;
     border-top: none;
-    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.15);
+    @include overlay-fill;
+    @include overlay-shadow(0 4px 8px 0 rgba(0, 0, 0, 0.15));
 
     // Result text, group headers, and the empty state line up with the
     // header input text (after the 3rem magnifier button), independent of size.

@@ -11,7 +11,7 @@ describe("UI shell header colors", () => {
       (r) => r.selector === ".bx--header" && r.decls.has("background"),
     );
     // `$shell-header-text-01`; a classic header re-declares the token.
-    expect(header?.decls.get("color")).toBe("var(--cds-text-primary)");
+    expect(header?.decls.get("color")).toContain("var(--cds-text-primary)");
   }, 30_000);
 
   // Header tooltips open over the page, so a classic header's tooltips use

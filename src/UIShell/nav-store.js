@@ -44,11 +44,11 @@ export const shellFocusMode = writable(false);
 /** Whether the shell that focus mode hides shows over the page for now. */
 export const shellPeek = writable(false);
 
-/**
- * The fixed `Header`'s height in pixels: `.bx--header`'s `mini-units(6)`
- * in _header.scss. `Header` has no prop to change it.
- */
+/** The `Header`'s height in pixels, until it measures its own. */
 export const UI_SHELL_HEADER_HEIGHT = 48;
+
+/** The `Header`'s height in pixels. A theme sets `--ccs-header-height`. */
+export const headerHeight = writable(UI_SHELL_HEADER_HEIGHT);
 
 /** Keep in step with the media query at the end of _header.scss. */
 const SHORT_WINDOW = `(max-width: ${EXPANSION_BREAKPOINT / 16 - 0.02}rem) and (max-height: 24rem)`;
@@ -70,9 +70,15 @@ const isShortWindow = readable(false, (set) => {
  * with the page unless a side nav shows below it.
  */
 export const headerOffset = derived(
-  [isHeaderRendered, isShortWindow, isSideNavShown, shellFocusMode],
-  ([rendered, short, navShown, focusMode]) =>
-    rendered && !focusMode && (!short || navShown) ? UI_SHELL_HEADER_HEIGHT : 0,
+  [
+    isHeaderRendered,
+    isShortWindow,
+    isSideNavShown,
+    shellFocusMode,
+    headerHeight,
+  ],
+  ([rendered, short, navShown, focusMode, height]) =>
+    rendered && !focusMode && (!short || navShown) ? height : 0,
 );
 
 /** The height in pixels of a `ShellBanner` above the `Header`. */
@@ -139,6 +145,7 @@ const windowStores = {
   shellFocusMode,
   shellPeek,
   shellOffset,
+  headerHeight,
   headerOffset,
   shellBottom,
   hamburgerMenuRef,
@@ -159,6 +166,7 @@ const windowStores = {
  */
 export function createNavStores(containerWidth, contentId) {
   const headerRendered = writable(false);
+  const headerHeight = writable(UI_SHELL_HEADER_HEIGHT);
   return {
     shouldRenderHamburgerMenu: writable(false),
     isSideNavCollapsed: writable(false),
@@ -171,8 +179,10 @@ export function createNavStores(containerWidth, contentId) {
     shellFocusMode: writable(false),
     shellPeek: writable(false),
     shellOffset: writable(0),
-    headerOffset: derived(headerRendered, (rendered) =>
-      rendered ? UI_SHELL_HEADER_HEIGHT : 0,
+    headerHeight,
+    headerOffset: derived(
+      [headerRendered, headerHeight],
+      ([rendered, height]) => (rendered ? height : 0),
     ),
     // `Content` scrolls below the header, so nothing covers its top.
     shellBottom: readable(0),

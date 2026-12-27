@@ -26,7 +26,8 @@
   .#{$prefix}--list-box__menu,
   .#{$prefix}--search-menu__menu,
   .#{$prefix}--overflow-menu-options,
-  .#{$prefix}--menu {
+  .#{$prefix}--menu,
+  .#{$prefix}--tag {
     corner-shape: var(--ccs-corner-shape, round);
   }
 }
@@ -111,10 +112,16 @@
     .#{$prefix}--pagination {
       --ccs-panel-fill: initial;
       --ccs-panel-edge: initial;
+      --ccs-table-edge: initial;
       --ccs-selected-fill: initial;
       --ccs-selected-edge: initial;
       --ccs-selected-text: initial;
       --ccs-selected-color: initial;
+    }
+
+    .#{$prefix}--data-table {
+      --ccs-table-line: initial;
+      --ccs-table-pad: initial;
     }
 
     .#{$prefix}--btn {

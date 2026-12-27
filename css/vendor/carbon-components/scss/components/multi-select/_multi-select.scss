@@ -66,7 +66,7 @@
     display: inline-block;
     overflow: hidden;
     width: 100%;
-    padding-inline-start: to-rem(28px);
+    padding-inline-start: calc(#{$ccs-mark-size} + #{to-rem(10px)});
     text-overflow: ellipsis;
     white-space: nowrap;
   }

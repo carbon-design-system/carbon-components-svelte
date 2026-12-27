@@ -29,8 +29,11 @@ export declare const shellFocusMode: Writable<boolean>;
 /** Whether the shell that focus mode hides shows over the page for now. */
 export declare const shellPeek: Writable<boolean>;
 
-/** The fixed `Header`'s height in pixels. */
+/** The `Header`'s height in pixels, until it measures its own. */
 export declare const UI_SHELL_HEADER_HEIGHT: 48;
+
+/** The `Header`'s height in pixels. */
+export declare const headerHeight: Writable<number>;
 
 /**
  * The room in pixels that `Header` keeps at the top of the window: `0`
@@ -74,6 +77,7 @@ export interface NavStores {
   shellFocusMode: Writable<boolean>;
   shellPeek: Writable<boolean>;
   shellOffset: Writable<number>;
+  headerHeight: Writable<number>;
   headerOffset: Readable<number>;
   shellBottom: Readable<number>;
   hamburgerMenuRef: Writable<HTMLButtonElement | null>;
