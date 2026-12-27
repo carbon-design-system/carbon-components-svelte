@@ -26,11 +26,6 @@
     <SelectItem value="eu" text="EU Germany" />
   </Select>
 </div>
-<div data-testid="inline-warning">
-  <Select inline labelText="Region" warn warnText="Check this value">
-    <SelectItem value="eu" text="EU Germany" />
-  </Select>
-</div>
 
 <!-- Inline selects with long text under the field, in narrow containers. -->
 {#each [240, 320] as width (width)}

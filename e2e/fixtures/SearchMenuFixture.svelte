@@ -22,8 +22,6 @@
   const loading = params.has("loading");
 
   let value = "";
-  let lastSelect = "";
-  let lastSubmit = "";
 
   const results = [
     "Databases for TestSQL",
@@ -60,8 +58,6 @@
   data-testid="search-input"
   labelText="Search"
   placeholder="Search..."
-  on:select={(e) => (lastSelect = e.detail.value)}
-  on:submit={(e) => (lastSubmit = e.detail.value)}
 >
   <SearchMenuGroup label="Recent searches" filter={false}>
     <svelte:fragment slot="action">
@@ -85,6 +81,3 @@
     />
   </SearchMenuGroup>
 </SearchMenu>
-
-<div data-testid="last-select">{lastSelect}</div>
-<div data-testid="last-submit">{lastSubmit}</div>

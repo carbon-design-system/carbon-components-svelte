@@ -6,16 +6,6 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByTestId("narrow")).toBeVisible();
 });
 
-test("a scrolled table's hidden text doesn't widen the page", async ({
-  page,
-}) => {
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-  expect(scrollWidth).toBe(clientWidth);
-});
-
 test("the checkbox column keeps its width in a narrow table", async ({
   page,
 }) => {

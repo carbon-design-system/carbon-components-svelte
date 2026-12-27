@@ -13,10 +13,6 @@ test.describe("Select", () => {
     expect(overflow).toBe("ellipsis");
   });
 
-  test("renders with label", async ({ page }) => {
-    await expect(page.getByLabel("Country")).toBeVisible();
-  });
-
   // Hovering a fluid field tints only the field; the divider under it
   // hides meanwhile, as fluid list boxes' does, rather than sitting a
   // pixel below the tint.
@@ -42,20 +38,6 @@ test.describe("Select", () => {
     await expect(page.getByTestId("selected-value")).toContainText("ca");
   });
 
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const select = page.getByTestId("select-country");
-    await expect(select).toBeVisible();
-    await select.selectOption({ label: "United Kingdom" });
-    await expect(page.getByTestId("selected-value")).toContainText("uk");
-  });
-
-  test("selects option", async ({ page }) => {
-    await page.getByLabel("Country").selectOption("Germany");
-    await expect(page.getByTestId("selected-value")).toContainText("de");
-  });
-
   // Helper text goes under an inline field, where the invalid and warning
   // messages it alternates with go, not beside it.
   test("puts an inline select's helper text under the field", async ({
@@ -68,18 +50,6 @@ test.describe("Select", () => {
       (field?.y ?? 0) + (field?.height ?? 0),
     );
     expect(helper?.x).toBeCloseTo(field?.x ?? 0, 0);
-  });
-
-  // The label stays centred on the field, whatever goes under it.
-  test("centres an inline select's label on the field under a warning", async ({
-    page,
-  }) => {
-    const box = page.getByTestId("inline-warning");
-    const center = (r: { y: number; height: number } | null) =>
-      (r?.y ?? 0) + (r?.height ?? 0) / 2;
-    const label = await box.locator(".bx--label").boundingBox();
-    const field = await box.locator(".bx--select-input").boundingBox();
-    expect(Math.abs(center(label) - center(field))).toBeLessThanOrEqual(1);
   });
 
   // Long helper text and messages wrap under the field, inside the

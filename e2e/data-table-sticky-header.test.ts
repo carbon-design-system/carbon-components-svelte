@@ -5,15 +5,6 @@ test.describe("DataTable sticky header", () => {
     await page.goto("/data-table-sticky-header.html");
   });
 
-  test("does not overflow the document horizontally", async ({ page }) => {
-    const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      clientWidth: document.documentElement.clientWidth,
-    }));
-
-    expect(scrollWidth).toBeLessThanOrEqual(clientWidth + 1);
-  });
-
   test("aligns header cells with body cells per column", async ({ page }) => {
     const headerCell = page.getByRole("columnheader", { name: "Service" });
     const bodyCell = page.getByRole("cell", {

@@ -38,6 +38,6 @@ test("inline select lays out warn like invalid", async ({ page }) => {
   expect(cases).toHaveLength(2);
   for (const { name, iconAfterText, labelOffset } of cases) {
     expect.soft(iconAfterText, name).toBeGreaterThanOrEqual(0);
-    expect.soft(Math.abs(labelOffset), name).toBeLessThanOrEqual(2);
+    expect.soft(Math.abs(labelOffset), name).toBeLessThanOrEqual(1);
   }
 });
