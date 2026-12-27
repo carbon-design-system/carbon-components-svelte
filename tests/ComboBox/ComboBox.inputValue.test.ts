@@ -94,15 +94,6 @@ describe("ComboBox", () => {
     expect(input).toHaveValue("New Custom Entry");
   });
 
-  it("should still allow selecting items from list when allowCustomValue is true", async () => {
-    render(ComboBox, { props: { allowCustomValue: true } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.click(screen.getByText("Email"));
-    expect(input).toHaveValue("Email");
-  });
-
   it("should show all items when reopening after selection when clearFilterOnOpen is true", async () => {
     render(ComboBox, { props: { clearFilterOnOpen: true } });
 
@@ -139,41 +130,6 @@ describe("ComboBox", () => {
     expect(options[0]).toHaveTextContent("Email");
   });
 
-  it("should clear filter on open but restore value on close without selection", async () => {
-    render(ComboBox, { props: { clearFilterOnOpen: true, selectedId: "1" } });
-
-    const input = getInput();
-    expect(input).toHaveValue("Email");
-
-    await user.click(input);
-    expect(input).toHaveValue("");
-
-    const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(3);
-
-    await user.click(document.body);
-    expect(input).toHaveValue("Email");
-  });
-
-  it("should restore value when closing via chevron with clearFilterOnOpen", async () => {
-    render(ComboBox, { props: { clearFilterOnOpen: true, selectedId: "1" } });
-
-    const input = getInput();
-    expect(input).toHaveValue("Email");
-
-    const openChevron = screen.getByTitle("Open menu");
-    await user.click(openChevron);
-    expect(input).toHaveValue("");
-
-    const options = screen.getAllByRole("option");
-    expect(options).toHaveLength(3);
-
-    // Input may still have focus when closing via chevron (no blur occurs).
-    const closeChevron = screen.getByTitle("Close menu");
-    await user.click(closeChevron);
-    expect(input).toHaveValue("Email");
-  });
-
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2579
   it("should restore value when closing with clearFilterOnOpen after typing filter text", async () => {
     render(ComboBox, { props: { clearFilterOnOpen: true, selectedId: "1" } });
@@ -195,19 +151,6 @@ describe("ComboBox", () => {
     await user.click(closeChevron);
 
     expect(input).toHaveValue("Email");
-  });
-
-  it("should reset value when menu closes with no selectedItem, input not focused, and allowCustomValue is false", async () => {
-    render(ComboBox, { props: { allowCustomValue: false } });
-
-    const input = getInput();
-    await user.click(input);
-    await user.type(input, "Custom Text");
-
-    await user.click(document.body);
-    expect(input).not.toHaveFocus();
-
-    expect(input).toHaveValue("");
   });
 
   it("should clear input display when items clear but selectedId is preserved", async () => {

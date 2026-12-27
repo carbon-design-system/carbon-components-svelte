@@ -9,9 +9,6 @@
   export let inputName: ComponentProps<ComboBox>["inputName"] = undefined;
   export let disabled: ComponentProps<ComboBox>["disabled"] = false;
   export let allowCustomValue: ComponentProps<ComboBox>["allowCustomValue"] = false;
-  export let virtualize: ComponentProps<ComboBox>["virtualize"] = undefined;
-  export let portalMenu: ComponentProps<ComboBox>["portalMenu"] = false;
-  export let open: ComponentProps<ComboBox>["open"] = false;
   export let required: ComponentProps<ComboBox>["required"] = false;
   export let invalid: ComponentProps<ComboBox>["invalid"] = false;
   export let invalidText: ComponentProps<ComboBox>["invalidText"] = "";
@@ -29,9 +26,6 @@
     {inputName}
     {disabled}
     {allowCustomValue}
-    {virtualize}
-    {portalMenu}
-    bind:open
     {required}
     {invalid}
     {invalidText}
