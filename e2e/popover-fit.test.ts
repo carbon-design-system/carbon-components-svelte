@@ -1,34 +1,19 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { measurePopover } from "./helpers/popover";
 
 // An open Popover stays in view: it takes the other side or edge when it
 // would run past the window, and moves to a portal when a box around it
 // would cut it off. One that fits stays as it is. Toggletip and
 // OperationalTag open the same Popover, so they fit the same way.
 
-type Opened = {
-  inWindow: boolean;
-  /** Corners of the surface that something else covers. */
-  covered: number;
-  align: string;
-  portalled: boolean;
-  /** The caret's center minus the anchor's center, along the anchor's edge. */
-  caretOffset: number;
-  /** Half the anchor's length along that edge. */
-  anchorHalf: number;
-};
-
 /** Opens a case by its trigger, then measures its popover. */
-async function open(page: Page, id: string, trigger: string): Promise<Opened> {
+async function open(page: Page, id: string, trigger: string) {
   const host = page.getByTestId(id);
   await host.scrollIntoViewIfNeeded();
   const button = host.getByRole("button", { name: trigger });
   await button.click();
-  const controls = await button.getAttribute("aria-controls");
-  const popover = controls
-    ? page.locator(`[id="${controls}"]`)
-    : page.locator(".bx--popover--open").last();
-  await expect(popover).toBeVisible();
+  await expect(page.locator(".bx--popover--open").last()).toBeVisible();
   // Fit, a move to a portal, the portal's two placement passes, and a slide.
   await page.evaluate(
     () =>
@@ -38,59 +23,10 @@ async function open(page: Page, id: string, trigger: string): Promise<Opened> {
         next(5);
       }),
   );
-  return popover.evaluate((el, triggerName) => {
-    const contents = el.querySelector(".bx--popover-contents") as HTMLElement;
-    const r = contents.getBoundingClientRect();
-    const anchor = [...document.querySelectorAll("button")]
-      .find(
-        (b) =>
-          (b.getAttribute("aria-label") ?? b.textContent?.trim()) ===
-          triggerName,
-      )
-      ?.getBoundingClientRect() as DOMRect;
-    const align = [...el.classList]
-      .filter((c) => /^bx--popover--(top|bottom|left|right)/.test(c))
-      .join(" ");
-    // The caret's center: its box, then its own translation.
-    const caret = getComputedStyle(contents, "::after");
-    const shift = new DOMMatrix(caret.transform);
-    const x =
-      r.left +
-      contents.clientLeft +
-      Number.parseFloat(caret.left) +
-      Number.parseFloat(caret.marginLeft) +
-      shift.e +
-      Number.parseFloat(caret.width) / 2;
-    const y =
-      r.top +
-      contents.clientTop +
-      Number.parseFloat(caret.top) +
-      shift.f +
-      Number.parseFloat(caret.height) / 2;
-    const across = /--(top|bottom)/.test(align);
-    const corners = [
-      [r.left + 4, r.top + 4],
-      [r.right - 4, r.top + 4],
-      [r.left + 4, r.bottom - 4],
-      [r.right - 4, r.bottom - 4],
-    ];
-    return {
-      inWindow:
-        r.left >= 0 &&
-        r.top >= 0 &&
-        r.right <= document.documentElement.clientWidth &&
-        r.bottom <= document.documentElement.clientHeight,
-      covered: corners.filter(
-        ([x, y]) => !el.contains(document.elementFromPoint(x, y)),
-      ).length,
-      align,
-      portalled: el.classList.contains("bx--popover--portal"),
-      caretOffset: across
-        ? x - (anchor.left + anchor.width / 2)
-        : y - (anchor.top + anchor.height / 2),
-      anchorHalf: (across ? anchor.width : anchor.height) / 2,
-    };
-  }, trigger);
+  const m = await measurePopover(button);
+  const inWindow =
+    m.left >= 0 && m.top >= 0 && m.right <= m.width && m.bottom <= m.height;
+  return { ...m, inWindow };
 }
 
 test.beforeEach(async ({ page }) => {
@@ -143,7 +79,7 @@ test.describe("in LTR", () => {
   }) => {
     const p = await open(page, "edge", "Edge");
     expect(p.inWindow).toBe(true);
-    expect(p.align).toBe("bx--popover--bottom-right");
+    expect(p.placement).toBe("bx--popover--bottom-right");
     expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
   });
 
@@ -152,14 +88,14 @@ test.describe("in LTR", () => {
   }) => {
     const p = await open(page, "side", "Side");
     expect(p.inWindow).toBe(true);
-    expect(p.align).toBe("bx--popover--left-top");
+    expect(p.placement).toBe("bx--popover--left-top");
     expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
   });
 
   test("at the bottom of the window, it opens above", async ({ page }) => {
     const p = await open(page, "bottom", "Bottom");
     expect(p.inWindow).toBe(true);
-    expect(p.align).toBe("bx--popover--top-left");
+    expect(p.placement).toBe("bx--popover--top-left");
     expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
   });
 
@@ -168,7 +104,7 @@ test.describe("in LTR", () => {
   }) => {
     const p = await open(page, "toggletip-end", "Toggletip at the end");
     expect(p.inWindow).toBe(true);
-    expect(p.align).toContain("bx--popover--bottom-right");
+    expect(p.placement).toContain("bx--popover--bottom-right");
     expect(Math.abs(p.caretOffset)).toBeLessThan(1);
   });
 
@@ -177,7 +113,7 @@ test.describe("in LTR", () => {
   }) => {
     const p = await open(page, "tag-end", "Tag at the end");
     expect(p.inWindow).toBe(true);
-    expect(p.align).toContain("bx--popover--bottom-right");
+    expect(p.placement).toContain("bx--popover--bottom-right");
   });
 
   for (const [id, name] of [
@@ -236,13 +172,13 @@ test.describe("in LTR", () => {
       await page.setViewportSize({ width: 320, height: 600 });
       const p = await open(page, id, name);
       expect(p.inWindow).toBe(true);
-      expect(p.align).toMatch(/^bx--popover--(top|bottom)/);
+      expect(p.placement).toMatch(/^bx--popover--(top|bottom)/);
       expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
     });
 
   test("one that fits keeps its align, in place", async ({ page }) => {
     const p = await open(page, "plain", "Plain");
-    expect(p.align).toBe("bx--popover--bottom-left");
+    expect(p.placement).toBe("bx--popover--bottom-left");
     expect(p.portalled).toBe(false);
   });
 });
@@ -270,7 +206,7 @@ test.describe("in RTL", () => {
   }) => {
     const p = await open(page, "toggletip-end", "Toggletip at the end");
     // `start` is the right in RTL; there it would run past the left edge.
-    expect(p.align).toContain("bx--popover--bottom-left");
+    expect(p.placement).toContain("bx--popover--bottom-left");
   });
 
   test("a bottom-start Popover at the window's left edge opens to the right", async ({
@@ -279,7 +215,7 @@ test.describe("in RTL", () => {
     const p = await open(page, "edge", "Edge");
     // `bottom-start` is `bottom-right` in RTL, past the window's left edge.
     expect(p.inWindow).toBe(true);
-    expect(p.align).toBe("bx--popover--bottom-left");
+    expect(p.placement).toBe("bx--popover--bottom-left");
     expect(Math.abs(p.caretOffset)).toBeLessThan(p.anchorHalf);
   });
 
