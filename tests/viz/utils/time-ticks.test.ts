@@ -97,6 +97,29 @@ describe("timeTicks", () => {
     }
   });
 
+  test("local time: hour ticks stay on midnight and noon past a clock change", () => {
+    const { TZ } = process.env;
+    process.env.TZ = "America/New_York";
+    try {
+      for (const [month, day] of [
+        [2, 7],
+        [9, 31],
+      ]) {
+        const { interval, values } = timeTicks(
+          new Date(2026, month, day),
+          new Date(2026, month, day + 3),
+          6,
+        );
+        expect(interval).toBe("hour");
+        expect(values.map((value) => new Date(value).getHours())).toEqual([
+          0, 12, 0, 12, 0, 12, 0,
+        ]);
+      }
+    } finally {
+      process.env.TZ = TZ ?? "UTC";
+    }
+  });
+
   test("local time: a 5-day span puts every daily tick at local midnight", () => {
     const start = new Date(2024, 0, 1).getTime();
     const end = new Date(2024, 0, 6).getTime();
