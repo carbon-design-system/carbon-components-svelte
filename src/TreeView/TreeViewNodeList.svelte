@@ -148,26 +148,8 @@
 
   let subtreeRendered = isInitialRender() && $expandedIdSet.has(id);
 
-  /**
-   * The label's inset, in rem, at a depth (0 at the root).
-   * @param {number} depth
-   * @param {boolean} checkboxMode
-   * @param {boolean} isParent
-   * @param {any} nodeIcon
-   */
-  function offset(depth, checkboxMode, isParent, nodeIcon) {
-    // Checkbox is the leading element; use one inset per depth. The
-    // leaf/icon offsets below align text with a parent's caret and would
-    // shift the checkboxes instead.
-    if (checkboxMode) return depth + 1;
-    if (isParent) return depth + 1;
-    if (nodeIcon) return depth + 2;
-    return depth + 2.5;
-  }
-
   // A node that loses its `nodes` passes `undefined`, not the default.
   $: children = nodes === undefined ? [] : nodes;
-  $: parent = Array.isArray(children);
   $: branchView = $branchViews.get(root ? ROOT_BRANCH : id);
   $: childCount = Math.max(children.length, branchView?.total ?? 0);
   $: expanded = $expandedIdSet.has(id);
@@ -203,7 +185,7 @@
     disabled, // Ensure disabled is always included (has default value)
     hasChildren, // Ensure hasChildren is always included (has default value)
     expanded,
-    leaf: !parent,
+    leaf: false,
     selected,
     checked,
     indeterminate,
@@ -224,7 +206,7 @@
   // From `level` until the label is in the DOM, so the server's markup is
   // indented; then from the DOM, for nodes placed by hand.
   $: depth = refLabel ? computeTreeLeafDepth(refLabel) - 1 : level - 1;
-  $: inset = offset(depth, isCheckboxMode, parent, icon);
+  $: inset = depth + 1;
   $: hasBadge =
     badge != null &&
     badge !== "" &&
@@ -334,7 +316,7 @@
 
       const key = treeKey(event);
 
-      if (parent && key === "ArrowLeft") {
+      if (key === "ArrowLeft") {
         if (expanded) {
           expandNode(node, false);
           toggleNode(node);
@@ -346,7 +328,7 @@
         }
       }
 
-      if (parent && key === "ArrowRight") {
+      if (key === "ArrowRight") {
         if (expanded) {
           const groupUl = event.currentTarget.lastElementChild;
           if (groupUl instanceof HTMLElement) {
@@ -369,7 +351,7 @@
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (disabled) return;
-        if (event.key === "Enter" && parent) {
+        if (event.key === "Enter") {
           const nextExpanded = !expanded;
           expandNode(node, nextExpanded);
           toggleNode(node);
@@ -439,7 +421,7 @@
           {id}
         />{/if}{#if !isEditing && !slottedBadge && (status || $statusCounts?.has(id))}<TreeViewNodeStatus
           {node}
-          open={expanded && parent}
+          open={expanded}
         />{/if}{#if isEditing}{:else if matchesInside}<span
           id="{domId}__badge"
           class:bx--visually-hidden={true}
