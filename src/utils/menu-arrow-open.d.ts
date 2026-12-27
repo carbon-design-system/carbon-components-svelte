@@ -1,9 +1,10 @@
 /**
- * Let ArrowDown and ArrowUp on a closed menu's trigger open it, as the APG
- * menu button pattern allows. `open` is called with the key and returns
- * whether it opened the menu; the key's default is prevented only then.
+ * Let ArrowDown and ArrowUp on a closed menu's trigger open it on its first or
+ * last item, as the APG menu button pattern allows. Call it while the
+ * component initializes, and `listen` with the trigger whenever it may change.
+ * `tryOpen` opens the menu and returns whether it did; the key's default is
+ * prevented only then.
  */
-export function listenMenuArrowOpen(
-  trigger: HTMLElement | null,
-  open: (key: "ArrowDown" | "ArrowUp") => boolean,
-): () => void;
+export function createMenuArrowOpen(tryOpen: () => boolean): {
+  listen: (trigger: HTMLElement | null) => void;
+};
