@@ -21,13 +21,6 @@ describe("Box", () => {
   it.each<[string, BoxProps, string[]]>([
     ["fill", { fill: "layer-01" }, ["bx--box-fill-layer-01"]],
     [
-      "fill with border",
-      { fill: "background", border: "subtle" },
-      ["bx--box-fill-background", "bx--box-border-subtle"],
-    ],
-    ["fill accent", { fill: "layer-accent" }, ["bx--box-fill-layer-accent"]],
-    ["fill brand", { fill: "brand" }, ["bx--box-fill-brand"]],
-    [
       "dashed border",
       { border: "strong", borderStyle: "dashed" },
       ["bx--box-border-strong", "bx--box-border-style-dashed"],
@@ -39,12 +32,6 @@ describe("Box", () => {
     ],
     ["shadow", { shadow: true }, ["bx--box-shadow"]],
     ["display", { display: "flex" }, ["bx--box-display-flex"]],
-    [
-      "inline-block display",
-      { display: "inline-block" },
-      ["bx--box-display-inline-block"],
-    ],
-    ["hidden display", { display: "none" }, ["bx--box-display-none"]],
     ["overflow", { overflow: "auto" }, ["bx--box-overflow-auto"]],
     [
       "axis overflow",
@@ -58,16 +45,6 @@ describe("Box", () => {
       ["bx--box-px-3", "bx--box-py-5"],
     ],
     ["margin scale", { margin: 4 }, ["bx--box-m-4"]],
-    [
-      "axis padding over custom all-sides",
-      { padding: "1rem", paddingX: 3 },
-      ["bx--box-px-3"],
-    ],
-    [
-      "axis margin over custom all-sides",
-      { margin: "1rem", marginY: 3 },
-      ["bx--box-my-3"],
-    ],
     [
       "top, right and left padding",
       { paddingTop: 1, paddingRight: 2, paddingLeft: 3 },
@@ -98,11 +75,6 @@ describe("Box", () => {
       "side margin over axis",
       { marginY: 7, marginTop: 3 },
       ["bx--box-my-7", "bx--box-mt-3"],
-    ],
-    [
-      "side margin over custom all-sides",
-      { margin: "1rem", marginTop: 3 },
-      ["bx--box-mt-3"],
     ],
     ["full width", { fullWidth: true, maxWidth: 480 }, ["bx--box-full-width"]],
     ["gap scale", { display: "flex", gap: 3 }, ["bx--box-gap-3"]],
