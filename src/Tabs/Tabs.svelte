@@ -779,10 +779,12 @@
     >
       <ChevronLeft />
     </button>
-    <div
-      class:bx--tabs__overflow-indicator--left={true}
-      class:bx--tab--overflow-nav-button--hidden={!canScrollBackward}
-    ></div>
+    {#if type === "container"}
+      <div
+        class:bx--tabs__overflow-indicator--left={true}
+        class:bx--tab--overflow-nav-button--hidden={!canScrollBackward}
+      ></div>
+    {/if}
   {/if}
   <ul
     bind:this={refTabList}
@@ -810,15 +812,19 @@
       },
     }}
     class:bx--tabs__nav={true}
+    class:bx--tabs__nav--fade-start={type !== "container" && canScrollBackward}
+    class:bx--tabs__nav--fade-end={type !== "container" && canScrollForward}
     on:scroll={updateOverflow}
   >
     <slot />
   </ul>
   {#if isOverflow}
-    <div
-      class:bx--tabs__overflow-indicator--right={true}
-      class:bx--tab--overflow-nav-button--hidden={!canScrollForward}
-    ></div>
+    {#if type === "container"}
+      <div
+        class:bx--tabs__overflow-indicator--right={true}
+        class:bx--tab--overflow-nav-button--hidden={!canScrollForward}
+      ></div>
+    {/if}
     <button
       type="button"
       tabindex="-1"
