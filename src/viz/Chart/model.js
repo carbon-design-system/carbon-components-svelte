@@ -26,6 +26,26 @@ export const GLYPH_WIDTH = 6.6;
 const DAY = 86_400_000;
 
 /**
+ * The rows that have a place on the axis. An invalid date or a missing x has
+ * none.
+ * @template T
+ * @param {T[]} rows
+ * @param {(row: T, index: number) => unknown} x
+ * @returns {T[]}
+ */
+function withPlace(rows, x) {
+  /** @type {(row: T, index: number) => boolean} */
+  const hasPlace = (row, index) => {
+    const value = x(row, index);
+    // `Number(null)` is 0, which would put a missing date in 1970.
+    return (
+      typeof value === "string" || !Number.isNaN(Number(value ?? Number.NaN))
+    );
+  };
+  return rows.every(hasPlace) ? rows : rows.filter(hasPlace);
+}
+
+/**
  * Group rows into series and measure each series' extent in one pass. A
  * string `x` makes the axis categorical: `xs` then holds indexes into
  * `categories`, in first-seen order. Under `band`, a numeric or time x
@@ -58,7 +78,8 @@ export function groupRows(
 
   /** @type {import("./model.d.ts").GroupedSeries<T>[]} */
   const groups = [];
-  for (const [key, groupRows] of grouped) {
+  for (const [key, allRows] of grouped) {
+    const groupRows = withPlace(allRows, x);
     const n = groupRows.length;
     /** @type {number[]} */
     const xs = new Array(n);

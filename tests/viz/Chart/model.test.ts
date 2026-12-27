@@ -36,6 +36,23 @@ describe("buildGroups", () => {
     expect(built.yExtent).toEqual([0, 100]);
   });
 
+  test("leaves out a row without a place on the axis", () => {
+    const rows = makeRows();
+    const built = buildGroups(rows, {
+      ...accessors,
+      x: (row: Row) =>
+        row === rows[0]
+          ? new Date("later")
+          : row === rows[1]
+            ? (null as unknown as Date)
+            : row.d,
+    });
+
+    expect(built.groups.map((group) => group.rows.length)).toEqual([4, 4]);
+    expect(built.groups[0].rows[0]).toBe(rows[2]);
+    expect(built.xExtent?.[0]).toBe(rows[2].d.getTime());
+  });
+
   test("assigns distinct colors or a prescribed group, overridden per key", () => {
     expect(
       buildGroups(makeRows(), accessors).groups.map((group) => group.color),
