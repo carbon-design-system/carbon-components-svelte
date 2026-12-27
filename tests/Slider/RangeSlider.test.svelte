@@ -22,12 +22,8 @@
   export let hideTextInput = false;
   export let hideRangeLabels = false;
   export let labelText = "Range";
-  export let name = "";
-  export let nameUpper = "";
   export let inputType = "number";
   export let formatValue: ((value: number) => string) | undefined = undefined;
-  export let ariaLabelInput: string | undefined = undefined;
-  export let ariaLabelInputUpper: string | undefined = undefined;
   export let selectTextOnFocus = false;
   export let onchange:
     | ((event: CustomEvent<{ value: number; valueUpper: number }>) => void)
@@ -73,12 +69,8 @@
   {readonly}
   {hideTextInput}
   {hideRangeLabels}
-  {name}
-  {nameUpper}
   {inputType}
   {formatValue}
-  ariaLabelInput={ariaLabelInput ?? "Lower bound"}
-  ariaLabelInputUpper={ariaLabelInputUpper ?? "Upper bound"}
   {selectTextOnFocus}
   on:change={(e) => onchange?.(e)}
   on:input={(e) => oninput?.(e)}
