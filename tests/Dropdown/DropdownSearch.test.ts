@@ -20,7 +20,7 @@ function setup(props: Partial<ComponentProps<Dropdown>> = {}) {
     items,
     selectedId: "norvik",
     search: matchWords,
-    searchText: "Find a supplier",
+    searchLabelText: "Find a supplier",
     ...props,
     onselect: onSelect,
     onclose: onClose,

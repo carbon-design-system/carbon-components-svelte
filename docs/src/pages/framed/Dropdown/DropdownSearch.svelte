@@ -57,7 +57,7 @@
 <Dropdown
   fullScreen
   labelText="Supplier"
-  searchText="Find a supplier"
+  searchLabelText="Find a supplier"
   selectedId="norvik"
   {items}
   search={matchWords}

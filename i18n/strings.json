@@ -1627,7 +1627,7 @@
     },
     {
       "component": "Dropdown",
-      "prop": "searchText",
+      "prop": "searchLabelText",
       "type": "string",
       "default": "Search",
       "defaultKind": "text"

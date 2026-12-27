@@ -70,7 +70,7 @@
   let selectedId = variant === "bolts" ? "bolt-20" : "norvik";
   const field = {
     labelText: variant === "bolts" ? "Bolt" : "Supplier",
-    searchText: variant === "bolts" ? "Find a bolt" : "Find a supplier",
+    searchLabelText: variant === "bolts" ? "Find a bolt" : "Find a supplier",
     items: variant === "bolts" ? bolts : suppliers,
     search: matchWords,
     size: (params.get("size") ?? undefined) as "sm" | "lg" | "xl" | undefined,
