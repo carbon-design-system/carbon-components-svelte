@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>presence-mark</title>
+    <g id="presence-mark" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="ring" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" x="83" y="75" width="66" height="30"></rect>
+        <circle id="avatar-1" fill="var(--cds-background-brand, #0f62fe)" cx="116" cy="90" r="12"></circle>
+        <rect id="bar" fill="var(--cds-border-subtle, #e0e0e0)" x="170" y="74" width="68" height="32"></rect>
+        <circle id="avatar-2" fill="var(--cds-border-strong, #8d8d8d)" cx="204" cy="90" r="12"></circle>
+    </g>
+</svg>

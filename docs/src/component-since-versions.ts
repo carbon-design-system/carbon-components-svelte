@@ -135,6 +135,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   Popconfirm: "0.115.0",
   Popover: "0.31.0",
   Portal: "0.95.0",
+  PresenceMark: "0.115.0",
   ProgressBar: "0.37.0",
   ProgressIndicator: "0.2.0",
   PromptInput: "0.115.0",
