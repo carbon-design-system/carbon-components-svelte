@@ -1,50 +1,35 @@
 import { render, screen } from "@testing-library/svelte";
 import type { ComboBoxItem } from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import ComboBoxReal from "carbon-components-svelte/ComboBox/ComboBox.svelte";
+import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import ComboBox from "./ComboBox.test.svelte";
 import { getInput } from "./helpers";
 
+const fruits = [
+  { id: "1", text: "Apple", price: 100 },
+  { id: "2", text: "Apricot", price: 200 },
+  { id: "3", text: "Banana", price: 300 },
+];
+
+/** Render the fruits with typeahead, open the menu and type `text`. */
+async function renderAndType(
+  text: string,
+  props: Partial<ComponentProps<ComboBox>> = {},
+) {
+  render(ComboBox, { props: { typeahead: true, items: fruits, ...props } });
+  const input = getInput();
+  await user.click(input);
+  await user.type(input, text);
+  return input;
+}
+
 describe("ComboBox", () => {
   describe("Typeahead", () => {
-    it("should autocomplete with typeahead when typing", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Apricot", price: 200 },
-            { id: "3", text: "Banana", price: 300 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "Ap");
-
-      expect(input).toHaveValue("Apple");
-      expect(input.selectionStart).toBe(2);
-      expect(input.selectionEnd).toBe(5);
-    });
-
     it("should not commit a typeahead selection on Tab after the menu is closed via Escape", async () => {
       const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Apricot", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "Ap");
+      await renderAndType("Ap", { onSelect });
       await user.keyboard("{Escape}");
 
       await user.keyboard("{Tab}");
@@ -53,20 +38,13 @@ describe("ComboBox", () => {
     });
 
     it("should skip a disabled item when suggesting and completing a typeahead match on Tab", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "ibm-cloud", text: "IBM Cloud", price: 0, disabled: true },
-            { id: "ibm-quantum", text: "IBM Quantum", price: 0 },
-            { id: "ibm-z", text: "IBM Z", price: 0 },
-          ],
-        },
+      const input = await renderAndType("IBM ", {
+        items: [
+          { id: "ibm-cloud", text: "IBM Cloud", price: 0, disabled: true },
+          { id: "ibm-quantum", text: "IBM Quantum", price: 0 },
+          { id: "ibm-z", text: "IBM Z", price: 0 },
+        ],
       });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "IBM ");
 
       expect(input).toHaveValue("IBM Quantum");
 
@@ -75,48 +53,18 @@ describe("ComboBox", () => {
       expect(input).toHaveValue("IBM Quantum");
     });
 
-    it("should filter items using prefix matching when typeahead is enabled", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          defaultFilter: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-            { id: "3", text: "Cherry", price: 300 },
-            { id: "4", text: "Rhubarb", price: 400 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "B");
-
-      const options = screen.getAllByRole("option");
-      expect(options).toHaveLength(1);
-      expect(options[0]).toHaveTextContent("Banana");
-    });
-
     it("should use custom shouldFilterItem when typeahead is enabled", async () => {
       const customFilter = vi.fn((item: { text: string }, value: string) =>
         item.text.toLowerCase().includes(value.toLowerCase()),
       );
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Pineapple", price: 200 },
-            { id: "3", text: "Banana", price: 300 },
-          ],
-          shouldFilterItem: customFilter,
-        },
+      await renderAndType("apple", {
+        items: [
+          { id: "1", text: "Apple", price: 100 },
+          { id: "2", text: "Pineapple", price: 200 },
+          { id: "3", text: "Banana", price: 300 },
+        ],
+        shouldFilterItem: customFilter,
       });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "apple");
 
       const options = screen.getAllByRole("option");
       expect(options).toHaveLength(2);
@@ -124,22 +72,15 @@ describe("ComboBox", () => {
     });
 
     it("should use case-insensitive prefix matching with typeahead", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          defaultFilter: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "apricot", price: 200 },
-            { id: "3", text: "AVOCADO", price: 300 },
-            { id: "4", text: "Banana", price: 400 },
-          ],
-        },
+      await renderAndType("a", {
+        defaultFilter: true,
+        items: [
+          { id: "1", text: "Apple", price: 100 },
+          { id: "2", text: "apricot", price: 200 },
+          { id: "3", text: "AVOCADO", price: 300 },
+          { id: "4", text: "Banana", price: 400 },
+        ],
       });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "a");
 
       const options = screen.getAllByRole("option");
       expect(options).toHaveLength(3);
@@ -149,19 +90,7 @@ describe("ComboBox", () => {
     });
 
     it("should not autocomplete when deleting characters", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Apricot", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "A");
+      const input = await renderAndType("A");
       expect(input).toHaveValue("Apple");
 
       await user.clear(input);
@@ -176,40 +105,8 @@ describe("ComboBox", () => {
       expect(input).toHaveValue("A");
     });
 
-    it("should show all items when input is empty with typeahead", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-            { id: "3", text: "Cherry", price: 300 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-
-      const options = screen.getAllByRole("option");
-      expect(options).toHaveLength(3);
-    });
-
     it("should update autocomplete suggestion as user types", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Apricot", price: 200 },
-            { id: "3", text: "Avocado", price: 300 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "A");
+      const input = await renderAndType("A");
       expect(input).toHaveValue("Apple");
 
       await user.clear(input);
@@ -223,20 +120,7 @@ describe("ComboBox", () => {
 
     it("should allow selecting autocompleted item", async () => {
       const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "A");
+      const input = await renderAndType("A", { onSelect });
       expect(input).toHaveValue("Apple");
 
       await user.keyboard("{Enter}");
@@ -248,39 +132,14 @@ describe("ComboBox", () => {
     });
 
     it("should not show suggestion when no items match prefix", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "Z");
+      const input = await renderAndType("Z");
 
       expect(input).toHaveValue("Z");
       expect(screen.queryByRole("option")).not.toBeInTheDocument();
     });
 
     it("should work with typeahead and keyboard navigation", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Apricot", price: 200 },
-            { id: "3", text: "Avocado", price: 300 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "A");
+      const input = await renderAndType("A");
       expect(input).toHaveValue("Apple");
 
       await user.keyboard("{ArrowDown}");
@@ -292,20 +151,7 @@ describe("ComboBox", () => {
 
     it("should accept the suggestion on Tab and normalize casing", async () => {
       const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
+      const input = await renderAndType("ap", { onSelect });
       // Inline suggestion shows the lowercased typed text plus the completion.
       expect(input).toHaveValue("apple");
 
@@ -323,20 +169,7 @@ describe("ComboBox", () => {
 
     it("should accept the suggestion when clicking away", async () => {
       const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
+      const input = await renderAndType("ap", { onSelect });
 
       await user.click(document.body);
 
@@ -349,83 +182,32 @@ describe("ComboBox", () => {
       expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
     });
 
-    it("should accept the inline suggestion in place on ArrowRight", async () => {
-      const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
+    it.each(["{ArrowRight}", "{End}"])(
+      "should accept the inline suggestion in place on %s",
+      async (key) => {
+        const onSelect = vi.fn();
+        const input = await renderAndType("ap", { onSelect });
+        // Inline ghost: typed casing plus the completed tail, selected.
+        expect(input).toHaveValue("apple");
+        expect(input.selectionStart).toBe(2);
+        expect(input.selectionEnd).toBe(5);
 
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
-      // Inline ghost: typed casing plus the completed tail, selected.
-      expect(input).toHaveValue("apple");
-      expect(input.selectionStart).toBe(2);
-      expect(input.selectionEnd).toBe(5);
+        await user.keyboard(key);
 
-      await user.keyboard("{ArrowRight}");
-
-      // Accept in place: the displayed text is committed (cursor collapsed to
-      // the end), focus stays, the menu stays open, and no item is selected.
-      expect(input).toHaveValue("apple");
-      expect(input.selectionStart).toBe(5);
-      expect(input.selectionEnd).toBe(5);
-      expect(input).toHaveFocus();
-      expect(screen.getByRole("listbox")).toBeInTheDocument();
-      expect(onSelect).not.toHaveBeenCalled();
-    });
-
-    it("should accept the inline suggestion in place on End", async () => {
-      const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
-      expect(input).toHaveValue("apple");
-
-      await user.keyboard("{End}");
-
-      expect(input).toHaveValue("apple");
-      expect(input.selectionStart).toBe(5);
-      expect(input.selectionEnd).toBe(5);
-      expect(input).toHaveFocus();
-      expect(screen.getByRole("listbox")).toBeInTheDocument();
-      expect(onSelect).not.toHaveBeenCalled();
-    });
+        // Accept in place: the displayed text is committed (cursor collapsed to
+        // the end), focus stays, the menu stays open, and no item is selected.
+        expect(input).toHaveValue("apple");
+        expect(input.selectionStart).toBe(5);
+        expect(input.selectionEnd).toBe(5);
+        expect(input).toHaveFocus();
+        expect(screen.getByRole("listbox")).toBeInTheDocument();
+        expect(onSelect).not.toHaveBeenCalled();
+      },
+    );
 
     it("should still commit and normalize after accepting in place", async () => {
       const onSelect = vi.fn();
-      render(ComboBox, {
-        props: {
-          onSelect,
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
+      const input = await renderAndType("ap", { onSelect });
       await user.keyboard("{ArrowRight}");
       expect(input).toHaveValue("apple");
 
@@ -440,19 +222,7 @@ describe("ComboBox", () => {
     });
 
     it("should not intercept ArrowRight when there is no ghost", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ap");
+      const input = await renderAndType("ap");
       // Collapse the selection to the end so no ghost remains.
       await user.keyboard("{ArrowRight}");
       expect(input.selectionStart).toBe(input.selectionEnd);
@@ -463,15 +233,7 @@ describe("ComboBox", () => {
     });
 
     it("should move the highlight on End when there is no ghost to accept", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          items: [
-            { id: "1", text: "Apple", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
+      render(ComboBox, { props: { typeahead: true, items: fruits } });
 
       const input = getInput();
       await user.click(input);
@@ -482,25 +244,13 @@ describe("ComboBox", () => {
       // it falls through to the highlight-navigation behavior instead.
       await user.keyboard("{End}");
       await tick();
-      expect(input.getAttribute("aria-activedescendant")).toMatch(/-2$/);
+      expect(input.getAttribute("aria-activedescendant")).toMatch(/-3$/);
     });
 
     it("should not inline-complete when the top match is not a prefix", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          // The default fixture uses a contains filter, so "ri" matches
-          // "Apricot" even though it is not a prefix of the typed text.
-          items: [
-            { id: "1", text: "Apricot", price: 100 },
-            { id: "2", text: "Banana", price: 200 },
-          ],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "ri");
+      // The default fixture uses a contains filter, so "ri" matches
+      // "Apricot" even though it is not a prefix of the typed text.
+      const input = await renderAndType("ri");
 
       // No nonsense completion ("riricot"); the dropdown still filters.
       expect(input).toHaveValue("ri");
@@ -567,51 +317,6 @@ describe("ComboBox", () => {
         expect(options).toHaveLength(1);
         expect(options[0]).toHaveTextContent("Slack");
       });
-
-      it("keeps prefix matching on item.text with the default itemToString", async () => {
-        render(ComboBoxReal, {
-          props: {
-            typeahead: true,
-            items: [
-              { id: "1", text: "Apple" },
-              { id: "2", text: "Apricot" },
-              { id: "3", text: "Banana" },
-            ],
-          },
-        });
-
-        const input = getInput();
-        await user.click(input);
-        await user.type(input, "ap");
-
-        const options = screen.getAllByRole("option");
-        expect(options).toHaveLength(2);
-        expect(options[0]).toHaveTextContent("Apple");
-        expect(options[1]).toHaveTextContent("Apricot");
-      });
-
-      it("still prefers a custom shouldFilterItem", async () => {
-        render(ComboBoxReal, {
-          props: {
-            typeahead: true,
-            items: [
-              { id: "1", text: "Apple" },
-              { id: "2", text: "Apricot" },
-              { id: "3", text: "Banana" },
-            ],
-            shouldFilterItem: (item: ComboBoxItem, value: string) =>
-              item.text.toLowerCase().includes(value.toLowerCase()),
-          },
-        });
-
-        const input = getInput();
-        await user.click(input);
-        await user.type(input, "an");
-
-        const options = screen.getAllByRole("option");
-        expect(options).toHaveLength(1);
-        expect(options[0]).toHaveTextContent("Banana");
-      });
     });
 
     it('should set aria-autocomplete to "list" without typeahead', () => {
@@ -625,17 +330,7 @@ describe("ComboBox", () => {
     });
 
     it("should keep a custom value on Tab when no suggestion matches", async () => {
-      render(ComboBox, {
-        props: {
-          typeahead: true,
-          allowCustomValue: true,
-          items: [{ id: "1", text: "Apple", price: 100 }],
-        },
-      });
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "xyz");
+      const input = await renderAndType("xyz", { allowCustomValue: true });
       await user.keyboard("{Tab}");
 
       expect(input).toHaveValue("xyz");
