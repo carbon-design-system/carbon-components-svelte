@@ -1427,6 +1427,15 @@
     );
   }
 
+  /**
+   * Whether a control in a cell takes its own press. A checkbox or a toggle
+   * is pressed on its label.
+   * @param {Element} target
+   */
+  function takesPress(target) {
+    return isEditable(target) || target.closest("a, button, label") !== null;
+  }
+
   /** @param {ClipboardEvent} event */
   function handleCopy(event) {
     if (isEditable(event.target) || !event.clipboardData || !activeCell) return;
@@ -1537,12 +1546,10 @@
       document.addEventListener("keydown", handleDragKeydown, true);
       return true;
     }
-    // A link or button in a cell takes its own press.
     if (
       !gridRef ||
       !(target instanceof Element) ||
-      isEditable(target) ||
-      target.closest("a, button") !== null ||
+      takesPress(target) ||
       !rowCount ||
       !columnCount
     ) {
@@ -1661,11 +1668,7 @@
   /** Keep the press from focusing the page or starting a text selection. */
   function handleMousedown(/** @type {MouseEvent} */ event) {
     const target = event.target;
-    if (
-      target instanceof Element &&
-      !isEditable(target) &&
-      target.closest("a, button") === null
-    ) {
+    if (target instanceof Element && !takesPress(target)) {
       event.preventDefault();
     }
   }
