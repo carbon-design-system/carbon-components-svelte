@@ -520,8 +520,7 @@ test.describe("MultiSelect option reflow", () => {
         };
       });
 
-      expect(geometry).not.toBeNull();
-      if (!geometry?.firstLine) return;
+      if (!geometry?.firstLine) throw new Error("no line of text");
       // The premise: this label really did take more than one line.
       expect(geometry.lineCount).toBeGreaterThan(1);
 

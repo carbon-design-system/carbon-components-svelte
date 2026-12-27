@@ -216,15 +216,7 @@ test.describe("NumberRangeInput", () => {
     const group = page.getByTestId("nri-crossed");
 
     // The error outline and the separator survive the palette swap.
-    const outline = await input(group, "Maximum").evaluate((el) => {
-      const style = getComputedStyle(el);
-      return {
-        outline: style.outlineStyle,
-        border: style.borderBottomStyle,
-        width: Number.parseFloat(style.outlineWidth),
-      };
-    });
-    expect(outline.outline !== "none" || outline.border !== "none").toBe(true);
+    await expect(input(group, "Maximum")).toHaveCSS("outline-style", "solid");
     await expect(
       page
         .getByTestId("nri-default")
