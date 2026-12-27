@@ -1321,14 +1321,14 @@
       "component": "DataGridSummary",
       "prop": "rowsText",
       "type": "(rows: number) => string",
-      "default": "(rows) => countRows(rows)",
+      "default": "(rows) => `${rows.toLocaleString()} ${rows === 1 ? \"row\" : \"rows\"}`",
       "defaultKind": "function"
     },
     {
       "component": "DataGridSummary",
       "prop": "selectedText",
       "type": "(rows: number, columns: number) => string",
-      "default": "(rows, columns) => `${countRows(rows)} by ${columns.toLocaleString()} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "default": "(rows, columns) => `${defaultRowsText(rows)} by ${columns.toLocaleString()} ${columns === 1 ? \"column\" : \"columns\"}`",
       "defaultKind": "function"
     },
     {

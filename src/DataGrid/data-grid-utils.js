@@ -6,8 +6,8 @@
 //
 // Content coordinates run along the inline axis from the inline-start edge
 // of the row header gutter. Column `c` starts at `gutterWidth + offsets[c]`.
-// Along the block axis the column header row is one `rowHeight` tall and data
-// row `r` starts at `rowHeight * (r + 1)`.
+// Along the block axis the column headers are `headerHeight` tall and data
+// row `r` starts at `headerHeight + rowHeight * r`.
 
 /**
  * @typedef {import("./data-grid-utils.js").DataGridCell} DataGridCell
@@ -18,15 +18,10 @@
 
 const ROW_HEIGHTS = new Map([
   ["compact", 24],
-  ["xs", 24],
   ["short", 32],
-  ["sm", 32],
   ["medium", 40],
-  ["md", 40],
   ["default", 48],
-  ["lg", 48],
   ["tall", 64],
-  ["xl", 64],
 ]);
 
 /** @param {string | undefined} size */

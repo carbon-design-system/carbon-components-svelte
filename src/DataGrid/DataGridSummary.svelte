@@ -86,14 +86,9 @@
   import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
   import { summarizeDataGrid } from "./summarize.js";
 
-  /** @param {number} count */
-  function countRows(count) {
-    return `${count.toLocaleString()} ${count === 1 ? "row" : "rows"}`;
-  }
-
   /** @param {number} rows */
   function defaultRowsText(rows) {
-    return countRows(rows);
+    return `${rows.toLocaleString()} ${rows === 1 ? "row" : "rows"}`;
   }
 
   /**
@@ -101,7 +96,7 @@
    * @param {number} columns
    */
   function defaultSelectedText(rows, columns) {
-    return `${countRows(rows)} by ${columns.toLocaleString()} ${columns === 1 ? "column" : "columns"}`;
+    return `${defaultRowsText(rows)} by ${columns.toLocaleString()} ${columns === 1 ? "column" : "columns"}`;
   }
 
   /** @param {number} rows */
@@ -130,15 +125,10 @@
 
   $: names = { average: averageText, count: countText, sum: sumText };
   $: summary = summarizeDataGrid(rows, columns, selection);
-  $: values = {
-    average: summary?.average,
-    count: summary?.count,
-    sum: summary?.sum,
-  };
   // One number is already in its cell.
   $: shown =
     summary && summary.count > 1 && summary.missing === 0
-      ? figures.filter((figure) => values[figure] !== undefined)
+      ? figures.filter((figure) => summary?.[figure] !== undefined)
       : [];
 
   /**
@@ -176,7 +166,7 @@
         <div class="bx--data-grid-summary__figure">
           <dt>{names[figure]}</dt>
           <dd class="bx--data-grid-summary__value">
-            {figureText(figure, values[figure] ?? 0, summary?.format)}
+            {figureText(figure, summary?.[figure] ?? 0, summary?.format)}
           </dd>
         </div>
       {/each}
