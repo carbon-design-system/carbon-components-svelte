@@ -255,13 +255,19 @@
     effectivePortalTooltip && tooltipText && !hasConsumerLabel
       ? tooltipText
       : undefined;
-  $: describedBy = portalLabel
-    ? undefined
-    : effectivePortalTooltip
-      ? portalOpen
-        ? id
-        : undefined
-      : id;
+  $: namedBySlot =
+    effectivePortalTooltip &&
+    !tooltipText &&
+    !hasConsumerLabel &&
+    ($$slots.tooltipChildren || $$slots.tooltipText);
+  $: describedBy =
+    portalLabel || namedBySlot
+      ? undefined
+      : effectivePortalTooltip
+        ? portalOpen
+          ? id
+          : undefined
+        : id;
 </script>
 
 <button
@@ -360,6 +366,10 @@
       <slot name="tooltipChildren"
         ><slot name="tooltipText">{tooltipText}</slot></slot
       >
+    </span>
+  {:else if namedBySlot}
+    <span class:bx--visually-hidden={true}>
+      <slot name="tooltipChildren"><slot name="tooltipText" /></slot>
     </span>
   {/if}
   <slot><svelte:component this={icon} {size} /></slot>
