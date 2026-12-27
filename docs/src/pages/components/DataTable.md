@@ -1508,6 +1508,8 @@ The table keeps what people change in `changes`, by row id and column key, and n
 
 `validateRow` gets a row with its changes and returns a message for each column that has a problem. The table asks when people leave the row, and shows the message below it. A draft with a problem stays in `changes`, so check the rows again before you save.
 
+For something people should know that doesn't stop them, return `{ warn: "…" }` for the column instead of a string. The row closes as usual and the message stays below it while the row has changes. Use it when someone else changed the same value: what people typed wins, and Undo takes the new one.
+
 | Key | Does |
 | --- | --- |
 | `Tab` | Goes to the next field, then to Done and Cancel |
