@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import type { TransitionProp } from "../../src/motion/resolve-transition.js";
 import { type FadeParams } from "../../src/motion/transitions.js";
-import { rect } from "../utils/rect";
 import {
   advance,
   FRAME,
@@ -11,6 +10,7 @@ import {
 } from "../utils/transition-clock";
 import PopoverPortal from "./PopoverPortal.test.svelte";
 import PopoverTransition from "./PopoverTransition.test.svelte";
+import { clipBox, stubClippedWindow } from "./helpers";
 
 const DURATION = 40;
 const content = () => screen.queryByTestId("content");
@@ -178,24 +178,7 @@ describe("in a portal", () => {
 });
 
 describe("when a box around it would cut it off", () => {
-  // The same 1000 x 600 window and 400 x 100 box as PopoverPortal.test.ts.
-  beforeEach(() => {
-    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-      1000,
-    );
-    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
-      600,
-    );
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: HTMLElement) {
-        if (this.dataset.testid === "box")
-          return rect({ width: 400, height: 100 });
-        if (this.id === "pop")
-          return rect({ top: 40, width: 200, height: 160 });
-        return rect({ width: 40, height: 40 });
-      },
-    );
-  });
+  beforeEach(stubClippedWindow);
 
   afterEach(() => vi.restoreAllMocks());
 
@@ -204,10 +187,7 @@ describe("when a box around it would cut it off", () => {
       props: { open: false, transition: { duration: DURATION } },
     });
     const box = screen.getByTestId("box");
-    box.style.overflowX = "hidden";
-    box.style.overflowY = "hidden";
-    Object.defineProperty(box, "clientWidth", { value: 400 });
-    Object.defineProperty(box, "clientHeight", { value: 100 });
+    clipBox();
 
     async function cycle() {
       await rerender({ open: true });

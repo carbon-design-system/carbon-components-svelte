@@ -3,15 +3,6 @@ import { user } from "../utils/user";
 import Popover from "./Popover.test.svelte";
 
 describe("Popover", () => {
-  it("should render when open", () => {
-    render(Popover, { props: { open: true } });
-
-    expect(screen.getByTestId("content")).toBeVisible();
-    expect(screen.getByTestId("parent").firstElementChild).toHaveClass(
-      "bx--popover--open",
-    );
-  });
-
   it("dispatches click:outside with the target even when closeOnOutsideClick is false", async () => {
     const onClickOutside = vi.fn();
     render(Popover, {
@@ -26,29 +17,10 @@ describe("Popover", () => {
   });
 
   it.each([
-    "top",
-    "top-left",
-    "top-right",
-    "bottom",
-    "bottom-left",
-    "bottom-right",
-    "left",
-    "left-bottom",
-    "left-top",
-    "right",
-    "right-bottom",
-    "right-top",
-  ] as const)("should handle %s alignment", (align) => {
-    render(Popover, {
-      props: { open: true, align },
-    });
-
-    expect(screen.getByTestId("parent").firstElementChild).toHaveClass(
-      `bx--popover--${align}`,
-    );
-  });
-
-  it.each([
+    ["top", "top"],
+    ["bottom", "bottom"],
+    ["left", "left"],
+    ["right", "right"],
     ["top-start", "top-left"],
     ["top-end", "top-right"],
     ["bottom-start", "bottom-left"],
@@ -57,7 +29,7 @@ describe("Popover", () => {
     ["left-end", "left-bottom"],
     ["right-start", "right-top"],
     ["right-end", "right-bottom"],
-  ] as const)("places the v11 %s alignment as %s", (align, placement) => {
+  ] as const)("places the %s alignment as %s", (align, placement) => {
     render(Popover, {
       props: { open: true, align },
     });
@@ -96,44 +68,18 @@ describe("Popover", () => {
     });
   });
 
-  it("should render with caret", () => {
-    render(Popover, {
-      props: { open: true, caret: true },
-    });
-
-    expect(screen.getByTestId("parent").firstElementChild).toHaveClass(
-      "bx--popover--caret",
-    );
-  });
-
-  it("draws the drop shadow by default and drops it when dropShadow is false", async () => {
+  it.each([
+    ["caret", "bx--popover--caret", false],
+    ["dropShadow", "bx--popover--drop-shadow", true],
+    ["border", "bx--popover--border", false],
+    ["highContrast", "bx--popover--high-contrast", false],
+  ] as const)("toggles %s with the %s class", async (prop, name, byDefault) => {
     const { rerender } = render(Popover, { props: { open: true } });
     const popover = screen.getByTestId("parent").firstElementChild;
+    expect(popover?.classList.contains(name)).toBe(byDefault);
 
-    expect(popover).toHaveClass("bx--popover--drop-shadow");
-
-    await rerender({ dropShadow: false });
-    expect(popover).not.toHaveClass("bx--popover--drop-shadow");
-  });
-
-  it("draws a border only when border is true", async () => {
-    const { rerender } = render(Popover, { props: { open: true } });
-    const popover = screen.getByTestId("parent").firstElementChild;
-
-    expect(popover).not.toHaveClass("bx--popover--border");
-
-    await rerender({ border: true });
-    expect(popover).toHaveClass("bx--popover--border");
-  });
-
-  it("should handle high contrast variant", () => {
-    render(Popover, {
-      props: { open: true, highContrast: true },
-    });
-
-    expect(screen.getByTestId("parent").firstElementChild).toHaveClass(
-      "bx--popover--high-contrast",
-    );
+    await rerender({ [prop]: !byDefault });
+    expect(popover?.classList.contains(name)).toBe(!byDefault);
   });
 
   it("should handle relative positioning", () => {

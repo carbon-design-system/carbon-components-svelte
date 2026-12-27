@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { rect } from "../utils/rect";
 import PopoverPortal from "./PopoverPortal.test.svelte";
+import { clipBox, stubClippedWindow } from "./helpers";
 
 const popover = () => document.getElementById("pop");
 
@@ -48,40 +48,13 @@ describe("Popover in a portal", () => {
   });
 
   describe("when a box around it would cut it off", () => {
-    // A 1000 x 600 window. The box is 400 x 100 and clips; the popover
-    // opens 160px tall below a 40px anchor, so it runs past the box.
-    beforeEach(() => {
-      vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
-        1000,
-      );
-      vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(
-        600,
-      );
-      vi.spyOn(
-        HTMLElement.prototype,
-        "getBoundingClientRect",
-      ).mockImplementation(function (this: HTMLElement) {
-        if (this.dataset.testid === "box")
-          return rect({ width: 400, height: 100 });
-        if (this.id === "pop")
-          return rect({ top: 40, width: 200, height: 160 });
-        return rect({ width: 40, height: 40 });
-      });
-    });
+    beforeEach(stubClippedWindow);
 
     // Fit on a tick, then move to the portal on the next.
     async function settle() {
       await tick();
       await tick();
       await tick();
-    }
-
-    function clipBox() {
-      const box = screen.getByTestId("box");
-      box.style.overflowX = "hidden";
-      box.style.overflowY = "hidden";
-      Object.defineProperty(box, "clientWidth", { value: 400 });
-      Object.defineProperty(box, "clientHeight", { value: 100 });
     }
 
     it("moves to a portal for that open", async () => {
