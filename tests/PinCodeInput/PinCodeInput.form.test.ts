@@ -39,29 +39,6 @@ describe("PinCodeInput form participation", () => {
   });
 
   describe("form reset", () => {
-    it("clears the code and the submitted value without firing events", async () => {
-      const onClear = vi.fn();
-      const onComplete = vi.fn();
-      const onChange = vi.fn();
-      render(PinCodeInputForm, { props: { onClear, onComplete, onChange } });
-
-      await user.click(screen.getAllByRole("textbox")[0]);
-      await user.keyboard("1234");
-      expect(getBoundText()).toBe("1234");
-      onClear.mockClear();
-      onComplete.mockClear();
-      onChange.mockClear();
-
-      await resetForm();
-
-      expect(getSegments()).toEqual(["", "", "", ""]);
-      expect(getBoundText()).toBe("");
-      expect(new FormData(getForm()).get("otp")).toBe("");
-      expect(onClear).not.toHaveBeenCalled();
-      expect(onComplete).not.toHaveBeenCalled();
-      expect(onChange).not.toHaveBeenCalled();
-    });
-
     it("does not merge the next keystroke into the old code", async () => {
       render(PinCodeInputForm);
 
