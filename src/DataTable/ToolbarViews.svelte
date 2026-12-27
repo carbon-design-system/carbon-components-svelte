@@ -168,10 +168,6 @@
     [translationIds.viewDeleted]: "{name} deleted",
   };
 
-  /** @type {Record<"xs" | "sm" | "default", "xs" | "sm" | "xl">} */
-  const DROPDOWN_SIZE = { xs: "xs", sm: "sm", default: "xl" };
-  /** @type {Record<"xs" | "sm" | "default", "xs" | "small" | "default">} */
-  const BUTTON_SIZE = { xs: "xs", sm: "small", default: "default" };
   const MAX_NAME_LENGTH = 60;
 
   /** @type {null | HTMLDivElement} */
@@ -195,7 +191,6 @@
   const announcer = createAnnouncerChannel(() => ref);
 
   $: size = $toolbarSize ?? "default";
-  $: buttonSize = BUTTON_SIZE[size];
   $: view = views.find(({ id }) => id === selectedId) ?? views[0];
   $: changed = !!view && !isAsSaved($table, stateOfView(view, views));
   $: items = views.map(({ id, name, shared }) => ({
@@ -372,7 +367,7 @@
   {#if view}
     <Dropdown
       type="inline"
-      size={DROPDOWN_SIZE[size]}
+      size={size === "default" ? "xl" : size}
       hideLabel
       maxHeight="20rem"
       labelText={translateWithId("viewLabel", {})}
@@ -401,11 +396,11 @@
   {#if changed}
     <div class:bx--toolbar-views__buttons={true}>
       {#if !view.locked}
-        <Button kind="ghost" size={buttonSize} on:click={save}
+        <Button kind="ghost" {size} on:click={save}
           >{translateWithId("saveView", {})}</Button
         >
       {/if}
-      <Button kind="ghost" size={buttonSize} on:click={reset}
+      <Button kind="ghost" {size} on:click={reset}
         >{translateWithId("resetView", {})}</Button
       >
     </div>

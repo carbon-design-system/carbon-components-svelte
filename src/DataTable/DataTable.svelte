@@ -3336,18 +3336,9 @@
         {/each}
       {:else if hasCustomHeaderWidth || sized}
         <colgroup>
-          {#if hasHandleColumn}
+          {#each leadingNames as name (name)}
             <col />
-          {/if}
-          {#if hasRowDecorator}
-            <col />
-          {/if}
-          {#if expandable || groupsCollapse}
-            <col />
-          {/if}
-          {#if isSelectionEnabled}
-            <col />
-          {/if}
+          {/each}
           {#each visibleHeaders as header (header.key)}
             <col style={columnStyle(header)} />
           {/each}
@@ -3699,13 +3690,11 @@
         {:else if firstLoad}
           {#each Array.from({ length: skeletonCount }, (_, i) => i) as item (item)}
             <tr aria-hidden="true" class:bx--data-table--skeleton-row={true}>
-              {#each Array.from({ length: totalColumns - visibleHeaders.length }, (_, i) => i) as item (item)}
+              {#each leadingNames as name (name)}
                 <td
                   class:bx--table-cell={true}
                   class:bx--table-column--pinned-start={startPinned}
-                  style={pins && startPinned
-                    ? pins.leading[pins.start[item]]
-                    : undefined}
+                  style={pins?.leading[name]}
                 ></td>
               {/each}
               {#each visibleHeaders as header (header.key)}
@@ -4408,43 +4397,19 @@
       {#if $$slots.footerCell}
         <TableFoot>
           <TableRow>
-            {#if hasHandleColumn}
+            {#each leadingNames as name (name)}
               <td
                 aria-hidden="true"
                 class:bx--table-cell={true}
-                class:bx--table-reorder={true}
+                class:bx--table-reorder={name === REORDER}
+                class:bx--table-column-decorator={name === DECORATOR}
+                class:bx--table-expand={name === EXPAND}
+                class:bx--table-column-checkbox={name === SELECTION}
+                class:bx--table-column-radio={radio && name === SELECTION}
                 class:bx--table-column--pinned-start={startPinned}
-                style={pins?.leading[REORDER]}
+                style={pins?.leading[name]}
               ></td>
-            {/if}
-            {#if hasRowDecorator}
-              <td
-                aria-hidden="true"
-                class:bx--table-cell={true}
-                class:bx--table-column-decorator={true}
-                class:bx--table-column--pinned-start={startPinned}
-                style={pins?.leading[DECORATOR]}
-              ></td>
-            {/if}
-            {#if expandable || groupsCollapse}
-              <td
-                aria-hidden="true"
-                class:bx--table-cell={true}
-                class:bx--table-expand={true}
-                class:bx--table-column--pinned-start={startPinned}
-                style={pins?.leading[EXPAND]}
-              ></td>
-            {/if}
-            {#if isSelectionEnabled}
-              <td
-                aria-hidden="true"
-                class:bx--table-cell={true}
-                class:bx--table-column-checkbox={true}
-                class:bx--table-column-radio={radio}
-                class:bx--table-column--pinned-start={startPinned}
-                style={pins?.leading[SELECTION]}
-              ></td>
-            {/if}
+            {/each}
             {#each visibleHeaders as header, index (header.key)}
               <td
                 class={columnClass(header, pins?.columns[header.key])}
