@@ -325,6 +325,7 @@
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinArrowsVertical from "../icons/ArrowsVertical.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
+  import { toCssString } from "../utils/css-string.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { isImeComposition } from "../utils/ime-composition.js";
@@ -399,8 +400,6 @@
 
   /** @type {HTMLDivElement | null} */
   let gridRef = null;
-  /** @type {(() => void) | undefined} */
-  let stopObserving;
 
   // Until the first measurement the window is sized from `height` and a
   // typical screen, so the server and the first client paint agree.
@@ -449,11 +448,11 @@
   );
   $: columnOffset = rowHeaders ? 2 : 1;
   $: totalWidth = gutterWidth + layout.total;
-  // With no rows, one row holds the empty state.
   $: footerHeight = footerRow ? rowHeight : 0;
   $: columnGroups = getColumnGroups(columns, frozenColumnCount);
   $: headerRows = columnGroups.length > 0 ? 2 : 1;
   $: headerHeight = rowHeight * headerRows;
+  // With no rows, one row holds the empty state.
   $: totalHeight =
     headerHeight + rowHeight * Math.max(rowCount, 1) + footerHeight;
   $: paneHeight = Math.min(totalHeight, MAX_PANE_HEIGHT);
@@ -576,7 +575,7 @@
     selection = null;
   }
 
-  // `-1` bounds select nothing, which spares each cell a null check.
+  // A start past the end selects nothing, which spares each cell a null check.
   $: selectionStartRow = selection ? selection.startRow : 1;
   $: selectionEndRow = selection ? selection.endRow : 0;
   $: selectionStartColumn = selection ? selection.startColumn : 1;
@@ -692,14 +691,6 @@
   }
 
   /**
-   * A CSS string, for the alternative text of the em dash in an empty cell.
-   * @param {string} text
-   */
-  function cssString(text) {
-    return `"${String(text).replace(/["\\\n]/g, (char) => (char === "\n" ? "\\a " : `\\${char}`))}"`;
-  }
-
-  /**
    * @param {DataGridRow | undefined} row
    * @param {DataGridColumn} column
    * @returns {string}
@@ -711,7 +702,7 @@
   }
 
   /**
-   * Whether a range covers rows that haven't loaded, and say so.
+   * Whether a range covers rows that haven't loaded.
    * @param {DataGridRange} range
    */
   function coversMissing({ startRow, endRow }) {
@@ -1809,7 +1800,7 @@
     measureCharacters();
     const fonts = document.fonts;
     fonts?.addEventListener?.("loadingdone", measureCharacters);
-    stopObserving = observeResize(gridRef, (entry) => {
+    const stopObserving = observeResize(gridRef, (entry) => {
       // A grid that is not displayed measures zero. Keep the last size.
       if (entry.contentRect.width > 0) {
         viewportWidth = entry.contentRect.width;
@@ -1833,7 +1824,7 @@
     }
     return () => {
       cellObserver?.disconnect();
-      stopObserving?.();
+      stopObserving();
       clearTimeout(alignTimer);
       document.removeEventListener("keydown", handleDragKeydown, true);
       fonts?.removeEventListener?.("loadingdone", measureCharacters);
@@ -1861,7 +1852,9 @@
   style:--ccs-data-grid-row-height="{rowHeight}px"
   style:--ccs-data-grid-frozen-width="{gutterWidth +
     layout.offsets[frozenColumnCount]}px"
-  style:--ccs-data-grid-empty-description={cssString(emptyCellDescription)}
+  style:--ccs-data-grid-empty-description={toCssString(
+    String(emptyCellDescription),
+  )}
   use:pointerDrag={{
     onStart: handlePointerStart,
     onMove: handlePointerMove,
@@ -2124,7 +2117,7 @@
       >
         <div
           role="gridcell"
-          class="bx--data-grid__cell bx--data-grid__empty"
+          class="bx--data-grid__cell"
           aria-colindex={columnOffset}
           aria-colspan={Math.max(columnCount, 1)}
           tabindex="0"
