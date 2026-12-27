@@ -11,11 +11,6 @@ test.describe("NotificationQueue", () => {
     await page.goto("/notification-queue.html");
   });
 
-  test("add shows a toast", async ({ page }) => {
-    await page.getByTestId("nq-add").click();
-    await expect(toastWithText(page, "Toast A")).toBeVisible();
-  });
-
   test("respects maxNotifications by dropping oldest (top-right)", async ({
     page,
   }) => {

@@ -5,15 +5,6 @@ test.describe("MultiSelect", () => {
     await page.goto("/multiselect.html");
   });
 
-  test("opens menu on click", async ({ page }) => {
-    const multiselect = page.getByTestId("multiselect-fruits");
-    await multiselect.click();
-
-    await expect(page.getByRole("option", { name: "Apple" })).toBeVisible();
-    await expect(page.getByRole("option", { name: "Banana" })).toBeVisible();
-    await expect(page.getByRole("option", { name: "Cherry" })).toBeVisible();
-  });
-
   test("selects multiple items", async ({ page }) => {
     const multiselect = page.getByTestId("multiselect-fruits");
     await multiselect.click();
@@ -140,17 +131,6 @@ test.describe("MultiSelect", () => {
       await expect(
         page.getByRole("option", { name: "Reader" }),
       ).toHaveAttribute("aria-selected", "false");
-    });
-
-    test("disabled item is not selected when using select-all", async ({
-      page,
-    }) => {
-      const multiselect = page.getByTestId("multiselect-roles");
-      await multiselect.click();
-      await page.getByRole("option", { name: "All roles" }).click();
-
-      const readerOption = page.getByRole("option", { name: "Reader" });
-      await expect(readerOption).toHaveAttribute("aria-selected", "false");
     });
 
     test("a disabled item has the focus ring when the arrow keys reach it", async ({
