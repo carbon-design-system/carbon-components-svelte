@@ -186,6 +186,24 @@
     }
   }
 
+  // Where a value will be, in a row that hasn't loaded.
+  .#{$prefix}--data-grid__placeholder {
+    @include skeleton;
+
+    width: to-rem(64px);
+    height: $carbon--spacing-05;
+    flex: 0 1 auto;
+  }
+
+  // Numbers are shorter than names.
+  .#{$prefix}--data-grid__cell--align-end > .#{$prefix}--data-grid__placeholder {
+    width: $carbon--spacing-09;
+  }
+
+  .#{$prefix}--data-grid--rows-failed .#{$prefix}--data-grid__placeholder::before {
+    animation: none;
+  }
+
   .#{$prefix}--data-grid__cell--align-end {
     justify-content: flex-end;
     text-align: end;

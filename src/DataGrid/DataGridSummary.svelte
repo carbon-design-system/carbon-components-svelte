@@ -9,9 +9,25 @@
 
   /**
    * Specify the grid's rows.
-   * @type {ReadonlyArray<DataGridRow>}
+   * @type {ReadonlyArray<DataGridRow | undefined>}
    */
   export let rows = [];
+
+  /**
+   * Specify the number of rows in the whole set, when `rows` holds only some
+   * of them.
+   * @type {number | undefined}
+   */
+  export let totalRows = undefined;
+
+  /**
+   * Set to `true` while rows are loading. After a second, the bar says so in
+   * place of what is selected.
+   */
+  export let loading = false;
+
+  /** Specify the text that shows while rows are loading */
+  export let loadingText = "Loading rows";
 
   /**
    * Specify the grid's columns.
@@ -65,6 +81,9 @@
    */
   export let missingText = defaultMissingText;
 
+  import { onMount } from "svelte";
+  import InlineLoading from "../InlineLoading/InlineLoading.svelte";
+  import { LOADING_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
   import { summarizeDataGrid } from "./summarize.js";
 
   /** @param {number} count */
@@ -89,6 +108,25 @@
   function defaultMissingText(rows) {
     return `${rows.toLocaleString()} of the selected rows ${rows === 1 ? "hasn't" : "haven't"} loaded`;
   }
+
+  let mounted = false;
+  let slow = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  $: if (mounted) wait(loading);
+
+  /** @param {boolean} loading */
+  function wait(loading) {
+    clearTimeout(timer);
+    slow = false;
+    if (loading)
+      timer = setTimeout(() => (slow = true), LOADING_ANNOUNCE_DELAY_MS);
+  }
+
+  onMount(() => {
+    mounted = true;
+    return () => clearTimeout(timer);
+  });
 
   $: names = { average: averageText, count: countText, sum: sumText };
   $: summary = summarizeDataGrid(rows, columns, selection);
@@ -122,8 +160,10 @@
   class="bx--data-grid-summary {$$restProps.class ?? ''}"
 >
   <span class="bx--data-grid-summary__range">
-    {#if !summary}
-      {rowsText(rows.length)}
+    {#if slow}
+      <InlineLoading size="sm" decorative description={loadingText} />
+    {:else if !summary}
+      {rowsText(totalRows ?? rows.length)}
     {:else if summary.missing > 0}
       {missingText(summary.missing)}
     {:else}

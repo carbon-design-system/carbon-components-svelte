@@ -688,3 +688,26 @@ export function getColumnGroups(columns, frozenColumns) {
   }
   return groups;
 }
+
+/**
+ * @param {ReadonlyArray<unknown>} rows
+ * @param {{ rowCount: number, frozenRows: number, top: number, screen: number }} view
+ */
+export function missingRange(rows, { rowCount, frozenRows, top, screen }) {
+  /** @param {number} start @param {number} end */
+  const trim = (start, end) => {
+    let startRow = start;
+    let endRow = end;
+    while (startRow <= endRow && rows[startRow]) startRow++;
+    while (endRow > startRow && rows[endRow]) endRow--;
+    return startRow <= endRow ? { startRow, endRow } : null;
+  };
+  // The frozen rows are always in view, so they come first.
+  return (
+    trim(0, frozenRows - 1) ??
+    trim(
+      Math.max(0, top + frozenRows - screen),
+      Math.min(rowCount, top + frozenRows + 2 * screen) - 1,
+    )
+  );
+}

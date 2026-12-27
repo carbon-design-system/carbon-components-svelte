@@ -803,4 +803,34 @@ test.describe("DataGrid", () => {
       await bar.evaluate((node) => node.scrollWidth <= node.clientWidth),
     ).toBe(true);
   });
+
+  test("moves nothing when rows arrive, and skips the pages a drag passes", async ({
+    page,
+  }) => {
+    await page.goto("/data-grid.html?rows=20000&source=300");
+    await expect(cell(page, 0, 0)).toHaveText("Item 1");
+
+    // One frame per step: a trip to the browser for each can outlast the
+    // time that the source waits.
+    await grid(page).evaluate(async (node) => {
+      for (const row of [3000, 9000, 15000]) {
+        node.scrollTo(0, row * 32);
+        await new Promise(requestAnimationFrame);
+      }
+    });
+    const target = cell(page, 15001, 2);
+    await expect(target).toHaveText("Loading");
+    const results = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(results.violations).toEqual([]);
+    const before = await target.boundingBox();
+
+    await expect(target).toHaveText("1500102");
+    expect(await target.boundingBox()).toEqual(before);
+    // The first page, then only those around row 15,000.
+    const asked = await page.evaluate(
+      () => (window as unknown as { requests: number[] }).requests,
+    );
+    expect(asked[0]).toBe(0);
+    expect(asked.slice(1).every((start) => start >= 14900)).toBe(true);
+  });
 });

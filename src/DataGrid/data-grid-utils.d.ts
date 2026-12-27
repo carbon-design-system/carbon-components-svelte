@@ -191,7 +191,7 @@ export function getPasteRange(options: {
  * Rows outside the range are the same objects, and nothing passed in
  * changes. Runs on the server.
  */
-export function applyDataGridPaste<Row extends object>(
+export function applyDataGridPaste<Row extends object | undefined>(
   rows: ReadonlyArray<Row>,
   columns: ReadonlyArray<{ key: string }>,
   paste: {
@@ -218,7 +218,7 @@ export function parseCell(
 export function getChanges(
   matrix: ReadonlyArray<ReadonlyArray<string>>,
   range: DataGridRange,
-  rows: ReadonlyArray<Record<string, any>>,
+  rows: ReadonlyArray<Record<string, any> | undefined>,
   columns: ReadonlyArray<EditableColumn>,
 ): { changes: DataGridChange[]; refused: number };
 
@@ -226,7 +226,13 @@ export function getChanges(
  * New rows with the values of a `change` event. Rows that keep their values
  * are the same objects, and nothing passed in changes. Runs on the server.
  */
-export function applyDataGridChange<Row extends object>(
+export function applyDataGridChange<Row extends object | undefined>(
   rows: ReadonlyArray<Row>,
   detail: { changes: ReadonlyArray<DataGridChange> },
 ): Row[];
+
+/** The rows that are missing from `rows`, in view and one screen on each side, or `null`. `top` is the number of rows scrolled away. */
+export function missingRange(
+  rows: ReadonlyArray<unknown>,
+  view: { rowCount: number; frozenRows: number; top: number; screen: number },
+): { startRow: number; endRow: number } | null;

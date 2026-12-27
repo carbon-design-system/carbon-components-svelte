@@ -983,6 +983,13 @@
     },
     {
       "component": "DataGrid",
+      "prop": "failedText",
+      "type": "string",
+      "default": "Not loaded",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
       "prop": "invalidText",
       "type": "string",
       "default": "This value can't be used here",
@@ -993,6 +1000,20 @@
       "prop": "labelText",
       "type": "string",
       "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "missingText",
+      "type": "string",
+      "default": "Some of these rows haven't loaded yet. Nothing was changed or copied.",
       "defaultKind": "text"
     },
     {
@@ -1063,6 +1084,13 @@
       "prop": "labelText",
       "type": "string",
       "default": "Selection summary",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "loadingText",
+      "type": "string",
+      "default": "Loading rows",
       "defaultKind": "text"
     },
     {

@@ -2,6 +2,7 @@
   import {
     applyDataGridChange,
     applyDataGridPaste,
+    createRowSource,
     DataGrid,
     DataGridSummary,
   } from "carbon-components-svelte";
@@ -19,6 +20,24 @@
   // Every column but the first takes typing, all but column 1 a number.
   const edit = params.get("edit") === "1";
   const footer = params.get("footer") === "1";
+  // Rows arrive a page at a time, `source` milliseconds after a request.
+  const latency = params.get("source");
+  const requests = [];
+  window.requests = requests;
+  const source = createRowSource(
+    ({ start, end }) => {
+      requests.push(start);
+      return new Promise((resolve) => {
+        setTimeout(
+          () => resolve(allRows.slice(start, end)),
+          Number(latency ?? 0),
+        );
+      });
+    },
+    { total: rowCount },
+  );
+  $: if (latency) rows = $source.rows;
+
   const summary = params.get("summary") === "1";
   const sortable = params.get("sort") === "1";
   // Every three columns after the first share a heading.
@@ -74,6 +93,8 @@
     // Too long for its cell.
     rows[6].c3 = 128456789012;
   }
+
+  const allRows = rows;
 
   $: footerRow = footer
     ? {
@@ -158,6 +179,8 @@
       bind:activeCell
       bind:selection
       {footerRow}
+      totalRows={latency ? $source.total : undefined}
+      on:rows:request={({ detail }) => source.request(detail)}
       on:paste={handlePaste}
       on:change={handleChange}
     />
