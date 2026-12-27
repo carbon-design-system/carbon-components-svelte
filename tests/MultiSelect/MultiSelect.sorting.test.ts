@@ -264,11 +264,7 @@ describe("MultiSelect", () => {
 
 type Item = { id: string; text: string };
 
-/**
- * Reference re-implementation of the pre-optimization algorithm: sort each
- * partition independently, rather than partitioning a single cached sort.
- * Used to prove the two designs produce the same order, including ties.
- */
+/** Oracle: sorts each partition on its own. */
 function referenceTopOrder(
   items: Item[],
   selectedIds: string[],

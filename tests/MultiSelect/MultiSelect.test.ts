@@ -347,8 +347,6 @@ describe("MultiSelect", () => {
   });
 
   describe("focus outline", () => {
-    // Carbon resets the field's own `:focus` outline to transparent and relies
-    // on a `--input-focused` class to render the visible, theme-aware outline.
     // The outline renders on a wrapper, not the focusable field itself, so
     // Carbon's transparent `:focus` reset cannot win by specificity.
     it.each([
@@ -724,7 +722,6 @@ describe("MultiSelect", () => {
     expect(disabledOption).toHaveAttribute("aria-selected", "false");
   });
 
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2313
   describe("Generics", () => {
     it("sortItem should return number, not Item", () => {
       type Item = { id: string; text: string };
