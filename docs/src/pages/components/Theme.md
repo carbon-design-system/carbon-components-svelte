@@ -130,6 +130,24 @@ Components read contextual tokens such as `layer` and `field`, which hold the fi
 
 Where a v10 token split into several v11 tokens, pick the one for the role. For example, `ui-03` became `border-subtle-01` for borders and `layer-accent-01` for fills.
 
+### Sizes
+
+Five tokens set the height of every button, field, menu row, table row, tab and toolbar. Text stays in the middle, and an icon-only button stays square.
+
+| Token | Default | Read by, for example |
+| :--- | :--- | :--- |
+| `size-xsmall` | `1.5rem` | `size="xs"`, compact table rows |
+| `size-small` | `2rem` | `size="sm"` and `size="small"`, short table rows |
+| `size-medium` | `2.5rem` | Fields, `size="field"` buttons, medium table rows |
+| `size-large` | `3rem` | Buttons, container tabs, table rows |
+| `size-xlarge` | `4rem` | `size="lg"` buttons, modal footers, tall table rows |
+
+```svelte
+<Theme tokens={{ "size-medium": "2.25rem", "size-large": "2.5rem" }} />
+```
+
+A menu or table that [virtualizes](/components/DataTable#when-to-virtualize) its rows reads the token when it opens or mounts. Pass `virtualize={{ itemHeight }}` if the tokens change after that. Keep a target at least `1.5rem` tall. Fluid fields, menu bars, side navigation and trees keep their own heights.
+
 ## Brand theme
 
 Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
