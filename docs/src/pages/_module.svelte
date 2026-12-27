@@ -62,8 +62,6 @@
     });
   }
 
-  const deprecated: string[] = [];
-
   let value = "";
   let active = false;
   let results: ModuleSearchResult[] = [];
@@ -124,16 +122,11 @@
   let innerWidth = 2048;
 
   $: isMobile = innerWidth < 1056;
-  const componentChildren = componentPages.filter(
-    (child) => !deprecated.includes(child.name),
-  );
 
-  $: if (DEV && componentChildren.length) {
-    assertCategoriesCover(componentChildren.map((child) => child.name));
-  }
+  if (DEV) assertCategoriesCover(componentPages.map((child) => child.name));
 
-  $: nodeByName = new Map(
-    componentChildren.map((child) => [child.name, child]),
+  const nodeByName = new Map(
+    componentPages.map((child) => [child.name, child]),
   );
   $: groupedNav = (() => {
     const groups = COMPONENT_CATEGORIES.map((category) => ({
@@ -146,7 +139,7 @@
     const categorized = new Set(
       COMPONENT_CATEGORIES.flatMap((category) => category.components),
     );
-    const uncategorized = componentChildren.filter(
+    const uncategorized = componentPages.filter(
       (child) => !categorized.has(child.name),
     );
     if (uncategorized.length) {

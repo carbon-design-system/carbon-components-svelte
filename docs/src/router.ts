@@ -23,13 +23,8 @@ export function matchRoute(pathname: string): Route | undefined {
   return routes.get(normalize(pathname)) ?? notFound;
 }
 
-export async function loadPage(
-  route: Route,
-): Promise<{ route: Route; component: Component } | undefined> {
-  const load = pages[route.file];
-  if (load) return { route, component: (await load()).default };
-  if (notFound && route !== notFound) return loadPage(notFound);
-  return undefined;
+export async function loadPage(route: Route): Promise<Component> {
+  return (await pages[route.file]()).default;
 }
 
 export const componentPages: Route[] = [...routes.values()]

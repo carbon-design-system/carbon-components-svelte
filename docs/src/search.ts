@@ -37,31 +37,23 @@ const PREFIX_WEIGHT = 0.375;
 const FUZZY_WEIGHT = 0.45;
 const MIN_FUZZY_LENGTH = 4;
 
-/** Counts a swap of two neighbors as one edit. Stops at `max + 1`. */
-function editDistance(a: string, b: string, max: number): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  let beforePrevious: number[] = [];
-  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const current = [i];
-    let rowMin = i;
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      current[j] = Math.min(
-        previous[j] + 1,
-        current[j - 1] + 1,
-        previous[j - 1] + cost,
-      );
-      if (j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        current[j] = Math.min(current[j], beforePrevious[j - 2] + 1);
-      }
-      rowMin = Math.min(rowMin, current[j]);
-    }
-    if (rowMin > max) return max + 1;
-    beforePrevious = previous;
-    previous = current;
-  }
-  return previous[b.length];
+/**
+ * Whether a substitution, insertion, deletion or swap of two neighbors
+ * turns `a` into `b`. The words must differ.
+ */
+function isOneEditAway(a: string, b: string): boolean {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  const restA = a.slice(i);
+  const restB = b.slice(i);
+  return (
+    restA.slice(1) === restB.slice(1) ||
+    restA.slice(1) === restB ||
+    restA === restB.slice(1) ||
+    (restA[0] === restB[1] &&
+      restA[1] === restB[0] &&
+      restA.slice(2) === restB.slice(2))
+  );
 }
 
 function words(text: string): string[] {
@@ -133,7 +125,7 @@ export function createSearch<T extends SearchDocument>(documents: T[]) {
     };
 
     match(term, 1);
-    const maxDistance = term.length >= MIN_FUZZY_LENGTH ? 1 : 0;
+    const fuzzy = term.length >= MIN_FUZZY_LENGTH;
     for (const word of index.keys()) {
       if (word === term) continue;
       if (word.startsWith(term)) {
@@ -142,11 +134,8 @@ export function createSearch<T extends SearchDocument>(documents: T[]) {
           word,
           (PREFIX_WEIGHT * word.length) / (word.length + 0.3 * distance),
         );
-      } else if (maxDistance > 0) {
-        const distance = editDistance(term, word, maxDistance);
-        if (distance <= maxDistance) {
-          match(word, (FUZZY_WEIGHT * word.length) / (word.length + distance));
-        }
+      } else if (fuzzy && isOneEditAway(term, word)) {
+        match(word, (FUZZY_WEIGHT * word.length) / (word.length + 1));
       }
     }
     return best;

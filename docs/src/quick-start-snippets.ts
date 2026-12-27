@@ -52,14 +52,11 @@ export function pictogramsExample(size: number) {
 ${usage}`;
 }
 
-const imp = (names: string, mod: string) => `import ${names} from "${mod}";`;
-const CPS = "carbon-preprocess-svelte";
-
 export const sveltekitConfig = `// vite.config.js
-${imp("adapter", "@sveltejs/adapter-static")}
-${imp("{ sveltekit }", "@sveltejs/kit/vite")}
-${imp("{ vitePreprocess }", "@sveltejs/vite-plugin-svelte")}
-${imp("{ optimizeCss, optimizeImports }", CPS)}
+import adapter from "@sveltejs/adapter-static";
+import { sveltekit } from "@sveltejs/kit/vite";
+import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
+import { optimizeCss, optimizeImports } from "carbon-preprocess-svelte";
 
 export default {
   plugins: [
@@ -72,8 +69,8 @@ export default {
 };`;
 
 export const viteConfig = `// vite.config.js
-${imp("{ svelte, vitePreprocess }", "@sveltejs/vite-plugin-svelte")}
-${imp("{ optimizeCss, optimizeImports }", CPS)}
+import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte";
+import { optimizeCss, optimizeImports } from "carbon-preprocess-svelte";
 
 export default {
   plugins: [
@@ -85,8 +82,8 @@ export default {
 };`;
 
 export const rollupConfig = `// rollup.config.js
-${imp("svelte", "rollup-plugin-svelte")}
-${imp("{ optimizeCss, optimizeImports }", CPS)}
+import svelte from "rollup-plugin-svelte";
+import { optimizeCss, optimizeImports } from "carbon-preprocess-svelte";
 
 const production = !process.env.ROLLUP_WATCH;
 
@@ -105,7 +102,7 @@ export default {
 };`;
 
 export const webpackConfig = `// webpack.config.mjs
-${imp("{ OptimizeCssPlugin, optimizeImports }", CPS)}
+import { OptimizeCssPlugin, optimizeImports } from "carbon-preprocess-svelte";
 
 export default {
   module: {
@@ -130,12 +127,12 @@ export default {
 };`;
 
 export const optimizeComponentsConfig = `// vite.config.js
-${imp("{ svelte }", "@sveltejs/vite-plugin-svelte")}
+import { svelte } from "@sveltejs/vite-plugin-svelte";
 import {
   optimizeComponents,
   optimizeCss,
   optimizeImports,
-} from "${CPS}";
+} from "carbon-preprocess-svelte";
 
 export default {
   plugins: [
