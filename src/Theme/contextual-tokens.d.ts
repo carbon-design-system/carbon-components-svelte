@@ -6,5 +6,11 @@
  * token here, unless it is set too.
  */
 export declare function withContextualTokens(
-  tokens: Record<string, string>,
+  tokens: Partial<Record<string, string>>,
 ): Record<string, string>;
+
+/**
+ * The custom property of a token. A name that starts with `--`, such as
+ * `--ccs-radius-control`, is one already.
+ */
+export declare function customProperty(token: string): string;

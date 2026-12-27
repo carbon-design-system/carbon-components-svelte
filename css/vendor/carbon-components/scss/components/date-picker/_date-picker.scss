@@ -88,8 +88,10 @@
   }
   .#{$prefix}--date-picker__input {
     @include reset;
-    @include type-style('code-02');
+    @include type-style('code-02', $omit: 'font-family');
     @include focus-outline('reset');
+
+    font-family: $ccs-font-date;
 
     position: relative;
     display: block;

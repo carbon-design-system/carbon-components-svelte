@@ -1,6 +1,6 @@
 // @ts-check
 
-import { withContextualTokens } from "./contextual-tokens.js";
+import { customProperty, withContextualTokens } from "./contextual-tokens.js";
 
 /** @typedef {"white" | "g10" | "g80" | "g90" | "g100"} CarbonTheme */
 
@@ -20,7 +20,7 @@ function inline(value) {
  * with `system`, the color scheme picks from `systemThemes`; otherwise
  * with `persist`, a stored theme under `persistKey` wins over `theme`.
  * With `system: "fallback"`, a stored theme wins over the color scheme.
- * `tokens` are set as `--cds-{token}`, as `Theme` sets them.
+ * `tokens` are set as `Theme` sets them.
  * Returns the script body without `<script>` tags.
  * @param {{ theme?: CarbonTheme; tokens?: Record<string, string>; persist?: boolean; persistKey?: string; system?: boolean | "fallback"; systemThemes?: [light: CarbonTheme, dark: CarbonTheme] }} [options]
  * @returns {string}
@@ -43,7 +43,7 @@ export function themeScript(options = {}) {
   const custom = Object.entries(withContextualTokens(tokens))
     .map(
       ([token, value]) =>
-        `d.style.setProperty(${inline(`--cds-${token}`)},${inline(value)});`,
+        `d.style.setProperty(${inline(customProperty(token))},${inline(value)});`,
     )
     .join("");
 

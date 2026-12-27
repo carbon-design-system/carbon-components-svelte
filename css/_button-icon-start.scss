@@ -80,7 +80,7 @@
     // `baseline` would push the label below the icon.
     &.#{$prefix}--btn--lg,
     &.#{$prefix}--btn--xl {
-      align-items: flex-start;
+      align-items: var(--ccs-button-block-align, flex-start);
       padding-inline-end: ccs-button-space(end, $carbon--spacing-05);
     }
   }

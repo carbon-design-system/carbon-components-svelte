@@ -237,7 +237,7 @@
     overflow: hidden;
     align-items: center;
     // Touching blocks stay apart.
-    border: 1px solid transparent;
+    border: 1px solid var(--ccs-highlight-edge, transparent);
     background-clip: padding-box;
     background-color: $highlight;
     color: $text-primary;
@@ -283,6 +283,15 @@
 
   .#{$prefix}--scheduler__block--active {
     border-color: $border-interactive;
+    // Other blocks can have the edge too, so this one is thicker.
+    box-shadow: inset 0 0 0 1px var(--ccs-highlight-edge, transparent);
+  }
+
+  // Their own fills stand out.
+  .#{$prefix}--scheduler__block--neutral,
+  .#{$prefix}--scheduler__block--error,
+  .#{$prefix}--scheduler__block--selected {
+    --ccs-highlight-edge: initial;
   }
 
   .#{$prefix}--scheduler__block--neutral {

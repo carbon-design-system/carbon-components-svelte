@@ -268,6 +268,10 @@ $ccs-field-radius: var(--ccs-field-radius, var(--ccs-radius-control, 0));
   @return var(--ccs-choice-mark, #{$color});
 }
 
+// ccs: the font of a date or time field. Carbon's is that of code, which
+// stands out beside another font.
+$ccs-font-date: var(--ccs-font-date, var(--cds-code-02-font-family));
+
 // ccs: what a theme can change about a button.
 $ccs-button-align: var(--ccs-button-align, space-between);
 $ccs-button-gap: var(--ccs-button-gap, 0px);

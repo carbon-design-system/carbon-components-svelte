@@ -135,15 +135,25 @@ describe("Theme", () => {
 
   it("removes a token dropped from tokens", async () => {
     const { rerender } = render(Theme, {
-      props: { tokens: { "button-primary": "#ff0000", background: "#fff" } },
+      props: {
+        tokens: {
+          "button-primary": "#ff0000",
+          "--ccs-radius-control": "4px",
+          background: "#fff",
+        },
+      },
     });
     await tick();
+    expect(
+      document.documentElement.style.getPropertyValue("--ccs-radius-control"),
+    ).toBe("4px");
 
     await rerender({ tokens: { background: "#fff" } });
     await tick();
 
     const { style } = document.documentElement;
     expect(style.getPropertyValue("--cds-button-primary")).toBe("");
+    expect(style.getPropertyValue("--ccs-radius-control")).toBe("");
     expect(style.getPropertyValue("--cds-background")).toBe("#fff");
   });
 
@@ -477,7 +487,7 @@ describe("Theme", () => {
 
     it("types tokens by Carbon v11 token name", () => {
       expectTypeOf<Tokens>().toEqualTypeOf<
-        Partial<Record<CarbonToken, string>> | undefined
+        Partial<Record<CarbonToken | `--ccs-${string}`, string>> | undefined
       >();
       expectTypeOf<"button-primary">().toExtend<CarbonToken>();
       expectTypeOf<"layer-03">().toExtend<CarbonToken>();

@@ -106,10 +106,14 @@ describe("themeScript", () => {
   });
 
   it("sets tokens as custom properties, as Theme does", () => {
-    run(themeScript({ tokens: { "button-primary": "#d02670" } }));
-    expect(
-      document.documentElement.style.getPropertyValue("--cds-button-primary"),
-    ).toBe("#d02670");
+    run(
+      themeScript({
+        tokens: { "button-primary": "#d02670", "--ccs-radius-control": "4px" },
+      }),
+    );
+    const { style } = document.documentElement;
+    expect(style.getPropertyValue("--cds-button-primary")).toBe("#d02670");
+    expect(style.getPropertyValue("--ccs-radius-control")).toBe("4px");
   });
 
   it("sets the contextual token with a first-layer token, as Theme does", () => {
