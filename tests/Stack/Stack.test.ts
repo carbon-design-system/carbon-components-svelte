@@ -124,4 +124,19 @@ describe("Stack", () => {
     expect(stack).toHaveClass("bx--stack", "bx--stack-vertical");
     expect(stack.className).not.toMatch(/bx--stack-scale-/);
   });
+
+  it("merges a caller style with a custom gap value", () => {
+    render(Stack, { props: { gap: "22px", style: "color: red" } });
+
+    expectInlineStyle(screen.getByTestId("stack"), {
+      gap: "22px",
+      color: "red",
+    });
+  });
+
+  it("omits the style attribute when there is no custom gap or caller style", () => {
+    render(Stack, { props: { gap: 3 } });
+
+    expect(screen.getByTestId("stack")).not.toHaveAttribute("style");
+  });
 });

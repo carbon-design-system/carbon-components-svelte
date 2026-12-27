@@ -11,7 +11,6 @@
   export let selectedText: Props["selectedText"] | undefined = undefined;
   export let returnFocusTo: Props["returnFocusTo"] = null;
   export let label: string | undefined = undefined;
-  export let clearOnClear = true;
   // Download stands in for Delete: it removes the button focus came from,
   // as Delete removes a row and its checkbox, and empties the selection.
   export let downloadDeletes = false;
@@ -32,7 +31,7 @@
   data-testid="bar"
   on:clear={(event) => {
     onClear(event.detail);
-    if (clearOnClear) count = 0;
+    count = 0;
   }}
 >
   <svelte:fragment slot="actions">
@@ -48,5 +47,4 @@
     <Tag>Billing</Tag>
   </svelte:fragment>
 </SelectionBar>
-<p data-testid="count">{count}</p>
 <button type="button" data-testid="fallback">Services</button>

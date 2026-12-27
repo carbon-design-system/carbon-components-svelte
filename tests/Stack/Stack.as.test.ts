@@ -3,16 +3,9 @@ import { expectInlineStyle } from "../utils/inline-style";
 import Stack from "./Stack.as.test.svelte";
 
 describe("Stack as", () => {
-  it("renders through tag by default", () => {
-    const { container } = render(Stack);
-    const stack = container.querySelector("div.bx--stack");
-    expect(stack).toHaveClass("bx--stack-vertical");
-  });
-
   it("passes computed classes and rest props to the custom element", () => {
     const { container } = render(Stack, {
       props: {
-        as: true,
         orientation: "horizontal",
         gap: 5,
         "data-testid": "custom-header",
@@ -32,24 +25,10 @@ describe("Stack as", () => {
 
   it("applies a custom gap value as an inline style, not a scale class", () => {
     const { container } = render(Stack, {
-      props: { as: true, gap: "22px" },
+      props: { gap: "22px" },
     });
     const header = container.querySelector("header");
     expectInlineStyle(header, { gap: "22px" });
     expect(header?.className).not.toMatch(/bx--stack-scale-/);
-  });
-
-  it("merges a caller style with a custom gap value", () => {
-    const { container } = render(Stack, {
-      props: { gap: "22px", style: "color: red" },
-    });
-    const stack = container.querySelector("div.bx--stack");
-    expectInlineStyle(stack, { gap: "22px", color: "red" });
-  });
-
-  it("omits the style attribute when there is no custom gap or caller style", () => {
-    const { container } = render(Stack, { props: { gap: 3 } });
-    const stack = container.querySelector("div.bx--stack");
-    expect(stack).not.toHaveAttribute("style");
   });
 });

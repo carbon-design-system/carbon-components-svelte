@@ -3,8 +3,6 @@ import ProgressIndicatorSkeleton from "carbon-components-svelte/ProgressIndicato
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import ProgressIndicator from "./ProgressIndicator.test.svelte";
-import ProgressIndicatorConditional from "./ProgressIndicatorConditional.test.svelte";
-import ProgressIndicatorReactive from "./ProgressIndicatorReactive.test.svelte";
 import ProgressIndicatorSelectedId from "./ProgressIndicatorSelectedId.test.svelte";
 import ProgressStepIconSlot from "./ProgressStepIconSlot.test.svelte";
 import ProgressStepStandalone from "./ProgressStepStandalone.test.svelte";
@@ -374,29 +372,6 @@ describe("ProgressIndicator", () => {
   });
 
   describe("Conditional step rendering", () => {
-    it("should remove unmounted steps and re-index, so change emits the correct index", async () => {
-      const onchange = vi.fn();
-      const { rerender } = render(ProgressIndicatorConditional, {
-        showOptional: true,
-        currentIndex: 0,
-        onchange,
-      });
-
-      expect(screen.getAllByRole("listitem")).toHaveLength(3);
-
-      await rerender({ showOptional: false, currentIndex: 0, onchange });
-
-      await waitFor(() => {
-        expect(screen.getAllByRole("listitem")).toHaveLength(2);
-      });
-
-      // The remaining "Step 3" must now report index 1, not 2.
-      await user.click(screen.getByText("Step 3"));
-      expect(onchange).toHaveBeenLastCalledWith(
-        expect.objectContaining({ detail: 1 }),
-      );
-    });
-
     it.each([
       [
         "a step is inserted mid-list",
@@ -407,6 +382,11 @@ describe("ProgressIndicator", () => {
         "keyed steps are reordered",
         ["Step 1", "Step 2", "Step 3"],
         ["Step 3", "Step 2", "Step 1"],
+      ],
+      [
+        "a step is removed mid-list",
+        ["Step 1", "Step 2", "Step 3", "Step 4"],
+        ["Step 1", "Step 3", "Step 4"],
       ],
     ])("indexes steps by DOM position after %s", async (_, before, after) => {
       const onchange = vi.fn();
@@ -432,9 +412,10 @@ describe("ProgressIndicator", () => {
     });
 
     it("does not track the logical step across removal when selectedId is unset", async () => {
-      const { rerender } = render(ProgressIndicatorConditional, {
-        showOptional: true,
+      const steps = makeSteps([true, true, true]);
+      const { rerender } = render(ProgressIndicator, {
         currentIndex: 2,
+        steps,
       });
       await tick();
 
@@ -442,7 +423,7 @@ describe("ProgressIndicator", () => {
       expect(listItems[2]).toHaveTextContent("Step 3");
       expect(listItems[2]).toHaveClass("bx--progress-step--current");
 
-      await rerender({ showOptional: false, currentIndex: 2 });
+      await rerender({ steps: [steps[0], steps[2]] });
 
       await waitFor(() => {
         expect(screen.getAllByRole("listitem")).toHaveLength(2);
@@ -481,11 +462,8 @@ describe("ProgressIndicator", () => {
 
   describe("Reactive complete prop", () => {
     it("should update the complete class when the prop changes", async () => {
-      const { rerender } = render(ProgressIndicatorReactive, {
-        props: {
-          step1Complete: false,
-          step2Complete: false,
-        },
+      const { rerender } = render(ProgressIndicator, {
+        steps: makeSteps([false, false]),
       });
 
       const listItems = screen.getAllByRole("listitem");
@@ -493,14 +471,11 @@ describe("ProgressIndicator", () => {
       expect(listItems[0]).not.toHaveClass("bx--progress-step--complete");
       expect(listItems[1]).not.toHaveClass("bx--progress-step--complete");
 
-      await rerender({ step1Complete: true, step2Complete: false });
+      await rerender({ steps: makeSteps([true, false]) });
       expect(listItems[0]).toHaveClass("bx--progress-step--complete");
       expect(listItems[1]).not.toHaveClass("bx--progress-step--complete");
 
-      await rerender({ step1Complete: true, step2Complete: true });
-      expect(listItems[1]).toHaveClass("bx--progress-step--complete");
-
-      await rerender({ step1Complete: false, step2Complete: true });
+      await rerender({ steps: makeSteps([false, true]) });
       expect(listItems[0]).not.toHaveClass("bx--progress-step--complete");
       expect(listItems[1]).toHaveClass("bx--progress-step--complete");
     });
