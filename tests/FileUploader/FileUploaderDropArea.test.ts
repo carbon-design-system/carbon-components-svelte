@@ -67,6 +67,23 @@ describe("FileUploaderDropContainer around content", () => {
     expect(overlay()).toHaveTextContent("1 of them can't be added");
   });
 
+  it.each(["element", "window"])(
+    "leaves files over a plain file input to it, with target %s",
+    async (target) => {
+      const onadd = vi.fn();
+      render(FileUploaderDropArea, { props: { onadd, target } });
+      const input = screen.getByLabelText("Plain input");
+
+      const over = await hover(input, [pdf("a.pdf")]);
+      const drop = await drag(input, "drop", [pdf("a.pdf")]);
+
+      expect(over.defaultPrevented).toBe(false);
+      expect(drop.defaultPrevented).toBe(false);
+      expect(overlay()).not.toBeInTheDocument();
+      expect(onadd).not.toHaveBeenCalled();
+    },
+  );
+
   it("stays while the pointer moves inside it", async () => {
     render(FileUploaderDropArea, { props: { target: "window" } });
     const row = screen.getByText("Row");

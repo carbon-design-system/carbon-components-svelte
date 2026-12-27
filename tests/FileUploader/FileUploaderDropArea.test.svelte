@@ -12,6 +12,7 @@
 
 <p>Outside</p>
 <input aria-label="Note" />
+<input type="file" aria-label="Plain input" />
 <FileUploaderDropContainer
   multiple
   labelText="Contracts"

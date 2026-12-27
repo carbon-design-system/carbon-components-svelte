@@ -57,6 +57,20 @@ export function fileDropArea(node, options) {
     return !isBehindDialog(node, element);
   }
 
+  /**
+   * A native file input takes a drop as the event's default action, so an
+   * event over one outside the area must not be canceled.
+   * @param {Event} event
+   */
+  function isOverInput({ target }) {
+    return (
+      target instanceof HTMLInputElement &&
+      target.type === "file" &&
+      !target.matches(":disabled") &&
+      !node.contains(target)
+    );
+  }
+
   function leave() {
     if (isOver) onHover(null);
     isOver = false;
@@ -79,6 +93,7 @@ export function fileDropArea(node, options) {
   function handleDragOver(event) {
     const { dataTransfer } = event;
     if (!dataTransfer || !hasFiles(dataTransfer)) return;
+    if (isOverInput(event)) return leave();
     const isTaken = takes(event);
     if (isTaken) {
       missed.delete(event);
@@ -96,7 +111,7 @@ export function fileDropArea(node, options) {
 
   /** @param {DragEvent} event */
   function handleDrop(event) {
-    if (!hasFiles(event.dataTransfer)) return;
+    if (!hasFiles(event.dataTransfer) || isOverInput(event)) return;
     if (takes(event)) {
       missed.delete(event);
       onDrop(event.dataTransfer);
