@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import { CONTEXT_COLOR } from "../../../src/viz/utils/page-colors.js";
 import { user } from "../../utils/user";
 import BarChart from "./BarChart.test.svelte";
 
@@ -188,6 +189,26 @@ describe("BarChart", () => {
     expect(Number(band?.getAttribute("width"))).toBeGreaterThan(
       Number(band?.getAttribute("height")),
     );
+  });
+
+  it("draws the highlighted bars of one series in the color of the series", async () => {
+    const fills = () =>
+      bars().map((bar) => bar.style.getPropertyValue("--bx-viz-color"));
+    const data = ["Q1", "Q2", "Q3"].map((quarter) => ({
+      quarter,
+      product: "a",
+      revenue: 10,
+    }));
+    const { rerender } = render(BarChart, { data });
+    const [plain] = fills();
+
+    await rerender({ highlight: ["Q1", "Q3"] });
+    expect(fills()).toEqual([plain, CONTEXT_COLOR, plain]);
+
+    await rerender({ colors: { a: "cat-07" } });
+    const [picked, rest, last] = fills();
+    expect(picked).not.toBe(plain);
+    expect([rest, last]).toEqual([CONTEXT_COLOR, picked]);
   });
 
   it("selects the focused datum", async () => {

@@ -163,14 +163,17 @@
     ];
   });
   // With one series there is no series to pick, so the names are of bars.
-  $: grays =
-    mine.length === 1 ? contextColors($scales.categories, $highlight, {}) : {};
+  // Those keep the series color, since a color each reads as more series.
+  $: context =
+    mine.length === 1 ? contextColors($scales.categories, $highlight) : {};
   $: colors = new Map(
     bars.map((bar) => [
       bar.key,
       (colorOf
         ? vizColor(colorOf(bar.datum, bar.index, bar.series))
-        : grays[$scales.categories[bar.slot]]) ?? bar.color,
+        : context[$scales.categories[bar.slot]] === CONTEXT_COLOR
+          ? CONTEXT_COLOR
+          : undefined) ?? bar.color,
     ]),
   );
   /** @param {string | undefined} color */
