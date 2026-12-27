@@ -1,6 +1,8 @@
 // @ts-check
 // Number input string parsing and clamping.
 
+import { decimalPlaces } from "./slider-value.js";
+
 /** Period/dot characters. */
 const RE_DOT = /\./g;
 /** Comma and Arabic decimal separator (٫). */
@@ -280,13 +282,15 @@ export function clamp(value, min, max) {
 }
 
 /**
- * Round `value` to the decimal places in `step` (fixes 0.1 + 0.2 drift).
+ * Round `value` to the decimal places in `step` (fixes 0.1 + 0.2 drift), or
+ * in one of `bounds`, the numbers steps can start or stop at, if it has more.
  *
  * @param {number} value
  * @param {number} step
+ * @param {...(number | undefined)} bounds
  * @returns {number}
  */
-export function roundToStep(value, step) {
-  const decimalPlaces = step.toString().split(".")[1]?.length || 0;
-  return Number(value.toFixed(decimalPlaces));
+export function roundToStep(value, step, ...bounds) {
+  const places = [step, ...bounds].map((n) => decimalPlaces(Number(n)));
+  return Number(value.toFixed(Math.max(...places)));
 }

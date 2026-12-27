@@ -42,7 +42,7 @@ export function formatRangeLabel(label, numericValue, formatValue) {
  * @param {number} value
  * @returns {number}
  */
-function decimalPlaces(value) {
+export function decimalPlaces(value) {
   if (!Number.isFinite(value)) return 0;
   const [mantissa, exponent = "0"] = String(value).split("e");
   const fraction = mantissa.split(".")[1]?.length ?? 0;

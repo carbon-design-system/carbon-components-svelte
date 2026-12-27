@@ -139,5 +139,10 @@ describe("roundToStep", () => {
     expect(roundToStep(0.1 + 0.2, 0.1)).toBe(0.3);
     expect(roundToStep(1.23456, 1)).toBe(1);
     expect(roundToStep(1.23456, 0.01)).toBe(1.23);
+    expect(roundToStep(3e-7, 1e-7)).toBe(3e-7);
+  });
+
+  it("keeps the decimals of a bound that has more than step", () => {
+    expect(roundToStep(1.5, 1, 0.5, undefined)).toBe(1.5);
   });
 });

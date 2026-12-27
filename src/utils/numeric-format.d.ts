@@ -47,5 +47,12 @@ export function clamp(
   max: number | undefined,
 ): number;
 
-/** Round to the decimal places in `step`. */
-export function roundToStep(value: number, step: number): number;
+/**
+ * Round to the decimal places in `step`, or in one of `bounds`, the numbers
+ * steps can start or stop at, if it has more.
+ */
+export function roundToStep(
+  value: number,
+  step: number,
+  ...bounds: (number | undefined)[]
+): number;

@@ -342,6 +342,9 @@
           ? clamp(currentValue + stepAmount, undefined, max)
           : clamp(currentValue - stepAmount, min, undefined),
         step,
+        min,
+        max,
+        stepStartValue,
       );
 
       value = newValue;
@@ -680,6 +683,9 @@
     const next = roundToStep(
       clamp(current + steps * step * (event.shiftKey ? 10 : 1), min, max),
       step,
+      min,
+      max,
+      stepStartValue,
     );
     if (next === value) return;
     userInputActive = false;
