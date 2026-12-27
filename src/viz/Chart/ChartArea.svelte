@@ -51,7 +51,12 @@
   import { getContext, onMount } from "svelte";
   import { areaExtent, buildAreas } from "./area-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
-  import { namesRoom, placeNames, prefersNames } from "./end-names.js";
+  import {
+    NAME_GAP,
+    namesRoom,
+    placeNames,
+    prefersNames,
+  } from "./end-names.js";
   import { pickGroups } from "./model.js";
   import { assignShapes, PATTERNS, patternTile } from "./shapes.js";
 
@@ -147,24 +152,23 @@
       prefersNames(nameKeys, $size.width, $highlight.length > 0));
   $: if (labels === "auto") named.set(atEnds);
   $: reserveNames(atEnds ? namesRoom(nameKeys) : 0);
-  // A name sits in the middle of its layer's end, which is what it names.
+  $: lastX = Math.max(...layers.map((layer) => Math.max(...layer.tops.keys())));
+  // A name sits in the middle of its layer's end, which is what it names. On a
+  // layer that ends early it stays inside, off the layers that go on.
   $: names = atEnds
     ? placeNames(
-        layers.flatMap((layer, i) => {
+        layers.flatMap((layer) => {
           const end = Math.max(...layer.tops.keys());
           const top = layer.tops.get(end);
           if (top === undefined || !nameKeys.includes(layer.key)) return [];
-          const base =
-            stack === "none"
-              ? top
-              : (layers[i - 1]?.tops.get(end) ??
-                (stack === "stream" ? top : $scales.y.start));
+          const base = layer.bases.get(end) ?? top;
           return [
             {
               key: layer.key,
               x: $scales.x.map(end),
               y: (top + base) / 2,
               strong: $highlight.includes(layer.key),
+              inside: stack !== "none" && end < lastX,
             },
           ];
         }),
@@ -251,8 +255,9 @@
   <text
     class:bx--viz-labels__label={true}
     class:bx--viz-labels__label--strong={name.strong}
-    x={name.x}
+    x={name.inside ? name.x - 2 * NAME_GAP : name.x}
     y={name.y + name.height - 3}
+    text-anchor={name.inside ? "end" : undefined}
   >
     {name.text}
   </text>
