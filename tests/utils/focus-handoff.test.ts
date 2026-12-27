@@ -217,6 +217,81 @@ describe("focusHandoff", () => {
     action.destroy();
   });
 
+  it("lands on the control that takes the place of the focused one", async () => {
+    const ul = document.createElement("ul");
+    ul.innerHTML = `
+      <li><button>Open 0</button><button>Hold 0</button></li>
+      <li><button>Open 1</button><button>Hold 1</button></li>
+    `;
+    document.body.appendChild(ul);
+    const reasons: string[] = [];
+    const action = focusHandoff(ul, {
+      items: "li",
+      announce: ({ reason }) => reasons.push(reason),
+    });
+    button("Hold 0").focus();
+    const undo = document.createElement("button");
+    undo.textContent = "Undo 0";
+    button("Hold 0").replaceWith(undo);
+    await flushMacrotask();
+
+    expect(undo).toHaveFocus();
+    expect(reasons).toEqual(["same"]);
+    action.destroy();
+  });
+
+  it("moves on from a control that is disabled", async () => {
+    const ul = document.createElement("ul");
+    ul.innerHTML = `
+      <li><button>Up</button><button>Down</button><button>Delete</button></li>
+      <li><button>Next</button></li>
+    `;
+    document.body.appendChild(ul);
+    const action = focusHandoff(ul, { items: "li" });
+    for (const [name, next] of [
+      ["Down", "Delete"],
+      ["Delete", "Up"],
+      ["Up", "Next"],
+    ]) {
+      button(name).focus();
+      button(name).setAttribute("disabled", "");
+      // eslint-disable-next-line no-await-in-loop -- one hand-off settles before the next
+      await flushMacrotask();
+      expect(button(next)).toHaveFocus();
+    }
+    action.destroy();
+  });
+
+  it("tries the list around an empty one before the container", async () => {
+    const root = document.createElement("div");
+    root.innerHTML = `
+      <section><button>First</button></section>
+      <section><ul><li><button>Delete</button></li></ul></section>
+      <section><button>Last</button></section>
+    `;
+    document.body.appendChild(root);
+    const action = focusHandoff(root, { items: "section, li" });
+    button("Delete").focus();
+    root.querySelector("li")?.remove();
+    await flushMacrotask();
+
+    expect(button("Last")).toHaveFocus();
+    action.destroy();
+  });
+
+  it("leaves focus alone when the user clicks away and the control is then disabled", async () => {
+    const ul = list(2);
+    const action = focusHandoff(ul, { items: "li" });
+    button("Item 0").focus();
+    button("Item 0").blur();
+    await flushMacrotask();
+    button("Item 0").setAttribute("disabled", "");
+    await flushMacrotask();
+
+    expect(document.body).toHaveFocus();
+    action.destroy();
+  });
+
   it("skips a neighbour that cannot take focus", async () => {
     const ul = list(3);
     const action = focusHandoff(ul, { items: "li" });
