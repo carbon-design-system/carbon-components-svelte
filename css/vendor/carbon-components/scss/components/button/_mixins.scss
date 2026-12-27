@@ -129,8 +129,9 @@
 }
 
 @mixin button-padding-large {
-  align-items: baseline;
-  padding-top: $spacing-05;
+  align-items: var(--ccs-button-block-align, baseline);
+  padding-top: var(--ccs-button-block, #{$spacing-05});
+  padding-bottom: var(--ccs-button-block, #{ccs-size-space(nth($button-padding, 3), 'large')});
   // Longhands: Lightning CSS leaves a shorthand with `var()` values to
   // Safari 14.0, which lacks `padding-inline`.
   padding-inline-start: ccs-button-space(start, $spacing-05);

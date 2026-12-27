@@ -24,12 +24,21 @@ const FIRST_LAYER_TOKENS = {
 };
 
 /**
+ * The custom property of a token. A name that starts with `--`, such as
+ * `--ccs-radius-control`, is one already.
+ * @param {string} token
+ */
+export function customProperty(token) {
+  return token.startsWith("--") ? token : `--cds-${token}`;
+}
+
+/**
  * The tokens to set for a `tokens` override. Components read the contextual
  * tokens (`layer`, `field`, `border-subtle`, ...), and `all.css` gives each
  * theme a literal value for them, so overriding `layer-01` alone restyles
  * only what sits in a `Layer`. The contextual token follows its first-layer
  * token here, unless it is set too.
- * @param {Record<string, string>} tokens
+ * @param {Partial<Record<string, string>>} tokens
  * @returns {Record<string, string>}
  */
 export function withContextualTokens(tokens) {
@@ -40,7 +49,9 @@ export function withContextualTokens(tokens) {
       FIRST_LAYER_TOKENS[
         /** @type {keyof typeof FIRST_LAYER_TOKENS} */ (token)
       ];
-    if (contextual && !(contextual in tokens)) resolved[contextual] = value;
+    if (contextual && value !== undefined && !(contextual in tokens)) {
+      resolved[contextual] = value;
+    }
   }
-  return { ...resolved, ...tokens };
+  return /** @type {Record<string, string>} */ ({ ...resolved, ...tokens });
 }

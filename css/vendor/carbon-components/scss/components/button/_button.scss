@@ -412,7 +412,7 @@
     .#{$prefix}--btn__icon,
     .#{$prefix}--btn__icon-slot > svg,
     .#{$prefix}--btn__loading {
-      align-self: flex-start;
+      align-self: var(--ccs-button-block-align, flex-start);
     }
   }
 
@@ -422,7 +422,7 @@
   .#{$prefix}--btn--danger-ghost {
     &.#{$prefix}--btn--lg:not(.#{$prefix}--btn--icon-only),
     &.#{$prefix}--btn--xl:not(.#{$prefix}--btn--icon-only) {
-      align-items: flex-start;
+      align-items: var(--ccs-button-block-align, flex-start);
       padding-inline: $carbon--spacing-05;
     }
   }

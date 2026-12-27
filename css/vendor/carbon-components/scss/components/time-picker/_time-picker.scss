@@ -55,7 +55,9 @@
 
   .#{$prefix}--time-picker__input-field {
     @include focus-outline('reset');
-    @include type-style('code-02');
+    @include type-style('code-02', $omit: 'font-family');
+
+    font-family: $ccs-font-date;
 
     display: flex;
     width: 4.875rem;

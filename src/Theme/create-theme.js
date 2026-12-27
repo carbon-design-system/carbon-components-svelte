@@ -7,13 +7,15 @@ import {
   toHex,
 } from "../utils/color-contrast.js";
 import { carbonPalette } from "./carbon-palette.js";
-import { withContextualTokens } from "./contextual-tokens.js";
+import { customProperty, withContextualTokens } from "./contextual-tokens.js";
+import { fillColors, SIZE_TOKENS, wordTokens } from "./theme-words.js";
 
 /**
  * @typedef {"white" | "g10" | "g80" | "g90" | "g100"} CarbonTheme
  * @typedef {import("./carbon-tokens").CarbonToken} CarbonToken
- * @typedef {Partial<Record<CarbonToken, string>>} ThemeTokens
- * @typedef {{ foreground: CarbonToken; background: CarbonToken; ratio: number; minimum: number; message: string }} ContrastWarning
+ * @typedef {import("./create-theme.js").ThemeToken} ThemeToken
+ * @typedef {import("./create-theme.js").ThemeTokens} ThemeTokens
+ * @typedef {import("./create-theme.js").ThemeWarning} ThemeWarning
  * @typedef {number | "hover" | "hover-lighter"} Step
  */
 
@@ -137,6 +139,16 @@ const ON_PAGE = [
 
 /** @type {CarbonToken[]} */
 const PAGE = ["background", "layer", "field"];
+
+/** @type {ThemeToken[]} */
+const ON_SURFACES = [
+  "--ccs-page-fill",
+  "--ccs-panel-fill",
+  "--ccs-selected-fill",
+];
+
+/** The smallest target of WCAG 2.5.8, in pixels. */
+const MIN_TARGET = 24;
 
 /** @type {CarbonToken[]} */
 const BRAND_FILLS = ["button-primary", "button-primary-hover"];
@@ -374,6 +386,17 @@ function tintGrays(theme, neutral) {
   return tokens;
 }
 
+const LENGTH = /^([\d.]+)(px|rem)$/;
+
+/**
+ * @param {string} length
+ * @returns {number | undefined} `undefined` for another unit.
+ */
+function toPixels(length) {
+  const [, number, unit] = length.match(LENGTH) ?? [];
+  return number ? +number * (unit === "rem" ? 16 : 1) : undefined;
+}
+
 /**
  * @param {string} name
  * @param {string} value
@@ -391,19 +414,25 @@ function requireHex(name, value) {
 /**
  * @param {CarbonTheme} theme
  * @param {ThemeTokens} tokens
- * @returns {ContrastWarning[]}
+ * @returns {ThemeWarning[]}
  */
-function checkContrast(theme, tokens) {
-  /** @type {ContrastWarning[]} */
+function checkTheme(theme, tokens) {
+  /** @type {ThemeWarning[]} */
   const warnings = [];
+  /** @param {ThemeToken} token */
+  function read(token) {
+    return (
+      tokens[token] ?? baseValue(theme, /** @type {CarbonToken} */ (token))
+    );
+  }
   /**
-   * @param {CarbonToken} foreground
-   * @param {CarbonToken} background
+   * @param {ThemeToken} foreground
+   * @param {ThemeToken} background
    * @param {number} minimum
+   * @param {string} [bg] One color of `background`
    */
-  function check(foreground, background, minimum) {
-    const fg = tokens[foreground] ?? baseValue(theme, foreground);
-    const bg = tokens[background] ?? baseValue(theme, background);
+  function check(foreground, background, minimum, bg = read(background)) {
+    const fg = read(foreground);
     const ratio = contrastRatio(fg, bg);
     if (ratio === null || ratio >= minimum) return;
     const shown = Math.floor(ratio * 100) / 100;
@@ -422,6 +451,73 @@ function checkContrast(theme, tokens) {
   for (const fill of BRAND_FILLS) check(onBrand, fill, 4.5);
   for (const [foreground, minimum] of ON_PAGE) {
     for (const background of PAGE) check(foreground, background, minimum);
+  }
+
+  /**
+   * Text on a surface, at the color of its fill that is hardest to read on.
+   * @param {ThemeToken} foreground
+   * @param {ThemeToken} fill
+   * @param {number} minimum
+   */
+  function checkFill(foreground, fill, minimum) {
+    const color = read(foreground);
+    let hardest = Number.POSITIVE_INFINITY;
+    let at = "";
+    for (const stop of fillColors(tokens[fill] ?? "")) {
+      const ratio = contrastRatio(color, stop);
+      if (ratio !== null && ratio < hardest) {
+        hardest = ratio;
+        at = stop;
+      }
+    }
+    if (at) check(foreground, fill, minimum, at);
+  }
+  const onSecondary = tokens["button-secondary-text"]
+    ? "button-secondary-text"
+    : "text-on-color";
+  checkFill(onBrand, "--ccs-button-primary-fill", 4.5);
+  checkFill(onSecondary, "--ccs-button-secondary-fill", 4.5);
+  const onSelected = tokens["--ccs-selected-text"];
+  if (onSelected) {
+    if (tokens["--ccs-selected-fill"]) {
+      checkFill("--ccs-selected-text", "--ccs-selected-fill", 4.5);
+    } else {
+      check("--ccs-selected-text", "layer-selected", 4.5);
+    }
+  }
+  // The text takes the place of the other colors. A tile's focus ring keeps
+  // its own, and is on the page where it has an offset.
+  const ringOutside = Number.parseFloat(tokens["--ccs-focus-offset"] ?? "") > 0;
+  for (const fill of ON_SURFACES) {
+    if (onSelected && fill === "--ccs-selected-fill") {
+      if (!ringOutside) checkFill("focus", fill, 3);
+      continue;
+    }
+    checkFill("text-primary", fill, 4.5);
+    for (const [foreground, minimum] of ON_PAGE) {
+      checkFill(foreground, fill, minimum);
+    }
+  }
+  /** @type {[ThemeToken, CarbonToken][]} */
+  const onBar = [
+    ["--ccs-header-text", "text-primary"],
+    ["--ccs-header-text-quiet", "text-secondary"],
+  ];
+  for (const [token, usual] of onBar) {
+    checkFill(tokens[token] ? token : usual, "--ccs-bar-fill", 4.5);
+  }
+
+  for (const size of SIZE_TOKENS) {
+    const value = tokens[size];
+    const height = value && toPixels(value);
+    if (height && height < MIN_TARGET) {
+      warnings.push({
+        size,
+        height,
+        minimum: MIN_TARGET,
+        message: `${size} (${value}) is ${height}px. WCAG AA needs targets of ${MIN_TARGET}px.`,
+      });
+    }
   }
   return warnings;
 }
@@ -443,14 +539,25 @@ function checkContrast(theme, tokens) {
  * text, `button-primary-text` is dark. `warnings` lists pairs below WCAG AA:
  * the button's text on its fill, and text, links, borders and focus on
  * `background`, `layer` and `field`.
- * @param {{ theme?: CarbonTheme; brand: string; mark?: string; neutral?: string; tokens?: ThemeTokens }} options
- * @returns {{ theme: CarbonTheme; tokens: ThemeTokens; warnings: ContrastWarning[]; css: (selector?: string) => string }}
+ *
+ * The other options change the shape: a word each for `corners`, `size`,
+ * `fields`, `buttons`, `depth`, `table`, `chart`, `tabs`, `header` and
+ * `motion`, a `font`, and `surfaces` as they are.
+ * @param {import("./create-theme.js").CreateThemeOptions} options
+ * @returns {import("./create-theme.js").CreateThemeResult}
  * @example
  * const { tokens, warnings } = createTheme({ theme: "g100", brand: "#d02670" });
  * // <Theme theme="g100" {tokens} />
  */
 export function createTheme(options) {
-  const { theme = "white", brand, mark, neutral, tokens = {} } = options ?? {};
+  const {
+    theme = "white",
+    brand,
+    mark,
+    neutral,
+    tokens = {},
+    ...words
+  } = options ?? {};
   if (!THEMES.includes(theme)) {
     throw new TypeError(
       `createTheme: unknown theme ${JSON.stringify(theme)}. Use one of: ${THEMES.join(", ")}.`,
@@ -476,9 +583,22 @@ export function createTheme(options) {
     merged["button-tertiary-hover"] = markRamp("hover");
     merged["button-tertiary-active"] = markRamp(20);
   }
-  // The tinted contextual tokens would hide an override of a first-layer
+  const isSet = (/** @type {string} */ token) => token in tokens;
+  const shape = wordTokens(words, {
+    isDark: theme !== "white" && theme !== "g10",
+    darkText,
+    isSet,
+    value: (token) => tokens[token] ?? merged[token] ?? baseValue(theme, token),
+  });
+  Object.assign(merged, shape);
+  // The contextual tokens set above would hide an override of a first-layer
   // token, such as `layer-01`.
-  Object.assign(merged, gray ? withContextualTokens(tokens) : tokens);
+  Object.assign(
+    merged,
+    gray || Object.keys(shape).length > 0
+      ? withContextualTokens(tokens)
+      : tokens,
+  );
   if (!("button-primary-text" in tokens)) {
     const text = merged["text-on-color"] ?? baseValue(theme, "text-on-color");
     const fill = merged["button-primary"] ?? baseValue(theme, "button-primary");
@@ -506,22 +626,32 @@ export function createTheme(options) {
       }
     }
   }
+  // Blocks filled with `highlight` can be lost on the page, as white ones are
+  // on pale gray.
+  const block = parseHex(merged.highlight ?? baseValue(theme, "highlight"));
+  const page = parseHex(merged.background ?? baseValue(theme, "background"));
+  if (
+    !("--ccs-highlight-edge" in merged) &&
+    block?.every((channel, i) => page && Math.abs(channel - page[i]) < 0.1)
+  ) {
+    merged["--ccs-highlight-edge"] = "var(--cds-border-interactive)";
+  }
   /** @type {ThemeTokens} */
   const result = {};
   for (const [token, value] of Object.entries(merged)) {
-    if (value !== undefined) result[/** @type {CarbonToken} */ (token)] = value;
+    if (value !== undefined) result[/** @type {ThemeToken} */ (token)] = value;
   }
 
   return {
     theme,
     tokens: result,
-    warnings: checkContrast(theme, result),
+    warnings: checkTheme(theme, result),
     css(selector = `:root[theme="${theme}"]`) {
       const lines = [];
       for (const [token, value] of Object.entries(
         withContextualTokens(result),
       )) {
-        lines.push(`  --cds-${token}: ${value};`);
+        lines.push(`  ${customProperty(token)}: ${value};`);
         const alias = VIZ_ALIASES[/** @type {CarbonToken} */ (token)];
         if (alias) lines.push(`  --cds-${alias}: var(--cds-${token});`);
       }

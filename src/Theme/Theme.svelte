@@ -30,9 +30,10 @@
 
   /**
    * Customize a theme with your own tokens. Keys are Carbon v11 token names
-   * (`"button-primary"`, `"layer-01"`), set as `--cds-{token}`.
+   * (`"button-primary"`, `"layer-01"`), set as `--cds-{token}`, or custom
+   * properties with their whole name (`"--ccs-radius-control"`).
    * @see https://carbondesignsystem.com/elements/themes/overview/#customizing-a-theme
-   * @type {Partial<Record<CarbonToken, string>>}
+   * @type {Partial<Record<CarbonToken | `--ccs-${string}`, string>>}
    */
   export let tokens = {};
 
@@ -63,7 +64,7 @@
   import { createEventDispatcher, onMount, tick } from "svelte";
   import LocalStorage from "../LocalStorage/LocalStorage.svelte";
   import { parseStoredValue, safeBrowserStorage } from "../utils/storage.js";
-  import { withContextualTokens } from "./contextual-tokens.js";
+  import { customProperty, withContextualTokens } from "./contextual-tokens.js";
 
   const dispatch = createEventDispatcher();
 
@@ -236,12 +237,12 @@
 
     for (const token of appliedTokens) {
       if (token in appliedValues) continue;
-      document.documentElement.style.removeProperty(`--cds-${token}`);
+      document.documentElement.style.removeProperty(customProperty(token));
       appliedTokens.delete(token);
     }
 
     for (const [token, value] of Object.entries(appliedValues)) {
-      document.documentElement.style.setProperty(`--cds-${token}`, value);
+      document.documentElement.style.setProperty(customProperty(token), value);
       appliedTokens.add(token);
     }
 
