@@ -360,13 +360,6 @@
     );
   }
 
-  /** @param {HTMLElement} root */
-  function tabbables(root) {
-    return /** @type {HTMLElement[]} */ (
-      Array.from(root.querySelectorAll(selectorTabbable))
-    );
-  }
-
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     if (!open) return;
@@ -384,7 +377,9 @@
     // document, so the keys are routed by hand.
     if (wrapperRef.contains(ref)) return;
     const target = /** @type {Node} */ (event.target);
-    const items = tabbables(ref);
+    const items = /** @type {HTMLElement[]} */ (
+      Array.from(ref.querySelectorAll(selectorTabbable))
+    );
     const trigger = triggerTarget();
     if (!items.length || !trigger) return;
     if (ref.contains(target)) {
@@ -459,10 +454,7 @@
       open && wrapperRef ? observeModalClose(wrapperRef, close) : noop;
   }
 
-  const restoreFocus = returnFocusOnClose(
-    () => triggerTarget(),
-    () => ref,
-  );
+  const restoreFocus = returnFocusOnClose(triggerTarget, () => ref);
   $: restoreFocus(open);
 
   // The trigger keeps its own role. While the card is open, it points to the
