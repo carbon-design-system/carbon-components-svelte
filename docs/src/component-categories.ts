@@ -204,6 +204,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
   {
     label: "Data visualization",
     components: [
+      "ActivityLanes",
       "AreaChart",
       "BarChart",
       "BigNumber",
