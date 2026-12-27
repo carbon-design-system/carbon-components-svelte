@@ -1,10 +1,6 @@
 <script lang="ts">
-  import {
-    Button,
-    OperationalTag,
-    Popover,
-    Toggletip,
-  } from "carbon-components-svelte";
+  import { OperationalTag, Toggletip } from "carbon-components-svelte";
+  import PopoverCase from "./PopoverCase.svelte";
 
   // `?dir=rtl` sets the page direction before anything mounts, since the
   // components read it when they open.
@@ -12,18 +8,6 @@
     document.documentElement.dir = "rtl";
   }
 
-  const open = {
-    edge: false,
-    side: false,
-    bottom: false,
-    scroll: false,
-    card: false,
-    plain: false,
-    narrow: false,
-    narrowPortal: false,
-    slide: false,
-    slidePortal: false,
-  };
   const text = "Replicated to two zones, backed up nightly, kept for 30 days.";
 </script>
 
@@ -46,19 +30,13 @@
     </OperationalTag>
   </div>
   <div data-testid="edge" style="position: relative">
-    <Button size="sm" on:click={() => (open.edge = !open.edge)}>Edge</Button>
-    <Popover open={open.edge} caret align="bottom-start"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Edge" align="bottom-start" {text} />
   </div>
 </div>
 
 <div style="display: flex; justify-content: flex-end; padding: 0 0.5rem 1rem">
   <div data-testid="side" style="position: relative">
-    <Button size="sm" on:click={() => (open.side = !open.side)}>Side</Button>
-    <Popover open={open.side} caret align="right-start"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Side" align="right-start" {text} />
   </div>
 </div>
 
@@ -70,10 +48,7 @@
 </div>
 
 <div data-testid="plain" style="position: relative; margin: 1rem">
-  <Button size="sm" on:click={() => (open.plain = !open.plain)}>Plain</Button>
-  <Popover open={open.plain} caret align="bottom-left"
-    ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-  >
+  <PopoverCase label="Plain" align="bottom-left" {text} />
 </div>
 
 <div
@@ -81,12 +56,7 @@
   style="overflow: auto; height: 5rem; margin: 6rem 1rem 1rem; border: 1px solid; padding: 0.5rem"
 >
   <div data-testid="scroll" style="position: relative; display: inline-block">
-    <Button size="sm" on:click={() => (open.scroll = !open.scroll)}
-      >Panel</Button
-    >
-    <Popover open={open.scroll} caret align="bottom-left"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Panel" align="bottom-left" {text} />
   </div>
 </div>
 
@@ -95,10 +65,7 @@
   style="overflow: hidden; margin: 1rem; border: 1px solid; padding: 0.5rem"
 >
   <div data-testid="card" style="position: relative; display: inline-block">
-    <Button size="sm" on:click={() => (open.card = !open.card)}>Card</Button>
-    <Popover open={open.card} caret align="bottom-left"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Card" align="bottom-left" {text} />
   </div>
   <span data-testid="toggletip-card">
     <Toggletip align="start" iconDescription="Toggletip in a card"
@@ -110,22 +77,12 @@
 <!-- Centered, with no room on either side at 320px. -->
 <div style="display: flex; justify-content: center; padding: 1rem 0">
   <div data-testid="narrow" style="position: relative">
-    <Button size="sm" on:click={() => (open.narrow = !open.narrow)}
-      >Narrow</Button
-    >
-    <Popover open={open.narrow} caret align="right"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Narrow" align="right" {text} />
   </div>
 </div>
 <div style="display: flex; justify-content: center; padding: 1rem 0">
   <div data-testid="narrow-portal" style="position: relative">
-    <Button size="sm" on:click={() => (open.narrowPortal = !open.narrowPortal)}
-      >Narrow portal</Button
-    >
-    <Popover open={open.narrowPortal} caret align="left" portalPopover
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Narrow portal" align="left" portalPopover {text} />
   </div>
 </div>
 <div style="display: flex; justify-content: center; padding: 1rem 0">
@@ -139,10 +96,7 @@
 <!-- Off center, with no room from either end of the anchor at 320px. -->
 <div style="padding: 1rem 0; padding-inline-start: 6rem">
   <div data-testid="slide" style="position: relative; display: inline-block">
-    <Button size="sm" on:click={() => (open.slide = !open.slide)}>Slide</Button>
-    <Popover open={open.slide} caret align="bottom-start"
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase label="Slide" align="bottom-start" {text} />
   </div>
 </div>
 <div style="padding: 1rem 0; padding-inline-start: 6rem">
@@ -150,12 +104,12 @@
     data-testid="slide-portal"
     style="position: relative; display: inline-block"
   >
-    <Button size="sm" on:click={() => (open.slidePortal = !open.slidePortal)}
-      >Slide portal</Button
-    >
-    <Popover open={open.slidePortal} caret align="bottom-start" portalPopover
-      ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-    >
+    <PopoverCase
+      label="Slide portal"
+      align="bottom-start"
+      portalPopover
+      {text}
+    />
   </div>
 </div>
 <div
@@ -173,9 +127,5 @@
   data-testid="bottom"
   style="position: relative; display: inline-block; margin: 0 1rem 0.5rem"
 >
-  <Button size="sm" on:click={() => (open.bottom = !open.bottom)}>Bottom</Button
-  >
-  <Popover open={open.bottom} caret align="bottom-left"
-    ><div style="padding: 1rem; width: 16rem">{text}</div></Popover
-  >
+  <PopoverCase label="Bottom" align="bottom-left" {text} />
 </div>

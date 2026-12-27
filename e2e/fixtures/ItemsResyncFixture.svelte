@@ -16,18 +16,7 @@
     { id: "woolf", text: "Virginia Woolf" },
   ];
 
-  const makeWithoutOrwell = () => [
-    { id: "austen", text: "Jane Austen" },
-    { id: "dickens", text: "Charles Dickens" },
-    { id: "woolf", text: "Virginia Woolf" },
-  ];
-
-  // Drops a non-selected option (austen) while keeping the selected one (orwell).
-  const makeWithoutAusten = () => [
-    { id: "dickens", text: "Charles Dickens" },
-    { id: "orwell", text: "George Orwell" },
-    { id: "woolf", text: "Virginia Woolf" },
-  ];
+  const makeWithout = (id: string) => make().filter((item) => item.id !== id);
 
   const cbPreloadItems = make();
   let cbPreloadSelectedId = "orwell";
@@ -86,14 +75,14 @@
   }
 
   function reloadWithoutOrwell() {
-    cbRemoveItems = makeWithoutOrwell();
+    cbRemoveItems = makeWithout("orwell");
   }
 
   // Remove a non-selected option from each component while the selection stays present.
   function removeNonSelected() {
-    selRemoveItems = makeWithoutAusten();
-    cbKeepItems = makeWithoutAusten();
-    msRemoveItems = makeWithoutAusten();
+    selRemoveItems = makeWithout("austen");
+    cbKeepItems = makeWithout("austen");
+    msRemoveItems = makeWithout("austen");
   }
 
   function clearFill() {

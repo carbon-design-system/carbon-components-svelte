@@ -30,30 +30,16 @@
   >
     Add toast
   </Button>
-  <Button
-    data-testid="nq-t1"
-    on:click={() => {
-      queue?.add({ title: "T1" });
-    }}
-  >
-    T1
-  </Button>
-  <Button
-    data-testid="nq-t2"
-    on:click={() => {
-      queue?.add({ title: "T2" });
-    }}
-  >
-    T2
-  </Button>
-  <Button
-    data-testid="nq-t3"
-    on:click={() => {
-      queue?.add({ title: "T3" });
-    }}
-  >
-    T3
-  </Button>
+  {#each ["T1", "T2", "T3"] as title (title)}
+    <Button
+      data-testid="nq-{title.toLowerCase()}"
+      on:click={() => {
+        queue?.add({ title });
+      }}
+    >
+      {title}
+    </Button>
+  {/each}
   <Button
     data-testid="nq-timed"
     on:click={() => {

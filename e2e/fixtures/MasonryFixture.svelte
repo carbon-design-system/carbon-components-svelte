@@ -4,6 +4,12 @@
   // Deterministic, uneven heights: the order of tops is the thing under test.
   const heights = Array.from({ length: 14 }, (_, i) => 56 + ((i * 53) % 140));
 
+  const grids = [
+    { id: "auto", columnWidth: "10rem" },
+    { id: "js", columnWidth: "10rem", native: false },
+    { id: "fixed", columns: 3, gap: 3, native: false },
+  ] as const;
+
   // Items added at the front and taken out of the layout.
   let next = 100;
   let dynamic = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -28,35 +34,17 @@
   }
 </script>
 
-<div data-testid="auto-wrap" style:max-inline-size="48rem">
-  <Masonry data-testid="auto" columnWidth="10rem">
-    {#each heights as height, i}
-      <Tile style="block-size: {height}px">
-        <Button kind="ghost" size="small">Item {i + 1}</Button>
-      </Tile>
-    {/each}
-  </Masonry>
-</div>
-
-<div data-testid="js-wrap" style:max-inline-size="48rem">
-  <Masonry data-testid="js" columnWidth="10rem" native={false}>
-    {#each heights as height, i}
-      <Tile style="block-size: {height}px">
-        <Button kind="ghost" size="small">Item {i + 1}</Button>
-      </Tile>
-    {/each}
-  </Masonry>
-</div>
-
-<div data-testid="fixed-wrap" style:max-inline-size="48rem">
-  <Masonry data-testid="fixed" columns={3} gap={3} native={false}>
-    {#each heights as height, i}
-      <Tile style="block-size: {height}px">
-        <Button kind="ghost" size="small">Item {i + 1}</Button>
-      </Tile>
-    {/each}
-  </Masonry>
-</div>
+{#each grids as { id, ...props } (id)}
+  <div data-testid="{id}-wrap" style:max-inline-size="48rem">
+    <Masonry data-testid={id} {...props}>
+      {#each heights as height, i}
+        <Tile style="block-size: {height}px">
+          <Button kind="ghost" size="small">Item {i + 1}</Button>
+        </Tile>
+      {/each}
+    </Masonry>
+  </div>
+{/each}
 
 <div data-testid="dynamic-wrap" style:max-inline-size="48rem">
   <Button

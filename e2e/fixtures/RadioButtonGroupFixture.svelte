@@ -3,6 +3,15 @@
 
   let selected = "one";
   let deselectSelected = "one";
+
+  const invalid = { invalid: true, invalidText: "Choose a density" };
+  const warn = { warn: true, warnText: "Compact is deprecated" };
+  const statuses = [
+    { id: "narrow", width: "12rem" },
+    { id: "invalid-wrapped", width: "12rem", ...invalid },
+    { id: "invalid-row", width: "30rem", ...invalid },
+    { id: "warn-row", width: "30rem", ...warn },
+  ];
 </script>
 
 <RadioButtonGroup
@@ -41,17 +50,6 @@
   <RadioButton value="three" labelText="Option Three" />
 </RadioButtonGroup>
 
-<div data-testid="box-12rem" style="width: 12rem">
-  <RadioButtonGroup
-    data-testid="radio-group-narrow"
-    legendText="Text"
-    selected="compact"
-  >
-    <RadioButton value="compact" labelText="Compact" />
-    <RadioButton value="comfortable" labelText="Comfortable" />
-  </RadioButtonGroup>
-</div>
-
 {#each [240, 320] as width}
   <div data-testid="box-{width}" style="width: {width}px">
     <RadioButtonGroup
@@ -80,38 +78,16 @@
   </RadioButtonGroup>
 </div>
 
-<div style="width: 12rem">
-  <RadioButtonGroup
-    data-testid="radio-group-invalid-wrapped"
-    legendText="Text"
-    selected="compact"
-    invalid
-    invalidText="Choose a density"
-  >
-    <RadioButton value="compact" labelText="Compact" />
-    <RadioButton value="comfortable" labelText="Comfortable" />
-  </RadioButtonGroup>
-</div>
-
-<div style="width: 30rem">
-  <RadioButtonGroup
-    data-testid="radio-group-invalid-row"
-    legendText="Text"
-    selected="compact"
-    invalid
-    invalidText="Choose a density"
-  >
-    <RadioButton value="compact" labelText="Compact" />
-    <RadioButton value="comfortable" labelText="Comfortable" />
-  </RadioButtonGroup>
-  <RadioButtonGroup
-    data-testid="radio-group-warn-row"
-    legendText="Text"
-    selected="compact"
-    warn
-    warnText="Compact is deprecated"
-  >
-    <RadioButton value="compact" labelText="Compact" />
-    <RadioButton value="comfortable" labelText="Comfortable" />
-  </RadioButtonGroup>
-</div>
+{#each statuses as { id, width, ...props } (id)}
+  <div style="width: {width}">
+    <RadioButtonGroup
+      data-testid="radio-group-{id}"
+      legendText="Text"
+      selected="compact"
+      {...props}
+    >
+      <RadioButton value="compact" labelText="Compact" />
+      <RadioButton value="comfortable" labelText="Comfortable" />
+    </RadioButtonGroup>
+  </div>
+{/each}
