@@ -219,7 +219,7 @@ A number too long for its column shows as `###`, since a cut 128,456,789 would r
 
 ### Custom content
 
-Use the `cell` slot to draw a cell yourself. The grid copies the text from `format` or the raw value, not from the slot. Use the `cellHeader` slot for the text of a column header.
+Use the `cell` slot to draw a cell yourself. The grid copies the text from `format` or the raw value, not from the slot. Use the `cellHeader` slot for the text of a column header. Put no button or link in it: the arrow keys go to the cells, not to a header.
 
 A link or a button in a cell leaves the tab order, so the grid stays one tab stop. Press <DocKbd label="Enter" /> or <DocKbd label="F2" /> on the cell to move into its first control, and <DocKbd label="Escape" /> to return to the cell. A control in a cell keeps its own keys: the arrow keys move the grid only when the cell itself has focus.
 
