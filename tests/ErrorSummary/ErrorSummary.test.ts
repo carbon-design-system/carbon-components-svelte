@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
+import { collectFormErrors } from "../../src/ErrorSummary/collect-form-errors.js";
 import { getAnnouncer } from "../../src/utils/announcer.js";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
@@ -193,6 +194,20 @@ describe("collectFormErrors", () => {
       { fieldId: "street", message: "Enter a street" },
       { fieldId: "city", message: "Enter a city" },
     ]);
+  });
+
+  it("finds the messages of a form in a shadow root", () => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<form>
+      <input id="n" aria-invalid="true" aria-errormessage="n-error" />
+      <div id="n-error" role="alert">Enter a name</div>
+    </form>`;
+
+    expect(collectFormErrors(root.querySelector("form"))).toEqual([
+      { fieldId: "n", message: "Enter a name" },
+    ]);
+    host.remove();
   });
 
   it("lists nothing for a valid form", async () => {
