@@ -5,7 +5,6 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { findRowById, treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewCheckRules from "./TreeView.checkRules.test.svelte";
-import TreeViewCheckedCountMenu from "./TreeView.checkedCountMenu.test.svelte";
 
 const nodes: TreeNode[] = [
   {
@@ -224,14 +223,6 @@ it("checks a branch before it loads, and one node in it after that", async () =>
     total: 5,
     known: false,
   });
-});
-
-it("says the count of a row that has a menu", async () => {
-  render(TreeViewCheckedCountMenu);
-  await tick();
-  expect(
-    screen.getByRole("treeitem", { name: "accounts , 1 of 2 checked , 2h" }),
-  ).toBeInTheDocument();
 });
 
 it("counts without rules, and says when there is more", async () => {

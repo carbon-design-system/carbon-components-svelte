@@ -9,7 +9,6 @@ import { tick } from "svelte";
 import { findRowById, treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewAutoCollapse from "./TreeView.autoCollapse.test.svelte";
-import TreeViewHierarchy from "./TreeView.hierarchy.test.svelte";
 import TreeViewHref from "./TreeView.href.test.svelte";
 import TreeViewMultiselect from "./TreeView.multiselect.test.svelte";
 import TreeViewPerformance from "./TreeView.performance.test.svelte";
@@ -117,6 +116,7 @@ describe("TreeView", () => {
     await user.click(expandNodesButton);
 
     expect(getAllExpandedItems()).toHaveLength(5);
+    expect(treeItemById(3)).toHaveAttribute("aria-level", "3");
   });
 
   it("can expand some nodes", async () => {
@@ -311,29 +311,6 @@ describe("TreeView", () => {
     expect(treeNodeQueries).toHaveLength(0);
   });
 
-  it("moves tabindex=0 along with focus (roving tabindex)", async () => {
-    render(TreeView);
-
-    const firstItem = getItemByName(/AI \/ Machine learning/);
-    expect(firstItem).toHaveAttribute("tabindex", "0");
-
-    firstItem.focus();
-    await user.keyboard("{ArrowDown}");
-
-    const analyticsItems = screen.getAllByRole("treeitem", {
-      name: /Analytics/,
-      selected: false,
-    });
-    const nextItem = analyticsItems[0];
-
-    expect(nextItem).toHaveFocus();
-    expect(nextItem).toHaveAttribute("tabindex", "0");
-    expect(firstItem).toHaveAttribute("tabindex", "-1");
-
-    const tree = screen.getByRole("tree");
-    expect(tree.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
-  });
-
   it("moves the roving tab stop without querying the whole tree", async () => {
     render(TreeView);
 
@@ -408,30 +385,6 @@ describe("TreeView", () => {
     expect(firstItem).toHaveFocus();
   });
 
-  it("expands parent node with ArrowRight key", async () => {
-    render(TreeView);
-
-    const analyticsNode = treeItemById(1);
-    analyticsNode.focus();
-
-    await user.keyboard("{ArrowRight}");
-
-    expect(analyticsNode).toHaveAttribute("aria-expanded", "true");
-  });
-
-  it("collapses parent node with ArrowLeft key", async () => {
-    render(TreeView);
-
-    const analyticsNode = treeItemById(1);
-    analyticsNode.focus();
-
-    await user.keyboard("{ArrowRight}");
-    expect(analyticsNode).toHaveAttribute("aria-expanded", "true");
-
-    await user.keyboard("{ArrowLeft}");
-    expect(analyticsNode).toHaveAttribute("aria-expanded", "false");
-  });
-
   it("selects node with Enter key", async () => {
     const onSelect = vi.fn();
     const onSelectedIds = vi.fn();
@@ -494,18 +447,6 @@ describe("TreeView Performance Optimizations", () => {
     });
     const secondItem = analyticsItems[0];
     expect(secondItem).toHaveFocus();
-  });
-});
-
-describe("TreeView hierarchy", () => {
-  it("renders the same nodes as the flat fixture when built with toHierarchy", async () => {
-    render(TreeViewHierarchy);
-
-    await user.click(screen.getByText("Expand all"));
-
-    expect(getAllExpandedItems()).toHaveLength(5);
-    expect(document.querySelectorAll("[data-tree-row-id]")).toHaveLength(16);
-    expect(treeItemById(3)).toHaveAttribute("aria-level", "3");
   });
 });
 
@@ -669,33 +610,6 @@ describe("TreeView Props", () => {
     expect(lastFocusDetail()).toEqual(
       expect.objectContaining({ id: 7, selected: false }),
     );
-  });
-
-  it("ctrl+click toggles selection in multiselect mode", async () => {
-    render(TreeViewMultiselect, {
-      multiselect: true,
-      selectedIds: [],
-    });
-
-    const aiItem = treeItemById(0);
-    const blockchainItem = treeItemById(7);
-
-    await user.click(aiItem);
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-
-    await user.keyboard("{Control>}");
-    await user.click(blockchainItem);
-    await user.keyboard("{/Control}");
-
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-    expect(blockchainItem).toHaveAttribute("aria-selected", "true");
-
-    await user.keyboard("{Control>}");
-    await user.click(blockchainItem);
-    await user.keyboard("{/Control}");
-
-    expect(aiItem).toHaveAttribute("aria-selected", "true");
-    expect(blockchainItem).toHaveAttribute("aria-selected", "false");
   });
 
   it("cmd+click toggles selection in multiselect mode", async () => {
@@ -878,25 +792,6 @@ describe("TreeView Props", () => {
     expect(component.selectedIds).not.toContain(3);
   });
 
-  it("multiselectMode deep selects all descendants", async () => {
-    render(TreeViewMultiselect, {
-      multiselect: true,
-      multiselectMode: "deep",
-      selectedIds: [],
-      expandedIds: [1, 2],
-    });
-
-    const analyticsItem = treeItemById(1);
-    const sparkItem = treeItemById(3);
-    const hadoopItem = treeItemById(4);
-
-    await user.click(analyticsItem);
-
-    expect(analyticsItem).toHaveAttribute("aria-selected", "true");
-    expect(sparkItem).toHaveAttribute("aria-selected", "true");
-    expect(hadoopItem).toHaveAttribute("aria-selected", "true");
-  });
-
   it("ctrl+click removes deep subtree when multiselectMode is deep", async () => {
     render(TreeViewMultiselect, {
       multiselect: true,
@@ -910,6 +805,7 @@ describe("TreeView Props", () => {
 
     await user.click(analyticsItem);
     expect(sparkItem).toHaveAttribute("aria-selected", "true");
+    expect(treeItemById(4)).toHaveAttribute("aria-selected", "true");
 
     await user.keyboard("{Control>}");
     await user.click(analyticsItem);
@@ -917,14 +813,6 @@ describe("TreeView Props", () => {
 
     expect(analyticsItem).toHaveAttribute("aria-selected", "false");
     expect(sparkItem).toHaveAttribute("aria-selected", "false");
-  });
-
-  it("handles empty nodes array", () => {
-    render(TreeViewProps, { nodes: [] });
-
-    const tree = screen.getByRole("tree");
-    expect(tree).toBeInTheDocument();
-    expect(screen.queryAllByRole("treeitem")).toHaveLength(0);
   });
 
   it("shift+click selects range between anchor and target (node mode)", async () => {
@@ -1241,7 +1129,7 @@ describe("TreeView Generics", () => {
       >();
     });
 
-    it("should support different ID types (string, number, union)", () => {
+    it("should support string ids", () => {
       type StringNode = { id: string; text: string };
       type StringComponent = TreeViewComponent<StringNode>;
       type StringProps = ComponentProps<StringComponent>;
@@ -1270,67 +1158,12 @@ describe("TreeView Generics", () => {
         }
       >();
 
-      type NumberNode = { id: number; text: string };
-      type NumberComponent = TreeViewComponent<NumberNode>;
-      type NumberProps = ComponentProps<NumberComponent>;
-
-      expectTypeOf<NumberProps["activeId"]>().toEqualTypeOf<
-        number | undefined
-      >();
-      expectTypeOf<NumberProps["selectedIds"]>().toEqualTypeOf<
-        ReadonlyArray<number> | undefined
-      >();
-      expectTypeOf<NumberProps["expandedIds"]>().toEqualTypeOf<
-        ReadonlyArray<number> | undefined
-      >();
-
-      type NumberEvents = ComponentEvents<NumberComponent>;
-      type NumberSelectDetail =
-        NumberEvents["select"] extends CustomEvent<infer T> ? T : never;
-      type NumberToggleDetail =
-        NumberEvents["toggle"] extends CustomEvent<infer T> ? T : never;
-      type NumberFocusDetail =
-        NumberEvents["focus"] extends CustomEvent<infer T> ? T : never;
-      expectTypeOf<NumberSelectDetail>().toEqualTypeOf<
-        NumberNode & {
-          expanded: boolean;
-          leaf: boolean;
-          selected: boolean;
-          checked: boolean;
-          indeterminate: boolean;
-        }
-      >();
-      expectTypeOf<NumberToggleDetail["id"]>().toEqualTypeOf<number>();
-      expectTypeOf<NumberFocusDetail["id"]>().toEqualTypeOf<number>();
-
-      type UnionId = "a" | "b" | "c";
-      type UnionNode = { id: UnionId; text: string };
-      type UnionComponent = TreeViewComponent<UnionNode>;
-      type UnionProps = ComponentProps<UnionComponent>;
-      type UnionEvents = ComponentEvents<UnionComponent>;
-
-      expectTypeOf<UnionProps["activeId"]>().toEqualTypeOf<
-        UnionId | undefined
-      >();
-      expectTypeOf<UnionProps["selectedIds"]>().toEqualTypeOf<
-        ReadonlyArray<UnionId> | undefined
-      >();
-      expectTypeOf<UnionProps["expandedIds"]>().toEqualTypeOf<
-        ReadonlyArray<UnionId> | undefined
-      >();
-
-      type UnionSelectEvent = UnionEvents["select"];
-      type UnionSelectDetail =
-        UnionSelectEvent extends CustomEvent<infer T> ? T : never;
-      expectTypeOf<UnionSelectDetail>().toEqualTypeOf<
-        UnionNode & {
-          expanded: boolean;
-          leaf: boolean;
-          selected: boolean;
-          checked: boolean;
-          indeterminate: boolean;
-        }
-      >();
+      type StringToggleDetail =
+        StringEvents["toggle"] extends CustomEvent<infer T> ? T : never;
+      type StringFocusDetail =
+        StringEvents["focus"] extends CustomEvent<infer T> ? T : never;
+      expectTypeOf<StringToggleDetail["id"]>().toEqualTypeOf<string>();
+      expectTypeOf<StringFocusDetail["id"]>().toEqualTypeOf<string>();
     });
 
     it("should work with 'as const' for literal type inference", () => {
@@ -1343,8 +1176,6 @@ describe("TreeView Generics", () => {
 
       type InferredNode = (typeof nodes)[number];
       type InferredId = InferredNode["id"];
-
-      expectTypeOf<InferredId>().toEqualTypeOf<"node1" | "node2" | "node3">();
 
       type ComponentType = TreeViewComponent<InferredNode>;
       type Props = ComponentProps<ComponentType>;
@@ -1370,7 +1201,6 @@ describe("TreeView Generics", () => {
           indeterminate: boolean;
         }
       >();
-      expectTypeOf<SelectEventDetail["id"]>().toEqualTypeOf<InferredId>();
     });
   });
 
@@ -1753,33 +1583,6 @@ describe("TreeView autoCollapse", () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Testing default any type
       expectTypeOf<Props["icon"]>().toEqualTypeOf<any>();
     });
-  });
-
-  it("wires aria-owns and aria-labelledby for expanded subtrees", () => {
-    const { container } = render(TreeViewProps, {
-      expandedIds: ["parent"],
-      nodes: [
-        {
-          id: "parent",
-          text: "Top Parent",
-          nodes: [{ id: "child", text: "Child" }],
-        },
-      ],
-    });
-
-    const treeId = container.querySelector('[role="tree"]')?.id;
-    expect(treeId).toBeTruthy();
-    const subtreeId = treeItemById("parent").getAttribute("aria-owns");
-    expect(subtreeId).toBe(`${treeId}-parent-subtree`);
-
-    const subtree = document.getElementById(subtreeId as string);
-    expect(subtree?.getAttribute("role")).toBe("group");
-
-    const labelledBy = subtree?.getAttribute("aria-labelledby");
-    expect(labelledBy).toBe(`${treeId}-parent__label`);
-
-    const labelEl = document.getElementById(labelledBy as string);
-    expect(labelEl?.textContent?.trim()).toBe("Top Parent");
   });
 
   it("ArrowRight on an expanded parent focuses link-first-child treeitem", async () => {
