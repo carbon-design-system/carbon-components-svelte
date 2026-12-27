@@ -24,15 +24,7 @@
   // Block, not flex, so a long label can end in an ellipsis; slotted
   // labels get their flex row back from `fluid-label-slotted`.
   .#{$prefix}--text-input--fluid .#{$prefix}--label {
-    position: absolute;
-    z-index: 1;
-    display: block;
-    margin: 0;
-    max-inline-size: calc(100% - #{$carbon--spacing-05 * 2});
-    block-size: to-rem(16px);
-    inset-block-start: to-rem(13px);
-    inline-size: auto;
-    @include ccs-inset-inline($carbon--spacing-05, auto);
+    @include fluid-label(max-inline-size);
   }
 
   // The maxCount counter is a second `.bx--label` in the same wrapper, so
@@ -44,12 +36,6 @@
 
   .#{$prefix}--text-input--fluid.#{$prefix}--text-input-wrapper--readonly .#{$prefix}--text-input__field-wrapper .#{$prefix}--text-input {
     color: $text-secondary;
-  }
-
-  .#{$prefix}--text-input--fluid .#{$prefix}--label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .#{$prefix}--text-input--fluid .#{$prefix}--label.#{$prefix}--label--slotted {
@@ -101,7 +87,7 @@
 
   .#{$prefix}--text-input--fluid .#{$prefix}--text-input--invalid~.#{$prefix}--text-input__divider,
   .#{$prefix}--text-input--fluid .#{$prefix}--text-input--warning~.#{$prefix}--text-input__divider {
-    @include fluid-divider-frame;
+    @include fluid-divider-rule;
   }
 
   // Status icon pinned to the first line of the message; the base rule
