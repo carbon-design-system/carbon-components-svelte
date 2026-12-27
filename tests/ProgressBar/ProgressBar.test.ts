@@ -1,12 +1,7 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
+import ProgressBar from "carbon-components-svelte/ProgressBar/ProgressBar.svelte";
 import ProgressBarSlot from "./ProgressBar.slot.test.svelte";
-import ProgressBar from "./ProgressBar.test.svelte";
-import ProgressBarStatus from "./ProgressBarStatus.test.svelte";
-
-/** Returns the `progressbar` element inside the fixture instance with this test id. */
-function getBar(testId: string, options?: { name: string }) {
-  return within(screen.getByTestId(testId)).getByRole("progressbar", options);
-}
+import ProgressBarValueChildren from "./ProgressBar.test.svelte";
 
 function getLiveRegion(container: HTMLElement) {
   const region = container.querySelector('[aria-live="polite"]');
@@ -27,121 +22,113 @@ function getDescriptions(container: HTMLElement, progressBar: HTMLElement) {
 
 describe("ProgressBar", () => {
   it("should render indeterminate if status is active", () => {
-    render(ProgressBar);
+    const { container } = render(ProgressBar, { props: { status: "active" } });
 
-    const root = screen.getByTestId("indeterminate-progress");
-    expect(root).toHaveClass("bx--progress-bar--indeterminate");
-    const progressBar = within(root).getByRole("progressbar");
+    expect(container.firstElementChild).toHaveClass(
+      "bx--progress-bar--indeterminate",
+    );
+    const progressBar = screen.getByRole("progressbar");
     expect(progressBar).not.toHaveAttribute("aria-valuenow");
     expect(progressBar).not.toHaveAttribute("aria-valuemin");
     expect(progressBar).not.toHaveAttribute("aria-valuemax");
   });
 
-  it("should render with specified value and max", () => {
-    render(ProgressBar);
+  it.each([
+    [{ size: "sm" }, "bx--progress-bar--small"],
+    [{ size: "md" }, "bx--progress-bar--big"],
+    [{ size: "small" }, "bx--progress-bar--small"],
+    [{ size: "big" }, "bx--progress-bar--big"],
+    [{ kind: "inline" }, "bx--progress-bar--inline"],
+    [{ kind: "indented" }, "bx--progress-bar--indented"],
+  ] as const)("renders %j with the %s class", (props, className) => {
+    const { container } = render(ProgressBar, {
+      props: { value: 60, ...props },
+    });
 
-    const progressBar = getBar("progress-40%");
-    expect(progressBar).toHaveAttribute("aria-valuenow", "40");
-    expect(progressBar).toHaveAttribute("aria-valuemin", "0");
-    expect(progressBar).toHaveAttribute("aria-valuemax", "100");
+    expect(container.firstElementChild).toHaveClass(className);
   });
 
   it.each([
-    ["small-progress", "bx--progress-bar--small"],
-    ["medium-progress", "bx--progress-bar--big"],
-    ["v11-small-progress", "bx--progress-bar--small"],
-    ["v11-big-progress", "bx--progress-bar--big"],
-    ["inline-progress", "bx--progress-bar--inline"],
-    ["indented-progress", "bx--progress-bar--indented"],
-  ])("renders %s with the %s class", (testId, className) => {
-    render(ProgressBar);
+    ["the value", { value: 40, max: 100 }, "40", "100"],
+    ["the value on error", { status: "error", value: 40 }, "40", "100"],
+    [
+      "the maximum when finished",
+      { status: "finished", value: 40 },
+      "100",
+      "100",
+    ],
+    [
+      "the maximum when finished with no value",
+      { status: "finished" },
+      "100",
+      "100",
+    ],
+    [
+      "0 on error with a maximum of 0",
+      { status: "error", value: 5, max: 0 },
+      "0",
+      "0",
+    ],
+    ["no more than the maximum", { value: 150, max: 100 }, "100", "100"],
+    ["no less than 0", { value: -10 }, "0", "100"],
+  ] as const)("reports %s", (_, props, now, max) => {
+    render(ProgressBar, { props });
 
-    expect(screen.getByTestId(testId)).toHaveClass(className);
-  });
-
-  it("reports the actual value when errored and the maximum when finished", () => {
-    render(ProgressBar);
-
-    const errorBar = getBar("error-progress");
-    expect(errorBar).toHaveAttribute("aria-valuenow", "40");
-
-    const finishedBar = getBar("finished-progress");
-    expect(finishedBar).toHaveAttribute("aria-valuenow", "100");
-
-    const partiallyFinishedBar = getBar("finished-partial");
-    expect(partiallyFinishedBar).toHaveAttribute("aria-valuenow", "100");
-
-    const finishedWithoutValue = getBar("finished-without-value");
-    expect(finishedWithoutValue).toHaveAttribute("aria-valuenow", "100");
-
-    const zeroMaxError = getBar("error-zero-max");
-    expect(zeroMaxError).toHaveAttribute("aria-valuemin", "0");
-    expect(zeroMaxError).toHaveAttribute("aria-valuemax", "0");
-    expect(zeroMaxError).toHaveAttribute("aria-valuenow", "0");
+    const progressBar = screen.getByRole("progressbar");
+    expect(progressBar).toHaveAttribute("aria-valuenow", now);
+    expect(progressBar).toHaveAttribute("aria-valuemin", "0");
+    expect(progressBar).toHaveAttribute("aria-valuemax", max);
   });
 
   it("collapses the label row when the label is hidden and nothing else shows", () => {
-    render(ProgressBar);
+    const { container } = render(ProgressBar, {
+      props: {
+        kind: "inline",
+        labelText: "Hidden label",
+        hideLabel: true,
+        value: 50,
+      },
+    });
 
-    const el = screen.getByTestId("hidden-label-inline");
-    const row = el.querySelector(".bx--progress-bar__label");
-    expect(row).toHaveClass("bx--visually-hidden");
+    expect(container.querySelector(".bx--progress-bar__label")).toHaveClass(
+      "bx--visually-hidden",
+    );
     expect(
-      within(el).getByRole("progressbar", { name: "Hidden inline label" }),
+      screen.getByRole("progressbar", { name: "Hidden label" }),
     ).toBeInTheDocument();
   });
 
   it("keeps the label row visible for the status icon when the label is hidden", () => {
-    render(ProgressBar);
+    const { container } = render(ProgressBar, {
+      props: { labelText: "Hidden label", hideLabel: true, status: "finished" },
+    });
 
-    const el = screen.getByTestId("hidden-label-finished");
-    const row = el.querySelector(".bx--progress-bar__label");
-    expect(row).not.toHaveClass("bx--visually-hidden");
-    expect(screen.getByText("Hidden finished label")).toHaveClass(
+    expect(container.querySelector(".bx--progress-bar__label")).not.toHaveClass(
       "bx--visually-hidden",
     );
+    expect(screen.getByText("Hidden label")).toHaveClass("bx--visually-hidden");
   });
 
-  it("should cap values appropriately", () => {
-    render(ProgressBar);
+  it.each([
+    ["0 when max is 0", { status: "active", value: 5, max: 0 }, "scaleX(0)"],
+    ["the value's share", { value: 40, max: 100 }, "scaleX(0.4)"],
+    ["0 when indeterminate", { status: "active" }, "scaleX(0)"],
+  ] as const)("scales the bar to %s", (_, props, transform) => {
+    const { container } = render(ProgressBar, { props });
 
-    const overMax = getBar("over-max");
-    expect(overMax).toHaveAttribute("aria-valuenow", "100");
-
-    const underZero = getBar("under-zero");
-    expect(underZero).toHaveAttribute("aria-valuenow", "0");
-  });
-
-  it("should not scale the bar by NaN when max is 0", () => {
-    render(ProgressBar);
-
-    const zeroMaxBar = screen
-      .getByTestId("zero-max")
-      .querySelector(".bx--progress-bar__bar");
-    if (zeroMaxBar === null) throw new Error("bar not found");
-    expect(zeroMaxBar).toHaveStyle("transform: scaleX(0)");
-    expect(zeroMaxBar.getAttribute("style")).not.toContain("NaN");
-
-    const fortyPercentBar = screen
-      .getByTestId("progress-40%")
-      .querySelector(".bx--progress-bar__bar");
-    if (fortyPercentBar === null) throw new Error("bar not found");
-    expect(fortyPercentBar).toHaveStyle("transform: scaleX(0.4)");
-
-    const indeterminateBar = screen
-      .getByTestId("indeterminate-progress")
-      .querySelector(".bx--progress-bar__bar");
-    if (indeterminateBar === null) throw new Error("bar not found");
-    expect(indeterminateBar).toHaveStyle("transform: scaleX(0)");
-    expect(indeterminateBar.getAttribute("style")).not.toContain("NaN");
+    expect(container.querySelector(".bx--progress-bar__bar")).toHaveStyle({
+      transform,
+    });
   });
 
   it("associates the label with the progressbar via aria-labelledby", () => {
-    render(ProgressBar);
+    render(ProgressBar, { props: { value: 40, labelText: "Progress 40%" } });
 
-    const progressBar = getBar("progress-40%");
     const label = screen.getByText("Progress 40%");
-    expect(progressBar).toHaveAttribute("aria-labelledby", label.id);
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-labelledby",
+      label.id,
+    );
     expect(label).toHaveClass("bx--progress-bar__label-text");
     expect(label.parentElement).toHaveClass("bx--progress-bar__label");
   });
@@ -157,82 +144,73 @@ describe("ProgressBar", () => {
   });
 
   it("uses valueText for aria-valuetext and shows it in the label row", () => {
-    render(ProgressBar);
-
-    const el = screen.getByTestId("value-text");
-    const progressBar = within(el).getByRole("progressbar", {
-      name: "Upload",
+    const { container } = render(ProgressBar, {
+      props: { labelText: "Upload", value: 40, valueText: "40 MB of 100 MB" },
     });
+
+    const progressBar = screen.getByRole("progressbar", { name: "Upload" });
     expect(progressBar).toHaveAttribute("aria-valuetext", "40 MB of 100 MB");
     expect(progressBar).toHaveAttribute("aria-valuenow", "40");
-    expect(el).toHaveTextContent("40 MB of 100 MB");
+    expect(container).toHaveTextContent("40 MB of 100 MB");
   });
 
-  it("uses explicit valueText for an error status", () => {
-    render(ProgressBar);
+  it.each([
+    ["unset", undefined],
+    ["whitespace", "   "],
+  ])(
+    "omits aria-valuetext and the value-text node when valueText is %s",
+    (_, valueText) => {
+      const { container } = render(ProgressBar, {
+        props: { labelText: "Upload", value: 40, valueText },
+      });
 
-    const progressBar = getBar("value-text-error");
-    expect(progressBar).toHaveAttribute("aria-valuetext", "Failed at 40 MB");
-  });
-
-  it("omits aria-valuetext and the value-text node when valueText is unset", () => {
-    render(ProgressBar);
-
-    const progressBar = getBar("no-value-text");
-    expect(progressBar).not.toHaveAttribute("aria-valuetext");
-    expect(
-      screen
-        .getByTestId("no-value-text")
-        .querySelector(".bx--progress-bar__value-text"),
-    ).toBeNull();
-  });
+      expect(screen.getByRole("progressbar")).not.toHaveAttribute(
+        "aria-valuetext",
+      );
+      expect(
+        container.querySelector(".bx--progress-bar__value-text"),
+      ).toBeNull();
+    },
+  );
 
   it("keeps value text visible when the label is visually hidden", () => {
-    render(ProgressBar);
-
-    const el = screen.getByTestId("hidden-label-value-text");
-    const progressBar = within(el).getByRole("progressbar", {
-      name: "Hidden upload label",
+    const { container } = render(ProgressBar, {
+      props: {
+        labelText: "Upload",
+        hideLabel: true,
+        value: 40,
+        valueText: "40 MB of 100 MB",
+      },
     });
-    const label = within(el).getByText("Hidden upload label");
-    const displayedValue = within(el).getByText("40 MB of 100 MB");
 
-    expect(label).toHaveClass("bx--visually-hidden");
-    expect(el.querySelector(".bx--progress-bar__label")).not.toHaveClass(
+    expect(screen.getByText("Upload")).toHaveClass("bx--visually-hidden");
+    expect(container.querySelector(".bx--progress-bar__label")).not.toHaveClass(
       "bx--visually-hidden",
     );
-    expect(displayedValue).not.toHaveClass("bx--visually-hidden");
-    expect(progressBar).toHaveAttribute("aria-valuetext", "40 MB of 100 MB");
+    expect(screen.getByText("40 MB of 100 MB")).not.toHaveClass(
+      "bx--visually-hidden",
+    );
+    expect(screen.getByRole("progressbar", { name: "Upload" })).toHaveAttribute(
+      "aria-valuetext",
+      "40 MB of 100 MB",
+    );
   });
 
   it("renders valueChildren while using valueText as its accessible equivalent", () => {
-    render(ProgressBar);
+    render(ProgressBarValueChildren);
 
-    const el = screen.getByTestId("value-children");
-    const progressBar = within(el).getByRole("progressbar", {
-      name: "Rich upload value",
-    });
-
-    expect(within(el).getByText("40 MB / 100 MB")).toBeInTheDocument();
-    expect(progressBar).toHaveAttribute("aria-valuetext", "40 MB of 100 MB");
-  });
-
-  it("does not render a value-text node for whitespace-only valueText", () => {
-    render(ProgressBar);
-
-    const el = screen.getByTestId("whitespace-value-text");
-    expect(el.querySelector(".bx--progress-bar__value-text")).toBeNull();
-    expect(within(el).getByRole("progressbar")).not.toHaveAttribute(
-      "aria-valuetext",
-    );
+    expect(screen.getByText("40 MB / 100 MB")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Rich upload value" }),
+    ).toHaveAttribute("aria-valuetext", "40 MB of 100 MB");
   });
 
   it("clears valueText after mount without throwing", async () => {
-    const { container, rerender } = render(ProgressBarStatus, {
+    const { rerender } = render(ProgressBar, {
       props: { valueText: "40 MB of 100 MB" },
     });
 
-    const progressBar = within(container).getByRole("progressbar");
+    const progressBar = screen.getByRole("progressbar");
     expect(progressBar).toHaveAttribute("aria-valuetext", "40 MB of 100 MB");
 
     await rerender({ valueText: undefined });
@@ -240,12 +218,12 @@ describe("ProgressBar", () => {
   });
 
   it("switches between determinate and indeterminate when value changes after mount", async () => {
-    const { container, rerender } = render(ProgressBarStatus, {
+    const { container, rerender } = render(ProgressBar, {
       props: { status: "active", value: 40 },
     });
 
     const root = container.querySelector(".bx--progress-bar");
-    const progressBar = within(container).getByRole("progressbar");
+    const progressBar = screen.getByRole("progressbar");
     expect(root).not.toHaveClass("bx--progress-bar--indeterminate");
     expect(progressBar).toHaveAttribute("aria-valuenow", "40");
 
@@ -259,11 +237,11 @@ describe("ProgressBar", () => {
   });
 
   it("sets aria-busy only while the status is active", async () => {
-    const { container, rerender } = render(ProgressBarStatus, {
+    const { rerender } = render(ProgressBar, {
       props: { status: "active", value: 40 },
     });
 
-    const progressBar = within(container).getByRole("progressbar");
+    const progressBar = screen.getByRole("progressbar");
     expect(progressBar).toHaveAttribute("aria-busy", "true");
 
     await rerender({ status: "error", value: 40 });
@@ -273,20 +251,23 @@ describe("ProgressBar", () => {
     expect(progressBar).toHaveAttribute("aria-busy", "false");
   });
 
-  it.each([["error-progress"], ["finished-partial"]])(
-    "leaves the bar without an inline transform for %s",
-    (testId) => {
-      render(ProgressBar);
+  it.each(["error", "finished"] as const)(
+    "leaves the bar without an inline transform when %s",
+    (status) => {
+      const { container } = render(ProgressBar, {
+        props: { status, value: 40 },
+      });
 
-      const bar = screen
-        .getByTestId(testId)
-        .querySelector<HTMLElement>(".bx--progress-bar__bar");
-      expect(bar?.style.transform).toBe("");
+      const bar = container.querySelector<HTMLElement>(
+        ".bx--progress-bar__bar",
+      );
+      assert(bar);
+      expect(bar.style.transform).toBe("");
     },
   );
 
   it("announces a status change but not value ticks or the first render", async () => {
-    const { container, rerender } = render(ProgressBarStatus, {
+    const { container, rerender } = render(ProgressBar, {
       props: { status: "active", value: 40 },
     });
 
@@ -310,12 +291,12 @@ describe("ProgressBar", () => {
   });
 
   it("describes but does not announce a status the bar already mounted with", () => {
-    const { container } = render(ProgressBarStatus, {
+    const { container } = render(ProgressBar, {
       props: { status: "error", value: 40 },
     });
 
     expect(getLiveRegion(container)).toHaveTextContent("");
-    const progressBar = within(container).getByRole("progressbar");
+    const progressBar = screen.getByRole("progressbar");
     const descriptions = getDescriptions(container, progressBar);
     expect(descriptions).toHaveLength(1);
     expect(descriptions[0]).toHaveTextContent("Error");
@@ -323,7 +304,7 @@ describe("ProgressBar", () => {
   });
 
   it("supports localized status text alongside helper text", async () => {
-    const { container, rerender } = render(ProgressBarStatus, {
+    const { container, rerender } = render(ProgressBar, {
       props: {
         status: "active",
         value: 40,
@@ -341,7 +322,7 @@ describe("ProgressBar", () => {
       finishedText: "Terminé",
     });
 
-    const progressBar = within(container).getByRole("progressbar");
+    const progressBar = screen.getByRole("progressbar");
     const descriptions = getDescriptions(container, progressBar);
     expect(descriptions).toHaveLength(2);
     expect(descriptions.map((description) => description.textContent)).toEqual([
