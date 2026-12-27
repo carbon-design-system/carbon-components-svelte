@@ -26,7 +26,6 @@
 
   let collapsed = false;
   let protocol = 0;
-  let selectedRowIds: string[] = [];
 </script>
 
 <!--
@@ -35,13 +34,7 @@
   both, so it stays in the row.
 -->
 <div data-testid="table-frame">
-  <DataTable
-    title="Load balancers"
-    {headers}
-    {rows}
-    batchSelection
-    bind:selectedRowIds
-  >
+  <DataTable title="Load balancers" {headers} {rows} batchSelection>
     <Toolbar overflow="popover" bind:collapsed>
       <ToolbarBatchActions>
         <Button>Restart</Button>

@@ -1,10 +1,6 @@
 <script lang="ts">
   import { TreeView } from "carbon-components-svelte";
 
-  let activeId = "";
-  let selectedIds: string[] = [];
-  let expandedIds: string[] = [];
-
   const nodes = [
     {
       id: "1",
@@ -21,11 +17,4 @@
   ];
 </script>
 
-<TreeView
-  data-testid="tree-view"
-  labelText="Tree"
-  {nodes}
-  bind:activeId
-  bind:selectedIds
-  bind:expandedIds
-/>
+<TreeView data-testid="tree-view" labelText="Tree" {nodes} />

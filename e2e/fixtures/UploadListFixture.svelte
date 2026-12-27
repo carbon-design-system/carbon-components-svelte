@@ -42,7 +42,6 @@
     return new Promise(() => {});
   });
   uploads.add(files);
-  let open = true;
 </script>
 
 <main style="padding: 1rem">
@@ -50,7 +49,6 @@
   <UploadList
     tasks={$uploads}
     {dock}
-    bind:open
     on:retry={({ detail }) => uploads.retry(detail.file)}
     on:cancel={({ detail }) => uploads.remove(detail.file)}
     on:pause={() => uploads.pause()}

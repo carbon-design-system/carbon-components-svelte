@@ -17,11 +17,9 @@
   import TextBold from "carbon-icons-svelte/lib/TextBold.svelte";
   import TextItalic from "carbon-icons-svelte/lib/TextItalic.svelte";
   import Upload from "carbon-icons-svelte/lib/Upload.svelte";
-
-  let open = true;
 </script>
 
-<Modal bind:open passiveModal modalHeading="Workspace settings">
+<Modal open passiveModal modalHeading="Workspace settings">
   <ContentSwitcher>
     <Switch text="Grid view" icon={Grid} />
     <Switch text="List view" icon={List} />

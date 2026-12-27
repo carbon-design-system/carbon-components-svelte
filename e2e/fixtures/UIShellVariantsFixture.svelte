@@ -30,7 +30,6 @@
   import UserAvatarFilledAlt from "carbon-icons-svelte/lib/UserAvatarFilledAlt.svelte";
 
   let isSideNavOpen = true;
-  let panelOpen = true;
 </script>
 
 <!--
@@ -60,11 +59,7 @@
     <HeaderActionLink href="#" icon={Launch} />
     <HeaderActionLink href="#" icon={Launch} linkIsActive />
     <HeaderAction icon={UserAvatarFilledAlt} text="Account" />
-    <HeaderAction
-      bind:isOpen={panelOpen}
-      icon={UserAvatarFilledAlt}
-      transition={false}
-    >
+    <HeaderAction isOpen icon={UserAvatarFilledAlt} transition={false}>
       <HeaderPanelLinks>
         <HeaderPanelDivider>Switcher</HeaderPanelDivider>
         <HeaderPanelLink href="#">Link 1</HeaderPanelLink>
