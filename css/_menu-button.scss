@@ -37,48 +37,40 @@
   .#{$prefix}--menu[data-carbon-menu-button-icon-only] {
     &::after {
       position: absolute;
+      left: 0;
       display: block;
+      width: to-rem(32px);
+      height: to-rem(3px);
       background-color: $layer;
       content: "";
     }
 
     &[data-floating-menu-direction="bottom"]::after {
       top: to-rem(-3px);
-      left: 0;
-      width: to-rem(32px);
-      height: to-rem(3px);
     }
 
     &[data-floating-menu-direction="top"]::after {
       bottom: to-rem(-3px);
-      left: 0;
-      width: to-rem(32px);
-      height: to-rem(3px);
     }
 
-    &.#{$prefix}--menu--xs[data-floating-menu-direction="bottom"]::after,
-    &.#{$prefix}--menu--xs[data-floating-menu-direction="top"]::after {
+    &.#{$prefix}--menu--xs::after {
       width: to-rem(24px);
     }
 
-    &.#{$prefix}--menu--md[data-floating-menu-direction="bottom"]::after,
-    &.#{$prefix}--menu--md[data-floating-menu-direction="top"]::after {
+    &.#{$prefix}--menu--md::after {
       width: to-rem(40px);
     }
 
-    &.#{$prefix}--menu--lg[data-floating-menu-direction="bottom"]::after,
-    &.#{$prefix}--menu--lg[data-floating-menu-direction="top"]::after {
+    &.#{$prefix}--menu--lg::after {
       width: to-rem(48px);
     }
 
-    &[data-carbon-align="end"][data-floating-menu-direction="bottom"]::after,
-    &[data-carbon-align="end"][data-floating-menu-direction="top"]::after {
+    &[data-carbon-align="end"]::after {
       right: 0;
       left: auto;
     }
 
-    &[data-carbon-align="center"][data-floating-menu-direction="bottom"]::after,
-    &[data-carbon-align="center"][data-floating-menu-direction="top"]::after {
+    &[data-carbon-align="center"]::after {
       left: 50%;
       transform: translateX(-50%);
     }
