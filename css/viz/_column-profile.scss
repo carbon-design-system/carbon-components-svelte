@@ -1,0 +1,151 @@
+/// ColumnProfile: what a column of a table holds, as bars that filter it and
+/// two facts. Bar heights come from `--bx-viz-pct`.
+/// @access private
+/// @group viz
+@mixin viz-column-profile {
+  // Text on one line would make the column as wide as it is.
+  .#{$prefix}--viz-column-profile {
+    inline-size: 0;
+    min-inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-column-profile__bars {
+    display: inline-flex;
+    align-items: stretch;
+    block-size: to-rem(32px);
+    gap: to-rem(2px);
+    margin-block-end: $carbon--spacing-03;
+    max-inline-size: 100%;
+    vertical-align: top;
+  }
+
+  .#{$prefix}--viz-column-profile__bar {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: flex-end;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    inline-size: to-rem(24px);
+    min-inline-size: 0;
+  }
+
+  // A low bar takes a press on its whole height, up to the edge of the row.
+  .#{$prefix}--viz-column-profile__bar::after {
+    position: absolute;
+    content: "";
+    inset: to-rem(-8px) to-rem(-1px);
+  }
+
+  .#{$prefix}--viz-column-profile__bar--blank {
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-column-profile__bar:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-column-profile__all {
+    position: relative;
+    background: $border-subtle;
+    block-size: calc(var(--bx-viz-pct) * 1%);
+    inline-size: 100%;
+    min-block-size: to-rem(1px);
+  }
+
+  .#{$prefix}--viz-column-profile__left {
+    position: absolute;
+    background: $icon-secondary;
+    block-size: calc(var(--bx-viz-pct) * 1%);
+    inset-block-end: 0;
+    inset-inline: 0;
+    transition: block-size $duration--moderate-01
+      carbon--motion(standard, productive);
+  }
+
+  // Its own filter doesn't change the bars of a column, only which stands out.
+  .#{$prefix}--viz-column-profile__bars--filtered
+    .#{$prefix}--viz-column-profile__left {
+    background: $border-strong;
+  }
+
+  .#{$prefix}--viz-column-profile__bar--blank
+    .#{$prefix}--viz-column-profile__all {
+    background: none;
+    outline: to-rem(1px) dashed $border-strong;
+    outline-offset: to-rem(-1px);
+  }
+
+  .#{$prefix}--viz-column-profile__bar--blank
+    .#{$prefix}--viz-column-profile__left {
+    background: repeating-linear-gradient(
+      135deg,
+      $icon-secondary 0 to-rem(1px),
+      transparent to-rem(1px) to-rem(4px)
+    );
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-column-profile__bar:not(.#{$prefix}--viz-column-profile__bar--blank):hover
+      .#{$prefix}--viz-column-profile__left {
+      background: $icon-primary;
+    }
+  }
+
+  .#{$prefix}--viz-column-profile__bar[aria-pressed="true"]
+    .#{$prefix}--viz-column-profile__left {
+    background: $border-interactive;
+  }
+
+  .#{$prefix}--viz-column-profile__bar--blank[aria-pressed="true"]
+    .#{$prefix}--viz-column-profile__left {
+    background: repeating-linear-gradient(
+      135deg,
+      $border-interactive 0 to-rem(2px),
+      transparent to-rem(2px) to-rem(4px)
+    );
+  }
+
+  .#{$prefix}--viz-column-profile__fact {
+    overflow: hidden;
+    min-block-size: to-rem(16px);
+    color: $text-secondary;
+    text-align: match-parent;
+    text-align: -webkit-match-parent;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .#{$prefix}--viz-column-profile__left {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-column-profile__all {
+      outline: to-rem(1px) solid GrayText;
+      outline-offset: to-rem(-1px);
+    }
+
+    .#{$prefix}--viz-column-profile__bar
+      .#{$prefix}--viz-column-profile__left {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-column-profile__bar[aria-pressed="true"]
+      .#{$prefix}--viz-column-profile__left {
+      background: Highlight;
+    }
+  }
+}
+
+@include exports("viz-column-profile") {
+  @include viz-column-profile;
+}
