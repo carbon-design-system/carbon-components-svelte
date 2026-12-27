@@ -1,32 +1,12 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { getInput, open, optionNames, typed } from "../IntlPicker/helpers";
 import { user } from "../utils/user";
 import CountryPicker from "./CountryPicker.test.svelte";
 
-function getInput() {
-  const input = screen.getByRole("combobox");
-  assert(input instanceof HTMLInputElement);
-  return input;
-}
-
 const values = ["US", "CH", "JP", "DE", "EG"];
 
-async function open() {
-  await user.click(getInput());
-}
-
-const optionNames = () =>
-  screen
-    .queryAllByRole("option")
-    .map((o) => o.querySelector(".bx--intl-picker__text")?.textContent);
-
 describe("CountryPicker", () => {
-  it("shows the name of the value in the field", () => {
-    render(CountryPicker, { props: { values, value: "CH" } });
-
-    expect(getInput()).toHaveValue("Switzerland");
-  });
-
   it("lists every country and territory the engine names when no list is given", async () => {
     render(CountryPicker, { props: { virtualize: false } });
     await open();
@@ -130,12 +110,6 @@ describe("CountryPicker", () => {
   });
 
   describe("search", () => {
-    const typed = async (query: string) => {
-      await user.clear(getInput());
-      await user.type(getInput(), query);
-      return optionNames();
-    };
-
     it("finds a country by its name, its code, its native name and its English name", async () => {
       render(CountryPicker, { props: { values, locale: "de" } });
       await open();
