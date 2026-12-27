@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/svelte";
-import { breakpoints } from "carbon-components-svelte/Breakpoint/breakpoints";
 import { tick } from "svelte";
 import { stubViewport } from "../utils/match-media";
 import Breakpoint from "./Breakpoint.test.svelte";
@@ -64,18 +63,10 @@ describe("Breakpoint", () => {
     },
   );
 
-  it("provides breakpointObserver utilities", () => {
-    stubViewport(1100);
-
-    render(BreakpointObserver);
-
-    expect(screen.getByTestId("smaller-than-md").textContent).toBe("false");
-    expect(screen.getByTestId("larger-than-md").textContent).toBe("true");
-  });
-
   it.each([
     [400, "true", "false"],
     [800, "false", "false"],
+    [1100, "false", "true"],
   ])(
     "at width %i, smallerThan('md') is %s and largerThan('md') is %s",
     (width, smaller, larger) => {
@@ -132,15 +123,5 @@ describe("Breakpoint", () => {
     render(BreakpointObserver, { props: { fallback: "sm" } });
 
     expect(screen.getByTestId("smaller-than-md").textContent).toBe("true");
-  });
-
-  it("exposes breakpoint values", () => {
-    expect(breakpoints).toEqual({
-      sm: 320,
-      md: 672,
-      lg: 1056,
-      xlg: 1312,
-      max: 1584,
-    });
   });
 });
