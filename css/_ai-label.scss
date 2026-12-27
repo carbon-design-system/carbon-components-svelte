@@ -200,6 +200,9 @@ $ai-label-sizes: (
     box-sizing: border-box;
     width: to-rem(12px);
     height: to-rem(12px);
+    // Half of it lies on the callout, whose gradient would start again.
+    background: none;
+    background-color: inherit;
   }
 
   // The toggletip's caret shadow is dark; the callout casts its own.

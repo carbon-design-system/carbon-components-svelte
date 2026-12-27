@@ -22,17 +22,22 @@
     min-width: 13rem;
     max-width: 18rem;
     padding: $spacing-02 0;
-    background-color: $layer;
+    @include overlay-fill;
+
     visibility: hidden;
   }
 
   // ccs: a menu that hangs from a button, not a context menu or a submenu.
   .#{$prefix}--menu[data-floating-menu-direction='bottom'] {
     @include menu-shadow(below);
+
+    margin-block-start: $ccs-overlay-gap;
   }
 
   .#{$prefix}--menu[data-floating-menu-direction='top'] {
     @include menu-shadow(above);
+
+    margin-block-end: $ccs-overlay-gap;
   }
 
   .#{$prefix}--menu--open {
@@ -51,7 +56,7 @@
   .#{$prefix}--menu-option {
     position: relative;
     height: $size-small;
-    background-color: $layer;
+    background-color: ccs-until($layer, 'ccs-overlay-fill');
     color: $text-primary;
     cursor: pointer;
     transition: background-color $duration--fast-01 motion(standard, productive);

@@ -40,8 +40,40 @@
 /// @example @include box-shadow;
 /// @group global-helpers
 @mixin box-shadow {
-  box-shadow: 0 2px 6px $shadow;
+  @include overlay-shadow(0 2px 6px $shadow);
 }
+
+/// ccs: a value that goes once a theme sets the token. The empty fallback
+/// leaves the value as it is. With the token in it, it isn't valid, and the
+/// property takes its initial value: no shadow, no filter, no color.
+/// @param {*} $value - The value until then
+/// @param {String} $token - The token, without `--`
+/// @access private
+/// @group global-helpers
+@function ccs-until($value, $token) {
+  @return #{$value} #{"var(--" + $token + ",)"};
+}
+
+/// ccs: the shadow of what opens above the page.
+/// @param {List} $shadow - The shadow until a theme sets one
+/// @access private
+/// @group global-helpers
+@mixin overlay-shadow($shadow) {
+  box-shadow: var(--ccs-shadow-overlay, #{$shadow});
+}
+
+/// ccs: the background of what opens above the page.
+/// @param {Color} $fill - The color until a theme sets one
+/// @access private
+/// @group global-helpers
+@mixin overlay-fill($fill: $layer) {
+  background: var(--ccs-overlay-fill, $fill);
+}
+
+/// ccs: the space between a field or button and its menu.
+/// @access private
+/// @group global-helpers
+$ccs-overlay-gap: var(--ccs-overlay-gap, 0px);
 
 /// ccs: the shadow of a menu that hangs from a button or field. None falls on
 /// the side where the two meet, or the menu looks as if it lay above its own
@@ -50,7 +82,7 @@
 /// @access private
 /// @group global-helpers
 @mixin menu-shadow($side) {
-  box-shadow: 0 if($side == above, -6px, 6px) 6px -2px $shadow;
+  @include overlay-shadow(0 if($side == above, -6px, 6px) 6px -2px $shadow);
 }
 
 /// ccs: `solid`, or `dotted` under `prefers-contrast`. One custom property set

@@ -60,8 +60,9 @@
     display: grid;
     max-width: to-rem(256px);
     padding: $carbon--spacing-03 $carbon--spacing-05;
-    background-color: $layer;
-    box-shadow: 0 2px 6px $shadow;
+    @include overlay-fill;
+    @include box-shadow;
+
     color: $text-primary;
     overflow-wrap: anywhere;
     pointer-events: none;

@@ -1,0 +1,27 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Forced colors replace a fill's color but keep its gradient, which a theme
+/// can set as `--ccs-overlay-fill`. After the components, so it wins.
+/// @access private
+/// @group components
+@mixin overlay-tokens-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--list-box__menu,
+    .#{$prefix}--menu,
+    .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open,
+    .#{$prefix}--overflow-menu-options,
+    .#{$prefix}--popover-contents,
+    .#{$prefix}--search-menu__menu,
+    .#{$prefix}--mentions__menu,
+    .#{$prefix}--date-picker__calendar--open,
+    .#{$prefix}--profile-menu,
+    .#{$prefix}--tree-move__label {
+      background-image: none;
+    }
+  }
+}
+
+@include exports("overlay-tokens-forced-colors") {
+  @include overlay-tokens-forced-colors;
+}

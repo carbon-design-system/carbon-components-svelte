@@ -66,7 +66,7 @@
     // ~4px past the calendar's own top edge into that seam regardless, so a
     // -4px spread pulls the shadow in before blurring (spread <= offset-y -
     // blur) to keep it off the input while leaving it visible below/aside.
-    box-shadow: 0 2px 6px -4px $shadow;
+    @include overlay-shadow(0 2px 6px -4px $shadow);
 
     z-index: 99999;
     display: flex;
@@ -75,11 +75,12 @@
     justify-content: center;
     width: to-rem(288px);
     height: to-rem(336px);
-    margin-top: to-rem(-2px);
+    margin-top: calc(#{$ccs-overlay-gap} - #{to-rem(2px)});
     padding: $carbon--spacing-02 $carbon--spacing-02 $carbon--spacing-03
       $carbon--spacing-02;
     overflow: hidden;
-    background-color: $layer;
+    @include overlay-fill;
+
     border: none;
 
     &:focus {

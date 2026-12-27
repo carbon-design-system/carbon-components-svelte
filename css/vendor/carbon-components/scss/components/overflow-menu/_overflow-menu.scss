@@ -85,9 +85,11 @@
   }
 
   .#{$prefix}--overflow-menu.#{$prefix}--overflow-menu--open {
-    @include box-shadow;
+    // ccs: with a gap, the button is no part of its menu's surface.
+    box-shadow: ccs-until(var(--ccs-shadow-overlay, 0 2px 6px $shadow), 'ccs-overlay-gap');
 
-    background-color: $field;
+    @include overlay-fill($field);
+
     transition: none;
   }
 
@@ -109,13 +111,14 @@
     width: to-rem(160px);
     flex-direction: column;
     align-items: flex-start;
-    background-color: $field;
+    @include overlay-fill($field);
+
     list-style: none;
 
     &::after {
       position: absolute;
       display: block;
-      background-color: $field;
+      background-color: ccs-until(ccs-until($field, 'ccs-overlay-fill'), 'ccs-overlay-gap');
       content: '';
       transition: background-color $duration--fast-02
         motion(entrance, productive);
@@ -124,6 +127,19 @@
         transition: none;
       }
     }
+  }
+
+  // ccs: `OverflowMenu` sets `top` itself, unless it is in a portal.
+  .#{$prefix}--overflow-menu-options[data-floating-menu-direction='bottom'] {
+    margin-block-start: $ccs-overlay-gap;
+  }
+
+  .#{$prefix}--overflow-menu-options[data-floating-menu-direction='top'] {
+    margin-block: calc(-1 * #{$ccs-overlay-gap}) $ccs-overlay-gap;
+  }
+
+  [data-floating-direction='top'] > .#{$prefix}--overflow-menu-options {
+    margin-block-start: 0;
   }
 
   .#{$prefix}--overflow-menu-options[data-floating-menu-direction='bottom']::after {

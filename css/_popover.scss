@@ -65,7 +65,8 @@
     position: relative;
     width: max-content;
     max-width: to-rem(368px);
-    background-color: $layer;
+    @include overlay-fill;
+
     border-radius: var(--ccs-radius-overlay, 2px);
     color: $popover-text-color;
   }
@@ -73,7 +74,15 @@
   // v11 draws the shadow as a filter on the whole popover, so it follows the
   // caret too. Toggletip keeps the v10 box-shadow (see the end of this mixin).
   .#{$prefix}--popover--drop-shadow:not(.#{$prefix}--toggletip-popover) {
-    filter: drop-shadow(0 $carbon--spacing-01 $carbon--spacing-01 rgba(0, 0, 0, 0.2));
+    filter: ccs-until(
+      drop-shadow(0 $carbon--spacing-01 $carbon--spacing-01 rgba(0, 0, 0, 0.2)),
+      "ccs-shadow-overlay"
+    );
+
+    // A theme's shadow can have several layers, which a filter can't.
+    .#{$prefix}--popover-contents {
+      @include overlay-shadow(none);
+    }
   }
 
   .#{$prefix}--popover--border .#{$prefix}--popover-contents {
@@ -82,7 +91,7 @@
   }
 
   .#{$prefix}--popover--high-contrast .#{$prefix}--popover-contents {
-    background-color: $background-inverse;
+    background: $background-inverse;
     color: $text-inverse;
   }
 
@@ -299,7 +308,7 @@
     display: none;
     width: var(--ccs-popover-caret-width);
     height: var(--ccs-popover-caret-height);
-    background-color: inherit;
+    background: inherit;
     clip-path: var(--ccs-popover-caret-shape);
     content: "";
     transform: var(--ccs-popover-caret-shift);
@@ -347,13 +356,13 @@
     // Both, as the caret is placed from the left or from the right.
     margin-right: var(--ccs-popover-shift);
     margin-left: calc(-1 * var(--ccs-popover-shift));
-    background-color: inherit;
+    background: inherit;
     content: "";
   }
 
   .#{$prefix}--toggletip-popover .#{$prefix}--popover-contents::before {
     z-index: -1;
-    box-shadow: 2px 2px 6px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: ccs-until(2px 2px 6px 0 rgba(0, 0, 0, 0.2), "ccs-shadow-overlay");
   }
 
   @include place-caret(bottom) {

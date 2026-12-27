@@ -457,7 +457,9 @@ $list-box-width: 100%;
     position: absolute;
     z-index: z('dropdown');
     width: calc(100% + #{$ccs-field-edge-start} + #{$ccs-field-edge});
-    background-color: $layer;
+    @include overlay-fill;
+
+    margin-block-start: $ccs-overlay-gap;
     inset-inline: calc(-1 * #{$ccs-field-edge-start}) calc(-1 * #{$ccs-field-edge});
     overflow-y: auto;
     transition: max-height $duration--fast-02 motion(standard, productive);
@@ -726,11 +728,14 @@ $list-box-width: 100%;
     @include menu-shadow(above);
 
     bottom: 2.5rem;
+    margin-block: 0 $ccs-overlay-gap;
   }
 
   // ccs: in a portal, which can turn the menu around.
   [data-floating-direction='top'] > * > .#{$prefix}--list-box__menu {
     @include menu-shadow(above);
+
+    margin-block: 0 $ccs-overlay-gap;
   }
 
   .#{$prefix}--list-box--up.#{$prefix}--dropdown--sm
