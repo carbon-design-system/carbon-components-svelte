@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "ToolbarViews", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -555,6 +555,25 @@ Columns in `lockedKeys` can move, but can't be hidden. Reset goes back to `defau
 Save the `settings` of the `change` event. Settings that were saved without `pinned` leave each header's `columnPinned` as it is.
 
 <FileSource src="/framed/DataTable/DataTableToolbarColumnSettings" />
+
+## Saved views
+
+Add `ToolbarViews` at the start of a `Toolbar` to give a name to a state of the table: its search, sort, page size, columns, and any other value in the store. Keep the state in a `writable` store, pass that as `table`, and bind the table to it.
+
+A view that differs from the table has a "Changed" tag, Save and Reset. Choosing another view doesn't ask about changes. They wait in their view, and the list marks it.
+
+<FileSource src="/framed/DataTable/DataTableToolbarViews" />
+
+A view's `state` has no `page` and no `selectedRowIds`, and a chosen view starts at page 1. A key that a view lacks has the value of the first view, so `{ search: "EMEA" }` is a whole view. Give the first view all keys and set `locked`, so that people can always go back to it.
+
+| Property | What it does |
+| :--- | :--- |
+| `locked` | The view can't be saved over, renamed or deleted |
+| `shared` | Lists the view under "Shared", or under "Yours" with `false` |
+
+`on:change` has the `type` (`create`, `save`, `rename` or `delete`), the `view` and all `views`, to send to a server. Bind `drafts` to keep the changes that weren't saved, too.
+
+Set `shareText` for a checkbox that shares a new view, and `linkTo` for a "Copy link" action. The link gets the state with its changes, so it works for someone who doesn't have the view.
 
 ## Column menu
 
