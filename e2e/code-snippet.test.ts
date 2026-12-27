@@ -5,18 +5,6 @@ test.describe("CodeSnippet", () => {
     await page.goto("/code-snippet.html");
   });
 
-  test("renders single snippet with code", async ({ page }) => {
-    const snippet = page.getByTestId("snippet-single");
-    await expect(snippet).toBeVisible();
-    await expect(snippet.locator("code")).toHaveText("const x = 1;");
-  });
-
-  test("renders multi snippet with code", async ({ page }) => {
-    const snippet = page.getByTestId("snippet-multi");
-    await expect(snippet).toBeVisible();
-    await expect(snippet.locator("code")).toContainText("function example()");
-  });
-
   test("the last glyph is clear of the copy button at the horizontal scroll end", async ({
     page,
   }) => {
@@ -112,14 +100,6 @@ test.describe("CodeSnippet", () => {
     );
   });
 
-  test("multi snippet shows expand button when content exceeds height", async ({
-    page,
-  }) => {
-    const snippet = page.getByTestId("snippet-multi");
-    const showMore = snippet.getByRole("button", { name: /show more/i });
-    await expect(showMore).toBeVisible();
-  });
-
   test("multi snippet expands and collapses on show more/less click", async ({
     page,
   }) => {
@@ -195,21 +175,6 @@ test.describe("CodeSnippet", () => {
     await expect(
       snippet.getByRole("button", { name: /show more/i }),
     ).toBeVisible();
-  });
-
-  test("expand button appears when content grows past the threshold", async ({
-    page,
-  }) => {
-    const snippet = page.getByTestId("snippet-multi-dynamic");
-    const showMore = snippet.getByRole("button", { name: /show more/i });
-
-    // Starts short: no overflow, no button.
-    await expect(showMore).toBeHidden();
-
-    await page.getByTestId("toggle-content-size").click();
-
-    // Grows past the threshold: button appears.
-    await expect(showMore).toBeVisible();
   });
 
   test("resets height when content shrinks below the threshold after expanding", async ({

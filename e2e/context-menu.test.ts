@@ -11,11 +11,4 @@ test.describe("ContextMenu", () => {
     await expect(page.getByText("Option 1")).toBeVisible();
     await expect(page.getByText("Option 2")).toBeVisible();
   });
-
-  test("displays menu options", async ({ page }) => {
-    await page.getByTestId("context-target").click({ button: "right" });
-
-    await expect(page.getByText("Option 1")).toBeVisible();
-    await expect(page.getByText("Option 2")).toBeVisible();
-  });
 });
