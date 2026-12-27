@@ -19,7 +19,7 @@ A ring means the person is choosing and nothing is decided yet. A filled bar mea
   <div style="inline-size: 5rem"><PresenceMark name="Farid Rahimi" backgroundColor="teal" state="offline" /></div>
 </Stack>
 
-Give each person the same `backgroundColor` as their [UserAvatar](/components/UserAvatar). By default, both pick one from the name. Two people can have the same one, so the initials say who it is.
+Give each person the same `backgroundColor` as their [UserAvatar](/components/UserAvatar). By default, the mark picks one from the name. An avatar does the same with `backgroundColor="auto"`. Two people can have the same one, so the initials say who it is.
 
 The mark isn't a lock. Others can still use the cell. To show who is on the page, use a [UserAvatarGroup](/components/UserAvatarGroup).
 
