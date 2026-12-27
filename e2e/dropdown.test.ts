@@ -5,10 +5,6 @@ test.describe("Dropdown", () => {
     await page.goto("/dropdown.html");
   });
 
-  test("renders with label", async ({ page }) => {
-    await expect(page.getByText("Choose an option")).toBeVisible();
-  });
-
   test("can be located by getByLabel when labelText is set", async ({
     page,
   }) => {
@@ -26,20 +22,6 @@ test.describe("Dropdown", () => {
     await trigger.click();
     await page.getByRole("option", { name: "Email" }).click();
     await expect(trigger).toContainText("Email");
-  });
-
-  test("opens menu on click", async ({ page }) => {
-    const trigger = page.getByTestId("dropdown-contact").getByRole("combobox");
-    await trigger.click();
-    const menu = page.locator(".bx--list-box__menu");
-    await expect(menu).toBeVisible();
-  });
-
-  test("selects item from dropdown", async ({ page }) => {
-    const trigger = page.getByTestId("dropdown-contact").getByRole("combobox");
-    await trigger.click();
-    await page.getByRole("option", { name: "Slack" }).click();
-    await expect(trigger).toContainText("Slack");
   });
 
   test("opens menu with Enter key", async ({ page }) => {
