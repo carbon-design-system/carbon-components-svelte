@@ -8,7 +8,18 @@ import TableOfContentsGroups from "./TableOfContents.groups.test.svelte";
 import TableOfContentsItems from "./TableOfContents.items.test.svelte";
 import TableOfContentsSlot from "./TableOfContents.slot.test.svelte";
 import TableOfContents from "./TableOfContents.test.svelte";
-import { renderMeasured } from "./helpers";
+
+/** Renders the TOC with "overview" selected and every row stubbed to `height`; returns the height spy. */
+function renderMeasured(height: number) {
+  const offsetHeight = vi
+    .spyOn(HTMLElement.prototype, "offsetHeight", "get")
+    .mockReturnValue(height);
+  const result = render(TableOfContents, {
+    selectedId: "overview",
+    noScrollSpy: true,
+  });
+  return { ...result, offsetHeight };
+}
 
 // Viewport-relative section tops, keyed by element id.
 let tops: Record<string, number> = {};

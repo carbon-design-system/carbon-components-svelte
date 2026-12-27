@@ -5,7 +5,16 @@ import { user } from "../utils/user";
 import StarRating from "./StarRating.test.svelte";
 import StarRatingForm from "./StarRatingForm.test.svelte";
 import StarRatingText from "./StarRatingText.test.svelte";
-import { hover, star } from "./helpers";
+
+/** Returns the radio input for the star with the given 1-based position. */
+const star = (n: number) =>
+  screen.getByRole("radio", { name: `${n} out of 5 stars` });
+
+/** Fires a pointerenter on a star's label to preview it (a mouse by default). */
+const hover = (n: number, pointerType = "mouse") =>
+  fireEvent.pointerEnter(star(n).closest("label") as HTMLElement, {
+    pointerType,
+  });
 
 const filled = (container: HTMLElement) =>
   container.querySelectorAll(".bx--star-rating__star--on").length;

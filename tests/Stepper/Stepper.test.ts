@@ -2,9 +2,12 @@ import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import Stepper from "./Stepper.test.svelte";
-import { stepsWith } from "./helpers";
 
 const continueButton = () => screen.getByRole("button", { name: "Continue" });
+
+/** Counts the progress steps carrying the `current` or `complete` state class. */
+const stepsWith = (state: "current" | "complete") =>
+  document.querySelectorAll(`.bx--progress-step--${state}`).length;
 
 describe("Stepper", () => {
   it("renders the steps, the first step's content and Continue only", () => {
