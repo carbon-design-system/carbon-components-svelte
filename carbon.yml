@@ -1562,6 +1562,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/OrderedList
     tags:
       - data-display
+  outbox:
+    name: Outbox
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/outbox.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/Outbox
   overflow-menu:
     name: Overflow menu
     status: stable

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>outbox</title>
+    <g id="outbox" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="item-1" fill="var(--cds-border-subtle, #e0e0e0)" x="76" y="72" width="36" height="36"></rect>
+        <rect id="item-2" fill="var(--cds-border-strong, #8d8d8d)" x="120" y="72" width="36" height="36"></rect>
+        <rect id="item-3" fill="var(--cds-background-brand, #0f62fe)" x="164" y="72" width="36" height="36"></rect>
+        <polygon id="arrow" fill="var(--cds-background-brand, #0f62fe)" points="230 74 246 90 230 106 224 100 230 94 210 94 210 86 230 86 224 80"></polygon>
+    </g>
+</svg>

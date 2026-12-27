@@ -126,6 +126,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   NumberInput: "0.2.0",
   NumberRangeInput: "0.115.0",
   OrderedList: "0.2.0",
+  Outbox: "0.115.0",
   OverflowMenu: "0.2.0",
   PageHeader: "0.113.0",
   Pagination: "0.2.0",

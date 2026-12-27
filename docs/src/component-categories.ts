@@ -286,6 +286,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "LocalStorage",
       "SessionStorage",
       "History",
+      "Outbox",
       "ImageCompare",
       "ImageLoader",
       "LazyMount",
