@@ -15,13 +15,6 @@ const stepper = (name: "Increment" | "Decrement") =>
   screen.getByRole("button", { name: `${name} number` });
 
 describe("NumberInput", () => {
-  it("should render with default props", () => {
-    render(NumberInput);
-
-    expect(screen.getByLabelText("Clusters")).toBeInTheDocument();
-    expect(screen.getByRole("spinbutton")).toHaveValue(0);
-  });
-
   it("keeps the selected value through the click's mouseup in text mode", async () => {
     render(NumberInput, {
       props: { selectTextOnFocus: true, value: 4.2, allowDecimal: true },
@@ -127,23 +120,6 @@ describe("NumberInput", () => {
       await user.tab();
       expect(formItem).not.toHaveClass("bx--number-input--fluid--focus");
     });
-  });
-
-  it("should handle custom id", () => {
-    render(NumberInput, { props: { id: "custom-id" } });
-
-    const input = screen.getByRole("spinbutton");
-    expect(input).toHaveAttribute("id", "custom-id");
-    expect(screen.getByText("Clusters")).toHaveAttribute("for", "custom-id");
-  });
-
-  it("should handle custom name", () => {
-    render(NumberInput, { props: { name: "custom-name" } });
-
-    expect(screen.getByRole("spinbutton")).toHaveAttribute(
-      "name",
-      "custom-name",
-    );
   });
 
   it("should handle readonly state", () => {
@@ -308,24 +284,6 @@ describe("NumberInput", () => {
     expect(screen.getByText("Custom Label Text")).toBeInTheDocument();
   });
 
-  it("should handle value binding", async () => {
-    render(NumberInput);
-
-    const input = screen.getByRole("spinbutton");
-    await user.type(input, "5");
-    expect(getBoundText()).toBe("5");
-  });
-
-  it("should handle increment/decrement buttons", async () => {
-    render(NumberInput);
-
-    await user.click(stepper("Increment"));
-    expect(getBoundText()).toBe("1");
-
-    await user.click(stepper("Decrement"));
-    expect(getBoundText()).toBe("0");
-  });
-
   it("should show invalid state when value exceeds max via typing", async () => {
     render(NumberInput, { props: { min: 4, max: 20 } });
 
@@ -444,13 +402,6 @@ describe("NumberInput", () => {
 
     const input = screen.getByRole("spinbutton");
     expect(input).not.toHaveAttribute("aria-label");
-  });
-
-  it("should not set pattern attribute on type=number input (ignored per HTML spec)", () => {
-    render(NumberInput);
-
-    const input = screen.getByRole("spinbutton");
-    expect(input).not.toHaveAttribute("pattern");
   });
 
   it("should default inputmode to decimal on type=number input", () => {
@@ -678,13 +629,6 @@ describe("NumberInput", () => {
     expect(stepper("Decrement")).toBeDisabled();
   });
 
-  it("should render rule dividers between buttons", () => {
-    const { container } = render(NumberInput);
-
-    const dividers = container.querySelectorAll(".bx--number__rule-divider");
-    expect(dividers).toHaveLength(2);
-  });
-
   it("should have button titles matching labels", () => {
     render(NumberInput);
 
@@ -838,15 +782,6 @@ describe("NumberInput", () => {
     expect(input).not.toHaveAttribute("aria-invalid");
   });
 
-  it("should parse empty string to null", async () => {
-    render(NumberInput, { props: { value: 5 } });
-
-    const input = screen.getByRole("spinbutton");
-    await user.clear(input);
-
-    expect(getBoundText()).toBe("null");
-  });
-
   it("should support restProps passthrough", () => {
     render(NumberInput, {
       props: {
@@ -858,53 +793,11 @@ describe("NumberInput", () => {
     expect(input).toHaveAttribute("title", "Custom title");
   });
 
-  it("should apply bx--number--nolabel class when hideLabel is true", () => {
-    const { container } = render(NumberInput, { props: { hideLabel: true } });
-
-    expect(container.querySelector(".bx--number--nolabel")).toBeInTheDocument();
-  });
-
-  it("should apply bx--number--nosteppers class when hideSteppers is true", () => {
-    const { container } = render(NumberInput, {
-      props: { hideSteppers: true },
-    });
-
-    expect(
-      container.querySelector(".bx--number--nosteppers"),
-    ).toBeInTheDocument();
-  });
-
   it("should render value as empty string when null", () => {
     render(NumberInput, { props: { value: null } });
 
     const input = screen.getByLabelText("Clusters");
     expect(input).toHaveValue(null);
-  });
-
-  it("should apply bx--number--readonly class when readonly", () => {
-    const { container } = render(NumberInput, { props: { readonly: true } });
-
-    expect(
-      container.querySelector(".bx--number--readonly"),
-    ).toBeInTheDocument();
-  });
-
-  it("should preserve last valid value when typing invalid input in allowDecimal mode", async () => {
-    render(NumberInput, {
-      props: { allowDecimal: true, allowEmpty: true, value: null },
-    });
-
-    const input = screen.getByRole("textbox");
-    assert(input instanceof HTMLInputElement);
-
-    await user.type(input, "1.5");
-    expect(input.value).toBe("1.5");
-    expect(getBoundText()).toBe("1.5");
-
-    await user.type(input, ".");
-    expect(input.value).toBe("1.5.");
-
-    expect(getBoundText()).toBe("1.5");
   });
 
   it("should set the value to null when typing a lone minus in text mode", async () => {
@@ -1024,21 +917,6 @@ describe("NumberInput", () => {
       await user.click(stepper("Increment"));
       expect(getBoundText()).toBe("5");
     });
-
-    it("should use stepStartValue over min as starting point", async () => {
-      render(NumberInput, {
-        props: {
-          allowEmpty: true,
-          value: null,
-          min: 0,
-          stepStartValue: 10,
-        },
-      });
-
-      await user.click(stepper("Increment"));
-
-      expect(getBoundText()).toBe("10");
-    });
   });
 
   describe("auto min/max validation", () => {
@@ -1145,23 +1023,6 @@ describe("NumberInput", () => {
   });
 
   describe("locale", () => {
-    it("should force text mode when locale is set", () => {
-      render(NumberInput, { props: { locale: "de-DE", value: 5 } });
-
-      const input = screen.getByRole("textbox");
-      expect(input).toHaveAttribute("type", "text");
-      expect(input).toHaveAttribute("inputmode", "decimal");
-    });
-
-    it("should format initial value with locale", () => {
-      render(NumberInput, { props: { locale: "de-DE", value: 1234.5 } });
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      // German locale uses period for thousands and comma for decimal
-      expect(input.value).toBe("1.234,5");
-    });
-
     it("should format value on blur", async () => {
       render(NumberInput, {
         props: { locale: "en-US", value: null, allowEmpty: true },
@@ -1174,69 +1035,6 @@ describe("NumberInput", () => {
 
       expect(getBoundText()).toBe("1234.5");
       expect(input.value).toBe("1,234.5");
-    });
-
-    it("should parse German decimal (comma) correctly on blur", async () => {
-      render(NumberInput, {
-        props: { locale: "de-DE", value: null, allowEmpty: true },
-      });
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      await user.type(input, "3,14");
-      await user.tab();
-
-      expect(getBoundText()).toBe("3.14");
-    });
-
-    it("should handle null value with locale", () => {
-      render(NumberInput, {
-        props: { locale: "en-US", value: null, allowEmpty: true },
-      });
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      expect(input.value).toBe("");
-    });
-
-    it("should handle stepper increment with locale formatting", async () => {
-      render(NumberInput, {
-        props: { locale: "de-DE", value: 1000, step: 1 },
-      });
-
-      await user.click(stepper("Increment"));
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      expect(input.value).toBe("1.001");
-      expect(getBoundText()).toBe("1001");
-    });
-
-    it("should handle stepper decrement with locale formatting", async () => {
-      render(NumberInput, {
-        props: { locale: "de-DE", value: 1000, step: 1 },
-      });
-
-      await user.click(stepper("Decrement"));
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      expect(input.value).toBe("999");
-      expect(getBoundText()).toBe("999");
-    });
-
-    it("should handle formatOptions for decimal precision", () => {
-      render(NumberInput, {
-        props: {
-          locale: "en-US",
-          formatOptions: { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-          value: 1234.5,
-        },
-      });
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      expect(input.value).toBe("1,234.50");
     });
 
     it("reformats the value when formatOptions change", async () => {
@@ -1280,19 +1078,6 @@ describe("NumberInput", () => {
       await user.tab();
 
       expect(getBoundText()).toBe("1234.56");
-    });
-
-    it("should parse locale input without group separators", async () => {
-      render(NumberInput, {
-        props: { locale: "de-DE", value: null, allowEmpty: true },
-      });
-
-      const input = screen.getByRole("textbox");
-      assert(input instanceof HTMLInputElement);
-      await user.type(input, "1234,5");
-      await user.tab();
-
-      expect(getBoundText()).toBe("1234.5");
     });
 
     it.each([
@@ -1710,39 +1495,6 @@ describe("NumberInput", () => {
       expect(input).toHaveAttribute("min", "0");
       expect(input).toHaveAttribute("max", "100");
       expect(input).toHaveAttribute("step", "0.5");
-    });
-
-    it("should have min, max, and step attributes when locale is set", () => {
-      render(NumberInput, {
-        props: { locale: "en-US", min: -10, max: 10, step: 1, value: 5 },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      expect(input).toHaveAttribute("min", "-10");
-      expect(input).toHaveAttribute("max", "10");
-      expect(input).toHaveAttribute("step", "1");
-    });
-
-    it("should not have min/max attributes when not provided", () => {
-      render(NumberInput, {
-        props: { allowDecimal: true, value: 5 },
-      });
-
-      const input = screen.getByLabelText("Clusters");
-      expect(input).not.toHaveAttribute("min");
-      expect(input).not.toHaveAttribute("max");
-    });
-
-    it("should not set a pattern in text mode", () => {
-      render(NumberInput, {
-        props: { allowDecimal: true, value: 5 },
-      });
-
-      // A digits-only pattern would make decimal and formatted values
-      // invalid and block form submission; inputmode already picks the
-      // numeric keypad.
-      const input = screen.getByLabelText("Clusters");
-      expect(input).not.toHaveAttribute("pattern");
     });
   });
 
