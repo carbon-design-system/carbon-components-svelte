@@ -68,9 +68,9 @@ Set `hollow` to the number of items that were undone or aren't done yet. They co
 
 ## Groups of ten
 
-Set `group` to leave a gap after every ten squares and ten rows, so a full block is a hundred.
+Set `grouped` to leave a gap after every ten squares and ten rows, so a full block is a hundred.
 
-<UnitChart value={297} columns={30} group label="New cards" />
+<UnitChart value={297} columns={30} grouped label="New cards" />
 
 ## Sizes
 

@@ -12,7 +12,7 @@ export type UnitChartInput = {
   /** @default "md" */
   size?: UnitSize;
   /** `true` leaves a gap after every ten, in both directions. */
-  group?: boolean;
+  grouped?: boolean;
 };
 
 export type UnitChartGeometry = {
@@ -34,14 +34,14 @@ export function toCount(value: number | boolean | null | undefined): number;
 export function getRowWidth(
   columns: number,
   size?: UnitSize,
-  group?: boolean,
+  grouped?: boolean,
 ): number;
 
 /** The most squares that fit in `width` pixels, at least one. */
 export function fitColumns(
   width: number,
   size?: UnitSize,
-  group?: boolean,
+  grouped?: boolean,
 ): number;
 
 /**

@@ -25,12 +25,14 @@ export function toCount(value) {
  *
  * @param {number} index
  * @param {import("./unit-chart.d.ts").UnitSize} size
- * @param {boolean} group
+ * @param {boolean} grouped
  * @returns {number}
  */
-function offset(index, size, group) {
+function offset(index, size, grouped) {
   const { square, gap } = SIZES[size];
-  return index * (square + gap) + (group ? Math.floor(index / GROUP) * gap : 0);
+  return (
+    index * (square + gap) + (grouped ? Math.floor(index / GROUP) * gap : 0)
+  );
 }
 
 /**
@@ -38,12 +40,12 @@ function offset(index, size, group) {
  *
  * @param {number} columns
  * @param {import("./unit-chart.d.ts").UnitSize} [size]
- * @param {boolean} [group]
+ * @param {boolean} [grouped]
  * @returns {number}
  */
-export function getRowWidth(columns, size = "md", group = false) {
+export function getRowWidth(columns, size = "md", grouped = false) {
   return columns > 0
-    ? offset(columns - 1, size, group) + SIZES[size].square
+    ? offset(columns - 1, size, grouped) + SIZES[size].square
     : 0;
 }
 
@@ -52,13 +54,13 @@ export function getRowWidth(columns, size = "md", group = false) {
  *
  * @param {number} width
  * @param {import("./unit-chart.d.ts").UnitSize} [size]
- * @param {boolean} [group]
+ * @param {boolean} [grouped]
  * @returns {number}
  */
-export function fitColumns(width, size = "md", group = false) {
+export function fitColumns(width, size = "md", grouped = false) {
   const { square, gap } = SIZES[size];
   let columns = Math.max(1, Math.floor((width + gap) / (square + gap)));
-  while (columns > 1 && getRowWidth(columns, size, group) > width) columns--;
+  while (columns > 1 && getRowWidth(columns, size, grouped) > width) columns--;
   return columns;
 }
 
@@ -75,7 +77,7 @@ export function getUnitChartGeometry({
   hollow = false,
   columns,
   size = "md",
-  group = false,
+  grouped = false,
 }) {
   const { square } = SIZES[size];
   const count = toCount(value);
@@ -97,16 +99,16 @@ export function getUnitChartGeometry({
     const shape = `h${square}v${square}h-${square}z${hole}`;
     let d = "";
     for (let i = from; i < to; i++) {
-      const x = offset(i % perRow, size, group);
-      const y = offset(Math.floor(i / perRow), size, group);
+      const x = offset(i % perRow, size, grouped);
+      const y = offset(Math.floor(i / perRow), size, grouped);
       d += `M${x} ${y}${shape}`;
     }
     return d;
   }
 
   return {
-    width: getRowWidth(Math.min(total, perRow), size, group),
-    height: getRowWidth(Math.ceil(total / perRow), size, group),
+    width: getRowWidth(Math.min(total, perRow), size, grouped),
+    height: getRowWidth(Math.ceil(total / perRow), size, grouped),
     paths: [
       {
         kind: "usual",

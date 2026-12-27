@@ -26,7 +26,7 @@
   export let columns = undefined;
 
   /** Set to `true` to leave a gap after every ten squares and ten rows */
-  export let group = false;
+  export let grouped = false;
 
   /**
    * Specify the size of the squares.
@@ -95,14 +95,14 @@
   $: fitting =
     available === null
       ? most || DEFAULT_COLUMNS
-      : fitColumns(available, size, group);
+      : fitColumns(available, size, grouped);
   $: geometry = getUnitChartGeometry({
     value,
     usual,
     hollow,
     columns: most ? Math.min(most, fitting) : fitting,
     size,
-    group,
+    grouped,
   });
   $: formatValue = resolveFormat(format ?? {}, locale);
   $: words = { usual: "usually", hollow: "not done", ...translations };
@@ -125,12 +125,12 @@
   aria-label={label ? `${label}: ${numbers}` : undefined}
   aria-hidden={label ? undefined : "true"}
   style:--bx-viz-inline-size={most
-    ? `${getRowWidth(most, size, group)}px`
+    ? `${getRowWidth(most, size, grouped)}px`
     : undefined}
   style:--bx-viz-min-inline-size="{getRowWidth(
     Math.min(10, most || 10),
     size,
-    group,
+    grouped,
   )}px"
   {...$$restProps}
 >
