@@ -287,6 +287,7 @@
     background-color: initial;
     border: none;
     outline: none;
+    text-overflow: ellipsis;
     // A query reads in its own direction, so in RTL "3 / 4" keeps its
     // order, as in `.bx--search-input`. Keep it at the page's start.
     direction: inherit; // a `dir` must not turn the padding

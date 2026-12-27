@@ -26,7 +26,6 @@
   .#{$prefix}--copy-input__field-wrapper .#{$prefix}--text-input {
     @include copy-input-end-padding(to-rem(40px));
     overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

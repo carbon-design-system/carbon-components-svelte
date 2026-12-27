@@ -28,7 +28,6 @@
   .#{$prefix}--time-picker__combobox .#{$prefix}--time-picker__input-field {
     inline-size: 100%;
     padding-inline-end: to-rem(44px);
-    text-overflow: ellipsis;
     // "9:00 AM" keeps its order on a right-to-left page.
     unicode-bidi: plaintext;
 
