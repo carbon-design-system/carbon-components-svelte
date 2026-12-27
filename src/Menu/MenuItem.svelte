@@ -214,19 +214,6 @@
     hoverIntent.open();
   }
 
-  function scheduleOpenSubmenu() {
-    if (disabled) return;
-    hoverIntent.scheduleOpen();
-  }
-
-  function scheduleCloseSubmenu() {
-    hoverIntent.scheduleClose();
-  }
-
-  function cancelCloseSubmenu() {
-    hoverIntent.cancelClose();
-  }
-
   onMount(() => {
     /** @type {(() => void) | undefined} */
     let unsubscribe;
@@ -306,7 +293,6 @@
   on:click={(event) => {
     if (hasSubmenu) {
       event.stopPropagation();
-      if (disabled) return;
       openSubmenu();
       return;
     }
@@ -319,7 +305,7 @@
     if (disabled) event.preventDefault();
   }}
   on:mouseenter={() => {
-    if (hasSubmenu) scheduleOpenSubmenu();
+    if (hasSubmenu && !disabled) hoverIntent.scheduleOpen();
   }}
   on:mouseleave={(event) => {
     // The event's position lets the close wait while the pointer aims at
@@ -396,8 +382,8 @@
           ref?.focus({ preventScroll: true });
         }
       }}
-      on:mouseenter={cancelCloseSubmenu}
-      on:mouseleave={scheduleCloseSubmenu}
+      on:mouseenter={hoverIntent.cancelClose}
+      on:mouseleave={() => hoverIntent.scheduleClose()}
       on:close={(event) => {
         if (event.detail.trigger === "select") ctx.close("select");
       }}
