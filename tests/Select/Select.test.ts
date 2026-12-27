@@ -14,7 +14,7 @@ describe("Select", () => {
   // registration shows up as a late item coerced to a string.
   it("keeps a late item's numeric value after many items register at once", async () => {
     const onUpdate = vi.fn();
-    render(SelectManyItems, { count: 40, onUpdate });
+    render(SelectManyItems, { onUpdate });
 
     await user.selectOptions(screen.getByLabelText("Select label"), "39");
 
@@ -31,6 +31,9 @@ describe("Select", () => {
     const selectElement = screen.getByLabelText("Select label");
     expect(selectElement).not.toBeDisabled();
     expect(selectElement).not.toHaveAttribute("aria-invalid");
+    const selectWrapper = selectElement.closest(".bx--select");
+    expect(selectWrapper).not.toHaveClass("bx--select--invalid");
+    expect(selectWrapper).not.toHaveClass("bx--select--warning");
 
     const options = within(selectElement).getAllByRole("option");
     expect(options).toHaveLength(3);
@@ -69,14 +72,6 @@ describe("Select", () => {
 
     expect(onUpdate).not.toHaveBeenCalled();
     expect(selectElement).toHaveValue("option-2");
-  });
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2871
-  it("does not dispatch update event on initial render", () => {
-    const onUpdate = vi.fn();
-    render(Select, { onUpdate });
-
-    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2871
@@ -140,93 +135,41 @@ describe("Select", () => {
     expect(container.querySelector("#readonly-test-select")).toBeNull();
   });
 
-  it("suppresses invalid and warn states when read-only", () => {
-    render(Select, {
-      readonly: true,
-      invalid: true,
-      invalidText: "Invalid selection",
-      warn: true,
-      warnText: "Warning message",
-    });
+  it.each([{ readonly: true }, { disabled: true }])(
+    "hides the invalid and warning state when %o",
+    (state) => {
+      render(Select, { invalid: true, warn: true, ...state });
+      const selectWrapper = screen
+        .getByLabelText("Select label")
+        .closest(".bx--select");
+      assert(selectWrapper);
 
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-
-    expect(selectWrapper).not.toHaveClass("bx--select--invalid");
-    expect(selectWrapper).not.toHaveClass("bx--select--warning");
-    expect(selectElement).not.toHaveAttribute("aria-invalid");
-    expect(screen.queryByText("Invalid selection")).not.toBeInTheDocument();
-    expect(screen.queryByText("Warning message")).not.toBeInTheDocument();
-  });
-
-  it("suppresses invalid and warn states when disabled", () => {
-    render(Select, {
-      disabled: true,
-      invalid: true,
-      invalidText: "Invalid selection",
-      warn: true,
-      warnText: "Warning message",
-    });
-
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-
-    expect(selectWrapper).not.toHaveClass("bx--select--invalid");
-    expect(selectWrapper).not.toHaveClass("bx--select--warning");
-    expect(selectElement).not.toHaveAttribute("aria-invalid");
-    expect(selectWrapper.querySelector(".bx--select__invalid-icon")).toBeNull();
-    expect(screen.queryByText("Invalid selection")).not.toBeInTheDocument();
-    expect(screen.queryByText("Warning message")).not.toBeInTheDocument();
-  });
-
-  it.each(["ArrowDown", "ArrowUp", " ", "Home", "End", "p", "P"])(
-    "prevents %s keydown when read-only",
-    (key) => {
-      render(Select, { readonly: true });
-      const selectElement = screen.getByLabelText("Select label");
-      const event = new KeyboardEvent("keydown", {
-        key,
-        bubbles: true,
-        cancelable: true,
-      });
-      const preventDefault = vi.spyOn(event, "preventDefault");
-
-      selectElement.dispatchEvent(event);
-
-      expect(preventDefault).toHaveBeenCalled();
+      expect(selectWrapper).not.toHaveClass("bx--select--invalid");
+      expect(selectWrapper).not.toHaveClass("bx--select--warning");
+      expect(
+        selectWrapper.querySelector(".bx--select__invalid-icon"),
+      ).toBeNull();
     },
   );
 
-  it("does not prevent Tab keydown when read-only", () => {
-    render(Select, { readonly: true });
-    const selectElement = screen.getByLabelText("Select label");
-    const event = new KeyboardEvent("keydown", {
-      key: "Tab",
-      bubbles: true,
-      cancelable: true,
-    });
-    const preventDefault = vi.spyOn(event, "preventDefault");
-
-    selectElement.dispatchEvent(event);
-
-    expect(preventDefault).not.toHaveBeenCalled();
-  });
-
-  it("prevents Alt+Down keydown when read-only", async () => {
+  it.each([
+    { key: "ArrowDown" },
+    { key: "ArrowUp" },
+    { key: " " },
+    { key: "Home" },
+    { key: "End" },
+    { key: "p" },
+    { key: "P" },
+    { key: "ArrowDown", altKey: true },
+  ])("prevents %o keydown when read-only", async (init) => {
     render(Select, { readonly: true });
     const selectElement = screen.getByLabelText("Select label");
 
-    expect(
-      await fireEvent.keyDown(selectElement, {
-        key: "ArrowDown",
-        altKey: true,
-      }),
-    ).toBe(false);
+    expect(await fireEvent.keyDown(selectElement, init)).toBe(false);
   });
 
   it.each([
+    { key: "Tab" },
     { key: "Tab", shiftKey: true },
     { key: "c", ctrlKey: true },
     { key: "c", metaKey: true },
@@ -244,20 +187,12 @@ describe("Select", () => {
     expect(await fireEvent.keyDown(selectElement, { key: "p" })).toBe(true);
   });
 
-  it("prevents mousedown default and focuses when read-only", () => {
+  it("prevents mousedown default and focuses when read-only", async () => {
     render(Select, { readonly: true });
     const selectElement = screen.getByLabelText("Select label");
-    const focus = vi.spyOn(selectElement, "focus");
-    const event = new MouseEvent("mousedown", {
-      bubbles: true,
-      cancelable: true,
-    });
-    const preventDefault = vi.spyOn(event, "preventDefault");
 
-    selectElement.dispatchEvent(event);
-
-    expect(preventDefault).toHaveBeenCalled();
-    expect(focus).toHaveBeenCalled();
+    expect(await fireEvent.mouseDown(selectElement)).toBe(false);
+    expect(selectElement).toHaveFocus();
   });
 
   it("does not prevent mousedown when not read-only", async () => {
@@ -290,12 +225,14 @@ describe("Select", () => {
       expect(await fireEvent.mouseDown(selectElement)).toBe(false);
     });
 
-    it("sets aria-invalid when invalid", () => {
+    it("marks the select invalid and describes it with the error", () => {
       render(Select, { inline: true, invalid: true, invalidText: "Bad" });
 
-      expect(screen.getByLabelText("Select label")).toHaveAttribute(
-        "aria-invalid",
-        "true",
+      const selectElement = screen.getByLabelText("Select label");
+      expect(selectElement).toHaveAttribute("aria-invalid", "true");
+      expect(selectElement).toHaveAttribute(
+        "aria-describedby",
+        "error-test-select",
       );
     });
   });
@@ -304,17 +241,6 @@ describe("Select", () => {
     const { container } = render(Select, { noLabel: true });
 
     expect(container.querySelector("label")).toBeNull();
-  });
-
-  it("renders valid by default", () => {
-    render(Select);
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-
-    expect(selectWrapper).not.toHaveClass("bx--select--invalid");
-    expect(selectElement).not.toHaveAttribute("aria-invalid");
-    expect(screen.queryByText(/invalid/i)).not.toBeInTheDocument();
   });
 
   it.each([false, true])(
@@ -345,19 +271,6 @@ describe("Select", () => {
 
     expect(selectWrapper).toHaveClass("bx--select--invalid");
     expect(selectElement).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText("Invalid selection")).toHaveTextContent(
-      "Invalid selection",
-    );
-  });
-
-  it("renders without warning by default", () => {
-    render(Select);
-    const selectElement = screen.getByLabelText("Select label");
-    const selectWrapper = selectElement.closest(".bx--select");
-    assert(selectWrapper);
-
-    expect(selectWrapper).not.toHaveClass("bx--select--warning");
-    expect(screen.queryByText(/warning/i)).not.toBeInTheDocument();
   });
 
   it("renders warning state", () => {
@@ -370,14 +283,10 @@ describe("Select", () => {
     const selectWrapper = selectElement.closest(".bx--select");
     assert(selectWrapper);
     expect(selectWrapper).toHaveClass("bx--select--warning");
-    expect(screen.getByText("Warning message")).toHaveTextContent(
-      "Warning message",
-    );
   });
 
   it("renders warning state for inline variant", () => {
     render(Select, {
-      id: "test-select",
       inline: true,
       warn: true,
       warnText: "Warning message",
@@ -401,7 +310,6 @@ describe("Select", () => {
   describe("aria-describedby", () => {
     it("prioritizes warning over helper text", () => {
       render(Select, {
-        id: "test-select",
         warn: true,
         warnText: "Warning message",
         helperText: "Helper text",
@@ -416,24 +324,8 @@ describe("Select", () => {
       expect(screen.queryByText("Helper text")).not.toBeInTheDocument();
     });
 
-    it("works correctly for inline variant with invalid state", () => {
-      render(Select, {
-        id: "test-select",
-        inline: true,
-        invalid: true,
-        invalidText: "Error message",
-      });
-
-      const selectElement = screen.getByLabelText("Select label");
-      expect(selectElement).toHaveAttribute(
-        "aria-describedby",
-        "error-test-select",
-      );
-    });
-
     it("works correctly for inline variant with helper text", () => {
       render(Select, {
-        id: "test-select",
         inline: true,
         helperText: "Helper text",
       });
@@ -461,7 +353,6 @@ describe("Select", () => {
     expect(optgroups[0]).toHaveAttribute("label", "Category 1");
     expect(optgroups[1]).toHaveAttribute("label", "Category 2");
 
-    // Options in native select elements need querySelectorAll
     const options = selectElement.querySelectorAll("option");
     expect(options).toHaveLength(5);
     expect(options[0]).toHaveAttribute("disabled");

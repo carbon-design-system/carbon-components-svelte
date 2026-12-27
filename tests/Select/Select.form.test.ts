@@ -23,6 +23,7 @@ describe("Select form reset", () => {
     expect(onUpdate).not.toHaveBeenCalled();
   });
 
+  // https://github.com/carbon-design-system/carbon-components-svelte/issues/2871
   it("binds the first item's value on mount without firing update", async () => {
     const onUpdate = vi.fn();
     render(SelectForm, { props: { onUpdate } });
