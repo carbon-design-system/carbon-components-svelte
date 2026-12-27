@@ -5,6 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/svelte";
+import { tick } from "svelte";
 import {
   createDragEvent,
   getFileInput,
@@ -464,6 +465,21 @@ describe("PromptInput attachments", () => {
     await screen.findByText("dropped.txt");
     expect(root).not.toHaveClass("bx--prompt-input--dragging");
     expect(log()).toBe("attach dropped.txt");
+  });
+
+  it("leaves an image dragged from the page alone", async () => {
+    const { container } = render(PromptInput);
+    const root = container.querySelector(".bx--prompt-input") as HTMLElement;
+    const event = createDragEvent("drop", [makeFile("page.png")]);
+    Object.defineProperty(event.dataTransfer, "types", {
+      value: ["text/html", "Files"],
+    });
+
+    root.dispatchEvent(event);
+    await tick();
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(screen.queryByText("page.png")).not.toBeInTheDocument();
   });
 
   it("holds Send while a file uploads, shows its progress and holds it for an error", async () => {

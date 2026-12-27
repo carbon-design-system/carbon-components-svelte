@@ -220,6 +220,7 @@
 
   import { createEventDispatcher, onMount, tick } from "svelte";
   import Button from "../Button/Button.svelte";
+  import { hasFiles } from "../FileUploader/file-drop-area.js";
   import TextArea from "../TextArea/TextArea.svelte";
   import BuiltinArrowUp from "../icons/ArrowUp.svelte";
   import BuiltinAttachment from "../icons/Attachment.svelte";
@@ -458,39 +459,28 @@
     addFiles([...data.files]);
   }
 
-  // While dragging, a browser reveals the kind of the items, not the files.
-  /** @param {DragEvent} event */
-  const hasFiles = (event) => {
-    const transfer = event.dataTransfer;
-    return (
-      !!transfer &&
-      (Array.from(transfer.types ?? []).includes("Files") ||
-        (transfer.files?.length ?? 0) > 0)
-    );
-  };
-
   /** @param {DragEvent} event */
   function handleDragEnter(event) {
-    if (!attachable || disabled || !hasFiles(event)) return;
+    if (!attachable || disabled || !hasFiles(event.dataTransfer)) return;
     event.preventDefault();
     dragDepth++;
   }
 
   /** @param {DragEvent} event */
   function handleDragOver(event) {
-    if (!attachable || disabled || !hasFiles(event)) return;
+    if (!attachable || disabled || !hasFiles(event.dataTransfer)) return;
     event.preventDefault();
   }
 
   /** @param {DragEvent} event */
   function handleDragLeave(event) {
-    if (!attachable || disabled || !hasFiles(event)) return;
+    if (!attachable || disabled || !hasFiles(event.dataTransfer)) return;
     dragDepth = Math.max(0, dragDepth - 1);
   }
 
   /** @param {DragEvent} event */
   function handleDrop(event) {
-    if (!attachable || disabled || !hasFiles(event)) return;
+    if (!attachable || disabled || !hasFiles(event.dataTransfer)) return;
     event.preventDefault();
     dragDepth = 0;
     addFiles([...(event.dataTransfer?.files ?? [])]);
