@@ -1,0 +1,161 @@
+// A finger needs about 44px. With a coarse pointer, a small control answers
+// in the empty space around it too, up to that, and looks the same. It stops
+// halfway to the next control, so the limits here are half of the gap each
+// component leaves. In one file because the whole rule is one media query.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// Room to press around a control whose `::before` is free.
+/// @access private
+/// @group components
+@mixin touch-area($block, $inline) {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    content: "";
+    inset-block: $block;
+    inset-inline: $inline;
+  }
+}
+
+/// Room to press around the icon of a control, for one that draws with both
+/// of its pseudo-elements. The margin takes back what the padding adds.
+/// @access private
+/// @group components
+@mixin touch-area-icon($block, $start, $end) {
+  box-sizing: content-box;
+  padding-block: $block;
+  padding-inline: $start $end;
+  margin-block: -$block;
+  margin-inline: (-$start) (-$end);
+}
+
+/// Touch areas of 44px, or as near as the next control allows.
+/// @access private
+/// @group components
+@mixin touch-areas {
+  @media (pointer: coarse) {
+    // In the flow, so a field below or a button after it stays on top. After
+    // the icon, which sets the baseline.
+    .#{$prefix}--toggletip-button:not(:has(.#{$prefix}--ai-label__text))::after,
+    .#{$prefix}--tooltip__trigger:not(.#{$prefix}--btn, .#{$prefix}--tooltip--a11y, .#{$prefix}--tooltip__trigger--definition)::after {
+      flex: none;
+      block-size: to-rem(44px);
+      content: "";
+      inline-size: to-rem(38px);
+      margin-block: to-rem(-14px);
+      margin-inline: to-rem(-24px) to-rem(-14px);
+    }
+
+    // The label of a fluid field cuts what doesn't fit, or scrolls to it.
+    .#{$prefix}--label--slotted .#{$prefix}--toggletip-button::after,
+    .#{$prefix}--label--slotted .#{$prefix}--tooltip__trigger::after {
+      content: none;
+    }
+
+    // Both of its pseudo-elements draw the tooltip.
+    .#{$prefix}--tooltip__trigger.#{$prefix}--tooltip--a11y:not(.#{$prefix}--btn, .#{$prefix}--tooltip__trigger--definition) > svg {
+      box-sizing: content-box;
+      padding-block-start: to-rem(14px);
+      padding-inline: $carbon--spacing-03 to-rem(14px);
+      margin-block-start: to-rem(-14px);
+      margin-inline: -$carbon--spacing-03 to-rem(-14px);
+    }
+
+    .#{$prefix}--tag__close-icon {
+      @include touch-area(-$carbon--spacing-02, -$carbon--spacing-02);
+    }
+
+    .#{$prefix}--list-box__selection:not(.#{$prefix}--list-box__selection--multi) > svg {
+      @include touch-area-icon(to-rem(12px), $carbon--spacing-02, $carbon--spacing-03);
+    }
+
+    .#{$prefix}--list-box--sm .#{$prefix}--list-box__selection:not(.#{$prefix}--list-box__selection--multi) > svg {
+      @include touch-area-icon($carbon--spacing-03, $carbon--spacing-02, $carbon--spacing-03);
+    }
+
+    .#{$prefix}--list-box--xs .#{$prefix}--list-box__selection:not(.#{$prefix}--list-box__selection--multi) > svg {
+      @include touch-area-icon($carbon--spacing-02, $carbon--spacing-02, $carbon--spacing-03);
+    }
+
+    .#{$prefix}--checkbox-label-text:not(.#{$prefix}--visually-hidden) {
+      @include touch-area(to-rem(-3px), to-rem(-20px) 0);
+    }
+
+    // Alone, radio buttons can stack with no gap.
+    .#{$prefix}--radio-button-group .#{$prefix}--radio-button__label {
+      @include touch-area(-$carbon--spacing-02, -$carbon--spacing-03);
+    }
+
+    // The label of a row's checkbox draws with both pseudo-elements, and has no
+    // text, so the input itself answers behind it, as high as the row.
+    .#{$prefix}--table-column-checkbox .#{$prefix}--checkbox {
+      margin: 0;
+      block-size: calc(#{to-rem(24px)} + 2 * var(--ccs-touch-room));
+      clip: auto;
+      cursor: pointer;
+      inline-size: to-rem(36px);
+      inset-block-start: calc(-1 * var(--ccs-touch-room));
+      inset-inline-start: to-rem(-12px);
+      opacity: 0;
+    }
+
+    // 6px from the row's expand button.
+    .#{$prefix}--table-expand
+      + .#{$prefix}--table-column-checkbox
+      .#{$prefix}--checkbox {
+      inline-size: to-rem(40px);
+      inset-inline-start: to-rem(-6px);
+    }
+
+    .#{$prefix}--table-column-radio .#{$prefix}--radio-button__label {
+      @include touch-area(calc(-1 * var(--ccs-touch-room)), to-rem(-6px));
+    }
+
+    .#{$prefix}--data-table {
+      --ccs-touch-room: #{to-rem(10px)};
+    }
+
+    .#{$prefix}--data-table--md {
+      --ccs-touch-room: #{to-rem(8px)};
+    }
+
+    .#{$prefix}--data-table--short {
+      --ccs-touch-room: #{to-rem(4px)};
+    }
+
+    .#{$prefix}--data-table--compact {
+      --ccs-touch-room: 0px;
+    }
+
+    .#{$prefix}--number__control-btn > svg {
+      @include touch-area-icon(to-rem(14px), $carbon--spacing-02, $carbon--spacing-02);
+    }
+
+    // Its corner cut the room off. The strip that this cut now ends at the
+    // corner.
+    .#{$prefix}--number__control-btn.up-icon {
+      overflow: visible;
+    }
+
+    .#{$prefix}--number__control-btn.up-icon::after {
+      inset-block: max(2px, #{$ccs-field-radius});
+    }
+
+    .#{$prefix}--overflow-menu--sm,
+    .#{$prefix}--overflow-menu--xs {
+      @include touch-area(to-rem(-6px), 0);
+    }
+
+    // A row's height is the most its menu can answer in.
+    .#{$prefix}--data-table .#{$prefix}--overflow-menu::before {
+      content: none;
+    }
+  }
+}
+
+@include exports("touch-areas") {
+  @include touch-areas;
+}

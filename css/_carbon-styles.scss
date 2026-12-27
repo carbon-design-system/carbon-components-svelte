@@ -286,5 +286,6 @@ $ccs-theme-switching: false !default;
 @import "./cidr-input";
 @import "./duration-input";
 @import "./tree-select";
+@import "./touch-areas";
 // Last: ties with the disabled rules of the fields above.
 @import "./field-disabled-forced-colors";
