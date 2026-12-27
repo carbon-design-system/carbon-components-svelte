@@ -293,7 +293,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
   },
   {
     label: "Misc",
-    components: ["UserAvatar", "UserAvatarGroup", "Menu"],
+    components: ["UserAvatar", "UserAvatarGroup", "PresenceMark", "Menu"],
   },
 ];
 

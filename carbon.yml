@@ -1667,6 +1667,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/Portal
+  presence-mark:
+    name: Presence mark
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/presence-mark.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/PresenceMark
   progress-bar:
     status: stable
     framework: svelte
