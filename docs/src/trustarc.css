@@ -26,14 +26,8 @@
   color: var(--cds-text-secondary);
 }
 
-#consent_blackbar .truste-banner-headline,
-#consent_blackbar .trustarc-domain-list-container {
+#consent_blackbar .truste-banner-headline {
   color: var(--cds-text-primary);
-}
-
-#consent_blackbar .truste-icon-box,
-#consent_blackbar .trustarc-domain-list-container {
-  background: var(--cds-layer-01);
 }
 
 #consent_blackbar .tc-btn-secondary {
@@ -328,6 +322,8 @@
   width: 100%;
   max-width: none;
   max-height: 90vh;
+  background: var(--cds-layer-01);
+  color: var(--cds-text-primary);
   margin: 0;
   padding: var(--cds-spacing-05) 20% var(--cds-spacing-09) var(--cds-spacing-05) !important;
   overflow-y: auto;
@@ -429,6 +425,8 @@ body:has(#truste_domain_list[data-open]) {
   position: fixed !important;
   top: round(50%, 1px) !important;
   left: round(50%, 1px) !important;
+  /* TrustArc caps it at 660 px. */
+  max-width: none !important;
   max-height: 90vh;
   margin: 0 !important;
   transform: translate(round(-50%, 1px), round(-50%, 1px));
@@ -479,14 +477,7 @@ body:has(#truste_domain_list[data-open]) {
   }
 }
 
-/*
- * Carbon's modal widths, without TrustArc's 660 px cap, for the preference
- * center and the domains list.
- */
-.truste_box_overlay {
-  max-width: none !important;
-}
-
+/* Carbon's modal widths, for the preference center and the domains list. */
 @media (min-width: 42rem) {
   .truste_box_overlay,
   #consent_blackbar .trustarc-domain-list-container {
