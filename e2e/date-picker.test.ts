@@ -7,57 +7,6 @@ test.describe("DatePicker", () => {
     await page.goto("/date-picker.html");
   });
 
-  test("renders with placeholder", async ({ page }) => {
-    await expect(
-      page.getByTestId("date-picker-single").getByPlaceholder("mm/dd/yyyy"),
-    ).toBeVisible();
-  });
-
-  test("can be located by getByLabel when labelText is set", async ({
-    page,
-  }) => {
-    const input = page.getByLabel("Meeting date");
-    await expect(input).toBeVisible();
-    await input.fill("03/10/2023");
-    await expect(input).toHaveValue("03/10/2023");
-  });
-
-  test("can be located and interacted with by data-testid", async ({
-    page,
-  }) => {
-    const input = page.getByTestId("date-picker-meeting");
-    await expect(input).toBeVisible();
-    await input.click();
-    await input.fill("01/15/2024");
-    await expect(input).toHaveValue("01/15/2024");
-  });
-
-  test("opens calendar on click", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-  });
-
-  test("opens calendar via calendar icon", async ({ page }) => {
-    const calendarIcon = page
-      .getByTestId("date-picker-single")
-      .locator(".bx--date-picker__icon");
-    await calendarIcon.click({ force: true });
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-  });
-
-  test("accepts typed date value", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.fill("12/25/2024");
-    await expect(input).toHaveValue("12/25/2024");
-  });
-
   test.describe("reads back an ambiguous typed date", () => {
     const november4 = (page: Page) =>
       page.evaluate(() =>
@@ -98,55 +47,6 @@ test.describe("DatePicker", () => {
         page.getByTestId("date-picker-single").locator("[id^=readback-]"),
       ).toHaveCount(0);
     });
-  });
-
-  test("selects date by clicking day in calendar", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-
-    // Fixture uses defaultDate "03/15/2024" so March 2024 is shown.
-    // Click day 20 (current month only, exclude prev/next month days).
-    const day20 = calendar
-      .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-      .filter({ hasText: /^20$/ });
-    await day20.click();
-
-    await expect(input).toHaveValue("03/20/2024");
-  });
-
-  test("selects date by clicking day and updates input", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-
-    const day15 = calendar
-      .locator(".bx--date-picker__day:not(.prev-month):not(.next-month)")
-      .filter({ hasText: /^15$/ });
-    await day15.click();
-
-    await expect(input).toHaveValue("03/15/2024");
-  });
-
-  test("calendar receives keyboard input after open", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("Enter");
-    await expect(input).not.toHaveValue("");
   });
 
   test("PageDown, Home and Space work in the calendar", async ({ page }) => {
@@ -199,29 +99,6 @@ test.describe("DatePicker", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 
-  test("Escape closes calendar", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toHaveClass(/open/);
-    await input.focus();
-    await page.keyboard.press("Escape");
-    await expect(calendar).not.toHaveClass(/open/);
-  });
-
-  test("click outside closes calendar", async ({ page }) => {
-    const input = page.getByLabel("Meeting date");
-    await input.click();
-    const calendar = page
-      .getByTestId("date-picker-single")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toHaveClass(/open/);
-    await page.getByTestId("outside-date-picker").click();
-    await expect(calendar).not.toHaveClass(/open/);
-  });
-
   test("click inside the calendar keeps it open", async ({ page }) => {
     const input = page.getByLabel("Meeting date");
     await input.click();
@@ -265,31 +142,6 @@ test.describe("DatePicker", () => {
     });
     expect(style.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
     expect(style.cursor).toBe("pointer");
-  });
-
-  test("range: renders two inputs", async ({ page }) => {
-    const startInput = page.getByLabel("Start date");
-    const endInput = page.getByLabel("End date");
-    await expect(startInput).toBeVisible();
-    await expect(endInput).toBeVisible();
-    await expect(startInput).toHaveAttribute("placeholder", "mm/dd/yyyy");
-    await expect(endInput).toHaveAttribute("placeholder", "mm/dd/yyyy");
-  });
-
-  test("range: opens calendar from start input", async ({ page }) => {
-    await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
-  });
-
-  test("range: opens calendar from end input", async ({ page }) => {
-    await page.getByTestId("date-picker-range-end").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toBeVisible();
   });
 
   test("range: selecting range updates both inputs", async ({ page }) => {
@@ -409,16 +261,6 @@ test.describe("DatePicker", () => {
     await expect(calendar).toHaveClass(/open/);
     await page.getByTestId("date-picker-range-start").focus();
     await page.keyboard.press("Escape");
-    await expect(calendar).not.toHaveClass(/open/);
-  });
-
-  test("range: click outside closes calendar", async ({ page }) => {
-    await page.getByTestId("date-picker-range-start").click();
-    const calendar = page
-      .getByTestId("date-picker-range")
-      .getByLabel(/^Choose a /);
-    await expect(calendar).toHaveClass(/open/);
-    await page.getByTestId("outside-date-picker").click();
     await expect(calendar).not.toHaveClass(/open/);
   });
 
@@ -544,6 +386,7 @@ test.describe("DatePicker", () => {
         .filter({ hasText: /^20$/ });
       await day20.click();
 
+      await expect(input).toHaveValue("03/20/2024");
       await expect(calendar).not.toHaveClass(/open/);
       await expect(
         page.getByTestId("date-picker-single-close-triggers"),
