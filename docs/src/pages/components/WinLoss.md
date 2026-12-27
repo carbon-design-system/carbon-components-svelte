@@ -36,7 +36,7 @@ Pass `data`, oldest first, as numbers: positive is a win, negative a loss, zero 
 
 ## Selectable
 
-Set `selectable` to make each result a button. Give the results a `label` so each is named, and bind `selected` or listen for `select`.
+Set `selectable` to make each result a button. Give the results a `label` so each is named, and bind `selected` or listen for `select`. The strip is one press area: a press beside a mark picks the nearest one, and a finger can slide along it, with the name of the mark above the finger.
 
 <WinLoss data={days} selectable bind:selected label="Pick a day" showValue />
 

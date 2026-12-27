@@ -71,7 +71,7 @@ Set `showValue` to write the uptime next to the bar. It is the share of measured
 
 ## Selectable
 
-Set `selectable` to make each period a toggle button. Bind `selected` or listen for `select`. Give each period a `label`, such as its date, so the buttons have distinct names.
+Set `selectable` to make each period a toggle button. Bind `selected` or listen for `select`. Give each period a `label`, such as its date, so the buttons have distinct names. The strip is one press area: a press beside a mark picks the nearest one, and a finger can slide along it, with the name of the mark above the finger.
 
 <UptimeBar data={days} selectable bind:selected showValue label="API, pick a day" />
 
