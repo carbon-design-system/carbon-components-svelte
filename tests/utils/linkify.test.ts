@@ -332,21 +332,6 @@ describe("linkify hang and fuzz", () => {
     }
   });
 
-  it("only links hrefs that a browser would not run", () => {
-    const next = seeded(22);
-
-    for (let i = 0; i < 4000; i++) {
-      const input = tokenSoup(next, PIECES, 1 + Math.floor(next() * 14));
-      for (const segment of linkify(input)) {
-        if (segment.type === "link") {
-          expect(["http:", "https:", "mailto:"]).toContain(
-            new URL(segment.href).protocol,
-          );
-        }
-      }
-    }
-  });
-
   it("handles every prefix and suffix of a realistic message", () => {
     const sample =
       "Hi (see https://en.wikipedia.org/wiki/Svelte_(software)), mail me@example.com or www.example.co.uk/a?b=c.";

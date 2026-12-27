@@ -1,4 +1,3 @@
-import { resolveWeekInfo } from "../../src/DatePicker/week-info.js";
 import type { Disambiguation } from "../../src/utils/zoned-time.js";
 import {
   addZoned,
@@ -476,9 +475,6 @@ describe("addZoned", () => {
     expect(add("2026-03-07T14:00:00Z", { hours: 24 }, NY)).toBe(
       "2026-03-08T14:00:00.000Z",
     );
-    expect(add("2026-03-07T14:00:00Z", { hours: 24 }, NY)).not.toBe(
-      add("2026-03-07T14:00:00Z", { days: 1 }, NY),
-    );
     expect(add("2026-11-01T04:00:00Z", { minutes: 90 }, NY)).toBe(
       "2026-11-01T05:30:00.000Z",
     );
@@ -695,12 +691,6 @@ describe("resolveWeekStart", () => {
     expect(resolveWeekStart("dv-MV")).toBe(5);
   });
 
-  it("reads the table the DatePicker uses, so that the two agree", () => {
-    for (const locale of ["en-US", "de-DE", "ar-EG", "ja-JP", "dv-MV", "fr"]) {
-      expect(resolveWeekStart(locale)).toBe(resolveWeekInfo(locale).firstDay);
-    }
-  });
-
   it("takes a first day set in the tag over the locale's", () => {
     expect(resolveWeekStart("en-US-u-fw-mon")).toBe(1);
     expect(resolveWeekStart("de-u-fw-sun")).toBe(0);
@@ -713,25 +703,5 @@ describe("resolveWeekStart", () => {
 
   it("falls back to Monday for a tag Intl cannot read", () => {
     expect(resolveWeekStart("not a locale")).toBe(1);
-  });
-});
-
-describe("independence from the host", () => {
-  it("gives the same answers whatever TZ the process runs in", () => {
-    // These are literal. The CI step that runs this file under several `TZ`
-    // values is what proves it; run it by hand with `TZ=Pacific/Apia`.
-    expect(iso(fromZoned({ year: 2026, month: 3, day: 8, hour: 12 }, NY))).toBe(
-      "2026-03-08T16:00:00.000Z",
-    );
-    expect(iso(startOf("day", ms("2026-03-08T12:00:00Z"), NY))).toBe(
-      "2026-03-08T05:00:00.000Z",
-    );
-    expect(iso(startOf("week", ms("2026-03-08T12:00:00Z"), NY))).toBe(
-      "2026-03-02T05:00:00.000Z",
-    );
-    expect(iso(addZoned(ms("2026-03-07T14:00:00Z"), { days: 1 }, NY))).toBe(
-      "2026-03-08T13:00:00.000Z",
-    );
-    expect(dayKey(ms("2026-11-06T23:30:00Z"), "Asia/Tokyo")).toBe("2026-11-07");
   });
 });

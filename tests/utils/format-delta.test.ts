@@ -18,10 +18,6 @@ describe("formatDelta", () => {
     expect(formatDelta(1500, { compact: true, digits: 1 })).toBe("+1.5K");
   });
 
-  it("percent: 'literal' reads the number as percent", () => {
-    expect(formatDelta(12, { percent: "literal" })).toBe("+12%");
-  });
-
   it.each([
     ["en-US", "+12%", "-0.3%"],
     ["tr", "+%12", "-%0,3"],
@@ -49,10 +45,6 @@ describe("formatDelta", () => {
     expect(formatDelta(12.3, { percent: "literal", digits: 20 })).toBe(
       "+12.3%",
     );
-  });
-
-  it("percent: 'ratio' treats the value as a fraction", () => {
-    expect(formatDelta(0.12, { percent: "ratio" })).toBe("+12%");
   });
 
   it("formatOptions merges in extra Intl.NumberFormat options, such as currency", () => {

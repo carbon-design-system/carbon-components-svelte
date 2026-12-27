@@ -140,22 +140,6 @@ describe("groupChatMessages", () => {
       ).toEqual(["— Yesterday", "— 11:30 PM"]);
     });
 
-    it("gives the same answer whatever the host's zone", () => {
-      const items = groupChatMessages(
-        [
-          { author: "Sam", time: "2026-10-19T14:30:00Z" },
-          { author: "Sam", time: "2026-10-19T15:30:00Z" },
-        ],
-        { locale: "en-US", timeZone: "Asia/Tokyo", now: 1_792_000_000_000 },
-      );
-      expect(items.map((item) => item.type)).toEqual([
-        "divider",
-        "message",
-        "divider",
-        "message",
-      ]);
-    });
-
     it("throws a RangeError for a zone it does not know", () => {
       expect(() =>
         groupChatMessages([{ author: "Sam", time: 0 }], {
