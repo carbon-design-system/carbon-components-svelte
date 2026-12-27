@@ -18,6 +18,19 @@
   export let ref = null;
 
   /**
+   * Set to `true` to put the `search` slot above the options, in a dialog
+   * around both.
+   * @type {boolean}
+   */
+  export let search = false;
+
+  /**
+   * With `search`, the style of the options. `style` goes on the dialog.
+   * @type {string | undefined}
+   */
+  export let optionsStyle = undefined;
+
+  /**
    * Set to `true` to render the menu in a portal,
    * allowing it to escape containers with `overflow: hidden`.
    * @type {boolean}
@@ -155,6 +168,8 @@
     >
       <ListBoxMenuContent
         bind:ref
+        {search}
+        {optionsStyle}
         {id}
         alignEnd={align === "end"}
         {wrapOptions}
@@ -172,6 +187,7 @@
         on:outrostart
         on:outroend
       >
+        <slot name="search" slot="search" />
         <slot />
       </ListBoxMenuContent>
     </div>
@@ -179,6 +195,8 @@
 {:else}
   <ListBoxMenuContent
     bind:ref
+    {search}
+    {optionsStyle}
     {id}
     alignEnd={align === "end"}
     {wrapOptions}
@@ -195,6 +213,7 @@
     on:outrostart
     on:outroend
   >
+    <slot name="search" slot="search" />
     <slot />
   </ListBoxMenuContent>
 {/if}
