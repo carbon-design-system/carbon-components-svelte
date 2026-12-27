@@ -335,11 +335,6 @@ describe("createCalendarEngine", () => {
     instance.open();
 
     fireEvent.keyDown(input, { key: "Escape", keyCode: 27 });
-    // Escape reaches the handler through the calendar, not the input.
-    fireEvent.keyDown(instance.calendarContainer, {
-      key: "Escape",
-      keyCode: 27,
-    });
 
     expect(instance.isOpen).toBe(false);
   });

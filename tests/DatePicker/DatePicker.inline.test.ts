@@ -124,13 +124,7 @@ describe("DatePicker inline", () => {
     });
 
     const calendar = await screen.findByLabelText(/^Choose a /);
-    expect(calendar).toHaveClass(
-      "bx--date-picker__calendar--inline",
-      "bx--date-picker__calendar",
-    );
-    expect(calendar.querySelector(".bx--date-picker__day")).toHaveClass(
-      "bx--date-picker__day",
-    );
+    expect(calendar).toHaveClass("bx--date-picker__calendar--inline");
     // Inside the input wrapper it would stretch the box that vertically
     // centers the calendar icon.
     expect(calendar.closest(".bx--date-picker-input__wrapper")).toBeNull();

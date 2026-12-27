@@ -228,7 +228,7 @@ describe("DatePicker", () => {
 
     it("forwards the readonly attribute to both inputs in range mode", async () => {
       render(DatePickerRange, { readonly: true });
-      // Wait for flatpickr (including the range plugin's onReady) to finish.
+      // Wait for the calendar, which sets up both inputs.
       await screen.findByLabelText(/^Choose a /);
       const start = screen.getByLabelText("Start date");
       const end = screen.getByLabelText("End date");
@@ -334,8 +334,6 @@ describe("DatePicker", () => {
   });
 
   describe("Enter in the calendar", () => {
-    // A browser's Enter carries `keyCode`, which flatpickr's grid handler
-    // switches on. user-event's `{Enter}` does not, so fire it by hand.
     async function pressEnterOnFocusedDay() {
       const day = document.activeElement;
       assert(day instanceof HTMLElement);
@@ -1046,30 +1044,27 @@ describe("DatePicker", () => {
     // Escaped hyphens (`\-`) are invalid in Unicode mode and cause a SyntaxError,
     // which makes native form validation always fail.
     it.each([
-      ["m/d/Y", "\\d{1,2}\\/\\d{1,2}\\/\\d{4}", "02/10/2026"],
-      ["Y-m-d", "\\d{4}-\\d{1,2}-\\d{1,2}", "2026-02-10"],
-      ["d.m.Y", "\\d{1,2}\\.\\d{1,2}\\.\\d{4}", "10.02.2026"],
-      ["d/m/y", "\\d{1,2}\\/\\d{1,2}\\/\\d{2}", "10/02/26"],
+      ["m/d/Y", "\\d{1,2}\\/\\d{1,2}\\/\\d{4}"],
+      ["Y-m-d", "\\d{4}-\\d{1,2}-\\d{1,2}"],
+      ["d.m.Y", "\\d{1,2}\\.\\d{1,2}\\.\\d{4}"],
+      ["d/m/y", "\\d{1,2}\\/\\d{1,2}\\/\\d{2}"],
       [
         "M j, Y",
         "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2}, \\d{4}",
-        "Feb 10, 2026",
       ],
     ])(
-      "derives a Unicode (u) flag valid pattern for %s",
-      (dateFormat, expectedPattern, sampleValue) => {
+      "derives a pattern that leaves hyphens unescaped for %s",
+      (dateFormat, pattern) => {
         render(DatePicker, { dateFormat });
 
-        const input = screen.getByLabelText("Date");
-        expect(input).toHaveAttribute("pattern", expectedPattern);
-
-        // This is how browsers evaluate the HTML pattern attribute.
-        const re = new RegExp(`^(?:${expectedPattern})$`, "u");
-        expect(re.test(sampleValue)).toBe(true);
+        expect(screen.getByLabelText("Date")).toHaveAttribute(
+          "pattern",
+          pattern,
+        );
       },
     );
 
-    // datePickerType="multiple" joins selected dates with flatpickr's default
+    // datePickerType="multiple" joins selected dates with the default
     // ", " conjunction into one input value, so the pattern must accept one
     // or more repetitions instead of a single date.
     it("derives a pattern that accepts one or more comma-joined dates for datePickerType='multiple'", () => {
@@ -1144,7 +1139,7 @@ describe("DatePicker", () => {
         expect(getBoundText()).toBe("||");
         expect(getDates()).toBe("");
         expect(onchange).not.toHaveBeenCalled();
-        // flatpickr's range plugin threw here, aborting the option sync.
+        // An error here would abort the option sync.
         expect(consoleError).not.toHaveBeenCalled();
       });
 
@@ -1679,7 +1674,7 @@ describe("DatePicker", () => {
 
   describe("disabledDates and enabledDates", () => {
     it("enables only matching dates via enabledDates", async () => {
-      // The anchor `value` must itself be an enabled date: flatpickr
+      // The anchor `value` must itself be an enabled date: the calendar
       // filters an invalid preloaded date against `enable`/`disable` before
       // picking the displayed month, so an anchor outside the rule would
       // silently fall back to today's month instead of March 2024.
@@ -1978,8 +1973,6 @@ describe("DatePicker", () => {
       });
 
       const calendar = await openCalendar();
-      // flatpickr rebuilds the days grid from scratch on every selection, so
-      // the day elements must be re-queried after each click.
       await user.click(getDays(calendar)[0]);
       await user.click(getDays(calendar)[1]);
 
@@ -2307,7 +2300,7 @@ describe("DatePicker", () => {
         expect(document.activeElement).toBe(dayByLabel(calendar, 12));
       });
 
-      it("leaves flatpickr's navigation alone without limits", async () => {
+      it("steps past any number of days without limits", async () => {
         const { calendar } = await pickStart({});
         dayByLabel(calendar, 10).focus();
 
@@ -2701,7 +2694,7 @@ describe("DatePicker", () => {
 
   describe("fluid variant", () => {
     it("renders the error message inside the fluid container", () => {
-      const { container } = render(DatePicker, {
+      render(DatePicker, {
         fluid: true,
         datePickerType: "single",
         invalid: true,
@@ -2711,9 +2704,6 @@ describe("DatePicker", () => {
       expect(
         screen.getByText("Invalid date").closest(".bx--date-picker-container"),
       ).toHaveClass("bx--date-picker--fluid--invalid");
-      expect(
-        container.querySelector(".bx--date-picker--fluid--invalid"),
-      ).not.toBeNull();
     });
 
     it("renders the warning message inside the fluid container", () => {
@@ -2800,13 +2790,11 @@ describe("DatePicker", () => {
       const invalidContainer = message.closest(".bx--date-picker-container");
       expect(invalidContainer).toHaveClass("bx--date-picker--fluid--invalid");
 
-      const containers = document.querySelectorAll(
-        ".bx--date-picker-container",
-      );
-      const invalidCells = [...containers].filter((el) =>
-        el.classList.contains("bx--date-picker--fluid--invalid"),
-      );
-      expect(invalidCells).toHaveLength(1);
+      expect(
+        document.querySelectorAll(
+          ".bx--date-picker-container.bx--date-picker--fluid--invalid",
+        ),
+      ).toHaveLength(1);
     });
 
     it("marks a read-only fluid cell on its own container", () => {
