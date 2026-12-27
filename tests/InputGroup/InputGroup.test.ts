@@ -184,28 +184,24 @@ describe("InputGroup controls", () => {
     return trigger;
   };
 
-  it.each([
-    ["xs", "xs", "bx--overflow-menu--xs", "bx--menu-button__trigger--xs"],
-    ["sm", "sm", "bx--overflow-menu--sm", null],
-    ["xl", "xl", "bx--overflow-menu--xl", null],
-  ] as const)(
+  it.each(["xs", "sm", "xl"] as const)(
     "sizes switchers and menu buttons with the %s row",
-    (size, switcher, overflow, menuButton) => {
+    (size) => {
       render(InputGroupControls, { props: { size } });
 
       expect(screen.getByTestId("switcher")).toHaveClass(
-        `bx--content-switcher--${switcher}`,
+        `bx--content-switcher--${size}`,
       );
       expect(screen.getByTestId("toggles")).toHaveClass(
         `bx--toggle-button-group--${size === "xl" ? "lg" : size}`,
       );
-      expect(overflowTrigger()).toHaveClass(overflow);
-      if (menuButton)
+      expect(overflowTrigger()).toHaveClass(`bx--overflow-menu--${size}`);
+      if (size === "xs")
         expect(screen.getByRole("button", { name: "Actions" })).toHaveClass(
-          menuButton,
+          "bx--menu-button__trigger--xs",
         );
       expect(screen.getByRole("searchbox").closest(".bx--search")).toHaveClass(
-        `bx--search--${size === "xl" ? "xl" : size}`,
+        `bx--search--${size}`,
       );
     },
   );

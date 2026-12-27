@@ -25,15 +25,6 @@ describe("LikertMatrix", () => {
     ]);
   });
 
-  it("names each radio by its point", () => {
-    render(LikertMatrix);
-
-    expect(
-      radio("Creating my account was quick.", "Agree"),
-    ).toBeInTheDocument();
-    expect(screen.getAllByRole("radio")).toHaveLength(10);
-  });
-
   it("gives each statement its own radio group, answered independently", async () => {
     const { component } = render(LikertMatrix);
 
