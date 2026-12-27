@@ -167,16 +167,24 @@
   let measuredPadding = 0;
 
   /**
-   * Read the tile's vertical padding. `getComputedStyle` forces a style
-   * recalc, so this runs when the tile mounts or resizes rather than in
-   * `afterUpdate`, which fired on every re-render (hover, slot content).
+   * Read the tile's vertical padding and border, which a theme can set.
+   * `getComputedStyle` forces a style recalc, so this runs when the tile
+   * mounts or resizes rather than in `afterUpdate`, which fired on every
+   * re-render (hover, slot content).
    */
   function measurePadding() {
     if (!ref) return;
     const style = getComputedStyle(ref);
-    measuredPadding =
-      (Number.parseInt(style.getPropertyValue("padding-top"), 10) || 0) +
-      (Number.parseInt(style.getPropertyValue("padding-bottom"), 10) || 0);
+    measuredPadding = [
+      "padding-top",
+      "padding-bottom",
+      "border-top-width",
+      "border-bottom-width",
+    ].reduce(
+      (total, name) =>
+        total + (Number.parseInt(style.getPropertyValue(name), 10) || 0),
+      0,
+    );
   }
 
   onMount(() => {

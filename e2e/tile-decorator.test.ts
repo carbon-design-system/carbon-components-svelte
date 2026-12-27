@@ -103,6 +103,25 @@ test.describe("tile decorator", () => {
     });
   }
 
+  // The AI label's border counts in the height a closed tile is cut to.
+  test("a closed expandable tile ends below its padding", async ({ page }) => {
+    const { below, padding } = await page
+      .getByTestId("tiles-ltr")
+      .getByTestId("expandable-tile")
+      .evaluate((host) => {
+        const tile = host.querySelector(".bx--tile--expandable");
+        const above = host.querySelector(".bx--tile-content__above-the-fold");
+        if (!tile || !above) throw new Error("no expandable tile");
+        return {
+          below:
+            tile.getBoundingClientRect().bottom -
+            above.getBoundingClientRect().bottom,
+          padding: Number.parseFloat(getComputedStyle(tile).paddingBottom),
+        };
+      });
+    expect(below).toBeGreaterThanOrEqual(padding + 1);
+  });
+
   test("the corner is the inline end", async ({ page }) => {
     for (const dir of ["ltr", "rtl"]) {
       const { obstacles, width } = await measure(page, dir, "selectable-tile");
