@@ -45,7 +45,7 @@
     ticks={[1, 1000, 1000000]}
     format={{ style: "currency", currency: "EUR", maximumFractionDigits: 0 }}
     locale="en"
-    log
+    scale="log"
     value={5000}
   />
   <ThresholdSlider

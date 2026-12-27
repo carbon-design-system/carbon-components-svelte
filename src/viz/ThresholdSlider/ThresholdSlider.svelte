@@ -64,10 +64,11 @@
   export let ticks = undefined;
 
   /**
-   * Set to `true` to draw the height of a bar as the logarithm of its count,
+   * Set to `"log"` to draw the height of a bar as the logarithm of its count,
    * when most cases are on one side.
+   * @type {"linear" | "log"}
    */
-  export let log = false;
+  export let scale = "linear";
 
   /**
    * Specify the count of the tallest bar. Defaults to the highest count. Set
@@ -140,11 +141,12 @@
   /**
    * @param {number} count
    * @param {number} max
-   * @param {boolean} log
+   * @param {"linear" | "log"} scale
    * @returns {string}
    */
-  function barHeight(count, max, log) {
-    const share = log ? Math.log1p(count) / Math.log1p(max) : count / max;
+  function barHeight(count, max, scale) {
+    const share =
+      scale === "log" ? Math.log1p(count) / Math.log1p(max) : count / max;
     return `${Math.min(share, 1) * 100}%`;
   }
 
@@ -214,7 +216,7 @@
           class:bx--viz-limit__bar={cell.count > 0}
           class:bx--viz-limit__bar--through={isThrough(cell.x0, limit, side)}
           style:block-size={cell.count > 0
-            ? barHeight(cell.count, tallest, log)
+            ? barHeight(cell.count, tallest, scale)
             : undefined}
         ></span>
       {/each}
