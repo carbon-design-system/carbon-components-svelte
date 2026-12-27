@@ -119,22 +119,16 @@
 
   // v10 only shows `.bx--form-requirement` for invalid direct siblings.
   // Pin code wraps fields, so target the wrapper instead.
-  .#{$prefix}--pin-code-input__fields[data-invalid]
-    + .#{$prefix}--form-requirement,
-  .#{$prefix}--pin-code-input__fields--invalid + .#{$prefix}--form-requirement {
-    display: block;
-    overflow: visible;
-    max-height: to-rem(200px);
-    font-weight: 400;
-    color: $text-error;
-  }
-
-  .#{$prefix}--pin-code-input__fields[data-warn] + .#{$prefix}--form-requirement,
+  .#{$prefix}--pin-code-input__fields--invalid + .#{$prefix}--form-requirement,
   .#{$prefix}--pin-code-input__fields--warning + .#{$prefix}--form-requirement {
     display: block;
     overflow: visible;
     max-height: to-rem(200px);
     font-weight: 400;
+  }
+
+  .#{$prefix}--pin-code-input__fields--invalid + .#{$prefix}--form-requirement {
+    color: $text-error;
   }
 }
 

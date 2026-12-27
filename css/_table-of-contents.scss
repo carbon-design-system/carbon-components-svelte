@@ -130,7 +130,6 @@
   // farther apart still, so subsections read as part of the section above.
   .#{$prefix}--toc__item--nested .#{$prefix}--toc__link {
     min-height: 0;
-    padding-block: $carbon--spacing-02;
   }
 
   .#{$prefix}--toc__item--nested
@@ -139,19 +138,13 @@
   }
 
   // Small rows fit long pages, such as a sidebar with dozens of sections.
-  // Spacing follows proximity: nested rows sit tight under their parent, a
-  // wider gap closes each nested run, and groups sit farther apart still.
   .#{$prefix}--toc--sm .#{$prefix}--toc__link {
     min-height: 0;
-    padding-block: $carbon--spacing-02;
   }
 
   // 4px padding around the 16px line keeps each row a 24px target.
   .#{$prefix}--toc--sm .#{$prefix}--toc__item--nested .#{$prefix}--toc__link {
     @include type-style("label-01");
-
-    min-height: 0;
-    padding-block: $carbon--spacing-02;
   }
 
   // label-01's 16px line fits a 16px icon.
