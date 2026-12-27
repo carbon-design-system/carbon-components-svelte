@@ -6,7 +6,3 @@
 :root {
   @include ccs-theme-tokens($carbon--theme--g90);
 }
-
-html {
-  color-scheme: dark;
-}
