@@ -83,7 +83,10 @@ describe("Figure", () => {
     });
     expect(screen.queryByText("worker-ams-01")).toBeNull();
 
-    await user.click(button("Open"));
+    // Not a click: the pointer would stay on the button, and once its tooltip
+    // shows, the tooltip takes the first Escape.
+    button("Open").focus();
+    await user.keyboard("{Enter}");
 
     const dialog = screen.getByRole("dialog", { name: "All nodes" });
     expect(within(dialog).getByText("worker-ams-01")).toBeInTheDocument();
