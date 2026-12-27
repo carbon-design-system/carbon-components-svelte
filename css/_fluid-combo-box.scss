@@ -47,13 +47,6 @@
     + .#{$prefix}--list-box__invalid-icon {
     @include ccs-inset-inline($end: to-rem(16px));
   }
-
-  .#{$prefix}--list-box__wrapper--fluid
-    :not(.#{$prefix}--list-box--up)
-    .#{$prefix}--combo-box
-    .#{$prefix}--list-box__menu {
-    inset-block-start: calc(100% + to-rem(1px));
-  }
 }
 
 @include exports("fluid-combo-box") {

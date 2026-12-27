@@ -71,12 +71,13 @@
     display: none;
   }
 
+  // Transparent, not `none`, which would make the field 1px shorter.
   .#{$prefix}--text-area--fluid .#{$prefix}--text-area--invalid,
+  .#{$prefix}--text-area--fluid .#{$prefix}--text-area--warning,
   .#{$prefix}--text-area--fluid .#{$prefix}--text-area:focus {
     border-block-end: 1px solid transparent;
   }
 
-  .#{$prefix}--text-area__divider,
   .#{$prefix}--text-area--fluid .#{$prefix}--text-area__divider {
     display: none;
   }
@@ -109,11 +110,10 @@
     position: relative;
     display: block;
     overflow: visible;
-    padding-block: $carbon--spacing-03;
-    padding-inline: $carbon--spacing-05 to-rem(40px);
-    margin: 0;
     background: $field;
     max-block-size: to-rem(200px);
+
+    @include fluid-requirement-padding;
   }
 
   .#{$prefix}--text-area--fluid
@@ -128,14 +128,6 @@
     .#{$prefix}--form-requirement {
     border-block-end: none;
     color: $text-error;
-  }
-
-  // `none` instead of a transparent 1px would drop the vendor default
-  // `border-bottom: 1px solid $border-strong` this hides, shrinking the textarea by
-  // 1px at rest; `.text-area:focus` below already reserves 1px transparent,
-  // so this keeps the height constant instead of growing it on focus.
-  .#{$prefix}--text-area--fluid .#{$prefix}--text-area--warning {
-    border-block-end: 1px solid transparent;
   }
 
   .#{$prefix}--text-area--fluid .#{$prefix}--text-area__invalid-icon {
@@ -154,9 +146,6 @@
     border-color: $support-error;
   }
 
-  .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper[data-invalid]
-    > .#{$prefix}--text-area--invalid:focus,
   .#{$prefix}--text-area--fluid
     .#{$prefix}--text-area__wrapper
     > .#{$prefix}--text-area:focus,
@@ -180,8 +169,6 @@
   // divider and `.form-requirement` (both flush to the wrapper's edges)
   // interrupt it; a positioned `::after` overlay paints above them instead,
   // matching the invalid ring in `_fluid-list-box.scss`.
-  .#{$prefix}--text-area--fluid
-    .#{$prefix}--text-area__wrapper[data-invalid]:focus-within::after,
   .#{$prefix}--text-area--fluid
     .#{$prefix}--text-area__wrapper:focus-within::after {
     position: absolute;

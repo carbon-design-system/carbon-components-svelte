@@ -58,8 +58,6 @@
     .#{$prefix}--search--fluid[data-warn]:focus-within,
     .#{$prefix}--text-area--fluid
       .#{$prefix}--text-area__wrapper:focus-within::after,
-    .#{$prefix}--text-area--fluid
-      .#{$prefix}--text-area__wrapper[data-invalid]:focus-within::after,
     .#{$prefix}--list-box__wrapper--fluid
       .#{$prefix}--list-box__field--wrapper--input-focused,
     .#{$prefix}--date-picker-container.#{$prefix}--date-picker--fluid--invalid

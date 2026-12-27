@@ -213,9 +213,7 @@
     // skeleton's inner element carries `.bx--skeleton`; exclude it so its
     // background isn't forced transparent on hover.
     .#{$prefix}--list-box__wrapper--fluid
-      .#{$prefix}--list-box:not(.#{$prefix}--skeleton):hover,
-    .#{$prefix}--list-box__wrapper--fluid
-      .#{$prefix}--list-box.#{$prefix}--list-box--expanded:hover {
+      .#{$prefix}--list-box:not(.#{$prefix}--skeleton):hover {
       background-color: transparent;
     }
 
@@ -241,19 +239,7 @@
     .#{$prefix}--list-box__wrapper--fluid--warning.#{$prefix}--list-box__wrapper--fluid--hoverable:not(
         :focus-within
       )
-      .#{$prefix}--list-box:hover:not(.#{$prefix}--combo-box),
-    .#{$prefix}--list-box__wrapper--fluid--invalid.#{$prefix}--list-box__wrapper--fluid--hoverable:not(
-        :focus-within
-      )
-      .#{$prefix}--list-box.#{$prefix}--list-box--expanded:hover:not(
-        .#{$prefix}--combo-box
-      ),
-    .#{$prefix}--list-box__wrapper--fluid--warning.#{$prefix}--list-box__wrapper--fluid--hoverable:not(
-        :focus-within
-      )
-      .#{$prefix}--list-box.#{$prefix}--list-box--expanded:hover:not(
-        .#{$prefix}--combo-box
-      ) {
+      .#{$prefix}--list-box:hover:not(.#{$prefix}--combo-box) {
       background-color: $field-hover;
     }
 
