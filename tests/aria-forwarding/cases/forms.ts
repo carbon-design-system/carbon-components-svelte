@@ -493,6 +493,10 @@ export const forms: AriaEntry[] = [
     target: () => screen.getByRole("switch"),
   },
   {
+    name: "ThemeGrid",
+    exempt: "the root is a plain container; each theme in it is a named group",
+  },
+  {
     name: "ThemeSelect",
     render: (attrs) => render(ThemeSelect, { props: attrs }),
     target: () => screen.getByRole("combobox"),
