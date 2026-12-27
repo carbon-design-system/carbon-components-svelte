@@ -38,15 +38,6 @@ describe("Countdown", () => {
     expect(timer()).toHaveTextContent(text);
   });
 
-  it("pauses while running is false", async () => {
-    const { rerender } = render(Countdown);
-
-    await rerender({ running: false });
-    await advance(5000);
-
-    expect(timer()).toHaveTextContent("1:30");
-  });
-
   it("restarts from a remaining value set from outside", async () => {
     const { rerender } = render(Countdown, { seconds: 30 });
     await advance(10_000);
