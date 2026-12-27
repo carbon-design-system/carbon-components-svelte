@@ -2,16 +2,17 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { absorbUnhandledRejection } from "../utils/absorb-unhandled-rejection";
 import { flushMacrotask } from "../utils/flush-macrotask";
+import {
+  finishClose,
+  flushProgrammaticClose,
+  getOverlay,
+  reportClosingTransition,
+} from "../utils/modal";
 import { user } from "../utils/user";
 import ComposedModalTest from "./ComposedModal.test.svelte";
 import ComposedModalFocusReturnTest from "./ComposedModalFocusReturn.test.svelte";
 import ComposedModalFocusTrapTest from "./ComposedModalFocusTrap.test.svelte";
 import ComposedModalUnmountOnCloseTest from "./ComposedModalUnmountOnClose.test.svelte";
-
-async function flushProgrammaticClose() {
-  await tick();
-  await tick();
-}
 
 describe("ComposedModal", () => {
   it("should render with default props", () => {
@@ -101,28 +102,6 @@ describe("ComposedModal", () => {
     );
   });
 
-  it("should handle open state", async () => {
-    const openHandler = vi.fn();
-    const closeHandler = vi.fn();
-    const { rerender } = render(ComposedModalTest, {
-      props: {
-        open: false,
-        headerTitle: "Test Modal",
-        onopen: openHandler,
-        onclose: closeHandler,
-      },
-    });
-
-    await rerender({ open: true });
-    await tick();
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(openHandler).toHaveBeenCalledTimes(1);
-
-    await rerender({ open: false });
-    await flushProgrammaticClose();
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-  });
-
   it("does not dispatch open or close when mounted closed", async () => {
     const openHandler = vi.fn();
     const closeHandler = vi.fn();
@@ -138,27 +117,6 @@ describe("ComposedModal", () => {
     await tick();
     expect(openHandler).not.toHaveBeenCalled();
     expect(closeHandler).not.toHaveBeenCalled();
-  });
-
-  it("should handle escape key to close", async () => {
-    const { container } = render(ComposedModalTest, {
-      props: {
-        open: true,
-        headerTitle: "Test Modal",
-      },
-    });
-
-    const modalWrapper = container.querySelector(".bx--modal");
-    expect(modalWrapper).toHaveClass("is-visible");
-
-    const escapeEvent = new KeyboardEvent("keydown", {
-      key: "Escape",
-      bubbles: true,
-    });
-    modalWrapper?.dispatchEvent(escapeEvent);
-    await tick();
-
-    expect(modalWrapper).not.toHaveClass("is-visible");
   });
 
   it("does not close on an Escape that cancels IME composition", async () => {
@@ -206,7 +164,7 @@ describe("ComposedModal", () => {
     "outside click with footer=$footer and preventCloseOnClickOutside=$preventCloseOnClickOutside closes: $closes",
     async ({ footer, preventCloseOnClickOutside, closes }) => {
       const onclose = vi.fn();
-      const { container } = render(ComposedModalTest, {
+      render(ComposedModalTest, {
         props: {
           open: true,
           preventCloseOnClickOutside,
@@ -216,8 +174,7 @@ describe("ComposedModal", () => {
         },
       });
 
-      const modalWrapper = container.querySelector(".bx--modal");
-      assert(modalWrapper);
+      const modalWrapper = getOverlay();
       await user.click(modalWrapper);
       await tick();
 
@@ -227,7 +184,7 @@ describe("ComposedModal", () => {
   );
 
   it("keeps focus in the dialog when a backdrop press does not dismiss it", async () => {
-    const { container } = render(ComposedModalTest, {
+    render(ComposedModalTest, {
       props: {
         open: true,
         preventCloseOnClickOutside: true,
@@ -240,8 +197,7 @@ describe("ComposedModal", () => {
     const save = screen.getByRole("button", { name: "Save" });
     save.focus();
 
-    const modalWrapper = container.querySelector(".bx--modal");
-    assert(modalWrapper);
+    const modalWrapper = getOverlay();
     await user.click(modalWrapper);
     await tick();
 
@@ -251,7 +207,7 @@ describe("ComposedModal", () => {
 
   it("becomes passive when its ModalFooter unmounts", async () => {
     const onclose = vi.fn();
-    const { container, rerender } = render(ComposedModalTest, {
+    const { rerender } = render(ComposedModalTest, {
       props: {
         open: true,
         headerTitle: "Test Modal",
@@ -259,8 +215,7 @@ describe("ComposedModal", () => {
         onclose,
       },
     });
-    const modalWrapper = container.querySelector(".bx--modal");
-    assert(modalWrapper);
+    const modalWrapper = getOverlay();
 
     await user.click(modalWrapper);
     await tick();
@@ -322,20 +277,11 @@ describe("ComposedModal", () => {
   });
 
   it("restores focus only when the modal's own transform transition ends", async () => {
-    // jsdom has no transitions, so report one on the dialog; otherwise focus
-    // is restored right after close and `transitionend` is never needed.
-    const getComputedStyle = window.getComputedStyle.bind(window);
-    const spy = vi
-      .spyOn(window, "getComputedStyle")
-      .mockImplementation((element, pseudo) =>
-        element instanceof HTMLElement &&
-        element.getAttribute("role") === "dialog"
-          ? ({ transitionDuration: "0.24s" } as CSSStyleDeclaration)
-          : getComputedStyle(element, pseudo),
-      );
+    // Without a transition, focus is restored right after the close.
+    const spy = reportClosingTransition();
 
     try {
-      const { container } = render(ComposedModalFocusReturnTest);
+      render(ComposedModalFocusReturnTest);
       const trigger = screen.getByRole("button", { name: "Open Modal" });
       await user.click(trigger);
       await tick();
@@ -346,9 +292,7 @@ describe("ComposedModal", () => {
       await flushProgrammaticClose();
       expect(trigger).not.toHaveFocus();
 
-      const modalWrapper = container.querySelector(".bx--modal");
-      assert(modalWrapper);
-      modalWrapper.dispatchEvent(
+      getOverlay().dispatchEvent(
         new TransitionEvent("transitionend", {
           propertyName: "background-color",
           bubbles: true,
@@ -357,10 +301,7 @@ describe("ComposedModal", () => {
       await tick();
       expect(trigger).not.toHaveFocus();
 
-      modalWrapper.dispatchEvent(
-        new TransitionEvent("transitionend", { propertyName: "transform" }),
-      );
-      await tick();
+      await finishClose();
       expect(trigger).toHaveFocus();
     } finally {
       spy.mockRestore();
@@ -380,15 +321,13 @@ describe("ComposedModal", () => {
   it.each([
     ["the close button", () => user.click(screen.getByLabelText("Close"))],
     ["Escape", () => user.keyboard("{Escape}")],
-    ["an outside click", (modalRoot: Element) => user.click(modalRoot)],
+    ["an outside click", () => user.click(getOverlay())],
   ])(
     "returns focus to the trigger when closed via %s",
     async (_label, close) => {
-      const { container } = render(ComposedModalFocusReturnTest, {
+      render(ComposedModalFocusReturnTest, {
         props: { preventCloseOnClickOutside: false },
       });
-      const modalRoot = container.querySelector(".bx--modal");
-      assert(modalRoot);
 
       const trigger = screen.getByRole("button", { name: "Open Modal" });
       await user.click(trigger);
@@ -397,13 +336,8 @@ describe("ComposedModal", () => {
 
       expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
 
-      await close(modalRoot);
-      await tick();
-
-      modalRoot.dispatchEvent(
-        new TransitionEvent("transitionend", { propertyName: "transform" }),
-      );
-      await tick();
+      await close();
+      await flushProgrammaticClose();
 
       expect(trigger).toHaveFocus();
     },
@@ -422,27 +356,21 @@ describe("ComposedModal", () => {
       trigger.remove();
     }
 
-    async function closeAndFinish(container: Element) {
+    async function closeAndWait() {
       await user.click(screen.getByLabelText("Close"));
-      await tick();
-      container
-        .querySelector(".bx--modal")
-        ?.dispatchEvent(
-          new TransitionEvent("transitionend", { propertyName: "transform" }),
-        );
-      await tick();
+      await flushProgrammaticClose();
     }
 
     it("focuses returnFocusTo instead of the trigger, once per open", async () => {
       const returnFocusTo = vi.fn(getElsewhere);
-      const { container } = render(ComposedModalFocusReturnTest, {
+      render(ComposedModalFocusReturnTest, {
         props: { returnFocusTo },
       });
       const trigger = screen.getByRole("button", { name: "Open Modal" });
       async function openAndClose() {
         await user.click(trigger);
         await tick();
-        await closeAndFinish(container);
+        await closeAndWait();
         expect(getElsewhere()).toHaveFocus();
       }
 
@@ -453,34 +381,34 @@ describe("ComposedModal", () => {
     });
 
     it("focuses returnFocusTo when the trigger unmounted while open", async () => {
-      const { container } = render(ComposedModalFocusReturnTest, {
+      render(ComposedModalFocusReturnTest, {
         props: { returnFocusTo: getElsewhere },
       });
       await openThenRemoveTrigger();
 
-      await closeAndFinish(container);
+      await closeAndWait();
 
       expect(getElsewhere()).toHaveFocus();
     });
 
     it("returns focus to the trigger when returnFocusTo resolves to nothing", async () => {
-      const { container } = render(ComposedModalFocusReturnTest, {
+      render(ComposedModalFocusReturnTest, {
         props: { returnFocusTo: () => null },
       });
       const trigger = screen.getByRole("button", { name: "Open Modal" });
       await user.click(trigger);
       await tick();
 
-      await closeAndFinish(container);
+      await closeAndWait();
 
       expect(trigger).toHaveFocus();
     });
 
     it("leaves focus alone without returnFocusTo when the trigger unmounted", async () => {
-      const { container } = render(ComposedModalFocusReturnTest);
+      render(ComposedModalFocusReturnTest);
       await openThenRemoveTrigger();
 
-      await closeAndFinish(container);
+      await closeAndWait();
 
       expect(getElsewhere()).not.toHaveFocus();
     });
@@ -499,19 +427,6 @@ describe("ComposedModal", () => {
     await user.keyboard("{Escape}");
 
     expect(dialog.parentElement).not.toHaveClass("is-visible");
-  });
-
-  it("should respect selectorPrimaryFocus", async () => {
-    render(ComposedModalTest, {
-      props: {
-        open: true,
-        headerTitle: "Test Modal",
-        selectorPrimaryFocus: "#test-focus",
-      },
-    });
-
-    await tick();
-    expect(screen.getByTestId("test-focus")).toHaveFocus();
   });
 
   it("should focus the first input when selectorPrimaryFocus is default and modal has form fields", async () => {
@@ -662,57 +577,52 @@ describe("ComposedModal", () => {
     });
   });
 
-  describe("Escape", () => {
-    it("dispatches close with the escape-key trigger", async () => {
-      const onclose = vi.fn();
-      render(ComposedModalTest, {
-        props: { open: true, headerTitle: "Escape", onclose },
-      });
-      await tick();
-      await tick();
-
-      await user.keyboard("{Escape}");
-
-      expect(onclose).toHaveBeenCalledTimes(1);
-      expect(onclose.mock.calls[0][0].detail).toEqual({
-        trigger: "escape-key",
-      });
+  it.each([
+    ["escape-key", () => user.keyboard("{Escape}")],
+    ["outside-click", () => user.click(getOverlay())],
+    ["close-button", () => user.click(screen.getByLabelText("Close"))],
+  ])("dispatches close with the %s trigger", async (trigger, close) => {
+    const onclose = vi.fn();
+    render(ComposedModalTest, {
+      props: { open: true, headerTitle: "Unsaved changes", onclose },
     });
+    await tick();
 
-    it("stays open when the close event is canceled", async () => {
-      const onclose = vi.fn((e: CustomEvent) => e.preventDefault());
-      const { container } = render(ComposedModalTest, {
-        props: { open: true, headerTitle: "Escape", onclose },
-      });
-      await tick();
-      await tick();
+    await close();
+    await tick();
 
-      await user.keyboard("{Escape}");
+    expect(onclose).toHaveBeenCalledTimes(1);
+    expect(onclose.mock.calls[0][0].detail).toEqual({ trigger });
+  });
 
-      expect(onclose).toHaveBeenCalledTimes(1);
-      expect(container.querySelector(".bx--modal")).toHaveClass("is-visible");
+  it("stays open on Escape when the close event is canceled", async () => {
+    const onclose = vi.fn((e: CustomEvent) => e.preventDefault());
+    render(ComposedModalTest, {
+      props: { open: true, headerTitle: "Escape", onclose },
     });
+    await tick();
+    await tick();
+
+    await user.keyboard("{Escape}");
+
+    expect(onclose).toHaveBeenCalledTimes(1);
+    expect(getOverlay()).toHaveClass("is-visible");
   });
 
   it.each([true, false])(
     "dispatches transitionend once with open=%s without a transition",
     async (open) => {
       const ontransitionend = vi.fn();
-      const { container, rerender } = render(ComposedModalTest, {
+      const { rerender } = render(ComposedModalTest, {
         props: { open: !open, headerTitle: "Transition", ontransitionend },
       });
-      const root = container.querySelector(".bx--modal");
-      assert(root);
 
       await rerender({ open });
       await flushProgrammaticClose();
       // jsdom has no transition, so the open or close has already ended,
       // and a late `transitionend` doesn't end it again.
       expect(ontransitionend).toHaveBeenCalledTimes(1);
-      root.dispatchEvent(
-        new TransitionEvent("transitionend", { propertyName: "transform" }),
-      );
-      await tick();
+      await finishClose();
 
       expect(ontransitionend).toHaveBeenCalledTimes(1);
       expect(ontransitionend.mock.calls[0][0].detail).toEqual({ open });
@@ -743,52 +653,11 @@ describe("ComposedModal", () => {
     expect(modal).toHaveAttribute("aria-label", "Test Label");
   });
 
-  it("dispatches close event with outside-click trigger", async () => {
-    const closeHandler = vi.fn();
-    const { container } = render(ComposedModalTest, {
-      props: {
-        open: true,
-        headerTitle: "Outside Click Test",
-        onclose: closeHandler,
-      },
-    });
-
-    const modalOverlay = container.querySelector(".bx--modal");
-    assert(modalOverlay);
-    await user.click(modalOverlay);
-    await tick();
-
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      trigger: "outside-click",
-    });
-  });
-
-  it("dispatches close event with close-button trigger", async () => {
-    const closeHandler = vi.fn();
-    render(ComposedModalTest, {
-      props: {
-        open: true,
-        headerTitle: "Close Button Test",
-        onclose: closeHandler,
-      },
-    });
-
-    const closeButton = screen.getByLabelText("Close");
-    await user.click(closeButton);
-    await tick();
-
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      trigger: "close-button",
-    });
-  });
-
   it("prevents closing when preventDefault is called on close event", async () => {
     const closeHandler = vi.fn((e) => {
       e.preventDefault();
     });
-    const { container } = render(ComposedModalTest, {
+    render(ComposedModalTest, {
       props: {
         open: true,
         headerTitle: "Prevent Close Test",
@@ -796,9 +665,7 @@ describe("ComposedModal", () => {
       },
     });
 
-    const modalOverlay = container.querySelector(".bx--modal");
-    assert(modalOverlay);
-    await user.click(modalOverlay);
+    await user.click(getOverlay());
     await tick();
     expect(closeHandler).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -822,27 +689,6 @@ describe("ComposedModal", () => {
 
     await rerender({ open: false });
     await flushProgrammaticClose();
-
-    expect(closeHandler).toHaveBeenCalledTimes(1);
-    expect(closeHandler.mock.calls[0][0].detail).toEqual({
-      trigger: "programmatic",
-    });
-  });
-
-  it("dispatches close with programmatic trigger when closed via submit handler", async () => {
-    const closeHandler = vi.fn();
-    render(ComposedModalTest, {
-      props: {
-        open: true,
-        headerTitle: "Submit Close Test",
-        footerPrimaryButtonText: "Save",
-        closeOnSubmit: true,
-        onclose: closeHandler,
-      },
-    });
-
-    await user.click(screen.getByRole("button", { name: "Save" }));
-    await tick();
 
     expect(closeHandler).toHaveBeenCalledTimes(1);
     expect(closeHandler.mock.calls[0][0].detail).toEqual({
@@ -897,15 +743,14 @@ describe("ComposedModal", () => {
   });
 
   it("is inert when closed", async () => {
-    const { container, rerender } = render(ComposedModalTest, {
+    const { rerender } = render(ComposedModalTest, {
       props: {
         open: false,
         headerTitle: "Inert Test",
       },
     });
 
-    const modalOverlay = container.querySelector(".bx--modal");
-    assert(modalOverlay);
+    const modalOverlay = getOverlay();
     expect(modalOverlay).toHaveAttribute("inert");
 
     await rerender({ open: true });

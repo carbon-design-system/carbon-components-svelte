@@ -124,32 +124,6 @@ describe("ConfirmModal", () => {
     });
   });
 
-  it("blocks Escape while loading and keeps the modal open", async () => {
-    const oncancel = vi.fn();
-    const onclose = vi.fn();
-    render(ConfirmModalTest, {
-      props: {
-        open: true,
-        title: "Delete this item?",
-        loading: true,
-        oncancel,
-        onclose,
-      },
-    });
-
-    // Escape only reaches the modal when focus is inside it.
-    const container = screen.getByRole("alertdialog");
-    container.focus();
-    expect(container).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-    await tick();
-
-    expect(oncancel).not.toHaveBeenCalled();
-    expect(onclose).not.toHaveBeenCalled();
-    expect(isOpen()).toBe(true);
-  });
-
   it("disables Cancel while loading", () => {
     render(ConfirmModalTest, {
       props: { open: true, title: "Delete this item?", loading: true },
@@ -159,6 +133,14 @@ describe("ConfirmModal", () => {
   });
 
   it.each([
+    [
+      "Escape",
+      async () => {
+        // Escape only reaches the modal when focus is inside it.
+        screen.getByRole("alertdialog").focus();
+        await user.keyboard("{Escape}");
+      },
+    ],
     [
       "the X",
       async () => {
