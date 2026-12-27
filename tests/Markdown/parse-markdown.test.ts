@@ -5,6 +5,7 @@ import {
   parseMarkdown,
   safeHref,
 } from "../../src/Markdown/markdown.js";
+import { seeded, tokenSoup } from "../utils/fuzz";
 
 const text = (runs: { text: string }[]) => runs.map((r) => r.text).join("");
 
@@ -278,11 +279,8 @@ describe("createMarkdownParser", () => {
       "|",
       "x",
     ];
-    let seed = 7;
-    const next = (n: number) => {
-      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-      return (seed >>> 8) % n;
-    };
+    const random = seeded(7);
+    const next = (n: number) => Math.floor(random() * n);
     for (let round = 0; round < 300; round++) {
       let source = "";
       const parser = createMarkdownParser();
@@ -440,16 +438,9 @@ describe("links and safety", () => {
     ];
 
     it("only ever links an allowed scheme, never throws, keeps ids unique", () => {
-      let seed = 42;
-      const next = (n: number) => {
-        seed = (seed * 1664525 + 1013904223) & 0x7fffffff;
-        return (seed >>> 8) % n;
-      };
+      const next = seeded(42);
       for (let round = 0; round < 1500; round++) {
-        let source = "";
-        for (let i = 0, n = 5 + next(60); i < n; i++) {
-          source += atoms[next(atoms.length)];
-        }
+        const source = tokenSoup(next, atoms, 5 + Math.floor(next() * 60));
         const blocks = parseMarkdown(source, { streaming: round % 2 === 0 });
         const json = JSON.stringify(blocks);
         for (const [, href] of json.matchAll(/"href":"((?:[^"\\]|\\.)*)"/g)) {

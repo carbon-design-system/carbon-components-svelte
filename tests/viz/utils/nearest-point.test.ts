@@ -2,6 +2,7 @@ import {
   bisectNearest,
   createGridIndex,
 } from "../../../src/viz/utils/nearest-point.js";
+import { seeded } from "../../utils/fuzz";
 
 describe("bisectNearest", () => {
   test("empty input returns -1", () => {
@@ -30,15 +31,6 @@ describe("bisectNearest", () => {
     expect(bisectNearest([0, 10, 20, 30], 15)).toBe(1);
   });
 });
-
-// Deterministic LCG so the fuzz comparison below is reproducible.
-function makeLcg(seed: number) {
-  let state = seed >>> 0;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 4294967296;
-  };
-}
 
 type Point = { x: number; y: number } | null;
 
@@ -99,7 +91,7 @@ describe("createGridIndex", () => {
   });
 
   test("matches a brute-force nearest search over ~2,000 points and ~200 queries", () => {
-    const rand = makeLcg(42);
+    const rand = seeded(42);
     const points: Point[] = [];
     for (let i = 0; i < 2000; i++) {
       points.push({
