@@ -1333,9 +1333,23 @@
     },
     {
       "component": "Dropdown",
+      "prop": "clearSearchText",
+      "type": "string",
+      "default": "Clear search input",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
       "prop": "clearSelectionText",
       "type": "string",
       "default": "To clear the selection, press Delete or Backspace",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
+      "prop": "closeText",
+      "type": "string",
+      "default": "Close",
       "defaultKind": "text"
     },
     {
@@ -1344,6 +1358,13 @@
       "type": "string",
       "default": "No options",
       "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
+      "prop": "filterResultsText",
+      "type": "(count: number) => string",
+      "default": "(count) => count === 0\n  ? \"No results\"\n  : `${count.toLocaleString()} result${count === 1 ? \"\" : \"s\"} available`",
+      "defaultKind": "function"
     },
     {
       "component": "Dropdown",
@@ -1375,6 +1396,13 @@
     },
     {
       "component": "Dropdown",
+      "prop": "noResultsText",
+      "type": "string",
+      "default": "No results",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
       "prop": "readonlyText",
       "type": "string",
       "default": "Read-only",
@@ -1389,10 +1417,24 @@
     },
     {
       "component": "Dropdown",
+      "prop": "searchText",
+      "type": "string",
+      "default": "Search",
+      "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
       "prop": "selectionClearedText",
       "type": "string",
       "default": "Selection cleared",
       "defaultKind": "text"
+    },
+    {
+      "component": "Dropdown",
+      "prop": "similarText",
+      "type": "(value: string) => string",
+      "default": "(value) => `No match for \"${value}\". Similar:`",
+      "defaultKind": "function"
     },
     {
       "component": "Dropdown",

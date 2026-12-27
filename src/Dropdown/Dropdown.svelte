@@ -110,6 +110,52 @@
   /** Set to `true` to disable the dropdown */
   export let disabled = false;
 
+  /**
+   * Set the search that finds the options for the text typed in a search
+   * field above them, such as `matchWords`. There is no search field by
+   * default. Typing on the closed field opens the menu and starts the search.
+   * @type {import("../utils/match-words.js").ItemSearch<Item> | undefined}
+   */
+  export let search = undefined;
+
+  /** With `search`, the placeholder and the label of the search field */
+  export let searchText = "Search";
+
+  /** With `search`, the text of the button that clears the search */
+  export let clearSearchText = "Clear search input";
+
+  /**
+   * Build the line above the options when `search` offers similar items only.
+   * @type {(value: string) => string}
+   */
+  export let similarText = function similarText(value) {
+    return `No match for "${value}". Similar:`;
+  };
+
+  /**
+   * Build the message announced to assistive tech when typing in the search
+   * field changes how many options match.
+   * @type {(count: number) => string}
+   */
+  export let filterResultsText = function filterResultsText(count) {
+    return count === 0
+      ? "No results"
+      : `${count.toLocaleString()} result${count === 1 ? "" : "s"} available`;
+  };
+
+  /** With `search`, the message shown in the menu when nothing matches */
+  export let noResultsText = "No results";
+
+  /**
+   * With `search`, set to `true` to open the menu over the whole screen on a
+   * phone: a window below 672px that is used with a finger. The label is the
+   * title, and the keyboard opens with a press on the search.
+   */
+  export let fullScreen = false;
+
+  /** With `fullScreen`, the text of the button that closes the menu */
+  export let closeText = "Close";
+
   /** Specify the label text */
   export let labelText = "";
 
@@ -245,7 +291,8 @@
    * its options exceed it. Applies whether the menu renders in place, in a
    * portal or virtualized; a virtualized menu resolves a string to pixels
    * each time it opens, and a `containerHeight` on `virtualize` wins.
-   * Defaults to the size-based height.
+   * Defaults to the size-based height. The field of `search` is not part of
+   * it.
    * @type {number | string | undefined}
    */
   export let maxHeight = undefined;
@@ -363,10 +410,17 @@
   import Decorator from "../AILabel/Decorator.svelte";
   import InlineLoading from "../InlineLoading/InlineLoading.svelte";
   import HighlightSlot from "../ListBox/HighlightSlot.svelte";
+  import ListBoxMatch from "../ListBox/ListBoxMatch.svelte";
   import ListBoxMenuGroup from "../ListBox/ListBoxMenuGroup.svelte";
   import ListBoxMenuStatus from "../ListBox/ListBoxMenuStatus.svelte";
   import ListBoxOptionText from "../ListBox/ListBoxOptionText.svelte";
   import ListBoxRequiredInput from "../ListBox/ListBoxRequiredInput.svelte";
+  import ListBoxSearch from "../ListBox/ListBoxSearch.svelte";
+  import {
+    fullScreen as fullScreenAction,
+    isPhone,
+    SHEET_TOP_HEIGHT,
+  } from "../ListBox/full-screen.js";
   import {
     ListBox,
     ListBoxMenu,
@@ -384,6 +438,7 @@
     orderByGroup,
     splitGroupRuns,
   } from "../ListBox/menu-groups.js";
+  import { foundIndices } from "../ListBox/menu-search.js";
   import {
     applyPostClearOptions,
     createMenuCloseHandler,
@@ -405,7 +460,9 @@
     FORM_SIZE_CONTEXT_KEY,
     MODAL_CONTEXT_KEY,
   } from "../constants/context-keys.js";
+  import { RESULTS_ANNOUNCE_DELAY_MS } from "../constants/timing.js";
   import BuiltinCheckmark from "../icons/Checkmark.svelte";
+  import BuiltinClose from "../icons/Close.svelte";
   import BuiltinLocked from "../icons/Locked.svelte";
   import BuiltinWarningAltFilled from "../icons/WarningAltFilled.svelte";
   import BuiltinWarningFilled from "../icons/WarningFilled.svelte";
@@ -440,6 +497,7 @@
 
   const {
     Checkmark = BuiltinCheckmark,
+    Close = BuiltinClose,
     Locked = BuiltinLocked,
     WarningAltFilled = BuiltinWarningAltFilled,
     WarningFilled = BuiltinWarningFilled,
@@ -455,7 +513,9 @@
   const formContext = getContext(FORM_CONTEXT_KEY);
   /** @type {undefined | import("svelte/store").Readable<undefined | "xs" | "sm" | "md" | "xl">} */
   const formSize = getContext(FORM_SIZE_CONTEXT_KEY);
-  $: effectiveSize = size ?? $formSize;
+  // Read on each open: turning the phone doesn't change an open menu.
+  $: sheet = open && fullScreen && !!search && isPhone();
+  $: effectiveSize = sheet ? "xl" : (size ?? $formSize);
 
   /**
    * Starts active for a filled slot, so the server renders the AI surface.
@@ -471,7 +531,7 @@
   $: if (!open) portalWhenClipped = false;
 
   $: effectivePortalMenu =
-    portalMenu === undefined ? !!insideModal || portalWhenClipped : portalMenu;
+    !sheet && (portalMenu ?? (!!insideModal || portalWhenClipped));
 
   // In place, the menu opens on `direction`'s side unless it doesn't fit
   // there and the other side has more room; a portalled menu flips itself.
@@ -487,7 +547,7 @@
   /** @type {number | null} */
   let menuWidth = null;
   $: menuAlign = measuredAlign ?? align;
-  $: if (open && !effectivePortalMenu) {
+  $: if (open && !effectivePortalMenu && !sheet) {
     void direction;
     tick().then(placeMenu);
   } else {
@@ -497,20 +557,27 @@
   }
 
   async function placeMenu() {
-    if (!(open && listRef && ref)) return;
+    const box = menuRef;
+    if (!(open && box && ref)) return;
     const mayPortal = portalMenu === undefined;
-    if (mayPortal && clippedBy(listRef)) {
-      portalWhenClipped = true;
+    if (mayPortal && clippedBy(box)) {
+      moveToPortal();
       return;
     }
-    fitMenuToWindow(listRef);
-    const side = menuSide(ref, listRef, direction);
+    fitMenuToWindow(box);
+    const side = menuSide(ref, box, direction);
     if (side === placement) return;
     measuredSide = side;
     await tick();
-    if (mayPortal && open && listRef && clippedBy(listRef)) {
-      portalWhenClipped = true;
+    if (mayPortal && open && box.isConnected && clippedBy(box)) {
+      moveToPortal();
     }
+  }
+
+  function moveToPortal() {
+    portalWhenClipped = true;
+    // The portal draws the search again, without the focus.
+    if (search) focusSearch();
   }
 
   /** @param {HTMLElement} menu */
@@ -542,6 +609,21 @@
     rest: wrapperProps,
   } = splitAriaNaming($$restProps));
   $: menuAriaLabel = ariaLabel ?? (labelText || "Choose an item");
+
+  let query = "";
+  /**
+   * The search that the highlight was last placed for.
+   * @type {string | null}
+   */
+  let highlightedQuery = null;
+  /** @type {ReadonlyArray<Item>} */
+  let highlightedItems = [];
+  /** @type {null | HTMLInputElement} */
+  let searchRef = null;
+  // The dialog around the search field and the options, or the options alone.
+  /** @type {null | HTMLElement | undefined} */
+  let menuRef = null;
+  $: menuRef = search ? listRef?.parentElement : listRef;
 
   let highlightedIndex = -1;
   let highlightOrigin = /** @type {"keyboard" | null} */ (null);
@@ -608,7 +690,7 @@
   $: loadingIndicator(loading, loadingDelay);
   $: showLoading = loadingDelay > 0 ? delayedLoading : Boolean(loading);
 
-  $: inline = type === "inline";
+  $: inline = type === "inline" && !sheet;
   // A Dropdown that turns disabled or read-only while open closes its menu,
   // like a native `<select>`, so no option stays clickable. Closing here is
   // not a dismissal, so `close` does not fire.
@@ -651,7 +733,7 @@
     statusDescribedById,
     ariaDescribedBy,
   );
-  $: isFluid = !inline && (fluid || !!formContext?.isFluid);
+  $: isFluid = !inline && !sheet && (fluid || !!formContext?.isFluid);
   $: showFieldFocus = isFluid && (fieldFocused || open);
   // Neutral = default fluid state, i.e. none of the other wrapper modifiers apply.
   $: fluidNeutral =
@@ -675,6 +757,8 @@
   $: hiddenInputValue =
     selectedId === undefined || selectedItem?.disabled ? "" : selectedId;
   $: if (!open) {
+    query = "";
+    highlightedQuery = null;
     highlightedIndex = -1;
     highlightOrigin = null;
     prevHighlightedIndex = -1;
@@ -685,7 +769,8 @@
   // keyboard-driven Enter/Space cannot dereference an index past the end.
   $: if (items.length !== prevItemsLength) {
     prevItemsLength = items.length;
-    if (highlightedIndex >= items.length) {
+    // `startIndexFor` looks up the item instead.
+    if (highlightedIndex >= items.length && !(search && open)) {
       highlightedIndex = -1;
       highlightOrigin = null;
       prevHighlightedIndex = -1;
@@ -696,12 +781,32 @@
 
   $: twoLine = !$$slots.default && hasSecondLine(items);
   $: grouped = items.some((item) => !!item.group);
+  $: trimmedQuery = search && open ? query.trim() : "";
+  /** @type {import("../utils/match-words.js").ItemSearchResult<Item> | null} */
+  let found = null;
+  $: found =
+    search && trimmedQuery !== ""
+      ? search(items, trimmedQuery, { itemToString })
+      : null;
+  $: similarMessage = found?.similar ? similarText(trimmedQuery) : "";
+  $: shownItems = found ? found.items : items;
   // Each group is contiguous: ungrouped items first, then groups in order of
   // first appearance. Highlight indexes point into this order.
-  $: menuItems = grouped ? orderByGroup(items, (item) => item.group) : items;
+  $: menuItems =
+    grouped && !similarMessage
+      ? orderByGroup(shownItems, (item) => item.group)
+      : shownItems;
+  $: if (search && open) {
+    highlightedIndex = startIndexFor(trimmedQuery, menuItems);
+    highlightOrigin = "keyboard";
+  }
+  $: if (found) sayResults(found.items.length, similarMessage);
   // Group headers render as rows of their own, so the menu window indexes
   // rows, not items. `toRowIndex` maps between the two.
-  $: groupRows = grouped && open ? buildGroupRows(menuItems) : null;
+  $: groupRows =
+    open && (grouped || similarMessage)
+      ? buildGroupRows(menuItems, (item) => similarMessage || item.group)
+      : null;
   $: menuRows = groupRows ? groupRows.rows : menuItems;
 
   // Fluid (non-condensed) menu items are 64px tall (see css/_fluid-list-box.scss).
@@ -710,8 +815,9 @@
 
   // Windowing needs the viewport in pixels. A string resolves on each open,
   // so a viewport length follows the window between opens.
-  $: maxHeightPx =
-    typeof maxHeight === "number"
+  $: maxHeightPx = sheet
+    ? window.innerHeight - SHEET_TOP_HEIGHT
+    : typeof maxHeight === "number"
       ? maxHeight
       : open && shouldVirtualize
         ? resolveCssLength(maxHeight)
@@ -725,7 +831,7 @@
         virtualize,
         // A header is not as tall as an option, so a grouped menu measures its
         // rows the way a menu of wrapped options does.
-        wrapOptions: wrapOptions || grouped,
+        wrapOptions: wrapOptions || !!groupRows,
         size: effectiveSize,
         fluid: hasFluidMenuItems,
         twoLine,
@@ -744,6 +850,19 @@
     isMeasured,
     isPinned,
   } = menuState);
+  $: heightStyle = sheet
+    ? ""
+    : isWindowed
+      ? `max-height: ${menuMaxHeight}; overflow-y: auto;`
+      : maxHeight === undefined
+        ? effectivePortalMenu || search
+          ? `max-height: ${menuMaxHeight};`
+          : ""
+        : `max-height: ${toCssLength(maxHeight)};`;
+  $: widthStyle =
+    menuWidth === null
+      ? ""
+      : `min-width: ${menuWidth}px; max-width: ${menuWidth}px;`;
   // Each group's rendered rows sit inside one `role="group"` element.
   $: menuRuns = splitGroupRuns(
     itemsToRender,
@@ -753,8 +872,9 @@
   $: scrollEndTracker.noteItemCount(items.length);
   // A row after the (absent) options, not an option, so arrow keys never
   // reach it. `loading` holds it back until the items arrive.
-  $: hasNoItems = open && !loading && items.length === 0;
-  $: showEmpty = hasNoItems && ($$slots.empty || emptyText !== "");
+  $: hasNoItems = open && !loading && menuItems.length === 0;
+  $: emptyMessage = found ? noResultsText : emptyText;
+  $: showEmpty = hasNoItems && ($$slots.empty || emptyMessage !== "");
 
   afterUpdate(() => {
     syncOpenEvent();
@@ -768,8 +888,9 @@
     });
 
     const wasJustOpened = open && !prevOpen;
+    if (wasJustOpened && search) focusSearch();
     const selectedIndex =
-      wasJustOpened && selectedId !== undefined && selectedItem
+      wasJustOpened && !found && selectedId !== undefined && selectedItem
         ? menuItems.findIndex((item) => item.id === selectedId)
         : -1;
     if (wasJustOpened && selectedIndex >= 0) {
@@ -883,6 +1004,81 @@
     highlightOrigin = "keyboard";
   }
 
+  /**
+   * The first match while something is typed, else the selected item. New
+   * `items` for the same search leave the highlight on its item.
+   * @param {string} text
+   * @param {ReadonlyArray<Item>} shown
+   */
+  function startIndexFor(text, shown) {
+    const item = highlightedItems[highlightedIndex];
+    highlightedItems = shown;
+    if (text === highlightedQuery) {
+      const index = item ? shown.findIndex(({ id }) => id === item.id) : -1;
+      if (index > -1) return index;
+    } else if (highlightedQuery !== null) {
+      listScrollTop = 0;
+      if (listRef) listRef.scrollTop = 0;
+      prevHighlightedIndex = -1;
+    }
+    highlightedQuery = text;
+    return shown.findIndex((item) =>
+      text === "" ? item.id === selectedId : !item.disabled,
+    );
+  }
+
+  // After the menu is in the page, or in its portal.
+  function focusSearch() {
+    tick().then(() => {
+      if (!open || (sheet && query === "")) return;
+      searchRef?.focus({ preventScroll: true });
+    });
+  }
+
+  /** @param {KeyboardEvent} event */
+  function handleSearchKeydown(event) {
+    if (isImeComposition(event)) return;
+    const { key } = event;
+    if (key === "ArrowDown" || key === "ArrowUp") {
+      event.preventDefault();
+      if (event.altKey) {
+        if (key === "ArrowUp") closeToField();
+      } else change(key === "ArrowDown" ? 1 : -1);
+    } else if (key === "PageDown" || key === "PageUp") {
+      event.preventDefault();
+      changePage(key === "PageDown" ? 1 : -1);
+    } else if (key === "Enter") {
+      event.preventDefault();
+      if (highlightedIndex > -1) {
+        selectHighlighted();
+        if (!open) focusField();
+      }
+    } else if (key === "Escape") {
+      // As the list box does, which a menu in a portal is not in.
+      event.stopPropagation();
+      event.preventDefault();
+      closeToField();
+    } else if (key === "Tab") {
+      // From the field, so Tab goes on to what follows it.
+      closeToField();
+    }
+  }
+
+  function closeToField() {
+    ref?.focus();
+    close("escape-key");
+  }
+
+  // The field isn't drawn while the menu covers the screen.
+  function closeSheet() {
+    close("outside-click");
+    focusField();
+  }
+
+  function focusField() {
+    tick().then(() => ref?.focus({ preventScroll: true }));
+  }
+
   /** @param {string} character */
   function typeaheadSearch(character) {
     if (menuItems.length === 0) return;
@@ -919,9 +1115,19 @@
   }
   const announceStatus = status.announce;
 
+  /**
+   * @param {number} count
+   * @param {string} similar
+   */
+  function sayResults(count, similar) {
+    status.announce([similar, filterResultsText(count)].join(" ").trim(), {
+      debounce: RESULTS_ANNOUNCE_DELAY_MS,
+    });
+  }
+
   // The empty row is hidden from assistive tech, since a listbox holds only
   // options and groups, so the live region carries its message instead.
-  $: if (hasNoItems && emptyText) announceStatus(emptyText);
+  $: if (hasNoItems && !found && emptyText) announceStatus(emptyText);
 
   /**
    * Clear the dropdown selection programmatically.
@@ -966,11 +1172,13 @@
       // Same rule as selectHighlighted: re-picking the current item is not a
       // selection, so close without `select` or `close`.
       open = false;
+      if (search) focusField();
       return;
     }
     selectedId = item.id;
     dispatchSelect();
     close("select");
+    if (search) focusField();
   }
 
   function selectHighlighted() {
@@ -1001,7 +1209,7 @@
   $: dropdownListBoxClass = [
     "bx--dropdown",
     $aiLabelState === "active" && "bx--list-box--ai-label",
-    placement === "top" && "bx--list-box--up",
+    placement === "top" && !sheet && "bx--list-box--up",
     showInvalid && "bx--dropdown--invalid",
     showWarn && "bx--dropdown--warning",
     clearable && selectedId !== undefined && "bx--dropdown--clearable",
@@ -1022,7 +1230,7 @@
   function handleOutsideClick(event) {
     // The menu counts as inside even when not portaled: a click on a group
     // header lands in it without closing the menu itself.
-    if (open && isOutsideClick(event, [ref, listRef])) {
+    if (open && isOutsideClick(event, [ref, menuRef])) {
       close("outside-click");
     }
   }
@@ -1043,7 +1251,19 @@
   class:bx--list-box__wrapper--fluid--disabled={isFluid && effectiveDisabled}
   class:bx--list-box__wrapper--fluid--readonly={isFluid && readonly}
   class:bx--list-box__wrapper--fluid--condensed={isFluid && condensed}
-  use:dismiss={{ enabled: open, type: "click", handler: handleOutsideClick }}
+  class:bx--list-box__wrapper--sheet={sheet}
+  class:bx--list-box__wrapper--sheet-search={sheet}
+  use:dismiss={{
+    enabled: open && !sheet,
+    type: "click",
+    handler: handleOutsideClick,
+  }}
+  use:fullScreenAction={{
+    enabled: sheet,
+    onClose: closeSheet,
+    keepFocus: query !== "",
+    getFocusTarget: () => ref,
+  }}
   {...wrapperProps}
 >
   {#if labelText || $$slots.labelChildren}
@@ -1051,7 +1271,7 @@
       for={id}
       class:bx--label={true}
       class:bx--label--disabled={effectiveDisabled}
-      class:bx--visually-hidden={hideLabel}
+      class:bx--visually-hidden={hideLabel && !sheet}
       class:bx--label--slotted={isFluid && $$slots.labelChildren}
       use:titleWhenTruncated={{ enabled: isFluid && !$$slots.labelChildren }}
     >
@@ -1067,6 +1287,16 @@
       {form}
     />
   {/if}
+  {#if sheet}
+    <button
+      type="button"
+      aria-label={closeText}
+      class:bx--list-box__sheet-close={true}
+      on:click={closeSheet}
+    >
+      <Close size={20} />
+    </button>
+  {/if}
   <ListBox
     {type}
     size={effectiveSize}
@@ -1075,7 +1305,7 @@
       if (effectiveDisabled || readonly) return;
       // Options close the menu themselves. Anything else in the menu, such
       // as a group header, is not a dismissal.
-      if (listRef?.contains(/** @type {Node} */ (event.target))) return;
+      if (menuRef?.contains(/** @type {Node} */ (event.target))) return;
       if (
         open ||
         !(
@@ -1127,9 +1357,9 @@
         aria-expanded={open}
         aria-readonly={readonly || undefined}
         aria-required={required || undefined}
-        aria-haspopup="listbox"
-        aria-activedescendant={highlightedId ?? ""}
-        aria-controls={open ? menuId : undefined}
+        aria-haspopup={search ? "dialog" : "listbox"}
+        aria-activedescendant={search ? undefined : (highlightedId ?? "")}
+        aria-controls={open ? (search ? `panel-${id}` : menuId) : undefined}
         aria-invalid={showInvalid || undefined}
         aria-describedby={fieldDescribedById}
         on:focus={() => {
@@ -1225,7 +1455,11 @@
             // listbox and highlights the first match.
             event.preventDefault();
             const character = event.key;
-            if (open) {
+            if (search) {
+              openMenu("keydown");
+              query += character;
+              focusSearch();
+            } else if (open) {
               typeaheadSearch(character);
             } else {
               openMenu("keydown");
@@ -1292,13 +1526,14 @@
         aria-label={menuAriaLabel}
         {id}
         portal={effectivePortalMenu}
-        {transition}
+        transition={sheet ? false : transition}
         portalHostClass={inline ? "bx--dropdown__menu-host--inline" : undefined}
         {open}
         anchor={ref}
         {direction}
         align={menuAlign}
         {highlightedId}
+        search={!!search}
         {wrapOptions}
         {twoLine}
         aria-busy={loading || undefined}
@@ -1306,20 +1541,28 @@
         on:scroll={handleMenuScroll}
         bind:ref={listRef}
         style={[
-          isWindowed
-            ? `max-height: ${menuMaxHeight}; overflow-y: auto;`
-            : maxHeight === undefined
-              ? effectivePortalMenu
-                ? `max-height: ${menuMaxHeight};`
-                : ""
-              : `max-height: ${toCssLength(maxHeight)};`,
-          menuWidth === null
-            ? ""
-            : `min-width: ${menuWidth}px; max-width: ${menuWidth}px;`,
+          search && !sheet ? "max-height: none;" : heightStyle,
+          widthStyle,
         ]
           .filter(Boolean)
           .join(" ") || undefined}
+        optionsStyle={heightStyle}
       >
+        <svelte:fragment slot="search">
+          {#if search}
+            <ListBoxSearch
+              id="search-{id}"
+              labelText={searchText}
+              clearText={clearSearchText}
+              listId={menuId}
+              {highlightedId}
+              iconSize={sheet ? 20 : 16}
+              bind:value={query}
+              bind:ref={searchRef}
+              on:keydown={handleSearchKeydown}
+            />
+          {/if}
+        </svelte:fragment>
         <!-- `isVirtualized` comes out of the window state, which a build-time
              specializer can't run. `shouldVirtualize` lets it drop VirtualWindow
              for `virtualize={false}`. -->
@@ -1369,7 +1612,7 @@
                       id={optionId}
                       active={selectedId === item.id}
                       disabled={item.disabled}
-                      aria-setsize={items.length}
+                      aria-setsize={menuItems.length}
                       aria-posinset={actualIndex + 1}
                       data-virtual-index={isMeasured ? rowIndex : undefined}
                       on:click={(event) => {
@@ -1421,8 +1664,14 @@
                       {:else if twoLine}
                         <ListBoxOptionText
                           text={itemToString(item)}
+                          indices={foundIndices(found, item)}
                           description={secondLine(item)}
                           reason={!!disabledReason(item)}
+                        />
+                      {:else if found}
+                        <ListBoxMatch
+                          text={itemToString(item)}
+                          indices={foundIndices(found, item)}
                         />
                       {:else}
                         {itemToString(item)}
@@ -1552,8 +1801,14 @@
                     {:else if twoLine}
                       <ListBoxOptionText
                         text={itemToString(item)}
+                        indices={foundIndices(found, item)}
                         description={secondLine(item)}
                         reason={!!disabledReason(item)}
+                      />
+                    {:else if found}
+                      <ListBoxMatch
+                        text={itemToString(item)}
+                        indices={foundIndices(found, item)}
                       />
                     {:else}
                       {itemToString(item)}
@@ -1601,7 +1856,7 @@
         {/if}
         {#if showEmpty}
           <ListBoxMenuStatus>
-            <slot name="empty">{emptyText}</slot>
+            <slot name="empty">{emptyMessage}</slot>
           </ListBoxMenuStatus>
         {/if}
         {#if showLoading}

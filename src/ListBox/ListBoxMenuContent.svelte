@@ -17,6 +17,19 @@
   /** @type {null | HTMLDivElement} */
   export let ref = null;
 
+  /**
+   * Set to `true` to put the `search` slot above the options, in a dialog
+   * around both: a `listbox` can't hold a text field.
+   * @type {boolean}
+   */
+  export let search = false;
+
+  /**
+   * With `search`, the style of the options. `style` goes on the dialog.
+   * @type {string | undefined}
+   */
+  export let optionsStyle = undefined;
+
   /** @type {boolean} */
   export let alignEnd = false;
 
@@ -70,7 +83,7 @@
   }
 </script>
 
-{#if animated}
+{#if animated && !search}
   <div
     bind:this={ref}
     role="listbox"
@@ -93,6 +106,65 @@
     on:outroend
   >
     <slot />
+  </div>
+{:else if animated}
+  <div
+    id="panel-{id}"
+    role="dialog"
+    aria-label={$$restProps["aria-label"]}
+    class:bx--list-box__menu={true}
+    class:bx--list-box__menu--search={true}
+    class:bx--list-box__menu--align-end={alignEnd}
+    class:bx--list-box__menu--wrap-options={wrapOptions}
+    class:bx--list-box__menu--two-line={twoLine}
+    {style}
+    transition:transitionFn|global={transitionParams}
+    on:introstart
+    on:introstart={handleIntroStart}
+    on:introend
+    on:outrostart
+    on:outrostart={handleOutroStart}
+    on:outroend
+  >
+    <slot name="search" />
+    <div
+      bind:this={ref}
+      role="listbox"
+      id="menu-{id}"
+      class:bx--list-box__menu-options={true}
+      {...$$restProps}
+      style={optionsStyle}
+      on:scroll
+      on:mouseleave
+    >
+      <slot />
+    </div>
+  </div>
+{:else if search}
+  <div
+    id="panel-{id}"
+    role="dialog"
+    aria-label={$$restProps["aria-label"]}
+    class:bx--list-box__menu={true}
+    class:bx--list-box__menu--search={true}
+    class:bx--list-box__menu--align-end={alignEnd}
+    class:bx--list-box__menu--wrap-options={wrapOptions}
+    class:bx--list-box__menu--two-line={twoLine}
+    {style}
+  >
+    <slot name="search" />
+    <div
+      bind:this={ref}
+      role="listbox"
+      id="menu-{id}"
+      class:bx--list-box__menu-options={true}
+      {...$$restProps}
+      style={optionsStyle}
+      on:scroll
+      on:mouseleave
+    >
+      <slot />
+    </div>
   </div>
 {:else}
   <div

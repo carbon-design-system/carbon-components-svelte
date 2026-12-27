@@ -4,7 +4,8 @@
 @import "carbon-components/scss/globals/scss/typography";
 @import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
 
-/// `ComboBox` and `MultiSelect` over the whole screen of a phone: the label
+/// `ComboBox`, `MultiSelect` and `Dropdown` with a search over the whole
+/// screen of a phone: the label
 /// and a button to close, the search field, and the options below it.
 ///
 /// `src/ListBox/full-screen.js` sets the height and the offset to the part of

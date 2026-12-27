@@ -1,0 +1,137 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The search field in a `Dropdown` menu. The menu is a column of the search
+/// and the options, and only the options scroll. In a menu above its field
+/// the search is at the bottom, next to the field.
+///
+/// The menu can be in a portal, where only its own classes match.
+/// @access private
+/// @group list-box
+@mixin list-box-search {
+  // `Dropdown` sets the maximum height on the options.
+  .#{$prefix}--list-box__menu--search {
+    display: flex;
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  .#{$prefix}--list-box--up .#{$prefix}--list-box__menu--search,
+  [data-floating-direction="top"] .#{$prefix}--list-box__menu--search {
+    flex-direction: column-reverse;
+  }
+
+  .#{$prefix}--list-box__menu-options {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    outline: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .#{$prefix}--list-box__search {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    background-color: $layer;
+    block-size: $size-medium;
+    border-block-end: 1px solid $border-strong;
+  }
+
+  .#{$prefix}--list-box--up .#{$prefix}--list-box__search,
+  [data-floating-direction="top"] .#{$prefix}--list-box__search {
+    border-block: 1px solid $border-strong;
+    border-block-end-color: transparent;
+  }
+
+  // Without a highlighted option the focus shows on the search.
+  .#{$prefix}--list-box__search--focused:focus-within {
+    @include focus-outline("outline");
+  }
+
+  .#{$prefix}--list-box__search-icon {
+    position: absolute;
+    fill: $icon-primary;
+    inset-inline-start: $carbon--spacing-05;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--list-box__search-input {
+    @include reset;
+    @include type-style("body-compact-01");
+
+    flex: 1;
+    border: 0;
+    background-color: inherit;
+    block-size: 100%;
+    color: $text-primary;
+    min-inline-size: 0;
+    outline: none;
+    padding-inline: to-rem(44px) $carbon--spacing-03;
+    text-overflow: ellipsis;
+
+    &::placeholder {
+      @include placeholder-colors;
+    }
+  }
+
+  .#{$prefix}--dropdown--inline .#{$prefix}--list-box__search-icon {
+    inset-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--dropdown--inline .#{$prefix}--list-box__search-input {
+    padding-inline-start: to-rem(36px);
+  }
+
+  .#{$prefix}--list-box__search-clear {
+    @include button-reset($width: false, $omit: (display));
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+    fill: $icon-primary;
+    inline-size: $size-medium;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--list-box__search-clear:hover {
+      background-color: $layer-hover;
+    }
+  }
+
+  // Over a phone's screen: the search in place of the closed field, which
+  // says nothing that the list and the title don't.
+  .#{$prefix}--list-box__wrapper--sheet-search .#{$prefix}--list-box__field {
+    display: none;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__menu-options {
+    flex: 1 1 auto;
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__search {
+    background-color: $background;
+    border-block-end-color: $border-subtle;
+    block-size: $size-large;
+  }
+
+  // Text below 16px makes iOS zoom into the page.
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__search-input {
+    @include type-style("body-compact-02");
+
+    padding-inline-start: to-rem(48px);
+  }
+
+  .#{$prefix}--list-box__wrapper--sheet .#{$prefix}--list-box__search-clear {
+    inline-size: $size-large;
+  }
+}
+
+@include exports("list-box-search") {
+  @include list-box-search;
+}
