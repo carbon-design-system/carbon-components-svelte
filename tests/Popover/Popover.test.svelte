@@ -4,10 +4,10 @@
 
   export let open = false;
   export let align: ComponentProps<Popover>["align"] = "top";
-  export let caret = false;
-  export let highContrast = false;
-  export let dropShadow = true;
-  export let border = false;
+  export let caret: ComponentProps<Popover>["caret"] = undefined;
+  export let highContrast: ComponentProps<Popover>["highContrast"] = undefined;
+  export let dropShadow: ComponentProps<Popover>["dropShadow"] = undefined;
+  export let border: ComponentProps<Popover>["border"] = undefined;
   export let relative = false;
   export let closeOnOutsideClick = false;
   export let closeOnEscape = false;

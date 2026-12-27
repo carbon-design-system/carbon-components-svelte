@@ -152,6 +152,9 @@ describe("Popconfirm", () => {
       expect(await screen.findByRole("alert")).toHaveTextContent(
         "Failed: nope",
       );
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Delete" })).toHaveFocus(),
+      );
       expect(onconfirmerror.mock.calls[0][0].detail.error).toBeInstanceOf(
         Error,
       );
@@ -164,6 +167,7 @@ describe("Popconfirm", () => {
       await waitFor(() =>
         expect(trigger()).toHaveAttribute("aria-expanded", "false"),
       );
+      await waitFor(() => expect(trigger()).toHaveFocus());
       expect(confirm).toHaveBeenCalledTimes(2);
     });
 

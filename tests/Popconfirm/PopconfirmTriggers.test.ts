@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen, waitFor, within } from "@testing-library/svelte";
 import { user } from "../utils/user";
 import PopconfirmTest from "./Popconfirm.test.svelte";
 import PopconfirmTriggers from "./PopconfirmTriggers.test.svelte";
@@ -27,26 +27,6 @@ describe("Popconfirm closing", () => {
     ]);
     expect(onclose).toHaveBeenCalledTimes(2);
   });
-
-  it("returns focus to the trigger after an async confirm, and keeps it on Confirm after a failure", async () => {
-    const confirm = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("nope"))
-      .mockResolvedValueOnce(undefined);
-    render(PopconfirmTest, { props: { confirm } });
-    await user.click(trigger());
-    const confirmButton = screen.getByRole("button", { name: "Delete" });
-
-    await user.click(confirmButton);
-    await screen.findByRole("alert");
-    await waitFor(() => expect(confirmButton).toHaveFocus());
-
-    await user.click(confirmButton);
-    await waitFor(() =>
-      expect(trigger()).toHaveAttribute("aria-expanded", "false"),
-    );
-    await waitFor(() => expect(trigger()).toHaveFocus());
-  });
 });
 
 describe("Popconfirm triggers", () => {
@@ -54,11 +34,7 @@ describe("Popconfirm triggers", () => {
     render(PopconfirmTriggers);
     await user.click(screen.getByText("beta"));
     const dialog = screen.getByRole("alertdialog", { name: "Remove beta?" });
-    await user.click(
-      screen
-        .getAllByRole("button", { name: "Remove" })
-        .find((button) => dialog.contains(button)) as HTMLElement,
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.queryByText("beta")).toBeNull());
     expect(screen.getByText("alpha")).toBeInTheDocument();
   });
@@ -83,11 +59,7 @@ describe("Popconfirm triggers", () => {
 
     await user.keyboard("{Enter}");
     const dialog = screen.getByRole("alertdialog", { name: "Remove qa?" });
-    await user.click(
-      screen
-        .getAllByRole("button", { name: "Remove" })
-        .find((button) => dialog.contains(button)) as HTMLElement,
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
     await waitFor(() => expect(screen.queryByText("qa")).toBeNull());
   });
 
