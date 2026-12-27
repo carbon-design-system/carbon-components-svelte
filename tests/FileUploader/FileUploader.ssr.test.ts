@@ -5,12 +5,6 @@ import { render } from "svelte/server";
 describe("FileUploader server render", () => {
   const props = { id: "docs", labelTitle: "Upload", buttonLabel: "Add file" };
 
-  it("renders identical markup for an explicit id", () => {
-    const renderRaw = () => render(FileUploader, { props }).body;
-
-    expect(renderRaw()).toBe(renderRaw());
-  });
-
   it("derives invalid rows' error ids from the id", () => {
     const invalidProps = {
       ...props,

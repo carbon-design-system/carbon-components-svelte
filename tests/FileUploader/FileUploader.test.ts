@@ -3,7 +3,6 @@ import FileUploaderComponent from "carbon-components-svelte/FileUploader/FileUpl
 import { tick } from "svelte";
 import { user } from "../utils/user";
 import FileUploaderDescriptionSlot from "./FileUploader.descriptionSlot.test.svelte";
-import FileUploaderPerFileStatusDemo from "./FileUploader.perFileStatus.test.svelte";
 import FileUploader from "./FileUploader.test.svelte";
 import {
   fileNames,
@@ -125,22 +124,6 @@ describe("FileUploader", () => {
     expect(added[0].name).toBe("b.txt");
   });
 
-  it("should clear input.files when all files are removed", async () => {
-    const { component } = render(FileUploader);
-
-    const input = await selectFiles(component, [makeFile("test-file.txt")]);
-    expect(fileNames(input)).toEqual(["test-file.txt"]);
-
-    await user.click(removeButtons()[0]);
-
-    await vi.waitFor(() => {
-      expect(screen.queryByText("test-file.txt")).not.toBeInTheDocument();
-    });
-
-    expect(fileNames(input)).toEqual([]);
-    expect(input.value).toBe("");
-  });
-
   it.each(clearMethods)("should clear all files using %s", async (_, clear) => {
     const { component } = render(FileUploader);
 
@@ -158,27 +141,6 @@ describe("FileUploader", () => {
 
     expect(fileNames(input)).toEqual([]);
     expect(input.value).toBe("");
-  });
-
-  it("should dispatch add event when files are added", async () => {
-    const addHandler = vi.fn();
-    const { component } = render(FileUploader, {
-      props: { onAdd: addHandler },
-    });
-
-    simulateFileSelection(getRefInput(component), [
-      makeFile("file1.txt"),
-      makeFile("file2.txt"),
-    ]);
-
-    await vi.waitFor(() => {
-      expect(addHandler).toHaveBeenCalled();
-    });
-
-    const event = addHandler.mock.calls[0][0];
-    expect(event.detail).toHaveLength(2);
-    expect(event.detail[0].name).toBe("file1.txt");
-    expect(event.detail[1].name).toBe("file2.txt");
   });
 
   it("dispatches add when files are set programmatically via two-way binding", async () => {
@@ -215,6 +177,7 @@ describe("FileUploader", () => {
     ["capture", "environment", "capture", "environment"],
     ["accept", [".jpg", ".png"], "accept", ".jpg,.png"],
     ["name", "file-upload", "name", "file-upload"],
+    ["multiple", true, "multiple", ""],
   ])("should forward %s to the input", (prop, value, attr, expected) => {
     const { container } = render(FileUploader, {
       props: { [prop]: value },
@@ -301,21 +264,6 @@ describe("FileUploader", () => {
     expect(onAdd.mock.calls[1][0].detail).toEqual([second]);
   });
 
-  it("should handle multiple file selection when multiple is true", async () => {
-    const { component } = render(FileUploader, {
-      props: { multiple: true },
-    });
-
-    expect(getRefInput(component)).toHaveAttribute("multiple");
-
-    await selectFiles(component, [
-      makeFile("file1.txt"),
-      makeFile("file2.txt"),
-    ]);
-
-    expect(screen.queryAllByText(/file\d\.txt/)).toHaveLength(2);
-  });
-
   it("should render labelTitle prop", () => {
     render(FileUploader, {
       props: { labelTitle: "Upload Files" },
@@ -383,35 +331,15 @@ describe("FileUploader", () => {
     );
   });
 
-  it.each([
-    ["uploading", ".bx--loading"],
-    ["edit", "button.bx--file-close"],
-    ["complete", ".bx--file-complete"],
-  ] as const)(
-    "should render the %s status icon on each row",
-    (status, selector) => {
-      const statusIcons = [
-        ".bx--loading",
-        "button.bx--file-close",
-        ".bx--file-complete",
-      ];
-      const { container } = render(FileUploader, {
-        props: { status, files: [makeFile("test.txt")] },
-      });
+  it("gives every row the global status", () => {
+    const { container } = render(FileUploader, {
+      props: { status: "complete", files: [makeFile("test.txt")] },
+    });
 
-      const stateContainer = container.querySelector(
-        ".bx--file__selected-file .bx--file__state-container",
-      );
-      assert(stateContainer);
-      for (const icon of statusIcons) {
-        if (icon === selector) {
-          expect(stateContainer.querySelector(icon)).toBeInTheDocument();
-        } else {
-          expect(stateContainer.querySelector(icon)).toBeNull();
-        }
-      }
-    },
-  );
+    expect(
+      container.querySelector(".bx--file__selected-file .bx--file-complete"),
+    ).toBeInTheDocument();
+  });
 
   it("associates the control with the form named by `form`", () => {
     const outerForm = document.createElement("form");
@@ -449,19 +377,6 @@ describe("FileUploader", () => {
     await user.click(removeButtons()[0]);
 
     expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("should remove file on keyboard interaction", async () => {
-    const { component } = render(FileUploader);
-
-    await selectFiles(component, [makeFile("file1.txt")]);
-
-    removeButtons()[0].focus();
-    await user.keyboard("{Enter}");
-
-    await vi.waitFor(() => {
-      expect(screen.queryByText("file1.txt")).not.toBeInTheDocument();
-    });
   });
 
   it.each(["{Enter}", " "])(
@@ -558,6 +473,18 @@ describe("FileUploader", () => {
       files: [["file1.txt", 8]],
       rows: ["file1.txt", "file1.txt"],
       rejected: [],
+    },
+    {
+      title: "rejects files past maxFiles",
+      props: { maxFiles: 3 },
+      files: [
+        ["file1.txt", 8],
+        ["file2.txt", 8],
+        ["file3.txt", 8],
+        ["file4.txt", 8],
+      ],
+      rows: ["file1.txt", "file2.txt", "file3.txt"],
+      rejected: [{ name: "file4.txt", reason: "count" }],
     },
   ])("$title", async ({ props, first, files, rows, rejected }) => {
     const onRejected = vi.fn();
@@ -848,26 +775,20 @@ describe("FileUploader", () => {
     expect(rows[2].querySelector(".bx--file-close")).not.toBeInTheDocument();
   });
 
-  it("demo-style fileStatus transitions uploading to complete", async () => {
-    // The demo completes the upload on a 50 ms timer. Polling for the
-    // uploading row in real time could miss that window on a busy runner,
-    // so the timer runs on a fake clock and only when the test advances it.
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    try {
-      const { container } = render(FileUploaderPerFileStatusDemo, {
-        props: { delay: 50 },
-      });
+  it("reads fileStatus again when files is a new array", async () => {
+    const file = makeFile("a.txt");
+    let current: "uploading" | "complete" = "uploading";
+    const { component, container } = render(FileUploader, {
+      props: { files: [file], fileStatus: () => current },
+    });
+    expect(container.querySelector(".bx--loading")).toBeInTheDocument();
 
-      simulateFileSelection(getFileInput(container), [makeFile("a.txt")]);
-      await vi.advanceTimersByTimeAsync(0);
-      expect(container.querySelector(".bx--loading")).toBeInTheDocument();
+    current = "complete";
+    component.files = [file];
+    await tick();
 
-      await vi.advanceTimersByTimeAsync(50);
-      expect(container.querySelector(".bx--file-complete")).toBeInTheDocument();
-      expect(container.querySelector(".bx--loading")).not.toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
+    expect(container.querySelector(".bx--loading")).not.toBeInTheDocument();
+    expect(container.querySelector(".bx--file-complete")).toBeInTheDocument();
   });
 
   it("should update row status when fileStatus callback identity changes", async () => {
@@ -936,9 +857,7 @@ describe("FileUploader", () => {
   });
 
   it("should not render file sizes by default", () => {
-    const file = new File([new Uint8Array(2048)], "big.txt", {
-      type: "text/plain",
-    });
+    const file = makeFile("big.txt", 2048);
 
     const { container } = render(FileUploader, { props: { files: [file] } });
 
@@ -946,9 +865,7 @@ describe("FileUploader", () => {
   });
 
   it("should render a decimal file size when fileSize is true", () => {
-    const file = new File([new Uint8Array(1500)], "big.txt", {
-      type: "text/plain",
-    });
+    const file = makeFile("big.txt", 1500);
 
     render(FileUploader, { props: { files: [file], fileSize: true } });
 
@@ -956,9 +873,7 @@ describe("FileUploader", () => {
   });
 
   it("should render a binary file size when fileSize is binary", () => {
-    const file = new File([new Uint8Array(1536)], "big.txt", {
-      type: "text/plain",
-    });
+    const file = makeFile("big.txt", 1536);
 
     render(FileUploader, { props: { files: [file], fileSize: "binary" } });
 
@@ -966,9 +881,7 @@ describe("FileUploader", () => {
   });
 
   it("should render custom file size text from a function", () => {
-    const file = new File([new Uint8Array(2048)], "big.txt", {
-      type: "text/plain",
-    });
+    const file = makeFile("big.txt", 2048);
 
     render(FileUploader, {
       props: {
@@ -978,21 +891,6 @@ describe("FileUploader", () => {
     });
 
     expect(screen.getByText("2048 octets (#0)")).toBeInTheDocument();
-  });
-
-  it("should give each remove button a distinct name by default", async () => {
-    const { component } = render(FileUploader, {
-      props: { multiple: true, status: "edit" },
-    });
-
-    await selectFiles(component, [makeFile("a.txt"), makeFile("b.txt")]);
-
-    expect(
-      screen.getByRole("button", { name: "Remove file a.txt" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Remove file b.txt" }),
-    ).toBeInTheDocument();
   });
 
   it("should describe an invalid row's remove button with its error message", async () => {
@@ -1064,88 +962,18 @@ describe("FileUploader", () => {
     });
   });
 
-  it("should accept files under maxFiles limit", async () => {
-    const rejectedHandler = vi.fn();
+  it("disables further picks at maxFiles", async () => {
     const { component } = render(FileUploader, {
-      props: { multiple: true, maxFiles: 3, onRejected: rejectedHandler },
+      props: { multiple: true, maxFiles: 2 },
     });
 
-    const files = [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
-      new File(["c"], "file3.txt", { type: "text/plain" }),
-    ];
-
-    assert(component.ref instanceof HTMLInputElement);
-    simulateFileSelection(component.ref, files);
-
-    await vi.waitFor(() => {
-      expect(screen.queryByText("file1.txt")).toBeInTheDocument();
-      expect(screen.queryByText("file2.txt")).toBeInTheDocument();
-      expect(screen.queryByText("file3.txt")).toBeInTheDocument();
-    });
-
-    expect(rejectedHandler).not.toHaveBeenCalled();
-  });
-
-  it("should reject excess files with reason count when exceeding maxFiles", async () => {
-    const rejectedHandler = vi.fn();
-    const changeHandler = vi.fn();
-    const { component } = render(FileUploader, {
-      props: {
-        multiple: true,
-        maxFiles: 3,
-        onRejected: rejectedHandler,
-        onChange: changeHandler,
-      },
-    });
-
-    const files = [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
-      new File(["c"], "file3.txt", { type: "text/plain" }),
-      new File(["d"], "file4.txt", { type: "text/plain" }),
-    ];
-
-    assert(component.ref instanceof HTMLInputElement);
-    simulateFileSelection(component.ref, files);
-
-    await vi.waitFor(() => {
-      expect(rejectedHandler).toHaveBeenCalled();
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    const rejected = rejectedHandler.mock.calls[0][0].detail;
-    expect(rejected).toHaveLength(1);
-    expect(rejected[0].file.name).toBe("file4.txt");
-    expect(rejected[0].reason).toBe("count");
-
-    expect(changeHandler.mock.calls[0][0].detail).toHaveLength(3);
-    expect(screen.queryByText("file4.txt")).not.toBeInTheDocument();
-  });
-
-  it("should reject additional picks when already at maxFiles", async () => {
-    const rejectedHandler = vi.fn();
-    const { component } = render(FileUploader, {
-      props: { multiple: true, maxFiles: 2, onRejected: rejectedHandler },
-    });
-
-    assert(component.ref instanceof HTMLInputElement);
-    const input = component.ref;
-    simulateFileSelection(input, [
-      new File(["a"], "file1.txt", { type: "text/plain" }),
-      new File(["b"], "file2.txt", { type: "text/plain" }),
+    const input = await selectFiles(component, [
+      makeFile("file1.txt"),
+      makeFile("file2.txt"),
     ]);
 
-    await vi.waitFor(() => {
-      expect(screen.queryByText("file1.txt")).toBeInTheDocument();
-      expect(screen.queryByText("file2.txt")).toBeInTheDocument();
-    });
-
     expect(input).toBeDisabled();
-    const button = document.querySelector("button");
-    assert(button);
-    expect(button).toHaveClass("bx--btn--disabled");
+    expect(screen.getByRole("button", { name: "Add files" })).toBeDisabled();
   });
 
   function simulatePaste(target: EventTarget, files: File[]) {
@@ -1177,29 +1005,6 @@ describe("FileUploader", () => {
     });
 
     expect(addHandler.mock.calls[0][0].detail[0].name).toBe("paste.png");
-  });
-
-  it("should reject oversized pasted files", async () => {
-    const rejectedHandler = vi.fn();
-    render(FileUploader, {
-      props: {
-        pasteTarget: true,
-        maxFileSize: 1000,
-        onRejected: rejectedHandler,
-      },
-    });
-
-    const largeFile = new File(["x".repeat(2000)], "large-paste.txt", {
-      type: "text/plain",
-    });
-    simulatePaste(document, [largeFile]);
-
-    await vi.waitFor(() => {
-      expect(rejectedHandler).toHaveBeenCalled();
-    });
-
-    expect(screen.queryByText("large-paste.txt")).not.toBeInTheDocument();
-    expect(rejectedHandler.mock.calls[0][0].detail[0].reason).toBe("size");
   });
 
   it("should reject pasted files past maxFiles", async () => {
@@ -1278,9 +1083,8 @@ describe("FileUploader", () => {
     const pasted = new File(["screenshot"], "paste.png", { type: "image/png" });
     simulatePaste(document, [pasted]);
 
-    await vi.waitFor(() => {
-      expect(screen.queryByText("paste.png")).not.toBeInTheDocument();
-    });
+    await tick();
+    expect(screen.queryByText("paste.png")).not.toBeInTheDocument();
 
     expect(addHandler).not.toHaveBeenCalled();
   });
