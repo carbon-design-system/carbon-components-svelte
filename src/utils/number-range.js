@@ -2,6 +2,8 @@
 // A min-max pair of numbers: validation, splitting pasted text, and the
 // mapping to a dual-thumb slider. Pure functions; no DOM.
 
+import { decimalPlaces } from "./slider-value.js";
+
 /**
  * One end of a range. `null` is an open end: "no minimum" or "no maximum".
  * @typedef {number | null} RangeEnd
@@ -96,7 +98,7 @@ export function isOnStep(value, step, base = 0) {
  * @returns {number}
  */
 function stepBelow(value, step, base = 0) {
-  const places = (String(step).split(".")[1] ?? "").length;
+  const places = Math.max(decimalPlaces(step), decimalPlaces(base));
   return Number(
     (base + Math.floor((value - base) / step) * step).toFixed(places),
   );

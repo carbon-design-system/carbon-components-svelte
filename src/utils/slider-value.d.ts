@@ -20,6 +20,12 @@ export function formatRangeLabel(
 ): string | number;
 
 /**
+ * Count the decimal places in a number's shortest string form, including
+ * exponent notation (`1e-7` has 7).
+ */
+export function decimalPlaces(value: number): number;
+
+/**
  * Snap `value` to the nearest `min + n * step` and clamp it to `[min, max]`.
  * The result is rounded to the decimal precision of `step` and `min`, so
  * `step: 0.1` yields `0.3`, not `0.30000000000000004`. A non-positive
