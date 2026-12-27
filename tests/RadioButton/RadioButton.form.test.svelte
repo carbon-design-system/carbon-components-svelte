@@ -3,17 +3,20 @@
 
   export let small = false;
   export let large = false;
+  export let readonly = false;
 </script>
 
 <form data-testid="form">
   <RadioButton
     bind:checked={small}
+    {readonly}
     name="size"
     value="small"
     labelText="Small"
   />
   <RadioButton
     bind:checked={large}
+    {readonly}
     name="size"
     value="large"
     labelText="Large"

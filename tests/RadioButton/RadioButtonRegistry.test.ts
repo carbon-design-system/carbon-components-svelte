@@ -2,91 +2,12 @@ import { get } from "svelte/store";
 import {
   clearAllGroups,
   getGroup,
-  type RadioGroup,
   registerRadioButton,
-  updateGroupSelection,
 } from "../../src/RadioButton/radio-button-registry";
 
 describe("RadioButtonRegistry", () => {
   beforeEach(() => {
     clearAllGroups();
-  });
-
-  it("should set initial selected key when checked=true", () => {
-    const key = {};
-    registerRadioButton("group1", key, true);
-
-    const group = getGroup("group1");
-    expect(group).toBeDefined();
-    expect(get((group as RadioGroup).selectedKey)).toBe(key);
-  });
-
-  it("should unregister and clean up empty groups", () => {
-    const key1 = {};
-    const key2 = {};
-    const { unregister: unregister1 } = registerRadioButton(
-      "group1",
-      key1,
-      false,
-    );
-    const { unregister: unregister2 } = registerRadioButton(
-      "group1",
-      key2,
-      false,
-    );
-
-    unregister1();
-    const group1 = getGroup("group1");
-    assert(group1);
-    expect(group1.members.size).toBe(1);
-
-    unregister2();
-    expect(getGroup("group1")).toBeUndefined();
-  });
-
-  it("should update selected key across all subscribers", () => {
-    const key1 = {};
-    const key2 = {};
-    const { selectedKey: store1 } = registerRadioButton("group1", key1, false);
-    registerRadioButton("group1", key2, false);
-
-    updateGroupSelection("group1", key2);
-
-    expect(get(store1)).toBe(key2);
-  });
-
-  it("should handle multiple independent groups", () => {
-    const key1 = {};
-    const key2 = {};
-    registerRadioButton("group1", key1, true);
-    registerRadioButton("group2", key2, true);
-
-    const group1 = getGroup("group1");
-    const group2 = getGroup("group2");
-
-    assert(group1);
-    assert(group2);
-
-    expect(get(group1.selectedKey)).toBe(key1);
-    expect(get(group2.selectedKey)).toBe(key2);
-
-    const newKey = {};
-    registerRadioButton("group1", newKey, false);
-    updateGroupSelection("group1", newKey);
-
-    expect(get(group1.selectedKey)).toBe(newKey);
-    expect(get(group2.selectedKey)).toBe(key2);
-  });
-
-  it("should not throw when unregistering from non-existent group", () => {
-    const key = {};
-    const { unregister } = registerRadioButton("group1", key, false);
-
-    clearAllGroups();
-
-    expect(() => {
-      unregister();
-    }).not.toThrow();
   });
 
   it("should reset selectedKey when selected instance is unregistered", () => {

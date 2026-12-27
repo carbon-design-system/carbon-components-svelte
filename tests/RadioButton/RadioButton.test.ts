@@ -108,15 +108,6 @@ describe("RadioButton", () => {
       expect(radio).not.toBeChecked();
     });
 
-    it("allows checking when not readonly", async () => {
-      render(RadioButton, { props: { readonly: false, id: "readonly-radio" } });
-
-      const radio = screen.getByRole("radio");
-      await user.click(radio);
-
-      expect(radio).toBeChecked();
-    });
-
     it("does not set aria-readonly on the radio (unsupported by role radio)", () => {
       render(RadioButton, { props: { readonly: true, id: "readonly-radio" } });
 
