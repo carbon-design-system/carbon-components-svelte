@@ -116,11 +116,7 @@ function formatBullet(
 }
 
 function bumpVersion(current: string, minor: boolean): string {
-  const parts = current.split(".").map((p) => Number.parseInt(p, 10));
-  if (parts.length !== 3 || parts.some(Number.isNaN)) {
-    throw new Error(`Invalid package.json version: ${current}`);
-  }
-  const [maj, min, pat] = parts;
+  const [maj, min, pat] = current.split(".").map((p) => Number.parseInt(p, 10));
   if (minor) return `${maj}.${min + 1}.0`;
   return `${maj}.${min}.${pat + 1}`;
 }
@@ -149,21 +145,11 @@ async function git(...args: string[]): Promise<string> {
 function splitLog(
   output: string,
 ): { hash: string; subject: string; body: string }[] {
-  const sep = "\x1e";
-  const raw = output.endsWith(sep) ? output : `${output}${sep}`;
-  const blocks = raw.split(sep).filter((b) => b.length > 0);
-  const commits: { hash: string; subject: string; body: string }[] = [];
-  const rs = "\x0f";
-  for (const block of blocks) {
-    const parts = block.split(rs);
-    const hash = parts[0]?.trim();
-    const subject = parts[1]?.trim() ?? "";
-    const body = parts.slice(2).join(rs).trim();
-    if (hash?.length === 40) {
-      commits.push({ hash, subject, body });
-    }
-  }
-  return commits;
+  return output
+    .split("\x1e")
+    .map((record) => record.split("\x0f").map((field) => field.trim()))
+    .filter(([hash]) => hash.length === 40)
+    .map(([hash, subject, body]) => ({ hash, subject, body }));
 }
 
 const docsOnly = process.argv.includes("--docs-only");
@@ -215,85 +201,60 @@ const hasMinorBump = versionBumpCommits.some(
 );
 const nextVersion = bumpVersion(currentVersion, hasMinorBump);
 
-const breakingLines: string[] = [];
-const featureLines: string[] = [];
-const fixLines: string[] = [];
-const perfLines: string[] = [];
-const documentationLines: string[] = [];
+const section = (type: string, category: string, heading = category) => ({
+  type,
+  category,
+  heading,
+  lines: [] as string[],
+});
+
+const sections = docsOnly
+  ? [section("docs", "Documentation")]
+  : [
+      section("breaking", "Breaking changes", "⚠ BREAKING CHANGES"),
+      section("feat", "Features"),
+      section("fix", "Bug fixes", "Bug Fixes"),
+      section("perf", "Performance"),
+    ];
 
 for (const c of releaseCommits) {
   const issueIds = closesFromBody(`${c.body}\n${c.subject}`);
-
-  if (docsOnly) {
-    documentationLines.push(formatBullet(baseUrl, c, c.description, issueIds));
-    continue;
-  }
-
-  if (c.breaking) {
-    breakingLines.push(formatBullet(baseUrl, c, c.breakingText, issueIds));
-  }
-
-  if (c.type === "feat" && !c.breakingFromBang) {
-    featureLines.push(formatBullet(baseUrl, c, c.description, issueIds));
-  }
-
-  if (c.type === "fix") {
-    fixLines.push(formatBullet(baseUrl, c, c.description, issueIds));
-  }
-
-  if (c.type === "perf") {
-    perfLines.push(formatBullet(baseUrl, c, c.description, issueIds));
+  for (const { type, lines } of sections) {
+    if (type === "breaking") {
+      if (c.breaking) {
+        lines.push(formatBullet(baseUrl, c, c.breakingText, issueIds));
+      }
+    } else if (type === c.type && !(type === "feat" && c.breakingFromBang)) {
+      lines.push(formatBullet(baseUrl, c, c.description, issueIds));
+    }
   }
 }
 
-function compareBulletLines(a: string, b: string): number {
-  return a.localeCompare(b, "en", { sensitivity: "base" });
+for (const { lines } of sections) {
+  lines.sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
 }
-
-breakingLines.sort(compareBulletLines);
-featureLines.sort(compareBulletLines);
-fixLines.sort(compareBulletLines);
-perfLines.sort(compareBulletLines);
-documentationLines.sort(compareBulletLines);
 
 function printReleaseSummaryTable(
   fromVersion: string,
   toVersion: string,
 ): void {
-  const rows = docsOnly
-    ? [{ Category: "Documentation", Count: documentationLines.length }]
-    : [
-        { Category: "Breaking changes", Count: breakingLines.length },
-        { Category: "Features", Count: featureLines.length },
-        { Category: "Bug fixes", Count: fixLines.length },
-        { Category: "Performance", Count: perfLines.length },
-      ];
+  const rows = sections.map(({ category, lines }) => ({
+    Category: category,
+    Count: lines.length,
+  }));
   const total = rows.reduce((sum, r) => sum + r.Count, 0);
   console.log(`${fromVersion} --> ${toVersion} (${total} total)`);
   console.table(rows);
 }
 
-const sections: string[] = [];
-if (docsOnly) {
-  sections.push("### Documentation", "", ...documentationLines, "");
-} else {
-  if (breakingLines.length) {
-    sections.push("### ⚠ BREAKING CHANGES", "", ...breakingLines, "");
-  }
-  if (featureLines.length) {
-    sections.push("### Features", "", ...featureLines, "");
-  }
-  if (fixLines.length) {
-    sections.push("### Bug Fixes", "", ...fixLines, "");
-  }
-  if (perfLines.length) {
-    sections.push("### Performance", "", ...perfLines, "");
-  }
-}
+const body = sections
+  .filter(({ lines }) => lines.length > 0)
+  .map(({ heading, lines }) => [`### ${heading}`, "", ...lines].join("\n"))
+  .join("\n\n");
 
 const compareUrl = `${baseUrl}/compare/v${currentVersion}...v${nextVersion}`;
 const header = `### [${nextVersion}](${compareUrl}) (${todayIso()})`;
-const newBlock = [header, "", sections.join("\n").trimEnd()].join("\n");
+const newBlock = [header, "", body].join("\n");
 
 if (docsOnly) {
   const outPath = path.join(root, `.docs-release-${nextVersion}.md`);
