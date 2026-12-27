@@ -81,11 +81,10 @@ describe("createAutosave", () => {
         statuses.add(get(autosave).status);
       }
 
-      expect(save.mock.calls.length).toBeGreaterThanOrEqual(5);
-      expect(save.mock.calls.length).toBeLessThanOrEqual(6);
       // Each save carries the newest value at the time, never a stale one.
-      const values = save.mock.calls.map((call) => call[0]);
-      expect(values).toEqual([...values].sort((a, b) => a - b));
+      expect(save.mock.calls.map(([value]) => value)).toEqual([
+        25, 50, 75, 100, 125, 150,
+      ]);
       expect(statuses.has("error")).toBe(false);
       autosave.destroy();
     });
