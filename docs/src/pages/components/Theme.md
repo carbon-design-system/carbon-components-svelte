@@ -195,6 +195,38 @@ By default a field has a fill and one line below it. Six CSS custom properties c
 
 Give each width a unit, also for zero: `0px`. A field keeps its height, and an open, read-only or invalid field keeps its own color. Fields that touch, such as those of an `InputGroup`, have one line between them. Fluid fields and fields in a toolbar, `Pagination`, `ConditionBuilder` or `ContainedList` keep the lines of their container.
 
+### Buttons
+
+A button has its label at the start and its icon in the far corner. These CSS custom properties change that for every `Button`, and for the buttons in other components.
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-button-align` | `space-between` | Where the label and icon stand: a `justify-content` value |
+| `--ccs-button-text` | `start` | How a label with more than one line is aligned |
+| `--ccs-button-start`, `--ccs-button-end` | By size | Space beside the label, inside the `1px` border |
+| `--ccs-button-gap` | `0px` | Space between the label and the icon |
+| `--ccs-button-icon-position` | `absolute` | `static` puts the icon next to the label |
+| `--ccs-button-icon-order` | `0` | `-1` puts the icon before the label |
+| `--ccs-button-weight` | `400` | Weight of the label |
+| `--ccs-button-radius` | `--ccs-radius-control` | Corners |
+| `--ccs-button-set-gap` | `0px` | Space between the buttons of a `ButtonSet` |
+
+For centered labels with the icon in front, set these together:
+
+```css
+:root {
+  --ccs-button-align: center;
+  --ccs-button-text: center;
+  --ccs-button-start: 1rem;
+  --ccs-button-end: 1rem;
+  --ccs-button-gap: 0.5rem;
+  --ccs-button-icon-position: static;
+  --ccs-button-icon-order: -1;
+}
+```
+
+Give each length a unit, also for zero: `0px`. The buttons of a set share its corners while they touch, and each has its own when there is a gap. Ghost buttons keep the space beside their label. A button with a `secondaryLabel` and a `MenuButton` keep the icon at the end. The buttons of a modal, side panel, tearsheet or toolbar fill it, so they stay square and touch.
+
 ## Brand theme
 
 Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
