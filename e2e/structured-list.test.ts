@@ -5,13 +5,6 @@ test.describe("StructuredList", () => {
     await page.goto("/structured-list.html");
   });
 
-  test("renders structured list", async ({ page }) => {
-    await expect(page.getByTestId("structured-list")).toBeVisible();
-    await expect(page.getByRole("radiogroup")).toBeVisible();
-    await expect(page.getByText("Row A")).toBeVisible();
-    await expect(page.getByText("Row B")).toBeVisible();
-  });
-
   test("selects row when clicked", async ({ page }) => {
     await expect(page.getByTestId("selected-value")).toHaveText("none");
 

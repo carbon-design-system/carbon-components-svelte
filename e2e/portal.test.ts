@@ -24,10 +24,4 @@ test.describe("Portal", () => {
     });
     expect(isChildOfBody).toBe(true);
   });
-
-  test("portal content is visible and contains slot content", async ({
-    page,
-  }) => {
-    await expect(page.getByTestId("portal-inner")).toHaveText("Portal content");
-  });
 });

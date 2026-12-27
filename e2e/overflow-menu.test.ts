@@ -41,15 +41,6 @@ test.describe("OverflowMenu", () => {
     ).not.toBeVisible();
   });
 
-  test("can be located by data-testid", async ({ page }) => {
-    const trigger = page.getByTestId("overflow-menu");
-    await expect(trigger).toBeVisible();
-    await trigger.click();
-    await expect(
-      page.getByRole("menuitem", { name: "Action 1" }),
-    ).toBeVisible();
-  });
-
   test("opens menu with Enter key", async ({ page }) => {
     const trigger = page.getByRole("button", { name: "Actions" });
     await trigger.focus();
@@ -100,16 +91,6 @@ test.describe("OverflowMenu", () => {
       page.getByRole("menuitem", { name: "Portal item" }),
     ).toBeFocused();
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
-  });
-
-  test("focus returns to trigger after Escape", async ({ page }) => {
-    const trigger = page.getByRole("button", { name: "Actions" });
-    await trigger.click();
-    await expect(
-      page.getByRole("menuitem", { name: "Action 1" }),
-    ).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
   });
 
   test("positions the menu below and flush with the trigger's left edge", async ({

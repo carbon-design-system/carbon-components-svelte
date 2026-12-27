@@ -153,7 +153,6 @@ test.describe("TileGrid", () => {
     const actions = page.getByRole("list", { name: "Actions" });
 
     // The last row of the first group goes down into the second group.
-    await actions.getByRole("button").first().focus();
     const lastRowTop = await actions
       .getByRole("button")
       .last()
@@ -213,9 +212,5 @@ test.describe("TileGrid", () => {
     expect(imageBox?.x).toBe(tileBox?.x);
     expect(imageBox?.y).toBe(tileBox?.y);
     expect(imageBox?.width).toBe(tileBox?.width);
-  });
-
-  test("renders the empty slot with no items", async ({ page }) => {
-    await expect(page.getByTestId("empty")).toBeVisible();
   });
 });

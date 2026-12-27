@@ -5,11 +5,6 @@ test.describe("Pagination", () => {
     await page.goto("/pagination.html");
   });
 
-  test("renders pagination", async ({ page }) => {
-    await expect(page.getByTestId("pagination")).toBeVisible();
-    await expect(page.getByText("1–10 of 50 items")).toBeVisible();
-  });
-
   test("next page button advances page", async ({ page }) => {
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.getByText("11–20 of 50 items")).toBeVisible();

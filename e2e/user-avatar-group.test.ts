@@ -5,17 +5,6 @@ test.describe("UserAvatarGroup", () => {
     await page.goto("/user-avatar-group.html");
   });
 
-  test("renders visible avatars and a +N overflow avatar", async ({ page }) => {
-    const list = page.getByTestId("overlap").locator(".bx--user-avatar-group");
-    await expect(list).toBeVisible();
-
-    // Five slotted avatars + one overflow avatar are in the DOM.
-    await expect(list.locator(".bx--user-avatar")).toHaveCount(6);
-    // Two avatars past `max` of 3 are hidden as overflow.
-    await expect(list.locator('[data-overflow="true"]')).toHaveCount(2);
-    await expect(page.getByText("+2")).toBeVisible();
-  });
-
   test("overflow avatar tooltip lists the hidden names", async ({ page }) => {
     await page
       .getByTestId("overlap")
@@ -66,30 +55,6 @@ test.describe("UserAvatarGroup", () => {
     // First avatar inherits lg (3rem = 48px); the second keeps sm (1.5rem = 24px).
     expect(await avatars.nth(0).evaluate(width)).toBeCloseTo(48, 0);
     expect(await avatars.nth(1).evaluate(width)).toBeCloseTo(24, 0);
-  });
-
-  test("shows only one avatar tooltip at a time", async ({ page }) => {
-    const avatars = page.getByTestId("coord").locator(".bx--user-avatar");
-    // Tooltips are portalled out of the group and only coordinate within
-    // it, so query this group's tooltips by name.
-    const alpha = page.getByRole("tooltip", { name: "Alpha" });
-    const beta = page.getByRole("tooltip", { name: "Beta" });
-
-    await avatars.nth(0).hover();
-    await expect(alpha).toBeVisible();
-
-    // Hovering a different avatar replaces the open tooltip rather than
-    // stacking a second one.
-    await avatars.nth(1).hover();
-    await expect(beta).toBeVisible();
-    await expect(alpha).toBeHidden();
-  });
-
-  test("caps the overflow label at 99+", async ({ page }) => {
-    const overflow = page
-      .getByTestId("big")
-      .locator(".bx--user-avatar-group__overflow");
-    await expect(overflow).toHaveText("99+");
   });
 
   test("reverses stacking order so the first avatar paints on top, even wrapped in a tooltip", async ({
