@@ -5,21 +5,12 @@
   export let onClose: (e: CustomEvent<{ trigger: string }>) => void = () => {};
   export let datePickerType: "single" | "range" = "single";
   export let value = "";
-  export let valueFrom = "";
-  export let valueTo = "";
   export let portalMenu: boolean | undefined = undefined;
   // Renders a focus target outside the picker.
   export let outsideButton = false;
 </script>
 
-<DatePicker
-  {datePickerType}
-  {value}
-  {valueFrom}
-  {valueTo}
-  {portalMenu}
-  on:close={onClose}
->
+<DatePicker {datePickerType} {value} {portalMenu} on:close={onClose}>
   {#if datePickerType === "range"}
     <DatePickerInput labelText="Start date" placeholder="mm/dd/yyyy" />
     <DatePickerInput labelText="End date" placeholder="mm/dd/yyyy" />

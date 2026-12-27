@@ -2,13 +2,12 @@
   import DatePicker from "carbon-components-svelte/DatePicker/DatePicker.svelte";
   import DatePickerInput from "carbon-components-svelte/DatePicker/DatePickerInput.svelte";
 
-  export let fluid = true;
   export let invalidFrom = false;
   export let invalidText = "";
   export let readonlyTo = false;
 </script>
 
-<DatePicker {fluid} datePickerType="range">
+<DatePicker fluid datePickerType="range">
   <DatePickerInput
     labelText="Start date"
     placeholder="mm/dd/yyyy"

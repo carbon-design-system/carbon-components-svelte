@@ -6,8 +6,6 @@
   export let datePickerType: ComponentProps<DatePicker>["datePickerType"] =
     "simple";
   export let value: ComponentProps<DatePicker>["value"] = "";
-  export let valueFrom = "";
-  export let valueTo = "";
   export let dateFormat = "m/d/Y";
   export let maxDate: ComponentProps<DatePicker>["maxDate"] = null;
   export let minDate: ComponentProps<DatePicker>["minDate"] = null;
@@ -48,16 +46,12 @@
   export let onfocus: ((event: FocusEvent) => void) | undefined = undefined;
   export let onerror: ((event: CustomEvent) => void) | undefined = undefined;
   export let clearable = false;
-  export let clearButtonLabelText: ComponentProps<DatePicker>["clearButtonLabelText"] =
-    undefined;
   export let onclear: ((event: CustomEvent) => void) | undefined = undefined;
 </script>
 
 <DatePicker
   {datePickerType}
   {value}
-  {valueFrom}
-  {valueTo}
   {dateFormat}
   {maxDate}
   {minDate}
@@ -82,7 +76,6 @@
   {anchor}
   {portalMenu}
   {clearable}
-  {...clearButtonLabelText === undefined ? {} : { clearButtonLabelText }}
   on:change={(e) => onchange?.(e)}
   on:clear={(e) => onclear?.(e)}
   on:error={(e) => onerror?.(e)}

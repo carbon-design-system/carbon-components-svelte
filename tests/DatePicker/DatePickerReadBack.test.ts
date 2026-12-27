@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import { user } from "../utils/user";
+import DatePickerProps from "./DatePickerProps.test.svelte";
 import DatePickerReadBack from "./DatePickerReadBack.test.svelte";
-import DatePickerDisplayFormat from "./DatePickerReadBackDisplayFormat.test.svelte";
 import { findDay, openCalendar } from "./helpers";
 
 function inWords(date: Date, locale = "en") {
@@ -258,7 +258,11 @@ describe("DatePicker read-back", () => {
     });
 
     it("reads the date with a `displayFormat`", async () => {
-      render(DatePickerDisplayFormat);
+      render(DatePickerProps, {
+        displayFormat: "F j, Y",
+        readBack: "always",
+        value: "12/14/2026",
+      });
       await vi.waitFor(() =>
         expect(screen.getByLabelText("Date")).toHaveAccessibleDescription(
           "Monday, in 12 days",
