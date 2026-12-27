@@ -207,6 +207,13 @@
     inline-size: auto;
   }
 
+  // Names and points of old data, which reach out of the skeleton.
+  .#{$prefix}--viz-chart[aria-busy="true"] .#{$prefix}--viz-line,
+  .#{$prefix}--viz-chart[aria-busy="true"] .#{$prefix}--viz-points,
+  .#{$prefix}--viz-chart[aria-busy="true"] .#{$prefix}--viz-labels__label {
+    visibility: hidden;
+  }
+
   .#{$prefix}--viz-chart__empty {
     position: absolute;
     display: flex;
