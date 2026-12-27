@@ -13,10 +13,9 @@ describe(":not() chains", () => {
       100,
     );
     // Each `:not(.class)` adds a class of specificity and names a state the
-    // component could mark directly (`--neutral`, `--default`). Measured: 2
-    // selectors remain, both in the Tabs dismissible hover-suppression rule
-    // (`_tabs.scss`), left for the hover-guard pass that already rewrites
-    // that block. Lower this as chains are replaced; do not raise it.
+    // component could mark directly (`--neutral`, `--default`). Two remain,
+    // both in the Tabs dismissible hover rule (`_tabs.scss`). Lower this as
+    // chains are replaced; do not raise it.
     expect(selectors.filter((s) => chains(s) >= 3).length).toBeLessThanOrEqual(
       2,
     );
