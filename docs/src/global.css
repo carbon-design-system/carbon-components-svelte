@@ -224,12 +224,14 @@ html {
   }
 }
 
-.preview-viewer > .bx--aspect-ratio {
+/* An example sits in the div of its LazyMount. */
+.preview-viewer > div > .bx--aspect-ratio {
   outline: 1px solid var(--cds-interactive);
 }
 
 [data-component="Popover"]
   .preview-viewer
+  > div
   > div:not(.bx--stack, .bx--layer__with-background),
 [data-component="Stack"]
   .preview-viewer
@@ -241,10 +243,12 @@ html {
 
 [data-component="Popover"]
   .preview-viewer
+  > div
   > div:not(.bx--stack, .bx--layer__with-background),
-[data-component="Popover"] .preview-viewer > .bx--stack > div,
+[data-component="Popover"] .preview-viewer > div > .bx--stack > div,
 [data-component="Popover"]
   .preview-viewer
+  > div
   > .bx--layer__with-background
   > *
   > div {
