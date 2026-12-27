@@ -232,12 +232,6 @@
     };
   });
 
-  $: iconProps = {
-    "aria-hidden": "true",
-    class: "bx--btn__icon",
-    "aria-label": iconDescription,
-  };
-
   $: if (ref && files !== undefined) {
     if (files.length === 0) {
       if (labelText !== fileLabel) initialLabelText = labelText;
@@ -335,7 +329,9 @@
     <svelte:component
       this={icon}
       style={hasIconOnly ? "margin-inline-start: 0" : undefined}
-      {...iconProps}
+      aria-hidden="true"
+      class="bx--btn__icon"
+      aria-label={iconDescription}
     />
   {/if}
 </button>
