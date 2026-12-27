@@ -89,3 +89,15 @@ test("an xl ActionSet stacks on a phone, and a wrapped button takes a button's s
     widths: [400, 400],
   });
 });
+
+test("three lg actions stack before a word in a label breaks", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/action-set-fit.html");
+  expect.soft(await layout(page, "set-ghost-lg-520")).toMatchObject({
+    fullWidth: true,
+    first: "Test the brakes",
+  });
+  expect((await layout(page, "set-ghost-lg-800")).rows).toBe(1);
+});

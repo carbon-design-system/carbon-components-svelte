@@ -278,7 +278,7 @@
 /// in JavaScript once it has counted its buttons, so until then (and
 /// without JavaScript) these rules count them with `:nth-last-child`. A
 /// `md` set of three or more buttons stacks, as does any set narrower than
-/// 10rem a button, and an `xl` or `2xl` set below 42rem, where a quarter of
+/// 10rem a button, three `lg` buttons below 35rem, and an `xl` or `2xl` set below 42rem, where a quarter of
 /// the row is too narrow for a label.
 /// @access private
 /// @group components
@@ -335,6 +335,11 @@
     @container #{$prefix}--action-set (width < #{$width}) {
       @include action-set-stack($set, $count);
     }
+  }
+
+  // Three `lg` actions get a quarter of the row each, or half for a ghost.
+  @container #{$prefix}--action-set (width < #{to-rem(560px)}) {
+    @include action-set-stack("#{$set}.#{$prefix}--action-set--lg", 3);
   }
 
   @container #{$prefix}--action-set-quarters (width < #{to-rem(672px)}) {
