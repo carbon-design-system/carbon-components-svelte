@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>breakdown-tree</title>
+    <g id="breakdown-tree" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="label-1-1" fill="var(--cds-text-disabled, #c6c6c6)" x="64" y="46" width="32" height="8"></rect>
+        <rect id="bar-1-1" fill="var(--cds-background-brand, #0f62fe)" x="64" y="56" width="56" height="6"></rect>
+        <rect id="label-1-2" fill="var(--cds-text-disabled, #c6c6c6)" x="64" y="70" width="32" height="8"></rect>
+        <rect id="bar-1-2" fill="var(--cds-border-strong, #8d8d8d)" x="64" y="80" width="30" height="6"></rect>
+        <rect id="label-1-3" fill="var(--cds-text-disabled, #c6c6c6)" x="64" y="94" width="32" height="8"></rect>
+        <rect id="bar-1-3" fill="var(--cds-border-strong, #8d8d8d)" x="64" y="104" width="18" height="6"></rect>
+        <rect id="label-1-4" fill="var(--cds-text-disabled, #c6c6c6)" x="64" y="118" width="32" height="8"></rect>
+        <rect id="bar-1-4" fill="var(--cds-border-strong, #8d8d8d)" x="64" y="128" width="8" height="6"></rect>
+        <rect id="label-2-1" fill="var(--cds-text-disabled, #c6c6c6)" x="132" y="46" width="32" height="8"></rect>
+        <rect id="bar-2-1" fill="var(--cds-background-brand, #0f62fe)" x="132" y="56" width="56" height="6"></rect>
+        <rect id="label-2-2" fill="var(--cds-text-disabled, #c6c6c6)" x="132" y="70" width="32" height="8"></rect>
+        <rect id="bar-2-2" fill="var(--cds-border-strong, #8d8d8d)" x="132" y="80" width="22" height="6"></rect>
+        <rect id="label-2-3" fill="var(--cds-text-disabled, #c6c6c6)" x="132" y="94" width="32" height="8"></rect>
+        <rect id="bar-2-3" fill="var(--cds-border-strong, #8d8d8d)" x="132" y="104" width="10" height="6"></rect>
+        <rect id="label-3-1" fill="var(--cds-text-disabled, #c6c6c6)" x="200" y="46" width="32" height="8"></rect>
+        <rect id="bar-3-1" fill="var(--cds-background-brand, #0f62fe)" x="200" y="56" width="56" height="6"></rect>
+        <rect id="label-3-2" fill="var(--cds-text-disabled, #c6c6c6)" x="200" y="70" width="32" height="8"></rect>
+        <rect id="bar-3-2" fill="var(--cds-border-strong, #8d8d8d)" x="200" y="80" width="14" height="6"></rect>
+    </g>
+</svg>

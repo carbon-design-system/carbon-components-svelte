@@ -207,6 +207,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "AreaChart",
       "BarChart",
       "BigNumber",
+      "BreakdownTree",
       "BulletChart",
       "CellGraphic",
       "Chart",

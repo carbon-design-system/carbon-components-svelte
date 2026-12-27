@@ -13,6 +13,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   BottomNav: "0.115.0",
   Box: "0.109.0",
   Breadcrumb: "0.2.0",
+  BreakdownTree: "0.115.0",
   Breakpoint: "0.40.0",
   BulletChart: "0.115.0",
   Button: "0.2.0",
