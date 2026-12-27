@@ -106,7 +106,7 @@ const formatterCache = new BoundedFifoCache(2048);
  * one is most of the cost of naming a zone.
  * @param {string} locale
  * @param {string} zone
- * @param {string} kind A `timeZoneName` value.
+ * @param {string} kind A `timeZoneName` value, or "clock" for the time.
  * @returns {Intl.DateTimeFormat | null} `null` when the engine rejects the
  * zone or the name style.
  */
@@ -117,30 +117,11 @@ function getFormatter(locale, zone, kind) {
     try {
       formatter = new Intl.DateTimeFormat(locale, {
         timeZone: zone,
-        timeZoneName: /** @type {any} */ (kind),
-      });
-    } catch {
-      formatter = null;
-    }
-    formatterCache.set(key, formatter);
-  }
-  return formatter;
-}
-
-/**
- * @param {string} locale
- * @param {string} zone
- * @returns {Intl.DateTimeFormat | null}
- */
-function getClockFormatter(locale, zone) {
-  const key = `clock|${locale}|${zone}`;
-  let formatter = formatterCache.get(key);
-  if (formatter === undefined) {
-    try {
-      formatter = new Intl.DateTimeFormat(locale, {
-        timeZone: zone,
-        hour: "numeric",
-        minute: "2-digit",
+        .../** @type {any} */ (
+          kind === "clock"
+            ? { hour: "numeric", minute: "2-digit" }
+            : { timeZoneName: kind }
+        ),
       });
     } catch {
       formatter = null;
@@ -245,7 +226,6 @@ export function canonicalTimeZone(zone) {
  * @returns {string}
  */
 export function browserTimeZone() {
-  if (typeof Intl === "undefined") return "";
   return canonicalTimeZone(
     new Intl.DateTimeFormat().resolvedOptions().timeZone ?? "",
   );
@@ -367,7 +347,7 @@ export function createTimeZoneSource(options) {
   const getDate = () => fixedDate ?? new Date();
 
   const zones = options.values
-    ? unique(options.values.map(canonicalTimeZone).filter(Boolean))
+    ? [...new Set(options.values.map(canonicalTimeZone).filter(Boolean))]
     : listTimeZones();
   if (!options.values && zones.length === 0) {
     const own = clock ? browserTimeZone() : "";
@@ -433,7 +413,7 @@ export function createTimeZoneSource(options) {
   const itemsById = new Map(items.map((item) => [item.id, item]));
   const baseSearch = items.map((item) => item.search);
 
-  /** @type {Map<string, { offset: number; text: string }>} */
+  /** @type {Map<string, number>} */
   let offsets = new Map();
   let offsetMinute = -1;
 
@@ -449,16 +429,15 @@ export function createTimeZoneSource(options) {
       offsetMinute = minute;
       offsets = new Map();
     }
-    let entry = offsets.get(zone);
-    if (!entry) {
-      const offset =
+    let offset = offsets.get(zone);
+    if (offset === undefined) {
+      offset =
         parseOffsetName(
           zoneNameAt(getFormatter("en-US", zone, "longOffset"), date),
         ) ?? 0;
-      entry = { offset, text: formatOffset(offset) };
-      offsets.set(zone, entry);
+      offsets.set(zone, offset);
     }
-    return entry.offset;
+    return offset;
   }
 
   /** @type {Map<string, string>} */
@@ -577,12 +556,11 @@ export function createTimeZoneSource(options) {
    * @returns {TimeZoneDetail}
    */
   function detail(zone) {
-    const item = itemsById.get(zone);
     const { area, city } = splitTimeZone(zone);
     if (!clock) {
       return {
         value: zone,
-        city: item?.text ?? city,
+        city,
         area,
         name: "",
         offset: 0,
@@ -595,7 +573,7 @@ export function createTimeZoneSource(options) {
     const { std, dst } = seasons(zone);
     return {
       value: zone,
-      city: item?.text ?? city,
+      city,
       area,
       name: genericName(zone),
       offset,
@@ -653,7 +631,7 @@ export function createTimeZoneSource(options) {
 
   /** @param {string} zone */
   function timeIn(zone) {
-    return getClockFormatter(locale, zone)?.format(getDate()) ?? "";
+    return getFormatter(locale, zone, "clock")?.format(getDate()) ?? "";
   }
 
   /** @param {string} zone */
@@ -696,13 +674,4 @@ export function createTimeZoneSource(options) {
     },
     detect: browserTimeZone,
   };
-}
-
-/**
- * @template T
- * @param {T[]} list
- * @returns {T[]}
- */
-function unique(list) {
-  return [...new Set(list)];
 }
