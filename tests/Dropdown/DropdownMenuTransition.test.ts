@@ -31,11 +31,6 @@ const menu = () => document.getElementById("menu-field");
 
 useTransitionClock();
 
-beforeEach(() => {
-  vi.mocked(slide).mockClear();
-  vi.mocked(fade).mockClear();
-});
-
 describe.each([
   ["Dropdown", "dropdown"],
   ["ComboBox", "combo-box"],
