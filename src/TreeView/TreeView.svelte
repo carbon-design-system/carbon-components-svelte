@@ -113,7 +113,6 @@
 
   /**
    * Build node, parent, and child-id maps in one walk.
-   * Leaves the flat array to `ensureFlatIndex`.
    * @template {{ id: string | number; nodes?: any[] }} TNode
    * @param {ReadonlyArray<TNode>} nodes
    * @returns {{
@@ -130,10 +129,7 @@
     /** @type {Map<TNode["id"] | typeof ROOT_PARENT_ID, Array<TNode["id"]>>} */
     const childIdsByParentId = new Map();
 
-    const rootIds = [];
-    for (const node of nodes) {
-      rootIds.push(node.id);
-    }
+    const rootIds = nodes.map((node) => node.id);
     childIdsByParentId.set(ROOT_PARENT_ID, rootIds);
 
     /** @type {Array<{ node: TNode; parentId: TNode["id"] | typeof ROOT_PARENT_ID }>} */
@@ -148,10 +144,7 @@
       nodeMap.set(node.id, node);
       parentIdById.set(node.id, parentId);
       if (Array.isArray(node.nodes) && node.nodes.length > 0) {
-        const childIds = [];
-        for (const child of node.nodes) {
-          childIds.push(child.id);
-        }
+        const childIds = node.nodes.map((child) => child.id);
         childIdsByParentId.set(node.id, childIds);
         for (let i = node.nodes.length - 1; i >= 0; i--) {
           stack.push({ node: node.nodes[i], parentId: node.id });
@@ -160,6 +153,20 @@
     }
 
     return { nodeMap, parentIdById, childIdsByParentId };
+  }
+
+  /**
+   * @template Id
+   * @param {ReadonlyArray<Id>} prev
+   * @param {ReadonlyArray<Id>} next
+   */
+  function diffIds(prev, next) {
+    const prevSet = new Set(prev);
+    const nextSet = new Set(next);
+    return {
+      added: next.filter((id) => !prevSet.has(id)),
+      removed: prev.filter((id) => !nextSet.has(id)),
+    };
   }
 
   /**
@@ -970,11 +977,10 @@
    * ```
    */
   export function expandAll() {
-    ensureFlatIndex();
     // Only expandable ids affect descent; leaf ids are no-ops and waste
     // memory on large trees.
     const expandableIds = [];
-    for (const node of /** @type {Node[]} */ (cachedFlattenedNodes)) {
+    for (const node of traverse(treeNodes)) {
       if (isExpandableNode(node)) expandableIds.push(node.id);
     }
     searchOpenedIds.clear();
@@ -1013,8 +1019,7 @@
    * ```
    */
   export function expandNodes(filterNode = () => true) {
-    ensureFlatIndex();
-    const nodesToExpand = /** @type {Node[]} */ (cachedFlattenedNodes).filter(
+    const nodesToExpand = traverse(treeNodes).filter(
       (node) =>
         isExpandableNode(node) &&
         (filterNode(node) ||
@@ -1044,8 +1049,7 @@
    * ```
    */
   export function collapseNodes(filterNode = () => true) {
-    ensureFlatIndex();
-    for (const node of /** @type {Node[]} */ (cachedFlattenedNodes)) {
+    for (const node of traverse(treeNodes)) {
       if (expandedIdsSet.has(node.id) && filterNode(node)) {
         expandedIdsSet.delete(node.id);
       }
@@ -1961,8 +1965,6 @@
 
   /** @type {ReadonlyArray<Node> | null} */
   let cachedNodes = null;
-  /** @type {Array<Node> | null} */
-  let cachedFlattenedNodes = null;
   /** @type {Map<Node["id"], Node> | null} */
   let cachedNodeMap = null;
   /** @type {Map<Node["id"], Node["id"] | typeof ROOT_PARENT_ID> | null} */
@@ -2005,15 +2007,6 @@
     const childIds = cachedChildIdsByParentId?.get(parentId);
     if (!childIds) return [];
     return childIds.filter((childId) => childId !== id);
-  }
-
-  /**
-   * Build `cachedFlattenedNodes` when expand APIs need them. The `nodes`
-   * reactive path only builds maps.
-   */
-  function ensureFlatIndex() {
-    if (cachedFlattenedNodes != null) return;
-    cachedFlattenedNodes = traverse(treeNodes);
   }
 
   /** @type {Node["id"] | null} */
@@ -2284,9 +2277,9 @@
    * @type {(node: Node) => void}
    */
   function toggleSelectionUnit(node) {
-    const mode =
-      isMultiselect && multiselectMode !== "node" ? multiselectMode : "node";
-    const expansionSet = new Set(multiselectExpansionIds(node, mode));
+    const expansionSet = new Set(
+      multiselectExpansionIds(node, multiselectMode),
+    );
     const currentSet = new Set(selectedIds);
     if (currentSet.has(node.id)) {
       for (const id of expansionSet) currentSet.delete(id);
@@ -2370,9 +2363,6 @@
       return;
     }
 
-    const mode =
-      isMultiselect && multiselectMode !== "node" ? multiselectMode : "node";
-
     if (isMultiselect && event) {
       const isMeta =
         /** @type {MouseEvent | KeyboardEvent} */ (event).metaKey ||
@@ -2393,29 +2383,23 @@
             ? null
             : rangeSlice(visibleIds, anchorIndex, currentIndex);
         if (sliceIds === null) {
-          setSelectedIds(multiselectExpansionIds(node, mode));
+          setSelectedIds(multiselectExpansionIds(node, multiselectMode));
           anchorId = node.id;
+        } else if (multiselectMode === "node") {
+          setSelectedIds(sliceIds);
         } else {
-          if (mode === "node") {
-            setSelectedIds(sliceIds);
-          } else {
-            const ordered = [];
-            const seen = new Set();
-            for (const id of sliceIds) {
-              const n = cachedNodeMap?.get(id);
-              if (!n) continue;
-              for (const eid of multiselectExpansionIds(n, mode)) {
-                if (!seen.has(eid)) {
-                  seen.add(eid);
-                  ordered.push(eid);
-                }
-              }
+          const expansion = new Set();
+          for (const id of sliceIds) {
+            const n = cachedNodeMap?.get(id);
+            if (!n) continue;
+            for (const eid of multiselectExpansionIds(n, multiselectMode)) {
+              expansion.add(eid);
             }
-            setSelectedIds(ordered);
           }
+          setSelectedIds([...expansion]);
         }
       } else {
-        setSelectedIds(multiselectExpansionIds(node, mode));
+        setSelectedIds(multiselectExpansionIds(node, multiselectMode));
         anchorId = node.id;
       }
     } else {
@@ -2432,8 +2416,7 @@
     if (node.id === gestureActiveId) return;
 
     if (isMultiselect) {
-      const mode = multiselectMode === "node" ? "node" : multiselectMode;
-      const expansion = multiselectExpansionIds(node, mode);
+      const expansion = multiselectExpansionIds(node, multiselectMode);
       const set = new Set(selectedIds);
       for (const id of expansion) set.add(id);
       setSelectedIds(Array.from(set));
@@ -3445,7 +3428,6 @@
 
       if (isSelectAll) {
         event.preventDefault();
-        ensureFlatIndex();
         const visibleEls = new Map(
           Array.from(
             ref?.querySelectorAll(
@@ -3453,7 +3435,7 @@
             ) ?? [],
           ).map((element) => [element.getAttribute(TREE_ROW_ID_ATTR), element]),
         );
-        for (const n of /** @type {Node[]} */ (cachedFlattenedNodes)) {
+        for (const n of traverse(treeNodes)) {
           if (n.disabled) continue;
           const element = visibleEls.get(String(n.id));
           if (!element || isUnderCollapsedSubtree(element)) continue;
@@ -3667,8 +3649,6 @@
     cachedNodeMap = maps.nodeMap;
     cachedParentIdById = maps.parentIdById;
     cachedChildIdsByParentId = maps.childIdsByParentId;
-    // Flat list stays null until expandAll / expandNodes / collapseNodes / Ctrl+A.
-    cachedFlattenedNodes = null;
     cachedIdByDomId = null;
     statusCounts.set(countStatuses(maps.nodeMap, maps.parentIdById, views));
   }
@@ -3828,23 +3808,15 @@
     }
 
     if (!sameArrayItems(checkedIds, prevCheckedIdsPushed)) {
-      const wasCheckedIds = prevCheckedIdsPushed;
+      const detail = {
+        checkedIds: checkedIds.slice(),
+        ...diffIds(prevCheckedIdsPushed, checkedIds),
+        indeterminateIds: indeterminateIds.slice(),
+      };
       prevCheckedIdsPushed = checkedIds.slice();
       checkedIdSet.set(new Set(checkedIds));
-
-      const nextCheckedIds = checkedIds.slice();
-      const nextIndeterminateIds = indeterminateIds.slice();
-      const prevSet = new Set(wasCheckedIds);
-      const nextSet = new Set(nextCheckedIds);
-      const added = nextCheckedIds.filter((id) => !prevSet.has(id));
-      const removed = wasCheckedIds.filter((id) => !nextSet.has(id));
       tick().then(() => {
-        dispatch("check:change", {
-          checkedIds: nextCheckedIds,
-          added,
-          removed,
-          indeterminateIds: nextIndeterminateIds,
-        });
+        dispatch("check:change", detail);
       });
     }
   }
@@ -3968,16 +3940,11 @@
   /** Pixel height used for windowing math. */
   function getVirtualContainerHeight() {
     if (!virtualConfig) return 0;
-    if (typeof virtualConfig.containerHeight === "number") {
-      return virtualConfig.containerHeight;
-    }
-    if (typeof virtualConfig.containerHeight === "string") {
-      return (
-        measuredContainerHeight ||
-        virtualConfig.maxVisibleRows * virtualConfig.itemHeight
-      );
-    }
-    return virtualConfig.maxVisibleRows * virtualConfig.itemHeight;
+    const { containerHeight, maxVisibleRows, itemHeight } = virtualConfig;
+    if (typeof containerHeight === "number") return containerHeight;
+    const measured =
+      typeof containerHeight === "string" ? measuredContainerHeight : 0;
+    return measured || maxVisibleRows * itemHeight;
   }
 
   // If the visible list shrinks (e.g. filter removed rows the user had
@@ -4669,41 +4636,27 @@
       activeNodeId.set(activeId);
     }
     if (!sameArrayItems(selectedIds, prevSelectedIdsPushed)) {
-      const wasSelectedIds = prevSelectedIdsPushed;
+      const detail = {
+        selectedIds: selectedIds.slice(),
+        ...diffIds(prevSelectedIdsPushed, selectedIds),
+      };
       prevSelectedIdsPushed = selectedIds.slice();
       selectedIdSet.set(new Set(selectedIds));
       selectedNodeIds.set(selectedIds);
-
-      const nextSelectedIds = selectedIds.slice();
-      const prevSet = new Set(wasSelectedIds);
-      const nextSet = new Set(nextSelectedIds);
-      const added = nextSelectedIds.filter((id) => !prevSet.has(id));
-      const removed = wasSelectedIds.filter((id) => !nextSet.has(id));
       tick().then(() => {
-        dispatch("select:change", {
-          selectedIds: nextSelectedIds,
-          added,
-          removed,
-        });
+        dispatch("select:change", detail);
       });
     }
     if (!sameArrayItems(expandedIds, prevExpandedIdsPushed)) {
-      const wasExpandedIds = prevExpandedIdsPushed;
+      const detail = {
+        expandedIds: expandedIds.slice(),
+        ...diffIds(prevExpandedIdsPushed, expandedIds),
+      };
       prevExpandedIdsPushed = expandedIds.slice();
       expandedIdSet.set(expandedIdsSet);
       expandedNodeIds.set(expandedIds);
-
-      const nextExpandedIds = expandedIds.slice();
-      const prevSet = new Set(wasExpandedIds);
-      const nextSet = new Set(nextExpandedIds);
-      const added = nextExpandedIds.filter((id) => !prevSet.has(id));
-      const removed = wasExpandedIds.filter((id) => !nextSet.has(id));
       tick().then(() => {
-        dispatch("toggle:change", {
-          expandedIds: nextExpandedIds,
-          added,
-          removed,
-        });
+        dispatch("toggle:change", detail);
       });
     }
   }
