@@ -477,6 +477,21 @@ describe("TooltipIcon", () => {
         expect(screen.queryByText("Old content")).toBeNull();
       },
     );
+
+    it.each([
+      ["tooltipChildren", "New content"],
+      ["tooltipText", "Old content"],
+    ] as const)(
+      "names the trigger by the %s slot in a portal",
+      (slots, name) => {
+        render(TooltipIconTooltipSlot, {
+          props: { slots, portalTooltip: true, labelled: false },
+        });
+
+        const trigger = screen.getByRole("button", { name });
+        expect(trigger).not.toHaveAttribute("aria-describedby");
+      },
+    );
   });
 
   describe("Generics", () => {
