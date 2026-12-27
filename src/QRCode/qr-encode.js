@@ -162,8 +162,7 @@ const push = (bits, value, length) => {
  * ISO-8859-1 is encoded as UTF-8 with no ECI header, as most generators do.
  * @param {string} text
  * @param {QRCodeEcc} [ecc="M"]
- * @param {{ minVersion?: number; mask?: number }} [options] - `minVersion`
- *   raises the smallest version tried; `mask` forces a mask pattern (0-7)
+ * @param {{ mask?: number }} [options] - `mask` forces a mask pattern (0-7)
  *   instead of choosing by penalty score.
  * @returns {QRCodeMatrix}
  * @throws {RangeError} If the text does not fit version 40 at the level.
@@ -181,7 +180,7 @@ export function encodeQR(text, ecc = "M", options = {}) {
         ? ((count / 2) | 0) * 11 + (count % 2) * 6
         : count * 8;
 
-  let version = Math.max(1, options.minVersion || 1);
+  let version = 1;
   while (
     version <= 40 &&
     !(
@@ -438,17 +437,6 @@ function penalty(m, size) {
   const total = size * size;
   return score + Math.floor(Math.abs(dark * 20 - total * 10) / total) * 10;
 }
-
-/**
- * Whether a module is dark, `false` outside the symbol.
- * @param {QRCodeMatrix} qr @param {number} x @param {number} y
- */
-export const isDark = (qr, x, y) =>
-  x >= 0 &&
-  y >= 0 &&
-  x < qr.size &&
-  y < qr.size &&
-  qr.modules[y * qr.size + x] === 1;
 
 /**
  * Build one SVG path for every dark module, as horizontal runs. Skips the

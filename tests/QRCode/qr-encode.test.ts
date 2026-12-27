@@ -1,4 +1,4 @@
-import { encodeQR, isDark, qrPath } from "../../src/QRCode/qr-encode.js";
+import { encodeQR, qrPath } from "../../src/QRCode/qr-encode.js";
 import { decodeGrid } from "./decoder";
 import { REFERENCE_MATRICES } from "./reference-matrices";
 
@@ -109,13 +109,6 @@ describe("encodeQR", () => {
       },
       60_000,
     );
-
-    it("honors minVersion", () => {
-      expect(encodeQR("a", "L", { minVersion: 12 }).version).toBe(12);
-      expect(
-        decodeGrid(gridOf(encodeQR("a", "L", { minVersion: 12 }))).text,
-      ).toBe("a");
-    });
   });
 
   describe("UTF-8", () => {
@@ -169,14 +162,14 @@ describe("encodeQR", () => {
 
   it("draws the fixed patterns", () => {
     const qr = encodeQR("a", "L");
+    const moduleAt = (x: number, y: number) => qr.modules[y * qr.size + x];
 
     // Finder centers, the always-dark module, and a light separator.
-    expect(isDark(qr, 3, 3)).toBe(true);
-    expect(isDark(qr, qr.size - 4, 3)).toBe(true);
-    expect(isDark(qr, 3, qr.size - 4)).toBe(true);
-    expect(isDark(qr, 8, qr.size - 8)).toBe(true);
-    expect(isDark(qr, 7, 0)).toBe(false);
-    expect(isDark(qr, -1, 0)).toBe(false);
+    expect(moduleAt(3, 3)).toBe(1);
+    expect(moduleAt(qr.size - 4, 3)).toBe(1);
+    expect(moduleAt(3, qr.size - 4)).toBe(1);
+    expect(moduleAt(8, qr.size - 8)).toBe(1);
+    expect(moduleAt(7, 0)).toBe(0);
   });
 });
 
@@ -204,7 +197,7 @@ describe("qrPath", () => {
     let inside = 0;
     for (let y = from; y < from + hole; y++) {
       for (let x = from; x < from + hole; x++)
-        inside += isDark(qr, x, y) ? 1 : 0;
+        inside += qr.modules[y * qr.size + x];
     }
 
     const full = area(qrPath(qr));
