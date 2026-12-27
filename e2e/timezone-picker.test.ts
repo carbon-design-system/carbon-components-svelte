@@ -17,7 +17,6 @@ test.describe("TimezonePicker", () => {
     // The four locale buttons come between the outside target and the field.
     // WebKit's Tab skips buttons, as Safari does, so focus the field there.
     if (browserName === "webkit") await field.focus();
-    // biome-ignore lint/performance/noAwaitInLoops: key presses go in order
     else for (let tab = 0; tab < 5; tab++) await page.keyboard.press("Tab");
     await expect(field).toBeFocused();
     await page.keyboard.press("ArrowDown");
@@ -98,7 +97,6 @@ test.describe("TimezonePicker", () => {
       ["zzzz", []],
     ];
     for (const [query, cities] of cases) {
-      // biome-ignore lint/performance/noAwaitInLoops: one query at a time
       await field.fill(query);
       if (cities.length === 0) {
         await expect(page.getByText("No results")).toBeVisible();
@@ -169,7 +167,6 @@ test.describe("TimezonePicker", () => {
       ["ja", "インド標準時"],
       ["en", "India Standard Time"],
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one locale at a time
       await page.getByTestId(`locale-${locale}`).click();
       await open(page, "Selected").catch(() => {});
       await expect(page.getByRole("option", { name: /Kolkata/ })).toBeVisible();

@@ -148,12 +148,10 @@ test.describe("pointer focus ring sweep", () => {
     test(fixture, async ({ page }) => {
       const stray: string[] = [];
       for (const width of WIDTHS) {
-        // biome-ignore lint/performance/noAwaitInLoops: one width at a time
         await page.setViewportSize({ width, height: 720 });
         await open(page, fixture);
         const regions = await countRegions(page);
         for (let index = 0; index < regions; index++) {
-          // biome-ignore lint/performance/noAwaitInLoops: one click at a time
           const point = await regionTextPoint(page, index);
           if (!point) continue;
           const before = new Set(await strayRings(page));
@@ -177,13 +175,11 @@ test.describe("pointer focus ring", () => {
     await page.goto("/list-box-icons.html");
     for (const testId of ["combobox", "dropdown", "multiselect"]) {
       const wrapper = page.getByTestId(testId);
-      // biome-ignore lint/performance/noAwaitInLoops: one menu at a time
       await wrapper.locator(".bx--list-box__field").click();
       const before = new Set(await strayRings(page));
       for (const option of await wrapper
         .locator(".bx--list-box__menu-item")
         .all()) {
-        // biome-ignore lint/performance/noAwaitInLoops: one hover at a time
         await option.hover();
         const after = (await strayRings(page)).filter((r) => !before.has(r));
         expect(after, `${testId}: hover`).toEqual([]);

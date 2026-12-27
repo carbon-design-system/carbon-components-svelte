@@ -91,7 +91,7 @@ test("keeps a focused row control below the sticky header", async ({
   // Walk up the table, a control at a time, as Shift+Tab does.
   const hidden: unknown[] = [];
   for (const [i, control] of controls.reverse().entries()) {
-    // biome-ignore lint/performance/noAwaitInLoops: each focus follows the last
+    // Each focus follows the last.
     await control.focus();
     // A checkbox's input is hidden: its label draws the focus ring.
     const { top, header } = await control.evaluate((el) => {

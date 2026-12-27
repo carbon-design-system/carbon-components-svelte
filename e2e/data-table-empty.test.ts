@@ -23,7 +23,6 @@ test("renders the empty and no-results rows", async ({ page }) => {
 
   for (const size of sizes) {
     const cell = page.getByTestId(`empty-${size}`).locator("td");
-    // biome-ignore lint/performance/noAwaitInLoops: reads one table at a time
     const cellBox = await cell.boundingBox();
     const art = await cell
       .locator(".bx--empty-state__illustration svg")

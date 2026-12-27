@@ -94,7 +94,6 @@ test.describe("CountryPicker", () => {
     page,
   }) => {
     for (const theme of ["white", "g100"]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one theme at a time
       await page.goto(`/country-picker.html?theme=${theme}`);
       await open(page, "Badge");
       const selected = page.locator(".bx--list-box__menu-item--active");
@@ -106,7 +105,6 @@ test.describe("CountryPicker", () => {
         ["selected", selected],
         ["hovered", hovered],
       ] as const) {
-        // biome-ignore lint/performance/noAwaitInLoops: one row at a time
         const [rowColor, badgeColor] = await row.evaluate((node) => {
           const badge = node.querySelector(".bx--flag--badge");
           if (!badge) throw new Error("no badge");
@@ -167,7 +165,6 @@ test.describe("CountryPicker", () => {
       ["he", "גרמניה"],
       ["ja", "ドイツ"],
     ]) {
-      // biome-ignore lint/performance/noAwaitInLoops: one locale at a time
       await page.getByTestId(`locale-${locale}`).click();
       const field = page.getByRole("combobox", {
         name: "Country",

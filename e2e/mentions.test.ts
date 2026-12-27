@@ -474,7 +474,6 @@ test.describe("10,000 users", () => {
         const start = performance.now();
         el.setRangeText(ch, el.selectionStart, el.selectionEnd, "end");
         el.dispatchEvent(new InputEvent("input", { bubbles: true, data: ch }));
-        // biome-ignore lint/performance/noAwaitInLoops: one frame per key
         await new Promise((r) => requestAnimationFrame(() => r(null)));
         out.push(performance.now() - start);
       }

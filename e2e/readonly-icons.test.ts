@@ -29,7 +29,6 @@ test("read-only field icons contrast with the field in every theme", async ({
 
     for (const [id, selector] of Object.entries(ICONS)) {
       const icon = page.locator(`[data-testid=${id}] ${selector}`).first();
-      // biome-ignore lint/performance/noAwaitInLoops: one icon at a time
       await expect.soft(icon, `${theme} ${id} icon rendered`).toBeAttached();
       if (!(await icon.count())) continue;
       // The fill a viewer sees over every translucent layer behind it.
