@@ -39,6 +39,7 @@ const UNREGISTERED_PARTIALS = [
   "_theme-entry.scss",
   "_theme-token-properties.scss",
   "_user-avatar-tokens.scss",
+  "_validation-row.scss",
   MANIFEST,
 ];
 

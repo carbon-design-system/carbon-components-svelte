@@ -1,0 +1,38 @@
+@import "carbon-components/scss/globals/scss/vars";
+
+/// The row under a group of radios that shows its error or warning.
+/// @param {String} $block - The component's class name, without the prefix
+/// @access private
+/// @group components
+@mixin validation-row($block) {
+  .#{$prefix}--#{$block}__validation-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: $carbon--spacing-03;
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  // The row renders only while a message applies, so show it outright:
+  // Carbon reveals a message from a field's `[data-invalid]`, which a
+  // warning doesn't set.
+  .#{$prefix}--#{$block}__validation-msg .#{$prefix}--form-requirement {
+    display: block;
+    overflow: visible;
+    max-height: none;
+    margin-top: 0;
+  }
+
+  .#{$prefix}--#{$block}__invalid-icon {
+    flex: none;
+    fill: $support-error;
+  }
+
+  .#{$prefix}--#{$block}__invalid-icon--warning {
+    fill: $support-warning;
+  }
+
+  .#{$prefix}--#{$block}__invalid-icon--warning path:first-of-type {
+    fill: $carbon__black-100;
+    opacity: 1;
+  }
+}

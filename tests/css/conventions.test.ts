@@ -28,6 +28,7 @@ const NO_EXPORTS = new Set([
   "_theme-token-properties.scss",
   "_ui-shell-classic.scss",
   "_user-avatar-tokens.scss",
+  "_validation-row.scss",
 ]);
 
 /** `file:line` of every non-comment line in a partial matching `pattern`. */
