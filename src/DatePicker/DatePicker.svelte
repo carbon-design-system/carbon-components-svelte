@@ -635,6 +635,7 @@
   const WEEK_COLUMN = 40;
   const CALENDAR_PADDING = 8;
   const DAY_MODES = new Set(["single", "range", "multiple"]);
+  const GRID_MODES = new Set(["month", "quarter", "year"]);
 
   const dispatch = createEventDispatcher();
   const insideModal = getContext(MODAL_CONTEXT_KEY);
@@ -1444,14 +1445,10 @@
   /**
    * @param {string} optionKey
    * @param {unknown} value
-   * @param {unknown} [appliedValue]
    */
-  function applyOptionIfChanged(optionKey, value, appliedValue = value) {
+  function applyOptionIfChanged(optionKey, value) {
     if (!sameValue(prevAppliedOptions[optionKey], value)) {
-      /** @type {NonNullable<typeof engine>} */ (engine).set(
-        optionKey,
-        appliedValue,
-      );
+      /** @type {NonNullable<typeof engine>} */ (engine).set(optionKey, value);
       prevAppliedOptions[optionKey] = value;
     }
   }
@@ -1534,7 +1531,7 @@
    */
   function applyInitialMonth() {
     if (!engine || engine.selectedDates.length > 0) return;
-    if ($mode === "month" || $mode === "quarter" || $mode === "year") return;
+    if (GRID_MODES.has($mode)) return;
     const target = resolveInitialMonth();
     if (!target) return;
     engine.jumpToDate(target, false);
@@ -1713,26 +1710,15 @@
   }
 
   /**
-   * @param {KeyboardEvent} event
-   */
-  function handleCalendarKeydown(event) {
-    // Space selects a day too, so it needs the same focus restore.
-    if (event.key === "Enter" || event.key === " ") {
-      keepFocusAfterEnter(event);
-    }
-  }
-
-  /**
-   * Selecting a day redraws the grid (flatpickr's own redraw in "multiple"
-   * mode, then Carbon's `setDate` sync in "range" mode), which drops focus
-   * on the page while the calendar stays open. Put it back on the same date
-   * once the updates settle. This runs in the capture phase, before
-   * flatpickr's handler, and browsers run microtasks between listeners, so
+   * A redraw while the calendar stays open drops focus on the page, so put it
+   * back on the same date. This runs in the capture phase, before the
+   * calendar's handler, and browsers run microtasks between listeners, so
    * wait a task rather than a `tick()`.
    *
    * @param {KeyboardEvent} event
    */
-  function keepFocusAfterEnter(event) {
+  function handleCalendarKeydown(event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
     if (!engine?.isOpen) return;
     const time =
       /** @type {Partial<import("./calendar.js").DayElement> | null} */ (
@@ -1923,10 +1909,7 @@
   }
   $: if (short) {
     const message = getShortWarning(datePickerType);
-    if (message && !reportedWarnings.has(message)) {
-      reportedWarnings.add(message);
-      console.warn(message);
-    }
+    if (message) reportOnce(message);
   }
   // An inline calendar, the week number column and the button of
   // `monthSelect` are built at creation only.
@@ -1968,11 +1951,9 @@
       ...(weekNumbers && { weekNumbers: true }),
       ...(monthSelect && { monthSelect: true }),
       ...(firstDayOfWeek !== undefined && { firstDayOfWeek }),
-    })
-      .then(() => {})
-      .catch((error) => {
-        console.error(error);
-      });
+    }).catch((error) => {
+      console.error(error);
+    });
   }
   const POSITION_DIRECTION = { auto: "auto", bottom: "below", top: "above" };
 
@@ -2002,14 +1983,9 @@
     prevLabel: previousLabelText,
     nextLabel: nextLabelText,
   };
-  /** @type {Record<string, string>} */
-  const CALENDAR_NOUN = {
-    month: "month",
-    quarter: "quarter",
-    year: "year",
-  };
   $: calendarLabel =
-    calendarLabelText ?? `Choose a ${CALENDAR_NOUN[datePickerType] ?? "date"}`;
+    calendarLabelText ??
+    `Choose a ${GRID_MODES.has(datePickerType) ? datePickerType : "date"}`;
   $: engine?.calendarContainer.setAttribute("aria-label", calendarLabel);
 
   /** @type {Record<string, unknown>} */
