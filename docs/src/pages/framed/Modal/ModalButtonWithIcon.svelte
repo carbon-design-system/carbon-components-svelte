@@ -13,6 +13,7 @@
   primaryButtonText="Send invitation"
   primaryButtonIcon={Send}
   secondaryButtonText="Cancel"
+  on:click:button--secondary={() => (open = false)}
 >
   <p>An email invitation with a link to join the workspace will be sent.</p>
 </Modal>

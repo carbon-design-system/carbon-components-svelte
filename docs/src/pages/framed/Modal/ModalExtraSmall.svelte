@@ -12,7 +12,7 @@
   modalHeading="Create database"
   primaryButtonText="Confirm"
   secondaryButtonText="Cancel"
-  on:click:button--secondary
+  on:click:button--secondary={() => (open = false)}
 >
   <p>Create a new Cloudant database in the US South region.</p>
 </Modal>
