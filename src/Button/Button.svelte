@@ -280,10 +280,8 @@
 
   // `loading` blocks clicks and sets aria-busy at once. Only the spinner, and
   // the disabled look that comes with it, wait for `loadingDelay`. With no
-  // delay the spinner follows `loading` exactly, as before.
-  // Without a delay it reads `loading` itself, not the timer's callback, so
-  // a build-time optimizer can follow it and drop the indicator an app never
-  // shows.
+  // delay it reads `loading` itself, not the timer's callback, so a
+  // build-time optimizer can drop the indicator an app never shows.
   let delayedLoading = Boolean(loading);
   const loadingIndicator = createLoadingIndicator((shown) => {
     delayedLoading = shown;
@@ -520,13 +518,9 @@
     };
   });
 
-  // Native `disabled` is reserved for the `disabled` prop. `loading` alone
-  // never sets it: disabling the element the user just clicked steals focus
-  // (browsers move it to <body>), which is jarring for keyboard/screen
-  // reader users mid-submit. Loading instead keeps the element focusable,
-  // marks it with aria-disabled, and blocks the click itself (see
-  // handleClick) — the same pattern Modal's primaryButtonLoading already
-  // uses, minus the focus loss.
+  // Native `disabled` is for the `disabled` prop alone. Disabling a focused
+  // button drops the focus to <body>, so `loading` sets aria-disabled and
+  // handleClick blocks the click.
   $: isDisabled = Boolean(disabled);
   $: isVisuallyDisabled = isDisabled || showSpinner;
   $: ownSize = $$slots.badge

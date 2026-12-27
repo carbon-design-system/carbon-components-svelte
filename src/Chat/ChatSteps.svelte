@@ -205,8 +205,6 @@
         duration: sumDurations(steps),
       });
 
-  // -- Announcements -------------------------------------------------------
-
   const channel = createAnnouncerChannel(() => element);
   /** @type {undefined | (() => void)} */
   let disconnect;
