@@ -9,30 +9,17 @@
   export let oncalendar: (
     cal: ComponentProps<DatePicker>["calendar"],
   ) => void = () => {};
-  export let onerror: ((event: CustomEvent) => void) | undefined = undefined;
 
   let calendar: ComponentProps<DatePicker>["calendar"] = null;
 
   $: oncalendar(calendar);
 </script>
 
-{#if datePickerType === "range"}
-  <DatePicker
-    {datePickerType}
-    {dateFormat}
-    bind:calendar
-    on:error={(e) => onerror?.(e)}
-  >
+<DatePicker {datePickerType} {dateFormat} bind:calendar>
+  {#if datePickerType === "range"}
     <DatePickerInput labelText="Start date" placeholder="mm/dd/yyyy" />
     <DatePickerInput labelText="End date" placeholder="mm/dd/yyyy" />
-  </DatePicker>
-{:else}
-  <DatePicker
-    {datePickerType}
-    {dateFormat}
-    bind:calendar
-    on:error={(e) => onerror?.(e)}
-  >
+  {:else}
     <DatePickerInput labelText="Date" placeholder="mm/dd/yyyy" />
-  </DatePicker>
-{/if}
+  {/if}
+</DatePicker>

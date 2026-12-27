@@ -22,7 +22,6 @@
   bind:valueTo
   {clearable}
   {inline}
-  on:change
   on:change={(e) => onchange?.(e)}
   on:error={(e) => onerror?.(e)}
 >
