@@ -980,12 +980,15 @@
   export let translateWithId = function translateWithId(id, params = {}) {
     return (
       translate?.(id, params) ??
-      defaultTranslations[id].replace(/\{(\w+)\}/g, (_, key) => {
+      // The header of the select column is about no row, and a row can have
+      // no name: the text then drops the comma too.
+      defaultTranslations[id].replace(/(, )?\{(\w+)\}/g, (_, comma, key) => {
         const value =
           params[/** @type {keyof DataTableTranslationParams} */ (key)];
-        return typeof value === "number"
-          ? value.toLocaleString("en-US")
-          : (value ?? "");
+        if (value == null || value === "") return "";
+        return `${comma ?? ""}${
+          typeof value === "number" ? value.toLocaleString("en-US") : value
+        }`;
       })
     );
   };
@@ -1036,11 +1039,11 @@
   const defaultTranslations = {
     [translationIds.expandAll]: "Expand all rows",
     [translationIds.collapseAll]: "Collapse all rows",
-    [translationIds.expandRow]: "Expand current row",
-    [translationIds.collapseRow]: "Collapse current row",
+    [translationIds.expandRow]: "Expand current row, {name}",
+    [translationIds.collapseRow]: "Collapse current row, {name}",
     [translationIds.expandColumn]: "Expand rows",
     [translationIds.selectAll]: "Select all rows",
-    [translationIds.selectRow]: "Select row",
+    [translationIds.selectRow]: "Select row, {name}",
     [translationIds.expandAllGroups]: "Expand all groups",
     [translationIds.collapseAllGroups]: "Collapse all groups",
     [translationIds.noGroup]: "No group",
@@ -2535,7 +2538,7 @@
     stableHeaders.find((header) => !header.empty);
 
   /**
-   * What the handle and the announcements call a row.
+   * What the controls of a row and the announcements call it.
    * @param {Row} row
    * @param {typeof rowHeaderColumn} header
    */
@@ -4066,9 +4069,10 @@
                       type="button"
                       class:bx--table-expand__button={true}
                       aria-controls="{id}-expandable-row-{idToken(row.id)}"
-                      aria-label={isExpanded
-                        ? translateWithId("collapseRow")
-                        : translateWithId("expandRow")}
+                      aria-label={translateWithId(
+                        isExpanded ? "collapseRow" : "expandRow",
+                        { name: rowName(row, rowHeaderColumn) },
+                      )}
                       aria-expanded={isExpanded}
                       on:click|stopPropagation={() => {
                         const next = new Set(expandedRowIds);
@@ -4144,7 +4148,9 @@
                           <span
                             class:bx--radio-button__label-text={true}
                             class:bx--visually-hidden={true}
-                            >{translateWithId("selectRow")}</span
+                            >{translateWithId("selectRow", {
+                              name: rowName(row, rowHeaderColumn),
+                            })}</span
                           >
                         </label>
                       </div>
@@ -4155,7 +4161,9 @@
                           id={inputId}
                           name={selectionName}
                           form={inputForm}
-                          aria-label={translateWithId("selectRow")}
+                          aria-label={translateWithId("selectRow", {
+                            name: rowName(row, rowHeaderColumn),
+                          })}
                           value={row.id}
                           checked={isSelected}
                           aria-checked={isSelected}

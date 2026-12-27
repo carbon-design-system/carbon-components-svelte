@@ -91,7 +91,7 @@ describe("DataTable filterMode", () => {
   });
 
   const getRowCheckboxes = () =>
-    screen.getAllByRole("checkbox", { name: "Select row" });
+    screen.getAllByRole("checkbox", { name: /^Select row, / });
 
   it('shift+click range skips rows hidden by filterMode="hide"', async () => {
     render(DataTableFilterMode, { props: { batchSelection: true } });

@@ -100,6 +100,9 @@
   export let onsort:
     ((e: ComponentEvents<DataTableComponent>["sort"]) => void) | undefined =
     undefined;
+  export let rowHeader: ComponentProps<DataTable>["rowHeader"] = undefined;
+  export let translateWithId: ComponentProps<DataTable>["translateWithId"] =
+    undefined;
   export let rowClass: ComponentProps<DataTable>["rowClass"] = undefined;
   export let cellClass: ComponentProps<DataTable>["cellClass"] = undefined;
   /** When true, `on:sort` calls preventDefault() so the table does not apply client-side sort. */
@@ -128,6 +131,8 @@
 <DataTable
   {headers}
   {rows}
+  {rowHeader}
+  {translateWithId}
   {title}
   {description}
   {size}
