@@ -9,6 +9,9 @@
   export let onCopyError = (_detail: { error: unknown }) => {};
   export let tooltipPosition: ComponentProps<CodeSnippet>["tooltipPosition"] =
     "bottom";
+  export let onMouseEnter = (_event: MouseEvent) => {};
+  export let onMouseEnterCopyButton = (_event: MouseEvent) => {};
+  export let onMouseleaveCopyButton = (_event: MouseEvent) => {};
 </script>
 
 <CodeSnippet
@@ -18,4 +21,7 @@
   {tooltipPosition}
   on:copy={onCopy}
   on:copy:error={(event) => onCopyError(event.detail)}
+  on:mouseenter={onMouseEnter}
+  on:mouseenter:copy-button={(event) => onMouseEnterCopyButton(event.detail)}
+  on:mouseleave:copy-button={(event) => onMouseleaveCopyButton(event.detail)}
 />

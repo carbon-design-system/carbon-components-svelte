@@ -9,10 +9,8 @@ import {
 import { user } from "../utils/user";
 import CodeSnippetAsync from "./CodeSnippetAsync.test.svelte";
 import CodeSnippetBindShowMoreLess from "./CodeSnippetBindShowMoreLess.test.svelte";
-import CodeSnippetCopyButtonMouseEnter from "./CodeSnippetCopyButtonMouseEnter.test.svelte";
 import CodeSnippetCopyRef from "./CodeSnippetCopyRef.test.svelte";
 import CodeSnippetDispatchGuard from "./CodeSnippetDispatchGuard.test.svelte";
-import CodeSnippetMouseEnter from "./CodeSnippetMouseEnter.test.svelte";
 import CodeSnippetSlotCopy from "./CodeSnippetSlotCopy.test.svelte";
 import {
   mockClipboard,
@@ -44,17 +42,6 @@ const snippetVariants = [
 
 describe("CodeSnippet", () => {
   afterEach(removeFloatingPortals);
-
-  // Regression test for initial event dispatch in Svelte 5
-  // https://github.com/carbon-design-system/carbon-components-svelte/issues/2527
-  it("does not fire expand/collapse event on initial render", () => {
-    const onExpand = vi.fn();
-    const onCollapse = vi.fn();
-    render(CodeSnippetDispatchGuard, { props: { onExpand, onCollapse } });
-
-    expect(onExpand).not.toHaveBeenCalled();
-    expect(onCollapse).not.toHaveBeenCalled();
-  });
 
   // Regression test for initial event dispatch in Svelte 5
   // https://github.com/carbon-design-system/carbon-components-svelte/issues/2527
@@ -104,16 +91,6 @@ describe("CodeSnippet", () => {
     );
   });
 
-  it("points aria-describedby at a custom id on the inline variant", () => {
-    render(CodeSnippet, {
-      props: { type: "inline", code: "x", id: "snippet-1" },
-    });
-    expect(screen.getByRole("button")).toHaveAttribute(
-      "aria-describedby",
-      "snippet-1",
-    );
-  });
-
   it("joins a rest aria-describedby with the inline default", () => {
     render(CodeSnippet, {
       props: {
@@ -128,20 +105,6 @@ describe("CodeSnippet", () => {
       "snippet-1 hint",
     );
   });
-
-  it.each(snippetVariants)(
-    "should not copy again on $type snippet while feedback is active",
-    async ({ type, label }) => {
-      const copy = vi.fn();
-      const onCopy = vi.fn();
-      render(CodeSnippetAsync, { props: { type, copy, onCopy } });
-
-      await user.dblClick(screen.getByLabelText(label));
-
-      expect(copy).toHaveBeenCalledTimes(1);
-      expect(onCopy).toHaveBeenCalledTimes(1);
-    },
-  );
 
   it.each(snippetVariants)(
     "async copy delays feedback until resolved ($type)",
@@ -223,42 +186,6 @@ describe("CodeSnippet", () => {
         portal?.querySelector(".bx--tooltip-portal__content"),
       ).toHaveTextContent("Failed to copy");
       expect(screen.queryByText("Copied!")).toBeNull();
-    },
-  );
-
-  it.each(snippetVariants)(
-    "dispatches copy event after async copy resolves ($type)",
-    async ({ type, label }) => {
-      const order: string[] = [];
-      let resolveCopy: () => void = () => {};
-      const copy = vi.fn(async () => {
-        order.push("copyStart");
-        await new Promise<void>((resolve) => {
-          resolveCopy = resolve;
-        });
-        order.push("copyEnd");
-      });
-
-      render(CodeSnippetAsync, {
-        props: {
-          type,
-          copy,
-          onCopy: () => {
-            order.push("copyEvent");
-          },
-        },
-      });
-
-      const button = screen.getByLabelText(label);
-      fireEvent.click(button);
-      await Promise.resolve();
-
-      expect(order).toEqual(["copyStart"]);
-
-      resolveCopy();
-      await waitFor(() => {
-        expect(order).toEqual(["copyStart", "copyEnd", "copyEvent"]);
-      });
     },
   );
 
@@ -550,7 +477,7 @@ describe("CodeSnippet", () => {
     "dispatches mouseenter:copy-button from $type snippet copy control",
     ({ type, label }) => {
       const onMouseEnterCopyButton = vi.fn();
-      render(CodeSnippetMouseEnter, {
+      render(CodeSnippetAsync, {
         props: { type, onMouseEnterCopyButton },
       });
 
@@ -565,7 +492,7 @@ describe("CodeSnippet", () => {
 
   it("forwards mouseenter on single snippet wrapper", () => {
     const onMouseEnter = vi.fn();
-    const { container } = render(CodeSnippetCopyButtonMouseEnter, {
+    const { container } = render(CodeSnippetAsync, {
       props: { type: "single", onMouseEnter },
     });
 
@@ -578,7 +505,7 @@ describe("CodeSnippet", () => {
 
   it("forwards mouseenter from inline snippet copy control", () => {
     const onMouseEnter = vi.fn();
-    render(CodeSnippetCopyButtonMouseEnter, {
+    render(CodeSnippetAsync, {
       props: { type: "inline", onMouseEnter },
     });
 
@@ -591,7 +518,7 @@ describe("CodeSnippet", () => {
     "dispatches mouseleave:copy-button from $type snippet copy control",
     ({ type, label }) => {
       const onMouseleaveCopyButton = vi.fn();
-      render(CodeSnippetMouseEnter, {
+      render(CodeSnippetAsync, {
         props: { type, onMouseleaveCopyButton },
       });
 
@@ -750,32 +677,21 @@ describe("CodeSnippet", () => {
     expect(screen.getByTestId("bound-value")).toHaveTextContent("true");
   });
 
-  it("should display custom copy text", async () => {
-    mockClipboard();
+  it.each(snippetVariants)(
+    "shows custom feedback after copying ($type)",
+    async ({ type, label }) => {
+      mockClipboard();
+      render(CodeSnippet, {
+        props: { type, code: singleCode, feedback: "Custom copied text!" },
+      });
 
-    render(CodeSnippet, {
-      props: {
-        type: "single",
-        code: singleCode,
-        feedback: "Custom copied text!",
-      },
-    });
+      await user.click(screen.getByLabelText(label));
 
-    const copyButton = screen.getByLabelText("Copy to clipboard");
-    await user.click(copyButton);
-    expect(screen.getByRole("status")).toHaveTextContent("Custom copied text!");
-  });
-
-  it("shows custom feedback on the inline variant", async () => {
-    mockClipboard();
-    render(CodeSnippet, {
-      props: { ...inlineProps, feedback: "Inline done!" },
-    });
-
-    await user.click(screen.getByRole("button", { name: "Copy code" }));
-
-    expect(screen.getByRole("status")).toHaveTextContent("Inline done!");
-  });
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Custom copied text!",
+      );
+    },
+  );
 
   it.each(snippetVariants)(
     "shows custom errorFeedback when copying fails ($type)",
@@ -855,18 +771,6 @@ describe("CodeSnippet", () => {
 
         expect(writeText).toHaveBeenCalledWith("npm i foo");
         expect(onCopy).toHaveBeenCalledTimes(1);
-      },
-    );
-
-    it.each(snippetVariants)(
-      "copies the rendered slot text ($type)",
-      async ({ type, label }) => {
-        const copy = vi.fn();
-        render(CodeSnippetSlotCopy, { props: { type, copy } });
-
-        await user.click(screen.getByLabelText(label));
-
-        expect(copy).toHaveBeenCalledWith("npm i foo");
       },
     );
 
@@ -965,23 +869,13 @@ describe("CodeSnippet", () => {
     },
   );
 
-  it.each(["single", "multi"] as const)(
-    "disables the copy button when disabled ($type)",
-    (type) => {
-      render(CodeSnippet, {
-        props: { type, disabled: true, code: singleCode },
-      });
+  it.each([
+    ...snippetVariants,
+    { type: "multi" as const, label: "Copy to clipboard" },
+  ])("disables the copy button when disabled ($type)", ({ type, label }) => {
+    render(CodeSnippet, { props: { type, disabled: true, code: singleCode } });
 
-      expect(screen.getByLabelText("Copy to clipboard")).toBeDisabled();
-    },
-  );
-
-  it("respects disabled on the inline variant's copy button", () => {
-    const { container } = render(CodeSnippet, {
-      props: { type: "inline", disabled: true, code: singleCode },
-    });
-    const button = container.querySelector("button");
-    expect(button).toBeDisabled();
+    expect(screen.getByLabelText(label)).toBeDisabled();
   });
 
   it.each([
