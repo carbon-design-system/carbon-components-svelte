@@ -74,6 +74,7 @@
     setContext,
   } from "svelte";
   import { readable, writable } from "svelte/store";
+  import { toCssLength } from "../utils/css-length.js";
   import { dismiss } from "../utils/dismiss.js";
   import { focusQuietly } from "../utils/focus.js";
   import { hasModifierKey } from "../utils/has-modifier-key.js";
@@ -312,8 +313,6 @@
 
   $: focusedIndex.set(focusIndex);
   $: menuAriaLabel = ($$props["aria-label"] ?? labelText) || undefined;
-  $: maxHeightStyle =
-    typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
 
   /** @param {Event} event */
   function handleOutsideClick(event) {
@@ -361,7 +360,7 @@
   class:bx--menu--scrollable={!!maxHeight}
   style:left="{x}px"
   style:top="{y}px"
-  style:max-height={maxHeightStyle}
+  style:max-height={toCssLength(maxHeight)}
   {...$$restProps}
   aria-label={menuAriaLabel}
   on:click
