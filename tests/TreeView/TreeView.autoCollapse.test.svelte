@@ -4,10 +4,7 @@
 
   export let autoCollapse = true;
 
-  let treeview: TreeView;
   export let activeId: ComponentProps<TreeView>["activeId"] = "";
-  let selectedIds: ComponentProps<TreeView>["selectedIds"] = [];
-  let expandedIds: ComponentProps<TreeView>["expandedIds"] = [];
   const nodes: ComponentProps<TreeView>["nodes"] = [
     {
       id: "folder1",
@@ -56,15 +53,4 @@
   ];
 </script>
 
-<TreeView
-  bind:this={treeview}
-  {autoCollapse}
-  labelText="Auto Collapse Test"
-  {nodes}
-  bind:activeId
-  bind:selectedIds
-  bind:expandedIds
-  let:node
->
-  {node.text}
-</TreeView>
+<TreeView {autoCollapse} labelText="Auto Collapse Test" {nodes} bind:activeId />

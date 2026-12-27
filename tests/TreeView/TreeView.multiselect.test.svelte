@@ -5,9 +5,8 @@
   import type { ComponentProps } from "svelte";
   import { cloudProducts } from "./fixtures";
 
-  /** Spies for the per-node `select`, `toggle` and `focus` events. */
+  /** Spies for the per-node `select` and `focus` events. */
   export let onSelect: (detail: unknown) => void = () => {};
-  export let onToggle: (detail: unknown) => void = () => {};
   export let onFocus: (detail: unknown) => void = () => {};
 
   export let multiselect: ComponentProps<TreeView>["multiselect"] = true;
@@ -29,6 +28,5 @@
   bind:selectedIds
   bind:expandedIds
   on:select={({ detail }) => onSelect(detail)}
-  on:toggle={({ detail }) => onToggle(detail)}
   on:focus={({ detail }) => onFocus(detail)}
 />
