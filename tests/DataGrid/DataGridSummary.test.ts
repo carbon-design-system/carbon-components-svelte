@@ -99,6 +99,17 @@ describe("DataGridSummary", () => {
     });
   });
 
+  it("says that rows are loading, but only after a second", async () => {
+    vi.useFakeTimers();
+    setup({ selection: null, totalRows: 128400, loading: true });
+    const group = screen.getByRole("group", { name: "Selection summary" });
+    expect(group).toHaveTextContent(`${(128400).toLocaleString()} rows`);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(group).toHaveTextContent(/^Loading rows$/);
+    vi.useRealTimers();
+  });
+
   it("shows the figures the page picks, in its order", () => {
     expect(
       setup({ selection: range(0, 1, 2, 1), figures: ["sum", "average"] })

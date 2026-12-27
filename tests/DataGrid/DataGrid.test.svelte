@@ -15,6 +15,10 @@
   export let withButton = false;
   export let onPaste: ((event: CustomEvent) => void) | undefined = undefined;
   export let onCopy: ((event: CustomEvent) => void) | undefined = undefined;
+  export let onRequest: (detail: {
+    startRow: number;
+    endRow: number;
+  }) => void = () => {};
   export let onSort: (event: CustomEvent) => void = () => {};
   export let onEdit: (event: CustomEvent) => void = () => {};
   export let onKeydown: (event: KeyboardEvent) => void = () => {};
@@ -53,6 +57,7 @@
     on:copy={handleCopy}
     on:change={onEdit}
     on:sort={onSort}
+    on:rows:request={({ detail }) => onRequest(detail)}
     on:keydown={onKeydown}
     on:active-cell:change={(event) =>
       onChange?.("active-cell:change", event.detail)}

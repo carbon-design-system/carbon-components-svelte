@@ -37,6 +37,13 @@
    */
 
   /**
+   * Fires when rows in view, or one screen away, aren't in `rows`. Once for
+   * each range.
+   * @event rows:request
+   * @type {{ startRow: number; endRow: number }}
+   */
+
+  /**
    * @typedef {Record<string, any>} DataGridRow
    */
 
@@ -78,10 +85,30 @@
 
   /**
    * The rows. A cell shows `row[column.key]`. The grid never edits a row:
-   * it dispatches `change`.
-   * @type {ReadonlyArray<DataGridRow>}
+   * it dispatches `change`. With `totalRows` or `hasMore`, a row can be
+   * missing, and shows as a placeholder.
+   * @type {ReadonlyArray<DataGridRow | undefined>}
    */
   export let rows = [];
+
+  /**
+   * Specify the number of rows in the whole set, when `rows` holds only some
+   * of them. The scrollbar has its true length from the start.
+   * @type {number | undefined}
+   */
+  export let totalRows = undefined;
+
+  /**
+   * Set to `true` when more rows follow the last one and their number isn't
+   * known. Three placeholders follow it.
+   */
+  export let hasMore = false;
+
+  /**
+   * Set to `true` when missing rows didn't arrive and aren't on their way.
+   * It stops the motion of the placeholders.
+   */
+  export let rowsFailed = false;
 
   /**
    * A row of totals that stays at the bottom while the body scrolls. It can't
@@ -217,6 +244,19 @@
    */
   export let invalidText = "This value can't be used here";
 
+  /** Specify the text read for a cell whose row is still loading */
+  export let loadingText = "Loading";
+
+  /** Specify the text read for a cell whose row didn't load */
+  export let failedText = "Not loaded";
+
+  /**
+   * Specify the text announced when a copy, a cut, a paste or a clear covers
+   * rows that haven't loaded. It then does nothing.
+   */
+  export let missingText =
+    "Some of these rows haven't loaded yet. Nothing was changed or copied.";
+
   /**
    * Override the text announced after a paste that left cells as they were.
    * @type {(cells: number) => string}
@@ -280,6 +320,7 @@
     getRowWindow,
     isCellEditable,
     isNumberCut,
+    missingRange,
     moveCell,
     normalizeRange,
     parseCell,
@@ -299,6 +340,8 @@
   } = getIconContext();
 
   const ROW_OVERSCAN = 6;
+  // After the last row, when `hasMore`.
+  const PLACEHOLDER_ROWS = 3;
   const COLUMN_OVERSCAN = 2;
   const FALLBACK_VIEWPORT_WIDTH = 1024;
   // The padding of a cell at each side, and its border.
@@ -333,7 +376,7 @@
   /** @type {HTMLInputElement | null} */
   let editorRef = null;
 
-  $: rowCount = rows.length;
+  $: rowCount = totalRows ?? rows.length + (hasMore ? PLACEHOLDER_ROWS : 0);
   $: columnCount = columns.length;
   $: resolvedSize = normalizeDataGridSize(size);
   $: rowHeight = rowHeightForSize(resolvedSize);
@@ -429,6 +472,33 @@
     columnCount,
     [],
   );
+
+  // Ask for the missing rows in view, and one screen more on each side.
+  let requested = "";
+  $: if (measured) {
+    const range = missingRange(rows, {
+      rowCount,
+      frozenRows: frozenRowCount,
+      top: Math.floor(scrollTop / rowHeight),
+      screen: Math.ceil(viewportHeight / rowHeight),
+    });
+    // An answer that leaves rows missing makes it a new range.
+    const key = range ? `${range.startRow}-${range.endRow}-${rows.length}` : "";
+    if (key !== requested) {
+      requested = key;
+      if (range) dispatch("rows:request", range);
+    }
+  }
+
+  // People can go to a row before it loads. Read the value when it does.
+  let awaitingRow = false;
+  $: {
+    const missing = activeRow >= 0 && activeRow < rowCount && !rows[activeRow];
+    if (awaitingRow && !missing && rows[activeRow] && columns[activeColumn]) {
+      announcement = cellText(rows[activeRow], columns[activeColumn]);
+    }
+    awaitingRow = missing;
+  }
 
   $: paintedGroups = columnGroups.filter(
     ({ start, end }) =>
@@ -569,13 +639,25 @@
   }
 
   /**
-   * @param {DataGridRow} row
+   * @param {DataGridRow | undefined} row
    * @param {DataGridColumn} column
    * @returns {string}
    */
   function cellText(row, column) {
-    const value = row?.[column.key];
+    if (!row) return "";
+    const value = row[column.key];
     return column.format ? column.format(value, row) : String(value ?? "");
+  }
+
+  /**
+   * Whether a range covers rows that haven't loaded, and say so.
+   * @param {DataGridRange} range
+   */
+  function coversMissing({ startRow, endRow }) {
+    for (let row = startRow; row <= endRow; row++) {
+      if (!rows[row]) return true;
+    }
+    return false;
   }
 
   /** @param {DataGridRange} range */
@@ -794,6 +876,10 @@
 
   /** @param {"cut" | "clear"} type */
   function clear(type) {
+    if (coversMissing(currentRange())) {
+      announcement = missingText;
+      return;
+    }
     change(type, getChanges([[""]], currentRange(), rows, columns));
   }
 
@@ -832,16 +918,17 @@
   function commit() {
     if (!editing) return true;
     const { row, column, start, text } = editing;
-    if (text !== start) {
+    const current = rows[row];
+    if (current && text !== start) {
       const definition = columns[column];
       const { key } = definition;
-      const value = parseCell(text, definition, rows[row]);
+      const value = parseCell(text, definition, current);
       if (value === undefined) {
         editing.invalid = true;
         announcement = invalidText;
         return false;
       }
-      const previous = rows[row][key];
+      const previous = current[key];
       editing = null;
       if (!Object.is(value, previous)) {
         change("type", {
@@ -1077,9 +1164,16 @@
   function handleCopy(event) {
     if (isEditable(event.target) || !event.clipboardData || !activeCell) return;
     const range = currentRange();
-    const matrix = matrixOf(range);
+    const missing = coversMissing(range);
+    const matrix = missing ? [] : matrixOf(range);
     event.preventDefault();
-    if (!dispatch("copy", { range, matrix }, { cancelable: true })) return;
+    if (!dispatch("copy", { range, matrix, missing }, { cancelable: true })) {
+      return;
+    }
+    if (missing) {
+      announcement = missingText;
+      return;
+    }
     event.clipboardData.setData("text/plain", toTsv(matrix));
     event.clipboardData.setData("text/html", toHtmlTable(matrix));
     announcement = copyDescription(matrix.length, matrix[0]?.length ?? 0);
@@ -1100,6 +1194,10 @@
       columnCount,
     });
     if (!target) return;
+    if (coversMissing(target.range)) {
+      announcement = missingText;
+      return;
+    }
     const accepted = dispatch(
       "paste",
       { matrix, text, range: target.range, truncated: target.truncated },
@@ -1434,8 +1532,11 @@
   role="grid"
   tabindex="-1"
   class="bx--data-grid {$$restProps.class ?? ''}"
+  class:bx--data-grid--rows-failed={rowsFailed}
   aria-label={labelText || $$restProps["aria-label"] || undefined}
-  aria-rowcount={headerRows + Math.max(rowCount, 1) + (footerRow ? 1 : 0)}
+  aria-rowcount={hasMore
+    ? -1
+    : headerRows + Math.max(rowCount, 1) + (footerRow ? 1 : 0)}
   aria-colcount={columnCount + (rowHeaders ? 1 : 0)}
   aria-multiselectable="true"
   aria-readonly={editable ? undefined : "true"}
@@ -1650,6 +1751,11 @@
                 {#if editing.invalid}
                   <WarningFilled class="bx--data-grid__invalid-icon" />
                 {/if}
+              {:else if !row}
+                <span class="bx--data-grid__placeholder"></span>
+                <span class="bx--visually-hidden"
+                  >{rowsFailed ? failedText : loadingText}</span
+                >
               {:else}
                 <slot
                   name="cell"

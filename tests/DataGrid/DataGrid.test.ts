@@ -573,6 +573,7 @@ describe("DataGrid", () => {
       expect(onCopy.mock.calls[0][0].detail).toEqual({
         range: { startRow: 2, startColumn: 3, endRow: 2, endColumn: 3 },
         matrix: [["r2c3"]],
+        missing: false,
       });
       expect(store).toEqual({});
     });
@@ -1035,6 +1036,101 @@ describe("DataGrid", () => {
       expect(button(0)).toHaveFocus();
       await user.keyboard("{ArrowDown}");
       expect(mustCell(0, 0)).toHaveFocus();
+    });
+  });
+
+  describe("rows that haven't loaded", () => {
+    /** 1000 rows, with only the first `loaded` there. */
+    function partial(loaded: number) {
+      const { rows, columns } = makeGrid(loaded, 2);
+      return { rows, columns, totalRows: 1000 };
+    }
+
+    it("asks once for the missing rows in view and a screen around", async () => {
+      const onRequest = vi.fn();
+      const { rerender } = render(DataGrid, { ...partial(5), onRequest });
+      await settle();
+      expect(screen.getByRole("grid")).toHaveAttribute("aria-rowcount", "1001");
+      expect(onRequest.mock.calls).toEqual([[{ startRow: 5, endRow: 19 }]]);
+
+      await rerender(partial(50));
+      await scrollTo(screen.getByRole("grid"), 3200);
+      expect(onRequest.mock.calls.slice(1)).toEqual([
+        [{ startRow: 90, endRow: 119 }],
+      ]);
+    });
+
+    it("asks for the frozen rows first", async () => {
+      const onRequest = vi.fn();
+      const rows: Record<string, unknown>[] = [];
+      render(DataGrid, {
+        ...partial(0),
+        rows,
+        frozenRows: 2,
+        onRequest,
+      });
+      await settle();
+      expect(onRequest).toHaveBeenLastCalledWith({ startRow: 0, endRow: 1 });
+    });
+
+    it("puts a placeholder in a missing row, and reads the focused one out when it arrives", async () => {
+      const { rerender } = render(DataGrid, {
+        ...partial(2),
+        activeCell: { row: 3, column: 1 },
+      });
+      await settle();
+      expect(mustCell(3, 1)).toHaveTextContent(/^Loading$/);
+      await rerender({ rowsFailed: true });
+      expect(mustCell(3, 1)).toHaveTextContent(/^Not loaded$/);
+      mustCell(3, 1).focus();
+
+      await rerender({ ...partial(10), rowsFailed: false });
+      expect(mustCell(3, 1)).toHaveFocus();
+      expect(announced()).toHaveTextContent("r3c1");
+    });
+
+    it("copies, pastes and clears nothing over missing rows, and says so", async () => {
+      const onCopy = vi.fn();
+      const onPaste = vi.fn();
+      const onEdit = vi.fn();
+      const { columns, ...rest } = partial(2);
+      render(DataGrid, {
+        ...rest,
+        columns: columns.map((column) => ({ ...column, editable: true })),
+        activeCell: { row: 1, column: 0 },
+        onCopy,
+        onPaste,
+        onEdit,
+      });
+      await settle();
+      mustCell(1, 0).focus();
+      await user.keyboard("{Shift>}{ArrowDown}{/Shift}");
+      const setData = vi.fn();
+
+      await fireEvent.cut(mustCell(1, 0), { clipboardData: { setData } });
+      expect(announced()).toHaveTextContent("haven't loaded yet");
+      expect(onCopy.mock.calls[0][0].detail).toMatchObject({
+        missing: true,
+        matrix: [],
+      });
+      await fireEvent.paste(mustCell(1, 0), {
+        clipboardData: { getData: () => "x" },
+      });
+      await user.keyboard("{Delete}");
+
+      expect(setData).not.toHaveBeenCalled();
+      expect(onPaste).not.toHaveBeenCalled();
+      expect(onEdit).not.toHaveBeenCalled();
+    });
+
+    it("follows the last row with three placeholders when more may come", async () => {
+      const onRequest = vi.fn();
+      render(DataGrid, { ...makeGrid(4, 2), hasMore: true, onRequest });
+      await settle();
+      expect(screen.getByRole("grid")).toHaveAttribute("aria-rowcount", "-1");
+      expect(mustCell(6, 0)).toHaveTextContent("Loading");
+      expect(cell(7, 0)).toBeNull();
+      expect(onRequest.mock.calls).toEqual([[{ startRow: 4, endRow: 6 }]]);
     });
   });
 });
