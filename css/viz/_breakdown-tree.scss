@@ -1,0 +1,203 @@
+/// BreakdownTree: one column of rows per split, side by side. In a narrow
+/// place only the last column stays, below the steps that led to it. Bar
+/// length comes from `--bx-viz-pct`.
+/// @access private
+/// @group viz
+@mixin viz-breakdown-tree {
+  .#{$prefix}--viz-breakdown__box {
+    container-type: inline-size;
+    contain-intrinsic-inline-size: to-rem(320px);
+    inline-size: 100%;
+  }
+
+  .#{$prefix}--viz-breakdown {
+    --bx-viz-color: #{$border-interactive};
+
+    display: grid;
+    overflow: auto hidden;
+    grid-auto-columns: minmax(#{to-rem(224px)}, 1fr);
+    grid-auto-flow: column;
+    border-block-start: to-rem(1px) solid $border-subtle;
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--viz-breakdown--danger {
+    --bx-viz-color: #{$support-error};
+  }
+
+  .#{$prefix}--viz-breakdown__way {
+    display: none;
+  }
+
+  .#{$prefix}--viz-breakdown__column {
+    min-inline-size: 0;
+  }
+
+  .#{$prefix}--viz-breakdown__column
+    + .#{$prefix}--viz-breakdown__column {
+    border-inline-start: to-rem(1px) solid $border-subtle;
+  }
+
+  .#{$prefix}--viz-breakdown__head,
+  .#{$prefix}--viz-breakdown__step {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    background: $layer;
+    border-block-end: to-rem(1px) solid $border-subtle;
+    column-gap: $carbon--spacing-05;
+    min-block-size: to-rem(40px);
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-breakdown__head {
+    font-weight: 600;
+  }
+
+  // A name reads in its own direction, so the ellipsis is at its own end.
+  // `fit-content` keeps a short one at the side where the row starts.
+  .#{$prefix}--viz-breakdown__name {
+    overflow: hidden;
+    inline-size: fit-content;
+    margin-inline-end: auto;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-breakdown__split .#{$prefix}--dropdown {
+    background: none;
+    border-block-end-color: $border-subtle;
+  }
+
+  .#{$prefix}--viz-breakdown__split--only {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    block-size: to-rem(32px);
+    border-block-end: to-rem(1px) solid $border-subtle;
+    color: $text-secondary;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-breakdown__row,
+  .#{$prefix}--viz-breakdown__step {
+    border-width: 0 0 to-rem(1px);
+    cursor: pointer;
+    font: inherit;
+    inline-size: 100%;
+    text-align: start;
+  }
+
+  .#{$prefix}--viz-breakdown__row {
+    display: grid;
+    box-sizing: border-box;
+    align-items: center;
+    background: none;
+    border-block-end: to-rem(1px) solid $border-subtle;
+    color: inherit;
+    gap: $carbon--spacing-03 $carbon--spacing-05;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-block: $carbon--spacing-04 $carbon--spacing-03;
+    padding-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-breakdown__others {
+    display: flex;
+    align-items: center;
+    color: $text-secondary;
+    column-gap: $carbon--spacing-03;
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-breakdown__step:hover,
+    .#{$prefix}--viz-breakdown__row:hover {
+      background: $layer-hover;
+    }
+  }
+
+  .#{$prefix}--viz-breakdown__row--picked {
+    background: $layer-selected;
+  }
+
+  .#{$prefix}--viz-breakdown__row:focus-visible,
+  .#{$prefix}--viz-breakdown__step:focus-visible {
+    outline: 2px solid $focus;
+    outline-offset: -2px;
+  }
+
+  .#{$prefix}--viz-breakdown__row--against {
+    --bx-viz-color: #{$border-strong};
+  }
+
+  .#{$prefix}--viz-breakdown__bar {
+    background: var(--bx-viz-color);
+    block-size: to-rem(8px);
+    grid-column: 1 / -1;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    min-inline-size: to-rem(1px);
+  }
+
+  .#{$prefix}--viz-breakdown__bar.#{$prefix}--skeleton__placeholder {
+    block-size: to-rem(8px);
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+  }
+
+  // As wide in every step, so the names below each other line up.
+  .#{$prefix}--viz-breakdown__split-name {
+    flex: 0 0 30%;
+    color: $text-secondary;
+  }
+
+  .#{$prefix}--viz-breakdown__state {
+    padding: $carbon--spacing-05;
+  }
+
+  @container (max-width: #{to-rem(479.98px)}) {
+    .#{$prefix}--viz-breakdown {
+      display: block;
+    }
+
+    .#{$prefix}--viz-breakdown__way {
+      display: block;
+    }
+
+    .#{$prefix}--viz-breakdown__way
+      ~ .#{$prefix}--viz-breakdown__column:not(:last-child),
+    .#{$prefix}--viz-breakdown__way
+      ~ .#{$prefix}--viz-breakdown__column
+      > .#{$prefix}--viz-breakdown__head {
+      display: none;
+    }
+
+    .#{$prefix}--viz-breakdown__column
+      + .#{$prefix}--viz-breakdown__column {
+      border-inline-start: 0;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-breakdown__bar {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-breakdown__row--against
+      .#{$prefix}--viz-breakdown__bar {
+      background: GrayText;
+    }
+
+    .#{$prefix}--viz-breakdown__row--picked {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("viz-breakdown-tree") {
+  @include viz-breakdown-tree;
+}

@@ -2,6 +2,7 @@
 // It may import from the rest of src/, which must never import from here.
 export { default as AreaChart } from "./AreaChart/AreaChart.svelte";
 export { default as BarChart } from "./BarChart/BarChart.svelte";
+export { default as BreakdownTree } from "./BreakdownTree/BreakdownTree.svelte";
 export { default as BulletChart } from "./BulletChart/BulletChart.svelte";
 export { default as CellGraphic } from "./CellGraphic/CellGraphic.svelte";
 export { default as ScaleHeader } from "./CellGraphic/ScaleHeader.svelte";

@@ -142,6 +142,34 @@
       "defaultKind": "text"
     },
     {
+      "component": "BreakdownTree",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BreakdownTree",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BreakdownTree",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
+      "component": "BreakdownTree",
+      "prop": "othersText",
+      "type": "(count: number) => string",
+      "default": "(count) => `${count} others`",
+      "defaultKind": "function"
+    },
+    {
       "component": "Button",
       "prop": "iconDescription",
       "type": "string | undefined",
