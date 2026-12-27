@@ -14,9 +14,7 @@
   export let eyebrow = "";
   export let icon: Component<CarbonIconProps> | undefined = undefined;
   export let title = "";
-  export let titleType: "fluid-heading-04" | "heading-06" = "heading-06";
   export let description = "";
-  export let balance = false;
 </script>
 
 <Box tag="section" class="hero band" paddingY={8}>
@@ -31,26 +29,14 @@
             {#if $$slots.title}
               <slot name="title" />
             {:else}
-              <Text
-                tag="h1"
-                type={titleType}
-                color="primary"
-                {balance}
-                maxWidth={titleType === "fluid-heading-04" ? "32ch" : undefined}
-              >
-                {title}
-              </Text>
+              <Text tag="h1" type="heading-06" color="primary">{title}</Text>
             {/if}
-            {#if $$slots.description}
-              <slot name="description" />
-            {:else if description}
+            {#if description}
               <Text type="heading-04" color="secondary" maxWidth="60ch">
                 {description}
               </Text>
             {/if}
-            {#if $$slots.actions}
-              <slot name="actions" />
-            {/if}
+            <slot name="actions" />
           </Stack>
         </Stack>
       </Column>

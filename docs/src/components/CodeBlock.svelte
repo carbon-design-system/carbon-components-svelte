@@ -3,10 +3,6 @@
   export let language: "bash" | "svelte" | "javascript" | "typescript" | "css" =
     "bash";
   export let type: "single" | "multi" | "inline" = "multi";
-  export let hideCopyButton = false;
-  export let showMoreLess = true;
-  export let expanded = false;
-  export let wrapText = false;
   export let portalTooltip: boolean | undefined = undefined;
 
   import { CodeSnippet } from "carbon-components-svelte";
@@ -28,15 +24,7 @@
   </CodeSnippet>
 {:else}
   <div class="code-override">
-    <CodeSnippet
-      {type}
-      {code}
-      {hideCopyButton}
-      {showMoreLess}
-      {expanded}
-      {wrapText}
-      {portalTooltip}
-    >
+    <CodeSnippet {type} {code} {portalTooltip}>
       {@html highlighted}
     </CodeSnippet>
   </div>

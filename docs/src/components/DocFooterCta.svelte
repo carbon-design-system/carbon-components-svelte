@@ -3,7 +3,6 @@
 
   export let title = "";
   export let description = "";
-  export let descriptionMaxWidth = "48ch";
 </script>
 
 <section class="footer-cta">
@@ -15,11 +14,7 @@
             <Text tag="h2" type="heading-04" color="primary">
               {title}
             </Text>
-            <Text
-              type="body-01"
-              color="secondary"
-              maxWidth={descriptionMaxWidth}
-            >
+            <Text type="body-01" color="secondary" maxWidth="48ch">
               {description}
             </Text>
           </Stack>
