@@ -467,6 +467,7 @@ export { createMarkdownParser, parseMarkdown } from "./Markdown/markdown.js";
 export { linkify } from "./utils/linkify.js";
 export { matchWords } from "./utils/match-words.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";
+export { createProposals } from "./utils/proposals.js";
 export { queryParam } from "./utils/query-param.js";
 export { rovingFocus } from "./utils/roving-focus.js";
 export {
