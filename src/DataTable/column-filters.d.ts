@@ -45,6 +45,15 @@ export function closeRange(filter: DataTableFilter): DataTableFilter;
 /** An active filter as a test of a cell, for a loop over many rows. */
 export function cellTest(filter: DataTableFilter): (value: unknown) => boolean;
 
+/** An active filter as a test of a row. */
+export function rowTest(
+  filter: DataTableFilter,
+  headers: ReadonlyArray<FilterableHeader>,
+): (row: any) => boolean;
+
+/** The day of an ISO date or time. One with a zone counts on the reader's day. */
+export function dayOf(text: string): string;
+
 /** The items of a list, and one blank item for an empty list. */
 export function cellsOf(value: unknown): ReadonlyArray<unknown>;
 

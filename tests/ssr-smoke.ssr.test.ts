@@ -45,6 +45,7 @@ const NEEDS_PARENT = new Set([
   "ChartToolbar", // Chart
   "ChartTooltip", // Chart
   "ChartZoomBar", // Chart
+  "ColumnProfile", // DataTable
   "ContextMenuOption", // ContextMenu
   "DatePickerInput", // DatePicker
   "InterstitialScreenBody", // InterstitialScreen

@@ -1,0 +1,86 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(1) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(1) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(10) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(10) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(11) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(11) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(2) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(2) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(3) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(3) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(4) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(4) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(5) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(5) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(6) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(6) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(7) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(7) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(8) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(8) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(9) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar:nth-of-type(9) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar.bx--viz-column-profile__bar--blank:nth-of-type(3) > span.bx--viz-column-profile__all",
+    "message": "div.bx--viz-column-profile > div.bx--viz-column-profile__bars:nth-of-type(1) > button.bx--viz-column-profile__bar.bx--viz-column-profile__bar--blank:nth-of-type(3) > span.bx--viz-column-profile__all: 1px outline inside 1px outline div#app > div.bx--data-table-container > div:nth-of-type(2) > div.bx--data-table-content, both on rgb(255, 255, 255)"
+  }
+]

@@ -32,7 +32,7 @@ const toDay = (date) =>
  * A time with a zone counts on the reader's day, as a `Date` does.
  * @param {string} text
  */
-function dayOf(text) {
+export function dayOf(text) {
   const time = ZONED_TIME.test(text) ? Date.parse(text) : Number.NaN;
   return Number.isNaN(time)
     ? text.slice(0, DATE_LENGTH)
@@ -66,6 +66,8 @@ function comparable(cell, value) {
 const TESTS = {
   eq: (cell, values) =>
     values.some((value) => {
+      // `Number("")` is 0.
+      if (value === "") return isBlank(cell) || Number.isNaN(cell);
       const [a, b] = comparable(cell, value);
       return a === b;
     }),
@@ -168,7 +170,7 @@ export function cellTest(filter) {
  * @param {ReadonlyArray<FilterableHeader>} headers
  * @returns {(row: any) => boolean}
  */
-function rowTest(filter, headers) {
+export function rowTest(filter, headers) {
   const { key } = filter;
   const {
     matches,
