@@ -1,7 +1,6 @@
 <script lang="ts">
   import InlineLoading from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 
-  export let onSuccess: () => void = () => {};
   export let onCustomDelaySuccess: () => void = () => {};
 </script>
 
@@ -18,11 +17,7 @@
 </div>
 
 <div data-testid="loader-finished">
-  <InlineLoading
-    status="finished"
-    description="Success"
-    on:success={onSuccess}
-  />
+  <InlineLoading status="finished" description="Success" />
 </div>
 
 <div data-testid="loader-custom-success-delay">

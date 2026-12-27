@@ -2,9 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import InlineLoadingComponent from "carbon-components-svelte/InlineLoading/InlineLoading.svelte";
 import { tick } from "svelte";
 import InlineLoading from "./InlineLoading.test.svelte";
-import InlineLoadingDelay from "./InlineLoadingDelay.test.svelte";
 import InlineLoadingEvents from "./InlineLoadingEvents.test.svelte";
-import InlineLoadingRerender from "./InlineLoadingRerender.test.svelte";
 import InlineLoadingTransition from "./InlineLoadingTransition.test.svelte";
 
 describe("InlineLoading", () => {
@@ -56,15 +54,6 @@ describe("InlineLoading", () => {
       "bx--loading--small",
     );
     expect(wrapper.querySelector(".bx--loading--stop")).toBeInTheDocument();
-  });
-
-  it("supports finished state", () => {
-    render(InlineLoading);
-    const wrapper = screen.getByTestId("loader-finished");
-
-    expect(
-      wrapper.querySelector(".bx--inline-loading__checkmark-container"),
-    ).toBeInTheDocument();
   });
 
   it("draws the finished check as a polyline on a disc, named by its title", () => {
@@ -186,31 +175,18 @@ describe("InlineLoading", () => {
     expect(onEvent).toHaveBeenCalledExactlyOnceWith(type);
   });
 
-  it("dispatches success event after delay when finished", () => {
-    const onSuccess = vi.fn();
-    render(InlineLoading, { props: { onSuccess } });
-
-    const wrapper = screen.getByTestId("loader-finished");
-    expect(
-      wrapper.querySelector(".bx--inline-loading__checkmark-container"),
-    ).toBeInTheDocument();
-
-    vi.advanceTimersByTime(1500);
-    expect(onSuccess).toHaveBeenCalledTimes(1);
-  });
-
   it("keeps the success timer when the child re-renders while finished", async () => {
     const onSuccess = vi.fn();
-    const { rerender } = render(InlineLoadingRerender, {
-      props: { tick: 0, onSuccess },
+    const { rerender } = render(InlineLoadingTransition, {
+      props: { status: "finished", description: "Render 0", onSuccess },
     });
 
     vi.advanceTimersByTime(1000);
-    await rerender({ tick: 1 });
+    await rerender({ description: "Render 1" });
     expect(
       screen.getByText("Render 1", { selector: ".bx--inline-loading__text" }),
     ).toBeInTheDocument();
-    await rerender({ tick: 2 });
+    await rerender({ description: "Render 2" });
     vi.advanceTimersByTime(500);
 
     expect(onSuccess).toHaveBeenCalledTimes(1);
@@ -306,11 +282,11 @@ describe("InlineLoading", () => {
 
   describe("delay", () => {
     function getStatus() {
-      return screen.getByTestId("delayed").querySelector(".bx--inline-loading");
+      return document.querySelector(".bx--inline-loading");
     }
 
     it("renders a waiting spinner hidden until the delay elapses", async () => {
-      render(InlineLoadingDelay, {
+      render(InlineLoadingTransition, {
         props: { status: "active", delay: 200, description: "Saving" },
       });
       const container = getStatus();
@@ -328,7 +304,7 @@ describe("InlineLoading", () => {
     });
 
     it("shows the result at once when work ends within the delay", async () => {
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: { status: "active", delay: 200, description: "Saving" },
       });
 
@@ -344,11 +320,12 @@ describe("InlineLoading", () => {
 
     it("holds a shown spinner and its text for the minimum before the result", async () => {
       const onSuccess = vi.fn();
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: {
           status: "active",
           delay: 200,
           description: "Saving",
+          successDelay: 1000,
           onSuccess,
         },
       });
@@ -381,7 +358,7 @@ describe("InlineLoading", () => {
     });
 
     it("holds the spinner before an error too", async () => {
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: { status: "active", delay: 200 },
       });
 
@@ -394,7 +371,7 @@ describe("InlineLoading", () => {
     });
 
     it("shows the result at once when the work outlasts the minimum", async () => {
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: { status: "active", delay: 200 },
       });
 
@@ -410,7 +387,7 @@ describe("InlineLoading", () => {
     // "active" from that resting state must still honor the delay rather
     // than inheriting the already-true visibility.
     it("waits again when re-entering active from a resting status", async () => {
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: { status: "inactive", delay: 200 },
       });
       expect(getStatus()).not.toHaveClass("bx--inline-loading--delayed");
@@ -423,7 +400,7 @@ describe("InlineLoading", () => {
     });
 
     it("does not restart the delay when the description changes", async () => {
-      const { rerender } = render(InlineLoadingDelay, {
+      const { rerender } = render(InlineLoadingTransition, {
         props: { status: "active", delay: 200, description: "Saving" },
       });
 
@@ -435,7 +412,7 @@ describe("InlineLoading", () => {
     });
 
     it("clears the pending timer when unmounted during the delay", () => {
-      const { unmount } = render(InlineLoadingDelay, {
+      const { unmount } = render(InlineLoadingTransition, {
         props: { status: "active", delay: 200 },
       });
       expect(vi.getTimerCount()).toBe(1);
