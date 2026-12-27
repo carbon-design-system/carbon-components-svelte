@@ -401,26 +401,41 @@
     handleClick(event);
   }}
 >
-  {#if subOptions}
-    <div
-      class:bx--menu-option__content={true}
-      class:bx--menu-option__content--disabled={disabled}
+  <div
+    class:bx--menu-option__content={true}
+    class:bx--menu-option__content--disabled={disabled}
+  >
+    {#if isIndented}
+      <div class:bx--menu-option__icon={true}>
+        <slot name="icon"><svelte:component this={resolvedIcon} /></slot>
+      </div>
+    {/if}
+    <span
+      class:bx--menu-option__label={true}
+      class:bx--menu-option__label--slotted={!!$$slots.labelChildren}
+      title={labelText}
     >
-      {#if isIndented}
-        <div class:bx--menu-option__icon={true}>
-          <slot name="icon"><svelte:component this={resolvedIcon} /></slot>
-        </div>
+      <slot name="labelChildren">{labelText}</slot>
+    </span>
+    <div class:bx--menu-option__info={true}>
+      {#if subOptions}
+        <CaretRight />
+      {:else}
+        <slot name="shortcutChildren">
+          <slot name="shortcutText">
+            {#if parsable && !shortcutText}
+              <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
+            {:else if shortcutText || shortcut}
+              <!-- "⌘X" has no direction of its own, so RTL would reverse it. -->
+              <span dir="ltr">{shortcutText || shortcut}</span>
+            {/if}
+          </slot>
+        </slot>
       {/if}
-      <span
-        class:bx--menu-option__label={true}
-        class:bx--menu-option__label--slotted={!!$$slots.labelChildren}
-        title={labelText}
-      >
-        <slot name="labelChildren">{labelText}</slot>
-      </span>
-      <div class:bx--menu-option__info={true}><CaretRight /></div>
     </div>
+  </div>
 
+  {#if subOptions}
     <ContextMenu
       bind:ref={submenuRef}
       open={submenuOpen}
@@ -434,35 +449,5 @@
     >
       <slot />
     </ContextMenu>
-  {:else}
-    <div
-      class:bx--menu-option__content={true}
-      class:bx--menu-option__content--disabled={disabled}
-    >
-      {#if isIndented}
-        <div class:bx--menu-option__icon={true}>
-          <slot name="icon"><svelte:component this={resolvedIcon} /></slot>
-        </div>
-      {/if}
-      <span
-        class:bx--menu-option__label={true}
-        class:bx--menu-option__label--slotted={!!$$slots.labelChildren}
-        title={labelText}
-      >
-        <slot name="labelChildren">{labelText}</slot>
-      </span>
-      <div class:bx--menu-option__info={true}>
-        <slot name="shortcutChildren">
-          <slot name="shortcutText">
-            {#if parsable && !shortcutText}
-              <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
-            {:else if shortcutText || shortcut}
-              <!-- "⌘X" has no direction of its own, so RTL would reverse it. -->
-              <span dir="ltr">{shortcutText || shortcut}</span>
-            {/if}
-          </slot>
-        </slot>
-      </div>
-    </div>
   {/if}
 </li>
