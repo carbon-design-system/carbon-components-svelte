@@ -11,7 +11,6 @@
   export let width: number | undefined = undefined;
   export let minWidth: number | undefined = undefined;
   export let maxWidth: number | undefined = undefined;
-  export let resizeHandleLabel: string | undefined = undefined;
   export let resizeEnterDelayMs: number | undefined = undefined;
   export let onResize: ((detail: { width: number }) => void) | undefined =
     undefined;
@@ -24,7 +23,6 @@
   bind:width
   {minWidth}
   {maxWidth}
-  {resizeHandleLabel}
   {resizeEnterDelayMs}
   isOpen
   fixed

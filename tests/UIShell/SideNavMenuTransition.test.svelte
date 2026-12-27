@@ -7,7 +7,6 @@
   import type { MotionValue } from "carbon-components-svelte/motion/context.js";
   import type { ComponentProps } from "svelte";
 
-  export let expanded = false;
   export let transition: ComponentProps<SideNavMenu>["transition"] = undefined;
   export let motionCollapse: MotionValue = undefined;
 </script>
@@ -15,7 +14,7 @@
 <Motion collapse={motionCollapse}>
   <SideNav isOpen>
     <SideNavItems>
-      <SideNavMenu text="Menu" bind:expanded {transition}>
+      <SideNavMenu text="Menu" {transition}>
         <SideNavMenuItem href="/a" text="Link A" />
         <SideNavMenuItem href="/b" text="Link B" />
       </SideNavMenu>

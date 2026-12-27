@@ -21,9 +21,7 @@
       </button>
     </HeaderAction>
     <ProfileMenu bind:isOpen={profileOpen} transition={false}>
-      <ProfileMenuItem on:click={() => (profileOpen = false)}>
-        Log out
-      </ProfileMenuItem>
+      <ProfileMenuItem>Log out</ProfileMenuItem>
     </ProfileMenu>
   </HeaderUtilities>
 </Header>

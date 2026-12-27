@@ -5,10 +5,9 @@
 
   export let isOpen = false;
   export let fixed = false;
-  export let expansionBreakpoint = 1056;
 </script>
 
-<SideNav bind:isOpen {fixed} {expansionBreakpoint}>
+<SideNav bind:isOpen {fixed}>
   <SideNavItems>
     <SideNavLink text="First" href="/first" />
     <SideNavLink text="Second" href="/second" />
