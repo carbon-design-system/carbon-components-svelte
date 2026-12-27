@@ -34,9 +34,7 @@ It lists docs pages with no asset, assets whose `thumbnailPath` file is
 missing, thumbnails no asset uses, and `name`s that aren't sentence case
 or don't spell the asset's key or docs page (it would have caught
 "Tootlip icon"). Assets without a `name` inherit it from `carbon-styles`
-and skip the name checks. A page deliberately left out of the catalog
-goes in `UNCATALOGED_PAGES` in `scripts/lib/thumbnails.ts`, with a line
-here saying why. None are left out today.
+and skip the name checks.
 
 `scripts/thumbnails.ts` has three more commands, used in the
 [recipe](#recipe): `audit` checks the mechanical rules below, `sheet`
