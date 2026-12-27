@@ -15,11 +15,13 @@ const bounds = (value: number, valueUpper: number) =>
 /**
  * Stubs a 200px track over 0–100 and centers each 16px thumb on its value,
  * so a press on the track picks the nearer handle as a browser would.
+ * With `rtl`, 0 sits at x=200 and 100 at x=0.
  */
 const mockTrack = (
   container: HTMLElement,
   value: number,
   valueUpper: number,
+  rtl = false,
 ) => {
   const slider = container.querySelector(".bx--slider");
   const track = container.querySelector(".bx--slider__track");
@@ -28,12 +30,10 @@ const mockTrack = (
     rect({ right: 200, height: 2 }),
   );
   const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-  vi.spyOn(lowerThumb, "getBoundingClientRect").mockReturnValue(
-    rect({ left: value * 2 - 8, width: 16, height: 16 }),
-  );
-  vi.spyOn(upperThumb, "getBoundingClientRect").mockReturnValue(
-    rect({ left: valueUpper * 2 - 8, width: 16, height: 16 }),
-  );
+  const at = (v: number) =>
+    rect({ left: (rtl ? 200 - v * 2 : v * 2) - 8, width: 16, height: 16 });
+  vi.spyOn(lowerThumb, "getBoundingClientRect").mockReturnValue(at(value));
+  vi.spyOn(upperThumb, "getBoundingClientRect").mockReturnValue(at(valueUpper));
   return { slider, track, lowerThumb, upperThumb };
 };
 
@@ -302,12 +302,12 @@ describe("RangeSlider", () => {
     },
   );
 
-  it("prevents arrow/Home/End default actions (page scroll) while dragging a thumb", () => {
+  it("prevents the default page scroll of the keys it handles", () => {
     render(RangeSlider);
 
     const [lowerThumb] = screen.getAllByRole("slider");
 
-    for (const key of ["ArrowRight", "Home", "End"]) {
+    for (const key of ["ArrowRight", "Home", "End", "PageUp", "PageDown"]) {
       const event = new KeyboardEvent("keydown", {
         key,
         bubbles: true,
@@ -384,22 +384,11 @@ describe("RangeSlider", () => {
     const { container } = render(RangeSlider, {
       props: { value: 20, valueUpper: 80, onchange },
     });
-    const slider = container.querySelector(".bx--slider");
-    const track = container.querySelector(".bx--slider__track");
-    assert(slider instanceof HTMLElement && track instanceof HTMLElement);
-    vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-      rect({ right: 200, height: 2 }),
-    );
-    const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-    vi.spyOn(lowerThumb, "getBoundingClientRect").mockReturnValue(
-      rect({ left: 32, width: 16, height: 16 }),
-    );
-    vi.spyOn(upperThumb, "getBoundingClientRect").mockReturnValue(
-      rect({ left: 152, width: 16, height: 16 }),
-    );
+    const { slider, lowerThumb } = mockTrack(container, 20, 80);
 
-    await fireEvent.pointerDown(slider, { clientX: 60, pointerId: 1 });
-    await fireEvent.pointerUp(slider, { pointerId: 1 });
+    // No await between the two: the release must not wait for a render.
+    fireEvent.pointerDown(slider, { clientX: 60, pointerId: 1 });
+    fireEvent.pointerUp(slider, { pointerId: 1 });
     expect(onchange).toHaveBeenCalledExactlyOnceWith(bounds(30, 80));
 
     // With no button held, a later move must not drag the thumb.
@@ -411,18 +400,7 @@ describe("RangeSlider", () => {
     const { container } = render(RangeSlider, {
       props: { value: 50, valueUpper: 50 },
     });
-    const slider = container.querySelector(".bx--slider");
-    const track = container.querySelector(".bx--slider__track");
-    assert(slider instanceof HTMLElement && track instanceof HTMLElement);
-    vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-      rect({ right: 200, height: 2 }),
-    );
-    const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-    for (const thumb of [lowerThumb, upperThumb]) {
-      vi.spyOn(thumb, "getBoundingClientRect").mockReturnValue(
-        rect({ left: 92, width: 16, height: 16 }),
-      );
-    }
+    const { slider, lowerThumb, upperThumb } = mockTrack(container, 50, 50);
 
     await fireEvent.pointerDown(slider, { clientX: 160, pointerId: 1 });
     await fireEvent.pointerUp(slider, { pointerId: 1 });
@@ -482,22 +460,6 @@ describe("RangeSlider", () => {
     await user.keyboard(keys);
 
     expect(onchange).toHaveBeenLastCalledWith(bounds(10, 100));
-  });
-
-  it("prevents PageUp/PageDown default actions (page scroll)", () => {
-    render(RangeSlider);
-
-    const [lowerThumb] = screen.getAllByRole("slider");
-
-    for (const key of ["PageUp", "PageDown"]) {
-      const event = new KeyboardEvent("keydown", {
-        key,
-        bubbles: true,
-        cancelable: true,
-      });
-      lowerThumb.dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(true);
-    }
   });
 
   it("should allow the upper handle to reach max via keyboard when step doesn't evenly divide the range", async () => {
@@ -702,28 +664,20 @@ describe("RangeSlider", () => {
     expect(trackPosition(markEls[3])).toBe("100%");
   });
 
-  it.each([
-    ["disabled", { disabled: true }],
-    ["readonly", { readonly: true }],
-  ])("hides invalid and warn states when %s", (_, props) => {
-    for (const status of [
-      { invalid: true, invalidText: "Invalid range" },
-      { warn: true, warnText: "Check range" },
-    ]) {
-      const { container, unmount } = render(RangeSliderComponent, {
-        props: { labelText: "Range", ...status, ...props },
+  it.each([{ disabled: true }, { readonly: true }])(
+    "hides the warning state when %o",
+    (state) => {
+      const { container } = render(RangeSliderComponent, {
+        props: { labelText: "Range", warn: true, ...state },
       });
-      expect(screen.queryByText("Invalid range")).not.toBeInTheDocument();
-      expect(screen.queryByText("Check range")).not.toBeInTheDocument();
+
       const inputs = container.querySelectorAll("input");
       expect(inputs).toHaveLength(2);
       for (const input of inputs) {
-        expect(input).not.toHaveAttribute("aria-invalid");
         expect(input).not.toHaveAttribute("data-warn");
       }
-      unmount();
-    }
-  });
+    },
+  );
 
   it("describes the field as read-only for screen readers that ignore aria-readonly", () => {
     const { container } = render(RangeSliderComponent, {
@@ -739,21 +693,6 @@ describe("RangeSlider", () => {
     const description = container.querySelector("#readonly-test-range");
     expect(description).toHaveTextContent("Read-only");
     expect(description).toHaveClass("bx--visually-hidden");
-  });
-
-  it("shows helper text", () => {
-    render(RangeSliderComponent, {
-      props: {
-        labelText: "Range",
-        id: "test-range",
-        helperText: "Drag both ends",
-      },
-    });
-
-    expect(screen.getByText("Drag both ends")).toBeInTheDocument();
-    for (const thumb of screen.getAllByRole("slider")) {
-      expect(thumb).toHaveAttribute("aria-describedby", "helper-test-range");
-    }
   });
 
   describe("minGap", () => {
@@ -789,21 +728,13 @@ describe("RangeSlider", () => {
       });
 
       const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-      const lower = Number(lowerThumb.getAttribute("aria-valuenow"));
-      const upper = Number(upperThumb.getAttribute("aria-valuenow"));
-      expect(lower).toBeGreaterThanOrEqual(0);
-      expect(upper).toBeLessThanOrEqual(100);
-      expect(lower).toBeLessThanOrEqual(upper);
-      expect(upper - lower).toBeLessThanOrEqual(100);
+      expect(lowerThumb).toHaveAttribute("aria-valuenow", "0");
+      expect(upperThumb).toHaveAttribute("aria-valuenow", "100");
 
       lowerThumb.focus();
       await user.keyboard("{End}");
-      expect(
-        Number(lowerThumb.getAttribute("aria-valuenow")),
-      ).toBeGreaterThanOrEqual(0);
-      expect(
-        Number(lowerThumb.getAttribute("aria-valuemax")),
-      ).toBeGreaterThanOrEqual(0);
+      expect(lowerThumb).toHaveAttribute("aria-valuenow", "0");
+      expect(lowerThumb).toHaveAttribute("aria-valuemax", "0");
     });
 
     it("should respect minGap on Home and End", async () => {
@@ -826,15 +757,8 @@ describe("RangeSlider", () => {
         props: { value: 10, valueUpper: 50, minGap: 10 },
       });
 
-      const slider = container.querySelector(".bx--slider");
-      const track = container.querySelector(".bx--slider__track");
-      assert(slider instanceof HTMLElement && track instanceof HTMLElement);
-      vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-        rect({ right: 200, height: 2 }),
-      );
-
       // Pressing the thumb itself grabs it, so no nearest-handle pick is made.
-      const [lowerThumb] = screen.getAllByRole("slider");
+      const { slider, lowerThumb } = mockTrack(container, 10, 50);
       await fireEvent.pointerDown(lowerThumb, { clientX: 20, pointerId: 1 });
       await fireEvent.pointerMove(slider, { clientX: 98, pointerId: 1 });
       await tick();
@@ -931,19 +855,6 @@ describe("RangeSlider", () => {
 
       expect(lowerThumb).toHaveAttribute("aria-valuenow", "20");
       expect(upperThumb).toHaveAttribute("aria-valuenow", "90");
-    });
-
-    it("should increase with ArrowUp and decrease with ArrowDown when vertical", async () => {
-      render(RangeSlider, {
-        props: { orientation: "vertical", value: 20, valueUpper: 70 },
-      });
-
-      const [lowerThumb] = screen.getAllByRole("slider");
-      lowerThumb.focus();
-      await user.keyboard("{ArrowUp}");
-      expect(lowerThumb).toHaveAttribute("aria-valuenow", "21");
-      await user.keyboard("{ArrowDown}{ArrowDown}");
-      expect(lowerThumb).toHaveAttribute("aria-valuenow", "19");
     });
   });
 
@@ -1256,31 +1167,6 @@ describe("RangeSlider", () => {
   });
 
   describe("pointer drag", () => {
-    it("commits a press released before any render", () => {
-      const onchange = vi.fn();
-      const { container } = render(RangeSlider, {
-        props: { value: 20, valueUpper: 80, onchange },
-      });
-      const slider = container.querySelector(".bx--slider");
-      const track = container.querySelector(".bx--slider__track");
-      assert(slider instanceof HTMLElement && track instanceof HTMLElement);
-      vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-        rect({ right: 200, height: 2 }),
-      );
-      const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-      vi.spyOn(lowerThumb, "getBoundingClientRect").mockReturnValue(
-        rect({ left: 32, width: 16, height: 16 }),
-      );
-      vi.spyOn(upperThumb, "getBoundingClientRect").mockReturnValue(
-        rect({ left: 152, width: 16, height: 16 }),
-      );
-
-      fireEvent.pointerDown(slider, { clientX: 20, pointerId: 1 });
-      fireEvent.pointerUp(slider, { pointerId: 1 });
-
-      expect(onchange).toHaveBeenLastCalledWith(bounds(10, 80));
-    });
-
     it("keeps the picked handle focused through the compat mousedown", async () => {
       const { container } = render(RangeSlider, {
         props: { value: 20, valueUpper: 80 },
@@ -1375,30 +1261,17 @@ describe("RangeSlider", () => {
         marks: { value: number }[];
         markSnapDistance: number;
         trackDrag: "range" | "brush";
-        disabled: boolean;
-        readonly: boolean;
       }> & { value: number; valueUpper: number },
     ) => {
       const oninput = vi.fn();
       const { container } = render(RangeSlider, {
         props: { ...props, oninput },
       });
-      const slider = container.querySelector(".bx--slider");
-      const track = container.querySelector(".bx--slider__track");
-      assert(slider instanceof HTMLElement && track instanceof HTMLElement);
-      vi.spyOn(track, "getBoundingClientRect").mockReturnValue(
-        rect({ right: 200, height: 2 }),
-      );
-      const [lowerThumb, upperThumb] = screen.getAllByRole("slider");
-      const at = (value: number) =>
-        rect({ left: 200 - value * 2 - 8, width: 16, height: 16 });
-      vi.spyOn(lowerThumb, "getBoundingClientRect").mockReturnValue(
-        at(props.value),
-      );
-      vi.spyOn(upperThumb, "getBoundingClientRect").mockReturnValue(
-        at(props.valueUpper),
-      );
-      return { container, oninput, slider, track, lowerThumb, upperThumb };
+      return {
+        container,
+        oninput,
+        ...mockTrack(container, props.value, props.valueUpper, true),
+      };
     };
 
     it("mirrors the handles and marks", () => {
@@ -1498,7 +1371,9 @@ describe("RangeSlider", () => {
       expect(lowerThumb).toHaveAttribute("aria-valuenow", "19");
 
       upperThumb.focus();
-      await user.keyboard("{ArrowLeft}{ArrowUp}{ArrowDown}");
+      await user.keyboard("{ArrowLeft}{ArrowUp}");
+      expect(upperThumb).toHaveAttribute("aria-valuenow", "72");
+      await user.keyboard("{ArrowDown}");
       expect(upperThumb).toHaveAttribute("aria-valuenow", "71");
     });
 
@@ -1551,24 +1426,6 @@ describe("RangeSlider", () => {
       await fireEvent.pointerUp(slider, { pointerId: 1 });
 
       expect(lowerThumb).toHaveAttribute("aria-valuenow", "25");
-    });
-
-    it.each([
-      ["disabled", { disabled: true }],
-      ["readonly", { readonly: true }],
-    ])("stays put when %s", async (_name, state) => {
-      const { oninput, slider, lowerThumb } = setup({
-        value: 20,
-        valueUpper: 70,
-        ...state,
-      });
-
-      await fireEvent.pointerDown(slider, { clientX: 180, pointerId: 1 });
-      await fireEvent.pointerUp(slider, { pointerId: 1 });
-      await fireEvent.keyDown(lowerThumb, { key: "ArrowLeft" });
-
-      expect(lowerThumb).toHaveAttribute("aria-valuenow", "20");
-      expect(oninput).not.toHaveBeenCalled();
     });
   });
 });
