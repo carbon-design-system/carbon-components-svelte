@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "statius/test";
 import { renderOnServer } from "./helpers/ssr";
+import { nextFrames } from "./helpers/timers";
 
 // A Masonry rendered on the server is a plain grid with its items in rows
 // until the script packs them, unless the browser packs them itself. These
@@ -147,12 +148,7 @@ test("with display: grid-lanes the server markup is already packed", async ({
   // The script has run by the load event; a placement would follow within
   // a frame or two.
   await page.waitForLoadState("load");
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
+  await nextFrames(page);
   expect(await corners(page)).toEqual(server);
   expect(await page.locator(".bx--masonry--placed").count()).toBe(0);
 });

@@ -1,4 +1,5 @@
 import { expect, test } from "statius/test";
+import { nextFrames } from "./helpers/timers";
 
 // Components that measure themselves after mount must end up the same when
 // they're mounted hidden and shown later: in a hidden tab panel, behind
@@ -26,13 +27,6 @@ test("measuring components mounted hidden match them mounted visible", async ({
   await page.goto("/hidden-mount.html");
   await page.evaluate(() => document.fonts.ready);
 
-  const frames = () =>
-    page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        ),
-    );
   // Each case's size and the buttons it shows, such as an expand button
   // or the tab list's scroll buttons.
   const shapes = (mode: string) =>
@@ -57,7 +51,7 @@ test("measuring components mounted hidden match them mounted visible", async ({
       return result;
     });
 
-  await frames();
+  await nextFrames(page);
   const expected = await shapes("visible");
   expect(Object.keys(expected).length).toBeGreaterThan(5);
 
@@ -65,7 +59,7 @@ test("measuring components mounted hidden match them mounted visible", async ({
     await page
       .locator(`[data-mode="${mode}"]`)
       .evaluate(show as (el: HTMLElement) => void);
-    await frames();
+    await nextFrames(page);
     await expect.poll(() => shapes(mode), { message: mode }).toEqual(expected);
   }
 

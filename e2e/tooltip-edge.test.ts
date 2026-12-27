@@ -1,6 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
-import { settled, trackTimers } from "./helpers/timers";
+import { nextFrames, settled, trackTimers } from "./helpers/timers";
 
 // A tooltip near the window's edge slides back inside it, its caret still
 // pointing at the icon, and one at the bottom of the window opens above.
@@ -12,10 +12,7 @@ async function geometry(page: Page, name: string) {
   await trigger.focus();
   const tooltip = page.locator(SHOWN).last();
   await expect(tooltip).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   return page.evaluate(
     ([name, shown]) => {
       const button = document.querySelector(`[aria-label="${name}"]`);
@@ -114,10 +111,7 @@ test("a tooltip open while off-screen keeps its direction", async ({
   await page.goto("/tooltip-edge.html");
   const tooltip = page.getByTestId("offscreen").locator(".bx--tooltip");
   await expect(tooltip).toBeAttached();
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   await expect(tooltip).toHaveClass(/bx--tooltip--bottom/);
 });
 // A box around an in-place tooltip that would cut it off: the tooltip
@@ -134,12 +128,7 @@ for (const [box, name] of [
     await page.locator(`[aria-label="${name}"]`).focus();
     const tooltip = page.locator(SHOWN).last();
     await expect(tooltip).toBeVisible();
-    await page.evaluate(
-      () =>
-        new Promise((r) =>
-          requestAnimationFrame(() => requestAnimationFrame(r)),
-        ),
-    );
+    await nextFrames(page);
     const hidden = await tooltip.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return [

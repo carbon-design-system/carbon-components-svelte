@@ -36,6 +36,15 @@ export const animationsFinished = (page: Page) => settle(page);
 export const layoutSettled = (scroller: Locator) =>
   settle(scroller, { timeoutMs: 2000 });
 
+/** Two frames: layout work queued for the next frame has run. */
+export const nextFrames = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+
 /**
  * Resolves once dismiss.js has armed its outside-click listeners. It
  * arms them on a timer after the click that opened the menu, and Chrome

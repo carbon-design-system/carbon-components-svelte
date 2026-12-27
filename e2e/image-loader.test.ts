@@ -1,6 +1,7 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { nextFrames } from "./helpers/timers";
 
 // A 1x1 PNG, served for every `/img/*` request. `/pending/*` never answers, so
 // an image stays loading; `/missing/*` is a 404.
@@ -125,12 +126,7 @@ test.describe("ImageLoader", () => {
 
     await page.getByRole("button", { name: "Show again" }).click();
     await expect(page.getByTestId("again").locator("img")).toBeVisible();
-    await page.evaluate(
-      () =>
-        new Promise((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(resolve)),
-        ),
-    );
+    await nextFrames(page);
 
     const seen = await page.evaluate(() => {
       const state = window as unknown as { seen: boolean; stop: boolean };

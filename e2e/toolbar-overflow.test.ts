@@ -1,6 +1,7 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { nextFrames } from "./helpers/timers";
 
 // `Toolbar overflow="popover"` measures the row its content needs and moves
 // the content into a popover when the toolbar is narrower than that.
@@ -64,12 +65,7 @@ test("collapses at one width and expands at a larger one", async ({ page }) => {
   await expect(more(page)).toBeVisible();
 
   await setFrameWidth(page, needed + 8);
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
+  await nextFrames(page);
   await expect(more(page)).toBeVisible();
 
   await setFrameWidth(page, needed + 16);
@@ -143,12 +139,7 @@ test("collapsing after the first paint shifts nothing", async ({ page }) => {
   });
   await page.goto("/toolbar-overflow.html");
   await expect(more(page)).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
+  await nextFrames(page);
   const shift = await page.evaluate(
     () => (window as unknown as { shift: number }).shift,
   );
