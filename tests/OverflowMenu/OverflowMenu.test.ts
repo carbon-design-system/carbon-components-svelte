@@ -17,12 +17,6 @@ import OverflowMenuPrimaryFocus from "./OverflowMenuPrimaryFocus.test.svelte";
 import { closeDetails, openMenu } from "./helpers";
 
 describe("OverflowMenu", () => {
-  afterEach(() => {
-    for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-      portal.remove();
-    }
-  });
-
   it("uses empty aria-label when passed (nullish coalescing)", () => {
     render(OverflowMenu, { props: { ariaLabel: "" } });
     const menuButton = screen.getByRole("button");

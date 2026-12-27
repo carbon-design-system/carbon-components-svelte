@@ -9,12 +9,6 @@ describe("CopyText", () => {
     writeText = vi.spyOn(navigator.clipboard, "writeText");
   });
 
-  afterEach(() => {
-    for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-      portal.remove();
-    }
-  });
-
   it("renders the text inline beside a copy button", () => {
     render(CopyText, { props: { text: "f8a2c91d" } });
 

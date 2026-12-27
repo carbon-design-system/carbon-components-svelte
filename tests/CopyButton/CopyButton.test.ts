@@ -18,9 +18,6 @@ describe("CopyButton", () => {
 
   afterEach(() => {
     Reflect.deleteProperty(document, "execCommand");
-    for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-      portal.remove();
-    }
   });
 
   it("renders and functions correctly", async () => {

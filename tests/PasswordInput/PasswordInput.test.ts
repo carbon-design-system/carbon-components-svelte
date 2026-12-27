@@ -249,15 +249,6 @@ describe("PasswordInput", () => {
   });
 
   describe("Portal tooltip", () => {
-    afterEach(() => {
-      const existingPortals = document.querySelectorAll(
-        "[data-floating-portal]",
-      );
-      for (const portal of existingPortals) {
-        portal.remove();
-      }
-    });
-
     it("should render the tooltip in a portal when portalTooltip is true", async () => {
       render(PasswordInput, {
         props: {

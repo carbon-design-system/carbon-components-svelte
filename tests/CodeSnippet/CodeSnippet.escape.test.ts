@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import { openTooltips } from "../utils/open-tooltips";
 import { pressEscape } from "../utils/tooltip-escape";
 import CodeSnippetInlineInModal from "./CodeSnippetInlineInModal.test.svelte";
-import { mockClipboard, removeFloatingPortals } from "./helpers";
+import { mockClipboard } from "./helpers";
 
 describe.each([
   { mode: "inline", portalTooltip: false },
@@ -11,8 +11,6 @@ describe.each([
   beforeEach(() => {
     mockClipboard();
   });
-
-  afterEach(removeFloatingPortals);
 
   async function setup() {
     render(CodeSnippetInlineInModal, {

@@ -4,14 +4,12 @@ import { COPY_FEEDBACK_FADE_MS } from "../../src/constants/timing.js";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import CodeSnippetInlineInModal from "./CodeSnippetInlineInModal.test.svelte";
-import { mockClipboard, removeFloatingPortals } from "./helpers";
+import { mockClipboard } from "./helpers";
 
 describe("CodeSnippet portal tooltip", () => {
   beforeEach(() => {
     mockClipboard();
   });
-
-  afterEach(removeFloatingPortals);
 
   describe("inline variant", () => {
     it("should not use portal when inside Modal with portalTooltip=false", () => {
