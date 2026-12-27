@@ -188,6 +188,7 @@ export { default as HoverCard } from "./HoverCard/HoverCard.svelte";
 export { default as IconIndicator } from "./IconIndicator/IconIndicator.svelte";
 export { default as ImageCompare } from "./ImageCompare/ImageCompare.svelte";
 export { default as ImageLoader } from "./ImageLoader/ImageLoader.svelte";
+export { default as ImageViewer } from "./ImageViewer/ImageViewer.svelte";
 export { default as InlineEdit } from "./InlineEdit/InlineEdit.svelte";
 export { default as InlineLoading } from "./InlineLoading/InlineLoading.svelte";
 export { default as InputGroup } from "./InputGroup/InputGroup.svelte";

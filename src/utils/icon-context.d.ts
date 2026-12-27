@@ -45,6 +45,7 @@ export type IconName =
   | "EditOff"
   | "ErrorFilled"
   | "Filter"
+  | "FitToScreen"
   | "FitToWidth"
   | "ImageCopy"
   | "ImageDownload"
@@ -91,7 +92,9 @@ export type IconName =
   | "WarningAltFilled"
   | "WarningAltInvertedFilled"
   | "WarningFilled"
-  | "WarningSquareFilled";
+  | "WarningSquareFilled"
+  | "ZoomIn"
+  | "ZoomOut";
 
 /** Icons to draw in place of the built-in ones, by name. */
 export type IconContext = Partial<
