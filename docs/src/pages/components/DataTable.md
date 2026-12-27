@@ -160,7 +160,7 @@ The `cell` slot provides rowSelected and rowExpanded to conditionally render con
 
 ### Editable
 
-Use the `cell` slot to render form inputs that edit row values inline. Bind the input to the row field—for example `bind:value={row.qty}`—to update the rows array.
+To correct a row now and then, let the table [edit rows in place](#edit-rows). Use the `cell` slot for inputs that are always there and edit row values inline. Bind the input to the row field—for example `bind:value={row.qty}`—to update the rows array.
 
 The table rebuilds cells only when the rows array reference changes. After an in-place edit, call `refreshRow(id)` to update columns whose display reads other fields on the same row. Use `bind:this` to obtain a reference to the component instance.
 
@@ -1497,6 +1497,29 @@ A row is named by its [row header](#row-headers), else by its first column. Set 
 | --- | --- |
 | `Enter` or `Space` on a handle | Opens the menu |
 | `Escape` while dragging | Puts the row back |
+
+## Edit rows
+
+Set `editable` on a header to `"text"` or `"number"` to let people correct a row where it is. The Edit button at the end of a row, or a press on one of its editable cells, puts fields in place of the text. Nothing else moves.
+
+The table keeps what people change in `changes`, by row id and column key, and never writes to `rows`. A changed cell has a mark in its corner, and Undo brings back the saved row. Bind to `changes`, save them together, then set it to `{}`. Sorting and filtering use the saved values, so a row stays where it is while someone edits it.
+
+<FileSource src="/framed/DataTable/DataTableEditRows" />
+
+`validateRow` gets a row with its changes and returns a message for each column that has a problem. The table asks when people leave the row, and shows the message below it. A draft with a problem stays in `changes`, so check the rows again before you save.
+
+| Key | Does |
+| --- | --- |
+| `Tab` | Goes to the next field, then to Done and Cancel |
+| `Enter` in a field | Keeps the changes, or goes to the field with a problem |
+| `Escape` | Drops this edit. Earlier changes to the row stay |
+
+- **Your own field:** set `editable: true` and put the field in the `editCell` slot. Give it `size`, `labelText`, `invalid` and `describedBy` from the slot, and call `set` with each new value.
+- **Numbers** in a `kind: "number"` column use the column's `format` and the table's `locale`.
+- **Rows that are closed** to changes go in `nonEditableRowIds`.
+- **Open a row** from the page, such as the first one with a problem, with `editingRowId`.
+
+Leave `priority` off an editable column, as a column that has no room shows no field. A table with `virtualize` can't be edited.
 
 ## Compare rows
 
