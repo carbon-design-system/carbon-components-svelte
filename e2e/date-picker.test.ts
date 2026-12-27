@@ -10,6 +10,15 @@ const dayIn = (calendar: Locator, day: number) =>
     .locator(".bx--date-picker__day:not(.bx--date-picker__day--outside-month)")
     .filter({ hasText: new RegExp(`^${day}$`) });
 
+/** Marks the calendar with `data-replayed` if its open animation starts again. */
+const watchForReplay = (calendar: Locator) =>
+  calendar.evaluate((node) => {
+    node.addEventListener("animationstart", (event) => {
+      if (event.animationName === "date-picker-calendar-enter")
+        node.dataset.replayed = "";
+    });
+  });
+
 test.describe("DatePicker", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/date-picker.html");
@@ -163,28 +172,13 @@ test.describe("DatePicker", () => {
   test("range: switching between inputs keeps calendar open without replaying animation", async ({
     page,
   }) => {
-    // The fixture opts into `animate` for this
-    // picker; Carbon's own default is now animate: false, which would make
-    // this no-replay assertion trivially true.
+    // Needs the fixture's `animate`, which is off by default.
     await page.getByTestId("date-picker-range-start").click();
     const calendar = calendarOf(page, "range");
     await expect(calendar).toHaveClass(/open/);
 
-    // Wait for the initial open animation to finish before instrumenting so we
-    // don't catch its animationstart. Switching focus between the two inputs
-    // must not replay the slide-in animation.
     await animationsFinished(page);
-    await page.evaluate(() => {
-      const cals = document.querySelectorAll(".bx--date-picker__calendar");
-      const cal = cals[cals.length - 1] as HTMLElement;
-      const w = window as unknown as { __fpAnimStarts: number };
-      w.__fpAnimStarts = 0;
-      cal.addEventListener("animationstart", (e) => {
-        if ((e as AnimationEvent).animationName === "fpFadeInDown") {
-          w.__fpAnimStarts += 1;
-        }
-      });
-    });
+    await watchForReplay(calendar);
 
     await page.getByTestId("date-picker-range-end").click();
     await expect(calendar).toHaveClass(/open/);
@@ -192,53 +186,27 @@ test.describe("DatePicker", () => {
     await expect(calendar).toHaveClass(/open/);
     await animationsFinished(page);
 
-    const finalStarts = await page.evaluate(
-      () => (window as unknown as { __fpAnimStarts: number }).__fpAnimStarts,
-    );
-    expect(finalStarts).toBe(0);
+    await expect(calendar).not.toHaveAttribute("data-replayed");
   });
 
-  test("tab blur/refocus does not replay open animation", async ({
-    page,
-    context,
-  }) => {
-    // The fixture opts into `animate` for this
-    // picker; Carbon's own default is now animate: false, which would make
-    // this no-replay assertion trivially true.
+  test("tab blur/refocus does not replay open animation", async ({ page }) => {
+    // Needs the fixture's `animate`, which is off by default.
     const input = page.getByLabel("Meeting date");
     await input.click();
     const calendar = calendarOf(page, "single");
     await expect(calendar).toHaveClass(/open/);
 
-    // Wait for the initial open animation to finish before instrumenting.
     await animationsFinished(page);
-    await page.evaluate(() => {
-      const cals = document.querySelectorAll(".bx--date-picker__calendar");
-      const cal = cals[0] as HTMLElement;
-      const w = window as unknown as { __fpAnimStarts: number };
-      w.__fpAnimStarts = 0;
-      cal.addEventListener("animationstart", (e) => {
-        if ((e as AnimationEvent).animationName === "fpFadeInDown") {
-          w.__fpAnimStarts += 1;
-        }
-      });
-    });
+    await watchForReplay(calendar);
 
-    // Simulate a tab blur/refocus: opening another page steals focus from the
-    // input, then bringing the original page back refocuses it.
-    const other = await context.newPage();
-    await other.goto("about:blank");
-    await other.bringToFront();
-    await page.waitForTimeout(100);
-    await page.bringToFront();
-    await other.close();
+    // What leaving the tab and coming back fires. Headless Chrome keeps every
+    // page focused, so opening another page fires neither.
+    await input.blur();
+    await input.focus();
     await animationsFinished(page);
 
     await expect(calendar).toHaveClass(/open/);
-    const finalStarts = await page.evaluate(
-      () => (window as unknown as { __fpAnimStarts: number }).__fpAnimStarts,
-    );
-    expect(finalStarts).toBe(0);
+    await expect(calendar).not.toHaveAttribute("data-replayed");
   });
 
   test("range: Escape closes calendar", async ({ page }) => {
