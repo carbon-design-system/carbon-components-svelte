@@ -381,6 +381,7 @@ html {
 }
 
 [class*="bx--col"] > h2.bx--type-heading-04,
+.component-api > div > h2.bx--type-heading-04,
 .bx--tab-content > h2.bx--type-heading-04 {
   padding-top: var(--cds-spacing-07);
   margin-bottom: var(--cds-spacing-05);
@@ -402,6 +403,7 @@ html {
 }
 
 .bx--col > h2.bx--type-heading-04,
+.component-api > div > h2.bx--type-heading-04,
 .bx--tab-content > h2.bx--type-heading-04,
 .bx--col > h3.bx--type-heading-03,
 .bx--tab-content > h3.bx--type-heading-03,
