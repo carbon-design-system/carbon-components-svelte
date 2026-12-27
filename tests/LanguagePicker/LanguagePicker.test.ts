@@ -1,31 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { languageName } from "../../src/utils/intl-display-names.js";
+import { getInput, open, optionNames, typed } from "../IntlPicker/helpers";
 import { user } from "../utils/user";
 import LanguagePicker from "./LanguagePicker.test.svelte";
 
-function getInput() {
-  const input = screen.getByRole("combobox");
-  assert(input instanceof HTMLInputElement);
-  return input;
-}
-
 const values = ["en", "fr", "ar", "he", "pt-BR", "ja"];
 
-const open = () => user.click(getInput());
-
-const optionNames = () =>
-  screen
-    .queryAllByRole("option")
-    .map((o) => o.querySelector(".bx--intl-picker__text")?.textContent);
-
 describe("LanguagePicker", () => {
-  it("shows the name of the value in the field", () => {
-    render(LanguagePicker, { props: { values, value: "fr" } });
-
-    expect(getInput()).toHaveValue("French");
-  });
-
   it("shows each language in the UI locale and in itself, in its own language and direction", async () => {
     render(LanguagePicker, { props: { values } });
     await open();
@@ -118,12 +100,6 @@ describe("LanguagePicker", () => {
   });
 
   describe("search", () => {
-    const typed = async (query: string) => {
-      await user.clear(getInput());
-      await user.type(getInput(), query);
-      return optionNames();
-    };
-
     it("finds a language by its name, tag or endonym", async () => {
       render(LanguagePicker, { props: { values } });
       await open();

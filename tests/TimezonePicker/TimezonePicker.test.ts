@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { getInput } from "../IntlPicker/helpers";
 import { user } from "../utils/user";
 import TimezonePicker from "./TimezonePicker.test.svelte";
 
@@ -11,21 +12,7 @@ const values = [
   "UTC",
 ];
 
-function getInput() {
-  const input = screen.getByRole("combobox");
-  assert(input instanceof HTMLInputElement);
-  return input;
-}
-
 describe("TimezonePicker", () => {
-  it("shows the city of the value in the field", () => {
-    render(TimezonePicker, {
-      props: { values, value: "America/Los_Angeles" },
-    });
-
-    expect(getInput()).toHaveValue("Los Angeles");
-  });
-
   it("lists zones with their offset and generic name", async () => {
     render(TimezonePicker, {
       props: {
