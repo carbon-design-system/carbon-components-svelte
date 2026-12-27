@@ -90,6 +90,19 @@ export function patternTile(pattern) {
 }
 
 /**
+ * @param {string} base
+ * @param {string | number} key
+ * @returns {string}
+ */
+export function patternTileId(base, key) {
+  const token = String(key).replace(
+    /[^a-z0-9]/gi,
+    (character) => `_${character.charCodeAt(0).toString(16)}_`,
+  );
+  return `${base}-${token}`;
+}
+
+/**
  * The shape of each series: a fixed map, or one per series in order under
  * `"auto"`.
  * @template {string} Name

@@ -16,6 +16,9 @@ export function patternTile(pattern: Pattern): {
   dots?: boolean;
 };
 
+/** An element id for the pattern of one series or bar. Two keys never share one. */
+export function patternTileId(base: string, key: string | number): string;
+
 /** The shape of each series: a fixed map, or one per series in order under `"auto"`. */
 export function assignShapes<Name extends string>(
   keys: ReadonlyArray<string | number>,
