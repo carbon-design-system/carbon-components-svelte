@@ -58,7 +58,12 @@
   import { layoutBarLabels } from "./bar-labels.js";
   import { CHART_CONTEXT } from "./context.js";
   import { pickGroups } from "./model.js";
-  import { assignShapes, PATTERNS, patternTile } from "./shapes.js";
+  import {
+    assignShapes,
+    PATTERNS,
+    patternTile,
+    patternTileId,
+  } from "./shapes.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
   const {
@@ -130,7 +135,7 @@
     .filter((group) => (patterns.get(group.key) ?? "solid") !== "solid")
     .map((group) => ({
       key: group.key,
-      id: `${patternId}-${String(group.key).replace(/[^\w-]/g, "_")}`,
+      id: patternTileId(patternId, group.key),
       color: group.color,
       ...patternTile(
         /** @type {import("./shapes.js").Pattern} */ (patterns.get(group.key)),
@@ -154,7 +159,7 @@
     return [
       {
         key: bar.key,
-        id: `${tile.id}-${String(bar.key).replace(/[^\w-]/g, "_")}`,
+        id: patternTileId(tile.id, bar.key),
         base: tile.id,
         color: tile.color,
         x: bar.x,
