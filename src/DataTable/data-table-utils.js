@@ -18,21 +18,16 @@ export function rowsEqual(a, b) {
 
   if (a.length !== b.length) return false;
 
-  // Fast path: compare by row IDs first, assuming rows have stable IDs.
   for (let i = 0; i < a.length; i++) {
     if (a[i]?.id !== b[i]?.id) return false;
   }
 
-  // If IDs match, do deep comparison of row objects
-  // This catches cases where row data changed but ID stayed the same,
-  // including changes in nested objects (e.g., "contact.company")
   for (let i = 0; i < a.length; i++) {
     const rowA = a[i];
     const rowB = b[i];
 
     if (rowA === rowB) continue;
 
-    // Deep comparison to handle nested objects and arrays
     if (!deepEqual(rowA, rowB)) return false;
   }
 
@@ -135,11 +130,8 @@ export function formatHeaderWidth(header) {
   return styles.join(";");
 }
 
-// Cached collator for compareValues' string fast path. localeCompare(str,
-// locale, options) rebuilds the full ICU collator on every call when an
-// options object is passed — reusing one Intl.Collator's .compare() instead
-// is ~30x faster at scale. Locale is undefined so it defaults to the user's
-// locale, matching localeCompare's prior behavior.
+// One collator for every call: localeCompare with options builds a new one
+// each time, ~30x slower. No locale, so it follows the user's.
 const collator = new Intl.Collator(undefined, {
   // Enable numeric sorting for strings that look like numbers
   // E.g., "10" should come after "2"
@@ -236,7 +228,6 @@ export function compareValues(itemA, itemB, ascending, customSort) {
     }
   }
 
-  // Reverse result for descending order
   return ascending ? result : -result;
 }
 
