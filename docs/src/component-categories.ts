@@ -121,6 +121,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "Countdown",
       "QRCode",
       "Timeline",
+      "Scheduler",
     ],
   },
   {
