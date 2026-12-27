@@ -1,22 +1,32 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import type TooltipComponent from "carbon-components-svelte/Tooltip/Tooltip.svelte";
 import Tooltip from "carbon-components-svelte/Tooltip/Tooltip.svelte";
+import TooltipFooter from "carbon-components-svelte/Tooltip/TooltipFooter.svelte";
 import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
 import { rect } from "../utils/rect";
+import { describeTooltipEscape } from "../utils/tooltip-escape";
 import TooltipCustomIcon from "./TooltipCustomIcon.test.svelte";
-import TooltipDefault from "./TooltipDefault.test.svelte";
 import TooltipEscape from "./TooltipEscape.test.svelte";
 import TooltipFooterFocus from "./TooltipFooterFocus.test.svelte";
-import TooltipFooterStandalone from "./TooltipFooterStandalone.test.svelte";
 import TooltipGroup from "./TooltipGroup.test.svelte";
 import TooltipHideIcon from "./TooltipHideIcon.test.svelte";
-import TooltipHideIconFooter from "./TooltipHideIconFooter.test.svelte";
-import TooltipNoLabel from "./TooltipNoLabel.test.svelte";
 import TooltipOpen from "./TooltipOpen.test.svelte";
-import TooltipPortalDirections from "./TooltipPortalDirections.test.svelte";
 import TooltipTriggerSlot from "./TooltipTriggerSlot.test.svelte";
 import TooltipTwoInstancesFocus from "./TooltipTwoInstancesFocus.test.svelte";
+
+function setup() {
+  const onParentKeydown = vi.fn();
+  render(TooltipEscape, { props: { onParentKeydown } });
+  return {
+    trigger: screen.getByRole("button", { name: "Information" }),
+    other: screen.getByLabelText("Other control"),
+    shown: () => screen.queryByRole("dialog") !== null,
+    onParentKeydown,
+  };
+}
+
+describeTooltipEscape("Tooltip", setup);
 
 describe("Tooltip", () => {
   describe("in a TooltipGroup", () => {
@@ -62,7 +72,7 @@ describe("Tooltip", () => {
   });
 
   it("should render with default props", () => {
-    render(TooltipDefault);
+    render(Tooltip, { props: { iconDescription: "Information" } });
     const trigger = screen.getByRole("button", { name: "Information" });
     expect(trigger).toBeInTheDocument();
     expect(trigger.closest(".bx--tooltip__label")).toBeInTheDocument();
@@ -96,12 +106,17 @@ describe("Tooltip", () => {
   });
 
   it.each([
-    ["with an icon", TooltipDefault, "Information"],
-    ["without an icon", TooltipHideIcon, "Tooltip trigger"],
+    [
+      "with an icon",
+      Tooltip,
+      { iconDescription: "Information" },
+      "Information",
+    ],
+    ["without an icon", TooltipHideIcon, {}, "Tooltip trigger"],
   ])(
     "should reference the tooltip with aria-describedby only while open %s",
-    async (_, Component, name) => {
-      render(Component);
+    async (_, Component, props, name) => {
+      render(Component as typeof Tooltip, { props });
 
       const trigger = screen.getByRole("button", { name });
       expect(trigger).not.toHaveAttribute("aria-describedby");
@@ -121,17 +136,6 @@ describe("Tooltip", () => {
     },
   );
 
-  it("should open tooltip on focus", async () => {
-    render(TooltipDefault);
-
-    const trigger = screen.getByRole("button", { name: "Information" });
-
-    await fireEvent.focus(trigger);
-    const tooltip = screen.getByRole("dialog");
-    expect(tooltip.closest(".bx--tooltip")).toBeInTheDocument();
-    expect(tooltip.closest(".bx--tooltip")).toHaveClass("bx--tooltip--shown");
-  });
-
   it("should close tooltip on Escape key", async () => {
     render(TooltipOpen);
 
@@ -142,40 +146,8 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("stops Escape only when it closes the tooltip", async () => {
-    const onParentKeydown = vi.fn();
-    render(TooltipEscape, { props: { onParentKeydown } });
-
-    const trigger = screen.getByRole("button", { name: "Information" });
-    await fireEvent.focus(trigger);
-    await fireEvent.keyDown(trigger, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(onParentKeydown).not.toHaveBeenCalled();
-
-    // With nothing left to dismiss, Escape reaches ancestors (a Modal).
-    await fireEvent.keyDown(trigger, { key: "Escape" });
-    expect(onParentKeydown).toHaveBeenCalledTimes(1);
-  });
-
-  it("closes a hovered tooltip on Escape before ancestors see it when focus is elsewhere", async () => {
-    const onParentKeydown = vi.fn();
-    render(TooltipEscape, { props: { onParentKeydown } });
-
-    await fireEvent.mouseEnter(
-      screen.getByRole("button", { name: "Information" }),
-    );
-    await vi.advanceTimersByTimeAsync(100);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    const other = screen.getByLabelText("Other control");
-    other.focus();
-    await fireEvent.keyDown(other, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(onParentKeydown).not.toHaveBeenCalled();
-  });
-
   it("should open tooltip on mouseenter", async () => {
-    render(TooltipDefault);
+    render(Tooltip, { props: { iconDescription: "Information" } });
 
     const trigger = screen.getByRole("button", { name: "Information" });
 
@@ -201,7 +173,7 @@ describe("Tooltip", () => {
   });
 
   it("should cancel close when re-entering tooltip", async () => {
-    render(TooltipDefault);
+    render(Tooltip, { props: { iconDescription: "Information" } });
 
     const trigger = screen.getByRole("button", { name: "Information" });
 
@@ -258,36 +230,27 @@ describe("Tooltip", () => {
     },
   );
 
-  it("should apply correct direction classes when using portal tooltip", async () => {
-    // jsdom lays everything out at 0,0, where no side has room and the portal
-    // flips left to right. Center every box so each direction fits unflipped.
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
-      rect({ left: 400, top: 300, width: 20, height: 20 }),
-    );
-    render(TooltipPortalDirections);
-    await vi.advanceTimersByTimeAsync(0);
+  it.each(["top", "right", "bottom", "left"] as const)(
+    "applies the %s class to a portalled tooltip",
+    async (direction) => {
+      // jsdom lays everything out at 0,0, where no side has room and the portal
+      // flips left to right. Center every box so each direction fits unflipped.
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        rect({ left: 400, top: 300, width: 20, height: 20 }),
+      );
+      render(Tooltip, {
+        props: { portalTooltip: true, open: true, direction },
+      });
+      await vi.advanceTimersByTimeAsync(0);
 
-    const topTooltip = screen
-      .getByText("Portal tooltip top")
-      .closest(".bx--tooltip");
-    const rightTooltip = screen
-      .getByText("Portal tooltip right")
-      .closest(".bx--tooltip");
-    const bottomTooltip = screen
-      .getByText("Portal tooltip bottom")
-      .closest(".bx--tooltip");
-    const leftTooltip = screen
-      .getByText("Portal tooltip left")
-      .closest(".bx--tooltip");
-
-    expect(topTooltip).toHaveClass("bx--tooltip--top");
-    expect(bottomTooltip).toHaveClass("bx--tooltip--bottom");
-    expect(rightTooltip).toHaveClass("bx--tooltip--right");
-    expect(leftTooltip).toHaveClass("bx--tooltip--left");
-  });
+      expect(screen.getByRole("dialog").closest(".bx--tooltip")).toHaveClass(
+        `bx--tooltip--${direction}`,
+      );
+    },
+  );
 
   it("should not open tooltip on focus caused by mouse", async () => {
-    render(TooltipDefault);
+    render(Tooltip, { props: { iconDescription: "Information" } });
 
     const trigger = screen.getByRole("button", { name: "Information" });
 
@@ -299,7 +262,7 @@ describe("Tooltip", () => {
   });
 
   it("TooltipFooter should not throw when rendered outside a Tooltip", () => {
-    expect(() => render(TooltipFooterStandalone)).not.toThrow();
+    expect(() => render(TooltipFooter)).not.toThrow();
   });
 
   it("should move focus into the footer when opened via keyboard", async () => {
@@ -312,7 +275,7 @@ describe("Tooltip", () => {
   });
 
   it("returns focus to the trigger on Escape from the content with hideIcon", async () => {
-    render(TooltipHideIconFooter);
+    render(TooltipFooterFocus, { props: { hideIcon: true } });
 
     const trigger = screen.getByRole("button", { name: "Resource list" });
     await fireEvent.focus(trigger);
@@ -363,7 +326,7 @@ describe("Tooltip", () => {
   });
 
   it("should have a non-empty accessible name with no props set", () => {
-    render(TooltipNoLabel);
+    render(Tooltip);
 
     const trigger = screen.getByRole("button");
     expect(trigger.getAttribute("aria-label")).toBeTruthy();
