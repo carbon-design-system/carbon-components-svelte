@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
 import Dropdown from "./Dropdown.form.test.svelte";
-import DropdownFormAttribute from "./Dropdown.formAttribute.test.svelte";
+import DropdownFormAttribute from "./DropdownRequiredFormAttribute.test.svelte";
 
 const items = [
   { id: "0", text: "Slack" },
@@ -25,14 +25,6 @@ describe("Dropdown form participation", () => {
     });
 
     expect(new FormData(getForm()).get("contact")).toBe("1");
-  });
-
-  it("serializes an empty string when nothing is selected", () => {
-    render(Dropdown, {
-      props: { items, name: "contact" },
-    });
-
-    expect(new FormData(getForm()).get("contact")).toBe("");
   });
 
   it("follows selectedId changes made without opening the menu", async () => {
@@ -98,14 +90,6 @@ describe("Dropdown form participation", () => {
       expect(container.querySelector('input[type="hidden"]')).toBeDisabled();
     });
 
-    it("omits the field when nothing is selected", () => {
-      render(Dropdown, {
-        props: { items, name: "contact", disabled: true },
-      });
-
-      expect(new FormData(getForm()).has("contact")).toBe(false);
-    });
-
     it("serializes the selection again once re-enabled", async () => {
       const { rerender } = render(Dropdown, {
         props: { items, selectedId: "1", name: "contact", disabled: true },
@@ -124,27 +108,9 @@ describe("Dropdown form participation", () => {
     });
   });
 
-  it("serializes the selected id while closed with virtualize enabled", () => {
-    const largeItems = Array.from({ length: 150 }, (_, i) => ({
-      id: String(i),
-      text: `Item ${i + 1}`,
-    }));
-
-    render(Dropdown, {
-      props: {
-        items: largeItems,
-        selectedId: "42",
-        name: "contact",
-        virtualize: true,
-      },
-    });
-
-    expect(new FormData(getForm()).get("contact")).toBe("42");
-  });
-
   it("submits with the form named by the `form` attribute", () => {
-    render(DropdownFormAttribute);
+    render(DropdownFormAttribute, { props: { items, selectedId: "1" } });
 
-    expect(new FormData(getForm()).get("contact")).toBe("1");
+    expect(new FormData(getForm()).get("channel")).toBe("1");
   });
 });

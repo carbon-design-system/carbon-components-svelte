@@ -3,6 +3,7 @@
   import type { ComponentProps } from "svelte";
 
   export let items: ComponentProps<Dropdown>["items"] = [];
+  export let selectedId: ComponentProps<Dropdown>["selectedId"] = undefined;
 </script>
 
 <form id="outside-form" data-testid="form"></form>
@@ -13,4 +14,5 @@
   name="channel"
   labelText="Channel"
   {items}
+  {selectedId}
 />
