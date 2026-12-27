@@ -5,6 +5,7 @@ import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeView from "./TreeView.test.svelte";
 import TreeViewTypeahead from "./TreeView.typeahead.test.svelte";
+import { getToggleButton } from "./helpers";
 
 describe("TreeView WAI-ARIA completeness", () => {
   it("sets aria-level, aria-posinset, and aria-setsize on root-level nodes", () => {
@@ -25,11 +26,7 @@ describe("TreeView WAI-ARIA completeness", () => {
   it("sets aria-level, aria-posinset, and aria-setsize on nested nodes", async () => {
     render(TreeView);
 
-    const analyticsToggle = treeItemById(1).querySelector(
-      ".bx--tree-parent-node__toggle",
-    );
-    assert(analyticsToggle instanceof HTMLElement);
-    await user.click(analyticsToggle);
+    await user.click(getToggleButton(treeItemById(1)));
 
     // Analytics' children: IBM Analytics Engine(2), IBM Cloud SQL Query(5), IBM Db2 Warehouse(6)
     const engineItem = treeItemById(2);

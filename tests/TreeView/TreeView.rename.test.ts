@@ -20,14 +20,17 @@ async function findRenameInput(): Promise<HTMLInputElement> {
   return input;
 }
 
+async function startRename(id: string): Promise<HTMLInputElement> {
+  treeItemById(id).focus();
+  await user.keyboard("{F2}");
+  return findRenameInput();
+}
+
 describe("TreeView inline rename", () => {
   it("swaps in an input with the node text selected on F2", async () => {
     render(TreeViewRename);
 
-    treeItemById("leaf").focus();
-    await user.keyboard("{F2}");
-
-    const input = await findRenameInput();
+    const input = await startRename("leaf");
     expect(input).toHaveValue("Leaf");
     expect(input).toHaveFocus();
     expect(input.selectionStart).toBe(0);
@@ -50,9 +53,7 @@ describe("TreeView inline rename", () => {
     const onRename = vi.fn();
     render(TreeViewRename, { onRename });
 
-    treeItemById("leaf").focus();
-    await user.keyboard("{F2}");
-    await findRenameInput();
+    await startRename("leaf");
     await user.keyboard("Renamed{Enter}");
 
     expect(onRename).toHaveBeenCalledWith({
@@ -67,9 +68,7 @@ describe("TreeView inline rename", () => {
     const onRename = vi.fn();
     render(TreeViewRename, { onRename });
 
-    treeItemById("leaf").focus();
-    await user.keyboard("{F2}");
-    await findRenameInput();
+    await startRename("leaf");
     await user.keyboard("Renamed");
     await user.click(document.body);
 
@@ -85,9 +84,7 @@ describe("TreeView inline rename", () => {
     render(TreeViewRename, { onRename });
 
     const leaf = treeItemById("leaf");
-    leaf.focus();
-    await user.keyboard("{F2}");
-    await findRenameInput();
+    await startRename("leaf");
     await user.keyboard("Renamed{Escape}");
 
     await waitFor(() => expect(leaf).toHaveFocus());
@@ -96,26 +93,15 @@ describe("TreeView inline rename", () => {
     expect(onRename).not.toHaveBeenCalled();
   });
 
-  it("reports nothing when the committed text is unchanged", async () => {
+  it.each([
+    ["unchanged", "{Enter}"],
+    ["whitespace-only", "   {Enter}"],
+  ])("reports nothing when the committed text is %s", async (_, keys) => {
     const onRename = vi.fn();
     render(TreeViewRename, { onRename });
 
-    treeItemById("leaf").focus();
-    await user.keyboard("{F2}");
-    await findRenameInput();
-    await user.keyboard("{Enter}");
-
-    expect(onRename).not.toHaveBeenCalled();
-  });
-
-  it("reports nothing when the committed text is whitespace-only", async () => {
-    const onRename = vi.fn();
-    render(TreeViewRename, { onRename });
-
-    treeItemById("leaf").focus();
-    await user.keyboard("{F2}");
-    await findRenameInput();
-    await user.keyboard("   {Enter}");
+    await startRename("leaf");
+    await user.keyboard(keys);
 
     expect(onRename).not.toHaveBeenCalled();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -125,9 +111,7 @@ describe("TreeView inline rename", () => {
     render(TreeViewRename);
 
     const leaf = treeItemById("leaf");
-    leaf.focus();
-    await user.keyboard("{F2}");
-    const input = await findRenameInput();
+    const input = await startRename("leaf");
     await user.keyboard(" x");
 
     expect(input).toHaveFocus();
@@ -190,9 +174,7 @@ describe("TreeView inline rename", () => {
       ],
     });
 
-    treeItemById("b").focus();
-    await user.keyboard("{F2}");
-    const input = await findRenameInput();
+    const input = await startRename("b");
     expect(input).toHaveValue("Beta");
     await user.keyboard("Gamma{Enter}");
 

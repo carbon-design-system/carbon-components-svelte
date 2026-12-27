@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewLazyLoad from "./TreeView.lazyLoad.test.svelte";
+import { getToggleButton } from "./helpers";
 
 // The root row's `aria-owns`-referenced subtree contains the `children` slot
 // content once expanded, which pollutes accessible-name computation in jsdom
@@ -13,10 +14,8 @@ describe("TreeView lazy loading (hasChildren + children slot)", () => {
 
     const root = treeItemById("root");
     expect(root).toHaveAttribute("aria-expanded", "false");
-    const toggle = root.querySelector(".bx--tree-parent-node__toggle");
-    assert(toggle instanceof HTMLElement);
 
-    await user.click(toggle);
+    await user.click(getToggleButton(root));
 
     expect(root).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/Loading Root/)).toBeInTheDocument();

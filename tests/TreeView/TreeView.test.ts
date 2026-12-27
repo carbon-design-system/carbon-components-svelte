@@ -16,36 +16,7 @@ import TreeView from "./TreeView.test.svelte";
 import TreeViewDuplicateIds from "./TreeViewDuplicateIds.test.svelte";
 import TreeViewGenerics from "./TreeViewGenerics.test.svelte";
 import { cloudProducts } from "./fixtures";
-import { getAllExpandedItems } from "./helpers";
-
-/**
- * Primary row label: parent markup uses `.bx--tree-node__label__text`.
- * Leaves use `.bx--tree-node__label` only (#3007).
- */
-function treeitemPrimaryLabel(el: HTMLElement): string {
-  const labelled = el.querySelector(".bx--tree-node__label__text");
-  if (labelled?.textContent) {
-    return labelled.textContent.replace(/\s+/g, " ").trim();
-  }
-  const label = el.querySelector(".bx--tree-node__label");
-  return label?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-}
-
-/**
- * `getByRole({ name })` matches descendant text (#3007).
- * Pick the expandable parent row.
- */
-function getNamedParentTreeitem(name: RegExp): HTMLElement {
-  const found = screen
-    .getAllByRole("treeitem", { name })
-    .find(
-      (n) =>
-        n instanceof HTMLElement &&
-        n.classList.contains("bx--tree-parent-node"),
-    );
-  assert(found instanceof HTMLElement);
-  return found;
-}
+import { clickWith, getAllExpandedItems, getToggleButton } from "./helpers";
 
 describe("TreeView", () => {
   const noExpandedItems = () => {
@@ -53,9 +24,6 @@ describe("TreeView", () => {
       0,
     );
   };
-
-  const getItemByName = (name: string | RegExp) =>
-    screen.getByRole("treeitem", { name });
 
   it("can select a node", async () => {
     const onSelect = vi.fn();
@@ -151,13 +119,7 @@ describe("TreeView", () => {
     render(TreeView, { onToggle });
 
     const analyticsNode = treeItemById(1);
-    const toggleButton = analyticsNode.querySelector(
-      ".bx--tree-parent-node__toggle",
-    );
-
-    expect(toggleButton).toBeInTheDocument();
-
-    assert(toggleButton instanceof HTMLElement);
+    const toggleButton = getToggleButton(analyticsNode);
 
     const lastToggleDetail = () => onToggle.mock.lastCall?.[0];
 
@@ -341,27 +303,30 @@ describe("TreeView", () => {
   it("End key moves focus to the last non-disabled treeitem", async () => {
     render(TreeView);
 
-    const firstItem = getItemByName(/AI \/ Machine learning/);
+    const firstItem = treeItemById(0);
     firstItem.focus();
 
     await user.keyboard("{End}");
 
-    expect(getNamedParentTreeitem(/Databases/)).toHaveFocus();
+    expect(treeItemById(9)).toHaveFocus();
   });
 
   it("Home key moves focus to the first treeitem", async () => {
     render(TreeView);
 
-    const databases = getNamedParentTreeitem(/Databases/);
+    const databases = treeItemById(9);
     databases.focus();
 
     await user.keyboard("{Home}");
 
-    const firstItem = getItemByName(/AI \/ Machine learning/);
+    const firstItem = treeItemById(0);
     expect(firstItem).toHaveFocus();
   });
 
-  it("selects node with Enter key", async () => {
+  it.each([
+    ["Enter", "{Enter}"],
+    ["Space", " "],
+  ])("selects node with %s key", async (_, key) => {
     const onSelect = vi.fn();
     const onSelectedIds = vi.fn();
 
@@ -370,27 +335,7 @@ describe("TreeView", () => {
     const firstItem = treeItemById(0);
     firstItem.focus();
 
-    await user.keyboard("{Enter}");
-
-    expect(onSelectedIds).toHaveBeenCalledWith([0]);
-    expect(onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: 0,
-        text: "AI / Machine learning",
-      }),
-    );
-  });
-
-  it("selects node with Space key", async () => {
-    const onSelect = vi.fn();
-    const onSelectedIds = vi.fn();
-
-    render(TreeView, { onSelect, onSelectedIds });
-
-    const firstItem = treeItemById(0);
-    firstItem.focus();
-
-    await user.keyboard(" ");
+    await user.keyboard(key);
 
     expect(onSelectedIds).toHaveBeenCalledWith([0]);
     expect(onSelect).toHaveBeenCalledWith(
@@ -525,19 +470,10 @@ describe("TreeView Props", () => {
 
       await user.keyboard(`{${modifier}>}a{/${modifier}}`);
 
-      expect(
-        [...(component.selectedIds ?? [])].sort(
-          (a, b) => Number(a) - Number(b),
-        ),
-      ).toEqual([0, 1, 7, 9]);
-      const selectedItems = screen.getAllByRole("treeitem", { selected: true });
-      const names = selectedItems.map(treeitemPrimaryLabel).sort();
-      expect(names).toEqual([
-        "AI / Machine learning",
-        "Analytics",
-        "Blockchain",
-        "Databases",
-      ]);
+      expect(component.selectedIds?.toSorted()).toEqual([0, 1, 7, 9]);
+      expect(screen.getAllByRole("treeitem", { selected: true })).toEqual(
+        [0, 1, 7, 9].map((id) => treeItemById(id)),
+      );
     },
   );
 
@@ -593,9 +529,7 @@ describe("TreeView Props", () => {
     });
 
     await user.click(treeItemById(0));
-    await user.keyboard("{Meta>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Meta}");
+    await clickWith("Meta", 7);
 
     expect(component.selectedIds).toEqual([0, 7]);
   });
@@ -608,23 +542,17 @@ describe("TreeView Props", () => {
       onSelect,
     });
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 7);
 
     expect(treeItemById(7)).toHaveAttribute("aria-selected", "false");
     expect(treeItemById(0)).toHaveAttribute("aria-selected", "true");
     expect(treeItemById(9)).toHaveAttribute("aria-selected", "true");
-    expect(
-      [...(component.selectedIds ?? [])].sort((a, b) => Number(a) - Number(b)),
-    ).toEqual([0, 9]);
+    expect(component.selectedIds?.toSorted()).toEqual([0, 9]);
     expect(onSelect).toHaveBeenLastCalledWith(
       expect.objectContaining({ id: 7, selected: false }),
     );
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 7);
 
     expect(treeItemById(7)).toHaveAttribute("aria-selected", "true");
   });
@@ -695,11 +623,7 @@ describe("TreeView Props", () => {
       treeItemById(0).focus();
       await user.keyboard("{Shift>}{ArrowDown}{/Shift}");
 
-      expect(
-        [...(component.selectedIds ?? [])].sort(
-          (a, b) => Number(a) - Number(b),
-        ),
-      ).toEqual([1, 2, 5, 6]);
+      expect(component.selectedIds?.toSorted()).toEqual([1, 2, 5, 6]);
     });
 
     it("only moves focus when multiselect is off", async () => {
@@ -729,9 +653,7 @@ describe("TreeView Props", () => {
     await user.click(aiItem);
     expect(aiItem).toHaveAttribute("aria-selected", "true");
 
-    await user.keyboard("{Control>}");
-    await user.click(blockchainItem);
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 7);
 
     expect(aiItem).toHaveAttribute("aria-selected", "false");
     expect(blockchainItem).toHaveAttribute("aria-selected", "true");
@@ -763,9 +685,7 @@ describe("TreeView Props", () => {
     expect(sparkItem).toHaveAttribute("aria-selected", "true");
     expect(treeItemById(4)).toHaveAttribute("aria-selected", "true");
 
-    await user.keyboard("{Control>}");
-    await user.click(analyticsItem);
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 1);
 
     expect(analyticsItem).toHaveAttribute("aria-selected", "false");
     expect(sparkItem).toHaveAttribute("aria-selected", "false");
@@ -778,9 +698,7 @@ describe("TreeView Props", () => {
 
     await user.click(treeItemById(0));
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 7);
 
     // Children of collapsed parents are not visible, so they are not in the
     // range (id=2 is a child of collapsed Analytics).
@@ -796,9 +714,7 @@ describe("TreeView Props", () => {
     await user.click(treeItemById(2));
     await rerender({ expandedIds: [] });
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 7);
 
     expect(component.selectedIds).toEqual([7]);
   });
@@ -811,9 +727,7 @@ describe("TreeView Props", () => {
 
     await user.click(treeItemById(0));
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 7);
 
     expect(component.selectedIds?.toSorted()).toEqual([0, 1, 2, 5, 6, 7]);
   });
@@ -828,9 +742,7 @@ describe("TreeView Props", () => {
     await user.click(treeItemById(9));
     expect(component.selectedIds).toEqual([9]);
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 7);
 
     expect(component.selectedIds?.toSorted()).toEqual([7, 9]);
   });
@@ -844,14 +756,10 @@ describe("TreeView Props", () => {
 
     await user.click(treeItemById(0));
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(1));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 1);
     expect(component.selectedIds?.toSorted()).toEqual([0, 1, 2, 5, 6]);
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(1));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 1);
     expect(component.selectedIds).toEqual([0]);
   });
 
@@ -880,9 +788,7 @@ describe("TreeView Props", () => {
 
     await user.click(treeItemById(0));
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(2));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 2);
 
     expect(component.selectedIds).toEqual([0, 2]);
   });
@@ -895,9 +801,7 @@ describe("TreeView Props", () => {
 
     await user.click(treeItemById(0));
 
-    await user.keyboard("{Shift>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Shift}");
+    await clickWith("Shift", 7);
 
     // Range covers AI (0), Analytics (1), Blockchain (7); each expands to
     // itself plus its direct (non-disabled) children.
@@ -933,10 +837,7 @@ describe("TreeView Generics", () => {
       render(TreeViewGenerics);
 
       const electronics = treeItemById("electronics");
-      const toggle = electronics.querySelector(".bx--tree-parent-node__toggle");
-      assert(toggle instanceof HTMLElement);
-
-      await user.click(toggle);
+      await user.click(getToggleButton(electronics));
       expect(electronics).toHaveAttribute("aria-expanded", "true");
 
       const laptop = treeItemById("laptop");
@@ -954,11 +855,7 @@ describe("TreeView Generics", () => {
 
       await user.click(treeItemById("electronics"));
 
-      const toggle = treeItemById("electronics").querySelector(
-        ".bx--tree-parent-node__toggle",
-      );
-      assert(toggle instanceof HTMLElement);
-      await user.click(toggle);
+      await user.click(getToggleButton(treeItemById("electronics")));
 
       await user.click(treeItemById("laptop"));
 
@@ -1299,12 +1196,6 @@ describe("TreeViewNode href", () => {
 });
 
 describe("TreeView autoCollapse", () => {
-  const getToggleButton = (node: HTMLElement) => {
-    const button = node.querySelector(".bx--tree-parent-node__toggle");
-    assert(button instanceof HTMLElement);
-    return button;
-  };
-
   it("collapses sibling nodes when autoCollapse is true", async () => {
     render(TreeViewAutoCollapse, { autoCollapse: true });
 

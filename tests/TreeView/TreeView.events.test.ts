@@ -13,20 +13,19 @@ import { user } from "../utils/user";
 import TreeViewChangeEvents from "./TreeView.changeEvents.test.svelte";
 import TreeViewActiveSelect from "./TreeViewActiveSelect.test.svelte";
 import { cloudProductsSubset } from "./fixtures";
-import { expectOneUnhandledRejection, getAllExpandedItems } from "./helpers";
-
-type ToggleChangeDetail = {
-  expandedIds: ReadonlyArray<string | number>;
-  added: Array<string | number>;
-  removed: Array<string | number>;
-};
+import {
+  clickWith,
+  expectOneUnhandledRejection,
+  getAllExpandedItems,
+  getToggleButton,
+} from "./helpers";
 
 const renderExpandedChange = (
   props: Partial<ComponentProps<TreeViewChangeEvents>> = {},
 ) => render(TreeViewChangeEvents, { nodes: cloudProductsSubset(), ...props });
 
-function lastToggleDetail(spy: ReturnType<typeof vi.fn>): ToggleChangeDetail {
-  return spy.mock.calls.at(-1)?.[0] as ToggleChangeDetail;
+function lastToggleDetail(spy: ReturnType<typeof vi.fn>): ExpandedChangeDetail {
+  return spy.mock.calls.at(-1)?.[0] as ExpandedChangeDetail;
 }
 
 describe("TreeView toggle:change", () => {
@@ -35,10 +34,7 @@ describe("TreeView toggle:change", () => {
     const onToggle = vi.fn();
     renderExpandedChange({ onToggleChange, onToggle });
 
-    const toggle = treeItemById(1).querySelector(
-      ".bx--tree-parent-node__toggle",
-    );
-    assert(toggle instanceof HTMLElement);
+    const toggle = getToggleButton(treeItemById(1));
 
     await user.click(toggle);
     await waitFor(() => expect(onToggleChange).toHaveBeenCalledTimes(1));
@@ -227,16 +223,12 @@ describe("TreeView toggle:change", () => {
 });
 
 type Id = string | number;
-type SelectChangeDetail = {
-  selectedIds: ReadonlyArray<Id>;
-  added: Id[];
-  removed: Id[];
-};
 
 const byNumber = (a: Id, b: Id) => Number(a) - Number(b);
 
-const lastSelectDetail = (spy: ReturnType<typeof vi.fn>): SelectChangeDetail =>
-  spy.mock.calls.at(-1)?.[0] as SelectChangeDetail;
+const lastSelectDetail = (
+  spy: ReturnType<typeof vi.fn>,
+): SelectionChangeDetail => spy.mock.calls.at(-1)?.[0] as SelectionChangeDetail;
 
 describe("TreeView select:change", () => {
   it("fires on a plain click with the new selection and delta", async () => {
@@ -281,9 +273,7 @@ describe("TreeView select:change", () => {
       removed: [],
     });
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 7);
     await vi.waitFor(() => expect(onSelectChange).toHaveBeenCalledTimes(2));
     expect(lastSelectDetail(onSelectChange)).toEqual({
       selectedIds: [0, 7],
@@ -291,9 +281,7 @@ describe("TreeView select:change", () => {
       removed: [],
     });
 
-    await user.keyboard("{Control>}");
-    await user.click(treeItemById(7));
-    await user.keyboard("{/Control}");
+    await clickWith("Control", 7);
     await vi.waitFor(() => expect(onSelectChange).toHaveBeenCalledTimes(3));
     expect(lastSelectDetail(onSelectChange)).toEqual({
       selectedIds: [0],
@@ -544,31 +532,24 @@ describe("TreeView change event generics", () => {
 });
 
 describe("TreeView auto-select on active node", () => {
-  it("does not re-select a parent node the consumer has deselected while it stays active", async () => {
-    const { component } = render(TreeViewActiveSelect);
-    await tick();
+  it.each([
+    ["parent", 3],
+    ["leaf", 2],
+  ])(
+    "does not re-select a %s the consumer has deselected while it stays active",
+    async (_, id) => {
+      const { component } = render(TreeViewActiveSelect);
+      await tick();
 
-    component.activeId = 3;
-    await tick();
-    expect(component.selectedIds).toEqual([3]);
+      component.activeId = id;
+      await tick();
+      expect(component.selectedIds).toEqual([id]);
 
-    component.selectedIds = [];
-    await tick();
-    expect(component.selectedIds).toEqual([]);
-  });
-
-  it("does not re-select a node the consumer has deselected while it stays active", async () => {
-    const { component } = render(TreeViewActiveSelect);
-    await tick();
-
-    component.activeId = 2;
-    await tick();
-    expect(component.selectedIds).toEqual([2]);
-
-    component.selectedIds = [];
-    await tick();
-    expect(component.selectedIds).toEqual([]);
-  });
+      component.selectedIds = [];
+      await tick();
+      expect(component.selectedIds).toEqual([]);
+    },
+  );
 
   it("auto-selects a programmatic activeId after a click", async () => {
     const { component } = render(TreeViewActiveSelect);
