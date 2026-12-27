@@ -467,6 +467,14 @@ describe("FileUploader", () => {
       rejected: [{ name: "file1.txt", reason: "duplicate" }],
     },
     {
+      title: "takes the same file again in single mode with preventDuplicate",
+      props: { multiple: false, preventDuplicate: true },
+      first: [["file1.txt", 8]],
+      files: [["file1.txt", 8]],
+      rows: ["file1.txt"],
+      rejected: [],
+    },
+    {
       title: "keeps a duplicate when preventDuplicate is false (default)",
       props: {},
       first: [["file1.txt", 8]],
