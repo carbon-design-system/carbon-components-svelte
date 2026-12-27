@@ -314,11 +314,7 @@
         class:bx--tabs__nav-item--close-icon={true}
         class:bx--tabs__nav-item--close-icon--disabled={disabled}
         {disabled}
-        on:click|preventDefault|stopPropagation={() => {
-          if (!disabled) {
-            dismiss(id);
-          }
-        }}
+        on:click|preventDefault|stopPropagation={() => dismiss(id)}
       >
         <Close aria-hidden="true" />
       </button>

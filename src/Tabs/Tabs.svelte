@@ -712,17 +712,10 @@
     }
     focusedIndex = -1;
   }
-  $: currentTab = $tabs[selectedIndex] || undefined;
-  $: currentContent = $content[selectedIndex] || undefined;
-  $: {
-    if (currentTab) {
-      selectedTab.set(currentTab.id);
-    }
-
-    if (currentContent) {
-      selectedContent.set(currentContent.id);
-    }
-  }
+  $: currentTab = $tabs[selectedIndex];
+  $: currentContent = $content[selectedIndex];
+  $: if (currentTab) selectedTab.set(currentTab.id);
+  $: if (currentContent) selectedContent.set(currentContent.id);
   // Recompute overflow when the set of tabs changes (added/removed/relabeled).
   $: if ($tabs) {
     tick().then(remeasureOverflow);

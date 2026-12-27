@@ -536,17 +536,10 @@
     }
     focusedIndex = -1;
   }
-  $: currentTab = $tabs[selectedIndex] || undefined;
-  $: currentContent = $content[selectedIndex] || undefined;
-  $: {
-    if (currentTab) {
-      selectedTab.set(currentTab.id);
-    }
-
-    if (currentContent) {
-      selectedContent.set(currentContent.id);
-    }
-  }
+  $: currentTab = $tabs[selectedIndex];
+  $: currentContent = $content[selectedIndex];
+  $: if (currentTab) selectedTab.set(currentTab.id);
+  $: if (currentContent) selectedContent.set(currentContent.id);
   // Roving focus follows the visual orientation: arrow Up/Down in the vertical
   // column, arrow Left/Right in the horizontal row.
   /** @type {"horizontal" | "vertical"} */
