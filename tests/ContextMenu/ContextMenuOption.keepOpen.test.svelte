@@ -8,13 +8,9 @@
   export let selectedIds: ComponentProps<ContextMenuGroup>["selectedIds"] = [];
   export let selectedId: ComponentProps<ContextMenuRadioGroup>["selectedId"] =
     "list";
-
-  export let open = false;
-  export let x = 0;
-  export let y = 0;
 </script>
 
-<ContextMenu bind:open {x} {y}>
+<ContextMenu open x={100} y={100}>
   <ContextMenuGroup labelText="Columns" bind:selectedIds>
     <ContextMenuOption id="name" labelText="Name" />
     <ContextMenuOption

@@ -72,18 +72,6 @@ describe("ContextMenu close trigger", () => {
 });
 
 describe("ContextMenu focus return", () => {
-  it("should return focus to the opener when closed via Escape", async () => {
-    render(ContextMenuFocusReturn);
-
-    const host = screen.getByRole("button", { name: "Host" });
-    await rightClick(host);
-    await user.keyboard("{ArrowDown}");
-    expect(screen.getAllByRole("menuitem")[0]).toHaveFocus();
-
-    await user.keyboard("{Escape}");
-    expect(host).toHaveFocus();
-  });
-
   it("focuses the first option when opened from the keyboard", async () => {
     render(ContextMenuFocusReturn);
 

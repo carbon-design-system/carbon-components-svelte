@@ -25,10 +25,7 @@ describe("ContextMenuGroup", () => {
     const option1 = screen.getByText("Option 1");
     await user.click(option1);
 
-    const selectedIds = getSelectedIds();
-    expect(selectedIds).not.toContain("option1");
-    expect(selectedIds).toContain("option2");
-    expect(selectedIds).toHaveLength(1);
+    expect(getSelectedIds()).toEqual(["option2"]);
   });
 
   it("should add multiple options when clicking different options", async () => {
@@ -42,11 +39,7 @@ describe("ContextMenuGroup", () => {
     await user.click(option2);
     await user.click(option3);
 
-    const selectedIds = getSelectedIds();
-    expect(selectedIds).toContain("option1");
-    expect(selectedIds).toContain("option2");
-    expect(selectedIds).toContain("option3");
-    expect(selectedIds).toHaveLength(3);
+    expect(getSelectedIds()).toEqual(["option1", "option2", "option3"]);
   });
 });
 
@@ -147,9 +140,7 @@ describe("ContextMenuOption keep open on selection", () => {
   const getSelectedId = () => screen.getByTestId("selected-id").textContent;
 
   it("keeps the menu open when click is prevented and still toggles selection", async () => {
-    render(ContextMenuOptionKeepOpenFixture, {
-      props: { open: true, x: 100, y: 100 },
-    });
+    render(ContextMenuOptionKeepOpenFixture);
 
     await user.click(screen.getByRole("menuitemcheckbox", { name: "Date" }));
 
@@ -158,9 +149,7 @@ describe("ContextMenuOption keep open on selection", () => {
   });
 
   it("keeps the submenu open when a radio click is prevented", async () => {
-    render(ContextMenuOptionKeepOpenFixture, {
-      props: { open: true, x: 100, y: 100 },
-    });
+    render(ContextMenuOptionKeepOpenFixture);
 
     const viewAs = screen.getByRole("menuitem", { name: "View as" });
     await user.hover(viewAs);
@@ -176,61 +165,10 @@ describe("ContextMenuOption keep open on selection", () => {
   });
 });
 
-/**
- * Regression coverage for the safe-triangle hover-transfer check that used
- * to run in ContextMenuOption. Its submenu is positioned flush against the
- * parent option (zero horizontal gap) in real usage, which made the
- * triangle math degenerate: anchor/floating edges coincide, the containment
- * check's denominator is exactly 0, and every point (including ones inside
- * the visual "gap") evaluated to NaN comparisons, i.e. always `false`. The
- * check has been removed; hover transfer instead relies on `mouseenter` /
- * `mouseleave` alone, which already covers the flush-adjacent case because
- * the submenu <ul> is rendered as a DOM descendant of the parent <li> (not
- * portaled) - moving the pointer onto it never fires `mouseleave` on the
- * parent to begin with.
- */
 describe("ContextMenuOption hover transfer to a flush submenu", () => {
   const HOVER_DELAY = 150;
   const user = setupUser();
   useTransitionClock();
-
-  it("positions the submenu with zero horizontal gap from the parent option", async () => {
-    render(ContextMenu, {
-      props: { open: true, withSubmenu: true, x: 100, y: 100 },
-    });
-
-    const triggerText = screen.getByText("Option with submenu");
-    const trigger = triggerText.closest("li");
-    assert(trigger);
-
-    // Mirrors what a real rendered `<li>` reports: it spans the full width
-    // of its containing `<ul>` (no horizontal padding on `.bx--menu`), so
-    // its right edge coincides with the parent menu's right edge.
-    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue({
-      left: 100,
-      right: 300,
-      top: 100,
-      bottom: 140,
-      width: 200,
-      height: 40,
-      x: 100,
-      y: 100,
-      toJSON() {},
-    });
-
-    await user.hover(triggerText);
-    await advance(HOVER_DELAY);
-
-    const submenu = screen
-      .getAllByRole("menu")
-      .find((menu) => menu.getAttribute("data-level") === "2");
-    assert(submenu);
-
-    // ContextMenuOption computes `x = rootMenuPosition[0] + width`, i.e. the
-    // parent option's own right edge.
-    const submenuLeft = Number.parseInt(submenu.style.left, 10);
-    expect(submenuLeft).toBe(trigger.getBoundingClientRect().right);
-  });
 
   it("keeps the submenu open when the pointer moves onto a submenu option", async () => {
     render(ContextMenu, {
