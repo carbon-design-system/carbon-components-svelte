@@ -1,16 +1,9 @@
 import { render, screen } from "@testing-library/svelte";
+import type { ComponentProps } from "svelte";
 import LinkifiedText from "./LinkifiedText.test.svelte";
 
-type Props = {
-  text?: string;
-  protocols?: string[];
-  emails?: boolean;
-  target?: "_blank";
-  rel?: string;
-  dir?: "rtl" | "ltr" | "auto";
-};
-
-const mount = (props: Props) => render(LinkifiedText, { props });
+const mount = (props: ComponentProps<LinkifiedText>) =>
+  render(LinkifiedText, { props });
 const root = () => screen.getByTestId("text");
 
 describe("LinkifiedText", () => {
