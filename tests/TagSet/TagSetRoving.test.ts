@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import TagSetRoving from "./TagSetRoving.test.svelte";
 import { closeButtonOf } from "./helpers";
@@ -59,19 +60,15 @@ describe("TagSet navigation=roving", () => {
   });
 
   it("swaps ArrowLeft and ArrowRight in RTL", async () => {
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
     await renderRoving();
 
-    try {
-      closeButtonOf("Tag 1").focus();
-      await user.keyboard("{ArrowLeft}");
-      expect(closeButtonOf("Tag 2")).toHaveFocus();
+    closeButtonOf("Tag 1").focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(closeButtonOf("Tag 2")).toHaveFocus();
 
-      await user.keyboard("{ArrowRight}");
-      expect(closeButtonOf("Tag 1")).toHaveFocus();
-    } finally {
-      document.documentElement.style.removeProperty("direction");
-    }
+    await user.keyboard("{ArrowRight}");
+    expect(closeButtonOf("Tag 1")).toHaveFocus();
   });
 
   it("reaches a tag that became dismissible after mount", async () => {

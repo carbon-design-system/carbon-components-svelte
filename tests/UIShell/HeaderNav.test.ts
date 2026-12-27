@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import { userEvent } from "@testing-library/user-event";
 import { tick } from "svelte";
 import { TYPEAHEAD_RESET_MS } from "../../src/constants/timing.js";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
 import HeaderNavBreakpoint from "./HeaderNavBreakpoint.test.svelte";
@@ -135,18 +136,14 @@ describe("HeaderNav menubar", () => {
     });
 
     it("swaps Left and Right in RTL", async () => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       render(Fixture);
 
-      try {
-        link1().focus();
-        await user.keyboard("{ArrowLeft}");
-        expect(trigger()).toHaveFocus();
-        await user.keyboard("{ArrowRight}");
-        expect(link1()).toHaveFocus();
-      } finally {
-        document.documentElement.style.removeProperty("direction");
-      }
+      link1().focus();
+      await user.keyboard("{ArrowLeft}");
+      expect(trigger()).toHaveFocus();
+      await user.keyboard("{ArrowRight}");
+      expect(link1()).toHaveFocus();
     });
 
     it("follows DOM order for an item added after mount", async () => {

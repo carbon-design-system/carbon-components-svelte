@@ -1,4 +1,5 @@
 import { render, waitFor } from "@testing-library/svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewDirection from "./TreeViewDirection.test.svelte";
@@ -10,10 +11,6 @@ async function press(key: string, id: string) {
 }
 
 describe("TreeView writing direction", () => {
-  afterEach(() => {
-    document.documentElement.style.removeProperty("direction");
-  });
-
   it.each([
     ["recursive", false],
     ["virtualized", true],
@@ -52,7 +49,7 @@ describe("TreeView writing direction", () => {
         "true",
       );
 
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       await press("ArrowRight", "analytics");
       expect(treeItemById("analytics")).toHaveAttribute(
         "aria-expanded",

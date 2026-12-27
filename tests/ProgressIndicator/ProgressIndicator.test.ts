@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import ProgressIndicatorSkeleton from "carbon-components-svelte/ProgressIndicator/ProgressIndicatorSkeleton.svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import ProgressIndicator from "./ProgressIndicator.test.svelte";
 import ProgressIndicatorSelectedId from "./ProgressIndicatorSelectedId.test.svelte";
@@ -305,20 +306,16 @@ describe("ProgressIndicator", () => {
     });
 
     it("swaps ArrowLeft and ArrowRight in RTL", async () => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       render(ProgressIndicator, { currentIndex: 1, steps: fourSteps });
       const buttons = screen.getAllByRole("button");
 
-      try {
-        await user.tab();
-        await user.keyboard("{ArrowLeft}");
-        expect(buttons[1]).toHaveFocus();
+      await user.tab();
+      await user.keyboard("{ArrowLeft}");
+      expect(buttons[1]).toHaveFocus();
 
-        await user.keyboard("{ArrowRight}{ArrowRight}");
-        expect(buttons[2]).toHaveFocus();
-      } finally {
-        document.documentElement.style.removeProperty("direction");
-      }
+      await user.keyboard("{ArrowRight}{ArrowRight}");
+      expect(buttons[2]).toHaveFocus();
     });
 
     it.each([

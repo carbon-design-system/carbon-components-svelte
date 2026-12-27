@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import HeaderNavContent from "./HeaderNavContent.test.svelte";
 import HeaderNavMenuInsert from "./HeaderNavMenuInsert.test.svelte";
@@ -350,18 +351,14 @@ describe("HeaderNavMenu viewport edge", () => {
   ])(
     "aligns the menu to the trigger's inline end in RTL when it runs %s",
     async (_, left, alignEnd) => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       mockMenuRight(left + 200);
       render(Menubar, { props });
 
-      try {
-        await user.click(screen.getByRole("menuitem", { name: "More" }));
-        expect(menu().classList.contains("bx--header__menu--align-end")).toBe(
-          alignEnd,
-        );
-      } finally {
-        document.documentElement.style.removeProperty("direction");
-      }
+      await user.click(screen.getByRole("menuitem", { name: "More" }));
+      expect(menu().classList.contains("bx--header__menu--align-end")).toBe(
+        alignEnd,
+      );
     },
   );
 

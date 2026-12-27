@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { trackPosition } from "../utils/slider-track";
 import SliderDirection from "./SliderDirection.test.svelte";
 
@@ -36,10 +37,6 @@ const RTL = {
 };
 
 describe("Slider and RangeSlider writing direction", () => {
-  afterEach(() => {
-    document.documentElement.style.removeProperty("direction");
-  });
-
   it("follows a LayoutDirection dir change", async () => {
     const { container, rerender } = render(SliderDirection);
     expect(positions(container)).toEqual(RTL);
@@ -88,7 +85,7 @@ describe("Slider and RangeSlider writing direction", () => {
     expect(positions(container)).toEqual(LTR);
 
     // Nothing reports the change, so the sliders keep the old direction.
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
     await tick();
     expect(positions(container)).toEqual(LTR);
 
@@ -103,7 +100,7 @@ describe("Slider and RangeSlider writing direction", () => {
 
   it("moves the way an arrow key points right after a direction change", async () => {
     render(SliderDirection, { props: { context: false } });
-    document.documentElement.style.direction = "rtl";
+    setPageDirection("rtl");
 
     const thumb = screen.getByRole("slider", { name: "Replicas" });
     await fireEvent.keyDown(thumb, { key: "ArrowLeft" });

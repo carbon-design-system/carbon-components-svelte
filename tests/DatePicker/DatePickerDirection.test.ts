@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import { setPageDirection } from "../utils/page-direction";
 import { user } from "../utils/user";
 import DatePickerDirection from "./DatePickerDirection.test.svelte";
 
@@ -11,10 +12,6 @@ async function press(key: string, name: string) {
 }
 
 describe("DatePicker writing direction", () => {
-  afterEach(() => {
-    document.documentElement.style.removeProperty("direction");
-  });
-
   it.each([
     ["DatePicker", false],
     ["DateCalendar", true],
@@ -40,7 +37,7 @@ describe("DatePicker writing direction", () => {
   ])(
     "lets a LayoutDirection win over the computed direction (%s)",
     async (_name, standalone) => {
-      document.documentElement.style.direction = "rtl";
+      setPageDirection("rtl");
       render(DatePickerDirection, { props: { dir: "ltr", standalone } });
       const start = await screen.findByRole("gridcell", {
         name: "Friday, March 15, 2024",
