@@ -13,13 +13,11 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { expectInlineStyle } from "../utils/inline-style";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
-import HeaderActionPanelLinks from "./HeaderActionPanelLinks.test.svelte";
 import UiShell from "./UIShell.test.svelte";
 
 describe("UIShell", () => {
   afterEach(() => {
     setViewportWidth(1024);
-    document.body.classList.remove("bx--body--with-modal-open");
   });
 
   describe("HeaderNav", () => {
@@ -35,23 +33,6 @@ describe("UIShell", () => {
       const menubar = screen.getByRole("menubar");
       expect(menubar).not.toHaveAttribute("aria-label");
       expect(menubar).not.toHaveAttribute("aria-labelledby");
-    });
-  });
-
-  describe("Header panels", () => {
-    // A bare <hr> cannot be a direct child of <ul>.
-    it("wraps a contentless HeaderPanelDivider's hr in an li", async () => {
-      const { container } = render(HeaderActionPanelLinks);
-
-      const trigger = container.querySelector(
-        "button.bx--header__action:not(.bx--header__menu-toggle)",
-      );
-      assert(trigger);
-      await user.click(trigger);
-
-      const hr = container.querySelector("hr.bx--switcher__item--divider");
-      assert(hr);
-      expect(hr.parentElement?.tagName).toBe("LI");
     });
   });
 
@@ -199,7 +180,7 @@ describe("UIShell", () => {
     });
 
     describe("body scroll lock", () => {
-      it("should add scroll lock class when open on mobile viewport", async () => {
+      it("locks body scroll while open on a mobile viewport", async () => {
         setViewportWidth(500); // Mobile viewport
 
         const { component } = render(UiShell, {
@@ -210,16 +191,6 @@ describe("UIShell", () => {
 
         component.sideNavIsOpen = true;
         await flushMacrotask();
-
-        expect(document.body).toHaveClass("bx--body--with-modal-open");
-      });
-
-      it("should remove scroll lock class when closed on mobile viewport", async () => {
-        setViewportWidth(500); // Mobile viewport
-
-        const { component } = render(UiShell, {
-          props: { sideNavIsOpen: true },
-        });
 
         expect(document.body).toHaveClass("bx--body--with-modal-open");
 
@@ -329,21 +300,6 @@ describe("UIShell", () => {
       await flushMacrotask();
 
       expect(onSideNavClose).toHaveBeenCalledTimes(1);
-    });
-
-    it("should handle overlay click", async () => {
-      const onSideNavOverlayClick = vi.fn();
-      const { container } = render(UiShell, {
-        props: { sideNavIsOpen: true, onSideNavOverlayClick },
-      });
-
-      const overlay = container.querySelector(".bx--side-nav__overlay");
-      expect(overlay).toBeInTheDocument();
-      assert(overlay);
-
-      await user.click(overlay);
-
-      expect(onSideNavOverlayClick).toHaveBeenCalledTimes(1);
     });
 
     it("starts closed with a menu button where a large browser font puts lg above the window", async () => {

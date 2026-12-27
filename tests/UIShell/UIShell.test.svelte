@@ -18,21 +18,13 @@
   export let persistentHamburgerMenu: ComponentProps<Header>["persistentHamburgerMenu"] = false;
   export let ariaLabelMenu: ComponentProps<Header>["ariaLabelMenu"] = undefined;
   export let headerRef: ComponentProps<Header>["ref"] = null;
-  export let headerClass = "";
-  export let useSlots = false;
   export let ariaLabel: ComponentProps<Header>["aria-label"] = undefined;
   export let expansionBreakpoint: ComponentProps<Header>["expansionBreakpoint"] =
     undefined;
 
   export let sideNavFixed: ComponentProps<SideNav>["fixed"] = false;
   export let sideNavRail: ComponentProps<SideNav>["rail"] = false;
-  export let sideNavAriaLabel: ComponentProps<SideNav>["ariaLabel"] = undefined;
   export let sideNavIsOpen: ComponentProps<SideNav>["isOpen"] = false;
-  export let sideNavClass = "";
-
-  export let headerNavClass = "";
-
-  export let headerTheme: ComponentProps<Header>["theme"] = undefined;
   export let sideNavTheme: ComponentProps<SideNav>["theme"] = undefined;
 
   export let onHeaderClick: () => void = () => {};
@@ -41,57 +33,31 @@
   export let onSideNavOverlayClick: () => void = () => {};
 </script>
 
-{#if useSlots}
-  <Header
-    aria-label={ariaLabel}
-    bind:isSideNavOpen
-    {expandedByDefault}
-    {expansionBreakpoint}
-    {persistentHamburgerMenu}
-    {ariaLabelMenu}
-    theme={headerTheme}
-    bind:ref={headerRef}
-    class={headerClass}
-    on:click={onHeaderClick}
-  >
-    <span slot="company">Custom Company</span>
-    <span slot="platform">Custom Platform</span>
-    <HeaderNav class={headerNavClass} aria-label="Navigation">
-      <HeaderNavItem href="#" text="Link 1" />
-      <HeaderNavItem href="#" text="Link 2" />
-    </HeaderNav>
-  </Header>
-{:else}
-  <Header
-    aria-label={ariaLabel}
-    href={headerHref}
-    {companyName}
-    {platformName}
-    bind:isSideNavOpen
-    {expandedByDefault}
-    {expansionBreakpoint}
-    {persistentHamburgerMenu}
-    {ariaLabelMenu}
-    theme={headerTheme}
-    bind:ref={headerRef}
-    class={headerClass}
-    on:click={onHeaderClick}
-  >
-    <HeaderNav class={headerNavClass} aria-label="Navigation">
-      <HeaderNavItem href="#" text="Link 1" />
-      <HeaderNavItem href="#" text="Link 2" />
-    </HeaderNav>
-  </Header>
-{/if}
+<Header
+  aria-label={ariaLabel}
+  href={headerHref}
+  {companyName}
+  {platformName}
+  bind:isSideNavOpen
+  {expandedByDefault}
+  {expansionBreakpoint}
+  {persistentHamburgerMenu}
+  {ariaLabelMenu}
+  bind:ref={headerRef}
+  on:click={onHeaderClick}
+>
+  <HeaderNav aria-label="Navigation">
+    <HeaderNavItem href="#" text="Link 1" />
+    <HeaderNavItem href="#" text="Link 2" />
+  </HeaderNav>
+</Header>
 
 <SideNav
   fixed={sideNavFixed}
   rail={sideNavRail}
-  ariaLabel={sideNavAriaLabel}
   bind:isOpen={sideNavIsOpen}
   {expansionBreakpoint}
   theme={sideNavTheme}
-  class={sideNavClass}
   on:open={onSideNavOpen}
   on:close={onSideNavClose}
   on:click:overlay={onSideNavOverlayClick}

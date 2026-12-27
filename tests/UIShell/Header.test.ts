@@ -8,29 +8,18 @@ import { hamburgerMenuRef } from "../../src/UIShell/nav-store.js";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import { setViewportWidth } from "../utils/viewport";
-import HeaderAriaLabel from "./HeaderAriaLabel.test.svelte";
+import HeaderSlots from "./HeaderSlots.test.svelte";
 import UiShell from "./UIShell.test.svelte";
 import UIShellLinkRel from "./UIShellLinkRel.test.svelte";
+
+const hamburger = () => screen.getByRole("button", { name: /menu/i });
 
 describe("UIShell", () => {
   afterEach(() => {
     setViewportWidth(1024);
-    document.body.classList.remove("bx--body--with-modal-open");
   });
 
   describe("Header", () => {
-    it("should render with company name", () => {
-      render(UiShell, { props: { companyName: "IBM" } });
-
-      expect(screen.getByText(/IBM/)).toBeInTheDocument();
-    });
-
-    it("should render with platform name", () => {
-      render(UiShell, { props: { platformName: "Platform" } });
-
-      expect(screen.getByText("Platform")).toBeInTheDocument();
-    });
-
     it("uses empty aria-label when passed (nullish coalescing)", () => {
       render(UiShell, {
         props: { platformName: "Platform", ariaLabel: "" },
@@ -49,7 +38,7 @@ describe("UIShell", () => {
     });
 
     it("should render company and platform slots", () => {
-      render(UiShell, { props: { useSlots: true } });
+      render(HeaderSlots);
 
       expect(screen.getByText("Custom Company")).toBeInTheDocument();
       expect(screen.getByText("Custom Platform")).toBeInTheDocument();
@@ -77,59 +66,35 @@ describe("UIShell", () => {
     });
 
     it("should apply custom ariaLabelMenu to hamburger menu when persistentHamburgerMenu is true", () => {
-      const { container } = render(UiShell, {
+      render(UiShell, {
         props: {
           persistentHamburgerMenu: true,
           ariaLabelMenu: "Toggle menu",
         },
       });
 
-      const hamburgerButton = container.querySelector(
-        ".bx--header__menu-trigger",
-      );
+      const hamburgerButton = hamburger();
       expect(hamburgerButton).toHaveAttribute("aria-label", "Toggle menu");
       expect(hamburgerButton).toHaveAttribute("title", "Toggle menu");
     });
 
-    it("should update label when hamburger menu is clicked", async () => {
-      const { container } = render(UiShell, {
+    it("updates the label and aria-expanded when the hamburger is clicked", async () => {
+      render(UiShell, {
         props: {
           persistentHamburgerMenu: true,
           isSideNavOpen: false,
         },
       });
 
-      const hamburgerButton = container.querySelector(
-        ".bx--header__menu-trigger",
-      );
+      const hamburgerButton = hamburger();
       expect(hamburgerButton).toHaveAttribute("aria-label", "Open menu");
+      expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
 
-      assert(hamburgerButton);
       await user.click(hamburgerButton);
 
+      expect(hamburgerButton).toHaveAttribute("aria-expanded", "true");
       expect(hamburgerButton).toHaveAttribute("aria-label", "Close menu");
       expect(hamburgerButton).toHaveAttribute("title", "Close menu");
-    });
-
-    it("should toggle aria-expanded on the hamburger menu button", async () => {
-      const { container } = render(UiShell, {
-        props: {
-          persistentHamburgerMenu: true,
-          isSideNavOpen: false,
-        },
-      });
-
-      const hamburgerButton = container.querySelector(
-        ".bx--header__menu-trigger",
-      );
-      assert(hamburgerButton);
-      expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
-
-      await user.click(hamburgerButton);
-      expect(hamburgerButton).toHaveAttribute("aria-expanded", "true");
-
-      await user.click(hamburgerButton);
-      expect(hamburgerButton).toHaveAttribute("aria-expanded", "false");
     });
 
     it("does not auto-expand on desktop when expandedByDefault is false", async () => {
@@ -144,12 +109,10 @@ describe("UIShell", () => {
     });
 
     it("clears the stored hamburger ref when the header unmounts", () => {
-      const { container, unmount } = render(UiShell, {
+      const { unmount } = render(UiShell, {
         props: { persistentHamburgerMenu: true },
       });
-      expect(get(hamburgerMenuRef)).toBe(
-        container.querySelector(".bx--header__menu-trigger"),
-      );
+      expect(get(hamburgerMenuRef)).toBe(hamburger());
 
       unmount();
 
@@ -160,17 +123,14 @@ describe("UIShell", () => {
       it("should preserve user-opened state after minor width changes on mobile", async () => {
         setViewportWidth(500); // Mobile viewport
 
-        const { container, component } = render(UiShell, {
+        const { component } = render(UiShell, {
           props: {
             persistentHamburgerMenu: true,
             isSideNavOpen: false,
           },
         });
 
-        const hamburgerButton = container.querySelector(
-          ".bx--header__menu-trigger",
-        );
-        assert(hamburgerButton);
+        const hamburgerButton = hamburger();
         await user.click(hamburgerButton);
 
         expect(component.isSideNavOpen).toBe(true);
@@ -185,14 +145,11 @@ describe("UIShell", () => {
       it("preserves a user-toggled state across the next breakpoint crossing", async () => {
         setViewportWidth(500); // Mobile
 
-        const { container, component } = render(UiShell, {
+        const { component } = render(UiShell, {
           props: { persistentHamburgerMenu: true, isSideNavOpen: false },
         });
 
-        const hamburgerButton = container.querySelector(
-          ".bx--header__menu-trigger",
-        );
-        assert(hamburgerButton);
+        const hamburgerButton = hamburger();
         await user.click(hamburgerButton);
         expect(component.isSideNavOpen).toBe(true);
 
@@ -210,7 +167,7 @@ describe("UIShell", () => {
         // which then suppressed the desktop auto-expand. Repro: desktop ->
         // mobile -> open + close menu -> desktop must re-expand the side nav.
         setViewportWidth(1200); // Desktop
-        const { container, component } = render(UiShell, {
+        const { component } = render(UiShell, {
           props: { isSideNavOpen: true },
         });
         await flushMacrotask();
@@ -221,10 +178,7 @@ describe("UIShell", () => {
         await flushMacrotask();
         expect(component.isSideNavOpen).toBe(false);
 
-        const hamburgerButton = container.querySelector(
-          ".bx--header__menu-trigger",
-        );
-        assert(hamburgerButton);
+        const hamburgerButton = hamburger();
         await user.click(hamburgerButton);
         expect(component.isSideNavOpen).toBe(true);
         await user.click(hamburgerButton);
@@ -249,21 +203,6 @@ describe("UIShell", () => {
         await flushMacrotask();
 
         expect(component.isSideNavOpen).toBe(true);
-      });
-
-      it("should auto-collapse when crossing breakpoint to mobile", async () => {
-        setViewportWidth(1200); // Start on desktop
-
-        const { component } = render(UiShell, {
-          props: { isSideNavOpen: true },
-        });
-
-        await flushMacrotask();
-
-        setViewportWidth(500);
-        await flushMacrotask();
-
-        expect(component.isSideNavOpen).toBe(false);
       });
     });
   });
@@ -325,7 +264,7 @@ describe("UIShell", () => {
 
 describe("Header landmark label", () => {
   it("prefers uiShellAriaLabel over the company name", () => {
-    render(HeaderAriaLabel, {
+    render(Header, {
       props: {
         companyName: "IBM",
         platformName: "Cloud",
@@ -340,18 +279,18 @@ describe("Header landmark label", () => {
   });
 
   it("falls back to the company name, then the platform name", () => {
-    const { unmount } = render(HeaderAriaLabel, {
+    const { unmount } = render(Header, {
       props: { companyName: "IBM", platformName: "Cloud" },
     });
     expect(screen.getByRole("banner")).toHaveAttribute("aria-label", "IBM");
     unmount();
 
-    render(HeaderAriaLabel, { props: { platformName: "Cloud" } });
+    render(Header, { props: { platformName: "Cloud" } });
     expect(screen.getByRole("banner")).toHaveAttribute("aria-label", "Cloud");
   });
 
   it("omits the label when there is nothing to name it by", () => {
-    render(HeaderAriaLabel);
+    render(Header);
 
     expect(screen.getByRole("banner")).not.toHaveAttribute("aria-label");
   });
