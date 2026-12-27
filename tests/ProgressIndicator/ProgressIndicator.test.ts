@@ -29,21 +29,6 @@ describe("ProgressIndicator", () => {
       expect(buttons[2]).toHaveAccessibleName(/, invalid$/);
     });
 
-    it("should dispatch change with the index when clicking on completed steps", async () => {
-      const onchange = vi.fn();
-      render(ProgressIndicator, {
-        currentIndex: 2,
-        steps: makeSteps([true, true, true, false]),
-        onchange,
-      });
-
-      await user.click(screen.getByText("Step 1"));
-      expect(onchange).toHaveBeenCalledTimes(1);
-      expect(onchange).toHaveBeenLastCalledWith(
-        expect.objectContaining({ detail: 0 }),
-      );
-    });
-
     it.each([
       [
         "a complete step when preventChangeOnClick is true",
@@ -89,20 +74,6 @@ describe("ProgressIndicator", () => {
           .getAllByRole("listitem")[2]
           .querySelector(".bx--progress__warning"),
       ).toBeNull();
-    });
-
-    it("should render disabled steps", () => {
-      render(ProgressIndicator, {
-        steps: makeSteps([true, false, false], {
-          1: { invalid: false, disabled: true },
-          2: { invalid: false, disabled: true },
-        }),
-      });
-
-      const disabledSteps = screen.getAllByRole("listitem").slice(1);
-      for (const step of disabledSteps) {
-        expect(step).toHaveClass("bx--progress-step--disabled");
-      }
     });
   });
 
@@ -165,6 +136,9 @@ describe("ProgressIndicator", () => {
         steps: makeSteps([true, false], { 1: { disabled: true } }),
       });
 
+      expect(screen.getAllByRole("listitem")[1]).toHaveClass(
+        "bx--progress-step--disabled",
+      );
       const disabledButton = screen.getAllByRole("button")[1];
       expect(disabledButton).toHaveAttribute("disabled");
       expect(disabledButton).toHaveAttribute("aria-disabled", "true");
@@ -237,7 +211,9 @@ describe("ProgressIndicator", () => {
       expect(onchange).not.toHaveBeenCalled();
 
       await user.click(buttons[0]);
-      expect(onchange).toHaveBeenCalledTimes(1);
+      expect(onchange).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ detail: 0 }),
+      );
     });
 
     it("moves the current step to the clicked step", async () => {
@@ -347,30 +323,14 @@ describe("ProgressIndicator", () => {
       }
     });
 
-    it("prevents the default action of an unmodified ArrowRight", async () => {
-      render(ProgressIndicator, {
-        currentIndex: 1,
-        steps: fourSteps,
-      });
-
-      const buttons = screen.getAllByRole("button");
-      buttons[0].focus();
-
-      const event = new KeyboardEvent("keydown", {
-        key: "ArrowRight",
-        bubbles: true,
-        cancelable: true,
-      });
-      buttons[0].dispatchEvent(event);
-      await tick();
-
-      expect(event.defaultPrevented).toBe(true);
-      expect(buttons[1]).toHaveFocus();
-    });
-
-    it.each(["altKey", "ctrlKey", "metaKey"])(
-      "leaves ArrowRight with %s held to the browser",
-      async (modifier) => {
+    it.each([
+      ["no modifier", {}, true, 1],
+      ["altKey", { altKey: true }, false, 0],
+      ["ctrlKey", { ctrlKey: true }, false, 0],
+      ["metaKey", { metaKey: true }, false, 0],
+    ] as const)(
+      "handles ArrowRight only without a modifier (%s)",
+      async (_, modifier, prevented, focused) => {
         render(ProgressIndicator, {
           currentIndex: 1,
           steps: fourSteps,
@@ -383,13 +343,13 @@ describe("ProgressIndicator", () => {
           key: "ArrowRight",
           bubbles: true,
           cancelable: true,
-          [modifier]: true,
+          ...modifier,
         });
         buttons[0].dispatchEvent(event);
         await tick();
 
-        expect(event.defaultPrevented).toBe(false);
-        expect(buttons[0]).toHaveFocus();
+        expect(event.defaultPrevented).toBe(prevented);
+        expect(buttons[focused]).toHaveFocus();
       },
     );
 
@@ -471,7 +431,7 @@ describe("ProgressIndicator", () => {
       );
     });
 
-    it("does not track the logical step across removal when selectedId is unset (documents existing index-based behavior)", async () => {
+    it("does not track the logical step across removal when selectedId is unset", async () => {
       const { rerender } = render(ProgressIndicatorConditional, {
         showOptional: true,
         currentIndex: 2,
@@ -489,10 +449,7 @@ describe("ProgressIndicator", () => {
       });
 
       listItems = screen.getAllByRole("listitem");
-      // Step 3 shifted from index 2 to index 1, but currentIndex is still 2
-      // (no selectedId to re-anchor it) — by design, no step is marked
-      // "current" anymore. This is the pre-existing, unchanged behavior;
-      // selectedId is the opt-in fix for it.
+      // currentIndex still points past the end, so no step is current.
       expect(listItems[1]).toHaveTextContent("Step 3");
       expect(listItems[1]).not.toHaveClass("bx--progress-step--current");
       expect(
@@ -632,18 +589,6 @@ describe("ProgressIndicator", () => {
       expect(screen.getAllByRole("listitem")[2]).toHaveClass(
         "bx--progress-step--current",
       );
-    });
-
-    it("lets selectedId win over currentIndex", async () => {
-      render(ProgressIndicatorSelectedId, {
-        props: { currentIndex: 0, selectedId: "step-c" },
-      });
-      await tick();
-
-      const listItems = screen.getAllByRole("listitem");
-      expect(listItems[2]).toHaveClass("bx--progress-step--current");
-      expect(screen.getByTestId("selected-id")).toHaveTextContent("step-c");
-      expect(screen.getByTestId("current-index")).toHaveTextContent("2");
     });
   });
 });
