@@ -148,6 +148,29 @@ Five tokens set the height of every button, field, menu row, table row, tab and 
 
 A menu or table that [virtualizes](/components/DataTable#when-to-virtualize) its rows reads the token when it opens or mounts. Pass `virtualize={{ itemHeight }}` if the tokens change after that. Keep a target at least `1.5rem` tall. Fluid fields, menu bars, side navigation and trees keep their own heights.
 
+### Corners
+
+Six CSS custom properties round the corners. Set them on `:root`, or on an element to round what's inside it.
+
+| Property | Default | Read by |
+| :--- | :--- | :--- |
+| `--ccs-radius-control` | `0` | Buttons, fields, single and multi-line code snippets |
+| `--ccs-radius-container` | `0` | Tiles, cards, tables, pagination, notifications, modals |
+| `--ccs-radius-overlay` | `0`, or `2px` for tooltips and popovers | Menus, calendars, tooltips, popovers |
+| `--ccs-radius-small` | `2px` or `4px` | Content switcher, inline code, keys, search tokens |
+| `--ccs-radius-mark` | `2px` | Checkboxes |
+| `--ccs-radius-tag` | Fully round | Tags |
+
+```css
+:root {
+  --ccs-radius-control: 0.5rem;
+  --ccs-radius-container: 0.75rem;
+  --ccs-radius-overlay: 0.5rem;
+}
+```
+
+Parts that touch share the corners of the whole: the buttons of a `ButtonSet`, the fields of an `InputGroup`, a table and its pagination. Fluid fields stay square, and so do modals that fill a small screen. A menu in a portal renders outside your element, so set the properties on `:root` to round it.
+
 ## Brand theme
 
 Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
