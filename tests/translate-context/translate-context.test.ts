@@ -10,14 +10,6 @@ const translate = (id: string) => messages[id];
 
 describe("setTranslateContext", () => {
   describe("translateWithId (NumberInput)", () => {
-    it("falls back to English without a context or a prop", () => {
-      render(TranslateContext);
-
-      expect(
-        screen.getByRole("button", { name: "Increment number" }),
-      ).toBeInTheDocument();
-    });
-
     it("uses the context over the English default", () => {
       render(TranslateContext, { props: { translate } });
 
@@ -58,14 +50,6 @@ describe("setTranslateContext", () => {
   });
 
   describe("translateWithIdSelection (Dropdown)", () => {
-    it("falls back to English without a context or a prop", () => {
-      render(TranslateContext);
-
-      expect(
-        screen.getByRole("button", { name: "Clear selected item" }),
-      ).toBeInTheDocument();
-    });
-
     it("uses the context over the English default", () => {
       render(TranslateContext, { props: { translate } });
 

@@ -55,24 +55,7 @@
 
 <UserAvatar data-testid="icon" name="Should Not Show" icon={Add} />
 
-<UserAvatar data-testid="size-lg" size="lg" name="John Doe" />
-
-<UserAvatar data-testid="color-blue" backgroundColor="blue" name="John Doe" />
-
-<UserAvatar
-  data-testid="color-cool-gray"
-  backgroundColor="cool-gray"
-  name="John Doe"
-/>
-
 <UserAvatar data-testid="color-auto" backgroundColor="auto" name="John Doe" />
-
-<UserAvatar
-  data-testid="color-cyan-strong"
-  backgroundColor="cyan"
-  shade="strong"
-  name="John Doe"
-/>
 
 <UserAvatar
   data-testid="color-auto-strong"

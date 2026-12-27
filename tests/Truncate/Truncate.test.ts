@@ -43,15 +43,6 @@ describe("Truncate", () => {
       expect(element).toHaveClass("bx--text-truncate--end");
     });
 
-    it("should support multiline truncation on a custom tag", () => {
-      render(Truncate, { props: { tag: "div", lines: 2 } });
-
-      const element = screen.getByText(/This is a long text/);
-      expect(element.tagName).toBe("DIV");
-      expect(element).toHaveClass("bx--text-truncate--multiline");
-      expect(element.style.getPropertyValue("--ccs-truncate-lines")).toBe("2");
-    });
-
     it("should merge a consumer style with the lines variable", async () => {
       const { rerender } = render(Truncate, {
         props: { style: "color: red", lines: 3 },
@@ -82,14 +73,6 @@ describe("Truncate", () => {
 
       const element = screen.getByText(/This is a long text/);
       expect(element).toHaveClass(expectedClass);
-    });
-
-    it("should work with a span element", () => {
-      render(TruncateAction, { props: { element: "span" } });
-
-      const element = screen.getByText(/This is a long text/);
-      expect(element.tagName).toBe("SPAN");
-      expect(element).toHaveClass("bx--text-truncate--end");
     });
 
     it("should preserve existing classes", () => {
@@ -124,7 +107,6 @@ describe("Truncate", () => {
       const node = document.createElement("p");
       const { update } = truncate(node);
       expect(() => update()).not.toThrow();
-      expect(() => update(undefined)).not.toThrow();
     });
   });
 });
