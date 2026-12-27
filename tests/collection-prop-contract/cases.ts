@@ -611,6 +611,8 @@ export const exempt: Exemptions = {
   "DataGrid.rows": NO_REFERENCE_CHECK,
   "DataGridSummary.columns": NO_REFERENCE_CHECK,
   "DataGridSummary.rows": NO_REFERENCE_CHECK,
+  "CommandPalette.groups": NO_REFERENCE_CHECK,
+  "CommandPalette.recent": NO_REFERENCE_CHECK,
   "DataTable.collapsedGroups": NO_REFERENCE_CHECK,
   "DataTable.displayedRowIds": OUTPUT,
   "DataTable.filters": NO_REFERENCE_CHECK,

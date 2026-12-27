@@ -1,0 +1,142 @@
+[
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key",
+    "message": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1)",
+    "message": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1): 2px outline inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "1280",
+    "rule": "focus",
+    "kind": "no focus change",
+    "path": "div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1) > input.bx--command-palette__field",
+    "message": "div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1) > input.bx--command-palette__field: focus changes no outline, box-shadow, border, background or icon, on it or on a part that fits it"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key",
+    "message": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1)",
+    "message": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1): 2px outline inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "320",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1)",
+    "message": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1): 2px outline inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key",
+    "message": "div.bx--command-palette__keys:nth-of-type(3) > span:nth-of-type(3) > kbd.bx--kbd.bx--kbd--sm > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1)",
+    "message": "div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container > div.bx--command-palette__box:nth-of-type(1) > div.bx--command-palette__header.bx--command-palette__header--focus:nth-of-type(1): 2px outline inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(1) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(1) > kbd.bx--kbd.bx--kbd--sm:nth-of-type(2) > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span:nth-of-type(2) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  },
+  {
+    "variant": "672",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key",
+    "message": "span.bx--command-palette__escape:nth-of-type(4) > kbd.bx--kbd.bx--kbd--sm > span.bx--kbd__platform.bx--kbd__platform--other:nth-of-type(1) > kbd.bx--kbd__key: bordered box inside bordered box div#app > div.bx--command-palette.bx--modal:nth-of-type(1) > div.bx--modal-container, both on rgb(244, 244, 244)"
+  }
+]
