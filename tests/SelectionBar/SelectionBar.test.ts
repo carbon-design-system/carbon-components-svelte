@@ -1,8 +1,8 @@
 import { act, render, screen } from "@testing-library/svelte";
+import SelectionBarComponent from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
 import { user } from "../utils/user";
 import SelectionBar from "./SelectionBar.test.svelte";
 import SelectionBarConditionalItems from "./SelectionBarConditionalItems.test.svelte";
-import SelectionBarPlain from "./SelectionBarPlain.test.svelte";
 
 // What the page's shared live region holds.
 const spoken = () =>
@@ -44,7 +44,9 @@ describe("SelectionBar", () => {
   });
 
   it("renders no items row without the slot", () => {
-    const { container } = render(SelectionBarPlain);
+    const { container } = render(SelectionBarComponent, {
+      props: { count: 1 },
+    });
     expect(container.querySelector(".bx--selection-bar__bar")).not.toBeNull();
     expect(container.querySelector(".bx--selection-bar__items")).toBeNull();
   });
