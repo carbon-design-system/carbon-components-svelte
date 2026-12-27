@@ -5,6 +5,7 @@
   import SearchMenuItem from "carbon-components-svelte/SearchMenu/SearchMenuItem.svelte";
 
   export let value = "";
+  export let showRecent = true;
 </script>
 
 <SearchMenu
@@ -13,10 +14,12 @@
   labelText="Search"
   portal={false}
 >
-  <SearchMenuGroup label="Recent searches" filter={false}>
-    <SearchMenuItem text="virtual servers" />
-    <SearchMenuItem text="vpc" />
-  </SearchMenuGroup>
+  {#if showRecent}
+    <SearchMenuGroup label="Recent searches" filter={false}>
+      <SearchMenuItem text="virtual servers" />
+      <SearchMenuItem text="vpc" />
+    </SearchMenuGroup>
+  {/if}
 
   <SearchMenuGroup label="Catalog results">
     <Link slot="action" href="/catalog">View all</Link>

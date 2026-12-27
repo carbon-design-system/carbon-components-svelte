@@ -4,14 +4,12 @@
   import type { ComponentProps } from "svelte";
 
   export let debounce: ComponentProps<SearchMenu>["debounce"] = 0;
-  export let value = "";
   export let onSearch: (value: string) => void = () => {};
 
   const items = ["Databases for TestSQL", "Data Store for Memcache"];
 </script>
 
 <SearchMenu
-  bind:value
   {debounce}
   placeholder="Search..."
   labelText="Search"
