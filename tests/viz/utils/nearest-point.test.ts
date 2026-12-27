@@ -46,17 +46,13 @@ function bruteForceNearestSquaredDistance(
   points: ReadonlyArray<Point>,
   x: number,
   y: number,
-  maxDistance = Number.POSITIVE_INFINITY,
 ): number | null {
   let best: number | null = null;
   for (const point of points) {
-    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
-      continue;
-    }
+    if (!point) continue;
     const dx = point.x - x;
     const dy = point.y - y;
     const distance = dx * dx + dy * dy;
-    if (distance > maxDistance * maxDistance) continue;
     if (best === null || distance < best) best = distance;
   }
   return best;

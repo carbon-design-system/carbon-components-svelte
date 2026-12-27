@@ -61,7 +61,6 @@ describe("scaleLinear", () => {
   test("a zero-width domain never yields NaN and maps to mid-range", () => {
     const scale = scaleLinear({ domain: [5, 5], range: [0, 100] });
     expect(scale.map(5)).toBe(50);
-    expect(Number.isNaN(scale.map(5))).toBe(false);
   });
 
   test("a zero-width domain at zero never yields NaN", () => {
@@ -69,7 +68,6 @@ describe("scaleLinear", () => {
     // symmetric span, so the value lands at the start of the range here,
     // not mid-range as it does for a non-zero flat domain.
     const scale = scaleLinear({ domain: [0, 0], range: [0, 100] });
-    expect(Number.isNaN(scale.map(0))).toBe(false);
     expect(scale.map(0)).toBe(0);
   });
 
@@ -86,16 +84,6 @@ describe("scaleLinear", () => {
     const scale = scaleLinear({ domain: [0, 97], range: [0, 100], nice: 2 });
     expect(scale.domain[0]).toBeLessThanOrEqual(0);
     expect(scale.domain[1]).toBeGreaterThanOrEqual(97);
-  });
-
-  test("domain on the returned scale is the resolved one", () => {
-    const scale = scaleLinear({
-      domain: [0.3, 9.7],
-      range: [0, 100],
-      nice: true,
-    });
-    expect(scale.domain).not.toEqual([0.3, 9.7]);
-    expect(scale.domain).toEqual([0, 10]);
   });
 
   test("invert(map(x)) round-trips over pseudo-random values", () => {

@@ -24,7 +24,6 @@ describe("Sparkline", () => {
     const path = screen
       .getByTestId("line")
       .querySelector("path.bx--sparkline__line");
-    expect(path).not.toBeNull();
     expect(path?.getAttribute("d")).toMatch(/^M/);
   });
 

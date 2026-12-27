@@ -12,9 +12,6 @@ describe("toAccessor", () => {
 
   test("reading a key from a null or undefined row yields undefined, no throw", () => {
     const accessor = toAccessor<{ value: number }>("value");
-    expect(() =>
-      accessor(null as unknown as { value: number }, 0),
-    ).not.toThrow();
     expect(accessor(null as unknown as { value: number }, 0)).toBeUndefined();
     expect(
       accessor(undefined as unknown as { value: number }, 0),

@@ -4,7 +4,6 @@ describe("ticks", () => {
   test("ticks(0, 1, 10) lands on exact tenths, not float noise", () => {
     const values = ticks(0, 1, 10);
     expect(values).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]);
-    expect(values[3]).toBe(0.3);
   });
 
   test("reversed bounds still produce ascending output", () => {

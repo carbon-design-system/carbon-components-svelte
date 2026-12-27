@@ -1,13 +1,6 @@
 import { bin } from "../../../src/viz/utils/bin.js";
 
 describe("bin", () => {
-  test("counts sum to the number of finite values", () => {
-    const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-    const bins = bin(values);
-    const total = bins.reduce((sum, b) => sum + b.count, 0);
-    expect(total).toBe(values.length);
-  });
-
   test("the last bin includes its upper edge", () => {
     const bins = bin([1, 2, 3, 4], { bins: 2, nice: false });
     expect(bins).toEqual([

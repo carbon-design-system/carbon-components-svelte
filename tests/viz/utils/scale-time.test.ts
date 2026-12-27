@@ -39,7 +39,6 @@ describe("scaleTime", () => {
   test("a zero-width domain does not produce NaN", () => {
     const t = Date.UTC(2024, 0, 1);
     const scale = scaleTime({ domain: [t, t], range: [0, 100] });
-    expect(Number.isNaN(scale.map(t))).toBe(false);
     expect(scale.map(t)).toBe(50);
   });
 });

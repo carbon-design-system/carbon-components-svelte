@@ -72,6 +72,5 @@ describe("getShares", () => {
     const items = Object.freeze([item("a", 1), item("b", 2), item("c", 3)]);
 
     expect(() => getShares(items, { maxSegments: 2 })).not.toThrow();
-    expect(items).toHaveLength(3);
   });
 });

@@ -20,7 +20,6 @@ describe("vizColor", () => {
   });
 
   test("negative indices cycle", () => {
-    expect(vizColor(-13)).toBe(vizColor(1));
     expect(vizColor(-13)).toBe("var(--cds-viz-cat-01)");
   });
 

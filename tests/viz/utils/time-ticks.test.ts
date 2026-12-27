@@ -109,8 +109,6 @@ describe("niceTimeDomain", () => {
     const start = Date.UTC(2024, 0, 13);
     const end = Date.UTC(2024, 10, 20);
     const [lo, hi] = niceTimeDomain(start, end, 6, { utc: true });
-    expect(lo).toBeLessThanOrEqual(start);
-    expect(hi).toBeGreaterThanOrEqual(end);
     expect(lo).toBe(Date.UTC(2024, 0, 1));
     expect(hi).toBe(Date.UTC(2025, 0, 1));
   });
