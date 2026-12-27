@@ -76,18 +76,5 @@ export function truncateGraphemes(value, max) {
     return value;
   }
 
-  if (isOneUnitPerGrapheme(value)) return value.slice(0, max);
-  const segmenter = getSegmenter();
-  if (segmenter) {
-    let count = 0;
-    let result = "";
-    for (const { segment } of segmenter.segment(value)) {
-      if (count >= max) break;
-      result += segment;
-      count++;
-    }
-    return result;
-  }
-
-  return [...value].slice(0, max).join("");
+  return toGraphemes(value).slice(0, max).join("");
 }

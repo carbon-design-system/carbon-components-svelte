@@ -6,7 +6,6 @@ const segmenter =
     ? new Intl.Segmenter(undefined, { granularity: "word" })
     : null;
 
-const WHITESPACE = /\s+/;
 const WHITESPACE_OR_TOKEN = /\s+|\S+/g;
 const STARTS_WITH_WHITESPACE = /^\s/;
 
@@ -38,14 +37,7 @@ function segmentWords(value) {
  * @returns {number}
  */
 export function wordCount(value) {
-  if (segmenter) {
-    let count = 0;
-    for (const { isWordLike } of segmenter.segment(value)) {
-      if (isWordLike) count++;
-    }
-    return count;
-  }
-  return value.trim().split(WHITESPACE).filter(Boolean).length;
+  return segmentWords(value).filter((part) => part.isWordLike).length;
 }
 
 /**
