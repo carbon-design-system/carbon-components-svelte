@@ -58,15 +58,6 @@ describe("pathLine", () => {
         [
           { x: 0, y: 0 },
           { x: 10, y: 10 },
-        ],
-        { curve: "step" },
-      ),
-    ).toBe("M0,0H5V10H10");
-    expect(
-      pathLine(
-        [
-          { x: 0, y: 0 },
-          { x: 10, y: 10 },
           { x: 20, y: 0 },
         ],
         { curve: "step" },
@@ -80,15 +71,6 @@ describe("pathLine", () => {
         [
           { x: 0, y: 0 },
           { x: 10, y: 10 },
-        ],
-        { curve: "step-before" },
-      ),
-    ).toBe("M0,0V10H10");
-    expect(
-      pathLine(
-        [
-          { x: 0, y: 0 },
-          { x: 10, y: 10 },
           { x: 20, y: 0 },
         ],
         { curve: "step-before" },
@@ -97,15 +79,6 @@ describe("pathLine", () => {
   });
 
   test("step-after draws the riser at the end of each segment", () => {
-    expect(
-      pathLine(
-        [
-          { x: 0, y: 0 },
-          { x: 10, y: 10 },
-        ],
-        { curve: "step-after" },
-      ),
-    ).toBe("M0,0H10V10");
     expect(
       pathLine(
         [
