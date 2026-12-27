@@ -227,6 +227,19 @@ describe("BigNumber", () => {
           .querySelector(".bx--big-number__denominator"),
       ).toHaveTextContent("/ 20");
     });
+
+    it.each([
+      [{ locale: "de-DE" }, "1.500"],
+      [{ formatOptions: { minimumFractionDigits: 1 } }, "1,500.0"],
+      [{ format: (n: number) => `${n} rpm` }, "1500 rpm"],
+    ])("reformats the value when only %o changes", async (change, expected) => {
+      const options = { value: 1500, fullNumber: true };
+      const { rerender } = render(BigNumberProps, { props: { options } });
+
+      await rerender({ options: { ...options, ...change } });
+
+      expect(getValue()).toHaveTextContent(expected);
+    });
   });
 
   describe("size", () => {
