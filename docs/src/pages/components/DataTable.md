@@ -1540,7 +1540,7 @@ For something people should know that doesn't stop them, return `{ warn: "…" }
 
 | Key | Does |
 | --- | --- |
-| `Tab` | Goes to the next field, then to Done and Cancel |
+| `Tab` | Goes to the next field, then to Keep and Cancel |
 | `Enter` in a field | Keeps the changes, or goes to the field with a problem |
 | `Escape` | Drops this edit. Earlier changes to the row stay |
 
