@@ -318,6 +318,32 @@
       }
     }
 
+    // ccs: line tabs have no background of their own, so the list itself fades
+    // and whatever surface is behind shows through.
+    .#{$prefix}--tabs__nav--fade-start {
+      --ccs-tabs-fade-start: #{$carbon--spacing-03};
+    }
+
+    .#{$prefix}--tabs__nav--fade-end {
+      --ccs-tabs-fade-end: #{$carbon--spacing-03};
+    }
+
+    .#{$prefix}--tabs__nav--fade-start,
+    .#{$prefix}--tabs__nav--fade-end {
+      mask-image: linear-gradient(
+        var(--ccs-tabs-fade-to, to right),
+        transparent,
+        $black-100 var(--ccs-tabs-fade-start, 0px),
+        $black-100 calc(100% - var(--ccs-tabs-fade-end, 0px)),
+        transparent
+      );
+
+      [dir="rtl"] & {
+        --ccs-tabs-fade-to: #{ccs-dir(to right, to left)};
+      }
+    }
+
+    // ccs: container tabs fade to the color of their arrow instead.
     .#{$prefix}--tabs__overflow-indicator--left,
     .#{$prefix}--tabs__overflow-indicator--right {
       z-index: 1;
@@ -332,54 +358,12 @@
     // ccs: the fades overlap the list on its inline side in either direction.
     .#{$prefix}--tabs__overflow-indicator--left {
       margin-inline-end: -$carbon--spacing-03;
-      background-image: linear-gradient(to left, transparent, $background);
+      background-image: linear-gradient(to left, transparent, $layer-accent);
     }
 
     .#{$prefix}--tabs__overflow-indicator--right {
       margin-inline-start: -$carbon--spacing-03;
-      background-image: linear-gradient(to right, transparent, $background);
-    }
-
-    &.#{$prefix}--tabs--scrollable--container
-      .#{$prefix}--tabs__overflow-indicator--left {
-      background-image: linear-gradient(to left, transparent, $layer-accent);
-    }
-
-    &.#{$prefix}--tabs--scrollable--container
-      .#{$prefix}--tabs__overflow-indicator--right {
       background-image: linear-gradient(to right, transparent, $layer-accent);
-    }
-
-    // Safari-only media query
-    // won't appear correctly with CSS custom properties
-    // see: code snippet and modal overflow indicators
-    @media not all and (min-resolution: 0.001dpcm) {
-      @supports (-webkit-appearance: none) and (stroke-color: transparent) {
-        .#{$prefix}--tabs__overflow-indicator--left {
-          // ccs: `rgba()` can't take a custom property; relative color
-          // syntax can, and a Safari without it drops the declaration and
-          // keeps the `transparent` gradient above.
-          background-image: linear-gradient(
-            to left,
-            rgb(from #{$background} r g b / 0),
-            $background
-          );
-        }
-
-        .#{$prefix}--tabs__overflow-indicator--right {
-          // ccs: `rgba()` can't take a custom property; relative color
-          // syntax can, and a Safari without it drops the declaration and
-          // keeps the `transparent` gradient above.
-          background-image: linear-gradient(
-            to right,
-            rgb(from #{$background} r g b / 0),
-            $background
-          );
-        }
-
-        // ccs: no container-tabs override here: rgba() can't take $layer-accent,
-        // a custom property, so container tabs keep the `transparent` gradient.
-      }
     }
 
     .#{$prefix}--tab--overflow-nav-button {

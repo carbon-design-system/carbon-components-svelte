@@ -117,6 +117,23 @@ for (const variant of ["", "&vertical"]) {
 }
 
 for (const dir of ["ltr", "rtl"]) {
+  test(`the list fades only toward the tabs it hides (${dir})`, async ({
+    page,
+  }) => {
+    await page.goto(`/tabs-overflow.html?dir=${dir}`);
+    const nav = page.getByRole("tablist");
+    const mask = () => nav.evaluate((node) => getComputedStyle(node).maskImage);
+    const towardEnd = dir === "rtl" ? "to left" : "to right";
+
+    await expect.poll(mask).toContain(towardEnd);
+    expect(await mask()).toMatch(/\) 0px, .*100% - 8px/);
+
+    await page.locator(NEXT).click();
+    await expect.poll(mask).toMatch(/\) 8px, .*100% - 8px/);
+  });
+}
+
+for (const dir of ["ltr", "rtl"]) {
   test(`Tabs actions sit at the inline end, outside the list (${dir})`, async ({
     page,
   }) => {
