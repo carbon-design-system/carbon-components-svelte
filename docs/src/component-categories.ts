@@ -208,6 +208,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "BulletChart",
       "CellGraphic",
       "Chart",
+      "ColumnProfile",
       "ComboChart",
       "ComparisonBar",
       "DeltaIndicator",

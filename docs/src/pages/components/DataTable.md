@@ -613,6 +613,12 @@ Use the `headerGroup` slot to replace the text of a heading. It receives the `gr
 
 <FileSource src="/framed/DataTable/DataTableHeaderGroups" />
 
+## Below the header
+
+Use the `headerBelow` slot for a row under the column names, such as a [ColumnProfile](/components/ColumnProfile) for each column. The row stays with the names when the header sticks, and its cells follow the columns when they are pinned, resized or hidden. The row hides while the slot has no element, so a toolbar button can turn it off.
+
+<FileSource src="/framed/ColumnProfile/ColumnProfileTable" />
+
 ## Sticky header
 
 Set `stickyHeader` to keep the header in view while the rows scroll, in a box of their own or with the page.
@@ -1246,6 +1252,8 @@ Add `TableFilters` below the toolbar to show a tag for each filter and the numbe
 The table dispatches `filter` before it changes the list. Call `preventDefault()` to keep the list as it is. With `pageSize`, set `page` to 1 there.
 
 <FileSource src="/framed/DataTable/DataTableActiveFilters" />
+
+Set `persistent` to show the number of rows without a filter too. The first filter then doesn't move the table.
 
 ### From the column menu
 
