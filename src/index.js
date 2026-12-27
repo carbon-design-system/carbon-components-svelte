@@ -53,6 +53,7 @@ export { default as Checkbox } from "./Checkbox/Checkbox.svelte";
 export { default as CheckboxGroup } from "./Checkbox/CheckboxGroup.svelte";
 export { default as CheckboxSkeleton } from "./Checkbox/CheckboxSkeleton.svelte";
 export { default as Citation } from "./Citation/Citation.svelte";
+export { default as CidrInput } from "./CidrInput/CidrInput.svelte";
 export { default as Coachmark } from "./Coachmark/Coachmark.svelte";
 export { default as CoachmarkBeacon } from "./Coachmark/CoachmarkBeacon.svelte";
 export { default as CodeSnippet } from "./CodeSnippet/CodeSnippet.svelte";

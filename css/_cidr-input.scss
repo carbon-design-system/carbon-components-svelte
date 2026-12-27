@@ -1,0 +1,37 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// CidrInput: a text input for an address block. An address reads left to
+/// right in every language, so on a right-to-left page the field runs left
+/// to right and keeps its value at the page's start. A partial address such
+/// as `10.240.` has no strong character, and in a right-to-left field its
+/// trailing dot would move to the front.
+/// @access private
+/// @group components
+@mixin cidr-input {
+  [dir="rtl"] .#{$prefix}--cidr-input .#{$prefix}--text-input {
+    direction: ltr;
+    text-align: ccs-dir(left, right);
+  }
+
+  // The status icon stays at the page's inline end while the field's own
+  // logical padding now resolves left to right, so the icon's room goes
+  // back on the page's inline end. Fluid fields pad both sides alike.
+  [dir="rtl"]
+    .#{$prefix}--cidr-input:not(.#{$prefix}--text-input--fluid)
+    .#{$prefix}--text-input--invalid,
+  [dir="rtl"]
+    .#{$prefix}--cidr-input:not(.#{$prefix}--text-input--fluid)
+    .#{$prefix}--text-input--warning,
+  [dir="rtl"]
+    .#{$prefix}--cidr-input.#{$prefix}--text-input-wrapper--readonly:not(.#{$prefix}--text-input--fluid)
+    .#{$prefix}--text-input {
+    padding-right: ccs-dir($carbon--spacing-08, $carbon--spacing-05);
+    padding-left: ccs-dir($carbon--spacing-05, $carbon--spacing-08);
+  }
+}
+
+@include exports("cidr-input") {
+  @include cidr-input;
+}

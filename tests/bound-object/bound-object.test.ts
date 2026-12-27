@@ -37,6 +37,11 @@ describe("components bound to one object", () => {
     ],
     ["Breakpoint", {}],
     ["Checkbox", { group: ["a"], a: false, b: true }, { a: true, b: false }],
+    [
+      "CidrInput",
+      { a: "10.0.0.0/24", b: "10.0.0.5/24" },
+      { aValid: true, bValid: false },
+    ],
     ["ComboBox", { a: "", b: "" }],
     ["ContextMenuGroup", { a: false, b: false }, { a: true, b: false }],
     [

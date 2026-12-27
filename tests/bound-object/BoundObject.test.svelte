@@ -2,6 +2,7 @@
   import AILabel from "carbon-components-svelte/AILabel/AILabel.svelte";
   import Breakpoint from "carbon-components-svelte/Breakpoint/Breakpoint.svelte";
   import Checkbox from "carbon-components-svelte/Checkbox/Checkbox.svelte";
+  import CidrInput from "carbon-components-svelte/CidrInput/CidrInput.svelte";
   import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
   import ContentSwitcher from "carbon-components-svelte/ContentSwitcher/ContentSwitcher.svelte";
   import Switch from "carbon-components-svelte/ContentSwitcher/Switch.svelte";
@@ -65,6 +66,12 @@
       value={key}
       bind:group={state.group}
       bind:checked={state[key]}
+    />
+  {:else if component === "CidrInput"}
+    <CidrInput
+      labelText={key}
+      bind:value={state[key]}
+      bind:valid={state[`${key}Valid`]}
     />
   {:else if component === "ComboBox"}
     <ComboBox labelText={key} {items} bind:value={state[key]} />

@@ -647,6 +647,7 @@ export const exempt: Exemptions = {
     "compared before and after one key press, never kept to go stale",
   "ChatSteps.steps": NO_REFERENCE_CHECK,
   "ChatTask.steps": NO_REFERENCE_CHECK,
+  "CidrInput.avoid": NO_REFERENCE_CHECK,
   "ComboBox.items": NO_REFERENCE_CHECK,
   "DataGrid.columns": NO_REFERENCE_CHECK,
   "DataGrid.rows": NO_REFERENCE_CHECK,
