@@ -54,7 +54,7 @@
   import DocHero from "../components/DocHero.svelte";
   import DocSection from "../components/DocSection.svelte";
   import TokenOverrides from "../components/TokenOverrides.svelte";
-  import { theme as docTheme } from "../store";
+  import { DOC_THEMES, theme as docTheme } from "../store";
   import {
     brandPresets,
     createThemeSnippet,
@@ -64,8 +64,6 @@
     serializeBuilderState,
     themeSnippet,
   } from "../theme-builder";
-
-  const themeKeys = Object.keys(themes) as CarbonTheme[];
 
   let base: CarbonTheme = $docTheme;
   let brandInput = brandPresets[0].color;
@@ -94,7 +92,7 @@
   onMount(() => {
     const state = parseBuilderState(
       new URLSearchParams(window.location.search),
-      themeKeys,
+      DOC_THEMES,
     );
     if (state.theme) base = state.theme;
     if (state.brand) brandInput = state.brand;
@@ -183,7 +181,7 @@
                 orientation="vertical"
                 bind:selected={base}
               >
-                {#each themeKeys as value (value)}
+                {#each DOC_THEMES as value (value)}
                   <RadioButton labelText={themes[value]} {value} />
                 {/each}
               </RadioButtonGroup>
