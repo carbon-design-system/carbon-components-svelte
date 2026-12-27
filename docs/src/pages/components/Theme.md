@@ -365,6 +365,37 @@ Three CSS custom properties draw what opens above the page. Its corners come fro
 
 Give the gap a unit, also for zero. With `--ccs-shadow-overlay`, the caret of a popover has no shadow. High contrast mode drops the shadow and the gradient, and draws a line around each menu.
 
+### Motion, focus and headings
+
+| Property | Default | What it sets |
+| :--- | :--- | :--- |
+| `--ccs-duration-fast-01` | `70ms` | Color changes on hover and press |
+| `--ccs-duration-fast-02` | `110ms` | Small moves, such as a chevron that turns |
+| `--ccs-duration-moderate-01` | `150ms` | Tiles and panels that open |
+| `--ccs-duration-moderate-02` | `240ms` | Modals, dialogs and side panels |
+| `--ccs-duration-slow-02` | `700ms` | The overlay behind `Loading` |
+| `--ccs-ease-standard` | `cubic-bezier(0.2, 0, 0.38, 0.9)` | Curve of what changes in place |
+| `--ccs-ease-enter` | `cubic-bezier(0, 0, 0.38, 0.9)` | Curve of what comes in |
+| `--ccs-ease-exit` | `cubic-bezier(0.2, 0, 1, 0.9)` | Curve of what leaves |
+| `--ccs-focus-width` | `2px` | Width of the focus outline, `2px` or more |
+| `--ccs-focus-offset` | `-2px` | Space between that outline and a field, tile or clickable card |
+| `--ccs-font-heading` | The font of the page | Font of headings, titles and large numbers |
+| `--ccs-notification-edge` | `3px` | Width of the colored edge of a notification |
+
+Each curve has an expressive one, such as `--ccs-ease-enter-expressive`. People who ask for less motion get none, whatever these are set to. A component's `transition` prop has a `duration` of its own.
+
+```css
+:root {
+  --ccs-duration-fast-01: 0ms;
+  --ccs-duration-fast-02: 80ms;
+  --ccs-focus-width: 3px;
+  --ccs-focus-offset: 2px;
+  --ccs-font-heading: Georgia, serif;
+}
+```
+
+Give each value a unit, also for zero. A `Button` draws its ring inside its edge, so these don't change it.
+
 ## Brand theme
 
 Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
