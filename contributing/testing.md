@@ -189,15 +189,15 @@ Use `ComponentProps` and `ComponentEvents` from `svelte` for props and event pay
 
 Components that fill state after mount (`onMount`, `afterUpdate`, a `batchStoreUpdates` flush, a store set from a child) render without that state on the server and for the first client paint. Test what a user sees without JavaScript.
 
-Name the files `Foo.ssr.test.ts` and `Foo.ssr.test.svelte`, put `// @vitest-environment node` on the first line, and render with [`renderSSR`](../tests/utils/ssr.ts):
+Name the file `Foo.ssr.test.ts`, put `// @vitest-environment node` on the first line, and render with [`renderSSR`](../tests/utils/ssr.ts). Reuse a client test's fixture when it fits; otherwise add `Foo.ssr.test.svelte`:
 
 ```ts
 // @vitest-environment node
 import { renderSSR } from "../utils/ssr";
-import Select from "./Select.ssr.test.svelte";
+import Select from "./Select.test.svelte";
 
 it("marks the `selected` option", () => {
-  const { document } = renderSSR(Select, { selected: "md" });
+  const { document } = renderSSR(Select, { selected: "option-2" });
   const options = [...document.querySelectorAll("option")];
 
   expect(options.map((option) => option.hasAttribute("selected"))).toEqual([
