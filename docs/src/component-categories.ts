@@ -241,6 +241,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "TargetIndicator",
       "TimelineBar",
       "UnitChart",
+      "ThresholdSlider",
       "UptimeBar",
       "VarianceIndicator",
       "WaffleChart",

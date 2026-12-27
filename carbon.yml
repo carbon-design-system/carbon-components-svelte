@@ -2344,6 +2344,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ThemeZone
+  threshold-slider:
+    name: Threshold slider
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/threshold-slider.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ThresholdSlider
   tile:
     status: stable
     framework: svelte
