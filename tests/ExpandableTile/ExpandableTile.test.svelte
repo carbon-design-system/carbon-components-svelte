@@ -15,7 +15,6 @@
     "";
   export let tabindex: ComponentProps<ExpandableTile>["tabindex"] = "0";
   export let id: ComponentProps<ExpandableTile>["id"] = "ccs-test";
-  export let ref: ComponentProps<ExpandableTile>["ref"] = null;
   export let onToggle: (
     e: CustomEvent<{ expanded: boolean }>,
   ) => void = () => {};
@@ -36,11 +35,9 @@
   {tileCollapsedLabel}
   {tabindex}
   {id}
-  bind:ref
   on:toggle={onToggle}
   on:keydown={onKeydown}
   on:click={onClick}
-  on:keypress
   on:mouseover={onMouseover}
   on:mouseenter={onMouseenter}
   on:mouseleave={onMouseleave}

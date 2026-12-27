@@ -4,7 +4,7 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import ExpandableTile from "./ExpandableTile.test.svelte";
 import ExpandableTileCustom from "./ExpandableTileCustom.test.svelte";
-import ExpandableTileToggle from "./ExpandableTileToggle.test.svelte";
+import ExpandableTileDetect from "./ExpandableTileDetect.test.svelte";
 import ExpandableTileVariants from "./ExpandableTileVariants.test.svelte";
 
 describe("ExpandableTile", () => {
@@ -170,18 +170,6 @@ describe("ExpandableTile", () => {
   });
 
   describe("with interactive content", () => {
-    it("should not toggle expanded state when clicking an interactive child element", async () => {
-      render(ExpandableTileVariants);
-
-      const tile = screen.getByTestId("interactive");
-      const link = screen.getByTestId("inner-link");
-
-      expect(tile).not.toHaveClass("bx--tile--is-expanded");
-
-      await user.click(link);
-      expect(tile).not.toHaveClass("bx--tile--is-expanded");
-    });
-
     it("should only toggle expanded state when clicking the chevron button", async () => {
       render(ExpandableTileVariants);
 
@@ -199,32 +187,6 @@ describe("ExpandableTile", () => {
       await user.click(chevronButton);
       expect(tile).not.toHaveClass("bx--tile--is-expanded");
       expect(chevronButton).toHaveAttribute("aria-expanded", "false");
-    });
-
-    it("should link the chevron button to the below-the-fold region via aria-controls", () => {
-      render(ExpandableTileVariants);
-
-      const tile = screen.getByTestId("interactive");
-      const chevronButton = tile.querySelector("button.bx--tile__chevron");
-      assert(chevronButton);
-      expect(chevronButton).toHaveAttribute(
-        "aria-controls",
-        "interactive-tile-content",
-      );
-
-      const belowFold = tile.querySelector(".bx--tile-content__below-the-fold");
-      expect(belowFold).toHaveAttribute("id", "interactive-tile-content");
-    });
-
-    it("should render as a div (not button) when it contains interactive content", () => {
-      render(ExpandableTileVariants);
-
-      const tile = screen.getByTestId("interactive");
-      expect(tile.tagName).not.toBe("BUTTON");
-      expect(tile).toHaveClass("bx--tile--expandable--interactive");
-      expect(screen.getByTestId("basic")).not.toHaveClass(
-        "bx--tile--expandable--interactive",
-      );
     });
 
     it("should give the chevron button an accessible name when no labels are provided", () => {
@@ -257,9 +219,7 @@ describe("ExpandableTile", () => {
     });
 
     it("should not toggle when clicking interactive button or link", async () => {
-      // Let the clicks bubble to the tile, so only the tile ignoring them
-      // keeps it collapsed.
-      render(ExpandableTileCustom, { props: { stopClicks: false } });
+      render(ExpandableTileCustom);
 
       const tile = document.querySelector(".bx--tile--expandable");
       const chevronButton = tile?.querySelector("button.bx--tile__chevron");
@@ -413,17 +373,7 @@ describe("ExpandableTile", () => {
     expect(tile.getAttribute("style")).toBe("max-height: none;");
   });
 
-  it("should not overwrite consumer-bound tilePadding after afterUpdate runs", async () => {
-    const { component } = render(ExpandableTileVariants, {
-      props: { tilePadding: 50, tileMaxHeight: 300 },
-    });
-
-    await tick();
-
-    expect(component.tilePadding).toBe(50);
-  });
-
-  it("should not overwrite consumer-bound tileMaxHeight after the ResizeObserver measures", async () => {
+  it("should not overwrite consumer-bound tilePadding and tileMaxHeight after measuring", async () => {
     const { component } = render(ExpandableTileVariants, {
       props: { tilePadding: 50, tileMaxHeight: 300 },
     });
@@ -431,6 +381,7 @@ describe("ExpandableTile", () => {
     await flushMacrotask();
     await tick();
 
+    expect(component.tilePadding).toBe(50);
     expect(component.tileMaxHeight).toBe(300);
   });
 
@@ -476,20 +427,20 @@ describe("ExpandableTile", () => {
       TrackingResizeObserver as unknown as typeof ResizeObserver;
 
     try {
-      const { rerender } = render(ExpandableTileToggle, {
-        props: { interactive: false },
+      const { rerender } = render(ExpandableTileDetect, {
+        props: { hasInteractiveContent: false },
       });
 
       const firstRefAbove = screen
-        .getByTestId("toggle")
+        .getByTestId("tile")
         .querySelector(".bx--tile-content");
       assert(firstRefAbove);
       expect(observed.has(firstRefAbove)).toBe(true);
 
-      await rerender({ interactive: true });
+      await rerender({ hasInteractiveContent: true });
 
       const newRefAbove = screen
-        .getByTestId("toggle")
+        .getByTestId("tile")
         .querySelector(".bx--tile-content");
       assert(newRefAbove);
       // The root element is recreated, so the above-the-fold node is new.

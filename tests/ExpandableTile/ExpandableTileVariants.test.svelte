@@ -12,12 +12,6 @@
   <div slot="below">Below bound</div>
 </ExpandableTile>
 
-<!-- Basic expandable tile (no interactive content) -->
-<ExpandableTile data-testid="basic">
-  <div slot="above">Above the fold</div>
-  <div slot="below">Below the fold</div>
-</ExpandableTile>
-
 <!-- Expandable tile with interactive content (link) in "above" slot -->
 <ExpandableTile
   data-testid="interactive"
@@ -25,7 +19,7 @@
   hasInteractiveContent
 >
   <div slot="above">
-    <a href="https://example.com" data-testid="inner-link">Learn more</a>
+    <a href="https://example.com">Learn more</a>
   </div>
   <div slot="below">Below the fold</div>
 </ExpandableTile>

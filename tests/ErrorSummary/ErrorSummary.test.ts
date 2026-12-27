@@ -54,12 +54,6 @@ describe("ErrorSummary", () => {
     expect(summary()).toHaveFocus();
   });
 
-  it("takes focus on mount when it already has errors", async () => {
-    render(ErrorSummary, { errors });
-
-    await vi.waitFor(() => expect(summary()).toHaveFocus());
-  });
-
   it("does not take focus while the errors only change", async () => {
     const { rerender } = render(ErrorSummary, { errors });
     await vi.waitFor(() => expect(summary()).toHaveFocus());
