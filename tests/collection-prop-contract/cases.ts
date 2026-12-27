@@ -692,6 +692,8 @@ export const exempt: Exemptions = {
   "StepGrid.groups": NO_REFERENCE_CHECK,
   "StepGrid.items": NO_REFERENCE_CHECK,
   "StepGrid.steps": NO_REFERENCE_CHECK,
+  "StepLine.steps": NO_REFERENCE_CHECK,
+  "StepLineHeader.labels": NO_REFERENCE_CHECK,
   "Stepper.steps": NO_REFERENCE_CHECK,
   "TagInput.value": NO_REFERENCE_CHECK,
   "TableColumnMenu.headers": NO_REFERENCE_CHECK,

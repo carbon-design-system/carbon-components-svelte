@@ -307,6 +307,8 @@ export { default as Splitter } from "./Splitter/Splitter.svelte";
 export { default as Stack } from "./Stack/Stack.svelte";
 export { default as StarRating } from "./StarRating/StarRating.svelte";
 export { default as StepGrid } from "./StepGrid/StepGrid.svelte";
+export { default as StepLine } from "./StepLine/StepLine.svelte";
+export { default as StepLineHeader } from "./StepLine/StepLineHeader.svelte";
 export { default as Stepper } from "./Stepper/Stepper.svelte";
 export { default as StructuredList } from "./StructuredList/StructuredList.svelte";
 export { default as StructuredListBody } from "./StructuredList/StructuredListBody.svelte";

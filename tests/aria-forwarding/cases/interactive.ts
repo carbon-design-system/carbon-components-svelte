@@ -51,6 +51,7 @@ import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.sve
 import SelectionBar from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
 import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
 import StepGrid from "carbon-components-svelte/StepGrid/StepGrid.svelte";
+import StepLine from "carbon-components-svelte/StepLine/StepLine.svelte";
 import Tearsheet from "carbon-components-svelte/Tearsheet/Tearsheet.svelte";
 import ExpandableTile from "carbon-components-svelte/Tile/ExpandableTile.svelte";
 import SelectableTileGroup from "carbon-components-svelte/Tile/SelectableTileGroup.svelte";
@@ -649,6 +650,18 @@ export const interactive: AriaEntry[] = [
         },
       }),
     target: () => screen.getByRole("group"),
+  },
+  {
+    name: "StepLine",
+    render: (attrs) =>
+      render(StepLine, {
+        props: {
+          labelText: "Sent, step 1 of 1",
+          steps: [{ state: "current" }],
+          ...attrs,
+        },
+      }),
+    target: () => screen.getByRole("img"),
   },
   {
     name: "Tearsheet",
