@@ -1,15 +1,6 @@
 // @ts-check
 
 /**
- * @template T
- * @param {(resolve: (value: T) => void, reject: (error: unknown) => void) => void} read
- * @returns {Promise<T>}
- */
-function promisify(read) {
-  return new Promise(read);
-}
-
-/**
  * Everything directly inside a folder. A reader hands out its entries in
  * batches (100 at a time in Chrome) and is done when one comes back empty.
  * @param {FileSystemDirectoryReader} reader
@@ -18,7 +9,7 @@ function promisify(read) {
  */
 async function readEntries(reader, entries = []) {
   /** @type {FileSystemEntry[]} */
-  const batch = await promisify((resolve, reject) =>
+  const batch = await new Promise((resolve, reject) =>
     reader.readEntries(resolve, reject),
   );
   if (batch.length === 0) return entries;
@@ -56,7 +47,7 @@ async function readFolder(folder, unreadable) {
               unreadable,
             )
           : withRelativePath(
-              await promisify((resolve, reject) =>
+              await new Promise((resolve, reject) =>
                 /** @type {FileSystemFileEntry} */ (entry).file(
                   resolve,
                   reject,

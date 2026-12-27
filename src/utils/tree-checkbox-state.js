@@ -57,18 +57,6 @@ function cascadableIds(node) {
 }
 
 /**
- * Ids of `node` and every descendant, disabled ones included.
- * @param {TreeCheckboxNode} node
- * @returns {Array<TreeCheckboxNodeId>}
- */
-function subtreeIds(node) {
-  /** @type {Array<TreeCheckboxNodeId>} */
-  const ids = [];
-  visit([node], (current) => ids.push(current.id));
-  return ids;
-}
-
-/**
  * Nodes from a root down to the node matching `id`, or `null` if no node matches.
  * @param {ReadonlyArray<TreeCheckboxNode>} nodes
  * @param {TreeCheckboxNodeId} id
@@ -98,17 +86,7 @@ function retainKnownIds(nodes, checkedIds) {
   const knownIds = new Set();
   visit(nodes, (node) => knownIds.add(node.id));
 
-  /** @type {Array<TreeCheckboxNodeId>} */
-  const retained = [];
-  /** @type {Set<TreeCheckboxNodeId>} */
-  const seen = new Set();
-  for (const id of checkedIds) {
-    if (knownIds.has(id) && !seen.has(id)) {
-      seen.add(id);
-      retained.push(id);
-    }
-  }
-  return retained;
+  return [...new Set(checkedIds)].filter((id) => knownIds.has(id));
 }
 
 /**
@@ -239,7 +217,7 @@ export function toggleCheckboxNode(
     if (checked) {
       for (const descendantId of cascadableIds(node)) next.add(descendantId);
     } else {
-      for (const descendantId of subtreeIds(node)) next.delete(descendantId);
+      visit([node], (descendant) => next.delete(descendant.id));
       for (const ancestor of path.slice(0, -1)) next.delete(ancestor.id);
     }
   }

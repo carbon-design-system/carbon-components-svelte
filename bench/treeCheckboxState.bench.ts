@@ -60,8 +60,8 @@ group("toggleCheckboxNode (cascade uncheck)", () => {
   }
 });
 
-// Every case above uses a bushy tree (branching=4). walk/findPath/cascadableIds/
-// subtreeIds are all recursive, so cost could in principle track *depth* rather
+// Every case above uses a bushy tree (branching=4). walk/findPath/visit/
+// cascadableIds are all recursive, so cost could in principle track *depth* rather
 // than node count — a shape the bushy tree never stresses. These two shapes
 // isolate that: a chain (branching=1, depth == node count) and a flat tree
 // (branching == node count, depth 2).

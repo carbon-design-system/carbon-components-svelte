@@ -41,20 +41,6 @@ export function getMeasuredAverage(heights, count = heights?.length ?? 0) {
 }
 
 /**
- * The height to assume for an option that has not been measured: the running
- * average of the measured ones.
- *
- * @param {Object} options
- * @param {number} options.itemCount
- * @param {ItemHeights | undefined} options.heights
- * @param {number} options.itemHeight Seed estimate.
- * @returns {number}
- */
-function getEstimatedHeight({ itemCount, heights, itemHeight }) {
-  return getMeasuredAverage(heights, itemCount) ?? itemHeight;
-}
-
-/**
  * A seed estimate is usable when it is a positive, finite number. Zero and
  * below are refused: `virtualize` reads a non-positive `itemHeight` as
  * unwindowable and renders the list whole, which an average of nothing should
@@ -81,7 +67,7 @@ function isUsableEstimate(estimate) {
  * @returns {{ offsets: Float64Array, totalHeight: number }}
  */
 function accumulateOffsets({ itemCount, heights, itemHeight }) {
-  const estimate = getEstimatedHeight({ itemCount, heights, itemHeight });
+  const estimate = getMeasuredAverage(heights, itemCount) ?? itemHeight;
   const offsets = new Float64Array(itemCount + 1);
 
   for (let index = 0; index < itemCount; index++) {

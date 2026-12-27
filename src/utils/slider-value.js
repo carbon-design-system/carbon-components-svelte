@@ -36,52 +36,6 @@ export function formatRangeLabel(label, numericValue, formatValue) {
 }
 
 /**
- * Read the horizontal client coordinate from a mouse or touch event.
- * Returns `null` for a touch event with no active touch point (for example
- * a `touchend` whose `touches` list is already empty).
- *
- * @param {MouseEvent | TouchEvent} event
- * @returns {number | null}
- */
-function getClientX(event) {
-  if ("touches" in event) return event.touches[0]?.clientX ?? null;
-  return event.clientX;
-}
-
-/**
- * Read the vertical client coordinate from a mouse or touch event.
- * Returns `null` for a touch event with no active touch point.
- *
- * @param {MouseEvent | TouchEvent} event
- * @returns {number | null}
- */
-function getClientY(event) {
-  if ("touches" in event) return event.touches[0]?.clientY ?? null;
-  return event.clientY;
-}
-
-/**
- * Compute the slider value for a horizontal client position within a
- * track, snapped to `step` and clamped to `[min, max]`.
- *
- * @param {Object} options
- * @param {number} options.clientX
- * @param {number} options.left - track's `getBoundingClientRect().left`
- * @param {number} options.width - track's `getBoundingClientRect().width`
- * @param {number} options.min
- * @param {number} options.max
- * @param {number} options.step
- * @returns {number}
- */
-function valueFromTrackPosition({ clientX, left, width, min, max, step }) {
-  return snapToStep(min + (max - min) * ((clientX - left) / width), {
-    min,
-    max,
-    step,
-  });
-}
-
-/**
  * Count the decimal places in a number's shortest string form, including
  * exponent notation (`1e-7` has 7).
  *
@@ -192,7 +146,9 @@ export function brushRange(anchor, point, { min, max, minGap }) {
  * @returns {number | null}
  */
 export function getPointerPosition(event, orientation) {
-  return orientation === "vertical" ? getClientY(event) : getClientX(event);
+  const point = "touches" in event ? event.touches[0] : event;
+  if (!point) return null;
+  return orientation === "vertical" ? point.clientY : point.clientX;
 }
 
 /**
@@ -294,12 +250,7 @@ export function valueFromPointer(
   const point = getPointerPosition(event, orientation);
   if (point == null) return null;
   const { start, length } = getTrackAxis(rect, orientation, rtl);
-  // valueFromTrackPosition is axis-agnostic: a negative `width` (vertical)
-  // flips the interpolation so the bottom edge is `min`.
-  return valueFromTrackPosition({
-    clientX: point - offset,
-    left: start,
-    width: length,
+  return snapToStep(min + (max - min) * ((point - offset - start) / length), {
     min,
     max,
     step,
