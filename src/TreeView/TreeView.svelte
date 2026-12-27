@@ -227,7 +227,7 @@
 
   /**
    * @typedef {object} ShowNodeOptions
-   * @property {boolean} [expand] - Whether to expand the node and its ancestors (default: true)
+   * @property {boolean} [expand] - Whether to expand the node's ancestors (default: true)
    * @property {boolean} [select] - Whether to select the node (default: true)
    * @property {boolean} [focus] - Whether to focus the node (default: true)
    */
@@ -795,6 +795,7 @@
   /**
    * The branch whose children show while `levelsBelow` applies, or `null` for
    * the top. It starts at the level that holds the active node.
+   * @bindable writable
    * @type {Node["id"] | null | undefined}
    */
   export let levelId = undefined;
@@ -906,7 +907,8 @@
 
   /**
    * Programmatically show a node by `id`.
-   * By default, the matching node will be expanded, selected, and focused.
+   * By default, the node's ancestors are expanded, and the node is selected
+   * and focused.
    * Use the options parameter to customize this behavior.
    * @type {(id: Node["id"], options?: ShowNodeOptions) => void}
    * @example
@@ -964,7 +966,7 @@
       }
     }
 
-    if (levels) levelId = parentLevelOf(id);
+    if (levels) levelId = parentIdOf(id);
 
     if (focus) {
       tick().then(async () => {
@@ -2389,7 +2391,7 @@
   function showMatch(id, movesFocus = false) {
     shownMatchId.set(id);
     openOnlyTo(id, movesFocus);
-    if (levels && id !== null) levelId = parentLevelOf(id);
+    if (levels && id !== null) levelId = parentIdOf(id);
     if (id !== null) scrollToRow(id);
   }
 
@@ -2786,7 +2788,7 @@
         if (parent) expandNode(parent, true);
       }
       keepShown(id);
-      if (levels) levelId = parentLevelOf(id);
+      if (levels) levelId = parentIdOf(id);
       if (focus) tick().then(() => focusRow(id));
     },
   };
@@ -3185,6 +3187,32 @@
     setSelectedIds([...new Set(nodeIds)]);
   }
 
+  /**
+   * The keys that do the same in a plain and a virtualized tree.
+   * @param {KeyboardEvent} event
+   * @param {Element | null} row
+   * @param {Node | null} node
+   * @returns {boolean} Whether the key is done
+   */
+  function handleRowKey(event, row, node) {
+    if (handleMenuKey(event, row, node)) return true;
+    if (handleMoveKey(event, node)) return true;
+    if (handleSearchKey(event)) return true;
+    if (event.key === "F2") {
+      if (isNodeEditable(node)) {
+        event.preventDefault();
+        startEdit(node);
+      }
+      return true;
+    }
+    if (event.key === "F8") {
+      const from = node && !("branchRow" in node) ? node.id : undefined;
+      if (goToProblem(event.shiftKey ? -1 : 1, from)) event.preventDefault();
+      return true;
+    }
+    return false;
+  }
+
   /** @param {KeyboardEvent} event */
   function handleKeydown(event) {
     stopTreeKey(event);
@@ -3205,30 +3233,9 @@
     const treeItem = getTreeItemFromTarget(event.target);
     if (!treeItem) return;
 
-    if (hasMenu || moveView) {
-      const rowId = nodeIdFromTreeItem(treeItem);
-      const rowNode = rowId === undefined ? null : getNode(rowId);
-      if (handleMenuKey(event, treeItem, rowNode)) return;
-      if (handleMoveKey(event, rowNode)) return;
-    }
-
-    if (handleSearchKey(event)) return;
-
-    if (event.key === "F2") {
-      const rowId = nodeIdFromTreeItem(treeItem);
-      const rowNode = rowId === undefined ? null : getNode(rowId);
-      if (isNodeEditable(rowNode)) {
-        event.preventDefault();
-        startEdit(rowNode);
-      }
-      return;
-    }
-
-    if (event.key === "F8") {
-      const from = nodeIdFromTreeItem(treeItem);
-      if (goToProblem(event.shiftKey ? -1 : 1, from)) event.preventDefault();
-      return;
-    }
+    const rowId = nodeIdFromTreeItem(treeItem);
+    const rowNode = rowId === undefined ? null : getNode(rowId);
+    if (handleRowKey(event, treeItem, rowNode)) return;
 
     if (handleTypeAhead(event, treeItem)) return;
 
@@ -3795,7 +3802,6 @@
     });
     return {
       visibleItems: virtualIndex.collectRows(startIndex, endIndex),
-      startIndex,
       endIndex,
       offsetY: startIndex * itemHeight,
       totalHeight,
@@ -4074,24 +4080,7 @@
     const item = virtualIndex.getRowAt(activeIdx);
     if (!item) return;
 
-    if (handleMenuKey(event, rowTarget, item.node)) return;
-    if (handleMoveKey(event, item.node)) return;
-
-    if (handleSearchKey(event)) return;
-
-    if (event.key === "F2") {
-      if (isNodeEditable(item.node)) {
-        event.preventDefault();
-        startEdit(item.node);
-      }
-      return;
-    }
-
-    if (event.key === "F8") {
-      const from = item.node.branchRow ? undefined : item.node.id;
-      if (goToProblem(event.shiftKey ? -1 : 1, from)) event.preventDefault();
-      return;
-    }
+    if (handleRowKey(event, rowTarget, item.node)) return;
 
     if (handleVirtualTypeAhead(event, activeIdx)) {
       event.preventDefault();
@@ -4253,7 +4242,7 @@
     if (levels) {
       closeEdit();
       if (levelId === undefined || activeId !== activeIdAtLeave) {
-        levelId = parentLevelOf($shownMatchId ?? activeId);
+        levelId = parentIdOf($shownMatchId ?? activeId);
       }
       if (rootId !== null && !isInRoot(levelId)) levelId = rootId;
     } else {
@@ -4284,14 +4273,6 @@
     return (
       id !== null && getAncestorIds(id, cachedParentIdById).includes(rootId)
     );
-  }
-
-  /**
-   * @param {Node["id"]} id
-   * @returns {Node["id"] | null}
-   */
-  function parentLevelOf(id) {
-    return getAncestorIds(id, cachedParentIdById).pop() ?? null;
   }
 
   /**

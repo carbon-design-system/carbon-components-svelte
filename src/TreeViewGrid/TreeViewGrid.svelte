@@ -91,18 +91,6 @@
     }
   }
 
-  /**
-   * @param {ReadonlyArray<string | number>} a
-   * @param {ReadonlyArray<string | number>} b
-   */
-  function arrayIdsEqual(a, b) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] !== b[i]) return false;
-    }
-    return true;
-  }
-
   /** @param {string} query */
   function collapseRepeatedChar(query) {
     return query.length > 1 && [...query].every((c) => c === query[0])
@@ -394,7 +382,8 @@
 
   /**
    * Programmatically show a node by `id`.
-   * By default, the matching node will be expanded, selected, and focused.
+   * By default, the node's ancestors are expanded, and the node is selected
+   * and focused.
    * Use the options parameter to customize this behavior.
    * @type {(id: Node["id"], options?: import("../TreeView/TreeView.svelte").ShowNodeOptions) => void}
    * @example
@@ -484,6 +473,7 @@
   } from "../DataTable/data-table-utils.js";
   import { createStatusAnnouncer } from "../ListBox/menu-status.js";
   import BuiltinCaretDown from "../icons/CaretDown.svelte";
+  import { sameArrayItems } from "../utils/array-set-ops.js";
   import { toCssLength } from "../utils/css-length.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { createIdScope, useId } from "../utils/id-scope.js";
@@ -1367,7 +1357,7 @@
   let prevSelectedPushed = selectedIds;
   let prevExpandedPushed = expandedIds;
 
-  $: if (!arrayIdsEqual(selectedIds, prevSelectedPushed)) {
+  $: if (!sameArrayItems(selectedIds, prevSelectedPushed)) {
     const was = prevSelectedPushed;
     prevSelectedPushed = selectedIds;
     const next = selectedIds.slice();
@@ -1380,7 +1370,7 @@
     });
   }
 
-  $: if (!arrayIdsEqual(expandedIds, prevExpandedPushed)) {
+  $: if (!sameArrayItems(expandedIds, prevExpandedPushed)) {
     const was = prevExpandedPushed;
     prevExpandedPushed = expandedIds;
     const next = expandedIds.slice();
