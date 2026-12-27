@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>threshold-slider</title>
+    <g id="threshold-slider" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="bar-1" stroke="var(--cds-border-strong, #8d8d8d)" x="88" y="110" width="10" height="8"></rect>
+        <rect id="bar-2" stroke="var(--cds-border-strong, #8d8d8d)" x="100" y="108" width="10" height="10"></rect>
+        <rect id="bar-3" stroke="var(--cds-border-strong, #8d8d8d)" x="112" y="110" width="10" height="8"></rect>
+        <rect id="bar-4" stroke="var(--cds-border-strong, #8d8d8d)" x="124" y="106" width="10" height="12"></rect>
+        <rect id="bar-5" stroke="var(--cds-border-strong, #8d8d8d)" x="136" y="104" width="10" height="14"></rect>
+        <rect id="bar-6" stroke="var(--cds-border-strong, #8d8d8d)" x="148" y="106" width="10" height="12"></rect>
+        <rect id="bar-7" stroke="var(--cds-border-strong, #8d8d8d)" x="160" y="100" width="10" height="18"></rect>
+        <rect id="bar-8" stroke="var(--cds-border-strong, #8d8d8d)" x="172" y="96" width="10" height="22"></rect>
+        <rect id="bar-9" fill="var(--cds-border-strong, #8d8d8d)" x="184" y="90" width="10" height="28"></rect>
+        <rect id="bar-10" fill="var(--cds-border-strong, #8d8d8d)" x="196" y="82" width="10" height="36"></rect>
+        <rect id="bar-11" fill="var(--cds-border-strong, #8d8d8d)" x="208" y="74" width="10" height="44"></rect>
+        <rect id="bar-12" fill="var(--cds-border-strong, #8d8d8d)" x="220" y="64" width="10" height="54"></rect>
+        <rect id="line" fill="var(--cds-background-brand, #0f62fe)" x="182" y="60" width="2" height="62"></rect>
+        <rect id="handle" fill="var(--cds-background-brand, #0f62fe)" x="178" y="82" width="10" height="18"></rect>
+    </g>
+</svg>
