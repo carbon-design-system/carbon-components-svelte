@@ -6,16 +6,12 @@ export function getParts(document: Document) {
   };
 }
 
-/** Asserts exactly `selectedIndex` of `count` tabs is selected, with its tab stop and visible panel. */
-export function expectSelected(
-  document: Document,
-  selectedIndex: number,
-  count = 3,
-) {
+/** Asserts exactly `selectedIndex` of three tabs is selected, with its tab stop and visible panel. */
+export function expectSelected(document: Document, selectedIndex: number) {
   const { tabs, panels } = getParts(document);
 
-  expect(tabs).toHaveLength(count);
-  expect(panels).toHaveLength(count);
+  expect(tabs).toHaveLength(3);
+  expect(panels).toHaveLength(3);
 
   tabs.forEach((tab, index) => {
     const selected = index === selectedIndex;

@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { renderSSR } from "../utils/ssr";
+import Tabs from "./Tabs.test.svelte";
 import TabsSecondaryLabel from "./TabsSecondaryLabelSsr.test.svelte";
 import TabsSelectedId from "./TabsSelectedId.test.svelte";
-import TabsVertical from "./TabsVertical.test.svelte";
 import { expectSelected } from "./ssr-helpers";
 
 describe("TabsVertical server render", () => {
   it("renders the `selected` tab and panel as selected", () => {
-    const { document } = renderSSR(TabsVertical, { selected: 2 });
+    const { document } = renderSSR(Tabs, { vertical: true, selected: 2 });
 
-    expectSelected(document, 2, 4);
+    expectSelected(document, 2);
   });
 
   it("renders the `selectedId` tab and panel as selected", () => {
