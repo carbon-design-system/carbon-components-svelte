@@ -257,8 +257,6 @@
   // A menu whose items show shortcuts sizes to its content, so the keys
   // don't squeeze the labels.
   $: hasShortcuts = $items.some((item) => item.shortcut);
-  /** @type {import("svelte/store").Writable<string | undefined>} */
-  const currentId = writable(undefined);
   /**
    * @type {import("svelte/store").Writable<string | undefined>}
    */
@@ -340,8 +338,7 @@
 
   /**
    * Everything the menu's position depends on. `afterUpdate` re-measures only
-   * when this changes; it used to re-read offset dimensions on every update
-   * while open (each arrow key, hover).
+   * when this changes.
    */
   $: positionKey = open
     ? `${direction}|${alignRight}|${effectiveSize}|${effectivePortalMenu}|${menuRef ? 1 : 0}`
@@ -415,8 +412,6 @@
    * @type {(id: string, item: { id: string; text: string; primaryFocus: boolean; disabled: boolean; node: HTMLElement }) => void}
    */
   function update(id, item) {
-    currentId.set(id);
-
     const shouldContinue = dispatch(
       "close",
       {
@@ -603,7 +598,6 @@
 
     if (!open) {
       measuredPositionKey = null;
-      currentId.set(undefined);
       focusedIndex.set(-1);
     }
   });
@@ -734,9 +728,6 @@
   $: if ($items[$focusedIndex]) {
     focusedId.set($items[$focusedIndex].id);
   }
-  // Use CSS custom properties instead of dynamic style injection for better
-  // performance. The previous approach created individual `style` tags per
-  // instance, causing overhead when many OverflowMenu components are rendered.
   // The button's width per size until it's measured, so a menu open in the
   // server's markup joins its button as it does once mounted.
   /** @type {Record<string, string | undefined>} */
