@@ -86,6 +86,7 @@ describe("DataTableSearch", () => {
 
     const searchBar = screen.getByRole("search");
     expect(searchBar).toHaveClass("bx--toolbar-search-container-persistent");
+    expect(searchBar).not.toHaveClass("bx--toolbar-search-container-active");
 
     const searchInput = screen.getByRole("searchbox");
     expect(searchInput).toHaveValue("");
@@ -95,6 +96,7 @@ describe("DataTableSearch", () => {
     await user.type(searchInput, "dns");
     expect(searchInput).toHaveValue("dns");
     expect(searchInput).toHaveFocus();
+    expect(searchBar).not.toHaveClass("bx--toolbar-search-container-active");
     expect(screen.getByText("1–5 of 5 items")).toBeInTheDocument();
     expect(screen.getByText("of 1 page")).toBeInTheDocument();
     expect(getNextPageButton()).toBeDisabled();
@@ -105,26 +107,6 @@ describe("DataTableSearch", () => {
     for (const row of tableRows) {
       expect(row).toHaveTextContent("DNS");
     }
-  });
-
-  it("persistent search bar does not toggle the active class when typing", async () => {
-    render(DataTableSearch, {
-      props: {
-        persistent: true,
-      } satisfies ComponentProps<DataTableSearch>,
-    });
-
-    const searchBar = screen.getByRole("search");
-    expect(searchBar).toHaveClass("bx--toolbar-search-container-persistent");
-    expect(searchBar).not.toHaveClass("bx--toolbar-search-container-active");
-
-    const searchInput = screen.getByRole("searchbox");
-    await user.type(searchInput, "dns");
-
-    // Persistent search should remain persistent only; the "active" class
-    // (meant for expandable mode) should not coexist with "persistent".
-    expect(searchBar).toHaveClass("bx--toolbar-search-container-persistent");
-    expect(searchBar).not.toHaveClass("bx--toolbar-search-container-active");
   });
 
   it("renders with initial search value in non-persistent search input", async () => {

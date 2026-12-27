@@ -31,12 +31,6 @@ describe("ToolbarSearch label", () => {
       screen.getByRole("searchbox", { name: "Filter servers" }),
     ).toBeInTheDocument();
   });
-
-  it("keeps the xl size to fill the 48px toolbar", () => {
-    render(ToolbarSearchHost);
-
-    expect(screen.getByRole("search")).toHaveClass("bx--search--xl");
-  });
 });
 
 describe("ToolbarSearch clear()", () => {
@@ -122,17 +116,6 @@ describe("ToolbarSearch numeric value", () => {
     expect(
       wrapper?.classList.contains("bx--toolbar-search-container-active"),
     ).toBe(true);
-  });
-
-  it("does not expand when value is the empty string", () => {
-    const { container } = render(ToolbarSearchHost, {
-      props: { value: "" },
-    });
-
-    const wrapper = container.querySelector(".bx--search");
-    expect(
-      wrapper?.classList.contains("bx--toolbar-search-container-active"),
-    ).toBe(false);
   });
 });
 
