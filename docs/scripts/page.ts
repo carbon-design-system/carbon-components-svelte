@@ -73,10 +73,10 @@ function element(
   children: HastNode[],
 ): HastNode {
   const data = node?.data as
-    { hName?: string; hProperties?: Record<string, unknown> } | undefined;
+    { hProperties?: Record<string, unknown> } | undefined;
   return {
     type: "element",
-    tagName: data?.hName ?? tagName,
+    tagName,
     properties: { ...properties, ...data?.hProperties },
     children,
   };
@@ -103,12 +103,12 @@ function encodeUrl(url: string): string {
 
 function children(node: Node): HastNode[] {
   return (node.children ?? []).flatMap((child) => {
-    const converted = toHast(child, node);
+    const converted = toHast(child);
     return converted ? [converted] : [];
   });
 }
 
-export function toHast(node: Node, parent?: Node): HastNode | null {
+export function toHast(node: Node): HastNode | null {
   switch (node.type) {
     case "root":
       return { type: "root", children: wrap(children(node)) };
@@ -154,22 +154,13 @@ export function toHast(node: Node, parent?: Node): HastNode | null {
         wrap(children(node), true),
       );
     }
-    case "listItem": {
-      const loose =
-        parent?.spread === true ||
-        (parent?.children ?? []).some((item) => item.spread === true);
-      const wrapped: HastNode[] = [];
-      const result = children(node);
-      result.forEach((child, i) => {
-        if (loose || i !== 0 || child.tagName !== "p") wrapped.push(newline());
-        if (child.tagName === "p" && !loose)
-          wrapped.push(...(child.children ?? []));
-        else wrapped.push(child);
-      });
-      const last = result.at(-1);
-      if (last && (loose || last.tagName !== "p")) wrapped.push(newline());
-      return element(node, "li", {}, wrapped);
-    }
+    case "listItem":
+      return element(
+        node,
+        "li",
+        {},
+        children(node).flatMap((child) => child.children ?? []),
+      );
     case "table": {
       const align = (node.align as (string | null)[] | undefined) ?? [];
       const rows = (node.children ?? []).map((row, index) => {
@@ -201,8 +192,6 @@ export function toHast(node: Node, parent?: Node): HastNode | null {
   }
 }
 
-const VOID_ELEMENTS = new Set(["br", "hr", "img", "input", "wbr"]);
-
 function attributeName(name: string): string {
   if (name === "className") return "class";
   return name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
@@ -227,7 +216,6 @@ export function toHtml(node: HastNode): string {
       return node.value ?? "";
     case "element": {
       const open = `<${node.tagName}${attributes(node.properties ?? {})}>`;
-      if (VOID_ELEMENTS.has(node.tagName ?? "")) return open;
       return `${open}${(node.children ?? []).map(toHtml).join("")}</${node.tagName}>`;
     }
     default:
