@@ -1,18 +1,6 @@
 <script lang="ts">
   import { Dropdown } from "carbon-components-svelte";
-
-  // Filler words, appended to a label to push it onto more lines at the narrow
-  // field below. Three classes, so the list holds options of three visibly
-  // different heights: the case where no single `itemHeight` is right. The
-  // exact line count each produces is neither asserted nor relied on: only
-  // that the three differ.
-  const FILLER = "wrapping";
-  const FILLER_WORDS = [0, 6, 14];
-
-  function label(prefix: string, index: number) {
-    const words = FILLER_WORDS[index % FILLER_WORDS.length];
-    return [prefix, ...Array.from({ length: words }, () => FILLER)].join(" ");
-  }
+  import { label } from "./measured-label";
 
   // Above the default virtualization threshold, so the menu is windowed and
   // every offset has to come from somewhere.

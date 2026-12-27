@@ -115,7 +115,7 @@ export function readMenuMetrics(page: Page) {
 }
 
 /** Where the menu is scrolled to, which is what "the menu moved" means. */
-export async function readMenuScrollTop(page: Page) {
+async function readMenuScrollTop(page: Page) {
   return (await readMenuMetrics(page)).scrollTop;
 }
 
@@ -182,7 +182,7 @@ export async function stepDown(
  * A mouse move rather than a locator hover, because hovering a locator scrolls
  * it into view first, which is the very thing being judged.
  */
-export async function hoverBottomEdge(page: Page) {
+async function hoverBottomEdge(page: Page) {
   const box = await page.getByRole("listbox").boundingBox();
   expect(box).not.toBeNull();
   if (!box) return;
@@ -214,4 +214,27 @@ export async function expectMenuReadsContinuously(page: Page) {
   if (!boxes) return;
   expectContiguous(boxes);
   expectViewportCovered(boxes);
+}
+
+/** Assert the last rendered option is the one with `text`, wholly in view. */
+export async function expectLastOptionShown(page: Page, text: string) {
+  const boxes = await readOptionBoxes(page);
+  expect(boxes).not.toBeNull();
+  const last = boxes?.options.at(-1);
+
+  expect(last?.text).toContain(text);
+  expect(last?.top).toBeGreaterThanOrEqual((boxes?.menu.top ?? 0) - SLACK);
+  expect(last?.bottom).toBeLessThanOrEqual((boxes?.menu.bottom ?? 0) + SLACK);
+}
+
+/** Assert hovering the option the bottom edge cuts off scrolls nothing. */
+export async function expectHoverHoldsMenu(page: Page) {
+  const held = await readMenuScrollTop(page);
+
+  await hoverBottomEdge(page);
+  await menuSettled(page);
+
+  // The pointer moves no highlight, so nothing asks to bring the clipped
+  // option fully into view and scroll the list out from under the reader.
+  expect(await readMenuScrollTop(page)).toBe(held);
 }
