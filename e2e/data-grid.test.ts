@@ -782,4 +782,25 @@ test.describe("DataGrid", () => {
       expect(Math.abs(gap)).toBeLessThanOrEqual(1);
     });
   });
+
+  test("the summary drops what is selected before it cuts a figure", async ({
+    page,
+  }) => {
+    await page.goto("/data-grid.html?summary=1");
+    await cell(page, 8, 4).click();
+    await page.keyboard.press("Shift+ArrowDown");
+    const bar = page.getByRole("group", { name: "Selection summary" });
+    await expect(bar).toContainText("2 rows by 1 column");
+    await expect(bar).toContainText("1,708");
+
+    const results = await new AxeBuilder({ page }).include("#app").analyze();
+    expect(results.violations).toEqual([]);
+
+    await page.setViewportSize({ width: 360, height: 600 });
+    await expect(bar.locator("span")).toBeHidden();
+    await expect(bar).toContainText("1,708");
+    expect(
+      await bar.evaluate((node) => node.scrollWidth <= node.clientWidth),
+    ).toBe(true);
+  });
 });

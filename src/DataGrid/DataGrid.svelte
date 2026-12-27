@@ -47,6 +47,7 @@
    * @property {number} [width] - Width in px. Defaults to `defaultColumnWidth`.
    * @property {string} [group] - Name of the group the column is in. Neighbors with the same `group` share a heading above them.
    * @property {boolean} [sortable] - Add a button that sorts by the column. It dispatches `sort`.
+   * @property {ReadonlyArray<"sum" | "average">} [summary] - What `DataGridSummary` may show for the column's numbers. Defaults to both. A percent has an average but no sum: `["average"]`.
    * @property {boolean} [grow] - Let the column take the width the others leave, with `width` as its least. Columns that grow share it.
    * @property {"start" | "end" | "center"} [align] - Alignment of the cells. Logical, so `end` is the right edge in LTR and the left edge in RTL.
    * @property {(value: any, row: DataGridRow) => string} [format] - Text for a cell, shown and copied. Defaults to `String(value ?? "")`.

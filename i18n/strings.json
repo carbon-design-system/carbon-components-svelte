@@ -1045,6 +1045,55 @@
       "defaultKind": "function"
     },
     {
+      "component": "DataGridSummary",
+      "prop": "averageText",
+      "type": "string",
+      "default": "Average",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "countText",
+      "type": "string",
+      "default": "Count",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "labelText",
+      "type": "string",
+      "default": "Selection summary",
+      "defaultKind": "text"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "missingText",
+      "type": "(rows: number) => string",
+      "default": "(rows) => `${rows.toLocaleString()} of the selected rows ${rows === 1 ? \"hasn't\" : \"haven't\"} loaded`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "rowsText",
+      "type": "(rows: number) => string",
+      "default": "(rows) => countRows(rows)",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "selectedText",
+      "type": "(rows: number, columns: number) => string",
+      "default": "(rows, columns) => `${countRows(rows)} by ${columns.toLocaleString()} ${columns === 1 ? \"column\" : \"columns\"}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGridSummary",
+      "prop": "sumText",
+      "type": "string",
+      "default": "Sum",
+      "defaultKind": "text"
+    },
+    {
       "component": "DataTable",
       "prop": "emptyText",
       "type": "string",
