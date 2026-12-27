@@ -119,25 +119,19 @@ test.describe("SurveyScale", () => {
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
-    const scale = page.getByTestId("likert");
-    const [chosen, other] = await Promise.all([
-      scale.locator(".bx--survey-scale__content").nth(3),
-      scale.locator(".bx--survey-scale__content").nth(0),
-    ]).then((nodes) =>
-      Promise.all(
-        nodes.map((node) =>
-          node.evaluate((element) => {
-            const style = getComputedStyle(element);
-            return {
-              background: style.backgroundColor,
-              border: style.borderTopColor,
-              color: style.color,
-              check: !!element.querySelector(".bx--survey-scale__check"),
-            };
-          }),
-        ),
-      ),
+    const styles = await options(page.getByTestId("likert")).evaluateAll(
+      (nodes) =>
+        nodes.map((node) => {
+          const style = getComputedStyle(node);
+          return {
+            background: style.backgroundColor,
+            border: style.borderTopColor,
+            color: style.color,
+            check: !!node.querySelector(".bx--survey-scale__check"),
+          };
+        }),
     );
+    const [chosen, other] = [styles[3], styles[0]];
 
     expect(chosen.check).toBe(true);
     expect(other.check).toBe(false);
@@ -185,7 +179,7 @@ test.describe("SurveyScale", () => {
 
   test("resets with its form", async ({ page }) => {
     const nps = page.getByTestId("nps");
-    await nps.locator(".bx--survey-scale__content").nth(8).click();
+    await options(nps).nth(8).click();
     await expect(page.getByTestId("nps-value")).toHaveText("8");
 
     await page.getByTestId("reset").click();
@@ -197,11 +191,7 @@ test.describe("SurveyScale", () => {
   test("has no detectable accessibility violations", async ({ page }) => {
     await parity(page).toHold("axe", { include: "#app" });
 
-    await page
-      .getByTestId("csat")
-      .locator(".bx--survey-scale__content")
-      .nth(1)
-      .click();
+    await options(page.getByTestId("csat")).nth(1).click();
     await parity(page).toHold("axe", { include: "#app" });
   });
 });

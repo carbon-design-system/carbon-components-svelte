@@ -137,10 +137,6 @@ test.describe("QRCode", () => {
       await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
     });
 
-    test.afterEach(async ({ page }) => {
-      await page.emulateMedia({ forcedColors: "none", colorScheme: "light" });
-    });
-
     test("keeps the tile and modules instead of system colors", async ({
       page,
     }) => {
