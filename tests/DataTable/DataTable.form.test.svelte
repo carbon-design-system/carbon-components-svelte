@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import DataTable from "carbon-components-svelte/DataTable/DataTable.svelte";
 

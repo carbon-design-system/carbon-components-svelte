@@ -15,7 +15,6 @@ import { tick } from "svelte";
 import { expectInlineStyle } from "../utils/inline-style";
 import { user } from "../utils/user";
 import DataTable from "./DataTable.test.svelte";
-import DataTableCustomDescription from "./DataTableCustomDescription.test.svelte";
 import DataTableCustomSlots from "./DataTableCustomSlots.test.svelte";
 import DataTableExpandIcon from "./DataTableExpandIcon.test.svelte";
 import DataTableFooter from "./DataTableFooter.test.svelte";
@@ -1419,7 +1418,7 @@ describe("DataTable", () => {
   });
 
   it("renders custom description element with props", () => {
-    const { container } = render(DataTableCustomDescription);
+    const { container } = render(DataTableCustomSlots);
 
     const customDescription = container.querySelector(
       "div.bx--data-table-header__description",
@@ -2502,9 +2501,7 @@ describe("DataTable", () => {
     ] as const;
 
     it("should not render a tfoot without the footerCell slot", () => {
-      const { container } = render(DataTableFooter, {
-        props: { withFooter: false },
-      });
+      const { container } = render(DataTable);
 
       expect(container.querySelector("tfoot")).not.toBeInTheDocument();
     });
