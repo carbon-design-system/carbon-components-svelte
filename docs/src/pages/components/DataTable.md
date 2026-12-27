@@ -2819,21 +2819,21 @@ Combine `batchExpansion` and `radio` for expandable tables with single-row selec
 
 ## Translations
 
-Replace the names of the expand and select controls with `translateWithId`. Sort button names use `tableHeaderTranslateWithId`.
+Replace the names of the expand and select controls with `translateWithId`. The controls of a row get its name in `params.name`, from its [row header](#row-headers), else its first column. The header of a select column without a checkbox also uses `selectRow`, with no name. Sort button names use `tableHeaderTranslateWithId`.
 
 <DataTable
   expandable
   batchExpansion
   selectable
   batchSelection
-  translateWithId={(id) => ({
+  translateWithId={(id, { name } = {}) => ({
     expandAll: "Expandir todas las filas",
     collapseAll: "Contraer todas las filas",
-    expandRow: "Expandir fila",
-    collapseRow: "Contraer fila",
+    expandRow: `Expandir fila, ${name}`,
+    collapseRow: `Contraer fila, ${name}`,
     expandColumn: "Expandir filas",
     selectAll: "Seleccionar todas las filas",
-    selectRow: "Seleccionar fila",
+    selectRow: name ? `Seleccionar fila, ${name}` : "Seleccionar fila",
     expandAllGroups: "Expandir todos los grupos",
     collapseAllGroups: "Contraer todos los grupos",
     noGroup: "Sin grupo",
