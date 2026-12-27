@@ -44,7 +44,7 @@
     justify-content: center;
     padding: $carbon--spacing-02 $carbon--spacing-03;
     // ccs: v11 drops v10's outer margin; the container spaces tags
-    border-radius: to-rem(15px);
+    border-radius: var(--ccs-radius-tag, #{to-rem(15px)});
     cursor: default;
     // ccs: a link tag (`href`) drops the anchor's underline
     text-decoration: none;

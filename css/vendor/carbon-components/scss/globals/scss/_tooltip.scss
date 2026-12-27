@@ -44,7 +44,7 @@
     to-rem(3px) to-rem(16px)
   );
   background-color: $background-inverse;
-  border-radius: to-rem(2px);
+  border-radius: var(--ccs-radius-overlay, #{to-rem(2px)});
   color: $text-inverse;
   text-align: left;
   @if not index($omit, transform) {

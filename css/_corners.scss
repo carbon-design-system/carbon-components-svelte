@@ -1,0 +1,262 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/grid/mixins";
+
+/// The start or end corners of a part, by reading direction or by block.
+/// @param {String} $side - `inline-start`, `inline-end`, `top` or `bottom`
+/// @param {String} $radius - The radius
+/// @access private
+/// @group components
+@mixin corners-of($side, $radius) {
+  @if $side == "inline-start" {
+    border-start-start-radius: $radius;
+    border-end-start-radius: $radius;
+  } @else if $side == "inline-end" {
+    border-start-end-radius: $radius;
+    border-end-end-radius: $radius;
+  } @else if $side == "top" {
+    border-start-start-radius: $radius;
+    border-start-end-radius: $radius;
+  } @else {
+    border-end-start-radius: $radius;
+    border-end-end-radius: $radius;
+  }
+}
+
+/// The corners a theme can round: `--ccs-radius-control` for buttons and
+/// fields, `--ccs-radius-container` for tiles, tables, notifications and
+/// modals, and `--ccs-radius-overlay` for what opens above the page. All are
+/// square by default. Emitted before the components, so a part with a radius
+/// of its own keeps it. Buttons and selects read the token in their own
+/// partials, which set a radius.
+/// @access private
+/// @group components
+@mixin corners {
+  $control: var(--ccs-radius-control, 0);
+  $container: var(--ccs-radius-container, 0);
+  $overlay: var(--ccs-radius-overlay, 0);
+  $joined: ".#{$prefix}--btn, .#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
+
+  .#{$prefix}--text-input,
+  .#{$prefix}--text-area,
+  .#{$prefix}--list-box,
+  .#{$prefix}--search-input,
+  .#{$prefix}--date-picker__input,
+  .#{$prefix}--tag-input,
+  .#{$prefix}--file-field,
+  .#{$prefix}--file__drop-container,
+  .#{$prefix}--file__selected-file,
+  .#{$prefix}--toggle-button,
+  .#{$prefix}--copy-btn,
+  .#{$prefix}--overflow-menu,
+  .#{$prefix}--snippet--single,
+  .#{$prefix}--snippet--multi {
+    border-radius: $control;
+  }
+
+  .#{$prefix}--list-box__field,
+  .#{$prefix}--list-box__field--wrapper {
+    border-radius: inherit;
+  }
+
+  // The last button of a field reaches its corner.
+  .#{$prefix}--search-close,
+  .#{$prefix}--number__control-btn.up-icon {
+    @include corners-of("inline-end", $control);
+  }
+
+  // It draws the field's end edge over the input, inside the corner.
+  .#{$prefix}--number__control-btn.up-icon {
+    overflow: hidden;
+  }
+
+  // Fluid fields fill a form, and a bar's buttons fill the bar.
+  .#{$prefix}--form--fluid,
+  .#{$prefix}--text-input--fluid,
+  .#{$prefix}--text-area--fluid,
+  .#{$prefix}--number-input--fluid,
+  .#{$prefix}--select--fluid,
+  .#{$prefix}--search--fluid,
+  .#{$prefix}--date-picker--fluid,
+  .#{$prefix}--time-picker--fluid,
+  .#{$prefix}--pin-code-input--fluid,
+  .#{$prefix}--list-box__wrapper--fluid,
+  .#{$prefix}--table-toolbar,
+  .#{$prefix}--pagination,
+  .#{$prefix}--modal-footer,
+  .#{$prefix}--card__action,
+  .#{$prefix}--action-set,
+  .#{$prefix}--side-panel__actions,
+  .#{$prefix}--tearsheet__actions {
+    --ccs-radius-control: 0;
+  }
+
+  // Parts that touch share the corners of the whole.
+  .#{$prefix}--btn-set:not(.#{$prefix}--btn-set--stacked),
+  .#{$prefix}--combo-button,
+  .#{$prefix}--input-group__fields {
+    > :not(:last-child),
+    > :not(:last-child) :is(#{$joined}) {
+      @include corners-of("inline-end", 0);
+    }
+
+    > :not(:first-child),
+    > :not(:first-child) :is(#{$joined}) {
+      @include corners-of("inline-start", 0);
+    }
+  }
+
+  .#{$prefix}--btn-set--stacked {
+    > :not(:last-child) {
+      @include corners-of("bottom", 0);
+    }
+
+    > :not(:first-child) {
+      @include corners-of("top", 0);
+    }
+  }
+
+  .#{$prefix}--tile,
+  .#{$prefix}--card,
+  .#{$prefix}--inline-notification,
+  .#{$prefix}--toast-notification,
+  .#{$prefix}--data-table-container,
+  .#{$prefix}--pagination {
+    border-radius: $container;
+  }
+
+  // Media runs to the card's edge.
+  .#{$prefix}--card__media {
+    &:first-child {
+      @include corners-of("top", $container);
+    }
+
+    &.#{$prefix}--card__media--horizontal {
+      border-radius: 0;
+      @include corners-of("inline-start", $container);
+    }
+
+    > *,
+    .#{$prefix}--aspect-ratio--object,
+    .#{$prefix}--aspect-ratio--object > * {
+      border-radius: inherit;
+    }
+  }
+
+  // As do the actions of its footer.
+  .#{$prefix}--card__footer:last-child > .#{$prefix}--card__action {
+    &:first-child > .#{$prefix}--btn {
+      border-end-start-radius: $container;
+    }
+
+    &:last-child > .#{$prefix}--btn {
+      border-end-end-radius: $container;
+    }
+  }
+
+  // Below this width a modal fills the screen.
+  @include carbon--breakpoint(md) {
+    .#{$prefix}--modal-container {
+      border-radius: $container;
+    }
+
+    .#{$prefix}--modal-footer {
+      > :first-child {
+        border-end-start-radius: $container;
+      }
+
+      > :last-child {
+        border-end-end-radius: $container;
+      }
+    }
+  }
+
+  // The table's parts draw its background, and the box that scrolls the rows
+  // clips them.
+  .#{$prefix}--data-table-container {
+    > :first-child,
+    > :first-child > .#{$prefix}--data-table-content,
+    > :first-child > .#{$prefix}--data-table_inner-container {
+      @include corners-of("top", $container);
+    }
+
+    .#{$prefix}--data-table-content,
+    .#{$prefix}--data-table_inner-container {
+      @include corners-of("bottom", var(--ccs-table-end-radius, $container));
+    }
+
+    > .#{$prefix}--table-toolbar:first-child {
+      .#{$prefix}--toolbar-content > :last-child {
+        border-start-end-radius: $container;
+      }
+
+      .#{$prefix}--batch-actions {
+        @include corners-of("top", inherit);
+      }
+    }
+  }
+
+  // A table and its pagination are one part.
+  .#{$prefix}--data-table-container:has(+ .#{$prefix}--pagination) {
+    --ccs-table-end-radius: 0;
+    @include corners-of("bottom", 0);
+
+    + .#{$prefix}--pagination {
+      @include corners-of("top", 0);
+    }
+  }
+
+  .#{$prefix}--pagination__button.#{$prefix}--pagination__button--forward {
+    border-end-end-radius: $container;
+  }
+
+  .#{$prefix}--list-box__menu,
+  .#{$prefix}--search-menu__menu,
+  .#{$prefix}--overflow-menu-options,
+  .#{$prefix}--menu {
+    border-radius: $overlay;
+  }
+
+  // The button and the menu it opens touch. A menu that opens up covers the
+  // button's top corners.
+  .#{$prefix}--overflow-menu--open {
+    @include corners-of("bottom", 0);
+  }
+
+  .#{$prefix}--overflow-menu-options[data-floating-menu-direction="bottom"] {
+    border-top-left-radius: 0;
+
+    &.#{$prefix}--overflow-menu--flip {
+      border-top-left-radius: $overlay;
+      border-top-right-radius: 0;
+    }
+  }
+
+  .#{$prefix}--overflow-menu-options[data-floating-menu-direction="top"] {
+    border-bottom-left-radius: 0;
+
+    &.#{$prefix}--overflow-menu--flip {
+      border-bottom-left-radius: $overlay;
+      border-bottom-right-radius: 0;
+    }
+  }
+
+  // The first and last rows' fill and focus ring take the menu's corner.
+  .#{$prefix}--list-box__menu,
+  .#{$prefix}--overflow-menu-options,
+  .#{$prefix}--menu {
+    > :first-child,
+    > :first-child > .#{$prefix}--overflow-menu-options__btn {
+      @include corners-of("top", inherit);
+    }
+
+    > :last-child,
+    > :last-child > .#{$prefix}--overflow-menu-options__btn {
+      @include corners-of("bottom", inherit);
+    }
+  }
+}
+
+@include exports("corners") {
+  @include corners;
+}

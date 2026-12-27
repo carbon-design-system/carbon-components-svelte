@@ -417,7 +417,7 @@ $list-box-width: 100%;
     padding-inline-end: to-rem(2px);
     margin-inline-end: to-rem(10px);
     background-color: $background-inverse;
-    border-radius: to-rem(12px);
+    border-radius: var(--ccs-radius-tag, #{to-rem(12px)});
     color: $text-inverse;
     line-height: 0;
     transform: none;

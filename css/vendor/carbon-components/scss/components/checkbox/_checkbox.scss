@@ -116,7 +116,7 @@
 
     // Checkboxes with a background color look visually off against a parent container.
     background-color: transparent;
-    border-radius: 2px;
+    border-radius: var(--ccs-radius-mark, 2px);
     content: '';
     @include ccs-inset-inline($start: 0);
   }

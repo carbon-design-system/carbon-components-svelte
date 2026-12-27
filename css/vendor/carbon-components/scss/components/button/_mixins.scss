@@ -24,7 +24,7 @@
   @include button-padding($button-padding, 'large');
   // Fix to remove added margins on buttons in safari (see #5155)
   margin: 0;
-  border-radius: $button-border-radius;
+  border-radius: var(--ccs-radius-control, #{$button-border-radius});
   cursor: pointer;
   outline: none;
   text-align: start;

@@ -146,7 +146,7 @@
     min-height: to-rem(24px);
     max-width: to-rem(208px);
     padding: to-rem(3px) to-rem(16px);
-    border-radius: to-rem(2px);
+    border-radius: var(--ccs-radius-overlay, #{to-rem(2px)});
     background-color: $background-inverse;
     color: $text-inverse;
     text-align: center;
