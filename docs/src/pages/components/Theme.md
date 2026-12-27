@@ -208,6 +208,8 @@ A button has its label at the start and its icon in the far corner. These CSS cu
 | `--ccs-button-icon-position` | `absolute` | `static` puts the icon next to the label |
 | `--ccs-button-icon-order` | `0` | `-1` puts the icon before the label |
 | `--ccs-button-weight` | `400` | Weight of the label |
+| `--ccs-button-block-align` | `baseline` | Where the label of an `lg` or `xl` button stands from top to bottom: an `align-items` value |
+| `--ccs-button-block` | By size | Space above and below the label of an `lg` or `xl` button |
 | `--ccs-button-radius` | `--ccs-radius-control` | Corners |
 | `--ccs-button-corners` | `--ccs-button-radius` | Corners that differ, such as `0.875rem 0`. A button in a set, a footer or a toolbar has all of them too |
 | `--ccs-button-set-gap` | `0px` | Space between the buttons of a `ButtonSet` |
@@ -279,6 +281,7 @@ A fill is a `background`, so it can be a gradient. An edge is a `border`. A shad
 | `--ccs-choice-color` | `--cds-icon-primary`, or `--cds-support-success` for a toggle | Color of a checked checkbox, radio button and toggle |
 | `--ccs-choice-mark` | `--cds-icon-inverse`, or `--cds-icon-on-color` for a toggle | The check mark or the handle on it |
 | `--ccs-selected-color` | `--cds-layer-selected` | One plain color for a selected table row |
+| `--ccs-highlight-edge` | None | Color of the edge of a `Scheduler` block. `createTheme` sets it when `--cds-highlight` is nearly the page's color |
 | `--ccs-panel-gap` | `0` in a `TileGroup`, `1px` in a `TileGrid` | Space between tiles |
 | `--ccs-corner-shape` | `round` | `corner-shape` of the corners that `--ccs-radius-*` rounds. Chrome and Edge only; other browsers keep round corners |
 
@@ -420,7 +423,7 @@ Give each value a unit, also for zero. A `Button` draws its ring inside its edge
 
 ## Brand theme
 
-Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color. It returns `tokens` for `Theme`, contrast `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
+Build a brand theme from one color with `createTheme`. Pass a base theme and a brand color, and a word each for its [shape](#shape). It returns `tokens` for `Theme`, `warnings`, and a `css` method for static use. Try it in the [theme builder](/theme-builder).
 
 ```svelte
 <script>
@@ -446,6 +449,74 @@ Set `neutral` to tint the grays. Each gray of the base theme takes the hue of `n
 createTheme({ brand: "#ffc400", mark: "#161616", neutral: "#84806f" });
 ```
 
+### Shape
+
+One word sets the CSS custom properties that go together. Round corners, for example, take a line around each field, room in the footer of a modal, and a gap between a field and its menu.
+
+```js
+createTheme({
+  theme: "g10",
+  brand: "#0b6f7d",
+  neutral: "#6b8a94",
+  corners: "round",
+  depth: "raised",
+  buttons: "centered",
+  font: { sans: "Atkinson Hyperlegible Next" },
+});
+```
+
+| Option | Values, the first is the default |
+| :--- | :--- |
+| `corners` | `"square"`, `"soft"` (4px), `"round"` (8px, containers 12px), `"pill"` (20px), `"cut"`, or a radius each for `control`, `button`, `container`, `overlay`, `small`, `mark` and `tag`, and a `shape` |
+| `size` | `"usual"`, `"compact"` (24px to 56px, 12px at the sides), `"roomy"` (32px to 72px, 20px at the sides), or `{ sizes, pad, header, mark }` in pixels |
+| `fields` | `"filled"`, `"outlined"`, `"underlined"` |
+| `buttons` | `"spread"`, `"centered"`, `"icon-first"`. The last two also center the label of a tall button from top to bottom |
+| `depth` | `"filled"`, `"flat"` (menus have a line and no shadow), `"lines"`, `"raised"` |
+| `table` | `"lines"`, `"open"` (no lines between rows, no edge around), or `{ edge, line, pad }` |
+| `chart` | `"flat"`, or `{ radius, edge, shadow, sheen }` for [bars](#chart-bars) |
+| `tabs` | `"line"`, `"fill"` |
+| `switcher` | `"inverse"`, `"brand"`, or `{ selected, text, line }` |
+| `choices` | `"neutral"`, `"brand"`: a checked checkbox, radio button and toggle |
+| `tags` | `"filled"`, `"outlined"`, or an `edge` and `{ fill, text }` for each color, such as `red` |
+| `header` | `"page"`, `"brand"`, `"dark"` |
+| `motion` | `"quick"`, `"soft"`, `"none"` |
+| `font` | `{ sans, heading, mono, weight }`. `weight` is for the label of a button: 300, 400 or 600 with the IBM Plex of the theme stylesheets, as another value shows the nearest of these. `sans` is for dates and times too |
+
+A control radius over 4px turns `filled` fields into `outlined`, since a line below can't follow the corner. `"cut"` takes the corners off in Chrome and Edge, and rounds them in other browsers. `choices: "brand"` is the color of `mark`, with white or dark on it. Set `mark` with a light brand, such as yellow, or the ring of a radio button is hard to see. Another `sans` font sets letter spacing to `0`, since Carbon's is for IBM Plex. [Load the fonts](/fonts) yourself.
+
+`tokens` wins over every word. Beside Carbon's token names it takes the `--ccs-*` properties above with their whole name, and so do `Theme` and `themeScript`:
+
+```js
+createTheme({
+  brand: "#0b6f7d",
+  corners: "round",
+  tokens: { "--ccs-radius-container": "1rem" },
+});
+```
+
+### Materials
+
+A word isn't enough for brushed metal or a night sky. `surfaces` sets the [surfaces](#surfaces) as they are: a `background`, or a `fill`, an `edge` and a `shadow`. A color alone as the `edge` is a line of `1px`. The keys are `page`, `bar`, `panel`, `selected`, `button-primary` and `button-secondary`. `selected` and `button-secondary` also take `text`, the color of what is written on them.
+
+```js
+createTheme({
+  theme: "g100",
+  brand: "#e6f53c",
+  mark: "#4ff0ff",
+  neutral: "#5d8a96",
+  corners: { container: "0 14px 0 0", control: "0 14px", shape: "bevel" },
+  gap: 8,
+  surfaces: {
+    page: "radial-gradient(120% 90% at 62% 0%, #0b1c24, #05090c 62%)",
+    panel: { fill: "linear-gradient(#0b181e, #070f13)", edge: "#1f424d" },
+    selected: { fill: "#12170c", edge: "#e6f53c", shadow: "0 0 18px #e6f53c33" },
+  },
+  tokens: { "layer-01": "#0a1419", "field-01": "#0a1419" },
+});
+```
+
+`gap` is the space between the tiles of a group or grid, in pixels: `8` with round corners, else none. `--ccs-panel-color` and `--ccs-selected-color` are the last color of their gradient until you set them. Menus, dialogs and fields keep their plain colors, so set `layer-01` and `field-01` to match.
+
 ### Base themes
 
 The tokens suit their base theme only. If users can switch themes, call `createTheme` for each theme and pass the matching tokens with it.
@@ -459,6 +530,11 @@ The tokens suit their base theme only. If users can switch themes, call `createT
 | `button-primary-text`, or `text-on-color` without it | `button-primary`, `button-primary-hover` | 4.5:1 |
 | `link-primary`, `text-secondary`, `text-helper`, `text-placeholder`, `text-error` | `background`, `layer`, `field` | 4.5:1 |
 | `border-strong`, `interactive`, `focus` | `background`, `layer`, `field` | 3:1 |
+| The text above, and `text-primary` | The fill of a page, panel or selected panel in `surfaces` | 4.5:1 |
+| `selected.text` in place of them | The fill of `selected`, or `layer-selected` without one | 4.5:1 |
+| The text of a header or button | Its fill in `surfaces`, or the `header` color | 4.5:1 |
+
+A gradient counts with the color that is hardest to read on. A size below `24px` gives a warning with `size` and `height` in place of the two tokens.
 
 Fix the links and borders of a light brand with `mark`, and any other pair with an override in `tokens`. Overrides win over the derived tokens.
 
