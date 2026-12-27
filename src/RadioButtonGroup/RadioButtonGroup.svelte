@@ -181,9 +181,8 @@
   // Unnamed radios are separate controls, so arrow keys would not move the
   // selection. Buttons with no name of their own share this one when the
   // group has no `name` either.
-  const fallbackId = createIdScope(id, "radio-button-group");
   /** @type {string} */
-  const fallbackName = fallbackId;
+  const fallbackId = createIdScope(id, "radio-button-group");
   /** @type {import("svelte/store").Writable<boolean | undefined>} */
   const groupRequired = writable(required);
   const groupReadonly = writable(readonly);
@@ -259,7 +258,7 @@
     selectedValue,
     groupName: readOnly(groupName),
     groupForm: readOnly(groupForm),
-    fallbackName,
+    fallbackName: fallbackId,
     groupRequired: readOnly(groupRequired),
     readonly: readOnly(groupReadonly),
     allowDeselect: readOnly(groupAllowDeselect),
