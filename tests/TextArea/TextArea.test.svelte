@@ -25,8 +25,6 @@
   export let fluid = false;
   export let id = "ccs-test";
   export let name: ComponentProps<TextArea>["name"] = undefined;
-  export let ref: ComponentProps<TextArea>["ref"] = null;
-  export let selectTextOnFocus = false;
 </script>
 
 <TextArea
@@ -52,15 +50,6 @@
   {fluid}
   {id}
   {name}
-  {ref}
-  {selectTextOnFocus}
-  on:change
-  on:input
-  on:keydown
-  on:keyup
-  on:focus
-  on:blur
-  on:paste
 />
 
 <div data-testid="bound">{value}</div>

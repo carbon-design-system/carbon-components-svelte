@@ -17,7 +17,6 @@
   export let descriptionText: Props["descriptionText"] = undefined;
   export let hideCloseButton: Props["hideCloseButton"] = undefined;
   export let preventCloseOnClickOutside: boolean | undefined = undefined;
-  export let selectorPrimaryFocus: Props["selectorPrimaryFocus"] = undefined;
   export let returnFocusTo: Props["returnFocusTo"] = null;
   export let field = false;
   export let section = false;
@@ -37,7 +36,6 @@
     {descriptionText}
     {hideCloseButton}
     {preventCloseOnClickOutside}
-    {selectorPrimaryFocus}
     {returnFocusTo}
     on:close={(event) => {
       if (onClose?.(event.detail.trigger) === false) event.preventDefault();

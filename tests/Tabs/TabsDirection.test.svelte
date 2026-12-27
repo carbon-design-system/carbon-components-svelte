@@ -4,7 +4,6 @@
   import Tabs from "carbon-components-svelte/Tabs/Tabs.svelte";
   import TabsVertical from "carbon-components-svelte/Tabs/TabsVertical.svelte";
 
-  export let dir: "ltr" | "rtl" = "rtl";
   export let context = true;
   /** Renders `TabsVertical` in the given orientation instead of `Tabs`. */
   export let vertical: "horizontal" | "vertical" | undefined = undefined;
@@ -15,7 +14,7 @@
 </script>
 
 {#if context}
-  <LayoutDirection {dir}>
+  <LayoutDirection dir="rtl">
     <div dir={innerDir}>
       <svelte:component
         this={Component}

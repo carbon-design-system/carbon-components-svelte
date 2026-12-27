@@ -1,5 +1,3 @@
-<svelte:options accessors />
-
 <script lang="ts">
   import Timeline from "carbon-components-svelte/Timeline/Timeline.svelte";
   import TimelineItem from "carbon-components-svelte/Timeline/TimelineItem.svelte";
@@ -9,7 +7,6 @@
   export let order: ComponentProps<Timeline>["order"] = "asc";
   export let groupBy: ComponentProps<Timeline>["groupBy"] = "none";
   export let limit = Number.POSITIVE_INFINITY;
-  export let expanded = false;
   export let live = false;
   export let withContent = false;
   export let withChildren = false;
@@ -24,7 +21,6 @@
   {order}
   {groupBy}
   {limit}
-  bind:expanded
   {live}
   {...liveDescription ? { liveDescription } : {}}
   {now}
