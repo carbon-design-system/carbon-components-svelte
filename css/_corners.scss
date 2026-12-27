@@ -23,6 +23,26 @@
   }
 }
 
+/// The corners that a button shares with its group. A theme's
+/// `--ccs-button-corners` replaces them, which a radius set here would not
+/// let it do.
+/// @param {String} $side - `inline-start`, `inline-end`, `top` or `bottom`
+/// @param {String} $radius - The radius
+/// @access private
+/// @group components
+@mixin button-corners-of($side, $radius) {
+  $corners: (
+    "inline-start": ss es,
+    "inline-end": se ee,
+    "top": ss se,
+    "bottom": es ee,
+  );
+
+  @each $corner in map-get($corners, $side) {
+    --ccs-btn-#{$corner}: #{$radius};
+  }
+}
+
 /// The corners a theme can round: `--ccs-radius-control` for buttons and
 /// fields, `--ccs-radius-container` for tiles, tables, notifications and
 /// modals, and `--ccs-radius-overlay` for what opens above the page. All are
@@ -35,7 +55,8 @@
   $control: min(var(--ccs-radius-control, 0px), #{$ccs-corner-limit});
   $container: var(--ccs-radius-container, 0px);
   $overlay: var(--ccs-radius-overlay, 0);
-  $joined: ".#{$prefix}--btn, .#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--list-box__field--wrapper, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
+  $fields: ".#{$prefix}--text-input, .#{$prefix}--text-area, .#{$prefix}--select-input, .#{$prefix}--list-box, .#{$prefix}--list-box__field, .#{$prefix}--list-box__field--wrapper, .#{$prefix}--search-input, .#{$prefix}--search-close, .#{$prefix}--number input, .#{$prefix}--number__control-btn, .#{$prefix}--date-picker__input, .#{$prefix}--copy-btn";
+  $joined: ".#{$prefix}--btn, #{$fields}";
 
   .#{$prefix}--text-input,
   .#{$prefix}--text-area,
@@ -95,6 +116,13 @@
     --ccs-corner-limit: 0px;
   }
 
+  // Their buttons are part of the bar.
+  .#{$prefix}--pagination,
+  .#{$prefix}--condition-builder,
+  .#{$prefix}--contained-list {
+    --ccs-button-corners: initial;
+  }
+
   // Buttons fill a bar until a theme gives them room.
   .#{$prefix}--modal-footer,
   .#{$prefix}--card__action,
@@ -108,14 +136,24 @@
   $set: min(#{$ccs-button-radius}, #{$ccs-button-set-gap} * 999);
 
   .#{$prefix}--btn-set:not(.#{$prefix}--btn-set--stacked) {
-    > :not(:last-child),
-    > :not(:last-child) :is(#{$joined}) {
+    > :not(:last-child, .#{$prefix}--btn),
+    > :not(:last-child) :is(#{$fields}) {
       @include corners-of("inline-end", $set);
     }
 
-    > :not(:first-child),
-    > :not(:first-child) :is(#{$joined}) {
+    > :not(:first-child, .#{$prefix}--btn),
+    > :not(:first-child) :is(#{$fields}) {
       @include corners-of("inline-start", $set);
+    }
+
+    > .#{$prefix}--btn:not(:last-child),
+    > :not(:last-child) .#{$prefix}--btn {
+      @include button-corners-of("inline-end", $set);
+    }
+
+    > .#{$prefix}--btn:not(:first-child),
+    > :not(:first-child) .#{$prefix}--btn {
+      @include button-corners-of("inline-start", $set);
     }
   }
 
@@ -145,12 +183,20 @@
   }
 
   .#{$prefix}--btn-set--stacked {
-    > :not(:last-child) {
+    > :not(:last-child, .#{$prefix}--btn) {
       @include corners-of("bottom", $set);
     }
 
-    > :not(:first-child) {
+    > :not(:first-child, .#{$prefix}--btn) {
       @include corners-of("top", $set);
+    }
+
+    > .#{$prefix}--btn:not(:last-child) {
+      @include button-corners-of("bottom", $set);
+    }
+
+    > .#{$prefix}--btn:not(:first-child) {
+      @include button-corners-of("top", $set);
     }
   }
 
@@ -188,11 +234,11 @@
 
   .#{$prefix}--card__footer:last-child > .#{$prefix}--card__action {
     &:first-child > .#{$prefix}--btn {
-      border-end-start-radius: $footer;
+      --ccs-btn-es: #{$footer};
     }
 
     &:last-child > .#{$prefix}--btn {
-      border-end-end-radius: $footer;
+      --ccs-btn-ee: #{$footer};
     }
   }
 
@@ -203,12 +249,12 @@
     }
 
     .#{$prefix}--modal-footer {
-      > :first-child {
-        border-end-start-radius: $footer;
+      > .#{$prefix}--btn:first-child {
+        --ccs-btn-es: #{$footer};
       }
 
-      > :last-child {
-        border-end-end-radius: $footer;
+      > .#{$prefix}--btn:last-child {
+        --ccs-btn-ee: #{$footer};
       }
     }
   }
@@ -234,7 +280,13 @@
       }
 
       .#{$prefix}--toolbar-content > :last-child {
-        border-start-end-radius: max(#{$ccs-button-radius}, #{$container} - var(--ccs-toolbar-room, 0px));
+        $end: max(#{$ccs-button-radius}, #{$container} - var(--ccs-toolbar-room, 0px));
+
+        --ccs-btn-se: #{$end};
+
+        &:not(.#{$prefix}--btn) {
+          border-start-end-radius: $end;
+        }
       }
 
       .#{$prefix}--batch-actions {

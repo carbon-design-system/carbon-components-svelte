@@ -20,6 +20,9 @@
     // table's width and overflows its parent; at 0 it fits the parent and
     // `.data-table-content` below scrolls the table.
     min-width: 0;
+    border: var(--ccs-panel-edge, 0);
+    background: var(--ccs-panel-fill, none);
+    box-shadow: var(--ccs-panel-shadow, none);
   }
 
   .#{$prefix}--data-table-content {
@@ -43,7 +46,7 @@
   .#{$prefix}--data-table-header {
     padding-block: $spacing-05 $spacing-06;
     padding-inline: $spacing-05 0;
-    background: $layer;
+    background-color: ccs-until($layer, 'ccs-panel-fill');
   }
 
   .#{$prefix}--data-table-header__title {

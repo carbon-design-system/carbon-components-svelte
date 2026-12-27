@@ -15,6 +15,9 @@
 @mixin carbon-content {
   .#{$prefix}--content {
     padding: 2rem;
+    border: var(--ccs-page-edge, 0);
+    background: var(--ccs-page-fill, none);
+    box-shadow: var(--ccs-page-shadow, none);
   }
 
   // ccs: a script moves focus here after a page change. The whole page is not

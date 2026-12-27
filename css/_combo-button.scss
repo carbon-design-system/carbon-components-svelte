@@ -17,7 +17,7 @@
   // left of the primary action, so it moves to the trigger's right edge.
   .#{$prefix}--combo-button .#{$prefix}--combo-button__trigger:not(:focus) {
     box-shadow: calc(#{to-rem(-1px)} * var(--ccs-inline-sign, 1)) 0 0 0
-      $button-separator;
+      $button-separator, $ccs-button-depth;
   }
 
   .#{$prefix}--combo-button
@@ -31,7 +31,7 @@
   .#{$prefix}--combo-button
     .#{$prefix}--combo-button__primary-action:focus
     + .#{$prefix}--combo-button__trigger {
-    box-shadow: none;
+    box-shadow: $ccs-button-depth;
   }
 
   // As tall as the action beside it, whose label can wrap.

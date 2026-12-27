@@ -75,6 +75,44 @@
 /// @group global-helpers
 $ccs-overlay-gap: var(--ccs-overlay-gap, 0px);
 
+/// ccs: a surface's shadow that isn't there, for a list of shadows.
+/// @access private
+/// @group global-helpers
+$ccs-no-shadow: 0 0 transparent;
+
+/// ccs: a surface that reacts to the pointer. Its hover color shows until a
+/// theme sets a fill, and the lift lies over that fill.
+/// @param {String} $lift - `button` or `panel`
+/// @param {*} $fill - The surface's fill in this state
+/// @access private
+/// @group global-helpers
+@function ccs-lifted($lift, $fill) {
+  $color: var(--ccs-#{$lift}-lift, transparent);
+  @return linear-gradient(#{$color}, #{$color}), #{$fill};
+}
+
+/// ccs: the fill of a tile or card.
+/// @param {Color} $color - The color until a theme sets a fill
+/// @access private
+/// @group global-helpers
+@function ccs-panel-fill($color) {
+  @return var(--ccs-panel-fill, #{$color});
+}
+
+/// ccs: the fill of a selected tile.
+/// @param {Color} $color - The color until a theme sets a fill
+/// @access private
+/// @group global-helpers
+@function ccs-selected-fill($color) {
+  @return var(--ccs-selected-fill, #{ccs-panel-fill($color)});
+}
+
+/// ccs: the shadow of a main or second button, in its state. It goes after a
+/// focus ring or a divider.
+/// @access private
+/// @group global-helpers
+$ccs-button-depth: var(--ccs-button-depth, #{$ccs-no-shadow});
+
 /// ccs: the shadow of a menu that hangs from a button or field. None falls on
 /// the side where the two meet, or the menu looks as if it lay above its own
 /// button.
@@ -157,6 +195,24 @@ $ccs-field-pad-start: calc(#{$ccs-field-pad} - #{$ccs-field-edge-start});
 $ccs-field-pad-end: calc(#{$ccs-field-pad} - #{$ccs-field-edge});
 $ccs-field-radius: var(--ccs-field-radius, var(--ccs-radius-control, 0));
 
+/// The color of a checked checkbox, radio button or toggle
+/// @param {String} $color - The color when a theme sets none
+/// @return {String} The color
+/// @access private
+/// @group global-helpers
+@function ccs-choice($color) {
+  @return var(--ccs-choice-color, #{$color});
+}
+
+/// The check, dash or knob on it
+/// @param {String} $color - The color when a theme sets none
+/// @return {String} The color
+/// @access private
+/// @group global-helpers
+@function ccs-choice-mark($color) {
+  @return var(--ccs-choice-mark, #{$color});
+}
+
 // ccs: what a theme can change about a button.
 $ccs-button-align: var(--ccs-button-align, space-between);
 $ccs-button-gap: var(--ccs-button-gap, 0px);
@@ -166,6 +222,19 @@ $ccs-button-icon-position: var(--ccs-button-icon-position, absolute);
 $ccs-corner-limit: var(--ccs-corner-limit, 999px);
 $ccs-button-radius: min(var(--ccs-button-radius, var(--ccs-radius-control, 0px)), #{$ccs-corner-limit});
 $ccs-button-set-gap: var(--ccs-button-set-gap, 0px);
+
+/// A physical corner of a button from the logical one there in left-to-right
+/// text and the one there in right-to-left text
+/// @param {String} $ltr - `ss`, `se`, `es` or `ee`
+/// @param {String} $rtl - The same
+/// @return {String} The radius
+/// @access private
+/// @group global-helpers
+@function ccs-button-corner($ltr, $rtl) {
+  $a: var(--ccs-btn-#{$ltr});
+  $b: var(--ccs-btn-#{$rtl});
+  @return calc((#{$a} + #{$b} + var(--ccs-inline-sign, 1) * (#{$a} - #{$b})) / 2);
+}
 // Next to a label that has the icon after it, less the gap a theme adds.
 $ccs-button-icon-space: max(0px, 0.5rem - #{$ccs-button-gap});
 // The line between two buttons of a set, gone when they are apart.

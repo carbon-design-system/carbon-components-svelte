@@ -74,13 +74,16 @@ describe("Carbon v11 token values", () => {
           )
           ?.decls.get(property)
           ?.toString();
+      // The last layer, under the one a theme lifts it with.
+      const fill = (selector: string) =>
+        value(selector, "background")?.split(",").at(-1);
       const i = THEMES.indexOf(theme);
       const { component } = reference;
 
-      expect(value(".bx--btn--primary:hover", "background-color")).toBe(
+      expect(fill(".bx--btn--primary:hover")).toBe(
         component["button-primary-hover"][i],
       );
-      expect(value(".bx--btn--secondary:hover", "background-color")).toBe(
+      expect(fill(".bx--btn--secondary:hover")).toBe(
         component["button-secondary-hover"][i],
       );
       expect(value(".bx--tag--red", "background-color")).toBe(

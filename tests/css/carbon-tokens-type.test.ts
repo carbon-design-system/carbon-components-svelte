@@ -6,7 +6,7 @@ import { compileEntry } from "./compile";
 
 // The Theme `tokens` prop is typed by `CarbonToken`, so the union must
 // list exactly the tokens all.css declares on :root, and the optional ones.
-const OPTIONAL = ["button-primary-text"];
+const OPTIONAL = ["button-primary-text", "button-secondary-text"];
 
 describe("CarbonToken type", () => {
   it("lists every token all.css declares on :root, and no others", async () => {

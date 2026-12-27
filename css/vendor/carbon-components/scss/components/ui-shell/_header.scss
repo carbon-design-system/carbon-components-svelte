@@ -27,8 +27,9 @@
     display: flex;
     height: mini-units(6);
     align-items: center;
-    border-bottom: 1px solid $shell-header-border-01;
-    background-color: $shell-header-bg-01;
+    border-bottom: var(--ccs-bar-edge, 1px solid $shell-header-border-01);
+    background: var(--ccs-bar-fill, $shell-header-bg-01);
+    box-shadow: var(--ccs-bar-shadow, none);
     // ccs: set the header's own text color, so what inherits it follows the
     // header's theme, not the page's. An icon-only header action's icon is
     // `currentColor` on hover; under a classic (Gray 100) header on a light

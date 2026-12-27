@@ -77,7 +77,7 @@
   // background, since it has no such ambiguity.
   .#{$prefix}--child-row-inner-container
     .#{$prefix}--data-table-container { // ccs: inset nested content
-    background-color: $layer-accent;
+    background: $layer-accent;
   }
 
   .#{$prefix}--parent-row.#{$prefix}--expandable-row > :is(td, th),

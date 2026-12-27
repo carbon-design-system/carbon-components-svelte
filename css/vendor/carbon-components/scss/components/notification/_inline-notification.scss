@@ -101,16 +101,18 @@
     color: $text-primary;
 
     &::before {
+      // ccs: over the thick edge too, so both follow one rounded corner
       position: absolute;
       top: 0;
-      inset-inline-start: 0;
-      width: 100%;
+      inset-inline-start: calc(var(--ccs-notification-edge, 3px) * -1);
+      width: calc(100% + var(--ccs-notification-edge, 3px));
       height: 100%;
       box-sizing: border-box;
       border-width: 1px;
       border-inline-start-width: 0;
       border-style: solid;
       border-radius: inherit;
+      corner-shape: inherit;
       content: '';
       filter: opacity(0.4);
       pointer-events: none;
@@ -200,17 +202,17 @@
     min-width: 0;
     flex: 1 1 0%;
     margin: 0;
-    margin-inline: $carbon--spacing-05 $carbon--spacing-09;
+    margin-inline: $spacing-05 $carbon--spacing-09;
 
     @include carbon--breakpoint(md) {
-      margin-inline: $carbon--spacing-05;
+      margin-inline: $spacing-05;
     }
   }
 
   .#{$prefix}--inline-notification__icon {
     flex-shrink: 0;
     margin-top: to-rem(14px);
-    margin-inline-end: $carbon--spacing-05;
+    margin-inline-end: $spacing-05;
   }
 
   .#{$prefix}--inline-notification__text-wrapper {
@@ -326,7 +328,7 @@
     .#{$prefix}--inline-notification__details {
       flex-basis: 100%;
       margin: 0;
-      margin-inline: $carbon--spacing-05 $carbon--spacing-09;
+      margin-inline: $spacing-05 $carbon--spacing-09;
     }
 
     .#{$prefix}--inline-notification__action-button.#{$prefix}--btn--ghost {

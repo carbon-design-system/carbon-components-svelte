@@ -171,7 +171,7 @@
   .#{$prefix}--popover-contents,
   .#{$prefix}--card,
   .#{$prefix}--tile {
-    --bx-viz-surface: #{$layer};
+    --bx-viz-surface: var(--ccs-panel-color, #{$layer});
   }
 
   .#{$prefix}--viz-chart__plot {

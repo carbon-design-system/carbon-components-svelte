@@ -133,9 +133,9 @@ describe("Layer tokens", () => {
     const css = await compileEntry("white.scss");
     const rules = parseRules(css);
     const tile = rules.find(
-      (r) => r.selector === ".bx--tile" && r.decls.has("background-color"),
+      (r) => r.selector === ".bx--tile" && r.decls.has("background"),
     );
-    expect(tile?.decls.get("background-color")).toBe("var(--cds-layer)");
+    expect(tile?.decls.get("background")).toContain("var(--cds-layer)");
     expect(rootTokens(css).get("--cds-layer")).toBe("#f4f4f4");
     const layer = rules.find((r) => r.selector === ".bx--layer-two");
     expect(

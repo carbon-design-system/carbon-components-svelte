@@ -227,12 +227,12 @@
   // draws no divider for.
   .#{$prefix}--action-set > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
     box-shadow: calc(#{$ccs-button-set-seam} * var(--ccs-inline-sign, 1)) 0 0 0
-      $button-separator;
+      $button-separator, $ccs-button-depth;
   }
 
   .#{$prefix}--action-set--stacking > #{$wrapper}:not(:first-child, :focus-within),
   .#{$prefix}--action-set--stacking > #{$wrapper} ~ .#{$prefix}--btn:not(:focus) {
-    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator, $ccs-button-depth;
   }
 
   // The widths above, for the wrappers.
@@ -308,11 +308,11 @@
   order: var(--ccs-action-stacked-order, 3);
 
   &:not(:focus) {
-    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator;
+    box-shadow: 0 $ccs-button-set-seam 0 0 $button-separator, $ccs-button-depth;
   }
 
   &:is(:first-child, [data-ccs-sticky-sentinel] + *):not(:focus) {
-    box-shadow: inherit;
+    box-shadow: $ccs-button-depth;
   }
 }
 

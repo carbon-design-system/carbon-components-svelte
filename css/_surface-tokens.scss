@@ -1,0 +1,150 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// The corners a theme rounds with `--ccs-radius-*` can have another shape,
+/// such as `bevel`. Chrome and Edge 139 have `corner-shape`; elsewhere the
+/// corner stays round.
+/// @access private
+/// @group components
+@mixin surface-corner-shape {
+  .#{$prefix}--btn,
+  .#{$prefix}--tile,
+  .#{$prefix}--card,
+  .#{$prefix}--data-table-container,
+  .#{$prefix}--pagination,
+  .#{$prefix}--modal-container,
+  .#{$prefix}--inline-notification,
+  .#{$prefix}--toast-notification,
+  .#{$prefix}--text-input,
+  .#{$prefix}--text-area,
+  .#{$prefix}--select-input,
+  .#{$prefix}--list-box,
+  .#{$prefix}--list-box__field,
+  .#{$prefix}--search-input,
+  .#{$prefix}--date-picker__input,
+  .#{$prefix}--number input,
+  .#{$prefix}--list-box__menu,
+  .#{$prefix}--search-menu__menu,
+  .#{$prefix}--overflow-menu-options,
+  .#{$prefix}--menu {
+    corner-shape: var(--ccs-corner-shape, round);
+  }
+}
+
+@include exports("surface-corner-shape") {
+  @include surface-corner-shape;
+}
+
+/// The text, links and icons on a selected tile or row, for a selected fill
+/// that the theme's text can't be read on. Set as tokens, so what a consumer
+/// puts there follows too.
+/// @access private
+/// @group components
+@mixin surface-selected-text {
+  $text: text-primary, text-secondary, text-helper, icon-primary, icon-secondary;
+  $fill: icon-inverse, layer-selected, layer-selected-hover;
+
+  .#{$prefix}--tile--is-selected,
+  .#{$prefix}--data-table--selected {
+    @each $token in $text {
+      --cds-#{$token}: var(--ccs-selected-text, inherit);
+    }
+  }
+
+  .#{$prefix}--tile--is-selected {
+    --cds-link-primary: var(--ccs-selected-text, inherit);
+    --cds-link-secondary: var(--ccs-selected-text, inherit);
+    --cds-text-error: var(--ccs-selected-text, inherit);
+  }
+
+  // A row draws its fill in each cell, so it has one color. The check mark of
+  // its checkbox has it too. The focus ring is inside it, and a tile's isn't
+  // where a theme sets `--ccs-focus-offset`.
+  .#{$prefix}--data-table--selected {
+    --cds-focus: var(--ccs-selected-text, inherit);
+    --ccs-choice-color: var(--ccs-selected-text, inherit);
+    --ccs-choice-mark: var(--ccs-selected-color, inherit);
+
+    @each $token in $fill {
+      --cds-#{$token}: var(--ccs-selected-color, inherit);
+    }
+  }
+
+  // What opens from the row, or is filled in there, has a fill of its own.
+  .#{$prefix}--data-table {
+    @each $token in join(join($text, focus), $fill) {
+      --ccs-table-#{$token}: var(--cds-#{$token});
+    }
+  }
+
+  .#{$prefix}--data-table--selected
+    :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents, .#{$prefix}--list-box__menu, .#{$prefix}--table-cell__field) {
+    @each $token in join(join($text, focus), $fill) {
+      --cds-#{$token}: var(--ccs-table-#{$token});
+    }
+  }
+}
+
+@include exports("surface-selected-text") {
+  @include surface-selected-text;
+}
+
+/// Forced colors replace a fill's color but keep its gradient, and an edge of
+/// `0` would leave a surface without its line. So each goes back to what it
+/// has without a theme.
+/// @access private
+/// @group components
+@mixin surface-tokens-forced-colors {
+  @media (forced-colors: active) {
+    .#{$prefix}--content {
+      --ccs-page-fill: initial;
+    }
+
+    .#{$prefix}--header {
+      --ccs-bar-fill: initial;
+      --ccs-bar-edge: initial;
+    }
+
+    .#{$prefix}--tile,
+    .#{$prefix}--card,
+    .#{$prefix}--data-table-container,
+    .#{$prefix}--pagination {
+      --ccs-panel-fill: initial;
+      --ccs-panel-edge: initial;
+      --ccs-selected-fill: initial;
+      --ccs-selected-edge: initial;
+      --ccs-selected-text: initial;
+      --ccs-selected-color: initial;
+    }
+
+    .#{$prefix}--btn {
+      --ccs-button-primary-fill: initial;
+      --ccs-button-primary-edge: initial;
+      --ccs-button-secondary-fill: initial;
+      --ccs-button-secondary-edge: initial;
+    }
+  }
+}
+
+@include exports("surface-tokens-forced-colors") {
+  @include surface-tokens-forced-colors;
+}
+
+/// The actions of a selection lie on the brand color, whose buttons they
+/// are part of, and the icons of the header are main buttons without a fill.
+/// @access private
+/// @group components
+@mixin surface-tokens-bar-buttons {
+  .#{$prefix}--action-list,
+  .#{$prefix}--header__action {
+    --ccs-button-primary-fill: initial;
+    --ccs-button-primary-edge: initial;
+    --ccs-button-primary-shadow: initial;
+    --ccs-button-primary-shadow-active: initial;
+    --ccs-button-lift: initial;
+  }
+}
+
+@include exports("surface-tokens-bar-buttons") {
+  @include surface-tokens-bar-buttons;
+}

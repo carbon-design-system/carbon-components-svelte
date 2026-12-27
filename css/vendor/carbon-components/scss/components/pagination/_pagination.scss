@@ -23,6 +23,10 @@ $css--helpers: true;
 /// @group pagination
 @mixin pagination {
   .#{$prefix}--data-table-container + .#{$prefix}--pagination {
+    // ccs: the table and its pagination are one panel. It lies over the
+    // table's shadow.
+    position: relative;
+    border: var(--ccs-panel-edge, 0);
     border-top: 0;
   }
 
@@ -36,7 +40,8 @@ $css--helpers: true;
     align-items: center;
     justify-content: space-between;
     border-top: 1px solid $border-subtle;
-    background-color: $layer;
+    background: var(--ccs-panel-color, $layer);
+    box-shadow: var(--ccs-panel-shadow, none);
     overflow-x: auto;
     // ccs: a named container, so the layout below follows the
     // pagination's own width (a card, a panel), not only the window's.

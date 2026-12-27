@@ -127,8 +127,8 @@
     top: to-rem(5px);
     width: to-rem(9px);
     height: to-rem(5px);
-    border-bottom: 1.5px solid $icon-inverse;
-    border-left: 1.5px solid $icon-inverse;
+    border-bottom: 1.5px solid ccs-choice-mark($icon-inverse);
+    border-left: 1.5px solid ccs-choice-mark($icon-inverse);
     margin-top: to-rem(-3px) #{'/*rtl:0rem*/'};
     background: none;
     content: '';
@@ -142,8 +142,8 @@
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='true']::before,
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::before {
     border-width: 1px;
-    border-color: $icon-primary;
-    background-color: $icon-primary;
+    border-color: ccs-choice($icon-primary);
+    background-color: ccs-choice($icon-primary);
   }
 
   .#{$prefix}--checkbox:checked + .#{$prefix}--checkbox-label::after,
@@ -155,8 +155,8 @@
   .#{$prefix}--checkbox-label[data-contained-checkbox-state='mixed']::after {
     top: to-rem(9px);
     width: to-rem(8px);
-    border-bottom: 2px solid $icon-inverse;
-    border-left: 0 solid $icon-inverse;
+    border-bottom: 2px solid ccs-choice-mark($icon-inverse);
+    border-left: 0 solid ccs-choice-mark($icon-inverse);
     transform: scale(1) rotate(0deg);
   }
 

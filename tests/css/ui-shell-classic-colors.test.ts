@@ -8,7 +8,7 @@ describe("UI shell header colors", () => {
   it("sets the header's own text color", async () => {
     const rules = await compileRules("all.scss");
     const header = rules.find(
-      (r) => r.selector === ".bx--header" && r.decls.has("background-color"),
+      (r) => r.selector === ".bx--header" && r.decls.has("background"),
     );
     // `$shell-header-text-01`; a classic header re-declares the token.
     expect(header?.decls.get("color")).toBe("var(--cds-text-primary)");

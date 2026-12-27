@@ -19,7 +19,7 @@
     display: flex;
     width: 100%;
     min-height: $size-large;
-    background-color: $layer;
+    background-color: ccs-until($layer, 'ccs-panel-fill');
   }
 
   .#{$prefix}--toolbar-content {

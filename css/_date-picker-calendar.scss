@@ -16,6 +16,8 @@
 /// @access private
 /// @group components
 @mixin date-picker-calendar {
+  $day-radius: var(--ccs-radius-small, 0px);
+
   // Transform only: an opacity fade blended the selected day's text and
   // fill with the page mid-animation, below 4.5:1 contrast.
   @keyframes date-picker-calendar-enter {
@@ -383,6 +385,7 @@
     justify-content: center;
     width: to-rem(40px);
     height: to-rem(40px);
+    border-radius: $day-radius;
     color: $text-primary;
     cursor: pointer;
     user-select: none;
@@ -509,7 +512,9 @@
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--in-range {
     color: $text-primary;
+    z-index: 1;
     background-color: $highlight;
+    border-radius: 0;
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected {
@@ -523,7 +528,6 @@
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-start.#{$prefix}--date-picker__day--selected {
-    z-index: 2;
     box-shadow: none;
   }
 
@@ -531,13 +535,38 @@
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end.#{$prefix}--date-picker__day--in-range {
     @include focus-outline("outline");
 
-    z-index: 3;
     background: $layer;
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end.#{$prefix}--date-picker__day--in-range.#{$prefix}--date-picker__day--selected {
     color: ccs-on-brand();
     background: $background-brand;
+  }
+
+  // Both ends of a range or week are rounded, with the highlight behind
+  // them as a shadow. The end's is below the day before it, or it covers
+  // that day's number. The start is above the shadow of the day after it.
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-start,
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end {
+    border-radius: $day-radius;
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-start,
+  .#{$prefix}--date-picker__day--week:first-child {
+    z-index: 2;
+  }
+
+  .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end {
+    z-index: 0;
+  }
+
+  .#{$prefix}--date-picker__day--week:first-child + .#{$prefix}--date-picker__day--week,
+  .#{$prefix}--date-picker__day--week:last-child,
+  .#{$prefix}--date-picker__day--range-start
+    + .#{$prefix}--date-picker__day--in-range:not(.#{$prefix}--date-picker__day--selected),
+  .#{$prefix}--date-picker__day--in-range
+    + .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end {
+    box-shadow: calc(#{$day-radius} * var(--ccs-inline-sign, 1) * -1) 0 0 $highlight;
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--disabled {
@@ -636,7 +665,7 @@
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 0;
+    border-radius: $day-radius;
     background: none;
     color: $text-primary;
     cursor: pointer;
@@ -778,6 +807,8 @@
   .#{$prefix}--date-picker__month-option {
     @include type-style("body-compact-01");
 
+    border-radius: $day-radius;
+
     &[aria-current] {
       color: $link-primary;
       font-weight: 600;
@@ -908,8 +939,10 @@
   // row starts on the locale's first day, so its first and last days are the
   // week's ends.
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--week.#{$prefix}--date-picker__day--selected:not(:first-child):not(:last-child) {
+    z-index: 1;
     color: $text-primary;
     background-color: $highlight;
+    border-radius: 0;
 
     // In forced colors too: Highlight text like the days inside a range,
     // not a selected day's box. A transparent fill keeps the forced Canvas
