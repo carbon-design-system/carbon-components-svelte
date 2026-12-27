@@ -49,7 +49,7 @@ description: Activity lanes show what several people and agents did at the same 
     { id: "w3", lane: "web", start: at("09:33:00"), end: at("09:44:00"), text: "Build 420", because: "p1" },
   ];
 
-  let selectedId = "piotr";
+  let selected = "piotr";
 </script>
 
 ## Basic
@@ -60,7 +60,7 @@ Set `lanes` to the people and agents, and `events` to what they did. Give a pers
 
 An event is `"done"` by default. Set `state` to `"proposed"`, `"removed"` or `"open"`, which lasts until `now`. Set `because` to the `id` of the event that caused it.
 
-<ActivityLanes labelText="Changes to the plan" {lanes} {events} {now} utc />
+<ActivityLanes label="Changes to the plan" {lanes} {events} {now} utc />
 
 Lanes are for a few minutes or hours in which several take part. For one person, long texts or many days, use [Timeline](/components/Timeline).
 
@@ -68,15 +68,15 @@ The arrow keys go from event to event: left and right in a lane, up and down to 
 
 ## Pick a moment
 
-Press an event to pick it. What came after it turns into an outline. Bind to `selectedId` to show how things were at that moment, and press the event again to let go.
+Press an event to pick it. What came after it turns into an outline. Bind to `selected` to show how things were at that moment, and press the event again to let go.
 
 <ActivityLanes
-  labelText="Changes to the plan"
+  label="Changes to the plan"
   {lanes}
   {events}
   {now}
   utc
-  bind:selectedId
+  bind:selected
 />
 
 ## Events that belong together
@@ -84,7 +84,7 @@ Press an event to pick it. What came after it turns into an outline. Bind to `se
 Set `marked` for a ring in the color of the lane, for example around two answers that were given at the same time.
 
 <ActivityLanes
-  labelText="Two answers for Wednesday"
+  label="Two answers for Wednesday"
   {lanes}
   events={conflict}
   {now}
@@ -95,4 +95,4 @@ Set `marked` for a ring in the color of the lane, for example around two answers
 
 Set `end` where an event has a length. Bars of one lane that would touch go below each other, and the lane grows.
 
-<ActivityLanes labelText="Builds this morning" lanes={builds} events={runs} utc />
+<ActivityLanes label="Builds this morning" lanes={builds} events={runs} utc />

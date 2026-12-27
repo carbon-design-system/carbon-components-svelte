@@ -6,7 +6,7 @@ import ActivityLanesTest from "./ActivityLanes.test.svelte";
 
 const at = (time: string) => Date.parse(`2026-12-27T${time}Z`);
 const props = {
-  labelText: "Changes to the plan",
+  label: "Changes to the plan",
   utc: true,
   locale: "en-GB",
   now: at("18:46:20"),
@@ -83,7 +83,7 @@ describe("ActivityLanes", () => {
   });
 
   it("is one tab stop, at the picked event", async () => {
-    render(ActivityLanes, { props: { ...props, selectedId: "wednesday" } });
+    render(ActivityLanes, { props: { ...props, selected: "wednesday" } });
 
     await user.tab();
     expect(screen.getByRole("button", { name: /Wed 14:00/ })).toHaveFocus();

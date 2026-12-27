@@ -32,15 +32,15 @@
   export let domain = undefined;
 
   /**
-   * Specify the id of the picked event. What came after it turns into an
+   * Specify the id of the selected event. What came after it turns into an
    * outline.
    * @type {string | undefined}
    * @bindable writable
    */
-  export let selectedId = undefined;
+  export let selected = undefined;
 
   /** Specify the accessible name */
-  export let labelText = "";
+  export let label = "";
 
   /** Set to `true` to write times in UTC */
   export let utc = false;
@@ -142,7 +142,7 @@
     events,
     now,
     domain,
-    selectedId,
+    selectedId: selected,
     width,
     textWidths,
   });
@@ -165,10 +165,10 @@
     ...translations,
   };
   $: bars = layout.lanes.flatMap((lane) => lane.bars);
-  $: selected = bars.find((bar) => bar.event.id === selectedId);
+  $: selectedBar = bars.find((bar) => bar.event.id === selected);
   $: tabStop = Math.max(
     0,
-    bars.findIndex((bar) => bar.event.id === (focusedId ?? selectedId)),
+    bars.findIndex((bar) => bar.event.id === (focusedId ?? selected)),
   );
   $: hueOf = (/** @type {import("../utils/lanes.js").ActivityLane} */ lane) =>
     lane.color ?? (lane.icon ? "blue" : getAvatarBackgroundColor(lane.name));
@@ -221,8 +221,8 @@
    * @param {Event} originalEvent
    */
   function select(event, originalEvent) {
-    const picked = event.id !== selectedId;
-    selectedId = picked ? event.id : undefined;
+    const picked = event.id !== selected;
+    selected = picked ? event.id : undefined;
     dispatch("select", { event: picked ? event : null, originalEvent });
   }
 </script>
@@ -231,7 +231,7 @@
   <div
     bind:this={ref}
     role="group"
-    aria-label={labelText || undefined}
+    aria-label={label || undefined}
     {...$$restProps}
     class:bx--viz-lanes={true}
     use:rovingButtons={{
@@ -267,14 +267,14 @@
         {#if nowAt !== undefined && nowAt >= 0 && nowAt <= width}
           <span
             class:bx--viz-lanes__now={true}
-            class:bx--viz-lanes__now--past={selected !== undefined}
+            class:bx--viz-lanes__now--past={selectedBar !== undefined}
             style:inset-inline-start="{(nowAt / width) * 100}%"
           ></span>
         {/if}
-        {#if selected}
+        {#if selectedBar}
           <span
             class:bx--viz-lanes__now={true}
-            style:inset-inline-start="{(selected.x / width) * 100}%"
+            style:inset-inline-start="{(selectedBar.x / width) * 100}%"
           ></span>
         {/if}
         <svg class:bx--viz-lanes__links={true} {width} height={layout.height}>
@@ -317,7 +317,7 @@
                   class:bx--viz-lanes__bar--marked={bar.event.marked}
                   class:bx--viz-lanes__bar--later={bar.later}
                   aria-label={nameOf(row.lane, bar.event)}
-                  aria-pressed={bar.event.id === selectedId}
+                  aria-pressed={bar.event.id === selected}
                   tabindex={bars[tabStop] === bar ? 0 : -1}
                   style:--bx-viz-color="var(--ccs-user-avatar-{hueOf(
                     row.lane,

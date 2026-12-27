@@ -94,7 +94,7 @@
     },
   ];
 
-  let selectedId: string | undefined;
+  let selected: string | undefined;
 </script>
 
 {#if view === "states"}
@@ -105,7 +105,7 @@
       {now}
       utc
       locale="en-GB"
-      labelText="At the same time"
+      label="At the same time"
     />
     <ActivityLanes
       {lanes}
@@ -113,10 +113,10 @@
       {now}
       utc
       locale="en-GB"
-      labelText="Before"
-      selectedId="piotr"
+      label="Before"
+      selected="piotr"
     />
-    <ActivityLanes {lanes} {now} utc locale="en-GB" labelText="Nothing yet" />
+    <ActivityLanes {lanes} {now} utc locale="en-GB" label="Nothing yet" />
   </Stack>
 {:else}
   <ActivityLanes
@@ -125,7 +125,7 @@
     {now}
     utc
     locale="en-GB"
-    labelText="Changes to the plan"
-    bind:selectedId
+    label="Changes to the plan"
+    bind:selected
   />
 {/if}
