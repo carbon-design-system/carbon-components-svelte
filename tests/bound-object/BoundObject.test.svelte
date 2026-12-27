@@ -20,6 +20,7 @@
   import PinCodeInput from "carbon-components-svelte/PinCodeInput/PinCodeInput.svelte";
   import ProgressIndicator from "carbon-components-svelte/ProgressIndicator/ProgressIndicator.svelte";
   import ProgressStep from "carbon-components-svelte/ProgressIndicator/ProgressStep.svelte";
+  import RecurrencePicker from "carbon-components-svelte/RecurrencePicker/RecurrencePicker.svelte";
   import Search from "carbon-components-svelte/Search/Search.svelte";
   import RangeSlider from "carbon-components-svelte/Slider/RangeSlider.svelte";
   import Slider from "carbon-components-svelte/Slider/Slider.svelte";
@@ -45,6 +46,7 @@
     { id: "a", name: "Load balancer 1" },
     { id: "b", name: "Database 2" },
   ];
+  const start = new Date(2026, 11, 8);
 </script>
 
 {#each ["a", "b"] as key (key)}
@@ -145,6 +147,13 @@
         />
       {/each}
     </ProgressIndicator>
+  {:else if component === "RecurrencePicker"}
+    <RecurrencePicker
+      labelText={key}
+      startDate={start}
+      bind:value={state[key]}
+      bind:rule={state[`${key}Rule`]}
+    />
   {:else if component === "Search"}
     <Search
       expandable

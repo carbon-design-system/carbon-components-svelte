@@ -72,6 +72,7 @@ describe("components bound to one object", () => {
       { a: 4, aUpper: 40, b: 7, bUpper: 9 },
       { a: 4, aUpper: 30, b: 7, bUpper: 9 },
     ],
+    ["RecurrencePicker", { a: "FREQ=DAILY", b: "" }, { bRule: null }],
     ["SelectableTile", { a: false, b: false }, { a: true, b: false }],
     ["Slider", { a: 24, b: 40 }, { a: 24, b: 30 }],
     ["TokenSearch", { a: "", b: "printer" }, { bQuery: "printer" }],
