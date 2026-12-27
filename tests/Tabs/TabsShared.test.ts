@@ -35,6 +35,20 @@ const variants = [
 describe.each(variants)(
   "$name (shared)",
   ({ vertical, next, prev, overflowProps }) => {
+    it("links the tabs of a second set in the same parent", async () => {
+      const target = document.body.appendChild(document.createElement("div"));
+      for (let i = 0; i < 2; i++) render(Tabs, { target, props: { vertical } });
+      await tick();
+
+      const tabs = screen.getAllByRole("tab");
+      const panels = screen.getAllByRole("tabpanel", { hidden: true });
+      expect(tabs).toHaveLength(6);
+      expect(tabs.map((tab) => tab.getAttribute("aria-controls"))).toEqual(
+        panels.map((panel) => panel.id),
+      );
+      target.remove();
+    });
+
     it("should link each tab to its panel via aria-controls", async () => {
       render(Tabs, { props: { vertical } });
       await tick();
