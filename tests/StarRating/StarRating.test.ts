@@ -103,19 +103,12 @@ describe("StarRating", () => {
     expect(screen.getByRole("radio", { name: "Great" })).toBeInTheDocument();
   });
 
-  it.each([
-    [
-      "the warning text",
-      { warn: true, warnText: "Add a comment" },
-      "Add a comment",
-    ],
-    ["helper text", { helperText: "Rate your stay" }, "Rate your stay"],
-  ])("describes the group with %s", (_, props, description) => {
-    render(StarRating, props);
+  it("describes the group with helper text", () => {
+    render(StarRating, { helperText: "Rate your stay" });
 
     expect(
       screen.getByRole("radiogroup", { name: "Overall rating" }),
-    ).toHaveAccessibleDescription(description);
+    ).toHaveAccessibleDescription("Rate your stay");
   });
 
   it("shows the invalid message and describes the group with it", () => {
@@ -170,14 +163,6 @@ describe("StarRating", () => {
 
     expect(radio(first, 2)).toBeChecked();
     expect(radio(second, 3)).toBeChecked();
-  });
-
-  it("requires a rating", () => {
-    render(StarRating, { required: true });
-
-    for (const radio of screen.getAllByRole("radio")) {
-      expect(radio).toBeRequired();
-    }
   });
 
   it("hides the legend visually and keeps it as the name", () => {

@@ -146,14 +146,10 @@ describe("SurveyScale", () => {
     render(SurveyScale, { preset: "nps" });
     render(SurveyScale, { preset: "nps" });
 
-    await user.click(screen.getAllByRole("radio")[2]);
-    await user.click(screen.getAllByRole("radio")[11 + 5]);
+    await user.click(radios()[2]);
+    await user.click(radios()[11 + 5]);
 
-    expect(
-      screen
-        .getAllByRole("radio")
-        .filter((radio) => (radio as HTMLInputElement).checked),
-    ).toHaveLength(2);
+    expect(radios().filter((radio) => radio.checked)).toHaveLength(2);
   });
 
   it("replaces the preset's labels in order", () => {
