@@ -44,6 +44,18 @@ const day = (instance: CalendarInstance, n: number) => {
   return cell;
 };
 
+const press = (key: string, keyCode: number, init: KeyboardEventInit = {}) =>
+  fireEvent.keyDown(document.activeElement as HTMLElement, {
+    key,
+    keyCode,
+    ...init,
+  });
+
+const focusedDate = () =>
+  (
+    document.activeElement as HTMLElement & { dateObj?: Date }
+  ).dateObj?.toDateString();
+
 /**
  * Counts the day grid's rebuilds from here on: each empties the days
  * container. Await the returned function to read the count.
@@ -638,35 +650,15 @@ describe("keyboard", () => {
     instance.open();
     day(instance, 10).focus();
 
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key: "ArrowRight",
-      keyCode: 39,
-    });
+    press("ArrowRight", 39);
     expect(document.activeElement).toBe(day(instance, 11));
 
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key: "ArrowDown",
-      keyCode: 40,
-    });
+    press("ArrowDown", 40);
     expect(document.activeElement).toBe(day(instance, 18));
 
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key: "Enter",
-      keyCode: 13,
-    });
+    press("Enter", 13);
     expect(input.value).toBe("2024-03-18");
   });
-
-  const press = (key: string, keyCode: number, init: KeyboardEventInit = {}) =>
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key,
-      keyCode,
-      ...init,
-    });
-  const focusedDate = () =>
-    (
-      document.activeElement as HTMLElement & { dateObj?: Date }
-    ).dateObj?.toDateString();
 
   it("moves a month with PageUp/PageDown and a year with Shift", () => {
     const { instance } = create({ defaultDate: "2024-01-31" });
@@ -764,28 +756,13 @@ describe("keyboard", () => {
     instance.open();
     day(instance, 10).focus();
 
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key: "ArrowRight",
-      keyCode: 39,
-      ctrlKey: true,
-    });
+    press("ArrowRight", 39, { ctrlKey: true });
 
     expect(instance.currentMonth).toBe(3);
   });
 });
 
 describe("right to left", () => {
-  const press = (key: string, keyCode: number, init: KeyboardEventInit = {}) =>
-    fireEvent.keyDown(document.activeElement as HTMLElement, {
-      key,
-      keyCode,
-      ...init,
-    });
-  const focusedDate = () =>
-    (
-      document.activeElement as HTMLElement & { dateObj?: Date }
-    ).dateObj?.toDateString();
-
   it("maps ArrowLeft and ArrowRight to the next and previous cell", () => {
     expect([inlineStep(37, false), inlineStep(39, false)]).toEqual([-1, 1]);
     expect([inlineStep(37, true), inlineStep(39, true)]).toEqual([1, -1]);

@@ -168,18 +168,6 @@ describe("DatePicker close event", () => {
     },
   );
 
-  // A browser's Escape carries `keyCode`, which flatpickr's grid handler
-  // switches on. user-event's `{Escape}` does not, so fire it by hand.
-  async function pressEscapeInGrid() {
-    assert(document.activeElement instanceof HTMLElement);
-    await fireEvent.keyDown(document.activeElement, {
-      key: "Escape",
-      keyCode: 27,
-    });
-    await tick();
-    await Promise.resolve();
-  }
-
   it.each([
     ["in place", false],
     ["portalled", true],
@@ -195,7 +183,8 @@ describe("DatePicker close event", () => {
       await user.keyboard("{ArrowDown}");
       expect(calendar.contains(document.activeElement)).toBe(true);
 
-      await pressEscapeInGrid();
+      await user.keyboard("{Escape}");
+      await tick();
 
       expect(calendar).not.toHaveClass("bx--date-picker__calendar--open");
       expect(onClose).toHaveBeenCalledTimes(1);
@@ -211,7 +200,8 @@ describe("DatePicker close event", () => {
     const input = screen.getByLabelText("Date");
     const calendar = await openCalendar();
     await user.keyboard("{ArrowDown}");
-    await pressEscapeInGrid();
+    await user.keyboard("{Escape}");
+    await tick();
 
     await user.click(document.body);
     await user.click(input);

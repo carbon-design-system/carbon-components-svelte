@@ -1168,6 +1168,14 @@ describe("DatePicker", () => {
   });
 
   describe("initialMonth", () => {
+    /** The month and year on show, such as "April 2027". */
+    function shownMonth(calendar: HTMLElement) {
+      const month = calendar.querySelector(".bx--date-picker__month-label");
+      const year = calendar.querySelector<HTMLInputElement>(
+        ".bx--date-picker__year-input",
+      );
+      return `${month?.textContent?.trim()} ${year?.value}`;
+    }
     it("clamps into minDate when it falls outside", async () => {
       render(DatePicker, {
         datePickerType: "single",
@@ -1177,12 +1185,7 @@ describe("DatePicker", () => {
 
       const calendar = await openCalendar();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("June");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2021);
+      expect(shownMonth(calendar)).toBe("June 2021");
     });
 
     it("applies again when the calendar reopens after the selection is cleared", async () => {
@@ -1194,20 +1197,13 @@ describe("DatePicker", () => {
       });
 
       const calendar = await openCalendar();
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("January");
+      expect(shownMonth(calendar)).toBe("January 2024");
 
       await user.click(screen.getByRole("button", { name: "Clear date" }));
       await user.keyboard("{Escape}");
       await user.click(screen.getByLabelText("Date"));
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("April");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2027);
+      expect(shownMonth(calendar)).toBe("April 2027");
     });
 
     it.each([
@@ -1243,12 +1239,7 @@ describe("DatePicker", () => {
       const input = screen.getByLabelText("Date");
       const calendar = await openCalendar();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("April");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2027);
+      expect(shownMonth(calendar)).toBe("April 2027");
       expect(input).toHaveValue("");
       expect(
         calendar.querySelector(
@@ -1271,12 +1262,7 @@ describe("DatePicker", () => {
 
       const calendar = await openCalendar();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("January");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2024);
+      expect(shownMonth(calendar)).toBe("January 2024");
     });
 
     it("clamps into maxDate when it falls outside", async () => {
@@ -1288,12 +1274,7 @@ describe("DatePicker", () => {
 
       const calendar = await openCalendar();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("March");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2027);
+      expect(shownMonth(calendar)).toBe("March 2027");
     });
 
     it("updates the header when the prop changes with no selection", async () => {
@@ -1303,19 +1284,12 @@ describe("DatePicker", () => {
       });
 
       const calendar = await openCalendar();
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("April");
+      expect(shownMonth(calendar)).toBe("April 2027");
 
       await rerender({ datePickerType: "single", initialMonth: "09/01/2028" });
       await tick();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("September");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2028);
+      expect(shownMonth(calendar)).toBe("September 2028");
     });
 
     it("does not update the header when the prop changes with a selection", async () => {
@@ -1326,9 +1300,7 @@ describe("DatePicker", () => {
       });
 
       const calendar = await openCalendar();
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("January");
+      expect(shownMonth(calendar)).toBe("January 2024");
 
       await rerender({
         datePickerType: "single",
@@ -1337,9 +1309,7 @@ describe("DatePicker", () => {
       });
       await tick();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("January");
+      expect(shownMonth(calendar)).toBe("January 2024");
     });
 
     it("ignores an unparseable value without throwing or logging an error", async () => {
@@ -1353,12 +1323,11 @@ describe("DatePicker", () => {
 
       const calendar = await openCalendar();
 
-      const currentMonthName = new Date().toLocaleString("en-US", {
+      const thisMonth = new Date().toLocaleString("en-US", {
         month: "long",
+        year: "numeric",
       });
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent(currentMonthName);
+      expect(shownMonth(calendar)).toBe(thisMonth);
       expect(consoleError).not.toHaveBeenCalled();
     });
 
@@ -1369,17 +1338,10 @@ describe("DatePicker", () => {
       });
 
       const calendar = await openCalendar();
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("April");
+      expect(shownMonth(calendar)).toBe("April 2027");
 
       await clickNextMonth(calendar);
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("May");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2027);
+      expect(shownMonth(calendar)).toBe("May 2027");
 
       // Unrelated re-render: same `initialMonth`, but `short` changes,
       // which re-triggers the `initCalendar` reactive statement.
@@ -1390,12 +1352,7 @@ describe("DatePicker", () => {
       });
       await tick();
 
-      expect(
-        calendar.querySelector(".bx--date-picker__month-label"),
-      ).toHaveTextContent("May");
-      expect(
-        calendar.querySelector(".bx--date-picker__year-input"),
-      ).toHaveValue(2027);
+      expect(shownMonth(calendar)).toBe("May 2027");
     });
   });
 
@@ -2262,17 +2219,10 @@ describe("DatePicker", () => {
         key: string,
         { times = 1, ...init }: KeyboardEventInit & { times?: number } = {},
       ) {
-        const keyCode = {
-          ArrowLeft: 37,
-          ArrowUp: 38,
-          ArrowRight: 39,
-          ArrowDown: 40,
-        }[key];
         for (let i = 0; i < times; i++) {
           // eslint-disable-next-line no-await-in-loop -- key presses are sequential
           await fireEvent.keyDown(document.activeElement as HTMLElement, {
             key,
-            keyCode,
             ...init,
           });
         }
@@ -2576,21 +2526,14 @@ describe("DatePicker", () => {
     });
 
     describe("keyboard", () => {
-      const ArrowLeft = 37;
-      const ArrowUp = 38;
-      const ArrowRight = 39;
-      const ArrowDown = 40;
-      const Enter = 13;
-
-      // flatpickr's key handlers read `keyCode`, which user-event omits.
       // The first key lands on the calendar, which focuses the selected
       // year; later keys follow the focused year cell.
-      const press = (calendar: HTMLElement, keyCode: number) =>
+      const press = (calendar: HTMLElement, key: string) =>
         fireEvent.keyDown(
           document.activeElement && calendar.contains(document.activeElement)
             ? document.activeElement
             : calendar,
-          { keyCode },
+          { key },
         );
       const focusedYear = () => document.activeElement?.textContent;
 
@@ -2602,16 +2545,16 @@ describe("DatePicker", () => {
         });
         const calendar = await openCalendar();
 
-        await press(calendar, ArrowRight);
+        await press(calendar, "ArrowRight");
         expect(focusedYear()).toBe("2025");
 
-        await press(calendar, ArrowDown);
+        await press(calendar, "ArrowDown");
         expect(focusedYear()).toBe("2028");
 
-        await press(calendar, ArrowUp);
+        await press(calendar, "ArrowUp");
         expect(focusedYear()).toBe("2025");
 
-        await press(calendar, ArrowLeft);
+        await press(calendar, "ArrowLeft");
         expect(focusedYear()).toBe("2024");
       });
 
@@ -2625,7 +2568,7 @@ describe("DatePicker", () => {
         });
         const calendar = await openCalendar();
 
-        await press(calendar, ArrowDown);
+        await press(calendar, "ArrowDown");
 
         expect(focusedYear()).toBe("2010");
       });
@@ -2640,8 +2583,8 @@ describe("DatePicker", () => {
         });
         const calendar = await openCalendar();
 
-        await press(calendar, ArrowDown);
-        await press(calendar, Enter);
+        await press(calendar, "ArrowDown");
+        await press(calendar, "Enter");
 
         expect(screen.getByLabelText("Date")).toHaveValue("2027");
         expect(onchange).toHaveBeenCalledTimes(1);
