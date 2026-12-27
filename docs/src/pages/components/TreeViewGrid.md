@@ -141,6 +141,24 @@ Set `stickyHeader` to keep the header in view while the rows scroll. The scroll 
 
 <FileSource src="/framed/TreeViewGrid/TreeViewGridSticky" />
 
+## Virtualize
+
+Set `virtualize` when hundreds of rows or more can be open at once. The grid then renders only the rows in view, in a box of ten rows with a sticky header. Pass an object to change the box or the row height.
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `maxVisibleRows` | `10` | The height of the box, in rows. |
+| `containerHeight` | from `maxVisibleRows` | The height of the box, in px or as a CSS length such as `"60vh"`. `stickyHeaderMaxHeight` sets it too. |
+| `itemHeight` | from `size` | The height of a row in px. |
+| `threshold` | `100` | The number of open rows from which it applies. |
+| `overscan` | `3` | The rows to render above and below the box. |
+
+Every row has the same height, so text that is too long ends in an ellipsis. In the `cell` slot, keep what you render on one line, or set `itemHeight` and give each row that height.
+
+The row with focus stays in the page while people scroll away from it. Screen readers get the number of rows from `aria-rowcount`. Find in page sees only the rows in view, so offer a search of your own.
+
+<FileSource src="/framed/TreeViewGrid/TreeViewGridVirtualize" />
+
 ## Keyboard
 
 The grid follows the WAI-ARIA treegrid pattern. Focus is on a row or on one of its cells. With `sortable`, each column name that sorts is a tab stop before the rows. Left and Right swap in right-to-left layouts.
