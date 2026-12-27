@@ -108,7 +108,6 @@
           ...step,
           index: _.length,
           current: _.length === currentIndex,
-          complete: step.complete,
         },
       ];
     });
@@ -230,14 +229,9 @@
     initial,
   });
 
-  // Combined into one statement (rather than a separate syncSelection()
-  // block feeding this one) so the flag recompute always runs in the same
-  // pass right after syncSelection(), using the just-resolved currentIndex.
-  // Svelte skips re-invalidating `currentIndex` when syncSelection() (called
-  // from a different reactive statement) reassigns it to the same numeric
-  // value, which would otherwise leave stale `current` flags on removal.
-  // This also makes the recompute run on every steps add/remove (via
-  // `$stepsById`), not just when currentIndex itself changes.
+  // One block, so the flags are always recomputed after syncSelection():
+  // Svelte doesn't re-run a second one when currentIndex keeps its value, as
+  // after a removal. Reading `$stepsById` reruns it on every add and remove.
   $: {
     if (selectedId !== undefined && $stepsById) {
       syncSelection();
