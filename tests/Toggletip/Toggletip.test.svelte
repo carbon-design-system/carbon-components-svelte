@@ -9,7 +9,6 @@
   export let align: ComponentProps<Toggletip>["align"] = "center";
   export let iconDescription: ComponentProps<Toggletip>["iconDescription"] =
     "Information";
-  export let labelText: ComponentProps<Toggletip>["labelText"] = "";
   export let onOpen: () => void = () => {};
   export let onClose: () => void = () => {};
 </script>
@@ -21,7 +20,6 @@
   {direction}
   {align}
   {iconDescription}
-  {labelText}
   on:open={onOpen}
   on:close={onClose}
 >

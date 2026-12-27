@@ -12,7 +12,6 @@
   export let showTabC = true;
   /** Renders `TabsVertical` instead of `Tabs`. */
   export let vertical = false;
-  export let activation: "automatic" | "manual" = "automatic";
   export let onChange: (index: number) => void = () => {};
 
   $: Component = (vertical ? TabsVertical : Tabs) as typeof Tabs;
@@ -22,7 +21,6 @@
   this={Component}
   bind:selected
   bind:selectedId
-  {activation}
   on:change={({ detail }) => onChange(detail)}
 >
   {#if showTabA}
@@ -60,13 +58,6 @@
   on:click={() => (showTabB = !showTabB)}
 >
   Toggle Tab B
-</button>
-<button
-  type="button"
-  data-testid="toggle-tab-c"
-  on:click={() => (showTabC = !showTabC)}
->
-  Toggle Tab C
 </button>
 <div data-testid="selected-index">{selected}</div>
 <div data-testid="selected-id">{selectedId ?? ""}</div>

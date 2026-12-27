@@ -4,12 +4,10 @@
 
   export let tooltipText = "Test tooltip text";
   export let open = false;
-  export let align: ComponentProps<TooltipDefinition>["align"] = "center";
   export let direction: ComponentProps<TooltipDefinition>["direction"] =
     "bottom";
   export let id = "test-tooltip";
   export let clickToOpen = false;
-  export let triggerContent = "Tooltip trigger";
   export let portalTooltip: ComponentProps<TooltipDefinition>["portalTooltip"] =
     undefined;
   export let tooltipClass: string | undefined = undefined;
@@ -27,7 +25,6 @@
   <TooltipDefinition
     {tooltipText}
     bind:open
-    {align}
     {direction}
     {id}
     {clickToOpen}
@@ -40,6 +37,6 @@
     on:close={onClose}
     on:blur={onBlur}
   >
-    {triggerContent}
+    Tooltip trigger
   </TooltipDefinition>
 </div>

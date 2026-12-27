@@ -26,21 +26,9 @@
 
 <Toggle labelText="Custom labels" labelA="Inactive" labelB="Active" />
 
-<Toggle size="sm" labelText="Small toggle" />
-
 <Toggle disabled labelText="Disabled toggle" />
 
-<Toggle
-  hideLabel
-  labelText="Hidden label toggle"
-  aria-label="Hidden label toggle"
-/>
-
-<Toggle
-  bind:toggled={initialToggled}
-  labelText="Initial toggled state"
-  name="test-toggle"
-/>
+<Toggle bind:toggled={initialToggled} labelText="Initial toggled state" />
 
 <Toggle
   labelText="Events toggle"

@@ -10,7 +10,6 @@
     undefined;
   export let required: ComponentProps<ToggleButtonGroup>["required"] =
     undefined;
-  export let size: ComponentProps<ToggleButtonGroup>["size"] = undefined;
   export let orientation: ComponentProps<ToggleButtonGroup>["orientation"] =
     undefined;
   export let disabled: ComponentProps<ToggleButtonGroup>["disabled"] = false;
@@ -26,7 +25,6 @@
   bind:selected
   {selectionMode}
   {required}
-  {size}
   {orientation}
   {disabled}
   {grid}

@@ -13,8 +13,7 @@
   export let open = false;
   export let roving = false;
   export let tabindex: number | undefined = undefined;
-  export let label =
-    "status:active AND region:us-south AND service:cloud-object-storage";
+  export let label = "";
 </script>
 
 {#if kind === "operational"}
