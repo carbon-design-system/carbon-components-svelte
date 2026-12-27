@@ -105,4 +105,13 @@ describe("DeltaIndicator", () => {
       "bx--viz-delta--success",
     );
   });
+
+  it("writes the amount again in a new locale", async () => {
+    const { rerender } = render(DeltaIndicator, { value: 0.123 });
+    expect(value("reactive")).toBe("+12.3%");
+
+    await rerender({ locale: "de-DE" });
+    expect(value("reactive")).toBe("+12,3\u00a0%");
+    expect(announced("reactive")).toBe("Increased by 12,3\u00a0%");
+  });
 });
