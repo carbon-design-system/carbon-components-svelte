@@ -64,12 +64,7 @@
 
   // The radio is hidden, so its star carries the focus ring.
   .#{$prefix}--star-rating__input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    clip-path: inset(50%);
-    opacity: 0;
+    @include hidden;
   }
 
   .#{$prefix}--star-rating__input:focus-visible ~ .#{$prefix}--star-rating__icon {
