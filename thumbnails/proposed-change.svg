@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="320px" height="180px" viewBox="0 0 320 180" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>proposed-change</title>
+    <g id="proposed-change" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <rect id="box" stroke="var(--cds-background-brand, #0f62fe)" stroke-width="2" stroke-dasharray="6 4" x="90" y="64" width="140" height="52"></rect>
+        <rect id="value" fill="var(--cds-background-brand, #0f62fe)" x="104" y="78" width="84" height="8"></rect>
+        <rect id="from" fill="var(--cds-border-strong, #8d8d8d)" x="104" y="96" width="56" height="6"></rect>
+    </g>
+</svg>

@@ -139,6 +139,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ProgressBar: "0.37.0",
   ProgressIndicator: "0.2.0",
   PromptInput: "0.115.0",
+  ProposedChange: "0.115.0",
   Prose: "0.114.0",
   QRCode: "0.115.0",
   RadialProgress: "0.115.0",

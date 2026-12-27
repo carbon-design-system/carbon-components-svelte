@@ -1714,6 +1714,18 @@ assets:
         url: https://svelte.carbondesignsystem.com/components/PromptInput
     tags:
       - input-control
+  proposed-change:
+    name: Proposed change
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/proposed-change.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/ProposedChange
   prose:
     name: Prose
     description: Sets running copy written as plain HTML with Carbon type styles, spacing, and line length.
