@@ -215,79 +215,43 @@
   class:bx--overflow-menu-options__option--disabled={disabled}
   {...wrapperProps}
 >
-  {#if href}
-    <a bind:this={ref} {...buttonProps} on:click={handleClick} on:keydown>
-      {#if $$slots.icon || icon}
-        <div
-          class:bx--overflow-menu-options__option-icon={true}
-          class:bx--overflow-menu-options__option-icon--left={true}
+  <svelte:element
+    this={href ? "a" : "button"}
+    bind:this={ref}
+    {...buttonProps}
+    on:click={handleClick}
+    on:keydown
+  >
+    {#if $$slots.icon || icon}
+      <div
+        class:bx--overflow-menu-options__option-icon={true}
+        class:bx--overflow-menu-options__option-icon--left={true}
+      >
+        <slot name="icon"><svelte:component this={icon} /></slot>
+      </div>
+    {/if}
+    <slot>
+      <div class:bx--overflow-menu-options__option-content={true}>{text}</div>
+    </slot>
+    {#if shortcut}
+      <span class:bx--overflow-menu-options__option-shortcut={true}>
+        {#if parsable}
+          <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
+        {:else}
+          <span dir="ltr">{shortcut}</span>
+        {/if}
+      </span>
+    {/if}
+    {#if $$slots.iconEnd || $$slots.iconRight || endIcon}
+      <div
+        class:bx--overflow-menu-options__option-icon={true}
+        class:bx--overflow-menu-options__option-icon--right={true}
+      >
+        <slot name="iconEnd"
+          ><slot name="iconRight"><svelte:component this={endIcon} /></slot
+          ></slot
         >
-          <slot name="icon"><svelte:component this={icon} /></slot>
-        </div>
-      {/if}
-      <slot>
-        <div class:bx--overflow-menu-options__option-content={true}>{text}</div>
-      </slot>
-      {#if shortcut}
-        <span class:bx--overflow-menu-options__option-shortcut={true}>
-          {#if parsable}
-            <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
-          {:else}
-            <span dir="ltr">{shortcut}</span>
-          {/if}
-        </span>
-      {/if}
-      {#if $$slots.iconEnd || $$slots.iconRight || endIcon}
-        <div
-          class:bx--overflow-menu-options__option-icon={true}
-          class:bx--overflow-menu-options__option-icon--right={true}
-        >
-          <slot name="iconEnd"
-            ><slot name="iconRight"><svelte:component this={endIcon} /></slot
-            ></slot
-          >
-        </div>
-      {/if}
-    </a>
-  {:else}
-    <button
-      type="button"
-      bind:this={ref}
-      {...buttonProps}
-      on:click={handleClick}
-      on:keydown
-    >
-      {#if $$slots.icon || icon}
-        <div
-          class:bx--overflow-menu-options__option-icon={true}
-          class:bx--overflow-menu-options__option-icon--left={true}
-        >
-          <slot name="icon"><svelte:component this={icon} /></slot>
-        </div>
-      {/if}
-      <slot>
-        <div class:bx--overflow-menu-options__option-content={true}>{text}</div>
-      </slot>
-      {#if shortcut}
-        <span class:bx--overflow-menu-options__option-shortcut={true}>
-          {#if parsable}
-            <Kbd {shortcut} variant={$shortcutVariant} aria-hidden="true" />
-          {:else}
-            <span dir="ltr">{shortcut}</span>
-          {/if}
-        </span>
-      {/if}
-      {#if $$slots.iconEnd || $$slots.iconRight || endIcon}
-        <div
-          class:bx--overflow-menu-options__option-icon={true}
-          class:bx--overflow-menu-options__option-icon--right={true}
-        >
-          <slot name="iconEnd"
-            ><slot name="iconRight"><svelte:component this={endIcon} /></slot
-            ></slot
-          >
-        </div>
-      {/if}
-    </button>
-  {/if}
+      </div>
+    {/if}
+  </svelte:element>
 </li>
