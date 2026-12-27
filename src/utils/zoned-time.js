@@ -100,10 +100,6 @@ function pad(n, width = 2) {
   return String(n).padStart(width, "0");
 }
 
-// ---------------------------------------------------------------------------
-// Formatters, one per zone
-// ---------------------------------------------------------------------------
-
 // A zone name is one of about 600, and `Intl` ignores its case, so the cache
 // holds every zone a page can use. Bounded anyway: a zone typed by a user
 // should not grow it. (`intl-formatter-cache` holds 32 and would thrash on
@@ -133,10 +129,6 @@ function formatterFor(timeZone) {
   }
   return formatter;
 }
-
-// ---------------------------------------------------------------------------
-// Zones
-// ---------------------------------------------------------------------------
 
 /**
  * Whether `timeZone` is a name the engine knows.
@@ -263,10 +255,6 @@ function normalizedSet(names) {
   }
   return set;
 }
-
-// ---------------------------------------------------------------------------
-// Instant <-> wall clock
-// ---------------------------------------------------------------------------
 
 /**
  * The wall clock in `timeZone` at `instant`.
@@ -430,10 +418,6 @@ export function diffCalendarDays(from, to, timeZone) {
     (utc(b.year, b.month, b.day) - utc(a.year, a.month, a.day)) / DAY,
   );
 }
-
-// ---------------------------------------------------------------------------
-// Calendar arithmetic
-// ---------------------------------------------------------------------------
 
 /**
  * First day of the week for a locale, 0 (Sunday) to 6, from the table the

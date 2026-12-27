@@ -1,5 +1,4 @@
 // @ts-check
-// Pick a stable avatar background color from a name or id. Same string, same color.
 
 /**
  * Chromatic `UserAvatar` background colors for auto mode. Grays are left out.
