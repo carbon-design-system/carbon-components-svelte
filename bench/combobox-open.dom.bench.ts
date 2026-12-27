@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/svelte";
 import ComboBox from "carbon-components-svelte/ComboBox/ComboBox.svelte";
 import { task } from "ostia";
 import { tick } from "svelte";
+import { buildItems } from "./fixtures/items";
 
 // Open and close cost of a ComboBox with 5,000 items. Instances are rendered
 // ONCE; the timed closure only opens and closes the menu, so it measures the
@@ -9,14 +10,6 @@ import { tick } from "svelte";
 // visible options) and not component setup. The virtualized open should stay
 // flat in item count. (An unvirtualized
 // 5,000-option open takes seconds under the DOM shim, so it is not benched.)
-function buildItems(count: number) {
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    items.push({ id: String(i), text: `Item ${(i * 37) % count}` });
-  }
-  return items;
-}
-
 const items5000 = buildItems(5000);
 
 const getInput = (container: HTMLElement) => {

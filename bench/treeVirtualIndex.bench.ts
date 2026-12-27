@@ -11,37 +11,7 @@
 // per-row alternative it's documented as improving on.
 import { group, range, task } from "ostia";
 import { createTreeVirtualIndex } from "../src/utils/tree-virtual-index.js";
-
-type Node = {
-  id: number;
-  nodes?: Node[];
-};
-
-// Same shape generator as treeCheckboxState.bench.ts: single-root,
-// branching-factor-N tree with `totalNodes` nodes total.
-function buildTree(totalNodes: number, branching = 4): Node[] {
-  let created = 0;
-
-  function makeNode(): Node {
-    created += 1;
-    return { id: created, nodes: [] };
-  }
-
-  const root = makeNode();
-  const queue: Node[] = [root];
-
-  while (created < totalNodes && queue.length > 0) {
-    const parent = queue.shift();
-    if (!parent) break;
-    for (let i = 0; i < branching && created < totalNodes; i++) {
-      const child = makeNode();
-      parent.nodes?.push(child);
-      queue.push(child);
-    }
-  }
-
-  return [root];
-}
+import { buildTree, type Node } from "./fixtures/tree";
 
 function allIds(nodes: Node[]): Set<number> {
   const ids = new Set<number>();

@@ -1,14 +1,7 @@
 import { fireEvent, render, within } from "@testing-library/svelte";
 import Dropdown from "carbon-components-svelte/Dropdown/Dropdown.svelte";
 import { task } from "ostia";
-
-function buildItems(count: number) {
-  const items = [];
-  for (let i = 0; i < count; i++) {
-    items.push({ id: String(i), text: `Item ${(i * 37) % count}` });
-  }
-  return items;
-}
+import { buildItems } from "./fixtures/items";
 
 const items1000 = buildItems(1000);
 

@@ -6,37 +6,7 @@ import {
   resolveCheckboxState,
   toggleCheckboxNode,
 } from "../src/utils/tree-checkbox-state.js";
-
-type Node = {
-  id: number;
-  nodes?: Node[];
-};
-
-// Single-root, branching-factor-4 tree with `totalNodes` nodes total —
-// roughly the shape of a deep file-tree explorer.
-function buildTree(totalNodes: number, branching = 4): Node[] {
-  let created = 0;
-
-  function makeNode(): Node {
-    created += 1;
-    return { id: created, nodes: [] };
-  }
-
-  const root = makeNode();
-  const queue: Node[] = [root];
-
-  while (created < totalNodes && queue.length > 0) {
-    const parent = queue.shift();
-    if (!parent) break;
-    for (let i = 0; i < branching && created < totalNodes; i++) {
-      const child = makeNode();
-      parent.nodes?.push(child);
-      queue.push(child);
-    }
-  }
-
-  return [root];
-}
+import { buildTree } from "./fixtures/tree";
 
 // ~1/3 of nodes checked, spread through the tree so resolve exercises a mix
 // of fully-checked, indeterminate, and unchecked branches.
