@@ -1042,6 +1042,23 @@ describe("FileUploader", () => {
     expect(rejected.reason).toBe("count");
   });
 
+  it("takes only the first pasted file in single mode", async () => {
+    const onRejected = vi.fn();
+    render(FileUploader, {
+      props: { pasteTarget: true, multiple: false, onRejected },
+    });
+
+    simulatePaste(document, [makeFile("first.txt"), makeFile("second.txt")]);
+
+    await vi.waitFor(() => {
+      expect(screen.queryByText("first.txt")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("second.txt")).not.toBeInTheDocument();
+    expect(onRejected.mock.calls[0][0].detail).toMatchObject([
+      { file: { name: "second.txt" }, reason: "count" },
+    ]);
+  });
+
   it("should reject duplicate pasted files when preventDuplicate is true", async () => {
     const rejectedHandler = vi.fn();
     const { component } = render(FileUploader, {
