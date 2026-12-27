@@ -106,6 +106,16 @@ describe("DataTable reorderable", () => {
     await said("Open a bridge moved to position 3 of 3");
   });
 
+  it("has one column for the handles and the groups' arrows", async () => {
+    await mount({ groupBy: "phase" });
+    const widths = screen
+      .getAllByRole<HTMLTableRowElement>("row")
+      .map((row) =>
+        [...row.cells].reduce((sum, cell) => sum + cell.colSpan, 0),
+      );
+    expect(new Set(widths)).toEqual(new Set([3]));
+  });
+
   it("moves past the rows that a search leaves out", async () => {
     await mount();
     await user.type(screen.getByRole("searchbox"), "Ana");

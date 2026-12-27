@@ -2587,15 +2587,19 @@
   );
 
   // Calculate total columns for spacer rows and expanded row cells
+  // Only rows have a handle and only headings an arrow, so they share a column.
+  $: groupsShareHandles =
+    reorderable && groupsCollapse && !expandable && !hasRowDecorator;
+  $: hasHandleColumn = reorderable && !groupsShareHandles;
   $: leadingColumns =
-    (reorderable ? 1 : 0) +
+    (hasHandleColumn ? 1 : 0) +
     (hasRowDecorator ? 1 : 0) +
     (expandable || groupsCollapse ? 1 : 0) +
     (isSelectionEnabled ? 1 : 0);
   $: totalColumns = leadingColumns + visibleHeaders.length;
 
   $: pins = pinColumns(visibleHeaders, [
-    ...(reorderable ? [REORDER] : []),
+    ...(hasHandleColumn ? [REORDER] : []),
     ...(hasRowDecorator ? [DECORATOR] : []),
     ...(expandable || groupsCollapse ? [EXPAND] : []),
     ...(isSelectionEnabled ? [SELECTION] : []),
@@ -3141,7 +3145,7 @@
         {/each}
       {:else if hasCustomHeaderWidth || sized}
         <colgroup>
-          {#if reorderable}
+          {#if hasHandleColumn}
             <col />
           {/if}
           {#if hasRowDecorator}
@@ -3167,7 +3171,7 @@
         {#each headerRows as headerRow (headerRow.id)}
           <TableRow>
             {#if headerRow.id === "top"}
-              {#if reorderable}
+              {#if hasHandleColumn}
                 <th
                   scope="col"
                   rowspan={headerRowSpan}
@@ -3538,7 +3542,7 @@
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
-                {reorderable}
+                reorderable={hasHandleColumn}
                 {hasRowDecorator}
                 {pins}
                 hasExpandColumn={expandable || groupsCollapse}
@@ -3653,8 +3657,9 @@
                   <td
                     class:bx--table-cell={true}
                     class:bx--table-reorder={true}
+                    class:bx--table-expand={groupsShareHandles}
                     class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[REORDER]}
+                    style={pins?.leading[groupsShareHandles ? EXPAND : REORDER]}
                   >
                     <button
                       type="button"
@@ -3732,7 +3737,7 @@
                     {/if}
                   </td>
                 {/if}
-                {#if groupsCollapse && !expandable}
+                {#if groupsCollapse && !expandable && !groupsShareHandles}
                   <td
                     class:bx--table-expand={true}
                     class:bx--table-cell={true}
@@ -4041,7 +4046,7 @@
                 totals={groupTotals.get(row.id)}
                 collapsible={groupsCollapse}
                 collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
-                {reorderable}
+                reorderable={hasHandleColumn}
                 {hasRowDecorator}
                 {pins}
                 hasExpandColumn={expandable || groupsCollapse}
@@ -4160,8 +4165,9 @@
                   <td
                     class:bx--table-cell={true}
                     class:bx--table-reorder={true}
+                    class:bx--table-expand={groupsShareHandles}
                     class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[REORDER]}
+                    style={pins?.leading[groupsShareHandles ? EXPAND : REORDER]}
                   >
                     <button
                       type="button"
@@ -4237,7 +4243,7 @@
                     {/if}
                   </td>
                 {/if}
-                {#if groupsCollapse && !expandable}
+                {#if groupsCollapse && !expandable && !groupsShareHandles}
                   <td
                     class:bx--table-expand={true}
                     class:bx--table-cell={true}
@@ -4531,7 +4537,7 @@
       {#if $$slots.footerCell}
         <TableFoot>
           <TableRow>
-            {#if reorderable}
+            {#if hasHandleColumn}
               <td
                 aria-hidden="true"
                 class:bx--table-cell={true}
