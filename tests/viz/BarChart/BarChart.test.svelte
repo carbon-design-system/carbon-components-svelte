@@ -19,6 +19,8 @@
   export let yScale: "linear" | "log" = "linear";
   export let labels: "none" | "auto" | "outside" | "inside" = "none";
   export let error = false;
+  export let highlight: ReadonlyArray<string> | undefined = undefined;
+  export let colors: Record<string, `cat-${string}`> | undefined = undefined;
   export let transition = false;
   export let selected: { series: string; index: number } | null = null;
 </script>
@@ -36,6 +38,8 @@
   {yScale}
   {labels}
   {error}
+  {highlight}
+  {colors}
   {transition}
   xTitle="Quarter"
   yTitle="Revenue"

@@ -174,7 +174,7 @@
 
   /**
    * Specify the series that matter. The rest turn gray, in the marks, the
-   * legend and the labels. With one series, name the bars to keep instead.
+   * legend and the labels. With one series, name the bars that keep its color.
    * @type {ReadonlyArray<string | number> | undefined}
    */
   export let highlight = undefined;
