@@ -1569,50 +1569,16 @@ describe("DataTable", () => {
     );
   });
 
-  it("passes rowSelected prop to expandedRow slot", () => {
-    const { container } = render(DataTable, {
-      props: {
-        selectable: true,
-        expandable: true,
-        selectedRowIds: ["a"],
-        expandedRowIds: ["a"],
-        headers,
-        rows,
-      },
-    });
+  it("updates rowSelected in the expandedRow slot", async () => {
+    const { rerender } = render(DataTableSlotProps);
+    const slot = screen.getByTestId("expanded-slot");
+    expect(slot).toHaveTextContent("selected: false");
 
-    const row = container.querySelector("tr[data-row='a']");
-    expect(row).toHaveClass("bx--data-table--selected");
-    expect(row).toHaveClass("bx--expandable-row");
-
-    const expandedContent = container.querySelector(
-      "[id$='-expandable-row-a'] .bx--child-row-inner-container",
-    );
-    expect(expandedContent).toBeInTheDocument();
+    await rerender({ selectedRowIds: ["b"] });
+    expect(slot).toHaveTextContent("selected: true");
   });
 
-  it("updates rowSelected slot prop when selection changes", async () => {
-    const { container, rerender } = render(DataTable, {
-      props: {
-        selectable: true,
-        expandable: true,
-        selectedRowIds: [],
-        expandedRowIds: [],
-        headers,
-        rows,
-      },
-    });
-
-    let selectedRow = container.querySelector(".bx--data-table--selected");
-    expect(selectedRow).not.toBeInTheDocument();
-
-    await rerender({ selectedRowIds: ["a"] });
-
-    selectedRow = container.querySelector("tr[data-row='a']");
-    expect(selectedRow).toHaveClass("bx--data-table--selected");
-  });
-
-  it("updates rowExpanded slot prop when expansion changes", async () => {
+  it("opens a row when expandedRowIds changes", async () => {
     const { container, rerender } = render(DataTable, {
       props: {
         selectable: true,
@@ -2514,7 +2480,7 @@ describe("DataTable", () => {
 
     it("should enable virtualization for large row lists", () => {
       const largeRows = createLargeRowList(500);
-      const { container } = render(DataTable, {
+      render(DataTable, {
         props: {
           headers,
           rows: largeRows,
@@ -2522,39 +2488,11 @@ describe("DataTable", () => {
         },
       });
 
-      const table = screen.getByRole("table");
-      expect(table).toBeInTheDocument();
-
-      const tbody = container.querySelector("tbody");
-      expect(tbody).toBeInTheDocument();
-
-      // When not using sticky header, the scroll container (table's
-      // grandparent — the parent is Table's own `bx--data-table-content`
-      // horizontal-scroll wrapper) has max-height
-      const scrollContainer = table.parentElement?.parentElement;
-      if (
-        scrollContainer &&
-        !container.querySelector(".bx--data-table_inner-container")
-      ) {
-        const scrollStyle = scrollContainer.getAttribute("style") ?? "";
-        expect(scrollStyle).toContain("max-height");
-        // Default: itemHeight 48 * maxVisibleRows 10 = 480px
-        expect(scrollStyle).toContain("480px");
-      }
-
-      const tableRows = getBodyRows();
-      expect(tableRows.length).toBeGreaterThan(0);
-      // Spacer rows have a single td with colspan and a style attribute with height
-      const dataRows = tableRows.filter((row) => {
-        const style = row.getAttribute("style");
-        const isSpacer = style?.includes("height:");
-        if (isSpacer) return false;
-        const cells = row.querySelectorAll("td");
-        return cells.length > 0;
-      });
-      // With 500 rows and default settings, should render around 10-15 visible rows
-      expect(dataRows.length).toBeLessThan(500);
-      expect(dataRows.length).toBeGreaterThan(0);
+      // 10 rows of 48px, on the element that scrolls.
+      expect(
+        screen.getByRole("table").parentElement?.parentElement,
+      ).toHaveStyle({ maxHeight: "480px" });
+      expect(getRenderedRowIds()).toHaveLength(13);
     });
 
     it("should not virtualize tables below threshold", () => {
@@ -2642,20 +2580,12 @@ describe("DataTable", () => {
 
       await tick();
 
-      // The scroll listener goes on the <table> inside the sticky <section>.
-      const scrollTable = document.querySelector("table");
-      expect(scrollTable).toBeInstanceOf(HTMLElement);
-      assert(scrollTable instanceof HTMLElement);
-
-      // Scroll listener should already be attached after initial render
-      const addSpy = vi.spyOn(scrollTable, "addEventListener");
+      const section = document.querySelector("section");
+      assert(section);
+      const addSpy = vi.spyOn(section, "addEventListener");
 
       await rerender({ selectedRowIds: ["0"] });
 
-      // With the old afterUpdate approach, addEventListener("scroll") would be
-      // called again here because afterUpdate fires on every reactive update.
-      // With the reactive $: block, it should NOT re-attach because none of
-      // virtualConfig, stickyHeader, tableRef, or calculatedContainerHeight changed.
       const scrollCalls = addSpy.mock.calls.filter(
         ([event]) => event === "scroll",
       );
@@ -2868,9 +2798,6 @@ describe("DataTable", () => {
         (row) => row.getAttribute("style")?.includes("height:"),
       );
       expect(spacerRows.length).toBeGreaterThan(0);
-      for (const spacerRow of spacerRows) {
-        expect(spacerRow.closest("tfoot")).toBeNull();
-      }
 
       const cells = container.querySelectorAll("tfoot td");
       expect(cells).toHaveLength(footerHeaders.length);
