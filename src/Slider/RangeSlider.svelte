@@ -317,26 +317,34 @@
     return toUpper > 0 ? "upper" : "lower";
   }
 
-  function handleLowerInputFocus() {
+  /** @type {(handle: ActiveHandle) => void} */
+  function handleInputFocus(handle) {
     if (selectTextOnFocus && !effectiveDisabled) {
-      tick().then(() => lowerInputRef?.select());
+      tick().then(() =>
+        (handle === "lower" ? lowerInputRef : upperInputRef)?.select(),
+      );
     }
-    dispatch("focus", { value, valueUpper, handle: "lower" });
+    dispatch("focus", { value, valueUpper, handle });
   }
 
-  function handleLowerInputBlur() {
-    dispatch("blur", { value, valueUpper, handle: "lower" });
+  /** @type {(handle: ActiveHandle) => void} */
+  function handleInputBlur(handle) {
+    dispatch("blur", { value, valueUpper, handle });
   }
 
-  function handleUpperInputFocus() {
-    if (selectTextOnFocus && !effectiveDisabled) {
-      tick().then(() => upperInputRef?.select());
+  /** @type {(e: Event, handle: ActiveHandle) => void} */
+  function handleInputChange(event, handle) {
+    if (readonly) return;
+    const target = /** @type {HTMLInputElement} */ (event.currentTarget);
+    // An empty or unparsable entry keeps the current value.
+    const next = parse(target.value.trim(), true);
+    if (next !== null) {
+      moveHandle(handle, next);
+      dispatch("change", { value, valueUpper });
     }
-    dispatch("focus", { value, valueUpper, handle: "upper" });
-  }
-
-  function handleUpperInputBlur() {
-    dispatch("blur", { value, valueUpper, handle: "upper" });
+    // Show the value the handle holds. Svelte skips the update when a
+    // clamped or rejected entry leaves the value unchanged.
+    target.value = String(handle === "lower" ? value : valueUpper);
   }
 
   /** @type {(e: PointerEvent, snap?: number) => number | null} */
@@ -518,6 +526,12 @@
     return Math.min(max, Math.max(next, value + minGap));
   }
 
+  /** @type {(handle: ActiveHandle, next: number) => void} */
+  function moveHandle(handle, next) {
+    if (handle === "lower") value = clampLower(next);
+    else valueUpper = clampUpper(next);
+  }
+
   /** @type {(handle: ActiveHandle) => import("../utils/resolve-slider-marks.js").SliderMark[]} */
   function getReachableMarks(handle) {
     return resolvedMarks.filter((mark) =>
@@ -556,11 +570,7 @@
         })?.value ?? nextValue;
     }
 
-    if (activeHandle === "lower") {
-      value = clampLower(nextValue);
-    } else {
-      valueUpper = clampUpper(nextValue);
-    }
+    moveHandle(activeHandle, nextValue);
     dispatch("input", { value, valueUpper });
   }
 
@@ -574,11 +584,7 @@
       // Prevent the browser from also scrolling to the top/bottom of the page.
       event.preventDefault();
       const next = event.key === "Home" ? min : max;
-      if (activeHandle === "lower") {
-        value = clampLower(next);
-      } else {
-        valueUpper = clampUpper(next);
-      }
+      moveHandle(activeHandle, next);
       dispatch("input", { value, valueUpper });
       dispatch("change", { value, valueUpper });
       return;
@@ -612,12 +618,9 @@
       } else {
         valueUpper = stepMarks(valueUpper, stops, count);
       }
-    } else if (activeHandle === "lower") {
-      value = clampLower(snapToStep(value + delta, { min, max, step }));
     } else {
-      valueUpper = clampUpper(
-        snapToStep(valueUpper + delta, { min, max, step }),
-      );
+      const from = activeHandle === "lower" ? value : valueUpper;
+      moveHandle(activeHandle, snapToStep(from + delta, { min, max, step }));
     }
     dispatch("input", { value, valueUpper });
     dispatch("change", { value, valueUpper });
@@ -644,6 +647,23 @@
   $: ariaLabelId = `aria-label-${id}`;
   $: groupLabelledBy = ariaLabelledBy ?? (ariaLabel ? ariaLabelId : labelId);
   $: ({ errorId, warnId, readonlyId, helperId } = buildFieldIds(id));
+  $: inputDescribedBy = joinDescribedBy(
+    resolveStatusDescribedBy({
+      showInvalid,
+      showWarn,
+      invalidText,
+      warnText,
+      helperText,
+      errorId,
+      warnId,
+      helperId,
+    }),
+    ariaDescribedBy,
+  );
+  $: thumbDescribedBy = joinDescribedBy(
+    readonly ? readonlyId : null,
+    inputDescribedBy,
+  );
   $: lowerInputId = `lower-input-${id}`;
   $: upperInputId = `upper-input-${id}`;
   $: upperThumbId = `upper-thumb-${id}`;
@@ -793,37 +813,13 @@
         {min}
         max={lowerMax}
         {step}
-        on:change={(event) => {
-          if (readonly) return;
-          const target = /** @type {HTMLInputElement} */ (event.currentTarget);
-          // An empty or unparsable entry keeps the current value.
-          const next = parse(target.value.trim(), true);
-          if (next !== null) {
-            value = clampLower(next);
-            dispatch("change", { value, valueUpper });
-          }
-          // Show the value the handle holds. Svelte skips the update when a
-          // clamped or rejected entry leaves `value` unchanged.
-          target.value = String(value);
-        }}
+        on:change={(event) => handleInputChange(event, "lower")}
         data-invalid={showInvalid || null}
         data-warn={showWarn || null}
         aria-invalid={showInvalid || null}
-        aria-describedby={joinDescribedBy(
-          resolveStatusDescribedBy({
-            showInvalid,
-            showWarn,
-            invalidText,
-            warnText,
-            helperText,
-            errorId,
-            warnId,
-            helperId,
-          }),
-          ariaDescribedBy,
-        )}
-        on:focus={handleLowerInputFocus}
-        on:blur={handleLowerInputBlur}
+        aria-describedby={inputDescribedBy}
+        on:focus={() => handleInputFocus("lower")}
+        on:blur={() => handleInputBlur("lower")}
       />
       <!-- NVDA announces a read-only number input as editable, so a read-only
         slider shows its value as text. The thumb already exposes the value. -->
@@ -904,20 +900,7 @@
           aria-label={ariaLabelInput}
           aria-labelledby="{groupLabelledBy} {id}"
           aria-orientation={orientation}
-          aria-describedby={joinDescribedBy(
-            readonly ? readonlyId : null,
-            resolveStatusDescribedBy({
-              showInvalid,
-              showWarn,
-              invalidText,
-              warnText,
-              helperText,
-              errorId,
-              warnId,
-              helperId,
-            }),
-            ariaDescribedBy,
-          )}
+          aria-describedby={thumbDescribedBy}
           aria-invalid={showInvalid || undefined}
           aria-readonly={readonly || undefined}
           on:focus={() => {
@@ -983,20 +966,7 @@
           aria-label={ariaLabelInputUpper}
           aria-labelledby="{groupLabelledBy} {upperThumbId}"
           aria-orientation={orientation}
-          aria-describedby={joinDescribedBy(
-            readonly ? readonlyId : null,
-            resolveStatusDescribedBy({
-              showInvalid,
-              showWarn,
-              invalidText,
-              warnText,
-              helperText,
-              errorId,
-              warnId,
-              helperId,
-            }),
-            ariaDescribedBy,
-          )}
+          aria-describedby={thumbDescribedBy}
           aria-invalid={showInvalid || undefined}
           aria-readonly={readonly || undefined}
           on:focus={() => {
@@ -1096,37 +1066,13 @@
         min={upperMin}
         {max}
         {step}
-        on:change={(event) => {
-          if (readonly) return;
-          const target = /** @type {HTMLInputElement} */ (event.currentTarget);
-          // An empty or unparsable entry keeps the current value.
-          const next = parse(target.value.trim(), true);
-          if (next !== null) {
-            valueUpper = clampUpper(next);
-            dispatch("change", { value, valueUpper });
-          }
-          // Show the value the handle holds. Svelte skips the update when a
-          // clamped or rejected entry leaves `valueUpper` unchanged.
-          target.value = String(valueUpper);
-        }}
+        on:change={(event) => handleInputChange(event, "upper")}
         data-invalid={showInvalid || null}
         data-warn={showWarn || null}
         aria-invalid={showInvalid || null}
-        aria-describedby={joinDescribedBy(
-          resolveStatusDescribedBy({
-            showInvalid,
-            showWarn,
-            invalidText,
-            warnText,
-            helperText,
-            errorId,
-            warnId,
-            helperId,
-          }),
-          ariaDescribedBy,
-        )}
-        on:focus={handleUpperInputFocus}
-        on:blur={handleUpperInputBlur}
+        aria-describedby={inputDescribedBy}
+        on:focus={() => handleInputFocus("upper")}
+        on:blur={() => handleInputBlur("upper")}
       />
       {#if readonly && !hideTextInput}
         <div
