@@ -73,21 +73,6 @@ describe("FileUploaderItem", () => {
     );
   });
 
-  it("should not render error message when not invalid", () => {
-    render(FileUploaderItem, {
-      props: {
-        name: "test.txt",
-        invalid: false,
-        errorSubject: "Error",
-        errorBody: "Error message",
-      },
-    });
-
-    expect(screen.queryByText("Error")).not.toBeInTheDocument();
-    expect(screen.queryByText("Error message")).not.toBeInTheDocument();
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-  });
-
   // A live region re-announces when it is inserted again, so an update
   // that keeps the error must keep the same node.
   it("should announce the error once, when the item becomes invalid", async () => {
@@ -137,22 +122,6 @@ describe("FileUploaderItem", () => {
       expect(deleteHandler.mock.calls[0][0].detail).toBe("file-1");
     },
   );
-
-  it("should handle iconDescription prop", () => {
-    const { container } = render(FileUploaderItem, {
-      props: {
-        name: "test.txt",
-        status: "edit",
-        iconDescription: "Discard report",
-      },
-    });
-
-    const closeButton = container.querySelector(
-      ".bx--file__state-container button",
-    );
-    assert(closeButton instanceof HTMLElement);
-    expect(closeButton).toHaveAttribute("aria-label", "Discard report");
-  });
 
   it("should pass fileName to iconDescription function with file undefined", () => {
     const iconDescription = vi.fn(

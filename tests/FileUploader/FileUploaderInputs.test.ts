@@ -29,6 +29,7 @@ describe.each(components)("%s (shared)", (_, Component) => {
     ["disabled", true, "disabled", ""],
     ["name", "uploads", "name", "uploads"],
     ["id", "custom-id", "id", "custom-id"],
+    ["form", "outer-form", "form", "outer-form"],
   ])("forwards %s to the input", (prop, value, attr, expected) => {
     const { container } = render(Component, { props: { [prop]: value } });
 

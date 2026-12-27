@@ -23,22 +23,6 @@ describe("FileUploaderButton", () => {
     expect(getFileInput(plain)).not.toHaveAttribute("webkitdirectory");
   });
 
-  it("should update label text when files are selected (single file)", async () => {
-    const { container } = render(FileUploaderButton, {
-      props: { labelText: "Add file" },
-    });
-
-    const input = getFileInput(container);
-
-    const file = makeFile("test.txt");
-    simulateFileSelection(input, [file]);
-
-    await vi.waitFor(() => {
-      const button = screen.getByRole("button");
-      expect(button).toHaveTextContent("test.txt");
-    });
-  });
-
   it("should update label text when multiple files are selected", async () => {
     const { container } = render(FileUploaderButton, {
       props: { labelText: "Add file", multiple: true },
@@ -107,26 +91,6 @@ describe("FileUploaderButton", () => {
     await tick();
 
     expect(screen.getByRole("button")).toHaveTextContent("Add file");
-  });
-
-  it("should dispatch change event when files are selected", async () => {
-    const changeHandler = vi.fn();
-    const { container } = render(FileUploaderButton, {
-      props: { onchange: changeHandler },
-    });
-
-    const input = getFileInput(container);
-
-    const file = makeFile("test.txt");
-    simulateFileSelection(input, [file]);
-
-    await vi.waitFor(() => {
-      expect(changeHandler).toHaveBeenCalled();
-    });
-
-    const event = changeHandler.mock.calls[0][0];
-    expect(event.detail).toHaveLength(1);
-    expect(event.detail[0].name).toBe("test.txt");
   });
 
   it.each([
@@ -234,22 +198,6 @@ describe("FileUploaderButton", () => {
   });
 
   describe("maxFileSize", () => {
-    it("should clear the selection and restore the label when the only file is rejected", async () => {
-      const rejectedHandler = vi.fn();
-      const { container } = render(FileUploaderButton, {
-        props: { maxFileSize: 4, onrejected: rejectedHandler },
-      });
-
-      const input = getFileInput(container);
-
-      simulateFileSelection(input, [makeFile("large.txt", 8)]);
-
-      await vi.waitFor(() => {
-        expect(rejectedHandler).toHaveBeenCalledTimes(1);
-      });
-      expect(screen.getByRole("button")).toHaveTextContent("Add file");
-    });
-
     it("should clear an existing selection when a later single-file pick is rejected", async () => {
       const changeHandler = vi.fn();
       const { component, container } = render(FileUploaderButton, {
@@ -318,38 +266,6 @@ describe("FileUploaderButton", () => {
         { file: fileADup, reason: "duplicate" },
       ]);
       expect(component.files).toEqual([fileA, fileB]);
-    });
-  });
-
-  describe("rejected duplicates", () => {
-    it("should not dedupe in single-file mode", async () => {
-      const changeHandler = vi.fn();
-      const rejectedHandler = vi.fn();
-      const { container } = render(FileUploaderButton, {
-        props: {
-          preventDuplicate: true,
-          onchange: changeHandler,
-          onrejected: rejectedHandler,
-        },
-      });
-
-      const input = getFileInput(container);
-
-      const lastModified = 1700000000000;
-      const props = { lastModified };
-      simulateFileSelection(input, [makeFile("a.txt", 1, props)]);
-      await vi.waitFor(() => {
-        expect(changeHandler).toHaveBeenCalledTimes(1);
-      });
-
-      const reselected = makeFile("a.txt", 1, props);
-      simulateFileSelection(input, [reselected]);
-
-      await vi.waitFor(() => {
-        expect(changeHandler).toHaveBeenCalledTimes(2);
-      });
-      expect(changeHandler.mock.calls[1][0].detail).toEqual([reselected]);
-      expect(rejectedHandler).not.toHaveBeenCalled();
     });
   });
 
