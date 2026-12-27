@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "ToolbarViews", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "ToolbarExport", "ToolbarViews", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -1208,6 +1208,26 @@ Compose [SearchMenu](/components/SearchMenu) in the toolbar for a search typeahe
 Serialize headers and rows to a CSV string with `toCsv`. It applies each column's `display` formatting and skips empty and hidden columns, so the export matches what the table renders. It returns a string instead of triggering a download; pass the result to [`downloadFile`](/components/Link#download-link) (or wire it into [`LinkDownload`](/components/Link#download-link)) when you want a file. Export the current view by passing the rows matching `filteredRowIds`; values a spreadsheet would read as formulas are prefixed with a single quote unless `escapeFormulas` is `false`.
 
 <FileSource src="/framed/DataTable/DataTableExport" />
+
+### Export menu
+
+Add `ToolbarExport` to a `Toolbar` for a menu that downloads the table as a file. `formats` takes `"csv"`, `"tsv"` and `"json"`. The file has the rows and columns in the order the table shows them, also the columns that have no room on a narrow screen. Set `rowScope` to choose the rows:
+
+| `rowScope` | Rows in the file |
+| :--- | :--- |
+| `"filtered"` (default) | All that match the filters, on every page |
+| `"page"` | The current page |
+| `"selected"` | The selected rows that match the filters. Use it in `ToolbarBatchActions`, with `iconOnly` set to `false` |
+
+Set `bom` if people open the CSV file in Excel, which needs it to read accents and other non-ASCII text.
+
+<FileSource src="/framed/DataTable/DataTableToolbarExport" />
+
+### Export rows from a server
+
+A table that loads one page at a time doesn't have the other rows. Give `ToolbarExport` a `rows` function that returns all of them. The export waits for it. To let the server make the file, call `preventDefault()` on the `export` event instead, and use `format` in `event.detail` for your request.
+
+<FileSource src="/framed/DataTable/DataTableToolbarExportServer" />
 
 ## Print
 
