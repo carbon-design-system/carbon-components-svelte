@@ -15,9 +15,9 @@ const missed = new WeakSet();
 /**
  * Whether files from outside the page are dragged. An image or a link of a
  * page also counts as a file in Chrome, but carries its HTML.
- * @param {DataTransfer | null} dataTransfer
+ * @type {typeof import("./file-drop-area.js").hasFiles}
  */
-function hasFiles(dataTransfer) {
+export function hasFiles(dataTransfer) {
   const types = Array.from(dataTransfer?.types ?? []);
   return types.includes("Files") && !types.includes("text/html");
 }

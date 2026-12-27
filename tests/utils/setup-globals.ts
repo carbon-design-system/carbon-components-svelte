@@ -70,6 +70,10 @@ if (typeof DataTransfer === "undefined") {
     files: FileList = [] as unknown as FileList;
     private fileList: File[] = [];
 
+    get types() {
+      return this.fileList.length > 0 ? ["Files"] : [];
+    }
+
     constructor() {
       this.items = {
         add: (file: File) => {

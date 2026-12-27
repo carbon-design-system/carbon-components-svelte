@@ -14,6 +14,12 @@ export type FileDropAreaOptions = {
 };
 
 /**
+ * Whether files from outside the page are dragged. An image or a link of a
+ * page also counts as a file in Chrome, but carries its HTML.
+ */
+export function hasFiles(dataTransfer: DataTransfer | null): boolean;
+
+/**
  * Take files that are dropped or pasted anywhere on an element or in the
  * window. Text, links, and files over another drop target or a dialog are
  * left alone.
