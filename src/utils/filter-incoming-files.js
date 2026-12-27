@@ -68,40 +68,32 @@ export function filterIncomingFiles(incoming, options = {}) {
   /** @type {Array<{ file: File; reason: "type" | "size" | "duplicate" }>} */
   const rejected = [];
 
-  for (const file of accepted) {
-    if (!matchesAccept(file, accept)) rejected.push({ file, reason: "type" });
-  }
-  accepted = accepted.filter((file) => matchesAccept(file, accept));
-
-  if (minFileSize !== undefined || maxFileSize !== undefined) {
-    /** @param {File} file */
-    function isOutOfRange(file) {
-      return (
-        (minFileSize !== undefined && file.size < minFileSize) ||
-        (maxFileSize !== undefined && file.size > maxFileSize)
-      );
-    }
-    const outOfRange = accepted.filter(isOutOfRange);
-    accepted = accepted.filter((file) => !isOutOfRange(file));
-    for (const file of outOfRange) {
-      rejected.push({ file, reason: "size" });
-    }
+  /**
+   * @param {(file: File) => boolean} test
+   * @param {"type" | "size" | "duplicate"} reason
+   */
+  function reject(test, reason) {
+    accepted = accepted.filter((file) => {
+      if (!test(file)) return true;
+      rejected.push({ file, reason });
+      return false;
+    });
   }
 
+  reject((file) => !matchesAccept(file, accept), "type");
+  reject(
+    (file) =>
+      (minFileSize !== undefined && file.size < minFileSize) ||
+      (maxFileSize !== undefined && file.size > maxFileSize),
+    "size",
+  );
   if (preventDuplicate) {
     const existingKeys = new Set(existingFiles.map(fileIdentityKey));
-    /** @param {File} file */
-    function isDuplicate(file) {
-      return (
-        !(carryRefs?.has(file) ?? false) &&
-        existingKeys.has(fileIdentityKey(file))
-      );
-    }
-    const duplicates = accepted.filter(isDuplicate);
-    accepted = accepted.filter((file) => !isDuplicate(file));
-    for (const file of duplicates) {
-      rejected.push({ file, reason: "duplicate" });
-    }
+    reject(
+      (file) =>
+        !carryRefs?.has(file) && existingKeys.has(fileIdentityKey(file)),
+      "duplicate",
+    );
   }
 
   return { accepted, rejected };

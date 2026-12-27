@@ -74,11 +74,9 @@ export function getMarkLabels(marks) {
 export function stepMarks(value, marks, count) {
   if (!marks.length) return value;
   const stops = [...marks].sort((a, b) => a.value - b.value);
-  const currentIndex = stops.findIndex((mark) => mark.value === value);
-  const fromIndex =
-    currentIndex === -1
-      ? stops.indexOf(/** @type {SliderMark} */ (nearestMark(value, stops)))
-      : currentIndex;
+  const fromIndex = stops.indexOf(
+    /** @type {SliderMark} */ (nearestMark(value, stops)),
+  );
   const nextIndex = Math.min(stops.length - 1, Math.max(0, fromIndex + count));
   return stops[nextIndex].value;
 }

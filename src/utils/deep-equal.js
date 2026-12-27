@@ -12,10 +12,7 @@ export function deepEqual(a, b, stack = new WeakMap()) {
 
   if (a == null || b == null) return a === b;
 
-  // Handle NaN: NaN is the only value where NaN !== NaN is true in JavaScript
-  // Without this check, two NaN values would incorrectly be considered unequal.
   if (Number.isNaN(a) && Number.isNaN(b)) return true;
-  if (Number.isNaN(a) || Number.isNaN(b)) return false;
 
   if (typeof a !== typeof b) return false;
 
@@ -25,10 +22,6 @@ export function deepEqual(a, b, stack = new WeakMap()) {
 
   if (a instanceof RegExp && b instanceof RegExp) {
     return a.source === b.source && a.flags === b.flags;
-  }
-
-  if (typeof a === "function" && typeof b === "function") {
-    return a === b;
   }
 
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -46,60 +39,31 @@ export function deepEqual(a, b, stack = new WeakMap()) {
     // equal. Reference equality was already ruled out above.
     if (!isPlainObject(a) || !isPlainObject(b)) return false;
 
-    const aVisited = stack.get(a);
+    const visited = stack.get(a) ?? new Set();
+    // Circular reference: this pair is already being compared.
+    if (visited.has(b)) return true;
+    stack.set(a, visited.add(b));
 
-    if (aVisited?.has(b)) {
-      // Circular reference: if we've already seen this (a, b) pair, they're equal.
-      return true;
-    }
-
-    // WeakMap entries are auto-removed when keys are garbage collected.
-    if (aVisited) {
-      aVisited.add(b);
-    } else {
-      stack.set(a, new Set([b]));
-    }
-
-    // Compare string keys: objects must have the same enumerable properties.
     const keysA = Object.keys(a);
     const keysB = Object.keys(b);
-    if (keysA.length !== keysB.length) {
-      stack.get(a)?.delete(b);
-      return false;
-    }
-
+    if (keysA.length !== keysB.length) return false;
     for (const key of keysA) {
-      // Pass the stack to handle nested objects and prevent infinite recursion.
-      if (!(key in b) || !deepEqual(a[key], b[key], stack)) {
-        stack.get(a)?.delete(b);
-        return false;
-      }
+      if (!(key in b) || !deepEqual(a[key], b[key], stack)) return false;
     }
 
     const symKeysA = Object.getOwnPropertySymbols(a);
     const symKeysB = Object.getOwnPropertySymbols(b);
-    if (symKeysA.length !== symKeysB.length) {
-      stack.get(a)?.delete(b);
-      return false;
-    }
-
-    // Recursively compare Symbol property values.
+    if (symKeysA.length !== symKeysB.length) return false;
     for (const key of symKeysA) {
       if (!symKeysB.includes(key) || !deepEqual(a[key], b[key], stack)) {
-        stack.get(a)?.delete(b);
         return false;
       }
     }
 
-    // All checks passed: remove (a, b) from tracking before returning
-    // Cleanup is for correctness (not GC): allows same objects to be
-    // compared again without false circular reference detection.
-    stack.get(a)?.delete(b);
     return true;
   }
 
-  // Finally, use strict equality for primitives.
-  return a === b;
+  return false;
 }
 
 /**
