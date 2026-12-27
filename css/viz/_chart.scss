@@ -497,6 +497,10 @@
   }
 
   @media (any-hover: hover) {
+    .#{$prefix}--viz-brush__handle:hover {
+      color: $icon-primary;
+    }
+
     .#{$prefix}--viz-legend__item:hover {
       color: $text-primary;
     }
@@ -638,6 +642,7 @@
     .#{$prefix}--viz-chart-tooltip,
     .#{$prefix}--viz-chart-toolbar,
     .#{$prefix}--viz-ruler,
+    .#{$prefix}--viz-brush__handle,
     .#{$prefix}--viz-zoom {
       display: none;
     }
@@ -709,11 +714,97 @@
     fill: transparent;
   }
 
+  // Most of the area to press is outside the range, so that the handles of a
+  // narrow one don't cover each other. The grip stands on the end of the
+  // range, clear of the axis labels. Physical offsets, as the plot doesn't
+  // mirror.
+  .#{$prefix}--viz-brush__handle {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    color: $icon-secondary;
+    cursor: ew-resize;
+    direction: ltr;
+    inline-size: to-rem(24px);
+    touch-action: none;
+    transform: translateX(to-rem(-4px));
+  }
+
+  .#{$prefix}--viz-brush__handle--start {
+    justify-content: flex-end;
+    transform: translateX(calc(-100% + #{to-rem(4px)}));
+  }
+
+  // The line at the end of the range, and a grip in its middle.
+  .#{$prefix}--viz-brush__handle::before {
+    position: absolute;
+    background: currentColor;
+    content: "";
+    inline-size: to-rem(2px);
+    inset-block: 0;
+    margin-inline: to-rem(3px);
+  }
+
+  .#{$prefix}--viz-brush__handle::after {
+    background: currentColor;
+    block-size: to-rem(24px);
+    box-shadow: 0 0 0 to-rem(2px) var(--bx-viz-surface, #{$background});
+    content: "";
+    inline-size: to-rem(8px);
+  }
+
+  .#{$prefix}--viz-brush__handle:focus {
+    outline: none;
+  }
+
+  .#{$prefix}--viz-brush__handle:focus-visible::after {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+
+  .#{$prefix}--viz-brush__handle--horizontal {
+    align-items: flex-start;
+    justify-content: center;
+    block-size: to-rem(24px);
+    cursor: ns-resize;
+    transform: translateY(to-rem(-4px));
+  }
+
+  .#{$prefix}--viz-brush__handle--horizontal::before {
+    block-size: to-rem(2px);
+    inline-size: 100%;
+    inset-block: auto;
+    margin: to-rem(3px) 0;
+  }
+
+  .#{$prefix}--viz-brush__handle--horizontal::after {
+    block-size: to-rem(8px);
+    inline-size: to-rem(24px);
+  }
+
+  .#{$prefix}--viz-brush__handle--top {
+    align-items: flex-end;
+    transform: translateY(calc(-100% + #{to-rem(4px)}));
+  }
+
+  @media (pointer: coarse) {
+    .#{$prefix}--viz-brush__handle {
+      inline-size: to-rem(44px);
+    }
+
+    .#{$prefix}--viz-brush__handle--horizontal {
+      block-size: to-rem(44px);
+    }
+  }
+
   .#{$prefix}--viz-brush__area {
     fill: $interactive;
     fill-opacity: 0.08;
     pointer-events: none;
-    stroke: $interactive;
   }
 
   .#{$prefix}--viz-marker__line {
@@ -897,6 +988,11 @@
 
     .#{$prefix}--viz-zoom__handle {
       background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-brush__handle {
+      color: CanvasText;
       forced-color-adjust: none;
     }
 

@@ -61,11 +61,17 @@
    */
   export let curve = "linear";
 
-  /** Set to `true` to let a drag across the plot brush an x range */
+  /**
+   * Set to `true` to pick an x range with a drag across the plot or with two
+   * handles, or pass `startLabel` and `endLabel` to name the handles.
+   * @type {boolean | { startLabel?: string; endLabel?: string }}
+   */
   export let brushable = false;
+  $: brushProps = brushable === true ? {} : brushable || null;
 
   /**
-   * Specify the brushed x range. Bind it; `null` for none.
+   * Specify the brushed x range, as the indexes of its first and last
+   * category. Bind it; `null` for none.
    * @type {[number | Date, number | Date] | null}
    */
   export let brush = null;
@@ -218,8 +224,8 @@
   {#if lines.length > 0}
     <ChartLine series={lines} {curve} points="all" />
   {/if}
-  {#if brushable}
-    <ChartBrush />
+  {#if brushProps}
+    <ChartBrush {...brushProps} />
   {/if}
   <slot />
   <svelte:fragment slot="actions"><slot name="actions" /></svelte:fragment>

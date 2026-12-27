@@ -3,11 +3,27 @@
    * @restProps {g}
    */
 
-  import { getContext } from "svelte";
+  /** Specify the label of the handle where the range starts */
+  export let startLabel = "Range start";
+
+  /** Specify the label of the handle where the range ends */
+  export let endLabel = "Range end";
+
+  import { getContext, onMount } from "svelte";
+  import ChartBrushHandles from "./ChartBrushHandles.svelte";
+  import { brushEdges } from "./brush-geometry.js";
   import { CHART_CONTEXT } from "./context.js";
 
   /** @type {import("./context.js").ChartContext<any>} */
-  const { scales, brush, setBrush } = getContext(CHART_CONTEXT);
+  const { scales, brush, setBrush, overlay } = getContext(CHART_CONTEXT);
+
+  // A chart's drawing is hidden from screen readers, so its handles aren't
+  // in it.
+  $: overlay.set({
+    component: ChartBrushHandles,
+    props: { startLabel, endLabel },
+  });
+  onMount(() => () => overlay.set(null));
 
   /** @type {number | null} */
   let origin = null;
@@ -56,16 +72,23 @@
       event.pointerId,
     );
     if (dragged) setBrush(toRange(origin, now));
+    else if ($scales.step) toggleSlot($scales.x.invert(now));
     else if ($brush) setBrush(null);
     origin = null;
   }
 
+  /** @param {number} slot */
+  function toggleSlot(slot) {
+    const isOn = $brush?.[0] === slot && $brush[1] === slot;
+    setBrush(isOn ? null : [slot, slot]);
+  }
+
   /**
-   * A click that ended a drag must not select the point under it.
+   * A click that set the range must not select the point under it.
    * @param {MouseEvent} event
    */
   function onClick(event) {
-    if (dragged) {
+    if (dragged || $scales.step) {
       event.stopPropagation();
       dragged = false;
     }
@@ -82,30 +105,11 @@
     return [Math.min(lo, hi), Math.max(lo, hi)];
   }
 
-  $: box = $brush
-    ? (() => {
-        const from = $scales.x.map($brush[0]);
-        const to = $scales.x.map($brush[1]);
-        const { plot } = $scales;
-        return $scales.horizontal
-          ? {
-              x: plot.x0,
-              y: Math.min(from, to),
-              width: plot.x1 - plot.x0,
-              height: Math.abs(to - from),
-            }
-          : {
-              x: Math.min(from, to),
-              y: plot.y0,
-              width: Math.abs(to - from),
-              height: plot.y1 - plot.y0,
-            };
-      })()
-    : null;
+  $: edges = $brush && brushEdges($brush, $scales);
 </script>
 
-<!-- The chart's keyboard model brushes nothing; a click here only keeps a
-     drag's end from selecting the point under it. -->
+<!-- The handles are the keyboard's way in. A click here only keeps the end of
+     a drag from selecting the point under it. -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <g class:bx--viz-brush={true} {...$$restProps}>
@@ -120,14 +124,15 @@
     on:pointerup={onPointerUp}
     on:click={onClick}
   />
-  {#if box}
+  {#if edges}
+    {@const { plot, horizontal } = $scales}
     <rect
       class:bx--viz-brush__area={true}
       aria-hidden="true"
-      x={box.x}
-      y={box.y}
-      width={box.width}
-      height={box.height}
+      x={horizontal ? plot.x0 : edges[0]}
+      y={horizontal ? edges[0] : plot.y0}
+      width={horizontal ? plot.x1 - plot.x0 : edges[1] - edges[0]}
+      height={horizontal ? edges[1] - edges[0] : plot.y1 - plot.y0}
     />
   {/if}
 </g>
