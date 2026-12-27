@@ -1,8 +1,6 @@
 import { render, screen } from "@testing-library/svelte";
-import { tick } from "svelte";
 import { attemptSubmit } from "../utils/attempt-submit";
-import { flushFormReset } from "../utils/flush-form-reset";
-import { getForm } from "../utils/get-form";
+import { resetForm } from "../utils/reset-form";
 import { user } from "../utils/user";
 import TextInput from "./TextInput.required.test.svelte";
 
@@ -16,7 +14,6 @@ describe("TextInput required", () => {
     });
 
     expect(await attemptSubmit()).toBe(false);
-    await tick();
 
     expect(cancelled).toBe(true);
     expect(input).toBeRequired();
@@ -28,23 +25,19 @@ describe("TextInput required", () => {
   it("clears the state on typing and on form reset", async () => {
     render(TextInput);
     await attemptSubmit();
-    await tick();
 
     await user.type(screen.getByRole("textbox"), "a");
     expect(screen.queryByText("Enter a value")).toBeNull();
 
     await user.clear(screen.getByRole("textbox"));
     await attemptSubmit();
-    await tick();
-    getForm().reset();
-    await flushFormReset();
+    await resetForm();
     expect(screen.queryByText("Enter a value")).toBeNull();
   });
 
   it("prefers the consumer's own invalid text", async () => {
     render(TextInput, { props: { invalid: true, invalidText: "Taken" } });
     await attemptSubmit();
-    await tick();
 
     expect(screen.getByText("Taken")).toBeInTheDocument();
     expect(screen.queryByText("Enter a value")).toBeNull();
