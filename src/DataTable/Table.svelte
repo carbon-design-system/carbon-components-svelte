@@ -145,8 +145,12 @@
   // only partly sits under the header.
   /** @param {FocusEvent} event */
   function clearStickyHeader(event) {
-    // Each `th` sticks on its own, so `thead` itself scrolls away.
-    const head = tableRef?.tHead?.querySelector("th");
+    // Each `th` sticks on its own and `thead` itself scrolls away, unless a
+    // row is under the names.
+    const thead = tableRef?.tHead;
+    const head = thead?.matches(".bx--table-head--below")
+      ? thead
+      : thead?.querySelector("th");
     const target = event.target;
     if (!(target instanceof Element) || !head || !scrollRef) return;
     if (!target.closest("tbody")) return;
