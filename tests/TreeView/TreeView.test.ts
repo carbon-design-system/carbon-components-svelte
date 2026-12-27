@@ -1041,36 +1041,74 @@ describe.each([
       expect.objectContaining({ id: "link-1" }),
     );
   });
-});
 
-describe("TreeViewNode href", () => {
-  it("renders an anchor element with role='treeitem' when href is set", () => {
-    render(TreeViewHref);
+  it("renders an anchor with role=treeitem inside a role=none li when href is set", () => {
+    render(TreeViewHref, variantProps);
 
     const linkNode = screen.getByRole("treeitem", { name: /Link Node/ });
     expect(linkNode.tagName).toBe("A");
     expect(linkNode).toHaveAttribute("href", "/page-1");
+    expect(linkNode).toHaveAttribute("data-tree-row-id", "link-1");
+    expect(linkNode.closest("li")).toHaveAttribute("role", "none");
   });
 
-  it("wraps the anchor in a li with role='none'", () => {
-    render(TreeViewHref);
-
-    const linkNode = screen.getByRole("treeitem", { name: /Link Node/ });
-    const parentLi = linkNode.closest("li");
-    expect(parentLi).toHaveAttribute("role", "none");
-  });
-
-  it("does not set href on disabled link nodes", () => {
-    render(TreeViewHref);
+  it("does not set href or target on disabled link nodes", () => {
+    render(TreeViewHref, variantProps);
 
     const disabledLink = screen.getByRole("treeitem", {
       name: /Disabled Link/,
     });
     expect(disabledLink.tagName).toBe("A");
     expect(disabledLink).not.toHaveAttribute("href");
+    expect(disabledLink).not.toHaveAttribute("target");
     expect(disabledLink).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("sets target and rel=noopener noreferrer for _blank", () => {
+    render(TreeViewHref, variantProps);
+
+    const blankLink = screen.getByRole("treeitem", { name: /Blank Target/ });
+    expect(blankLink).toHaveAttribute("target", "_blank");
+    expect(blankLink).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("does not add rel when target is not _blank", () => {
+    render(TreeViewHref, variantProps);
+
+    const selfLink = screen.getByRole("treeitem", { name: /Self Target/ });
+    expect(selfLink).toHaveAttribute("target", "_self");
+    expect(selfLink).not.toHaveAttribute("rel");
+  });
+
+  it("does not select a disabled link row on click", async () => {
+    const onSelect = vi.fn();
+    render(TreeViewHref, { ...variantProps, onSelect });
+
+    await user.click(screen.getByRole("treeitem", { name: /Disabled Link/ }));
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("dispatches focus when a link row receives focus", () => {
+    const onFocus = vi.fn();
+    render(TreeViewHref, { ...variantProps, onFocus });
+
+    treeItemById("link-1").focus();
+
+    expect(onFocus).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "link-1", href: "/page-1" }),
+    );
+  });
+
+  it("keeps aria-selected on plain rows", () => {
+    render(TreeViewHref, { ...variantProps, selectedIds: ["plain-1"] });
+
+    const plainNode = screen.getByRole("treeitem", { name: /Plain Node/ });
+    expect(plainNode).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+describe("TreeViewNode href", () => {
   it("ArrowLeft on a nested link leaf moves focus to its parent", async () => {
     render(TreeViewHref, {
       expandedIds: ["folder"],
@@ -1106,38 +1144,6 @@ describe("TreeViewNode href", () => {
     );
   });
 
-  it("does not select a disabled link node via click", async () => {
-    const onSelect = vi.fn();
-
-    render(TreeViewHref, { onSelect });
-
-    const disabledLink = screen.getByRole("treeitem", {
-      name: /Disabled Link/,
-    });
-    await user.click(disabledLink);
-
-    expect(onSelect).not.toHaveBeenCalledWith(
-      expect.objectContaining({ id: "link-disabled" }),
-    );
-  });
-
-  it("dispatches focus event for link nodes", () => {
-    const onFocus = vi.fn();
-
-    render(TreeViewHref, { onFocus });
-
-    const linkNode = screen.getByRole("treeitem", { name: /Link Node/ });
-    linkNode.focus();
-
-    expect(onFocus).toHaveBeenCalledWith(
-      expect.objectContaining({
-        id: "link-1",
-        text: "Link Node",
-        href: "/page-1",
-      }),
-    );
-  });
-
   it("does not click a link node on Space", async () => {
     const onSelect = vi.fn();
 
@@ -1152,30 +1158,6 @@ describe("TreeViewNode href", () => {
 
     expect(clicks).toBe(0);
     expect(onSelect).toHaveBeenCalledTimes(1);
-  });
-
-  it("sets target attribute on the anchor element", () => {
-    render(TreeViewHref);
-
-    const blankLink = screen.getByRole("treeitem", { name: /Blank Target/ });
-    expect(blankLink.tagName).toBe("A");
-    expect(blankLink).toHaveAttribute("target", "_blank");
-  });
-
-  it("adds rel='noopener noreferrer' when target is '_blank'", () => {
-    render(TreeViewHref);
-
-    const blankLink = screen.getByRole("treeitem", { name: /Blank Target/ });
-    expect(blankLink).toHaveAttribute("rel", "noopener noreferrer");
-  });
-
-  it("does not set target on disabled link nodes", () => {
-    render(TreeViewHref);
-
-    const disabledLink = screen.getByRole("treeitem", {
-      name: /Disabled Link/,
-    });
-    expect(disabledLink).not.toHaveAttribute("target");
   });
 
   it("ArrowDown/ArrowUp navigate between link rows", async () => {
