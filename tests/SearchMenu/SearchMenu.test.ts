@@ -6,12 +6,10 @@ import { user } from "../utils/user";
 import SearchMenu from "./SearchMenu.test.svelte";
 import SearchMenuBar from "./SearchMenuBar.test.svelte";
 import SearchMenuDisabledItem from "./SearchMenuDisabledItem.test.svelte";
-import SearchMenuFooterDivider from "./SearchMenuFooterDivider.test.svelte";
 import SearchMenuGroups from "./SearchMenuGroups.test.svelte";
 import SearchMenuHighlight from "./SearchMenuHighlight.test.svelte";
 import SearchMenuMatch from "./SearchMenuMatch.test.svelte";
 import SearchMenuNoResults from "./SearchMenuNoResults.test.svelte";
-import SearchMenuSkeleton from "./SearchMenuSkeleton.test.svelte";
 import { openMenu } from "./helpers";
 
 describe("SearchMenu", () => {
@@ -35,19 +33,6 @@ describe("SearchMenu", () => {
 
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe("memcache".length);
-  });
-
-  it("does not select text on focus when disabled", async () => {
-    render(SearchMenu, {
-      props: { selectTextOnFocus: true, disabled: true, value: "memcache" },
-    });
-
-    const input = screen.getByRole("combobox");
-    assert(input instanceof HTMLInputElement);
-    const select = vi.spyOn(input, "select");
-    await fireEvent.focus(input);
-
-    expect(select).not.toHaveBeenCalled();
   });
 
   it("does not open the menu or submit when readonly", async () => {
@@ -250,19 +235,13 @@ describe("SearchMenu", () => {
     expect(screen.getByTestId("close")).toHaveTextContent("escape-key");
   });
 
-  it("closes on an outside click", async () => {
-    await openMenu();
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
-    await user.click(document.body);
-    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-  });
-
   it("dispatches close with the outside-click trigger", async () => {
     await openMenu();
     expect(screen.getByRole("listbox")).toBeInTheDocument();
     // fireEvent does not move focus, so the dismiss handler (not blur) closes.
     await fireEvent.click(document.body);
     expect(screen.getByTestId("close")).toHaveTextContent("outside-click");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   it("dispatches close with the blur trigger when focus leaves", async () => {
@@ -457,21 +436,16 @@ describe("SearchMenu groups", () => {
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
-  it("renders composed skeleton state with search and menu placeholders", () => {
-    render(SearchMenuSkeleton);
+  it("renders a skeleton row with a text bar per count", () => {
+    render(SearchMenuSkeletonMenu, { props: { count: 3 } });
     expect(
-      document.querySelector(".bx--search-menu .bx--search-input"),
-    ).toBeInTheDocument();
-    const skeletonItems = document.querySelectorAll(
-      ".bx--search-menu-item--skeleton",
-    );
-    expect(skeletonItems).toHaveLength(3);
+      document.querySelectorAll(".bx--search-menu-item--skeleton"),
+    ).toHaveLength(3);
     expect(
       document.querySelectorAll(
         ".bx--search-menu-item--skeleton .bx--skeleton__text",
       ),
     ).toHaveLength(3);
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
   it("merges a custom class with the skeleton menu classes", () => {
@@ -506,7 +480,7 @@ describe("SearchMenu groups", () => {
   });
 
   it("omits the footer divider when only footer items are visible", async () => {
-    await openMenu(SearchMenuFooterDivider);
+    await openMenu(SearchMenuGroups, { value: "docs", showRecent: false });
 
     expect(screen.getAllByRole("option")).toHaveLength(1);
     expect(

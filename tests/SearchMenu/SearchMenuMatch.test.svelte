@@ -2,8 +2,6 @@
   import SearchMenu from "carbon-components-svelte/SearchMenu/SearchMenu.svelte";
   import SearchMenuItem from "carbon-components-svelte/SearchMenu/SearchMenuItem.svelte";
 
-  export let value = "";
-
   // Default override: a case-sensitive substring match with custom highlight
   // indices. Tests can pass their own `match` (e.g. a no-op) via props.
   export let match: (
@@ -23,7 +21,7 @@
   const items = ["Data Store", "data lake", "Metadata"];
 </script>
 
-<SearchMenu bind:value {match} labelText="Search" placeholder="Search...">
+<SearchMenu {match} labelText="Search" placeholder="Search...">
   {#each items as text (text)}
     <SearchMenuItem {text} />
   {/each}

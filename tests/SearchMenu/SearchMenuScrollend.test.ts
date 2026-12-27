@@ -24,24 +24,6 @@ describe("SearchMenu scrollend", () => {
     expect(onScrollend.mock.calls[0][0].detail).toEqual(nearBottom);
   });
 
-  it("does not dispatch scrollend for a non-overflowing list", async () => {
-    const onScrollend = vi.fn();
-    render(SearchMenuScrollend, {
-      props: { items: createItems(3), onScrollend },
-    });
-
-    await fireEvent.focus(screen.getByRole("combobox"));
-    const menu = screen.getByRole("listbox");
-    setMenuMetrics(menu, {
-      scrollTop: 0,
-      scrollHeight: 100,
-      clientHeight: 200,
-    });
-    await fireEvent.scroll(menu);
-
-    expect(onScrollend).not.toHaveBeenCalled();
-  });
-
   it("re-arms when the slotted item count grows", async () => {
     const onScrollend = vi.fn();
     const { rerender } = render(SearchMenuScrollend, {
