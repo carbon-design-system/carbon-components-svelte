@@ -13,10 +13,6 @@ const getNav = (container: HTMLElement) => {
 };
 
 describe("SideNav resize", () => {
-  afterEach(() => {
-    document.body.classList.remove("bx--side-nav-resizing");
-  });
-
   it("renders the handle only when resizable and not rail", async () => {
     const { component } = render(SideNavResizeTest, {
       props: { resizable: false, rail: false },
