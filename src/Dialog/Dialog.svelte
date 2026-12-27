@@ -204,6 +204,8 @@
 
   /** @param {Event} event */
   function handleCancel(event) {
+    // A file input inside the dialog has a `cancel` event that bubbles.
+    if (event.target !== event.currentTarget) return;
     if (releaseHold) {
       event.preventDefault();
       return;

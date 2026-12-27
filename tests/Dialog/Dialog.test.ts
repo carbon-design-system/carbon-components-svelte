@@ -430,6 +430,20 @@ describe("Dialog", () => {
       });
     });
 
+    it("does not take a file input's cancel for an Escape", async () => {
+      const { dialogEl, onclose } = openDialog();
+
+      screen
+        .getByTestId("file")
+        .dispatchEvent(new Event("cancel", { bubbles: true }));
+      dialogEl.close();
+      await tick();
+
+      expect(onclose.mock.calls[0][0].detail).toEqual({
+        trigger: "close-button",
+      });
+    });
+
     it("holds an Escape and keeps it from closing at once", async () => {
       const { dialogEl, closeSpy, onclose } = openDialog();
 
