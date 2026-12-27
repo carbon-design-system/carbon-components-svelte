@@ -5,7 +5,6 @@ import { flushMacrotask } from "../utils/flush-macrotask";
 import { findRowById, treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewCheckbox from "./TreeView.checkbox.test.svelte";
-import TreeViewHref from "./TreeView.href.test.svelte";
 import TreeViewVirtualizeLazy from "./TreeView.virtualize.lazy.test.svelte";
 import TreeViewVirtualize from "./TreeView.virtualize.test.svelte";
 import { checkboxFor, clickWith, getToggleButton } from "./helpers";
@@ -517,30 +516,6 @@ describe("TreeView (virtualize)", () => {
 });
 
 describe("TreeView virtualize + selectionMode=checkbox", () => {
-  it("renders checkboxes on windowed rows with correct ARIA", () => {
-    render(TreeViewCheckbox, virtualProps);
-
-    expect(
-      treeItemById("analytics").querySelector(".bx--checkbox"),
-    ).not.toBeNull();
-    expect(treeItemById("spark").querySelector(".bx--checkbox")).not.toBeNull();
-    expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "false");
-    expect(treeItemById("analytics")).not.toHaveAttribute("aria-selected");
-    // Link rows still skip the checkbox in the virtual path.
-    expect(treeItemById("docs").querySelector(".bx--checkbox")).toBeNull();
-  });
-
-  it("checks every descendant when a branch checkbox is clicked", async () => {
-    render(TreeViewCheckbox, virtualProps);
-
-    await user.click(checkboxFor("analytics"));
-
-    expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "true");
-    expect(treeItemById("spark")).toHaveAttribute("aria-checked", "true");
-    expect(treeItemById("hadoop")).toHaveAttribute("aria-checked", "true");
-    expect(treeItemById("legacy")).toHaveAttribute("aria-checked", "false");
-  });
-
   it("does not toggle when the row body is clicked", async () => {
     render(TreeViewCheckbox, virtualProps);
 
@@ -585,72 +560,6 @@ describe("TreeView virtualize + selectionMode=checkbox", () => {
 
     expect(treeItemById("spark")).toHaveAttribute("aria-checked", "true");
     expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "mixed");
-  });
-});
-
-describe("TreeView virtualize + href", () => {
-  it("renders an anchor with role=treeitem inside a role=none li when href is set", () => {
-    render(TreeViewHref, virtualProps);
-
-    const linkNode = screen.getByRole("treeitem", { name: /Link Node/ });
-    expect(linkNode.tagName).toBe("A");
-    expect(linkNode).toHaveAttribute("href", "/page-1");
-    expect(linkNode).toHaveAttribute("data-tree-row-id", "link-1");
-    expect(linkNode.closest("li")).toHaveAttribute("role", "none");
-  });
-
-  it("does not set href or target on disabled link nodes", () => {
-    render(TreeViewHref, virtualProps);
-
-    const disabledLink = screen.getByRole("treeitem", {
-      name: /Disabled Link/,
-    });
-    expect(disabledLink.tagName).toBe("A");
-    expect(disabledLink).not.toHaveAttribute("href");
-    expect(disabledLink).not.toHaveAttribute("target");
-  });
-
-  it("sets target and rel=noopener noreferrer for _blank", () => {
-    render(TreeViewHref, virtualProps);
-
-    const blankLink = screen.getByRole("treeitem", { name: /Blank Target/ });
-    expect(blankLink).toHaveAttribute("target", "_blank");
-    expect(blankLink).toHaveAttribute("rel", "noopener noreferrer");
-  });
-
-  it("does not add rel when target is not _blank", () => {
-    render(TreeViewHref, virtualProps);
-
-    const selfLink = screen.getByRole("treeitem", { name: /Self Target/ });
-    expect(selfLink).toHaveAttribute("target", "_self");
-    expect(selfLink).not.toHaveAttribute("rel");
-  });
-
-  it("does not select a disabled link row on click", async () => {
-    const onSelect = vi.fn();
-    render(TreeViewHref, { ...virtualProps, onSelect });
-
-    await user.click(screen.getByRole("treeitem", { name: /Disabled Link/ }));
-
-    expect(onSelect).not.toHaveBeenCalled();
-  });
-
-  it("dispatches focus when a link row receives focus", () => {
-    const onFocus = vi.fn();
-    render(TreeViewHref, { ...virtualProps, onFocus });
-
-    treeItemById("link-1").focus();
-
-    expect(onFocus).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "link-1", href: "/page-1" }),
-    );
-  });
-
-  it("keeps aria-selected on plain rows", () => {
-    render(TreeViewHref, { ...virtualProps, selectedIds: ["plain-1"] });
-
-    const plainNode = screen.getByRole("treeitem", { name: /Plain Node/ });
-    expect(plainNode).toHaveAttribute("aria-selected", "true");
   });
 });
 

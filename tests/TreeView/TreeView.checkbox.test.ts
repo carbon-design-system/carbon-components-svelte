@@ -68,11 +68,9 @@ describe.each([
     expect(treeItemById("hadoop")).toHaveAttribute("aria-checked", "false");
     expect(treeItemById("analytics")).toHaveAttribute("aria-checked", "false");
   });
-});
 
-describe("TreeView selectionMode=checkbox", () => {
   it("checks every descendant when a branch is checked", async () => {
-    render(TreeViewCheckbox);
+    render(TreeViewCheckbox, variantProps);
 
     await user.click(checkboxFor("analytics"));
 
@@ -83,6 +81,15 @@ describe("TreeView selectionMode=checkbox", () => {
     expect(treeItemById("analytics")).not.toHaveAttribute("aria-selected");
   });
 
+  it("renders no checkbox on a link node", () => {
+    render(TreeViewCheckbox, variantProps);
+
+    expect(treeItemById("docs").querySelector(".bx--checkbox")).toBeNull();
+    expect(treeItemById("spark").querySelector(".bx--checkbox")).not.toBeNull();
+  });
+});
+
+describe("TreeView selectionMode=checkbox", () => {
   it("checks only the row with focus on Space, not its parents", async () => {
     const { component } = render(TreeViewCheckbox);
     component.showNode("spark", { select: false });
@@ -90,13 +97,6 @@ describe("TreeView selectionMode=checkbox", () => {
     await user.keyboard(" ");
 
     expect(component.checkedIds).toEqual(["spark"]);
-  });
-
-  it("renders no checkbox on a link node", () => {
-    render(TreeViewCheckbox);
-
-    expect(treeItemById("docs").querySelector(".bx--checkbox")).toBeNull();
-    expect(treeItemById("spark").querySelector(".bx--checkbox")).not.toBeNull();
   });
 
   it("keeps row text unchanged so type-ahead still matches", async () => {
