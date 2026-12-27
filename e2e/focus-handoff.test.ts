@@ -181,6 +181,22 @@ test.describe("Focus handoff", () => {
     });
   });
 
+  // A pane hides at once with `display`, or at the end of a transition.
+  for (const name of ["Back", "Fade"]) {
+    test(
+      `the action moves focus out of a hidden pane (${name})`,
+      { tag: "@webkit" },
+      async ({ page }) => {
+        await page.getByRole("button", { name }).focus();
+        await page.keyboard.press("Enter");
+
+        await expect(
+          page.getByRole("button", { name: "Open details" }),
+        ).toBeFocused();
+      },
+    );
+  }
+
   test(
     "the action keeps focus in a plain list",
     { tag: "@webkit" },

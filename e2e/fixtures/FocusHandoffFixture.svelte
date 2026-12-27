@@ -20,6 +20,7 @@
   let notes = ["n1", "n2", "n3"];
   let tasks = ["alpha", "bravo", "charlie", "delta"];
   let announcement = "";
+  let paneHidden = false;
   let panelOpen = false;
   let panel: HTMLElement | null = null;
   let trigger: HTMLButtonElement | null = null;
@@ -139,6 +140,24 @@
     </ul>
   </section>
 
+  <section aria-label="Panes">
+    <div use:focusHandoff={{ items: "[data-pane]" }}>
+      <div data-pane>
+        <Button size="small" kind="ghost">Open details</Button>
+      </div>
+      <div data-pane class="pane" class:hidden={paneHidden}>
+        <Button size="small" kind="ghost" on:click={() => (paneHidden = true)}>
+          Back
+        </Button>
+      </div>
+      <div data-pane class="pane fades" class:hidden={paneHidden}>
+        <Button size="small" kind="ghost" on:click={() => (paneHidden = true)}>
+          Fade
+        </Button>
+      </div>
+    </div>
+  </section>
+
   <section aria-label="Panel">
     <Button bind:ref={trigger} on:click={() => (panelOpen = true)}>
       Open panel
@@ -159,3 +178,17 @@
     {/if}
   </section>
 </Stack>
+
+<style>
+  .hidden:not(.fades) {
+    display: none;
+  }
+
+  .fades {
+    transition: visibility 100ms;
+  }
+
+  .fades.hidden {
+    visibility: hidden;
+  }
+</style>

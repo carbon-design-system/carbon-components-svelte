@@ -1,15 +1,16 @@
-/** Keep keyboard focus when the focused element is removed or moved. */
+/** Keep keyboard focus when the focused element is removed, moved, hidden or disabled. */
 
 /** What `announce` receives after focus moves. */
 export interface HandoffInfo {
   /**
-   * Where focus went: the `next` or `previous` item, the `fallback`, or the
-   * `same` control again after a keyed move or a re-render.
+   * Where focus went: the `next` or `previous` item, the `same` item (the
+   * control again after a keyed move or a re-render, or the one in its
+   * place), or the `fallback` or an item further out.
    */
   reason: "next" | "previous" | "fallback" | "same";
   /** The element that now has focus. */
   target: HTMLElement;
-  /** The item that held focus. It may no longer be in the page. */
+  /** The item that held focus. It may still be in the page. */
   removed: HTMLElement;
 }
 
@@ -22,8 +23,8 @@ export interface HandoffOptions {
    */
   siblings?: string | (() => Iterable<Element>);
   /**
-   * Which control to focus inside a neighbouring item. A selector or a
-   * function of the neighbour. Default: the control in the same position as
+   * Which control to focus inside an item: the one that held focus, if it is
+   * still there, or a neighbour. A selector or a function of the item. Default: the control in the same position as
    * the one that had focus, for example the Delete button of the next row.
    */
   target?: string | ((item: Element) => HTMLElement | null | undefined);
@@ -49,8 +50,9 @@ export interface HandoffOptions {
 
 export interface FocusHandoffOptions extends HandoffOptions {
   /**
-   * Selector for the items inside the container. Default: the container's
-   * direct children.
+   * Selector for the items inside the container. Items can nest: when no
+   * item of one list can take focus, the list around it is tried. Default:
+   * the container's direct children.
    */
   items?: string;
   /**
@@ -60,8 +62,8 @@ export interface FocusHandoffOptions extends HandoffOptions {
    */
   enabled?: boolean;
   /**
-   * Watch the whole subtree for removals. Set to `false` to watch the
-   * container's direct children only, which costs less on a long list.
+   * Watch the whole subtree. Set to `false` to see only the container's
+   * direct children being removed, which costs less on a long list.
    * @default true
    */
   subtree?: boolean;
@@ -79,9 +81,10 @@ export function captureFocusTarget(
 ): () => Promise<boolean>;
 
 /**
- * Svelte action: when the app removes or moves the item inside `container`
- * that holds focus, move focus to the next item, else the previous one, else
- * `fallback`, else the container. Never acts when focus was elsewhere.
+ * Svelte action: when the app removes, moves, hides or disables the control
+ * inside `container` that holds focus, move focus to the control in its place
+ * in the item, else the next item, else the previous one, else `fallback`,
+ * else the container. Never acts when focus was elsewhere.
  */
 export function focusHandoff(
   container: HTMLElement,

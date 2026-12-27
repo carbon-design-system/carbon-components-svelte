@@ -16,6 +16,7 @@ import { selectorTabbable } from "./trap-focus.js";
  * @property {number} slot Which control of the item had focus: its position
  * among the item's tabbable descendants, or -1 for a control that is not
  * tabbable (a roving `tabindex="-1"`), or -2 when the item itself had focus.
+ * @property {Snapshot | null} [outer] The same for the item around `item`.
  */
 
 /** Whether nothing holds focus, as after the focused node left the page. */
@@ -27,14 +28,34 @@ function focusIsFree() {
 }
 
 /**
- * Whether `el` can take focus now: connected, not inert, not hidden.
+ * Whether `el` can take focus now: connected, not inert, disabled or hidden.
  * @param {Element} el
  */
 function isUsable(el) {
-  if (!el.isConnected || el.closest("[inert]")) return false;
+  if (!el.isConnected || el.matches(":disabled") || el.closest("[inert]")) {
+    return false;
+  }
   // `checkVisibility` is missing in older engines and in jsdom, which has no
   // layout to ask.
-  return typeof el.checkVisibility !== "function" || el.checkVisibility();
+  return (
+    typeof el.checkVisibility !== "function" ||
+    el.checkVisibility({
+      visibilityProperty: true,
+      // Older name of the same option (Chrome 105 to 120).
+      checkVisibilityCSS: true,
+    })
+  );
+}
+
+/**
+ * Whether `focused` lost focus, or is about to: a browser takes focus from a
+ * hidden or disabled control only at the next frame.
+ * @param {HTMLElement} focused
+ */
+function hasLostFocus(focused) {
+  return (
+    focusIsFree() || (document.activeElement === focused && !isUsable(focused))
+  );
 }
 
 /**
@@ -65,20 +86,25 @@ function siblingsOf(item, siblings) {
 /**
  * @param {HTMLElement} item
  * @param {HTMLElement} focused
+ */
+function slotIn(item, focused) {
+  return focused === item ? -2 : tabbablesIn(item).indexOf(focused);
+}
+
+/**
+ * @param {HTMLElement} item
+ * @param {HTMLElement} focused
  * @param {HandoffOptions} options
  * @returns {Snapshot}
  */
 function snapshot(item, focused, options) {
   const list = siblingsOf(item, options.siblings);
-  let slot = -1;
-  if (focused === item) slot = -2;
-  else
-    slot = Array.from(item.querySelectorAll(selectorTabbable)).indexOf(focused);
+  const slot = slotIn(item, focused);
   return { item, focused, list, index: list.indexOf(item), slot };
 }
 
 /**
- * The control to focus inside a neighbouring item: the one in the same
+ * The control to focus inside an item: the one in the same
  * position as the control that was focused (the Delete button of the next
  * row for the Delete button of this one), unless `target` says otherwise.
  *
@@ -120,6 +146,31 @@ function makeFocusable(el) {
 }
 
 /**
+ * The closest control that can take focus: in the item itself, then in the
+ * items after it, then in those before it.
+ * @param {Snapshot} snap
+ * @param {HandoffOptions} options
+ * @returns {{ el: HTMLElement; reason: HandoffInfo["reason"] } | null}
+ */
+function closestIn(snap, options) {
+  const { item, list, index } = snap;
+  const order = [
+    /** @type {const} */ (["same", item]),
+    ...list.slice(index + 1).map((el) => /** @type {const} */ (["next", el])),
+    ...list
+      .slice(0, Math.max(index, 0))
+      .reverse()
+      .map((el) => /** @type {const} */ (["previous", el])),
+  ];
+  for (const [reason, candidate] of order) {
+    if (candidate === item && reason !== "same") continue;
+    const el = targetIn(candidate, snap, options);
+    if (el) return { el, reason };
+  }
+  return null;
+}
+
+/**
  * @param {Snapshot} snap
  * @param {HandoffOptions} options
  * @param {HTMLElement | null | undefined} defaultFallback
@@ -128,7 +179,7 @@ function makeFocusable(el) {
 function settle(snap, options, defaultFallback) {
   // Focus is somewhere real: the app moved it, or the item never lost it.
   // Either way it is not ours to take.
-  if (!focusIsFree()) return false;
+  if (!hasLostFocus(snap.focused)) return false;
   const { item, focused } = snap;
 
   /**
@@ -149,18 +200,12 @@ function settle(snap, options, defaultFallback) {
     return land(focused, "same");
   }
 
-  const { list, index } = snap;
-  const order = [
-    ...list.slice(index + 1).map((el) => /** @type {const} */ (["next", el])),
-    ...list
-      .slice(0, Math.max(index, 0))
-      .reverse()
-      .map((el) => /** @type {const} */ (["previous", el])),
-  ];
-  for (const [reason, candidate] of order) {
-    if (candidate === item) continue;
-    const el = targetIn(candidate, snap, options);
-    if (el) return land(el, reason);
+  const close = closestIn(snap, options);
+  if (close) return land(close.el, close.reason);
+
+  for (let outer = snap.outer; outer; outer = outer.outer) {
+    const found = closestIn(outer, options);
+    if (found) return land(found.el, "fallback");
   }
 
   const fallback =
@@ -184,8 +229,9 @@ function settle(snap, options, defaultFallback) {
  * restore();
  * ```
  *
- * The order of preference is the same control in the next item, then in
- * the previous one, then `fallback`, then the parent of `element`. It waits
+ * The order of preference is the control in its place if `element` is still
+ * there, the same control in the next item, then in the previous one, then
+ * `fallback`, then the parent of `element`. It waits
  * with `tick()`, not `afterUpdate`: Svelte 5 runs `afterUpdate` before it
  * patches an `{#if}` or a keyed `{#each}`, so a restore from there sees the
  * old node still in place.
@@ -211,9 +257,9 @@ export function captureFocusTarget(element, options = {}) {
 }
 
 /**
- * Svelte action: keep focus when the focused item inside `container` is
- * removed or moved by the app. Watches the DOM, so it does not matter which
- * code removed the node or when the framework patched it.
+ * Svelte action: keep focus when the focused control inside `container` is
+ * removed, moved, hidden or disabled by the app. Watches the DOM, so it does
+ * not matter which code did it or when the framework patched it.
  *
  * It only acts when focus was inside the container just before the change.
  * An item removed while focus is elsewhere is left alone.
@@ -257,44 +303,54 @@ export function focusHandoff(container, options = {}) {
       state = null;
       return;
     }
-    // Moving focus between controls of one item keeps the sibling list.
-    if (state?.item === item) {
-      state = { ...state, focused: node, slot: slotIn(item, node) };
-      return;
-    }
-    state = snapshot(item, node, {
-      ...opts,
-      siblings: opts.items ?? opts.siblings,
-    });
+    state = snapshotFrom(item, node);
   }
 
   /**
    * @param {HTMLElement} item
    * @param {HTMLElement} node
+   * @returns {Snapshot}
    */
-  function slotIn(item, node) {
-    return node === item
-      ? -2
-      : Array.from(item.querySelectorAll(selectorTabbable)).indexOf(node);
+  function snapshotFrom(item, node) {
+    const around =
+      opts.items && item.parentElement ? itemOf(item.parentElement) : null;
+    return {
+      ...snapshot(item, node, {
+        ...opts,
+        siblings: opts.items ?? opts.siblings,
+      }),
+      outer: around && snapshotFrom(around, node),
+    };
+  }
+
+  function mend() {
+    const s = state;
+    if (!s || opts.enabled === false || !hasLostFocus(s.focused)) return;
+    state = null;
+    settle(s, opts, container);
   }
 
   /** @param {FocusEvent} event */
   function onFocusOut(event) {
     const to = event.relatedTarget;
     if (to instanceof Node) {
-      // Another item will report its own `focusin`; anywhere else, focus left.
-      if (!container.contains(to)) state = null;
+      // The next control reports its own `focusin`. Until then nothing has
+      // focus, and a change in between must not take it back.
+      state = null;
       return;
     }
     // Focus fell to nothing: the node was removed, or the user clicked away,
     // or the window lost focus. Only a node that is still focused when the
     // dust settles is the window case. A node that is gone is a removal and
-    // keeps its state for the observer. A node still in the page that no
-    // longer holds focus is a blur, and ends the hand-off.
+    // keeps its state for the observer. A node that a transition or a style
+    // the observer doesn't see has hidden is handed off here. Any other node
+    // still in the page that no longer holds focus is a blur, and ends the
+    // hand-off.
     queueMicrotask(() => {
       const s = state;
       if (s?.focused.isConnected && document.activeElement !== s.focused) {
-        state = null;
+        if (isUsable(s.focused)) state = null;
+        else mend();
       }
     });
   }
@@ -302,11 +358,19 @@ export function focusHandoff(container, options = {}) {
   const observer =
     typeof MutationObserver === "undefined"
       ? null
-      : new MutationObserver(() => {
-          const s = state;
-          if (!s || opts.enabled === false || !focusIsFree()) return;
-          state = null;
-          settle(s, opts, container);
+      : new MutationObserver((records) => {
+          const focused = state?.focused;
+          if (!focused) return;
+          // A control that is still there and usable was moved, or the user
+          // is leaving it.
+          if (
+            !isUsable(focused) ||
+            records.some(({ removedNodes }) =>
+              Array.from(removedNodes).some((node) => node.contains(focused)),
+            )
+          ) {
+            mend();
+          }
         });
 
   container.addEventListener("focusin", onFocusIn);
@@ -314,6 +378,7 @@ export function focusHandoff(container, options = {}) {
   observer?.observe(container, {
     childList: true,
     subtree: opts.subtree !== false,
+    attributeFilter: ["class", "disabled", "hidden", "inert"],
   });
 
   return {
