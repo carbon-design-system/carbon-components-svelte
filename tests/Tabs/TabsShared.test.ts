@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { rect } from "../utils/rect";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import Tabs from "./Tabs.test.svelte";
 import TabsKeyed from "./TabsKeyed.test.svelte";
@@ -494,58 +495,29 @@ describe.each(variants)(
       });
 
       it("shares one ResizeObserver across instances", async () => {
-        let created = 0;
-        const Base = globalThis.ResizeObserver;
-        vi.stubGlobal(
-          "ResizeObserver",
-          class extends Base {
-            constructor(callback: ResizeObserverCallback) {
-              super(callback);
-              created++;
-            }
-          },
-        );
+        const observer = stubResizeObserver();
         for (let i = 0; i < 3; i++) {
           render(Tabs, { props: { vertical, ...overflowProps } });
         }
         await tick();
-        expect(created).toBe(1);
+        expect(observer.created).toBe(1);
       });
 
       it("measures overflow from the observer's report and stops on unmount", async () => {
-        let deliver: ResizeObserverCallback = () => {};
-        const observed = new Set<Element>();
-        vi.stubGlobal(
-          "ResizeObserver",
-          class {
-            constructor(callback: ResizeObserverCallback) {
-              deliver = callback;
-            }
-            observe(element: Element) {
-              observed.add(element);
-            }
-            unobserve(element: Element) {
-              observed.delete(element);
-            }
-            disconnect() {}
-          },
-        );
+        const { targets, deliver } = stubResizeObserver();
         const { container, unmount } = render(Tabs, {
           props: { vertical, ...overflowProps },
         });
         await tick();
 
         const nav = screen.getByRole("tablist");
-        expect(observed.has(nav)).toBe(true);
+        expect(targets.has(nav)).toBe(true);
         expect(
           container.querySelector(".bx--tab--overflow-nav-button"),
         ).not.toBeInTheDocument();
 
         mockScrollMetrics(nav, { scrollWidth: 600, clientWidth: 200 });
-        deliver(
-          [{ target: nav }] as unknown as ResizeObserverEntry[],
-          {} as ResizeObserver,
-        );
+        deliver([{ target: nav }]);
         await tick();
 
         expect(
@@ -553,7 +525,7 @@ describe.each(variants)(
         ).not.toHaveClass("bx--tab--overflow-nav-button--hidden");
 
         unmount();
-        expect(observed.size).toBe(0);
+        expect(targets.size).toBe(0);
       });
     });
   },

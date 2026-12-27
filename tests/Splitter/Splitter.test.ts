@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/svelte";
 import SplitterComponent from "carbon-components-svelte/Splitter/Splitter.svelte";
 import { tick } from "svelte";
 import { rect } from "../utils/rect";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import Splitter from "./Splitter.test.svelte";
 import SplitterNested from "./SplitterNested.test.svelte";
@@ -30,40 +31,24 @@ async function drag(
  * Stubs `ResizeObserver` for the rest of the describe block and returns a
  * function that reports a splitter size to every observed element.
  */
-function stubResizeObserver() {
-  const measurement = {
-    report: (_width: number, _height: number) => {},
-  };
+function stubSplitterSize() {
+  let observer: ReturnType<typeof stubResizeObserver>;
 
   beforeEach(() => {
-    class StubResizeObserver {
-      constructor(callback: ResizeObserverCallback) {
-        measurement.report = (width, height) =>
-          callback(
-            [...this.observed].map((target) => ({
-              target,
-              contentRect: { width, height },
-            })) as unknown as ResizeObserverEntry[],
-            this as unknown as ResizeObserver,
-          );
-      }
-      observed = new Set<Element>();
-      observe(target: Element) {
-        this.observed.add(target);
-      }
-      unobserve(target: Element) {
-        this.observed.delete(target);
-      }
-      disconnect() {}
-    }
-    vi.stubGlobal("ResizeObserver", StubResizeObserver);
+    observer = stubResizeObserver();
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  return (width: number, height: number) => measurement.report(width, height);
+  return (width: number, height: number) =>
+    observer.deliver(
+      [...observer.targets].map((target) => ({
+        target,
+        contentRect: { width, height },
+      })),
+    );
 }
 
 function setup(props: Record<string, unknown> = {}) {
@@ -328,7 +313,7 @@ describe("Splitter", () => {
   });
 
   describe("pixel bounds", () => {
-    const report = stubResizeObserver();
+    const report = stubSplitterSize();
 
     it("converts pixel bounds against the measured width", async () => {
       const { separator } = setup({ size: 50, min: "100px", max: "300px" });
@@ -452,7 +437,7 @@ describe("Splitter", () => {
   });
 
   describe("pixel size", () => {
-    const report = stubResizeObserver();
+    const report = stubSplitterSize();
 
     it("holds a pixel size as the splitter resizes, and reports it as a percentage once measured", async () => {
       const { separator, startPane } = setup({ size: "240px" });
