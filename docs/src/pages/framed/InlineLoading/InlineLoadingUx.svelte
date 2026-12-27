@@ -18,9 +18,7 @@
   let state = "dormant"; // "dormant" | "active" | "finished" | "inactive"
 
   function reset(incomingState) {
-    if (typeof timeout === "number") {
-      clearTimeout(timeout);
-    }
+    clearTimeout(timeout);
 
     if (incomingState) {
       timeout = setTimeout(() => {
@@ -29,11 +27,7 @@
     }
   }
 
-  onMount(() => {
-    return () => {
-      reset();
-    };
-  });
+  onMount(() => () => clearTimeout(timeout));
 
   $: reset(stateMap[state]);
 </script>

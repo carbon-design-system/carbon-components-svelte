@@ -33,18 +33,7 @@
     );
   }
 
-  onMount(() => {
-    // Fetch initial items.
-    fetchItems("")
-      .then((data) => {
-        items = data;
-      })
-      .catch(() => {});
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  });
+  onMount(() => () => clearTimeout(timeoutId));
 
   $: {
     clearTimeout(timeoutId);

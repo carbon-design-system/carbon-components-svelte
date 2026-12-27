@@ -56,13 +56,11 @@
         <ProfileMenuItem href="/">Privacy</ProfileMenuItem>
         <ProfileMenuItem href="/">Feedback</ProfileMenuItem>
         <ProfileMenuItem href="/">About</ProfileMenuItem>
-        <ProfileMenuItem on:click={() => {}}>Change theme</ProfileMenuItem>
+        <ProfileMenuItem>Change theme</ProfileMenuItem>
       </ProfileMenuList>
       <ProfileMenuDivider />
       <ProfileMenuList>
-        <ProfileMenuItem icon={Logout} on:click={() => {}}>
-          Log out
-        </ProfileMenuItem>
+        <ProfileMenuItem icon={Logout}>Log out</ProfileMenuItem>
       </ProfileMenuList>
     </ProfileMenu>
   </HeaderUtilities>

@@ -27,10 +27,6 @@
 
   let sortDirection = "none";
 
-  function handleSort(direction) {
-    sortDirection = direction;
-  }
-
   $: sorted =
     sortDirection === "none"
       ? databases
@@ -48,7 +44,7 @@
         sortable
         active={sortDirection !== "none"}
         {sortDirection}
-        on:sort={(e) => handleSort(e.detail.direction)}
+        on:sort={(e) => (sortDirection = e.detail.direction)}
       >
         Name
       </StructuredListCell>

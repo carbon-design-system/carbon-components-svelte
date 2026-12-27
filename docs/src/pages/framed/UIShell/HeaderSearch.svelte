@@ -62,9 +62,6 @@
       : [];
 
   $: console.log("ref", ref);
-  $: console.log("active", active);
-  $: console.log("value", value);
-  $: console.log("selectedResultIndex", selectedResultIndex);
 </script>
 
 <Header companyName="IBM" platformName="Cloud">

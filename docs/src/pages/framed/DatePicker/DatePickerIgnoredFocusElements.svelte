@@ -23,7 +23,6 @@
     bind:selectedDates
     closeOnSelect={false}
     keepOpenFor={todayButton ? [todayButton] : []}
-    on:change
   >
     <DatePickerInput labelText="Meeting date" placeholder="mm/dd/yyyy" />
   </DatePicker>

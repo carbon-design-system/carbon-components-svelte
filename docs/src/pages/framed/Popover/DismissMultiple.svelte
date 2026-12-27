@@ -10,11 +10,7 @@
   }
 
   function handleClick(event) {
-    if (
-      panel &&
-      !panel.contains(event.target) &&
-      !trigger.contains(event.target)
-    ) {
+    if (!panel.contains(event.target) && !trigger.contains(event.target)) {
       open = false;
     }
   }

@@ -12,9 +12,7 @@
   }
 
   async function copyContent() {
-    if (!cachedContent) {
-      await prefetchContent();
-    }
+    await prefetchContent();
 
     await navigator.clipboard.writeText(cachedContent);
   }

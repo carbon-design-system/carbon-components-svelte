@@ -15,12 +15,7 @@
 <Button on:click={() => (open = true)}>Open modal</Button>
 
 <Portal>
-  <Modal
-    bind:open
-    passiveModal
-    modalHeading="Toggletip in modal"
-    on:close={() => (open = false)}
-  >
+  <Modal bind:open passiveModal modalHeading="Toggletip in modal">
     <Stack orientation="horizontal" align="center" gap={3}>
       Resource list
       <Toggletip>

@@ -13,9 +13,6 @@
   primaryButtonText="Delete"
   secondaryButtonText="Cancel"
   on:click:button--secondary={() => (open = false)}
-  on:open
-  on:close
-  on:submit
 >
   <p>This is a permanent action and cannot be undone.</p>
 </Modal>

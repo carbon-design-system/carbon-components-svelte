@@ -6,7 +6,6 @@
   } from "carbon-components-svelte";
 
   let password = "";
-  let invalid = false;
 
   $: invalid = !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{6,}$/.test(password);
 </script>
@@ -22,7 +21,6 @@
     {invalid}
     invalidText="Your password must be at least 6 characters and contain at least one uppercase letter, one lowercase letter, and one number."
     required
-    type="password"
     labelText="Admin password"
     placeholder="Enter admin password..."
   />

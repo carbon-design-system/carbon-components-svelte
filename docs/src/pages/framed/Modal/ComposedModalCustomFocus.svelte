@@ -33,9 +33,5 @@
       </Button>
     </Stack>
   </ModalBody>
-  <ModalFooter
-    primaryButtonText="Confirm"
-    secondaryButtonText="Cancel"
-    on:click:button--secondary={() => (open = false)}
-  />
+  <ModalFooter primaryButtonText="Confirm" secondaryButtonText="Cancel" />
 </ComposedModal>
