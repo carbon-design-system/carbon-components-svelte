@@ -83,6 +83,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
     components: [
       "Search",
       "SearchMenu",
+      "CommandPalette",
       "TokenSearch",
       "FilterPanel",
       "ConditionBuilder",

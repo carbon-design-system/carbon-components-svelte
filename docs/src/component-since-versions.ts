@@ -43,6 +43,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ColumnProfile: "0.115.0",
   ComboChart: "0.115.0",
   ComparisonBar: "0.115.0",
+  CommandPalette: "0.115.0",
   ComposedModal: "0.2.0",
   ConditionBuilder: "0.115.0",
   ConfirmModal: "0.114.0",
