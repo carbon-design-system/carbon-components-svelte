@@ -530,6 +530,18 @@ assets:
         name: Documentation
         action: link
         url: https://svelte.carbondesignsystem.com/components/ComboButton
+  command-palette:
+    name: Command palette
+    status: stable
+    type: component
+    platform: web
+    framework: svelte
+    thumbnailPath: './thumbnails/command-palette.svg'
+    demoLinks:
+      - type: other
+        name: Documentation
+        action: link
+        url: https://svelte.carbondesignsystem.com/components/CommandPalette
   combo-chart:
     name: Combo chart
     status: stable
