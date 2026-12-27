@@ -3,7 +3,7 @@ import {
   parseComponent,
 } from "../utils/component-source";
 import { cases, exempt } from "./cases";
-import type { Exemptions, FieldCase } from "./contract";
+import type { Exemptions } from "./contract";
 
 const sources = import.meta.glob<string>("../../src/**/*.svelte", {
   query: "?raw",
@@ -31,27 +31,22 @@ const skeletonOwners = Object.keys(sources)
   .map((file) => file.replace(/^Fluid|Skeleton$/g, ""))
   .sort();
 
-const contracts: [keyof Exemptions, keyof FieldCase, string[]][] = [
-  ["fluid", "fluid", matching(({ props }) => props.has("fluid"))],
-  ["state", "state", matching(({ props }) => props.has("warnText"))],
+const contracts: [keyof Exemptions, string[]][] = [
+  ["fluid", matching(({ props }) => props.has("fluid"))],
+  ["state", matching(({ props }) => props.has("warnText"))],
   [
-    "reset",
     "reset",
     matching(
       ({ actions }) =>
         actions.has("formReset") || actions.has("attachFormReset"),
     ),
   ],
-  [
-    "selectOnFocus",
-    "selectOnFocus",
-    matching(({ props }) => props.has("selectTextOnFocus")),
-  ],
-  ["fluidSkeleton", "fluidSkeleton", skeletonOwners],
+  ["selectOnFocus", matching(({ props }) => props.has("selectTextOnFocus"))],
+  ["fluidSkeleton", skeletonOwners],
 ];
 
-describe.each(contracts)("%s coverage", (contract, key, candidates) => {
-  const covered = new Set(cases.filter((c) => c[key]).map((c) => c.name));
+describe.each(contracts)("%s coverage", (contract, candidates) => {
+  const covered = new Set(cases.filter((c) => c[contract]).map((c) => c.name));
 
   it.each(candidates)("%s has a case or an exemption", (component) => {
     expect(covered.has(component) || component in exempt[contract]).toBe(true);

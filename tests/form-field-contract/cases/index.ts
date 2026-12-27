@@ -97,13 +97,7 @@ export const cases: FieldCase[] = [
     component: ComboBox,
     // A custom value makes the typed text the field's value, so a reset has
     // something to clear without picking an item.
-    props: {
-      items: [
-        { id: "0", text: "Ada" },
-        { id: "1", text: "Grace" },
-      ],
-      allowCustomValue: true,
-    },
+    props: { items: listItems, allowCustomValue: true },
     control: () => screen.getByRole("combobox"),
     state: {},
     fluid: {
@@ -205,11 +199,10 @@ export const cases: FieldCase[] = [
     name: "NumberRangeInput",
     component: NumberRangeInput,
     // Read-only renders text inputs, which NVDA announces as read-only.
-    control: () => [
-      ...(screen.queryAllByRole("spinbutton").length
+    control: () =>
+      screen.queryAllByRole("spinbutton").length
         ? screen.getAllByRole("spinbutton")
-        : screen.getAllByRole("textbox")),
-    ],
+        : screen.getAllByRole("textbox"),
     state: {
       // The fieldset carries the description for both fields.
       described: () => screen.getByRole("group"),

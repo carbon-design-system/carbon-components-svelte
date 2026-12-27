@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import barrel from "../../src/index.js?raw";
 import {
   barrelComponents,
@@ -51,21 +52,11 @@ const focusableOrRole = ({ elements, attributes, names }: ComponentSource) =>
     (role) => role !== null && !NO_ROLE.test(role),
   );
 
-/** Resolve a relative `.svelte` import from one source path to another. */
-const resolve = (from: string, spec: string) => {
-  const parts = from.split("/").slice(0, -1);
-  for (const segment of spec.split("/")) {
-    if (segment === "..") parts.pop();
-    else if (segment !== ".") parts.push(segment);
-  }
-  return parts.join("/");
-};
-
 /** The `.svelte` files a source imports by relative path. */
 const svelteImports = (path: string, { defaultImports }: ComponentSource) =>
   [...defaultImports.values()]
     .filter((spec) => RELATIVE_SVELTE.test(spec))
-    .map((spec) => resolve(path, spec));
+    .map((spec) => join(dirname(path), spec));
 
 /**
  * Sources that render something focusable or with a role, either in their
