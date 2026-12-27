@@ -291,6 +291,10 @@
     .#{$prefix}--viz-spans__swatch {
       forced-color-adjust: none;
     }
+
+    .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row--selected {
+      @include viz-selected-row;
+    }
   }
 }
 

@@ -192,6 +192,14 @@
       background: CanvasText;
       forced-color-adjust: none;
     }
+
+    .#{$prefix}--viz-rank-bars--selectable .#{$prefix}--viz-rank-bars__row--selected {
+      @include viz-selected-row;
+
+      .#{$prefix}--viz-rank-bars__bar {
+        background: HighlightText;
+      }
+    }
   }
 }
 

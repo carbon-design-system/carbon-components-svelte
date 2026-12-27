@@ -2382,3 +2382,44 @@ test("step grid: squares, lines and boxes keep a system color", async ({
   );
   expect((await style(page, part("box"))).outlineColor).toBe(Highlight);
 });
+
+for (const [open, selected] of [
+  [
+    (page: Page) => page.goto("/viz-shares.html"),
+    ".bx--viz-rank-bars__row--selected",
+  ],
+  [
+    (page: Page) => page.goto("/viz-funnels.html"),
+    ".bx--viz-funnel-bars__row--selected",
+  ],
+  [
+    (page: Page) => page.goto("/viz-funnels.html"),
+    ".bx--viz-funnel-compare__cell--selected .bx--viz-funnel-compare__button",
+  ],
+  [
+    (page: Page) => page.goto("/viz-spans.html"),
+    ".bx--viz-spans__row--selected",
+  ],
+] as const) {
+  test(`forced colors: a chart's selected row stands out (${selected})`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "webkit", "WebKit does not force colors");
+    await page.emulateMedia({ forcedColors: "active" });
+    await open(page);
+    const system = await systemColors(page);
+    const row = page.locator(selected).first();
+    await expect(row).toHaveCSS("background-color", system.Highlight);
+    const texts = await row
+      .locator("bdi, td, span")
+      .evaluateAll((nodes) =>
+        nodes
+          .filter((node) => node.textContent?.trim())
+          .map((node) => getComputedStyle(node).color),
+      );
+    expect(new Set(texts)).toEqual(
+      new Set(texts.length > 0 ? [system.HighlightText] : []),
+    );
+  });
+}

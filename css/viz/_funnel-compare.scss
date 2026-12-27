@@ -202,6 +202,15 @@
       background: CanvasText;
       forced-color-adjust: none;
     }
+
+    .#{$prefix}--viz-funnel-compare__cell--selected .#{$prefix}--viz-funnel-compare__button {
+      background: Highlight;
+      forced-color-adjust: none;
+
+      .#{$prefix}--viz-funnel-compare__bar {
+        background: HighlightText;
+      }
+    }
   }
 }
 
