@@ -160,41 +160,28 @@ describe("AILabel explanation alignment", () => {
 });
 
 describe("AILabel in a field decorator", () => {
-  const hosts = [
-    [
-      "text-input",
-      ".bx--text-input__field-wrapper",
-      "bx--text-input__field-wrapper",
-    ],
-    ["text-area", ".bx--text-area__wrapper", "bx--text-area__wrapper"],
-    ["number-input", ".bx--number__input-wrapper", "bx--number__input-wrapper"],
-    ["select", ".bx--select-input__wrapper", "bx--select-input__wrapper"],
-    [
-      "date-picker",
-      ".bx--date-picker-input__wrapper",
-      "bx--date-picker-input__wrapper",
-    ],
-    ["dropdown", ".bx--list-box", "bx--list-box"],
-    ["combo-box", ".bx--list-box", "bx--list-box"],
-    ["multi-select", ".bx--list-box", "bx--list-box"],
-  ] as const;
+  it.each([
+    ["text-input", "bx--text-input__field-wrapper"],
+    ["text-area", "bx--text-area__wrapper"],
+    ["number-input", "bx--number__input-wrapper"],
+    ["select", "bx--select-input__wrapper"],
+    ["date-picker", "bx--date-picker-input__wrapper"],
+    ["dropdown", "bx--list-box"],
+    ["combo-box", "bx--list-box"],
+    ["multi-select", "bx--list-box"],
+  ])("puts the decorator in the %s field", (testId, block) => {
+    render(AILabelHost);
 
-  it.each(hosts)(
-    "puts the decorator in the %s field",
-    (testId, selector, block) => {
-      render(AILabelHost);
-
-      const host = screen.getByTestId(testId);
-      const wrapper = host.querySelector(selector);
-      expect(wrapper).toHaveClass(`${block}--ai-label`);
-      expect(
-        wrapper?.querySelector(":scope > .bx--field-decorator"),
-      ).not.toBeNull();
-      expect(
-        within(host).getByRole("button", { name: "AI Show information" }),
-      ).toBeInTheDocument();
-    },
-  );
+    const host = screen.getByTestId(testId);
+    const wrapper = host.querySelector(`.${block}`);
+    expect(wrapper).toHaveClass(`${block}--ai-label`);
+    expect(
+      wrapper?.querySelector(":scope > .bx--field-decorator"),
+    ).not.toBeNull();
+    expect(
+      within(host).getByRole("button", { name: "AI Show information" }),
+    ).toBeInTheDocument();
+  });
 
   it("always renders the mini size inside a field", () => {
     render(AILabelHost);

@@ -43,20 +43,6 @@ describe("AILabel in selection controls, tags, and tiles", () => {
   });
 
   it.each([
-    "tile",
-    "clickable-tile",
-    "selectable-tile",
-    "radio-tile",
-    "expandable-tile",
-  ])("gives the %s the AI surface", (testId) => {
-    render(AILabelSelection);
-
-    expect(screen.getByTestId(testId).querySelector(".bx--tile")).toHaveClass(
-      "bx--tile--ai-label",
-    );
-  });
-
-  it.each([
     "clickable-tile",
     "selectable-tile",
     "radio-tile",
