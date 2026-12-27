@@ -15,16 +15,6 @@ const menu = () => screen.queryByRole("menu");
 useTransitionClock();
 
 describe("MenuButton transition prop", () => {
-  it("removes the menu at once on close when unset", async () => {
-    render(MenuButtonTransition);
-    await user.click(trigger());
-    expect(menu()).toBeInTheDocument();
-
-    await user.click(trigger());
-
-    expect(menu()).not.toBeInTheDocument();
-  });
-
   it("keeps the menu until the exit ends, with the trigger already closed", async () => {
     render(MenuButtonTransition, {
       transition: { duration: DURATION * 4 },

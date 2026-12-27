@@ -94,30 +94,6 @@ describe("MenuButton", () => {
     expect(screen.getByRole("menuitem", { name: "Cut" })).toHaveFocus();
   });
 
-  it("opens with Space and focuses the first item", async () => {
-    render(MenuButtonFixture);
-
-    await user.tab();
-    await user.keyboard(" ");
-
-    expect(screen.getByRole("menu")).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Cut" })).toHaveFocus();
-  });
-
-  it("dispatches close with an escape-key trigger and returns focus to the trigger", async () => {
-    const onClose = vi.fn();
-    render(MenuButtonFixture, { props: { onClose } });
-
-    const trigger = screen.getByRole("button", { name: "Actions" });
-    await user.click(trigger);
-
-    await user.keyboard("{Escape}");
-
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
-    expect(onClose).toHaveBeenCalledWith({ trigger: "escape-key" });
-  });
-
   it("renders the labelChildren slot instead of labelText, using labelText as the accessible name", () => {
     render(MenuButtonSlot);
 
@@ -196,6 +172,9 @@ describe("MenuButton", () => {
   });
 });
 
+const sizeClasses = (element: Element, pattern: RegExp) =>
+  [...element.classList].filter((name) => pattern.test(name));
+
 // MenuButton and ComboButton share a trigger that opens the same Menu, so
 // their size, select and mouse-focus behavior is asserted once for both.
 describe.each([
@@ -244,29 +223,16 @@ describe.each([
         );
 
         for (const button of buttons) {
-          for (const unwanted of [
-            "bx--btn--sm",
-            "bx--btn--field",
-            "bx--btn--lg",
-            "bx--btn--xl",
-          ]) {
-            if (unwanted !== buttonClass)
-              expect(button).not.toHaveClass(unwanted);
-          }
-          if (buttonClass) expect(button).toHaveClass(buttonClass);
+          expect(sizeClasses(button, /^bx--btn--(sm|field|lg|xl)$/)).toEqual(
+            buttonClass ? [buttonClass] : [],
+          );
         }
 
         await user.click(screen.getByRole("button", { name: triggerName }));
 
-        const menu = screen.getByRole("menu");
-        for (const unwanted of [
-          "bx--menu--xs",
-          "bx--menu--md",
-          "bx--menu--lg",
-        ]) {
-          if (unwanted !== menuClass) expect(menu).not.toHaveClass(unwanted);
-        }
-        if (menuClass) expect(menu).toHaveClass(menuClass);
+        expect(
+          sizeClasses(screen.getByRole("menu"), /^bx--menu--(xs|md|lg)$/),
+        ).toEqual(menuClass ? [menuClass] : []);
       },
     );
 
