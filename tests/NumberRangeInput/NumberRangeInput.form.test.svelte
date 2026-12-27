@@ -9,5 +9,4 @@
     maxName="hi"
     {...$$restProps}
   />
-  <button type="reset">Reset</button>
 </form>
