@@ -15,10 +15,8 @@ import { optionTexts } from "./helpers";
  */
 
 /**
- * A list whose select-all row is far taller than every other option, so a
- * scroll position just past it lands somewhere no single assumed height would
- * have put it. What is on screen there is evidence about the offsets
- * themselves, which a total taken over the same heights would not be.
+ * The select-all row is far taller than the options, so what shows just past
+ * it depends on measured offsets, not one assumed height.
  */
 const UNEVEN_TALL = 400;
 const UNEVEN_SHORT = 40;
@@ -116,16 +114,11 @@ describe("MultiSelect menu window: the collection it measures", () => {
     await waitFor(() => {
       expect(optionTexts().length).toBeGreaterThan(1);
     });
-    // Before scrolling, not only before reading: a position is only "past
-    // the select-all row" once the row has been measured, and a batch is
-    // reported on the frame after the observer sees it. Scrolling against
-    // the seed instead would land somewhere else and be held there, the
-    // correction's job being to keep whatever is on screen on screen.
+    // Scroll only once measured: later corrections keep what is on screen, so
+    // a scroll against assumed heights would stay in the wrong place.
     await settleMeasurement();
 
-    // Just past the tall select-all row, which is an option of this
-    // collection like any other and was measured as one: a list that had
-    // assumed a height for it would be showing something else here.
+    // Just past the tall select-all row.
     const scroller = menu();
     scroller.scrollTop = UNEVEN_TALL;
     scroller.dispatchEvent(new Event("scroll"));
@@ -140,12 +133,8 @@ describe("MultiSelect menu window: the collection it measures", () => {
     };
     expect(settled.texts[0]).toBe("Select all");
 
-    // Select-all rebuilds every option in the list at once, which is the
-    // sharpest version of the question the key answers: a re-check is not a
-    // re-order, no matter how much of the collection it replaces. The ids
-    // stayed put, so the heights still describe the options they were
-    // measured on and the reader is left looking at the same options in the
-    // same places.
+    // Select-all rebuilds every option but keeps the ids, so the heights and
+    // the scroll position must hold.
     await user.click(screen.getByText("Select all"));
 
     await waitFor(() => {

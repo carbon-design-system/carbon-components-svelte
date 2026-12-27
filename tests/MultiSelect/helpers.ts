@@ -7,7 +7,6 @@ export function optionTexts() {
   return screen.queryAllByRole("option").map((el) => el.textContent?.trim());
 }
 
-/** Clicks the closed combobox trigger to open the menu. */
 export async function openMenu() {
   await user.click(await screen.findByRole("combobox", { expanded: false }));
 }
@@ -23,12 +22,10 @@ export function buildItems(): MultiSelectItem[] {
   ];
 }
 
-/** Clicks the open combobox trigger to close the menu. */
 export async function closeMenu() {
   await user.click(await screen.findByRole("combobox", { expanded: true }));
 }
 
-/** Clicks the option whose trimmed text matches `optionText`. */
 export async function toggleOption(optionText: string) {
   await user.click(
     await screen.findByText((text) => text.trim() === optionText),

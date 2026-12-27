@@ -1105,8 +1105,6 @@ describe("MultiSelect", () => {
       await user.keyboard("{Delete}");
       await tick();
 
-      // The existing "omits the selection count description when nothing is
-      // selected" behavior removes the shortcut hint along with the count.
       expect(
         document.querySelector("#selection-test-multiselect"),
       ).not.toBeInTheDocument();
