@@ -16,31 +16,13 @@ describe("computeScrollOverflow", () => {
     ).toEqual({ canScrollBackward: false, canScrollForward: false });
   });
 
-  it("can scroll backward once scrolled away from the start", () => {
-    expect(
-      computeScrollOverflow({
-        scrollLeft: 10,
-        scrollWidth: 300,
-        clientWidth: 200,
-      }),
-    ).toEqual({ canScrollBackward: true, canScrollForward: true });
-  });
-
-  it("cannot scroll forward once scrolled to the end", () => {
-    expect(
-      computeScrollOverflow({
-        scrollLeft: 100,
-        scrollWidth: 300,
-        clientWidth: 200,
-      }).canScrollForward,
-    ).toBe(false);
-  });
-
   it.each([
     ["start", 0, { canScrollBackward: false, canScrollForward: true }],
+    ["middle", 10, { canScrollBackward: true, canScrollForward: true }],
     ["middle", -50, { canScrollBackward: true, canScrollForward: true }],
+    ["end", 100, { canScrollBackward: true, canScrollForward: false }],
     ["end", -100, { canScrollBackward: true, canScrollForward: false }],
-  ])("reads a negative RTL scrollLeft at the %s", (_, scrollLeft, expected) => {
+  ])("reads the %s from a scrollLeft of %i", (_, scrollLeft, expected) => {
     expect(
       computeScrollOverflow({ scrollLeft, scrollWidth: 300, clientWidth: 200 }),
     ).toEqual(expected);

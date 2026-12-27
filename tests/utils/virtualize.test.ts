@@ -307,49 +307,21 @@ describe("getVisibleRange", () => {
 });
 
 describe("getBoundedScrollTop", () => {
-  it("returns the exact position for a mid-list item", () => {
-    expect(
-      getBoundedScrollTop({
-        index: 10,
-        itemHeight: 40,
-        containerHeight: 300,
-        itemCount: 100,
-      }),
-    ).toBe(400);
-  });
-
-  it("clamps to 0 for a negative index", () => {
-    expect(
-      getBoundedScrollTop({
-        index: -5,
-        itemHeight: 40,
-        containerHeight: 300,
-        itemCount: 100,
-      }),
-    ).toBe(0);
-  });
-
-  it("clamps to maxScroll when past the end", () => {
+  it.each([
+    ["returns the exact position for a mid-list item", 10, 100, 400],
+    ["clamps to 0 for a negative index", -5, 100, 0],
     // maxScroll = 100 * 40 - 300 = 3700
+    ["clamps to maxScroll when past the end", 99, 100, 3700],
+    ["floors maxScroll at 0 when all items fit", 4, 5, 0],
+  ])("%s", (_, index, itemCount, expected) => {
     expect(
       getBoundedScrollTop({
-        index: 99,
+        index,
         itemHeight: 40,
         containerHeight: 300,
-        itemCount: 100,
+        itemCount,
       }),
-    ).toBe(3700);
-  });
-
-  it("floors maxScroll at 0 when content is shorter than the container", () => {
-    expect(
-      getBoundedScrollTop({
-        index: 4,
-        itemHeight: 40,
-        containerHeight: 300,
-        itemCount: 5,
-      }),
-    ).toBe(0);
+    ).toBe(expected);
   });
 });
 

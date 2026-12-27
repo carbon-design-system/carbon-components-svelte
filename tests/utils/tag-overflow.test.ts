@@ -2,69 +2,26 @@
 import { getVisibleTagCount } from "../../src/utils/tag-overflow.js";
 
 describe("getVisibleTagCount", () => {
-  it("returns 0 for an empty tagWidths list", () => {
-    expect(
-      getVisibleTagCount({
-        tagWidths: [],
-        availableWidth: 500,
-        overflowWidth: 40,
-      }),
-    ).toBe(0);
-  });
-
-  it("returns 0 when availableWidth is 0", () => {
-    expect(
-      getVisibleTagCount({
-        tagWidths: [50, 50, 50],
-        availableWidth: 0,
-        overflowWidth: 40,
-      }),
-    ).toBe(0);
-  });
-
-  it("fits every tag when they consume exactly the available width", () => {
-    expect(
-      getVisibleTagCount({
-        tagWidths: [50, 50, 50],
-        availableWidth: 150,
-        overflowWidth: 40,
-      }),
-    ).toBe(3);
-  });
-
-  it("backtracks by one tag when the overflow trigger doesn't fit", () => {
-    // Two tags (50 + 50 = 100) fit in 110, leaving 10px — not enough for the
+  it.each([
+    ["returns 0 for an empty tagWidths list", [], 500, undefined, 0],
+    ["returns 0 when availableWidth is 0", [50, 50, 50], 0, undefined, 0],
+    ["fits tags that take exactly the width", [50, 50, 50], 150, undefined, 3],
+    // Two tags (50 + 50 = 100) fit in 110, leaving 10px: not enough for the
     // 40px trigger, so one tag is given back to make room for it.
-    expect(
-      getVisibleTagCount({
-        tagWidths: [50, 50, 50],
-        availableWidth: 110,
-        overflowWidth: 40,
-      }),
-    ).toBe(1);
-  });
-
-  it("backtracks by more than one tag when needed", () => {
-    // Three of the four 30px tags fit in 95, leaving 5px — not enough for the
+    ["backtracks one tag for the trigger", [50, 50, 50], 110, undefined, 1],
+    // Three of the four 30px tags fit in 95, leaving 5px: not enough for the
     // 40px trigger. Giving back one tag (35px) still isn't enough; giving
     // back a second (65px) is.
+    ["backtracks more than one tag", [30, 30, 30, 30], 95, undefined, 1],
+    ["caps the count at maxVisible", [50, 50, 50], 500, 2, 2],
+  ])("%s", (_, tagWidths, availableWidth, maxVisible, expected) => {
     expect(
       getVisibleTagCount({
-        tagWidths: [30, 30, 30, 30],
-        availableWidth: 95,
+        tagWidths,
+        availableWidth,
         overflowWidth: 40,
+        maxVisible,
       }),
-    ).toBe(1);
-  });
-
-  it("caps the count at maxVisible even when more would fit", () => {
-    expect(
-      getVisibleTagCount({
-        tagWidths: [50, 50, 50],
-        availableWidth: 500,
-        overflowWidth: 40,
-        maxVisible: 2,
-      }),
-    ).toBe(2);
+    ).toBe(expected);
   });
 });
