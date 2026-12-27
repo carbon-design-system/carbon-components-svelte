@@ -121,6 +121,7 @@ export { default as ToolbarExport } from "./DataTable/ToolbarExport.svelte";
 export { default as ToolbarMenu } from "./DataTable/ToolbarMenu.svelte";
 export { default as ToolbarMenuItem } from "./DataTable/ToolbarMenuItem.svelte";
 export { default as ToolbarSearch } from "./DataTable/ToolbarSearch.svelte";
+export { default as ToolbarSortBy } from "./DataTable/ToolbarSortBy.svelte";
 export { default as ToolbarViews } from "./DataTable/ToolbarViews.svelte";
 export { default as DateCalendar } from "./DatePicker/DateCalendar.svelte";
 export { default as DatePicker } from "./DatePicker/DatePicker.svelte";
