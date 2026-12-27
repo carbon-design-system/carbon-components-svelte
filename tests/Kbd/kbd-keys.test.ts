@@ -1,19 +1,9 @@
-import { kbdKeys } from "carbon-components-svelte/Kbd/kbd-keys.js";
+import {
+  KBD_TRANSLATIONS,
+  kbdKeys,
+} from "carbon-components-svelte/Kbd/kbd-keys.js";
 
-const translate = (id: string) =>
-  ({
-    shift: "Shift",
-    command: "Command",
-    option: "Option",
-    control: "Control",
-    return: "Return",
-    tab: "Tab",
-    arrowUp: "Up Arrow",
-    delete: "Delete",
-    forwardDelete: "Forward Delete",
-    del: "Del",
-    forwardDel: "Fwd Del",
-  })[id] ?? id;
+const translate = (id: keyof typeof KBD_TRANSLATIONS) => KBD_TRANSLATIONS[id];
 
 describe("kbdKeys", () => {
   it("keeps a letter alone in lowercase, and capitalizes it with a modifier", () => {
