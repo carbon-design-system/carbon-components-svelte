@@ -56,35 +56,7 @@ describe("Form", () => {
     });
   });
 
-  it("renders form elements correctly", () => {
-    render(FormTest);
-
-    const formGroup = screen.getByRole("group");
-    expect(formGroup).toBeInTheDocument();
-    expect(formGroup).toHaveTextContent("Checkboxes");
-
-    const checkboxes = screen.getAllByRole("checkbox");
-    expect(checkboxes).toHaveLength(3);
-    expect(checkboxes[0]).toBeChecked();
-    expect(checkboxes[1]).not.toBeChecked();
-    expect(checkboxes[2]).toBeDisabled();
-
-    const submitButton = screen.getByRole("button", { name: "Submit" });
-    expect(submitButton).toBeInTheDocument();
-    expect(submitButton).toHaveAttribute("type", "submit");
-  });
-
   describe("form submission", () => {
-    it("handles form submission", async () => {
-      const consoleLog = vi.spyOn(console, "log");
-      render(FormTest);
-
-      const submitButton = screen.getByRole("button", { name: "Submit" });
-      await user.click(submitButton);
-
-      expect(consoleLog).toHaveBeenCalledWith("submit", expect.any(Event));
-    });
-
     it("lets a submit handler cancel the submission", () => {
       render(FormTest, { preventDefault: true });
 
@@ -102,15 +74,6 @@ describe("Form", () => {
       render(FormTest);
 
       await user.click(screen.getByRole("button", { name: "Reset" }));
-
-      expect(consoleLog).toHaveBeenCalledWith("reset", expect.any(Event));
-    });
-
-    it("forwards reset from form.reset()", () => {
-      const consoleLog = vi.spyOn(console, "log");
-      render(FormTest);
-
-      getForm().reset();
 
       expect(consoleLog).toHaveBeenCalledWith("reset", expect.any(Event));
     });

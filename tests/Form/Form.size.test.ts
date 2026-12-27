@@ -33,42 +33,32 @@ function fieldClasses(size: string) {
 }
 
 describe("Form size", () => {
-  it("leaves fields at their own default size when unset", () => {
-    render(FormSize);
+  // `md` and `lg` are Carbon v11's names for the 40px default and for `xl`.
+  it.each([undefined, "md"] as const)(
+    "leaves fields at their 40px default for %s",
+    (size) => {
+      render(FormSize, { props: { size } });
 
-    expect(screen.getByLabelText("Workspace").className).not.toMatch(
-      /bx--text-input--(xs|sm|xl)/,
-    );
-    expect(screen.getByRole("searchbox").closest(".bx--search")).toHaveClass(
-      "bx--search--lg",
-    );
-  });
+      expect(screen.getByLabelText("Workspace").className).not.toMatch(
+        /bx--text-input--(xs|sm|xl)/,
+      );
+      expect(screen.getByRole("searchbox").closest(".bx--search")).toHaveClass(
+        "bx--search--lg",
+      );
+    },
+  );
 
-  it.each(["xs", "sm", "xl"] as const)("passes %s to every field", (size) => {
+  it.each([
+    ["xs", "xs"],
+    ["sm", "sm"],
+    ["xl", "xl"],
+    ["lg", "xl"],
+  ] as const)("passes %s to every field as %s", (size, expected) => {
     render(FormSize, { props: { size } });
 
-    for (const [element, className] of fieldClasses(size)) {
+    for (const [element, className] of fieldClasses(expected)) {
       expect(element).toHaveClass(className);
     }
-  });
-
-  it('passes Carbon v11\'s "lg" to every field as "xl"', () => {
-    render(FormSize, { props: { size: "lg" } });
-
-    for (const [element, className] of fieldClasses("xl")) {
-      expect(element).toHaveClass(className);
-    }
-  });
-
-  it('renders fields at 40px for Carbon v11\'s "md", with Search at "lg"', () => {
-    render(FormSize, { props: { size: "md" } });
-
-    expect(screen.getByLabelText("Workspace").className).not.toMatch(
-      /bx--text-input--(xs|sm|xl)/,
-    );
-    expect(screen.getByRole("searchbox").closest(".bx--search")).toHaveClass(
-      "bx--search--lg",
-    );
   });
 
   it('lets a field\'s own "md" win over the form size', () => {

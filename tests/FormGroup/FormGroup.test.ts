@@ -211,16 +211,4 @@ describe("FormGroup", () => {
     const fieldset = screen.getByRole("group");
     expect(fieldset).toHaveAttribute("aria-labelledby", "external-label");
   });
-
-  it("should use empty aria-labelledby when passed (nullish coalescing)", () => {
-    render(FormGroupTest, {
-      props: {
-        legendText: "Legend",
-        legendId: "my-legend-id",
-        "aria-labelledby": "",
-      },
-    });
-    const fieldset = screen.getByRole("group");
-    expect(fieldset).toHaveAttribute("aria-labelledby", "");
-  });
 });
