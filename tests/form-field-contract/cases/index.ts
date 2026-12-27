@@ -428,6 +428,7 @@ export const exempt: Exemptions = {
     IntlPicker: "the shared base of the pickers, which each have a case",
     InputGroup: NOT_AUDITED,
     ListBox: "a wrapper with no control of its own",
+    ProposedChange: "a wrapper with no control of its own",
     StarRating: NOT_AUDITED,
     TileGroupMessage:
       "draws the messages of TileGroup and SelectableTileGroup, which each have a case",

@@ -1,0 +1,65 @@
+[
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--with-icon",
+    "message": "div.bx--date-picker-container > div.bx--date-picker-input__wrapper > div.bx--date-picker__anchor > input.bx--date-picker__input.bx--date-picker__input--with-icon: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(6), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item > div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > input",
+    "message": "div.bx--form-item > div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > input: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input",
+    "message": "div.bx--form-item.bx--text-input-wrapper > div.bx--text-input__field-outer-wrapper:nth-of-type(2) > div.bx--text-input__field-wrapper > input.bx--text-input: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(1), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field",
+    "message": "div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(4), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1)",
+    "message": "div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field > div.bx--tag.bx--tag--filter:nth-of-type(1): 1px outline inside 2px outline div.bx--multi-select__wrapper.bx--list-box__wrapper > div.bx--multi-select.bx--multi-select--selected > div.bx--list-box__field--wrapper > button.bx--list-box__field, both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.down-icon:nth-of-type(1)",
+    "message": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.down-icon:nth-of-type(1): 1px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.up-icon:nth-of-type(2)",
+    "message": "div.bx--number.bx--number--neutral > div.bx--number__input-wrapper > div.bx--number__controls > button.bx--number__control-btn.up-icon:nth-of-type(2): 1px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(5), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--proposed-change__value > div.bx--form-item > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area",
+    "message": "div.bx--proposed-change__value > div.bx--form-item > div.bx--text-area__wrapper:nth-of-type(2) > textarea.bx--text-area: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(8), both on rgb(255, 255, 255)"
+  },
+  {
+    "variant": "1280-forced",
+    "rule": "borders",
+    "kind": "nested edge",
+    "path": "div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(3) > div.bx--proposed-change__value > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box",
+    "message": "div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(3) > div.bx--proposed-change__value > div.bx--dropdown__wrapper.bx--list-box__wrapper > div.bx--dropdown.bx--list-box: 2px outline inside 1px outline main > div.grid > section:nth-of-type(1) > div.bx--proposed-change.bx--proposed-change--proposed:nth-of-type(3), both on rgb(255, 255, 255)"
+  }
+]
