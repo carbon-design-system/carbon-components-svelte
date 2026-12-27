@@ -132,14 +132,8 @@ describe("overflowTitle action", () => {
   });
 
   describe("lazy mode", () => {
-    // jsdom may not implement `PointerEvent`; the listener only reads the
-    // event type, so a plain `Event` is an equivalent stand-in.
     function firePointerEnter(target: HTMLElement) {
-      target.dispatchEvent(
-        typeof PointerEvent === "function"
-          ? new PointerEvent("pointerenter")
-          : new Event("pointerenter"),
-      );
+      target.dispatchEvent(new PointerEvent("pointerenter"));
     }
 
     it("does not measure on mount", async () => {
@@ -185,10 +179,9 @@ describe("overflowTitle action", () => {
       target: EventTarget,
       propertyName = "width",
     ) {
-      // jsdom has no `TransitionEvent`; the listener only reads these fields.
-      const event = new Event("transitionend", { bubbles: true });
-      Object.defineProperty(event, "propertyName", { value: propertyName });
-      target.dispatchEvent(event);
+      target.dispatchEvent(
+        new TransitionEvent("transitionend", { bubbles: true, propertyName }),
+      );
     }
 
     it.each([

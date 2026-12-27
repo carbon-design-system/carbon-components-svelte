@@ -2,7 +2,7 @@ type Listener = (event: { matches: boolean; media: string }) => void;
 
 const BOUND = /\((min|max)-width:\s*([\d.]+)px\)/;
 
-function matchesQuery(query: string, width: number) {
+export function matchesQuery(query: string, width: number) {
   return query.split(" and ").every((part) => {
     const [, bound, value] = BOUND.exec(part) ?? [];
     if (bound === undefined) return false;

@@ -11,7 +11,7 @@ Element.prototype.scrollIntoView = vi.fn();
 // jsdom does not implement matchMedia. Default to "no match" so components that
 // observe breakpoints (e.g. Tabs via breakpointObserver) render as desktop.
 // Individual tests can `vi.stubGlobal("matchMedia", ...)` to simulate a size.
-if (typeof window !== "undefined" && !window.matchMedia) {
+if (!window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
       matches: false,
@@ -30,7 +30,7 @@ if (typeof window !== "undefined" && !window.matchMedia) {
 // and throws without them. This `animate()` finishes on a timer, so an outro
 // holds its element for the duration (fake timers drive it), and
 // `getAnimations()` is empty. Svelte 3 and 4 use rAF and injected CSS instead.
-if (typeof Element !== "undefined" && !Element.prototype.animate) {
+if (!Element.prototype.animate) {
   Element.prototype.animate = function animate(
     _keyframes: Keyframe[] | PropertyIndexedKeyframes | null,
     options?: number | KeyframeAnimationOptions,
@@ -173,10 +173,7 @@ if (typeof DataTransfer === "undefined") {
 
 // jsdom reflects the `open` attribute but does not implement showModal()/show()/close().
 // https://github.com/jsdom/jsdom/issues/3294
-if (
-  typeof HTMLDialogElement !== "undefined" &&
-  !HTMLDialogElement.prototype.showModal
-) {
+if (!HTMLDialogElement.prototype.showModal) {
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
   };
