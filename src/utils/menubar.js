@@ -79,6 +79,9 @@ export function createMenubar({
   /** @type {import("svelte/store").Readable<HTMLElement[]>} */
   const ordered = derived(registry.items, inDomOrder);
   const getNodes = () => get(ordered);
+  // A bar can hide the items that don't fit.
+  const getShownNodes = () =>
+    getNodes().filter((node) => !node.closest("[hidden]"));
 
   const tabStop = derived(
     [ordered, current, active],
@@ -127,7 +130,7 @@ export function createMenubar({
       if (event.defaultPrevented) return;
       if (hasTypeahead && isTypeaheadKey(event)) {
         registry.flush();
-        const nodes = getNodes();
+        const nodes = getShownNodes();
         const index = nodes.indexOf(/** @type {HTMLElement} */ (event.target));
         // Typing inside a submenu belongs to the submenu.
         if (index === -1) return;
@@ -175,7 +178,7 @@ export function createMenubar({
         return;
       }
 
-      const nodes = getNodes();
+      const nodes = getShownNodes();
       const index = nodes.indexOf(owner);
       const next =
         key === nextKey

@@ -2305,6 +2305,13 @@
       "defaultKind": "none"
     },
     {
+      "component": "HeaderNav",
+      "prop": "moreText",
+      "type": "string",
+      "default": "More",
+      "defaultKind": "text"
+    },
+    {
       "component": "HeaderSearch",
       "prop": "closeButtonLabelText",
       "type": "string",

@@ -172,6 +172,17 @@
     margin-left: 0;
   }
 
+  .#{$prefix}--header__menu-item-count {
+    flex-shrink: 0;
+    color: $shell-header-text-02;
+    margin-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--header__menu .#{$prefix}--header__menu-item-count {
+    padding-inline-start: $carbon--spacing-03;
+    margin-inline-start: auto;
+  }
+
   // Menu and side nav rows are full width, so the badge sits at the row's
   // end, as in `SideNavLink`. Emits after the rules above to win at equal
   // specificity.

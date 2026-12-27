@@ -27,6 +27,7 @@ import ShellBanner from "carbon-components-svelte/UIShell/ShellBanner.svelte";
 import SideNav from "carbon-components-svelte/UIShell/SideNav.svelte";
 import SideNavMenu from "carbon-components-svelte/UIShell/SideNavMenu.svelte";
 import SkipToContent from "carbon-components-svelte/UIShell/SkipToContent.svelte";
+import SubHeader from "carbon-components-svelte/UIShell/SubHeader.svelte";
 import { writable } from "svelte/store";
 import type { AriaEntry } from "../contract";
 import ActionBarFixture from "../fixtures/ActionBar.test.svelte";
@@ -331,6 +332,12 @@ export const navigation: AriaEntry[] = [
     name: "SkipToContent",
     render: (attrs) => render(SkipToContent, { props: attrs }),
     target: () => screen.getByRole("link"),
+  },
+  {
+    name: "SubHeader",
+    render: (attrs) =>
+      render(SubHeader, { props: { title: "INTAC010", ...attrs } }),
+    target: () => document.querySelector(".bx--sub-header") as HTMLElement,
   },
   {
     name: "Splitter",

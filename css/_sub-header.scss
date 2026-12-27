@@ -1,0 +1,394 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/layout";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/grid/mixins";
+
+/// What stands in the row takes the header's text from a theme with a dark
+/// bar. Set as tokens, so a consumer's button or link follows too. A menu has
+/// a fill of its own, so there they go back.
+/// @access private
+/// @group components
+@mixin sub-header-tokens {
+  $tokens: (
+    text-primary: --ccs-header-text,
+    text-secondary: --ccs-header-text-quiet,
+    icon-primary: --ccs-header-text,
+    icon-secondary: --ccs-header-text-quiet,
+    link-primary: --ccs-header-text,
+    link-primary-hover: --ccs-header-text,
+    background-hover: --ccs-header-hover,
+    background-active: --ccs-header-hover,
+    focus: --ccs-header-focus,
+  );
+
+  .#{$prefix}--sub-header {
+    @each $token, $from in $tokens {
+      --ccs-sub-header-#{$token}: var(--cds-#{$token});
+    }
+  }
+
+  .#{$prefix}--sub-header__parent,
+  .#{$prefix}--sub-header__status,
+  .#{$prefix}--sub-header__scope,
+  .#{$prefix}--sub-header__actions {
+    @each $token, $from in $tokens {
+      --cds-#{$token}: var(#{$from}, inherit);
+    }
+
+    :is(.#{$prefix}--overflow-menu-options, .#{$prefix}--menu, .#{$prefix}--popover-contents) {
+      @each $token, $from in $tokens {
+        --cds-#{$token}: var(--ccs-sub-header-#{$token});
+      }
+    }
+  }
+
+  // What opens has a layer's color.
+  .#{$prefix}--sub-header__name[aria-expanded="true"],
+  .#{$prefix}--sub-header__panel {
+    --ccs-header-text: initial;
+    --ccs-header-focus: initial;
+  }
+}
+
+/// SubHeader: a row under the UI Shell header for the one item that is open.
+/// It reuses `HeaderNav` for the pages. Under `lg` the pages and the scope
+/// get a second row.
+/// @access private
+/// @group components
+@mixin sub-header {
+  .#{$prefix}--sub-header {
+    --ccs-sub-header-row: #{$ccs-header-height};
+    // What a theme gives the buttons, at most what the row leaves around a
+    // label.
+    --ccs-sub-header-room: min(var(--ccs-toolbar-inset, 0px), 0.625rem);
+
+    position: sticky;
+    z-index: z("overlay") - 1;
+    display: flex;
+    align-items: center;
+    border-block-end: var(--ccs-bar-edge, 1px solid $border-subtle);
+    background: var(--ccs-bar-fill, $background);
+    color: var(--ccs-header-text, $text-primary);
+    @include type-style("body-compact-01");
+  }
+
+  .#{$prefix}--sub-header--lower {
+    --ccs-sub-header-row: min(#{to-rem(40px)}, #{$ccs-header-height});
+
+    // Under the menus of the row above it.
+    z-index: z("overlay") - 2;
+    background: var(--ccs-bar-fill, $layer);
+  }
+
+  // Content's padding is around the page, not around its header.
+  .#{$prefix}--content > .#{$prefix}--sub-header {
+    $padding: var(--ccs-content-padding, #{$carbon--spacing-07});
+
+    margin: calc(-1 * #{$padding});
+    margin-block-end: $padding;
+  }
+
+  .#{$prefix}--sub-header__identity {
+    display: flex;
+    height: var(--ccs-sub-header-row);
+    min-width: 0;
+    flex: 0 1 auto;
+    align-items: center;
+    padding-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--sub-header__parent {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding-inline-start: $carbon--spacing-03;
+    white-space: nowrap;
+
+    &::after {
+      color: var(--ccs-header-text-quiet, $text-secondary);
+      content: "/";
+      margin-inline-start: $carbon--spacing-03;
+    }
+  }
+
+  .#{$prefix}--sub-header__parent-icon {
+    display: none;
+  }
+
+  .#{$prefix}--sub-header__title,
+  .#{$prefix}--sub-header__switcher {
+    height: 100%;
+    min-width: 0;
+  }
+
+  .#{$prefix}--sub-header__switcher {
+    position: relative;
+  }
+
+  .#{$prefix}--sub-header__name {
+    @include type-style("heading-compact-01");
+
+    display: flex;
+    max-width: min(100%, #{to-rem(400px)});
+    height: 100%;
+    align-items: center;
+    padding: 0 $carbon--spacing-03;
+    border: 0;
+    margin: 0;
+    background-color: transparent;
+    color: var(--ccs-header-text, $text-primary);
+
+    .#{$prefix}--skeleton__text {
+      margin: 0;
+    }
+  }
+
+  .#{$prefix}--sub-header__name--button {
+    cursor: pointer;
+
+    &:focus {
+      @include focus-outline("outline");
+
+      outline-color: var(--ccs-header-focus, $focus);
+    }
+
+    &[aria-expanded="true"] {
+      background-color: $layer;
+    }
+  }
+
+  .#{$prefix}--sub-header__text,
+  .#{$prefix}--sub-header__detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--sub-header__chevron {
+    flex-shrink: 0;
+    margin-inline-start: $carbon--spacing-03;
+    transition: transform $duration--fast-02 motion(standard, productive);
+
+    [aria-expanded="true"] > & {
+      transform: rotate(180deg);
+    }
+  }
+
+  // The detail gives way before the title does.
+  .#{$prefix}--sub-header__detail {
+    // Not `dir="auto"`, which would swap the margins too.
+    unicode-bidi: plaintext;
+    min-width: 0;
+    flex-shrink: 999;
+    color: var(--ccs-header-text-quiet, $text-secondary);
+    margin-inline: $carbon--spacing-03 $carbon--spacing-02;
+  }
+
+  .#{$prefix}--sub-header__status {
+    display: flex;
+    height: 100%;
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--sub-header__panel {
+    position: absolute;
+    // Over the pages, which are the second row of a narrow header. Their
+    // menu buttons have 1.
+    z-index: 2;
+    top: 100%;
+    width: to-rem(368px);
+    background-color: $layer;
+    color: $text-primary;
+    box-shadow: 0 to-rem(4px) to-rem(8px) 0 rgba($carbon--black-100, 0.2);
+    inset-inline-start: 0;
+
+    // The list is part of the panel, which grows with it.
+    .#{$prefix}--search-menu__menu--inline {
+      position: static;
+      max-height: calc(100vh - #{to-rem(192px)});
+      box-shadow: none;
+    }
+  }
+
+  .#{$prefix}--sub-header .#{$prefix}--header__nav {
+    display: block;
+    height: var(--ccs-sub-header-row);
+    min-width: 0;
+    flex: 1 1 0%;
+  }
+
+  // The border of an item counts, so its text lines up with the title.
+  .#{$prefix}--sub-header .#{$prefix}--header__menu-bar .#{$prefix}--header__menu-item {
+    padding-inline: calc(#{$carbon--spacing-05} - 2px);
+    white-space: nowrap;
+
+    &::after {
+      right: -2px;
+      left: -2px;
+      width: auto;
+    }
+  }
+
+  // The row's line shows under a page, which has no color of its own.
+  .#{$prefix}--sub-header--lower .#{$prefix}--header__menu-item {
+    background-color: transparent;
+  }
+
+  .#{$prefix}--sub-header__scope,
+  .#{$prefix}--sub-header__actions {
+    display: flex;
+    height: var(--ccs-sub-header-row);
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  .#{$prefix}--sub-header__scope {
+    gap: $carbon--spacing-05;
+
+    > .#{$prefix}--btn {
+      border-inline-start: 1px solid var(--ccs-header-line, $border-subtle);
+      color: $text-primary;
+    }
+
+    + .#{$prefix}--sub-header__actions {
+      border-inline-start: 1px solid var(--ccs-header-line, $border-subtle);
+      margin-inline-start: 0;
+    }
+  }
+
+  // Every size of button fills the row, less the room a theme gives it.
+  .#{$prefix}--sub-header__scope,
+  .#{$prefix}--sub-header__actions {
+    .#{$prefix}--btn {
+      --ccs-corner-limit: calc(var(--ccs-sub-header-room) * 999);
+
+      height: calc(var(--ccs-sub-header-row) - 2 * var(--ccs-sub-header-room));
+      min-height: 0;
+      align-items: center;
+      padding-block: 0;
+      margin: var(--ccs-sub-header-room);
+    }
+
+    > .#{$prefix}--overflow-menu {
+      width: var(--ccs-sub-header-row);
+      height: 100%;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--sub-header__name--button:hover {
+      background-color: var(--ccs-header-hover, $background-hover);
+    }
+
+    .#{$prefix}--sub-header--lower .#{$prefix}--sub-header__name--button:hover,
+    .#{$prefix}--sub-header--lower .#{$prefix}--header__menu-item:hover {
+      background-color: var(--ccs-header-hover, $layer-hover);
+    }
+  }
+
+  @include carbon--breakpoint-down("lg") {
+    .#{$prefix}--sub-header {
+      flex-wrap: wrap;
+    }
+
+    .#{$prefix}--sub-header__identity {
+      flex: 1 1 0%;
+    }
+
+    // Starts the second row, and is the line above it.
+    .#{$prefix}--sub-header--two-rows::before {
+      height: 1px;
+      flex: 0 0 100%;
+      order: 1;
+      background-color: var(--ccs-header-line, $border-subtle);
+      content: "";
+    }
+
+    .#{$prefix}--sub-header .#{$prefix}--header__nav {
+      height: to-rem(40px);
+      // Zero would fit beside the line.
+      flex-basis: 1px;
+      order: 2;
+      padding: 0;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    .#{$prefix}--sub-header__scope {
+      --ccs-sub-header-row: #{to-rem(40px)};
+
+      order: 2;
+
+      + .#{$prefix}--sub-header__actions {
+        border: 0;
+      }
+    }
+  }
+
+  @include carbon--breakpoint-down("md") {
+    // The link is the arrow, and keeps its text for a screen reader.
+    .#{$prefix}--sub-header__parent {
+      position: relative;
+      width: to-rem(48px);
+      height: 100%;
+      justify-content: center;
+      padding: 0;
+      margin-inline-start: -$carbon--spacing-03;
+
+      &::after {
+        display: none;
+      }
+
+      > .#{$prefix}--link {
+        position: absolute;
+        font-size: 0;
+        inset: 0;
+      }
+    }
+
+    .#{$prefix}--sub-header__parent-icon {
+      display: block;
+      transform: scaleX(var(--ccs-inline-sign, 1));
+    }
+
+    .#{$prefix}--sub-header__detail {
+      display: none;
+    }
+
+    // The pages scroll sideways. Their menus, and the panel of the title,
+    // hang below the whole header: nothing between them has a position, so
+    // the scroller doesn't cut them.
+    .#{$prefix}--sub-header .#{$prefix}--header__nav {
+      position: static;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .#{$prefix}--sub-header .#{$prefix}--header__submenu,
+    .#{$prefix}--sub-header__switcher {
+      position: static;
+    }
+
+    .#{$prefix}--sub-header__panel,
+    .#{$prefix}--sub-header .#{$prefix}--header__menu-title + .#{$prefix}--header__menu {
+      width: 100%;
+      inset-inline: 0;
+    }
+  }
+}
+
+@include exports("sub-header") {
+  @include sub-header-tokens;
+  @include sub-header;
+}

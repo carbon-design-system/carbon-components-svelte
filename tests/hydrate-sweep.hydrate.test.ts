@@ -37,6 +37,7 @@ const KNOWN: Record<string, string> = {
   RecurrencePicker: LISTED,
   ScatterChart: "learns its groups from the points that mount",
   SideNav: MEASURED,
+  SubHeader: "adds the marker that tells when it sticks",
   ThemeSelect: LISTED,
   TokenSearch: "colors the tokens over the plain text",
   TreeSelect: MEASURED,

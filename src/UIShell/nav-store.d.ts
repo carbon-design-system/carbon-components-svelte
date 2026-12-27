@@ -47,6 +47,12 @@ export declare const shellOffset: Writable<number>;
 /** Where the page begins to show: below the `ShellBanner` and the `Header`. */
 export declare const shellBottom: Readable<number>;
 
+/** Whether `Header` scrolls with the page, for a `SubHeader` on a phone. */
+export declare const isHeaderReleased: Readable<boolean>;
+
+/** Count a mounted `SubHeader`. Returns the callback to run on unmount. */
+export declare function trackSubHeaderRendered(): () => void;
+
 /** The most recently mounted `HamburgerMenu` trigger button. */
 export declare const hamburgerMenuRef: Writable<HTMLButtonElement | null>;
 
@@ -84,6 +90,8 @@ export interface NavStores {
   contentRef: Writable<HTMLElement | null>;
   bottomNavMoreRef: Writable<HTMLButtonElement | null>;
   trackHeaderRendered: () => () => void;
+  isHeaderReleased: Readable<boolean>;
+  trackSubHeaderRendered: () => () => void;
   /** The container's width in pixels; `undefined` outside a container. */
   containerWidth: Readable<number | undefined>;
   contained: boolean;

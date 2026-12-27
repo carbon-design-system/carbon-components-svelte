@@ -114,7 +114,8 @@
       --ccs-page-fill: initial;
     }
 
-    .#{$prefix}--header {
+    .#{$prefix}--header,
+    .#{$prefix}--sub-header {
       --ccs-bar-fill: initial;
       --ccs-bar-edge: initial;
     }

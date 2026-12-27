@@ -532,9 +532,18 @@
 /// a fifth of it for good. There it scrolls with the page, but stays while
 /// one of its panels or a side nav is open, since both start under it.
 /// `headerOffset` in nav-store.js reads the same media query.
+/// On a phone it also leaves the top of the window to a `SubHeader`.
 /// @access private
 /// @group ui-shell
 @mixin header-short-window {
+  .#{$prefix}--header--released {
+    position: absolute;
+
+    ~ .#{$prefix}--content .#{$prefix}--shell-banner--sticky {
+      top: var(--ccs-shell-offset, 0px);
+    }
+  }
+
   @include carbon--breakpoint-down('lg') {
     @media (max-height: to-rem(384px)) {
       .#{$prefix}--header {
