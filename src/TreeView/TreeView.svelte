@@ -3381,7 +3381,8 @@
       activeId !== prevActiveIdForTabStop ||
       !sameArrayItems(selectedIds, prevSelectedIdsForTabStop);
     prevActiveIdForTabStop = activeId;
-    prevSelectedIdsForTabStop = selectedIds;
+    // Copies, as a consumer can change the arrays in place.
+    if (selectionChanged) prevSelectedIdsForTabStop = selectedIds.slice();
 
     // The selection has the tab stop again, unless the reader is in the tree.
     if (
@@ -3404,7 +3405,7 @@
     }
     prevNodesForTabStop = shownNodes;
     prevRefForTabStop = ref;
-    prevExpandedIdsForTabStop = expandedIds;
+    prevExpandedIdsForTabStop = expandedIds.slice();
 
     if (rovingTabStops.size === 0) {
       // Nothing tracked yet (initial render, most commonly): no existing
