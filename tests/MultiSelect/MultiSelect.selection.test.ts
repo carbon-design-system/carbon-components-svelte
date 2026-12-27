@@ -160,10 +160,7 @@ describe("MultiSelect", () => {
       await openMenu();
       await toggleOption("Alpha");
 
-      const deltaOption = screen.getByRole("option", { name: "Delta" });
-      await user.keyboard("{Shift>}");
-      await user.click(deltaOption);
-      await user.keyboard("{/Shift}");
+      await shiftClick(screen.getByRole("option", { name: "Delta" }));
 
       for (const option of screen.getAllByRole("option")) {
         expect(option).toHaveAttribute("aria-selected", "true");
@@ -182,9 +179,7 @@ describe("MultiSelect", () => {
       await openMenu();
 
       const charlieOption = screen.getByRole("option", { name: "Charlie" });
-      await user.keyboard("{Shift>}");
-      await user.click(charlieOption);
-      await user.keyboard("{/Shift}");
+      await shiftClick(charlieOption);
 
       expect(charlieOption).toHaveAttribute("aria-selected", "true");
       for (const option of screen.getAllByRole("option")) {
@@ -298,33 +293,15 @@ describe("MultiSelect", () => {
 
       expect(onSelect).toHaveBeenCalledWith({
         selectedIds: ["editor", "owner", "uploader"],
-        selected: expect.arrayContaining([
-          expect.objectContaining({
-            id: "editor",
-            text: "Editor",
-            checked: true,
-          }),
-          expect.objectContaining({
-            id: "owner",
-            text: "Owner",
-            checked: true,
-          }),
-          expect.objectContaining({
-            id: "uploader",
-            text: "Uploader",
-            checked: true,
-          }),
-        ]),
-        unselected: expect.arrayContaining([
-          expect.objectContaining({
-            id: "reader",
-            text: "Reader",
-            disabled: true,
-            checked: false,
-          }),
-        ]),
+        selected: [
+          { id: "editor", text: "Editor", checked: true },
+          { id: "owner", text: "Owner", checked: true },
+          { id: "uploader", text: "Uploader", checked: true },
+        ],
+        unselected: [
+          { id: "reader", text: "Reader", disabled: true, checked: false },
+        ],
       });
-      expect(onSelect.mock.calls[0][0].selected).toHaveLength(3);
 
       const readerOption = screen.getByRole("option", { name: "Reader" });
       expect(readerOption).toHaveAttribute("aria-selected", "false");
@@ -347,31 +324,13 @@ describe("MultiSelect", () => {
       expect(onSelect).toHaveBeenCalledWith({
         selectedIds: [],
         selected: [],
-        unselected: expect.arrayContaining([
-          expect.objectContaining({
-            id: "editor",
-            text: "Editor",
-            checked: false,
-          }),
-          expect.objectContaining({
-            id: "owner",
-            text: "Owner",
-            checked: false,
-          }),
-          expect.objectContaining({
-            id: "uploader",
-            text: "Uploader",
-            checked: false,
-          }),
-          expect.objectContaining({
-            id: "reader",
-            text: "Reader",
-            disabled: true,
-            checked: false,
-          }),
-        ]),
+        unselected: [
+          { id: "editor", text: "Editor", checked: false },
+          { id: "owner", text: "Owner", checked: false },
+          { id: "uploader", text: "Uploader", checked: false },
+          { id: "reader", text: "Reader", disabled: true, checked: false },
+        ],
       });
-      expect(onSelect.mock.calls[0][0].unselected).toHaveLength(4);
     });
 
     it("scopes select-all to the currently filtered items, not the whole list", async () => {
@@ -507,12 +466,7 @@ describe("MultiSelect", () => {
       await toggleOption("Email");
       await toggleOption("Slack");
 
-      expect(onSelect).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          selectedIds: expect.arrayContaining(["0", "1"]),
-        }),
-      );
-      expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toHaveLength(2);
+      expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toEqual(["0", "1"]);
 
       const smsOption = screen.getByRole("option", { name: "SMS" });
       expect(smsOption).toHaveAttribute("aria-disabled", "true");
@@ -526,9 +480,7 @@ describe("MultiSelect", () => {
 
       expect(smsOption).not.toHaveAttribute("aria-disabled");
       await toggleOption("SMS");
-      expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toEqual(
-        expect.arrayContaining(["1", "2"]),
-      );
+      expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toEqual(["1", "2"]);
     });
 
     it.each([
@@ -552,9 +504,7 @@ describe("MultiSelect", () => {
 
         await openMenu();
         await toggleOption(anchor);
-        await user.keyboard("{Shift>}");
-        await user.click(screen.getByRole("option", { name: target }));
-        await user.keyboard("{/Shift}");
+        await shiftClick(screen.getByRole("option", { name: target }));
 
         const selected = screen
           .getAllByRole("option")

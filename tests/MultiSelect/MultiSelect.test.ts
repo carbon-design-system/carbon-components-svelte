@@ -821,9 +821,7 @@ describe("MultiSelect", () => {
         readonly Product[]
       >();
 
-      type SelectEvent = Events["select"];
-      type SelectEventDetail =
-        SelectEvent extends CustomEvent<infer T> ? T : never;
+      type SelectEventDetail = Events["select"]["detail"];
       expectTypeOf<SelectEventDetail["selected"][0]>().toEqualTypeOf<Product>();
       expectTypeOf<
         SelectEventDetail["unselected"][0]
@@ -832,8 +830,7 @@ describe("MultiSelect", () => {
 
     it("types the clear event detail as the originating DOM event", () => {
       type Events = ComponentEvents<MultiSelectComponent>;
-      type ClearDetail =
-        Events["clear"] extends CustomEvent<infer T> ? T : never;
+      type ClearDetail = Events["clear"]["detail"];
       expectTypeOf<ClearDetail>().toEqualTypeOf<KeyboardEvent | MouseEvent>();
     });
 
@@ -846,9 +843,7 @@ describe("MultiSelect", () => {
         readonly MultiSelectItem[]
       >();
 
-      type SelectEvent = Events["select"];
-      type SelectEventDetail =
-        SelectEvent extends CustomEvent<infer T> ? T : never;
+      type SelectEventDetail = Events["select"]["detail"];
       expectTypeOf<
         SelectEventDetail["selected"][0]
       >().toEqualTypeOf<MultiSelectItem>();
@@ -868,9 +863,7 @@ describe("MultiSelect", () => {
           readonly any[] | undefined
         >();
 
-        type SelectEvent = Events["select"];
-        type SelectEventDetail =
-          SelectEvent extends CustomEvent<infer T> ? T : never;
+        type SelectEventDetail = Events["select"]["detail"];
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Testing default any type
         expectTypeOf<SelectEventDetail["selectedIds"]>().toEqualTypeOf<any[]>();
       });
@@ -892,8 +885,7 @@ describe("MultiSelect", () => {
         type UnionItem = { id: UnionId; text: string };
         type UnionComponent = MultiSelectComponent<UnionItem>;
         type UnionEvents = ComponentEvents<UnionComponent>;
-        type UnionSelectDetail =
-          UnionEvents["select"] extends CustomEvent<infer T> ? T : never;
+        type UnionSelectDetail = UnionEvents["select"]["detail"];
         expectTypeOf<UnionSelectDetail["selectedIds"]>().toEqualTypeOf<
           UnionId[]
         >();
@@ -918,9 +910,7 @@ describe("MultiSelect", () => {
           readonly InferredId[] | undefined
         >();
 
-        type SelectEvent = Events["select"];
-        type SelectEventDetail =
-          SelectEvent extends CustomEvent<infer T> ? T : never;
+        type SelectEventDetail = Events["select"]["detail"];
         expectTypeOf<SelectEventDetail["selectedIds"]>().toEqualTypeOf<
           InferredId[]
         >();

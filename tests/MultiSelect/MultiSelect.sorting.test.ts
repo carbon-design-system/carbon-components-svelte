@@ -3,6 +3,7 @@ import type MultiSelectComponent from "carbon-components-svelte/MultiSelect/Mult
 import type { MultiSelectItem } from "carbon-components-svelte/MultiSelect/MultiSelect.svelte";
 import type { ComponentProps } from "svelte";
 import { tick } from "svelte";
+import { createItems } from "../utils/create-items";
 import { isSvelte5 } from "../utils/svelte-version";
 import MultiSelect from "./MultiSelect.test.svelte";
 import {
@@ -13,6 +14,11 @@ import {
   optionTexts,
   toggleOption,
 } from "./helpers";
+
+const createSortItem = () =>
+  vi.fn((a: MultiSelectItem, b: MultiSelectItem) =>
+    a.text.localeCompare(b.text),
+  );
 
 describe("MultiSelect", () => {
   describe("sorting behavior", () => {
@@ -38,15 +44,8 @@ describe("MultiSelect", () => {
       expect(nthRenderedOptionText(0)).toBe("A");
     });
 
-    it("does not double re-sort when toggling with selectionFeedback: top", async () => {
-      let sortCallCount = 0;
-
-      // Wrap sortItem to count how many comparisons occur per toggle.
-      const sortItem = (a: { text: string }, b: { text: string }) => {
-        sortCallCount++;
-        return a.text.localeCompare(b.text);
-      };
-
+    it("does not re-sort when toggling with selectionFeedback: top", async () => {
+      const sortItem = createSortItem();
       render(MultiSelect, {
         props: {
           items: [
@@ -62,19 +61,12 @@ describe("MultiSelect", () => {
       });
 
       await openMenu();
-      sortCallCount = 0;
+      sortItem.mockClear();
 
-      // Toggle two items so both checked and unchecked partitions would be
-      // sorted under a naive implementation.
+      // A toggle changes which partition an item is in, not the order.
       await toggleOption("C");
       await toggleOption("E");
-      const callsForTwoToggles = sortCallCount;
-
-      // A toggle never changes alphabetical order, only which partition an
-      // entry belongs to, so `sort()` now partitions a cached, already-sorted
-      // base order instead of re-sorting each partition. Zero comparator
-      // calls (a stronger guarantee than "not doubled").
-      expect(callsForTwoToggles).toBe(0);
+      expect(sortItem).not.toHaveBeenCalled();
     });
 
     it("re-sorts when selectedIds changes externally with selectionFeedback: top", async () => {
@@ -164,9 +156,7 @@ describe("MultiSelect", () => {
         await rerender({ selectedIds: ["2"] });
         await openMenu();
 
-        expect(nthRenderedOptionText(0)).toBe("A");
-        expect(nthRenderedOptionText(1)).toBe("B");
-        expect(nthRenderedOptionText(2)).toBe("C");
+        expect(optionTexts()).toEqual(["A", "B", "C"]);
         expect(optionByText("A")).toHaveAttribute("aria-selected", "false");
         expect(optionByText("B")).toHaveAttribute("aria-selected", "true");
         expect(optionByText("C")).toHaveAttribute("aria-selected", "false");
@@ -182,9 +172,7 @@ describe("MultiSelect", () => {
         await openMenu();
         await toggleOption("C");
 
-        const selectedIds = onSelect.mock.calls.at(-1)?.[0]?.selectedIds;
-        expect(selectedIds).toHaveLength(2);
-        expect(selectedIds).toEqual(expect.arrayContaining(["2", "3"]));
+        expect(onSelect.mock.calls.at(-1)?.[0].selectedIds).toEqual(["2", "3"]);
       });
 
       it("checks externally selected items while open with top-after-reopen, reordering on reopen", async () => {
@@ -235,9 +223,7 @@ describe("MultiSelect", () => {
       });
 
       await openMenu();
-      expect(nthRenderedOptionText(0)).toBe("Item 1");
-      expect(nthRenderedOptionText(1)).toBe("Item 2");
-      expect(nthRenderedOptionText(2)).toBe("Item 10");
+      expect(optionTexts()).toEqual(["Item 1", "Item 2", "Item 10"]);
     });
 
     it("exposes sortedItems via bind", async () => {
@@ -307,29 +293,17 @@ function referenceFixedOrder(
 
 describe("MultiSelect sort-once, partition-after", () => {
   it("does not call sortItem for an external selectedIds change with selectionFeedback=top", async () => {
-    const calls: number[] = [];
-    const sortItem: ComponentProps<MultiSelectComponent>["sortItem"] = (
-      a,
-      b,
-    ) => {
-      calls.push(1);
-      return a.text.localeCompare(b.text);
-    };
-    const items = Array.from({ length: 20 }, (_, i) => ({
-      id: String(i),
-      text: `Option ${i}`,
-    }));
-
+    const sortItem = createSortItem();
     const { rerender } = render(MultiSelect, {
-      props: { items, selectionFeedback: "top", sortItem },
+      props: { items: createItems(20), selectionFeedback: "top", sortItem },
     });
 
-    calls.length = 0;
+    sortItem.mockClear();
     await rerender({ selectedIds: ["5"] });
-    expect(calls).toHaveLength(0);
+    expect(sortItem).not.toHaveBeenCalled();
 
     await rerender({ selectedIds: ["5", "12"] });
-    expect(calls).toHaveLength(0);
+    expect(sortItem).not.toHaveBeenCalled();
   });
 
   it("matches sorting each partition independently, for shuffled input with ties", () => {
@@ -351,9 +325,7 @@ describe("MultiSelect sort-once, partition-after", () => {
       props: { items, selectedIds, selectionFeedback: "top", sortItem },
     });
 
-    const actual = (component.sortedItems ?? [])
-      .filter((entry) => !entry.isSelectAll)
-      .map((entry) => entry.id);
+    const actual = component.sortedItems?.map((entry) => entry.id);
     expect(actual).toEqual(referenceTopOrder(items, selectedIds, sortItem));
   });
 
@@ -371,9 +343,7 @@ describe("MultiSelect sort-once, partition-after", () => {
       props: { items, selectionFeedback: "fixed", sortItem },
     });
 
-    const actual = (component.sortedItems ?? [])
-      .filter((entry) => !entry.isSelectAll)
-      .map((entry) => entry.id);
+    const actual = component.sortedItems?.map((entry) => entry.id);
     expect(actual).toEqual(referenceFixedOrder(items, sortItem));
   });
 });
@@ -416,11 +386,11 @@ describe("MultiSelect sortItem opt-out", () => {
         },
       });
 
-      expect(
-        (component.sortedItems ?? [])
-          .filter((entry) => !entry.isSelectAll)
-          .map((entry) => entry.id),
-      ).toEqual(["1", "2", "0"]);
+      expect(component.sortedItems?.map((entry) => entry.id)).toEqual([
+        "1",
+        "2",
+        "0",
+      ]);
     },
   );
 });
@@ -431,11 +401,6 @@ describe("MultiSelect new-but-equal items", () => {
     { id: "1", text: "A" },
     { id: "2", text: "B" },
   ];
-
-  const createSortItem = () =>
-    vi.fn((a: MultiSelectItem, b: MultiSelectItem) =>
-      a.text.localeCompare(b.text),
-    );
 
   it("does not re-sort for equal items, and re-sorts for different ones", async () => {
     const sortItem = createSortItem();
@@ -572,7 +537,7 @@ describe("MultiSelect skips re-sorting for a new-but-equal selectedIds, selectio
     expect(component.sortedItems).not.toBe(before);
     expect(
       component.sortedItems?.filter((entry) => entry.checked).map((e) => e.id),
-    ).toEqual(expect.arrayContaining(["1", "3"]));
+    ).toEqual(["1", "3"]);
   });
 });
 
