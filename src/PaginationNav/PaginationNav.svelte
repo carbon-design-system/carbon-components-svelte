@@ -158,6 +158,13 @@
   function opensElsewhere(event) {
     return pageHref !== undefined && isModifiedClick(event);
   }
+
+  /** @param {number} next */
+  function choosePage(next) {
+    page = next;
+    statusPage = next;
+    dispatch("change", { page });
+  }
 </script>
 
 <nav aria-label={labelText} class:bx--pagination-nav={true} {...$$restProps}>
@@ -180,8 +187,7 @@
             page--;
           }
           dispatch("click:button--previous", { page });
-          statusPage = page;
-          dispatch("change", { page });
+          choosePage(page);
         }}
       />
     </li>
@@ -192,10 +198,7 @@
         active={page === 1}
         href={pageHref?.(1)}
         on:click={(event) => {
-          if (opensElsewhere(event)) return;
-          page = 1;
-          statusPage = page;
-          dispatch("change", { page });
+          if (!opensElsewhere(event)) choosePage(1);
         }}
       />
     {/if}
@@ -206,11 +209,7 @@
       {pageHref}
       fromIndex={startOffset}
       count={front}
-      on:select={(event) => {
-        page = event.detail.index;
-        statusPage = page;
-        dispatch("change", { page });
-      }}
+      on:select={(event) => choosePage(event.detail.index)}
     />
     {#each items as item (item)}
       <PaginationItem
@@ -219,10 +218,7 @@
         active={page === item + 1}
         href={pageHref?.(item + 1)}
         on:click={(event) => {
-          if (opensElsewhere(event)) return;
-          page = item + 1;
-          statusPage = page;
-          dispatch("change", { page });
+          if (!opensElsewhere(event)) choosePage(item + 1);
         }}
       />
     {/each}
@@ -233,11 +229,7 @@
       {pageHref}
       fromIndex={total - back - 1}
       count={back}
-      on:select={(event) => {
-        page = event.detail.index;
-        statusPage = page;
-        dispatch("change", { page });
-      }}
+      on:select={(event) => choosePage(event.detail.index)}
     />
     {#if total > 1}
       <PaginationItem
@@ -246,10 +238,7 @@
         active={page === total}
         href={pageHref?.(total)}
         on:click={(event) => {
-          if (opensElsewhere(event)) return;
-          page = total;
-          statusPage = page;
-          dispatch("change", { page });
+          if (!opensElsewhere(event)) choosePage(total);
         }}
       />
     {/if}
@@ -271,8 +260,7 @@
             page++;
           }
           dispatch("click:button--next", { page });
-          statusPage = page;
-          dispatch("change", { page });
+          choosePage(page);
         }}
       />
     </li>
