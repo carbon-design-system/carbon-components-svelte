@@ -55,6 +55,22 @@ const MAX_PATH_CACHE_SIZE = 1000;
 const pathCache = new BoundedFifoCache(MAX_PATH_CACHE_SIZE);
 
 /**
+ * The keys of a nested path like "contact.company".
+ * @param {string} path
+ * @returns {ReadonlyArray<string>}
+ */
+export function splitPath(path) {
+  let segments = pathCache.get(path);
+  if (!segments) {
+    segments = path.split(PATH_SPLIT_REGEX).filter((p) => p);
+    if (segments.length > 1) {
+      pathCache.set(path, segments);
+    }
+  }
+  return segments;
+}
+
+/**
  * Resolves a nested property path in an object.
  * Supports both direct property access and nested paths like "contact.company".
  * @template {Record<string, unknown>} T
@@ -65,15 +81,7 @@ const pathCache = new BoundedFifoCache(MAX_PATH_CACHE_SIZE);
 export function resolvePath(object, path) {
   if (path in object) return object[path];
 
-  let segments = pathCache.get(path);
-  if (!segments) {
-    segments = path.split(PATH_SPLIT_REGEX).filter((p) => p);
-    if (segments.length > 1) {
-      pathCache.set(path, segments);
-    }
-  }
-
-  return (segments ?? []).reduce(
+  return splitPath(path).reduce(
     /**
      * @param {unknown} acc
      * @param {string} p
