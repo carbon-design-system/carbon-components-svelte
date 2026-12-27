@@ -141,8 +141,6 @@
   $: dialogId = `${id}-content`;
   $: titleId = `${id}-title`;
   $: triggerId = `${id}-target`;
-  // The heading sits one level below the enclosing `Section`'s heading, and
-  // is an `h2` outside one.
   $: headingTag = `h${sectionLevel ? Math.min($sectionLevel + 1, 6) : 2}`;
   $: hasTitle = !!(titleText || $$slots.titleChildren);
 
