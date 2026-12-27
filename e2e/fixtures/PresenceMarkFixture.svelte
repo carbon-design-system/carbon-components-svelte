@@ -14,8 +14,8 @@
     { key: "tue", value: "Tue 29" },
     { key: "wed", value: "Wed 30" },
   ] as const;
-  const farid = { name: "Farid Rahimi", color: "teal" } as const;
-  const ines = { name: "Ines Almeida", color: "purple" } as const;
+  const farid = { name: "Farid Rahimi", backgroundColor: "teal" } as const;
+  const ines = { name: "Ines Almeida", backgroundColor: "purple" } as const;
   const rows = [
     { id: "piotr", name: "Piotr Nowak", mon: "06–14", tue: "", wed: "" },
     { id: "lena", name: "Lena Krause", mon: "", tue: "14–22", wed: "06–14" },

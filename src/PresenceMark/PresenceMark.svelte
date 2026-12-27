@@ -20,11 +20,11 @@
   export let state = "choosing";
 
   /**
-   * Specify the color, the same as on the person's `UserAvatar`. `"auto"`
-   * picks one from `name`.
+   * Specify the background color, the same as on the person's `UserAvatar`.
+   * `"auto"` picks one from `name`.
    * @type {"auto" | "red" | "magenta" | "purple" | "blue" | "cyan" | "teal" | "green" | "gray" | "cool-gray" | "warm-gray"}
    */
-  export let color = "auto";
+  export let backgroundColor = "auto";
 
   /**
    * Specify the initials. Defaults to those of `name`.
@@ -56,9 +56,9 @@
   $: hue =
     state === "offline"
       ? "gray"
-      : color === "auto"
+      : backgroundColor === "auto"
         ? getAvatarBackgroundColor(name)
-        : color;
+        : backgroundColor;
   $: text = stateText(state, name);
   $: rootClass = [
     "bx--presence-mark",

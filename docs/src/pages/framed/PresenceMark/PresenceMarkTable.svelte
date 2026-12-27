@@ -14,8 +14,8 @@
     { id: "nils", name: "Nils Hartwig", mon: "14–22", tue: "", wed: "" },
   ];
 
-  const farid = { name: "Farid Rahimi", color: "teal" } as const;
-  const ines = { name: "Ines Almeida", color: "purple" } as const;
+  const farid = { name: "Farid Rahimi", backgroundColor: "teal" } as const;
+  const ines = { name: "Ines Almeida", backgroundColor: "purple" } as const;
 
   const marks = new Map([
     ["piotr-mon", { ...ines, state: "given" as const }],
