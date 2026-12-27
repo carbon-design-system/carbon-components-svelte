@@ -57,10 +57,13 @@
 
   import { createEventDispatcher } from "svelte";
   import { rovingFocus } from "../../utils/roving-focus.js";
+  import { pressStrip } from "../utils/press-strip.js";
 
   const dispatch = createEventDispatcher();
 
   let focusedIndex = -1;
+  /** @type {null | import("../utils/press-strip.js").PressStripMark} */
+  let held = null;
 
   $: words = {
     win: "win",
@@ -164,7 +167,17 @@
 >
   <!-- A win rises from the middle, a loss drops from it, a tie is a dash
        on it: the outcome is in the position, not only the color. -->
-  <span class:bx--viz-winloss__track={true} use:rovingResults={selectable}>
+  <span
+    class:bx--viz-winloss__track={true}
+    class:bx--viz-press-strip={selectable}
+    use:rovingResults={selectable}
+    use:pressStrip={{
+      enabled: selectable,
+      selector: ".bx--viz-winloss__result",
+      onHold: (mark) => (held = mark),
+      onPress: (index, event) => select(results[index], index, event),
+    }}
+  >
     {#each results as result, i (result.id ?? i)}
       {#if selectable}
         <button
@@ -185,6 +198,13 @@
         ></span>
       {/if}
     {/each}
+    {#if held}
+      <span
+        class:bx--viz-press-label={true}
+        aria-hidden="true"
+        style:--bx-viz-press={held.x}>{held.label}</span
+      >
+    {/if}
   </span>
   {#if showValue && results.length > 0}
     <span class:bx--viz-winloss__value={true}><bdi>{short}</bdi></span>

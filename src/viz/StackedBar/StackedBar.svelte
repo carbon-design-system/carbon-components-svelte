@@ -121,6 +121,7 @@
   import SkeletonText from "../../SkeletonText/SkeletonText.svelte";
   import { formatShare, resolveFormat } from "../utils/format-compact.js";
   import { getPageColors } from "../utils/page-colors.js";
+  import { pressStrip } from "../utils/press-strip.js";
   import { rovingButtons } from "../utils/roving-buttons.js";
   import { shareParts } from "../utils/share-parts.js";
   import { getShares } from "../utils/shares.js";
@@ -130,6 +131,8 @@
   const dispatch = createEventDispatcher();
 
   let focusedIndex = 0;
+  /** @type {null | import("../utils/press-strip.js").PressStripMark} */
+  let held = null;
 
   $: shares = getShares(data, { maxSegments, otherLabel, whole: max });
   $: parts = shareParts(shares.segments, {
@@ -207,6 +210,7 @@
   {:else}
     <div
       class:bx--viz-stacked-bar__track={true}
+      class:bx--viz-press-strip={selectable}
       aria-hidden={selectable || label ? undefined : "true"}
       use:rovingButtons={{
         enabled: selectable,
@@ -214,6 +218,12 @@
         orientation: "horizontal",
         getActiveIndex: () => tabStopIndex,
         onMove: moveTo,
+      }}
+      use:pressStrip={{
+        enabled: selectable,
+        selector: ".bx--viz-stacked-bar__segment",
+        onHold: (mark) => (held = mark),
+        onPress: (index, event) => select(parts[index], event),
       }}
     >
       {#each parts as part, i (part.id)}
@@ -245,6 +255,13 @@
           class:bx--viz-stacked-bar__rest={true}
           style:--bx-viz-pct={shares.restShare * 100}
         ></span>
+      {/if}
+      {#if held}
+        <span
+          class:bx--viz-press-label={true}
+          aria-hidden="true"
+          style:--bx-viz-press={held.x}>{held.label}</span
+        >
       {/if}
     </div>
     {#if labels === "below"}

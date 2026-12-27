@@ -1,0 +1,48 @@
+/// A strip of small marks that is one press area, higher than the marks. The
+/// area is behind the marks, so each keeps its own hover and press.
+/// @access private
+/// @group viz
+@mixin viz-press-strip {
+  .#{$prefix}--viz-press-strip {
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+    // The page still scrolls up and down from here.
+    touch-action: pan-y;
+
+    &::after {
+      position: absolute;
+      z-index: -1;
+      block-size: max(100%, #{to-rem(24px)});
+      content: "";
+      inset-block-start: 50%;
+      inset-inline: 0;
+      transform: translateY(-50%);
+
+      @media (pointer: coarse) {
+        block-size: max(100%, #{to-rem(44px)});
+      }
+    }
+  }
+
+  // The name of the mark under a finger, above the area. It shifts by its own
+  // share of the strip, so it stays within both ends.
+  .#{$prefix}--viz-press-label {
+    position: absolute;
+    z-index: 3;
+    background: $background-inverse;
+    color: $text-inverse;
+    inset-block-end: calc(50% + max(50%, #{to-rem(22px)}) + #{to-rem(8px)});
+    left: calc(var(--bx-viz-press) * 1%);
+    padding: $carbon--spacing-02 $carbon--spacing-03;
+    pointer-events: none;
+    transform: translateX(calc(var(--bx-viz-press) * -1%));
+    white-space: nowrap;
+
+    @include type-style("label-01");
+  }
+}
+
+@include exports("viz-press-strip") {
+  @include viz-press-strip;
+}

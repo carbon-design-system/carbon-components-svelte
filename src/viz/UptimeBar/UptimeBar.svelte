@@ -66,10 +66,13 @@
   import { createEventDispatcher } from "svelte";
   import { rovingFocus } from "../../utils/roving-focus.js";
   import { formatPercent } from "../utils/format-compact.js";
+  import { pressStrip } from "../utils/press-strip.js";
 
   const dispatch = createEventDispatcher();
 
   let focusedIndex = -1;
+  /** @type {null | import("../utils/press-strip.js").PressStripMark} */
+  let held = null;
 
   $: words = {
     ok: "Operational",
@@ -162,7 +165,17 @@
   aria-hidden={selectable || label || showValue ? undefined : "true"}
   {...$$restProps}
 >
-  <span class:bx--viz-uptime__track={true} use:rovingPeriods={selectable}>
+  <span
+    class:bx--viz-uptime__track={true}
+    class:bx--viz-press-strip={selectable}
+    use:rovingPeriods={selectable}
+    use:pressStrip={{
+      enabled: selectable,
+      selector: ".bx--viz-uptime__period",
+      onHold: (mark) => (held = mark),
+      onPress: (index, event) => select(data[index], index, event),
+    }}
+  >
     {#each data as period, i (period.id ?? i)}
       {#if selectable}
         <button
@@ -183,6 +196,13 @@
         ></span>
       {/if}
     {/each}
+    {#if held}
+      <span
+        class:bx--viz-press-label={true}
+        aria-hidden="true"
+        style:--bx-viz-press={held.x}>{held.label}</span
+      >
+    {/if}
   </span>
   {#if showValue && text}
     <span class:bx--viz-uptime__value={true}><bdi>{text}</bdi></span>
