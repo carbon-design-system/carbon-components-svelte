@@ -694,6 +694,11 @@
   let highlightedIndex = -1;
   let highlightOrigin = /** @type {"keyboard" | null} */ (null);
   let prevHighlightedIndex = -1;
+  /**
+   * The list `highlightedIndex` is a position in.
+   * @type {ReadonlyArray<Item>}
+   */
+  let highlightItems = [];
   let valueBeforeOpen = "";
   let prevInputLength = 0;
   let listScrollTop = 0;
@@ -871,6 +876,28 @@
       navigableCount,
     );
     highlightOrigin = "keyboard";
+  }
+
+  /**
+   * Keep the highlight on its option when another list replaces the one its
+   * index is for. An option the new list leaves out loses the highlight.
+   * @param {ReadonlyArray<Item>} items
+   * @param {number} createIndex
+   */
+  function keepHighlight(items, createIndex) {
+    const itemsBefore = highlightItems;
+    highlightItems = items;
+    if (highlightedIndex === -1) return;
+    if (highlightedIndex >= itemsBefore.length) {
+      highlightedIndex = createIndex;
+    } else {
+      const highlightedItemId = itemsBefore[highlightedIndex].id;
+      if (items[highlightedIndex]?.id === highlightedItemId) return;
+      highlightedIndex = items.findIndex(
+        (item) => item.id === highlightedItemId,
+      );
+    }
+    if (highlightedIndex === -1) highlightOrigin = null;
   }
 
   /**
@@ -1300,6 +1327,7 @@
     trimmedQuery.length > 0 &&
     !options.some((item) => labelMatchesInput(item, trimmedQuery));
   $: createOptionIndex = showCreateOption ? filteredItems.length : -1;
+  $: keepHighlight(filteredItems, createOptionIndex);
   $: createOptionLabel =
     typeof createOptionText === "function"
       ? createOptionText(trimmedQuery)
