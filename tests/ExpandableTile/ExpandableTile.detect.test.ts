@@ -14,6 +14,7 @@ describe("ExpandableTile interactive content", () => {
 
     const tile = screen.getByTestId("tile");
     expect(tile.tagName).toBe("BUTTON");
+    expect(tile).not.toHaveClass("bx--tile--expandable--interactive");
     expect(tile).toHaveAttribute("aria-controls", "detect-content");
     expect(container.querySelector("#detect-content")).toHaveClass(
       "bx--tile-content__below-the-fold",
