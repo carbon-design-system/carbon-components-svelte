@@ -63,23 +63,9 @@ describe("applyColumnSettings", () => {
     ]);
   });
 
-  it("ignores unknown keys in settings.order", () => {
+  it("ignores unknown keys in settings.order and appends missing headers in order", () => {
     const result = applyColumnSettings(headers, {
       order: ["port", "name", "ghost"],
-      hidden: [],
-    });
-
-    expect(result.map((header) => header.key)).toEqual([
-      "port",
-      "name",
-      "protocol",
-      "actions",
-    ]);
-  });
-
-  it("appends headers missing from settings.order, keeping their relative order", () => {
-    const result = applyColumnSettings(headers, {
-      order: ["port"],
       hidden: [],
     });
 

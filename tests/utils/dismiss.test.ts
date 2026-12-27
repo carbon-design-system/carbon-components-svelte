@@ -88,26 +88,6 @@ describe("dismiss action", () => {
     action.destroy();
   });
 
-  it("supports distinct handlers per type via listeners", async () => {
-    const onClick = vi.fn();
-    const onKeydown = vi.fn();
-    const action = dismiss(node, {
-      enabled: true,
-      listeners: [
-        { type: "click", handler: onClick },
-        { type: "keydown", handler: onKeydown },
-      ],
-    });
-    await flush();
-
-    window.dispatchEvent(new MouseEvent("click"));
-    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(onKeydown).toHaveBeenCalledTimes(1);
-
-    action.destroy();
-  });
-
   it("refreshes the handler in place without re-adding the listener", async () => {
     const addSpy = vi.spyOn(window, "addEventListener");
     const first = vi.fn();

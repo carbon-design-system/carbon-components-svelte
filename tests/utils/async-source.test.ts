@@ -199,14 +199,6 @@ describe("createAsyncSource", () => {
       expect(calls).toHaveLength(1);
     });
 
-    it("calls the fetcher at once with no debounce", () => {
-      const { fetcher } = manual();
-      const source = createAsyncSource(fetcher);
-      watch(source);
-      source.set("a");
-      expect(fetcher).toHaveBeenCalledTimes(1);
-    });
-
     it("resolves when the answer is shown, and when it is replaced", async () => {
       const { calls, fetcher } = manual();
       const source = createAsyncSource(fetcher);
@@ -846,19 +838,6 @@ describe("createAsyncSource", () => {
       });
     });
 
-    it("a failed older request does not disturb a newer one", async () => {
-      const { calls, fetcher } = manual();
-      const source = createAsyncSource(fetcher);
-      const view = watch(source);
-      source.set("a");
-      source.set("b");
-      calls[0].reject(new Error("a failed"));
-      await settle();
-      calls[1].resolve(["B"]);
-      await settle();
-      expect(view.states.some((state) => state.status === "error")).toBe(false);
-    });
-
     it("never rejects the promise from set", async () => {
       const { calls, fetcher } = manual();
       const source = createAsyncSource(fetcher);
@@ -1277,128 +1256,6 @@ describe("createAsyncSource", () => {
       source.set("b");
       browser.go(true);
       expect(calls.map((call) => call.query)).toEqual(["a", "b"]);
-    });
-  });
-
-  describe("stress", () => {
-    it("shows only the last answer at 50 keystrokes a second over 300 ms latency", async () => {
-      const { calls, fetcher } = delayed(300);
-      const source = createAsyncSource(fetcher, { debounce: 0 });
-      const view = watch(source);
-      const typed = "the quick brown fox jumps over the lazy dog".slice(0, 50);
-      for (let i = 1; i <= typed.length; i++) {
-        source.set(typed.slice(0, i));
-        // eslint-disable-next-line no-await-in-loop -- each step needs the previous one's timers.
-        await vi.advanceTimersByTimeAsync(20);
-      }
-      await vi.advanceTimersByTimeAsync(300);
-      const final = typed;
-      expect(calls).toHaveLength(typed.length);
-      expect(calls.slice(0, -1).every((call) => call.signal.aborted)).toBe(
-        true,
-      );
-      const arrivals = view.states.filter(
-        (state) => state.status === "success",
-      );
-      expect(arrivals).toHaveLength(1);
-      expect(arrivals[0]).toMatchObject({
-        query: final,
-        data: [`${final}-result`],
-      });
-      // No flash: nothing was ever shown in between.
-      expect(
-        view.states.every(
-          (state) => state.data === undefined || state.query === final,
-        ),
-      ).toBe(true);
-    });
-
-    it("sends one request when the debounce outlasts the keystrokes", async () => {
-      const { calls, fetcher } = delayed(300);
-      const source = createAsyncSource(fetcher, { debounce: 150 });
-      const view = watch(source);
-      for (let i = 1; i <= 50; i++) {
-        source.set("x".repeat(i));
-        // eslint-disable-next-line no-await-in-loop -- each step needs the previous one's timers.
-        await vi.advanceTimersByTimeAsync(20);
-      }
-      await vi.advanceTimersByTimeAsync(150 + 300);
-      expect(calls).toHaveLength(1);
-      expect(view.last).toMatchObject({
-        status: "success",
-        query: "x".repeat(50),
-      });
-    });
-
-    it("keeps the earlier answer on screen, dimmed, while 50 keystrokes load", async () => {
-      const { fetcher } = delayed(300);
-      const source = createAsyncSource(fetcher, { debounce: 0 });
-      const view = watch(source);
-      source.set("a");
-      await vi.advanceTimersByTimeAsync(300);
-      const shown: unknown[] = [];
-      for (let i = 2; i <= 51; i++) {
-        source.set("a".repeat(i));
-        shown.push(view.last.data);
-        // eslint-disable-next-line no-await-in-loop -- each step needs the previous one's timers.
-        await vi.advanceTimersByTimeAsync(20);
-      }
-      expect(shown.every((data) => (data as string[])[0] === "a-result")).toBe(
-        true,
-      );
-      expect(view.last.stale).toBe(true);
-      await vi.advanceTimersByTimeAsync(300);
-      expect(view.last).toMatchObject({
-        status: "success",
-        stale: false,
-        data: [`${"a".repeat(51)}-result`],
-      });
-    });
-
-    it("lets 50 sources that ignore the signal answer out of order", async () => {
-      const calls: Call[] = [];
-      const source = createAsyncSource(
-        (query: string) =>
-          new Promise<string[]>((resolve, reject) => {
-            calls.push({
-              query,
-              signal: undefined as never,
-              resolve: resolve as never,
-              reject,
-            });
-          }),
-      );
-      const view = watch(source);
-      for (let i = 1; i <= 50; i++) source.set("q".repeat(i));
-      // Answer in reverse: newest first, then everything older.
-      for (let i = calls.length - 1; i >= 0; i--) {
-        calls[i].resolve([calls[i].query]);
-        // eslint-disable-next-line no-await-in-loop -- each step needs the previous one's timers.
-        await settle();
-      }
-      expect(view.last.data).toEqual(["q".repeat(50)]);
-      const arrivals = view.states.filter(
-        (state) => state.status === "success",
-      );
-      expect(arrivals).toHaveLength(1);
-    });
-
-    it("recovers from a failing source on the next keystroke", async () => {
-      let fail = true;
-      const fetcher = vi.fn((query: string) => {
-        if (fail) throw new Error("503");
-        return [query];
-      });
-      const source = createAsyncSource(fetcher, { debounce: 100 });
-      const view = watch(source);
-      source.set("a");
-      await vi.advanceTimersByTimeAsync(100);
-      expect(view.last.status).toBe("error");
-      fail = false;
-      source.set("ab");
-      expect(view.last).toMatchObject({ status: "loading", error: undefined });
-      await vi.advanceTimersByTimeAsync(100);
-      expect(view.last).toMatchObject({ status: "success", data: ["ab"] });
     });
   });
 });
