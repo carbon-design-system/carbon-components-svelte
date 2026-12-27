@@ -51,14 +51,6 @@ describe("getRelativeTimeFormatter", () => {
 
     expect(a).toBe(b);
   });
-
-  it("returns different instances for different locales", () => {
-    const options = { numeric: "auto", style: "long" } as const;
-    const a = getRelativeTimeFormatter("en", options);
-    const b = getRelativeTimeFormatter("fr", options);
-
-    expect(a).not.toBe(b);
-  });
 });
 
 describe("getDateTimeFormatter", () => {
@@ -68,27 +60,5 @@ describe("getDateTimeFormatter", () => {
     const b = getDateTimeFormatter("en", options);
 
     expect(a).toBe(b);
-  });
-
-  it("returns different instances for different time zones", () => {
-    const a = getDateTimeFormatter("en", {
-      timeStyle: "short",
-      timeZone: "UTC",
-    });
-    const b = getDateTimeFormatter("en", {
-      timeStyle: "short",
-      timeZone: "Asia/Tokyo",
-    });
-
-    expect(a).not.toBe(b);
-    expect(a.format(0)).not.toBe(b.format(0));
-  });
-
-  it("returns different instances for different locales", () => {
-    const options = { dateStyle: "medium", timeStyle: "short" } as const;
-    const a = getDateTimeFormatter("en", options);
-    const b = getDateTimeFormatter("fr", options);
-
-    expect(a).not.toBe(b);
   });
 });

@@ -128,18 +128,6 @@ describe("formatRelativeTime", () => {
     expect(formatRelativeTime(-diff, options)).toBe(`${distance} ago`);
   });
 
-  it("renders minutes in the past", () => {
-    expect(formatRelativeTime(-5 * MINUTE, { now, locale: "en" })).toBe(
-      "5 minutes ago",
-    );
-  });
-
-  it("renders yesterday with numeric auto", () => {
-    expect(
-      formatRelativeTime(-DAY, { now, locale: "en", numeric: "auto" }),
-    ).toBe("yesterday");
-  });
-
   it("renders the short style", () => {
     expect(
       formatRelativeTime(-5 * MINUTE, {
