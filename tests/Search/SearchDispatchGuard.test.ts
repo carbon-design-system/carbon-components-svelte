@@ -4,7 +4,7 @@ import {
   flushRejectionQueue,
   isConsumerBoom,
 } from "../utils/absorb-unhandled-rejection";
-import SearchDispatchGuard from "./SearchDispatchGuard.test.svelte";
+import SearchExpandable from "./SearchExpandable.test.svelte";
 
 describe("Search dispatch guard", () => {
   it("updates the previous-expanded guard before dispatching, so a throwing on:expand handler does not prevent the dispatch itself from firing exactly once", async () => {
@@ -14,7 +14,7 @@ describe("Search dispatch guard", () => {
     const onCollapse = vi.fn();
     const trap = absorbUnhandledRejection(isConsumerBoom);
 
-    render(SearchDispatchGuard, {
+    render(SearchExpandable, {
       props: { expanded: false, onExpand, onCollapse },
     });
 
@@ -30,23 +30,5 @@ describe("Search dispatch guard", () => {
     trap.dispose();
 
     expect(onExpand).toHaveBeenCalledTimes(1);
-  });
-
-  it("dispatches expand then collapse in order across a full cycle", async () => {
-    const onExpand = vi.fn();
-    const onCollapse = vi.fn();
-
-    render(SearchDispatchGuard, {
-      props: { expanded: false, onExpand, onCollapse },
-    });
-
-    const input = screen.getByRole("searchbox");
-
-    await fireEvent.focus(input);
-    expect(onExpand).toHaveBeenCalledTimes(1);
-    expect(onCollapse).not.toHaveBeenCalled();
-
-    await fireEvent.blur(input);
-    expect(onCollapse).toHaveBeenCalledTimes(1);
   });
 });

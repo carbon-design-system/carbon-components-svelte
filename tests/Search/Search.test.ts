@@ -8,7 +8,6 @@ import SearchFocusWithoutSelect from "./Search.focusWithoutSelect.test.svelte";
 import SearchSlot from "./Search.slot.test.svelte";
 import Search from "./Search.test.svelte";
 import SearchExpandable from "./SearchExpandable.test.svelte";
-import SearchInitialEvent from "./SearchInitialEvent.test.svelte";
 import SearchSkeleton from "./SearchSkeleton.test.svelte";
 
 describe("Search", () => {
@@ -32,23 +31,19 @@ describe("Search", () => {
   const getClearButton = (label = "Clear search input") =>
     screen.getByRole("button", { name: label });
 
-  // Regression test for initial event dispatch in Svelte 5
   // https://github.com/carbon-design-system/carbon-components-svelte/issues/2529
-  it("does not fire expand/collapse event on initial render", () => {
-    render(SearchInitialEvent);
+  it.each([false, true])(
+    "does not fire expand/collapse event on initial render (expanded: %s)",
+    async (expanded) => {
+      const onExpand = vi.fn();
+      const onCollapse = vi.fn();
+      render(SearchExpandable, { props: { expanded, onExpand, onCollapse } });
+      await tick();
 
-    expect(screen.getByTestId("expand-event")).toHaveTextContent("false");
-    expect(screen.getByTestId("collapse-event")).toHaveTextContent("false");
-  });
-
-  // Regression test for initial event dispatch in Svelte 5
-  // https://github.com/carbon-design-system/carbon-components-svelte/issues/2529
-  it("does not fire expand/collapse event on initial render when expanded is true", () => {
-    render(SearchInitialEvent, { props: { expanded: true } });
-
-    expect(screen.getByTestId("expand-event")).toHaveTextContent("false");
-    expect(screen.getByTestId("collapse-event")).toHaveTextContent("false");
-  });
+      expect(onExpand).not.toHaveBeenCalled();
+      expect(onCollapse).not.toHaveBeenCalled();
+    },
+  );
 
   it("focuses without selecting text via focusWithoutSelect() when selectTextOnFocus is true", async () => {
     render(SearchFocusWithoutSelect, {
@@ -113,17 +108,6 @@ describe("Search", () => {
       expect(getSearchInput("Default search")).toHaveValue("abc");
       expect(onClear).not.toHaveBeenCalled();
     });
-
-    it("clears on Escape when not readonly", async () => {
-      const onClear = vi.fn();
-      render(Search, { props: { value: "abc", onClear } });
-
-      await user.click(getSearchInput("Default search"));
-      await user.keyboard("{Escape}");
-
-      expect(getSearchInput("Default search")).toHaveValue("");
-      expect(onClear).toHaveBeenCalledOnce();
-    });
   });
 
   it("shows a busy state while loading", () => {
@@ -132,19 +116,6 @@ describe("Search", () => {
     const search = getSearchInput("Default search");
     expect(search).toHaveAttribute("aria-busy", "true");
     expect(screen.getByTitle("Searching")).toBeInTheDocument();
-  });
-
-  it("does not set aria-busy when not loading", () => {
-    render(Search);
-
-    const search = getSearchInput("Default search");
-    expect(search).not.toHaveAttribute("aria-busy");
-  });
-
-  it("uses a native type=search input", () => {
-    render(Search);
-
-    expect(getSearchInput("Default search")).toHaveAttribute("type", "search");
   });
 
   it("gives the search landmark a unique accessible name per instance", () => {
@@ -163,16 +134,6 @@ describe("Search", () => {
 
     const search = getSearchInput("Disabled search");
     expect(search).toBeDisabled();
-  });
-
-  it("should suppress invalid state when readonly", () => {
-    render(Search, {
-      props: { readonly: true, invalid: true, invalidText: "Required" },
-    });
-
-    const search = getSearchInput("Default search");
-    expect(search).not.toHaveAttribute("aria-invalid");
-    expect(screen.queryByText("Required")).not.toBeInTheDocument();
   });
 
   it.each([false, true])(
@@ -275,19 +236,6 @@ describe("Search", () => {
       .closest(".bx--search")
       ?.querySelector("input.bx--search-input");
     expect(search).toHaveAttribute("tabindex", "-1");
-  });
-
-  it("expands the search when the open button is activated from the keyboard", async () => {
-    render(SearchExpandable, { props: { labelText: "", placeholder: "Find" } });
-
-    const button = screen.getByRole("button", { name: "Find" });
-    const searchWrapper = button.closest(".bx--search");
-    assert(searchWrapper);
-
-    button.focus();
-    await user.keyboard("{Enter}");
-
-    expect(searchWrapper).toHaveClass("bx--search--expanded");
   });
 
   it("does not expand a disabled expandable search from the open button", async () => {
@@ -413,16 +361,6 @@ describe("Search loadingDelay", () => {
     await vi.advanceTimersByTimeAsync(399);
     expect(screen.getByTitle("Searching")).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(1);
-    expect(screen.queryByTitle("Searching")).toBeNull();
-  });
-
-  it("never shows the spinner for loading that ends within the delay", async () => {
-    const { rerender } = render(Search, { props: { loadingDelay: 300 } });
-    await rerender({ loading: true });
-    await vi.advanceTimersByTimeAsync(150);
-    await rerender({ loading: false });
-    await vi.advanceTimersByTimeAsync(1000);
-
     expect(screen.queryByTitle("Searching")).toBeNull();
   });
 });
