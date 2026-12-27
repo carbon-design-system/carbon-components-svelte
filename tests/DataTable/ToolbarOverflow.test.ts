@@ -1,30 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { nextFrame } from "../utils/next-frame";
+import { stubResizeObserver } from "../utils/stub-resize-observer";
 import { user } from "../utils/user";
 import ToolbarOverflow from "./ToolbarOverflow.test.svelte";
 
-/**
- * A `ResizeObserver` that reports the sizes a test sets, since jsdom lays
- * nothing out. The shared observer keeps one per constructor, so each test
- * gets a fresh class and a fresh observer.
- */
-function stubResizeObserver() {
-  const targets = new Set<Element>();
-  let callback: ResizeObserverCallback = () => {};
-  class FakeResizeObserver {
-    constructor(cb: ResizeObserverCallback) {
-      callback = cb;
-    }
-    observe(element: Element) {
-      targets.add(element);
-    }
-    unobserve(element: Element) {
-      targets.delete(element);
-    }
-    disconnect() {}
-  }
-  vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+function stubSizes() {
+  const observer = stubResizeObserver();
 
   let toolbar = 1000;
   let content = 300;
@@ -33,24 +15,16 @@ function stubResizeObserver() {
   async function report(sizes: { toolbar?: number; content?: number }) {
     toolbar = sizes.toolbar ?? toolbar;
     content = sizes.content ?? content;
-    const entries = [...targets].map((target) => {
-      const size = target.classList.contains("bx--table-toolbar")
-        ? toolbar
-        : content;
-      return {
-        target,
-        contentRect: new DOMRect(0, 0, size, 48),
-        borderBoxSize: [{ inlineSize: size, blockSize: 48 }],
-        contentBoxSize: [{ inlineSize: size, blockSize: 48 }],
-        devicePixelContentBoxSize: [],
-      };
-    });
-    callback(entries as unknown as ResizeObserverEntry[], {} as ResizeObserver);
+    observer.report(
+      (target) =>
+        target.classList.contains("bx--table-toolbar") ? toolbar : content,
+      48,
+    );
     await nextFrame();
     await tick();
     await tick();
   }
-  return { report, targets };
+  return { report, targets: observer.targets };
 }
 
 const more = () => screen.getByRole("button", { name: "More" });
@@ -59,7 +33,7 @@ const popover = () =>
   document.querySelector(".bx--toolbar-content__popover") as HTMLElement;
 
 async function renderCollapsed(props: Record<string, unknown> = {}) {
-  const observer = stubResizeObserver();
+  const observer = stubSizes();
   const result = render(ToolbarOverflow, { props });
   await tick();
   await observer.report({ toolbar: 200, content: 300 });
@@ -73,7 +47,7 @@ afterEach(() => {
 
 describe("Toolbar overflow", () => {
   it("keeps the default markup without overflow", async () => {
-    const { report } = stubResizeObserver();
+    const { report } = stubSizes();
     const { container } = render(ToolbarOverflow, {
       props: { overflow: "visible" },
     });
@@ -116,7 +90,7 @@ describe("Toolbar overflow", () => {
   });
 
   it("names the trigger with moreText", async () => {
-    const observer = stubResizeObserver();
+    const observer = stubSizes();
     render(ToolbarOverflow, { props: { moreText: "More actions" } });
     await tick();
     await observer.report({ toolbar: 200, content: 300 });
@@ -127,7 +101,7 @@ describe("Toolbar overflow", () => {
   });
 
   it("keeps the room other controls need beside the content", async () => {
-    const { report } = stubResizeObserver();
+    const { report } = stubSizes();
     render(ToolbarOverflow, { props: { reserve: 128 } });
     await tick();
 
@@ -230,7 +204,7 @@ describe("Toolbar overflow", () => {
   });
 
   it("hands focus to the trigger when the focused control collapses", async () => {
-    const observer = stubResizeObserver();
+    const observer = stubSizes();
     render(ToolbarOverflow);
     await tick();
     await observer.report({ toolbar: 1000, content: 300 });
