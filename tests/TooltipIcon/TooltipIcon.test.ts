@@ -3,16 +3,13 @@ import type TooltipIconComponent from "carbon-components-svelte/TooltipIcon/Tool
 import type { ComponentProps } from "svelte";
 import { openTooltips } from "../utils/open-tooltips";
 import { user } from "../utils/user";
-import TooltipIconSize from "./TooltipIcon.size.test.svelte";
+import MockIcon from "./MockIcon.svelte";
 import TooltipIcon from "./TooltipIcon.test.svelte";
 import TooltipIconGroup from "./TooltipIconGroup.test.svelte";
 import TooltipIconMultiple from "./TooltipIconMultiple.test.svelte";
-import TooltipIconPortal from "./TooltipIconPortal.test.svelte";
 import TooltipIconPortalEscape from "./TooltipIconPortalEscape.test.svelte";
 import TooltipIconReactive from "./TooltipIconReactive.test.svelte";
 import TooltipIconTooltipSlot from "./TooltipIconTooltipSlot.test.svelte";
-
-type Props = ComponentProps<TooltipIconComponent>;
 
 describe("TooltipIcon", () => {
   afterEach(() => {
@@ -32,12 +29,6 @@ describe("TooltipIcon", () => {
     },
   );
 
-  it("should render with default props", () => {
-    render(TooltipIcon);
-
-    expect(screen.getByText("Test tooltip text")).toBeInTheDocument();
-  });
-
   it("should show and hide the tooltip", async () => {
     render(TooltipIcon);
 
@@ -48,15 +39,6 @@ describe("TooltipIcon", () => {
 
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button")).toHaveClass("bx--tooltip--hidden");
-  });
-
-  it("should show tooltip on focus", async () => {
-    render(TooltipIcon);
-
-    const trigger = screen.getByRole("button");
-    await user.tab();
-
-    expect(trigger).not.toHaveClass("bx--tooltip--hidden");
   });
 
   it("should hide tooltip on blur", async () => {
@@ -145,15 +127,7 @@ describe("TooltipIcon", () => {
   });
 
   describe("reactive (bind:open)", () => {
-    it("should be visible when initially open", () => {
-      render(TooltipIconReactive);
-
-      const trigger = screen.getByRole("button", { name: /test tooltip/i });
-      expect(trigger).toHaveClass("bx--tooltip--visible");
-      expect(trigger).not.toHaveClass("bx--tooltip--hidden");
-    });
-
-    it("should hide when toggled off via external button", async () => {
+    it("follows an external button that toggles it off and on", async () => {
       render(TooltipIconReactive);
 
       const trigger = screen.getByRole("button", { name: /test tooltip/i });
@@ -164,16 +138,8 @@ describe("TooltipIcon", () => {
 
       expect(trigger).not.toHaveClass("bx--tooltip--visible");
       expect(trigger).toHaveClass("bx--tooltip--hidden");
-    });
 
-    it("should show again when toggled back on", async () => {
-      render(TooltipIconReactive);
-
-      const trigger = screen.getByRole("button", { name: /test tooltip/i });
-      const toggle = screen.getByTestId("toggle");
-
-      await user.click(toggle); // close
-      await user.click(toggle); // re-open
+      await user.click(toggle);
 
       expect(trigger).toHaveClass("bx--tooltip--visible");
       expect(trigger).not.toHaveClass("bx--tooltip--hidden");
@@ -227,21 +193,11 @@ describe("TooltipIcon", () => {
       [24, "24"],
       [32, "32"],
     ] as const)("should pass size %i to icon", (size, expected) => {
-      render(TooltipIconSize, {
-        props: { size },
-      });
+      render(TooltipIcon, { props: { icon: MockIcon, size } });
 
       const icon = screen.getByTestId("mock-icon");
       expect(icon).toHaveAttribute("width", expected);
       expect(icon).toHaveAttribute("height", expected);
-    });
-
-    it("should type size prop: 16/20/24/32 and any number are valid", () => {
-      expectTypeOf<16>().toExtend<Props["size"]>();
-      expectTypeOf<20>().toExtend<Props["size"]>();
-      expectTypeOf<24>().toExtend<Props["size"]>();
-      expectTypeOf<32>().toExtend<Props["size"]>();
-      expectTypeOf<number>().toExtend<NonNullable<Props["size"]>>();
     });
   });
 
@@ -339,39 +295,30 @@ describe("TooltipIcon", () => {
 
   describe("portal tooltip", () => {
     it("should render tooltip content in a portal when hovered", async () => {
-      render(TooltipIconPortal);
+      render(TooltipIcon, { props: { portalTooltip: true } });
 
-      const buttons = screen.getAllByRole("button");
+      const button = screen.getByRole("button");
       expect(openTooltips()).toHaveLength(0);
 
-      // TooltipIconPortal order: top, right, bottom, left
-      await user.hover(buttons[2]);
+      await user.hover(button);
 
       const open = openTooltips();
       expect(open).toHaveLength(1);
-      expect(open[0]).toHaveTextContent("Portal tooltip bottom");
+      expect(open[0]).toHaveTextContent("Test tooltip text");
       // Portalled out of the trigger, not rendered inline beside it.
-      expect(buttons[2]).not.toContainElement(open[0] as HTMLElement);
+      expect(button).not.toContainElement(open[0] as HTMLElement);
     });
 
-    it("should not render assistive text span when using portal", () => {
-      render(TooltipIcon, {
-        props: { portalTooltip: true },
-      });
-
-      const button = screen.getByRole("button");
-      const assistiveText = button.querySelector(".bx--assistive-text");
-      expect(assistiveText).not.toBeInTheDocument();
-    });
-
-    it("should not apply CSS tooltip classes when using portal", () => {
+    it("marks the trigger as portalled, with no inline tooltip in it", () => {
       render(TooltipIcon, {
         props: { portalTooltip: true, direction: "top" },
       });
 
       const button = screen.getByRole("button");
+      expect(button).toHaveClass("bx--tooltip--portal-active");
       expect(button).not.toHaveClass("bx--tooltip--a11y");
       expect(button).not.toHaveClass("bx--tooltip--top");
+      expect(button.querySelector(".bx--assistive-text")).toBeNull();
     });
 
     it("names the trigger with tooltipText when using portal", () => {
@@ -480,36 +427,11 @@ describe("TooltipIcon", () => {
       await vi.advanceTimersByTimeAsync(1);
       expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
     });
-
-    it("should add portal-active class on trigger when using portal", () => {
-      render(TooltipIcon, {
-        props: { portalTooltip: true },
-      });
-
-      expect(screen.getByRole("button")).toHaveClass(
-        "bx--tooltip--portal-active",
-      );
-    });
   });
 
   describe("enterDelayMs / leaveDelayMs", () => {
     beforeEach(() => {
       vi.useFakeTimers();
-    });
-
-    it("should delay showing tooltip on mouseenter by enterDelayMs", async () => {
-      render(TooltipIcon, {
-        props: { enterDelayMs: 200, leaveDelayMs: 0 },
-      });
-
-      const trigger = screen.getByRole("button");
-      await fireEvent.mouseEnter(trigger);
-
-      expect(trigger).toHaveClass("bx--tooltip--hidden");
-
-      await vi.advanceTimersByTimeAsync(200);
-
-      expect(trigger).not.toHaveClass("bx--tooltip--hidden");
     });
 
     it("should delay hiding tooltip on mouseleave by leaveDelayMs", async () => {

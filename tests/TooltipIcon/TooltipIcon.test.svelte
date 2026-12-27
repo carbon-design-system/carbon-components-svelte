@@ -3,13 +3,10 @@
   import Carbon from "carbon-icons-svelte/lib/Carbon.svelte";
   import type { ComponentProps } from "svelte";
 
-  export let tooltipText = "Test tooltip text";
   export let open = false;
   export let disabled = false;
-  export let align: ComponentProps<TooltipIcon>["align"] = "center";
   export let direction: ComponentProps<TooltipIcon>["direction"] = "bottom";
-  export let id = "test-tooltip";
-  export let icon = Carbon;
+  export let icon: ComponentProps<TooltipIcon>["icon"] = Carbon;
   export let size = 16;
   export let portalTooltip: ComponentProps<TooltipIcon>["portalTooltip"] =
     undefined;
@@ -23,29 +20,20 @@
 </script>
 
 <TooltipIcon
-  {tooltipText}
+  tooltipText="Test tooltip text"
   bind:open
   {disabled}
-  {align}
   {direction}
-  {id}
+  id="test-tooltip"
   {icon}
   {size}
   {portalTooltip}
   {tooltipClass}
   {enterDelayMs}
   {leaveDelayMs}
-  on:click
-  on:mouseover
-  on:mouseenter
-  on:mouseleave
-  on:focus
   on:open={onOpen}
   on:close={onClose}
->
-  <slot name="tooltipText" />
-  <slot />
-</TooltipIcon>
+/>
 {#if withInput}
   <input aria-label="Unrelated" />
 {/if}
