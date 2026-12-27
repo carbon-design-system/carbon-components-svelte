@@ -131,10 +131,6 @@
   // Live ModalFooters. Without one the modal is passive (Carbon v11).
   let footerCount = 0;
 
-  function restoreFocusReturn() {
-    focusReturn.restore(ref, returnFocusTo);
-  }
-
   const lifecycle = createDialogLifecycle({
     dispatch,
     setOpen: (value) => {
@@ -143,9 +139,9 @@
     preventCloseOnClickOutside: () => preventCloseOnClickOutside,
     passive: () => footerCount === 0,
     saveFocusReturn: focusReturn.save,
-    restoreFocusReturn,
+    restoreFocusReturn: () => focusReturn.restore(ref, returnFocusTo),
     getContainer: () => innerModalRef,
-    focus: () => focus(),
+    focus,
     getOpen: () => open,
     onSettle: (value) => dispatch("transitionend", { open: value }),
   });
@@ -238,9 +234,8 @@
     setBodyId,
   });
 
-  /** @param {HTMLElement} [node] */
-  function focus(node) {
-    const container = node || innerModalRef;
+  function focus() {
+    const container = innerModalRef;
     const target = initialFocus({
       container,
       selectorPrimaryFocus,
