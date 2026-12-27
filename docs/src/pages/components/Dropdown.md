@@ -210,6 +210,22 @@ Override the `group` slot to customize a header. Use `let:group` for the label a
   </svelte:fragment>
 </Dropdown>
 
+## Search
+
+Set `search` to put a search field above the options. The field keeps showing the choice while people look for another one. Pass `matchWords`, which finds words in any order, without case or accents, and offers similar names when nothing fits, or a function of your own, as in [ComboBox](/components/ComboBox).
+
+| Component              | Use it for                                                   |
+| :--------------------- | :----------------------------------------------------------- |
+| Dropdown               | Up to about 10 options, read at a glance                     |
+| Dropdown with `search` | More options that people look through, or a choice they change |
+| ComboBox               | A name or number that people know, and type every time       |
+
+The search has the focus while the menu is open. <DocKbd label="ArrowDown" />, <DocKbd label="ArrowUp" />, <DocKbd label="PageUp" /> and <DocKbd label="PageDown" /> move through the options from there, and <DocKbd label="Enter" /> picks the highlighted one, which is the first match. <DocKbd label="Escape" /> and <DocKbd label="Tab" /> close the menu and keep the choice. Typing on the closed field opens the menu and starts the search.
+
+Set `fullScreen` to `true` to open the menu over the whole screen on a phone.
+
+<FileSource src="/framed/Dropdown/DropdownSearch" />
+
 ## Menu
 
 Control the menu's position, portalling, and open state.
@@ -242,7 +258,7 @@ Set `portalMenu` to `true` to always render the menu in a portal, for example to
 
 ### Maximum height
 
-Set `maxHeight` to cap the height of the menu. A number is pixels; a string is any CSS length, such as `"10rem"`. The cap applies whether the menu renders in place, in a portal, or virtualized. A virtualized menu resolves a string to pixels each time it opens, and a `containerHeight` in `virtualize` takes precedence.
+Set `maxHeight` to cap the height of the menu. A number is pixels; a string is any CSS length, such as `"10rem"`. The cap applies whether the menu renders in place, in a portal, or virtualized. A virtualized menu resolves a string to pixels each time it opens, and a `containerHeight` in `virtualize` takes precedence. A [search](#search) comes on top of it.
 
 <Dropdown maxHeight="10rem" labelText="Contact" items={[
   { id: "0", text: "Slack" },
