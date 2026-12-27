@@ -1,0 +1,87 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "./user-avatar-tokens";
+
+/// PresenceMark: who is at a cell, in the color of their avatar.
+/// @access private
+/// @group components
+@mixin presence-mark {
+  .#{$prefix}--presence-mark {
+    @include type-style("body-compact-01");
+
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    color: $text-primary;
+    container: #{$prefix}--presence-mark / inline-size;
+    inline-size: 100%;
+    min-block-size: $carbon--spacing-06;
+  }
+
+  // As wide as what it holds, at least.
+  .#{$prefix}--presence-mark--content {
+    container-type: normal;
+    column-gap: $carbon--spacing-03;
+    justify-content: space-between;
+    padding-inline-start: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--presence-mark--given,
+  .#{$prefix}--presence-mark--conflict {
+    background-color: $border-subtle-selected;
+  }
+
+  // Outside the box, so a ring and a bar cover the same place.
+  .#{$prefix}--presence-mark--choosing,
+  .#{$prefix}--presence-mark--conflict {
+    outline: 2px solid var(--ccs-presence-mark-color);
+  }
+
+  .#{$prefix}--presence-mark--offline {
+    outline: 1px dashed $border-strong;
+  }
+
+  $colors: "red" "magenta" "purple" "blue" "cyan" "teal" "green" "gray"
+    "cool-gray" "warm-gray";
+
+  @each $color in $colors {
+    .#{$prefix}--presence-mark--#{$color} {
+      --ccs-presence-mark-color: #{ccs-theme-color(
+          $ccs-user-avatar-colors,
+          "user-avatar-#{$color}"
+        )};
+    }
+  }
+
+  .#{$prefix}--presence-mark__avatar {
+    display: flex;
+    flex: none;
+  }
+
+  // No room for a face. The color stays.
+  @container #{$prefix}--presence-mark (width < #{$carbon--spacing-06}) {
+    .#{$prefix}--presence-mark__avatar {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--presence-mark--choosing,
+    .#{$prefix}--presence-mark--conflict {
+      outline-color: Highlight;
+    }
+
+    // The fill turns Canvas, so the bar needs an edge.
+    .#{$prefix}--presence-mark--given,
+    .#{$prefix}--presence-mark--conflict {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@include exports("presence-mark") {
+  @include presence-mark;
+}

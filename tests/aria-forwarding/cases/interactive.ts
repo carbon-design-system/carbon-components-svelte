@@ -45,6 +45,7 @@ import NotificationsPanel from "carbon-components-svelte/NotificationsPanel/Noti
 import OverflowMenu from "carbon-components-svelte/OverflowMenu/OverflowMenu.svelte";
 import Popconfirm from "carbon-components-svelte/Popconfirm/Popconfirm.svelte";
 import Popover from "carbon-components-svelte/Popover/Popover.svelte";
+import PresenceMark from "carbon-components-svelte/PresenceMark/PresenceMark.svelte";
 import ProgressBar from "carbon-components-svelte/ProgressBar/ProgressBar.svelte";
 import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
 import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.svelte";
@@ -546,6 +547,14 @@ export const interactive: AriaEntry[] = [
     render: (attrs) =>
       render(Figure, { props: { titleText: "Peak memory", ...attrs } }),
     target: () => screen.getByRole("figure"),
+  },
+  {
+    name: "PresenceMark",
+    render: (attrs) =>
+      render(PresenceMark, {
+        props: { name: "Farid Rahimi", "data-testid": "mark", ...attrs },
+      }),
+    target: () => screen.getByTestId("mark"),
   },
   {
     name: "ProgressBar",
