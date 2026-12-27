@@ -1,5 +1,7 @@
+import { contrastRatio } from "plautus";
 import AxeBuilder from "statius/axe";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 test("a heat color fills its cell up to the row line, under hover and selection", async ({
   page,
@@ -37,29 +39,20 @@ test("the heat colors follow the theme and pass axe", async ({ page }) => {
   await page.goto("/heat-cell.html");
   await page.evaluate(() => document.fonts.ready);
   for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
-    const contrast = await page.evaluate((theme) => {
-      document.documentElement.setAttribute("theme", theme);
-      const luminance = (color: string) => {
-        const [r, g, b] = (color.match(/\d+/g) ?? []).map((channel) => {
-          const value = Number(channel) / 255;
-          return value <= 0.04045
-            ? value / 12.92
-            : ((value + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
-      return [...document.querySelectorAll(".bx--heat-cell--filled")].map(
-        (cell) => {
-          const td = cell.closest("td") as Element;
-          const fill = getComputedStyle(td).boxShadow.match(/rgb\([^)]*\)/);
-          const [low, high] = [
-            luminance(fill?.[0] ?? ""),
-            luminance(getComputedStyle(cell).color),
-          ].sort((a, b) => a - b);
-          return (high + 0.05) / (low + 0.05);
-        },
+    await setTheme(page, theme);
+    const cells = await page
+      .locator(".bx--heat-cell--filled")
+      .evaluateAll((els) =>
+        els.map((cell) => ({
+          text: getComputedStyle(cell).color,
+          fill: getComputedStyle(cell.closest("td") as Element).boxShadow.match(
+            /rgb\([^)]*\)/,
+          )?.[0],
+        })),
       );
-    }, theme);
+    const contrast = cells.map(
+      ({ text, fill }) => contrastRatio(text, fill ?? "") ?? 0,
+    );
     expect.soft(contrast.length, theme).toBe(24);
     expect.soft(Math.min(...contrast), theme).toBeGreaterThanOrEqual(4.5);
     const { violations } = await new AxeBuilder({ page })

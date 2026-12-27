@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { getAXTree } from "./helpers/ax-tree";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -382,14 +383,6 @@ test.describe("ErrorSummary styles", () => {
     await expect(page.locator(".bx--error-summary")).toBeFocused();
 
     const style = await page.evaluate(() => {
-      const system = (name: string) => {
-        const probe = document.createElement("div");
-        probe.style.color = name;
-        document.body.append(probe);
-        const value = getComputedStyle(probe).color;
-        probe.remove();
-        return value;
-      };
       const summary = document.querySelector(
         ".bx--error-summary",
       ) as HTMLElement;
@@ -402,9 +395,7 @@ test.describe("ErrorSummary styles", () => {
         edgeWidth: box.borderInlineStartWidth,
         edgeStyle: box.borderInlineStartStyle,
         edgeColor: box.borderInlineStartColor,
-        canvasText: system("CanvasText"),
         linkColor: text.color,
-        linkText: system("LinkText"),
         underline: text.textDecorationLine,
         outlineStyle: box.outlineStyle,
         outlineWidth: box.outlineWidth,
@@ -413,8 +404,8 @@ test.describe("ErrorSummary styles", () => {
 
     expect(style.edgeWidth).toBe("3px");
     expect(style.edgeStyle).toBe("solid");
-    expect(style.edgeColor).toBe(style.canvasText);
-    expect(style.linkColor).toBe(style.linkText);
+    expect(style.edgeColor).toBe(await cssColor(page, "CanvasText"));
+    expect(style.linkColor).toBe(await cssColor(page, "LinkText"));
     expect(style.underline).toBe("underline");
     expect(style.outlineStyle).toBe("solid");
     expect(Number.parseFloat(style.outlineWidth)).toBeGreaterThanOrEqual(2);

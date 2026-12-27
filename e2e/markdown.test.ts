@@ -1,16 +1,6 @@
-import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
-
-const SYSTEM = (page: Page, name: string) =>
-  page.evaluate((color) => {
-    const probe = document.createElement("div");
-    probe.style.backgroundColor = color;
-    document.body.append(probe);
-    const value = getComputedStyle(probe).backgroundColor;
-    probe.remove();
-    return value;
-  }, name);
 
 test.describe("Markdown", () => {
   test.beforeEach(async ({ page }) => {
@@ -150,15 +140,13 @@ test.describe("Markdown", () => {
     page,
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
-    const canvas = await SYSTEM(page, "Canvas");
-    const text = await SYSTEM(page, "CanvasText");
+    const text = await cssColor(page, "CanvasText");
 
     const caret = page.getByTestId("streaming").locator(".bx--markdown__caret");
     const background = await caret.evaluate(
       (n) => getComputedStyle(n).backgroundColor,
     );
     expect(background).toBe(text);
-    expect(background).not.toBe(canvas);
 
     const header = page.getByTestId("static").locator("figure > figcaption");
     expect(

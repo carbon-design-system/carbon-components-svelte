@@ -1,20 +1,12 @@
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 const LONG =
   "status:active AND region:us-south AND service:cloud-object-storage";
 
-/** Resolve a `--cds-*` token to the `rgb()` string computed styles use. */
-function token(page: Page, name: string) {
-  return page.evaluate((name) => {
-    const probe = document.createElement("div");
-    probe.style.color = `var(--cds-${name})`;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, name);
-}
+const token = (page: Page, name: string) =>
+  cssColor(page, `var(--cds-${name})`);
 
 function style(page: Page, testId: string) {
   return page.getByTestId(testId).evaluate((node) => {

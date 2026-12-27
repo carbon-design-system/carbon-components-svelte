@@ -1,17 +1,9 @@
 import type { Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
-// Resolve a theme token the way the page paints it.
-function token(page: Page, name: string) {
-  return page.evaluate((name) => {
-    const probe = document.createElement("div");
-    probe.style.color = `var(--cds-${name})`;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, name);
-}
+const token = (page: Page, name: string) =>
+  cssColor(page, `var(--cds-${name})`);
 
 function bottomBorderColor(page: Page, id: string) {
   return page

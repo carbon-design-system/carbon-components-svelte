@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { pixels } from "plautus";
 import type { BrowserContext, CDPSession, Locator, Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { renderOnServer } from "./helpers/ssr";
 
@@ -422,17 +423,10 @@ test.describe("ImageCompare forced colors", () => {
   }) => {
     test.skip(browserName === "webkit", "WebKit cannot emulate forced colors");
     const root = page.getByTestId("mismatch");
-    const colors = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      document.body.append(probe);
-      const read = (name: string) => {
-        probe.style.backgroundColor = name;
-        return getComputedStyle(probe).backgroundColor;
-      };
-      const result = { canvas: read("Canvas"), text: read("CanvasText") };
-      probe.remove();
-      return result;
-    });
+    const colors = {
+      canvas: await cssColor(page, "Canvas"),
+      text: await cssColor(page, "CanvasText"),
+    };
     const style = await root.evaluate((node) => {
       const handle = getComputedStyle(
         node.querySelector(".bx--image-compare__handle") as Element,

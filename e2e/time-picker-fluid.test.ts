@@ -1,3 +1,4 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 /**
@@ -35,14 +36,7 @@ for (const status of ["invalid", "warning"]) {
   }) => {
     await page.goto("/time-picker-fluid.html");
     const picker = page.getByTestId(status);
-    const focusColor = await page.evaluate(() => {
-      const probe = document.createElement("span");
-      probe.style.color = "var(--cds-focus, #0f62fe)";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
+    const focusColor = await cssColor(page, "var(--cds-focus, #0f62fe)");
     const outline = (selector: string) =>
       picker.locator(selector).evaluate((el) => {
         const style = getComputedStyle(el);

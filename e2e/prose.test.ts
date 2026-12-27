@@ -1,4 +1,5 @@
 import type { Locator } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -378,14 +379,7 @@ test.describe("Prose", () => {
     await link.focus();
     expect(await style(link, "outline-style")).toBe("solid");
     expect(await style(link, "outline-width")).toBe("1px");
-    const focus = await page.evaluate(() => {
-      const probe = document.createElement("div");
-      probe.style.color = "var(--cds-focus)";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
+    const focus = await cssColor(page, "var(--cds-focus)");
     expect(await style(link, "outline-color")).toBe(focus);
   });
 

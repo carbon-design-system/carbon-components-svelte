@@ -1,3 +1,4 @@
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -71,14 +72,7 @@ test.describe("LinkifiedText", () => {
           };
         }),
       );
-    const probe = await page.evaluate(() => {
-      const el = document.createElement("div");
-      el.style.color = "LinkText";
-      document.body.append(el);
-      const color = getComputedStyle(el).color;
-      el.remove();
-      return color;
-    });
+    const probe = await cssColor(page, "LinkText");
 
     for (const row of rows) {
       expect.soft(row.underline).toBe(true);

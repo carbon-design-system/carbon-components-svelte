@@ -1,4 +1,5 @@
 import type { Locator, Page } from "statius/test";
+import { cssColor } from "./helpers/colors";
 import { expect, test } from "./helpers/host";
 
 const dialog = (page: Page, id: string) => page.locator(`#${id}-content`);
@@ -288,20 +289,11 @@ test.describe("Coachmark", () => {
             fill: s.fill,
           };
         }, selector);
-      const probe = (name: string) =>
-        page.evaluate((color) => {
-          const el = document.createElement("div");
-          el.style.backgroundColor = color;
-          document.body.append(el);
-          const value = getComputedStyle(el).backgroundColor;
-          el.remove();
-          return value;
-        }, name);
 
       const core = await read(".bx--coachmark-beacon__core");
-      expect(core.background).toBe(await probe("ButtonText"));
+      expect(core.background).toBe(await cssColor(page, "ButtonText"));
       const ring = await read(".bx--coachmark-beacon__ring");
-      expect(ring.background).toBe(await probe("Highlight"));
+      expect(ring.background).toBe(await cssColor(page, "Highlight"));
       // The popover has no shadow here, so its outline is the edge.
       const contents = await read("#cm-basic-content .bx--popover-contents");
       expect(contents.outline).not.toContain("none");
@@ -311,7 +303,7 @@ test.describe("Coachmark", () => {
         );
         return svg ? getComputedStyle(svg).fill : null;
       });
-      expect(close).toBe(await probe("ButtonText"));
+      expect(close).toBe(await cssColor(page, "ButtonText"));
     });
   });
 });
