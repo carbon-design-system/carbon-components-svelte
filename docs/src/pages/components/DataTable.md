@@ -1,5 +1,5 @@
 ---
-components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "ToolbarExport", "ToolbarViews", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
+components: ["DataTable", "Pagination","Toolbar", "ToolbarContent", "ToolbarSearch", "ToolbarMenu", "ToolbarMenuItem", "ToolbarBatchActions", "ToolbarDensity", "ToolbarColumnVisibility", "ToolbarColumnSettings", "ToolbarExport", "ToolbarSortBy", "ToolbarViews", "TableColumnMenu", "TableColumnFilter", "TableFilters", "DataTableSkeleton"]
 description: Data tables display structured data in rows and columns, with sorting, filtering, pagination, virtualization, and row selection and expansion.
 ---
 
@@ -1517,7 +1517,7 @@ Set `groupBy` to a column key, or to a function that names a group, to put rows 
 
 A click on a heading collapses its group. Bind to `collapsedGroups` to read or set which groups are collapsed, by name.
 
-- **Sorting** moves rows inside their group. Sorting by the grouped column moves the groups.
+- **Sorting** moves rows inside their group. Sorting by the grouped column moves the groups, also as one of [several columns](#several-columns).
 - **Searching** updates the counts and totals. A group with no match goes away.
 - **Selecting** a group with `batchSelection` selects all its rows.
 
@@ -1853,7 +1853,7 @@ Set `sortable` to `true` to enable column sorting. Disable sorting on specific c
 
 When a sortable header is clicked, the table dispatches a cancelable `sort` event with `event.detail` shaped like `{ key, direction }`. The detail key is the header key (or null when unsorted); direction is `"none"`, `"ascending"`, or `"descending"`. Listen with `on:sort`.
 
-After `sortKey` or `sortDirection` changes, the table announces the result once from a visually hidden status region, for example "Sorted by Name, ascending". The sort it mounts with is not announced. Override the text with `sortStatusText`, which receives the header and the direction.
+After the sort changes, the table announces the result once from a visually hidden status region, for example "Sorted by Name, ascending". The sort it mounts with is not announced. Override the text with `sortStatusText`, which receives the header, the direction, and a list of every sorted column.
 
 <DataTable sortable
   headers="{[
@@ -2190,6 +2190,22 @@ Access nested object properties using dot notation in the header key.
 Control sorting programmatically with `sortKey` and `sortDirection`. Set sortKey to a valid header key and sortDirection to "none", "ascending", or "descending".
 
 <FileSource src="/framed/DataTable/DataTableProgrammaticSorting" />
+
+### Several columns
+
+Bind `sortBy` to a list of columns to sort by more than one. Rows that are equal in the first column go by the next. Start with `[]` for a table that isn't sorted. With `sortBy` set, `sortKey` and `sortDirection` have no effect.
+
+Two or more sorted columns show their place next to the arrow. A click on a header sorts by that column only. With Shift, a click, Enter or Space adds the column, or changes its direction in place.
+
+A finger has no Shift key, so add `ToolbarSortBy` to the `Toolbar`. Its panel lists the sorted columns, and people can add, turn, move and remove them. Set `columnTypes` for a column whose values don't tell what they are, such as dates in strings, so that its directions read "Oldest first" and "Newest first".
+
+<FileSource src="/framed/DataTable/DataTableSortBy" />
+
+### Several columns from a server
+
+With `externalSort`, build the request from `sortBy`. In the `sort` event, `event.detail.sortBy` has every column, and `key` and `direction` are those of the first.
+
+<FileSource src="/framed/DataTable/DataTableSortByServer" />
 
 ## Pagination
 
