@@ -5,9 +5,6 @@
 // store.update() calls, each re-notifying every subscriber — and a
 // subscriber that re-derives something over the whole list (registered
 // order, roving-focus index, ...) turns that into O(n^2) for the mount.
-// This is the exact shape the registration-fanout fixes targeted, so the
-// bench compares batched vs. unbatched directly instead of trusting the
-// module's O(n) shape on paper.
 import { group, range, task } from "ostia";
 import { batchStoreUpdates } from "../src/utils/batch-store-updates.js";
 
@@ -32,21 +29,6 @@ function registeredOrderIndex(value: number[]) {
   });
   return index;
 }
-
-group(
-  "N children registering in one tick, unbatched (direct store.update per child)",
-  () => {
-    for (const size of range(10, 1000)) {
-      task(`${size} children`, () => {
-        const store = createStore(registeredOrderIndex);
-        for (let i = 0; i < size; i++) {
-          store.update((list) => [...list, i]);
-        }
-      });
-    }
-  },
-  { gc: true },
-);
 
 group(
   "N children registering in one tick, batched (batchStoreUpdates)",
