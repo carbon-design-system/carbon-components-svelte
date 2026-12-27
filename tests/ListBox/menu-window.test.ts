@@ -1055,13 +1055,6 @@ describe("createMenuWindow: closing and teardown", () => {
   });
 });
 
-/**
- * Every case below arrived with `createMeasuredMenuScroll`, whose suite this
- * absorbed when the module was. They ask the same questions of the menu
- * window's own interface: the metrics that used to be handed across the seam
- * are now the ones the last `update` resolved, and the requests are the ones
- * `scrollIntoView` leaves outstanding.
- */
 describe("createMenuWindow: the measured scroll position", () => {
   /**
    * A measured menu whose options sit where their own heights put them, so the
@@ -1291,18 +1284,9 @@ describe("createMenuWindow: the measured scroll position", () => {
 });
 
 /**
- * A list that resolved measured heights but was never windowed, which
- * `shouldVirtualizeMenu` reaches for any list at all once the consumer supplies
- * the `virtualize` prop: the threshold gate says yes on the count the *caller*
- * holds, while `virtualize` reports `isVirtualized: false` under 100 options.
- * So `isMeasured` is true and `isMeasuredWindow` is false, and the components
- * still route their opening and keyboard placements here, their own
- * DOM-placing fallback being gated on `!shouldVirtualize`.
- *
- * Nothing measured is on hand to place against, and none is coming: the
- * measurer is not observing below the threshold. What is on hand is every
- * option, rendered and laid out by the browser, so placement reads the DOM
- * exactly, wrapping included.
+ * With `virtualize` set, a list under the threshold resolves `isMeasured: true`
+ * and `isVirtualized: false`. Every option is rendered and none is observed, so
+ * placement reads the DOM instead of the measured heights.
  */
 describe("createMenuWindow: measured, below the threshold", () => {
   const UNWINDOWED_COUNT = 50;
