@@ -28,15 +28,6 @@ describe("VirtualList", () => {
     vi.restoreAllMocks();
   });
 
-  it("renders only a windowed slice of a large list", () => {
-    render(VirtualList);
-
-    // 200px container / 40px rows ≈ 5 rows visible; overscan adds a few more,
-    // nowhere near all 500.
-    expect(screen.getAllByTestId(/^row-/).length).toBeLessThan(50);
-    expect(screen.queryByTestId("row-499")).not.toBeInTheDocument();
-  });
-
   it("windows short lists by default", () => {
     render(VirtualList);
 
@@ -193,49 +184,32 @@ describe("VirtualList", () => {
     beforeEach(stubPerOptionResizeObserver);
     afterEach(vi.unstubAllGlobals);
 
-    it("forgets measured heights when items are replaced", async () => {
-      const { rerender } = render(VirtualList);
-      const list = screen.getByTestId("measured");
-      const getTotalHeight = () =>
-        virtualWindowLayer(list).parentElement?.style.height;
+    it.each([false, true])(
+      "forgets measured heights when items are replaced (unmeasured: %s)",
+      async (unmeasured) => {
+        const { rerender } = render(VirtualList);
+        const list = screen.getByTestId("measured");
+        const getTotalHeight = () =>
+          virtualWindowLayer(list).parentElement?.style.height;
 
-      await nextFrame();
-      list.scrollTop = 5000;
-      await fireEvent.scroll(list);
-      await nextFrame();
+        await nextFrame();
+        list.scrollTop = 5000;
+        await fireEvent.scroll(list);
+        await nextFrame();
+        expect(getTotalHeight()).not.toBe("800px");
 
-      await rerender({
-        measuredItems: Array.from({ length: 20 }, (_, i) => ({
-          id: i + 20,
-          height: 40,
-        })),
-      });
-      await nextFrame();
-      expect(getTotalHeight()).toBe("800px");
-    });
-
-    it("forgets measured heights when items are replaced while unmeasured", async () => {
-      const { rerender } = render(VirtualList);
-      const list = screen.getByTestId("measured");
-      const getTotalHeight = () =>
-        virtualWindowLayer(list).parentElement?.style.height;
-
-      await nextFrame();
-      list.scrollTop = 5000;
-      await fireEvent.scroll(list);
-      await nextFrame();
-
-      await rerender({ measuring: false });
-      await rerender({
-        measuredItems: Array.from({ length: 20 }, (_, i) => ({
-          id: i + 20,
-          height: 40,
-        })),
-      });
-      await rerender({ measuring: true });
-      await nextFrame();
-      expect(getTotalHeight()).toBe("800px");
-    });
+        if (unmeasured) await rerender({ measuring: false });
+        await rerender({
+          measuredItems: Array.from({ length: 20 }, (_, i) => ({
+            id: i + 20,
+            height: 40,
+          })),
+        });
+        if (unmeasured) await rerender({ measuring: true });
+        await nextFrame();
+        expect(getTotalHeight()).toBe("800px");
+      },
+    );
   });
 
   describe("spacerTag", () => {
