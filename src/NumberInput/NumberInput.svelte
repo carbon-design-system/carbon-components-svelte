@@ -849,133 +849,79 @@
         !isFluid &&
         (readonly ? hideSteppers : showInvalid || showWarn)}
     >
-      {#if useTextMode}
-        {#if name}
-          <!-- The visible input shows formatted text (for example 1,234.5);
-               submit the number itself, like a native number input. -->
-          <input
-            type="hidden"
-            {name}
-            value={value ?? ""}
-            disabled={effectiveDisabled}
-            form={$$restProps.form}
-          />
-        {/if}
+      {#if useTextMode && name}
+        <!-- The visible input shows formatted text (for example 1,234.5);
+             submit the number itself, like a native number input. -->
         <input
-          bind:this={ref}
-          use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
-          use:formReset={handleFormReset}
-          use:requiredInvalid={{
-            enabled: required,
-            onChange: (missing) => (requiredError = missing),
-          }}
-          use:reflectDefaultValue={allowEmpty ? undefined : inputValue}
-          value={inputValue}
-          type="text"
-          inputmode="decimal"
-          aria-errormessage={hasErrorMessage ? errorId : undefined}
-          data-invalid={showInvalid || undefined}
-          aria-invalid={showInvalid ? "true" : undefined}
-          aria-label={labelText ? undefined : ariaLabel}
-          aria-readonly={readonly ? "true" : undefined}
-          disabled={effectiveDisabled}
-          {id}
-          {max}
-          {min}
-          {step}
-          {readonly}
-          {required}
-          {...controlProps}
-          aria-describedby={joinDescribedBy(
-            prefix && prefixId,
-            suffix && suffixId,
-            resolveStatusDescribedBy({
-              showInvalid,
-              showWarn,
-              invalidText: shownInvalidText,
-              warnText,
-              helperText,
-              isFluid,
-              errorId,
-              warnId,
-              helperId,
-              includeErrorId: false,
-            }),
-            $$restProps["aria-describedby"],
-          )}
-          on:change={handleChange}
-          on:input={handleInput}
-          on:keydown={handleKeydown}
-          on:keydown
-          on:keyup
-          on:focus={handleInputFocus}
-          on:focus
-          on:blur={handleBlur}
-          on:paste
-          on:wheel|nonpassive={(event) => {
-            if (disableWheel) event.preventDefault();
-          }}
-        />
-      {:else}
-        <!-- NVDA ignores `readonly` on a number input and announces it as
-          editable, so a read-only field renders as a text input. -->
-        <input
-          bind:this={ref}
-          use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
-          use:formReset={handleFormReset}
-          use:requiredInvalid={{
-            enabled: required,
-            onChange: (missing) => (requiredError = missing),
-          }}
-          use:reflectDefaultValue={allowEmpty ? undefined : value}
-          type={readonly ? "text" : "number"}
-          inputmode="decimal"
-          aria-errormessage={hasErrorMessage ? errorId : undefined}
-          data-invalid={showInvalid || undefined}
-          aria-invalid={showInvalid ? "true" : undefined}
-          aria-label={labelText ? undefined : ariaLabel}
-          aria-readonly={readonly ? "true" : undefined}
-          disabled={effectiveDisabled}
-          {id}
+          type="hidden"
           {name}
-          {max}
-          {min}
-          {step}
           value={value ?? ""}
-          {readonly}
-          {required}
-          {...controlProps}
-          aria-describedby={joinDescribedBy(
-            prefix && prefixId,
-            suffix && suffixId,
-            resolveStatusDescribedBy({
-              showInvalid,
-              showWarn,
-              invalidText: shownInvalidText,
-              warnText,
-              helperText,
-              isFluid,
-              errorId,
-              warnId,
-              helperId,
-              includeErrorId: false,
-            }),
-            $$restProps["aria-describedby"],
-          )}
-          on:change={handleChange}
-          on:input={handleInput}
-          on:keydown={handleKeydown}
-          on:keydown
-          on:keyup
-          on:focus={handleInputFocus}
-          on:focus
-          on:blur={handleBlur}
-          on:paste
-          on:wheel|nonpassive={(event) => {
-            if (disableWheel) event.preventDefault();
-          }}
+          disabled={effectiveDisabled}
+          form={$$restProps.form}
         />
       {/if}
+      <!-- NVDA ignores `readonly` on a number input and announces it as
+        editable, so a read-only field renders as a text input. -->
+      <input
+        bind:this={ref}
+        use:preserveFocusSelection={selectTextOnFocus && !effectiveDisabled}
+        use:formReset={handleFormReset}
+        use:requiredInvalid={{
+          enabled: required,
+          onChange: (missing) => (requiredError = missing),
+        }}
+        use:reflectDefaultValue={allowEmpty
+          ? undefined
+          : useTextMode
+            ? inputValue
+            : value}
+        type={useTextMode || readonly ? "text" : "number"}
+        inputmode="decimal"
+        aria-errormessage={hasErrorMessage ? errorId : undefined}
+        data-invalid={showInvalid || undefined}
+        aria-invalid={showInvalid ? "true" : undefined}
+        aria-label={labelText ? undefined : ariaLabel}
+        aria-readonly={readonly ? "true" : undefined}
+        disabled={effectiveDisabled}
+        {id}
+        name={useTextMode ? undefined : name}
+        {max}
+        {min}
+        {step}
+        value={useTextMode ? inputValue : (value ?? "")}
+        {readonly}
+        {required}
+        {...controlProps}
+        aria-describedby={joinDescribedBy(
+          prefix && prefixId,
+          suffix && suffixId,
+          resolveStatusDescribedBy({
+            showInvalid,
+            showWarn,
+            invalidText: shownInvalidText,
+            warnText,
+            helperText,
+            isFluid,
+            errorId,
+            warnId,
+            helperId,
+            includeErrorId: false,
+          }),
+          $$restProps["aria-describedby"],
+        )}
+        on:change={handleChange}
+        on:input={handleInput}
+        on:keydown={handleKeydown}
+        on:keydown
+        on:keyup
+        on:focus={handleInputFocus}
+        on:focus
+        on:blur={handleBlur}
+        on:paste
+        on:wheel|nonpassive={(event) => {
+          if (disableWheel) event.preventDefault();
+        }}
+      />
       {#if readonly && hideSteppers && !isFluid}
         <!-- Read-only steppers stay visible but inert and mark the state
           instead, so the icon only shows without them. -->
