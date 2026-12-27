@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { getBoundText } from "../utils/get-bound-text";
 import { getForm } from "../utils/get-form";
@@ -7,7 +7,13 @@ import { user } from "../utils/user";
 import DatePickerForm from "./DatePicker.form.test.svelte";
 import DatePickerDisplayFormatForm from "./DatePickerDisplayFormat.test.svelte";
 import { getCalendarInstance } from "./calendar-instance";
-import { visibleInput } from "./helpers";
+import { getDayByNumber, openCalendar, visibleInput } from "./helpers";
+
+const RANGE_PROPS = {
+  datePickerType: "range",
+  valueFrom: "2024-03-15",
+  valueTo: "2024-03-20",
+} as const;
 
 const getValueFrom = () => getBoundText("valueFrom");
 const getValueTo = () => getBoundText("valueTo");
@@ -26,19 +32,8 @@ const getHiddenInput = () =>
   document.querySelector<HTMLInputElement>("input[name='meeting']");
 
 async function pickDay20() {
-  const input = await visibleInput();
-  await user.click(input);
-  const calendar = await screen.findByLabelText(/^Choose a /);
-  const day = within(calendar)
-    .getAllByText("20")
-    .find(
-      (el) =>
-        el.classList.contains("bx--date-picker__day") &&
-        !el.classList.contains("bx--date-picker__day--outside-month") &&
-        !el.classList.contains("bx--date-picker__day--outside-month"),
-    );
-  assert(day);
-  await user.click(day);
+  await visibleInput();
+  await user.click(getDayByNumber(await openCalendar(), 20));
 }
 
 it("applies a typed date on Enter without submitting the form", async () => {
@@ -58,13 +53,7 @@ it("applies a typed date on Enter without submitting the form", async () => {
 describe("DatePicker form reset", () => {
   describe("range mode", () => {
     it("clears both sides after both are edited", async () => {
-      render(DatePickerForm, {
-        props: {
-          datePickerType: "range",
-          valueFrom: "2024-03-15",
-          valueTo: "2024-03-20",
-        },
-      });
+      render(DatePickerForm, { props: RANGE_PROPS });
       const start = screen.getByLabelText("Start date");
       const end = screen.getByLabelText("End date");
 
@@ -81,13 +70,7 @@ describe("DatePicker form reset", () => {
     });
 
     it("clears the calendar selection", async () => {
-      render(DatePickerForm, {
-        props: {
-          datePickerType: "range",
-          valueFrom: "2024-03-15",
-          valueTo: "2024-03-20",
-        },
-      });
+      render(DatePickerForm, { props: RANGE_PROPS });
       const start = screen.getByLabelText("Start date");
       await vi.waitFor(() =>
         expect(getCalendarInstance(start).selectedDates).toHaveLength(2),
@@ -99,13 +82,7 @@ describe("DatePicker form reset", () => {
     });
 
     it("clears both sides even when only one was edited", async () => {
-      render(DatePickerForm, {
-        props: {
-          datePickerType: "range",
-          valueFrom: "2024-03-15",
-          valueTo: "2024-03-20",
-        },
-      });
+      render(DatePickerForm, { props: RANGE_PROPS });
       const start = screen.getByLabelText("Start date");
       const end = screen.getByLabelText("End date");
 
@@ -119,13 +96,7 @@ describe("DatePicker form reset", () => {
     });
 
     it("restores each input's default text, as server markup sets it", async () => {
-      render(DatePickerForm, {
-        props: {
-          datePickerType: "range",
-          valueFrom: "2024-03-15",
-          valueTo: "2024-03-20",
-        },
-      });
+      render(DatePickerForm, { props: RANGE_PROPS });
       const start = screen.getByLabelText<HTMLInputElement>("Start date");
       const end = screen.getByLabelText<HTMLInputElement>("End date");
       start.defaultValue = "2024-3-5";

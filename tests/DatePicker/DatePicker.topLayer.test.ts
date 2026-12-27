@@ -92,6 +92,40 @@ describe("positionCalendarFixed", () => {
     });
   };
 
+  /** Places a 288px wide calendar at an input and returns its style. */
+  function place({
+    left,
+    right,
+    top = 100,
+    height = 0,
+    rtl = false,
+  }: {
+    left: number;
+    right: number;
+    top?: number;
+    height?: number;
+    rtl?: boolean;
+  }) {
+    const input = {
+      getBoundingClientRect: () => ({ top, bottom: top + 32, left, right }),
+      offsetHeight: 32,
+    } as unknown as HTMLInputElement;
+    const calendarContainer = document.createElement("div");
+    const content = document.createElement("div");
+    calendarContainer.appendChild(content);
+    Object.defineProperty(calendarContainer, "offsetWidth", { value: 288 });
+    Object.defineProperty(content, "offsetHeight", { value: height });
+    positionCalendarFixed(
+      {
+        calendarContainer,
+        _positionElement: input,
+        ...(rtl && { config: { rtl: () => true } }),
+      },
+      input,
+    );
+    return calendarContainer.style;
+  }
+
   afterEach(() => {
     Object.defineProperty(document.documentElement, "clientWidth", {
       configurable: true,
@@ -104,136 +138,47 @@ describe("positionCalendarFixed", () => {
     window.innerWidth = 1429;
     stubClientWidth(1414); // 15px gutter reserved
 
-    const positionElement = {
-      getBoundingClientRect: () => ({
-        top: 100,
-        bottom: 132,
-        left: 1141,
-        right: 1348,
-      }),
-      offsetHeight: 32,
-    } as unknown as HTMLElement;
+    const style = place({ left: 1141, right: 1348 });
 
-    const calendarContainer = document.createElement("div");
-    Object.defineProperty(calendarContainer, "offsetWidth", {
-      configurable: true,
-      value: 288,
-    });
-    calendarContainer.appendChild(document.createElement("div"));
-
-    const instance = {
-      calendarContainer,
-      _positionElement: positionElement,
-      _input: positionElement,
-    } as unknown as import("../../src/DatePicker/calendar").CalendarInstance;
-
-    positionCalendarFixed(instance, positionElement);
-
-    expect(calendarContainer.style.left).toBe("auto");
+    expect(style.left).toBe("auto");
     // viewportWidth (1414) - inputBounds.right (1348) = 66, not
     // innerWidth (1429) - 1348 = 81, which would overhang the dialog.
-    expect(calendarContainer.style.right).toBe("66px");
+    expect(style.right).toBe("66px");
   });
 
   it("falls back to left-align when there's no scrollbar gutter to mask", () => {
     window.innerWidth = 1414;
     stubClientWidth(1414);
 
-    const positionElement = {
-      getBoundingClientRect: () => ({
-        top: 100,
-        bottom: 132,
-        left: 100,
-        right: 200,
-      }),
-      offsetHeight: 32,
-    } as unknown as HTMLElement;
+    const style = place({ left: 100, right: 200 });
 
-    const calendarContainer = document.createElement("div");
-    Object.defineProperty(calendarContainer, "offsetWidth", {
-      configurable: true,
-      value: 288,
-    });
-    calendarContainer.appendChild(document.createElement("div"));
-
-    const instance = {
-      calendarContainer,
-      _positionElement: positionElement,
-      _input: positionElement,
-    } as unknown as import("../../src/DatePicker/calendar").CalendarInstance;
-
-    positionCalendarFixed(instance, positionElement);
-
-    expect(calendarContainer.style.left).toBe("100px");
-    expect(calendarContainer.style.right).toBe("auto");
+    expect(style.left).toBe("100px");
+    expect(style.right).toBe("auto");
   });
 
   it("flips above the input when there is no room below", () => {
     window.innerHeight = 500;
     stubClientWidth(1414);
 
-    const positionElement = {
-      getBoundingClientRect: () => ({
-        top: 450,
-        bottom: 482,
-        left: 100,
-        right: 200,
-      }),
-      offsetHeight: 32,
-    } as unknown as HTMLElement;
-
-    const calendarContainer = document.createElement("div");
-    const content = document.createElement("div");
-    Object.defineProperty(content, "offsetHeight", {
-      configurable: true,
-      value: 300,
-    });
-    calendarContainer.appendChild(content);
-
-    const instance = {
-      calendarContainer,
-      _positionElement: positionElement,
-      _input: positionElement,
-    } as unknown as import("../../src/DatePicker/calendar").CalendarInstance;
-
-    positionCalendarFixed(instance, positionElement);
+    const style = place({ left: 100, right: 200, top: 450, height: 300 });
 
     // input top (450) - calendar height (300) - 2px gap
-    expect(calendarContainer.style.top).toBe("148px");
+    expect(style.top).toBe("148px");
   });
 
   describe("right to left", () => {
-    const place = (left: number, right: number) => {
+    beforeEach(() => {
       window.innerHeight = 800;
       stubClientWidth(1000);
-      const positionElement = {
-        getBoundingClientRect: () => ({ top: 100, bottom: 132, left, right }),
-        offsetHeight: 32,
-      } as unknown as HTMLElement;
-      const calendarContainer = document.createElement("div");
-      Object.defineProperty(calendarContainer, "offsetWidth", {
-        configurable: true,
-        value: 288,
-      });
-      calendarContainer.appendChild(document.createElement("div"));
-      positionCalendarFixed(
-        {
-          calendarContainer,
-          _positionElement: positionElement,
-          config: { rtl: () => true },
-        },
-        positionElement,
-      );
-      return calendarContainer.style;
-    };
+    });
 
     it("opens at the input's right edge", () => {
-      const style = place(500, 700);
+      const style = place({ left: 500, right: 700, rtl: true });
       expect([style.left, style.right]).toEqual(["auto", "300px"]);
     });
 
     it("lines up with the input's left edge when the right one would push it out of view", () => {
-      const style = place(8, 128);
+      const style = place({ left: 8, right: 128, rtl: true });
       expect([style.left, style.right]).toEqual(["8px", "auto"]);
     });
   });

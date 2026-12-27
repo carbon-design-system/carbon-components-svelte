@@ -1,19 +1,13 @@
 import { render, screen } from "@testing-library/svelte";
+import type { DatePickerCalendar } from "../../src/DatePicker/calendar-api";
 import DatePickerProps from "./DatePickerProps.test.svelte";
 import { getCalendarInstance } from "./calendar-instance";
 
-type Api = {
-  open: () => void;
-  showMonth: (date: Date) => void;
-  isOpen: boolean;
-  view: Date;
-  selectedDates: ReadonlyArray<Date>;
-};
-
 async function apiOf(component: unknown) {
-  const read = () => (component as { calendar: Api | null }).calendar;
+  const read = () =>
+    (component as { calendar: DatePickerCalendar | null }).calendar;
   await vi.waitFor(() => expect(read()).toBeTruthy());
-  return read() as Api;
+  return read() as DatePickerCalendar;
 }
 
 describe("DatePicker props for calendar options", () => {
