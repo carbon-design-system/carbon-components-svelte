@@ -110,15 +110,6 @@ describe("MultiSelect", () => {
   });
 
   describe("portalMenu", () => {
-    afterEach(() => {
-      const existingPortals = document.querySelectorAll(
-        "[data-floating-portal]",
-      );
-      for (const portal of existingPortals) {
-        portal.remove();
-      }
-    });
-
     it("should render menu in FloatingPortal when inside Modal (portalMenu not passed)", () => {
       render(MultiSelectInModal, {
         props: { modalOpen: true, multiSelectOpen: true },

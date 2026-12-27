@@ -1323,15 +1323,6 @@ describe("ComboBox", () => {
   });
 
   describe("portalMenu", () => {
-    afterEach(() => {
-      const existingPortals = document.querySelectorAll(
-        "[data-floating-portal]",
-      );
-      for (const portal of existingPortals) {
-        portal.remove();
-      }
-    });
-
     it("should render menu in FloatingPortal when inside Modal (portalMenu not passed)", () => {
       render(ComboBoxInModal, {
         props: { modalOpen: true, comboBoxOpen: true },

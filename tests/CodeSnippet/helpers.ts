@@ -31,10 +31,3 @@ export function mockExecCommand(result: boolean) {
   stubProperty(document, "execCommand", execCommand);
   return execCommand;
 }
-
-/** Removes floating-portal elements left behind in `document.body`. */
-export function removeFloatingPortals() {
-  for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-    portal.remove();
-  }
-}

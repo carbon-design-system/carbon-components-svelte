@@ -12,12 +12,6 @@ const getFieldWrapper = (input: HTMLElement) => {
 };
 
 describe("CopyInput", () => {
-  afterEach(() => {
-    for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-      portal.remove();
-    }
-  });
-
   it("renders a read-only field with the value", () => {
     render(CopyInput);
 

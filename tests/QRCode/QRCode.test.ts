@@ -16,9 +16,6 @@ describe("QRCode", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    for (const portal of document.querySelectorAll("[data-floating-portal]")) {
-      portal.remove();
-    }
   });
 
   it("renders one image whose path is a symbol that decodes to the value", () => {

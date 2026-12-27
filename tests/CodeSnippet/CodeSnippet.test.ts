@@ -13,11 +13,7 @@ import CodeSnippetBindShowMoreLess from "./CodeSnippetBindShowMoreLess.test.svel
 import CodeSnippetCopyRef from "./CodeSnippetCopyRef.test.svelte";
 import CodeSnippetDispatchGuard from "./CodeSnippetDispatchGuard.test.svelte";
 import CodeSnippetSlotCopy from "./CodeSnippetSlotCopy.test.svelte";
-import {
-  mockClipboard,
-  mockExecCommand,
-  removeFloatingPortals,
-} from "./helpers";
+import { mockClipboard, mockExecCommand } from "./helpers";
 
 const singleCode = "npm install --save @carbon/icons";
 const inlineProps = {
@@ -42,8 +38,6 @@ const snippetVariants = [
 ];
 
 describe("CodeSnippet", () => {
-  afterEach(removeFloatingPortals);
-
   // Regression test for initial event dispatch in Svelte 5
   // https://github.com/carbon-design-system/carbon-components-svelte/issues/2527
   it("does not fire expand/collapse event on initial render when expanded is true", () => {

@@ -3,13 +3,6 @@ import { tick } from "svelte";
 import ListBoxMenu from "./ListBoxMenu.test.svelte";
 
 describe("ListBoxMenu", () => {
-  afterEach(() => {
-    const existingPortals = document.querySelectorAll("[data-floating-portal]");
-    for (const portal of existingPortals) {
-      portal.remove();
-    }
-  });
-
   it("should render with default props", () => {
     render(ListBoxMenu, { props: { slotContent: "Menu content" } });
 
