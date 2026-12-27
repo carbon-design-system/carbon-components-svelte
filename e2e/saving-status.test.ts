@@ -1,7 +1,5 @@
-// Each test opens one of these two pages, by a path the helper receives.
-// @depends-on e2e/fixtures/saving-status.html e2e/fixtures/saving-status-statuses.html
 import AxeBuilder from "statius/axe";
-import type { Browser, Page, TestInfo } from "statius/test";
+import { type Page, test as pageTest } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
 
@@ -12,27 +10,6 @@ declare global {
     __saving: { saves: unknown[]; fail: number; delay: number };
     __seen: Seen;
   }
-}
-
-// The statuses tests share the worker's page. Each autosave test opens its
-// own page in its own context: the clock tests install a fake clock that
-// cannot be taken off again, the offline test switches the network off for
-// the whole context, and the unload test closes its page.
-
-async function open(
-  browser: Browser,
-  testInfo: TestInfo,
-  path: string,
-  options: { clock?: boolean } = {},
-) {
-  const context = await browser.newContext({
-    baseURL: testInfo.project.use.baseURL,
-    viewport: { width: 1280, height: 720 },
-  });
-  const page = await context.newPage();
-  if (options.clock) await page.clock.install();
-  await page.goto(path);
-  return { context, page };
 }
 
 // The visible line, with whitespace squeezed.
@@ -204,136 +181,120 @@ test.describe("SavingStatus", () => {
     });
   });
 
+  // Each of these takes a page of its own: a fake clock can't be taken off
+  // again, going offline is for the whole context, and unload closes the page.
   test.describe("autosave", () => {
-    test("survives a save that fails three times and then works", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=200&retryDelay=100&delay=50",
-        { clock: true },
-      );
-      const seen = await record(page);
-      await page.evaluate(() => {
-        window.__saving.fail = 3;
-      });
-      await page.getByLabel("Title").fill("Quarterly report v2");
-      await page.clock.runFor(10_000);
+    pageTest(
+      "survives a save that fails three times and then works",
+      async ({ page }) => {
+        await page.clock.install();
+        await page.goto(
+          "/saving-status.html?debounce=200&retryDelay=100&delay=50",
+        );
+        const seen = await record(page);
+        await page.evaluate(() => {
+          window.__saving.fail = 3;
+        });
+        await page.getByLabel("Title").fill("Quarterly report v2");
+        await page.clock.runFor(10_000);
 
-      expect(await saves(page)).toBe(4);
-      await expect.poll(() => line(page, "status-md")).toContain("Saved");
-      const { lines, spoken } = await seen();
-      expect(lines.join("|")).not.toContain("Couldn't save");
-      expect(spoken).not.toContain("Couldn't save");
-      await context.close();
-    });
+        expect(await saves(page)).toBe(4);
+        await expect.poll(() => line(page, "status-md")).toContain("Saved");
+        const { lines, spoken } = await seen();
+        expect(lines.join("|")).not.toContain("Couldn't save");
+        expect(spoken).not.toContain("Couldn't save");
+      },
+    );
 
-    test("shows the error when the tries run out, and Retry saves", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=200&retryDelay=100&delay=50",
-        { clock: true },
-      );
-      const seen = await record(page);
-      await page.evaluate(() => {
-        window.__saving.fail = 4;
-      });
-      await page.getByLabel("Title").fill("Quarterly report v2");
-      await page.clock.runFor(10_000);
+    pageTest(
+      "shows the error when the tries run out, and Retry saves",
+      async ({ page }) => {
+        await page.clock.install();
+        await page.goto(
+          "/saving-status.html?debounce=200&retryDelay=100&delay=50",
+        );
+        const seen = await record(page);
+        await page.evaluate(() => {
+          window.__saving.fail = 4;
+        });
+        await page.getByLabel("Title").fill("Quarterly report v2");
+        await page.clock.runFor(10_000);
 
-      const status = page.getByTestId("status-md");
-      await expect(status).toContainText("Couldn't save");
-      expect(await saves(page)).toBe(4);
-      // Said once, at once.
-      expect((await seen()).spoken).toEqual(["Couldn't save"]);
+        const status = page.getByTestId("status-md");
+        await expect(status).toContainText("Couldn't save");
+        expect(await saves(page)).toBe(4);
+        // Said once, at once.
+        expect((await seen()).spoken).toEqual(["Couldn't save"]);
 
-      // It does not go on by itself.
-      await page.clock.runFor(60_000);
-      expect(await saves(page)).toBe(4);
+        // It does not go on by itself.
+        await page.clock.runFor(60_000);
+        expect(await saves(page)).toBe(4);
 
-      const retry = status.getByRole("button", { name: "Retry" });
-      await retry.focus();
-      await page.keyboard.press("Enter");
-      await page.clock.runFor(3000);
-      await expect.poll(() => line(page, "status-md")).toContain("Saved");
-      expect(await saves(page)).toBe(5);
-      // Retry left with the error. Focus stayed with the status.
-      const focused = await page.evaluate(
-        () => document.activeElement?.className ?? "",
-      );
-      expect(focused).toContain("bx--saving-status");
-      await context.close();
-    });
+        const retry = status.getByRole("button", { name: "Retry" });
+        await retry.focus();
+        await page.keyboard.press("Enter");
+        await page.clock.runFor(3000);
+        await expect.poll(() => line(page, "status-md")).toContain("Saved");
+        expect(await saves(page)).toBe(5);
+        // Retry left with the error. Focus stayed with the status.
+        const focused = await page.evaluate(
+          () => document.activeElement?.className ?? "",
+        );
+        expect(focused).toContain("bx--saving-status");
+      },
+    );
 
-    test("pauses offline, says so, and saves when it is back", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=200&delay=50",
-        { clock: true },
-      );
-      const seen = await record(page);
-      const input = page.getByLabel("Title");
-      await input.focus();
+    pageTest(
+      "pauses offline, says so, and saves when it is back",
+      async ({ context, page }) => {
+        await page.clock.install();
+        await page.goto("/saving-status.html?debounce=200&delay=50");
+        const seen = await record(page);
+        const input = page.getByLabel("Title");
+        await input.focus();
 
-      await context.setOffline(true);
-      await page.keyboard.type("!");
-      await page.clock.runFor(5000);
-      await expect(page.getByTestId("status-md")).toContainText(
-        "Offline: changes will save when you reconnect",
-      );
-      expect(await saves(page)).toBe(0);
-      expect((await seen()).spoken).toEqual([
-        "Offline: changes will save when you reconnect",
-      ]);
+        await context.setOffline(true);
+        await page.keyboard.type("!");
+        await page.clock.runFor(5000);
+        await expect(page.getByTestId("status-md")).toContainText(
+          "Offline: changes will save when you reconnect",
+        );
+        expect(await saves(page)).toBe(0);
+        expect((await seen()).spoken).toEqual([
+          "Offline: changes will save when you reconnect",
+        ]);
 
-      await context.setOffline(false);
-      await page.clock.runFor(2000);
-      expect(await saves(page)).toBe(1);
-      await expect.poll(() => line(page, "status-md")).toContain("Saved");
-      await context.close();
-    });
+        await context.setOffline(false);
+        await page.clock.runFor(2000);
+        expect(await saves(page)).toBe(1);
+        await expect.poll(() => line(page, "status-md")).toContain("Saved");
+      },
+    );
 
-    test("asks before the page closes while changes are unsaved", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=60000&maxWait=0",
-      );
-      const dialogs: string[] = [];
-      page.on("dialog", (dialog) => {
-        dialogs.push(dialog.type());
-        void dialog.dismiss();
-      });
-      // Chrome asks only after the user has acted on the page.
-      await page.getByLabel("Title").click();
-      await page.keyboard.type("!");
-      await expect(page.getByTestId("status-md")).toContainText(
-        "Unsaved changes",
-      );
-      await page.close({ runBeforeUnload: true });
-      await expect.poll(() => dialogs).toEqual(["beforeunload"]);
-      // A dismissed prompt keeps the page open.
-      expect(page.isClosed()).toBe(false);
-      await context.close();
-    });
+    pageTest(
+      "asks before the page closes while changes are unsaved",
+      async ({ page }) => {
+        await page.goto("/saving-status.html?debounce=60000&maxWait=0");
+        const dialogs: string[] = [];
+        page.on("dialog", (dialog) => {
+          dialogs.push(dialog.type());
+          void dialog.dismiss();
+        });
+        // Chrome asks only after the user has acted on the page.
+        await page.getByLabel("Title").click();
+        await page.keyboard.type("!");
+        await expect(page.getByTestId("status-md")).toContainText(
+          "Unsaved changes",
+        );
+        await page.close({ runBeforeUnload: true });
+        await expect.poll(() => dialogs).toEqual(["beforeunload"]);
+        // A dismissed prompt keeps the page open.
+        expect(page.isClosed()).toBe(false);
+      },
+    );
 
-    test("does not ask once everything is saved", async ({
-      browser,
-    }, testInfo) => {
-      const { context, page } = await open(
-        browser,
-        testInfo,
-        "/saving-status.html?debounce=100&delay=20",
-      );
+    pageTest("does not ask once everything is saved", async ({ page }) => {
+      await page.goto("/saving-status.html?debounce=100&delay=20");
       const dialogs: string[] = [];
       page.on("dialog", (dialog) => {
         dialogs.push(dialog.type());
@@ -345,7 +306,6 @@ test.describe("SavingStatus", () => {
       await page.close({ runBeforeUnload: true });
       await expect.poll(() => page.isClosed()).toBe(true);
       expect(dialogs).toEqual([]);
-      await context.close();
     });
   });
 });
