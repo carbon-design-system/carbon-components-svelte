@@ -3,8 +3,6 @@
   import HoverCard from "../../src/HoverCard/HoverCard.svelte";
 
   export let open: ComponentProps<HoverCard>["open"] = false;
-  export let openDelay: ComponentProps<HoverCard>["openDelay"] = 500;
-  export let closeDelay: ComponentProps<HoverCard>["closeDelay"] = 300;
   export let disabled: ComponentProps<HoverCard>["disabled"] = false;
   export let openOnTap: ComponentProps<HoverCard>["openOnTap"] = false;
   export let portalCard: ComponentProps<HoverCard>["portalCard"] = false;
@@ -18,8 +16,6 @@
 <HoverCard
   id="hc"
   bind:open
-  {openDelay}
-  {closeDelay}
   {disabled}
   {openOnTap}
   {portalCard}
