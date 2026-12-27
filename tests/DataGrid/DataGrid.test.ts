@@ -57,6 +57,8 @@ function mustCell(row: number, column: number) {
 
 const active = () => screen.getByTestId("active").textContent;
 const selection = () => screen.getByTestId("selection").textContent;
+const announced = () =>
+  document.querySelector<HTMLElement>('[role="status"][aria-live]');
 
 /**
  * Give the grid the box a browser would: 600 by 320, with 15px scrollbars
@@ -680,6 +682,209 @@ describe("DataGrid", () => {
       expect(cell(2, 0)).toBeNull();
       expect(cell(500, 0)).not.toBeNull();
     });
+  });
+
+  describe("typing in cells", () => {
+    const toNumber = (text: string) => (text === "" ? null : Number(text));
+
+    /** Column 1 takes numbers, column 2 any text, except in row 2. */
+    function makeEditable() {
+      const { rows, columns } = makeGrid(4, 3);
+      return {
+        rows: rows.map((row, i) => ({ ...row, c1: i * 10 })),
+        columns: [
+          columns[0],
+          { ...columns[1], editable: true, parse: toNumber },
+          {
+            ...columns[2],
+            editable: (row: Record<string, unknown>) => row.c1 !== 20,
+          },
+        ],
+      };
+    }
+
+    function setup(at: [number, number]) {
+      const details: unknown[] = [];
+      render(DataGrid, {
+        ...makeEditable(),
+        activeCell: { row: at[0], column: at[1] },
+        onEdit: ({ detail }: CustomEvent) => details.push(detail),
+      });
+      mustCell(...at).focus();
+      return details;
+    }
+
+    const editor = () => screen.getByRole<HTMLInputElement>("textbox");
+
+    it("replaces the value by typing, and moves down on Enter", async () => {
+      const details = setup([1, 1]);
+
+      await user.keyboard("42{Enter}");
+
+      expect(details).toEqual([
+        {
+          type: "type",
+          refused: 0,
+          changes: [{ row: 1, column: 1, key: "c1", value: 42, previous: 10 }],
+        },
+      ]);
+      expect(mustCell(2, 1)).toHaveFocus();
+      expect(screen.queryByRole("textbox")).toBeNull();
+    });
+
+    it("opens the value on F2, and Tab saves and moves across", async () => {
+      const details = setup([1, 1]);
+
+      await user.keyboard("{F2}");
+      expect(editor()).toHaveValue("10");
+      expect(editor()).toHaveAccessibleName("Column 1");
+      await user.keyboard("5{Tab}");
+
+      expect(details).toMatchObject([{ changes: [{ value: 105 }] }]);
+      expect(mustCell(1, 2)).toHaveFocus();
+    });
+
+    it("goes back on Escape, and says nothing for the same value", async () => {
+      const details = setup([1, 1]);
+
+      await user.keyboard("7{Escape}");
+      expect(mustCell(1, 1)).toHaveFocus();
+      await user.keyboard("{Enter}{Enter}");
+
+      expect(details).toEqual([]);
+      expect(active()).toBe("2,1");
+    });
+
+    it("stays open for a text the column can't take", async () => {
+      const details = setup([1, 1]);
+
+      await user.keyboard("abc{Enter}");
+
+      expect(editor()).toHaveFocus();
+      expect(editor()).toBeInvalid();
+      expect(announced()).toHaveTextContent("This value can't be used here");
+      await user.clear(editor());
+      await user.keyboard("3{Enter}");
+      expect(details).toMatchObject([{ changes: [{ value: 3 }] }]);
+    });
+
+    it("stays with its row when rows come before it, and goes with it", async () => {
+      const details: unknown[] = [];
+      const { rows, columns } = makeEditable();
+      const { rerender } = render(DataGrid, {
+        rows,
+        columns,
+        activeCell: { row: 1, column: 1 },
+        onEdit: ({ detail }: CustomEvent) => details.push(detail),
+      });
+      mustCell(1, 1).focus();
+      await user.keyboard("4");
+
+      const first = { c0: "new", c1: 7, c2: "new" };
+      await rerender({ rows: [first, ...rows] });
+      await settle();
+      expect(editor()).toHaveFocus();
+      await user.keyboard("2{Enter}");
+      expect(details).toMatchObject([
+        { changes: [{ row: 2, value: 42, previous: 10 }] },
+      ]);
+
+      await user.keyboard("5");
+      await rerender({ rows: rows.slice(0, 2) });
+      await settle();
+      expect(screen.queryByRole("textbox")).toBeNull();
+      expect(details).toHaveLength(1);
+      expect(mustCell(1, 1)).toHaveFocus();
+    });
+
+    it("saves when focus leaves the grid", async () => {
+      const details = setup([1, 2]);
+
+      await user.keyboard("done");
+      await user.click(screen.getByRole("button", { name: "Outside" }));
+
+      expect(details).toMatchObject([{ changes: [{ value: "done" }] }]);
+    });
+
+    it("leaves a cell that isn't editable alone, and says so", async () => {
+      const details = setup([2, 2]);
+
+      await user.keyboard("x{Delete}{F2}");
+
+      expect(details).toEqual([]);
+      expect(screen.queryByRole("textbox")).toBeNull();
+      expect(mustCell(2, 2)).toHaveAttribute("aria-readonly", "true");
+      expect(mustCell(1, 2)).not.toHaveAttribute("aria-readonly");
+      expect(screen.getByRole("grid")).not.toHaveAttribute("aria-readonly");
+    });
+
+    it("clears and cuts the editable cells of a range in one change", async () => {
+      const details = setup([1, 1]);
+      await user.keyboard("{Shift>}{ArrowRight}{ArrowDown}{/Shift}{Delete}");
+
+      expect(details).toEqual([
+        {
+          type: "clear",
+          refused: 1,
+          changes: [
+            { row: 1, column: 1, key: "c1", value: null, previous: 10 },
+            { row: 1, column: 2, key: "c2", value: "", previous: "r1c2" },
+            { row: 2, column: 1, key: "c1", value: null, previous: 20 },
+          ],
+        },
+      ]);
+
+      const setData = vi.fn();
+      await fireEvent.cut(mustCell(1, 1), { clipboardData: { setData } });
+      expect(setData).toHaveBeenCalledWith("text/plain", "10\tr1c2\n20\tr2c2");
+      expect(details[1]).toMatchObject({ type: "cut", refused: 1 });
+    });
+
+    it("parses a paste, and tells how many cells it left alone", async () => {
+      const details = setup([1, 0]);
+
+      await fireEvent.paste(mustCell(1, 0), {
+        clipboardData: { getData: () => "name\t7\tnote\nname\tseven\tnote" },
+      });
+
+      expect(details).toEqual([
+        {
+          type: "paste",
+          refused: 4,
+          changes: [
+            { row: 1, column: 1, key: "c1", value: 7, previous: 10 },
+            {
+              row: 1,
+              column: 2,
+              key: "c2",
+              value: "note",
+              previous: "r1c2",
+            },
+          ],
+        },
+      ]);
+      expect(announced()).toHaveTextContent(
+        "Pasted 2 rows by 3 columns. 4 cells not changed",
+      );
+    });
+  });
+
+  it("keeps a footer row out of the selection", async () => {
+    const { rows, columns } = makeGrid(3, 2);
+    render(DataGrid, { rows, columns, footerRow: { c0: "Total" } });
+    const grid = screen.getByRole("grid");
+
+    expect(grid).toHaveAttribute("aria-rowcount", "5");
+    const footer = screen.getByRole("gridcell", { name: "Total" });
+    expect(footer.closest('[role="row"]')).toHaveAttribute(
+      "aria-rowindex",
+      "5",
+    );
+    expect(footer).not.toHaveAttribute("tabindex");
+
+    mustCell(0, 0).focus();
+    await user.keyboard("{Control>}a{/Control}");
+    expect(selection()).toBe("0,0:2,1");
   });
 });
 

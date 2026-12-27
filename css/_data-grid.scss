@@ -43,6 +43,8 @@
 
   .#{$prefix}--data-grid__pane {
     position: relative;
+    display: flex;
+    flex-direction: column;
   }
 
   .#{$prefix}--data-grid__row {
@@ -56,6 +58,16 @@
   .#{$prefix}--data-grid__row--frozen {
     position: sticky;
     z-index: 2;
+  }
+
+  // At the end of the pane, so it can stick to the bottom of the grid.
+  .#{$prefix}--data-grid__row--footer {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    flex: none;
+    border-block-start: 1px solid $border-strong;
+    margin-block-start: auto;
   }
 
   .#{$prefix}--data-grid__cell,
@@ -191,6 +203,60 @@
   // The range's line lies over the ring where the two meet.
   .#{$prefix}--data-grid__cell--selected:focus::after {
     border-color: $focus;
+  }
+
+  // The field fills its cell, with the text where the value was.
+  .#{$prefix}--data-grid__cell--editing {
+    padding: 0;
+    background-color: $field-02;
+  }
+
+  .#{$prefix}--data-grid__editor {
+    @include type-style("body-compact-01");
+
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+    color: $text-primary;
+    outline: none;
+    padding-inline: $carbon--spacing-05;
+    text-align: inherit;
+    user-select: text;
+  }
+
+  .#{$prefix}--data-grid__cell--editing::after {
+    position: absolute;
+    border: 2px solid $focus;
+    content: "";
+    inset-block: 0 -1px;
+    inset-inline: 0 -1px;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--data-grid__cell--invalid::after {
+    border-color: $support-error;
+  }
+
+  .#{$prefix}--data-grid__cell--invalid .#{$prefix}--data-grid__editor {
+    padding-inline-end: $carbon--spacing-08;
+  }
+
+  .#{$prefix}--data-grid__invalid-icon {
+    position: absolute;
+    fill: $support-error;
+    @include ccs-inset-inline($end: $carbon--spacing-04);
+  }
+
+  // The icon goes to the side the number leaves free.
+  .#{$prefix}--data-grid__cell--invalid.#{$prefix}--data-grid__cell--align-end {
+    .#{$prefix}--data-grid__editor {
+      padding-inline: $carbon--spacing-08 $carbon--spacing-05;
+    }
+
+    .#{$prefix}--data-grid__invalid-icon {
+      @include ccs-inset-inline($start: $carbon--spacing-04, $end: auto);
+    }
   }
 
   // Forced colors drop the fills. The rectangle's border and the lit

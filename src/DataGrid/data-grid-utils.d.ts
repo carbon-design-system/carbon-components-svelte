@@ -12,6 +12,21 @@ export interface DataGridRange {
   endColumn: number;
 }
 
+/** A cell's new value, and the one it had. */
+export interface DataGridChange extends DataGridCell {
+  /** The column's `key`. */
+  key: string;
+  value: any;
+  previous: any;
+}
+
+/** The parts of a column that say what can be typed in it. */
+export interface EditableColumn {
+  key: string;
+  editable?: boolean | ((row: Record<string, any>) => boolean);
+  parse?: (text: string, row: Record<string, any>) => any;
+}
+
 export interface DataGridColumnLayout {
   /** The width of each column in px. */
   widths: number[];
@@ -174,4 +189,34 @@ export function applyDataGridPaste<Row extends object>(
     range: DataGridRange;
   },
   toValue?: (text: string, column: { key: string }, row: Row) => unknown,
+): Row[];
+
+/** Whether people can type in a cell. */
+export function isCellEditable(
+  column: EditableColumn | undefined,
+  row: Record<string, any> | undefined,
+): boolean;
+
+/** The value of a text, or `undefined` when the column can't take it. */
+export function parseCell(
+  text: string,
+  column: EditableColumn,
+  row: Record<string, any>,
+): any;
+
+/** What a matrix of texts changes in the cells of a range, and how many cells refuse theirs. */
+export function getChanges(
+  matrix: ReadonlyArray<ReadonlyArray<string>>,
+  range: DataGridRange,
+  rows: ReadonlyArray<Record<string, any>>,
+  columns: ReadonlyArray<EditableColumn>,
+): { changes: DataGridChange[]; refused: number };
+
+/**
+ * New rows with the values of a `change` event. Rows that keep their values
+ * are the same objects, and nothing passed in changes. Runs on the server.
+ */
+export function applyDataGridChange<Row extends object>(
+  rows: ReadonlyArray<Row>,
+  detail: { changes: ReadonlyArray<DataGridChange> },
 ): Row[];

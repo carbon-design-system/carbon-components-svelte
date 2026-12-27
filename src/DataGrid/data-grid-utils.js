@@ -12,6 +12,8 @@
 /**
  * @typedef {import("./data-grid-utils.js").DataGridCell} DataGridCell
  * @typedef {import("./data-grid-utils.js").DataGridRange} DataGridRange
+ * @typedef {import("./data-grid-utils.js").DataGridChange} DataGridChange
+ * @typedef {import("./data-grid-utils.js").EditableColumn} EditableColumn
  */
 
 const ROW_HEIGHTS = new Map([
@@ -573,6 +575,79 @@ export function applyDataGridPaste(
       );
     }
     next[r] = /** @type {Row} */ (row);
+  }
+  return next;
+}
+
+/**
+ * @param {EditableColumn | undefined} column
+ * @param {Record<string, any> | undefined} row
+ */
+export function isCellEditable(column, row) {
+  if (!column?.editable || !row) return false;
+  return column.editable === true || column.editable(row);
+}
+
+/**
+ * The value of a text, or `undefined` when the column can't take it.
+ * @param {string} text
+ * @param {EditableColumn} column
+ * @param {Record<string, any>} row
+ */
+export function parseCell(text, column, row) {
+  const value = column.parse ? column.parse(text, row) : text;
+  return Number.isNaN(value) ? undefined : value;
+}
+
+/**
+ * What a matrix of texts changes in the cells of a range. A matrix smaller
+ * than the range repeats. A cell that isn't editable or can't take its text
+ * keeps its value and counts as refused.
+ * @param {ReadonlyArray<ReadonlyArray<string>>} matrix
+ * @param {DataGridRange} range
+ * @param {ReadonlyArray<Record<string, any>>} rows
+ * @param {ReadonlyArray<EditableColumn>} columns
+ */
+export function getChanges(matrix, range, rows, columns) {
+  /** @type {DataGridChange[]} */
+  const changes = [];
+  let refused = 0;
+  for (let row = range.startRow; row <= range.endRow; row++) {
+    const line = matrix[(row - range.startRow) % matrix.length];
+    for (let column = range.startColumn; column <= range.endColumn; column++) {
+      const definition = columns[column];
+      const text = line[(column - range.startColumn) % line.length];
+      const value = isCellEditable(definition, rows[row])
+        ? parseCell(text, definition, rows[row])
+        : undefined;
+      if (value === undefined) {
+        refused++;
+        continue;
+      }
+      const { key } = definition;
+      const previous = rows[row][key];
+      if (!Object.is(value, previous)) {
+        changes.push({ row, column, key, value, previous });
+      }
+    }
+  }
+  return { changes, refused };
+}
+
+/**
+ * New rows with the values of a `change` event. Rows that keep their values
+ * are the same objects, and nothing passed in changes. Runs on the server.
+ * @template {object} Row
+ * @param {ReadonlyArray<Row>} rows
+ * @param {{ changes: ReadonlyArray<DataGridChange> }} detail - The `change` event's `detail`.
+ * @returns {Row[]}
+ */
+export function applyDataGridChange(rows, { changes }) {
+  const next = rows.slice();
+  for (const { row, key, value } of changes) {
+    if (!next[row]) continue;
+    if (next[row] === rows[row]) next[row] = { ...rows[row] };
+    /** @type {Record<string, any>} */ (next[row])[key] = value;
   }
   return next;
 }

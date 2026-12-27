@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import AxeBuilder from "statius/axe";
 import type { Locator, Page } from "statius/test";
 import { getAXTree } from "./helpers/ax-tree";
@@ -623,6 +624,92 @@ test.describe("DataGrid", () => {
       await expect(page.getByTestId("paste-log")).not.toBeEmpty();
       await expect(cell(page, 5, 4)).toHaveText("504");
       expect((await state(page)).selection).toBeNull();
+    });
+  });
+
+  test.describe("typing in cells", () => {
+    const EDIT = "edit=1&footer=1&rows=60&height=300";
+    const editor = (page: Page) => page.getByRole("grid").getByRole("textbox");
+
+    test("keeps the number where it was when a cell opens", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${EDIT}`);
+      await cell(page, 1, 3).click();
+      const text = await cell(page, 1, 3)
+        .locator(".bx--data-grid__text")
+        .boundingBox();
+      await page.keyboard.press("F2");
+      const input = await editor(page).evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const { paddingRight, textAlign } = getComputedStyle(node);
+        return {
+          textAlign,
+          end: box.right - Number.parseFloat(paddingRight),
+          middle: box.y + box.height / 2,
+        };
+      });
+
+      expect(input.textAlign).toBe("end");
+      expect(input.end).toBeCloseTo((text?.x ?? 0) + (text?.width ?? 0), 0);
+      expect(input.middle).toBeCloseTo(
+        (text?.y ?? 0) + (text?.height ?? 0) / 2,
+        0,
+      );
+    });
+
+    test("saves what was typed when another cell is pressed", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${EDIT}`);
+      await cell(page, 1, 2).dblclick();
+      await editor(page).fill("4321");
+      await cell(page, 3, 3).click();
+
+      await expect(cell(page, 1, 2)).toHaveText("4321");
+      await expect(cell(page, 3, 3)).toBeFocused();
+    });
+
+    test("holds the focus while the text can't be used", async ({ page }) => {
+      await page.goto(`/data-grid.html?${EDIT}`);
+      await cell(page, 1, 2).dblclick();
+      await editor(page).fill("soon");
+      await cell(page, 3, 3).click();
+
+      await expect(editor(page)).toBeFocused();
+      const results = await new AxeBuilder({ page }).include("#app").analyze();
+      expect(results.violations).toEqual([]);
+    });
+
+    test("never leaves the active cell under the footer row", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${EDIT}`);
+      const footer = page.locator(".bx--data-grid__row--footer");
+      await cell(page, 0, 1).click();
+      for (let i = 0; i < 15; i++) await page.keyboard.press("ArrowDown");
+
+      await expect(cell(page, 15, 1)).toBeFocused();
+      const [a, b, pane] = await Promise.all([
+        cell(page, 15, 1).boundingBox(),
+        footer.boundingBox(),
+        grid(page).boundingBox(),
+      ]);
+      assert(a && b && pane);
+      expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
+      expect(b.y + b.height).toBeLessThanOrEqual(pane.y + pane.height + 1);
+
+      await page.keyboard.press("Control+End");
+      await expect(cell(page, 59, 1)).toHaveCount(1);
+      const last = await grid(page).evaluate((node) => {
+        const cells = node.querySelectorAll('[data-row="59"]');
+        const bottom = node.querySelector(".bx--data-grid__row--footer");
+        return (
+          cells[0].getBoundingClientRect().bottom -
+          (bottom?.getBoundingClientRect().top ?? 0)
+        );
+      });
+      expect(Math.abs(last)).toBeLessThanOrEqual(1);
     });
   });
 });

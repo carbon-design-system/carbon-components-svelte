@@ -15,6 +15,7 @@
   export let withButton = false;
   export let onPaste: ((event: CustomEvent) => void) | undefined = undefined;
   export let onCopy: ((event: CustomEvent) => void) | undefined = undefined;
+  export let onEdit: (event: CustomEvent) => void = () => {};
   export let onKeydown: (event: KeyboardEvent) => void = () => {};
   export let onChange: ((type: string, detail: unknown) => void) | undefined =
     undefined;
@@ -49,6 +50,7 @@
     {...$$restProps}
     on:paste={handlePaste}
     on:copy={handleCopy}
+    on:change={onEdit}
     on:keydown={onKeydown}
     on:active-cell:change={(event) =>
       onChange?.("active-cell:change", event.detail)}
@@ -59,10 +61,11 @@
       {#if withButton && rowIndex === 0 && columnIndex === 1}
         <button type="button">{value}</button>
       {:else}
-        {value}
+        {value ?? ""}
       {/if}
     </svelte:fragment>
   </DataGrid>
+  <button type="button">Outside</button>
   <button type="button" on:click={() => grid.focusCell(40, 3)}
     >Go to cell</button
   >

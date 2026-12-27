@@ -31,6 +31,7 @@ describe("Layer tokens", () => {
     [/^\.bx--box-fill-layer-0\d$/, "layer-0", "the fill names the level"],
     [/^\.bx--scroll-gradient\S*layer-0\d$/, "layer-0", "the color names it"],
     [/^\.bx--data-table \S/, "field-02", "fields in a table"],
+    [/^\.bx--data-grid__cell--editing$/, "field-02", "fields in a grid"],
     [/--inline\.bx--list-box--expanded:hover$/, "field-02", "v11: transparent"],
     [/^\.bx--date-picker__day\S*--selected:focus/, "layer-02", "focus inset"],
     [
