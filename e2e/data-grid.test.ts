@@ -712,4 +712,74 @@ test.describe("DataGrid", () => {
       expect(Math.abs(last)).toBeLessThanOrEqual(1);
     });
   });
+
+  test.describe("column groups and sorting", () => {
+    const HEADERS = "groups=1&sort=1&frozenRows=1&frozenColumns=1&rows=60";
+
+    test("has no violations", async ({ page }) => {
+      await page.goto(`/data-grid.html?${HEADERS}`);
+      await cell(page, 0, 2).click();
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("button", { name: "Sort by Column 2" }),
+      ).toBeFocused();
+
+      const results = await new AxeBuilder({ page }).include("#app").analyze();
+      expect(results.violations).toEqual([]);
+    });
+
+    test("covers the rows and the frozen edge while both ways scroll", async ({
+      page,
+    }) => {
+      await page.goto(`/data-grid.html?${HEADERS}`);
+      await grid(page).evaluate((node) => node.scrollTo(130, 100));
+      const heading = page
+        .locator(".bx--data-grid__header--group")
+        .filter({ hasText: "Group 1" });
+
+      // The name stops beside the frozen column, and the frozen header
+      // covers both rows.
+      await expect
+        .poll(() =>
+          heading.evaluate((node) => {
+            const name = node.querySelector("span")?.getBoundingClientRect();
+            const frozen = document
+              .querySelector('[role="gridcell"][data-column="0"]')
+              ?.getBoundingClientRect();
+            return Math.round((name?.left ?? 0) - (frozen?.right ?? 0));
+          }),
+        )
+        .toBe(16);
+      const covered = await page.evaluate(() => {
+        const node = document.querySelector('[role="grid"]');
+        const box = node?.getBoundingClientRect();
+        if (!box) return null;
+        return [16, 48].map((y) =>
+          document
+            .elementFromPoint(box.left + 100, box.top + y)
+            ?.closest('[role="columnheader"]')
+            ?.getAttribute("aria-label"),
+        );
+      });
+      expect(covered).toEqual(["Item", "Item"]);
+    });
+
+    test("keeps the active cell clear of two header rows", async ({ page }) => {
+      await page.goto(`/data-grid.html?${HEADERS}`);
+      await cell(page, 5, 2).click();
+      await page.keyboard.press("Control+End");
+      for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowUp");
+
+      await expect(cell(page, 29, 11)).toBeFocused();
+      const gap = await cell(page, 29, 11).evaluate((node) => {
+        const frozen = document.querySelector('[data-row="0"]');
+        return (
+          node.getBoundingClientRect().top -
+          (frozen?.getBoundingClientRect().bottom ?? 0)
+        );
+      });
+      expect(Math.abs(gap)).toBeLessThanOrEqual(1);
+    });
+  });
 });

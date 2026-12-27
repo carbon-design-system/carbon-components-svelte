@@ -1031,6 +1031,20 @@
       "defaultKind": "function"
     },
     {
+      "component": "DataGrid",
+      "prop": "sortButtonText",
+      "type": "(title: string) => string",
+      "default": "(title) => `Sort by ${title}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "DataGrid",
+      "prop": "sortStatusText",
+      "type": "(title: string, direction: \"none\" | \"ascending\" | \"descending\") => string",
+      "default": "(title, direction) => direction === \"none\"\n  ? \"Not sorted\"\n  : `Sorted by ${title}, ${direction}`",
+      "defaultKind": "function"
+    },
+    {
       "component": "DataTable",
       "prop": "emptyText",
       "type": "string",

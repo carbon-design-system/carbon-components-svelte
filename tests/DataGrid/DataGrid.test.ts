@@ -886,6 +886,157 @@ describe("DataGrid", () => {
     await user.keyboard("{Control>}a{/Control}");
     expect(selection()).toBe("0,0:2,1");
   });
+
+  describe("column headers", () => {
+    const grouped = (count: number) => {
+      const { rows, columns } = makeGrid(20, count);
+      return {
+        rows,
+        columns: columns.map((column, c) => ({
+          ...column,
+          group: c === 0 ? undefined : c < 3 ? "Q1" : "Q2",
+        })),
+      };
+    };
+
+    it("puts a heading over neighbors in a group, above the columns", () => {
+      render(DataGrid, { ...grouped(5), frozenColumns: 2 });
+      const grid = screen.getByRole("grid");
+      const [first, second] = within(grid, "row");
+
+      // Q1 is split where the frozen columns end.
+      expect(
+        within(first, "columnheader").map((node) => [
+          node.textContent?.trim(),
+          node.getAttribute("aria-colindex"),
+          node.getAttribute("aria-colspan"),
+        ]),
+      ).toEqual([
+        ["Q1", "3", "1"],
+        ["Q1", "4", "1"],
+        ["Q2", "5", "2"],
+      ]);
+      expect(second).toHaveAttribute("aria-rowindex", "2");
+      expect(within(second, "columnheader")).toHaveLength(6);
+      expect(mustCell(0, 0).closest('[role="row"]')).toHaveAttribute(
+        "aria-rowindex",
+        "3",
+      );
+      expect(grid).toHaveAttribute("aria-rowcount", "22");
+    });
+
+    it("selects the columns under a heading, and rows below both", async () => {
+      render(DataGrid, grouped(5));
+      const grid = screen.getByRole("grid");
+      measure(grid);
+      const press = async (clientX: number, clientY: number) => {
+        await fireEvent.pointerDown(grid, { clientX, clientY, pointerId: 1 });
+        await fireEvent.pointerUp(grid, { pointerId: 1 });
+      };
+
+      await press(48 + 250, 10);
+      expect(selection()).toBe("0,1:19,2");
+      await press(48 + 250, 32 + 10);
+      expect(selection()).toBe("0,2:19,2");
+      await press(48 + 250, 64 + 10);
+      expect(active()).toBe("0,2");
+    });
+
+    it("sorts up, down and not at all, and says so", async () => {
+      const { rows, columns } = makeGrid(3, 2);
+      const details: unknown[] = [];
+      render(DataGrid, {
+        rows,
+        columns: columns.map((column) => ({ ...column, sortable: true })),
+        onSort: ({ detail }: CustomEvent) => details.push(detail),
+      });
+      const header = screen.getByRole("columnheader", { name: "Column 1" });
+      const button = screen.getByRole("button", { name: "Sort by Column 1" });
+      expect(header).toHaveAttribute("aria-sort", "none");
+
+      await user.click(button);
+      expect(header).toHaveAttribute("aria-sort", "ascending");
+      expect(announced()).toHaveTextContent("Sorted by Column 1, ascending");
+      await user.click(button);
+      expect(header).toHaveAttribute("aria-sort", "descending");
+      await user.click(button);
+      expect(announced()).toHaveTextContent("Not sorted");
+
+      expect(details).toEqual([
+        { key: "c1", direction: "ascending" },
+        { key: "c1", direction: "descending" },
+        { key: null, direction: "none" },
+      ]);
+      expect(selection()).toBe("none");
+      expect(mustCell(0, 0)).toHaveTextContent("r0c0");
+    });
+
+    it("doesn't sort while a cell holds a text that can't be used", async () => {
+      const { rows, columns } = makeGrid(3, 1);
+      const onSort = vi.fn();
+      render(DataGrid, {
+        rows,
+        columns: [
+          {
+            ...columns[0],
+            sortable: true,
+            editable: true,
+            parse: () => undefined,
+          },
+        ],
+        onSort,
+      });
+      mustCell(0, 0).focus();
+      await user.keyboard("x");
+
+      await user.click(
+        screen.getByRole("button", { name: "Sort by Column 0" }),
+      );
+
+      expect(onSort).not.toHaveBeenCalled();
+      expect(screen.getByRole("textbox")).toBeInvalid();
+    });
+
+    it("keeps the sort when the page cancels it", async () => {
+      const { rows, columns } = makeGrid(3, 1);
+      render(DataGrid, {
+        rows,
+        columns: [{ ...columns[0], sortable: true }],
+        onSort: (event: CustomEvent) => event.preventDefault(),
+      });
+
+      await user.click(
+        screen.getByRole("button", { name: "Sort by Column 0" }),
+      );
+
+      expect(
+        screen.getByRole("columnheader", { name: "Column 0" }),
+      ).toHaveAttribute("aria-sort", "none");
+    });
+
+    it("reaches the sort buttons with the arrow keys", async () => {
+      const { rows, columns } = makeGrid(3, 4);
+      render(DataGrid, {
+        rows,
+        // Column 2 has no button to stop at.
+        columns: columns.map((column, c) => ({ ...column, sortable: c !== 2 })),
+        activeCell: { row: 0, column: 1 },
+      });
+      mustCell(0, 1).focus();
+      const button = (column: number) =>
+        screen.getByRole("button", { name: `Sort by Column ${column}` });
+      expect(button(1)).toHaveAttribute("tabindex", "-1");
+
+      await user.keyboard("{ArrowUp}");
+      expect(button(1)).toHaveFocus();
+      await user.keyboard("{ArrowRight}");
+      expect(button(3)).toHaveFocus();
+      await user.keyboard("{ArrowLeft}{ArrowLeft}");
+      expect(button(0)).toHaveFocus();
+      await user.keyboard("{ArrowDown}");
+      expect(mustCell(0, 0)).toHaveFocus();
+    });
+  });
 });
 
 /** The descendants of `node` with `role`. */
