@@ -2336,3 +2336,27 @@ test("fluid number input: a divider, not a box, sets the steppers apart", async 
   await page.locator(stepper).focus();
   expect((await style(page, stepper)).outline).toMatch(/^solid/);
 });
+
+test("due line: the lines and blocks keep a system color", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/due-line.html");
+  const row = (id: string, part: string) =>
+    `[data-testid=${id}] .bx--due-line__${part}`;
+  await expect(page.locator(row("ahead", "now")).first()).toBeAttached();
+  const { CanvasText, Highlight } = await systemColors(page);
+
+  expect((await style(page, row("ahead", "now"))).background).toBe(CanvasText);
+  expect((await style(page, row("ahead", "waited"))).background).toBe(
+    CanvasText,
+  );
+  expect((await style(page, row("ahead", "left"), "::before")).background).toBe(
+    Highlight,
+  );
+  for (const id of ["soon", "overdue", "urgent"]) {
+    expect((await style(page, row(id, "left"))).background).toBe(Highlight);
+  }
+});

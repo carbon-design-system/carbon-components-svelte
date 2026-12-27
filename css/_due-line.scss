@@ -1,0 +1,203 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/typography";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// DueLine and DueScale: how long each row of a table waits and when it is
+/// too late, under one row of hours.
+/// @access private
+/// @group components
+@mixin due-line {
+  .#{$prefix}--due-line {
+    position: relative;
+    display: block;
+    block-size: $size-medium;
+  }
+
+  .#{$prefix}--due-line--xs {
+    block-size: $size-xsmall;
+  }
+
+  .#{$prefix}--due-line--sm {
+    block-size: $size-small;
+  }
+
+  .#{$prefix}--due-line--lg {
+    block-size: $size-large;
+  }
+
+  // As tall as its row, so the lines for now meet from row to row.
+  .#{$prefix}--table-cell:has(> .#{$prefix}--due-line) {
+    position: relative;
+  }
+
+  .#{$prefix}--table-cell > .#{$prefix}--due-line {
+    position: absolute;
+    block-size: auto;
+    inset-block: 0;
+    inset-inline: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--due-line__waited,
+  .#{$prefix}--due-line__left,
+  .#{$prefix}--due-line__now,
+  .#{$prefix}--due-line__settled {
+    position: absolute;
+  }
+
+  .#{$prefix}--due-line__waited {
+    background-color: $border-strong;
+    block-size: 1px;
+    inset-block-start: 50%;
+  }
+
+  .#{$prefix}--due-line__now {
+    background-color: $text-primary;
+    inline-size: 1px;
+    inset-block: 0;
+  }
+
+  .#{$prefix}--due-line__left {
+    box-sizing: border-box;
+    border-inline-end: 3px solid $border-interactive;
+    block-size: $carbon--spacing-05;
+    inset-block-start: calc(50% - #{$carbon--spacing-05} / 2);
+    inset-inline-start: var(--ccs-due-line-start);
+    min-inline-size: 3px;
+
+    &::before {
+      position: absolute;
+      background-color: $border-interactive;
+      block-size: 2px;
+      content: "";
+      inset-block-start: calc(50% - 1px);
+      inset-inline: 0;
+    }
+  }
+
+  .#{$prefix}--due-line__left--later {
+    border: 0;
+
+    &::before {
+      border-block-start: 2px dotted $border-strong;
+      background-color: transparent;
+      block-size: 0;
+    }
+  }
+
+  .#{$prefix}--due-line__left--soon,
+  .#{$prefix}--due-line__left--overdue,
+  .#{$prefix}--due-line__left--urgent {
+    border: 0;
+    background-color: $support-error;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  // Ends at now, however short it is.
+  .#{$prefix}--due-line__left--overdue {
+    inset-inline: auto var(--ccs-due-line-end);
+  }
+
+  .#{$prefix}--due-line__left--urgent {
+    inline-size: $carbon--spacing-05;
+    inset-inline-start: min(
+      var(--ccs-due-line-start),
+      100% - #{$carbon--spacing-05}
+    );
+  }
+
+  .#{$prefix}--due-line__settled {
+    display: flex;
+    inset-block-start: 50%;
+    transform: translate(calc(-50% * var(--ccs-inline-sign, 1)), -50%);
+  }
+
+  .#{$prefix}--due-line__dot {
+    border-radius: 50%;
+    background-color: $border-strong;
+    block-size: $carbon--spacing-03;
+    inline-size: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--due-scale {
+    position: relative;
+    display: block;
+    // Enough for the current time and an hour on each side.
+    min-inline-size: to-rem(160px);
+  }
+
+  .#{$prefix}--due-scale__hours {
+    position: relative;
+    display: block;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    // The labels are out of the flow, so this holds the height of one.
+    &::before {
+      content: "\200b";
+    }
+  }
+
+  .#{$prefix}--due-scale__hour,
+  .#{$prefix}--due-scale__now {
+    position: absolute;
+    inset-block-start: 0;
+    transform: translateX(calc(-50% * var(--ccs-inline-sign, 1)));
+  }
+
+  .#{$prefix}--due-scale__hour {
+    @include carbon--font-weight("regular");
+
+    color: $text-secondary;
+  }
+
+  // Measured, and kept inside, so a label at the edge can't widen the page.
+  .#{$prefix}--due-scale__hour--hidden {
+    inset-inline-start: 0;
+    transform: none;
+    visibility: hidden;
+  }
+
+  .#{$prefix}--due-scale__now {
+    @include carbon--font-weight("semibold");
+
+    color: $text-primary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--due-line__waited,
+    .#{$prefix}--due-line__now,
+    .#{$prefix}--due-line__dot {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--due-line__left {
+      border-color: Highlight;
+      forced-color-adjust: none;
+
+      &::before {
+        background-color: Highlight;
+      }
+    }
+
+    .#{$prefix}--due-line__left--later::before {
+      border-color: CanvasText;
+      background-color: transparent;
+    }
+
+    .#{$prefix}--due-line__left--soon,
+    .#{$prefix}--due-line__left--overdue,
+    .#{$prefix}--due-line__left--urgent {
+      background-color: Highlight;
+    }
+  }
+}
+
+@include exports("due-line") {
+  @include due-line;
+}

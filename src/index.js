@@ -123,6 +123,8 @@ export { default as Disclosure } from "./Disclosure/Disclosure.svelte";
 export { default as Divider } from "./Divider/Divider.svelte";
 export { default as Dropdown } from "./Dropdown/Dropdown.svelte";
 export { default as DropdownSkeleton } from "./Dropdown/DropdownSkeleton.svelte";
+export { default as DueLine } from "./DueLine/DueLine.svelte";
+export { default as DueScale } from "./DueLine/DueScale.svelte";
 export { default as FluidDropdownSkeleton } from "./Dropdown/FluidDropdownSkeleton.svelte";
 export { default as EmptyState } from "./EmptyState/EmptyState.svelte";
 export { collectFormErrors } from "./ErrorSummary/collect-form-errors.js";
