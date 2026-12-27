@@ -291,6 +291,23 @@
 
   $: labelId = `label-${id}`;
   $: ({ errorId, warnId, readonlyId, helperId } = buildFieldIds(id));
+  $: inputDescribedBy = joinDescribedBy(
+    resolveStatusDescribedBy({
+      showInvalid,
+      showWarn,
+      invalidText,
+      warnText,
+      helperText,
+      errorId,
+      warnId,
+      helperId,
+    }),
+    ariaDescribedBy,
+  );
+  $: thumbDescribedBy = joinDescribedBy(
+    readonly ? readonlyId : null,
+    inputDescribedBy,
+  );
   $: inputId = `input-${id}`;
   // Invalid/warn states are suppressed when the slider is disabled or read-only.
   $: ({ showInvalid, showWarn } = resolveValidationVisibility({
@@ -408,20 +425,7 @@
         aria-label={ariaLabel}
         aria-labelledby={controlLabelledBy}
         aria-orientation={orientation}
-        aria-describedby={joinDescribedBy(
-          readonly ? readonlyId : null,
-          resolveStatusDescribedBy({
-            showInvalid,
-            showWarn,
-            invalidText,
-            warnText,
-            helperText,
-            errorId,
-            warnId,
-            helperId,
-          }),
-          ariaDescribedBy,
-        )}
+        aria-describedby={thumbDescribedBy}
         aria-invalid={showInvalid || undefined}
         aria-readonly={readonly || undefined}
         {id}
@@ -560,19 +564,7 @@
         data-invalid={showInvalid || null}
         data-warn={showWarn || null}
         aria-invalid={showInvalid || null}
-        aria-describedby={joinDescribedBy(
-          resolveStatusDescribedBy({
-            showInvalid,
-            showWarn,
-            invalidText,
-            warnText,
-            helperText,
-            errorId,
-            warnId,
-            helperId,
-          }),
-          ariaDescribedBy,
-        )}
+        aria-describedby={inputDescribedBy}
         on:focus
         on:focus={handleTextInputFocus}
         on:blur
