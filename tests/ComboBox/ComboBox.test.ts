@@ -436,61 +436,35 @@ describe("ComboBox", () => {
     expect(input).toHaveValue("Email");
   });
 
-  it("should handle clear selection via keyboard navigation (Enter)", async () => {
-    const onSelect = vi.fn();
-    const onClear = vi.fn();
-    render(ComboBox, {
-      props: {
-        onSelect,
-        onClear,
-        selectedId: "1",
-        value: "Email",
-      },
-    });
+  it.each(["{Enter}", " "])(
+    "should handle clear selection via keyboard navigation (%j)",
+    async (key) => {
+      const onSelect = vi.fn();
+      const onClear = vi.fn();
+      render(ComboBox, {
+        props: {
+          onSelect,
+          onClear,
+          selectedId: "1",
+          value: "Email",
+        },
+      });
 
-    expect(onSelect).not.toHaveBeenCalled();
-    expect(onClear).not.toHaveBeenCalled();
-    expect(getInput()).toHaveValue("Email");
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(onClear).not.toHaveBeenCalled();
+      expect(getInput()).toHaveValue("Email");
 
-    const clearButton = getClearButton();
-    clearButton.focus();
-    expect(clearButton).toHaveFocus();
-    await user.keyboard("{Enter}");
+      const clearButton = getClearButton();
+      clearButton.focus();
+      expect(clearButton).toHaveFocus();
+      await user.keyboard(key);
 
-    expect(onClear).toHaveBeenCalledOnce();
-    expect(onClear.mock.calls[0][0].type).toBe("clear");
-    expect(onSelect).not.toHaveBeenCalled();
-    expect(getInput()).toHaveValue("");
-  });
-
-  it("should handle clear selection via keyboard navigation (Space)", async () => {
-    const onSelect = vi.fn();
-    const onClear = vi.fn();
-    render(ComboBox, {
-      props: {
-        onSelect,
-        onClear,
-        selectedId: "1",
-        value: "Email",
-      },
-    });
-
-    expect(onSelect).not.toHaveBeenCalled();
-    expect(onClear).not.toHaveBeenCalled();
-    expect(getInput()).toHaveValue("Email");
-
-    const clearButton = getClearButton();
-    clearButton.focus();
-    expect(clearButton).toHaveFocus();
-    await user.keyboard(" ");
-    await tick();
-
-    expect(onClear).toHaveBeenCalledOnce();
-    expect(onClear.mock.calls[0][0].type).toBe("clear");
-    expect(onSelect).not.toHaveBeenCalled();
-    await tick();
-    expect(getInput()).toHaveValue("");
-  });
+      expect(onClear).toHaveBeenCalledOnce();
+      expect(onClear.mock.calls[0][0].type).toBe("clear");
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(getInput()).toHaveValue("");
+    },
+  );
 
   it("should use custom translations when translateWithId is provided", () => {
     const customTranslations = {
@@ -704,7 +678,7 @@ describe("ComboBox", () => {
       expect(onClear.mock.calls[0][0].detail).toBeInstanceOf(KeyboardEvent);
     });
 
-    it("does not dispatch clear when Escape only clears typed text", async () => {
+    it("neither dispatches clear nor announces when Escape only clears typed text", async () => {
       const onClear = vi.fn();
       render(ComboBox, { props: { onClear } });
 
@@ -712,29 +686,21 @@ describe("ComboBox", () => {
       await user.click(input);
       await user.type(input, "sl");
       await user.keyboard("{Escape}");
+      await tick();
 
       expect(onClear).not.toHaveBeenCalled();
+      expect(getStatus()).toHaveTextContent("");
     });
 
-    it("does not dispatch clear on Escape when read-only", async () => {
+    it("neither dispatches clear nor announces on Escape when read-only", async () => {
       const onClear = vi.fn();
       render(ComboBox, { props: { selectedId: "1", readonly: true, onClear } });
 
       getInput().focus();
       await user.keyboard("{Escape}");
-
-      expect(onClear).not.toHaveBeenCalled();
-    });
-
-    it("stays silent when Escape clears typed text without a selection", async () => {
-      render(ComboBox);
-
-      const input = getInput();
-      await user.click(input);
-      await user.type(input, "sl");
-      await user.keyboard("{Escape}");
       await tick();
 
+      expect(onClear).not.toHaveBeenCalled();
       expect(getStatus()).toHaveTextContent("");
     });
 
@@ -766,19 +732,9 @@ describe("ComboBox", () => {
         expect(getStatus()).toHaveTextContent("Channel cleared"),
       );
     });
-
-    it("stays silent when readonly", async () => {
-      render(ComboBox, { props: { readonly: true, selectedId: "1" } });
-
-      getInput().focus();
-      await user.keyboard("{Escape}");
-      await tick();
-
-      expect(getStatus()).toHaveTextContent("");
-    });
   });
 
-  it("should clear input when clicking clear button", async () => {
+  it("should clear input and stay closed when clicking clear button", async () => {
     const onSelect = vi.fn();
     const onClear = vi.fn();
     render(ComboBox, { props: { selectedId: "1", onSelect, onClear } });
@@ -788,23 +744,10 @@ describe("ComboBox", () => {
     await user.click(getClearButton());
 
     expect(getInput()).toHaveValue("");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
     expect(onClear).toHaveBeenCalledOnce();
     expect(onClear.mock.calls[0][0].type).toBe("clear");
     expect(onSelect).not.toHaveBeenCalled();
-  });
-
-  it("should not reopen menu after clear button click by default", async () => {
-    render(ComboBox, {
-      props: {
-        selectedId: "1",
-        value: "Email",
-      },
-    });
-
-    await user.click(getClearButton());
-
-    expect(getInput()).toHaveValue("");
-    expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
   it("should reopen menu after clear button click when openOnClear is true", async () => {
@@ -1096,58 +1039,16 @@ describe("ComboBox", () => {
     expect(getInput()).toHaveValue("");
   });
 
-  it("should use empty aria-label when passed (nullish coalescing)", async () => {
-    render(ComboBox, {
-      props: {
-        items: [{ id: "1", text: "Email", price: 200 }],
-        ariaLabel: "",
-      },
-    });
+  // https://github.com/carbon-design-system/carbon-components-svelte/issues/2715
+  it.each([
+    { props: { ariaLabel: "" }, label: "" },
+    { props: { labelText: "Contact" }, label: "Contact" },
+    { props: { labelText: "Contact", ariaLabel: "Custom" }, label: "Custom" },
+    { props: { labelText: "" }, label: "Choose an item" },
+  ])("labels the listbox for $props", async ({ props, label }) => {
+    render(ComboBox, { props });
     await user.click(getInput());
-    const listbox = screen.getByRole("listbox");
-    expect(listbox).toHaveAttribute("aria-label", "");
-  });
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2715
-  it("should use labelText as aria-label fallback when aria-label is not passed", async () => {
-    render(ComboBox, {
-      props: {
-        items: [{ id: "1", text: "Email", price: 200 }],
-        labelText: "Contact",
-      },
-    });
-    await user.click(getInput());
-    const listbox = screen.getByRole("listbox", { name: "Contact" });
-    expect(listbox).toHaveAttribute("aria-label", "Contact");
-  });
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2715
-  it("should use explicit aria-label over labelText when both are provided", async () => {
-    render(ComboBox, {
-      props: {
-        items: [{ id: "1", text: "Email", price: 200 }],
-        labelText: "Contact",
-        ariaLabel: "Custom accessible name",
-      },
-    });
-    await user.click(getInput());
-    const listbox = screen.getByRole("listbox", {
-      name: "Custom accessible name",
-    });
-    expect(listbox).toHaveAttribute("aria-label", "Custom accessible name");
-  });
-
-  // Regression test for https://github.com/carbon-design-system/carbon-components-svelte/issues/2715
-  it("should default to 'Choose an item' when neither labelText nor aria-label is provided", async () => {
-    render(ComboBox, {
-      props: {
-        items: [{ id: "1", text: "Email", price: 200 }],
-        labelText: "",
-      },
-    });
-    await user.click(getInput());
-    const listbox = screen.getByRole("listbox", { name: "Choose an item" });
-    expect(listbox).toHaveAttribute("aria-label", "Choose an item");
+    expect(screen.getByRole("listbox")).toHaveAttribute("aria-label", label);
   });
 
   it("leaves aria-label off the role-less list box wrapper", () => {
@@ -1565,16 +1466,8 @@ describe("ComboBox", () => {
         ".bx--list-box__menu-item--highlighted:not(.bx--list-box__menu-item--active)",
       );
 
-    const getHighlightedOption = () => {
-      const items = document.querySelectorAll(
-        ".bx--list-box__menu-item--highlighted",
-      );
-      // Return the highlighted item that isn't highlighted solely due to being active
-      for (const item of items) {
-        return item;
-      }
-      return null;
-    };
+    const getHighlightedOption = () =>
+      document.querySelector(".bx--list-box__menu-item--highlighted");
 
     it("should not auto-highlight by default", async () => {
       render(ComboBox);
@@ -1600,9 +1493,7 @@ describe("ComboBox", () => {
 
       await tick();
 
-      const highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Fax");
+      expect(getHighlightedOption()).toHaveTextContent("Fax");
     });
 
     it("should highlight the correct item without a custom shouldFilterItem", async () => {
@@ -1622,9 +1513,7 @@ describe("ComboBox", () => {
       await user.click(input);
       await user.type(input, "b");
 
-      const highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Banana");
+      expect(getHighlightedOption()).toHaveTextContent("Banana");
     });
 
     it("should skip disabled items", async () => {
@@ -1646,9 +1535,7 @@ describe("ComboBox", () => {
       await tick();
 
       // Safari is the first match but disabled, so the first enabled match wins.
-      const highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Signal");
+      expect(getHighlightedOption()).toHaveTextContent("Signal");
     });
 
     it("should reset highlight when no items match", async () => {
@@ -1714,9 +1601,7 @@ describe("ComboBox", () => {
       await user.type(input, "f");
       await tick();
 
-      const highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Fax");
+      expect(getHighlightedOption()).toHaveTextContent("Fax");
     });
 
     it("should allow arrow keys to override auto-highlight", async () => {
@@ -1737,16 +1622,12 @@ describe("ComboBox", () => {
 
       await tick();
 
-      let highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Slack");
+      expect(getHighlightedOption()).toHaveTextContent("Slack");
 
       await user.keyboard("{ArrowDown}");
       await tick();
 
-      highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Signal");
+      expect(getHighlightedOption()).toHaveTextContent("Signal");
     });
 
     it("should work with typeahead: input autocompletes and first match highlights", async () => {
@@ -1774,9 +1655,7 @@ describe("ComboBox", () => {
       expect(input.selectionStart).toBe(2);
       expect(input.selectionEnd).toBe(5);
 
-      const highlighted = getHighlightedOption();
-      expect(highlighted).not.toBeNull();
-      expect(highlighted?.textContent).toContain("Slack");
+      expect(getHighlightedOption()).toHaveTextContent("Slack");
 
       await user.keyboard("{Enter}");
       expect(input).toHaveValue("Slack");
