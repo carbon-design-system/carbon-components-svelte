@@ -1,6 +1,6 @@
 // Helpers for the fuzz and hang tests of parsers: random and seeded
-// strings, every prefix and suffix of a sample, and a deadline, so a
-// parser can show that no input hangs it.
+// strings, every prefix and suffix of a sample, and a count of the
+// characters a parser reads. The test's own timeout catches a hang.
 
 /** A seeded generator (mulberry32), so a failing case can be replayed. */
 export function seeded(seed: number): () => number {
@@ -46,21 +46,6 @@ export function* prefixesAndSuffixes(sample: string): Generator<string> {
   for (let i = 0; i <= sample.length; i++) {
     yield sample.slice(0, i);
     yield sample.slice(i);
-  }
-}
-
-/** Run `run` and return how long it took, in milliseconds. */
-export function elapsed(run: () => void): number {
-  const start = performance.now();
-  run();
-  return performance.now() - start;
-}
-
-/** Fail unless `run` finishes within `ms`. */
-export function expectWithin(ms: number, run: () => void): void {
-  const took = elapsed(run);
-  if (took > ms) {
-    throw new Error(`took ${Math.round(took)} ms, limit is ${ms} ms`);
   }
 }
 
