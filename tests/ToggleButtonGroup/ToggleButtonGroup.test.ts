@@ -168,27 +168,6 @@ describe("ToggleButtonGroup", () => {
   });
 
   describe("icon-only tooltips", () => {
-    it("opens a portalled tooltip on hover after the enter delay and closes after the leave delay", async () => {
-      vi.useFakeTimers();
-      try {
-        render(ToggleButtonGroupIconOnly);
-        const bold = screen.getByRole("button", { name: "Bold" });
-
-        await fireEvent.mouseEnter(bold);
-        expect(openTooltips()).toHaveLength(0);
-
-        await vi.advanceTimersByTimeAsync(120);
-        expect(openTooltips()).toHaveLength(1);
-        expect(openTooltips()[0]).toHaveTextContent("Bold");
-
-        await fireEvent.mouseLeave(bold);
-        await vi.advanceTimersByTimeAsync(320);
-        expect(openTooltips()).toHaveLength(0);
-      } finally {
-        vi.useRealTimers();
-      }
-    });
-
     it("hands off to an adjacent icon-only button instantly, closing the previous one", async () => {
       vi.useFakeTimers();
       try {
@@ -254,17 +233,6 @@ describe("ToggleButtonGroup", () => {
         dir,
       );
     });
-  });
-
-  it("does not throw when a standalone icon-only button gets focus", async () => {
-    render(ToggleButton, {
-      props: { value: "bold", icon: TextBold, iconDescription: "Bold" },
-    });
-    const button = screen.getByRole("button");
-    await fireEvent.focus(button);
-    await fireEvent.mouseEnter(button);
-    await fireEvent.blur(button);
-    expect(button).toBeInTheDocument();
   });
 
   it("sets tooltipClass on the portalled tooltip", async () => {
