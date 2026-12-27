@@ -73,7 +73,7 @@ When layers overlap, a `null` or non-finite y breaks the layer. It is never brid
 
 <AreaChart data={gaps} x="date" y="sessions" title="Sessions with missing weeks" height={220} />
 
-When layers are stacked, a missing value counts as zero instead. Every layer above it needs something to sit on, so a gap there would break the whole stack.
+When layers are stacked, a missing value between two others counts as zero instead. Every layer above it needs something to sit on, so a gap there would break the whole stack. A series that starts late or ends early has no layer before or after its own values.
 
 ## Curve and opacity
 
