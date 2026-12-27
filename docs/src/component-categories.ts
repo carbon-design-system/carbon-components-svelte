@@ -23,6 +23,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "SelectionBar",
       "DataGrid",
       "TreeView",
+      "TreeViewGrid",
       "StructuredList",
       "ContainedList",
       "OrderedList",

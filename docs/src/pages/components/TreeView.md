@@ -15,6 +15,8 @@ By default, only one node is selected at a time. For multiple selection, see Mul
 
 <FileSource src="/framed/TreeView/TreeView" />
 
+Need columns, or controls such as links and menus in each row? Use [TreeViewGrid](/components/TreeViewGrid).
+
 ## Compact
 
 Use the compact variant by setting `size` to `"compact"`.
