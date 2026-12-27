@@ -310,12 +310,10 @@ describe("linkLabel", () => {
     );
   });
 
-  it("reads a claim after a very long run of text", () => {
+  it("does not read a claim past 32 words", () => {
     const text = `${"a ".repeat(40)}paypal.com`;
 
-    // Only 32 words are read, so the claim is beyond the limit; it must not
-    // hang or throw.
-    expect(() => linkLabel(text, "https://evil.example/")).not.toThrow();
+    expect(linkLabel(text, "https://evil.example/").mismatch).toBe(false);
   });
 });
 
