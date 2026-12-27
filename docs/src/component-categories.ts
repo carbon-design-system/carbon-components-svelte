@@ -251,6 +251,7 @@ export const COMPONENT_CATEGORIES: ComponentCategory[] = [
       "SavingStatus",
       "ProgressBar",
       "ProgressIndicator",
+      "StepGrid",
       "SkeletonText",
       "SkeletonIcon",
       "SkeletonPlaceholder",
