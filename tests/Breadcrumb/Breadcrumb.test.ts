@@ -1,8 +1,6 @@
 import { render, screen, within } from "@testing-library/svelte";
-import { user } from "../utils/user";
 import BreadcrumbAriaCurrent from "./Breadcrumb.ariaCurrent.test.svelte";
 import BreadcrumbDynamic from "./Breadcrumb.dynamic.test.svelte";
-import BreadcrumbOrientationToggle from "./Breadcrumb.orientation-toggle.test.svelte";
 import BreadcrumbProps from "./Breadcrumb.props.test.svelte";
 import BreadcrumbSkeleton from "./Breadcrumb.skeleton.test.svelte";
 import BreadcrumbSlotProps from "./Breadcrumb.slotProps.test.svelte";
@@ -99,18 +97,17 @@ describe("Breadcrumb", () => {
   });
 
   it("updates the orientation class when orientation changes", async () => {
-    render(BreadcrumbOrientationToggle);
+    const { rerender } = render(BreadcrumbProps);
     const list = within(screen.getByRole("navigation")).getByRole("list");
-    const next = screen.getByRole("button", { name: "Next orientation" });
 
     expect(list).not.toHaveClass("bx--breadcrumb--horizontal");
     expect(list).not.toHaveClass("bx--breadcrumb--vertical");
 
-    await user.click(next);
+    await rerender({ orientation: "horizontal" });
     expect(list).toHaveClass("bx--breadcrumb--horizontal");
     expect(list).not.toHaveClass("bx--breadcrumb--vertical");
 
-    await user.click(next);
+    await rerender({ orientation: "vertical" });
     expect(list).toHaveClass("bx--breadcrumb--vertical");
     expect(list).not.toHaveClass("bx--breadcrumb--horizontal");
   });

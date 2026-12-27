@@ -1,32 +1,15 @@
 import { render, screen, within } from "@testing-library/svelte";
 import Add from "carbon-icons-svelte/lib/Add.svelte";
 import BreadcrumbProps from "./Breadcrumb.props.test.svelte";
-import BreadcrumbSeparatorDynamic from "./Breadcrumb.separator.dynamic.test.svelte";
-import BreadcrumbSeparatorIcon from "./Breadcrumb.separator.icon.test.svelte";
-import Breadcrumb from "./Breadcrumb.test.svelte";
 
 describe("Breadcrumb separator", () => {
-  it("defaults to a slash, unchanged from today's behavior", () => {
-    render(Breadcrumb);
-
-    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
-    const list = within(nav).getByRole("list");
-    expect(list.style.getPropertyValue("--ccs-separator")).toBe("'/'");
-  });
-
-  it("reflects a custom separator as the quoted custom property", () => {
-    render(BreadcrumbProps, { props: { separator: "→" } });
-
-    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
-    const list = within(nav).getByRole("list");
-    expect(list.style.getPropertyValue("--ccs-separator")).toBe("'→'");
-  });
-
   it.each([
-    ["\\", "'\\\\'"],
-    ["'", "'\\''"],
-  ])("escapes %j in the quoted custom property", (separator, expected) => {
-    render(BreadcrumbProps, { props: { separator } });
+    ["defaults to a slash", {}, "'/'"],
+    ["takes a character", { separator: "→" }, "'→'"],
+    ["escapes a backslash", { separator: "\\" }, "'\\\\'"],
+    ["escapes a quote", { separator: "'" }, "'\\''"],
+  ])("%s in the quoted custom property", (_, props, expected) => {
+    render(BreadcrumbProps, { props });
 
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     const list = within(nav).getByRole("list");
@@ -34,7 +17,7 @@ describe("Breadcrumb separator", () => {
   });
 
   it("renders a component separator as a decorative DOM node, suppressing the CSS pseudo-element", () => {
-    render(BreadcrumbSeparatorIcon);
+    render(BreadcrumbProps, { props: { separator: Add } });
 
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     const list = within(nav).getByRole("list");
@@ -53,7 +36,7 @@ describe("Breadcrumb separator", () => {
   });
 
   it("swaps between a text and a component separator after mount", async () => {
-    const { rerender } = render(BreadcrumbSeparatorDynamic);
+    const { rerender } = render(BreadcrumbProps);
     const separators = () =>
       document.querySelectorAll(".bx--breadcrumb-item__separator");
     expect(separators()).toHaveLength(0);
