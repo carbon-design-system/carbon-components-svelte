@@ -108,8 +108,11 @@ $-kind-accents-inverse: (
   // Content's padding is 2rem. The banner bleeds across it to sit flush
   // under the header and against the side nav.
   .#{$prefix}--content > .#{$prefix}--shell-banner--content {
+    $padding: var(--ccs-content-padding, #{$carbon--spacing-07});
+
     width: auto;
-    margin: (-$carbon--spacing-07) (-$carbon--spacing-07) $carbon--spacing-07;
+    margin: calc(-1 * #{$padding});
+    margin-block-end: $padding;
   }
 
   .#{$prefix}--shell-banner--sticky {

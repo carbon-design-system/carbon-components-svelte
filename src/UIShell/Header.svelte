@@ -173,6 +173,7 @@
     contentRef,
     headerHeight,
     isHeaderNavCrowded,
+    isHeaderReleased,
     isSideNavPressRail,
     shellFocusMode,
     shellPeek,
@@ -494,6 +495,7 @@
   aria-labelledby={ariaLabelledBy}
   aria-describedby={ariaDescribedBy}
   class:bx--header={true}
+  class:bx--header--released={$isHeaderReleased}
   class:bx--header--ui-shell-classic={theme === "classic"}
   class:bx--header--focus-mode={focusMode}
   class:bx--header--peek={peek}

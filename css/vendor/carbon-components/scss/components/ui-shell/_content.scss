@@ -15,7 +15,7 @@
 /// @group ui-shell
 @mixin carbon-content {
   .#{$prefix}--content {
-    padding: 2rem;
+    padding: var(--ccs-content-padding, 2rem); // ccs: a `SubHeader` cancels it
     border: var(--ccs-page-edge, 0);
     background: var(--ccs-page-fill, none);
     box-shadow: var(--ccs-page-shadow, none);

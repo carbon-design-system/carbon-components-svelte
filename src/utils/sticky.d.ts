@@ -18,6 +18,11 @@ export interface StickyOptions {
    * them there. Defaults to `0`.
    */
   tuck?: number;
+  /**
+   * The element's own `style`, for `offset: "stack"`. Pass it when a consumer
+   * can set one, so that the action puts its `top` back after a change.
+   */
+  style?: unknown;
   /** Called with `true` when the element sticks and `false` when it lets go. */
   onChange?: (stuck: boolean) => void;
 }

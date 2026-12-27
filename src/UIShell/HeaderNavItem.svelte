@@ -26,6 +26,14 @@
    */
   export let icon = /** @type {Icon | undefined} */ (undefined);
 
+  /**
+   * Specify a count to render after the text, such as the lines of an order.
+   * It is part of the link's name. For a count that asks for attention, use
+   * the "badge" slot.
+   * @type {number | string | undefined}
+   */
+  export let count = undefined;
+
   /** Set to `true` to select the item */
   export let isSelected = false;
 
@@ -130,6 +138,9 @@
   >
     <!-- Menu rows wrap long labels; top-level menubar items stay on one line. -->
     <span class:bx--text-truncate--end={!ctx}><slot>{text}</slot></span>
+    {#if count !== undefined}
+      <span class:bx--header__menu-item-count={true}>{count}</span>
+    {/if}
     {#if icon || $$slots.icon}
       <slot name="icon">
         <svelte:component this={icon} size={16} />

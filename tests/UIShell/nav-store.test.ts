@@ -9,6 +9,7 @@ import {
   isSideNavRail,
   isSideNavShown,
   shellFocusMode,
+  trackSubHeaderRendered,
 } from "../../src/UIShell/nav-store.js";
 import { installManualResizeObserver } from "../utils/manual-resize-observer";
 import NavStoreUnmount from "./nav-store.test.svelte";
@@ -43,15 +44,20 @@ describe("UI Shell shared state on unmount", () => {
 
 describe("headerOffset", () => {
   let isShort = false;
-  let change = () => {};
+  let isPhone = false;
+  const listeners = new Set<() => void>();
+  const change = () => {
+    for (const listener of listeners) listener();
+  };
 
   beforeEach(() => {
-    vi.stubGlobal("matchMedia", () => ({
+    listeners.clear();
+    vi.stubGlobal("matchMedia", (condition: string) => ({
       get matches() {
-        return isShort;
+        return condition.includes("max-height") ? isShort : isPhone;
       },
       addEventListener: (_type: string, listener: () => void) => {
-        change = listener;
+        listeners.add(listener);
       },
       removeEventListener: () => {},
     }));
@@ -60,6 +66,7 @@ describe("headerOffset", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     isShort = false;
+    isPhone = false;
     isHeaderRendered.set(false);
     isSideNavShown.set(false);
   });
@@ -95,5 +102,19 @@ describe("headerOffset", () => {
 
     shellFocusMode.set(false);
     expect(get(headerOffset)).toBe(48);
+  });
+
+  it("is 0 on a phone while a SubHeader has the top of the window", () => {
+    const offsets: number[] = [];
+    const stop = headerOffset.subscribe((offset) => offsets.push(offset));
+    isHeaderRendered.set(true);
+    isPhone = true;
+    change();
+    const release = trackSubHeaderRendered();
+    isSideNavShown.set(true);
+    isSideNavShown.set(false);
+    release();
+    stop();
+    expect(offsets).toEqual([0, 48, 0, 48, 0, 48]);
   });
 });

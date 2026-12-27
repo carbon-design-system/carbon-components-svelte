@@ -405,6 +405,7 @@ export const KEPT: Record<string, Record<string, string>> = {
   CountryPicker: { detect: DETECTED_ON_MOUNT },
   DataTable: { loading: "a table that has shown rows keeps them" },
   Dropdown: { selectedId: ON_OPEN },
+  HeaderNav: { links: "documented as read once, on mount" },
   ImageLoader: { lazy: "an image that has loaded isn't loaded again" },
   LanguagePicker: { detect: DETECTED_ON_MOUNT },
   MultiSelect: { selectedIds: "the options are put in order as it opens" },

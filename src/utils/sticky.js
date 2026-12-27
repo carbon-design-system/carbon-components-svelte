@@ -164,6 +164,8 @@ export function sticky(node, options = {}) {
       offset = next.offset;
       tuck = next.tuck ?? 0;
       if (offset !== "stack") clearStackTop();
+      // Svelte 4 writes a whole `style` again, without this `top`.
+      else if (stackTop !== undefined) node.style.top = stackTop;
       stack?.update(offset === "stack", tuck);
       if (nextEnabled !== enabled || nextEdge !== edge) {
         detach(true);

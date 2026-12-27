@@ -53,14 +53,35 @@ export const headerHeight = writable(UI_SHELL_HEADER_HEIGHT);
 /** Keep in step with the media query at the end of _header.scss. */
 const SHORT_WINDOW = `(max-width: ${EXPANSION_BREAKPOINT / 16 - 0.02}rem) and (max-height: 24rem)`;
 
-const isShortWindow = readable(false, (set) => {
-  if (typeof window === "undefined" || !window.matchMedia) return;
-  const query = window.matchMedia(SHORT_WINDOW);
-  const update = () => set(query.matches);
-  update();
-  query.addEventListener("change", update);
-  return () => query.removeEventListener("change", update);
-});
+/** Below the `md` breakpoint. */
+const PHONE = "(max-width: 41.98rem)";
+
+/** @param {string} condition */
+function mediaStore(condition) {
+  return readable(false, (set) => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia(condition);
+    const update = () => set(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  });
+}
+
+const isShortWindow = mediaStore(SHORT_WINDOW);
+const isPhone = mediaStore(PHONE);
+
+/** Whether a `SubHeader` is mounted. */
+const isSubHeaderRendered = writable(false);
+
+/**
+ * Whether `Header` scrolls with the page to leave the top of a phone to a
+ * `SubHeader`.
+ */
+export const isHeaderReleased = derived(
+  [isSubHeaderRendered, isPhone, isSideNavShown],
+  ([rendered, phone, navShown]) => rendered && phone && !navShown,
+);
 
 /**
  * The room in pixels that `Header` keeps at the top of the window, so
@@ -74,11 +95,12 @@ export const headerOffset = derived(
     isHeaderRendered,
     isShortWindow,
     isSideNavShown,
+    isHeaderReleased,
     shellFocusMode,
     headerHeight,
   ],
-  ([rendered, short, navShown, focusMode, height]) =>
-    rendered && !focusMode && (!short || navShown) ? height : 0,
+  ([rendered, short, navShown, released, focusMode, height]) =>
+    rendered && !released && !focusMode && (!short || navShown) ? height : 0,
 );
 
 /** The height in pixels of a `ShellBanner` above the `Header`. */
@@ -89,6 +111,21 @@ export const shellBottom = derived(
   [headerOffset, shellOffset],
   ([header, banner]) => header + banner,
 );
+
+let mountedSubHeaders = 0;
+
+/**
+ * Count a mounted `SubHeader`. Returns the callback to run on unmount.
+ * @returns {() => void}
+ */
+export function trackSubHeaderRendered() {
+  mountedSubHeaders += 1;
+  isSubHeaderRendered.set(true);
+  return () => {
+    mountedSubHeaders -= 1;
+    isSubHeaderRendered.set(mountedSubHeaders > 0);
+  };
+}
 
 let mountedHeaders = 0;
 
@@ -152,6 +189,8 @@ const windowStores = {
   contentRef,
   bottomNavMoreRef,
   trackHeaderRendered,
+  isHeaderReleased,
+  trackSubHeaderRendered,
   containerWidth: /* @__PURE__ */ readable(undefined),
   contained: false,
   contentId: "main-content",
@@ -193,6 +232,9 @@ export function createNavStores(containerWidth, contentId) {
       headerRendered.set(true);
       return () => headerRendered.set(false);
     },
+    // Nothing scrolls the header of a container away.
+    isHeaderReleased: readable(false),
+    trackSubHeaderRendered: () => () => {},
     containerWidth,
     contained: true,
     contentId,

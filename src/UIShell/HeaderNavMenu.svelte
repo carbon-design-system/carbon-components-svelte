@@ -287,7 +287,8 @@
   class:bx--header__submenu={true}
   class:bx--header__submenu--current={isCurrentSubmenu}
   on:click={(event) => {
-    if (event.target instanceof Node && menuRef?.contains(event.target)) {
+    // The path, since the press can remove the item that it was on.
+    if (menuRef && event.composedPath().includes(menuRef)) {
       // Activating an item closes the menu and hides the focused item, so
       // hand focus back to the trigger unless navigation moved it.
       expanded = false;
