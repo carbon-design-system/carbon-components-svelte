@@ -34,3 +34,10 @@ export async function settlePreload(
   img[outcome]?.(new Event(outcome === "onload" ? "load" : "error"));
   await tick();
 }
+
+/** The `<img>` the user sees: the hidden server-render `<img>` is excluded. */
+export function visibleImg(container: HTMLElement) {
+  return Array.from(container.querySelectorAll("img")).find(
+    (img) => img.style.display !== "none",
+  );
+}

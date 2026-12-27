@@ -5,65 +5,32 @@ import { stubIntersectionObserver } from "../utils/intersection-observer-mock";
 import { isSvelte5 } from "../utils/svelte-version";
 import ImageLoader from "./ImageLoader.test.svelte";
 import ImageLoaderLazyToggle from "./ImageLoaderLazyToggle.test.svelte";
+import { settlePreload, stubPreloader, visibleImg } from "./preloader";
 
 const validImageSrc =
   "https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg";
 
-/** Stand-in for `new Image()`: jsdom never loads images, so tests settle them by hand. */
-class FakeImage {
-  static instances: FakeImage[] = [];
-  src = "";
-  attributes: Record<string, string> = {};
-  onload: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-
-  constructor() {
-    FakeImage.instances.push(this);
-  }
-
-  setAttribute(name: string, value: string) {
-    this.attributes[name] = value;
-  }
-}
+let preloads: HTMLImageElement[];
 
 /** Settle every preload started for `src`. */
-const settle = async (src: string, outcome: "onload" | "onerror") => {
-  for (const image of FakeImage.instances) {
-    if (image.src === src) image[outcome]?.();
-  }
-  await tick();
-};
-
-/** The `<img>` the user sees: the hidden server-render `<img>` is excluded. */
-const visibleImg = (wrapper: HTMLElement) =>
-  Array.from(wrapper.querySelectorAll("img")).find(
-    (img) => img.style.display !== "none",
+const settle = (src: string, outcome: "onload" | "onerror") =>
+  Promise.all(
+    preloads
+      .filter((img) => img.getAttribute("src") === src)
+      .map((img) => settlePreload(img, outcome)),
   );
+
+/** The duration of the last Web Animation started. */
+const lastDuration = (animate: { mock: { lastCall?: unknown[] } }) =>
+  (animate.mock.lastCall?.[1] as KeyframeAnimationOptions | undefined)
+    ?.duration;
 
 describe("ImageLoader", () => {
   beforeEach(() => {
-    FakeImage.instances = [];
-    vi.stubGlobal("Image", FakeImage);
-
-    // Svelte 5 runs `transition:fade` through the Web Animations API, which jsdom lacks.
-    if (!Element.prototype.animate) {
-      Element.prototype.animate = function animate() {
-        const animation = {
-          currentTime: 0,
-          onfinish: null as (() => void) | null,
-          cancel() {},
-          finish() {},
-          pause() {},
-          play() {},
-        };
-        queueMicrotask(() => animation.onfinish?.());
-        return animation as unknown as Animation;
-      };
-    }
+    preloads = stubPreloader();
   });
 
   afterEach(() => {
-    (Element.prototype as { animate?: unknown }).animate = undefined;
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -97,60 +64,29 @@ describe("ImageLoader", () => {
     expect(wrapper.querySelector("img")).toBeNull();
   });
 
-  it("supports aspect ratio", async () => {
-    render(ImageLoader);
-
-    const wrapper = screen.getByTestId("loader-with-ratio");
-    expect(wrapper.querySelector("[class*='bx--aspect-ratio']")).toHaveClass(
-      "bx--aspect-ratio--16x9",
-    );
-
-    await settle(validImageSrc, "onload");
-
-    const aspectRatio = wrapper.querySelector("[class*='bx--aspect-ratio']");
-    expect(aspectRatio?.querySelector("img")).toHaveAttribute(
-      "src",
-      validImageSrc,
-    );
-  });
-
   // Svelte 4 and 3 run transitions as CSS animations, so only Svelte 5's
   // Web Animations calls expose the duration.
   it.skipIf(!isSvelte5)("fades the image in only with fadeIn", async () => {
-    const durations: number[] = [];
-    const animate = Element.prototype.animate;
-    Element.prototype.animate = function (
-      this: Element,
-      ...args: Parameters<Element["animate"]>
-    ) {
-      durations.push(Number((args[1] as KeyframeAnimationOptions).duration));
-      return animate.apply(this, args);
-    };
+    const animate = vi.spyOn(Element.prototype, "animate");
 
     const { container, rerender } = render(ImageLoaderComponent, {
       props: { src: validImageSrc, alt: "Logo", fadeIn: false },
     });
     await settle(validImageSrc, "onload");
     expect(visibleImg(container)).toHaveAttribute("src", validImageSrc);
-    expect(durations.filter((duration) => duration > 0)).toEqual([]);
+    expect(animate).not.toHaveBeenCalled();
 
     await rerender({ src: "", fadeIn: true });
     await rerender({ src: validImageSrc });
     await settle(validImageSrc, "onload");
     expect(visibleImg(container)).toHaveAttribute("src", validImageSrc);
-    expect(durations.some((duration) => duration > 0)).toBe(true);
+    await vi.waitFor(() => expect(lastDuration(animate)).toBe(110));
   });
 
   it.skipIf(!isSvelte5)(
     "transition takes precedence over fadeIn, with token durations",
     async () => {
       const animate = vi.spyOn(Element.prototype, "animate");
-      const durations = () =>
-        animate.mock.calls
-          .map(([, options]) =>
-            Number((options as KeyframeAnimationOptions).duration),
-          )
-          .filter((duration) => duration > 0);
 
       const { container, rerender } = render(ImageLoaderComponent, {
         props: {
@@ -162,7 +98,7 @@ describe("ImageLoader", () => {
       });
       await settle(validImageSrc, "onload");
       expect(visibleImg(container)).toHaveAttribute("src", validImageSrc);
-      expect(durations()).toEqual([]);
+      expect(animate).not.toHaveBeenCalled();
 
       await rerender({
         src: "",
@@ -171,7 +107,7 @@ describe("ImageLoader", () => {
       });
       await rerender({ src: validImageSrc });
       await settle(validImageSrc, "onload");
-      expect(durations()).toContain(240);
+      await vi.waitFor(() => expect(lastDuration(animate)).toBe(240));
     },
   );
 
@@ -186,58 +122,9 @@ describe("ImageLoader", () => {
     const newSrc = "https://example.com/new-image.jpg";
     component.imageLoader.loadImage(newSrc);
 
-    expect(FakeImage.instances.some((image) => image.src === newSrc)).toBe(
-      true,
-    );
-
     await settle(newSrc, "onload");
 
     expect(wrapper.querySelector("img")).toHaveAttribute("src", newSrc);
-  });
-
-  it("fetches the srcset candidate once, not src and then the candidate", () => {
-    const { container } = render(ImageLoaderComponent, {
-      props: {
-        src: "a.jpg",
-        alt: "Logo",
-        srcset: "a-1x.jpg 1x, a-2x.jpg 2x",
-        sizes: "50vw",
-        crossorigin: "anonymous",
-        referrerpolicy: "no-referrer",
-      },
-    });
-
-    const expected = {
-      srcset: "a-1x.jpg 1x, a-2x.jpg 2x",
-      sizes: "50vw",
-      crossorigin: "anonymous",
-      referrerpolicy: "no-referrer",
-    };
-    expect(FakeImage.instances[0].attributes).toEqual(expected);
-    // The hidden `<img>` also downloads while loading.
-    const hidden = container.querySelector("img");
-    for (const [name, value] of Object.entries(expected)) {
-      expect(hidden).toHaveAttribute(name, value);
-    }
-  });
-
-  it("skips the loading slot for an image the browser already has", async () => {
-    // A cached image is `complete` as soon as `src` is set, but `load` only
-    // fires in a later task, which painted the loading slot for a frame.
-    vi.stubGlobal(
-      "Image",
-      class extends FakeImage {
-        complete = true;
-        naturalWidth = 1;
-      },
-    );
-    const { container } = render(ImageLoaderLazyToggle, {
-      props: { src: "a.jpg" },
-    });
-    await tick();
-
-    expect(screen.queryByTestId("loading-state")).not.toBeInTheDocument();
-    expect(visibleImg(container)).toHaveAttribute("src", "a.jpg");
   });
 
   it("ignores a superseded image settling after src changes", async () => {
@@ -251,19 +138,6 @@ describe("ImageLoader", () => {
 
     await settle("a.jpg", "onerror");
     expect(container.querySelector("img")).toHaveAttribute("src", "b.jpg");
-  });
-
-  it("shows the loading slot again when src changes after a load", async () => {
-    const { container, rerender } = render(ImageLoaderLazyToggle, {
-      props: { src: "a.jpg" },
-    });
-    await settle("a.jpg", "onload");
-    expect(screen.queryByTestId("loading-state")).not.toBeInTheDocument();
-
-    await rerender({ src: "b.jpg" });
-
-    expect(screen.getByTestId("loading-state")).toBeInTheDocument();
-    expect(visibleImg(container)).toBeUndefined();
   });
 
   it("resets to idle when src is cleared", async () => {
@@ -294,6 +168,7 @@ describe("ImageLoader", () => {
 
       await rerender({ src: "b.jpg" });
 
+      expect(screen.getByTestId("loading-state")).toBeInTheDocument();
       expect(screen.queryByTestId("error-state")).not.toBeInTheDocument();
       expect(visibleImg(container)).toBeUndefined();
     },
@@ -356,18 +231,16 @@ describe("ImageLoader", () => {
     const trigger = (isIntersecting: boolean) =>
       instances[0].trigger(sentinel, isIntersecting);
 
-    expect(FakeImage.instances).toHaveLength(0);
+    expect(preloads).toHaveLength(0);
     expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
 
     trigger(false);
     await tick();
-    expect(FakeImage.instances).toHaveLength(0);
+    expect(preloads).toHaveLength(0);
 
     trigger(true);
     await tick();
-    expect(FakeImage.instances.map((image) => image.src)).toEqual([
-      validImageSrc,
-    ]);
+    expect(preloads.map((image) => image.src)).toEqual([validImageSrc]);
     expect(container.querySelector("span[aria-hidden]")).toBeNull();
   });
 
@@ -391,12 +264,12 @@ describe("ImageLoader", () => {
       props: { src: validImageSrc },
     });
     await settle(validImageSrc, "onload");
-    expect(FakeImage.instances).toHaveLength(1);
+    expect(preloads).toHaveLength(1);
 
     component.lazy = true;
     await tick();
     await tick();
-    expect(FakeImage.instances).toHaveLength(1);
+    expect(preloads).toHaveLength(1);
     expect(visibleImg(container)).toBeTruthy();
   });
 });

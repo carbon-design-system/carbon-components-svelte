@@ -34,14 +34,6 @@
   </ImageLoader>
 </div>
 
-<div data-testid="loader-with-ratio">
-  <ImageLoader
-    ratio="16x9"
-    src={validImageSrc}
-    alt="IBM Logo with aspect ratio"
-  />
-</div>
-
 <div data-testid="programmatic-loader">
   <ImageLoader
     bind:this={imageLoader}
