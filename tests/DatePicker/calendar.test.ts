@@ -8,6 +8,7 @@ import {
 } from "../../src/DatePicker/calendar.js";
 import { stubIntersectionObserver } from "../utils/intersection-observer-mock";
 import { rect } from "../utils/rect";
+import { getDayByNumber } from "./helpers";
 
 const instances: CalendarInstance[] = [];
 
@@ -34,15 +35,8 @@ function create(options: CalendarOptions = {}) {
   return { instance, input, host };
 }
 
-const day = (instance: CalendarInstance, n: number) => {
-  const cell = [
-    ...instance.calendarContainer.querySelectorAll<HTMLElement>(
-      ".bx--date-picker__day:not(.bx--date-picker__day--outside-month):not(.bx--date-picker__day--outside-month)",
-    ),
-  ].find((el) => el.textContent === String(n));
-  assert(cell);
-  return cell;
-};
+const day = (instance: CalendarInstance, n: number) =>
+  getDayByNumber(instance.calendarContainer, n);
 
 const press = (key: string, keyCode: number, init: KeyboardEventInit = {}) =>
   fireEvent.keyDown(document.activeElement as HTMLElement, {
