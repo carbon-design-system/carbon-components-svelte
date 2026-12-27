@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { nextFrames } from "./helpers/timers";
 
 // A MenuButton's menu aligns to the button's inline start edge, and to its
 // other edge when that would run past the window's side. The edge fixture's
@@ -9,10 +10,7 @@ async function openMenu(page: Page, id: string, name: string) {
   await button.click();
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   const [b, m] = await Promise.all([button.boundingBox(), menu.boundingBox()]);
   const width = await page.evaluate(() => document.documentElement.clientWidth);
   if (!b || !m) throw new Error("no layout");

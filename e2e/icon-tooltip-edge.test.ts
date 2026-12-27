@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "./helpers/host";
+import { nextFrames } from "./helpers/timers";
 
 // A portalled icon or definition tooltip at the window's edge slides back
 // inside it, and its caret still points at the trigger, 1rem or more from
@@ -16,10 +17,7 @@ async function geometry(page: Page, trigger: Locator) {
   const tooltip = page.locator(".bx--tooltip-portal");
   await expect(tooltip).toBeVisible();
   // The tooltip slides a frame after the portal places it.
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   const [content, caret, anchor] = await Promise.all(
     [
       tooltip.locator(".bx--tooltip-portal__content"),

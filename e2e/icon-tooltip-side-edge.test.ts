@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { nextFrames } from "./helpers/timers";
 
 // A portalled tooltip, with its trigger at each edge and corner of the
 // window or in the middle, slides back inside the window, and its caret
@@ -68,10 +69,7 @@ async function measure(page: import("statius/test").Page, name: Name) {
   const tooltip = page.locator(".bx--tooltip-portal");
   await expect(tooltip).toBeVisible();
   // The tooltip slides a frame after the portal places it.
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   return page.evaluate((selector): Measure => {
     const box = (el: Element): Box => {
       const { left, right, top, bottom } = el.getBoundingClientRect();
@@ -223,62 +221,3 @@ for (const name of Object.keys(TRIGGERS) as Name[]) {
     }
   }
 }
-
-// The default fixture: a side tooltip with its trigger at the top and at
-// the bottom edge.
-test("a tooltip beside its trigger stays in the window at the top and bottom", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: WIDTH, height: HEIGHT });
-  await page.goto("/icon-tooltip-side-edge.html");
-  await page.evaluate(() => document.fonts.ready);
-  for (const name of ["Button", "TooltipIcon"] as const) {
-    for (const edge of ["top", "bottom"]) {
-      const label = `${name} at the ${edge}`;
-      const trigger = page
-        .getByTestId(`${name}-${edge}`)
-        .locator(TRIGGERS[name])
-        .first();
-      await trigger.focus();
-      const tooltip = page.locator(".bx--tooltip-portal");
-      await expect(tooltip, label).toBeVisible();
-      await page.evaluate(
-        () =>
-          new Promise((r) =>
-            requestAnimationFrame(() => requestAnimationFrame(r)),
-          ),
-      );
-
-      const [content, caret, anchor] = await Promise.all(
-        [
-          tooltip.locator(".bx--tooltip-portal__content"),
-          tooltip.locator(".bx--tooltip-portal__caret"),
-          trigger,
-        ].map((locator) =>
-          locator.evaluate((el) => {
-            const { top, bottom } = el.getBoundingClientRect();
-            return { top, bottom, center: (top + bottom) / 2 };
-          }),
-        ),
-      );
-
-      expect
-        .soft(Math.abs(caret.center - anchor.center), label)
-        .toBeLessThan(2);
-      expect
-        .soft(caret.center - content.top, label)
-        .toBeGreaterThanOrEqual(INSET);
-      expect
-        .soft(content.bottom - caret.center, label)
-        .toBeGreaterThanOrEqual(INSET);
-      const overTop = Math.max(0, 16 - caret.center);
-      const overBottom = Math.max(0, caret.center + 16 - HEIGHT);
-      expect.soft(content.top, label).toBeGreaterThanOrEqual(-overTop - 0.5);
-      expect
-        .soft(content.bottom, label)
-        .toBeLessThanOrEqual(HEIGHT + overBottom + 0.5);
-      await trigger.blur();
-      await expect(tooltip, label).toHaveCount(0);
-    }
-  }
-});

@@ -1,5 +1,6 @@
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { nextFrames } from "./helpers/timers";
 
 // A menu that doesn't fit below its trigger opens above it when there's
 // more room there; one with room below still opens below.
@@ -52,9 +53,6 @@ test("a dropdown with room below opens below", async ({ page }) => {
 test("a menu open while off-screen keeps its direction", async ({ page }) => {
   const dropdown = page.getByTestId("offscreen").locator(".bx--dropdown");
   await expect(dropdown.locator(".bx--list-box__menu")).toBeAttached();
-  await page.evaluate(
-    () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-  );
+  await nextFrames(page);
   await expect(dropdown).not.toHaveClass(/bx--list-box--up/);
 });

@@ -1,6 +1,7 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
 import { parity } from "./helpers/parity";
+import { nextFrames } from "./helpers/timers";
 
 const bar = (page: Page) => page.getByRole("toolbar", { name: "Formatting" });
 const more = (page: Page) => bar(page).getByRole("button", { name: "More" });
@@ -22,12 +23,7 @@ async function resize(page: Page, width: number, selector = "#basic") {
   await page.locator(selector).evaluate((node, value) => {
     node.style.width = `${value}px`;
   }, width);
-  await page.evaluate(
-    () =>
-      new Promise((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(resolve)),
-      ),
-  );
+  await nextFrames(page);
 }
 
 test.describe("ActionBar", () => {
