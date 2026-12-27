@@ -159,7 +159,7 @@
     ref?.click();
   }
 
-  $: bar?.update(id, {
+  $: entry = {
     focusable: !nativeDisabled,
     label: labelText,
     icon,
@@ -169,7 +169,8 @@
     priority,
     pinned,
     danger,
-  });
+  };
+  $: bar?.update(id, entry);
 
   onMount(() => {
     if (bar && ref) {
@@ -178,16 +179,8 @@
         kind: "item",
         node: ref,
         groupId: group?.id,
-        priority,
-        pinned,
-        focusable: !nativeDisabled,
         managed: false,
-        label: labelText,
-        icon,
-        disabled,
-        checked: radio || pressed !== undefined ? !!checked : undefined,
-        shortcut,
-        danger,
+        ...entry,
         activate,
       });
     }
