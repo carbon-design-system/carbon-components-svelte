@@ -1,5 +1,6 @@
 // @ts-check
-import { findFacet, foldText, tokenize } from "./token-text.js";
+import { foldText } from "../utils/intl-search.js";
+import { findFacet, tokenize } from "./token-text.js";
 
 /**
  * @typedef {import("./token-text.js").FacetWords} FacetWords

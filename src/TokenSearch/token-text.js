@@ -4,6 +4,7 @@
 // part that isn't understood filters nothing and is listed in `problems`.
 import { closeRange, rangeFilter } from "../DataTable/column-filters.js";
 import { optionLabel, optionValues } from "../FilterPanel/filter-model.js";
+import { foldText } from "../utils/intl-search.js";
 
 /**
  * @typedef {import("../DataTable/column-filters.js").DataTableFilter} DataTableFilter
@@ -31,18 +32,11 @@ const COMPARISON = /^([<>])=?(.+)$/;
 const DASHED_RANGE = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/;
 
 /**
- * In lower case and without accents, so that "lumiere" finds "Lumière".
- * @param {string} text
- */
-export const foldText = (text) =>
-  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-/**
  * A label as one word: "In progress" is `in-progress`, and "Amount, €" is
  * `amount`.
  * @param {string} label
  */
-export const toWord = (label) =>
+const toWord = (label) =>
   label
     .toLowerCase()
     .replace(/[^\p{L}\p{M}\p{N}_.]+/gu, "-")
@@ -157,10 +151,10 @@ const twoDigits = (part) => String(part).padStart(2, "0");
  * `@today-7d`, or `null` for another text. A month before March 31 is the last
  * day of February.
  * @param {string} text
- * @param {Date} [now]
+ * @param {Date} now
  * @returns {string | null}
  */
-export function resolveDate(text, now = new Date()) {
+function resolveDate(text, now) {
   const iso = ISO_DATE.exec(text);
   if (iso) {
     const time = Date.parse(text);
@@ -226,7 +220,7 @@ const MIN_START = 3;
  * @param {ReadonlyArray<string>} words
  * @returns {string | undefined}
  */
-export function nearestWord(typed, words) {
+function nearestWord(typed, words) {
   const text = foldText(typed);
   const limit = Math.min(2, Math.floor(text.length / 3));
   let nearest;
@@ -291,7 +285,7 @@ function rangeOfOther(text) {
 /**
  * @param {Facet} facet
  * @param {string} text
- * @param {Date | undefined} now
+ * @param {Date} now
  * @returns {DataTableFilter | null}
  */
 function readRange(facet, text, now) {
@@ -313,7 +307,7 @@ function readRange(facet, text, now) {
  * @param {FacetWords} entry
  * @param {Token} token
  * @param {boolean} contains
- * @param {Date | undefined} now
+ * @param {Date} now
  * @returns {{ filter: DataTableFilter } | { problem: { code: import("./token-text.js").TextProblemCode; value?: string; at?: TokenPiece; fix?: string; fixName?: string } }}
  */
 function readFilter({ facet, options }, token, contains, now) {

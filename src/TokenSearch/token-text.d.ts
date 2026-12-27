@@ -71,29 +71,11 @@ export interface ParsedText {
   problems: TextProblem[];
 }
 
-/** In lower case and without accents. */
-export function foldText(text: string): string;
-
-/** A label as one word: "In progress" is `in-progress`. */
-export function toWord(label: string): string;
-
 /** What people write for each facet and each of its options. */
 export function facetWords(facets: ReadonlyArray<Facet>): FacetWords[];
 
 /** The words and filters of a text, with their places. */
 export function tokenize(text: string): Token[];
-
-/**
- * The day of a date such as `2026-12-18`, `@today` or `@today-7d`, or `null`
- * for another text.
- */
-export function resolveDate(text: string, now?: Date): string | null;
-
-/** The word that a mistyped one is most likely to be. */
-export function nearestWord(
-  typed: string,
-  words: ReadonlyArray<string>,
-): string | undefined;
 
 export function findFacet(
   words: ReadonlyArray<FacetWords>,
