@@ -28,14 +28,15 @@
     margin-inline-start: $ccs-button-icon-space;
   }
 
-  // A ghost button without an icon has no icon room for the spinner to
-  // replace. The spinner sits centered over the label instead, which stays in
+  // A ghost or two-line button without an icon has no icon room for the spinner
+  // to replace. The spinner sits centered over the label instead, which stays in
   // flow, hidden, so the button keeps its width. `-webkit-text-fill-color`
   // hides the text but leaves `color`, which the spinner's stroke and the
   // disabled look read, and keeps the label in the accessibility tree.
   // Centered with auto margins: the spinner's own animation owns `transform`.
   .#{$prefix}--btn--ghost.#{$prefix}--btn--spinner-over-label,
-  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--spinner-over-label {
+  .#{$prefix}--btn--danger-ghost.#{$prefix}--btn--spinner-over-label,
+  .#{$prefix}--btn--two-line.#{$prefix}--btn--spinner-over-label {
     -webkit-text-fill-color: transparent;
 
     .#{$prefix}--btn__loading {
