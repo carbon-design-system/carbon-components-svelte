@@ -103,6 +103,10 @@ describe("validateRange", () => {
       code: "step",
       limit: 0.3,
     });
+    expect(validateRange({ value: [3, null], min: 0.5, step: 1 }).min).toEqual({
+      code: "step",
+      limit: 2.5,
+    });
   });
 
   it("puts a crossed pair on the end edited last", () => {
