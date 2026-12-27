@@ -85,13 +85,14 @@
   export let iconProps = undefined;
 
   /**
-   * Set to `"start"` to put the icon before the label, and `shortcut`'s keys
-   * at the end. Leave it at the end when it points somewhere, such as an
-   * arrow to another page or a chevron that opens a menu.
+   * Set to `"start"` to put the icon before the label. Leave it at the end
+   * when it points somewhere, such as an arrow to another page or a chevron
+   * that opens a menu. With a `shortcut`, the default is `"start"`, so the
+   * keys are last. Otherwise it's `"end"`.
    * Has no effect on an icon-only button.
-   * @type {"start" | "end"}
+   * @type {"start" | "end" | undefined}
    */
-  export let iconPosition = "end";
+  export let iconPosition = undefined;
 
   /**
    * Specify the ARIA label for the button icon.
@@ -567,7 +568,9 @@
   // instead, and the hidden keys keep the button's width.
   $: spinnerInShortcut = hasShortcutHint && !icon && !$$slots.icon;
   $: iconFirst =
-    iconPosition === "start" && !hasIconOnly && Boolean(icon || $$slots.icon);
+    (iconPosition ?? (shortcut ? "start" : "end")) === "start" &&
+    !hasIconOnly &&
+    Boolean(icon || $$slots.icon);
   // With no icon for the spinner to replace, a ghost button has no room to
   // give it. The spinner sits over the label, which stays, hidden, so
   // `loading` does not change the button's width.

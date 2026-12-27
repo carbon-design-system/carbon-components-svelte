@@ -256,6 +256,7 @@
     size={BUTTON_SIZE_BY_MENU_SIZE[effectiveSize]}
     {disabled}
     icon={ChevronDown}
+    iconPosition="end"
     {...$$restProps}
     class={triggerClass}
     aria-haspopup="menu"

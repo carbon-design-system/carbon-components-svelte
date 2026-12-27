@@ -51,6 +51,14 @@ describe("MenuButton", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("keeps the chevron at the end when it has a shortcut", () => {
+    render(MenuButtonFixture, { props: { shortcut: "m" } });
+
+    expect(screen.getByRole("button", { name: "Actions" })).not.toHaveClass(
+      "bx--btn--icon-start",
+    );
+  });
+
   it("forwards mouseenter from the trigger", async () => {
     const onMouseenter = vi.fn();
     render(MenuButtonFixture, { props: { onMouseenter } });
