@@ -1,17 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
-import {
-  clearAllGroups,
-  getGroup,
-} from "../../src/RadioButton/radio-button-registry";
+import { getGroup } from "../../src/RadioButton/radio-button-registry";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { user } from "../utils/user";
 import RadioButtonImplicitGroup from "./RadioButtonImplicitGroup.test.svelte";
 
 describe("RadioButton (Implicit Group via name)", () => {
-  beforeEach(() => {
-    clearAllGroups();
-  });
-
   it("should sync checked state across siblings with same name", async () => {
     const { component } = render(RadioButtonImplicitGroup);
 

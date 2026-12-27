@@ -1,10 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import type RadioTileComponent from "carbon-components-svelte/Tile/RadioTile.svelte";
 import { type ComponentProps, tick } from "svelte";
-import {
-  clearAllGroups,
-  getGroup,
-} from "../../src/RadioButton/radio-button-registry";
+import { getGroup } from "../../src/RadioButton/radio-button-registry";
 import { flushMacrotask } from "../utils/flush-macrotask";
 import { resetForm } from "../utils/reset-form";
 import { user } from "../utils/user";
@@ -315,10 +312,6 @@ describe("RadioTile", () => {
     });
 
     describe("name group", () => {
-      beforeEach(() => {
-        clearAllGroups();
-      });
-
       it("leaves its name group when its name changes", async () => {
         const { rerender } = render(RadioTileStandaloneName, {
           props: { checkedB: true },

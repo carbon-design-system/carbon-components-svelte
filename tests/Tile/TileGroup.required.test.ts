@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/svelte";
-import { tick } from "svelte";
 import { attemptSubmit } from "../utils/attempt-submit";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
@@ -12,7 +11,6 @@ describe("TileGroup messages", () => {
     getForm().addEventListener("invalid", (e) => invalidEvents.push(e), true);
 
     expect(await attemptSubmit()).toBe(false);
-    await tick();
 
     expect(invalidEvents.length).toBeGreaterThan(0);
     expect(invalidEvents.every((e) => e.defaultPrevented)).toBe(true);
@@ -33,7 +31,6 @@ describe("TileGroup messages", () => {
       },
     });
     expect(await attemptSubmit()).toBe(false);
-    await tick();
 
     expect(screen.getByText("Choose a plan")).toBeInTheDocument();
     expect(screen.queryByText("Select an option")).toBeNull();

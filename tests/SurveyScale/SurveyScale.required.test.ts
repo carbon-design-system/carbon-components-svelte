@@ -3,49 +3,17 @@ import { collectFormErrors } from "carbon-components-svelte/ErrorSummary/collect
 import { focusField } from "carbon-components-svelte/ErrorSummary/focus-field.js";
 import { tick } from "svelte";
 import { attemptSubmit } from "../utils/attempt-submit";
-import { flushFormReset } from "../utils/flush-form-reset";
 import { getForm } from "../utils/get-form";
-import { user } from "../utils/user";
+import { describeRequiredGroup } from "../utils/required-group";
 import SurveyScale from "./SurveyScale.test.svelte";
 
+describeRequiredGroup(
+  "SurveyScale",
+  () => render(SurveyScale, { preset: "nps", required: true }),
+  "Select an option",
+);
+
 describe("SurveyScale required", () => {
-  it("shows the scale's invalid state instead of the browser bubble", async () => {
-    render(SurveyScale, { preset: "nps", required: true });
-    const invalidEvents: Event[] = [];
-    getForm().addEventListener("invalid", (e) => invalidEvents.push(e), true);
-
-    expect(await attemptSubmit()).toBe(false);
-    await tick();
-
-    expect(invalidEvents.length).toBeGreaterThan(0);
-    expect(invalidEvents.every((e) => e.defaultPrevented)).toBe(true);
-    expect(screen.getByText("Select an option")).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup")).toHaveAttribute(
-      "aria-invalid",
-      "true",
-    );
-    expect(screen.getAllByRole("radio")[0]).toHaveFocus();
-  });
-
-  it("clears the state on an answer and on form reset", async () => {
-    render(SurveyScale, { preset: "nps", required: true });
-    await attemptSubmit();
-    await tick();
-
-    await user.click(screen.getAllByRole("radio")[3]);
-    expect(screen.queryByText("Select an option")).toBeNull();
-
-    getForm().reset();
-    await flushFormReset();
-    await attemptSubmit();
-    await tick();
-    expect(screen.getByText("Select an option")).toBeInTheDocument();
-
-    getForm().reset();
-    await flushFormReset();
-    expect(screen.queryByText("Select an option")).toBeNull();
-  });
-
   it("shows a custom requiredInvalidText", async () => {
     render(SurveyScale, {
       preset: "csat",
