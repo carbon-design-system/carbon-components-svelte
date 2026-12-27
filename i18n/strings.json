@@ -3579,6 +3579,13 @@
       "defaultKind": "text"
     },
     {
+      "component": "Scheduler",
+      "prop": "labelText",
+      "type": "string",
+      "default": "",
+      "defaultKind": "text"
+    },
+    {
       "component": "Search",
       "prop": "closeButtonLabelText",
       "type": "string",
@@ -5429,6 +5436,23 @@
       }
     },
     {
+      "component": "Scheduler",
+      "prop": "translateWithId",
+      "type": "(id: SchedulerTranslationId, params: SchedulerTranslationParams) => string",
+      "ids": {
+        "item": "{item}, {row}, {from} to {to}",
+        "done": "done",
+        "active": "in progress",
+        "error": "has a problem",
+        "hint": "Press Enter to move",
+        "taken": "{item} taken. Arrow keys move it, Enter puts it down, Escape puts it back.",
+        "place": "{row}, {from} to {to}",
+        "noPlace": "No place there",
+        "dropped": "Put down: {row}, {from} to {to}",
+        "returned": "Put back: {row}, {from} to {to}"
+      }
+    },
+    {
       "component": "StructuredListCell",
       "prop": "translateWithId",
       "type": "(id: StructuredListCellTranslationId) => string",
@@ -5700,6 +5724,7 @@
   ],
   "ids": {
     "aboveMax": "Enter {limit} or less.",
+    "active": "in progress",
     "activeFilters": "Active filters",
     "addCondition": "Condition",
     "addConditionDescription": "Add condition",
@@ -5803,11 +5828,14 @@
     "disagree": "Disagree",
     "dissatisfied": "Dissatisfied",
     "doesNotContain": "Does not contain “{value}”",
+    "done": "done",
+    "dropped": "Put down: {row}, {from} to {to}",
     "editColumn": "Edit",
     "editRow": "Edit {name}",
     "empty": "Empty",
     "end": "End",
     "enter": "Enter",
+    "error": "has a problem",
     "escape": "Esc",
     "escapeName": "Escape",
     "exactly": "exactly",
@@ -5836,6 +5864,7 @@
     "forwardDelete": "Forward Delete",
     "groupByColumn": "Group by {name}",
     "hideColumn": "Hide column",
+    "hint": "Press Enter to move",
     "home": "Home",
     "increment": "Increment number",
     "isNot": "Is not {value}",
@@ -5844,6 +5873,7 @@
     "isNotUpTo": "Is not up to {to}",
     "isNotValue": "isn't",
     "isValue": "is",
+    "item": "{item}, {row}, {from} to {to}",
     "itemsLeft": "{count} left",
     "keepRowEdit": "Keep changes to {name}",
     "last30Days": "Last 30 days",
@@ -5896,6 +5926,7 @@
     "noGroup": "No group",
     "noneMissing": "None missing",
     "noOptions": "Nothing matches “{search}”.",
+    "noPlace": "No place there",
     "noResults": "Nothing matches",
     "notAtAllLikely": "Not at all likely",
     "notBetween": "not between",
@@ -5917,6 +5948,7 @@
     "pageUp": "Page Up",
     "pinEnd": "Pin to end",
     "pinStart": "Pin to start",
+    "place": "{row}, {from} to {to}",
     "quarter": "Q{quarter}",
     "range": "{from} to {to}",
     "rangeFrom": "From",
@@ -5936,6 +5968,7 @@
     "resetView": "Reset",
     "results": "{count} results",
     "return": "Return",
+    "returned": "Put back: {row}, {from} to {to}",
     "rowMoved": "{name} moved to position {position} of {total}",
     "satisfied": "Satisfied",
     "saveNewView": "Save as new view",
@@ -5965,6 +5998,7 @@
     "stronglyAgree": "Strongly agree",
     "stronglyDisagree": "Strongly disagree",
     "tab": "Tab",
+    "taken": "{item} taken. Arrow keys move it, Enter puts it down, Escape puts it back.",
     "textContains": "{name} contains",
     "today": "Today",
     "treeLoadFailed": "Couldn't load {name}",

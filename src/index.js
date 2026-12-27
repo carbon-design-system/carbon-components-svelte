@@ -282,6 +282,7 @@ export { default as RadioButtonGroup } from "./RadioButtonGroup/RadioButtonGroup
 export { default as RecursiveList } from "./RecursiveList/RecursiveList.svelte";
 export { default as RelativeTime } from "./RelativeTime/RelativeTime.svelte";
 export { default as SavingStatus } from "./SavingStatus/SavingStatus.svelte";
+export { default as Scheduler } from "./Scheduler/Scheduler.svelte";
 export { default as ScrollGradient } from "./ScrollGradient/ScrollGradient.svelte";
 export { default as FluidSearchSkeleton } from "./Search/FluidSearchSkeleton.svelte";
 export { default as Search } from "./Search/Search.svelte";

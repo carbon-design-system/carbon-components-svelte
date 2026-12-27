@@ -51,6 +51,7 @@ import ProgressBar from "carbon-components-svelte/ProgressBar/ProgressBar.svelte
 import ProposedChange from "carbon-components-svelte/ProposedChange/ProposedChange.svelte";
 import QRCode from "carbon-components-svelte/QRCode/QRCode.svelte";
 import SavingStatus from "carbon-components-svelte/SavingStatus/SavingStatus.svelte";
+import Scheduler from "carbon-components-svelte/Scheduler/Scheduler.svelte";
 import SelectionBar from "carbon-components-svelte/SelectionBar/SelectionBar.svelte";
 import SidePanel from "carbon-components-svelte/SidePanel/SidePanel.svelte";
 import StepGrid from "carbon-components-svelte/StepGrid/StepGrid.svelte";
@@ -655,6 +656,12 @@ export const interactive: AriaEntry[] = [
         },
       }),
     target: () => screen.getByRole("group"),
+  },
+  {
+    name: "Scheduler",
+    render: (attrs) =>
+      render(Scheduler, { props: { "data-testid": "plan", ...attrs } }),
+    target: () => screen.getByTestId("plan"),
   },
   {
     name: "StepGrid",
