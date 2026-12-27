@@ -114,11 +114,9 @@
     helperId: readable(undefined),
   };
 
-  // Track if we're in standalone mode (no RadioButtonGroup context)
   const isStandalone = !ctx;
 
-  // Unique key for this component instance (used for registry identity)
-  // Using an object reference guarantees uniqueness across all instances
+  // An object is a unique key per instance.
   const instanceKey = {};
 
   $: effectiveReadonly = $groupReadonly || readonly;
@@ -128,7 +126,6 @@
   $: describeReadonly = readonly && !$groupReadonly;
   $: ({ readonlyId } = buildFieldIds(id));
 
-  // Registry state for standalone mode with name
   /** @type {import("svelte/store").Writable<{} | undefined> | null} */
   let registry = null;
   /** @type {(() => void) | null} */
@@ -143,7 +140,6 @@
    */
   /** @param {string | undefined} radioName */
   function initRegistry(radioName) {
-    // Clean up previous registration if any
     cleanupRegistry();
 
     if (isStandalone && radioName) {
@@ -217,11 +213,7 @@
     }
   }
 
-  onMount(() => {
-    return () => {
-      cleanupRegistry();
-    };
-  });
+  onMount(() => cleanupRegistry);
 
   /** @type {import("svelte/store").Writable<undefined | "active" | "revert">} */
   const aiLabelState = writable(undefined);
@@ -278,15 +270,10 @@
         return;
       }
       if (update) {
-        // Inside RadioButtonGroup - use context
         update(value);
-      } else if (name && registry) {
-        // Standalone with name - update local checked and notify siblings via registry
-        checked = event.currentTarget.checked;
-        updateGroupSelection(name, instanceKey);
       } else {
-        // Standalone without name - just update local checked
         checked = event.currentTarget.checked;
+        if (name && registry) updateGroupSelection(name, instanceKey);
       }
     }}
     on:change
