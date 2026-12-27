@@ -72,6 +72,16 @@ function itemLabel(control) {
 }
 
 /**
+ * Where the ids an element names are found: its shadow root or document.
+ * @param {Element} element
+ * @returns {Document | ShadowRoot}
+ */
+export function treeRoot(element) {
+  const root = element.getRootNode();
+  return root instanceof ShadowRoot ? root : element.ownerDocument;
+}
+
+/**
  * The label that names a control, for the user to read after the jump.
  *
  * Like GOV.UK: the legend of the control's fieldset when the control is a
@@ -81,7 +91,7 @@ function itemLabel(control) {
  * @returns {HTMLElement | null}
  */
 export function labelFor(control) {
-  const doc = control.ownerDocument;
+  const root = treeRoot(control);
   const fieldset = control.closest("fieldset");
   const legend = fieldset?.querySelector("legend") ?? null;
 
@@ -92,7 +102,7 @@ export function labelFor(control) {
       (type === "radio" || type === "checkbox")
     )
       return legend;
-    const viewport = doc.defaultView?.innerHeight ?? 0;
+    const viewport = control.ownerDocument.defaultView?.innerHeight ?? 0;
     const box = control.getBoundingClientRect();
     if (
       box.height &&
@@ -107,12 +117,12 @@ export function labelFor(control) {
   const candidates = [
     /** @type {HTMLInputElement} */ (control).labels?.[0],
     control.id
-      ? [...doc.querySelectorAll("label[for]")].find(
+      ? [...root.querySelectorAll("label[for]")].find(
           (label) => label.getAttribute("for") === control.id,
         )
       : null,
     control.closest("label"),
-    doc.getElementById(
+    root.getElementById(
       control.getAttribute("aria-labelledby")?.split(WHITESPACE)[0] ?? "",
     ),
     itemLabel(control),

@@ -1,5 +1,5 @@
 // @ts-check
-import { resolveControl } from "./focus-field.js";
+import { resolveControl, treeRoot } from "./focus-field.js";
 
 /**
  * @typedef {{ fieldId: string; message: string }} CollectedError
@@ -20,13 +20,13 @@ const GROUP = 'fieldset, [role="radiogroup"], [role="group"]';
  * @returns {HTMLElement | null}
  */
 function messageFor(element) {
-  const doc = element.ownerDocument;
+  const root = treeRoot(element);
   /** @param {Element | null} node */
   const messageIn = (node) => {
     if (!node) return null;
     for (const attribute of ["aria-errormessage", "aria-describedby"]) {
       for (const id of node.getAttribute(attribute)?.split(WHITESPACE) ?? []) {
-        const message = id ? doc.getElementById(id) : null;
+        const message = id ? root.getElementById(id) : null;
         if (message && isInvalidMessage(message)) return message;
       }
     }

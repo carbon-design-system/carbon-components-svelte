@@ -25,3 +25,6 @@ export function resolveControl(target: HTMLElement): HTMLElement | null;
 
 /** The label or legend the user reads for a control. */
 export function labelFor(control: HTMLElement): HTMLElement | null;
+
+/** The document or shadow root an element is in, to look up an id. */
+export function treeRoot(element: Element): Document | ShadowRoot;
