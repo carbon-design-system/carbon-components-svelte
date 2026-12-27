@@ -7,7 +7,11 @@ function setup(markup: string) {
   form.innerHTML = `${markup}<button type="submit">Submit</button>`;
   form.addEventListener("submit", (event) => event.preventDefault());
   document.body.append(form);
-  return form;
+  const input = form.querySelector("input");
+  assert(input);
+  const invalid: Event[] = [];
+  form.addEventListener("invalid", (e) => invalid.push(e), true);
+  return { form, input, invalid };
 }
 
 /** Click the form's submit button, as a user submitting it would. */
@@ -24,14 +28,14 @@ afterEach(() => {
 
 describe("requiredInvalid", () => {
   it("cancels the bubble for an empty required control and focuses it", async () => {
-    const form = setup('<input required name="a"><input required name="b">');
+    const { form, invalid } = setup(
+      '<input required name="a"><input required name="b">',
+    );
     const [first, second] = form.querySelectorAll("input");
     const onChange = vi.fn();
     requiredInvalid(first, { onChange });
     requiredInvalid(second, { onChange });
 
-    const invalid: Event[] = [];
-    form.addEventListener("invalid", (e) => invalid.push(e), true);
     await attemptSubmit(form);
 
     expect(invalid.length).toBeGreaterThan(0);
@@ -41,14 +45,10 @@ describe("requiredInvalid", () => {
   });
 
   it("shows nothing when code calls checkValidity()", async () => {
-    const form = setup("<input required>");
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input, invalid } = setup("<input required>");
     const onChange = vi.fn();
     requiredInvalid(input, { onChange });
 
-    const invalid: Event[] = [];
-    form.addEventListener("invalid", (e) => invalid.push(e), true);
     expect(form.checkValidity()).toBe(false);
     await new Promise((resolve) => setTimeout(resolve));
 
@@ -58,14 +58,10 @@ describe("requiredInvalid", () => {
   });
 
   it("always cancels the event for a proxy input", () => {
-    const form = setup("<input required>");
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input, invalid } = setup("<input required>");
     const onChange = vi.fn();
     requiredInvalid(input, { onChange, proxy: true });
 
-    const invalid: Event[] = [];
-    form.addEventListener("invalid", (e) => invalid.push(e), true);
     form.checkValidity();
 
     expect(invalid[0].defaultPrevented).toBe(true);
@@ -73,9 +69,7 @@ describe("requiredInvalid", () => {
   });
 
   it("does nothing while disabled, and starts when enabled", async () => {
-    const form = setup("<input required>");
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input } = setup("<input required>");
     const onChange = vi.fn();
     const action = requiredInvalid(input, { onChange, enabled: false });
 
@@ -88,14 +82,12 @@ describe("requiredInvalid", () => {
   });
 
   it("leaves other constraint failures to the browser", async () => {
-    const form = setup('<input required pattern="[0-9]+" value="abc">');
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input, invalid } = setup(
+      '<input required pattern="[0-9]+" value="abc">',
+    );
     const onChange = vi.fn();
     requiredInvalid(input, { onChange });
 
-    const invalid: Event[] = [];
-    form.addEventListener("invalid", (e) => invalid.push(e), true);
     await attemptSubmit(form);
 
     expect(invalid[0].defaultPrevented).toBe(false);
@@ -103,15 +95,11 @@ describe("requiredInvalid", () => {
   });
 
   it("handles a custom validity message only with the custom option", async () => {
-    const form = setup("<input>");
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input, invalid } = setup("<input>");
     input.setCustomValidity("Must not be below the minimum.");
     const onChange = vi.fn();
     const action = requiredInvalid(input, { onChange });
 
-    const invalid: Event[] = [];
-    form.addEventListener("invalid", (e) => invalid.push(e), true);
     await attemptSubmit(form);
     expect(invalid[0].defaultPrevented).toBe(false);
     expect(onChange).not.toHaveBeenCalled();
@@ -124,7 +112,7 @@ describe("requiredInvalid", () => {
   });
 
   it("handles the controls inside a container and a custom focus target", async () => {
-    const form = setup(
+    const { form } = setup(
       '<fieldset><input type="radio" name="r" required><input type="radio" name="r" required></fieldset><button type="button">Field</button>',
     );
     const fieldset = form.querySelector("fieldset");
@@ -140,9 +128,7 @@ describe("requiredInvalid", () => {
   });
 
   it("reports false when the form resets, and stops after destroy", async () => {
-    const form = setup("<input required>");
-    const input = form.querySelector("input");
-    assert(input);
+    const { form, input } = setup("<input required>");
     const onChange = vi.fn();
     const action = requiredInvalid(input, { onChange });
 

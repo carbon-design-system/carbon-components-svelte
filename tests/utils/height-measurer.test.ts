@@ -97,6 +97,13 @@ function installResizeObserver() {
   };
 }
 
+function setup(indices: number[], options?: { includeMargins: boolean }) {
+  const resize = installResizeObserver();
+  const onMeasure = vi.fn();
+  const measurer = createHeightMeasurer({ onMeasure, ...options });
+  return { resize, onMeasure, measurer, container: buildWindow(indices) };
+}
+
 describe("createHeightMeasurer", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -104,10 +111,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("reports each measured height against the item it renders", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([10, 11, 12]);
+    const { resize, onMeasure, measurer, container } = setup([10, 11, 12]);
 
     measurer.sync(container);
     expect(onMeasure).not.toHaveBeenCalled();
@@ -128,10 +132,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("reports the batches of one frame as a single measurement", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0, 1]);
+    const { resize, onMeasure, measurer, container } = setup([0, 1]);
 
     measurer.sync(container);
     // One scroll delivers its options in several batches. Accumulating the
@@ -162,10 +163,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("drops a batch the frame has not reported when heights are forgotten", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0]);
+    const { resize, onMeasure, measurer, container } = setup([0]);
 
     measurer.sync(container);
     resize.deliverWithoutFrame([
@@ -181,10 +179,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("treats a height of zero as measured", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0]);
+    const { resize, onMeasure, measurer, container } = setup([0]);
 
     measurer.sync(container);
     await resize.deliver([{ target: optionAt(container, 0), height: 0 }]);
@@ -194,10 +189,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("reports nothing when the delivered heights are unchanged", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0, 1]);
+    const { resize, onMeasure, measurer, container } = setup([0, 1]);
 
     measurer.sync(container);
     await resize.deliver([
@@ -214,10 +206,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("keeps heights measured earlier when a later batch changes one", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0, 1]);
+    const { resize, onMeasure, measurer, container } = setup([0, 1]);
 
     measurer.sync(container);
     await resize.deliver([
@@ -234,10 +223,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("ignores a height reported for an element that has left the DOM", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0, 1]);
+    const { resize, onMeasure, measurer, container } = setup([0, 1]);
 
     measurer.sync(container);
     await resize.deliver([
@@ -256,10 +242,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("ignores a height reported after the element stopped being observed", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0]);
+    const { resize, onMeasure, measurer, container } = setup([0]);
     const option = optionAt(container, 0);
 
     measurer.sync(container);
@@ -270,10 +253,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("ignores elements carrying no usable index", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0]);
+    const { resize, onMeasure, measurer, container } = setup([0]);
 
     const blank = document.createElement("div");
     blank.setAttribute(VIRTUAL_INDEX_ATTRIBUTE, "");
@@ -294,9 +274,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("observes only the options currently in the rendered window", () => {
-    const resize = installResizeObserver();
-    const measurer = createHeightMeasurer({ onMeasure: vi.fn() });
-    const container = buildWindow([0, 1, 2]);
+    const { resize, measurer, container } = setup([0, 1, 2]);
 
     measurer.sync(container);
     expect(resize.observed.size).toBe(3);
@@ -316,10 +294,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("clear reports an empty set of heights exactly once", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([0]);
+    const { resize, onMeasure, measurer, container } = setup([0]);
 
     measurer.sync(container);
     await resize.deliver([{ target: optionAt(container, 0), height: 40 }]);
@@ -334,9 +309,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("stops observing when cleared, so the next sync measures again", () => {
-    const resize = installResizeObserver();
-    const measurer = createHeightMeasurer({ onMeasure: vi.fn() });
-    const container = buildWindow([0, 1]);
+    const { resize, measurer, container } = setup([0, 1]);
 
     measurer.sync(container);
     expect(resize.observed.size).toBe(2);
@@ -369,10 +342,9 @@ describe("createHeightMeasurer", () => {
   });
 
   it("adds vertical margins to each height with includeMargins", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure, includeMargins: true });
-    const container = buildWindow([0, 1]);
+    const { resize, onMeasure, measurer, container } = setup([0, 1], {
+      includeMargins: true,
+    });
     // A ContainedList item: 48px tall, overlapping the one above by 1px.
     optionAt(container, 1).style.marginTop = "-1px";
     optionAt(container, 1).style.marginBottom = "4px";
@@ -389,10 +361,7 @@ describe("createHeightMeasurer", () => {
   });
 
   it("measures an array of elements without a container", async () => {
-    const resize = installResizeObserver();
-    const onMeasure = vi.fn();
-    const measurer = createHeightMeasurer({ onMeasure });
-    const container = buildWindow([3, 4]);
+    const { resize, onMeasure, measurer, container } = setup([3, 4]);
     const elements = [optionAt(container, 3), optionAt(container, 4)];
 
     measurer.sync(elements);

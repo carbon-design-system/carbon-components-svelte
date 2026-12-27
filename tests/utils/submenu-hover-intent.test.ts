@@ -2,6 +2,8 @@
 import { createSubmenuHoverIntent } from "../../src/utils/submenu-hover-intent.js";
 
 describe("createSubmenuHoverIntent", () => {
+  const delays = { openDelay: 150, closeDelay: 150 };
+
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -12,20 +14,14 @@ describe("createSubmenuHoverIntent", () => {
 
   it("open() applies true immediately", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.open();
     expect(setOpen).toHaveBeenCalledWith(true);
   });
 
   it("scheduleOpen() applies true after openDelay", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleOpen();
     expect(setOpen).not.toHaveBeenCalled();
     vi.advanceTimersByTime(150);
@@ -34,10 +30,7 @@ describe("createSubmenuHoverIntent", () => {
 
   it("scheduleClose() applies false after closeDelay", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleClose();
     expect(setOpen).not.toHaveBeenCalled();
     vi.advanceTimersByTime(150);
@@ -46,10 +39,7 @@ describe("createSubmenuHoverIntent", () => {
 
   it("scheduleClose() cancels a pending scheduleOpen()", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleOpen();
     intent.scheduleClose();
     vi.advanceTimersByTime(150);
@@ -59,10 +49,7 @@ describe("createSubmenuHoverIntent", () => {
 
   it("scheduleOpen() cancels a pending scheduleClose()", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleClose();
     intent.scheduleOpen();
     vi.advanceTimersByTime(150);
@@ -72,10 +59,7 @@ describe("createSubmenuHoverIntent", () => {
 
   it("cancelClose() discards a pending close without affecting open", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleClose();
     intent.cancelClose();
     vi.advanceTimersByTime(150);
@@ -84,10 +68,7 @@ describe("createSubmenuHoverIntent", () => {
 
   it("cancel() discards any pending open or close", () => {
     const setOpen = vi.fn();
-    const intent = createSubmenuHoverIntent(setOpen, {
-      openDelay: 150,
-      closeDelay: 150,
-    });
+    const intent = createSubmenuHoverIntent(setOpen, delays);
     intent.scheduleOpen();
     intent.cancel();
     vi.advanceTimersByTime(150);

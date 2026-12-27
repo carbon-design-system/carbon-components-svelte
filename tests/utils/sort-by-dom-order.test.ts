@@ -3,12 +3,18 @@ import {
   sortByDomOrder,
 } from "../../src/utils/sort-by-dom-order.js";
 
+function spans(count: number) {
+  const container = document.createElement("div");
+  const nodes = Array.from({ length: count }, () =>
+    document.createElement("span"),
+  );
+  container.append(...nodes);
+  return nodes;
+}
+
 describe("sortByDomOrder", () => {
   it("orders items by DOM position", () => {
-    const container = document.createElement("div");
-    const first = document.createElement("span");
-    const second = document.createElement("span");
-    container.append(first, second);
+    const [first, second] = spans(2);
 
     const result = sortByDomOrder([
       { id: "b", node: second },
@@ -19,10 +25,7 @@ describe("sortByDomOrder", () => {
   });
 
   it("does not mutate the input list", () => {
-    const container = document.createElement("div");
-    const first = document.createElement("span");
-    const second = document.createElement("span");
-    container.append(first, second);
+    const [first, second] = spans(2);
 
     const input = [
       { id: "b", node: second },
@@ -44,15 +47,6 @@ describe("sortByDomOrder", () => {
 });
 
 describe("insertByDomOrder", () => {
-  function spans(count: number) {
-    const container = document.createElement("div");
-    const nodes = Array.from({ length: count }, () =>
-      document.createElement("span"),
-    );
-    container.append(...nodes);
-    return nodes;
-  }
-
   it("appends an item that follows the last one with a single comparison", () => {
     const nodes = spans(50);
     const spy = vi.spyOn(Node.prototype, "compareDocumentPosition");

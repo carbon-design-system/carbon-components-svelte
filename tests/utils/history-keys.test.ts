@@ -31,6 +31,7 @@ describe("historyKeys", () => {
   let action: ReturnType<typeof historyKeys>;
 
   beforeEach(() => {
+    platform("Win32");
     document.body.innerHTML = `<div id="host">
       <button id="button">b</button>
       <input id="input">
@@ -60,7 +61,6 @@ describe("historyKeys", () => {
   });
 
   it("undoes on Control+Z and redoes on Control+Shift+Z and Control+Y outside a field", () => {
-    platform("Win32");
     action = historyKeys(host, history);
 
     const undo = press(button, { key: "z", ctrl: true });
@@ -88,7 +88,6 @@ describe("historyKeys", () => {
   });
 
   it("ignores Command+Z on Windows", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     const event = press(button, { key: "z", meta: true });
     expect(event.defaultPrevented).toBe(false);
@@ -96,7 +95,6 @@ describe("historyKeys", () => {
   });
 
   it("ignores other keys, extra modifiers and handled events", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     press(button, { key: "x", ctrl: true });
     press(button, { key: "z" });
@@ -113,7 +111,6 @@ describe("historyKeys", () => {
   });
 
   it("ignores a key pressed during an IME composition", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     button.dispatchEvent(
       new KeyboardEvent("keydown", {
@@ -127,7 +124,6 @@ describe("historyKeys", () => {
   });
 
   it("leaves a text field to the browser by default", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     for (const element of [
       input,
@@ -142,7 +138,6 @@ describe("historyKeys", () => {
   });
 
   it("takes the key from a field with no native undo", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     for (const id of ["readonly", "check", "select"]) {
       const element = document.querySelector(`#${id}`) as HTMLElement;
@@ -154,7 +149,6 @@ describe("historyKeys", () => {
   });
 
   it('runs the history in a field with fields: "app"', () => {
-    platform("Win32");
     action = historyKeys(host, { history, fields: "app" });
     const event = press(input, { key: "z", ctrl: true });
     expect(event.defaultPrevented).toBe(true);
@@ -162,7 +156,6 @@ describe("historyKeys", () => {
   });
 
   it('with fields: "fallthrough", runs the history when the browser did nothing', async () => {
-    platform("Win32");
     action = historyKeys(host, { history, fields: "fallthrough" });
     const event = press(input, { key: "z", ctrl: true });
     expect(event.defaultPrevented).toBe(false);
@@ -172,7 +165,6 @@ describe("historyKeys", () => {
   });
 
   it('with fields: "fallthrough", leaves the history alone when the browser undid', async () => {
-    platform("Win32");
     action = historyKeys(host, { history, fields: "fallthrough" });
     press(input, { key: "z", ctrl: true });
     // A native undo fires beforeinput, on any field of the page.
@@ -193,7 +185,6 @@ describe("historyKeys", () => {
   });
 
   it("stops a pending fallthrough on destroy", async () => {
-    platform("Win32");
     action = historyKeys(host, { history, fields: "fallthrough" });
     press(input, { key: "z", ctrl: true });
     action.destroy();
@@ -202,7 +193,6 @@ describe("historyKeys", () => {
   });
 
   it("takes custom keys and follows an update to another history", () => {
-    platform("Win32");
     action = historyKeys(host, { history, undoKeys: "mod+u" });
     press(button, { key: "z", ctrl: true });
     expect(log).toEqual([]);
@@ -220,7 +210,6 @@ describe("historyKeys", () => {
   });
 
   it('with scope: "document", handles keys when nothing has focus and follows an update', () => {
-    platform("Win32");
     action = historyKeys(host, { history, scope: "document" });
     press(document.body, { key: "z", ctrl: true });
     expect(log).toEqual(["undo"]);
@@ -239,7 +228,6 @@ describe("historyKeys", () => {
   });
 
   it("stops listening on destroy", () => {
-    platform("Win32");
     action = historyKeys(host, history);
     action.destroy();
     press(button, { key: "z", ctrl: true });
@@ -247,7 +235,6 @@ describe("historyKeys", () => {
   });
 
   it("keeps the key when there is nothing to undo, so the browser stays out", () => {
-    platform("Win32");
     history.clear();
     action = historyKeys(host, history);
     const event = press(button, { key: "z", ctrl: true });

@@ -9,12 +9,12 @@ import {
   virtualListState,
 } from "../../src/utils/virtualize.js";
 
+const makeItems = (length: number) =>
+  Array.from({ length }, (_, i) => ({ id: i, name: `Item ${i}` }));
+
 describe("virtualize", () => {
   it("should return all items when below threshold", () => {
-    const items = Array.from({ length: 50 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(50);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -33,10 +33,7 @@ describe("virtualize", () => {
   });
 
   it("should virtualize items when above threshold", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -54,10 +51,7 @@ describe("virtualize", () => {
   });
 
   it("should apply overscan to render extra items", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const overscan = 5;
     const result = virtualize({
       items,
@@ -79,10 +73,7 @@ describe("virtualize", () => {
     // filter narrows it to 150 items (still above the threshold) while the old
     // scrollTop lingers. Without clamping, startIndex (~397) exceeds the new
     // length and the slice is empty.
-    const narrowed = Array.from({ length: 150 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const narrowed = makeItems(150);
     const staleScrollTop = 400 * 40; // scrolled to ~item 400 of the old 500
 
     const result = virtualize({
@@ -101,10 +92,7 @@ describe("virtualize", () => {
   });
 
   it("should preserve item references in visibleItems", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -120,10 +108,7 @@ describe("virtualize", () => {
   });
 
   it("should handle maxItems that is smaller than viewport capacity", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -138,10 +123,7 @@ describe("virtualize", () => {
   });
 
   it("should handle negative scroll position", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -156,10 +138,7 @@ describe("virtualize", () => {
   });
 
   it("falls back to unvirtualized for a non-positive item height", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 0,
@@ -179,10 +158,7 @@ describe("virtualize", () => {
   });
 
   it("should handle zero container height", () => {
-    const items = Array.from({ length: 500 }, (_, i) => ({
-      id: i,
-      name: `Item ${i}`,
-    }));
+    const items = makeItems(500);
     const result = virtualize({
       items,
       itemHeight: 40,
@@ -198,9 +174,6 @@ describe("virtualize", () => {
 });
 
 describe("virtualListState", () => {
-  const makeItems = (length: number) =>
-    Array.from({ length }, (_, i) => ({ id: i, name: `Item ${i}` }));
-
   it("returns null config and full items when not virtualizing", () => {
     const items = makeItems(10);
     const result = virtualListState({
@@ -423,9 +396,6 @@ describe("scrollSelectedIntoView", () => {
 });
 
 describe("virtualize with measured heights", () => {
-  const makeItems = (length: number) =>
-    Array.from({ length }, (_, i) => ({ id: i, name: `Item ${i}` }));
-
   // Alternating 30px/70px options: option 2k starts at 100k, option 2k+1 at
   // 100k + 30. Every expectation below is read off that pattern by hand.
   const alternating = {
@@ -664,9 +634,6 @@ describe("getMeasuredScrollCorrection", () => {
 });
 
 describe("virtualListState with measured heights", () => {
-  const makeItems = (length: number) =>
-    Array.from({ length }, (_, i) => ({ id: i, name: `Item ${i}` }));
-
   const tallHeights = (length: number) => Array.from({ length }, () => 100);
 
   it("measures a windowed list from the supplied heights", () => {
@@ -721,9 +688,6 @@ describe("virtualListState with measured heights", () => {
 });
 
 describe("virtualize with degenerate measured heights", () => {
-  const makeItems = (length: number) =>
-    Array.from({ length }, (_, i) => ({ id: i, name: `Item ${i}` }));
-
   const base = {
     itemHeight: 40,
     containerHeight: 300,
