@@ -2420,6 +2420,10 @@
   }
   $: canOpenRows = Boolean($lazyDataTableEdit && $lazyDataTableEditField);
   $: nonEditableRowIdsSet = new Set(nonEditableRowIds);
+  $: openRowId =
+    hasEditing && canOpenRows && !nonEditableRowIdsSet.has(editingRowId)
+      ? editingRowId
+      : null;
 
   /** @type {any} */
   let editRef = null;
@@ -2457,6 +2461,14 @@
     const about = { ...messages.errors, ...messages.warnings };
     const at = headers.findIndex(({ key }) => key in about);
     return at < 0 || pins?.columns[headers[at].key] ? 0 : leading + at;
+  }
+
+  /**
+   * @param {string} tableId
+   * @param {Row["id"]} rowId
+   */
+  function messageIdOf(tableId, rowId) {
+    return `${tableId}-${idToken(rowId)}-message`;
   }
 
   /** @param {string} key */
@@ -3721,357 +3733,529 @@
             </td>
           </tr>
         {/if}
-        {#if virtualData?.isVirtualized}
-          <!-- Spacer row for offset -->
-          {#if virtualData.startIndex > 0}
-            <tr style:height="{virtualData.offsetY}px">
-              <td colspan={totalColumns} class:bx--table-cell={true}></td>
-            </tr>
-          {/if}
-
-          <!-- Visible rows -->
-          {#each rowIdsToRender as rowId, index (rowId)}
-            {@const row = lookUpRow(rowId, rowById, retiredRowById)}
-            {@const actualIndex =
-              virtualData.startIndex +
-              index -
-              (draggedSide === "above" ? 1 : 0)}
-            {@const isOutside = draggedSide !== null && rowId === draggedRowId}
-            {#if row instanceof RowGroup}
-              <DataTableGroupRow
-                group={row}
-                headers={visibleHeaders}
-                headerIds={cellHeaderIds}
-                totals={groupTotals.get(row.id)}
-                collapsible={groupsCollapse}
-                collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
-                reorderable={hasHandleColumn}
-                {hasRowDecorator}
-                {pins}
-                hasExpandColumn={expandable || groupsCollapse}
-                hasSelectionColumn={isSelectionEnabled}
-                {selectionLocked}
-                selectLabel={translateWithId("selectAll")}
-                selectableCount={radio ? 0 : selectableIdsIn(row).length}
-                selectedCount={selectableIdsIn(row).filter((rowId) =>
-                  selectedRowIdsSet.has(rowId),
-                ).length}
-                on:toggle={() => toggleGroup(row)}
-                on:select={({ detail }) => selectGroup(row, detail.selected)}
-              >
-                <svelte:fragment slot="heading">
-                  <slot name="groupHeading" group={row.name} rows={row.rows}
-                    ><bdi>{row.name || translateWithId("noGroup")}</bdi>
-                    <span class:bx--table-row-group__count={true}
-                      >{row.rows.length}</span
-                    ></slot
-                  >
-                </svelte:fragment>
-                <svelte:fragment slot="cell" let:header let:value>
-                  <slot
-                    name="groupCell"
-                    {header}
-                    {value}
-                    group={row.name}
-                    rows={row.rows}
-                    >{#if value !== undefined}
-                      {#if header.kind === "number"}
-                        {@const text = displayColumnValue(
-                          header,
-                          value,
+        <!-- Spacers stand in for the rows a virtualized table leaves out. -->
+        {#if virtualData?.isVirtualized && virtualData.startIndex > 0}
+          <tr style:height="{virtualData.offsetY}px">
+            <td colspan={totalColumns} class:bx--table-cell={true}></td>
+          </tr>
+        {/if}
+        {#each rowIdsToRender as rowId, index (rowId)}
+          {@const row = withChanges(
+            lookUpRow(rowId, rowById, retiredRowById),
+            changes?.[rowId],
+          )}
+          {@const actualIndex =
+            (virtualData?.startIndex ?? 0) +
+            index -
+            (draggedSide === "above" ? 1 : 0)}
+          {@const isOutside = draggedSide !== null && rowId === draggedRowId}
+          {#if row instanceof RowGroup}
+            <DataTableGroupRow
+              group={row}
+              headers={visibleHeaders}
+              headerIds={cellHeaderIds}
+              totals={groupTotals.get(row.id)}
+              collapsible={groupsCollapse}
+              collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
+              reorderable={hasHandleColumn}
+              {hasRowDecorator}
+              {pins}
+              hasExpandColumn={expandable || groupsCollapse}
+              hasSelectionColumn={isSelectionEnabled}
+              {selectionLocked}
+              selectLabel={translateWithId("selectAll")}
+              selectableCount={radio ? 0 : selectableIdsIn(row).length}
+              selectedCount={selectableIdsIn(row).filter((rowId) =>
+                selectedRowIdsSet.has(rowId),
+              ).length}
+              on:toggle={() => toggleGroup(row)}
+              on:select={({ detail }) => selectGroup(row, detail.selected)}
+            >
+              <svelte:fragment slot="heading">
+                <slot name="groupHeading" group={row.name} rows={row.rows}
+                  ><bdi>{row.name || translateWithId("noGroup")}</bdi>
+                  <span class:bx--table-row-group__count={true}
+                    >{row.rows.length}</span
+                  ></slot
+                >
+              </svelte:fragment>
+              <svelte:fragment slot="cell" let:header let:value>
+                <slot
+                  name="groupCell"
+                  {header}
+                  {value}
+                  group={row.name}
+                  rows={row.rows}
+                  >{#if value !== undefined}
+                    {#if header.kind === "number"}
+                      {@const text = displayColumnValue(header, value, locale)}
+                      <bdi
+                        dir={numberDirection(
+                          {
+                            value,
+                            display: header.display,
+                          },
                           locale,
                         )}
-                        <bdi
-                          dir={numberDirection(
-                            {
-                              value,
-                              display: header.display,
-                            },
-                            locale,
-                          )}
-                          >{#if hasUnevenDigits(text)}<DataTableDigits
-                              {text}
-                            />{:else}{text}{/if}</bdi
-                        >
-                      {:else}
-                        <bdi
-                          >{header.display ? header.display(value) : value}</bdi
-                        >
-                      {/if}
-                    {/if}</slot
-                  >
-                </svelte:fragment>
-              </DataTableGroupRow>
-            {:else}
-              {@const rowIndex = rowIndexById?.get(rowId) ?? actualIndex}
-              {@const isSelected = selectedRowIdsSet.has(row.id)}
-              {@const isExpanded = expandedRowIdsSet.has(row.id)}
-              {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
-              {@const rowClassValue =
-                typeof rowClass === "function"
-                  ? rowClass({
-                      row,
-                      rowIndex,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })
-                  : rowClass}
-              <tr
-                data-row={row.id}
-                data-parent-row={expandable ? true : undefined}
-                hidden={isOutside ? true : undefined}
-                data-zebra-even={zebraVisibleEvenIds?.has(row.id)
-                  ? ""
-                  : undefined}
-                class="{isSelected
-                  ? 'bx--data-table--selected'
-                  : ''} {isExpanded ? 'bx--expandable-row' : ''} {expandable
-                  ? 'bx--parent-row'
-                  : ''} {expandable && parentRowId === row.id
-                  ? 'bx--expandable-row--hover'
-                  : ''} {isHighlighted
-                  ? 'bx--data-table--highlighted-row'
-                  : ''} {expandable && isSelectionEnabled
-                  ? 'bx--expandable-row--with-selection'
-                  : ''} {$rowAILabelStates.get(row.id) === 'active'
-                  ? 'bx--data-table--ai-label-row'
-                  : ''} {rowClassValue ?? ''}"
-                on:click={(event) => {
-                  // forgo "click", "click:row" events if target
-                  // resembles an overflow menu, a checkbox, or radio button
-                  if (shouldIgnoreRowClick(event.target)) {
-                    return;
-                  }
-                  dispatch("click", { row });
-                  dispatch("click:row", {
+                        >{#if hasUnevenDigits(text)}<DataTableDigits
+                            {text}
+                          />{:else}{text}{/if}</bdi
+                      >
+                    {:else}
+                      <bdi>{header.display ? header.display(value) : value}</bdi
+                      >
+                    {/if}
+                  {/if}</slot
+                >
+              </svelte:fragment>
+            </DataTableGroupRow>
+          {:else}
+            {@const rowIndex = rowIndexById?.get(rowId) ?? actualIndex}
+            {@const isSelected = selectedRowIdsSet.has(row.id)}
+            {@const isExpanded = expandedRowIdsSet.has(row.id)}
+            {@const isExpandable = !nonExpandableRowIdsSet.has(row.id)}
+            {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
+            {@const rowMessages = hasEditing
+              ? rowMessagesOf(
+                  row,
+                  changes,
+                  validateRow,
+                  openRowId === row.id,
+                  editChecked,
+                )
+              : null}
+            {@const hasMessageRow =
+              rowMessages !== null &&
+              !(expandable && isExpanded && isExpandable)}
+            {@const rowClassValue =
+              typeof rowClass === "function"
+                ? rowClass({
                     row,
-                    target: event.target,
-                    currentTarget: event.currentTarget,
-                  });
-                }}
-                on:mouseenter={() => {
-                  dispatch("mouseenter:row", row);
-                }}
-                on:mouseleave={() => {
-                  dispatch("mouseleave:row", row);
-                }}
-              >
-                {#if reorderable}
-                  <td
-                    class:bx--table-cell={true}
-                    class:bx--table-reorder={true}
-                    class:bx--table-expand={groupsShareHandles}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[groupsShareHandles ? EXPAND : REORDER]}
+                    rowIndex,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })
+                : rowClass}
+            <tr
+              data-row={row.id}
+              data-parent-row={expandable ? true : undefined}
+              hidden={isOutside || (hideMode && !matchedRowIdsSet.has(row.id))
+                ? true
+                : undefined}
+              data-zebra-even={zebraVisibleEvenIds?.has(row.id)
+                ? ""
+                : undefined}
+              class="{isSelected ? 'bx--data-table--selected' : ''} {isExpanded
+                ? 'bx--expandable-row'
+                : ''} {expandable ? 'bx--parent-row' : ''} {expandable &&
+              parentRowId === row.id
+                ? 'bx--expandable-row--hover'
+                : ''} {isHighlighted
+                ? 'bx--data-table--highlighted-row'
+                : ''} {expandable && isSelectionEnabled
+                ? 'bx--expandable-row--with-selection'
+                : ''} {$rowAILabelStates.get(row.id) === 'active'
+                ? 'bx--data-table--ai-label-row'
+                : ''} {hasMessageRow
+                ? 'bx--table-row--with-message'
+                : ''} {rowClassValue ?? ''}"
+              on:click={(event) => {
+                // forgo "click", "click:row" events if target
+                // resembles an overflow menu, a checkbox, or radio button
+                if (
+                  shouldIgnoreRowClick(event.target) ||
+                  inEditField(event.target)
+                ) {
+                  return;
+                }
+                dispatch("click", { row });
+                dispatch("click:row", {
+                  row,
+                  target: event.target,
+                  currentTarget: event.currentTarget,
+                });
+              }}
+              on:mouseenter={() => {
+                dispatch("mouseenter:row", row);
+              }}
+              on:mouseleave={() => {
+                dispatch("mouseleave:row", row);
+              }}
+            >
+              {#if reorderable}
+                <td
+                  class:bx--table-cell={true}
+                  class:bx--table-reorder={true}
+                  class:bx--table-expand={groupsShareHandles}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[groupsShareHandles ? EXPAND : REORDER]}
+                >
+                  <button
+                    type="button"
+                    class:bx--table-reorder__button={true}
+                    class:bx--table-reorder__button--sorted={sortDecides}
+                    aria-label={translateWithId("reorderRow", {
+                      name: rowName(row),
+                    })}
+                    aria-haspopup="menu"
+                    aria-expanded="false"
                   >
+                    <Draggable />
+                  </button>
+                </td>
+              {/if}
+              {#if hasRowDecorator}
+                <td
+                  class="bx--table-column-decorator"
+                  class:bx--table-cell={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[DECORATOR]}
+                >
+                  <Decorator
+                    class="bx--table-column-decorator__inner"
+                    state={rowAILabelState(row.id)}
+                    labelAlign="start"
+                  >
+                    <slot name="rowDecorator" {row} />
+                  </Decorator>
+                </td>
+              {/if}
+              {#if expandable}
+                <td
+                  class="bx--table-expand"
+                  class:bx--table-cell={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[EXPAND]}
+                  headers="{id}-expand"
+                  data-previous-value={isExpandable && isExpanded
+                    ? "collapsed"
+                    : undefined}
+                >
+                  {#if isExpandable}
                     <button
                       type="button"
-                      class:bx--table-reorder__button={true}
-                      class:bx--table-reorder__button--sorted={sortDecides}
-                      aria-label={translateWithId("reorderRow", {
-                        name: rowName(row),
-                      })}
-                      aria-haspopup="menu"
-                      aria-expanded="false"
-                    >
-                      <Draggable />
-                    </button>
-                  </td>
-                {/if}
-                {#if hasRowDecorator}
-                  <td
-                    class="bx--table-column-decorator"
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[DECORATOR]}
-                  >
-                    <Decorator
-                      class="bx--table-column-decorator__inner"
-                      state={rowAILabelState(row.id)}
-                      labelAlign="start"
-                    >
-                      <slot name="rowDecorator" {row} />
-                    </Decorator>
-                  </td>
-                {/if}
-                {#if expandable}
-                  <td
-                    class="bx--table-expand"
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[EXPAND]}
-                    headers="{id}-expand"
-                    data-previous-value={!nonExpandableRowIdsSet.has(row.id) &&
-                    expandedRowIdsSet.has(row.id)
-                      ? "collapsed"
-                      : undefined}
-                  >
-                    {#if !nonExpandableRowIdsSet.has(row.id)}
-                      <button
-                        type="button"
-                        class:bx--table-expand__button={true}
-                        aria-controls="{id}-expandable-row-{idToken(row.id)}"
-                        aria-label={expandedRowIdsSet.has(row.id)
-                          ? translateWithId("collapseRow")
-                          : translateWithId("expandRow")}
-                        aria-expanded={expandedRowIdsSet.has(row.id)}
-                        on:click|stopPropagation={() => {
-                          const rowExpanded = expandedRowIdsSet.has(row.id);
+                      class:bx--table-expand__button={true}
+                      aria-controls="{id}-expandable-row-{idToken(row.id)}"
+                      aria-label={isExpanded
+                        ? translateWithId("collapseRow")
+                        : translateWithId("expandRow")}
+                      aria-expanded={isExpanded}
+                      on:click|stopPropagation={() => {
+                        const next = new Set(expandedRowIds);
+                        if (isExpanded) next.delete(row.id);
+                        else next.add(row.id);
+                        expandedRowIds = [...next];
 
-                          expandedRowIds = rowExpanded
-                            ? expandedRowIds.filter((id) => id !== row.id)
-                            : [...expandedRowIds, row.id];
-
-                          dispatch("click:row--expand", {
-                            row,
-                            expanded: !rowExpanded,
-                          });
-                        }}
+                        dispatch("click:row--expand", {
+                          row,
+                          expanded: !isExpanded,
+                        });
+                      }}
+                    >
+                      <slot
+                        name="expandIcon"
+                        expanded={isExpanded}
+                        {row}
+                        props={expandIconProps}
                       >
-                        <slot
-                          name="expandIcon"
-                          expanded={expandedRowIdsSet.has(row.id)}
-                          {row}
-                          props={expandIconProps}
+                        <ChevronRight {...expandIconProps} />
+                      </slot>
+                    </button>
+                  {/if}
+                </td>
+              {/if}
+              {#if groupsCollapse && !expandable && !groupsShareHandles}
+                <td
+                  class:bx--table-expand={true}
+                  class:bx--table-cell={true}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[EXPAND]}
+                ></td>
+              {/if}
+              {#if isSelectionEnabled}
+                <td
+                  class:bx--table-cell={true}
+                  class:bx--table-column-checkbox={true}
+                  class:bx--table-column-radio={radio}
+                  class:bx--table-column--pinned-start={startPinned}
+                  style={pins?.leading[SELECTION]}
+                  on:click={(event) => handleRadioColumnClick(row, event)}
+                >
+                  {#if !nonSelectableRowIdsSet.has(row.id)}
+                    {@const inputId = `${id}-${row.id}`}
+                    {#if radio}
+                      <div class:bx--radio-button-wrapper={true}>
+                        <input
+                          type="radio"
+                          class:bx--radio-button={true}
+                          id={inputId}
+                          name={selectionName}
+                          form={inputForm}
+                          checked={isSelected}
+                          value={row.id}
+                          aria-disabled={selectionLocked ? "true" : undefined}
+                          on:click={(event) => {
+                            if (selectionLocked) event.preventDefault();
+                          }}
+                          on:change={() => {
+                            selectedRowIds = [row.id];
+                            dispatch("click:row--select", {
+                              row,
+                              selected: true,
+                            });
+                          }}
+                        />
+                        <label
+                          class:bx--radio-button__label={true}
+                          for={inputId}
                         >
-                          <ChevronRight {...expandIconProps} />
-                        </slot>
-                      </button>
-                    {/if}
-                  </td>
-                {/if}
-                {#if groupsCollapse && !expandable && !groupsShareHandles}
-                  <td
-                    class:bx--table-expand={true}
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[EXPAND]}
-                  ></td>
-                {/if}
-                {#if isSelectionEnabled}
-                  <td
-                    class:bx--table-cell={true}
-                    class:bx--table-column-checkbox={true}
-                    class:bx--table-column-radio={radio}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[SELECTION]}
-                    on:click={(event) => handleRadioColumnClick(row, event)}
-                  >
-                    {#if !nonSelectableRowIdsSet.has(row.id)}
-                      {@const inputId = `${id}-${row.id}`}
-                      {#if radio}
-                        <div class:bx--radio-button-wrapper={true}>
-                          <input
-                            type="radio"
-                            class:bx--radio-button={true}
-                            id={inputId}
-                            name={selectionName}
-                            form={inputForm}
-                            checked={selectedRowIdsSet.has(row.id)}
-                            value={row.id}
-                            aria-disabled={selectionLocked ? "true" : undefined}
-                            on:click={(event) => {
-                              if (selectionLocked) event.preventDefault();
-                            }}
-                            on:change={() => {
-                              selectedRowIds = [row.id];
-                              dispatch("click:row--select", {
-                                row,
-                                selected: true,
-                              });
-                            }}
-                          />
-                          <label
-                            class:bx--radio-button__label={true}
-                            for={inputId}
+                          <span class:bx--radio-button__appearance={true}
+                          ></span>
+                          <span
+                            class:bx--radio-button__label-text={true}
+                            class:bx--visually-hidden={true}
+                            >{translateWithId("selectRow")}</span
                           >
-                            <span class:bx--radio-button__appearance={true}
-                            ></span>
-                            <span
-                              class:bx--radio-button__label-text={true}
-                              class:bx--visually-hidden={true}
-                              >{translateWithId("selectRow")}</span
-                            >
-                          </label>
-                        </div>
-                      {:else}
-                        <div class:bx--checkbox--inline={true}>
-                          <input
-                            type="checkbox"
-                            id={inputId}
-                            name={selectionName}
-                            form={inputForm}
-                            aria-label={translateWithId("selectRow")}
-                            value={row.id}
-                            checked={selectedRowIdsSet.has(row.id)}
-                            aria-checked={selectedRowIdsSet.has(row.id)}
-                            aria-disabled={selectionLocked ? "true" : undefined}
-                            class:bx--checkbox={true}
-                            on:click={(event) => {
-                              if (selectionLocked) {
-                                event.preventDefault();
-                                return;
-                              }
-                              const checked = /** @type {HTMLInputElement} */ (
-                                event.target
-                              ).checked;
-                              const usedRange =
-                                event.shiftKey &&
-                                rangeAnchorRowId !== null &&
-                                selectRowRange(actualIndex, checked);
+                        </label>
+                      </div>
+                    {:else}
+                      <div class:bx--checkbox--inline={true}>
+                        <input
+                          type="checkbox"
+                          id={inputId}
+                          name={selectionName}
+                          form={inputForm}
+                          aria-label={translateWithId("selectRow")}
+                          value={row.id}
+                          checked={isSelected}
+                          aria-checked={isSelected}
+                          aria-disabled={selectionLocked ? "true" : undefined}
+                          class:bx--checkbox={true}
+                          on:click={(event) => {
+                            if (selectionLocked) {
+                              event.preventDefault();
+                              return;
+                            }
+                            const checked = /** @type {HTMLInputElement} */ (
+                              event.target
+                            ).checked;
+                            const usedRange =
+                              event.shiftKey &&
+                              rangeAnchorRowId !== null &&
+                              selectRowRange(actualIndex, checked);
 
-                              if (!usedRange) {
-                                const next = new Set(selectedRowIds);
-                                if (checked) {
-                                  next.add(row.id);
-                                } else {
-                                  next.delete(row.id);
-                                }
-                                selectedRowIds = [...next];
+                            if (!usedRange) {
+                              const next = new Set(selectedRowIds);
+                              if (checked) {
+                                next.add(row.id);
+                              } else {
+                                next.delete(row.id);
                               }
+                              selectedRowIds = [...next];
+                            }
 
-                              rangeAnchorRowId = row.id;
-                              dispatch("click:row--select", {
-                                row,
-                                selected: checked,
-                              });
-                            }}
-                          />
-                          <!-- svelte-ignore a11y-click-events-have-key-events -->
-                          <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-                          <label
-                            for={inputId}
-                            class:bx--checkbox-label={true}
-                            on:click={(event) =>
-                              forwardShiftClick(
-                                event,
-                                /** @type {HTMLInputElement} */ (
-                                  event.currentTarget.previousElementSibling
-                                ),
-                              )}
-                          ></label>
-                        </div>
-                      {/if}
+                            rangeAnchorRowId = row.id;
+                            dispatch("click:row--select", {
+                              row,
+                              selected: checked,
+                            });
+                          }}
+                        />
+                        <!-- svelte-ignore a11y-click-events-have-key-events -->
+                        <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
+                        <label
+                          for={inputId}
+                          class:bx--checkbox-label={true}
+                          on:click={(event) =>
+                            forwardShiftClick(
+                              event,
+                              /** @type {HTMLInputElement} */ (
+                                event.currentTarget.previousElementSibling
+                              ),
+                            )}
+                        ></label>
+                      </div>
                     {/if}
-                  </td>
-                {/if}
-                {#if rowHeader !== undefined}
-                  <DataTableRowCells
-                    {id}
-                    {rowHeader}
-                    cells={tableCellsByRowId[row.id]}
-                    aiLabelColumns={$aiLabelColumns}
-                    {pins}
-                    getClass={cellClassOf(cellClass, pins, {
-                      row,
-                      rowIndex,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })}
-                    let:cell
-                    let:cellIndex
-                    on:select={({ detail }) =>
-                      clickCell(detail.event, row, detail.cell)}
+                  {/if}
+                </td>
+              {/if}
+              {#if hasEditing}
+                <DataTableEditCells
+                  {id}
+                  {rowHeader}
+                  cells={tableCellsByRowId[row.id]}
+                  headerIds={cellHeaderIds}
+                  actionsKey={EDIT}
+                  editable={!nonEditableRowIdsSet.has(row.id)}
+                  open={openRowId === row.id}
+                  changes={changes?.[row.id]}
+                  changedText={(cell) =>
+                    changedText(
+                      cell,
+                      lookUpRow(row.id, rowById, retiredRowById),
+                    )}
+                  aiLabelColumns={$aiLabelColumns}
+                  {pins}
+                  getClass={cellClassOf(cellClass, pins, {
+                    row,
+                    rowIndex,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })}
+                  let:cell
+                  let:cellIndex
+                  on:select={({ detail }) =>
+                    clickCell(detail.event, row, detail.cell)}
+                >
+                  <slot
+                    name="cell"
+                    {row}
+                    {cell}
+                    text={cellText(cell, row, locale)}
+                    {rowIndex}
+                    {cellIndex}
+                    rowSelected={isSelected}
+                    rowExpanded={isExpanded}
+                  >
+                    {#if cell.kind === "number"}
+                      {@const text = numberText(cell, row, locale)}
+                      <bdi dir={numberDirection(cell, locale)}
+                        >{#if hasUnevenDigits(text)}<DataTableDigits
+                            {text}
+                          />{:else}{text}{/if}</bdi
+                      >
+                    {:else}
+                      <bdi
+                        >{cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}</bdi
+                      >
+                    {/if}
+                  </slot>
+                  <svelte:fragment slot="field" let:cell>
+                    {@const labelText = `${rowName(lookUpRow(row.id, rowById, retiredRowById))}, ${headerNameOf(cell.key)}`}
+                    {@const invalid = Boolean(rowMessages?.errors?.[cell.key])}
+                    {@const describedBy =
+                      invalid || rowMessages?.warnings?.[cell.key]
+                        ? messageIdOf(id, row.id)
+                        : undefined}
+                    {#if cell.editable === true}
+                      <slot
+                        name="editCell"
+                        {row}
+                        {cell}
+                        size={fieldSize}
+                        {labelText}
+                        {invalid}
+                        {describedBy}
+                        set={setterOf(row.id, cell.key)}
+                      />
+                    {:else}
+                      <svelte:component
+                        this={$lazyDataTableEditField}
+                        kind={cell.editable}
+                        value={cell.value}
+                        {locale}
+                        format={cell.kind === "number"
+                          ? { useGrouping: "always", ...cell.format }
+                          : undefined}
+                        size={fieldSize}
+                        {labelText}
+                        {invalid}
+                        {describedBy}
+                        on:set={({ detail }) =>
+                          editRef?.set(row.id, cell.key, detail)}
+                      />
+                    {/if}
+                  </svelte:fragment>
+                  <svelte:fragment slot="actions">
+                    {#if !nonEditableRowIdsSet.has(row.id)}
+                      <DataTableEditButtons
+                        open={openRowId === row.id}
+                        changed={changes?.[row.id] !== undefined}
+                        size={buttonSize}
+                        text={(textId) =>
+                          translateWithId(textId, {
+                            name: rowName(
+                              lookUpRow(row.id, rowById, retiredRowById),
+                            ),
+                          })}
+                        on:open={() => editRef?.open(row.id)}
+                        on:keep={() => editRef?.keep()}
+                        on:cancel={() => editRef?.cancel()}
+                        on:undo={() => editRef?.undo(row.id)}
+                      />
+                    {/if}
+                  </svelte:fragment>
+                </DataTableEditCells>
+              {:else if rowHeader !== undefined}
+                <DataTableRowCells
+                  {id}
+                  {rowHeader}
+                  cells={tableCellsByRowId[row.id]}
+                  aiLabelColumns={$aiLabelColumns}
+                  {pins}
+                  getClass={cellClassOf(cellClass, pins, {
+                    row,
+                    rowIndex,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })}
+                  let:cell
+                  let:cellIndex
+                  on:select={({ detail }) =>
+                    clickCell(detail.event, row, detail.cell)}
+                >
+                  <slot
+                    name="cell"
+                    {row}
+                    {cell}
+                    text={cellText(cell, row, locale)}
+                    {rowIndex}
+                    {cellIndex}
+                    rowSelected={isSelected}
+                    rowExpanded={isExpanded}
+                  >
+                    {#if cell.kind === "number"}
+                      {@const text = numberText(cell, row, locale)}
+                      <bdi dir={numberDirection(cell, locale)}
+                        >{#if hasUnevenDigits(text)}<DataTableDigits
+                            {text}
+                          />{:else}{text}{/if}</bdi
+                      >
+                    {:else}
+                      <bdi
+                        >{cell.display
+                          ? cell.display(cell.value, row)
+                          : cell.value}</bdi
+                      >
+                    {/if}
+                  </slot>
+                </DataTableRowCells>
+              {:else}
+                {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
+                  {@const cellClassValue = resolveCellClass(cellClass, {
+                    row,
+                    cell,
+                    rowIndex,
+                    cellIndex: j,
+                    selected: isSelected,
+                    expanded: isExpanded,
+                  })}
+                  {@const cellClasses = joinClasses(
+                    columnClass(cell, pins?.columns[cell.key]),
+                    cellClassValue,
+                  )}
+                  <td
+                    class={cellClasses}
+                    style={pins?.columns[cell.key]?.style}
+                    class:bx--table-cell={true}
+                    class:bx--table-column-menu={cell.empty && cell.columnMenu}
+                    class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
+                      `${id}-${idToken(cell.key)}`,
+                    )}
+                    headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
+                    on:click={(event) => clickCell(event, row, cell)}
                   >
                     <slot
                       name="cell"
@@ -4079,7 +4263,7 @@
                       {cell}
                       text={cellText(cell, row, locale)}
                       {rowIndex}
-                      {cellIndex}
+                      cellIndex={j}
                       rowSelected={isSelected}
                       rowExpanded={isExpanded}
                     >
@@ -4098,810 +4282,127 @@
                         >
                       {/if}
                     </slot>
-                  </DataTableRowCells>
-                {:else}
-                  {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                    {@const cellClassValue = resolveCellClass(cellClass, {
-                      row,
-                      cell,
-                      rowIndex,
-                      cellIndex: j,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })}
-                    {@const cellClasses = joinClasses(
-                      columnClass(cell, pins?.columns[cell.key]),
-                      cellClassValue,
-                    )}
-                    <td
-                      class={cellClasses}
-                      style={pins?.columns[cell.key]?.style}
-                      class:bx--table-cell={true}
-                      class:bx--table-column-menu={cell.empty &&
-                        cell.columnMenu}
-                      class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                        `${id}-${idToken(cell.key)}`,
-                      )}
-                      headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
-                      on:click={(event) => clickCell(event, row, cell)}
-                    >
-                      <slot
-                        name="cell"
+                  </td>
+                {/each}
+              {/if}
+            </tr>
+
+            {#if expandable}
+              <tr
+                id="{id}-expandable-row-{idToken(row.id)}"
+                data-child-row
+                hidden={isOutside || (hideMode && !matchedRowIdsSet.has(row.id))
+                  ? true
+                  : undefined}
+                class:bx--expandable-row={true}
+                on:mouseenter={() => {
+                  if (!isExpandable) return;
+                  parentRowId = row.id;
+                }}
+                on:mouseleave={() => {
+                  if (!isExpandable) return;
+                  parentRowId = null;
+                }}
+              >
+                {#if isExpanded && isExpandable}
+                  <td
+                    colspan={totalColumns}
+                    class:bx--table-cell={true}
+                    style:max-width={hasPriorities ? "0" : undefined}
+                  >
+                    <div class:bx--child-row-inner-container={true}>
+                      {#if rowMessages}
+                        <DataTableRowMessage
+                          id={messageIdOf(id, row.id)}
+                          messages={rowMessages}
+                          editing={openRowId === row.id}
+                        />
+                      {/if}{#if droppedHeaders.length > 0}
+                        <DataTableDroppedCells
+                          headers={droppedHeaders}
+                          cells={droppedCells(
+                            row,
+                            droppedHeaders,
+                            refreshCount,
+                          )}
+                          offset={visibleHeaders.length}
+                          let:cell
+                          let:cellIndex
+                        >
+                          <slot
+                            name="cell"
+                            {row}
+                            {cell}
+                            text={cellText(cell, row, locale)}
+                            {rowIndex}
+                            {cellIndex}
+                            rowSelected={isSelected}
+                            rowExpanded={true}
+                          >
+                            {#if cell.kind === "number"}
+                              {@const text = numberText(cell, row, locale)}
+                              <bdi dir={numberDirection(cell, locale)}
+                                >{#if hasUnevenDigits(text)}<DataTableDigits
+                                    {text}
+                                  />{:else}{text}{/if}</bdi
+                              >
+                            {:else}
+                              <bdi
+                                >{cell.display
+                                  ? cell.display(cell.value, row)
+                                  : cell.value}</bdi
+                              >
+                            {/if}
+                          </slot>
+                        </DataTableDroppedCells>
+                      {/if}<slot
+                        name="expandedRow"
                         {row}
-                        {cell}
-                        text={cellText(cell, row, locale)}
-                        {rowIndex}
-                        cellIndex={j}
                         rowSelected={isSelected}
-                        rowExpanded={isExpanded}
-                      >
-                        {#if cell.kind === "number"}
-                          {@const text = numberText(cell, row, locale)}
-                          <bdi dir={numberDirection(cell, locale)}
-                            >{#if hasUnevenDigits(text)}<DataTableDigits
-                                {text}
-                              />{:else}{text}{/if}</bdi
-                          >
-                        {:else}
-                          <bdi
-                            >{cell.display
-                              ? cell.display(cell.value, row)
-                              : cell.value}</bdi
-                          >
-                        {/if}
-                      </slot>
-                    </td>
-                  {/each}
+                      />
+                    </div>
+                  </td>
                 {/if}
               </tr>
-
-              {#if expandable}
-                <tr
-                  id="{id}-expandable-row-{idToken(row.id)}"
-                  data-child-row
-                  hidden={isOutside ? true : undefined}
-                  class:bx--expandable-row={true}
-                  on:mouseenter={() => {
-                    if (nonExpandableRowIdsSet.has(row.id)) return;
-                    parentRowId = row.id;
-                  }}
-                  on:mouseleave={() => {
-                    if (nonExpandableRowIdsSet.has(row.id)) return;
-                    parentRowId = null;
-                  }}
-                >
-                  {#if expandedRowIdsSet.has(row.id) && !nonExpandableRowIdsSet.has(row.id)}
-                    <td
-                      colspan={totalColumns}
-                      class:bx--table-cell={true}
-                      style:max-width={hasPriorities ? "0" : undefined}
-                    >
-                      <div class:bx--child-row-inner-container={true}>
-                        {#if droppedHeaders.length > 0}
-                          <DataTableDroppedCells
-                            headers={droppedHeaders}
-                            cells={droppedCells(
-                              row,
-                              droppedHeaders,
-                              refreshCount,
-                            )}
-                            offset={visibleHeaders.length}
-                            let:cell
-                            let:cellIndex
-                          >
-                            <slot
-                              name="cell"
-                              {row}
-                              {cell}
-                              text={cellText(cell, row, locale)}
-                              {rowIndex}
-                              {cellIndex}
-                              rowSelected={selectedRowIdsSet.has(row.id)}
-                              rowExpanded={true}
-                            >
-                              {#if cell.kind === "number"}
-                                {@const text = numberText(cell, row, locale)}
-                                <bdi dir={numberDirection(cell, locale)}
-                                  >{#if hasUnevenDigits(text)}<DataTableDigits
-                                      {text}
-                                    />{:else}{text}{/if}</bdi
-                                >
-                              {:else}
-                                <bdi
-                                  >{cell.display
-                                    ? cell.display(cell.value, row)
-                                    : cell.value}</bdi
-                                >
-                              {/if}
-                            </slot>
-                          </DataTableDroppedCells>
-                        {/if}<slot
-                          name="expandedRow"
-                          {row}
-                          rowSelected={selectedRowIdsSet.has(row.id)}
-                        />
-                      </div>
-                    </td>
-                  {/if}
-                </tr>
-              {/if}
             {/if}
-          {/each}
-
-          <!-- Spacer row for remaining height -->
-          {#if virtualConfig && virtualData.endIndex < rowsToVirtualize.length}
-            {@const remainingHeight =
-              virtualData.totalHeight -
-              virtualData.endIndex * virtualConfig.itemHeight}
-            <tr style:height="{remainingHeight}px">
-              <td colspan={totalColumns} class:bx--table-cell={true}></td>
-            </tr>
-          {/if}
-        {:else}
-          <!-- Non-virtualized: render all rows normally -->
-          {#each rowIdsToRender as rowId, index (rowId)}
-            {@const savedRow = lookUpRow(rowId, rowById, retiredRowById)}
-            {@const row = withChanges(savedRow, changes?.[rowId])}
-            {#if row instanceof RowGroup}
-              <DataTableGroupRow
-                group={row}
-                headers={visibleHeaders}
-                headerIds={cellHeaderIds}
-                totals={groupTotals.get(row.id)}
-                collapsible={groupsCollapse}
-                collapsed={groupsCollapse && collapsedGroupsSet.has(row.name)}
-                reorderable={hasHandleColumn}
-                {hasRowDecorator}
-                {pins}
-                hasExpandColumn={expandable || groupsCollapse}
-                hasSelectionColumn={isSelectionEnabled}
-                {selectionLocked}
-                selectLabel={translateWithId("selectAll")}
-                selectableCount={radio ? 0 : selectableIdsIn(row).length}
-                selectedCount={selectableIdsIn(row).filter((rowId) =>
-                  selectedRowIdsSet.has(rowId),
-                ).length}
-                on:toggle={() => toggleGroup(row)}
-                on:select={({ detail }) => selectGroup(row, detail.selected)}
-              >
-                <svelte:fragment slot="heading">
-                  <slot name="groupHeading" group={row.name} rows={row.rows}
-                    ><bdi>{row.name || translateWithId("noGroup")}</bdi>
-                    <span class:bx--table-row-group__count={true}
-                      >{row.rows.length}</span
-                    ></slot
-                  >
-                </svelte:fragment>
-                <svelte:fragment slot="cell" let:header let:value>
-                  <slot
-                    name="groupCell"
-                    {header}
-                    {value}
-                    group={row.name}
-                    rows={row.rows}
-                    >{#if value !== undefined}
-                      {#if header.kind === "number"}
-                        {@const text = displayColumnValue(
-                          header,
-                          value,
-                          locale,
-                        )}
-                        <bdi
-                          dir={numberDirection(
-                            {
-                              value,
-                              display: header.display,
-                            },
-                            locale,
-                          )}
-                          >{#if hasUnevenDigits(text)}<DataTableDigits
-                              {text}
-                            />{:else}{text}{/if}</bdi
-                        >
-                      {:else}
-                        <bdi
-                          >{header.display ? header.display(value) : value}</bdi
-                        >
-                      {/if}
-                    {/if}</slot
-                  >
-                </svelte:fragment>
-              </DataTableGroupRow>
-            {:else}
-              {@const rowIndex = rowIndexById?.get(rowId) ?? index}
-              {@const isSelected = selectedRowIdsSet.has(row.id)}
-              {@const isExpanded = expandedRowIdsSet.has(row.id)}
-              {@const isExpandable = !nonExpandableRowIdsSet.has(row.id)}
-              {@const isSelectable = !nonSelectableRowIdsSet.has(row.id)}
-              {@const isHighlighted = highlightedRowIdsSet.has(row.id)}
-              {@const isEditing =
-                hasEditing &&
-                canOpenRows &&
-                editingRowId === row.id &&
-                !nonEditableRowIdsSet.has(row.id)}
-              {@const rowMessages = hasEditing
-                ? rowMessagesOf(
-                    row,
-                    changes,
-                    validateRow,
-                    isEditing,
-                    editChecked,
-                  )
-                : null}
-              {@const messageId = `${id}-${idToken(row.id)}-message`}
-              {@const hasMessageRow =
-                rowMessages !== null &&
-                !(expandable && isExpanded && isExpandable)}
-              {@const rowClassValue =
-                typeof rowClass === "function"
-                  ? rowClass({
-                      row,
-                      rowIndex,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })
-                  : rowClass}
+            {#if hasMessageRow}
+              {@const before = messageOffset(
+                rowMessages,
+                visibleHeaders,
+                leadingColumns,
+                pins,
+              )}
               <tr
-                data-row={row.id}
-                data-parent-row={expandable ? true : undefined}
                 hidden={hideMode && !matchedRowIdsSet.has(row.id)
                   ? true
                   : undefined}
                 data-zebra-even={zebraVisibleEvenIds?.has(row.id)
                   ? ""
                   : undefined}
-                class="{isSelected
-                  ? 'bx--data-table--selected'
-                  : ''} {isExpanded ? 'bx--expandable-row' : ''} {expandable
-                  ? 'bx--parent-row'
-                  : ''} {expandable && parentRowId === row.id
-                  ? 'bx--expandable-row--hover'
-                  : ''} {isHighlighted
-                  ? 'bx--data-table--highlighted-row'
-                  : ''} {expandable && isSelectionEnabled
-                  ? 'bx--expandable-row--with-selection'
-                  : ''} {$rowAILabelStates.get(row.id) === 'active'
-                  ? 'bx--data-table--ai-label-row'
-                  : ''} {hasMessageRow
-                  ? 'bx--table-row--with-message'
-                  : ''} {rowClassValue ?? ''}"
-                on:click={(event) => {
-                  // forgo "click", "click:row" events if target
-                  // resembles an overflow menu, a checkbox, or radio button
-                  if (
-                    shouldIgnoreRowClick(event.target) ||
-                    inEditField(event.target)
-                  ) {
-                    return;
-                  }
-                  dispatch("click", { row });
-                  dispatch("click:row", {
-                    row,
-                    target: event.target,
-                    currentTarget: event.currentTarget,
-                  });
-                }}
-                on:mouseenter={() => {
-                  dispatch("mouseenter:row", row);
-                }}
-                on:mouseleave={() => {
-                  dispatch("mouseleave:row", row);
-                }}
+                class:bx--table-row-message={true}
+                class:bx--data-table--selected={isSelected}
               >
-                {#if reorderable}
-                  <td
-                    class:bx--table-cell={true}
-                    class:bx--table-reorder={true}
-                    class:bx--table-expand={groupsShareHandles}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[groupsShareHandles ? EXPAND : REORDER]}
-                  >
-                    <button
-                      type="button"
-                      class:bx--table-reorder__button={true}
-                      class:bx--table-reorder__button--sorted={sortDecides}
-                      aria-label={translateWithId("reorderRow", {
-                        name: rowName(row),
-                      })}
-                      aria-haspopup="menu"
-                      aria-expanded="false"
-                    >
-                      <Draggable />
-                    </button>
-                  </td>
+                {#if before > 0}
+                  <td colspan={before} class:bx--table-cell={true}></td>
                 {/if}
-                {#if hasRowDecorator}
-                  <td
-                    class="bx--table-column-decorator"
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[DECORATOR]}
-                  >
-                    <Decorator
-                      class="bx--table-column-decorator__inner"
-                      state={rowAILabelState(row.id)}
-                      labelAlign="start"
-                    >
-                      <slot name="rowDecorator" {row} />
-                    </Decorator>
-                  </td>
-                {/if}
-                {#if expandable}
-                  <td
-                    class="bx--table-expand"
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[EXPAND]}
-                    headers="{id}-expand"
-                    data-previous-value={isExpandable && isExpanded
-                      ? "collapsed"
-                      : undefined}
-                  >
-                    {#if isExpandable}
-                      <button
-                        type="button"
-                        class:bx--table-expand__button={true}
-                        aria-controls="{id}-expandable-row-{idToken(row.id)}"
-                        aria-label={isExpanded
-                          ? translateWithId("collapseRow")
-                          : translateWithId("expandRow")}
-                        aria-expanded={isExpanded}
-                        on:click|stopPropagation={() => {
-                          const next = new Set(expandedRowIds);
-                          if (isExpanded) next.delete(row.id);
-                          else next.add(row.id);
-                          expandedRowIds = [...next];
-
-                          dispatch("click:row--expand", {
-                            row,
-                            expanded: !isExpanded,
-                          });
-                        }}
-                      >
-                        <slot
-                          name="expandIcon"
-                          expanded={isExpanded}
-                          {row}
-                          props={expandIconProps}
-                        >
-                          <ChevronRight {...expandIconProps} />
-                        </slot>
-                      </button>
-                    {/if}
-                  </td>
-                {/if}
-                {#if groupsCollapse && !expandable && !groupsShareHandles}
-                  <td
-                    class:bx--table-expand={true}
-                    class:bx--table-cell={true}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[EXPAND]}
-                  ></td>
-                {/if}
-                {#if isSelectionEnabled}
-                  <td
-                    class:bx--table-cell={true}
-                    class:bx--table-column-checkbox={true}
-                    class:bx--table-column-radio={radio}
-                    class:bx--table-column--pinned-start={startPinned}
-                    style={pins?.leading[SELECTION]}
-                    on:click={(event) => handleRadioColumnClick(row, event)}
-                  >
-                    {#if isSelectable}
-                      {@const inputId = `${id}-${row.id}`}
-                      {#if radio}
-                        <div class:bx--radio-button-wrapper={true}>
-                          <input
-                            type="radio"
-                            class:bx--radio-button={true}
-                            id={inputId}
-                            name={selectionName}
-                            form={inputForm}
-                            checked={isSelected}
-                            value={row.id}
-                            aria-disabled={selectionLocked ? "true" : undefined}
-                            on:click={(event) => {
-                              if (selectionLocked) event.preventDefault();
-                            }}
-                            on:change={() => {
-                              selectedRowIds = [row.id];
-                              dispatch("click:row--select", {
-                                row,
-                                selected: true,
-                              });
-                            }}
-                          />
-                          <label
-                            class:bx--radio-button__label={true}
-                            for={inputId}
-                          >
-                            <span class:bx--radio-button__appearance={true}
-                            ></span>
-                            <span
-                              class:bx--radio-button__label-text={true}
-                              class:bx--visually-hidden={true}
-                              >{translateWithId("selectRow")}</span
-                            >
-                          </label>
-                        </div>
-                      {:else}
-                        <div class:bx--checkbox--inline={true}>
-                          <input
-                            type="checkbox"
-                            id={inputId}
-                            name={selectionName}
-                            form={inputForm}
-                            aria-label={translateWithId("selectRow")}
-                            value={row.id}
-                            checked={isSelected}
-                            aria-checked={isSelected}
-                            aria-disabled={selectionLocked ? "true" : undefined}
-                            class:bx--checkbox={true}
-                            on:click={(event) => {
-                              if (selectionLocked) {
-                                event.preventDefault();
-                                return;
-                              }
-                              const checked = /** @type {HTMLInputElement} */ (
-                                event.target
-                              ).checked;
-                              const usedRange =
-                                event.shiftKey &&
-                                rangeAnchorRowId !== null &&
-                                selectRowRange(index, checked);
-
-                              if (!usedRange) {
-                                const next = new Set(selectedRowIds);
-                                if (checked) {
-                                  next.add(row.id);
-                                } else {
-                                  next.delete(row.id);
-                                }
-                                selectedRowIds = [...next];
-                              }
-
-                              rangeAnchorRowId = row.id;
-                              dispatch("click:row--select", {
-                                row,
-                                selected: checked,
-                              });
-                            }}
-                          />
-                          <!-- svelte-ignore a11y-click-events-have-key-events -->
-                          <!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-                          <label
-                            for={inputId}
-                            class:bx--checkbox-label={true}
-                            on:click={(event) =>
-                              forwardShiftClick(
-                                event,
-                                /** @type {HTMLInputElement} */ (
-                                  event.currentTarget.previousElementSibling
-                                ),
-                              )}
-                          ></label>
-                        </div>
-                      {/if}
-                    {/if}
-                  </td>
-                {/if}
-                {#if hasEditing}
-                  <DataTableEditCells
-                    {id}
-                    {rowHeader}
-                    cells={tableCellsByRowId[row.id]}
-                    headerIds={cellHeaderIds}
-                    actionsKey={EDIT}
-                    editable={!nonEditableRowIdsSet.has(row.id)}
-                    open={isEditing}
-                    changes={changes?.[row.id]}
-                    changedText={(cell) => changedText(cell, savedRow)}
-                    aiLabelColumns={$aiLabelColumns}
-                    {pins}
-                    getClass={cellClassOf(cellClass, pins, {
-                      row,
-                      rowIndex,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })}
-                    let:cell
-                    let:cellIndex
-                    on:select={({ detail }) =>
-                      clickCell(detail.event, row, detail.cell)}
-                  >
-                    <slot
-                      name="cell"
-                      {row}
-                      {cell}
-                      text={cellText(cell, row, locale)}
-                      {rowIndex}
-                      {cellIndex}
-                      rowSelected={isSelected}
-                      rowExpanded={isExpanded}
-                    >
-                      {#if cell.kind === "number"}
-                        {@const text = numberText(cell, row, locale)}
-                        <bdi dir={numberDirection(cell, locale)}
-                          >{#if hasUnevenDigits(text)}<DataTableDigits
-                              {text}
-                            />{:else}{text}{/if}</bdi
-                        >
-                      {:else}
-                        <bdi
-                          >{cell.display
-                            ? cell.display(cell.value, row)
-                            : cell.value}</bdi
-                        >
-                      {/if}
-                    </slot>
-                    <svelte:fragment slot="field" let:cell>
-                      {@const labelText = `${rowName(savedRow)}, ${headerNameOf(cell.key)}`}
-                      {@const invalid = Boolean(
-                        rowMessages?.errors?.[cell.key],
-                      )}
-                      {@const describedBy =
-                        invalid || rowMessages?.warnings?.[cell.key]
-                          ? messageId
-                          : undefined}
-                      {#if cell.editable === true}
-                        <slot
-                          name="editCell"
-                          {row}
-                          {cell}
-                          size={fieldSize}
-                          {labelText}
-                          {invalid}
-                          {describedBy}
-                          set={setterOf(row.id, cell.key)}
-                        />
-                      {:else}
-                        <svelte:component
-                          this={$lazyDataTableEditField}
-                          kind={cell.editable}
-                          value={cell.value}
-                          {locale}
-                          format={cell.kind === "number"
-                            ? { useGrouping: "always", ...cell.format }
-                            : undefined}
-                          size={fieldSize}
-                          {labelText}
-                          {invalid}
-                          {describedBy}
-                          on:set={({ detail }) =>
-                            editRef?.set(row.id, cell.key, detail)}
-                        />
-                      {/if}
-                    </svelte:fragment>
-                    <svelte:fragment slot="actions">
-                      {#if !nonEditableRowIdsSet.has(row.id)}
-                        <DataTableEditButtons
-                          open={isEditing}
-                          changed={changes?.[row.id] !== undefined}
-                          size={buttonSize}
-                          text={(textId) =>
-                            translateWithId(textId, {
-                              name: rowName(savedRow),
-                            })}
-                          on:open={() => editRef?.open(row.id)}
-                          on:keep={() => editRef?.keep()}
-                          on:cancel={() => editRef?.cancel()}
-                          on:undo={() => editRef?.undo(row.id)}
-                        />
-                      {/if}
-                    </svelte:fragment>
-                  </DataTableEditCells>
-                {:else if rowHeader !== undefined}
-                  <DataTableRowCells
-                    {id}
-                    {rowHeader}
-                    cells={tableCellsByRowId[row.id]}
-                    aiLabelColumns={$aiLabelColumns}
-                    {pins}
-                    getClass={cellClassOf(cellClass, pins, {
-                      row,
-                      rowIndex,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })}
-                    let:cell
-                    let:cellIndex
-                    on:select={({ detail }) =>
-                      clickCell(detail.event, row, detail.cell)}
-                  >
-                    <slot
-                      name="cell"
-                      {row}
-                      {cell}
-                      text={cellText(cell, row, locale)}
-                      {rowIndex}
-                      {cellIndex}
-                      rowSelected={isSelected}
-                      rowExpanded={isExpanded}
-                    >
-                      {#if cell.kind === "number"}
-                        {@const text = numberText(cell, row, locale)}
-                        <bdi dir={numberDirection(cell, locale)}
-                          >{#if hasUnevenDigits(text)}<DataTableDigits
-                              {text}
-                            />{:else}{text}{/if}</bdi
-                        >
-                      {:else}
-                        <bdi
-                          >{cell.display
-                            ? cell.display(cell.value, row)
-                            : cell.value}</bdi
-                        >
-                      {/if}
-                    </slot>
-                  </DataTableRowCells>
-                {:else}
-                  {#each tableCellsByRowId[row.id] as cell, j (cell.key)}
-                    {@const cellClassValue = resolveCellClass(cellClass, {
-                      row,
-                      cell,
-                      rowIndex,
-                      cellIndex: j,
-                      selected: isSelected,
-                      expanded: isExpanded,
-                    })}
-                    {@const cellClasses = joinClasses(
-                      columnClass(cell, pins?.columns[cell.key]),
-                      cellClassValue,
-                    )}
-                    <td
-                      class={cellClasses}
-                      style={pins?.columns[cell.key]?.style}
-                      class:bx--table-cell={true}
-                      class:bx--table-column-menu={cell.empty &&
-                        cell.columnMenu}
-                      class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
-                        `${id}-${idToken(cell.key)}`,
-                      )}
-                      headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
-                      on:click={(event) => clickCell(event, row, cell)}
-                    >
-                      <slot
-                        name="cell"
-                        {row}
-                        {cell}
-                        text={cellText(cell, row, locale)}
-                        {rowIndex}
-                        cellIndex={j}
-                        rowSelected={isSelected}
-                        rowExpanded={isExpanded}
-                      >
-                        {#if cell.kind === "number"}
-                          {@const text = numberText(cell, row, locale)}
-                          <bdi dir={numberDirection(cell, locale)}
-                            >{#if hasUnevenDigits(text)}<DataTableDigits
-                                {text}
-                              />{:else}{text}{/if}</bdi
-                          >
-                        {:else}
-                          <bdi
-                            >{cell.display
-                              ? cell.display(cell.value, row)
-                              : cell.value}</bdi
-                          >
-                        {/if}
-                      </slot>
-                    </td>
-                  {/each}
-                {/if}
+                <td colspan={totalColumns - before} class:bx--table-cell={true}>
+                  <DataTableRowMessage
+                    id={messageIdOf(id, row.id)}
+                    messages={rowMessages}
+                    editing={openRowId === row.id}
+                  />
+                </td>
               </tr>
-
-              {#if expandable}
-                <tr
-                  id="{id}-expandable-row-{idToken(row.id)}"
-                  data-child-row
-                  hidden={hideMode && !matchedRowIdsSet.has(row.id)
-                    ? true
-                    : undefined}
-                  class:bx--expandable-row={true}
-                  on:mouseenter={() => {
-                    if (!isExpandable) return;
-                    parentRowId = row.id;
-                  }}
-                  on:mouseleave={() => {
-                    if (!isExpandable) return;
-                    parentRowId = null;
-                  }}
-                >
-                  {#if isExpanded && isExpandable}
-                    <td
-                      colspan={totalColumns}
-                      class:bx--table-cell={true}
-                      style:max-width={hasPriorities ? "0" : undefined}
-                    >
-                      <div class:bx--child-row-inner-container={true}>
-                        {#if rowMessages}
-                          <DataTableRowMessage
-                            id={messageId}
-                            messages={rowMessages}
-                            editing={isEditing}
-                          />
-                        {/if}{#if droppedHeaders.length > 0}
-                          <DataTableDroppedCells
-                            headers={droppedHeaders}
-                            cells={droppedCells(
-                              row,
-                              droppedHeaders,
-                              refreshCount,
-                            )}
-                            offset={visibleHeaders.length}
-                            let:cell
-                            let:cellIndex
-                          >
-                            <slot
-                              name="cell"
-                              {row}
-                              {cell}
-                              text={cellText(cell, row, locale)}
-                              {rowIndex}
-                              {cellIndex}
-                              rowSelected={isSelected}
-                              rowExpanded={true}
-                            >
-                              {#if cell.kind === "number"}
-                                {@const text = numberText(cell, row, locale)}
-                                <bdi dir={numberDirection(cell, locale)}
-                                  >{#if hasUnevenDigits(text)}<DataTableDigits
-                                      {text}
-                                    />{:else}{text}{/if}</bdi
-                                >
-                              {:else}
-                                <bdi
-                                  >{cell.display
-                                    ? cell.display(cell.value, row)
-                                    : cell.value}</bdi
-                                >
-                              {/if}
-                            </slot>
-                          </DataTableDroppedCells>
-                        {/if}<slot
-                          name="expandedRow"
-                          {row}
-                          rowSelected={isSelected}
-                        />
-                      </div>
-                    </td>
-                  {/if}
-                </tr>
-              {/if}
-              {#if hasMessageRow}
-                {@const before = messageOffset(
-                  rowMessages,
-                  visibleHeaders,
-                  leadingColumns,
-                  pins,
-                )}
-                <tr
-                  hidden={hideMode && !matchedRowIdsSet.has(row.id)
-                    ? true
-                    : undefined}
-                  data-zebra-even={zebraVisibleEvenIds?.has(row.id)
-                    ? ""
-                    : undefined}
-                  class:bx--table-row-message={true}
-                  class:bx--data-table--selected={isSelected}
-                >
-                  {#if before > 0}
-                    <td colspan={before} class:bx--table-cell={true}></td>
-                  {/if}
-                  <td
-                    colspan={totalColumns - before}
-                    class:bx--table-cell={true}
-                  >
-                    <DataTableRowMessage
-                      id={messageId}
-                      messages={rowMessages}
-                      editing={isEditing}
-                    />
-                  </td>
-                </tr>
-              {/if}
             {/if}
-          {/each}
+          {/if}
+        {/each}
+        {#if virtualConfig && virtualData?.isVirtualized && virtualData.endIndex < rowsToVirtualize.length}
+          {@const remainingHeight =
+            virtualData.totalHeight -
+            virtualData.endIndex * virtualConfig.itemHeight}
+          <tr style:height="{remainingHeight}px">
+            <td colspan={totalColumns} class:bx--table-cell={true}></td>
+          </tr>
         {/if}
       </tbody>
       {#if $$slots.footerCell}
