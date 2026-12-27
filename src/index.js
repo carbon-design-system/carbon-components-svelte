@@ -283,6 +283,7 @@ export { default as RadioButton } from "./RadioButton/RadioButton.svelte";
 export { default as RadioButtonSkeleton } from "./RadioButton/RadioButtonSkeleton.svelte";
 export { default as RadioButtonGroup } from "./RadioButtonGroup/RadioButtonGroup.svelte";
 export { default as RecursiveList } from "./RecursiveList/RecursiveList.svelte";
+export { default as RecurrencePicker } from "./RecurrencePicker/RecurrencePicker.svelte";
 export { default as RelativeTime } from "./RelativeTime/RelativeTime.svelte";
 export { default as SavingStatus } from "./SavingStatus/SavingStatus.svelte";
 export { default as Scheduler } from "./Scheduler/Scheduler.svelte";
@@ -476,6 +477,7 @@ export { createOutbox } from "./utils/outbox.js";
 export { preserveFocusSelection } from "./utils/preserve-focus-selection.js";
 export { createProposals } from "./utils/proposals.js";
 export { queryParam } from "./utils/query-param.js";
+export { formatRRule, occurrences, parseRRule } from "./utils/recurrence.js";
 export { rovingFocus } from "./utils/roving-focus.js";
 export {
   countSelectedRows,
