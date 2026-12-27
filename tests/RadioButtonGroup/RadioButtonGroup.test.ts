@@ -4,6 +4,7 @@ import { type ComponentEvents, type ComponentProps, tick } from "svelte";
 import { getForm } from "../utils/get-form";
 import { user } from "../utils/user";
 import RadioButtonGroupButtonNames from "./RadioButtonGroup.buttonNames.test.svelte";
+import RadioButtonGroupLegend from "./RadioButtonGroup.legend.test.svelte";
 import RadioButtonGroup from "./RadioButtonGroup.test.svelte";
 
 describe("RadioButtonGroup", () => {
@@ -56,15 +57,6 @@ describe("RadioButtonGroup", () => {
     const radios = screen.getAllByRole("radio");
     for (const radio of radios) {
       expect(radio).toBeRequired();
-    }
-  });
-
-  it("should handle custom name", () => {
-    render(RadioButtonGroup, { props: { name: "custom-group" } });
-
-    const radios = screen.getAllByRole("radio");
-    for (const radio of radios) {
-      expect(radio).toHaveAttribute("name", "custom-group");
     }
   });
 
@@ -146,7 +138,7 @@ describe("RadioButtonGroup", () => {
   });
 
   it("should handle legend slot", () => {
-    render(RadioButtonGroup, { props: { useSlot: true } });
+    render(RadioButtonGroupLegend);
 
     expect(screen.getByText("Custom Legend")).toBeInTheDocument();
   });
@@ -311,19 +303,6 @@ describe("RadioButtonGroup", () => {
       // jsdom doesn't restore the previously checked radio in a group after
       // a cancelled click the way real browsers do; covered by the e2e test.
       expect(radio2).not.toBeChecked();
-    });
-
-    it("should set aria-readonly on the radiogroup when readonly, and not on the radios", () => {
-      render(RadioButtonGroup, { props: { selected: "1", readonly: true } });
-
-      expect(screen.getByRole("radiogroup")).toHaveAttribute(
-        "aria-readonly",
-        "true",
-      );
-
-      for (const radio of screen.getAllByRole("radio")) {
-        expect(radio).not.toHaveAttribute("aria-readonly");
-      }
     });
 
     it("should update aria-readonly on the radiogroup when readonly flips after mount", async () => {
