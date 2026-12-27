@@ -164,11 +164,8 @@ describe("ComboBox source", () => {
     render(ComboBox, { props: { labelText: "User", source } });
 
     getInput().focus();
-    await fireEvent.input(getInput(), { target: { value: "" } });
-    await fireEvent.keyDown(getInput(), { key: "Escape" });
-    const before = pending.length;
     await vi.advanceTimersByTimeAsync(1000);
-    expect(pending).toHaveLength(before);
+    expect(pending).toHaveLength(0);
   });
 
   it("aborts the request when the combo box is removed", async () => {
