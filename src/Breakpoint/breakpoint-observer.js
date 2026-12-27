@@ -39,22 +39,16 @@ export function observeBreakpoint(callback) {
     max: window.matchMedia(`(min-width: ${breakpoints.max}px)`),
   };
   const matchers = Object.entries(match);
-  const sizeByMedia = /** @type {Record<string, BreakpointSize>} */ (
-    Object.fromEntries(
-      matchers.map(([size, queryList]) => [queryList.media, size]),
-    )
-  );
 
-  const entry = matchers.find(([_size, queryList]) => queryList.matches);
-  const size = entry?.[0];
-  if (size !== undefined) callback(/** @type {BreakpointSize} */ (size));
+  function report() {
+    const entry = matchers.find(([_size, queryList]) => queryList.matches);
+    if (entry) callback(/** @type {BreakpointSize} */ (entry[0]));
+  }
+  report();
 
   /** @type {(event: MediaQueryListEvent) => void} */
-  function handleChange({ matches, media }) {
-    const raw = sizeByMedia[media];
-    if (matches && raw !== undefined) {
-      callback(/** @type {BreakpointSize} */ (raw));
-    }
+  function handleChange({ matches }) {
+    if (matches) report();
   }
 
   for (const [_size, queryList] of matchers) {

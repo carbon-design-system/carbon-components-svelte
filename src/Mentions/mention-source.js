@@ -96,28 +96,19 @@ export function createMentionSource(onChange) {
       return;
     }
 
-    const load =
-      /** @type {(query: string, context: MentionSourceContext) => ReadonlyArray<MentionItem> | Promise<ReadonlyArray<MentionItem>>} */ (
-        items
-      );
-
     /** @param {ReadonlyArray<MentionItem>} list */
     const ready = (list) => {
       emit({ status: "ready", items: [...list].slice(0, limit), query });
     };
 
-    controller =
-      typeof AbortController === "undefined"
-        ? undefined
-        : new AbortController();
-    const signal =
-      controller?.signal ?? /** @type {AbortSignal} */ ({ aborted: false });
+    controller = new AbortController();
+    const { signal } = controller;
 
-    function run() {
+    const run = () => {
       timer = undefined;
       let result;
       try {
-        result = load(query, { signal, trigger: char });
+        result = items(query, { signal, trigger: char });
       } catch {
         if (id === seq) emit({ status: "error", items: [], query });
         return;
@@ -139,7 +130,7 @@ export function createMentionSource(onChange) {
       } else {
         ready(/** @type {ReadonlyArray<MentionItem>} */ (result) ?? []);
       }
-    }
+    };
 
     if (request.debounce > 0) {
       emit({ status: "loading", items: carried, query });
