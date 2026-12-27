@@ -49,18 +49,6 @@
  * @property {boolean} [streaming] - Close an unfinished `**`, `*`, `~~` or backtick at the end of the text, so formatting doesn't flicker as it arrives.
  */
 
-/**
- * How `Markdown` draws its blocks.
- * @typedef {object} DrawOptions
- * @property {((code: string, lang: string) => ReadonlyArray<{ type: string | null, text: string }> | undefined) | undefined} highlight
- * @property {boolean} copyable
- * @property {string} copyLabel
- * @property {(lang: string) => string} codeLabel
- * @property {string} tableLabel
- * @property {string} target
- * @property {number} headingLevel
- */
-
 export const DEFAULT_SCHEMES = Object.freeze(["http:", "https:", "mailto:"]);
 
 /** Nesting deeper than this (quotes in lists in quotes...) stays text. */
@@ -288,16 +276,6 @@ function closeOpenEmphasis(toks) {
     }
     toks.splice(i, 1, node);
   }
-}
-
-/**
- * @param {Tok[]} toks
- * @param {{ streaming: boolean }} options
- */
-function finish(toks, options) {
-  resolveEmphasis(toks, 0);
-  if (options.streaming) closeOpenEmphasis(toks);
-  return toks;
 }
 
 /**
@@ -549,7 +527,9 @@ function tokenizeInline(s, options) {
     i++;
   }
   flush();
-  return finish(toks, options);
+  resolveEmphasis(toks, 0);
+  if (options.streaming) closeOpenEmphasis(toks);
+  return toks;
 }
 
 /**
@@ -597,14 +577,7 @@ function push(out, text, flags) {
     prev.text += text;
     return;
   }
-  /** @type {Run} */
-  const run = { text };
-  if (flags.strong) run.strong = true;
-  if (flags.em) run.em = true;
-  if (flags.del) run.del = true;
-  if (flags.code) run.code = true;
-  if (flags.href) run.href = flags.href;
-  out.push(run);
+  out.push({ text, ...flags });
 }
 
 /**
@@ -975,13 +948,6 @@ function parseBlocks(lines, depth, options, streamTail, starts) {
   return out;
 }
 
-/** @param {string} source */
-function splitLines(source) {
-  return source
-    .split("\n")
-    .map((line) => (line.endsWith("\r") ? line.slice(0, -1) : line));
-}
-
 /**
  * Parse a whole document. A top-level block's `id` is the offset where it
  * starts, so it stays the same as text is appended after it.
@@ -1030,12 +996,14 @@ export function createMarkdownParser(defaults = {}) {
       const rest = source.slice(tailStart);
       /** @type {number[]} */
       const starts = [];
+      /** @type {string[]} */
+      const lines = [];
       let offset = tailStart;
       for (const line of rest.split("\n")) {
         starts.push(offset);
         offset += line.length + 1;
+        lines.push(line.endsWith("\r") ? line.slice(0, -1) : line);
       }
-      const lines = splitLines(rest);
       const parsed = parseBlocks(lines, 0, options, true, starts);
       // The last block may still change; the ones before it are final. While
       // the last line is still being written, the block above is open too:
