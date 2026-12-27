@@ -1,7 +1,7 @@
 <script>
   /**
    * @slot {{ row: DataGridRow; rowIndex: number; column: DataGridColumn; columnIndex: number; value: any; }} cell
-   * @slot {{ column: DataGridColumn; columnIndex: number; }} columnHeader
+   * @slot {{ column: DataGridColumn; columnIndex: number; }} cellHeader
    * @slot {{}} empty
    * @restProps {div}
    */
@@ -65,7 +65,7 @@
    * @property {boolean} [sortable] - Add a button that sorts by the column. It dispatches `sort`.
    * @property {ReadonlyArray<"sum" | "average">} [summary] - What `DataGridSummary` may show for the column's numbers. Defaults to both. A percent has an average but no sum: `["average"]`.
    * @property {boolean} [grow] - Let the column take the width the others leave, with `width` as its least. Columns that grow share it.
-   * @property {"start" | "end" | "center"} [align] - Alignment of the cells. Logical, so `end` is the right edge in LTR and the left edge in RTL.
+   * @property {"start" | "end" | "center"} [columnAlign] - Alignment of the cells. Logical, so `end` is the right edge in LTR and the left edge in RTL.
    * @property {(value: any, row: DataGridRow) => string} [format] - Text for a cell, shown and copied. Defaults to `String(value ?? "")`.
    * @property {boolean | ((row: DataGridRow) => boolean)} [editable] - Let people type in the cells, or in those of the rows it returns `true` for.
    * @property {(text: string, row: DataGridRow) => any} [parse] - Turn typed or pasted text into a value, such as a number. Return `undefined` or `NaN` for text the column can't take. Defaults to the text.
@@ -175,7 +175,7 @@
    * string is any CSS length.
    * @type {number | string}
    */
-  export let height = 400;
+  export let maxHeight = 400;
 
   /**
    * Set the width in px of a column that sets none.
@@ -200,7 +200,7 @@
    * Override the name of the handle that changes a column's width.
    * @type {(title: string) => string}
    */
-  export let resizeHandleText = (title) => `Resize ${title}`;
+  export let resizeHandleDescription = defaultResizeHandleDescription;
 
   /**
    * Set the width in px of the row header column. By default it fits the
@@ -234,12 +234,12 @@
    * Override the name of the button that sorts by a column.
    * @type {(title: string) => string}
    */
-  export let sortButtonText = (title) => `Sort by ${title}`;
+  export let sortButtonDescription = defaultSortButtonDescription;
 
   /**
    * Override the text announced after `sortKey` or `sortDirection` changes.
-   * For `"none"`, `title` is the column that was sorted before.
-   * @type {(title: string, direction: "none" | "ascending" | "descending") => string}
+   * For `"none"`, `column` is the one that was sorted before.
+   * @type {(column: DataGridColumn, direction: "none" | "ascending" | "descending") => string}
    */
   export let sortStatusText = defaultSortStatusText;
 
@@ -277,13 +277,13 @@
   export let loadingText = "Loading";
 
   /** Specify the text read for a cell whose row didn't load */
-  export let failedText = "Not loaded";
+  export let failedDescription = "Not loaded";
 
   /**
    * Specify the text announced when a copy, a cut, a paste or a clear covers
    * rows that haven't loaded. It then does nothing.
    */
-  export let missingText =
+  export let missingDescription =
     "Some of these rows haven't loaded yet. Nothing was changed or copied.";
 
   /**
@@ -401,12 +401,12 @@
   /** @type {HTMLDivElement | null} */
   let gridRef = null;
 
-  // Until the first measurement the window is sized from `height` and a
+  // Until the first measurement the window is sized from `maxHeight` and a
   // typical screen, so the server and the first client paint agree.
   let measured = false;
   let viewportWidth = FALLBACK_VIEWPORT_WIDTH;
   let viewportHeight =
-    typeof height === "number" ? height : FALLBACK_VIEWPORT_HEIGHT;
+    typeof maxHeight === "number" ? maxHeight : FALLBACK_VIEWPORT_HEIGHT;
   // How far the rows are scrolled. The element's own `scrollTop` is
   // `paneTop`, and differs when the rows are taller than the pane can be.
   let scrollTop = 0;
@@ -460,7 +460,8 @@
   $: rowShift = scaled ? paneTop - scrollTop : 0;
   $: if (measured) followHeight(totalHeight - viewportHeight);
   $: editable = columns.some((column) => column.editable);
-  $: maxHeight = typeof height === "number" ? `${height}px` : height;
+  $: maxHeightStyle =
+    typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight;
 
   $: rowWindow = getRowWindow({
     rowCount,
@@ -610,7 +611,7 @@
     reportedSortKey = sortKey;
     reportedSortDirection = sortDirection;
     if (column) {
-      announcement = sortStatusText(column.title ?? column.key, sortDirection);
+      announcement = sortStatusText(column, sortDirection);
     }
   }
   $: if (!rangesEqual(selection, reportedSelection)) {
@@ -618,14 +619,24 @@
     dispatch("selection:change", { selection });
   }
 
+  /** @param {string} title */
+  function defaultResizeHandleDescription(title) {
+    return `Resize ${title}`;
+  }
+
+  /** @param {string} title */
+  function defaultSortButtonDescription(title) {
+    return `Sort by ${title}`;
+  }
+
   /**
-   * @param {string} title
+   * @param {DataGridColumn} column
    * @param {"none" | "ascending" | "descending"} direction
    */
-  function defaultSortStatusText(title, direction) {
+  function defaultSortStatusText(column, direction) {
     return direction === "none"
       ? "Not sorted"
-      : `Sorted by ${title}, ${direction}`;
+      : `Sorted by ${column.title ?? column.key}, ${direction}`;
   }
 
   /**
@@ -1124,7 +1135,7 @@
   /** @param {"cut" | "clear"} type */
   function clear(type) {
     if (coversMissing(currentRange())) {
-      announcement = missingText;
+      announcement = missingDescription;
       return;
     }
     change(type, getChanges([[""]], currentRange(), rows, columns));
@@ -1447,7 +1458,7 @@
       return;
     }
     if (missing) {
-      announcement = missingText;
+      announcement = missingDescription;
       return;
     }
     event.clipboardData.setData("text/plain", toTsv(matrix));
@@ -1471,7 +1482,7 @@
     });
     if (!target) return;
     if (coversMissing(target.range)) {
-      announcement = missingText;
+      announcement = missingDescription;
       return;
     }
     const accepted = dispatch(
@@ -1851,7 +1862,7 @@
   aria-colcount={columnCount + (rowHeaders ? 1 : 0)}
   aria-multiselectable="true"
   aria-readonly={editable ? undefined : "true"}
-  style:max-height={maxHeight}
+  style:max-height={maxHeightStyle}
   style:--ccs-data-grid-row-height="{rowHeight}px"
   style:--ccs-data-grid-frozen-width="{gutterWidth +
     layout.offsets[frozenColumnCount]}px"
@@ -1974,14 +1985,15 @@
                 frozenColumnCount - 1}
               class:bx--data-grid__header--selected={columnSelected ||
                 columnIndex === activeColumn}
-              class:bx--data-grid__cell--align-end={column.align === "end"}
-              class:bx--data-grid__cell--align-center={column.align ===
+              class:bx--data-grid__cell--align-end={column.columnAlign ===
+                "end"}
+              class:bx--data-grid__cell--align-center={column.columnAlign ===
                 "center"}
               aria-colindex={columnIndex + columnOffset}
               style:width="{layout.widths[columnIndex]}px"
               style:--ccs-data-grid-x="{x}px"
             >
-              <slot name="columnHeader" {column} {columnIndex}>
+              <slot name="cellHeader" {column} {columnIndex}>
                 <span class="bx--data-grid__text">{title}</span>
               </slot>
               {#if column.sortable}
@@ -1993,7 +2005,7 @@
                     "descending"}
                   tabindex="-1"
                   data-sort={columnIndex}
-                  aria-label={sortButtonText(title)}
+                  aria-label={sortButtonDescription(title)}
                   on:click={() => sortBy(column)}
                 >
                   {#if direction === "none"}
@@ -2011,7 +2023,7 @@
                   data-resize={columnIndex}
                   data-dragging={resizing?.column === columnIndex || undefined}
                   aria-orientation="vertical"
-                  aria-label={resizeHandleText(title)}
+                  aria-label={resizeHandleDescription(title)}
                   aria-valuenow={layout.widths[columnIndex]}
                   aria-valuemin={MIN_WIDTH}
                   aria-valuemax={MAX_WIDTH}
@@ -2049,8 +2061,9 @@
                 columnIndex === selectionStartColumn}
               class:bx--data-grid__cell--range-end={selected &&
                 columnIndex === selectionEndColumn}
-              class:bx--data-grid__cell--align-end={column.align === "end"}
-              class:bx--data-grid__cell--align-center={column.align ===
+              class:bx--data-grid__cell--align-end={column.columnAlign ===
+                "end"}
+              class:bx--data-grid__cell--align-center={column.columnAlign ===
                 "center"}
               aria-colindex={columnIndex + columnOffset}
               class:bx--data-grid__cell--editing={typing}
@@ -2085,7 +2098,7 @@
               {:else if !row}
                 <span class="bx--data-grid__placeholder"></span>
                 <span class="bx--visually-hidden"
-                  >{rowsFailed ? failedText : loadingText}</span
+                  >{rowsFailed ? failedDescription : loadingText}</span
                 >
               {:else}
                 <slot
@@ -2166,8 +2179,9 @@
             class:bx--data-grid__frozen={columnIndex < frozenColumnCount}
             class:bx--data-grid__frozen--edge={columnIndex ===
               frozenColumnCount - 1}
-            class:bx--data-grid__cell--align-end={column.align === "end"}
-            class:bx--data-grid__cell--align-center={column.align === "center"}
+            class:bx--data-grid__cell--align-end={column.columnAlign === "end"}
+            class:bx--data-grid__cell--align-center={column.columnAlign ===
+              "center"}
             aria-colindex={columnIndex + columnOffset}
             style:width="{layout.widths[columnIndex]}px"
             style:--ccs-data-grid-x="{gutterWidth +

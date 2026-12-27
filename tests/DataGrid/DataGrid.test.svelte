@@ -9,7 +9,7 @@
   export let frozenRows = 0;
   export let frozenColumns = 0;
   export let rowHeaders = true;
-  export let height = 320;
+  export let maxHeight = 320;
   export let size: Props["size"] = "short";
   export let dir: "ltr" | "rtl" | undefined = undefined;
   export let withButton = false;
@@ -50,7 +50,7 @@
     {frozenRows}
     {frozenColumns}
     {rowHeaders}
-    {height}
+    {maxHeight}
     {size}
     labelText="Sales"
     {...$$restProps}

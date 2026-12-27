@@ -4,7 +4,7 @@
   const columns = [
     { key: "service", title: "Service", width: 170 },
     { key: "status", title: "Status", width: 140 },
-    { key: "uptime", title: "Uptime", width: 120, align: "end" },
+    { key: "uptime", title: "Uptime", width: 120, columnAlign: "end" },
     { key: "deployed", title: "Last deploy", width: 160 },
   ];
 
