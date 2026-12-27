@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 test.describe("QRCode a11y", () => {
@@ -9,10 +10,7 @@ test.describe("QRCode a11y", () => {
 
   for (const theme of ["white", "g100"]) {
     test(`has no accessibility violations in ${theme}`, async ({ page }) => {
-      await page.evaluate(
-        (theme) => document.documentElement.setAttribute("theme", theme),
-        theme,
-      );
+      await setTheme(page, theme);
       await page
         .getByRole("button", { name: "Can't scan? Enter this key" })
         .click();

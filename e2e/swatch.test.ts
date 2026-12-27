@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 const dotsOf = (page: Page, testId: string) =>
   page.getByTestId(testId).locator(".bx--swatch");
@@ -10,10 +11,7 @@ test.describe("Swatch", () => {
       page,
     }) => {
       await page.goto("/swatch.html");
-      await page.evaluate(
-        (t) => document.documentElement.setAttribute("theme", t),
-        theme,
-      );
+      await setTheme(page, theme);
 
       const pairs = await page
         .locator(".bx--tag .bx--swatch")

@@ -1,5 +1,6 @@
 import type { Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 import { parity } from "./helpers/parity";
 
 const box = (page: Page, selector: string, nth = 0) =>
@@ -19,10 +20,7 @@ test.describe("CellGraphic", () => {
     test(`has no accessibility violations in ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width: 1200, height: 700 });
       await page.goto("/cell-graphic.html");
-      await page.evaluate(
-        (theme) => document.documentElement.setAttribute("theme", theme),
-        theme,
-      );
+      await setTheme(page, theme);
       // Axe reads colors, which are mid-transition after the theme switch.
       await page.evaluate(() =>
         Promise.all(document.getAnimations().map((a) => a.finished)),

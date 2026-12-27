@@ -1,6 +1,7 @@
 import { contrastRatio, pixels } from "plautus";
 import { expect, test } from "./helpers/host";
 import { kbdColors } from "./helpers/kbd";
+import { setTheme } from "./helpers/page";
 
 test.describe("Search", () => {
   test.beforeEach(async ({ page }) => {
@@ -95,9 +96,7 @@ test.describe("Search", () => {
   }) => {
     const search = page.getByTestId("sticky-shortcut");
     for (const theme of ["white", "g10", "g80", "g90", "g100"]) {
-      await page.evaluate((theme) => {
-        document.documentElement.setAttribute("theme", theme);
-      }, theme);
+      await setTheme(page, theme);
       const { fill, surface, text } = await kbdColors(search, "input");
       expect.soft(surface, `${theme} background`).not.toBe(fill);
       expect

@@ -1,6 +1,7 @@
 import { pixels } from "plautus";
 import type { Locator, Page } from "statius/test";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 // A browser paints an element's outline below its positioned children and
 // below what comes after it, so a bar, a divider or a pinned header can hide
@@ -60,9 +61,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/focus-ring-cover.html");
   // The current page's bar and the ring are the same blue in the white theme.
-  await page.evaluate(() =>
-    document.documentElement.setAttribute("theme", "g100"),
-  );
+  await setTheme(page, "g100");
 });
 
 const controls: [name: string, role: "button" | "link" | "menuitem" | "tab"][] =

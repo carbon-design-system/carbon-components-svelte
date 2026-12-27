@@ -1,4 +1,5 @@
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 // The trigger sits outside HeaderUtilities, where header actions get the
 // header's text color. Without its own rule it kept the browser's button
@@ -28,10 +29,7 @@ for (const theme of ["white", "g100"]) {
     page,
   }) => {
     await page.goto("/header-switcher.html");
-    await page.evaluate(
-      (theme) => document.documentElement.setAttribute("theme", theme),
-      theme,
-    );
+    await setTheme(page, theme);
     const { trigger, header } = await colors(page);
     expect(trigger).toBe(header);
   });

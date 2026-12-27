@@ -1,5 +1,6 @@
 import { contrastOf } from "plautus";
 import { expect, test } from "./helpers/host";
+import { setTheme } from "./helpers/page";
 
 /**
  * A read-only field is still in use, so the icon that says what kind of
@@ -24,10 +25,7 @@ test("read-only field icons contrast with the field in every theme", async ({
   await page.goto("/readonly-icons.html");
 
   for (const theme of THEMES) {
-    await page.evaluate(
-      (t) => document.documentElement.setAttribute("theme", t),
-      theme,
-    );
+    await setTheme(page, theme);
 
     for (const [id, selector] of Object.entries(ICONS)) {
       const icon = page.locator(`[data-testid=${id}] ${selector}`).first();
