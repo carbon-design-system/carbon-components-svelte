@@ -237,7 +237,7 @@
 
   $: words = facetWords(facets);
   $: sync(value, filters, words);
-  $: ({ query } = parsed);
+  $: if (query !== parsed.query) query = parsed.query;
 
   /**
    * The text wins when both changed, as with a `value` set from the start.

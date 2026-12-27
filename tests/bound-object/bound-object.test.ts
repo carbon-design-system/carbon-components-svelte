@@ -68,6 +68,7 @@ describe("components bound to one object", () => {
     ],
     ["SelectableTile", { a: false, b: false }, { a: true, b: false }],
     ["Slider", { a: 24, b: 40 }, { a: 24, b: 30 }],
+    ["TokenSearch", { a: "", b: "printer" }, { bQuery: "printer" }],
     [
       "ToolbarSearch",
       { a: "", b: "database" },
