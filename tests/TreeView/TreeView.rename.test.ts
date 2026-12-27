@@ -1,4 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
+import { flushMacrotask } from "../utils/flush-macrotask";
 import { treeItemById } from "../utils/tree-item-by-id";
 import { user } from "../utils/user";
 import TreeViewRename from "./TreeView.rename.test.svelte";
@@ -143,11 +144,12 @@ describe("TreeView inline rename", () => {
     await user.dblClick(labelOf("link"));
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
-    component.edit("blocked");
-    component.edit("link");
-    await waitFor(() =>
-      expect(screen.queryByRole("textbox")).not.toBeInTheDocument(),
-    );
+    for (const id of ["blocked", "link"]) {
+      component.edit(id);
+      // eslint-disable-next-line no-await-in-loop -- the next edit would close this one
+      await flushMacrotask();
+      expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    }
   });
 
   it("opts a node out with node.editable set to false", async () => {
@@ -159,9 +161,8 @@ describe("TreeView inline rename", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 
     component.edit("locked");
-    await waitFor(() =>
-      expect(screen.queryByRole("textbox")).not.toBeInTheDocument(),
-    );
+    await flushMacrotask();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("expands ancestors when editNode targets a collapsed node", async () => {
