@@ -17,12 +17,6 @@
   ];
 
   let selectedIds = ["billing"];
-
-  function toggle(id, checked) {
-    selectedIds = checked
-      ? [...selectedIds, id]
-      : selectedIds.filter((selectedId) => selectedId !== id);
-  }
 </script>
 
 <Stack gap={5}>
@@ -36,8 +30,8 @@
     {#each services as service (service.id)}
       <Checkbox
         labelText={service.name}
-        checked={selectedIds.includes(service.id)}
-        on:check={(event) => toggle(service.id, event.detail)}
+        value={service.id}
+        bind:group={selectedIds}
       />
     {/each}
   </FormGroup>

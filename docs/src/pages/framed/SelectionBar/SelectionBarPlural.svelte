@@ -60,12 +60,6 @@
       "{count}",
       numberFormat.format(count),
     );
-
-  function toggle(file, checked) {
-    selected = checked
-      ? [...selected, file]
-      : selected.filter((selectedFile) => selectedFile !== file);
-  }
 </script>
 
 <Stack gap={5}>
@@ -87,11 +81,7 @@
   </SelectionBar>
   <FormGroup legendText="Invoices" noMargin>
     {#each files as file (file)}
-      <Checkbox
-        labelText={file}
-        checked={selected.includes(file)}
-        on:check={(event) => toggle(file, event.detail)}
-      />
+      <Checkbox labelText={file} value={file} bind:group={selected} />
     {/each}
   </FormGroup>
 </Stack>

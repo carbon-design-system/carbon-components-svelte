@@ -11,23 +11,13 @@
   const icons = ["Add", "Archive", "Bookmark", "Calendar", "Chat", "Cloud"];
 
   let pinned = [];
-
-  function toggle(name, checked) {
-    pinned = checked
-      ? [...pinned, name]
-      : pinned.filter((pinnedName) => pinnedName !== name);
-  }
 </script>
 
 <!-- Room at the end of the page, so the bar never covers the last row. -->
 <Box paddingBottom={10}>
   <FormGroup legendText="Icons" noMargin>
     {#each icons as name (name)}
-      <Checkbox
-        labelText={name}
-        checked={pinned.includes(name)}
-        on:check={(event) => toggle(name, event.detail)}
-      />
+      <Checkbox labelText={name} value={name} bind:group={pinned} />
     {/each}
   </FormGroup>
 </Box>

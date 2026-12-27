@@ -1,20 +1,16 @@
 <script>
   import { HoverCard, Link, Stack } from "carbon-components-svelte";
 
-  const previews = {
-    "runbook-failover": {
-      title: "Database failover runbook",
-      summary:
-        "Steps to promote a replica, verify replication lag, and repoint application traffic.",
-      meta: "Updated 3 days ago by Marcus Webb",
-    },
-  };
-
   // For demo purposes only: simulates a request for the page's preview.
   async function loadPreview({ signal }) {
     await new Promise((resolve) => setTimeout(resolve, 600));
     signal.throwIfAborted();
-    return previews["runbook-failover"];
+    return {
+      title: "Database failover runbook",
+      summary:
+        "Steps to promote a replica, verify replication lag, and repoint application traffic.",
+      meta: "Updated 3 days ago by Marcus Webb",
+    };
   }
 </script>
 

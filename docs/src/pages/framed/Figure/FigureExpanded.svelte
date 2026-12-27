@@ -2,6 +2,7 @@
   import {
     DataTable,
     Figure,
+    toCsv,
     Toolbar,
     ToolbarContent,
     ToolbarSearch,
@@ -40,12 +41,7 @@
     { id: "dub-02", node: "worker-dub-02", region: "Dublin", peak: "4.8 GiB" },
     { id: "dub-05", node: "worker-dub-05", region: "Dublin", peak: "4.6 GiB" },
   ];
-  const csv = [
-    headers.map((header) => header.value),
-    ...rows.map((row) => headers.map((header) => row[header.key])),
-  ]
-    .map((cells) => cells.join(","))
-    .join("\n");
+  const csv = toCsv(headers, rows);
 </script>
 
 <Figure

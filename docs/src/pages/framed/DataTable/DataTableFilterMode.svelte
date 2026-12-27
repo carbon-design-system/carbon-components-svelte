@@ -12,7 +12,6 @@
     name: `Load Balancer ${i + 1}`,
     protocol: "HTTP",
     port: 3000 + i * 10,
-    rule: i % 2 ? "Round robin" : "DNS delegation",
     note: "",
   }));
 </script>
