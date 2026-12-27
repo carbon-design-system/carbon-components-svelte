@@ -2360,3 +2360,25 @@ test("due line: the lines and blocks keep a system color", async ({
     expect((await style(page, row(id, "left"))).background).toBe(Highlight);
   }
 });
+
+test("step grid: squares, lines and boxes keep a system color", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "WebKit does not force colors");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/step-grid.html");
+  const part = (name: string) => `[data-testid=groups] .bx--step-grid__${name}`;
+  await expect(page.locator(part("box"))).toBeVisible();
+  const { CanvasText, Highlight } = await systemColors(page);
+
+  expect((await style(page, part("square--done"))).background).toBe(CanvasText);
+  expect(
+    (await style(page, part("square--partial"), "::before")).background,
+  ).toBe(Highlight);
+  expect((await style(page, part("line"))).background).toBe(CanvasText);
+  expect((await style(page, part("line--selected"))).background).toBe(
+    Highlight,
+  );
+  expect((await style(page, part("box"))).outlineColor).toBe(Highlight);
+});
