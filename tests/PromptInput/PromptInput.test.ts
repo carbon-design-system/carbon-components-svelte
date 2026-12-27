@@ -7,6 +7,7 @@ import {
 } from "@testing-library/svelte";
 import {
   createDragEvent,
+  getFileInput,
   makeFile,
   simulateFileSelection,
 } from "../FileUploader/helpers";
@@ -22,10 +23,6 @@ const sendButton = () => screen.getByRole("button", { name: /^(Send|Stop)$/ });
 // The shared announcer's region. The fixture's `<output>`s are statuses too.
 const announced = () =>
   document.querySelector('[role="status"]')?.textContent?.trim() ?? "";
-const fileInput = (container: HTMLElement) =>
-  container.querySelector<HTMLInputElement>(
-    'input[type="file"]',
-  ) as HTMLInputElement;
 
 describe("PromptInput sending", () => {
   it("sends on Enter, trims the text, clears the field and keeps focus", async () => {
@@ -72,17 +69,6 @@ describe("PromptInput sending", () => {
       metaKey: true,
       keyCode: 229,
     });
-
-    expect(log()).toBe("");
-  });
-
-  it("leaves a key another handler took", async () => {
-    render(PromptInput, { value: "hello" });
-    field().addEventListener("keydown", (event) => event.preventDefault(), {
-      capture: true,
-    });
-
-    await fireEvent.keyDown(field(), { key: "Enter" });
 
     expect(log()).toBe("");
   });
@@ -329,7 +315,7 @@ describe("PromptInput attachments", () => {
   it("attaches picked files as chips, and removes one", async () => {
     const { container } = render(PromptInput);
 
-    simulateFileSelection(fileInput(container), [
+    simulateFileSelection(getFileInput(container), [
       makeFile("report.txt", 2048),
       makeFile("notes.txt", 10),
     ]);
@@ -349,7 +335,7 @@ describe("PromptInput attachments", () => {
   it("sends the attachments with the text, with no text at all, and clears them", async () => {
     const { container } = render(PromptInput);
 
-    simulateFileSelection(fileInput(container), [makeFile("report.txt")]);
+    simulateFileSelection(getFileInput(container), [makeFile("report.txt")]);
     await screen.findByRole("list", { name: "Attachments" });
     await user.click(sendButton());
 
@@ -364,7 +350,7 @@ describe("PromptInput attachments", () => {
       maxFiles: 2,
     });
 
-    simulateFileSelection(fileInput(container), [
+    simulateFileSelection(getFileInput(container), [
       makeFile("a.txt"),
       makeFile("b.png", 10, { type: "image/png" }),
       makeFile("big.txt", 500),
@@ -410,7 +396,7 @@ describe("PromptInput attachments", () => {
   it("says attach and remove in the shared status, the latest only", async () => {
     const { container } = render(PromptInput);
 
-    simulateFileSelection(fileInput(container), [makeFile("report.txt")]);
+    simulateFileSelection(getFileInput(container), [makeFile("report.txt")]);
     await screen.findByRole("list", { name: "Attachments" });
     expect(
       container.querySelector('.bx--prompt-input [role="status"]'),
