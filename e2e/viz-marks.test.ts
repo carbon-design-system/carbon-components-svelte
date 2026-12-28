@@ -12,6 +12,24 @@ test.describe("viz marks", () => {
 
   testAxeInThemes();
 
+  test("thresholds are drawn in the text color in forced colors", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const { lines, text } = await page.evaluate(() => {
+      const color = (part: string, name: "stroke" | "fill") =>
+        [...document.querySelectorAll(`.bx--viz-${part}`)].map(
+          (element) => getComputedStyle(element)[name],
+        );
+      return {
+        lines: color("threshold__line", "stroke"),
+        text: color("axis__label", "fill")[0],
+      };
+    });
+    expect(lines.length).toBeGreaterThan(3);
+    expect([...new Set(lines)]).toEqual([text]);
+  });
+
   test("a canvas paints the colors of the elements, in the theme of the moment", async ({
     page,
   }) => {

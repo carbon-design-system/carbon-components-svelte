@@ -28,6 +28,24 @@ test.describe("viz spans", () => {
     });
   }
 
+  test("every bar has an edge in forced colors", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const edges = await page
+      .locator(".bx--viz-spans__bar")
+      .evaluateAll((bars) =>
+        bars.map((bar) => {
+          const { outlineColor, outlineStyle } = getComputedStyle(bar);
+          const row = bar.closest("tr") as Element;
+          return (
+            outlineStyle === "solid" &&
+            outlineColor === getComputedStyle(row).color
+          );
+        }),
+      );
+    expect(edges.length).toBeGreaterThan(8);
+    expect(edges).not.toContain(false);
+  });
+
   test("names of the same depth line up", async ({ page }) => {
     const lefts = await page
       .getByTestId("trace")

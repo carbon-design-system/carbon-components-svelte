@@ -292,14 +292,26 @@
   }
 
   @media (forced-colors: active) {
-    // The color is the only link between a bar and its group.
+    // The color is the only link between a bar and its group, and the outline
+    // keeps a pale one visible.
     .#{$prefix}--viz-spans__bar,
     .#{$prefix}--viz-spans__swatch {
       forced-color-adjust: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+
+    .#{$prefix}--viz-spans__row--critical .#{$prefix}--viz-spans__bar {
+      box-shadow: 0 0 0 to-rem(2px) CanvasText;
     }
 
     .#{$prefix}--viz-spans--selectable .#{$prefix}--viz-spans__row--selected {
       @include viz-selected-row;
+
+      .#{$prefix}--viz-spans__bar {
+        box-shadow: none;
+        outline-color: HighlightText;
+      }
     }
   }
 }
