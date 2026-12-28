@@ -39,6 +39,43 @@ Pass `source`, the element the message is about. A message about an element in a
 
 <FileSource src="/framed/Announcer/AnnouncerDialog" />
 
+## Shared canvases and boards
+
+Where several people or agents change the same thing, most changes are for the eye only. These rules keep the messages few.
+
+| Moment | Say | Example |
+| --- | --- | --- |
+| The focus comes to a thing | Its name first, then who is at it, then what they ask. Put it in the accessible name, not in an announcement. | "Bee. Omar, Stripes, Antennae. 1 question" |
+| The person moves a thing | Where it lies, by what it lies against, not as coordinates. Wait until the last key. | "In the middle, even gaps, 131" |
+| Others change the thing with focus | One message with everybody in it, once it has been quiet for some seconds. | "Omar and Stripes changed the bee" |
+| Somebody asks the person | Who and what, but not while the person holds something. | "Story asks you. M in the story?" |
+| Pointers move, or something changes elsewhere | Nothing. | |
+
+Use a channel for each kind of message. For changes by others, collect the names until it is quiet, and start again when the focus moves on.
+
+```js
+const names = new Set();
+let timer;
+
+// Call this for each change to the thing with focus.
+function changed(name, thing) {
+  names.add(name);
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const who = new Intl.ListFormat("en").format(names);
+    announce(`${who} changed the ${thing}`, { channel: "others" });
+    names.clear();
+  }, 6000);
+}
+
+function onFocusChange() {
+  clearTimeout(timer);
+  names.clear();
+}
+```
+
+To move the focus between the things, and between those at one thing, use [rovingFocus](/components/ToggleButtonGroup#things-with-items-at-them) with `orientation: "nested"`.
+
 ## Translations
 
 The announcer says what it is given. Build the message with your translation function before the call.
