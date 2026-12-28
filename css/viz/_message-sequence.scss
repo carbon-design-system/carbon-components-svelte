@@ -1,0 +1,335 @@
+/// MessageSequence: a column for each participant and a row for each message.
+/// @access private
+/// @group viz
+@mixin viz-message-sequence {
+  .#{$prefix}--viz-sequence {
+    --bx-viz-row-size: #{to-rem(24px)};
+
+    color: $text-primary;
+    font-variant-numeric: tabular-nums;
+
+    @include type-style("label-01");
+  }
+
+  .#{$prefix}--viz-sequence__scroll {
+    overflow: auto;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  .#{$prefix}--viz-sequence__canvas {
+    display: grid;
+    grid-template-columns:
+      auto
+      minmax(calc(var(--bx-viz-count) * #{to-rem(128px)}), 1fr);
+  }
+
+  // The names stay in place above the messages, and the times beside them.
+  .#{$prefix}--viz-sequence__corner,
+  .#{$prefix}--viz-sequence__cast,
+  .#{$prefix}--viz-sequence__times {
+    position: sticky;
+    z-index: 1;
+    background: var(--bx-viz-surface, #{$background});
+    inset-block-start: 0;
+  }
+
+  .#{$prefix}--viz-sequence__corner,
+  .#{$prefix}--viz-sequence__cast {
+    border-block-end: 1px solid $border-subtle;
+  }
+
+  .#{$prefix}--viz-sequence__corner {
+    z-index: 2;
+    inset-inline-start: 0;
+  }
+
+  .#{$prefix}--viz-sequence__cast {
+    display: grid;
+    align-items: end;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding-block: $carbon--spacing-03;
+  }
+
+  .#{$prefix}--viz-sequence__participant {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $carbon--spacing-02;
+  }
+
+  // A name reads in its own direction, so the ellipsis is at its own end.
+  .#{$prefix}--viz-sequence__name {
+    overflow: hidden;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding-inline: $carbon--spacing-02;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-sequence__times {
+    inset-block-start: auto;
+    inset-inline-start: 0;
+    padding-block-start: $carbon--spacing-02;
+    padding-inline-end: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--viz-sequence__time {
+    display: block;
+    block-size: var(--bx-viz-row-size);
+    color: $text-secondary;
+    line-height: var(--bx-viz-row-size);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-sequence__time--now {
+    color: $text-primary;
+  }
+
+  .#{$prefix}--viz-sequence__field {
+    position: relative;
+    isolation: isolate;
+    margin-block-start: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-sequence__back {
+    position: absolute;
+    block-size: calc(var(--bx-viz-end) * var(--bx-viz-row-size));
+    inset-block-start: 0;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+
+  .#{$prefix}--viz-sequence__life,
+  .#{$prefix}--viz-sequence__work,
+  .#{$prefix}--viz-sequence__wait {
+    --bx-viz-size: #{to-rem(1px)};
+
+    position: absolute;
+    background: $border-subtle;
+    block-size: calc(var(--bx-viz-length) * var(--bx-viz-row-size));
+    inline-size: var(--bx-viz-size);
+    inset-block-start: calc(var(--bx-viz-top) * var(--bx-viz-row-size));
+    inset-inline-start: calc(
+      var(--bx-viz-start) * 1% - var(--bx-viz-size) / 2
+    );
+  }
+
+  .#{$prefix}--viz-sequence__work {
+    --bx-viz-size: #{to-rem(6px)};
+
+    background: var(--bx-viz-color, #{$border-strong});
+  }
+
+  .#{$prefix}--viz-sequence__wait {
+    --bx-viz-size: #{to-rem(3px)};
+
+    background: $border-interactive;
+  }
+
+  .#{$prefix}--viz-sequence__now {
+    position: absolute;
+    background: $border-interactive;
+    block-size: 1px;
+    inset-block-end: 0;
+    inset-inline: 0;
+  }
+
+  .#{$prefix}--viz-sequence__row {
+    --bx-viz-fill: var(--bx-viz-surface, #{$background});
+    --bx-viz-color: #{$border-strong};
+
+    position: relative;
+    block-size: var(--bx-viz-row-size);
+
+    // Below the columns, which go on through the row.
+    &::before {
+      position: absolute;
+      z-index: -1;
+      background: var(--bx-viz-fill);
+      content: "";
+      inset: 0;
+    }
+  }
+
+  .#{$prefix}--viz-sequence__message {
+    position: absolute;
+    display: block;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    inline-size: 100%;
+    inset: 0;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  button.#{$prefix}--viz-sequence__message {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+
+  @media (any-hover: hover) {
+    .#{$prefix}--viz-sequence__row:has(button:hover) {
+      --bx-viz-fill: #{$layer-hover};
+    }
+  }
+
+  .#{$prefix}--viz-sequence__row--selected {
+    --bx-viz-fill: #{$layer-selected};
+  }
+
+  .#{$prefix}--viz-sequence__row--back {
+    --bx-viz-color: #{$border-subtle};
+  }
+
+  // What waits for an answer stays blue, in whatever thread.
+  .#{$prefix}--viz-sequence__row--open {
+    --bx-viz-color: #{$border-interactive};
+  }
+
+  .#{$prefix}--viz-sequence__line,
+  .#{$prefix}--viz-sequence__sender {
+    position: absolute;
+    background: var(--bx-viz-color);
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+  }
+
+  .#{$prefix}--viz-sequence__line {
+    block-size: 1px;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    inset-block-start: calc(50% - #{to-rem(1px)});
+  }
+
+  .#{$prefix}--viz-sequence__sender {
+    border-radius: 50%;
+    block-size: to-rem(5px);
+    inline-size: to-rem(5px);
+    inset-block-start: calc(50% - #{to-rem(3px)});
+    margin-inline-start: to-rem(-2.5px);
+  }
+
+  // The line and the column stop at the sign.
+  .#{$prefix}--viz-sequence__sign {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bx-viz-fill);
+    block-size: to-rem(16px);
+    color: $icon-primary;
+    fill: currentcolor;
+    inline-size: to-rem(16px);
+    inset-block-start: calc(50% - #{to-rem(8px)});
+    inset-inline-start: calc(var(--bx-viz-start) * 1% - #{to-rem(8px)});
+  }
+
+  .#{$prefix}--viz-sequence__row--back .#{$prefix}--viz-sequence__sign {
+    color: $border-strong;
+  }
+
+  .#{$prefix}--viz-sequence__row--open .#{$prefix}--viz-sequence__sign {
+    color: $interactive;
+  }
+
+  .#{$prefix}--viz-sequence__sign--backward,
+  [dir="rtl"] .#{$prefix}--viz-sequence__sign {
+    --bx-viz-turn: -1;
+  }
+
+  [dir="rtl"] .#{$prefix}--viz-sequence__sign--backward {
+    --bx-viz-turn: 1;
+  }
+
+  .#{$prefix}--viz-sequence__arrow {
+    transform: scaleX(var(--bx-viz-turn, 1));
+
+    // The slot drew a sign for this message.
+    &:not(:only-child) {
+      display: none;
+    }
+  }
+
+  .#{$prefix}--viz-sequence__text {
+    position: absolute;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    block-size: 100%;
+    gap: $carbon--spacing-02;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--bx-viz-start) * 1%);
+    max-inline-size: calc(100% - var(--bx-viz-start) * 1%);
+    padding-inline: to-rem(12px);
+    white-space: nowrap;
+  }
+
+  .#{$prefix}--viz-sequence__text--before {
+    inset-inline: auto calc(var(--bx-viz-start) * 1%);
+  }
+
+  .#{$prefix}--viz-sequence__text--over {
+    justify-content: center;
+    inline-size: calc(var(--bx-viz-pct) * 1%);
+    max-inline-size: none;
+  }
+
+  .#{$prefix}--viz-sequence__label {
+    overflow: hidden;
+    background: var(--bx-viz-fill);
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+  }
+
+  .#{$prefix}--viz-sequence__text--over > .#{$prefix}--viz-sequence__label {
+    padding-inline: $carbon--spacing-02;
+  }
+
+  .#{$prefix}--viz-sequence__row--back .#{$prefix}--viz-sequence__text {
+    color: $text-secondary;
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--viz-sequence__life {
+      border-inline-start: 1px dotted CanvasText;
+      background: none;
+    }
+
+    .#{$prefix}--viz-sequence__line,
+    .#{$prefix}--viz-sequence__sender,
+    .#{$prefix}--viz-sequence__work {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-sequence__wait,
+    .#{$prefix}--viz-sequence__now,
+    .#{$prefix}--viz-sequence__row--open .#{$prefix}--viz-sequence__line,
+    .#{$prefix}--viz-sequence__row--open .#{$prefix}--viz-sequence__sender {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--viz-sequence__row--selected {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+}
+
+@include exports("viz-message-sequence") {
+  @include viz-message-sequence;
+}

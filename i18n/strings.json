@@ -2788,6 +2788,20 @@
       "defaultKind": "text"
     },
     {
+      "component": "MessageSequence",
+      "prop": "emptyText",
+      "type": "string",
+      "default": "No data",
+      "defaultKind": "text"
+    },
+    {
+      "component": "MessageSequence",
+      "prop": "errorText",
+      "type": "string",
+      "default": "Could not load this chart",
+      "defaultKind": "text"
+    },
+    {
       "component": "Meter",
       "prop": "errorText",
       "type": "string",
