@@ -119,8 +119,13 @@
       box-shadow: 0 0 0 to-rem(1px) Canvas;
     }
 
+    // Highlight is the color of a selected row, so the bar would be lost there.
     .#{$prefix}--viz-target--over .#{$prefix}--viz-target__measure {
-      background: Highlight;
+      background: repeating-linear-gradient(
+        135deg,
+        CanvasText 0 to-rem(2px),
+        Canvas to-rem(2px) to-rem(5px)
+      );
     }
   }
 }

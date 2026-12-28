@@ -27,7 +27,6 @@ test.describe("viz indicators", () => {
     await page.emulateMedia({ forcedColors: "active" });
     await page.goto("/viz-indicators.html");
     const text = await cssColor(page, "CanvasText");
-    const highlight = await cssColor(page, "Highlight");
 
     const line = page.locator(".bx--sparkline__line").first();
     expect(await line.evaluate((el) => getComputedStyle(el).stroke)).toBe(text);
@@ -41,9 +40,11 @@ test.describe("viz indicators", () => {
     expect(await background(page, `[data-testid=under-limit] ${fill}`)).toBe(
       text,
     );
-    expect(await background(page, `[data-testid=over-limit] ${fill}`)).toBe(
-      highlight,
-    );
+    // Stripes, not Highlight, which is the color of a selected row.
+    const stripes = await page
+      .locator(`[data-testid=over-limit] ${fill}`)
+      .evaluate((el) => getComputedStyle(el).backgroundImage);
+    expect(stripes).toContain(text);
   });
 
   test("bars mirror right to left, a positive variance included", async ({
