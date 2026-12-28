@@ -112,7 +112,6 @@
   class:bx--progress-step--complete={complete}
   class:bx--progress-step--incomplete={!complete && !current}
   class:bx--progress-step--disabled={disabled}
-  class:bx--progress-step--optional={Boolean(secondaryLabel)}
   {...wrapperProps}
 >
   <button

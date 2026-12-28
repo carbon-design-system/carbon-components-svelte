@@ -100,7 +100,7 @@ test("a vertical step's secondary label sits right below its label", async ({
   expect(optional.y - (label.y + label.height)).toBe(2);
 });
 
-test("a horizontal step's secondary label stays inside the indicator bounds", async ({
+test("horizontal steps are as tall as their secondary labels", async ({
   page,
 }) => {
   await page.goto("/progress-indicator.html");
@@ -108,10 +108,12 @@ test("a horizontal step's secondary label stays inside the indicator bounds", as
   const indicatorBox = await indicator.boundingBox();
   const optionalBox = await indicator
     .locator(".bx--progress-optional")
-    .first()
+    .last()
     .boundingBox();
   if (!indicatorBox || !optionalBox) throw new Error("no bounds");
-  expect(optionalBox.y + optionalBox.height).toBeLessThanOrEqual(
+  expect(optionalBox.height).toBeCloseTo(32, 0);
+  expect(optionalBox.y + optionalBox.height).toBeCloseTo(
     indicatorBox.y + indicatorBox.height,
+    0,
   );
 });
