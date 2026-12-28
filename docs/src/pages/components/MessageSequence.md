@@ -51,6 +51,18 @@ description: Message sequence shows who said what to whom between people, agents
     { id: 6, from: "plan", to: "ines", at: at("10:10:00"), act: "asks", label: "Which reason?", open: true },
   ];
 
+  const agents = ["Lead", "Copy", "Layout", "Color", "Print", "Proof", "Legal", "Web", "Social"].map(
+    (label) => ({ id: label, label }),
+  );
+
+  const handed = [
+    { id: 1, from: "Lead", to: "Copy", at: at("08:30:00"), label: "Two headlines" },
+    { id: 2, from: "Copy", to: "Layout", at: at("08:34:00"), label: "Second one" },
+    { id: 3, from: "Layout", to: "Legal", at: at("08:41:00"), label: "Poster 2" },
+    { id: 4, from: "Legal", to: "Print", at: at("08:47:00"), label: "Cleared" },
+    { id: 5, from: "Layout", to: "Social", at: at("08:52:00"), label: "Three sizes" },
+  ];
+
   const working = [
     { participant: "plan", start: at("10:02:00"), end: at("10:06:00") },
     { participant: "price", start: at("10:03:00"), end: at("10:05:00") },
@@ -102,7 +114,7 @@ Set `work` to draw a bar in a column while that participant is busy. It runs fro
 
 Set `open` on a message that waits for an answer. It turns blue, and its receiver's column stays blue down to `now`. With `now` set, the end stays in view when messages arrive.
 
-The default slot draws what stands above a name. The `sign` slot replaces the arrow, except for a message where it draws no element. It gets `backward` when the line runs to the start. The `message` slot replaces the text. Give a participant the `color` of its [UserAvatar](/components/UserAvatar), so its bars match.
+The default slot draws what stands above a name. The `sign` slot replaces the arrow, except for a message where it draws no element. It gets `backward` when the line runs to the start. The `message` slot replaces the text, and the columns stop at it as they do at a label. Give a participant the `color` of its [UserAvatar](/components/UserAvatar), so its bars match.
 
 <MessageSequence
   label="An offer"
@@ -156,6 +168,18 @@ Set `maxHeight` to scroll the messages under the names. In a narrow place the co
   messages={said}
   now={at("10:21:00")}
   maxHeight={136}
+  utc
+/>
+
+## Many participants
+
+A column takes at least 128 pixels, and the chart scrolls sideways where they don't fit. Set `minColumnWidth` to fit more of them, for example `72` with an avatar and one word each. A text that has no room beside its line stands on it.
+
+<MessageSequence
+  label="A campaign"
+  participants={agents}
+  messages={handed}
+  minColumnWidth={72}
   utc
 />
 
