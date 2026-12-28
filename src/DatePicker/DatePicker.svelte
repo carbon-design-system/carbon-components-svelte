@@ -1935,7 +1935,12 @@
   $: lineDay = hoveredDay ?? focusedDay ?? selectedDates[0];
   $: lineText =
     hasDayLine && lineDay
-      ? describeDay(engine, lineDay, dayNote, rulesEpoch)
+      ? describeDay(engine, lineDay, [
+          dayNote,
+          dayDescription,
+          locale,
+          rulesEpoch,
+        ])
       : "";
   $: showsToday = (() => {
     if (!engine || !shownMonth) return true;
@@ -1948,10 +1953,9 @@
   /**
    * @param {typeof engine} instance
    * @param {Date} date
-   * @param {unknown} _note
-   * @param {number} _epoch
+   * @param {unknown[]} _changes
    */
-  function describeDay(instance, date, _note, _epoch) {
+  function describeDay(instance, date, _changes) {
     const closed = instance?.closedBy(date);
     if (!closed) {
       return instance?.noteOf(date)?.text ?? dayDescription?.(date) ?? "";

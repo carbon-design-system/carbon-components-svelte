@@ -446,6 +446,8 @@
 
   // Parse the field's own number format, for pasted ranges.
   $: formatter = locale ? getNumberFormatter(locale, formatOptions) : null;
+  $: format = (/** @type {number} */ n) =>
+    formatter ? formatter.format(n) : String(n);
   $: style = formatOptions?.style;
   $: affixes =
     formatter && style && style !== "decimal" ? getAffixes(formatter) : [];
@@ -474,11 +476,6 @@
       : null;
   }
 
-  /** @param {number} n */
-  function format(n) {
-    return formatter ? formatter.format(n) : String(n);
-  }
-
   /** @param {ClipboardEvent} event */
   function handlePaste(event) {
     if (readonly || effectiveDisabled) return;
@@ -500,8 +497,10 @@
   /**
    * @param {"min" | "max"} side
    * @param {import("../utils/number-range.js").RangeIssue | null} issue
+   * @param {typeof translateWithId} translate
+   * @param {(value: number) => string} write
    */
-  function messageFor(side, issue) {
+  function messageFor(side, issue, translate, write) {
     if (!issue) return "";
     const code =
       issue.code === "crossed"
@@ -513,8 +512,8 @@
             ? "requiredMin"
             : "requiredMax"
           : issue.code;
-    return translateWithId(code, {
-      limit: issue.limit === undefined ? "" : format(issue.limit),
+    return translate(code, {
+      limit: issue.limit === undefined ? "" : write(issue.limit),
     });
   }
 
@@ -549,8 +548,8 @@
   $: legendId = `legend-${id}`;
   $: minId = `${id}-min`;
   $: maxId = `${id}-max`;
-  $: minText = messageFor("min", shown.min);
-  $: maxText = messageFor("max", shown.max);
+  $: minText = messageFor("min", shown.min, translateWithId, format);
+  $: maxText = messageFor("max", shown.max, translateWithId, format);
   // "Minimum" alone names a field in the group; "Minimum Price" names it
   // wherever the controls are listed apart from the legend.
   $: minAriaLabel = [minLabelText, labelText].filter(Boolean).join(" ");
@@ -570,8 +569,12 @@
   /** @type {null | HTMLInputElement} */
   let maxRef = null;
   // A form can't submit a range the component calls invalid.
-  $: minRef?.setCustomValidity(messageFor("min", result.min));
-  $: maxRef?.setCustomValidity(messageFor("max", result.max));
+  $: minRef?.setCustomValidity(
+    messageFor("min", result.min, translateWithId, format),
+  );
+  $: maxRef?.setCustomValidity(
+    messageFor("max", result.max, translateWithId, format),
+  );
 </script>
 
 <div
