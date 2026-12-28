@@ -1,0 +1,152 @@
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/functions";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+
+/// AgentAvatar: a square with a creature, beside the circle of UserAvatar,
+/// whose fills it uses.
+/// @access private
+/// @group components
+@mixin agent-avatar {
+  .#{$prefix}--agent-avatar {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    block-size: $carbon--spacing-07;
+    inline-size: $carbon--spacing-07;
+  }
+
+  .#{$prefix}--agent-avatar--xs {
+    block-size: $carbon--spacing-05;
+    inline-size: $carbon--spacing-05;
+  }
+
+  .#{$prefix}--agent-avatar--sm {
+    block-size: $carbon--spacing-06;
+    inline-size: $carbon--spacing-06;
+  }
+
+  .#{$prefix}--agent-avatar--lg {
+    block-size: $carbon--spacing-09;
+    inline-size: $carbon--spacing-09;
+  }
+
+  .#{$prefix}--agent-avatar--xl {
+    block-size: $carbon--spacing-10;
+    inline-size: $carbon--spacing-10;
+  }
+
+  .#{$prefix}--agent-avatar__face {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    color: $text-inverse;
+  }
+
+  // An odd creature in an even square: whole pixels, or its cells blur.
+  .#{$prefix}--agent-avatar--sm .#{$prefix}--agent-avatar__face {
+    padding-block-end: 1px;
+    padding-inline-end: 1px;
+  }
+
+  .#{$prefix}--agent-avatar__sign {
+    position: absolute;
+    // Over the next avatar of a UserAvatarGroup.
+    z-index: 1;
+    display: grid;
+    inset-block-start: to-rem(-7px);
+    @include ccs-inset-inline($end: to-rem(-7px));
+  }
+
+  .#{$prefix}--agent-avatar__sign svg {
+    grid-area: 1 / 1;
+    overflow: visible;
+  }
+
+  .#{$prefix}--agent-avatar__sign--asking {
+    color: $interactive;
+  }
+
+  .#{$prefix}--agent-avatar__sign--error {
+    color: $support-error;
+  }
+
+  .#{$prefix}--agent-avatar__sign--paused {
+    color: $icon-primary;
+  }
+
+  .#{$prefix}--agent-avatar__sign .#{$prefix}--agent-avatar__rim {
+    color: $layer-background;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 7;
+  }
+
+  // Too small for an icon: a disc, a square or two bars.
+  .#{$prefix}--agent-avatar__sign--small {
+    box-sizing: border-box;
+    background-color: currentColor;
+    block-size: $carbon--spacing-03;
+    box-shadow: 0 0 0 $carbon--spacing-01 $layer-background;
+    inline-size: $carbon--spacing-03;
+    inset-block-start: to-rem(-3px);
+    @include ccs-inset-inline($end: to-rem(-3px));
+
+    &.#{$prefix}--agent-avatar__sign--asking {
+      border-radius: 50%;
+    }
+
+    &.#{$prefix}--agent-avatar__sign--paused {
+      background-color: $layer-background;
+      border-inline: 3px solid;
+    }
+  }
+
+  .#{$prefix}--agent-avatar--xs .#{$prefix}--agent-avatar__sign--small {
+    block-size: to-rem(6px);
+    inline-size: to-rem(6px);
+    inset-block-start: -2px;
+    @include ccs-inset-inline($end: -2px);
+
+    &.#{$prefix}--agent-avatar__sign--paused {
+      border-inline-width: 2px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .#{$prefix}--agent-avatar__face,
+    .#{$prefix}--agent-avatar__sign {
+      forced-color-adjust: none;
+    }
+
+    .#{$prefix}--agent-avatar .#{$prefix}--agent-avatar__face {
+      background-color: CanvasText;
+      color: Canvas;
+    }
+
+    // The base sheet fills every svg with ButtonText here.
+    .#{$prefix}--agent-avatar svg {
+      fill: currentColor;
+    }
+
+    .#{$prefix}--agent-avatar .#{$prefix}--agent-avatar__sign {
+      color: CanvasText;
+    }
+
+    .#{$prefix}--agent-avatar__sign .#{$prefix}--agent-avatar__rim {
+      color: Canvas;
+    }
+
+    .#{$prefix}--agent-avatar__sign--small {
+      box-shadow: 0 0 0 $carbon--spacing-01 Canvas;
+
+      &.#{$prefix}--agent-avatar__sign--paused {
+        background-color: Canvas;
+      }
+    }
+  }
+}
+
+@include exports("agent-avatar") {
+  @include agent-avatar;
+}

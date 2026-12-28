@@ -30,6 +30,20 @@
       "defaultKind": "none"
     },
     {
+      "component": "AgentAvatar",
+      "prop": "ownerText",
+      "type": "(owner: string) => string",
+      "default": "(owner) => `for ${owner}`",
+      "defaultKind": "function"
+    },
+    {
+      "component": "AgentAvatar",
+      "prop": "statusText",
+      "type": "(status: \"active\" | \"idle\" | \"asking\" | \"error\" | \"paused\") => string",
+      "default": "(status) => ({\n  active: \"at work\",\n  idle: \"free\",\n  asking: \"has a question\",\n  error: \"stuck\",\n  paused: \"stopped\",\n})[status]",
+      "defaultKind": "function"
+    },
+    {
       "component": "AILabel",
       "prop": "aiText",
       "type": "string",

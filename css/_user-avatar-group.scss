@@ -28,10 +28,22 @@
     );
   }
 
+  // A creature reaches close to the edge of its square, so a group with an
+  // agent stands side by side. A negative `gap` still overlaps it.
+  .#{$prefix}--user-avatar-group--overlap:has(> .#{$prefix}--agent-avatar)
+    > *
+    + * {
+    margin-inline-start: var(
+      --user-avatar-group-overlap,
+      #{$carbon--spacing-01}
+    );
+  }
+
   // A ring in the surface color separates overlapping circles, on a layer
   // too. `box-shadow` is not clipped by the avatar's `overflow: hidden`
   // frame.
-  .#{$prefix}--user-avatar-group--overlap .#{$prefix}--user-avatar {
+  .#{$prefix}--user-avatar-group--overlap .#{$prefix}--user-avatar,
+  .#{$prefix}--user-avatar-group--overlap .#{$prefix}--agent-avatar__face {
     box-shadow: 0 0 0 $carbon--spacing-01 $layer-background;
   }
 
