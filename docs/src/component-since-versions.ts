@@ -4,6 +4,7 @@ export const COMPONENT_SINCE_VERSIONS: Record<string, string> = {
   ActionBar: "0.115.0",
   ActionSet: "0.112.0",
   ActivityLanes: "0.115.0",
+  AgentAvatar: "0.115.0",
   Announcer: "0.115.0",
   AreaChart: "0.115.0",
   AspectRatio: "0.17.0",
