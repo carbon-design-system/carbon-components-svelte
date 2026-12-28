@@ -365,12 +365,14 @@
                         : row.startPct}
                     style:--bx-viz-pct={row.endPct - row.startPct}
                   >
-                    <slot name="message" {message}>
-                      <span
-                        class:bx--viz-sequence__label={true}
-                        use:overflowTitle>{message.label ?? ""}</span
-                      >
-                    </slot>
+                    <span class:bx--viz-sequence__words={true}>
+                      <slot name="message" {message}>
+                        <span
+                          class:bx--viz-sequence__label={true}
+                          use:overflowTitle>{message.label ?? ""}</span
+                        >
+                      </slot>
+                    </span>
                   </span>
                 </svelte:element>
               </li>

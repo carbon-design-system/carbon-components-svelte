@@ -269,7 +269,6 @@
     box-sizing: border-box;
     align-items: center;
     block-size: 100%;
-    gap: $carbon--spacing-02;
     inset-block-start: 0;
     inset-inline-start: calc(var(--bx-viz-start) * 1%);
     max-inline-size: calc(100% - var(--bx-viz-start) * 1%);
@@ -287,14 +286,22 @@
     max-inline-size: none;
   }
 
+  // Covers the columns it lies on, whatever the slot draws.
+  .#{$prefix}--viz-sequence__words {
+    display: flex;
+    align-items: center;
+    background: var(--bx-viz-fill);
+    gap: $carbon--spacing-02;
+    min-inline-size: 0;
+  }
+
   .#{$prefix}--viz-sequence__label {
     overflow: hidden;
-    background: var(--bx-viz-fill);
     text-overflow: ellipsis;
     unicode-bidi: plaintext;
   }
 
-  .#{$prefix}--viz-sequence__text--over > .#{$prefix}--viz-sequence__label {
+  .#{$prefix}--viz-sequence__text--over > .#{$prefix}--viz-sequence__words {
     padding-inline: $carbon--spacing-02;
   }
 
