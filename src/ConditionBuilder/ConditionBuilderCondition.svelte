@@ -25,17 +25,15 @@
 
   import { createEventDispatcher } from "svelte";
   import Button from "../Button/Button.svelte";
-  import DatePicker from "../DatePicker/DatePicker.svelte";
-  import DatePickerInput from "../DatePicker/DatePickerInput.svelte";
+  import DatePickerStandIn from "../DatePicker/DatePickerStandIn.svelte";
   import Dropdown from "../Dropdown/Dropdown.svelte";
-  import MultiSelect from "../MultiSelect/MultiSelect.svelte";
   import NumberInput from "../NumberInput/NumberInput.svelte";
   import BuiltinClose from "../icons/Close.svelte";
   import { deepEqual } from "../utils/deep-equal.js";
   import { getIconContext } from "../utils/icon-context.js";
   import { localeDirection } from "../utils/locale-direction.js";
   import {
-    dateFormatOf,
+    dateInNumbers,
     itemsOf,
     newCondition,
     operatorsOf,
@@ -47,6 +45,10 @@
     valueForOperator,
     valueText,
   } from "./condition-model.js";
+  import {
+    lazyConditionDate,
+    lazyConditionItems,
+  } from "./lazy-condition-fields.js";
 
   const { Close = BuiltinClose } = getIconContext();
   const dispatch = createEventDispatcher();
@@ -206,31 +208,31 @@
         {/if}
       </div>
     {:else if field?.type === "date"}
-      <DatePicker
-        id="{id}-calendar"
-        datePickerType="single"
-        dateFormat="Y-m-d"
-        displayFormat={dateFormatOf(locale)}
-        fullWidth
-        {locale}
-        minDate={field.min ?? null}
-        maxDate={field.max ?? null}
-        value={String(value ?? "")}
-        on:change={({ detail }) =>
-          update({
-            value: String(typeof detail === "string" ? detail : detail.dateStr),
-          })}
-      >
-        <DatePickerInput
-          id="{id}-value"
-          size="md"
-          hideLabel
+      {#if $lazyConditionDate}
+        <svelte:component
+          this={$lazyConditionDate}
+          {id}
+          {field}
+          {locale}
           labelText={translate("conditionValue", {})}
           placeholder={translate("chooseConditionValue", {})}
+          value={String(value ?? "")}
+          {disabled}
+          {readonly}
+          on:change={({ detail }) => update({ value: detail })}
+        />
+      {:else}
+        <DatePickerStandIn
+          fields={[
+            {
+              value: dateInNumbers(String(value ?? ""), locale),
+              placeholder: translate("chooseConditionValue", {}),
+            },
+          ]}
           {disabled}
           {readonly}
         />
-      </DatePicker>
+      {/if}
     {:else if field?.type === "timeRange"}
       {#each [0, 1] as end (end)}
         <Dropdown
@@ -252,20 +254,34 @@
         />
       {/each}
     {:else if field?.type === "select" && takesSeveral(condition.operator)}
-      <MultiSelect
-        id="{id}-value"
-        size="md"
-        hideLabel
-        labelText={translate("conditionValue", {})}
-        label={text || translate("chooseConditionValue", {})}
-        {items}
-        sortItem={false}
-        selectionFeedback="fixed"
-        selectedIds={[...values]}
-        {disabled}
-        {readonly}
-        on:select={({ detail }) => chooseSeveral(detail.selectedIds)}
-      />
+      {#if $lazyConditionItems}
+        <svelte:component
+          this={$lazyConditionItems}
+          id="{id}-value"
+          size="md"
+          hideLabel
+          labelText={translate("conditionValue", {})}
+          label={text || translate("chooseConditionValue", {})}
+          {items}
+          sortItem={false}
+          selectionFeedback="fixed"
+          selectedIds={[...values]}
+          {disabled}
+          {readonly}
+          on:select={({ detail }) => chooseSeveral(detail.selectedIds)}
+        />
+      {:else}
+        <Dropdown
+          inert
+          size="md"
+          hideLabel
+          labelText={translate("conditionValue", {})}
+          label={text || translate("chooseConditionValue", {})}
+          items={[]}
+          {disabled}
+          {readonly}
+        />
+      {/if}
     {:else if field?.type === "select"}
       <Dropdown
         id="{id}-value"

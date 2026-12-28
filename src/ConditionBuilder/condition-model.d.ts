@@ -195,6 +195,8 @@ export function hasDayPeriod(locale: string): boolean;
 
 export function dateFormatOf(locale: string): string;
 
+export function dateInNumbers(day: string, locale: string): string;
+
 export function timeText(time: string, locale: string): string;
 
 /** The unit of a number, and the side it stands on. */
