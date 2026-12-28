@@ -14,7 +14,7 @@ import { withContextualTokens } from "./contextual-tokens.js";
  * @typedef {import("./carbon-tokens").CarbonToken} CarbonToken
  * @typedef {Partial<Record<CarbonToken, string>>} ThemeTokens
  * @typedef {{ foreground: CarbonToken; background: CarbonToken; ratio: number; minimum: number; message: string }} ContrastWarning
- * @typedef {number | "hover"} Step
+ * @typedef {number | "hover" | "hover-lighter"} Step
  */
 
 const THEMES = ["white", "g10", "g80", "g90", "g100"];
@@ -143,6 +143,12 @@ const BRAND_FILLS = ["button-primary", "button-primary-hover"];
 
 const DARK_TEXT = "#161616";
 
+/** @type {[token: CarbonToken, step: Step][]} */
+const LIGHTER_STEPS = [
+  ["button-primary-hover", "hover-lighter"],
+  ["button-primary-active", -20],
+];
+
 /** @type {Map<string, { family: string; index: number }> | undefined} */
 let paletteIndex;
 
@@ -268,6 +274,10 @@ function createRamp(hex) {
 
   return (step) => {
     if (step === 0) return hex;
+    if (step === "hover-lighter") {
+      // As far from the brand as Carbon's hover, on the other side of it.
+      return withLuminance(hsl, Math.min(1, luminance / hoverRatio(grade)));
+    }
     if (match) {
       const { grades, hover } = carbonPalette[match.family];
       if (step === "hover") return hover[match.index];
@@ -479,6 +489,21 @@ export function createTheme(options) {
       ratio < Math.min(4.5, contrastRatio(darkText, fill) ?? 0)
     ) {
       merged["button-primary-text"] = darkText;
+    }
+  }
+  // Carbon's darker steps take contrast from dark text. Both turn, so the
+  // color doesn't go one way on hover and the other way when pressed.
+  const onBrand = merged["button-primary-text"];
+  if (onBrand) {
+    /** @param {string | undefined} fill */
+    const contrast = (fill) => (fill && contrastRatio(onBrand, fill)) || 0;
+    const steps = LIGHTER_STEPS.filter(([token]) => !(token in tokens));
+    if (steps.some(([token]) => contrast(merged[token]) < 4.5)) {
+      for (const [token, step] of steps) {
+        const lighter = ramp(step);
+        if (contrast(lighter) > contrast(merged[token]))
+          merged[token] = lighter;
+      }
     }
   }
   /** @type {ThemeTokens} */

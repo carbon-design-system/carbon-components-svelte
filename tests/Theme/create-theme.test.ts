@@ -3,6 +3,7 @@ import { carbonPalette } from "carbon-components-svelte/Theme/carbon-palette.js"
 import { createTheme } from "carbon-components-svelte/Theme/create-theme.js";
 import { colorTokens, componentTokens } from "carbon-components-svelte/tokens";
 import {
+  contrastRatio,
   parseHex,
   relativeLuminance,
 } from "carbon-components-svelte/utils/color-contrast.js";
@@ -173,7 +174,7 @@ describe("createTheme", () => {
   });
 
   it("hovers darker up to grade 60 and lighter from grade 70, like Carbon", () => {
-    const light = "#3d7eff";
+    const light = "#1f66f0"; // Keeps white text, at 4.9:1.
     const dark = "#002d9d";
     const lightHover = createTheme({ brand: light }).tokens[
       "button-primary-hover"
@@ -322,6 +323,30 @@ describe("createTheme warnings", () => {
     });
     expect(kept.tokens).not.toHaveProperty("button-primary-text");
     expect(kept.warnings[0].foreground).toBe("text-on-color");
+  });
+
+  it("lightens the hover and active colors when darker ones are too dark for dark text", () => {
+    // A palette color, and one of its own hue, both of grade 50.
+    for (const brand of ["#1192e8", "#d97706"]) {
+      const { tokens } = createTheme({ brand });
+      const text = tokens["button-primary-text"] ?? "";
+      const onBrand = contrastRatio(text, brand) ?? 0;
+      for (const token of [
+        "button-primary-hover",
+        "button-primary-active",
+      ] as const) {
+        const ratio = contrastRatio(text, tokens[token] ?? "");
+        expect.soft(ratio, `${brand} ${token}`).toBeGreaterThan(onBrand);
+      }
+    }
+  });
+
+  it("keeps a hover color that is set", () => {
+    const { tokens } = createTheme({
+      brand: "#1192e8",
+      tokens: { "button-primary-hover": "#0072c3" },
+    });
+    expect(tokens["button-primary-hover"]).toBe("#0072c3");
   });
 
   it("checks the button's own text color when it is set", () => {

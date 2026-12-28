@@ -247,7 +247,7 @@ A Carbon palette color, such as purple 60 (`#8a3ffc`), steps through Carbon's ow
 
 ### Light brands and tinted grays
 
-A light brand works as the fill of a button, whose text turns dark, but not as the color of a link on a white page. Set `mark` for what stands on the page: links, interactive borders and icons, tertiary buttons, and focus.
+A light brand works as the fill of a button, whose text turns dark, but not as the color of a link on a white page. Set `mark` for what stands on the page: links, interactive borders and icons, tertiary buttons, and focus. Where darker hover and active colors are too dark for the dark text, they are lighter than the brand instead.
 
 Set `neutral` to tint the grays. Each gray of the base theme takes the hue of `neutral` and keeps its luminance, so the theme keeps its contrast. White, black and the support colors don't change.
 
