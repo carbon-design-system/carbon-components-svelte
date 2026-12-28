@@ -34,6 +34,15 @@ describe("RunPlan", () => {
     expect(document.querySelectorAll("[aria-current]")).toHaveLength(1);
   });
 
+  it("names a step that waits, which doesn't run now", () => {
+    render(RunPlan, {
+      plan: { id: "proof", label: "Proof", status: "waiting" },
+    });
+    const plan = screen.getByRole("group", { name: "Release" });
+    expect(text(plan)).toBe("Proof, Waiting");
+    expect(plan.querySelector("[aria-current]")).toBeNull();
+  });
+
   it("selects with one tab stop and the arrow keys", async () => {
     const onselect = vi.fn();
     render(RunPlan, { onselect, options: { selectable: true } });

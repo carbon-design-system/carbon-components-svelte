@@ -1,5 +1,5 @@
 export type RunPlanStatus =
-  "incomplete" | "active" | "complete" | "invalid" | "stopped";
+  "incomplete" | "active" | "waiting" | "complete" | "invalid" | "stopped";
 
 export type RunPlanStep = {
   type?: undefined;

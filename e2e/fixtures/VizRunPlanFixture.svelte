@@ -121,6 +121,28 @@
     ],
   };
 
+  const folder: RunPlanNode = {
+    type: "sequence",
+    children: [
+      {
+        type: "loop",
+        max: 3,
+        value: 2,
+        children: [
+          { id: "layout", label: "Layout", status: "active" },
+          {
+            id: "proof",
+            label: "Proof",
+            secondaryLabel: "Checked twice",
+            status: "waiting",
+          },
+        ],
+      },
+      { id: "files", label: "Fresh files", secondaryLabel: "3 of 4" },
+      { id: "send", label: "Send" },
+    ],
+  };
+
   const poster: RunPlanNode = {
     type: "sequence",
     children: [
@@ -169,6 +191,7 @@
     </RunPlan>
     <RunPlan plan={build} label="Build" data-testid="build" />
     <RunPlan plan={release} label="Release" data-testid="release" />
+    <RunPlan plan={folder} label="Folder" data-testid="folder" />
     <Tile>
       <RunPlan plan={open} label="Order" />
     </Tile>
