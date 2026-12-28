@@ -340,22 +340,22 @@
   $: nothing = rows.length === 0 && !waiting && Boolean(typed || step);
   $: prefixes = groups.filter((group) => group.prefix);
 
-  /**
-   * @param {typeof sections} from
-   */
-  function describe(from) {
-    if (nothing) return typed ? noResultsText(typed) : resultsText(0);
-    if (waiting) return loadingText;
-    const count = rows.filter((row) => row.type === "item").length;
-    const failed = from
-      .filter(({ rows }) => rows.some((row) => row.type === "error"))
-      .map(({ label }) => errorText(label));
-    return [similar && similarText(typed), resultsText(count), ...failed]
-      .filter(Boolean)
-      .join(" ");
-  }
-
-  $: message = open && (typed || step) ? describe(sections) : "";
+  $: resultCount = rows.filter((row) => row.type === "item").length;
+  $: failedLabels = sections
+    .filter(({ rows }) => rows.some((row) => row.type === "error"))
+    .map(({ label }) => label);
+  $: summary = waiting
+    ? loadingText
+    : [
+        similar && similarText(typed),
+        resultsText(resultCount),
+        ...failedLabels.map((label) => errorText(label)),
+      ]
+        .filter(Boolean)
+        .join(" ");
+  $: emptySummary = typed ? noResultsText(typed) : resultsText(0);
+  $: message =
+    open && (typed || step) ? (nothing ? emptySummary : summary) : "";
   $: if (message) {
     channel.announce(message, { debounce: RESULTS_ANNOUNCE_DELAY_MS });
   } else {
