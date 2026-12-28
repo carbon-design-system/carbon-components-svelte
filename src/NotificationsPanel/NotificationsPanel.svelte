@@ -169,6 +169,7 @@
     isNew,
     limitGroups,
     messageTime,
+    placeMessages,
   } from "./group-messages.js";
 
   const { Settings = BuiltinSettings } = getIconContext();
@@ -189,6 +190,9 @@
   /** @type {Map<string, Message>} */
   const arrived = new Map();
 
+  /** @type {Map<string, number>} */
+  const places = new Map();
+
   // The clock is read again with each change of the list.
   $: list = $messages ?? [];
   $: time = getTime(list, now, locale, timeZone);
@@ -197,6 +201,7 @@
       ...time,
       attention: attentionText,
       running: runningText,
+      places: placeMessages(list, places),
     }),
     viewAllText ? maxMessages : Number.POSITIVE_INFINITY,
   );

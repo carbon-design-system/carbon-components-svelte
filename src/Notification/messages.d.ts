@@ -52,6 +52,12 @@ export interface MessageData {
   items?: string[];
   /** Somebody has to do something. It stays first until it is solved. */
   needsAction?: boolean;
+  /**
+   * In a panel, messages that need action are in order of this number, the
+   * highest first, and then of time. Others ignore it.
+   * @default 0
+   */
+  priority?: number;
   /** What solves it. */
   action?: MessageAction;
   /** The progress of a job that runs. Leave it out, or set it to `undefined`, when the job has ended. */
@@ -71,6 +77,7 @@ export interface Message extends Omit<MessageData, "item"> {
   title: string;
   items: string[];
   needsAction: boolean;
+  priority: number;
   timestamp: number;
   read: boolean;
   silent: boolean;

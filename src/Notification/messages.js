@@ -60,6 +60,7 @@ export function createMessages(initial = []) {
     return {
       kind: "info",
       needsAction: false,
+      priority: 0,
       read: false,
       silent: false,
       ...data,
