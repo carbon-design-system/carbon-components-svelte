@@ -235,9 +235,13 @@
     readonly: effectiveReadonly,
   }));
 
-  // Track previous checked value to avoid duplicate dispatches in Svelte 5
-  // The reactive statement will only dispatch when checked changes externally (e.g., via bind:checked)
-  let prevChecked = checked;
+  // Dispatch `check` only for a change. The group's state at the start is not
+  // one.
+  let prevChecked = ctx
+    ? $selectedValues.includes(value)
+    : Array.isArray(group)
+      ? group.includes(value)
+      : checked;
   $: {
     const hasChanged = prevChecked !== checked;
     if (hasChanged) {

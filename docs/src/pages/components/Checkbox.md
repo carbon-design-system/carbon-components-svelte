@@ -154,7 +154,7 @@ When using `bind:group`, the checked state is derived from the group array: use 
 
 ## Events
 
-Use `on:check` to listen for changes to a standalone checkbox. The event dispatches the new checked state as `event.detail`.
+Use `on:check` to listen for changes to a standalone checkbox. The event dispatches the new checked state as `event.detail`. It does not fire for the state a checkbox starts with.
 
 <Checkbox
   labelText="Enable audit logging"
