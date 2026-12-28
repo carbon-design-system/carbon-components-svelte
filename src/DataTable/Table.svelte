@@ -12,6 +12,12 @@
   /** Set to `true` to use static width */
   export let useStaticWidth = false;
 
+  /**
+   * Set to `true` to stack the cells of each row in a narrow table. Set by
+   * `DataTable`.
+   */
+  export let stacked = false;
+
   /** Set to `true` for the sortable variant */
   export let sortable = false;
 
@@ -249,6 +255,7 @@
       class:bx--data-table--sort={sortable}
       class:bx--data-table--zebra={zebra}
       class:bx--data-table--static={useStaticWidth}
+      class:bx--data-table--stacked={stacked}
       class:bx--data-table--sticky-header={true}
       class:bx--data-table--fixed-layout={fixedLayout}
       style={tableStyle}
@@ -281,6 +288,7 @@
       class:bx--data-table--sort={sortable}
       class:bx--data-table--zebra={zebra}
       class:bx--data-table--static={useStaticWidth}
+      class:bx--data-table--stacked={stacked}
       class:bx--data-table--fixed-layout={fixedLayout}
       {...$$restProps}
       aria-labelledby={ariaLabelledby}

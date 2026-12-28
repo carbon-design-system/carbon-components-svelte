@@ -50,6 +50,9 @@
   /** @type {import("./pinned-columns.js").Pins | null} */
   export let pins = null;
 
+  /** @type {Record<string, string> | undefined} */
+  export let stackedLabels = undefined;
+
   import { createEventDispatcher } from "svelte";
   import { idToken } from "../utils/id-token.js";
 
@@ -90,6 +93,7 @@
         .filter(Boolean)
         .join(" ")}
       style={pins?.columns[cell.key]?.style}
+      data-stacked-label={stackedLabels?.[cell.key]}
       data-edit-key={cell.editable ? cell.key : undefined}
       on:click={(event) => dispatch("select", { event, cell })}
     >

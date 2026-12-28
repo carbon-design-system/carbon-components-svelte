@@ -1,0 +1,183 @@
+// New feature: Carbon v10 has no stacked rows for its data table, so this
+// partial is hand-written.
+
+@import "carbon-components/scss/globals/scss/vars";
+@import "carbon-components/scss/globals/scss/helper-mixins";
+@import "carbon-components/scss/globals/scss/vendor/@carbon/elements/scss/import-once/import-once";
+@import "carbon-components/scss/globals/scss/typography";
+
+// The whole path, to outrank the borders of a selected row with `zebra`.
+$table-stacked: ".#{$prefix}--data-table-container > .#{$prefix}--data-table-stacked > :is(.#{$prefix}--data-table-content, .#{$prefix}--data-table_inner-container) > .#{$prefix}--data-table.#{$prefix}--data-table--stacked";
+$table-stacked-leading: ":is(.#{$prefix}--table-reorder, .#{$prefix}--table-column-decorator, .#{$prefix}--table-expand, .#{$prefix}--table-column-checkbox)";
+
+/// `stacked` of `DataTable`. In a narrow table, a row has its name and its
+/// controls on the first line, and below them each value under the name of its
+/// column. Child selectors leave a table inside an expanded row alone.
+/// @access private
+/// @group components
+@mixin table-stacked {
+  .#{$prefix}--data-table-stacked {
+    container: #{$prefix}--data-table / inline-size;
+  }
+
+  // The width is `STACKED_BELOW` in `DataTable.svelte`.
+  @container #{$prefix}--data-table (width < #{to-rem(672px)}) {
+    #{$table-stacked},
+    #{$table-stacked} > :is(thead, tbody, tfoot) {
+      display: block;
+    }
+
+    // A resizable table has its width, and that of its columns, inline.
+    #{$table-stacked} {
+      min-width: 100%;
+      max-width: 100%;
+    }
+
+    #{$table-stacked} > colgroup {
+      display: none;
+    }
+
+    #{$table-stacked} > * > tr:not([hidden]) {
+      display: flex;
+      height: auto;
+      flex-wrap: wrap;
+      border-block-end: 1px solid $border-subtle;
+    }
+
+    // Two values to a line. An odd one takes the last line, so that the
+    // background of the row has no hole.
+    #{$table-stacked} > * > tr > :is(td, th) {
+      position: relative;
+      z-index: auto;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      height: auto;
+      flex: 1 1 50%;
+      order: 4;
+      border-block: 0;
+      box-shadow: none;
+      inset: auto;
+      padding-block: $carbon--spacing-03;
+      padding-inline: $carbon--spacing-05;
+      text-align: start;
+    }
+
+    #{$table-stacked} > * > tr > [colspan] {
+      flex-basis: 100%;
+    }
+
+    // First the name of the row, between its controls. Then a new line.
+    #{$table-stacked} > * > tr > #{$table-stacked-leading},
+    #{$table-stacked} > * > tr > td:not([data-stacked-label], [colspan]) {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      order: 2;
+    }
+
+    #{$table-stacked} > * > tr > #{$table-stacked-leading}#{$table-stacked-leading} {
+      order: 0;
+      padding-inline-end: 0;
+    }
+
+    // As wide when empty, in the header and in the row of a group.
+    #{$table-stacked} > * > tr > .#{$prefix}--table-reorder {
+      min-width: to-rem(48px);
+    }
+
+    // A radio button is wider than its box.
+    #{$table-stacked} > * > tr > .#{$prefix}--table-column-checkbox {
+      min-width: to-rem(36px);
+    }
+
+    #{$table-stacked} > * > tr > .#{$prefix}--table-column-decorator {
+      min-width: to-rem(32px);
+    }
+
+    #{$table-stacked} > tbody > .#{$prefix}--table-row-group {
+      border-block-start: 1px solid $border-strong;
+    }
+
+    #{$table-stacked} > * > tr > [data-stacked-label=""],
+    #{$table-stacked} > tbody > tr > .#{$prefix}--table-row-group__heading {
+      @include type-style("heading-compact-01");
+
+      flex: 1 1 0;
+      order: 1;
+      align-content: center;
+      color: $text-primary;
+    }
+
+    #{$table-stacked} > * > tr::before {
+      flex: 0 0 100%;
+      order: 3;
+      content: "";
+    }
+
+    #{$table-stacked} > * > tr > [data-stacked-label]:not([data-stacked-label=""])::before {
+      @include type-style("label-01");
+
+      position: static;
+      display: block;
+      border: 0;
+      color: $text-secondary;
+      content: attr(data-stacked-label);
+    }
+
+    // The mark of a changed value, whose usual place the label has.
+    #{$table-stacked} > tbody > tr > .#{$prefix}--table-cell--changed:not([data-stacked-label=""])::after {
+      position: absolute;
+      border: 4px solid transparent;
+      border-block-start-color: $border-inverse;
+      border-inline-start-color: $border-inverse;
+      content: "";
+      inset-block-start: 0;
+      inset-inline-start: 0;
+    }
+
+    // As for the value it replaces.
+    #{$table-stacked} .#{$prefix}--table-cell--editing.#{$prefix}--table-cell input {
+      text-align: start;
+    }
+
+    // Below the label, not over the cell.
+    #{$table-stacked} .#{$prefix}--table-cell__field {
+      position: static;
+    }
+
+    #{$table-stacked} .#{$prefix}--table-cell__sizer,
+    #{$table-stacked} > * > tr > :is(.#{$prefix}--table-column--pinned-start-edge, .#{$prefix}--table-column--pinned-end-edge):not(.#{$prefix}--table-cell--changed)::after {
+      display: none;
+    }
+
+    // Of the header, only the controls that stand for every row stay, each
+    // above those of the rows.
+    #{$table-stacked} > thead > tr > th:not(#{$table-stacked-leading}),
+    #{$table-stacked} > thead > .#{$prefix}--table-below,
+    #{$table-stacked} > thead > tr:not(:has(> .#{$prefix}--table-expand button, > .#{$prefix}--table-column-checkbox input)) {
+      display: none;
+    }
+
+    // Cells that hold a place in the grid of a table.
+    #{$table-stacked} > tbody > .#{$prefix}--table-row-group > td:not([data-stacked-label], #{$table-stacked-leading}),
+    #{$table-stacked} > tbody > .#{$prefix}--table-row-message > td:empty,
+    #{$table-stacked} > tbody > tr:empty,
+    #{$table-stacked} > tfoot > tr > #{$table-stacked-leading}#{$table-stacked-leading},
+    #{$table-stacked} > tfoot > tr > td:empty {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      // The fill of a selected row is `Highlight`.
+      #{$table-stacked} > tbody > .#{$prefix}--data-table--selected > [data-stacked-label=""],
+      #{$table-stacked} > tbody > .#{$prefix}--data-table--selected > [data-stacked-label]::before {
+        color: HighlightText;
+      }
+    }
+  }
+}
+
+@include exports("table-stacked") {
+  @include table-stacked;
+}

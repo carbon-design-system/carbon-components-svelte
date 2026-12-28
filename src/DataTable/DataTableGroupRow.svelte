@@ -29,6 +29,9 @@
   /** @type {import("./pinned-columns.js").Pins | null} */
   export let pins = null;
 
+  /** @type {Record<string, string> | undefined} */
+  export let stackedLabels = undefined;
+
   /** The name of the checkbox, before the group's own. */
   export let selectLabel = "";
 
@@ -170,6 +173,9 @@
       style={pins?.columns[header.key]?.style}
       class:bx--table-cell={true}
       class:bx--table-column-menu={header.empty && header.columnMenu}
+      data-stacked-label={header.key in totals
+        ? stackedLabels?.[header.key]
+        : undefined}
       headers={header.empty
         ? undefined
         : `${headerIds[header.key]} ${group.id}`}

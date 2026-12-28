@@ -34,6 +34,9 @@
   // The one after them, which goes along as an empty header.
   const EDIT = "#edit";
 
+  // The width in pixels of the container query in `_table-stacked.scss`.
+  const STACKED_BELOW = 672;
+
   /**
    * Their widths in the stylesheet, before they're measured.
    * @type {Record<string, string>}
@@ -863,6 +866,14 @@
   export let useStaticWidth = false;
 
   /**
+   * Set to `true` to stack the cells of each row, with the name of the
+   * column over each value, while the table is narrower than 672 pixels. The
+   * column headers are hidden then, so offer the sort and the filters in the
+   * toolbar. Has no effect with `virtualize` or `useStaticWidth`.
+   */
+  export let stacked = false;
+
+  /**
    * Set to `true` to use a fixed table layout, where a header's `width`/`minWidth`
    * is the column's exact rendered size instead of a floor that content can grow past.
    * Unset columns share the remaining space equally.
@@ -1366,6 +1377,8 @@
    * @type {ReadonlySet<string>}
    */
   let droppedKeys = new Set();
+  // A virtualized row needs one height, and a static width follows the columns.
+  $: canStack = stacked && !virtualize && !useStaticWidth;
   $: visibleHeaders = orderByPin(
     droppedKeys.size === 0
       ? columnHeaders
@@ -1374,6 +1387,28 @@
   $: droppedHeaders = columnHeaders.filter((header) =>
     droppedKeys.has(header.key),
   );
+  $: stackedLabels = canStack
+    ? stackedLabelsOf(visibleHeaders, rowHeader)
+    : undefined;
+
+  /**
+   * The name over each value of a stacked row, and `""` for the value that
+   * names the row.
+   * @param {ReadonlyArray<DataTableHeader<Row>>} headers
+   * @param {string | undefined} titleKey
+   * @returns {Record<string, string>}
+   */
+  function stackedLabelsOf(headers, titleKey) {
+    const named = headers.filter((header) => !header.empty);
+    const title = named.find(({ key }) => key === titleKey) ?? named[0];
+    return Object.fromEntries(
+      named.map((header) => [
+        header.key,
+        header === title ? "" : headerText(header),
+      ]),
+    );
+  }
+
   $: headerRuns = groupHeaders(visibleHeaders);
   $: hasHeaderGroups = headerRuns.some((run) => run.group !== undefined);
   $: headerRowSpan = hasHeaderGroups ? 2 : undefined;
@@ -2944,7 +2979,7 @@
 
   function measureColumnWidths() {
     const table = tableElement();
-    if (!table?.tHead || availableWidth === 0) return;
+    if (!table?.tHead || availableWidth === 0 || isStacked()) return;
     const widths = measureColumns(table);
     // Other rows can be narrower. With the same rows, such as on the next
     // page, a column keeps its widest, so it doesn't come and go.
@@ -2970,17 +3005,25 @@
     }
   }
 
+  // Stacked rows have room for every column.
+  function isStacked() {
+    return canStack && availableWidth < STACKED_BELOW;
+  }
+
   function dropColumns() {
     if (availableWidth === 0) return;
-    const next = fitColumns({
-      columns: columnHeaders.map((header) => ({
-        key: header.key,
-        priority: header.priority,
-        width: columnWidths?.[header.key] ?? neededWidths.get(header.key) ?? 0,
-      })),
-      available: availableWidth - leadingWidth,
-      dropped: droppedKeys,
-    });
+    const next = isStacked()
+      ? new Set()
+      : fitColumns({
+          columns: columnHeaders.map((header) => ({
+            key: header.key,
+            priority: header.priority,
+            width:
+              columnWidths?.[header.key] ?? neededWidths.get(header.key) ?? 0,
+          })),
+          available: availableWidth - leadingWidth,
+          dropped: droppedKeys,
+        });
     if (sameIds(next, droppedKeys)) return;
     droppedKeys = next;
     dispatch("columns", {
@@ -3028,9 +3071,9 @@
     const stopBox = observeResize(box, ({ contentRect }) => {
       // 0 while the table is hidden, such as in a closed tab.
       if (contentRect.width === 0) return;
-      const first = availableWidth === 0;
+      const unmeasured = availableWidth === 0 || isStacked();
       availableWidth = contentRect.width;
-      if (first) measureColumnWidths();
+      if (unmeasured) measureColumnWidths();
       dropColumns();
     });
     // Content that grew by itself, such as a font or an image that loaded.
@@ -3372,6 +3415,7 @@
     bind:this={scrollContainerRef}
     use:formReset={handleFormReset}
     class:bx--data-table-virtual={virtualScrollContainer}
+    class:bx--data-table-stacked={canStack}
     class:bx--data-table-pins--start={pins !== null && held.start}
     class:bx--data-table-pins--end={pins !== null && held.end}
     style:max-height={virtualScrollContainer
@@ -3388,6 +3432,7 @@
         (stickyHeader === "page" && !virtualConfig && "page")}
       {sortable}
       {useStaticWidth}
+      stacked={canStack}
       fixedLayout={fixedLayout || sized}
       labelledBy={hasTitle ? titleId : undefined}
       describedBy={hasDescription ? descriptionId : undefined}
@@ -3784,6 +3829,7 @@
                   class={columnClass(header, pins?.columns[header.key])}
                   style={pins?.columns[header.key]?.style}
                   class:bx--table-cell={true}
+                  data-stacked-label={stackedLabels?.[header.key]}
                 >
                   {#if !header.empty}<span></span>{/if}
                 </td>
@@ -3831,6 +3877,7 @@
               reorderable={hasHandleColumn}
               {hasRowDecorator}
               {pins}
+              {stackedLabels}
               hasExpandColumn={expandable || groupsCollapse}
               hasSelectionColumn={isSelectionEnabled}
               {selectionLocked}
@@ -4167,6 +4214,7 @@
                     )}
                   aiLabelColumns={$aiLabelColumns}
                   {pins}
+                  {stackedLabels}
                   getClass={cellClassOf(cellClass, pins, {
                     row,
                     rowIndex,
@@ -4266,6 +4314,7 @@
                   cells={tableCellsByRowId[row.id]}
                   aiLabelColumns={$aiLabelColumns}
                   {pins}
+                  {stackedLabels}
                   getClass={cellClassOf(cellClass, pins, {
                     row,
                     rowIndex,
@@ -4325,6 +4374,7 @@
                     class:bx--table-cell--column-ai-label={$aiLabelColumns.has(
                       `${id}-${idToken(cell.key)}`,
                     )}
+                    data-stacked-label={stackedLabels?.[cell.key]}
                     headers={cell.empty ? undefined : cellHeaderIds[cell.key]}
                     on:click={(event) => clickCell(event, row, cell)}
                   >
@@ -4497,6 +4547,7 @@
                 class={columnClass(header, pins?.columns[header.key])}
                 style={pins?.columns[header.key]?.style}
                 class:bx--table-cell={true}
+                data-stacked-label={stackedLabels?.[header.key]}
               >
                 {#if header.key !== EDIT}
                   <slot name="footerCell" {header} {index} />
