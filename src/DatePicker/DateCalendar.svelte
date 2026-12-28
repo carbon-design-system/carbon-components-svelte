@@ -123,6 +123,11 @@
   );
   $: canGoBack = !minDate || compareMonth(year, monthIndex, minDate) > 0;
   $: canGoForward = !maxDate || compareMonth(year, monthIndex, maxDate) < 0;
+  let placedValue = value;
+  $: if (value && !(placedValue && compareDays(value, placedValue) === 0)) {
+    placedValue = value;
+    focusTarget = value;
+  }
   // Keep the Tab stop in the month on show.
   $: if (
     focusTarget.getFullYear() !== year ||
