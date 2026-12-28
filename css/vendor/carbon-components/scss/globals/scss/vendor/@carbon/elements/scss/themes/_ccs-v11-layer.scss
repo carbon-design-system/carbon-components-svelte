@@ -72,6 +72,13 @@ $border-tile: map-get($carbon--theme, 'border-tile') !default;
   @return var(--#{$custom-property-prefix}-#{$name}, #{map-get($theme, $name)});
 }
 
+/// Text and icons on `button-primary` and `background-brand`. The token is
+/// unset by default. A light brand color needs dark text there only.
+/// @return {String}
+@function ccs-on-brand() {
+  @return var(--#{$custom-property-prefix}-button-primary-text, #{$text-on-color});
+}
+
 @mixin ccs-v11-layer-globals($theme) {
   $layer: ccs-contextual('layer', $theme) !global;
   $layer-active: ccs-contextual('layer-active', $theme) !global;

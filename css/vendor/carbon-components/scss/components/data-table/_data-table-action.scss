@@ -312,17 +312,23 @@
     white-space: nowrap;
   }
 
+  // ccs: secondary and danger buttons bring a dark fill of their own
+  .#{$prefix}--action-list .#{$prefix}--btn--primary,
+  .#{$prefix}--action-list .#{$prefix}--btn--ghost {
+    color: ccs-on-brand();
+  }
+
   .#{$prefix}--action-list .#{$prefix}--btn:disabled {
     border-color: transparent;
     background-color: transparent;
-    color: $text-on-color;
+    color: ccs-on-brand(); // ccs
     opacity: 0.5;
   }
 
   .#{$prefix}--action-list .#{$prefix}--btn .#{$prefix}--btn__icon {
     position: static;
     margin-inline: $spacing-03 0; // ccs: the gap sits before the icon, which flips in RTL
-    fill: $icon-on-color;
+    fill: currentColor; // ccs: the text's color, dark on a light brand
   }
 
   .#{$prefix}--action-list .#{$prefix}--btn .#{$prefix}--btn__icon .st0 {
@@ -359,7 +365,7 @@
     width: to-rem(1px);
     height: $spacing-05;
     border: none;
-    background-color: $text-on-color;
+    background-color: ccs-on-brand(); // ccs
     content: '';
     opacity: 1;
     transition: opacity $duration--fast-02 motion(standard, productive);
@@ -380,7 +386,7 @@
     padding: 0 $spacing-05;
     background-color: $background-brand;
 
-    color: $text-on-color;
+    color: ccs-on-brand(); // ccs
   }
 
   .#{$prefix}--batch-summary__para {

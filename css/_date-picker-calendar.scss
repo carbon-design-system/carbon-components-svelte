@@ -512,7 +512,7 @@
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected {
-    color: $text-on-color;
+    color: ccs-on-brand();
     background-color: $background-brand;
 
     &:focus-visible {
@@ -535,7 +535,7 @@
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end.#{$prefix}--date-picker__day--in-range.#{$prefix}--date-picker__day--selected {
-    color: $text-on-color;
+    color: ccs-on-brand();
     background: $background-brand;
   }
 
@@ -652,7 +652,7 @@
   // selected day does.
   .#{$prefix}--date-picker__grid-cell.#{$prefix}--date-picker__grid-cell--selected {
     background-color: $background-brand;
-    color: $text-on-color;
+    color: ccs-on-brand();
   }
 
   .#{$prefix}--date-picker__grid-cell--disabled {
@@ -709,7 +709,7 @@
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected.#{$prefix}--date-picker__day--described::before,
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-start.#{$prefix}--date-picker__day--described::before,
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--range-end.#{$prefix}--date-picker__day--described::before {
-    background-color: $text-on-color;
+    background-color: ccs-on-brand();
   }
 
   // `monthSelect`: the heading opens the months, in the place of the days.
@@ -784,7 +784,7 @@
 
     &[aria-pressed="true"] {
       background-color: $background-brand;
-      color: $text-on-color;
+      color: ccs-on-brand();
       font-weight: 600;
 
       &:focus-visible {
@@ -898,7 +898,7 @@
   }
 
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--note.#{$prefix}--date-picker__day--selected::before {
-    background-color: $text-on-color;
+    background-color: ccs-on-brand();
   }
 
   // `datePickerType="week"`: the calendar marks all seven days `--week` and
@@ -925,7 +925,7 @@
   // selected look.
   .#{$prefix}--date-picker__day.#{$prefix}--date-picker__day--selected.#{$prefix}--date-picker__day--disabled {
     background-color: $background-brand;
-    color: $text-on-color;
+    color: ccs-on-brand();
   }}
 
 @include exports("date-picker-calendar") {

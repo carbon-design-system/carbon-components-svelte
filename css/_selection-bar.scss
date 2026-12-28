@@ -40,7 +40,7 @@
     flex-wrap: wrap;
     align-items: center;
     background-color: $background-brand;
-    color: $text-on-color;
+    color: ccs-on-brand();
   }
 
   // A row of its own height, so the count keeps it when the actions wrap.

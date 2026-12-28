@@ -102,7 +102,7 @@
     > span {
       padding-inline: $carbon--spacing-02;
       background-color: $button-primary;
-      color: $text-on-color;
+      color: ccs-on-brand();
     }
   }
 
@@ -300,7 +300,7 @@
 
   .#{$prefix}--scheduler__block--selected {
     background-color: $button-primary;
-    color: $text-on-color;
+    color: ccs-on-brand();
     font-weight: 600;
   }
 
